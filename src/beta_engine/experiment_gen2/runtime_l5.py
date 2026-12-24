@@ -65,7 +65,9 @@ from unittest import mock
 from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
-from beta_engine.experiment_gen2 import closed_ranking, finals_ahead, history_lookup, k27, match_workers
+from beta_engine.experiment_gen2 import (
+    closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
+)
 from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.content_guard import configured_guard
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
@@ -394,6 +396,7 @@ class L5Runtime(L2Runtime):
     kept_reader = None  # (key, reader) of saved_reader.py
     shown_facts = shown_at = None  # values of its pages and the position they belong to
     saved_parts = None  # (source, parts) of closed_seasons.saved_part
+    _decoded_before = None  # events a Restore has just decoded, see restore()
 
     def __init__(self, store: L5Store, run_id: str, branch_id: str, *, pointer=None):
         from beta_engine.experiment_gen2 import runtime_l2
@@ -744,18 +747,23 @@ class L5Runtime(L2Runtime):
 
         cls = GlobalCompetitionCheckpoint
         root = self._strict(self.store.get_blob(manifest["root_cp"]), cls.model_fields["competition_root"].annotation)
+        decoded, sets = self._decoded_before or ({}, None)
+        if sets is not None:
+            self._field_sets = sets  # it owns the name sets which these events share
         field_sets = self._ready_field_sets()
         events = []
         for digest, raw in self.store.iter_utf8_bytes(part["window"]):
-            text = raw.decode()
+            event = decoded.get(digest)
+            text = raw.decode() if event is None else None
             del raw
             # Most of this graph stays live until the next closing. Avoid
             # repeatedly scanning it as the window grows. Re-enter the shared
             # pause at each event so long loads service its collection budget.
             with paused_cyclic_gc():
-                event = history_lookup.decode_checkpoint_event(text, _event_model)
-                if field_sets is not None:
-                    field_sets.share(event)
+                if event is None:
+                    event = history_lookup.decode_checkpoint_event(text, _event_model)
+                    if field_sets is not None:
+                        field_sets.share(event)
             self._remember(event, digest)
             events.append(event)
             # A later budgeted collection need not walk this event again.
@@ -2113,8 +2121,10 @@ class L5Runtime(L2Runtime):
                 self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
+        previous = self.head_root, self.header
         with self._adopting(durable=True):
             self._after_save(revision_id, root, header, components)
+        verified_heads.saved(self, *previous)
         if WRITE_GATE:
             # Written by THIS process on an audited (or own) base: trusted for later opens in
             # this process only. Process memory, not the store file, so a file writer cannot
@@ -2247,12 +2257,20 @@ class L5Runtime(L2Runtime):
             self.run_id, self.pointer_id, expected_head=(self.head_id, self.head_root))]
 
     def _verify_ancestor(self, found, *, semantic):
-        """Fully verify on a disposable reader before taking the writer lock."""
+        """Fully verify on a disposable reader before taking the writer lock.
+
+        Returns the checkpoint events it decoded, by digest, for a Restore that
+        loads the same content next (``verified_heads``), else None.
+        """
         with historical_reader(
             self, self.branch_id, self.pointer_id, found, semantic=semantic,
         ) as probe:
             if "k27" in probe.summary:
                 k27.audit_history(probe)
+            if verified_heads.mode() not in ("process", "stored"):
+                return None
+            window = probe.windows["cp.events"]
+            return dict(zip(window.digests, window.objs, strict=True)), probe._field_sets
 
     def restore(self, target_revision_id, revision_id, *, previous_viewer_branch_id=None,
                 restored_viewer_branch_id=None, semantic=True, expected_data_version=None):
@@ -2269,7 +2287,7 @@ class L5Runtime(L2Runtime):
         if found is None:
             raise ValueError("Restore target is not an authenticated ancestor of this Branch HEAD")
         target = self.store.read_header(self.run_id, *found)
-        self._verify_ancestor(found, semantic=semantic)
+        decoded = self._verify_ancestor(found, semantic=semantic)
         store = self.store
         header = {**target, "revision_id": revision_id, "branch_id": self.pointer_id,
                   "sequence": self.header["sequence"] + 1, "parent_revision_id": self.head_id,
@@ -2281,7 +2299,14 @@ class L5Runtime(L2Runtime):
             root = store.put_revision(header)
             store.move_branch(self.run_id, self.pointer_id, revision_id, root, expected=(self.head_id, self.head_root))
             store.read_header(self.run_id, revision_id, root)
-        self._load_head(semantic=semantic)
+        # The committed content is read and proven again. An event whose stored
+        # text has not changed since the reader above validated it is not parsed
+        # twice. The checkpoint fingerprint still encodes and hashes each one.
+        self._decoded_before = decoded
+        try:
+            self._load_head(semantic=semantic)
+        finally:
+            self._decoded_before = None
         return {"revision_id": revision_id, "root": root, "sequence": header["sequence"]}
 
     # ================================================================ history (lazy, bounded)

@@ -58,6 +58,7 @@ from beta_engine.experiment_gen2 import (
     native_entry_portfolio,
     native_fax_v03_reference,
     native_qmain,
+    verified_heads,
 )
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2 import native_finals_reservation
@@ -557,9 +558,8 @@ def validate_origin(rt, *, expected_head):
     if rt.header["kind"] == NATIVE_CREATION:
         _check_opening(rt, root, origin)
     if not rt.display_only:
-        native_qmain.verify_live_sources(
-            rt, edition if isinstance(edition, native_qmain.QMAIN_PACKAGES) else None, chain,
-        )
+        pilot = edition if isinstance(edition, native_qmain.QMAIN_PACKAGES) else None
+        verified_heads.check(rt, chain, lambda owned: native_qmain.verify_live_sources(rt, pilot, owned))
     return edition
 
 

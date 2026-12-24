@@ -16,8 +16,9 @@ rychleji než lineárně.
 
 ## Co se mění
 
-1. **Žebříčky a doklady se při jednom otevření dekódují jen jednou.** Platí s
-   `SQUASH_GEN2_ARCHIVE_FACTS=1`, nový přepínač to nemá. Zapamatuje se jen identita a otisk už
+1. **Žebříčky a doklady se při jednom otevření dekódují jen jednou.** Výjimkou je to, co kontrola
+   opravdu hledá: to se dekóduje a porovnává pokaždé. Platí s `SQUASH_GEN2_ARCHIVE_FACTS=1`,
+   nový přepínač to nemá. Zapamatuje se jen identita a otisk už
    ověřeného žebříčku. Stejné uložené bajty se podruhé nedekomprimují, ale znovu se přečtou
    a porovnají.
 2. **`SQUASH_GEN2_ARCHIVE_READERS=load`** je nová hodnota dosavadního přepínače a potřebuje
@@ -60,7 +61,11 @@ Desetisezónní párové měření na GitHubu je připravené samostatně a výs
 
 ## Omezení
 
-- Růst je teď lineární, ne nulový: každá další sezona Finals se při prvním otevření dál ověřuje.
+- Otevření s délkou kariéry dál roste: Finals každé minulé sezony se při něm ověřují.
+- Pro každou čtveřici Finals se dál znovu čtou a hashují uložené bajty uzavřených žebříčků
+  a dokladů, jen se už nedekódují. Tahle malá část roste rychleji než lineárně a tři sezony ji
+  neukážou, protože se vejdou do jedné čtveřice.
+- S `FINALS_DIRECT_EVENTS=1` se pomocné procesy nespouštějí, ta cesta je nepotřebuje.
 - Zrychlení potřebuje volná jádra a paměť. Počet procesů se řídí společným limitem 8 GiB;
   když se nevejdou, otevření běží v jednom procesu a zůstává jen bod 1.
 - Zbytek otevření a Restore je hlavně dekódování aktivního okna. To s délkou kariéry neroste.
@@ -71,3 +76,11 @@ Desetisezónní párové měření na GitHubu je připravené samostatně a výs
   se tam sleduje a čtenáři se nespustili.
 - Posílat práci po jedné Edici nechávalo procesy čekat. Teď dostanou vše najednou
   a zbytečné zbylé sloty se zruší po posledním hledaném zápase.
+
+## Testy a nezávislé review
+
+Review nenašlo cestu, jak přijmout poškozená nebo cizí data, ani zaseknutí nebo osiřelý proces
+(zabitý, zastavený i nespuštěný pomocný proces). Našlo jeden rozbitý test a šest dalších věcí,
+všechny jsou opravené a každá ochrana má test, který bez ní selže. Opravy samy druhé review
+neměly. `test_recovery_career` nově prochází Restore, Fork, pokračování i Replay také
+s `ARCHIVE_READERS=load`. Windows a ARM běží v CI (`gen2-hybrid-platform.yml`).

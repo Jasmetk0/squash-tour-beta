@@ -309,7 +309,7 @@ def exercise(source, work, *, replay=False):
 @pytest.mark.smoke
 def test_native_recovery_career():
     subprocess.run(
-        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career", "--switches=off,both,process,stored"],
+        [sys.executable, "-m", "tests.experiment_gen2.test_recovery_career", "--switches=off,both,process,stored,load,load-process"],
         check=True,
     )
 

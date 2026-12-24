@@ -1543,8 +1543,11 @@ def verify_finals_reservation_presence(rt, pilot, chain, *, portfolio_fingerprin
     # open/future cutoff: its signed admission may not exist yet.
     specs = pilot.all_finals
     archived = sum(rt.state.week.ordinal > spec.week.ordinal for spec in specs)
-    decided = [eid for spec in specs if rt.state.week.ordinal >= spec.cutoff_week.ordinal
-               for eid in spec.direct_entry_event_ids]
+
+    def decided():
+        return [eid for spec in specs if rt.state.week.ordinal >= spec.cutoff_week.ordinal
+                for eid in spec.direct_entry_event_ids]
+
     with load_readers(rt, decided):
         for start in range(0, archived, 4):
             batch = specs[start:min(start + 4, archived)]

@@ -598,9 +598,20 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
 
     readers = rt.store.load_readers if select_model is _event_model else None
     wanted = frozenset(remaining)
-    unknown = () if readers is not None else tuple(
-        digest for digest in elements if facts.wanted_in_event(rt, select_model, digest, wanted) is None)
+    unknown = () if readers is not None else tuple(dict.fromkeys(
+        digest for digest in elements if facts.wanted_in_event(rt, select_model, digest, wanted) is None))
+    queued = set(unknown)
     with contextlib.closing(read_all(rt.sink, unknown)) as ahead:
+        texts = zip(unknown, ahead)
+
+        def text_of(digest):
+            while digest in queued:
+                other, text = next(texts)
+                queued.remove(other)
+                if other == digest:
+                    return text
+            return read(rt.sink, digest)
+
         for digest in elements:
             here = facts.wanted_in_event(rt, select_model, digest, remaining)
             if here is None and readers is not None and (answer := readers.answer(digest, validate)) is not None:
@@ -609,7 +620,7 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
                 facts.learn_packed(digest, packed)
                 here = facts.wanted_in_event(rt, select_model, digest, remaining)
             if here is None:
-                yield digest, read(rt.sink, digest) if readers is not None else next(ahead), True
+                yield digest, text_of(digest), True
             elif not here:
                 facts.prove_row(rt.store, digest)
             elif named_only:

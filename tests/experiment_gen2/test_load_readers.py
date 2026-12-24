@@ -102,7 +102,7 @@ def _settled(rt):
 
 def test_the_load_decodes_only_wanted_events_and_nobody_the_ones_after_them(career, child):
     rt, digests, decoded = career
-    with load_readers.load_readers(rt, ("D1", "D2")):
+    with load_readers.load_readers(rt, lambda: ("D1", "D2")):
         _settled(rt)
         _finals(rt, "D1")
         _finals(rt, "D2")
@@ -112,7 +112,7 @@ def test_the_load_decodes_only_wanted_events_and_nobody_the_ones_after_them(care
     assert len(child.pools) == 1 and rt.store.load_readers is None
     # The next load on this store knows every event and needs no child.
     decoded.clear()
-    with load_readers.load_readers(rt, ("D1", "D2")):
+    with load_readers.load_readers(rt, lambda: ("D1", "D2")):
         assert rt.store.load_readers is None
         _finals(rt, "D1", "D2")
     assert decoded == [_name("D1", FINAL), _name("D2", FINAL)]
@@ -121,7 +121,7 @@ def test_the_load_decodes_only_wanted_events_and_nobody_the_ones_after_them(care
 def test_the_load_works_on_what_no_child_has_begun(career, child):
     rt, digests, decoded = career
     child.go.clear()
-    with load_readers.load_readers(rt, ("D1", "D2")):
+    with load_readers.load_readers(rt, lambda: ("D1", "D2")):
         for _ in range(300):
             if rt.store.load_readers.futures[digests["D1"][0]].running():
                 break
@@ -139,7 +139,7 @@ def test_damage_fails_like_without_children(career, child, damage, error, moment
     rt, digests, _ = career
     if moment == "before":
         rt.store.db.execute(damage, (digests["D2"][5],))
-    with load_readers.load_readers(rt, ("D1", "D2")):
+    with load_readers.load_readers(rt, lambda: ("D1", "D2")):
         _settled(rt)
         _finals(rt, "D1")
         if moment == "after":  # the child has already validated this row
@@ -153,7 +153,7 @@ def test_another_encoding_of_the_same_text_is_proven_again(career, child):
     import zlib
 
     rt, digests, _ = career
-    with load_readers.load_readers(rt, ("D1",)):
+    with load_readers.load_readers(rt, lambda: ("D1",)):
         _settled(rt)
         text = rt.store.get_blob(digests["D1"][3])
         rt.store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?",
@@ -181,7 +181,7 @@ def test_an_invalid_or_foreign_event_fails_like_without_children(career, child, 
         monkeypatch.setattr(runtime_l5, "_event_model", model)
         for flag in ("0", "load"):
             monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", flag)
-            with load_readers.load_readers(rt, ("D1",)), pytest.raises((ValueError, G2IntegrityError), match=error):
+            with load_readers.load_readers(rt, lambda: ("D1",)), pytest.raises((ValueError, G2IntegrityError), match=error):
                 history_lookup.grouped_matches(rt, (_name("D1", FINAL),), model, named_only=True)
 
 
@@ -195,7 +195,7 @@ def test_a_lost_child_leaves_all_work_to_the_load(career, child, monkeypatch, fa
         raise failure
 
     child.validated = lost
-    with load_readers.load_readers(rt, ("D1",)):
+    with load_readers.load_readers(rt, lambda: ("D1",)):
         _settled(rt)
         _finals(rt, "D1")
     assert decoded == [_name("D1", n) for n in range(FINAL + 1)]
@@ -215,7 +215,7 @@ def test_real_children(career, monkeypatch, tmp_path, stuck):
         monkeypatch.setattr(load_readers, "_validated", _never_answers)
     with new_processes_never_start(tmp_path) if stuck == "start" else nullcontext():
         began, threads = time.monotonic(), threading.active_count()
-        with load_readers.load_readers(rt, ("D1", "D2")):
+        with load_readers.load_readers(rt, lambda: ("D1", "D2")):
             assert rt.store.load_readers is not None
             _finals(rt, "D1", "D2")
         assert time.monotonic() - began < 60 and set(decoded) >= {_name("D1", n) for n in range(FINAL + 1)}
@@ -231,12 +231,12 @@ def test_children_end_when_the_pool_cannot_start_its_thread(career, monkeypatch)
 
     with monkeypatch.context() as patch:
         patch.setattr(threading.Thread, "start", start)
-        with load_readers.load_readers(rt, ("D1",)):
+        with load_readers.load_readers(rt, lambda: ("D1",)):
             assert rt.store.load_readers.pool is None
     assert not multiprocessing.active_children()
 
 
-@pytest.mark.parametrize("change", ["off", "facts", "verify", "replay", "short", "memory", "unknown"])
+@pytest.mark.parametrize("change", ["off", "facts", "verify", "direct", "replay", "short", "memory", "unknown"])
 def test_nothing_starts_without_its_conditions(career, child, monkeypatch, change):
     rt, _, _ = career
     editions = ("D1",)
@@ -246,6 +246,8 @@ def test_nothing_starts_without_its_conditions(career, child, monkeypatch, chang
         monkeypatch.delenv(archive_facts.FLAG)
     elif change == "verify":
         monkeypatch.setenv(archive_facts.FLAG, "verify")
+    elif change == "direct":  # finds the matches without the other events
+        monkeypatch.setenv("SQUASH_GEN2_FINALS_DIRECT_EVENTS", "1")
     elif change == "replay":
         rt._replay = True
     elif change == "short":
@@ -254,7 +256,7 @@ def test_nothing_starts_without_its_conditions(career, child, monkeypatch, chang
         monkeypatch.setattr(load_readers, "_children", lambda: 0)
     else:
         editions = ("NOBODY",)
-    with load_readers.load_readers(rt, editions):
+    with load_readers.load_readers(rt, lambda: editions):
         assert rt.store.load_readers is None
     assert not child.pools
 
@@ -280,3 +282,61 @@ def test_a_known_event_is_read_without_its_other_matches(career, monkeypatch):
         assert whole == (text == odd) and json.loads(part)["accepted"][-1]["match_id"] == "b"
         assert len(json.loads(part)["accepted"]) == (2 if whole else 1)
         assert history_lookup._validated_event(rt, digest, {"b", "missing"}) == (text, True)
+
+
+def test_what_was_left_out_of_a_known_event_is_not_forgotten(career, monkeypatch):
+    rt, _, _ = career
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "0")
+    monkeypatch.setattr(history_lookup, "_hinted_event_model", lambda _: None)  # a stand-in slot
+    names = [_name("SHARED", 0), _name("SHARED", FINAL)]
+    slot = json.dumps({
+        "accepted": [{"audit_reason": "", "match_id": name} for name in names],
+        "authorities": [], "records": [[name, "branch"] for name in names],
+    }, separators=(",", ":"))
+    digest = rt.store.put_blob(slot)
+    rt.closed["cp.events"].append(rt.store, [digest], ["match:" + names[1]], start=rt.closed["cp.events"].base)
+
+    def model(doc):  # like the real one: only what the text still holds
+        def decode(text):
+            event = select_model(doc).model_validate_json(text)
+            left = {row["match_id"] for row in json.loads(text)["accepted"]}
+            event.accepted = tuple(match for match in event.accepted if match.match_id in left)
+            return event
+        return SimpleNamespace(model_validate_json=decode)
+
+    for _ in range(2):  # the second time without the other match
+        (match,) = history_lookup.grouped_matches(rt, names[1:], model, named_only=True)
+        assert match.match_id == names[1]
+        assert rt.store.archive_facts.wanted_in_event(rt, model, digest, set(names)) == set(names)
+
+
+def test_a_repeated_event_never_gives_its_answer_to_another(career, monkeypatch):
+    rt, _, _ = career
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "0")
+    texts = [json.dumps({"schema_version": "fixture", "records": [[name, "branch"]]}) for name in "abc"]
+    first, second, third = map(rt.store.put_blob, texts)
+    seq = rt.closed["cp.events"]
+    seq.append(rt.store, [first, first, second, third], ["match:a", "x", "match:b", "match:c"], start=seq.base)
+    (match,) = history_lookup.grouped_matches(rt, ("c",), select_model, named_only=True)
+    facts = rt.store.archive_facts
+    assert match.match_id == "c"
+    assert [facts.wanted_in_event(rt, select_model, d, set("abc")) for d in (first, second, third)] == [{"a"}, {"b"}, {"c"}]
+
+
+def test_a_child_gives_no_answer_about_another_file(career, monkeypatch):
+    rt, digests, _ = career
+    store = SimpleNamespace(read_trace=None, assert_same_file=lambda: None)
+
+    def validated(source, store, digest):
+        store.read_trace[digest] = b"packed"
+        return ("m",)
+
+    monkeypatch.setattr(archive_workers, "validated_match_ids", validated)
+    monkeypatch.setattr(load_readers, "_store", store)
+    assert load_readers._validated("d") == (("m",), b"packed")
+
+    def replaced():
+        raise G2IntegrityError("The career file was replaced")
+
+    store.assert_same_file = replaced
+    assert load_readers._validated("d") is None

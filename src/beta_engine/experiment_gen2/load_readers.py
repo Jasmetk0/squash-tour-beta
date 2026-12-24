@@ -174,7 +174,7 @@ class _LoadReaders:
         while self.order:
             digest = self.order.pop()
             future = self.futures.get(digest)
-            if future is not None and future.cancel():
+            if future is not None and not future.cancelled() and future.cancel():
                 del self.futures[digest]
                 try:
                     self.own[digest] = validate(digest)
@@ -207,9 +207,11 @@ class _LoadReaders:
 def _started(rt, editions):
     facts = archive_facts(rt)
     if (os.environ.get("SQUASH_GEN2_ARCHIVE_READERS") != "load" or facts is None or facts.verify
-            or type(rt.store) is not L5Store or rt.store.load_readers is not None or rt.pending):
+            or type(rt.store) is not L5Store or rt.store.load_readers is not None or rt.pending
+            # That switch finds the matches without validating the other events.
+            or os.environ.get("SQUASH_GEN2_FINALS_DIRECT_EVENTS") == "1"):
         return None
-    waiting, hinted = _suggested(rt, facts, editions)
+    waiting, hinted = _suggested(rt, facts, editions())
     if len(waiting) < archive_workers.MIN_EVENTS:
         return None
     from beta_engine.experiment_gen2 import match_workers
@@ -226,7 +228,7 @@ def _started(rt, editions):
 
 @contextmanager
 def load_readers(rt, editions):
-    """Validate the archived slots of these Editions ahead while the block verifies them."""
+    """Validate the archived slots of the Editions ``editions()`` ahead while the block verifies them."""
     readers = None
     try:
         readers = _started(rt, editions)

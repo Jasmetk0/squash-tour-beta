@@ -221,6 +221,8 @@ class _Sink:
     def flush(self):
         for digest, text in self.pending.items():
             self.store.put_blob(text, digest)
+        if self.store.dense is not None:
+            self.store.dense.replace(self.store.db)
         self.pending = {}
 
 

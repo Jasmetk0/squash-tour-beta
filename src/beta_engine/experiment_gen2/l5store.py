@@ -33,6 +33,7 @@ import sqlite3
 from pathlib import Path
 import zlib
 
+from beta_engine.experiment_gen2.dense_archive import dense_archive, week_body
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 
 FORMAT_L5 = "g2.ledger.l5.v1"
@@ -166,6 +167,7 @@ class Counters:
 
 class L5Store:
     archive_facts = None  # see archive_facts.py
+    dense = None  # see dense_archive.py, only an opened writable store has one
 
     def __init__(self, path, *, create=False, run_id="run", compression_level=6):
         # Internal opt-in experiment. Keep level 6 as the default and always
@@ -197,6 +199,7 @@ class L5Store:
             raise
         stat = os.stat(self.path)
         self.file_identity = (stat.st_dev, stat.st_ino)
+        self.dense = dense_archive()
 
     def _require_format(self):
         row = self.db.execute("SELECT value FROM l5_meta WHERE key='format'").fetchone()
@@ -245,15 +248,22 @@ class L5Store:
         return reader
 
     def close(self):
+        if self.dense is not None:
+            self.dense.close()
         self.db.close()
 
     # ------------------------------------------------------------ blobs
     def put_blob(self, text: str, digest: str | None = None) -> str:
         raw = text.encode()
         digest = digest or hashlib.sha256(raw).hexdigest()
-        body = zlib.compress(raw, self._compression_level)
+        body = week_body(raw) if self.dense is not None else None
+        packed = body is not None
+        if not packed:
+            body = zlib.compress(raw, self._compression_level)
         cur = self.db.execute("INSERT OR IGNORE INTO l5_blobs VALUES (?, ?)", (digest, body))
         if cur.rowcount:
+            if self.dense is not None and not packed:
+                self.dense.offer(digest, raw, len(body))
             self.counters.blobs_written += 1
             self.counters.bytes_written += len(body)
         return digest

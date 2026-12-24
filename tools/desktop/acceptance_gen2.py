@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -28,6 +29,15 @@ NAME = "Referenční sezona FAX"
 # The first enabled one is taken; Save follows whenever none of them is possible.
 ACTIONS = ("Zpracovat|Naplánovat|Vyhodnotit|Sestavit|Určit|Rozlosovat", "Potvrdit výsledek",
            "Odehrát slot", "Převést sezónu", "Posunout týden")
+# The proposed fast profile of docs/coordination/GEN2_JOINT_CANDIDATE_2026_12_24.md.
+# Every switch is off in the application unless its environment names it.
+FAST_PROFILE = {"SQUASH_GEN2_VERIFIED_HEADS": "process"} | dict.fromkeys((
+    "SQUASH_GEN2_COMPLETED_RESULT_REUSE", "SQUASH_GEN2_CPP_WEEK_COMPOSITION", "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE",
+    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE", "SQUASH_GEN2_SHARED_FIELD_SETS", "SQUASH_GEN2_TERMINAL_DIGEST_REUSE",
+    "SQUASH_GEN2_WEEK_TEXT_REUSE", "SQUASH_GEN2_COMPACT_HISTORY", "SQUASH_GEN2_NATIVE_MATCH_RNG",
+    "SQUASH_GEN2_STEP_GC_PAUSE", "SQUASH_GEN2_ARCHIVE_FACTS", "SQUASH_GEN2_MATCH_WORKERS",
+    "SQUASH_GEN2_THREADED_DEFLATE", "SQUASH_GEN2_CONTENT_GUARD", "SQUASH_GEN2_DRAW_PLAN_REUSE",
+    "SQUASH_GEN2_FINALS_AHEAD", "SQUASH_GEN2_HISTORY_ON_DEMAND", "SQUASH_GEN2_SAVED_READER"), "1")
 POSITION = r"^S\d+ · W\d+ · (Saved|Working Draft)$"
 
 
@@ -157,6 +167,8 @@ def main():
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--full-season", action="store_true")
+    parser.add_argument("--fast-profile", action="store_true",
+                        help="Play with the proposed switches, then open the career without any")
     args = parser.parse_args()
     if sys.platform != "win32":
         raise SystemExit("This acceptance must execute the actual Windows executable on Windows.")
@@ -168,7 +180,12 @@ def main():
     package, data = work / "Program český prostor", work / "Kariéry žebříček"
     shutil.copytree(args.package.resolve(), package)
     metadata = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
-    processes, report = [], {"source_commit": metadata["source_commit"], "profile": PROFILE}
+    processes, report = [], {"source_commit": metadata["source_commit"], "profile": PROFILE,
+                             "fast_profile": args.fast_profile}
+    if args.fast_profile:
+        native = [path.name for path in package.rglob("_g2_canonical*.pyd")]
+        assert native, "This package was built without the native module"
+        os.environ.update(FAST_PROFILE)
 
     def start(label, **options):
         process = launch(package, data, evidence, label, work, gen2=True, **options)
@@ -221,6 +238,17 @@ def main():
                 report["reopen_seconds"] = round(time.monotonic() - started, 1)
                 report["peak_memory_mib"]["reopen"] = peak_memory(process)
                 assert (career.position(), career.revision()) == (position, saved)
+                if args.fast_profile:
+                    # Without the switches the first page reads the whole history in helper processes.
+                    stop(process)
+                    for name in FAST_PROFILE:
+                        del os.environ[name]
+                    process = start("gen2-restart-default")
+                    started = time.monotonic()
+                    career = reopen(page)
+                    report["reopen_default_seconds"] = round(time.monotonic() - started, 1)
+                    report["peak_memory_mib"]["reopen_default"] = peak_memory(process)
+                    assert (career.position(), career.revision()) == (position, saved)
                 page.screenshot(path=str(evidence / "gen2-fax-career.png"))
                 page.goto(CATALOGUE)
                 page.get_by_role("link", name=re.compile("Zveřejněné přihlášky")).click()

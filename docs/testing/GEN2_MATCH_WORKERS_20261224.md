@@ -88,6 +88,14 @@ opačném pořadí (nejdřív tato větev). Všech 169 příkazů a konečný ot
 Špička paměti celého stromu procesů v tomto úseku je 2 973 místo 2 533 MiB
 (+17 %), vzorkovaná jednou za sekundu. Limit 8 GiB má velkou rezervu.
 
+### Úplný Replay a kontrolní běh
+
+- Úplný Replay S0 a S1 odehraných s novými přepínači, sám bez jediného přepínače
+  a bez audit anchoru: všech 634 revizí v pořádku, 1 447 s, špička stromu procesů
+  5 890 MiB.
+- S3 týdny 1 až 9 se všemi třemi režimy `verify`: každý zápas, důkaz i plán se
+  počítal i původní cestou. Žádný rozdíl, 92 příkazů shodných.
+
 ### Jednotlivé části
 
 Týdny S1 W30 až W36, 82 příkazů, vždy stejné identity. Jednotlivé běhy, část

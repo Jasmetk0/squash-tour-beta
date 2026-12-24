@@ -10,9 +10,13 @@ a posledních komentářích jejího PR. Kde se liší od tohoto dokumentu, plat
   `379301063`). Bod návratu je `fa4cd02d`. Úplný obsah, rizika a architektura:
   `docs/coordination/GEN2_JOINT_CANDIDATE_2026_12_24.md`.
 - Všechny experimentální přepínače jsou ve výchozím stavu vypnuté.
+- **Oprava dokumentu #2412:** navržený profil v něm neobsahoval `SQUASH_GEN2_CPP_CANONICAL=on`. Měřicí nástroje
+  ho zapínaly i ve sloupci „vypnuto“, Admin ani aplikace pro Windows ne. Skutečný výchozí stav Adminu je proto
+  pomalejší než uvedených 1 157 s. Do profilu tento přepínač doplňuje #2414.
 - FAX sezonu v Adminu hrát jen s navrženým profilem. Bez něj může paměť překročit 8 GiB.
 - #2405 až #2411 jsou zavřené, protože jsou celé v `buuk`. Každý má v posledním komentáři zbývající nedostatky.
-- #2402, #2403 a #2404 jsou v `buuk` také celé, ale zůstaly otevřené. Radim o jejich zavření zatím nerozhodl.
+- V `buuk` jsou celé i #2360, #2391 až #2395 a #2402 až #2404, zůstaly ale otevřené. Radim o jejich zavření zatím nerozhodl.
+- V `buuk` není #2375 (starší paralelní zápasy, nahradil ho #2408) ani jeden commit z #2388 (referenční základ pro měření).
 
 ## 2. Rozpracované práce, všechny Draft a HOLD
 
@@ -23,7 +27,11 @@ a posledních komentářích jejího PR. Kde se liší od tohoto dokumentu, plat
 | #2417 | `claude/project-thread-3w3uki-sim2` | S1 o 4,9 % rychlejší, bez přepínače | rychlost na Windows a ARM, celá S3, kontrola CI |
 | #2418 | `claude/project-thread-tbpi1h-first-open` | první otevření po třech sezonách 153 → 46 s, Restore 59 → 42 s, vypnuto | regrese se zapnutým `load`, měření po 5 a 10 sezonách |
 
-Nativní C++ modul v aplikaci pro Windows řeší samostatné vlákno, PR zatím není.
+Nativní C++ modul v aplikaci pro Windows: větev `claude/project-thread-yzu1tj-windows-native` (`37e2ae744`), PR zatím není.
+Obsahuje i kontrolu modulu před použitím a bezpečný přechod na Python. Kdo se z ní a z #2414 začlení druhý, nahradí
+v `tools/desktop/compare_native_gen2.py` import `FAST_PROFILE` za `SQUASH_GEN2_PROFILE=fast`.
+Hodnotu `ARCHIVE_READERS=load` z #2418 profil z #2414 zatím odmítá, doplní ji také ten druhý. Podrobný postup je v popisu #2418.
+Přenosná kritéria a slepé uličky profilu: [komentář v #2414](https://github.com/Jasmetk0/squash-tour-beta/pull/2414#issuecomment-8046731255).
 Žádný z těchto PR nesmí do `buuk` bez Radimova výslovného souhlasu ke konkrétnímu PR.
 
 Jiní autoři: #2415 a #2396 až #2401 (šablony ATP a zdroje). Do nich nezasahovat.
@@ -60,7 +68,7 @@ Jiní autoři: #2415 a #2396 až #2401 (šablony ATP a zdroje). Do nich nezasaho
 
 1. Začlenit #2414, #2416, #2417 a #2418, každý zvlášť, až budou ověřené.
 2. Kdy udělat profil výchozím nastavením.
-3. Zavřít #2402, #2403 a #2404.
+3. Zavřít otevřené PR, které jsou celé v `buuk`: #2360, #2391 až #2395, #2402 až #2404. #2164, #2368 a #2056 nezavírat.
 4. Přihlášky v2 jako výchozí formát nových kariér.
 5. Označit nálezy SonarCloudu jako zkontrolované. Může jen Radim.
 
@@ -74,4 +82,113 @@ Starší body s možnostmi a důsledky: `docs/coordination/GEN2_NIGHT_SUMMARY_20
    Dvě větve, které projdou samostatně, spolu projít nemusí.
 4. Potom rozhodnout o výchozím profilu a začít kontrakt sportovní náhody.
 
-Technické poznámky, pasti a slepé uličky doplním v další verzi.
+## 7. Můj názor
+
+- Největší cena dlouhé kariéry je opakované ověřování minulosti. #2418 ho zkracuje, ale nezbavuje: otevření dál roste
+  s každou sezonou. Bez změny formátu nebo modelu důvěry úplně nezmizí.
+- Simulace už nemá jedno velké hrdlo. Asi polovina času procesoru je výpočet zápasu v Pythonu. Další velký krok je zápas
+  v C++ nebo nový formát historie, obojí je Radimovo rozhodnutí. Dal bych přednost formátu historie: každý slot dnes opakuje
+  seznam 1 040 hráčů a sloty tvoří 69 % databáze.
+- Přes dvacet přepínačů je trvalá cena. Po rozhodnutí o profilu bych nevybrané cesty odstranil.
+- Kontrakt sportovní náhody bych zavedl dřív, než vzniknou kariéry, které si lidé budou chtít nechat. Dnes závisí sport
+  nové kariéry i na jejím názvu.
+- Nejslabší místo důkazů: skoro všechna měření FAX stojí na jednom seedu `2030001`.
+
+## 8. Technické poznámky a pasti
+
+### Měření a identita
+
+- Porovnávat jen kariéry se stejným názvem (`run_id`), formátem přihlášek a týdenním RNG. `checkpoint.v1` závisí i na přesné
+  verzi Pythonu, `logical-week.v2` ne. ID uložených revizí jsou náhodná a vstupují do kořenů: pro bajtové srovnání dvou stromů
+  nahradit `uuid4` v `api/gen2_admin.py` počítadlem v obou bězích.
+- „S0 a celá S1“ znamená 61 přípravných týdnů a jednu turnajovou sezonu, ne dvě sezony. 5 258 zápasů obsahuje 15 zápasů Finals,
+  starší dokumenty uvádějí 5 243 bez nich.
+- Před měřením přečíst databázi do cache. Srovnávat jen čísla ze stejného stroje a stejné doby, kolísání bývá až dvojnásobné.
+- `ru_maxrss` dětí zahrnuje paměť rodiče před `exec`, proto měřit `VmHWM`. Databáze pro benchmark potřebuje vedle sebe `.meta.json`.
+- Krátký úsek pár týdnů skryl cenu husté komprese. Rozhodovat až podle celých sezon.
+- Artefakty GitHubu nemusí být dostupné. Souhrny proto nástroje tisknou do logu úlohy.
+
+### Testy a CI
+
+- Testy Gen II spouštět s `PYTHONPATH=src:.`. Po změně stromu přestavět modul: `python -I tools/build_gen2_canonical.py --replace`.
+- Test o jednom přepínači si ho musí nastavit sám a projít ve všech pěti režimech. `TERMINAL_DIGEST_REUSE=verify` potřebuje kompilovaný zápis.
+- `runtime_l2` čte `G2_INCR` při importu. Kariéru v testu zakládat ve vlastním procesu, jinak padá s „needs G2_INCR=1“.
+- Test s `pr_critical` nesmí být přeskočený a modul se nesmí přeskočit při importu. Test nesmí zapisovat do repozitáře.
+- Souběžné testy berou porty z `tests/support/ports.py`.
+- `test_fax_native_seven` trvá přes 2,5 hodiny a potřebuje až 15 z 16 GB. `following` a `opening` potřebují asi 10 GB. Nespouštět dva najednou.
+- Každý push zruší běžící CI. Posun základní větve během běhu shodí Fast CI Final. Ten také čeká na dlouhé čtečky:
+  když skončí dřív než ony, stačí ho po nich jednou zopakovat. Potřebuje PR ve stavu Ready.
+- Úplná regrese `gen2-integration-regression.yml` se dá spustit přes `workflow_dispatch` na libovolné větvi.
+  Po pushi běží sama jen na větvi `-joint` a celá sada jen s textem `[full regression]` ve zprávě commitu.
+- Fast CI odmítá nezařazené cesty, například nový JSON pod `docs`. Rozhodnout, jestli jde tento dokument do `buuk`, a skripty z části 10 tam nedávat.
+- `buuk` nemá povinné kontroly, takže GitHub dovolí začlenit i červený PR.
+
+### Engine
+
+- Chyba po COMMIT zablokuje runtime do nového otevření (`_adopting` v `runtime_l2.py`). Bez toho mohl další Save vytvořit nepřehratelnou historii.
+- Uložené texty nikdy nepřebalovat uvnitř transakce Save. Plný disk pak shodí platný Save.
+- `NaN`, `inf` a `None` zapisuje pydantic `to_json` uvnitř modelů stejně jako `null`. Strážní otisky je proto nerozliší.
+- Slot vyjmenovává ID všech zápasů losu, proto hledat pole `"match_id":"…"`, ne samotné ID. Konec `authorities` nehledat textem, pole parsovat.
+- Dávkové čtení dokladů kontroluje HEAD větve. Pro starší revizi použít `history_lookup.ancestor_receipts`.
+- `verified_heads.check` volat jen když neplatí `rt.display_only`. Důkaz musí pokrýt vše, co ověření čte, i po Save.
+- Přepínač `MATCH_WORKERS` přijímá jen `1` a `verify`, hodnota `2` znamená bez profilu tiše vypnuto.
+- `HISTORY_ON_DEMAND` mění tvar přehledu, proto není v režimech regrese. Některé starší testy s ním podle návrhu neprojdou.
+- Kariéra se otevírá až prvním požadavkem. Běžící server tedy neznamená otevřenou kariéru. Dlouhá čtení server blokují.
+- Zbytek otevřené úlohy: Gen II runtime odmítá `withdraw-group`, tedy odstoupení hráče ze skupiny.
+- `STALL_SECONDS` je 120 s. Po prvním zaseknutí pomocníka už engine do restartu žádného nespustí.
+
+### Windows
+
+- `long` v C má 32 bitů. Spuštěný potomek znovu importuje hlavní skript, proto je nutný `if __name__ == "__main__"`.
+- Pomocný proces se nespustí, dokud rodič čte standardní vstup z roury. Řeší to spouštěč (`f34d7b1b`).
+- V zabalené aplikaci je OpenSSL v `_internal`, ne v `DLLs`.
+- Občasný pád testu prohlížeče s `ERR_NO_BUFFER_SPACE` je chyba Chromia. Opravuje ho Playwright 1.65.0. Druhý `--disable-features` nepřidávat.
+- Kontrola skutečného balíku: `python -m tools.desktop.acceptance_gen2`. Celá sezona: `windows-preview.yml` ručně
+  se vstupy `gen2_full_season` a `gen2_fast_profile`.
+
+### Vypnuté přepínače mimo profil a proč
+
+| Přepínač | Důvod |
+|---|---|
+| `VERIFIED_HEADS=stored` | věří souboru vedle kariéry, mění model důvěry |
+| `SEALED_MATCHES` | stránka turnaje ověří jen otisk, ne každou výměnu |
+| `FINALS_DIRECT_EVENTS` | část historie se plně validuje až při načtení |
+| `DENSE_ARCHIVE` | databáze menší o 38 %, ale simulace o 3 až 8 % a Restore o 50 až 60 % pomalejší. #2416 vychází lépe |
+| `COLUMN_BODIES` (#2416) | mění uložený obal, starší engine kariéru neotevře a zpětný převod není |
+| `ARCHIVE_READERS=1`, `INSPECTION_FINE_PARTS`, `REPLAY_READ_REUSE` | nahrazené nebo bez jasného přínosu, `REPLAY_READ_REUSE` navíc oslabuje nezávislost auditu |
+
+## 9. Slepé uličky, které nezkoušet znovu
+
+- Paralelní zápasy z #2375: správné, ale bez prokazatelného zisku. Nahradil je #2408.
+- Komprese slotů v dalším vlákně před Save a příprava dalšího slotu hned po Save: kolem 1 %.
+- xz přímo při Save slotů a vlastní hledání shod v C++ před kompresí: pomalý Save, malý přínos.
+- Dávkové čtení všech rozhodnutí o přihláškách: nepomohlo, pomohly stránky.
+- Více procesů na první historii turnajů: růst neodstraní, tři čtvrtiny času je validace každé výměny. Pomohlo načítání na vyžádání.
+- Přeskočit validaci nesouvisejících archivních slotů bez přepínače: zamítnuto, oslabuje kontrolu.
+- Sdílení názvů polí u modelů výměn, které nenastavují všechna pole: není bezpečné.
+- Vyhledávat další velkou úsporu databáze v kompresi: po #2416 zbývají skoro náhodné číslice. Další krok je jen nový formát.
+
+Rozpracovaný nápad bez implementace: v paměti držet zápasy otevřeného okna jako stručný text a dekódovat je na vyžádání.
+V S3 tvoří 2,0 z 2,35 GB živých dat.
+
+## 10. Co není v `buuk` a kde to vzít
+
+| Co | Kde |
+|---|---|
+| Nástroj a plán dlouhých testů | větev `claude/project-thread-4d5cx1-long-runs`. Spouští je push souboru `.github/gen2-long-careers.json`, bez Radimova pokynu nespouštět |
+| Párové měření #2416 | větev `claude/project-thread-4d5cx1-columns-bench` |
+| Měření #2418 po 5 a 10 sezonách | větev `claude/project-thread-tbpi1h-first-open-measure` |
+| Skript, který odehraje FAX sezonu jen klikáním ve webu, a jeho souhrn | `docs/coordination/handover_2026_12_25/` na této větvi |
+
+Jen v soukromé složce projektu, mimo GitHub, zůstávají databáze syntetických kariér FAX a surové záznamy měření.
+Databáze se do veřejného repozitáře nedávají. **Znovu vytvořit jdou takto:**
+
+- Kariéra po 1, 2 nebo 3 sezonách: `tools/bench_fax_v03_full_season.py`, `run_benchmark(players=1040, seed=2030001,
+  planned_seasons=…, target_ordinal=…, db_path=…)`. Sezona má 61 pozic: konec S0 je 61, konec první turnajové sezony 122, druhé 183.
+- Delší kariéra po sezonách s možností pokračovat: `tools/measure_gen2_long_career.py play`, kontrola `check`.
+- Hra, Cold Reopen, Audit a Restore jedné kariéry v párech: `tools/measure_gen2_integration.py`.
+- Násilné ukončení a pokračování: `tools/check_gen2_kill_resume.py`.
+- Úplný Replay: `tools/measure_gen2_replay_memory.py` nebo příkaz `audit`.
+
+Souhrnná čísla všech těchto měření jsou v dokumentech `docs/testing/GEN2_*_202612*.md` v `buuk`. Surové záznamy
+k dalšímu postupu potřeba nejsou.

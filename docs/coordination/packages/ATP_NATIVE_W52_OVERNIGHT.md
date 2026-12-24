@@ -600,3 +600,26 @@ exact earlier implementation across the existing 54-binding fixture.
   publication or historical applications. Reuse those owners when
   agreeing a native bootstrap for early first-season editions. No
   fallback to a later ranking is demonstrated or approved.
+
+## 03:02 CET · separate ranked Finals review is wired
+
+[80246eb2](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51487375194/job/159114456310)
+passed all 26 Python tests, including 11 ranked Finals tests. The
+existing JavaScript planner at 147432ed accepted both distinct
+synthetic review scopes. A first-year eligible feeder version change
+with identical point values invalidated its dependent Finals reference
+and exception and left the other year current. The Python contracts
+also cover Race-only feeders and a tournament after cutoff. Changes to
+Race Best N, format and awards conflict with reusing one version.
+Canonical ordinary review metadata matched the exact prior implementation
+at fdb64eba across all 54 existing synthetic bindings. No approval or
+publication is implied.
+
+The next acceptance probe uses two ranked Finals from one compiled
+package. It plays 33 ordinary and 30 Finals matches. The first Finale
+uses best-of-three group matches and the second uses best-of-five. The
+second year's two eligible played feeders exercise Race Best 1
+independently of Official Best 15, with the original first-year
+Finals frozen and its awards expiring on schedule. The probe
+checks exact cold match evidence, root Replay, and a fork restored to
+the second Finals Draw. These are authored synthetic rules.

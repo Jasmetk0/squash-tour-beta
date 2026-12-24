@@ -5,19 +5,20 @@ import sys
 from time import perf_counter
 
 
-def _play_slots(runtime, step):
+def _play_slots(runtime, step, expected_counts):
     from beta_engine.application.calendar_global_slot_service import slot_inspection
 
     counts, matches = [], []
+    result = {}
     while slot := slot_inspection(runtime.state, runtime.cp):
         if not slot.get("remaining"):
             break
         result = step("next-slot", f"w{runtime.state.week.ordinal+1}-slot-{slot['number']}")
         counts.append(len(result["match_ids"]))
         matches.extend(result["match_ids"])
-    assert counts == [4, 2, 2, 2, 1]
-    assert len(set(matches)) == 11
-    return matches
+    assert counts == expected_counts
+    assert len(set(matches)) == sum(expected_counts)
+    return matches, result
 
 
 def _advance(runtime, start, end):
@@ -26,8 +27,12 @@ def _advance(runtime, start, end):
 
     timers, matches = {}, []
     specs = runtime.native_qmain.editions
-    closing_weeks = {item.week.ordinal + 1: item.edition_id for item in specs}
-    assert len(closing_weeks) == len(specs)  # This fixture has at most one edition in each week.
+    finals = runtime.native_qmain.all_finals
+    assert all(f.cutoff_week == f.week for f in finals)  # This fixture plays Finals in their admission week.
+    closing_weeks = {item.week.ordinal + 1: item.edition_id for item in (*specs, *finals)}
+    assert len(closing_weeks) == len(specs) + len(finals)  # A single edition per week in these fixtures.
+    finals_ids = {item.edition_id for item in finals}
+    finals_evidence, ordinary_bindings = {}, {}
     play_seasons = {item.edition_id: item.week.season_index for item in specs}
     drawn, prior_season_refs = set(), {}
     started = perf_counter()
@@ -51,11 +56,32 @@ def _advance(runtime, start, end):
                     assert recorded.setdefault(week, fingerprint) == fingerprint
             if due["stage"] == "draw":
                 assert result["entry"]["outcome"] == "drawn"
-                drawn.add(due["edition_id"])
+                eid = due["edition_id"]
+                drawn.add(eid)
+                if finals:
+                    row, = [r for r in runtime.state.editions if r.edition.edition_id == eid]
+                    ordinary_bindings[eid] = row.canonical_binding.model_dump(mode="json")
+            elif due["stage"] == "finals-admission":
+                entry = result["entry"]
+                admission = entry["admission"]
+                eid = admission["configuration"]["finals_event_id"]
+                finals_evidence[eid] = {"admission": admission, "admission_fingerprint": entry["admission_fingerprint"]}
+            elif due["stage"] == "finals-draw":
+                eid = closing_weeks[week]
+                proof = finals_evidence[eid]
+                assert proof["admission_fingerprint"] == result["entry"]["admission_fingerprint"]
+                proof["drawn_head"] = runtime.head_id
         if eid := closing_weeks.get(week):
-            matches.extend(_play_slots(runtime, step))
+            is_finals = eid in finals_ids
+            expected = [4, 4, 4, 2, 1] if is_finals else [4, 2, 2, 2, 1]
+            ids, terminal = _play_slots(runtime, step, expected)
+            matches.extend(ids)
+            if is_finals:
+                proof = finals_evidence[eid]
+                proof["match_ids"] = ids
+                proof["awards"] = terminal["completed_editions"][eid]["prepared_awards"]
             confirmed = step("confirm-result", f"confirm-{eid}", edition_id=eid)
-            assert len(confirmed["results"]) == 12
+            assert len(confirmed["results"]) == (8 if is_finals else 12)
             print(f"W52 ordinary concluded W{week} cumulative_segment_matches={len(matches)} "
                   f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
         action = "season-transition" if runtime.state.week.week == runtime.clock.weeks_per_year else "transition"
@@ -67,7 +93,10 @@ def _advance(runtime, start, end):
     assert runtime.state.week.ordinal + 1 == end
     assert len(set(matches)) == len(matches)
     assert drawn == {item.edition_id for item in specs if start <= item.draw_week.ordinal + 1 < end}
-    return {**runtime.tour_view(), "matches": matches, "prior_season_refs": prior_season_refs}
+    return {
+        **runtime.tour_view(), "matches": matches, "prior_season_refs": prior_season_refs,
+        "finals": finals_evidence, "ordinary_bindings": ordinary_bindings,
+    }
 
 
 def main(path, run, pointer, start, end, expected_head):

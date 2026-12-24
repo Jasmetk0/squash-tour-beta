@@ -12,6 +12,8 @@ on:
       - 'src/beta_engine/experiment_gen2/canonical_fields.hpp'
       - 'src/beta_engine/experiment_gen2/canonical_models.hpp'
       - 'src/beta_engine/experiment_gen2/compact_history.py'
+      - 'src/beta_engine/experiment_gen2/dense_archive.py'
+      - 'src/beta_engine/experiment_gen2/l5store.py'
       - 'src/beta_engine/experiment_gen2/compact_values.hpp'
       - 'src/beta_engine/experiment_gen2/shared_field_sets.py'
       - 'src/beta_engine/experiment_gen2/model_encoding.py'
@@ -32,6 +34,7 @@ on:
       - 'src/beta_engine/experiment_gen2/native_entry_portfolio.py'
       - 'tests/api/test_gen2_entry_result_v2.py'
       - 'tests/domain/test_entry_portfolio_result_v2.py'
+      - 'tests/experiment_gen2/test_dense_archive.py'
       - 'tests/experiment_gen2/test_gen2_compact_history.py'
       - 'tests/experiment_gen2/test_gen2_compact_history_runtime.py'
       - 'tests/experiment_gen2/test_gen2_hybrid_handoff.py'
@@ -109,7 +112,7 @@ jobs:
       - name: Budget the fine Admin history readers with real process memory
         run: python -m pytest -sv -o addopts= tests/api/test_gen2_inspection_workers.py -k "fine or earliest_part"
       - name: Verify writer changes across draft, Save, audit and damaged data
-        run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py
+        run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py tests/experiment_gen2/test_dense_archive.py
       - name: Compact history with the built extension, never skipped
         shell: bash
         run: |

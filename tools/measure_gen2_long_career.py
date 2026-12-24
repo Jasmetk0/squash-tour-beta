@@ -157,19 +157,19 @@ class Season:
     """Costs of the running season, kept on disk so that a stopped measurement can go on."""
 
     kept = ("wall_s", "cpu_s", "phases", "commands", "tree_peak", "helpers", "helpers_cpu_s", "wal_peak",
-            "before_finals", "processes", "rankings")
+            "before_finals", "processes", "rankings", "not_drawn")
 
     def __init__(self, db, path):
         self.path, self.complete = path, True
         self.wal, self.start, self.phases, self.commands = db.with_name(db.name + "-wal"), None, {}, 0
         self.tree_peak = self.wal_peak = self.helpers = 0
-        self.helpers_cpu_s, self.seen, self.rankings = 0.0, {}, {}
+        self.helpers_cpu_s, self.seen, self.rankings, self.not_drawn = 0.0, {}, {}, 0
         self.before_finals, self.wall_s, self.cpu_s, self.processes = None, 0.0, 0.0, 1
 
     def begin(self, complete=True):
         self.start, self.complete = (time.perf_counter(), time.process_time()), complete
         self.phases, self.commands, self.tree_peak, self.wal_peak, self.helpers = {}, 0, 0, 0, 0
-        self.helpers_cpu_s, self.rankings = 0.0, {}
+        self.helpers_cpu_s, self.rankings, self.not_drawn = 0.0, {}, 0
         self.wall_s, self.cpu_s, self.processes = 0.0, 0.0, 1
 
     def resume(self, head):
@@ -250,6 +250,7 @@ def play_child(db, output, target, planned, options):
                            *((key, timers.get(key, 0.0) - start) for key, start in before.items())):
             row[key] = max(row.get(key, 0.0), wall) if spent is None else row.get(key, 0.0) + spent
         season.commands += 1
+        season.not_drawn += (result.get("entry") or {}).get("outcome") == "insufficient_applications"
         if stage == "finals-admission":
             season.before_finals = source
         if action in ("transition", "season-transition"):
@@ -282,7 +283,7 @@ def play_child(db, output, target, planned, options):
             "helpers_cpu_s": season.helpers_cpu_s, "wal_peak_bytes": season.wal_peak, "db_bytes": size,
             "tables": table_sizes(db), "free_disk_bytes": shutil.disk_usage(db.parent).free,
             "saved_counts": dict(zip(("editions_drawn", "editions_confirmed", "matches"), bench._saved_counts(rt))),
-            "rankings": season.rankings, "population": population(rt),
+            "not_drawn_for_few_entries": season.not_drawn, "rankings": season.rankings, "population": population(rt),
             "sha": os.environ["LONG_CAREER_SHA"], "pid": os.getpid(),
         })
         print("SEASON", index, "wall", round(wall, 1), "cpu", round(cpu, 1), "tree", season.tree_peak,
@@ -447,12 +448,13 @@ def compare(options):
         if not seasons:
             problems.append(f"{name}: no finished season")
         print(f"\n### {name}\n\n| Season | Wall s | CPU s | Helpers CPU s | Main RSS / tree peak MiB | WAL MiB | DB MiB "
-              "| Active | Professionals | Mean age | Top 100 age | Head |\n|" + "---:|" * 11 + "---|")
+              "| Matches so far | Not drawn | Active | Professionals | Mean age | Top 100 age | Head |\n|" + "---:|" * 13 + "---|")
         for index, row in seasons.items():
             people = row["population"]
             print(f"| {index} | {row['wall_s']:.0f} | {row['cpu_s']:.0f} | {row['helpers_cpu_s']:.0f} "
                   f"| {row['main_rss_mib']} / {row['tree_peak_mib']} | {row['wal_peak_bytes'] / 2**20:.1f} "
-                  f"| {row['db_bytes'] >> 20} | {people['active']} | {people['professionals']} | {people['mean_age']} "
+                  f"| {row['db_bytes'] >> 20} | {row['saved_counts']['matches']} | {row['not_drawn_for_few_entries']} "
+                  f"| {people['active']} | {people['professionals']} | {people['mean_age']} "
                   f"| {people['mean_age_top_100']} | `{row['head'][1][:8]}` |")
             for other, known in heads.setdefault(index, {}).items():
                 if known["head"] != row["head"] or known["rankings"] != row["rankings"]:

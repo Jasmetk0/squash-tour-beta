@@ -51,7 +51,8 @@ def test_a_complete_finals_tie_stops_the_career_on_its_saved_head(tmp_path, monk
 
 def season(index, head="a", ranking="r"):
     return {"season": index, "wall_s": 1, "cpu_s": 1, "helpers_cpu_s": 0, "main_rss_mib": 1, "tree_peak_mib": 1,
-            "wal_peak_bytes": 0, "db_bytes": 0, "head": ["rev-1", head * 64], "rankings": {"1": ranking},
+            "wal_peak_bytes": 0, "db_bytes": 0, "saved_counts": {"matches": 1}, "not_drawn_for_few_entries": 0,
+            "head": ["rev-1", head * 64], "rankings": {"1": ranking},
             "population": {"active": 1, "professionals": 1, "mean_age": 20, "mean_age_top_100": 25}}
 
 

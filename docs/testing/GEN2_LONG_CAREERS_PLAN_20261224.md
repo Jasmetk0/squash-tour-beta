@@ -47,7 +47,7 @@ pokračovat ze stejného souboru: po Radimově rozhodnutí by se kariéra odehr�
 - paměť hlavního procesu a celého stromu, SQLite, WAL, počty a velikost záznamů v tabulkách, volné místo,
 - HEAD root a otisk každého týdenního žebříčku (pořadí hráčů, body, započtené turnaje),
 - jen diagnosticky: aktivní, ukončení a profesionální hráči, noví profesionálové, rozložení věku, průměrný věk všech,
-  profesionálů a první stovky, počet hráčů s body. Engine tyto hodnoty nečte a nic se podle nich neladí.
+  profesionálů a první stovky, počet hráčů s body, turnaje bez losu pro málo přihlášek. Engine tyto hodnoty nečte a nic se podle nich neladí.
 
 ## Kdy je výsledek v pořádku
 
@@ -60,8 +60,34 @@ pokračovat ze stejného souboru: po Radimově rozhodnutí by se kariéra odehr�
 
 Kterýkoli rozdíl skončí červeně a vypíše se, co se liší.
 
+## Populace testovací kariéry stárne
+
+Do této kariéry nepřicházejí noví hráči. `native_creation.py` k ní nezakládá zdroj budoucích patnáctiletých
+a místní zkouška to potvrdila: po první sezóně eviduje stejných 1 040 hráčů, jen 1 022 aktivních.
+Hráči končí ve 46 letech. Z věků po první sezóně vychází tento počet aktivních (**výpočet, ne měření**):
+
+| Po sezóně | 1 | 5 | 10 | 15 | 20 | 25 |
+|---|---:|---:|---:|---:|---:|---:|
+| Aktivní hráči | 1 022 | 993 | 958 | 754 | 584 | 233 |
+
+Běhy tedy dobře ověří růst uložené historie, paměti a otevírání. Čas pozdních sezón ale nebude odpovídat kariéře
+s doplňovanou populací a některé turnaje možná nenaplní pole. Runtime Gen II příchod nových hráčů podporuje, pokud
+kariéra zdroj má; doplnit ho do zakládání kariér je samostatný úkol a rozhodnutí Radima, ne součást těchto testů.
+
 ## Co testy neprokážou
 
 - Otevření ani Restore po 25 sezónách, protože A na ně nemá čas.
 - Úplný Replay takto dlouhé kariéry, chování na Windows ani hraní s vypnutými přepínači.
-- Vhodnost vývoje populace. Čísla jsou podklad pro pozdější rozhodnutí.
+- Zátěž kariéry s novými hráči ani vhodnost vývoje populace. Čísla jsou podklad pro pozdější rozhodnutí.
+
+## Zkouška nanečisto
+
+24. prosince na commitu `379301063`, místní stroj, Python 3.12.3, stejná kariéra a profil:
+
+- `play` s limitem 20 minut skončil po první sezóně na uložené revizi 634 (`time_budget_reached`).
+- `check`: první otevření 65 s, Audit 12 s, Restore 19 s, otevření v novém procesu 11 s. Dvacet příkazů dohraných po
+  obnově dalo stejné týdenní žebříčky i populaci jako původní kariéra.
+- `tests/tools/test_measure_gen2_long_career.py`: nástroj se na skutečné úplné shodě zastaví na uloženém stavu a
+  `compare` hlásí každý rozdíl.
+
+HEAD root z Pythonu 3.12.3 se s během na 3.12.10 porovnat nedá, obsahuje verzi Pythonu.

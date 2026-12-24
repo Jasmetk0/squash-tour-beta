@@ -118,11 +118,17 @@ def test_native_player_projection_never_promotes_future_prospect_or_missing_iden
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("kept_reader", [False, True], ids=["proven-each-time", "proven-once"])
-def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(
-    tmp_path, managed_scan_probe, monkeypatch, kept_reader,
-):
-    monkeypatch.setenv(saved_reader.FLAG, str(int(kept_reader)))
+def test_managed_viewer_only_reads_saved_public_entries_from_its_own_lineage(tmp_path, managed_scan_probe):
+    _viewer_reads_only_its_own_lineage(tmp_path, managed_scan_probe)
+
+
+@pytest.mark.smoke
+def test_kept_reader_also_reads_only_its_own_lineage(tmp_path, managed_scan_probe, monkeypatch):
+    monkeypatch.setenv(saved_reader.FLAG, "1")
+    _viewer_reads_only_its_own_lineage(tmp_path, managed_scan_probe)
+
+
+def _viewer_reads_only_its_own_lineage(tmp_path, managed_scan_probe):
     root = tmp_path / "owned"
     with serve_managed(root) as (client, base, _):
         run = create(client, "Native Viewer proof", "synthetic-w52-entry-portfolio-v1", "create-viewer-proof")

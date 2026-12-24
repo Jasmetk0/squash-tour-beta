@@ -155,8 +155,7 @@ def test_fast_slot_hint_never_proves_schema_or_owner(owner, monkeypatch):
 
     monkeypatch.setattr(history, "GlobalSlot", Slot)
     valid = '{"accepted":[1],"branch_id":"b","run_id":"r","schema_version":"calendar_global_slot.v1"}'
-    monkeypatch.setattr(history, "_read", lambda runtime, digest: valid)
-    runtime = SimpleNamespace(run_id="r", branch_id="b")
+    runtime = SimpleNamespace(run_id="r", branch_id="b", sink=SimpleNamespace(pending={}, get_blob=lambda digest: valid))
     assert history._event(runtime, "key") == Slot.model_validate_json(valid)
     setattr(runtime, owner, "foreign")
     with pytest.raises(G2IntegrityError, match="different Run or Branch"):
@@ -195,7 +194,7 @@ def test_incomplete_worker_chain_forces_full_recheck_and_serial_rejection(monkey
     monkeypatch.setattr(history, "completed_tournaments", lambda *args, **kwargs: ())
     for private in (True, False):
         weeks = iter(([slot], []))
-        monkeypatch.setattr(history, "_week", lambda *args, weeks=weeks: next(weeks))
+        monkeypatch.setattr(history, "_week", lambda *args, weeks=weeks, **_: next(weeks))
         if private:
             assert history._scan_cross_week(projection, (), None, private_process=True) is False
         else:

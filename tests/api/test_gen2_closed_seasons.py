@@ -391,6 +391,8 @@ def test_live_evidence_is_projected_again_for_any_change_but_the_confirmation(mo
 
 @pytest.mark.pr_critical
 def test_segment_keys_select_and_never_replace_the_complete_check(monkeypatch):
+    # The names of this history stand for no stored Edition, which a sealed page would read first.
+    monkeypatch.delenv("SQUASH_GEN2_SEALED_MATCHES", raising=False)
     week, slot = '{"week":1}', '{"accepted":[],"scheduled":["%s"]}'
     texts = {"w1": week, "a": slot % "cup", "b": slot % "cup-b", "w2": '{"week":2}', "c": slot % "other"}
     segments = [(("w1", "a", "b"), ("cmd:1", "match:cup:main:R1-N1", "match:cup-b:R1-N1")),

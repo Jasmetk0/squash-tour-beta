@@ -177,8 +177,9 @@ def test_without_another_thread_the_store_goes_on_with_zlib(tmp_path, monkeypatc
     store.close()
 
 
-def test_a_real_save_stores_denser_and_restore_continues_from_it(tmp_path):
+def test_a_real_save_stores_denser_and_restore_continues_from_it(tmp_path, monkeypatch):
     """The place in the runtime that the tests above do not reach."""
+    monkeypatch.delenv(dense_archive.FLAG, raising=False)  # the shared source starts without dense records
     source, proofs = _migrate(tmp_path), []
     for mode in ("0", "1"):
         target = tmp_path / f"{mode}.sqlite"

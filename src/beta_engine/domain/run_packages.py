@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
-from beta_engine.domain.canonical_records import canonical_bytes, dumped_bytes
+from beta_engine.domain.canonical_records import canonical_bytes
 
 TECHNICAL_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
 SHA256_HEX_PATTERN = r"^[0-9a-f]{64}$"
@@ -249,7 +249,7 @@ class RunPackageState(BaseModel):
 
     @property
     def fingerprint(self) -> str:
-        return hashlib.sha256(dumped_bytes(self)).hexdigest()
+        return canonical_hash(self.model_dump(mode="json"))
 
 
 class CalendarDateReview(BaseModel):

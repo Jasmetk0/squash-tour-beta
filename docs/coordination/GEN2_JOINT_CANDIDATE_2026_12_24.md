@@ -179,7 +179,10 @@ Párové srovnání na jednom runneru, strom `a15006683`, běh 51571357067. Stej
 workload FAX, seed, RNG kontrakt i identita: 1 040 hráčů, 61 týdnů přípravy S0
 a celá S1 se 76 turnaji, 634 příkazů a 5 258 zápasů včetně 15 zápasů Finals. Identita,
 sport i kořen po Restore vyšly u všech tří shodně. Celá tabulka s fázemi, SQLite a WAL
-a měření v opačném pořadí jsou v samostatném dokumentu, na který odkazuje popis PR.
+je v `docs/testing/GEN2_JOINT_AGAINST_2388_20261224.md`. Na druhém, pomalejším stroji
+v pořadí #2388, profil, profil, #2388 klesl celý běh průměrně z 2 775 na 805 s a opakování
+se lišila do 1,5 %. Horší než #2388 je jen paměť při otevření a Restore, o 13 až 21 %
+(nejvýš 1 390 MiB).
 
 | Měření | #2388 | společná verze, vypnuto | společná verze, profil |
 |---|---:|---:|---:|

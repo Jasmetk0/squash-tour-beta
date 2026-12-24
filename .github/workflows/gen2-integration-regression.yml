@@ -6,6 +6,10 @@ on:
     paths: ['.github/workflows/gen2-integration-regression.yml']
 permissions:
   contents: read
+# Only the newest commit can be accepted, so an overtaken run frees its runners.
+concurrency:
+  group: gen2-integration-regression-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   # The complete backend and frontend suites, several pytest processes per runner,
   # with proof by test identity that every collected test ran once. It is long,

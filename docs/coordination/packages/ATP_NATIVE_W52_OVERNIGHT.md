@@ -1381,3 +1381,10 @@ and [FAX qualification geometry CI](https://github.com/Jasmetk0/squash-tour-beta
 These checks predate the added native compiler and do not give
 CodeScene coverage for this isolated branch. The current CodeScene
 verdict was not available via the GitHub status connector.
+
+
+[The prestart diagnostics suite at `4613fc28`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51531019485/job/159257123157) passed 53 tests in 39.68 s. Compiler preflight preserves the original refusal and exposes exact nominal positions before W1. The annual read-only report aggregates the positions alongside the existing blocker counts. Six parameterized checks exercise notice-only, prestart Main Entry, prestart publications and Draw, normal Entry, and supported Entry in a previous in-Run season. This is diagnostic information. It does not activate a prestart witness or any additional sporting behavior.
+
+## Two large-field W52 seasons · 24 December
+
+The next scoped verification selects the existing full campaign and its separate original-root Replay test. The complete fixture requires 965 matches through S2W1 and 1,986 through S3W1 in one generated career. The second season includes one 192-player Qualification and a distinct version of the Main champion award. The test verifies cold results, Official ranking and expiry, the exact prior-season Entry reference after rollover, and Replay of the same final Saved head. The existing per-segment, cold-start and Replay timeouts stay in place. The outer isolated job allows 50 minutes for both seasons and the audit. No career outputs are uploaded.

@@ -644,3 +644,29 @@ Use opaque sequential revision IDs accepted by the same route.
 Repeat the isolated case and the established ordinary Best 15 proof
 because they share the driver. This respects the existing production
 validation and does not change standard Save or Restore.
+
+## 03:12 CET · separate Finals Races, Restore and supported Save IDs
+
+[f1137127](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51488540518)
+passed both jobs. The [repeated Finals case](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51488540518/job/159118296416)
+played 33 ordinary, 24 group and six playoff matches in 140.14 s.
+The second Race used the better result of its two eligible feeders
+for players with both awards. Official points still followed Best 15.
+Both years' exact participant lists and best-of-three / best-of-five
+group match contexts survived cold inspection. The first Finals
+points had expired by the second year's post-Finals check. Restore
+on the fork reproduced the exact first group slot's match IDs, and
+both the source and reverted fork passed independent root Replay.
+The [ordinary regression job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51488540518/job/159118297375)
+passed the 158 domain tests in 1.10 s and the earlier 187-match,
+17-edition Best 15 acceptance again in 272.94 s. Twelve players crossed
+the cutoff. These times describe the test runs and their respective
+fixture drivers.
+
+The next narrow probe tries a parentless synthetic horizon of 27
+seasons and 54 scheduled editions, with an explicit later award
+revision. It plays only the first edition. Authenticated checks
+must retain all 54 selections, protect the future editions from early
+Entry and Draw, and complete Save, cold restart and Replay for the
+first tournament. This is native schedule capacity evidence, with
+no assertion of 27 played years or a historical ATP package.

@@ -208,11 +208,14 @@ def test_saved_package_is_checked_against_an_independent_selection(tamper):
         verify_saved_template_selection(request, saved)
 
 
-def _inspect(career, pointer, request, view, *bindings, group_formats=()):
-    matches = [m for item in request.editions
-               for m in view["edition_evidence"][item.source.edition_id]["matches"]]
+def _inspect(career, pointer, request, view, *bindings, group_formats=(), edition_ids=None):
+    if edition_ids is None:
+        edition_ids = tuple(item.source.edition_id for item in request.editions)
+    assert set(edition_ids) <= {item.source.edition_id for item in request.editions}
+    matches = [m for eid in edition_ids for m in view["edition_evidence"][eid]["matches"]]
     assert len({m["match_id"] for m in matches}) == len(matches)
-    assert len(bindings) == len(request.editions)
+    assert len(bindings) == len(edition_ids)
+    assert {raw["draw_input"]["event_id"] for raw in bindings} == set(edition_ids)
     expected = {m["match_id"]: (m["rally_count"], m["winner_player_id"], 5) for m in matches}
     for mid, best_of in group_formats:
         assert mid not in expected

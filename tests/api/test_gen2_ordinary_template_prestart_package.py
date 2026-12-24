@@ -16,7 +16,7 @@ from beta_engine.domain.tournaments.prestart_template_package import (
 )
 from tests.api.test_gen2_ordinary_template_prestart import _ref
 from tests.api.test_prestart_eligibility import DecisionWindow, action, prepare, pro_record, save_packages
-from tests.api.test_prestart_entry import dump
+from tests.api.test_prestart_entry import apply_history, dump
 from tests.api.test_run_edition_entry_timing_api import EVENT, PACKAGE
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 from tests.domain.test_ordinary_edition_template import timing_template
@@ -94,6 +94,7 @@ def test_history_calendar_import_and_restart(tmp_path):
         assert document == compile_prestart_participation(shuffled, state=state, lifecycle=life)
         _adopt(package, document)
         saved = save_packages(server)
+        package_route = package.removeprefix(server.base_url)
         route = entry.removeprefix(server.base_url) + "/participation/"
     with ApiServer(database_url=db) as fresh:
         before = dump(path)
@@ -117,6 +118,18 @@ def test_history_calendar_import_and_restart(tmp_path):
                 source, state=state.model_copy(update={"entities": altered}), lifecycle=life,
             )
         assert dump(path) == before
+        # A later import cannot retroactively turn a Q-only applicant into
+        # a Main applicant for this exact review scope.
+        q = source.actions[1]
+        shadow = source.actions[0].model_copy(update={
+            "record_id": "shadow", "player_id": q.player_id,
+            "generation_fingerprint": q.generation_fingerprint,
+        })
+        apply_history(fresh.base_url + package_route,
+                      [shadow.model_dump(mode="json")], "other-history")
+        save_packages(fresh)
+        with pytest.raises(ValueError, match="UNREVIEWED_APPLICATION"):
+            verify_saved_prestart_participation(source, state=_state(fresh), lifecycle=life)
 
 
 def test_history_compiler_rejects_bad_evidence_before_preview(tmp_path):

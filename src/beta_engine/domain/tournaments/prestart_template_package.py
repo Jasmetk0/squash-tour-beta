@@ -56,10 +56,8 @@ def _reviews(source, state, lifecycle):
     return reviews
 
 
-def _check_actions(source, state, lifecycle, *, saved):
-    reviews = _reviews(source, state, lifecycle)
+def _professionals(source, state, *, saved):
     pros = historical_professionals(state)
-    existing = participation_index(state)
     incoming = set()
     for record in source.professionals:
         pid = record.decision.player_id
@@ -69,6 +67,13 @@ def _check_actions(source, state, lifecycle, *, saved):
         pros[pid] = record
     if incoming - {row.player_id for row in source.actions}:
         raise ValueError("PRESTART_UNUSED_PROFESSIONAL")
+    return pros
+
+
+def _check_actions(source, state, lifecycle, *, saved):
+    reviews = _reviews(source, state, lifecycle)
+    pros = _professionals(source, state, saved=saved)
+    existing = participation_index(state)
     keys = set()
     for row in source.actions:
         key = row.event_id, row.player_id, row.action
@@ -76,16 +81,25 @@ def _check_actions(source, state, lifecycle, *, saved):
             raise ValueError("PRESTART_APPLICATION_CONFLICT")
         keys.add(key)
         reviews[row.event_id].verify(row, pros.get(row.player_id))
+    # A second package must not redirect a Q decision to a newly supplied Main.
+    if any(key[0] in reviews and key not in keys for key in existing):
+        raise ValueError("PRESTART_UNREVIEWED_APPLICATION")
 
 
-def _document(source):
+def _document(source, state):
+    # Reuse previously imported Turn Pro records without copying or silently
+    # switching the evidence on a later read.
+    imported = historical_professionals(state)
+    local = {record.decision.player_id for record in source.professionals}
+    external = {row.player_id for row in source.actions} - local
+    references = {pid: imported[pid].fingerprint for pid in sorted(external) if pid in imported}
     records = sorted((*source.professionals, *source.actions), key=lambda row: row.record_id)
     selections = sorted(source.selections, key=lambda row: row.edition.edition_id)
     return CanonicalPackageDocument(
         package_type="Calendar", package_id=source.package_id, source_version=source.revision,
         explicit_scope=("entry_history",),
         provenance={
-            "schema": source.schema_version,
+            "schema": source.schema_version, "existing_professionals": references,
             "selections": [row.model_dump(mode="json") for row in selections],
         },
         entities=tuple(PackageEntity(
@@ -101,13 +115,13 @@ def compile_prestart_participation(source, *, state, lifecycle):
     if any(v.package_id == source.package_id for v in state.package_versions):
         raise ValueError("PRESTART_HISTORY_ALREADY_BOUND")
     _check_actions(source, state, lifecycle, saved=False)
-    return _document(source)
+    return _document(source, state)
 
 
 def verify_saved_prestart_participation(source, *, state, lifecycle):
     """Rebuild from the independent selection, including its exact record roster."""
     source = PrestartParticipationSource.model_validate_json(source.model_dump_json())
-    document = _document(source)
+    document = _document(source, state)
     expected = snapshot_new_run_packages((document,), state.run_id, state.branch_id)
     versions = tuple(v for v in state.package_versions if v.package_id == source.package_id)
     if versions != expected.package_versions:

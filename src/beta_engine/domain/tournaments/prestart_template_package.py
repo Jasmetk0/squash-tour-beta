@@ -74,8 +74,7 @@ def _professionals(source, state, *, saved):
     return pros
 
 
-def _check_actions(source, state, lifecycle, *, saved):
-    reviews = _reviews(source, state, lifecycle)
+def check_history_actions(source, state, lifecycle, reviews, *, saved):
     pros = _professionals(source, state, saved=saved)
     existing = participation_index(state)
     keys = set()
@@ -90,14 +89,14 @@ def _check_actions(source, state, lifecycle, *, saved):
         raise ValueError("PRESTART_UNREVIEWED_APPLICATION")
 
 
-def _document(source, state):
+def history_document(source, state, *, notices=()):
     # Reuse previously imported Turn Pro records without copying or silently
     # switching the evidence on a later read.
     imported = historical_professionals(state)
     local = {record.decision.player_id for record in source.professionals}
     external = {row.player_id for row in source.actions} - local
     references = {pid: imported[pid].fingerprint for pid in sorted(external) if pid in imported}
-    records = sorted((*source.professionals, *source.actions), key=lambda row: row.record_id)
+    records = sorted((*notices, *source.professionals, *source.actions), key=lambda row: row.record_id)
     selections = sorted(source.selections, key=lambda row: row.edition.edition_id)
     return CanonicalPackageDocument(
         package_type="Calendar", package_id=source.package_id, source_version=source.revision,
@@ -119,24 +118,28 @@ def compile_prestart_participation(source, *, state, lifecycle):
     source = PrestartParticipationSource.model_validate_json(source.model_dump_json())
     if any(v.package_id == source.package_id for v in state.package_versions):
         raise ValueError("PRESTART_HISTORY_ALREADY_BOUND")
-    _check_actions(source, state, lifecycle, saved=False)
-    return _document(source, state)
+    check_history_actions(source, state, lifecycle, _reviews(source, state, lifecycle), saved=False)
+    return history_document(source, state)
 
 
 def verify_saved_prestart_participation(source, *, state, lifecycle):
     """Rebuild from the independent selection, including its exact record roster."""
     source = PrestartParticipationSource.model_validate_json(source.model_dump_json())
-    document = _document(source, state)
+    document = history_document(source, state)
+    require_saved_history_document(document, state)
+    check_history_actions(source, state, lifecycle, _reviews(source, state, lifecycle), saved=True)
+    return document.source_fingerprint
+
+
+def require_saved_history_document(document, state):
     expected = snapshot_new_run_packages((document,), state.run_id, state.branch_id)
-    versions = tuple(v for v in state.package_versions if v.package_id == source.package_id)
+    versions = tuple(v for v in state.package_versions if v.package_id == document.package_id)
     if versions != expected.package_versions:
         raise ValueError("PRESTART_SAVED_VERSION_MISMATCH")
-    rows = {e.source_entity_id: e for e in state.entities if e.source_package_id == source.package_id}
+    rows = {e.source_entity_id: e for e in state.entities if e.source_package_id == document.package_id}
     if len(rows) != len(expected.entities):
         raise ValueError("PRESTART_SAVED_ROSTER_MISMATCH")
     for wanted in expected.entities:
         actual = rows.get(wanted.source_entity_id)
         if actual is None or actual != wanted.model_copy(update={"run_local_id": actual.run_local_id}):
             raise ValueError("PRESTART_SAVED_RECORD_MISMATCH")
-    _check_actions(source, state, lifecycle, saved=True)
-    return document.source_fingerprint

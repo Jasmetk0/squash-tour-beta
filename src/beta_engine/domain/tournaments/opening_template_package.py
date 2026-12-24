@@ -1,0 +1,135 @@
+"""An archived notice, optionally a Main application, and an in-Run publication.
+
+The Calendar document records facts before W1. It never contains a prospective
+Official snapshot and it never registers an Edition in a live Portfolio.
+"""
+from typing import Literal
+
+from pydantic import Field
+
+from beta_engine.domain.calendar.prestart_week import entry_position
+from beta_engine.domain.players.prestart_turn_pro import PrestartTurnPro
+from beta_engine.domain.prestart_history import historical_records
+from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
+from beta_engine.domain.tournaments.entry_timing_template import (
+    EntryTimingEditionRef, EntryTimingTemplate, project_entry_timing_template,
+)
+from beta_engine.domain.tournaments.opening_main import AnnouncedOpeningMain, OpeningMainTiming
+from beta_engine.domain.tournaments.prestart_entry import (
+    ANNOUNCEMENT, BINDING, PublicAnnouncement, edition_version,
+)
+from beta_engine.domain.tournaments.prestart_participation import HistoricalEntryReview, PrestartParticipation
+from beta_engine.domain.tournaments.prestart_template import calendar_template_play
+from beta_engine.domain.tournaments.prestart_template_package import (
+    check_history_actions, history_document, require_saved_history_document,
+)
+
+
+class OpeningSelection(FrozenInput):
+    template: EntryTimingTemplate
+    edition: EntryTimingEditionRef
+    notice: PublicAnnouncement
+
+
+class OpeningEntrySource(FrozenInput):
+    schema_version: Literal["opening_entry_source.v1"] = "opening_entry_source.v1"
+    package_id: str
+    revision: int = Field(ge=1)
+    selections: tuple[OpeningSelection, ...] = Field(min_length=1)
+    entry_ranking: EntryRankingTemplate
+    professionals: tuple[PrestartTurnPro, ...] = ()
+    actions: tuple[PrestartParticipation, ...] = ()
+
+
+def project_opening_timing(*, template, edition, schedule_fingerprint, first_play):
+    plan = project_entry_timing_template(
+        template=template, edition=edition, schedule_fingerprint=schedule_fingerprint, first_play=first_play,
+    )
+    dates = plan.nominal_ordinals
+    if (plan.blockers != ("PRESTART_BINDING_REQUIRED",) or dates.announcement >= 0
+            or dates.main_ranking_publication < 0 or dates.first_operation != dates.main_open
+            or plan.template.ranking_reference_rule != "single-main-close.v1"):
+        raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
+    clock = first_play.calendar
+    timing = OpeningMainTiming(
+        announcement=entry_position(clock, dates.announcement),
+        main_open=entry_position(clock, dates.main_open),
+        draw=entry_position(clock, dates.draw),
+    )
+    resolved = timing.resolve(first_play)
+    for key in ("main_close", "qualification_open", "qualification_close", "final_commitment",
+                "default_ranking_completed_week"):
+        if resolved[key].ordinal != getattr(dates, key):
+            raise ValueError("OPENING_TIMING_MISMATCH")
+    if resolved["ranking_publication_week"].ordinal != dates.main_ranking_publication:
+        raise ValueError("OPENING_PUBLICATION_MISMATCH")
+    return timing
+
+
+def _review(selected, state, lifecycle):
+    entity, play = calendar_template_play(state, selected.edition, lifecycle.week.calendar)
+    overrides = entity.payload.get("event_level_overrides", {})
+    if any(key in overrides for key in (BINDING, "entry_timing", "entry_timing_review", "native_announcement_week")):
+        raise ValueError("OPENING_COMPETING_TIMING")
+    version = edition_version(entity)
+    timing = project_opening_timing(
+        template=selected.template, edition=selected.edition, schedule_fingerprint=version, first_play=play,
+    )
+    binding = AnnouncedOpeningMain(timing=timing, announcement=selected.notice)
+    binding.verify(run_id=state.run_id, branch_id=state.branch_id, event_id=selected.edition.edition_id,
+                   version=version, play=play)
+    return HistoricalEntryReview(binding, play, lifecycle)
+
+
+def _check_scope(source, state, reviews, *, saved):
+    # Avoid treating missing decisions as an empty Main list.
+    earlier = {eid for eid, r in reviews.items() if r.binding.timing.main_open.ordinal < 0}
+    if any(a.action != "main" for a in source.actions) or {a.event_id for a in source.actions} != earlier:
+        raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
+    found = [n for n in historical_records(state, ANNOUNCEMENT, PublicAnnouncement) if n.event_id in reviews]
+    expected = [s.notice for s in source.selections] if saved else []
+    if len(found) != len(expected) or {r.fingerprint for r in found} != {r.fingerprint for r in expected}:
+        raise ValueError("OPENING_NOTICE_CONFLICT")
+
+
+def _checked(source, state, lifecycle, *, saved):
+    source = OpeningEntrySource.model_validate_json(source.model_dump_json())
+    if not saved and any(v.package_id == source.package_id for v in state.package_versions):
+        raise ValueError("PRESTART_HISTORY_ALREADY_BOUND")
+    reviews = {}
+    definitions = {}
+    for selected in source.selections:
+        event = selected.edition.edition_id
+        if event in reviews:
+            raise ValueError("PRESTART_DUPLICATE_SELECTION")
+        template = selected.template
+        key = template.template_id, template.revision
+        if definitions.setdefault(key, template.fingerprint) != template.fingerprint:
+            raise ValueError("OPENING_TEMPLATE_CONFLICT")
+        review = _review(selected, state, lifecycle)
+        dates = review.binding.timing.resolve(review.play)
+        source.entry_ranking.at_publication(dates["ranking_publication_week"])
+        reviews[event] = review
+    _check_scope(source, state, reviews, saved=saved)
+    check_history_actions(source, state, lifecycle, reviews, saved=saved)
+    notices = tuple(s.notice for s in source.selections)
+    document = history_document(source, state, notices=notices)
+    if saved:
+        require_saved_history_document(document, state)
+    return document, reviews
+
+
+def compile_opening_entry(source, *, state, lifecycle):
+    """Prepare a Calendar entry_history document for ordinary preview and Save."""
+    document, _ = _checked(source, state, lifecycle, saved=False)
+    return document
+
+
+def verify_saved_opening_entry(source, *, state, lifecycle, event_id):
+    """Check all event bindings before exposing a single reviewed notice."""
+    _, reviews = _checked(source, state, lifecycle, saved=True)
+    if event_id not in reviews:
+        raise ValueError("OPENING_UNKNOWN_EDITION")
+    review = reviews[event_id]
+    return review.binding, review.play

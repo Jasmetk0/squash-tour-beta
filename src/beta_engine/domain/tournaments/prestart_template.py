@@ -53,8 +53,8 @@ def project_prestart_timing(
     return timing
 
 
-def confirmed_template_entry(*, state, template, edition, calendar):
-    """Internal import check. Public reads must use the dated projection below."""
+def calendar_template_play(state, edition, calendar):
+    """Resolve the unique Calendar event shared by both opening modes."""
     matches = [entity for entity in state.entities
                if entity.entity_kind == "calendar.event.v1" and entity.source_entity_id == edition.edition_id]
     if len(matches) != 1:
@@ -67,6 +67,12 @@ def confirmed_template_entry(*, state, template, edition, calendar):
         calendar=calendar, season_index=int(str(event["season"]).split("/")[0]) - calendar.start_year,
         week=event.get("start_season_week") or event["season_week"],
     )
+    return entity, play
+
+
+def confirmed_template_entry(*, state, template, edition, calendar):
+    """Internal import check. Public reads must use the dated projection below."""
+    entity, play = calendar_template_play(state, edition, calendar)
     timing = project_prestart_timing(
         template=template, edition=edition, schedule_fingerprint=edition_version(entity), first_play=play,
     )

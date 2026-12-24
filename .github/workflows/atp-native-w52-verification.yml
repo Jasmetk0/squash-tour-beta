@@ -3,8 +3,7 @@ on:
   push:
     branches: ['verification/atp-native-phase2-20261224']
     paths:
-      - 'scripts/atp_q16_review_scope.py'
-      - 'docs/coordination/packages/ATP*REVIEW*.json'
+      - 'src/beta_engine/application/opening_template_publication.py'
       - 'src/beta_engine/domain/tournaments/*.py'
       - 'src/beta_engine/experiment_gen2/*.py'
       - '.github/workflows/atp-native-w52-verification.yml'
@@ -35,9 +34,6 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify seven candidate scopes and dual five-slot reserve package
+      - name: Verify mixed opening notices and exact Saved Tour publications
         run: |
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/domain/test_ordinary_template_review_scope.py tests/api/test_gen2_ordinary_template_seed_execution.py::test_all_review_families_compile_with_exact_component_geometry
-          git fetch --quiet --filter=blob:none --no-tags --depth=1 origin 8dee98ddddfde226ea81526375872ab2bb790b46 bab814eecb8d4c58b2ab57f85cc6dc0d8eef38e2 9597949e303f6de6448af0fc6164411bc193e5b5 c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8
-          python scripts/atp_q16_review_scope.py --all-seed-scopes --summary
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x 'tests/api/test_gen2_ordinary_template_seed_execution.py::test_large_field_two_layers_with_both_reserves[five_each]'
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings tests/api/test_gen2_ordinary_template_opening.py tests/api/test_gen2_ordinary_template_prestart.py tests/api/test_gen2_ordinary_template_prestart_package.py tests/api/test_gen2_ordinary_template_prestart_draw.py

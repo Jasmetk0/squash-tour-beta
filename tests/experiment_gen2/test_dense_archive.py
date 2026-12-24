@@ -177,8 +177,8 @@ def test_without_another_thread_the_store_goes_on_with_zlib(tmp_path, monkeypatc
     store.close()
 
 
-def test_a_real_save_stores_denser_and_a_real_restore_forgets_past_finals(tmp_path):
-    """The two places in the runtime that the tests above do not reach."""
+def test_a_real_save_stores_denser_and_restore_continues_from_it(tmp_path):
+    """The place in the runtime that the tests above do not reach."""
     source, proofs = _migrate(tmp_path), []
     for mode in ("0", "1"):
         target = tmp_path / f"{mode}.sqlite"
@@ -210,9 +210,7 @@ def _main(path):
             _execute(rt, "step-1")
             rt.save("second")
             roots = [rt.head_root]
-            rt._past_finals.add("remembered")
             rt.restore(opening, "back")
-            assert rt._past_finals == set()
             roots.append(rt.head_root)
         replaced = 0 if store.dense is None else store.dense.replaced
         dense = sum(row[0][:6] == XZ_MAGIC for row in store.db.execute("SELECT body FROM l5_blobs"))

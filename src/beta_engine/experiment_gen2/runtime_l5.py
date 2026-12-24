@@ -471,7 +471,6 @@ class L5Runtime(L2Runtime):
     def _load_saved_head(self, *, semantic, head):
         store = self.store
         self._ancestor_anchor = None
-        self._past_finals = set()  # see native_entry_portfolio.finals_admission_blocker
         rid, root = head if head is not None else store.branch_head(self.run_id, self.pointer_id)
         header = store.read_header(self.run_id, rid, root)
         if header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
@@ -2253,6 +2252,10 @@ class L5Runtime(L2Runtime):
         from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
 
         return history_lookup.receipt_row(self, command_id, CalendarTourReceipt)
+
+    def has_history_receipt(self, command_id):
+        """Membership among the authenticated closed keys, without decoding the receipt."""
+        return self.closed["tour.receipts"].contains(self.sink, "cmd:" + command_id)
 
     def history_edition(self, edition_id):
         from beta_engine.domain.tournaments.calendar_tour import (

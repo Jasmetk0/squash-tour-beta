@@ -212,12 +212,6 @@ def test_bad_reservations_fail_closed(changes, match):
         read(CanonicalPackageDocument.model_validate(bad), clock)
 
 
-def open_runtime():
-    """What the memo of archive_facts.py needs from a runtime that is not a Replay."""
-    return {"_replay": False, "_past_finals": set(), "sink": SimpleNamespace(pending={}),
-            "store": SimpleNamespace(archive_facts=None)}
-
-
 def test_reservation_cannot_disappear_or_advance_without_admission():
     clock = RunCalendar(52, 1, 2030, 2)
     pilot = read(synthetic_document(clock), clock)
@@ -225,7 +219,7 @@ def test_reservation_cannot_disappear_or_advance_without_admission():
         native_qmain=pilot,
         state=SimpleNamespace(week=pilot.finals.cutoff_week, editions=()),
         signed=SimpleNamespace(receipts=()),
-        history_receipt=lambda _: None, **open_runtime(),
+        history_receipt=lambda _: None, has_history_receipt=lambda _: False,
     )
     assert native_entry_portfolio.finals_admission_blocker(rt) == BLOCKER
     with pytest.raises(G2IntegrityError, match="lacks its exact Saved Schedule"):
@@ -322,7 +316,7 @@ def test_multiple_cutoff_blockers_and_admission_binding_are_separate():
     first, second = pilot.all_finals
     rows = {}
     rt = SimpleNamespace(native_qmain=pilot, state=SimpleNamespace(week=first.cutoff_week),
-                         signed=SimpleNamespace(receipts=()), history_receipt=rows.get, **open_runtime())
+                         signed=SimpleNamespace(receipts=()), has_history_receipt=rows.__contains__)
     blocker = native_entry_portfolio.finals_admission_blocker
     key = native_entry_portfolio.key
     assert blocker(rt) == BLOCKER
@@ -336,44 +330,3 @@ def test_multiple_cutoff_blockers_and_admission_binding_are_separate():
     assert blocker(rt) == DRAW_BLOCKER
     rows[key(second.cutoff_week.ordinal, "finals-draw")] = object()
     assert blocker(rt) is None
-
-
-@pytest.mark.parametrize("mode", ("0", "1", "verify"))
-def test_past_finals_are_looked_up_once_per_load_only_with_the_memo(monkeypatch, mode):
-    from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
-
-    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_FACTS", mode)
-    clock = RunCalendar(52, 1, 2030, 2)
-    pilot = read(two_finals_document(clock), clock)
-    first, second = pilot.all_finals
-    key, blocker = native_entry_portfolio.key, native_entry_portfolio.finals_admission_blocker
-    names = [key(spec.cutoff_week.ordinal, stage) for spec in (first, second)
-             for stage in ("finals-admission", "finals-draw")]
-    rows, reads = dict.fromkeys(names, object()), []
-
-    def history_receipt(name):
-        reads.append(name)
-        return rows.get(name)
-
-    rt = SimpleNamespace(native_qmain=pilot, state=SimpleNamespace(week=first.week),
-                         signed=SimpleNamespace(receipts=()), history_receipt=history_receipt, **open_runtime())
-    # The week of the Finals itself is still open, so nothing is remembered yet.
-    assert blocker(rt) is blocker(rt) is None and reads == names[:2] * 2
-    rt.state.week = second.cutoff_week
-    assert blocker(rt) is None
-    reads.clear()
-    # The missing receipt of a current Finals always blocks, remembered or not.
-    del rows[names[3]]
-    assert blocker(rt) == DRAW_BLOCKER
-    assert reads == (names[2:] if mode == "1" else names)
-    del rows[names[0]]
-    if mode == "verify":
-        with pytest.raises(G2IntegrityError, match="no longer found"):
-            blocker(rt)
-    else:
-        assert blocker(rt) == (DRAW_BLOCKER if mode == "1" else BLOCKER)
-    rt._past_finals = set()  # loading a HEAD again starts from nothing
-    assert blocker(rt) == BLOCKER
-    # A Replay never uses the memo.
-    rt._past_finals, rt._replay = {first.edition_id}, True
-    assert blocker(rt) == BLOCKER

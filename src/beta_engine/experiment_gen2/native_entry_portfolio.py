@@ -48,7 +48,6 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import entry_evidence, history_lookup, native_entry_lock, native_qmain
-from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
@@ -484,6 +483,11 @@ def key(week, stage, ordinal=1, edition_id=None):
 
 def receipt(rt, command_id):
     return next((row for row in rt.signed.receipts if row.command_id == command_id), None) or rt.history_receipt(command_id)
+
+
+def has_receipt(rt, command_id):
+    """Whether the Tour holds this command."""
+    return any(row.command_id == command_id for row in rt.signed.receipts) or rt.has_history_receipt(command_id)
 
 
 def _entry_schedule(spec):
@@ -1478,27 +1482,13 @@ def finals_admission_blocker(rt):
     if isinstance(pilot, EntryPortfolio):
         from beta_engine.experiment_gen2.native_finals_admission import DRAW_BLOCKER
 
-        # Every season adds one more Finals to look up in the archive before each
-        # transition and view. With the opt-in memo of archive_facts.py, a runtime
-        # looks up a Finals of an earlier week once after each load of its HEAD.
-        facts = archive_facts(rt)
         for spec in pilot.all_finals:
             if rt.state.week.ordinal < spec.cutoff_week.ordinal:
                 continue
-            known = facts is not None and spec.edition_id in rt._past_finals
-            if known and not facts.verify:
-                continue
-            blocker = None
-            if receipt(rt, key(spec.cutoff_week.ordinal, "finals-admission")) is None:
-                blocker = FINALS_BLOCKER
-            elif receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")) is None:
-                blocker = DRAW_BLOCKER
-            if known and blocker:
-                raise G2IntegrityError("An archived Finals admission is no longer found")
-            if blocker:
-                return blocker
-            if facts is not None and rt.state.week.ordinal > spec.week.ordinal:
-                rt._past_finals.add(spec.edition_id)
+            if not has_receipt(rt, key(spec.cutoff_week.ordinal, "finals-admission")):
+                return FINALS_BLOCKER
+            if not has_receipt(rt, key(spec.cutoff_week.ordinal, "finals-draw")):
+                return DRAW_BLOCKER
     return None
 
 

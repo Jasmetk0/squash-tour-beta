@@ -167,8 +167,8 @@ class Counters:
 
 class L5Store:
     archive_facts = None  # see archive_facts.py
-    dense = None  # see dense_archive.py, only an opened writable store has one
     finals_ahead = None  # see finals_ahead.py
+    dense = None  # see dense_archive.py, only an opened writable store has one
 
     def __init__(self, path, *, create=False, run_id="run", compression_level=6):
         # Internal opt-in experiment. Keep level 6 as the default and always

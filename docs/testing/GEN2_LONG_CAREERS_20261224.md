@@ -28,20 +28,22 @@ Samostatný proces, bez audit anchoru, zapnutý jen `COMPACT_HISTORY` a kompilov
 
 ## 5. Co s délkou kariéry roste a proč
 
-- **Databáze** přibývá rovnoměrně. Ve třísezónní kariéře tvoří 73 % zápasové sloty a 13 % sportovní týdny.
+- **Databáze** přibývá rovnoměrně. Ve třísezónní kariéře (2 293 MiB těl záznamů) tvoří zápasové
+  sloty 69 %, sportovní týdny 12 %, záznamy provedených příkazů 5 % a rozhodnutí o přihláškách 4 %.
   Kvadratický růst formátu přihlášek v1 řeší #2392, ve formátu v2 jsem žádný další nenašel.
 - **Přechody týdnů** se s každou sezónou zpomalovaly. `finals_admission_blocker` před každým přechodem a při každém zobrazení
-  v Adminu znovu četl z archivu potvrzení všech minulých Finals. S `ARCHIVE_FACTS=1` je teď jedno načtení HEAD čte jednou.
-  Profil šesti přechodů na začátku sezóny 2 a 4: rozdíl v této funkci byl 1,18 s, po opravě se počet dekódovaných záznamů
-  mezi sezónami neliší. Tabulka v oddílu 2 je ještě bez opravy.
+  v Adminu znovu četl a rozbaloval z archivu potvrzení všech minulých Finals, 21 MiB textu po třech sezónách.
+  Teď se jen ptá ověřeného adresáře klíčů, zda potvrzení existuje (`has_receipt`, stejná úprava jako v #2407).
+  Po třech sezónách trvá dotaz 4 ms místo 297 ms a čte 226 KiB, se stejnou odpovědí. Přepínač není potřeba.
+  Tabulka v oddílu 2 je ještě bez této opravy.
 - **Ostatní příkazy** (33 příkazů na začátku sezóny 2 a 4) se liší jen počtem odehraných výměn, ne délkou historie.
 - **Otevření a Restore** rostou s počtem sezón, viz oddíl 3. Tuto část řeší jiné vlákno.
 
-### Změněná záruka opravy
+### Záruka
 
-S `ARCHIVE_FACTS=1` se potvrzení minulých Finals po načtení HEAD kontroluje jednou, ne před každým přechodem. Poškození,
-které vznikne v archivu až za běhu, tak tato kontrola zjistí až při dalším načtení. Restore a nové otevření začínají znovu,
-aktuální Finals se kontrolují vždy, Replay zapamatované odpovědi nepoužívá. Režim `verify` kontroluje pokaždé a při rozdílu skončí chybou.
+Obsah potvrzení minulých Finals se při této otázce už nedekóduje, jen se ověří adresář, který na něj ukazuje. Samotný záznam se
+dál ověří při otevření, Restore, auditu a vždy, když se jeho obsah použije. První verze (`e3662eee`) si odpověď pamatovala
+do dalšího načtení. Byla slabší a nic navíc nepřinesla, proto jsem ji odstranil.
 
 ## 6. Hustší uložení (`SQUASH_GEN2_DENSE_ARCHIVE=1`)
 
@@ -54,20 +56,31 @@ opakuje na mnohem větší vzdálenost. Vzorek z kariéry, podíl uloženého t�
 | zápasový slot | 10,7 %, 86 MB/s | 9,6 %, 50 MB/s | **7,0 %, 8 MB/s** | 6,5 %, 4 MB/s |
 
 Husté xz u slotů je změřené na menším vzorku. Tučné varianty se používají: týden rovnou při Save, ostatní texty od 64 KiB
-na samostatném vlákně. Hotové tělo zapíše až další Save ve své transakci.
+na samostatném vlákně. Hotová těla se zapíšou hned po COMMIT některého dalšího Save v samostatné malé transakci.
 
 - Otisk je nad textem, takže se nemění žádný root, hlavička ani zápasová historie. Čtečky xz přijímaly už dřív.
-- Před výměnou se tělo rozbalí a ověří proti otisku. Ukončený proces, chyba i rollback nechávají platné původní tělo.
+- Před výměnou se tělo rozbalí a ověří proti otisku. Ukončený proces, chyba i plný disk nechávají platné původní tělo
+  a uložený Save neovlivní.
+- Čekající texty jsou omezené na 4 kusy a 128 MiB. Co se nevejde, zůstane v zlib. Zavření kariéry rozdělané balení zahodí.
 - Existující kariéru přebalí `tools/compact_gen2_history.py`, dá se přerušit a pustit znovu.
+  Kariéru otevřenou jinde odmítne.
 - Cena: rozbalení xz je zhruba dvakrát pomalejší než zlib a vlákno zaměstná další jádro.
 
 @@DENSE@@
+
+**Nezávislá revize** našla dvě chyby první verze: při téměř plném disku nebo odmítnutém vlákně mohl kvůli volitelnému balení
+selhat jinak platný Save. Obě jsou opravené v `e9057b50` spolu s limitem paměti a rychlým zavřením. Nové testy projdou
+skutečným Save a Restore a po odebrání kteréhokoli z obou míst v runtime selžou.
+
+**Opravená verze na skutečné kariéře** (6 týdnů sezóny 2, oba běhy současně na stejném stroji): stejný HEAD root `32a3e242…`.
+Bez přepínače 161,1 s, CPU 167 s, špička 1 587 MiB, přírůstek databáze 77 MiB. S přepínačem 161,5 s, CPU 231 s, 1 761 MiB, 55 MiB
+(o 29 % méně). 71 těl vyměněno, 41 přeskočeno, žádná chyba. Zápis hotových těl zabral dohromady 0,23 s, nejdéle 0,03 s.
 
 ## 7. Slepé uličky
 
 - Vlastní hledání dlouhých shod před zlib (C++ prototyp): slot 9,2 %, týden 3,4 %. Oproti xz malý přínos a nový formát těla, zahozeno.
 - xz přímo při Save i pro sloty: rychlé xz šetří jen desetinu, husté by Save zdrželo o vteřiny.
-- Seznam hráčů ve slotu je z 90 až 99 % shodný s předchozím slotem. Úspora napříč záznamy by znamenala nový formát slotu
+- Seznam hráčů ve slotu je z většinou (odhadem přes 90 %) shodný s předchozím slotem. Úspora napříč záznamy by znamenala nový formát slotu
   nebo závislost jednoho těla na druhém. Nechávám jako návrh.
 
 ## 8. Omezení a doporučení

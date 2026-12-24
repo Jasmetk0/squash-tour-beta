@@ -119,6 +119,11 @@ Návrh zavedení:
 
 Přepínač `SQUASH_GEN2_PROFILE` v tomto PR není. Je to návrh k rozhodnutí.
 
+**Balík pro Windows dnes nativní modul neobsahuje.** Přepínače, které ho potřebují
+(`NATIVE_MATCH_RNG`, `CPP_WEEK_COMPOSITION` a kompilovaný zápis), v něm nic nezrychlí. Jestli
+modul do balíku přidat natrvalo, patří ke stejnému rozhodnutí. Zkouška celé sezony na Windows
+s profilem si ho sestaví jen pro sebe, běžný balík se nemění.
+
 ## 5. Zbývající rizika
 
 1. **S vypnutými přepínači překročí FAX kariéra v Adminu 8 GiB.** Vypnuté přepínače

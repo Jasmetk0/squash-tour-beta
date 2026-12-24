@@ -34,7 +34,6 @@ from pydantic import BaseModel
 
 from beta_engine.experiment_gen2 import shared_field_sets
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
-from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
 FLAG = "SQUASH_GEN2_COMPACT_HISTORY"
 _SLOTS = tuple(BaseModel.__dict__[name] for name in (
@@ -128,6 +127,9 @@ class CompactHistory:
 
     def share(self, root):
         """Compact the graph below ``root``, which keeps its identity; returns ``root``."""
+        # Not at the top: a match worker imports this module, but never the database.
+        from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
+
         finished, self._finished = self._finished, ()
         before = _content(root) if self.verify else None
         self._field_sets.share(root)

@@ -315,6 +315,18 @@ def test_closing_a_store_never_loads_the_engine(tmp_path):
     subprocess.run([sys.executable, "-c", code, str(tmp_path / "store.sqlite")], check=True, timeout=60)
 
 
+def test_a_child_never_loads_the_database_layer():
+    """It would more than double the memory and the start of every child."""
+    code = ("import pickle, sys\nfrom types import SimpleNamespace\n"
+            "from beta_engine.experiment_gen2 import match_workers as m\n"
+            "tasks = pickle.loads(sys.stdin.buffer.read())\n"
+            "m.configured_writer(SimpleNamespace(serial_encoding_stats={}))\n"
+            "m._packed(m.graph_codec(m.MatchResult), m._play(*tasks[0]))\n"
+            "loaded = [name for name in sys.modules if name.startswith(('sqlalchemy', 'beta_engine.infrastructure.db'))]\n"
+            "assert not loaded, loaded")
+    subprocess.run([sys.executable, "-c", code], input=pickle.dumps(_tasks(1)), check=True, timeout=60)
+
+
 @pytest.mark.parametrize("held, readers, expected", [
     (None, 4, 0), (500, 4, 4), (500, 3, 3), (500, 1, 0), (6400, 4, 0), (6200, 4, 2)])
 def test_the_number_of_children_respects_memory_and_cores(monkeypatch, held, readers, expected):

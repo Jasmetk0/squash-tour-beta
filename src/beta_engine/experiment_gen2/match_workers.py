@@ -58,7 +58,7 @@ from beta_engine.experiment_gen2.native_encoding import active_writer, configure
 
 FLAG = "SQUASH_GEN2_MATCH_WORKERS"
 MAX_CHILDREN = 4
-CHILD_MIB = 192  # such a child held up to 124 MiB, shared pages included
+CHILD_MIB = 192  # such a child held up to 65 MiB, shared pages included, before large slots of long careers
 PARENT_MIB = 1536  # what the simulating process may still grow
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second

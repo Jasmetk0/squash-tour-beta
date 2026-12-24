@@ -86,7 +86,26 @@ opačném pořadí (nejdřív tato větev). Všech 169 příkazů a konečný ot
 | Losy (29) | 15,5 | 14,3 | −8 % |
 
 Špička paměti celého stromu procesů v tomto úseku je 2 973 místo 2 533 MiB
-(+17 %), vzorkovaná jednou za sekundu. Limit 8 GiB má velkou rezervu.
+(+17 %), vzorkovaná jednou za sekundu. Limit 8 GiB má velkou rezervu. Toto
+měření je z verze před následující úpravou.
+
+### Menší pomocné procesy
+
+Pomocný proces potřebuje jen MatchEngine a zápis výsledku, jeden import mu ale
+načítal celou databázovou vrstvu. Bez ní má po startu 45 místo 100 MiB. Párově
+proti předchozí hlavě `5fe16e8e5`, špička součtu PSS celého stromu procesů se
+čtyřmi pomocnými procesy, vzorkovaná po půl sekundě:
+
+| Úsek | před | po | příkazy (s) |
+|---|---:|---:|---:|
+| S1 W30 až W32, první dvojice | 2 358 MiB | 2 173 MiB | 62,2 / 61,5 |
+| S1 W30 až W32, opačné pořadí | 2 370 MiB | 2 177 MiB | 65,8 / 61,7 |
+| S3 W1 až W4, jeden pár | 1 555 MiB | 1 351 MiB | 82,5 / 77,9 |
+
+Špička jednoho pomocného procesu klesla ze 113 až 115 na 64 až 65 MiB. Všechny
+příkazy jsou shodné. Rozdíl času neberu jako zrychlení. Největší pomocný proces je
+teď předběžné ověření Finals z #2403, až 746 MiB. Drží jeden celý archivní slot
+(až 61 MB textu a jeho model), menší by byl jen s ověřováním po zápasech.
 
 ### Windows
 

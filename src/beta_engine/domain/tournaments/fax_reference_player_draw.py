@@ -12,7 +12,7 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.configured_qmain import (
     CONFIGURED_SOURCES, CONFIGURED_TEMPLATES_BY_SOURCE, configured_geometry_from_event,
-    reviewed_qualification_wild_card_slots,
+    reviewed_qualification_wild_card_slots, qualification_seed_rule_from_event,
 )
 from beta_engine.domain.tournaments.draw_authority import (
     TournamentDrawAuthority,
@@ -20,7 +20,7 @@ from beta_engine.domain.tournaments.draw_authority import (
     _build_nodes,
 )
 from beta_engine.domain.tournaments.draw_input_authority import (
-    TournamentDrawInputAuthority,
+    TEMPLATE_DRAW, TournamentDrawInputAuthority,
 )
 from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldCapacity
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
@@ -107,7 +107,11 @@ class FaxReferencePlayerDraw(FrozenInput):
                 wild_card_slots=topology.main.wild_card_slots,
             )
             q_wc_slots = reviewed_qualification_wild_card_slots(self.source_event) if configured else 0
+            rule = qualification_seed_rule_from_event(self.source_event) if configured else None
+            if self.draw_input.qualification_seed_rule != rule:
+                raise ValueError("Q_SEED_DRAW_SOURCE_MISMATCH")
             input_schema = (
+                TEMPLATE_DRAW if rule is not None else
                 "tournament_draw_input_authority.v13" if q_wc_slots else
                 configured_geometry_from_event(self.source_event).draw_input_schema if configured else
                 "tournament_draw_input_authority.v3"
@@ -142,7 +146,9 @@ class FaxReferencePlayerDraw(FrozenInput):
         if finals and self.draw_input.main_seed_count != self.source_event.seeds_count:
             raise ValueError("Finals Draw Input changes source seed count")
         allowed_initial = {"tournament_draw_input_authority.v3", "tournament_draw_input_authority.v12"}
-        if configured and reviewed_qualification_wild_card_slots(self.source_event):
+        if configured and input_schema == TEMPLATE_DRAW:
+            allowed_initial.add(TEMPLATE_DRAW)
+        elif configured and reviewed_qualification_wild_card_slots(self.source_event):
             allowed_initial.add("tournament_draw_input_authority.v13")
         if not finals and self.draw_input.schema_version not in allowed_initial:
             raise ValueError(

@@ -16,6 +16,7 @@ from beta_engine.domain.players.turn_pro_perception import SelfPerceptionPolicy
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, RunPackageState, canonical_hash
 from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMainGeometry
+from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.ordinary_edition_template import (
     OrdinaryEditionTemplateBinding,
     OrdinaryEditionTemplateComponents,
@@ -26,7 +27,7 @@ from beta_engine.domain.tournaments.ordinary_edition_template import (
 from beta_engine.experiment_gen2.native_entry_portfolio import (
     GENERAL_KIND, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
-    ReviewedQualificationWildCardPortfolioEdition,
+    ReviewedQualificationWildCardPortfolioEdition, SEEDED_KIND, TemplateSeedPortfolioEdition,
 )
 from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
 from beta_engine.experiment_gen2.native_finals_reservation import KIND as FINALS_KIND
@@ -130,6 +131,8 @@ def _check_nominations(
     # Only the existing v7 authority can satisfy this single projection blocker.
     # It independently validates binary sections. Preserve every other refusal.
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
+    if fmt.qualification_seed_policy == "template-count.v2":
+        covered.add("format:Q_SEED_POLICY_RUNTIME_REQUIRED")
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:
         ordinals = projection.timing_projection.nominal_ordinals.model_dump()
@@ -160,7 +163,18 @@ def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfigure
     )
 
 
-def _native_spec(review: NativeNominationReview | None, **fields) -> GeneralSchedulePortfolioEdition:
+def _native_spec(review: NativeNominationReview | None, fmt, **fields) -> GeneralSchedulePortfolioEdition:
+    if fmt.qualification_seed_policy == "template-count.v2":
+        return TemplateSeedPortfolioEdition(
+            schema_version=SEEDED_KIND, **fields,
+            reviewed_initial_main_wild_cards=review.main if review else None,
+            reviewed_initial_qualification_wild_cards=review.qualification if review else None,
+            qualification_seed_rule=QualificationSeedRule(
+                policy=fmt.qualification_seed_policy, edition_id=fields["edition_id"],
+                template_id=fmt.template_id, revision=fmt.revision, format_fingerprint=fmt.fingerprint,
+                seed_count=fmt.qualification_seeds, wild_cards=fmt.qualification_wild_cards,
+            ),
+        )
     if review is None:
         return GeneralSchedulePortfolioEdition(schema_version=GENERAL_KIND, **fields)
     if review.qualification is not None:
@@ -195,7 +209,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     if not points or timing.initial_timing is None:
         raise ValueError("NATIVE_PROJECTION_INCOMPLETE")
     return _native_spec(
-        item.nominations, edition_id=item.source.edition_id,
+        item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
         **item.profile.model_dump(mode="python", round_trip=True, exclude={"tuning", "perception"}),
         tuning=item.profile.tuning, perception=item.profile.perception,
@@ -211,7 +225,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
 
 
 def _entity(spec: GeneralSchedulePortfolioEdition | NativeFinalsReservation) -> PackageEntity:
-    versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7, FINALS_KIND: 1}
+    versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7, SEEDED_KIND: 9, FINALS_KIND: 1}
     return PackageEntity(
         source_entity_id=spec.edition_id, entity_kind=spec.schema_version,
         entity_schema_version=versions[spec.schema_version], scope=SCOPE,

@@ -15,6 +15,7 @@ from beta_engine.domain.tournaments.bracket_diagnostics import (
     main_bracket_diagnostics,
 )
 from beta_engine.domain.tournaments.draw_input_authority import (
+    TEMPLATE_DRAW,
     TournamentDrawInputAuthority,
     qualification_section_capacity,
 )
@@ -302,7 +303,8 @@ class TournamentDrawAuthorityBuilder:
             raise ValueError("Unsupported Tournament Draw algorithm")
         if padded != (algorithm_version == "padded_qualification_sections.v3"):
             raise ValueError("Padded Qualification algorithm requires Draw Input v12 exclusively")
-        if (draw_input.schema_version == "tournament_draw_input_authority.v13"
+        draw_input.check_qualification_seed_rule()
+        if (draw_input.schema_version in {"tournament_draw_input_authority.v13", TEMPLATE_DRAW}
                 and algorithm_version != "idealized_seed_tiers.v2"):
             raise ValueError("Qualification WC requires the canonical idealized draw algorithm")
         source_draw_input = draw_input
@@ -471,6 +473,8 @@ class TournamentDrawAuthorityBuilder:
             section_size=section_size,
             actual_player_count=len(draw_input.qualification_player_ids),
         )
+        if draw_input.qualification_seed_rule is not None:
+            expected_seed_count = draw_input.qualification_seed_rule.seed_count
         if draw_input.qualification_seed_count != expected_seed_count:
             raise ValueError(
                 "Qualification seed count must match the Master seed formula across Q sections"

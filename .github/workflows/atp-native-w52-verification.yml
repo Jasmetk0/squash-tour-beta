@@ -33,8 +33,6 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Identify legacy Draw readers and recovery contracts on pinned tree
+      - name: Exercise template seed rules and unchanged classic controls
         run: |
-          git grep -nE 'tournament_draw_input_authority.v13|qualification_seed_count=|draw_input_schema|GENERAL_GEOMETRY_KEY|native_entry_portfolio_edition.v7' -- src/beta_engine
-          git ls-files 'tests/*' | grep -E 'configured_qmain|qualification_wild|draw_input_authority|qualification_section|draw_authority|prestart|preseason|entry_portfolio|pre_start'
-          python -m pytest -o addopts= -q --tb=short tests/domain/test_ordinary_knockout_template.py
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_seed_execution.py tests/api/test_gen2_ordinary_template_wild_cards.py tests/domain/test_ordinary_knockout_template.py

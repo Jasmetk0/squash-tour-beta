@@ -1,0 +1,136 @@
+"""Opt-in Q layers through real Entry, both draws, Save, reopening and recovery."""
+import json
+
+import pytest
+
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
+from beta_engine.domain.tournaments.draw_input_authority import TEMPLATE_DRAW, TournamentDrawInputAuthority
+from beta_engine.domain.tournaments.ordinary_knockout_template import project_full_field_qualification_seed_plan
+from beta_engine.experiment_gen2.native_creation import _read_edition_document
+from beta_engine.experiment_gen2.ordinary_template_package import (
+    compile_native_template_package, verify_native_template_package,
+)
+from tests.api.test_gen2_ordinary_template_package import (
+    CLOCK, EVENT, PADDED, _check_lineages, _create, _entry, _play, _request, _selection, _source,
+    format_template,
+)
+from tests.api.test_gen2_ordinary_template_wild_cards import (
+    OPEN28, OPEN32, _draw_with_reserves, _positions, _reviewed, _slots,
+)
+
+pytestmark = pytest.mark_pr_critical
+
+
+def _seeded(shape, with_wc=False, *, count=8, revision=2):
+    rule = dict(qualification_seed_policy="template-count.v2", qualification_seeds=count, revision=revision)
+    main, direct, wc, *rest = shape
+    if with_wc:
+        return _reviewed(
+            shape, main=_positions((1, direct+1, direct+2), (direct+3,)),
+            qualification=_positions((1, 15), (16,), (1,)), count=2, **rule,
+        )
+    clean = (main, direct + wc, 0, *rest)
+    return _request(_selection(_source(CLOCK, clean), clean, format_template=format_template(clean, **rule)))
+
+
+@pytest.mark.parametrize("shape,count", [(OPEN28, 5), (OPEN32, 12), (PADDED, 2)])
+def test_incomplete_overprotected_and_padded_layers_fail_closed(shape, count):
+    with pytest.raises(ValueError, match="Q_SEED_"):
+        compile_native_template_package(_seeded(shape, count=count))
+
+
+@pytest.mark.parametrize("with_wc", [False, True])
+@pytest.mark.parametrize("count", [4, 8])
+def test_authored_seed_rule_is_pinned_before_draw(with_wc, count):
+    request = _seeded(OPEN28, with_wc, count=count)
+    doc = compile_native_template_package(request)
+    spec, = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope).editions
+    assert spec.qualification_seed_rule.seed_count == count
+    assert spec.qualification_seed_rule.format_fingerprint == request.editions[0].components.format_template.fingerprint
+    with pytest.raises(ValueError, match="NATIVE_TEMPLATE_PACKAGE_MISMATCH"):
+        verify_native_template_package(_seeded(OPEN28, with_wc, count=count, revision=3), doc)
+
+
+def _assert_frozen(request, saved, draw):
+    row, = saved["state"]["editions"]
+    raw = row["canonical_binding"]["draw_input"]
+    frozen = TournamentDrawInputAuthority.model_validate_json(json.dumps(raw))
+    item, = request.editions
+    fmt = item.components.format_template
+    assert frozen.schema_version == TEMPLATE_DRAW
+    assert frozen.qualification_seed_rule.format_fingerprint == fmt.fingerprint
+    assert frozen.qualification_seed_player_ids == frozen.qualification_player_ids[:8]
+    expected = project_full_field_qualification_seed_plan(
+        template=fmt, edition=item.binding.format_ref,
+        ranked_qualification_player_ids=frozen.qualification_player_ids, draw_seed=frozen.draw_seed,
+    )
+    actual = {(n, s["slot_index"], s["seed_number"], s["player_id"])
+              for n, section in enumerate(draw["qualification_sections"], 1)
+              for s in section["slots"] if s.get("seed_number") is not None}
+    assert len(actual) == 8 and actual == _slots(expected)
+    for n in range(1, 5):
+        seeds = {seed for section, _, seed, _ in actual if section == n}
+        assert len(seeds) == 2 and n in seeds and max(seeds) in range(5, 9)
+    for changes in (
+        {"schema_version": "tournament_draw_input_authority.v3"},
+        {"qualification_seed_rule": None},
+        {"qualification_seed_count": 4, "qualification_seed_player_ids": frozen.qualification_player_ids[:4]},
+        {"qualification_seed_player_ids": frozen.qualification_player_ids[1:9]},
+        {"qualification_player_ids": frozen.qualification_player_ids[:-1]},
+    ):
+        with pytest.raises(ValueError):
+            TournamentDrawInputAuthority.model_validate_json(json.dumps({**raw, **changes}))
+        with pytest.raises(ValueError):
+            TournamentDrawAuthorityBuilder.build(draw_input=frozen.model_copy(update=changes), command_id="tamper")
+    with pytest.raises(ValueError):
+        TournamentDrawAuthorityBuilder.build(
+            draw_input=frozen, command_id="downgrade", algorithm_version="protected_seed_shuffle.v1",
+        )
+
+
+def _resolve_draw(tour, shape, with_wc):
+    if with_wc:
+        _, nominees, _, draw, saved = _draw_with_reserves(tour, shape, template_seeds=True)
+        return nominees, draw, saved
+    due = tour.view()["pending_auto_entry"]
+    assert due["stage"] == "draw"
+    result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+    assert result["entry"]["outcome"] == "drawn"
+    assert "initial_qualification_wild_card_authority" not in result
+    assert "initial_wild_card_authority" not in result
+    return set(), result["draw"], tour.save()
+
+
+@pytest.mark.parametrize("shape", [OPEN28, OPEN32], ids=["M28", "M32"])
+@pytest.mark.parametrize("with_wc", [False, True], ids=["direct", "reserves"])
+def test_full_qualification_executes_template_seed_layers(tmp_path, shape, with_wc):
+    request = _seeded(shape, with_wc)
+    schedule = request.editions[0].source.schedule
+    career = _create(tmp_path, request, players=96)
+    with career.serve() as tour:
+        _entry(tour)
+        nominees, draw, drawn = _resolve_draw(tour, shape, with_wc)
+        assert len(draw["main"]["bye_slot_indexes"]) == 32 - shape[0]
+        _assert_frozen(request, drawn, draw)
+        tour.step("transition", "open-q")
+        tour.save()
+        _play(tour, schedule.qualification)
+        tour.step("transition", "open-main")
+        middle = tour.save()
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == middle["saved_head_revision_id"]
+        _play(tour, schedule.main)
+        tour.step("confirm-result", "confirm-open", edition_id=EVENT)
+        tour.save()
+        tour.step("transition", "publish-open")
+        published = tour.save()
+    evidence = published["edition_evidence"][EVENT]
+    matches = evidence["matches"]
+    assert len(matches) == shape[0] + 11
+    assert all(m["rally_count"] > 0 for m in matches)
+    results = {row["player_id"]: row for row in evidence["results"]}
+    assert len(results) == len(matches) + 1
+    assert all(results[pid]["qualification_points"] > 0 for pid in nominees)
+    _check_lineages(career, drawn, published, request)
+    print(f"W52 M{shape[0]} Q16 seeds=8 QWC={len(nominees)} matches={len(matches)} "
+          "cold=2 replay=2 restore=2 fork=1", flush=True)

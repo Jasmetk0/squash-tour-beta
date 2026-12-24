@@ -42,7 +42,7 @@ class OrdinaryKnockoutTemplate(FrozenInput):
     qualification_sections: tuple[int, ...] = Field(max_length=128)
     qualification_wild_cards: int = Field(ge=0, le=128 * 128)
     main_seeds: int = Field(ge=0, le=128)
-    qualification_seed_policy: Literal["master-classic.v1", "template-count.v1"]
+    qualification_seed_policy: Literal["master-classic.v1", "template-count.v1", "template-count.v2"]
     qualification_seeds: int = Field(ge=0, le=128 * 128)
 
     @model_validator(mode="after")
@@ -294,7 +294,7 @@ def _validate_seed_plan_compatibility(projection: KnockoutTemplateProjection) ->
 
 
 def _validate_seed_layers(template: OrdinaryKnockoutTemplate, byes: tuple[int, ...]) -> None:
-    if template.qualification_seed_policy == "template-count.v1" and any(byes):
+    if template.qualification_seed_policy != "master-classic.v1" and any(byes):
         raise ValueError("Q_SEED_EXPLICIT_PADDED_POLICY_REQUIRED")
     sections = template.qualification_sections
     if sections and template.qualification_seeds % len(sections):

@@ -94,7 +94,7 @@ def test_review_cannot_create_or_erase_places(shape, count, main, qualification,
         compile_native_template_package(request)
 
 
-def _draw_with_reserves(tour, shape):
+def _draw_with_reserves(tour, shape, *, template_seeds=False):
     due = tour.view()["pending_auto_entry"]
     assert due["stage"] == "draw"
     result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
@@ -117,10 +117,11 @@ def _draw_with_reserves(tour, shape):
     saved = tour.save()
     row, = saved["state"]["editions"]
     frozen = row["canonical_binding"]["draw_input"]
-    assert frozen["schema_version"] == "tournament_draw_input_authority.v13"
-    assert frozen["qualification_seed_count"] == 4
+    version = 14 if template_seeds else 13
+    assert frozen["schema_version"] == f"tournament_draw_input_authority.v{version}"
+    assert frozen["qualification_seed_count"] == (8 if template_seeds else 4)
     assert set(frozen["qualification_wild_card_player_ids"]) == actual_q
-    return actual_main, actual_q, row["canonical_binding"], draw, saved["saved_head_revision_id"]
+    return actual_main, actual_q, row["canonical_binding"], draw, saved
 
 
 def _slots(plan):
@@ -197,7 +198,8 @@ def test_native_w52_qualification_seed_candidate_with_reviewed_wild_cards(tmp_pa
     career = _create(tmp_path, request, players=96)
     with career.serve() as tour:
         _entry(tour)
-        main, qualification, binding, draw, drawn_head = _draw_with_reserves(tour, shape)
+        main, qualification, binding, draw, drawn = _draw_with_reserves(tour, shape)
+        drawn_head = drawn["saved_head_revision_id"]
         seed_review = _verify_candidate_witness(request, candidate, binding, draw)
         tour.step("transition", "open-q")
         tour.save()

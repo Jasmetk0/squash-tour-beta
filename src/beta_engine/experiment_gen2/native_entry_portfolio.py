@@ -24,7 +24,7 @@ from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
     EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
-    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry,
+    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY,
     REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
@@ -43,6 +43,7 @@ from beta_engine.domain.tournaments.entry_template import (
 from beta_engine.domain.tournaments.public_entry_forecast import (
     PublicEntryForecastPolicy,
 )
+from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
@@ -72,6 +73,7 @@ GENERAL_KIND = "native_entry_portfolio_edition.v5"
 REVIEWED_WC_KIND = "native_entry_portfolio_edition.v6"
 REVIEWED_Q_WC_KIND = "native_entry_portfolio_edition.v7"
 FAX_V03_PORTFOLIO_KIND = "native_entry_portfolio_edition.v8"
+SEEDED_KIND = "native_entry_portfolio_edition.v9"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -310,6 +312,40 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides,
             REVIEWED_QUALIFICATION_WC_OVERRIDE: len(self.initial_qualification_wild_cards.nominees),
+        }})
+
+
+class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition):
+    """Reviewed explicit seed layers, with or without reserved Q slots."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v9"]
+    qualification_seed_rule: QualificationSeedRule
+    reviewed_initial_qualification_wild_cards: (
+        ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def check_reviewed_qualification_wild_cards(self):
+        q = self.initial_qualification_wild_cards
+        if q is not None:
+            super().check_reviewed_qualification_wild_cards()
+        elif isinstance(self.initial_main_wild_cards, ReviewedInitialWildCardFieldPositions):
+            raise ValueError("Main-only WC requires identity review")
+        if self.forecast_policy is not None:
+            raise ValueError("Template seeding requires a reviewed non-forecast field")
+        self.qualification_seed_rule.check_geometry(
+            event_id=self.edition_id, sections=self.shape.qualifier_spots,
+            players=self.shape.qualification_entrants, wild_cards=len(q.nominees) if q else 0,
+        )
+        return self
+
+    def source_event(self):
+        if self.initial_qualification_wild_cards is None:
+            base = ReviewedMainWildCardPortfolioEdition.source_event(self)
+        else:
+            base = super().source_event()
+        return base.model_copy(update={"event_level_overrides": {
+            **base.event_level_overrides, SEED_RULE_KEY: self.qualification_seed_rule.model_dump_json(),
         }})
 
 

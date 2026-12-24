@@ -24,7 +24,7 @@ a posledních komentářích jejího PR. Kde se liší od tohoto dokumentu, plat
 |---|---|---|---|
 | #2414 | `claude/project-thread-vadzkg` | jeden profil `SQUASH_GEN2_PROFILE=fast` místo mnoha přepínačů, výchozí stav beze změny | celá sezona a aplikace pro Windows s profilem |
 | #2416 | `claude/project-thread-4d5cx1-columns` | databáze po dvou sezonách 1 562 → 770 MiB, vypnuto | vliv na čas celé sezony a úplný Replay, běh 51666044433 |
-| #2417 | `claude/project-thread-3w3uki-sim2` | S1 o 4,9 % rychlejší, bez přepínače | rychlost na Windows a ARM, celá S3, kontrola CI |
+| #2417 | `claude/project-thread-3w3uki-sim2` | S1 o 4,9 % rychlejší, bez přepínače | rychlost na Windows a ARM, celá S3, kontrola CI. Postup měření a skript: [komentář](https://github.com/Jasmetk0/squash-tour-beta/pull/2417#issuecomment-8046763047) |
 | #2418 | `claude/project-thread-tbpi1h-first-open` | první otevření po třech sezonách 153 → 46 s, Restore 59 → 42 s, vypnuto | regrese se zapnutým `load`, měření po 5 a 10 sezonách |
 
 Nativní C++ modul v aplikaci pro Windows: větev `claude/project-thread-yzu1tj-windows-native` (`37e2ae744`), PR zatím není.

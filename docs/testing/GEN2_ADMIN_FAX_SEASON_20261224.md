@@ -72,9 +72,10 @@ First page after a cold start of the server, measured in the browser:
 | Finished season (S2 W61) | joint tree 60202385 | on, list of run 1 | 98 | 1,315 MiB |
 | Finished season (S2 W61) | joint tree 60202385 | proposed profile | 101 | 1,325 MiB |
 | Finished season (S2 W61) | joint tree 60202385 | all off | 425 and 407 (runs 1 and 3) | 1,322 and 1,343 MiB |
+| Finished season (S2 W61) | this branch 3d134622 | all off | 494 | 1,291 MiB |
 | Season in progress (S2 W40, Working Draft) | e3246677 | all off | 535 | 8,339 MiB |
 
-The memory is that of the server process. The machine was shared, and
+The memory is that of the server process, without the two helper readers of the runs with all switches off. The machine was shared, and
 except for the third row each value was measured once.
 
 Without `HISTORY_ON_DEMAND` the first page reads the complete match history of the
@@ -99,8 +100,45 @@ default switches.
   the first confirmed result at S2 W3, ends the process by force, recovers the Working
   Draft, saves, restarts, and opens the Viewer. Passed on df70b55e, run 51576530700:
   165 commands and Saves in 205 s, reopening 17 s, database 108 MiB.
-- Complete season: two runs on 2d08d198 were still in progress when this was written, 51584076208
-  with all switches off and 51584079478 with the history on demand. No result is claimed.
+- Complete season in the packaged application, all 76 Editions with Finals, saved at S2 W61:
+
+| Run | Commit | Switches | To the first result + rest | Peak memory of the main process | First page after a restart |
+| --- | --- | --- | --- | --- | --- |
+| 51584079478 | 2d08d198 | `HISTORY_ON_DEMAND`, `SAVED_READER` | 180 + 3,458 s | 6,145 MiB | 93 s, 1,147 MiB |
+| 51584076208 | 2d08d198 | all off | 202 + 5,057 s | 7,116 MiB | **failed**, not open after 60 minutes |
+| 51610213800 | f34d7b1b | all off | 154 + 4,023 s | 7,160 MiB | 256 s, 1,146 MiB |
+
+The database has 824 MiB. The runs used different GitHub machines, so the times
+are not a paired comparison. The memory excludes helper processes.
+
+**The hang after the restart.** The launcher waits for ENTER on its standard input. On
+Windows a new Python process looks at the same input when it starts, and waits there as
+long as the launcher reads from a pipe. The history readers therefore never started and the
+first page waited for them without a limit. The effect needs an application that was started
+by another program through a pipe; the same test with an ordinary console passed also without the
+fix. f34d7b1b gives the launcher a private copy of its input. Its test fails on Windows
+without the fix (run 51609468994).
+
+Separately, a helper process may hang for any reason (444cb994):
+
+- History readers share a progress counter. After 120 s without progress they are ended,
+  the main process does the same reads and checks itself, and the program starts no
+  more helpers until its next start. Domain and integrity errors are reported as before.
+- On the finished career healthy readers were silent for at most 8.6 s (joint tree f1df5bc7 with
+  this protection, all switches off, first page 432 s).
+- The same career with no helper able to start opened in 753 s with 2,402 MiB in the main process.
+  The Admin response was byte for byte the same.
+- The list for the Finals advance reader is sent after its start and in a thread. Before, a Save
+  waited without a limit for a child that did not start, once the list was larger than the pipe
+  (reproduced on Linux with 2,000 entries).
+- Readers end when their parent is killed. Before, they stayed behind.
+- Tests: 83 passed and one skipped (POSIX signals) on Windows, job 159535273082.
+- Not covered: the segmented Replay, a separate program, still waits without a limit.
+
+The Windows package contains no native module. The manual input `gen2_fast_profile` builds one
+into that package only, plays with the proposed profile and opens the career once more without
+switches. A short run passed (51619140982, 5b428430). The complete season with this
+profile has to run on the joint tree, because this branch lacks some of its switches.
 
 Found by running the real package: the missing OpenSSL path above, and an older
 intermittent error. The local web server of the application kept a queue of five waiting
@@ -129,4 +167,5 @@ python -m tools.desktop.acceptance_gen2 --help
 ```
 
 The Windows workflow `windows-preview.yml` runs the packaged check on each change of
-its paths. Its manual input `gen2_full_season` plays the complete season.
+its paths. Its manual input `gen2_full_season` plays the complete season,
+`gen2_history_on_demand` and `gen2_fast_profile` choose the switches.

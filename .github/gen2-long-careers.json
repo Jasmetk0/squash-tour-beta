@@ -1,3 +1,12 @@
-{"sha": "3793010638eec1976d1d4a6f55da4323a8f760ae",
- "A": {"seasons": 25, "play_minutes": 345},
- "B": {"seasons": 20, "play_minutes": 276, "check": true}}
+{
+ "sha": "9883eee24866b007b9ec445ed35d258a7e09ba5e",
+ "A": {
+  "seasons": 25,
+  "play_minutes": 345
+ },
+ "B": {
+  "seasons": 20,
+  "play_minutes": 276,
+  "check": true
+ }
+}

@@ -1,5 +1,6 @@
 """Texts laid out by columns: exactly the same texts, digests and roots, with and without the module."""
 
+import base64
 from contextlib import closing
 import hashlib
 import json
@@ -19,7 +20,7 @@ from beta_engine.experiment_gen2.column_body import MAGIC, DamagedColumns
 from beta_engine.experiment_gen2.l5store import G2IntegrityError, L5Store, _authenticated_bytes
 from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy, _execute, _migrate
 
-pytestmark = pytest.mark.pr_critical
+# Tests of the compiled module run in gen2-hybrid-platform.yml, where none may be skipped.
 NATIVE = column_body.native_columns()
 compiled = pytest.mark.skipif(NATIVE is None, reason="needs the compiled module")
 
@@ -53,6 +54,39 @@ def career(tmp_path_factory):
     with pytest.MonkeyPatch.context() as patch:
         patch.delenv(column_body.FLAG, raising=False)
         return _migrate(tmp_path_factory.mktemp("career"))
+
+
+# A body as the first version wrote it. Careers hold such bodies, so it must stay readable for ever.
+STORED = base64.b64decode(
+    "RzJDMYQFAAAAAAAAwAAAAAAAAACVAgAAAAAAAF/s62b/yG842VJ4bG1pbHnC28I53U6RtGcp1zon+1fpG61rjPlxMfzquFQ+gfd1cZX7sdNrN2"
+    "7plK0c8XaZxGRrhrJz/zT84Z1rgE7/Wj9XR62k6qIvHUnAHlLdt4dbS9RzXjomXhbu4D9ZcYubXQMBnAfYtsUfkNo6Zm7sE6s1TgdAhWK+24tg"
+    "zgXB3s/jrRa3IjCWfeAfZAt+Rym0n85LInd31N0fxhxviE9IZB0CtNEh0/0yjLCLVTH8rNq/inicY2FSSkxOTi0oSU1R4lJKzS0oqVTiYlPKBP"
+    "HyEnNTgVRZYk4piM4vzwOSBUWpZZn5pcUgZk5iZWqREhcTRHlxdmZOjhIXgzizPyMDEDA7MoBoKI87DERyQagFjBA6iNuPASwMxCwM3P6syCod"
+    "GVjhPBEU7ZJQShRM6cLsw0qhOALK8/MAAgZWRgMuQy4jLmMuEy6lgKMzD6/NyTy6UCFG6ei+nNKjS/NLj/RmH94boxQD8vYAyxvoGQCxoYmRha"
+    "k5EgkUQxMxBwqhqwIpQ1VkaMLFBgwIJhAABQIEs4EA0BYudGwEh3mlOTlYiZKi0lSshK5hqq6BOTCQiWEwAgETMwMAtsufwQ=="
+)
+
+
+def _stored_text():
+    return _dump({"accepted": [
+        {"id": i, "name": 'Příliš "žluťoučký"\n', "value": i / 7, "own": _hash(i), "previous": _hash(i - 1),
+         "player": {"id": i % 2, "skill": [0.1, 2, None, True, -1e-7, 3]}} for i in range(5)], "empty": [{}, []]})
+
+
+@pytest.mark.pr_critical
+def test_a_stored_body_stays_readable_without_the_module(monkeypatch):
+    text = _stored_text()
+    monkeypatch.setattr(column_body, "native_columns", lambda: None)
+    digest = hashlib.sha256(text).hexdigest()
+    assert _authenticated_bytes(digest, STORED) == text
+    for damaged in (STORED[:-1], STORED + b"0", STORED[:40] + b"\0" + STORED[41:]):
+        with pytest.raises(G2IntegrityError):
+            _authenticated_bytes(digest, damaged)
+
+
+@compiled
+def test_the_module_reads_the_stored_body():
+    assert column_body.column_text(STORED, 1 << 31) == _stored_text()
 
 
 def _split(body):
@@ -178,6 +212,7 @@ def _body(store, digest):
     return store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()[0]
 
 
+@pytest.mark.pr_critical
 def test_off_by_default_and_without_the_module(tmp_path, monkeypatch):
     monkeypatch.delenv(column_body.FLAG, raising=False)
     with closing(L5Store(tmp_path / "off.sqlite", create=True)) as store:

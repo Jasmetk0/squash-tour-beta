@@ -15,7 +15,9 @@ from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTe
 from beta_engine.domain.tournaments.entry_timing_template import (
     EntryTimingEditionRef, EntryTimingTemplate, project_entry_timing_template,
 )
-from beta_engine.domain.tournaments.opening_main import AnnouncedOpeningMain, OpeningMainTiming
+from beta_engine.domain.tournaments.opening_main import (
+    AnnouncedOpeningMain, OpeningMainTiming, VariableOpeningMainTiming,
+)
 from beta_engine.domain.tournaments.prestart_entry import (
     ANNOUNCEMENT, BINDING, PublicAnnouncement, edition_version,
 )
@@ -52,11 +54,19 @@ def project_opening_timing(*, template, edition, schedule_fingerprint, first_pla
             or plan.template.ranking_reference_rule != "single-main-close.v1"):
         raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
     clock = first_play.calendar
-    timing = OpeningMainTiming(
+    positions = dict(
         announcement=entry_position(clock, dates.announcement),
         main_open=entry_position(clock, dates.main_open),
         draw=entry_position(clock, dates.draw),
     )
+    if (template.main_duration_weeks, template.qualification_duration_weeks) == (2, 1):
+        timing = OpeningMainTiming(**positions)
+    else:
+        timing = VariableOpeningMainTiming(
+            schema_version="opening_main_timing.v2", **positions,
+            main_duration_weeks=template.main_duration_weeks,
+            qualification_duration_weeks=template.qualification_duration_weeks,
+        )
     resolved = timing.resolve(first_play)
     for key in ("main_close", "qualification_open", "qualification_close", "final_commitment",
                 "default_ranking_completed_week"):

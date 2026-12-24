@@ -6,6 +6,8 @@ supply the Official snapshot. These dates are never a PrestartBinding.
 
 from typing import Literal
 
+from pydantic import Field
+
 from beta_engine.domain.calendar.prestart_week import PrestartWeek, entry_position
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import FrozenInput
@@ -23,35 +25,55 @@ class OpeningMainTiming(FrozenInput):
     draw: RunWeekPosition
 
     def resolve(self, play: RunWeekPosition) -> dict:
-        if not isinstance(play, RunWeekPosition) or any(
-            p.calendar != play.calendar for p in (self.announcement, self.main_open, self.draw)
-        ):
-            raise ValueError("Opening Entry must use one Run calendar")
-        start = self.main_open.ordinal
-        if start < self.announcement.ordinal + 1:
-            raise ValueError("Opening Main requires one full week of public notice")
-        if start + 1 < 0:
-            raise ValueError("Use historical Entry for a prestart publication")
-        if not start + 2 < self.draw.ordinal < play.ordinal:
-            raise ValueError("Opening Draw must follow Qualification and precede play")
-        close = entry_position(play.calendar, start + 1)
-        qualification = entry_position(play.calendar, start + 2)
-        return {
-            "announcement": self.announcement,
-            "main_open": self.main_open,
-            "main_close": close,
-            "qualification_open": qualification,
-            "qualification_close": qualification,
-            "final_commitment": qualification,
-            "draw": self.draw,
-            "default_ranking_completed_week": self.main_open,
-            "ranking_publication_week": close,
-            "ranking_source": "after_main_closing_minus_one",
-        }
+        return _resolve_opening(self, play, 2, 1)
+
+
+class VariableOpeningMainTiming(FrozenInput):
+    """Explicit window lengths for a reviewed Edition. V1 keeps its exact wire form."""
+
+    schema_version: Literal["opening_main_timing.v2"]
+    announcement: PrestartWeek
+    main_open: PrestartWeek | RunWeekPosition
+    draw: RunWeekPosition
+    main_duration_weeks: int = Field(ge=1)
+    qualification_duration_weeks: int = Field(ge=1)
+
+    def resolve(self, play: RunWeekPosition) -> dict:
+        return _resolve_opening(self, play, self.main_duration_weeks, self.qualification_duration_weeks)
+
+
+def _resolve_opening(timing, play, main_weeks, qualification_weeks):
+    if not isinstance(play, RunWeekPosition) or any(
+        p.calendar != play.calendar for p in (timing.announcement, timing.main_open, timing.draw)
+    ):
+        raise ValueError("Opening Entry must use one Run calendar")
+    start = timing.main_open.ordinal
+    if start < timing.announcement.ordinal + 1:
+        raise ValueError("Opening Main requires one full week of public notice")
+    close = start + main_weeks - 1
+    if close < 0:
+        raise ValueError("Use historical Entry for a prestart publication")
+    q_close = close + qualification_weeks
+    if not q_close < timing.draw.ordinal < play.ordinal:
+        raise ValueError("Opening Draw must follow Qualification and precede play")
+    publication = entry_position(play.calendar, close)
+    commitment = entry_position(play.calendar, q_close)
+    return {
+        "announcement": timing.announcement,
+        "main_open": timing.main_open,
+        "main_close": publication,
+        "qualification_open": entry_position(play.calendar, close + 1),
+        "qualification_close": commitment,
+        "final_commitment": commitment,
+        "draw": timing.draw,
+        "default_ranking_completed_week": entry_position(play.calendar, close - 1),
+        "ranking_publication_week": publication,
+        "ranking_source": "after_main_closing_minus_one",
+    }
 
 
 class AnnouncedOpeningMain(FrozenInput):
-    timing: OpeningMainTiming
+    timing: OpeningMainTiming | VariableOpeningMainTiming
     announcement: PublicAnnouncement
 
     def verify(self, *, run_id, branch_id, event_id, version, play):

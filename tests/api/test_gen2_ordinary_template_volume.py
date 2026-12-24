@@ -184,7 +184,9 @@ def test_full_volume_native_calendar_completes_the_first_w52_season(tmp_path):
     started = perf_counter()
     with career.serve(startup_timeout=120) as tour:
         print(f"W52 full-volume S2W1 server ready elapsed={perf_counter()-started:.3f}s", flush=True)
+        started = perf_counter()
         view = tour.view()
+        print(f"W52 full-volume S2W1 first Calendar Tour read elapsed={perf_counter()-started:.3f}s", flush=True)
         assert view["saved_head_revision_id"] == head
         assert view["tour_fingerprint"] == result["tour_fingerprint"]
         assert view["edition_evidence"].keys() == first_year_ids

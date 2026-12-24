@@ -1,11 +1,11 @@
-"""Two ranked Finals use separate native Races, rule versions and histories."""
+"""Ranked Finals keep their native Race, point policy and Saved history."""
 from collections import defaultdict
 
 import pytest
 
 from tests.api.test_gen2_ordinary_template_best_n import _play_segment, _replay_from_root
 from tests.api.test_gen2_ordinary_template_finals import _mixed
-from tests.api.test_gen2_ordinary_template_package import CLOCK, SMALL, _create, _inspect, _selection, _source
+from tests.api.test_gen2_ordinary_template_package import CLOCK, EVENT, SMALL, _create, _inspect, _selection, _source
 
 pytestmark = pytest.mark.smoke
 
@@ -102,3 +102,64 @@ def test_ranked_finals_keep_each_native_race_separate_after_a_season_transition(
     _replay_from_root(career, fork, branch=branch)
     print("W52 repeated ranked Finals ordinary_matches=33 group_matches=24 knockout_matches=6 "
           "races=2 year_two_best1=1 group_best_of=3,5 replay=2 restore=1 fork=1")
+
+
+def test_w52_ranked_finals_keep_authored_expiry_across_cold_read_restore_and_replay(tmp_path):
+    request = _mixed()
+    short = request.finals[0].model_copy(update={"validity_weeks": 2})
+    request = request.model_copy(update={"finals": (short,)})
+    career = _create(tmp_path, request)
+    active = _play_segment(career, request, 1, 13, career.root)
+    assert len(set(active["matches"])) == len(active["matches"]) == 26
+    with career.serve() as tour:
+        active_view = tour.view()
+        assert active_view["saved_head_revision_id"] == active["saved_head_revision_id"]
+        rankings = active_view["state"]["rankings"][-1]
+        assert rankings["week"] == {"season_index": 0, "week": 13}
+        points = {
+            (row["player_id"], result["edition_id"]): result for row in rankings["rows"]
+            for result in row["counted_results"]
+        }
+        finals_before = [r for (_, eid), r in points.items() if eid == short.edition_id]
+        assert finals_before and any(r["main_points"] > 0 for r in finals_before)
+        assert all(r["first_publication_week"] == {"season_index": 0, "week": 12}
+                   and r["validity_weeks"] == 2 for r in finals_before)
+        ordinary_before = {pid: r for (pid, eid), r in points.items() if eid == EVENT}
+        assert ordinary_before and all(r["validity_weeks"] == 52 for r in ordinary_before.values())
+
+    expired = _play_segment(career, request, 13, 14, active["saved_head_revision_id"])
+    assert not expired["matches"]
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["saved_head_revision_id"] == expired["saved_head_revision_id"]
+        rankings = view["state"]["rankings"][-1]
+        assert rankings["week"] == {"season_index": 0, "week": 14}
+        active_players = {row["player_id"] for row in rankings["rows"]}
+        ordinary_after = {row["player_id"]: r for row in rankings["rows"] for r in row["counted_results"]
+                          if r["edition_id"] == EVENT}
+        assert ordinary_after == {pid: r for pid, r in ordinary_before.items() if pid in active_players}
+        assert all(r["edition_id"] == EVENT for row in rankings["rows"] for r in row["counted_results"])
+        statuses = [r["status"] for results in view["contributions"].values() for r in results
+                    if r["edition_id"] == short.edition_id]
+        assert len(statuses) == 8 and set(statuses) == {"expired"}
+        assert view["edition_evidence"] == active_view["edition_evidence"]
+    _replay_from_root(career, expired)
+
+    branch = "finals-expiry-review"
+    career.fork(branch=branch, revision="finals-expiry-review-root")
+    with career.serve(branch=branch) as tour:
+        tour.restore(active["saved_head_revision_id"])
+    with career.serve(branch=branch) as tour:
+        restored = tour.view()
+        assert restored["tour_fingerprint"] == active_view["tour_fingerprint"]
+        assert restored["state"]["rankings"][-1] == active_view["state"]["rankings"][-1]
+        assert restored["edition_evidence"] == active_view["edition_evidence"]
+    rerun = _play_segment(career, request, 13, 14, restored["saved_head_revision_id"], branch=branch)
+    assert not rerun["matches"]
+    with career.serve(branch=branch) as tour:
+        repeated = tour.view()
+        assert repeated["saved_head_revision_id"] == rerun["saved_head_revision_id"]
+        assert repeated["state"]["rankings"][-1] == view["state"]["rankings"][-1]
+        assert repeated["contributions"] == view["contributions"]
+    _replay_from_root(career, rerun, branch=branch)
+    print("W52 Finals validity=2 ordinary validity=52 matches=26 expired_at=W14 restore=W13 replay=2", flush=True)

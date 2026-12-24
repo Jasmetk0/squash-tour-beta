@@ -1025,3 +1025,38 @@ no Official points and root Replay. It does not configure a
 package-owned Next Gen Edition or its age eligibility.
 
 The above targeted tests are pending on the next exact commit.
+
+## 05:00 CET · actual separate publications and unranked hybrid
+
+[1a3a5a91](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51504839911/job/159171931857)
+passed both focused checks in 76.22 s. The W9 feeder and W13
+ordinary tournament played 22 actual matches. The existing Main
+and Q process used the signed W9 publication. The controlled
+proposal compared the genuine W10 list after the feeder, which
+changed the recorded positions of seven of the eight original
+Q field players. The proposal remained blocked from compilation.
+The cold source and fork restored to the Draw reported the same
+comparison, and both passed anchor-free Replay. Another Restore
+to the Saved revision before Draw correctly rejected the later
+Draw receipt even though the relevant ranking was available.
+The W52 calendar test confirmed previous-season Entry while
+rejecting actual W52/W1 cross-season rounds under schedule v1.
+
+[The unranked job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51504839911/job/159171931358)
+passed in 25.71 s. A directly created synthetic L5 Run executed
+12 group matches and three playoff matches, with a mid-tournament
+Save and process restart, terminal confirmation, ranking transition,
+cold evidence and anchor-free Replay. The competition's match
+records survived with no counted contribution or Official points.
+This is the existing unranked group authority's execution proof.
+A versioned package selection and age-based admission are separate
+requirements for a real Next Gen candidate.
+
+The next narrow check configures a two-week validity on a ranked
+synthetic Finals beside an ordinary Edition with 52-week validity.
+It will verify the exact W13 counted points, W14 expiration,
+the surviving ordinary contributions, unchanged match history,
+and a restore and repeat of the expiry on a separate fork.
+For full-roster diagnostics the next 60-edition run will measure
+both server readiness and the first Calendar Tour read. That
+long run remains pending.

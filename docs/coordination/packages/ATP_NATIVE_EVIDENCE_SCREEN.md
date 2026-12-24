@@ -367,6 +367,13 @@ generated season uses one small ordinary geometry twice in each active
 week. The controls exercise large individual fields and a dense annual roster.
 Historical Slam and season acceptance still require their own evidence.
 
+A [native two-publication comparison](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51504839911/job/159171931857)
+now uses an actual W9 feeder and a Saved W13 ordinary Draw.
+Its proposed Q publication moved seven of eight positions in
+the original Q field. The controlled fork reproduced the comparison
+and a restore before Draw refused the later receipt. The sporting
+process continued to use its original single publication.
+
 For the Next Gen family, [the common Group Edition validator](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/domain/tournaments/calendar_tour.py#L120)
 already separates unranked play from points. The existing
 [package Finals reservation](https://github.com/Jasmetk0/squash-tour-beta/blob/972cb438538b62ce654f7d338130d21057fb637a/src/beta_engine/experiment_gen2/native_finals_reservation.py#L85)
@@ -377,8 +384,10 @@ unranked group/KO case in a directly created L5 career, using
 the already available group and slot owners and an approved
 synthetic participant scope. The first test should require real
 group and playoff matches, Save, cold result readback, Replay
-and zero counted ranking contributions. Actual Next Gen entry
-and age eligibility are a separate owned selection contract.
+and zero counted ranking contributions. [The native unranked execution check](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51504839911/job/159171931358)
+has now played 15 synthetic matches and passed cold restart,
+zero Official points and root Replay. Actual Next Gen entry and
+age eligibility are a separate owned selection contract.
 
 The native 27-season schedule capacity was also tested with a separate
 synthetic roster of 54 editions and two exact award revisions. Two

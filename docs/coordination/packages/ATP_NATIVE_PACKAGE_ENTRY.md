@@ -1263,3 +1263,79 @@ are native_creation, draw_authority and draw_input_authority.
 Recheck the sparse and small prior fixtures, W1 override, shared
 historical slots, and live-only four and eight seed controls after
 porting. No combined CI, CodeScene or clean patch application claimed.
+
+### Qualification Entry across the opening of a Run
+
+The opt-in synthetic opening notice v5 carries separate ordered batches
+for Main and Q. The v4 contract still requires Q to start at W1. Under
+v5, Main must close before W1, Q must open before W1 and remain open
+in W1, and the Draw must follow the live close. Dates come from the
+versioned template. Negative weeks never become live commands.
+
+The same dated v87 fixture allocates each eligible player at most once
+per Edition, across both windows. The historical validator checks the
+declared application against the actual window and the publication
+visible at that time. The existing opening digest covers both sets of
+actions. Its existing storage name `archived_main_fingerprint` is retained
+for compatibility. The signed Main cutoff uses Main submissions only.
+For Final Commitment and Draw the original submission lookup requires
+the precise Edition, player, window, slot and validated submission.
+An applicant outside the direct Main cut keeps the original Main
+application under Master §15.1.
+
+The test uses Main at −3 and −2, a synthetic publication effective at
+−2 from completed data through −3, and Q at −1 and W1. It checks the
+two original Q slots after each W1 decision. Draw is W2, Q play W3,
+Main W4 and live publication W5.
+
+[427691ed, job 159534848460](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51614542891/job/159534848460)
+passed nine scope and origin checks in 2.90 s and one L5 career
+in 101.64 s. The W52 M28/Q16 fixture had 24 original Main applications,
+16 original Q applications and additional W1 applicants. The Main
+cut at [−2, 2] selected 21. The two W1 decisions retained all 16
+original Q IDs and positions (12 + 4). After WC resolution the
+16 Q participants came from three original Main applications, 12
+archived Q applications and one W1 Q application. Both WC lanes
+used a reserve. Four Main byes and eight Q seeds were checked.
+The 39 matches contained 2,146 rallies. The test checked points for
+40 players, restarted between Q and Main and checked all 39 matches
+in each cold audit. Two Replay audits, two restores and one Fork
+passed. Both reads verified the −2 publication under synthetic Best 7
+and rejected Best 14 and substitution of a later live table.
+
+[d3db1a21, job 159536294453](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51614963796/job/159536294453)
+added only a test and changed workflow selection. It passed 38 checks
+in 10.22 s (eight warnings, details suppressed) and seven prior
+publication checks in 58.85 s. The two-Edition creation preview
+validated a simultaneous set of 29 Main and 16 Q decisions at [−1, 2].
+Eight players applied to both, with different application IDs and
+unchanged original positions. Reversing reconstruction order gave the
+same archive. This is a preview and reconstruction test, not a second
+two-event career. The v4 small live career repeated its 11 matches
+and 511 rallies. The older v4 M28 career was omitted. The two jobs
+used the same engine code and separate targeted selections.
+
+### Remaining boundary and integration
+
+W2 play with a W1 Draw is the next separate case. A completed
+pre-Run Final Commitment must be evidenced before the first live
+decision. In v5 the imported applications are deliberately provisional.
+The current Draw path reads a first live Q decision and only admits
+confirmed applications. A fully closed window has no such receipt.
+Require the original validated commitments and frozen field at their
+actual times, independently verify them through Schedule, Draw and
+cold reopen, and test that the first W1 decisions for another Edition
+cannot reopen that field. Do not mark the entire root confirmed or
+create a fictitious W1 decision. A pre-Run Draw for W1 play remains
+a further case.
+
+This changes none of the 1,743 candidate statuses, the 202 proposed
+seeding keys or the source-only sensitivity counts. A W3 fixture
+does not validate actual historical offsets. On the isolated branch,
+the single ATP delta from #2399 `9abf0938` now has 85 paths excluding
+the diagnostic workflow. The overlap with #2412 `f1df5bc7` is still
+five paths. Only native_entry_portfolio changes among the five in
+this increment. Preserve the optimized receipt paths, validate the
+whole opening first, then select only original Main rows for the
+Main cutoff. Retain both origins for later fields. No combined CI,
+CodeScene or merge readiness claimed.

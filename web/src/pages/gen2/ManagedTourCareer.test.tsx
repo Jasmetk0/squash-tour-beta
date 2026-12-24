@@ -65,6 +65,22 @@ describe('managed synthetic tournament UI', () => {
     expect(screen.getByRole('button',{name:'Review: Confirm tournament result'})).toBeDisabled()
   })
 
+  it.each([['finals-admission','Admit the Finals field'],['finals-draw','Draw the Finals groups']])('does not offer a Finals slot before %s', async (stage,label) => {
+    const entryPortfolio = [{edition_id:'FAX-V03-WTF',label:'Finals'}]
+    const fax: TourProfile = {id:'fax-reference-v03-season-v1',kind:'tour',label:'FAX reference season',edition_id:'entry-portfolio',
+      entry_count:0,adoption_schema:'native_qmain_auto_entry.v1',auto_entry:true,entryPortfolio}
+    const current = view()
+    const command_id = `native-portfolio:${stage}:1:1`
+    vi.stubGlobal('fetch',vi.fn(async () => json({...current,
+      next_slot:{number:1,remaining:1,matches:[]},
+      pending_auto_entry:{edition_id:'entry-portfolio',stage,command_id,
+        data:{schema_version:'native_entry_portfolio_slot.v1',stage,ordinal:1,edition_id:null}},
+    },'proof')))
+    page(undefined,undefined,fax)
+    expect(await screen.findByRole('button',{name:`Review: ${label}`})).toBeEnabled()
+    expect(screen.getByRole('button',{name:'Review: Play slot'})).toBeDisabled()
+  })
+
   it('shows a verified opening week before exposing any controls and replaces it with the full view', async () => {
     let finish!: (response:Response) => void
     const full = new Promise<Response>(resolve => {finish = resolve})

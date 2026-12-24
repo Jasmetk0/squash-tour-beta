@@ -25,6 +25,10 @@ jobs:
         # value: switches with a verify mode. plain: switches that are only on or off.
         # profile: the proposed performance profile. extra: opt-in switches that
         # change what a check covers or how data is stored, outside the profile.
+        # SQUASH_GEN2_HISTORY_ON_DEMAND belongs to the profile but changes the
+        # answer of the overview, and most contracts here read the complete one.
+        # test_gen2_closed_seasons.py and test_gen2_admin_reads_combined.py turn it
+        # on themselves, so every mode still runs it together with its switches.
         mode:
           - {id: 'off-compiled', name: 'switches off, compiled verified', native: 'verify', value: '0', plain: '0', heads: '0', extra: '0'}
           - {id: 'off-python', name: 'switches off, Python fallback', native: 'off', value: '0', plain: '0', heads: '0', extra: '0'}
@@ -49,7 +53,6 @@ jobs:
       SQUASH_GEN2_MATCH_WORKERS: ${{ matrix.mode.value }}
       SQUASH_GEN2_CONTENT_GUARD: ${{ matrix.mode.value }}
       SQUASH_GEN2_DRAW_PLAN_REUSE: ${{ matrix.mode.value }}
-      SQUASH_GEN2_HISTORY_ON_DEMAND: ${{ matrix.mode.plain }}
       SQUASH_GEN2_FINALS_AHEAD: ${{ matrix.mode.plain }}
       SQUASH_GEN2_SAVED_READER: ${{ matrix.mode.plain }}
       SQUASH_GEN2_THREADED_DEFLATE: ${{ matrix.mode.plain }}

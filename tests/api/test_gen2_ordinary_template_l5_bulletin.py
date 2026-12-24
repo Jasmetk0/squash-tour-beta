@@ -162,14 +162,15 @@ def test_mixed_opening_visibility_across_a_w1_fork(tmp_path):
     with career.serve() as tour:
         root = tour.view()
         assert public(root) == [EVENT]
+    _inspect(career, career.source, request, root, edition_ids=(), notice_cuts=first)
+    with career.serve() as tour:
         schedule, start, end = finish_due(tour, 1)
         assert schedule["stage"] == "schedule"
         assert start["rankings"] == end["rankings"] == {}
         before = tour.view()
         assert public(before) == [EVENT]
         assert before["entry_portfolio"]["edition_lists"][0]["applications"]
-    for view in (root, before):
-        _inspect(career, career.source, request, view, edition_ids=(), notice_cuts=first)
+    _inspect(career, career.source, request, before, edition_ids=(), notice_cuts=first)
 
     branch = "opening-entry-fork"
     career.fork(branch=branch, revision="opening-entry-root")

@@ -623,3 +623,12 @@ independently of Official Best 15, with the original first-year
 Finals frozen and its awards expiring on schedule. The probe
 checks exact cold match evidence, root Replay, and a fork restored to
 the second Finals Draw. These are authored synthetic rules.
+
+At 03:03 CET the [first repeated Finals attempt](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51487775005/job/159115739352)
+failed before play. The test driver only attempted ordinary slots on
+the terminal Main week, whereas the reused fixtures have Q in the
+previous week. The native transition correctly refused
+cross_week_qualification_incomplete. Drive every exact authored
+slot on its actual week, and confirm the result only at the terminal
+week. Keep both Q and Main and their earlier Saved chronology. No
+production gate or test threshold has changed.

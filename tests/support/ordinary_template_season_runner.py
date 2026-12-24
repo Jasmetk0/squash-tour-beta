@@ -1,4 +1,5 @@
 """Play a generated ordinary-template season segment through the native L5 commands."""
+from collections import defaultdict
 from contextlib import closing
 import json
 import sys
@@ -8,17 +9,37 @@ from time import perf_counter
 def _play_slots(runtime, step, expected_counts):
     from beta_engine.application.calendar_global_slot_service import slot_inspection
 
-    counts, matches = [], []
+    matches = []
     result = {}
-    while slot := slot_inspection(runtime.state, runtime.cp):
-        if not slot.get("remaining"):
-            break
-        result = step("next-slot", f"w{runtime.state.week.ordinal+1}-slot-{slot['number']}")
-        counts.append(len(result["match_ids"]))
+    for number, count in expected_counts:
+        slot = slot_inspection(runtime.state, runtime.cp)
+        assert slot and slot["remaining"] and slot["number"] == number
+        result = step("next-slot", f"w{runtime.state.week.ordinal+1}-slot-{number}")
+        assert len(result["match_ids"]) == count
         matches.extend(result["match_ids"])
-    assert counts == expected_counts
-    assert len(set(matches)) == sum(expected_counts)
+    remaining = slot_inspection(runtime.state, runtime.cp)
+    assert not remaining or not remaining["remaining"]
+    assert len(set(matches)) == len(matches)
     return matches, result
+
+
+def _planned_slot_counts(specs, finals):
+    """The authored fixtures have the same Q/Main shapes and 2x4 Finals."""
+    planned = defaultdict(list)
+    for spec in specs:
+        schedule = spec.schedule()
+        positions = (*schedule.qualification, *schedule.main)
+        for pos, count in zip(positions, (4, 2, 2, 2, 1), strict=True):
+            planned[pos.week.ordinal + 1].append((pos.slot, count))
+    for spec in finals:
+        schedule = spec.slot_schedule
+        slots = (*schedule.group_slots, *schedule.knockout_slots)
+        for number, count in zip(slots, (4, 4, 4, 2, 1), strict=True):
+            planned[spec.week.ordinal + 1].append((number, count))
+    for slots in planned.values():
+        assert len({number for number, _ in slots}) == len(slots)
+        slots.sort()
+    return planned
 
 
 def _advance(runtime, start, end):
@@ -31,6 +52,7 @@ def _advance(runtime, start, end):
     assert all(f.cutoff_week == f.week for f in finals)  # This fixture plays Finals in their admission week.
     closing_weeks = {item.week.ordinal + 1: item.edition_id for item in (*specs, *finals)}
     assert len(closing_weeks) == len(specs) + len(finals)  # A single edition per week in these fixtures.
+    planned_slots = _planned_slot_counts(specs, finals)
     finals_ids = {item.edition_id for item in finals}
     finals_evidence, ordinary_bindings = {}, {}
     play_seasons = {item.edition_id: item.week.season_index for item in specs}
@@ -71,11 +93,10 @@ def _advance(runtime, start, end):
                 proof = finals_evidence[eid]
                 assert proof["admission_fingerprint"] == result["entry"]["admission_fingerprint"]
                 proof["drawn_head"] = runtime.head_id
+        ids, terminal = _play_slots(runtime, step, planned_slots.get(week, ()))
+        matches.extend(ids)
         if eid := closing_weeks.get(week):
             is_finals = eid in finals_ids
-            expected = [4, 4, 4, 2, 1] if is_finals else [4, 2, 2, 2, 1]
-            ids, terminal = _play_slots(runtime, step, expected)
-            matches.extend(ids)
             if is_finals:
                 proof = finals_evidence[eid]
                 proof["match_ids"] = ids

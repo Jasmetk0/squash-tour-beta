@@ -1,11 +1,13 @@
 """A Replay in segments executes and compares exactly what the Replay in one process does."""
 
 import json
+import os
 import shutil
 import sqlite3
 import subprocess
 import sys
 import tempfile
+from concurrent.futures.process import BrokenProcessPool
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
@@ -22,6 +24,10 @@ def test_boundaries_cover_every_step_once():
             assert parts[0][0] == 0 and parts[-1][1] == last
             assert all(a[1] == b[0] for a, b in zip(parts, parts[1:]))
             assert all(end - start <= size for start, end in parts)
+
+
+def _killed(*_):
+    os._exit(9)
 
 
 def exercise(source, work):
@@ -46,10 +52,17 @@ def exercise(source, work):
                                           progress=lambda count, rid: done.append((count, rid)), **kwargs)
             return result, done, l5audit.lineage(store, run, branch)
 
-    # A Restore in the middle: the segments around it need earlier revisions.
+    # A Restore in the middle, then the career goes on: the segments around it
+    # need earlier revisions and one of them ends or starts next to it.
     with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
-        chain = l5audit.lineage(store, run, branch)
-        rt.restore(chain[-9][0], "restored")
+        chain = store.authenticated_lineage(run, branch)[::-1]
+        rt.restore(chain[60][0], "restored")
+        assert rt.tour_fingerprint == chain[60][2]["tour_fingerprint"]
+        for index, (_, _, header) in enumerate(chain[61:90]):
+            [digest] = header["steps"]
+            command = store.get_json(digest)["command"]  # reviewed again: it names the Saved head
+            bench._exec_and_save(rt, command["action"], command["command_id"], edition_id=command["edition_id"],
+                                 data=command["data"], save_id=f"again-{index}", timers={})
 
     with patch.object(replay_segments, "reader_limit", return_value=2), \
             patch.object(replay_segments, "SEGMENT", 45):
@@ -82,6 +95,18 @@ def exercise(source, work):
                                          (text.encode(), parent, rid))
                 store.db.execute("UPDATE l5_branches SET head_root=? WHERE branch_id=?", (parent, branch))
             return damaged
+
+        # An anchor only moves the base, the rest is split as usual.
+        anchored = work / "anchored.sqlite"
+        shutil.copyfile(path, anchored)
+        with closing(L5Store(anchored, run_id=run)) as store:
+            l5audit.write_anchor(store, run, branch, *chain[30], 1)
+        resumed = replay(anchored, 1, from_anchor=True)[0]
+        assert replay(anchored, 2, from_anchor=True)[0] == resumed and resumed["revisions"] == len(chain) - 31
+
+        # A killed child is no verdict about the career.
+        with patch.object(replay_segments, "_segment", _killed), pytest.raises(BrokenProcessPool):
+            replay(path, 2)
 
         damaged = forged({20, 100})
         for workers in (1, 2):

@@ -17,6 +17,11 @@ stored one, so a segment may as well load it from the store:
 
 So each step is executed once and each revision compared once, as before. What a
 later segment does in addition is one more strict load of the stored state.
+That load can also refuse a damaged stored state which nothing compares in one
+process, so this Replay is at most stricter.
+
+``workers`` is an upper limit. ``inspection_budget.reader_limit`` lowers it to
+what the CPUs and the free memory allow.
 """
 
 import multiprocessing

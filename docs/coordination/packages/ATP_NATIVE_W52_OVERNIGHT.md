@@ -511,3 +511,39 @@ verified the classic positions, authored two-layer proposal, and model
 validation refusal. The test called a generator method on the data model
 instead of on its builder. Retry the same two cases through the builder's
 public entry point. Production behavior is unchanged.
+
+## 02:45 CET · full Q16 with two proposed seed layers
+
+[fdb64eba](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51484863848/job/159106110241)
+passed both focused tests in 117.47 s. M28 and M32 played 39 and 43
+matches with 3 Main WC and 2 Q WC apiece. Both went through Save,
+cold open, authentic published ranking and anchor-free Replay. The
+classic template's four seed positions matched the native draw exactly.
+An authored second revision placed an 8-player ranked prefix in two
+complete layers in opposite halves of all four sections, leaving
+every classic first-layer position unchanged. The actual field and
+draw seed came from the Saved control. The synthetic candidate stayed
+non-executable. Compilation returns Q_SEED_POLICY_RUNTIME_REQUIRED.
+The v13 validator and real draw builder independently refuse the
+8-seed count. The stored v13 fingerprint remains unchanged.
+
+For the coordinator, the current boundary is `native_qmain.bind_draw`
+feeding a ranking-owned field and both WC authorities into
+`TournamentDrawInputAuthorityBuilder.build`. It selects v13 when the
+qualification WC authority is present, and leaves Q count unset for
+the classic formula. The builder, serialized Draw Input validator,
+and draw generator all enforce this formula. A future opt-in switch
+has to carry the authored policy into all three and the saved binding.
+A compiler-only exception cannot satisfy the sporting contract.
+The existing v13 path is the unchanged comparison case.
+
+The next job extends the synthetic Best 15 proof to S3W1. The input
+contains 17 first-season and three second-season editions. The same
+native Preview, Execute and Save driver covers 104 weekly transitions.
+It stops after both season transitions and verifies exact Saved
+selection at every cold segment. W42 in the second season should
+exclude the expired first-season points while preserving all of their
+match evidence. The second year uses a separate authored award
+version. Earlier first-season closing decisions must name the same
+published ranking for the first second-season tournament. This is a
+two-season synthetic test with no historical publication.

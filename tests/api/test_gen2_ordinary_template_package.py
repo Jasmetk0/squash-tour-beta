@@ -238,9 +238,11 @@ def _create(tmp_path, request, *, players=48):
     checked = verify_native_template_package(
         request, CanonicalPackageDocument.model_validate_json(source.read_bytes()),
     )
+    clock = request.calendar
     args = ("create", db, "--edition-package", source, "--name", "Synthetic native W52",
             "--world", "official_fax_world", "--players", str(players), "--seed", "802",
-            "--year", "2030", "--weeks", "52", "--offset", "1", "--seasons", "2")
+            "--year", str(clock.start_year), "--weeks", str(clock.weeks_per_year),
+            "--offset", str(clock.season_start_year_week), "--seasons", str(clock.season_count))
     preview = run_cli(*args)
     assert preview["edition_package"]["source_fingerprint"] == checked.source_fingerprint
     assert not db.exists()

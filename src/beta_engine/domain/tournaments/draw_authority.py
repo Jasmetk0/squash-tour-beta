@@ -15,6 +15,7 @@ from beta_engine.domain.tournaments.bracket_diagnostics import (
     main_bracket_diagnostics,
 )
 from beta_engine.domain.tournaments.draw_input_authority import (
+    TEMPLATE_DRAW,
     TournamentDrawInputAuthority,
     qualification_section_capacity,
 )
@@ -302,7 +303,8 @@ class TournamentDrawAuthorityBuilder:
             raise ValueError("Unsupported Tournament Draw algorithm")
         if padded != (algorithm_version == "padded_qualification_sections.v3"):
             raise ValueError("Padded Qualification algorithm requires Draw Input v12 exclusively")
-        if (draw_input.schema_version == "tournament_draw_input_authority.v13"
+        draw_input.check_qualification_seed_rule()
+        if (draw_input.schema_version in {"tournament_draw_input_authority.v13", TEMPLATE_DRAW}
                 and algorithm_version != "idealized_seed_tiers.v2"):
             raise ValueError("Qualification WC requires the canonical idealized draw algorithm")
         source_draw_input = draw_input
@@ -471,40 +473,19 @@ class TournamentDrawAuthorityBuilder:
             section_size=section_size,
             actual_player_count=len(draw_input.qualification_player_ids),
         )
+        if draw_input.qualification_seed_rule is not None:
+            expected_seed_count = draw_input.qualification_seed_rule.seed_count
         if draw_input.qualification_seed_count != expected_seed_count:
             raise ValueError(
                 "Qualification seed count must match the Master seed formula across Q sections"
             )
 
-        global_seeds = draw_input.qualification_seed_player_ids
-        section_seeds: list[list[tuple[int, str]]] = [
-            [] for _ in range(section_count)
-        ]
-
-        seed_cursor = 0
-        layer = 0
-        while seed_cursor < len(global_seeds):
-            layer += 1
-            layer_players = list(
-                global_seeds[seed_cursor : seed_cursor + section_count]
-            )
-            section_order = list(range(section_count))
-            if layer > 1:
-                rng = DeterministicRng(
-                    _draw_named_subseed(
-                        draw_seed=draw_input.draw_seed,
-                        event_id=draw_input.event_id,
-                        key=f"qualification:seed-layer:{layer}",
-                    )
-                )
-                rng.shuffle(section_order)
-            for offset, player_id in enumerate(layer_players):
-                section_index = section_order[offset]
-                global_seed_number = seed_cursor + offset + 1
-                section_seeds[section_index].append(
-                    (global_seed_number, player_id)
-                )
-            seed_cursor += len(layer_players)
+        section_seeds = assign_qualification_seed_layers(
+            global_seeds=draw_input.qualification_seed_player_ids,
+            section_count=section_count,
+            draw_seed=draw_input.draw_seed,
+            event_id=draw_input.event_id,
+        )
 
         unseeded = list(
             draw_input.qualification_player_ids[draw_input.qualification_seed_count :]
@@ -851,6 +832,78 @@ def _choose_master_bye_positions(
             )
         positions.append(position)
     return tuple(sorted(positions))
+
+
+def assign_qualification_seed_layers(
+    *,
+    global_seeds: tuple[str, ...],
+    section_count: int,
+    draw_seed: int,
+    event_id: str,
+) -> tuple[tuple[tuple[int, str], ...], ...]:
+    """Existing Master layer allocation; preserve RNG keys and loop order."""
+    if section_count < 1:
+        raise ValueError("Qualification requires at least one section")
+    section_seeds: list[list[tuple[int, str]]] = [
+        [] for _ in range(section_count)
+    ]
+
+    seed_cursor = 0
+    layer = 0
+    while seed_cursor < len(global_seeds):
+        layer += 1
+        layer_players = list(
+            global_seeds[seed_cursor : seed_cursor + section_count]
+        )
+        section_order = list(range(section_count))
+        if layer > 1:
+            rng = DeterministicRng(
+                _draw_named_subseed(
+                    draw_seed=draw_seed,
+                    event_id=event_id,
+                    key=f"qualification:seed-layer:{layer}",
+                )
+            )
+            rng.shuffle(section_order)
+        for offset, player_id in enumerate(layer_players):
+            section_index = section_order[offset]
+            global_seed_number = seed_cursor + offset + 1
+            section_seeds[section_index].append(
+                (global_seed_number, player_id)
+            )
+        seed_cursor += len(layer_players)
+    return tuple(tuple(section) for section in section_seeds)
+
+
+def project_qualification_seed_slots(
+    *,
+    global_seeds: tuple[str, ...],
+    section_count: int,
+    section_size: int,
+    draw_seed: int,
+    event_id: str,
+) -> tuple[tuple[int, int, int, str], ...]:
+    """Read-only seed positions using the existing canonical layer and slot rules.
+
+    Tuples hold one-based section ordinal, physical slot, global seed and
+    player identity. No admission, BYE, unseeded or Draw authority is created.
+    """
+    section_seeds = assign_qualification_seed_layers(
+        global_seeds=global_seeds, section_count=section_count,
+        draw_seed=draw_seed, event_id=event_id,
+    )
+    placements = []
+    for ordinal, seeds in enumerate(section_seeds, start=1):
+        positions = _master_seed_positions(
+            bracket_size=section_size, seed_count=len(seeds),
+            draw_seed=draw_seed, event_id=event_id,
+            draw_scope=f"qualification:Q{ordinal}",
+        )
+        placements.extend(
+            (ordinal, positions[local_seed], global_seed, player_id)
+            for local_seed, (global_seed, player_id) in enumerate(seeds, start=1)
+        )
+    return tuple(placements)
 
 
 def _master_qualification_seed_count(

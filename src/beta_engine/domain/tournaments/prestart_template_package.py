@@ -1,0 +1,145 @@
+"""Compile independently reviewed participation into the existing Calendar history package.
+
+This is an import-time check, never a public player view or an authority for Draw.
+The caller supplies an authenticated opening lifecycle and the exact reviewed
+Calendar. No Turn Pro decisions, applications or ranking rows are generated here.
+"""
+from typing import Literal
+
+from pydantic import Field
+
+from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
+from beta_engine.domain.players.prestart_turn_pro import PrestartTurnPro, historical_professionals
+from beta_engine.domain.prestart_history import Digest
+from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, canonical_hash
+from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
+from beta_engine.domain.tournaments.entry_timing_template import EntryTimingEditionRef, EntryTimingTemplate
+from beta_engine.domain.tournaments.prestart_participation import (
+    HistoricalEntryReview, PrestartParticipation, participation_index,
+)
+from beta_engine.domain.tournaments.prestart_template import confirmed_template_entry
+
+
+class PrestartSelection(FrozenInput):
+    template: EntryTimingTemplate
+    edition: EntryTimingEditionRef
+    binding_fingerprint: Digest
+    ranking_policy_fingerprint: Digest
+
+
+class PrestartParticipationSource(FrozenInput):
+    schema_version: Literal["prestart_participation_source.v1"] = "prestart_participation_source.v1"
+    package_id: str
+    revision: int = Field(ge=1)
+    selections: tuple[PrestartSelection, ...] = Field(min_length=1)
+    entry_ranking: EntryRankingTemplate | None = Field(default=None, exclude_if=lambda v: v is None)
+    professionals: tuple[PrestartTurnPro, ...] = ()
+    actions: tuple[PrestartParticipation, ...] = Field(min_length=1)
+
+
+def _reviews(source, state, lifecycle):
+    if (state.run_id, state.branch_id) != (lifecycle.run_id, lifecycle.branch_id):
+        raise ValueError("PRESTART_OWNER_MISMATCH")
+    reviews = {}
+    for selected in source.selections:
+        event = selected.edition.edition_id
+        if event in reviews:
+            raise ValueError("PRESTART_DUPLICATE_SELECTION")
+        play, binding = confirmed_template_entry(
+            state=state, template=selected.template, edition=selected.edition, calendar=lifecycle.week.calendar,
+        )
+        if source.entry_ranking is not None:
+            source.entry_ranking.require_publication(binding.publication.effective, binding.publication.policy)
+        policy = canonical_hash(binding.publication.policy.model_dump(mode="json"))
+        if binding.fingerprint != selected.binding_fingerprint or policy != selected.ranking_policy_fingerprint:
+            raise ValueError("PRESTART_PUBLICATION_OR_BINDING_MISMATCH")
+        reviews[event] = HistoricalEntryReview(binding, play, lifecycle)
+    if set(reviews) != {row.event_id for row in source.actions}:
+        raise ValueError("PRESTART_ACTION_SCOPE_MISMATCH")
+    return reviews
+
+
+def _professionals(source, state, *, saved):
+    pros = historical_professionals(state)
+    incoming = set()
+    for record in source.professionals:
+        pid = record.decision.player_id
+        if pid in incoming or (not saved and pid in pros) or (saved and pros.get(pid) != record):
+            raise ValueError("PRESTART_PROFESSIONAL_CONFLICT")
+        incoming.add(pid)
+        pros[pid] = record
+    if incoming - {row.player_id for row in source.actions}:
+        raise ValueError("PRESTART_UNUSED_PROFESSIONAL")
+    return pros
+
+
+def check_history_actions(source, state, lifecycle, reviews, *, saved):
+    pros = _professionals(source, state, saved=saved)
+    existing = participation_index(state)
+    keys = set()
+    for row in source.actions:
+        key = row.event_id, row.player_id, row.action
+        if key in keys or (not saved and key in existing) or (saved and existing.get(key) != row):
+            raise ValueError("PRESTART_APPLICATION_CONFLICT")
+        keys.add(key)
+        reviews[row.event_id].verify(row, pros.get(row.player_id))
+    # A second package must not redirect a Q decision to a newly supplied Main.
+    if any(key[0] in reviews and key not in keys for key in existing):
+        raise ValueError("PRESTART_UNREVIEWED_APPLICATION")
+
+
+def history_document(source, state, *, notices=()):
+    # Reuse previously imported Turn Pro records without copying or silently
+    # switching the evidence on a later read.
+    imported = historical_professionals(state)
+    local = {record.decision.player_id for record in source.professionals}
+    external = {row.player_id for row in source.actions} - local
+    references = {pid: imported[pid].fingerprint for pid in sorted(external) if pid in imported}
+    records = sorted((*notices, *source.professionals, *source.actions), key=lambda row: row.record_id)
+    selections = sorted(source.selections, key=lambda row: row.edition.edition_id)
+    return CanonicalPackageDocument(
+        package_type="Calendar", package_id=source.package_id, source_version=source.revision,
+        explicit_scope=("entry_history",),
+        provenance={
+            "schema": source.schema_version, "existing_professionals": references,
+            **({"entry_ranking": source.entry_ranking.model_dump(mode="json")} if source.entry_ranking else {}),
+            "selections": [row.model_dump(mode="json") for row in selections],
+        },
+        entities=tuple(PackageEntity(
+            source_entity_id=row.record_id, entity_kind=row.schema_version, scope="entry_history",
+            payload=row.model_dump(mode="json"),
+        ) for row in records),
+    )
+
+
+def compile_prestart_participation(source, *, state, lifecycle):
+    """Return a complete document for the standard preview/confirm flow."""
+    source = PrestartParticipationSource.model_validate_json(source.model_dump_json())
+    if any(v.package_id == source.package_id for v in state.package_versions):
+        raise ValueError("PRESTART_HISTORY_ALREADY_BOUND")
+    check_history_actions(source, state, lifecycle, _reviews(source, state, lifecycle), saved=False)
+    return history_document(source, state)
+
+
+def verify_saved_prestart_participation(source, *, state, lifecycle):
+    """Rebuild from the independent selection, including its exact record roster."""
+    source = PrestartParticipationSource.model_validate_json(source.model_dump_json())
+    document = history_document(source, state)
+    require_saved_history_document(document, state)
+    check_history_actions(source, state, lifecycle, _reviews(source, state, lifecycle), saved=True)
+    return document.source_fingerprint
+
+
+def require_saved_history_document(document, state):
+    expected = snapshot_new_run_packages((document,), state.run_id, state.branch_id)
+    versions = tuple(v for v in state.package_versions if v.package_id == document.package_id)
+    if versions != expected.package_versions:
+        raise ValueError("PRESTART_SAVED_VERSION_MISMATCH")
+    rows = {e.source_entity_id: e for e in state.entities if e.source_package_id == document.package_id}
+    if len(rows) != len(expected.entities):
+        raise ValueError("PRESTART_SAVED_ROSTER_MISMATCH")
+    for wanted in expected.entities:
+        actual = rows.get(wanted.source_entity_id)
+        if actual is None or actual != wanted.model_copy(update={"run_local_id": actual.run_local_id}):
+            raise ValueError("PRESTART_SAVED_RECORD_MISMATCH")

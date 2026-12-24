@@ -1,0 +1,245 @@
+"""Produce metadata for the existing sport-template-review.v1 planner.
+
+Internal synthetic proposals only. The caller supplies a separate roster,
+the exact compiler artifact, the proposed ranking policy and evidence bytes.
+This module neither decides approvals nor applies ranking policy to a Run.
+Packet planning, reference comparison and exception grouping remain in #2397.
+"""
+from collections import Counter
+from hashlib import sha256
+
+from pydantic import Field
+
+from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
+from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
+from beta_engine.experiment_gen2.ordinary_template_package import (
+    OPENING_SCHEDULE_REQUIRED, NativeTemplateInput, NativeTemplatePackage, inspect_native_ordinary_editions,
+    verify_native_template_package,
+)
+
+
+class ReviewEdition(FrozenInput):
+    id: str
+    year: int
+
+
+class ReviewScope(FrozenInput):
+    id: str
+    first_year: int
+    last_year: int
+    expected_editions: tuple[ReviewEdition, ...] = Field(min_length=1)
+
+
+class ReviewException(FrozenInput):
+    id: str
+    change: bytes = Field(min_length=1)
+    evidence: bytes = Field(min_length=1)
+
+    def metadata(self):
+        return {
+            "id": self.id, "change_sha256": sha256(self.change).hexdigest(),
+            "evidence_sha256": sha256(self.evidence).hexdigest(),
+        }
+
+
+class EditionReview(FrozenInput):
+    edition_id: str
+    template_id: str
+    template_version: str
+    ranking: OfficialRankingPolicy
+    evidence: bytes = Field(min_length=1)
+    exceptions: tuple[ReviewException, ...]
+
+
+def _entry_policy(item: NativeTemplateInput, entity):
+    # Event IDs, venues, actual nominees, seeds and absolute dates belong
+    # to the individual binding. Rules governing admission belong to the group.
+    payload = entity.payload
+    return canonical_hash({
+        "portfolio_schema": entity.entity_kind,
+        **({"portfolio_order_policy": payload["portfolio_order_policy"]} if "portfolio_order_policy" in payload else {}),
+        "timing": item.components.timing_template.fingerprint,
+        "slots": payload["decision_slots_per_week"],
+        "tuning": payload["tuning"],
+        "perception": payload["perception"],
+        "availability": payload.get("availability_policy"),
+        "main_review": (payload.get("reviewed_initial_main_wild_cards") or {}).get("schema_version"),
+        "q_review": (payload.get("reviewed_initial_qualification_wild_cards") or {}).get("schema_version"),
+    })
+
+
+def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler_digest: str):
+    parts = item.components
+    fmt = parts.format_template
+    return {
+        "id": review.template_id,
+        "version": review.template_version,
+        "template_sha256": canonical_hash(parts.model_dump(mode="json")),
+        "components": {
+            "format": fmt.fingerprint,
+            "award": parts.award_template.fingerprint,
+            "entry": _entry_policy(item, entity),
+            "calendar": canonical_hash(item.source.schedule.calendar.to_metadata()),
+            "compiler": compiler_digest,
+            "ranking": canonical_hash(review.ranking.model_dump(mode="json")),
+            "seeding": canonical_hash({
+                "schema": fmt.schema_version, "main_seeds": fmt.main_seeds,
+                "qualification_seed_policy": fmt.qualification_seed_policy,
+                "qualification_seeds": fmt.qualification_seeds,
+            }),
+        },
+    }
+
+
+def _binding(review, selected):
+    return {
+        "edition_id": review.edition_id,
+        "state": "review_candidate",
+        "template_id": review.template_id,
+        "template_version": review.template_version,
+        "evidence_sha256": sha256(review.evidence).hexdigest(),
+        "binding_sha256": canonical_hash(selected),
+        "exceptions": [e.metadata() for e in review.exceptions],
+    }
+
+
+def _main_year(item: NativeTemplateInput) -> int:
+    return item.source.schedule.main[0].week.calendar_position.calendar_year
+
+
+def _opening_requirement(result):
+    """Report one priority per timing refusal. Raw positions remain available."""
+    if OPENING_SCHEDULE_REQUIRED in result.blockers:
+        return "prior_schedule"
+    earlier = set(result.prestart_positions)
+    if {"main_ranking_publication", "qualification_ranking_publication"} & earlier:
+        return "historical_publication"
+    if "main_open" in earlier:
+        return "historical_main"
+    if earlier == {"announcement"}:
+        return "historical_notice"
+    return "other_prestart" if earlier else None
+
+
+def native_ordinary_review_coverage(
+    scope: ReviewScope, request: NativeTemplatePackage | None = None, *, include_opening: bool = False,
+) -> tuple[dict, ...]:
+    """Count ordinary compiler outcomes on a separately supplied exact roster.
+
+    Supply only expected editions that still require a playable binding.
+    Not-held classifications stay in the source inventory. The report
+    includes no edition identifiers, historical values or review decisions.
+    """
+    scope = ReviewScope.model_validate(scope.model_dump())
+    expected = {item.id: item.year for item in scope.expected_editions}
+    by_year = Counter(expected.values())
+    if (len(expected) != len(scope.expected_editions)
+            or (min(by_year), max(by_year)) != (scope.first_year, scope.last_year)
+            or len(by_year) != scope.last_year - scope.first_year + 1):
+        raise ValueError("TEMPLATE_COVERAGE_SCOPE_MISMATCH")
+
+    selected, resolved = Counter(), Counter()
+    blockers = {year: Counter() for year in by_year}
+    prestart = {year: Counter() for year in by_year}
+    opening = {year: Counter() for year in by_year}
+    if request is not None:
+        for item in request.editions:
+            if expected.get(item.source.edition_id) != _main_year(item):
+                raise ValueError("TEMPLATE_COVERAGE_EDITION_MISMATCH")
+        for result in inspect_native_ordinary_editions(request):
+            year = expected[result.edition_id]
+            selected[year] += 1
+            if result.resolved_kind is not None:
+                resolved[year] += 1
+            blockers[year].update(result.blockers)
+            prestart[year].update(result.prestart_positions)
+            if include_opening and (need := _opening_requirement(result)):
+                opening[year][need] += 1
+
+    return tuple({
+        "year": year,
+        "expected": by_year[year],
+        "unassigned": by_year[year] - selected[year],
+        "compiled_individually": resolved[year],
+        "compiler_blocked": selected[year] - resolved[year],
+        "blocker_counts": dict(sorted(blockers[year].items())),
+        "prestart_position_counts": dict(sorted(prestart[year].items())),
+        **({"opening_requirement_counts": dict(sorted(opening[year].items()))} if include_opening else {}),
+    } for year in sorted(by_year))
+
+
+def _exact_reviews(scope, reviews, years):
+    expected = {e.id: e.year for e in scope.expected_editions}
+    index = {r.edition_id: r for r in reviews}
+    if (len(index) != len(reviews) or len(expected) != len(scope.expected_editions)
+            or set(index) != set(years) or set(expected) != set(years)):
+        raise ValueError("TEMPLATE_REVIEW_ROSTER_MISMATCH")
+    if years != expected:
+        raise ValueError("TEMPLATE_REVIEW_YEAR_MISMATCH")
+    return index
+
+
+def _compiler_fingerprint(compiler):
+    if type(compiler) is not bytes or not compiler:
+        raise ValueError("TEMPLATE_REVIEW_COMPILER_REQUIRED")
+    return sha256(compiler).hexdigest()
+
+
+def _review_payload(scope, proposals):
+    templates, bindings = {}, []
+    for template, binding in proposals:
+        key = template["id"], template["version"]
+        if templates.setdefault(key, template) != template:
+            raise ValueError("TEMPLATE_REVIEW_VERSION_CONFLICT")
+        bindings.append(binding)
+    return {
+        "scope": scope.model_dump(exclude={"expected_editions"}),
+        "expected_editions": [row.model_dump() for row in scope.expected_editions],
+        "templates": list(templates.values()), "bindings": bindings,
+    }
+
+
+def native_template_review_input(
+    request: NativeTemplatePackage, document: CanonicalPackageDocument, *,
+    scope: ReviewScope, reviews: tuple[EditionReview, ...], compiler: bytes,
+) -> dict:
+    """Bind the entire resolved selection before passing metadata to the planner.
+
+    Do not infer the independent reference roster or its years from the package.
+    This entry point requires a complete synthetic scope. Incomplete historical
+    slots stay in the planner's existing blocked and not-held inventory.
+    """
+    compiler_digest = _compiler_fingerprint(compiler)
+    source = NativeTemplatePackage.model_validate_json(request.model_dump_json())
+    if source.finals:
+        raise ValueError("ORDINARY_TEMPLATE_REVIEW_REQUIRES_ORDINARY_ONLY")
+    trusted = verify_native_template_package(source, document)
+    scope = ReviewScope.model_validate(scope.model_dump())
+    reviews = tuple(EditionReview.model_validate(r.model_dump()) for r in reviews)
+    # This synthetic roster uses the first Main calendar year even when Q
+    # or Entry occurs in the previous one.
+    years = {item.source.edition_id: _main_year(item) for item in source.editions}
+    by_id = _exact_reviews(scope, reviews, years)
+    proposals = []
+    for item, entity in zip(source.editions, trusted.entities, strict=True):
+        review = by_id[item.source.edition_id]
+        selected = {
+            "schema": source.schema_version,
+            "package_id": source.package_id, "revision": source.revision,
+            "selection": item.model_dump(mode="json"),
+            "resolved": entity.model_dump(mode="json"),
+        }
+        template = _template(item, entity, review, compiler_digest)
+        if source.entry_ranking is not None:
+            week = source.publication_for(item)
+            period = source.entry_ranking.require_publication(week, review.ranking)
+            selected["entry_ranking"] = {
+                "template": canonical_hash(source.entry_ranking.model_dump(mode="json")),
+                "publication": week.model_dump(mode="json"), "period": period.model_dump(mode="json"),
+            }
+        if source.award_periods:
+            period = source.period_for(item).model_dump(mode="json")
+            selected["award_period"] = period
+            template["components"]["award"] = canonical_hash(period)
+        proposals.append((template, _binding(review, selected)))
+    return _review_payload(scope, proposals)

@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.tournaments.qualification_wild_card_authority import build_qualification_wild_cards
 from beta_engine.domain.tournaments.wild_card_authority import (
@@ -151,7 +152,10 @@ def initial_wild_cards(spec, field, command_id, *, eligible=None, owned=None):
         field=field, field_sequence=1, command_id=command_id,
         original_wild_card_player_ids=config.nominees, reserve_wild_card_player_ids=config.reserve_order,
         unavailable_player_ids=config.explicitly_unavailable,
-        decision_week=RankingWeek(season_index=week.season_index, week=week.week), decision_slot_ordinal=1,
+        decision_week=week if isinstance(week, PrestartWeek) else RankingWeek(
+            season_index=week.season_index, week=week.week,
+        ),
+        decision_slot_ordinal=1,
         selection_policy_id=(FIELD_POSITION_SOURCE_POLICY if positional else
                              GENERAL_SOURCE_POLICY if isinstance(config, ReviewedInitialMainWildCards) else SOURCE_POLICY),
         operator_label=config.operator_label, audit_reason=config.audit_reason,

@@ -1,7 +1,7 @@
 """The kept reader of Saved history: same pages, no second proof, never an old answer."""
 
 import sqlite3
-from contextlib import closing
+from contextlib import closing, contextmanager
 from types import SimpleNamespace
 
 import pytest
@@ -259,14 +259,14 @@ def test_a_viewer_page_proves_each_exact_revision_once(monkeypatch):
     # The open career proved its own HEAD, unless it is itself a mere reader or in doubt.
     good = {"head_id": "revision", "head_root": "live", "_semantic": True, "_half_adopted": False, "_replay": False}
     for doubt in ({"_semantic": False}, {"display_only": True}, {"_half_adopted": True}, {"_replay": True}):
-        saved_reader.vouch(career(**{**good, **doubt}), 7)
+        assert not saved_reader.vouch(career(**{**good, **doubt}), 7)
         assert not load("live")
         saved_reader._proven.clear()
     version.append(8)  # someone else wrote to the file since the career was opened
-    saved_reader.vouch(career(**good), 7)
+    assert not saved_reader.vouch(career(**good), 7)
     assert not load("live")
     saved_reader._proven.clear()
-    saved_reader.vouch(career(**good), 8)
+    assert saved_reader.vouch(career(**good), 8)
     assert load("live") and not load("live", branch="fork")
     for number in range(saved_reader.MAX_PROVEN):
         load(str(number))
@@ -284,3 +284,56 @@ def test_switch_is_off_by_default(monkeypatch):
         if value is not None:
             monkeypatch.setenv(saved_reader.FLAG, value)
         assert saved_reader.enabled() is expected
+
+
+@pytest.mark.pr_critical
+def test_a_viewer_page_uses_the_open_career_only_for_its_own_saved_head(monkeypatch):
+    from beta_engine.api import gen2_managed_viewer as viewer
+
+    monkeypatch.setenv(saved_reader.FLAG, "1")
+    loaded, kept = [], []
+    head, older = ("rev-2", "root-2"), ("rev-1", "root-1")
+
+    payload = {"run": {"viewer_branch_id": "main"}}
+
+    class Loaded:
+        def __init__(self, store, run, branch):
+            assert (store, run, branch) == ("reader", "run", "main")
+            self.payload = payload
+
+        def close(self):
+            pass
+
+    @contextmanager
+    def reader(career, sporting, pointer, saved):
+        assert (sporting, pointer) == ("main", "main")
+        kept.append(saved)
+        yield career
+
+    monkeypatch.setattr(viewer, "L5Runtime", Loaded)
+    monkeypatch.setattr(viewer, "load_shown", lambda runtime, saved, ancestor=False: loaded.append((saved, ancestor)))
+    monkeypatch.setattr(viewer, "saved_reader", reader)
+
+    def career(**changed):
+        return SimpleNamespace(**{
+            "run_id": "run", "pointer_id": "main", "branch_id": "main", "head_id": head[0], "head_root": head[1],
+            "store": SimpleNamespace(db=SimpleNamespace(in_transaction=False)), "payload": payload, **changed})
+
+    def page(open_career, target=head):
+        loaded.clear()
+        kept.clear()
+        opened = SimpleNamespace(run=SimpleNamespace(run_id="run", branch_id="main"), career=open_career)
+        with viewer._viewer_probe(opened, "reader", head, target) as probe:
+            return probe
+
+    live = career()
+    assert page(live) is live and page(live, older) is live and kept == [older] and not loaded
+    # A Fork, a HEAD that moved, a running command or no open career: the page loads its own proof.
+    for other in (None, career(pointer_id="fork"), career(branch_id="fork"), career(run_id="other"),
+                  career(head_id="rev-3"), career(head_root="other"),
+                  career(store=SimpleNamespace(db=SimpleNamespace(in_transaction=True)))):
+        assert isinstance(page(other), Loaded) and loaded == [(head, False)] and not kept
+        assert isinstance(page(other, older), Loaded) and loaded == [(head, False), (older, True)] and not kept
+    with pytest.raises(viewer.ViewerUnavailable):
+        page(career(payload={"run": {"viewer_branch_id": "fork"}}))
+    assert not kept

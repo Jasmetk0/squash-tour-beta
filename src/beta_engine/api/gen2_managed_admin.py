@@ -4,6 +4,7 @@ import re
 import sqlite3
 from asyncio import Lock
 from contextlib import AsyncExitStack, asynccontextmanager
+from dataclasses import replace
 from contextvars import ContextVar
 from pathlib import Path
 
@@ -341,8 +342,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 active = app.state.active
                 if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
                     career = getattr(active[1].state, "gen2", None)
-                    if career is not None:
-                        saved_reader.vouch(career, active[2])
+                    if career is not None and saved_reader.vouch(career, active[2]):
+                        opened = replace(opened, career=career)
                 return presenter(opened, **options)
             except ViewerContinuationExpired as exc:
                 raise HTTPException(410, "Viewer ranking history continuation expired. Start again from the Saved revision.") from exc

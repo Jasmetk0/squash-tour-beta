@@ -96,10 +96,13 @@ def vouch(runtime, opened_version):
     The career proved all its past Draws and Finals when it was opened, and
     every later Save came from its own strict commands. A write by anyone else
     since then (``opened_version`` is its ``data_version``) ends that promise.
+    Returns whether it holds, so that the career may also answer the page itself.
     """
     if (enabled() and runtime._semantic and not (runtime.display_only or runtime._half_adopted or runtime._replay)
             and runtime.store.db.execute("PRAGMA data_version").fetchone()[0] == opened_version):
         _prove(_revision_key(runtime, (runtime.head_id, runtime.head_root)))
+        return True
+    return False
 
 
 def load_shown(runtime, head, *, ancestor=False):

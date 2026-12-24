@@ -2,7 +2,7 @@
 
 import re
 from collections import OrderedDict
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from secrets import token_urlsafe
 from time import monotonic
@@ -22,7 +22,7 @@ from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import FP_DOMAIN, L5Runtime
-from beta_engine.experiment_gen2.saved_reader import enabled, load_shown
+from beta_engine.experiment_gen2.saved_reader import enabled, load_shown, saved_reader
 
 _ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _MAX_ROWS = 30
@@ -203,6 +203,35 @@ def _active_viewer_lineage(lineage):
 
 
 
+@contextmanager
+def _viewer_probe(opened, store, head, target):
+    """The visible revision ``target`` of the lineage under ``head``, for one page."""
+    run, branch = opened.run.run_id, opened.run.branch_id
+    career = getattr(opened, "career", None)
+
+    def designated(probe):
+        if probe.payload["run"]["viewer_branch_id"] != branch:
+            raise ViewerUnavailable("The designated Viewer Branch is not registered")
+
+    if (career is not None and (career.run_id, career.pointer_id, career.branch_id) == (run, branch, branch)
+            and (career.head_id, career.head_root) == head and not career.store.db.in_transaction):
+        # The open Admin career already holds this HEAD, or keeps a reader of the revision.
+        # Its unsaved Draft never answers: then the reader loads the Saved HEAD.
+        designated(career)
+        with saved_reader(career, branch, branch, target) as probe:
+            yield probe
+        return
+    with closing(L5Runtime(store, run, branch)) as current:
+        load_shown(current, head)
+        designated(current)
+        if target == head:
+            yield current
+            return
+        with closing(L5Runtime(store, run, branch)) as historical:
+            load_shown(historical, target, ancestor=True)
+            yield historical
+
+
 def _saved_view(opened, revision_id, project, *, with_lineage=False):
     """Use only the catalogue-backed, currently designated Saved Viewer Branch.
 
@@ -224,16 +253,8 @@ def _saved_view(opened, revision_id, project, *, with_lineage=False):
                 raise ViewerUnavailable("Saved view unavailable")
             target = visible[target_index]
             args = (visible, target_index) if with_lineage else ()
-            with closing(L5Runtime(store, run, branch)) as current:
-                load_shown(current, head)
-                if current.payload["run"]["viewer_branch_id"] != branch:
-                    raise ViewerUnavailable("The designated Viewer Branch is not registered")
-                if target[:2] == head:
-                    result = project(current, *args)
-                else:
-                    with closing(L5Runtime(store, run, branch)) as historical:
-                        load_shown(historical, target[:2], ancestor=True)
-                        result = project(historical, *args)
+            with _viewer_probe(opened, store, head, target[:2]) as probe:
+                result = project(probe, *args)
         finally:
             store.db.execute("ROLLBACK")  # End the read snapshot, not an Admin Draft.
         store.assert_same_file()

@@ -181,3 +181,50 @@ def test_w1_cannot_fill_a_missing_qualifier_with_a_live_player():
     doc = compile_native_template_package(request)
     with pytest.raises(ValueError, match="OPENING_DRAW_INCOMPLETE"):
         _prepare("Synthetic native W52", CLOCK, _generation(96), doc)
+
+
+def _pair(*, different_venues):
+    ids = _players()
+    req = _closed(ids, version=7, effective=-2, play=1)
+    other, = _closed(ids, version=7, effective=-2, play=1, event="synthetic-z").editions
+    if different_venues:
+        profile = other.profile.model_copy(update={"site_id": "synthetic-other"})
+        other = other.model_copy(update={"profile": profile})
+        notice = other.opening_notice.model_copy(update={"selection_fingerprint": other.notice_target})
+        other = other.model_copy(update={"opening_notice": notice})
+    return req.model_copy(update={"editions": (*req.editions, other)})
+
+
+def test_two_prior_draws_cannot_commit_same_players_at_incompatible_sites():
+    from beta_engine.experiment_gen2.native_creation import _prepare
+    from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+    from tests.api.test_gen2_ordinary_template_package import CLOCK
+    from tests.api.test_gen2_ordinary_template_prior_publication import _generation
+
+    doc = compile_native_template_package(_pair(different_venues=True))
+    with pytest.raises(ValueError, match="Unresolved player commitments: .*share potential match slots"):
+        _prepare("Synthetic native W52", CLOCK, _generation(96), doc)
+
+
+def test_same_site_preserves_two_distinct_sources_and_existing_slot_review(tmp_path):
+    career = _create(tmp_path, _pair(different_venues=False), players=96)
+    sources = career.opening["prestart_draws"]
+    with career.serve() as tour:
+        schedule = _step(tour, "schedule")
+        assert len(set(schedule["prestart_draws"].values())) == 2
+        for eid in (EVENT, "synthetic-z"):
+            adopted = _step(tour, "adopt-draw")
+            assert adopted["edition_id"] == eid
+            assert adopted["original_draw_fingerprint"] == schedule["prestart_draws"][eid]
+            warning, = adopted["commitment_review"]
+            assert warning["kind"] == "potential_schedule_overlap"
+            assert warning["players_in_both_fields"] == 40
+        head = tour.view()["saved_head_revision_id"]
+    with career.serve() as tour:
+        rows = tour.view()["state"]["editions"]
+        assert len(rows) == 2
+        for row in rows:
+            inputs = row["canonical_binding"]["draw_input"]
+            assert inputs == sources[inputs["event_id"]]["draw_input"]
+    assert career.audit()["head"] == head
+    print("W52 two prior Draws same venue, two warnings, cold read and Replay before play")

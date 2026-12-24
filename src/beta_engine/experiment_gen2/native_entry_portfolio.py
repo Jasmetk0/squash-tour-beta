@@ -694,6 +694,7 @@ def prepare_opening_draws(life, specs, archive, package_fingerprint):
     origins = archive.origins()
     confirmed = {a.application_id for a in archive.applications() if a.status == "confirmed"}
     draws = {}
+    reviewed = []
     for spec in prior:
         ranking = spec.bound_notice(life)
         rows = tuple(row for group in origins.values() for row in group.values()
@@ -709,6 +710,13 @@ def prepare_opening_draws(life, specs, archive, package_fingerprint):
         wc, q_wc = _allocate_wc(spec, field, source_id, players, players)
         inputs = native_qmain.build_draw_inputs(spec, source_id, ranking, field, wc, q_wc)
         source = native_qmain.make_draw_source(spec, source_id, inputs, package_fingerprint)
+        if len(prior) > 1:
+            # Reject unresolved travel/slot conflicts before confirming a Run.
+            # Same-site warnings remain subject to actual match assignments.
+            participants = native_qmain._draw_participants(source)
+            for other, theirs in reviewed:
+                _check_pair(spec, participants, other, theirs)
+            reviewed.append((spec, participants))
         draws[spec.edition_id] = source.model_dump(mode="json")
     return draws
 

@@ -39,11 +39,4 @@ jobs:
       - name: Verify W1 concurrent Draws and actual slot conflicts
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_play.py::test_second_slot_conflict_preserves_played_qualification &
-          partial=$!
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_play.py -k "not staggered_play and not second_slot and not native_play and not w1_direct and not prior_draw_precedes" &
-          checks=$!
-          status=0
-          wait "$partial" || status=1
-          wait "$checks" || status=1
-          exit "$status"
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_w1_play.py::test_partial_w1_slot_keeps_conflicts_and_snapshot_on_both_pointers

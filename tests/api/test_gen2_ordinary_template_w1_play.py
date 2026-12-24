@@ -251,10 +251,10 @@ def test_same_site_preserves_two_distinct_sources_and_existing_slot_review(tmp_p
     print("W52 two prior Draws, 16 actual Q collisions, slot and both matches rejected, cold and Replay unchanged")
 
 
-def _staggered():
+def _staggered(*, q_offset=2):
     ids = _players()
     # Draw order is M28 then M32, play order is deliberately reversed.
-    first = _closed(ids, version=7, effective=-2, play=1, event=EARLY, slot_offsets=(2, 5))
+    first = _closed(ids, version=7, effective=-2, play=1, event=EARLY, slot_offsets=(q_offset, 5))
     second = _closed(ids, version=7, effective=-2, play=1, event=LATER, shape=OPEN32,
                      with_wc=False, format_revision=3, decisions=("retain",) * 44)
     return first.model_copy(update={"editions": first.editions + second.editions})
@@ -375,3 +375,60 @@ def test_second_slot_conflict_preserves_played_qualification(tmp_path):
         "matches": {mid: (None, None, 5) for mid in played},
     })
     print("W52 slot 1 played 8 Q matches, slot 2 blocked for 8 advancing players, cold logs and Replay verified")
+
+
+def _play_independent_match(tour):
+    before = tour.view()
+    slot = before["next_slot"]
+    assert slot["number"] == 2 and slot["remaining"] == 12 and slot["conflicts"]
+    blocked = {mid for row in slot["conflicts"] for mid in row["match_ids"]}
+    free = [row for row in slot["matches"] if row["match_id"] not in blocked]
+    assert free
+    selected = free[0]["match_id"]
+    assert "collides in" in str(tour.review("next-slot", "blocked-batch", expected=409))
+    receipt = tour.step("next-match", "one-free-match", data={"match_id": selected})
+    assert receipt["match_ids"] == [selected]
+    saved = tour.save()
+    partial = saved["next_slot"]
+    assert partial["number"] == 2 and partial["snapshot_fingerprint"]
+    assert partial["remaining"] == 11 and partial["completed"] == 1
+    assert partial["conflicts"] == slot["conflicts"]
+    assert [row["match_id"] for row in partial["matches"] if row["completed"]] == [selected]
+    assert saved["state"]["rankings"] == before["state"]["rankings"]
+    return saved, selected
+
+
+def test_partial_w1_slot_keeps_conflicts_and_snapshot_on_both_pointers(tmp_path):
+    request = _staggered(q_offset=1)
+    career = _create(tmp_path, request, players=96)
+    warning, = career.opening["prestart_commitment_review"]
+    assert warning["shared_planned_positions"] == [[0, 2]]
+    with career.serve() as tour:
+        _step(tour, "schedule")
+        for _ in request.editions:
+            assert _step(tour, "adopt-draw")["commitment_review"] == [warning]
+        played, = _play(tour, request.editions[1].source.schedule.qualification[:1])
+        assert len(played) == 8
+        saved, selected = _play_independent_match(tour)
+    branch = "opening-partial"
+    career.fork(branch=branch, revision="opening-partial-root")
+    for pointer in (career.source, branch):
+        with career.serve(branch=pointer) as tour:
+            view = tour.view()
+            assert view["saved"] and view["next_slot"] == saved["next_slot"]
+            assert view["tour_fingerprint"] == saved["tour_fingerprint"]
+            assert view["checkpoint_fingerprint"] == saved["checkpoint_fingerprint"]
+            conflict = view["next_slot"]["conflicts"][0]
+            mid = conflict["match_ids"][0]
+            error = tour.review("next-match", "still-blocked", data={"match_id": mid}, expected=409)
+            assert "collides in" in str(error)
+            assert tour.view() == view
+        head = view["saved_head_revision_id"]
+        assert career.audit(branch=pointer)["head"] == head
+        _audit_saved_evidence(career, pointer, {
+            "selection": request.model_dump_json(), "revision": head,
+            "bindings": [r["canonical_binding"] for r in view["state"]["editions"]],
+            "matches": {mid: (None, None, 5) for mid in (*played, selected)},
+        })
+    print(f"W52 partial W1 slot conflicts={len(saved['next_slot']['conflicts'])} "
+          "saved=1 remaining=11 logs=9 replay=2 fork=1")

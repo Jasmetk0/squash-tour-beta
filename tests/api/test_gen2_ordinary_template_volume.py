@@ -163,13 +163,11 @@ def _verify_full_volume_fork(career, request, midpoint, final, original_view, pl
     print("W52 full-volume fork restored W9 and resumed identical matches and ranking; root replay=1", flush=True)
 
 
-@pytest.mark.smoke
-def test_full_volume_native_calendar_completes_the_first_w52_season(tmp_path):
+@pytest.fixture(scope="module")
+def completed_full_volume_season(tmp_path_factory):
     request = _volume_roster().model_copy(update={"availability_policy": CONCRETE_AVAILABILITY})
-    first_year = request.editions[:60]
-    season_schedule = tuple((item.source.schedule.main[-1].week.ordinal + 1, item) for item in first_year)
-    first_year_ids = {item.source.edition_id for item in first_year}
-    career = _create(tmp_path, request, players=96)
+    directory = tmp_path_factory.mktemp("native-1620-first-season")
+    career = _create(directory, request, players=96)
     assert len(career.opening["edition_package"]["editions"]) == 1_620
     matches, head = set(), career.root
     for start, end, expected in ((1, 21, 264), (21, 39, 396), (39, 53, 0)):
@@ -179,15 +177,23 @@ def test_full_volume_native_calendar_completes_the_first_w52_season(tmp_path):
         matches.update(result["matches"])
         head = result["saved_head_revision_id"]
         print(f"W52 full-volume segment end={end} total_matches={len(matches)}", flush=True)
-
     assert len(matches) == 660
+    return career, request, result, matches
+
+
+@pytest.mark.smoke
+def test_full_volume_native_calendar_completes_the_first_w52_season(completed_full_volume_season):
+    career, request, result, matches = completed_full_volume_season
+    first_year = request.editions[:60]
+    season_schedule = tuple((item.source.schedule.main[-1].week.ordinal + 1, item) for item in first_year)
+    first_year_ids = {item.source.edition_id for item in first_year}
     started = perf_counter()
     with career.serve(startup_timeout=120) as tour:
         print(f"W52 full-volume S2W1 server ready elapsed={perf_counter()-started:.3f}s", flush=True)
         started = perf_counter()
         view = tour.view()
         print(f"W52 full-volume S2W1 first Calendar Tour read elapsed={perf_counter()-started:.3f}s", flush=True)
-        assert view["saved_head_revision_id"] == head
+        assert view["saved_head_revision_id"] == result["saved_head_revision_id"]
         assert view["tour_fingerprint"] == result["tour_fingerprint"]
         assert view["edition_evidence"].keys() == first_year_ids
         cut, _ = _assert_best_fifteen_by_edition(view, season_schedule, matches, clock=HORIZON, target=52)
@@ -201,6 +207,11 @@ def test_full_volume_native_calendar_completes_the_first_w52_season(tmp_path):
         assert last["week"]["season_index"] == 26 and last["point_table"]["champion"] == 111
     print(f"W52 full-volume season completed_editions=60 matches=660 players_over_Best15={cut} "
           "future_editions=1560 reached=S2W1 cold_ranking=verified", flush=True)
+
+
+@pytest.mark.smoke
+def test_full_volume_native_calendar_replays_the_first_w52_season(completed_full_volume_season):
+    career, _, result, _ = completed_full_volume_season
     audit_started = perf_counter()
     print("W52 full-volume season anchor-free replay started", flush=True)
     _replay_from_root(career, result, timeout=1_200)

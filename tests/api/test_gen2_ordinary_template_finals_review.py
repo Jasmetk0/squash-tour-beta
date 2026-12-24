@@ -72,6 +72,7 @@ def test_a_feeder_revision_only_rebinds_the_finals_that_can_select_its_players(p
 @pytest.mark.parametrize(("field", "value", "component"), [
     ("best_n", 1, "entry"),
     ("group_win_points", 8, "award"),
+    ("validity_weeks", 2, "award"),
     ("group_best_of", 5, "format"),
 ])
 def test_one_finals_version_cannot_claim_two_sport_policies(field, value, component):

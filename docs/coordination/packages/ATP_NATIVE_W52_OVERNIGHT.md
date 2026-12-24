@@ -1060,3 +1060,35 @@ and a restore and repeat of the expiry on a separate fork.
 For full-roster diagnostics the next 60-edition run will measure
 both server readiness and the first Calendar Tour read. That
 long run remains pending.
+
+## 05:04 CET · actual Finals expiry under an authored validity window
+
+[78cb15ae](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51505486122/job/159174042788)
+passed in 76.24 s. The W52 fixture played one ordinary edition
+and one ranked Finals for 26 real matches. The Finals publication
+appeared at W12 with its authored two-week validity and still
+counted at W13. At W14 the Finals contributions expired and the
+ordinary 52-week contributions remained. The cold read retained
+the same tournament results. The fork restored the prior W13
+ranking, repeated the W14 expiry and reproduced its exact
+rankings and contribution status. Both lineages replayed from root.
+The values are synthetic. Ordinary Edition validity on this native
+path remains tied to the Run calendar.
+
+The next light CI checks the review fingerprint changes when only
+Finals validity is revised. It also collects the two now independent
+full-volume checks. They use one generated and fully played
+module-scoped fixture, so the Admin cold check and root audit
+can each report their own result from the same Saved head. A cold
+startup failure will no longer prevent the audit test from running.
+The 120-second startup allowance is scoped to the dense
+acceptance fixture. The test records the separate elapsed times for
+server readiness and for the first Calendar Tour inspection.
+The [Admin lifespan](https://github.com/Jasmetk0/squash-tour-beta/blob/78cb15aede6cc710f4ad0cb1789c032da64aa184/src/beta_engine/api/gen2_admin.py#L231)
+opens the native runtime with semantic validation before
+declaring readiness. The slow measured startup happened in this
+phase. The exact bottleneck inside that phase remains unprofiled.
+
+For the next full run, select both test nodes in a single pytest
+invocation with the case-specific time budget. Do not split the
+on-disk career across jobs or publish it as an artifact.

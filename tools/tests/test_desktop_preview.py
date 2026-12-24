@@ -1,6 +1,7 @@
 """Launcher boundary tests; the frozen Windows acceptance is a separate gate."""
 from __future__ import annotations
 
+import contextlib
 import functools
 import importlib.util
 import json
@@ -125,6 +126,13 @@ def test_occupied_ports_reject_before_creating_data(bundle, tmp_path, port):
             launcher.host(root, data, threading.Event(), open_browser=False)
         assert not data.exists()
         assert foreign.getsockname()[1] == port
+
+
+def test_frontend_queues_all_connections_of_a_page():
+    with launcher.FrontendServer(("127.0.0.1", 0), launcher.FrontendHandler) as server, contextlib.ExitStack() as opened:
+        # Nothing accepts yet, as when the server is busy for a moment.
+        for _ in range(40):
+            opened.enter_context(socket.create_connection(server.server_address, timeout=3))
 
 
 def test_frontend_deep_links_assets_and_private_file_boundaries(bundle, tmp_path, monkeypatch):

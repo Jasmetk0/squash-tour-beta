@@ -128,6 +128,23 @@ def _qualification_ranking_review(runtime, selection, expected):
           f"changed_Q_field_ranks={proof.ranked_position_changes_in_saved_qualification}", flush=True)
 
 
+def _announcements(runtime, selection, cuts):
+    import pytest
+    from beta_engine.domain.calendar.prestart_week import entry_position
+    from beta_engine.experiment_gen2.ordinary_template_notices import saved_template_announcements
+
+    for ordinal, expected in cuts:
+        when = entry_position(runtime.clock, ordinal)
+        assert saved_template_announcements(runtime, selection, as_of=when) == tuple(expected)
+    with pytest.raises(ValueError, match="TEMPLATE_NOTICE_INVALID_CUT"):
+        future = entry_position(runtime.clock, runtime.signed.week.ordinal + 1)
+        saved_template_announcements(runtime, selection, as_of=future)
+    with pytest.raises(ValueError, match="SAVED_TEMPLATE_VERSION_MISMATCH"):
+        changed = selection.model_copy(update={"revision": selection.revision + 1})
+        saved_template_announcements(runtime, changed, as_of=runtime.signed.week)
+    print(f"W52 saved notice cuts={len(cuts)} future and foreign revision rejected", flush=True)
+
+
 def _match_details(runtime, matches):
     ids = tuple(matches)
     for start in range(0, len(ids), 64):
@@ -166,6 +183,8 @@ def inspect(path, run, owner, pointer, request):
         packages = load_saved_run_package_state(runtime.payload, run_id=run, branch_id=runtime.branch_id)
         selection = NativeTemplatePackage.model_validate_json(request["selection"])
         verify_saved_template_selection(selection, packages)
+        if "notice_cuts" in request:
+            _announcements(runtime, selection, request["notice_cuts"])
         if "archive_expectation" in request:
             eid, archived = request["archive_expectation"]
             assert runtime.closed_has("ed:" + eid) is archived

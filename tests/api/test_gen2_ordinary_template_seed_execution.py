@@ -71,9 +71,13 @@ def test_authored_seed_rule_is_pinned_before_draw(with_wc, count):
 
 def _assert_frozen(request, saved, draw):
     row, = saved["state"]["editions"]
-    raw = row["canonical_binding"]["draw_input"]
-    frozen = TournamentDrawInputAuthority.model_validate_json(json.dumps(raw))
     item, = request.editions
+    _assert_seed_binding(item, row["canonical_binding"], draw)
+
+
+def _assert_seed_binding(item, binding, draw):
+    raw = binding["draw_input"]
+    frozen = TournamentDrawInputAuthority.model_validate_json(json.dumps(raw))
     fmt = item.components.format_template
     assert frozen.schema_version == TEMPLATE_DRAW
     assert frozen.qualification_seed_rule.format_fingerprint == fmt.fingerprint

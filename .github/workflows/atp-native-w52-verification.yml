@@ -3,7 +3,6 @@ on:
   push:
     branches: ['verification/atp-native-phase2-20261224']
     paths:
-      - 'src/beta_engine/application/opening_template_publication.py'
       - 'src/beta_engine/domain/tournaments/*.py'
       - 'src/beta_engine/experiment_gen2/*.py'
       - '.github/workflows/atp-native-w52-verification.yml'
@@ -34,53 +33,7 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Verify opening coverage, Saved publications and period evidence
+      - name: Verify cross-season announcements, actual Entry and replay in both lineages
         run: |
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings tests/api/test_gen2_ordinary_template_opening.py tests/api/test_gen2_ordinary_template_prestart.py tests/api/test_gen2_ordinary_template_prestart_package.py tests/api/test_gen2_ordinary_template_prestart_draw.py tests/api/test_gen2_ordinary_template_review.py tests/api/test_gen2_ordinary_template_periods.py tests/api/test_gen2_ordinary_template_package.py -k 'not test_template_w52_real_entry_draw_play_publish_and_recovery'
-          python - <<'PY'
-          from collections import Counter
-          from datetime import date
-          import json
-          from pathlib import Path
-          import subprocess
-          from tests.api.test_gen2_ordinary_template_review import (
-              CLOCK, SMALL, ReviewEdition, ReviewScope, _request, _selection, _source, native_ordinary_review_coverage,
-          )
-          
-          path = Path("config/reference_packages/atp_tour_1990_2026/calendar.json")
-          assert subprocess.check_output(["git", "hash-object", str(path)], text=True).strip() == "50f7b850ecf65ab2747eccb187f0533d570f6ebf"
-          counts = {y: Counter() for y in range(2000, 2027)}
-          # One disposable, neutral geometry per distinct position. W1 starts
-          # a new Run in each independent sensitivity test. Never import source rows.
-          cache = {}
-          for entity in json.loads(path.read_text(encoding="utf-8"))["entities"]:
-              if entity["entity_kind"] != "tennis.calendar.occurrence.reference.v1":
-                  continue
-              row = entity["payload"]
-              year = row["atp_season_year"]
-              if year not in counts:
-                  continue
-              assert row["run_week_projection"] == "not_applied_source_only"
-              iso, week, _ = date.fromisoformat(row["start_date"]).isocalendar()
-              assert row["start_year_week"] == {"iso_year": iso, "iso_week": week}
-              if iso != year:
-                  counts[year]["outside_iso"] += 1
-                  continue
-              if week not in cache:
-                  item = _selection(_source(CLOCK, SMALL, week=week))
-                  scope = ReviewScope(id="synthetic-clock", first_year=2030, last_year=2030,
-                                      expected_editions=(ReviewEdition(id=item.source.edition_id, year=2030),))
-                  result, = native_ordinary_review_coverage(scope, _request(item), include_opening=True)
-                  if result["compiled_individually"]:
-                      cache[week] = "later"
-                  else:
-                      need, = result["opening_requirement_counts"]
-                      cache[week] = need
-              counts[year][cache[week]] += 1
-          columns = ("historical_publication", "historical_main", "historical_notice", "prior_schedule", "later", "outside_iso")
-          for y, values in counts.items():
-              print("Opening sensitivity", y, *(values[c] for c in columns))
-          total = sum(counts.values(), Counter())
-          print("Opening sensitivity total", *(total[c] for c in columns))
-          assert total == dict(zip(columns, [117, 31, 129, 79, 1270, 10], strict=True))
-          PY
+          python -V
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_notice_boundary.py

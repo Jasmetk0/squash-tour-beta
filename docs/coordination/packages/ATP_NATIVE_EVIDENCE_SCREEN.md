@@ -404,3 +404,24 @@ then opened and scheduled that full synthetic roster, played 22 actual
 matches across the first two editions, and checked Official points after
 a cold restart and anchor-free Replay. Historical classification remains
 separate from these capacity results.
+
+Two subsequent full-volume probes each played 60 native
+ordinary editions and 660 real matches to S2W1. The first
+completed cold Official inspection before CI canceled its
+final Replay. The second stopped in the measured readiness
+phase of cold Admin startup. The independent evidence
+[readiness diagnostic](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51506683803/job/159177976279)
+reached ten completed editions and 110 matches on that scale,
+with verified cold ranking through W14. It separates the
+startup and first Tour read measurements. The full-volume
+S2W1 cold and Replay gates still need one complete reported run.
+
+The [native Finals validity probe](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51505486122/job/159174042788)
+now exercises two authored windows on one ranking: two weeks
+for the ranked Finals and 52 for its ordinary feeder. It
+proves stage results can be retained while their eligibility
+changes prospectively, including Restore and deterministic
+continuation. Ordinary Edition validity on this path still
+depends on its Run calendar. Historical expiry policies need
+their own approved source and integration proof.
+

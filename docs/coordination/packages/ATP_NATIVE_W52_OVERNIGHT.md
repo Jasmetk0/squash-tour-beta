@@ -1194,3 +1194,44 @@ existing v3/v13 Q16 cases after changes to the Saved publication
 review, the one-week fixture constructor and cold-serving test
 support. This directly checks the template foundation and
 unchanged sporting descriptions. No broad Fast CI is triggered.
+
+## 05:18 CET · final scoped regression of this block
+
+[c8ea3946](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51507246384/job/159179831961)
+passed 159 domain tests in 1.22 s. That includes the original
+158 and the new separation of previous-season Entry from
+cross-season play. The seven native Q16 checks also passed
+in 182.90 s. They repeated the actual M28 and M32 v13
+tournaments with 39 and 43 matches, the two Saved v3 Draws
+without Wild Cards, the exact prospective eight-seed comparison
+and the native four-seed control with original Replay and
+cold restored evidence. The latest application source is
+this tested head. The follow-up handoff changes documentation.
+
+The #2401 comparison has 11 byte-identical foundation blobs.
+The existing Draw module is still byte-identical to the
+91fad190 three-way reconciliation. The original domain test
+file adds only the cross-season negative case. The isolated
+ranking publication method is read-only. The changes from
+pinned #2399 remain in the template domain, its adapters,
+tests and coordination notes.
+
+### Next full-volume gate
+
+Run these two nodes together in a fresh isolated CI job on the
+verified branch. Both consume a single generated career in one
+pytest process. Use a 48-minute budget for this isolated run
+only, retaining the existing 120-second startup and
+1,200-second audit limits within their individual tests.
+
+```bash
+python -m pytest -o addopts= -v -s --tb=short --disable-warnings \
+  tests/api/test_gen2_ordinary_template_volume.py::test_full_volume_native_calendar_completes_the_first_w52_season \
+  tests/api/test_gen2_ordinary_template_volume.py::test_full_volume_native_calendar_replays_the_first_w52_season
+```
+
+Record separately whether the existing Admin semantic startup
+opens S2W1, the first cold view verifies all 60 played and 1,560
+future editions, and anchor-free Replay reaches that same
+Saved head. The ordinary depth probes are independent of
+full-volume Replay. Keep this workflow out of shared integration.

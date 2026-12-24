@@ -132,6 +132,14 @@ def reopen(page):
     return career
 
 
+def peak_memory(process):
+    """Largest working set of the application process so far, in MiB."""
+    query = f"(Get-Process -Id {process.pid}).PeakWorkingSet64"
+    answer = subprocess.run(["powershell", "-NoProfile", "-Command", query],
+                            check=True, capture_output=True, text=True, timeout=60)
+    return round(int(answer.stdout) / 2**20)
+
+
 def confirm_and_save():
     """Stop after the Save that follows the first confirmed result."""
     seen = []
@@ -173,7 +181,8 @@ def main():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
             page = browser.new_page(viewport={"width": 1280, "height": 900})
-            page.set_default_timeout(600_000)
+            # With the default switches a restart reads the complete history first.
+            page.set_default_timeout(3_600_000 if args.full_season else 600_000)
             with explain_page(page, evidence, "gen2-fax-career"):
                 create_career(page)
                 career = CareerPage(page)
@@ -200,7 +209,9 @@ def main():
                 if args.full_season:
                     report["full_season"] = career.play(lambda _: False)
                     assert "S2 · W61 · Saved" == career.position(), report
+                    print(json.dumps(report, indent=2, ensure_ascii=False), flush=True)
                 position, saved = career.position(), career.revision()
+                report["peak_memory_mib"] = {"play": peak_memory(process)}
 
                 # An ordinary stop and start opens the same Saved revision.
                 stop(process)
@@ -208,6 +219,7 @@ def main():
                 started = time.monotonic()
                 career = reopen(page)
                 report["reopen_seconds"] = round(time.monotonic() - started, 1)
+                report["peak_memory_mib"]["reopen"] = peak_memory(process)
                 assert (career.position(), career.revision()) == (position, saved)
                 page.screenshot(path=str(evidence / "gen2-fax-career.png"))
                 page.goto(CATALOGUE)

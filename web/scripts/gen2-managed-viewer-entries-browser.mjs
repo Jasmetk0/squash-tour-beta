@@ -21,7 +21,8 @@ try {
   }, value), 20000)
   const viewer = `/viewer/gen2/runs/${run}`
   await browser.navigate(origin + '/admin/gen2')
-  await browser.rendered()
+  // The starting page stores its own language once; an earlier choice would be overwritten.
+  await browser.until('the starting language', () => expr(() => localStorage.getItem('squash-engine-language-v1') !== null), 20000)
   await expr(() => localStorage.setItem('squash-engine-language-v1', 'en'))
   await browser.navigate(origin + '/admin/gen2')
   await click('Published entries (Browser generated tour)')

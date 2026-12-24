@@ -314,6 +314,11 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
         from beta_engine.experiment_gen2 import native_auto_entry, native_entry_portfolio
         from beta_engine.experiment_gen2.native_qmain import pair_review_blocker
 
+        def saved_entries(name, build):
+            if not isinstance(getattr(runtime, "native_qmain", None), native_entry_portfolio.EntryPortfolio):
+                return None
+            return closed_seasons.saved_part(runtime, name, build, native_entry_portfolio.saved_source)
+
         if blocker := pair_review_blocker(runtime):
             view["transition_blockers"] = list(dict.fromkeys([*view["transition_blockers"], blocker]))
         if blocker := native_entry_portfolio.finals_admission_blocker(runtime):
@@ -324,10 +329,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
             view["transition_blockers"] = list(dict.fromkeys([
                 *view["transition_blockers"], f"native_auto_entry:{entry['stage']}",
             ]))
-        if portfolio := closed_seasons.saved_part(runtime, "entries", native_entry_portfolio.public_inspection):
+        if portfolio := saved_entries("entries", native_entry_portfolio.public_inspection):
             view["entry_portfolio"] = portfolio
-        if attention := closed_seasons.saved_part(
-                runtime, "attention", native_entry_portfolio.admin_commitment_attention):
+        if attention := saved_entries("attention", native_entry_portfolio.admin_commitment_attention):
             view["entry_commitment_attention"] = attention
         # Only the owned Admin branch read exposes eligible withdrawal candidates.
         if withdrawal := native_auto_entry.withdrawal_options(runtime):

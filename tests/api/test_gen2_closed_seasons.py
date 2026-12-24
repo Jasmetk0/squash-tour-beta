@@ -302,21 +302,21 @@ def _runtime(segments, texts):
 
 
 @pytest.mark.pr_critical
-def test_saved_parts_are_built_once_per_head_and_never_after_a_foreign_write(tmp_path, monkeypatch):
+def test_saved_parts_are_built_once_per_source_and_never_after_a_foreign_write(tmp_path, monkeypatch):
     from beta_engine.experiment_gen2.l5store import L5Store
 
     with closing(L5Store(tmp_path / "case.db", create=True)) as store:
-        runtime = SimpleNamespace(store=store, head_id="a", head_root="1", saved_parts=None)
+        runtime = SimpleNamespace(store=store, run_id="run", pointer_id="branch", week=1, saved_parts=None)
         built = []
 
         def build(current):
             assert current is runtime
-            built.append(current.head_id)
+            built.append(current.week)
             return {"entries": len(built)}
 
         def read(name="entries"):
             before = len(built)
-            value = closed_seasons.saved_part(runtime, name, build)
+            value = closed_seasons.saved_part(runtime, name, build, lambda current: current.week)
             return value["entries"], len(built) - before
 
         monkeypatch.delenv(closed_seasons.FLAG, raising=False)
@@ -325,19 +325,19 @@ def test_saved_parts_are_built_once_per_head_and_never_after_a_foreign_write(tmp
         assert [read(), read(), read("attention"), read()] == [(3, 1), (3, 0), (4, 1), (3, 0)]
         store.put_blob("an unsaved step of this very career")
         assert read() == (3, 0)
-        runtime.head_id = "b"
+        runtime.week = 2
         assert [read(), read()] == [(5, 1), (5, 0)]
         with closing(L5Store(store.path)) as writer:
             writer.put_blob("foreign")
         assert [read(), read()] == [(6, 1), (6, 0)]
-        runtime.head_root = "2"
+        runtime.pointer_id = "fork"
 
         def damaged(_):
             raise G2IntegrityError("damaged")
 
         for _ in range(2):  # a failure is never remembered
             with pytest.raises(G2IntegrityError):
-                closed_seasons.saved_part(runtime, "entries", damaged)
+                closed_seasons.saved_part(runtime, "entries", damaged, lambda current: current.week)
 
 
 @pytest.mark.pr_critical

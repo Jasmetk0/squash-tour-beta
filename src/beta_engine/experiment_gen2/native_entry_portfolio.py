@@ -805,6 +805,16 @@ def _public_admission(rt, pilot, spec, fingerprint):
     return public
 
 
+def saved_source(rt):
+    """What the two Saved views below are read from: equal sources give equal views.
+
+    Both read only the Saved week, its announcements, the reviewed package of
+    the career and receipts named by ``key``, in the Saved window or the archive.
+    """
+    return (rt.signed.week, rt.signed.transitions, rt.closed["tour.receipts"].root,
+            tuple(row for row in rt.signed.receipts if row.command_id.startswith("native-portfolio:")))
+
+
 def public_inspection(rt):
     """Saved-only list, with no technical provenance, hidden score or private priorities.
 

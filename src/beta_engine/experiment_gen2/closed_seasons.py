@@ -163,16 +163,17 @@ def brief_command(value):
     }}}
 
 
-def saved_part(runtime, name, build):
-    """A part of the overview that shows only Saved data, read once per Saved HEAD.
+def saved_part(runtime, name, build, source):
+    """A part of the overview that shows only Saved data, read once per ``source(runtime)``.
 
-    No unsaved step can change it, but every step is followed by an overview.
-    The next Save, a Restore or a write by any other process ends its validity.
-    Callers never change the value.
+    No unsaved step can change it and few Saves do, but each of them is followed
+    by an overview. A changed source or a write by any other process ends its
+    validity. Callers never change the value.
     """
     if not enabled():
         return build(runtime)
-    source = (runtime.head_id, runtime.head_root, runtime.store.db.execute("PRAGMA data_version").fetchone()[0])
+    source = (runtime.run_id, runtime.pointer_id, source(runtime),
+              runtime.store.db.execute("PRAGMA data_version").fetchone()[0])
     if runtime.saved_parts is None or runtime.saved_parts[0] != source:
         runtime.saved_parts = source, {}
     parts = runtime.saved_parts[1]

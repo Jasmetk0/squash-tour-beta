@@ -1235,3 +1235,13 @@ opens S2W1, the first cold view verifies all 60 played and 1,560
 future editions, and anchor-free Replay reaches that same
 Saved head. The ordinary depth probes are independent of
 full-volume Replay. Keep this workflow out of shared integration.
+
+## Full-volume verification run · 24 December
+
+The isolated workflow now selects only the two first-season
+acceptance nodes in one process. It leaves the playing and
+recovery code as verified at c8ea3946. Both nodes use one
+parentless 1,620-edition roster and one completed 60-edition
+season. The 48-minute budget is diagnostic. Normal test and
+engine limits are unaffected. The cold check and anchor-free
+Replay have independent results.

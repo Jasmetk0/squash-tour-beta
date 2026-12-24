@@ -15,7 +15,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 48
     env:
       PYTHONPATH: src:.
     steps:
@@ -31,15 +31,8 @@ jobs:
           "$RUNNER_TEMP/atp-env/bin/python" -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           "$RUNNER_TEMP/atp-env/bin/python" -m pip check
           echo "$RUNNER_TEMP/atp-env/bin" >> "$GITHUB_PATH"
-      - name: Run the unchanged template domains and the W52 schedule boundary
-        run: |
-          python -m pytest -o addopts= -q --tb=short --disable-warnings \
-            tests/domain/test_ordinary_knockout_template.py \
-            tests/domain/test_knockout_award_template.py \
-            tests/domain/test_entry_timing_template.py \
-            tests/domain/test_ordinary_edition_template.py
-      - name: Keep the native v3 and v13 Q16 controls after ranking review changes
+      - name: Verify the 60-edition cold read and root Replay on one Saved career
         run: |
           python -m pytest -o addopts= -v -s --tb=short --disable-warnings \
-            tests/api/test_gen2_ordinary_template_wild_cards.py \
-            -k 'qualification_seed_candidate or seed_comparison_rejects'
+            tests/api/test_gen2_ordinary_template_volume.py::test_full_volume_native_calendar_completes_the_first_w52_season \
+            tests/api/test_gen2_ordinary_template_volume.py::test_full_volume_native_calendar_replays_the_first_w52_season

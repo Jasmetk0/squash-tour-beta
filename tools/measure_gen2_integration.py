@@ -48,13 +48,13 @@ ALL_SWITCHES = tuple("SQUASH_GEN2_" + name for name in (
     "ARCHIVE_FACTS", "FINALS_DIRECT_EVENTS", "ARCHIVE_READERS",
     "INSPECTION_FINE_PARTS", "REPLAY_READ_REUSE", "FINALS_AHEAD", "HISTORY_ON_DEMAND",
     "DENSE_ARCHIVE", "MATCH_WORKERS", "THREADED_DEFLATE", "CONTENT_GUARD",
-    "DRAW_PLAN_REUSE", "SAVED_READER", "SEALED_MATCHES", "VERIFIED_HEADS",
+    "DRAW_PLAN_REUSE", "SAVED_READER", "SEALED_MATCHES", "VERIFIED_HEADS", "COLUMN_BODIES",
 ))
 # Left out: switches that postpone a validation (FINALS_DIRECT_EVENTS), add
 # reader processes (ARCHIVE_READERS, INSPECTION_FINE_PARTS) or make a Replay
 # less independent (REPLAY_READ_REUSE).
 COMBINATION = ALL_SWITCHES[:11]
-# The proposed common profile. Also left out: DENSE_ARCHIVE and SEALED_MATCHES.
+# The proposed common profile. Also left out: COLUMN_BODIES, DENSE_ARCHIVE and SEALED_MATCHES.
 PROFILE = (*COMBINATION, *("SQUASH_GEN2_" + name for name in (
     "FINALS_AHEAD", "MATCH_WORKERS", "THREADED_DEFLATE", "CONTENT_GUARD", "DRAW_PLAN_REUSE",
     "SAVED_READER", "HISTORY_ON_DEMAND", "VERIFIED_HEADS")))
@@ -254,6 +254,8 @@ def _stop(proc):
 
 def run_child(checkout, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
     """Run one phase of a measured tree and return its sampled peaks."""
+    if unknown := set(switches) - set(ALL_SWITCHES):
+        raise ValueError(f"Not in ALL_SWITCHES, the phase would run without: {sorted(unknown)}")
     env = {name: value for name, value in os.environ.items() if not name.startswith("SQUASH_GEN2_")}
     env.update(PYTHONPATH=os.pathsep.join((str(checkout / "src"), str(checkout))), PYTHONHASHSEED="0",
                PYTHONUTF8="1", SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",

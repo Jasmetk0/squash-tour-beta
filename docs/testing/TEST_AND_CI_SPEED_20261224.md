@@ -1,8 +1,8 @@
 # Speed of tests, CI and native builds, 24 December 2026
 
 Base: joint candidate #2399 at `9abf0938`. This work changes tests, `tools/` and
-two workflows. It does not change `src/`, a test's assertions about the product,
-a threshold or a default switch.
+two workflows, and adds one opt-in switch to `src/`. It does not change a test's
+assertions about the product, a threshold or a default.
 
 ## Where the time goes
 
@@ -38,6 +38,47 @@ gain is smaller than the number of processes. Peak memory was at most
 1,039 MiB per process in this sample. The default is three processes, because
 the largest files of the complete suite need more memory than this sample.
 
+## Fast CI
+
+One complete run each, both green with the strict aggregate (6,872 critical tests
+in both). The runs had different heads: #2399 and this branch.
+
+| Layout | Jobs of the critical selection | Sum of job time | Longest job | First start to last end | Run |
+|---|---|---|---|---|---|
+| 13 partitions, 13 runners | 13 | 199.5 min | 17:28 | 31:17 | 51451697479 |
+| 18 partitions, 6 runners | 6 | 95.7 min | 18:48 | 18:50 | 51465753720 |
+
+The first layout waited for free runners between its jobs. The new one needs
+half of the runner time and fewer runners at once, so the other workflows of the
+same push start sooner. One test of about 980 s,
+`test_calendar_native_tournament_result_closure_flow.py`, bounds the longest job.
+
+## Compiled canonical JSON
+
+Profiles of the longest tests (`seven`, `opening`, Earth, native calendar flows)
+spend 25 to 50 % of their time turning models into canonical JSON for
+fingerprints. The compiled writer that internal Gen II steps already use returns
+the same bytes, but it was not available outside them.
+
+`SQUASH_COMPILED_CANONICAL=on|verify` makes it available to the whole process. It
+is **off by default**. `verify` computes both encodings and raises on any
+difference. Without the native build `on` uses the ordinary encoder and `verify`
+refuses. Paired runs, one per side, both sides at the same time on one machine:
+
+| Test | off | on | Change |
+|---|---|---|---|
+| `test_tour_compact_played_origin.py` | 106 s | 86 s | -19 % |
+| `test_earth_world_run_acceptance.py` | 708 s | 574 s | -19 % |
+| `test_calendar_native_tournament_result_closure_flow.py` | 1,111 s | 958 s | -14 % |
+
+These pairs measured a prototype with the same writer. In `verify` mode 1,475 of
+1,478 tests from 113 related files passed at first. Two of the others counted
+encoder calls on the ordinary path and now pin that path; the third needs a clean
+checkout and passes in one.
+
+The switch also reaches the ordinary native career outside Gen II steps. Turning
+it on by default is a product decision and is not part of this change.
+
 ## Order-dependent tests
 
 `config/simulation/season_category_points.json` was written into the shared
@@ -58,3 +99,25 @@ each in its own process, and leave the checkout unchanged.
 
 The old CI step checked only tracked files, so it could not see the new file. The
 lanes of the Full Test Suite now fail and name the test file.
+
+## Considered and not done
+
+- **One shared base career for the 13 native Fork Admin tests.** Preparing it
+  takes 40 s of about 200 s per test. Sharing would save under 1 % of the suite
+  and join tests that are independent today.
+- **Fewer collected files per critical partition.** Each partition collects the
+  whole suite (30 to 47 s) before it selects its own tests. That is part of the
+  evidence that the audited plan is complete, so it stays.
+- **Reusing verified history between requests.** Repeated verification of the
+  Saved lineage is a large part of the FAX tests, but that changes the trust
+  model and needs the owner's approval.
+- **Repeated reads of country packages.** Earth tests spend 17 % of their time
+  loading the same country files again. The code reads them again on purpose, so
+  that a later request never uses a stale copy.
+
+## Memory
+
+`test_fax_native_opening` needs about 9 GB: its process 2.4 GB and the process
+that reopens the career 6.9 GB. Next to another FAX test it was killed for lack
+of memory on a 16 GB machine. The lane runner now samples the memory of each file
+and keeps large ones on different runners.

@@ -1,0 +1,55 @@
+name: Gen II column bodies, paired FAX careers
+# Measurement of one branch, removed again before review.
+on:
+  push:
+    branches: ['claude/project-thread-4d5cx1-columns-bench']
+    paths: ['.github/workflows/gen2-column-bodies-20261224.yml']
+permissions:
+  contents: read
+jobs:
+  pair:
+    name: Two seasons, ${{ matrix.order }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        order: ['zlib columns', 'columns zlib']
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - run: |
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+          python -I tools/build_gen2_canonical.py
+          python -I tools/build_gen2_canonical.py --check
+      - name: Play and check both stores
+        shell: bash
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          tool="$GITHUB_WORKSPACE/tools/measure_gen2_long_career.py"
+          for name in ${{ matrix.order }}; do
+            option=; if [ $name = columns ]; then option=--columns; fi
+            mkdir out-$name
+            python "$tool" play $name.sqlite --seasons 2 --planned 25 $option --output out-$name > out-$name.log || { tail -n 40 out-$name.log; exit 1; }
+            grep SEASON out-$name.log
+            python "$tool" check $name.sqlite --season out-$name/season-02.json $option --output out-$name/check.json
+          done
+          python -c 'import json; a,b=(json.load(open(f"out-{n}/season-02.json")) for n in ("zlib","columns")); assert a["head"]==b["head"] and a["rankings"]==b["rankings"]; print("EQUAL", a["head"])'
+          python "$GITHUB_WORKSPACE/tools/compact_gen2_history.py" zlib.sqlite --columns --threads 4 --vacuum | tee out-zlib/compact.json
+          ls -l *.sqlite
+      - name: Full Replay of the column career without any switch or anchor
+        if: startsWith(matrix.order, 'zlib')
+        run: |
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/tools/measure_gen2_replay_memory.py" columns.sqlite > replay.txt
+          tail -n 2 replay.txt; grep -c revision replay.txt
+      - name: Print the aggregates
+        if: always()
+        run: for file in "$RUNNER_TEMP"/out-*/*.json; do echo "AGGREGATE ${file#$RUNNER_TEMP/} $(python -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$file")"; done

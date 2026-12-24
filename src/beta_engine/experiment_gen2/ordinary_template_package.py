@@ -219,22 +219,26 @@ def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfigure
     )
 
 
+def _seeded_spec(review, fmt, opening, fields):
+    model = TemplateSeedPortfolioEdition
+    if opening is not None:
+        model = SeededOpeningPortfolioEdition
+        fields["opening_notice"] = opening
+    return model(
+        schema_version=SEEDED_OPENING_KIND if opening else SEEDED_KIND, **fields,
+        reviewed_initial_main_wild_cards=review.main if review else None,
+        reviewed_initial_qualification_wild_cards=review.qualification if review else None,
+        qualification_seed_rule=QualificationSeedRule(
+            policy=fmt.qualification_seed_policy, edition_id=fields["edition_id"],
+            template_id=fmt.template_id, revision=fmt.revision, format_fingerprint=fmt.fingerprint,
+            seed_count=fmt.qualification_seeds, wild_cards=fmt.qualification_wild_cards,
+        ),
+    )
+
+
 def _native_spec(review: NativeNominationReview | None, fmt, *, opening=None, **fields) -> GeneralSchedulePortfolioEdition:
     if fmt.qualification_seed_policy == "template-count.v2":
-        model = TemplateSeedPortfolioEdition
-        if opening is not None:
-            model = SeededOpeningPortfolioEdition
-            fields["opening_notice"] = opening
-        return model(
-            schema_version=SEEDED_OPENING_KIND if opening else SEEDED_KIND, **fields,
-            reviewed_initial_main_wild_cards=review.main if review else None,
-            reviewed_initial_qualification_wild_cards=review.qualification if review else None,
-            qualification_seed_rule=QualificationSeedRule(
-                policy=fmt.qualification_seed_policy, edition_id=fields["edition_id"],
-                template_id=fmt.template_id, revision=fmt.revision, format_fingerprint=fmt.fingerprint,
-                seed_count=fmt.qualification_seeds, wild_cards=fmt.qualification_wild_cards,
-            ),
-        )
+        return _seeded_spec(review, fmt, opening, fields)
     if opening is not None:
         if review:
             raise NativeTemplateUnsupported("OPENING_DIRECT_FORMAT_REQUIRED")

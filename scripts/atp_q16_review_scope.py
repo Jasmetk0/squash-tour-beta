@@ -74,6 +74,19 @@ def _groups(packet, source, counts):
     return groups
 
 
+def _year_candidates(groups, files, year, commit):
+    taken = set()
+    for name, indices in groups.items():
+        for index in indices:
+            if type(index) is not int or not 1 <= index <= len(files) or index in taken:
+                raise ValueError("Invalid or duplicate review key")
+            taken.add(index)
+            yield {
+                "candidate": f"{year}/{files[index-1][:-3]}", "commit": commit,
+                "component": name, "revision": 1,
+            }
+
+
 def resolve_scope(packet, read_paths=profile_paths):
     counts = _components(packet)
     rows = []
@@ -86,16 +99,8 @@ def resolve_scope(packet, read_paths=profile_paths):
         files = read_paths(commit, year)
         if len(files) != source["profiles"] or sorted(set(files)) != files:
             raise ValueError("Unexpected profile tree")
-        taken = set()
-        for name, indices in _groups(packet, source, counts).items():
-            for index in indices:
-                if type(index) is not int or not 1 <= index <= len(files) or index in taken:
-                    raise ValueError("Invalid or duplicate review key")
-                taken.add(index)
-                rows.append({
-                    "candidate": f"{year}/{files[index-1][:-3]}", "commit": commit,
-                    "component": name, "revision": 1,
-                })
+        groups = _groups(packet, source, counts)
+        rows.extend(_year_candidates(groups, files, year, commit))
     if Counter(row["component"] for row in rows) != counts:
         raise ValueError("Unexpected candidate scope")
     return rows
@@ -113,8 +118,7 @@ def combined_scope(original, extension, read_paths=profile_paths):
     return rows
 
 
-def component_digests(packets, rows):
-    """Fingerprint each complete draft component and its exact expanded roster."""
+def _component_groups(packets):
     groups = {}
     for packet in packets:
         for component in packet["components"]:
@@ -122,6 +126,12 @@ def component_digests(packets, rows):
             if key in groups:
                 raise ValueError("Duplicate seed component")
             groups[key] = {"component": component, "members": []}
+    return groups
+
+
+def component_digests(packets, rows):
+    """Fingerprint each complete draft component and its exact expanded roster."""
+    groups = _component_groups(packets)
     seen = set()
     for row in sorted(rows, key=lambda r: r["candidate"]):
         key = row["component"], row["revision"]

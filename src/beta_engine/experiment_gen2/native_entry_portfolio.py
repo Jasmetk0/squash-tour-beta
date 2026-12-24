@@ -691,6 +691,32 @@ def draw_source_command(spec, command_id):
     return f"prestart-draw:{spec.edition_id}" if isinstance(spec.draw_week, PrestartWeek) else command_id
 
 
+def _opening_draw_source(life, spec, origins, confirmed, package_fingerprint):
+    ranking = spec.bound_notice(life)
+    rows = tuple(row for group in origins.values() for row in group.values()
+                 if row.event_id == spec.edition_id and row.application_id in confirmed)
+    field = resolve_calendar_entry_field(
+        _entry_schedule(spec), ranking=ranking, submissions=rows, capacity=native_qmain.entry_capacity(spec),
+        as_of=spec.draw_week, stage="draw", archived_main=(ranking, origins),
+    )
+    if not _complete(spec, field):
+        raise ValueError("OPENING_DRAW_INCOMPLETE")
+    source_id = draw_source_command(spec, None)
+    players = {r.player_id for r in rows}
+    wc, q_wc = _allocate_wc(spec, field, source_id, players, players)
+    inputs = native_qmain.build_draw_inputs(spec, source_id, ranking, field, wc, q_wc)
+    return native_qmain.make_draw_source(spec, source_id, inputs, package_fingerprint)
+
+
+def _opening_pair_warnings(spec, participants, reviewed):
+    # Reject incompatible travel before creation. Only a global slot can
+    # establish an actual collision between two players at the same site.
+    for other, theirs in reviewed:
+        warning = _check_pair(spec, participants, other, theirs)
+        if warning:
+            yield warning
+
+
 def prepare_opening_draw_facts(life, specs, archive, package_fingerprint):
     """Seal synthetic Draws at creation, using only dated and confirmed professionals."""
     prior = [s for s in specs if isinstance(s.draw_week, PrestartWeek)]
@@ -702,28 +728,10 @@ def prepare_opening_draw_facts(life, specs, archive, package_fingerprint):
     reviewed = []
     warnings = []
     for spec in prior:
-        ranking = spec.bound_notice(life)
-        rows = tuple(row for group in origins.values() for row in group.values()
-                     if row.event_id == spec.edition_id and row.application_id in confirmed)
-        field = resolve_calendar_entry_field(
-            _entry_schedule(spec), ranking=ranking, submissions=rows, capacity=native_qmain.entry_capacity(spec),
-            as_of=spec.draw_week, stage="draw", archived_main=(ranking, origins),
-        )
-        if not _complete(spec, field):
-            raise ValueError("OPENING_DRAW_INCOMPLETE")
-        source_id = draw_source_command(spec, None)
-        players = {r.player_id for r in rows}
-        wc, q_wc = _allocate_wc(spec, field, source_id, players, players)
-        inputs = native_qmain.build_draw_inputs(spec, source_id, ranking, field, wc, q_wc)
-        source = native_qmain.make_draw_source(spec, source_id, inputs, package_fingerprint)
+        source = _opening_draw_source(life, spec, origins, confirmed, package_fingerprint)
         if len(prior) > 1:
-            # Reject unresolved travel/slot conflicts before confirming a Run.
-            # Same-site warnings remain subject to actual match assignments.
             participants = native_qmain._draw_participants(source)
-            for other, theirs in reviewed:
-                warning = _check_pair(spec, participants, other, theirs)
-                if warning:
-                    warnings.append(warning)
+            warnings.extend(_opening_pair_warnings(spec, participants, reviewed))
             reviewed.append((spec, participants))
         draws[spec.edition_id] = source.model_dump(mode="json")
     # Retain the same pair review the user will see at adoption. A shared
@@ -1534,6 +1542,16 @@ def _ranking_authority(spec, state, snapshot, command_id):
     )
 
 
+def _check_archived_origins(apps, cache):
+    for app in apps:
+        if app.origin_position[0] >= 0:
+            continue
+        key = (app.edition_id, app.player_id, app.origin)
+        row = cache.get(app.origin_position, {}).get(key)
+        if row is None or app.application_id != row.application_id:
+            raise ValueError("Archived Main application identity differs")
+
+
 def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfolio_fingerprint=None, main_close=None, memo=None,
                           archived_origins=None):
     def resolution_at(position):
@@ -1551,14 +1569,9 @@ def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfoli
 
     try:
         if archived_origins:
-            if cache is None:
-                cache = {}
+            cache = {} if cache is None else cache
             cache.update(archived_origins)
-            for app in apps:
-                if app.origin_position[0] < 0:
-                    row = cache.get(app.origin_position, {}).get((app.edition_id, app.player_id, app.origin))
-                    if row is None or app.application_id != row.application_id:
-                        raise ValueError("Archived Main application identity differs")
+            _check_archived_origins(apps, cache)
         if memo is not None:
             cache = {} if cache is None else cache
             for position in {a.origin_position for a in apps} - cache.keys():

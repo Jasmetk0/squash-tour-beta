@@ -121,6 +121,26 @@ def _opening_requirement(result):
     return "other_prestart" if earlier else None
 
 
+def _coverage_scope(scope):
+    scope = ReviewScope.model_validate(scope.model_dump())
+    expected = {item.id: item.year for item in scope.expected_editions}
+    by_year = Counter(expected.values())
+    if (len(expected) != len(scope.expected_editions)
+            or (min(by_year), max(by_year)) != (scope.first_year, scope.last_year)
+            or len(by_year) != scope.last_year - scope.first_year + 1):
+        raise ValueError("TEMPLATE_COVERAGE_SCOPE_MISMATCH")
+    return expected, by_year
+
+
+def _coverage_results(request, expected):
+    if request is None:
+        return ()
+    for item in request.editions:
+        if expected.get(item.source.edition_id) != _main_year(item):
+            raise ValueError("TEMPLATE_COVERAGE_EDITION_MISMATCH")
+    return inspect_native_ordinary_editions(request)
+
+
 def native_ordinary_review_coverage(
     scope: ReviewScope, request: NativeTemplatePackage | None = None, *, include_opening: bool = False,
 ) -> tuple[dict, ...]:
@@ -130,31 +150,20 @@ def native_ordinary_review_coverage(
     Not-held classifications stay in the source inventory. The report
     includes no edition identifiers, historical values or review decisions.
     """
-    scope = ReviewScope.model_validate(scope.model_dump())
-    expected = {item.id: item.year for item in scope.expected_editions}
-    by_year = Counter(expected.values())
-    if (len(expected) != len(scope.expected_editions)
-            or (min(by_year), max(by_year)) != (scope.first_year, scope.last_year)
-            or len(by_year) != scope.last_year - scope.first_year + 1):
-        raise ValueError("TEMPLATE_COVERAGE_SCOPE_MISMATCH")
-
+    expected, by_year = _coverage_scope(scope)
     selected, resolved = Counter(), Counter()
     blockers = {year: Counter() for year in by_year}
     prestart = {year: Counter() for year in by_year}
     opening = {year: Counter() for year in by_year}
-    if request is not None:
-        for item in request.editions:
-            if expected.get(item.source.edition_id) != _main_year(item):
-                raise ValueError("TEMPLATE_COVERAGE_EDITION_MISMATCH")
-        for result in inspect_native_ordinary_editions(request):
-            year = expected[result.edition_id]
-            selected[year] += 1
-            if result.resolved_kind is not None:
-                resolved[year] += 1
-            blockers[year].update(result.blockers)
-            prestart[year].update(result.prestart_positions)
-            if include_opening and (need := _opening_requirement(result)):
-                opening[year][need] += 1
+    for result in _coverage_results(request, expected):
+        year = expected[result.edition_id]
+        selected[year] += 1
+        if result.resolved_kind is not None:
+            resolved[year] += 1
+        blockers[year].update(result.blockers)
+        prestart[year].update(result.prestart_positions)
+        if include_opening and (need := _opening_requirement(result)):
+            opening[year][need] += 1
 
     return tuple({
         "year": year,

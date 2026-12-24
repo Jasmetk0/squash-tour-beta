@@ -45,6 +45,14 @@ def _check_entry_slot(row, pilot, position, *, portfolio_fingerprint):
     return entry["rankings"]
 
 
+def _check_publication_reference(rankings, edition_id, week, cut, fingerprint):
+    if week < cut:
+        if edition_id in rankings:
+            raise ValueError("SAVED_TEMPLATE_ENTRY_PREMATURE_REFERENCE")
+    elif rankings.get(edition_id) != fingerprint:
+        raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
+
+
 def _require_entry_publication(runtime, pilot, spec, fingerprint):
     dates = spec.dates()
     start, end = max(0, dates["main_open"].ordinal), dates["qualification_close"].ordinal
@@ -70,11 +78,7 @@ def _require_entry_publication(runtime, pilot, spec, fingerprint):
         if position is None:
             raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
         rankings = _check_entry_slot(row, pilot, position, portfolio_fingerprint=owner)
-        if position[0] < cut:
-            if spec.edition_id in rankings:
-                raise ValueError("SAVED_TEMPLATE_ENTRY_PREMATURE_REFERENCE")
-        elif rankings.get(spec.edition_id) != fingerprint:
-            raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
+        _check_publication_reference(rankings, spec.edition_id, position[0], cut, fingerprint)
     if pending:
         raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISSING")
 

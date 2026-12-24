@@ -84,10 +84,10 @@ def _check_opening_dates(resolved, dates, initial):
         if resolved[key].ordinal != getattr(dates, key):
             raise ValueError("OPENING_TIMING_MISMATCH")
     completed = resolved["default_ranking_completed_week"]
-    if initial:
-        if completed is not None or dates.default_ranking_completed_week != -1:
-            raise ValueError("OPENING_TIMING_MISMATCH")
-    elif completed is None or completed.ordinal != dates.default_ranking_completed_week:
+    expected = dates.default_ranking_completed_week
+    if initial and completed is None and expected == -1:
+        return
+    if initial or completed is None or completed.ordinal != expected:
         raise ValueError("OPENING_TIMING_MISMATCH")
 
 

@@ -154,6 +154,26 @@ def _joint_actions(specs, reviews, pros):
     return slots
 
 
+def _require_ranked_professionals(specs, pros):
+    for spec in specs:
+        prior = spec.opening_notice.prior
+        if prior and any(row.player_id not in pros or pros[row.player_id].effective.ordinal > prior.completed_through.ordinal
+                         for row in prior.rows):
+            raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
+
+
+def _resolve_archived_slots(slots, reviews, pros):
+    resolutions = []
+    for position in sorted(slots):
+        actions = slots[position]
+        owners = {action.event_id: reviews[action.event_id] for action in actions}
+        resolved = plan_reviewed_entry_slot(owners, actions, pros)
+        if any(v.outcome != "valid" for v in resolved.validations):
+            raise ValueError("OPENING_INVALID_SUBMISSION")
+        resolutions.append(resolved)
+    return ArchivedMain(resolutions=tuple(resolutions))
+
+
 def reconstruct_main(world, specs):
     life = derive_calendar_bootstrap_lifecycle(world)
     reviews = {spec.edition_id: HistoricalEntryReview(spec.bound_notice(life), spec.first_play, life)
@@ -165,21 +185,9 @@ def reconstruct_main(world, specs):
     # Appending additional professionals leaves the allocation prefix unchanged.
     ranked = {r.player_id for s in specs if s.opening_notice.prior for r in s.opening_notice.prior.rows}
     pros = _dated_professionals(world, life, before, count, ranked=ranked)
-    for spec in specs:
-        prior = spec.opening_notice.prior
-        if prior and any(row.player_id not in pros or pros[row.player_id].effective.ordinal > prior.completed_through.ordinal
-                         for row in prior.rows):
-            raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
+    _require_ranked_professionals(specs, pros)
     slots = _joint_actions(specs, reviews, pros)
-    resolutions = []
-    for position in sorted(slots):
-        actions = slots[position]
-        owners = {action.event_id: reviews[action.event_id] for action in actions}
-        resolved = plan_reviewed_entry_slot(owners, actions, pros)
-        if any(v.outcome != "valid" for v in resolved.validations):
-            raise ValueError("OPENING_INVALID_SUBMISSION")
-        resolutions.append(resolved)
-    archive = ArchivedMain(resolutions=tuple(resolutions))
+    archive = _resolve_archived_slots(slots, reviews, pros)
     closing = sorted((s for s in specs if s.opening_notice.commitment), key=lambda s: s.edition_id)
     if not closing:
         return archive

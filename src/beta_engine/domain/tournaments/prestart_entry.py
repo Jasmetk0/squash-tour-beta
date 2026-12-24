@@ -238,32 +238,18 @@ def _require_historical_draw(draw, overrides, timing, historical):
         raise ValueError("Draw differs from the frozen historical Entry source")
 
 
-def canonical_announcement_week(binding):
-    """The Saved feeder reader authenticates both records before native adoption."""
+def _opening_announcement(binding, overrides, live):
+    from beta_engine.domain.tournaments.ordinary_opening_notice import opening_week_from_draw
+
+    if live is not None or BINDING in overrides or "entry_timing" in overrides:
+        raise ValueError("Conflicting opening notice sources")
+    return opening_week_from_draw(binding)
+
+
+def _historical_announcement(binding, overrides, timing):
     from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-    from beta_engine.domain.tournaments.native_canonical_knockout import (
-        canonical_announcement_week as ordinary_announcement,
-    )
 
-    live = getattr(binding, "live_qualification", None)
-    overrides = binding.source_event.event_level_overrides
-    if "synthetic_opening_notice" in overrides:
-        from beta_engine.domain.tournaments.ordinary_opening_notice import opening_week_from_draw
-
-        if live is not None or BINDING in overrides or "entry_timing" in overrides:
-            raise ValueError("Conflicting opening notice sources")
-        return opening_week_from_draw(binding)
-    if live is not None:
-        if live.play.calendar != binding.calendar:
-            raise ValueError("Foreign live notice calendar")
-        return live.verify(binding)
     event = binding.source_event
-    timing = overrides.get("entry_timing") or {}
-    if (
-        BINDING not in overrides
-        and timing.get("schema_version") != "prestart_entry_timing.v1"
-    ):
-        return ordinary_announcement(binding)
     historical = PrestartBinding.model_validate_json(json.dumps(overrides.get(BINDING)))
     draw = binding.draw_input
     play = RunWeekPosition(
@@ -280,6 +266,29 @@ def canonical_announcement_week(binding):
     )
     _require_historical_draw(draw, overrides, timing, historical)
     return historical.announcement.effective
+
+
+def canonical_announcement_week(binding):
+    """The Saved feeder reader authenticates both records before native adoption."""
+    from beta_engine.domain.tournaments.native_canonical_knockout import (
+        canonical_announcement_week as ordinary_announcement,
+    )
+
+    live = getattr(binding, "live_qualification", None)
+    overrides = binding.source_event.event_level_overrides
+    if "synthetic_opening_notice" in overrides:
+        return _opening_announcement(binding, overrides, live)
+    if live is not None:
+        if live.play.calendar != binding.calendar:
+            raise ValueError("Foreign live notice calendar")
+        return live.verify(binding)
+    timing = overrides.get("entry_timing") or {}
+    if (
+        BINDING not in overrides
+        and timing.get("schema_version") != "prestart_entry_timing.v1"
+    ):
+        return ordinary_announcement(binding)
+    return _historical_announcement(binding, overrides, timing)
 
 
 def has_prestart_notice(authority):

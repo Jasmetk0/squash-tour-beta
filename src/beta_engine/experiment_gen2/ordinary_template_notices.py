@@ -13,19 +13,24 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
 )
 
 
-def _visible_ids(weeks, transitions, rankings, *, current, as_of, opening_ids=()):
-    """Group by expected week, including wrong-week witnesses for validation."""
-    groups = defaultdict(list)
+def _announcement_events(weeks, transitions):
+    """Index by expected week so wrong-week witnesses are still checked."""
     events = defaultdict(list)
-    for eid, week in weeks.items():
-        groups[week.ordinal].append(eid)
     for transition in transitions:
         ids = transition.public_event.get("announced_edition_ids", [])
         if not isinstance(ids, list) or any(type(eid) is not str for eid in ids):
             raise ValueError("Malformed native public announcement")
         for ordinal in {weeks[eid].ordinal for eid in ids if eid in weeks}:
             events[ordinal].append(transition)
+    return events
 
+
+def _visible_ids(weeks, transitions, rankings, *, current, as_of, opening_ids=()):
+    """Group by expected week, including wrong-week witnesses for validation."""
+    groups = defaultdict(list)
+    for eid, week in weeks.items():
+        groups[week.ordinal].append(eid)
+    events = _announcement_events(weeks, transitions)
     visible = []
     for ordinal, ids in sorted(groups.items()):
         if ordinal < 0:

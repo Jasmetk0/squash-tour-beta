@@ -32,6 +32,11 @@ A `verify` switch still fails without the module. That is intended: it compares 
 (runs 51659573186 and 51665399168): missing, empty, half and one changed bit, no record, other sources, wrong
 Python or engine version, missing function, wrong result, refused by the system, switched off.
 
+The 19 test files that touch the native code were run on Linux with the module: 377 tests passed and
+one failed. `test_gen2_hybrid_handoff.py` counts the calls of the module and also counted the new check
+at loading. Its order was corrected, its assertions are unchanged, and it passes. The full regression
+was not run.
+
 ## Paired measurement
 
 `python -m tools.desktop.compare_native_gen2` creates one FAX career (1,040 players), plays it to

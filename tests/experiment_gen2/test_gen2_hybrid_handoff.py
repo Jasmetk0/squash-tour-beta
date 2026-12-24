@@ -176,9 +176,10 @@ def _main(database, action):
     configure_internal_runtime()
     from beta_engine.core.rng import match_rng_source
     from beta_engine.domain.canonical_records import scoped_writer
-    from beta_engine.experiment_gen2 import _g2_canonical
     from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.native_module import native_module
 
+    _g2_canonical = native_module()  # its own check draws numbers too, before they are counted
     generators, compiled = [], _g2_canonical.match_rng
     _g2_canonical.match_rng = lambda seed: generators.append(seed) or compiled(seed)
     with closing(L5Store(Path(database), run_id="run")) as store:

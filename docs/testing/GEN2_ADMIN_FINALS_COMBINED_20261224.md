@@ -65,6 +65,14 @@ Dvě kariéry s přihláškami v2 a kombinací C, jedna navíc s `FINALS_AHEAD`.
 
 Všech 76 turnajů otevřených jeden po druhém dalo přesně stejný obsah jako celý přehled (`cb75b6b0`). Přečíst takto celou historii trvá déle, 783 s. Přínos má jen to, že se čte pouze otevřený turnaj.
 
+Fork konce S1 trval 70 s. První přehled nové kariéry se s `HISTORY_ON_DEMAND` načetl za 1,0 s, bez něj za 120,1 s, a osm namátkou vybraných turnajů mělo v obou variantách stejný obsah.
+
+**Úplný nezávislý Replay** kariéry s `FINALS_AHEAD` prošel: samostatný proces, bez audit anchoru, všechny přepínače vypnuté, zapisovač v Pythonu. Všech 634 revizí za 2 578 s, špička stromu procesů 5 939 MiB při limitu 8 192 MiB. Na stroji současně běžely jiné testy, čas je proto jen orientační.
+
+## Dlouhý test `test_fax_native_seven`
+
+Test na GitHubu ani jednou nedoběhl. Stroj pokaždé zanikl až po odehrání všech týdnů, při studeném čtení uložené kariéry. Test přitom držel v paměti proces, který kariéru odehrál, a vedle něj ji druhý proces celou znovu načítal. Příčina je proto nejspíš paměť samotného testu, ne chyba výsledku. Hraní i studené čtení teď běží po sobě, každé ve vlastním procesu, a test vypíše špičku paměti obou. Kontroly se nezměnily. Jde o starší cestu uložení, ne o Generation II.
+
 ## Meze
 
 - **I s vypnutými přepínači se odpověď Admina liší od #2399.** #2402 přesouvá přihlášky na turnaje minulých týdnů z přehledu na stránky a přehled je už při každém čtení znovu nekontroluje. Odpovídá to záměru #2402. Uložená data ani sportovní výsledky se nemění.
@@ -72,4 +80,4 @@ Všech 76 turnajů otevřených jeden po druhém dalo přesně stejný obsah jak
 - `HISTORY_ON_DEMAND` nejde kombinovat s `READ_V2`, engine to odmítne.
 - Poškození starší sezony se projeví při jejím otevření, ne v přehledu. Celou historii dál kontroluje Replay.
 - Čtení celé starší sezony jedním dotazem trvá u FAX minuty a server mezitím neobsluhuje jiné požadavky. Web ji proto otevírá po turnajích.
-- Restore, Fork a úplný Replay jsou s touto kombinací ověřené na malé kariéře. Na FAX proběhl jen Restore a otevření po něm. Delší kariéry než dvě sezony ani skutečná aplikace na Windows s ní neběžely.
+- Opakovaný Restore, Fork a pokračování po nich jsou s touto kombinací ověřené jen na malé kariéře. Na FAX proběhl jeden Restore, jeden Fork a jeden úplný Replay (viz výše). Delší kariéry než dvě sezony ani skutečná aplikace na Windows s ní neběžely.

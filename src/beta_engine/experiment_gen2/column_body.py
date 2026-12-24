@@ -30,12 +30,14 @@ hashes, one zlib stream of the streams. The streams are
 Columns are numbered in the order in which reading the text needs them. A kind
 is ``O`` object, ``A`` list, ``R`` repeated object or list, ``N`` new hash,
 ``H`` earlier hash, ``V`` other value. A reference counts back from the newest
-one and is written as the zigzag difference to the last of its column.
+one and is written as the zigzag difference to the last of its column. A kind
+of object without names occurs once at most, and no column is empty.
 
 ``SQUASH_GEN2_COLUMN_BODIES=1`` writes these bodies for texts from 64 KiB. It
 needs the compiled module; without it texts keep their zlib body. Reading needs
 no switch, and ``_read`` below is a complete decoder without the module. An
-engine from before this file cannot read such a career.
+engine from before this file cannot read such a career. The switch goes before
+``SQUASH_GEN2_DENSE_ARCHIVE``: a text laid out by columns is not packed as xz.
 """
 
 import os
@@ -81,7 +83,10 @@ def column_writer():
 def column_body(native, raw, level=6):
     if len(raw) < SMALLEST:
         return None
-    parts = native.columns_encode(raw)
+    try:
+        parts = native.columns_encode(raw)
+    except MemoryError:  # zlib needs far less at once, so this Save can still succeed
+        return None
     if parts is None:
         return None
     hashes, streams = parts
@@ -143,12 +148,6 @@ class _Cursor:
         text, self.at = self.data[self.at:found], found + 1
         return text
 
-    def count(self):
-        value = self.number()
-        if value > self.end - self.at:
-            raise DamagedColumns
-        return value
-
     def part(self, size):
         if size > self.end - self.at:
             raise DamagedColumns
@@ -167,13 +166,18 @@ def _read(hashes, streams, size):
     if rest:
         raise DamagedColumns
     texts = [b'"%s"' % hashes[at:at + 32].hex().encode() for at in range(0, len(hashes), 32)]
-    shapes = []
-    for _ in range(data.count()):
-        names = [data.line() for _ in range(data.count())]
+    shapes, nameless = [], 0
+    for _ in range(data.number()):
+        names = [data.line() for _ in range(data.number())]
+        nameless += not names
+        if nameless > 1:
+            raise DamagedColumns
         shapes.append((names, [None] * len(names)))
     columns, sizes = [], []
-    for _ in range(data.count()):
+    for _ in range(data.number()):
         column, head = _Column(), data.number()
+        if head < 2:
+            raise DamagedColumns
         column.left, column.kind = head >> 1, data.byte() if head & 1 else None
         column.back = column.hash = 0
         column.places = [None] * PLACES

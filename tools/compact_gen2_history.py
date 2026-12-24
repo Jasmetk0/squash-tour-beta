@@ -5,7 +5,9 @@
 Every large zlib body is read and checked against its digest, packed as xz (or
 laid out by columns with ``--columns``, see ``column_body.py``), unpacked again,
 compared, and only then replaced. Digests, roots, headers and the text of every
-record stay the same, and the ordinary readers accept every body. Work is committed in small transactions and can be stopped and started
+record stay the same, and the ordinary readers accept every body. An engine
+older than ``column_body.py`` cannot read a career packed with ``--columns``,
+and no tool turns it back, so keep a copy if you still need such an engine. Work is committed in small transactions and can be stopped and started
 again at any time. The freed pages are reused by later Saves; ``--vacuum`` also
 gives them back to the file system and needs the same amount of free space.
 
@@ -97,7 +99,7 @@ def compact(career, *, threads=3, vacuum=False, columns=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("career", type=Path)
-    parser.add_argument("--columns", action="store_true", help="Lay texts out by columns instead of using xz.")
+    parser.add_argument("--columns", action="store_true", help="Lay texts out by columns instead of using xz. Older engines cannot read them.")
     parser.add_argument("--threads", type=int, default=3)
     parser.add_argument("--vacuum", action="store_true")
     options = parser.parse_args()

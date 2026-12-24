@@ -84,7 +84,7 @@ def _random_value(source, depth=0):
 def test_every_text_comes_back_with_and_without_the_module(monkeypatch):
     monkeypatch.setattr(column_body, "SMALLEST", 0)
     source = random.Random(20261224)
-    texts = [SLOT, _dump(5), _dump("x"), _dump([]), _dump({}), _dump(_hash(1)), _dump([_hash(1)] * 3)]
+    texts = [SLOT, _dump(5), _dump("x"), _dump([]), _dump({}), _dump(_hash(1)), _dump([_hash(1)] * 3), _dump([int("1" * 66), int("1" * 64)])]
     nested = {"a": [[1, 2], [[3]], {"a": [[], [4, 5, 6]]}]}  # lists that share a column with lists inside them
     texts += [_dump(nested)] + [_dump([value := _random_value(source), _random_value(source), value]) for _ in range(1500)]
     for text in texts:
@@ -159,6 +159,11 @@ def test_sizes_that_do_not_fit_are_refused_before_memory_is_used(monkeypatch):
             column_body.column_text(MAGIC + struct.pack("<QQQ", *sizes) + body[28:], 1 << 31)
     with pytest.raises(DamagedColumns):
         column_body.column_text(body, len(SLOT) - 1)
+    # Counts of things that take no space: neither decoder may build them first.
+    for crafted in (b"\xff\xff\xff\x7f" + b"\0" * 64, b"\0\xff\xff\xff\x7f" + b"\0" * 64, b"\x02\0\0\x01\x03O\1\0\0\0\0\0"):
+        for decode in (NATIVE.columns_decode, column_body._read):
+            with pytest.raises(ValueError):
+                decode(b"", crafted, 2)
     for wrong in (-1, 1 << 32):
         with pytest.raises(ValueError):
             NATIVE.columns_decode(hashes, streams, wrong)
@@ -182,6 +187,24 @@ def test_off_by_default_and_without_the_module(tmp_path, monkeypatch):
     with closing(_store(tmp_path / "none.sqlite", monkeypatch)) as store:
         assert store.columns is None
         assert _body(store, store.put_blob(SLOT.decode())) == zlib.compress(SLOT, 6)
+
+
+@compiled
+def test_too_little_memory_keeps_zlib_and_a_finished_health_report(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2 import l5_storage_health_blobs as health
+
+    def full(*_):
+        raise MemoryError
+
+    class Native:
+        columns_encode = staticmethod(full)
+
+    monkeypatch.setattr(column_body, "native_columns", lambda: Native)
+    with closing(_store(tmp_path / "full.sqlite", monkeypatch)) as store:
+        assert _body(store, store.put_blob(SLOT.decode())) == zlib.compress(SLOT, 6)
+    monkeypatch.setattr(health, "column_text", full)
+    codec, text, error = health.inflate_blob("0" * 64, column_body.column_body(NATIVE, SLOT))
+    assert (codec, text) == ("columns", None) and "hold" in error
 
 
 @compiled

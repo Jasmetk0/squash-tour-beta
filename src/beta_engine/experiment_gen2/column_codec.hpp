@@ -19,6 +19,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace gen2_columns {
@@ -221,7 +222,7 @@ private:
             const char* start = at;
             at = scalar(at);
             const auto size = static_cast<size_t>(at - start);
-            if (size == 2 * kDigest + 2 && digest(start + 1)) {
+            if (size == 2 * kDigest + 2 && *start == '"' && digest(start + 1)) {
                 const auto [found, fresh] = seen_hashes_.try_emplace(digest_, static_cast<std::int64_t>(seen_hashes_.size()));
                 if (fresh) {
                     to.kinds.push_back('N');
@@ -362,20 +363,27 @@ public:
 
     void run() {
         if (hashes_.size() % kDigest) throw Damaged{};
-        shapes_.resize(bounded(in_.number()));
-        for (Shape& shape : shapes_) {
-            shape.names.resize(bounded(in_.number()));
-            for (auto& name : shape.names) name = in_.line();
+        // Grown while reading, so a damaged count cannot reserve memory. A kind of object has a
+        // name (one may have none) and a column a value, so each also takes some bytes here.
+        bool nameless = false;
+        for (std::uint64_t left = in_.number(); left; --left) {
+            shapes_.emplace_back();
+            Shape& shape = shapes_.back();
+            std::uint64_t names = in_.number();
+            if (!names && std::exchange(nameless, true)) throw Damaged{};
+            for (; names; --names) shape.names.push_back(in_.line());
             shape.columns.assign(shape.names.size(), kNone);
         }
-        columns_.resize(bounded(in_.number()));
-        std::vector<std::array<std::uint64_t, kStreams>> sizes(columns_.size());
-        for (size_t i = 0; i < columns_.size(); ++i) {
+        std::vector<std::array<std::uint64_t, kStreams>> sizes;
+        for (std::uint64_t left = in_.number(); left; --left) {
             const std::uint64_t head = in_.number();
-            columns_[i].count = head >> 1;
-            columns_[i].same = head & 1;
-            if (head & 1) columns_[i].kind = in_.byte();
-            for (auto& size : sizes[i]) size = in_.number();
+            if (!(head >> 1)) throw Damaged{};
+            columns_.emplace_back();
+            columns_.back().count = head >> 1;
+            columns_.back().same = head & 1;
+            if (head & 1) columns_.back().kind = in_.byte();
+            sizes.emplace_back();
+            for (auto& size : sizes.back()) size = in_.number();
         }
         for (Column& column : columns_) {
             if (!column.same) column.kinds = in_.part(column.count);
@@ -408,12 +416,6 @@ private:
         std::vector<std::string_view> names;
         std::vector<std::uint32_t> columns;
     };
-
-    // Each counted thing takes at least one byte, so a damaged count cannot ask for more memory.
-    size_t bounded(std::uint64_t count) const {
-        if (count > in_.left()) throw Damaged{};
-        return static_cast<size_t>(count);
-    }
 
     std::uint32_t column() {
         if (used_ == columns_.size()) throw Damaged{};

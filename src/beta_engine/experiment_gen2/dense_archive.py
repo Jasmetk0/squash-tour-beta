@@ -5,6 +5,8 @@ complete player lists and a match slot repeats long parts at a far greater
 distance, so xz with a larger window stores the same text in much less space.
 The digest of a blob is over its text, not over the stored body, and every
 reader already accepts both bodies (see ``compact_cold`` in ``l5store.py``).
+Where ``SQUASH_GEN2_COLUMN_BODIES`` is on as well, a text that ``column_body.py``
+can lay out is stored that way and not packed here.
 
 ``SQUASH_GEN2_DENSE_ARCHIVE=1`` does two things while a career is played:
 

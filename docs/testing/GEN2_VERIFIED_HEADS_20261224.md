@@ -68,8 +68,16 @@ otevření čte jen část (na konci třetí sezony 713 MB z archivu, z událost
 a poškození ve zbytku hlásí až audit nebo čtení. Protože dnes takové poškození otevření
 nezastaví, nezastaví ho ani tento režim: jen vypíše varování a záznam nevznikne.
 
-**Co se nemění:** poškozená data, která úplné ověření čte, otevření zastaví, historická data se
-validují při načtení a úplný Replay je beze změny.
+**Co se nemění:** poškozený obsah historie, který úplné ověření čte, otevření zastaví, historická
+data se validují při načtení a úplný Replay je beze změny.
+
+**Výjimka:** pomocný index `l5_index` není součástí ověřené historie, je to jen ukazatel, kde
+hledat. Úplné ověření ho používá, takže jeho rozbitou stránku dnes ohlásí už otevření. Se
+záznamem se ohlásí až při prvním hledání nebo Save. Nesprávnou historii způsobit nemůže.
+
+**Kdy záznam nevznikne:** kariéra, která při otevření ještě nemá žádnou uzavřenou edici, zůstává
+bez záznamu po celou dobu tohoto otevření, takže první další otevření ověří vše. Zamčený soubor
+záznamů stojí nejvýš asi 2 s čekání na jeden přístup.
 
 ## Restore nerozkládá totéž okno dvakrát
 
@@ -119,6 +127,11 @@ zůstává, jen s mnohem menší konstantou. Pro 25 sezon změřeno není.
 - `test_recovery_career.py`: Restore, Fork, pokračování a poškozená data i v těchto režimech.
 - Nezávislé review první verze našlo dvě závažné chyby režimu `stored` (ztracené řádky záznamu
   zkrátily kontrolu; po Save kontrola neobsáhla vše). Kvůli nim je modul přepsaný.
+- Druhé nezávislé review přepsané verze: přijmout poškozenou historii se nepodařilo ani po
+  Restore, Forku, odehrání dvou Finals, souběhu dvou procesů a plném disku. Našlo dvě situace,
+  kdy `stored` zastavil čtení, které s vypnutým přepínačem projde: prohlížení starší revize
+  v Adminu a nečitelná stránka databáze v části historie, kterou otevření dnes nečte. Obě jsou
+  opravené a mají test. Tyto opravy už další review neměly.
 
 ## Co zůstává otevřené
 

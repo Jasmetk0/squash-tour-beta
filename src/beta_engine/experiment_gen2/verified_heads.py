@@ -62,6 +62,9 @@ _PACKED_LIMIT = 200_000  # bodies whose encoding one process remembers
 _DEPTH = 256  # Saves until a head records its complete set again
 _AHEAD, _AHEAD_BYTES = 8, 32 * 1024 * 1024
 
+_OUT_OF_REACH = (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED, sqlite3.SQLITE_READONLY, sqlite3.SQLITE_CANTOPEN,
+                 sqlite3.SQLITE_FULL, sqlite3.SQLITE_IOERR, sqlite3.SQLITE_PERM, sqlite3.SQLITE_NOMEM)
+
 _LOG = logging.getLogger(__name__)
 _LOCK = threading.Lock()
 _PROCESS = OrderedDict()  # (scope, root) -> digests outside the closed history the verification read
@@ -196,8 +199,10 @@ def check(rt, chain, verify):
         try:
             required = {**_closed_history(rt), **dict.fromkeys(known)} if stored else known
             proven = _prove_bytes(rt.store, required)
-        except G2IntegrityError:
-            pass  # the complete verification below reports what is wrong with the archive
+        except Exception as failure:
+            # A digest that does not match, but also a page SQLite cannot read. The
+            # complete verification below decides, exactly as without a proof.
+            _LOG.warning("The proof of this head does not hold: %s", failure)
         else:
             rt.store.assert_same_file()
             _adopt(rt, scope, known, "copy", proven, stored=stored)
@@ -215,14 +220,14 @@ def check(rt, chain, verify):
     _remember_packed(reads)
     extra = frozenset(reads)
     if stored:
-        closed = _closed_history(rt)
-        extra = extra.difference(closed)
         # A stored proof stands for the bytes of the whole closed history, also
         # for slots which the verification itself does not need. Damage there
         # does not prevent opening the career today, so it only prevents a proof.
         try:
+            closed = _closed_history(rt)
+            extra = extra.difference(closed)
             reads.update(_prove_bytes(store, closed))
-        except G2IntegrityError as failure:
+        except Exception as failure:
             _LOG.warning("No head proof, part of the closed history is damaged: %s", failure)
             return
     _adopt(rt, scope, extra, "load", reads, stored=stored)
@@ -298,14 +303,14 @@ class _Stored:
 
     TABLES = (
         "CREATE TABLE meta(format TEXT PRIMARY KEY)",
-        "CREATE TABLE heads(scope TEXT, root TEXT, manifest TEXT, source TEXT, previous TEXT, "
-        "depth INTEGER, extra TEXT, mac TEXT, PRIMARY KEY (scope, root)) WITHOUT ROWID",
+        ("CREATE TABLE heads(scope TEXT, root TEXT, manifest TEXT, source TEXT, previous TEXT, "
+         "depth INTEGER, extra TEXT, mac TEXT, PRIMARY KEY (scope, root)) WITHOUT ROWID"),
         "CREATE TABLE extra(scope TEXT, root TEXT, digest TEXT, PRIMARY KEY (scope, root, digest)) WITHOUT ROWID",
         "CREATE TABLE packed(digest TEXT PRIMARY KEY, packed BLOB) WITHOUT ROWID",
     )
 
     def __init__(self, store):
-        self.path, self.writable = store.path + ".verified", store.writable
+        self.path, self.writable = f"{store.path}.verified", store.writable  # a reader may hold a Path
 
     @contextlib.contextmanager
     def _open(self, *, write):
@@ -369,6 +374,7 @@ class _Stored:
                 return extra
         except Exception as failure:  # nothing about a cache may prevent opening the career
             _LOG.warning("Stored head proofs are not readable: %s", type(failure).__name__)
+            self._discard(failure)
             return None
 
     def add(self, scope, root, extra, source, packed, *, previous=None, added=None):
@@ -393,7 +399,14 @@ class _Stored:
                     db.execute("INSERT OR REPLACE INTO heads VALUES (?,?,?,?,?,?,?,?)", (*row, self._mac(*row)))
         except Exception as failure:
             _LOG.warning("Head proof was not stored: %s", type(failure).__name__)
-            # Another format or a damaged file, not merely a locked or full one.
-            if isinstance(failure, _Damaged) or type(failure) is sqlite3.DatabaseError:
-                with contextlib.suppress(OSError):
-                    os.unlink(self.path)
+            self._discard(failure)
+
+    def _discard(self, failure):
+        """Start again after another format or damage, but not when the file is only locked or out of reach."""
+        if isinstance(failure, sqlite3.Error):
+            damaged = getattr(failure, "sqlite_errorcode", sqlite3.SQLITE_CORRUPT) & 0xFF not in _OUT_OF_REACH
+        else:
+            damaged = isinstance(failure, _Damaged)
+        if damaged and self.writable:
+            with contextlib.suppress(OSError):
+                os.unlink(self.path)

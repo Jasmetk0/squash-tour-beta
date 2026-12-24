@@ -253,7 +253,9 @@ def exercise(source, work):
                 rt.store.read_trace = reads
                 original(rt, rt.native_qmain, rt.store.authenticated_lineage(run, branch))
                 rt.store.read_trace = None
-                unread = next(d for d in rt.closed["cp.events"].element_digests(rt.sink) if d not in reads)
+                bodies = {d: rt.store._read_blob_body(d) for d in rt.closed["cp.events"].element_digests(rt.sink)
+                          if d not in reads}
+                unread = max(bodies, key=lambda digest: len(bodies[digest]))
             damaged = work / "slot.sqlite"
             shutil.copyfile(path, damaged)
             shutil.copyfile(str(path) + ".verified", str(damaged) + ".verified")
@@ -261,6 +263,19 @@ def exercise(source, work):
                 conn.execute("UPDATE l5_blobs SET body=zeroblob(9) WHERE digest=?", (unread,))
             restart()
             assert verified(damaged) == 1
+
+            # So is a page which SQLite itself cannot read, with a proof and without one.
+            damaged = work / "page.sqlite"
+            shutil.copyfile(path, damaged)
+            shutil.copyfile(str(path) + ".verified", str(damaged) + ".verified")
+            content = damaged.read_bytes()
+            page = content.index(bodies[unread][len(bodies[unread]) // 2:][:64]) // 4096 * 4096
+            damaged.write_bytes(content[:page] + bytes(4096) + content[page + 4096:])
+            with closing(sqlite3.connect(damaged)) as conn, pytest.raises(sqlite3.DatabaseError):
+                conn.execute("SELECT body FROM l5_blobs WHERE digest=?", (unread,)).fetchone()
+            for _ in range(2):
+                restart()
+                assert verified(damaged) == 1
 
             # Other code, a damaged proof file and a foreign signature prove nothing.
             restart()
@@ -284,19 +299,24 @@ def exercise(source, work):
                 restart()
                 assert verified(path) == 1  # an unusable key only costs the proof
             for change in ("UPDATE heads SET mac=NULL", "UPDATE heads SET mac='\u00e1'", "UPDATE heads SET extra=5",
-                           "DELETE FROM extra", "UPDATE meta SET format='g2.verified_heads.v9'", "DROP TABLE heads"):
+                           "DELETE FROM extra", "UPDATE meta SET format='g2.verified_heads.v9'", "DROP TABLE heads",
+                           "UPDATE packed SET digest=CAST(x'ff' || CAST(digest AS BLOB) AS TEXT)"):
                 restart()
                 assert verified(path) in (0, 1)
                 with closing(sqlite3.connect(str(path) + ".verified")) as conn, conn:
                     conn.execute(change)
                 restart()
                 assert verified(path) == 1, change
+                restart()
+                assert verified(path) == 0, change  # and damage is not kept
             restart()
             verified(path)
             Path(str(path) + ".verified").write_bytes(b"not a database, but long enough to be read as one" * 40)
             restart()
-            assert verified(path) == 1  # and the damaged cache is dropped
-            assert not Path(str(path) + ".verified").exists()
+            assert verified(path) == 1
+            restart()
+            assert verified(path) == 0  # a new file took the place of the damaged one
+            Path(str(path) + ".verified").unlink()
 
             # A failed verification is never recorded.
             restart()
@@ -307,9 +327,10 @@ def exercise(source, work):
 
             # A read-only inspection can use proofs, but leaves no file behind.
             stat = path.stat()
-            with closing(L5Store.inspection_reader(str(path), run, (stat.st_dev, stat.st_ino))) as store, \
+            with closing(L5Store.inspection_reader(path, run, (stat.st_dev, stat.st_ino))) as store, \
                     closing(L5Runtime(store, run, branch)) as rt:
                 rt._load_head(semantic=True)
+                assert rt._head_proven
             assert not Path(str(path) + ".verified").exists()
             assert verified(path) == 0 and Path(str(path) + ".verified").exists()
 

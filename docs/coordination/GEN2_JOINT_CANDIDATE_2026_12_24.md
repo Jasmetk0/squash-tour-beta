@@ -142,6 +142,12 @@ Přepínač `SQUASH_GEN2_PROFILE` v tomto PR není. Je to návrh k rozhodnutí.
 7. **Rozsah.** PR mění přes 1 100 souborů. Řádek po řádku ho nikdo celý nepřečetl.
    Důvěra stojí na zdrojových PR, testech, Replayi a shodných otiscích.
 
+8. **Čtečky historie nemají časový limit.** Když pomocný proces spadne, historie se přečte
+   v hlavním procesu. Když se ale vůbec nerozběhne, hlavní proces na něj čeká bez konce. Stalo
+   se to v aplikaci pro Windows spuštěné se vstupem přes rouru, ne s obyčejnou konzolí.
+   Příčina je odstraněná ve spouštěči aplikace. Limit na start pomocníka doporučuji
+   doplnit jako samostatnou pozdější pojistku.
+
 ## 6. Kritické hodnocení architektury
 
 **Co je silné.** Každý uložený krok je příkaz s přesným otiskem a celou kariéru lze bez

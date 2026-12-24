@@ -128,6 +128,42 @@ def test_occupied_ports_reject_before_creating_data(bundle, tmp_path, port):
         assert foreign.getsockname()[1] == port
 
 
+@pytest.mark.parametrize("source", ["pipe", pytest.param("console", marks=pytest.mark.skipif(
+    os.name != "nt", reason="A separate Windows console"))])
+def test_helper_process_starts_while_the_launcher_waits_for_enter(source):
+    # The engine reads long histories in helper processes. None of them may touch
+    # the input that the launcher is reading, or Windows holds its start.
+    program = """if True:
+        import multiprocessing, os, sys, threading, time
+        from concurrent.futures import ProcessPoolExecutor
+        from tools.desktop import launcher
+        if sys.argv[1] == "console":
+            os.dup2(os.open("CONIN$", os.O_RDWR), 0)
+            sys.stdin = open("CONIN$")
+        stop = threading.Event()
+        launcher.stop_on_enter(stop)
+        time.sleep(1)
+        with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as pool:
+            print("helper", pool.submit(os.getpid).result(), flush=True)
+        print("stopped", stop.wait(30), flush=True)
+    """
+    console = subprocess.CREATE_NEW_CONSOLE if source == "console" else 0
+    with subprocess.Popen([sys.executable, "-u", "-c", program, source], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, text=True, creationflags=console) as process:
+        watchdog = threading.Timer(60, process.kill)
+        watchdog.start()
+        try:
+            assert process.stdout.readline().startswith("helper "), "The helper process did not start"
+            if source == "console":
+                return  # nobody can press ENTER there
+            process.stdin.write("\n")
+            process.stdin.flush()
+            assert process.stdout.readline() == "stopped True\n"
+        finally:
+            watchdog.cancel()
+            process.kill()
+
+
 def test_frontend_queues_all_connections_of_a_page():
     with launcher.FrontendServer(("127.0.0.1", 0), launcher.FrontendHandler) as server, contextlib.ExitStack() as opened:
         # Nothing accepts yet, as when the server is busy for a moment.

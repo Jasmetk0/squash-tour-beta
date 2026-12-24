@@ -1,12 +1,17 @@
 """Children may only prove that a valid archived event is irrelevant, never supply data."""
+import multiprocessing
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
+from contextlib import nullcontext
 from types import SimpleNamespace
 
 import pytest
 
-from beta_engine.experiment_gen2 import archive_workers, history_lookup, runtime_l5
+from beta_engine.experiment_gen2 import archive_workers, history_lookup, inspection_budget, runtime_l5
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from tests.experiment_gen2.stuck_helpers import new_processes_never_start
 from tests.experiment_gen2.test_grouped_finals_match_history import (  # noqa: F401
     archive,
     select_model,
@@ -22,7 +27,7 @@ def readers(monkeypatch):
     monkeypatch.setattr(runtime_l5, "_event_model", select_model)
     monkeypatch.setattr(archive_workers, "reader_limit", lambda **_: 2)
     monkeypatch.setattr(archive_workers, "ProcessPoolExecutor",
-                        lambda max_workers, mp_context: ThreadPoolExecutor(max_workers))
+                        lambda max_workers, **_: ThreadPoolExecutor(max_workers))
 
 
 @pytest.fixture
@@ -132,10 +137,30 @@ def test_an_invalid_or_foreign_event_before_the_wanted_match_fails_as_without_ch
                 history_lookup.grouped_matches(rt, ("a20",), model)
 
 
-def test_children_end_when_the_pool_cannot_start_its_thread(archive, monkeypatch):  # noqa: F811
-    import multiprocessing
-    import threading
+def _never_answers(*_):
+    time.sleep(3600)
 
+
+@pytest.mark.parametrize("stuck", ["start", "event"])
+def test_a_stuck_child_leaves_the_whole_validation_to_the_parent(archive, parent_reads, monkeypatch, tmp_path, stuck):  # noqa: F811
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "1")
+    monkeypatch.setattr(runtime_l5, "_event_model", select_model)
+    monkeypatch.setattr(archive_workers, "reader_limit", lambda **_: 2)
+    monkeypatch.setattr(archive_workers, "STALL_SECONDS", 5)
+    monkeypatch.setattr(inspection_budget, "_stalled", False)
+    rt, append = archive
+    _fill(append)
+    if stuck == "event":
+        monkeypatch.setattr(archive_workers, "_match_ids", _never_answers)
+    with new_processes_never_start(tmp_path) if stuck == "start" else nullcontext():
+        began, threads = time.monotonic(), threading.active_count()
+        assert history_lookup.grouped_matches(rt, ("a20",), select_model)[0].match_id == "a20"
+        assert time.monotonic() - began < 60 and len(parent_reads) == 21
+        assert not multiprocessing.active_children() and threading.active_count() == threads
+    assert inspection_budget.reader_limit(worker_mib=1, reserve_mib=0) == 1
+
+
+def test_children_end_when_the_pool_cannot_start_its_thread(archive, monkeypatch):  # noqa: F811
     monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "1")
     monkeypatch.setattr(archive_workers, "reader_limit", lambda **_: 2)
     rt, append = archive
@@ -153,8 +178,6 @@ def test_children_end_when_the_pool_cannot_start_its_thread(archive, monkeypatch
 
 @pytest.mark.parametrize("enabled", ["0", "1"])
 def test_reader_threads_end_with_a_failed_lookup(archive, readers, monkeypatch, enabled):  # noqa: F811
-    import threading
-
     monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", enabled)
     rt, append = archive
     first, _ = _fill(append)

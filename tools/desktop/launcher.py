@@ -187,6 +187,28 @@ class FrontendHandler(BaseHTTPRequestHandler):
         logging.getLogger("desktop.frontend").info(format, *args)
 
 
+def stop_on_enter(stop: threading.Event) -> None:
+    """Wait for ENTER on a private copy of the input, and leave an empty input to the process.
+
+    Windows gives the standard input of this process to each helper process of the
+    engine. If it is a pipe that is being read here, the helper never starts.
+    """
+    try:
+        source = os.dup(0)
+    except OSError:
+        return  # started without any input
+    empty = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(empty, 0)
+    os.close(empty)
+
+    def read():
+        with open(source, "rb") as console:
+            if console.readline():
+                stop.set()
+
+    threading.Thread(target=read, name="desktop-console", daemon=True).start()
+
+
 class FrontendServer(ThreadingHTTPServer):
     # POSIX REUSEADDR permits restart after TIME_WAIT, not a second listener.
     # Windows REUSEADDR can steal a live port; use exclusive ownership there.
@@ -679,15 +701,7 @@ def main(argv=None) -> int:
         print("Data: " + str(data), flush=True)
         print("Save in Admin, then press ENTER here to stop. / Uloz v Adminu, pak zde stiskni ENTER.", flush=True)
         stop = threading.Event()
-
-        def input_stop():
-            try:
-                input()
-            except EOFError:
-                return
-            stop.set()
-
-        threading.Thread(target=input_stop, name="desktop-console", daemon=True).start()
+        stop_on_enter(stop)
         # Ctrl+C also requests a graceful lifespan shutdown; no updater or tray.
         for sig in (signal.SIGINT, signal.SIGTERM):
             signal.signal(sig, lambda *_: stop.set())

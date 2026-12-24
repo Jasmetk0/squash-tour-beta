@@ -136,7 +136,7 @@ def children(readers, monkeypatch):  # noqa: F811
         asked.append(digest)
         return original(source, digest)
 
-    def pool(max_workers, mp_context):
+    def pool(max_workers, **_):
         pools.append(max_workers)
         return ThreadPoolExecutor(max_workers)
 

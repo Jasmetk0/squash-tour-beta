@@ -183,3 +183,10 @@ opening in the previous season, which already has native acceptance.
 Prioritize the common full-binary Q16 policies before classifying individual
 exceptions. Test the explicit layer count for M28 and M32 while the rights
 and era-rule inventory progresses independently.
+
+The native 27-season schedule capacity was also tested with a separate
+synthetic roster of 54 editions and two exact award revisions. Two
+seasons ran to S3W1 with 44 real matches, authenticated Save, cold
+reopen and Replay. That preserves all 50 unopened future editions.
+It does not assign rules, rights, eligibility, or playability to any
+historical ATP edition. See the [capacity execution evidence](ATP_NATIVE_W52_OVERNIGHT.md#0319-cet--full-27-season-roster-survives-two-native-seasons).

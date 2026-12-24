@@ -691,3 +691,41 @@ manifest. It compares all actually counted results, confirms that
 only the first four editions opened Entry, and checks that every
 later edition remains frozen without a Draw at S3W1. The test stops
 at S3W1 and audits the exact Saved lineage from root.
+
+## 03:19 CET · full 27-season roster survives two native seasons
+
+[c9f79dda](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51489654997/job/159122078162)
+passed in 207.73 s. In the 54-edition synthetic package, four editions
+fully played across S1 and S2 produced 44 distinct actual matches.
+The special transitions opened S2W1 and S3W1. The native runner
+verified the entire exact selection on each cold segment. At S3W1,
+cold history retained the four played editions, the two second-season
+results still counted, and the first-season points had expired.
+All 50 future editions stayed scheduled without Draw or early Entry.
+The last season still carried the exact second award revision.
+Replay from the parentless root reached the same Saved head.
+This complementary proof uses the larger future roster and fewer
+played tournaments than the earlier 220-match two-season proof.
+The two tests are separate generated careers.
+
+### Integration handoff
+
+The tested head remains based on #2399
+`9abf0938d191407b29f6f61490daf74b55157316` only. PR #2401
+`f51d6d4a2163f4ee0d4a398314da279ce6079f9c` is unchanged and on HOLD.
+The overnight work excludes concurrent engine performance branches.
+When the main coordinator selects an integration base, compare
+against both pins and carry each shared template change once. Treat
+the isolated workflow and the fixture-specific native season driver
+as verification tooling. Confirm affected tests on the accepted
+shared tree before any integration decision.
+
+The strongest next implementation target is the opt-in Q16 two-layer
+seed authority. It is the broadest measured schedule-independent
+mismatch in the pilot, and the live WC witnesses now identify the
+exact old validation and generation boundaries. Prior-year Q/Main
+chronology, early first-season bootstrap, split ranking references,
+historically effective points and ranking rules, and data approvals
+need their respective product and engine owners. This isolated
+branch has no CodeScene verdict. Rights and season-edition approval
+remain open. No historical results or career files were published.

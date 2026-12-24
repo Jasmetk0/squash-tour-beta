@@ -144,3 +144,50 @@ def test_opening_document_requires_consistent_template_and_payload(change):
         doc.entities[0].payload["opening_notice"]["record_id"] = "replacement"
     with pytest.raises(ValueError, match="OPENING_PACKAGE_SELECTION_REQUIRED|NATIVE_TEMPLATE_PACKAGE_MISMATCH"):
         check_opening_document(doc)
+
+
+def test_mixed_opening_visibility_across_a_w1_fork(tmp_path):
+    from tests.api.test_gen2_ordinary_template_package import _create, _inspect, _second
+
+    future = _second(week=9)
+    later = future.source.edition_id
+    request = _request(_opening(6), future)
+    career = _create(tmp_path, request)
+    first = [[0, [EVENT]]]
+    both = [*first, [1, [EVENT, later]]]
+
+    def public(view):
+        return [row["edition_id"] for row in view["entry_portfolio"]["edition_lists"]]
+
+    with career.serve() as tour:
+        root = tour.view()
+        assert public(root) == [EVENT]
+        schedule, start, end = finish_due(tour, 1)
+        assert schedule["stage"] == "schedule"
+        assert start["rankings"] == end["rankings"] == {}
+        before = tour.view()
+        assert public(before) == [EVENT]
+        assert before["entry_portfolio"]["edition_lists"][0]["applications"]
+    for view in (root, before):
+        _inspect(career, career.source, request, view, edition_ids=(), notice_cuts=first)
+
+    branch = "opening-entry-fork"
+    career.fork(branch=branch, revision="opening-entry-root")
+    results = []
+    for pointer in (career.source, branch):
+        with career.serve(branch=pointer) as tour:
+            assert tour.view()["entry_portfolio"] == before["entry_portfolio"]
+            tour.step("transition", "announce-later")
+            assert public(tour.view()) == [EVENT]
+            announced = tour.save()
+            assert public(announced) == [EVENT, later]
+            event = announced["state"]["transitions"][-1]["public_event"]
+            assert event["announced_edition_ids"] == [later]
+            decisions = finish_due(tour, 2)
+            assert len(decisions) == 2 and all(set(row["rankings"]) == {EVENT} for row in decisions)
+            after = tour.view()
+            results.append((after["entry_portfolio"], [row["rankings"] for row in decisions]))
+        _inspect(career, pointer, request, after, edition_ids=(), notice_cuts=both)
+        assert career.audit(branch=pointer)["head"] == after["saved_head_revision_id"]
+    assert results[0] == results[1]
+    print("W52 opening + future edition, W1 fork, W2 announcement and live decisions agree")

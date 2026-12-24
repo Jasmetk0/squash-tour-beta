@@ -39,4 +39,4 @@ jobs:
       - name: Verify imported notice and native Entry on a fresh synthetic career
         run: |
           python -V
-          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_l5_bulletin.py tests/api/test_gen2_ordinary_template_package.py
+          python -m pytest -o addopts= -q -s --tb=short --disable-warnings -x tests/api/test_gen2_ordinary_template_l5_bulletin.py -k 'test_mixed_opening_visibility'

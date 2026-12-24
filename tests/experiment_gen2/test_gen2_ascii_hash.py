@@ -8,6 +8,7 @@ import pytest
 from pydantic import BaseModel
 
 from beta_engine.domain.canonical_records import ascii_hash, ascii_model_hash, scoped_writer
+from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.ledger import u_text
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 
@@ -56,6 +57,25 @@ def test_values_and_models_keep_their_hash_and_text(writer):
 
 def test_a_lone_surrogate_still_has_a_text_and_an_ascii_hash(writer):
     assert ascii_hash("\ud800") == _ascii("\ud800") and u_text("\ud800") == '"\ud800"'
+
+
+def test_the_match_anchor_is_the_hash_of_one_object(writer):
+    from beta_engine.domain.players.calendar_continuation_match import continuation_anchor
+
+    row, other = Row(name="Hráč", values=(-0.0, 1e-7)), Row(name="other")
+    plain = {"run_id": "r", "branch_id": "b", "sequence": 3, "request_fingerprint": "q", "source_saved_head": "h",
+             "source_checkpoint_fingerprint": "c", "seed": 2**70, "source_health_fingerprint": None}
+    models = {"week": row, "projection_policy": other, "state_policy": row}
+    for version, health in (("v1", None), ("v2", other), ("v3", row)):
+        value = SimpleNamespace(**plain, **models, input_context=other, canonical_projections=(row, other),
+                                effective_health=health, schema_version=f"calendar_continuation_match.{version}")
+        body = {**plain, **{name: model.model_dump(mode="json") for name, model in models.items()},
+                "schema_version": f"calendar_continuation_match_anchor.{'v1' if version == 'v1' else 'v2'}",
+                "context": other.model_dump(mode="json"),
+                "canonical_projections": [row.model_dump(mode="json"), other.model_dump(mode="json")],
+                "effective_health": health and health.model_dump(mode="json")}
+        assert continuation_anchor(value) == canonical_hash(body) == hashlib.sha256(json.dumps(
+            body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
 
 def test_the_compiled_writer_is_used(monkeypatch):

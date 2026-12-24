@@ -63,6 +63,27 @@ def test_results_are_equal_and_ordered(workers):
     assert workers.results([]) == []
 
 
+def test_fingerprints_of_children_belong_to_their_very_results(workers, monkeypatch):
+    from beta_engine.domain.players import calendar_match_state as state
+
+    tasks, known = _tasks(3), {}
+    _wait(workers)
+    results = workers.results(tasks, fingerprints=known)
+    expected = [state._result_fingerprint(result, None) for result in results]
+    assert [known[id(result)] for result in results] == list(zip(results, expected))
+    token = state.played_fingerprints.set({id(results[0]): (results[0], "known"), id(results[1]): (results[2], "x")})
+    try:
+        assert state._result_fingerprint(results[0], None) == "known"
+        assert state._result_fingerprint(results[1], None) == expected[1]  # another object
+        assert state._result_fingerprint(results[0].model_copy(), None) == expected[0]
+    finally:
+        state.played_fingerprints.reset(token)
+    reply = match_workers._Child.reply
+    monkeypatch.setattr(match_workers._Child, "reply", lambda self: (data := reply(self)) and b"f" * 32 + data[32:])
+    with pytest.raises(G2IntegrityError, match="another match"):
+        workers.results(tasks[:2], verify=True)
+
+
 def test_a_lost_child_is_replaced_by_this_process(workers, caplog):
     tasks = _tasks(5)
     _wait(workers)
@@ -122,7 +143,7 @@ def test_a_wrong_result_is_never_accepted(workers, monkeypatch, answer):
 
 def test_an_unknown_object_is_never_accepted(workers, monkeypatch):
     _wait(workers)
-    monkeypatch.setattr(match_workers._Child, "reply", _replaced(b"p" + pickle.dumps({"winner": "A"})))
+    monkeypatch.setattr(match_workers._Child, "reply", _replaced(b"f" * 32 + b"p" + pickle.dumps({"winner": "A"})))
     with pytest.raises(G2IntegrityError, match="something else"):
         workers.results(_tasks(2))
 
@@ -159,7 +180,7 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
         def close(self):
             self.closed = True
 
-        def results(self, tasks, *, verify, history):
+        def results(self, tasks, *, verify, history, fingerprints):
             return tasks, verify
 
     monkeypatch.setattr(match_workers, "MatchWorkers", Workers)

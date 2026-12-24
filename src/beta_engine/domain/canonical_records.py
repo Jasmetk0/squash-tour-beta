@@ -92,6 +92,11 @@ def dumped_bytes(value) -> bytes:
     return canonical_bytes(value.model_dump(mode="json")) if data is None else data
 
 
+def dumped_hash(value) -> str:
+    """``canonical_hash(value.model_dump(mode="json"))`` without the dump when possible."""
+    return hashlib.sha256(dumped_bytes(value)).hexdigest()
+
+
 def _ascii_written(encode, value):
     """The bytes of the active writer where the ASCII form is the same, or None."""
     try:
@@ -145,7 +150,7 @@ def _record_memo():
 
 
 def _plain_record_bytes(record) -> bytes:
-    return canonical_bytes(record.model_dump(mode="json"))
+    return dumped_bytes(record)
 
 
 def _entry(record, records):

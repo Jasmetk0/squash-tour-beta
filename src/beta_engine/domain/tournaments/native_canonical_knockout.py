@@ -17,7 +17,7 @@ from beta_engine.domain.players.calendar_continuation_match import (
 )
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.rankings.points import is_valid_ranking_point
-from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.domain.canonical_records import dumped_hash
 from beta_engine.domain.tournaments.canonical_knockout_feeders import (
     CanonicalKnockoutFeederPlan,
     freeze_knockout_feeder_plan,
@@ -185,7 +185,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
 
     @property
     def fingerprint(self):
-        return canonical_hash(self.model_dump(mode="json"))
+        return dumped_hash(self)
 
 
 def is_canonical_edition(authority):

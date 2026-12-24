@@ -11,6 +11,9 @@ effects, order, validation, the journal and Save.
 * A result travels as the exact object graph (``graph_codec``, otherwise pickle)
   over a private pipe of a child this process started itself, with a checksum. If a child fails, hangs or
   sends anything else, it is ended and this process plays the match itself.
+* The child also sends the canonical fingerprint of its result, the one that the
+  sporting effects of the slot store. It covers the result as it was played, so
+  a Replay would also notice a result that changed on its way.
 * A Replay never uses a child. It keeps recalculating history on its own.
 
 ``SQUASH_GEN2_MATCH_WORKERS=1`` enables it. ``verify`` also plays every match of
@@ -36,6 +39,7 @@ from types import SimpleNamespace
 from beta_engine.core import DeterministicRng
 from beta_engine.domain.matches.match_engine import MatchEngine
 from beta_engine.domain.matches.models import MatchResult
+from beta_engine.domain.players.calendar_match_state import _result_fingerprint, played_fingerprints
 from beta_engine.experiment_gen2.compact_history import CompactHistory
 from beta_engine.experiment_gen2.graph_codec import GraphCodec, graph_codec
 from beta_engine.experiment_gen2.inspection_budget import (
@@ -56,7 +60,7 @@ PARENT_MIB = 1536  # what the simulating process may still grow
 TREE_MIB = 8192
 MATCH_SECONDS = 60.0  # a match takes about a tenth of a second
 _READY = b"ready"
-_GRAPH, _PICKLE = b"g", b"p"  # the first byte of an answer
+_GRAPH, _PICKLE = b"g", b"p"  # the form of an answer, after the fingerprint of its result
 
 
 def _play(context, seed, anchor, health):
@@ -65,10 +69,11 @@ def _play(context, seed, anchor, health):
 
 
 def _packed(codec: GraphCodec | None, result):
+    fingerprint = bytes.fromhex(_result_fingerprint(result, None))
     data = codec.encode(result) if codec is not None else None
     if data is not None:
-        return _GRAPH + data
-    return _PICKLE + pickle.dumps(result, pickle.HIGHEST_PROTOCOL)
+        return fingerprint + _GRAPH + data
+    return fingerprint + _PICKLE + pickle.dumps(result, pickle.HIGHEST_PROTOCOL)
 
 
 def _signature(codec):
@@ -151,8 +156,11 @@ class MatchWorkers:
             self.close()
             raise
 
-    def results(self, tasks, *, verify=False, history=None):
-        """The results of ``tasks`` in their order, or None without a child."""
+    def results(self, tasks, *, verify=False, history=None, fingerprints=None):
+        """The results of ``tasks`` in their order, or None without a child.
+
+        ``fingerprints`` receives those of the results from children, by identity.
+        """
         if not self.children:
             return None
         # Equal numbers and texts become one object within this slot only.
@@ -164,7 +172,9 @@ class MatchWorkers:
                 for child in self._answering(wait=self._busy()):
                     index, reply = self._take(child, tasks, waiting)
                     if reply is not None:
-                        results[index] = self._result(tasks[index], reply, verify, codec, finished)
+                        results[index] = result = self._result(tasks[index], reply, verify, codec, finished)
+                        if fingerprints is not None:
+                            fingerprints[id(result)] = result, reply[:32].hex()
                 if waiting and not self._busy():  # no child is ready yet, or none is left
                     index = waiting.popleft()
                     results[index] = _play(*tasks[index])
@@ -213,14 +223,14 @@ class MatchWorkers:
         return index, reply
 
     def _result(self, task, reply, verify, codec, finished):
-        if reply[:1] == _GRAPH:
-            result = codec.decode(reply[1:])
+        if reply[32:33] == _GRAPH:
+            result = codec.decode(reply[33:])
             finished.append(result)
         else:
-            result = pickle.loads(reply[1:])
+            result = pickle.loads(reply[33:])
         if type(result) is not MatchResult:
             raise G2IntegrityError("A match worker returned something else than a match")
-        if verify and _play(*task) != result:
+        if verify and (_play(*task) != result or _result_fingerprint(result, None) != reply[:32].hex()):
             raise G2IntegrityError("A match worker calculated another match")
         self.played += 1
         return result
@@ -309,9 +319,12 @@ def active_match_workers(rt):
     if mode is None or rt._replay or workers is None or workers.settings != _settings():
         yield
         return
+    fingerprints = {}
     token = slot_match_source.set(lambda tasks: workers.results(
-        tasks, verify=mode == "verify", history=rt._field_sets))
+        tasks, verify=mode == "verify", history=rt._field_sets, fingerprints=fingerprints))
+    known = played_fingerprints.set(fingerprints)
     try:
         yield
     finally:
+        played_fingerprints.reset(known)
         slot_match_source.reset(token)

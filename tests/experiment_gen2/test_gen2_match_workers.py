@@ -325,11 +325,13 @@ def career(tmp_path_factory):
 
 def _child(database, mode):
     proofs = mode if native is not None else "0"
-    env = {name: value for name, value in os.environ.items() if not name.startswith("SQUASH_GEN2_")}
+    env = {name: value for name, value in os.environ.items() if not name.startswith(("SQUASH_GEN2_", "G2_"))}
     if mode != "replay":
         env |= {"SQUASH_GEN2_MATCH_WORKERS": mode, "SQUASH_GEN2_MAX_READERS": "4",
                 "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": proofs, "SQUASH_GEN2_CONTENT_GUARD": proofs,
                 "SQUASH_GEN2_DRAW_PLAN_REUSE": mode}
+        if proofs != "0":
+            env["SQUASH_GEN2_CPP_CANONICAL"] = "on"
     result = subprocess.run([sys.executable, str(Path(__file__).resolve()), str(database)],
                             capture_output=True, text=True, timeout=180, env=env)
     assert result.returncode == 0, (result.stderr, result.stdout)

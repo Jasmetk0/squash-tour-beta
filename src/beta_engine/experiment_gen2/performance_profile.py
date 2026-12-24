@@ -71,9 +71,11 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
     # On by default, "0" is the way back.
     "NATIVE": Switch(("0", "1")),
     "SERIAL_RESULT_BYTES": Switch(("0", "1")),
-    # Never a part of the profile. The first four by decision of the owner:
+    # Never a part of the profile. DENSE_ARCHIVE, FINALS_DIRECT_EVENTS,
+    # SEALED_MATCHES and VERIFIED_HEADS=stored by decision of the owner:
     # they change what a check covers or how a career is stored.
     "DENSE_ARCHIVE": Switch(("0", "1")),
+    "COLUMN_BODIES": Switch(("0", "1")),  # another stored format, being prepared
     "FINALS_DIRECT_EVENTS": Switch(_CHECKED),
     "SEALED_MATCHES": Switch(_CHECKED),
     "VERIFIED_HEADS_KEY": _SETTING,
@@ -119,6 +121,14 @@ def _problems(named):
             yield f"{name} must be one of {', '.join(switch.values)}, not {value!r}"
 
 
+def _refuse_problems(named):
+    problems = list(_problems(named))
+    if named.get(PREFIX + "READ_V2") == "1":
+        problems.append(f"{PROFILE} belongs to normal Admin reads; disable {PREFIX}READ_V2")
+    if problems:
+        raise ValueError("; ".join(problems))
+
+
 def _resolve(environ):
     """The selected profile, what the process named itself and what the profile adds."""
     before = _supplied(environ)
@@ -127,11 +137,7 @@ def _resolve(environ):
     profile = named.get(PROFILE, "off")
     wanted = values(profile)
     if wanted:
-        problems = list(_problems(named))
-        if named.get(PREFIX + "READ_V2") == "1":
-            problems.append(f"{PROFILE} belongs to normal Admin reads; disable {PREFIX}READ_V2")
-        if problems:
-            raise ValueError("; ".join(problems))
+        _refuse_problems(named)
     return profile, named, {name: value for name, value in wanted.items() if name not in named}, before
 
 
@@ -151,19 +157,15 @@ def apply(environ):
     if profile == "off":
         for problem in _problems(named):
             _LOG.warning("%s; the engine ignores it", problem)
-    # Only differences are written, a running server may call this again.
+    if added == before:
+        return  # a running server may call this again
     for name in before.keys() - added.keys():
         del environ[name]
-    for name, value in added.items():
-        if environ.get(name) != value:
-            environ[name] = value
-    record = ",".join(f"{name}={value}" for name, value in sorted(added.items()))
-    if record != environ.get(SUPPLIED, ""):
-        if record:
-            environ[SUPPLIED] = record
-        else:
-            del environ[SUPPLIED]
-        _LOG.info("%s", summary(environ))
+    environ.update(added)
+    environ[SUPPLIED] = ",".join(f"{name}={value}" for name, value in sorted(added.items()))
+    if not added:
+        del environ[SUPPLIED]
+    _LOG.info("%s", summary(environ))
 
 
 def leave_out(environ):

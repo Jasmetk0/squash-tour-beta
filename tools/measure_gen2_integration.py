@@ -260,21 +260,24 @@ def _stop(proc):
         proc.wait()
 
 
+def _switch_environment(switches, writer):
+    if isinstance(switches, dict):
+        return switches
+    env = {name: VALUES.get(name, "1") if name in switches else "0" for name in ALL_SWITCHES}
+    env.update(SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
+               SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1")
+    if "SQUASH_GEN2_FINALS_AHEAD" in switches:
+        env["SQUASH_GEN2_MAX_READERS"] = "2"  # the parent and its one child
+    if "SQUASH_GEN2_MATCH_WORKERS" in switches:
+        del env["SQUASH_GEN2_MAX_READERS"]  # as many helpers as the engine chooses by itself
+    return env
+
+
 def run_child(checkout, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
     """Run one phase of a measured tree and return its sampled peaks."""
     env = {name: value for name, value in os.environ.items() if not name.startswith("SQUASH_GEN2_")}
     env.update(PYTHONPATH=os.pathsep.join((str(checkout / "src"), str(checkout))), PYTHONHASHSEED="0",
-               PYTHONUTF8="1", BETA_ENGINE_MATCH_WORKERS="0")
-    if isinstance(switches, dict):
-        env.update(switches)
-    else:
-        env.update(SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
-                   SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1")
-        env.update({name: VALUES.get(name, "1") if name in switches else "0" for name in ALL_SWITCHES})
-        if "SQUASH_GEN2_FINALS_AHEAD" in switches:
-            env["SQUASH_GEN2_MAX_READERS"] = "2"  # the parent and its one child
-        if "SQUASH_GEN2_MATCH_WORKERS" in switches:
-            del env["SQUASH_GEN2_MAX_READERS"]  # as many helpers as the engine chooses by itself
+               PYTHONUTF8="1", BETA_ENGINE_MATCH_WORKERS="0", **_switch_environment(switches, writer))
     start, peak, most, wal_peak, cpu = time.monotonic(), 0, 0, 0, _children_cpu_s()
     with subprocess.Popen([sys.executable, *map(str, args)], cwd=checkout, env=env, start_new_session=True) as proc:
         try:

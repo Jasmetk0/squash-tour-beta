@@ -302,3 +302,54 @@ sample. No new historical data, sporting approvals or distribution rights.
   a distinct command. Compare complete Official snapshots after restart
   and replay each lineage independently. See subsequent results before
   counting the new assertions as passed.
+
+## 01:22 CET · point expiry passed, extra capacity remains open
+
+[9de945bb](https://github.com/Jasmetk0/squash-tour-beta/commit/9de945bb0a8c590bb266f98c5366f9a3adaf5729)
+has a **red overall workflow**. Keep the two job conclusions separate.
+
+* [verify](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51470996489/job/159059834831)
+  passed **212/212** Python tests. This is 15 review checks (2.19 s),
+  two actual two-edition careers (315.90 s), 158 domain tests (0.93 s)
+  and 37 adapter and lifecycle checks (90.04 s). The independent Node
+  plan/compare probe against 147432ed passed. In the 27-year synthetic
+  metadata set (54 bindings, two groups, one exception), a schedule,
+  award or exception edit each invalidated two references, leaving the
+  other group current. Changing the compiler artifact invalidated all three.
+  No owner approval or historical Run is implied.
+* In the default career, S1W11 awards were counted at age 51 in S2W10
+  and expired at age 52 in S2W11. The S2W5 results remained eligible.
+  Both lineages preserved all 22 player results and 20 matches, including
+  the retired player's historical result. Restore S2W10 on the fork,
+  restart, use a different transition command, Save, restart again.
+  Complete S2W11 snapshots were equal with different Saved heads. Both
+  passed independent root replay and authenticated match inspection.
+  The explicit earlier reference career separately reached S2W5.
+  Eleven cold checks across this job verified Best 15, rejected Best 14
+  and rejected a different real publication. This does not test a Best N
+  cutoff with more than 15 results or arbitrary validity lengths.
+* [capacity](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51470996489/job/159059835286)
+  targeted only M128/Q192. Failed in 403.08 s. The same 120 s process
+  timeout recurred in `_inspect_part` after _published and career.audit
+  had succeeded. Neither a wrong sporting result nor a successful complete
+  cold inspection can be inferred. There was one completed policy trace.
+  The child buffers stdout, so the exact expensive phase and batch are
+  **unknown**. Splitting the work alone was insufficient. Do not copy
+  the two-reader experiment into production. M128/Q128 passed on f6141836,
+  but has not been run with this changed inspection harness.
+
+### Immediate next probe
+
+Stay on this branch and check for a newer head and comments first. Avoid a
+blind repeat. Add flushed timings for open, publication, each batch and close
+in tests/support/ordinary_template_audit.py. In the clean read-only child,
+evaluate the existing L5 `grouped_match_details(ids, named_only=False)`
+in history_lookup.grouped_matches, which authenticates the fixed position,
+directory, segments and event owners in a single guarded operation. Keep
+the 64-ID bound, ordered equality and all timeline, stamina and rally checks.
+Do not enable the direct-event shortcut, change the engine, omit records,
+or increase timeouts. First check equality with match_details on the small
+fork. Then run M128/Q192 only, and recheck M128/Q128 if the large reader
+changes. The temporary workflow on 9de945bb still has **both** jobs and
+selects only the extra case in capacity. Focus it before retrying. Do not
+carry this workflow into buuk. No CodeScene result confirmed for this head.

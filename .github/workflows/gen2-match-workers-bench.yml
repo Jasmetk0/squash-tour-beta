@@ -1,0 +1,67 @@
+name: Gen II match workers, paired FAX start on Windows
+# Aggregates only: no career database leaves the runner.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/gen2-match-workers-bench.yml'
+permissions:
+  contents: read
+concurrency:
+  group: gen2-match-workers-bench-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  paired:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      PYTHONPATH: 'src;.'
+      PYTHONUTF8: '1'
+      PYTHONHASHSEED: '0'
+      BETA_ENGINE_MATCH_WORKERS: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Build the extension and install the locked dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I tools/build_gen2_canonical.py --replace
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/windows-preview-win-amd64.lock.txt
+      - name: The same new career without and with the four switches, in the order A B B A
+        shell: python
+        run: |
+          import json, os, subprocess, sys, tempfile
+          from pathlib import Path
+
+          known = ("TERMINAL_DIGEST_REUSE", "PREPARED_APPLICATION_REUSE", "ENTRY_EVIDENCE_REUSE",
+                   "WEEK_TEXT_REUSE", "ARCHIVE_FACTS", "FINALS_DIRECT_EVENTS", "COMPACT_HISTORY",
+                   "NATIVE_MATCH_RNG", "STEP_GC_PAUSE", "FINALS_AHEAD")
+          added = ("MATCH_WORKERS", "THREADED_DEFLATE", "CONTENT_GUARD", "DRAW_PLAN_REUSE")
+          print("cores", os.cpu_count(), flush=True)
+          reports = []
+          for index, arm in enumerate("ABBA"):
+              names = known + (added if arm == "B" else ())
+              env = {**os.environ, **{f"SQUASH_GEN2_{name}": "1" for name in names}}
+              with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+                  target = Path(folder) / "report.json"
+                  subprocess.run([sys.executable, "tools/bench_fax_v03_full_season.py", "--quiet", "--no-reopen-check",
+                                  "--planned-seasons", "2", "--target-ordinal", "70",
+                                  "--experimental-entry-result", "entry_portfolio_result.v2",
+                                  "--db", str(Path(folder) / "career.sqlite"), "--json-out", str(target)],
+                                 env=env, check=True, stdout=subprocess.DEVNULL)
+                  report = json.loads(target.read_text(encoding="utf-8"))
+              weeks = report.pop("weeks")
+              totals = {}
+              for week in weeks:
+                  for name, value in week.items():
+                      if type(value) in (int, float) and (name.endswith("_s") or name == "matches"):
+                          totals[name] = round(totals.get(name, 0) + value, 2)
+              reports.append(report["saved_state_digest"])
+              print(arm, index, json.dumps(totals), report["saved_state_digest"], flush=True)
+          assert len(set(reports)) == 1, "The careers differ"
+          print("All four careers are identical")

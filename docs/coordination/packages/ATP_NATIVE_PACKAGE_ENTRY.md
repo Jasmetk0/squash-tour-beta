@@ -610,3 +610,105 @@ authorities. Three paths overlap in this increment since `3b2d1f72`.
 Transfer the net changes only once on an accepted integration base.
 Exclude the diagnostic workflow. These are source comparisons only.
 Combined execution and CodeScene are still pending.
+
+## Seeded opening editions with reviewed reserves
+
+The next opt-in edition schema, `native_entry_portfolio_edition.v11`,
+composes the v10 bulletin with the v9 seed and nomination rules. No
+season, world or category implies a seed count. A v11 frozen event
+carries the notice, the digest of the complete qualification rule and
+the number of Main WC. The rule already binds the Q WC count, template
+revision, format digest and edition. The approved field is still built
+by the native Entry and WC services before ranking the seed prefix.
+The bulletin contains no ranking. The actual live publication must be
+available at Main close and agree with the Saved decision receipts.
+
+This first opt-in path uses the existing concrete availability policy
+for nominations. Legacy v10 stays direct only. A plain v10 notice cannot
+replace the sealed v11 event, and changing a rule, reserved places or
+the selected template cannot silently carry over an earlier notice.
+The same limits on pre-Run applications, first-week notices, forecasts,
+reviewed transfers, Finals and chronological closure still apply.
+
+### Actual careers
+
+[Run 51589702608](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51589702608)
+on `00534628b7829211a9c34380dca1726697bad632` used Python 3.12.10.
+42 focused checks passed in 1.71 s. M28 and M32 each passed two further
+career tests, in 132.89 s and 143.62 s respectively on the same runner.
+The four synthetic careers each generated 96 players, used a 52-week
+clock and played all 12 Qualification matches in four sections of four
+players. Two seeds per section were checked individually against the
+frozen ranked field. The first WC in each list in both reserved cases
+was filled by a reserve. No post-Draw substitution is implied.
+
+| Main | BYEs | Main WC | Q WC | Main opens | Official reference | First Q play | Matches | Rallies |
+|---:|---:|---:|---:|---|---|---|---:|---:|
+| 28 | 4 | 0 | 0 | W2 | W3 | W7 | 39 | 1,990 |
+| 28 | 4 | 3 | 2 | W1 | W2 | W6 | 39 | 2,113 |
+| 32 | 0 | 0 | 0 | W1 | W2 | W6 | 43 | 2,177 |
+| 32 | 0 | 3 | 2 | W2 | W3 | W7 | 43 | 2,410 |
+
+The 164 matches and 8,690 rallies exclude Replay. Every case verified
+real Draw slots, results, point awards and the next Official publication,
+a cold continuation before Main, two Replay audits, two restores and
+one Fork. Each pointer had its match logs and three visibility cuts
+checked after reopening. The two W6 careers had a notice at ordinal −2,
+the two W7 careers at −1. Main play followed Qualification by one week.
+Best 14 and a later snapshot were rejected in all eight cold inspections.
+
+### Version review and regressions
+
+[Run 51590243097](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51590243097)
+on `e1c5d3b8cb2b263b72f958c73f686056de638138` passed 71 Python checks
+in 2.47 s with five deselected. Only tests and diagnostic tooling changed
+since the four careers. The pinned #2397 planner passed its 68 self-tests
+and the existing 27-year synthetic exercise. In four additional independent
+synthetic scopes (M28 and M32, each direct or with reserves) a single
+version covered two exact W6 and W7 selections per scope. The publication
+periods were selected separately. Removing the notices left both editions
+blocked. Changing only the second bulletin's evidence kept the shared
+template and the first binding intact but invalidated the old packet
+in each scope. This checks review metadata only. The paired selections
+were not played together.
+
+A separate comparison on the same runner loaded the four changed
+production modules from `f04255959cb107bac9040b7d4b35aa67aae9daba`
+and compared them with the updated implementation. All 13 prior scenarios
+had identical serialized package and event hashes and portfolio digests.
+These included v5, both v10 openings, v7 M28 and M32, and eight v9 cases
+covering four or eight seeds with and without WC. This confirms unchanged
+inputs. It does not replace the legacy replay on the eventual joint base.
+
+### What changes in the 27-year inventory
+
+The two Q16 components in the [pinned roster](ATP_Q16_REVIEW_SCOPE.json)
+cover 170 candidate keys out of the 202 under seed review. This split
+refines the annual table above. It assigns no bulletin, timing, nominations,
+rights, approvals or playable status to any historical event.
+
+| Season | M28/Q16 | M32/Q16 |
+|---|---:|---:|
+| 2016 | 0 | 12 |
+| 2020 | 1 | 8 |
+| 2022 | 28 | 9 |
+| 2023 | 20 | 7 |
+| 2024 | 0 | 4 |
+| 2025 | 28 | 13 |
+| 2026 | 26 | 14 |
+| Remaining 20 seasons combined | 0 | 0 |
+| Total | 103 | 67 |
+
+Zero means no key in these two draft lists. The independent 1,636-row
+timing sensitivity study has 129 W6–7 cases. There is no validated join
+to the 1,743-edition inventory, so no count of historical events unlocked
+by this combination is available. The next useful evidence is a mixed
+package through overlapping Entry, the two Draws and publication, with
+visibility checked on both pointers.
+
+Against #2412 at `60202385624730d7abe2b69f81850bb1ab13e167`,
+only `native_creation.py` and `native_entry_portfolio.py` overlap
+in this increment. Carry the v11 dispatch and composition alongside
+the v10 checks described above. Keep the candidate's paging and batched
+reads. No changes were made to either Draw authority in this increment.
+The joint candidate and CodeScene still need independent acceptance.

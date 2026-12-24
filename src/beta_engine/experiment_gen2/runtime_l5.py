@@ -2028,6 +2028,7 @@ class L5Runtime(L2Runtime):
         return {"status": "recovered", "entries": len(rows)}
 
     _replay = False
+    replayed_admission = None  # see native_finals_admission.replayed
     _absent_matches = ()
     _write_ok = True  # open() computes it under the K-20 write gate; migration/replay never pass open()
 

@@ -12,16 +12,16 @@ FINALS = "synthetic-finals"
 BLOCKER = f"group_tie_resolution_required:{FINALS}"
 
 
-def drawn_finals(tmp_path):
+def drawn_finals(tmp_path, *, seed=802, create=run_cli):
     """An ordinary career up to the Saved draw of its Finals."""
     scenario = NativeScenario(population=72)
     source = tmp_path / "source.json"
     source.write_text(synthetic_document(RunCalendar.from_metadata(scenario.calendar)).model_dump_json(), encoding="utf-8")
     path = tmp_path / "career.sqlite"
     args = ("create", path, "--edition-package", source, "--name", scenario.name,
-            "--world", "official_fax_world", "--players", scenario.population, "--seed", 802,
+            "--world", "official_fax_world", "--players", scenario.population, "--seed", seed,
             "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
-    career = NativeCareer(path, run_cli(*args, "--confirm", run_cli(*args)["preview_fingerprint"]))
+    career = NativeCareer(path, create(*args, "--confirm", create(*args)["preview_fingerprint"]))
     with career.serve() as tour:
         for week in range(1, 9):
             finish_due(tour, week)

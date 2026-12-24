@@ -11,7 +11,7 @@ from beta_engine.domain.finals import (
 )
 from beta_engine.domain.rankings.official import RankingWeek
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
-from beta_engine.experiment_gen2.native_finals_admission import NativeFinalsAdmission
+from beta_engine.experiment_gen2.native_finals_admission import NativeFinalsAdmission, _passed_over
 from beta_engine.experiment_gen2.native_finals_draw import build, planned_part
 from tests.experiment_gen2.test_native_finals_reservation import read, synthetic_document
 
@@ -91,3 +91,34 @@ def test_foreign_or_detached_finals_draw_is_rejected(change):
         payload["finals_draw_evidence"]["selection"]["branch_id"] = "foreign"
     with pytest.raises(ValueError):
         CalendarEditionAuthority.model_validate_json(json.dumps(payload))
+
+
+def test_retired_players_leave_their_places_to_the_next_ones_of_the_race():
+    _, _, admission = example()
+    race, winners = admission.race, admission.direct_winners
+    config = admission.selection_configuration
+    order = [row.player_id for row in race.rows]
+    champion = winners[0][1]
+
+    def select(*retired):
+        return select_world_tour_finals_participants(
+            configuration=config, race_snapshot=race, direct_entry_winners=winners,
+            unavailable_player_ids=frozenset(retired))
+
+    # Nobody of the field retired: the decision is the same, also in its stored form.
+    assert select() == admission.selection
+    outsider = next(p for p in reversed(order) if p not in {s.player_id for s in admission.selection.participants})
+    assert select(outsider) == admission.selection
+    assert _passed_over(race, winners, admission.selection, {outsider}) == ()
+    assert "passed_over_player_ids" not in admission.model_dump(mode="json")
+
+    # A place from the Race and a direct entry both go to the next ones of the Race.
+    chosen = select(order[0], champion)
+    expected = [p for p in order if p not in (order[0], champion)][:config.participant_capacity]
+    assert [p.player_id for p in chosen.participants] == expected
+    assert [p.seed for p in chosen.participants] == list(range(1, config.participant_capacity + 1))
+    assert {p.qualification_source for p in chosen.participants} == {"race"}
+    assert _passed_over(race, winners, chosen, {order[0], champion}) == tuple(
+        p for p in order if p in (order[0], champion))
+    with pytest.raises(ValueError, match="enough players"):
+        select(*order[:3])

@@ -144,6 +144,7 @@ def select_world_tour_finals_participants(
     configuration: WorldTourFinalsParticipantSelectionConfiguration,
     race_snapshot: WorldTourFinalsRaceSnapshot,
     direct_entry_winners: tuple[tuple[str, str], ...],
+    unavailable_player_ids: frozenset[str] = frozenset(),
 ) -> WorldTourFinalsParticipantSelectionSnapshot:
     """Select and seed the initial Finals field without legacy Race semantics.
 
@@ -151,6 +152,9 @@ def select_world_tour_finals_participants(
     configured direct-entry event. Multiple selected events won by one player still
     create exactly one direct entrant. Remaining capacity is filled in frozen Race
     order. All seeds are then assigned solely by Race order among the selected field.
+
+    unavailable_player_ids keep their place in the frozen Race, but the place in the
+    field, also one from a direct entry, goes to the next player of the Race.
     """
 
     if (
@@ -184,14 +188,16 @@ def select_world_tour_finals_participants(
             raise ValueError(
                 "Finals direct-entry winner is absent from frozen Race snapshot"
             )
-        direct_events_by_player.setdefault(player_id, []).append(event_id)
+        if player_id not in unavailable_player_ids:
+            direct_events_by_player.setdefault(player_id, []).append(event_id)
 
     direct_player_ids = set(direct_events_by_player)
     selected_ids: set[str] = set(direct_player_ids)
     for row in race_snapshot.rows:
         if len(selected_ids) >= configuration.participant_capacity:
             break
-        selected_ids.add(row.player_id)
+        if row.player_id not in unavailable_player_ids:
+            selected_ids.add(row.player_id)
 
     if len(selected_ids) != configuration.participant_capacity:
         raise ValueError(

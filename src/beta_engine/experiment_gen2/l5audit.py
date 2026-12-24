@@ -208,7 +208,7 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
     The states up to ``first`` must be proven by the caller: it is the replayed
     base, or another call ends exactly there.
     """
-    from beta_engine.experiment_gen2 import k27
+    from beta_engine.experiment_gen2 import k27, native_finals_admission
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     rt = L5Runtime(store, run_id, sporting, pointer=pointer)
@@ -245,7 +245,9 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
             if "k27" in rt.summary and not rt._activate_k27:
                 raise G2IntegrityError("K-27 downgrade without Restore")
         for digest in header["steps"]:
-            rt.execute(store.get_json(digest), journal=False)
+            request = store.get_json(digest)
+            rt.replayed_admission = native_finals_admission.replayed(store, header, request)
+            rt.execute(request, journal=False)
             steps += 1
         rt.replay_check(header, root)
         if progress:

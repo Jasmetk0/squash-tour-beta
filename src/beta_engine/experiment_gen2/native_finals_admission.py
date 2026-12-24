@@ -10,6 +10,9 @@ from contextlib import contextmanager
 import json
 from typing import Literal, NamedTuple
 
+from pydantic import Field
+
+from beta_engine.application.native_entry_portfolio_slot import eligible_native_identities
 from beta_engine.domain.finals import (
     WorldTourFinalsRaceConfiguration, WorldTourFinalsRaceInput,
     WorldTourFinalsRacePlayer, WorldTourFinalsRaceResult, WorldTourFinalsRaceSnapshot,
@@ -42,6 +45,9 @@ class NativeFinalsAdmission(FrozenInput):
     selection_configuration: WorldTourFinalsParticipantSelectionConfiguration
     direct_winners: tuple[tuple[str, str], ...]
     selection: WorldTourFinalsParticipantSelectionSnapshot
+    # Players who would hold a place, but have retired by the Finals (Master 12.2, 26.1).
+    # Omitted when nobody was passed over, so every other admission keeps its identity.
+    passed_over_player_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
     @property
     def fingerprint(self):
@@ -152,7 +158,18 @@ def _cutoff(rt, spec, *, historical=False, archive=None):
                     for p in professional_ranking_players(life, before=week))
     if not {row.player_id for row in official.rows} <= {p.player_id for p in players}:
         raise ValueError("Finals cutoff publication has a foreign player")
-    return players, official, transitions[0]
+    play = spec.week.calendar_position
+    eligible = {p.player_id for p in eligible_native_identities(
+        life, calendar_year=play.calendar_year, year_week=play.year_week)}
+    return players, official, transitions[0], frozenset(p.player_id for p in players) - eligible
+
+
+def _passed_over(race, winners, selection, unavailable):
+    """The unavailable players whose place went to somebody else, in Race order."""
+    last = max(p.race_rank for p in selection.participants if p.qualification_source == "race")
+    champions = {player_id for _, player_id in winners}
+    return tuple(row.player_id for row in race.rows
+                 if row.player_id in unavailable and (row.rank < last or row.player_id in champions))
 
 
 def _awards(rt, source, terminal, contributions, authority):
@@ -192,10 +209,29 @@ def _awards(rt, source, terminal, contributions, authority):
 def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=None):
     """Derive exact selection from authenticated native Saved data, without writes."""
     return _build(rt, pilot, command_id=command_id, source_saved_head=source_saved_head,
-                  historical=historical, spec=spec, archive=None)
+                  historical=historical, spec=spec, archive=None,
+                  recorded=getattr(rt, "replayed_admission", None))
 
 
-def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archive):
+def replayed(store, header, request):
+    """The admission that a Saved revision recorded for the step that Replay repeats now.
+
+    It only tells which rule applied to retired players, see ``_build``. Replay derives the
+    whole decision again and compares the result with the revision.
+    """
+    from beta_engine.experiment_gen2.runtime_l5 import TOUR_KEY
+
+    command = request.get("command", {})
+    if command.get("action") != "resolve-live-entry" or (command.get("data") or {}).get("stage") != STAGE:
+        return None
+    window = store.get_json(header["components"][TOUR_KEY])["seqs"]["tour.receipts"]["window"]
+    for row in map(store.get_json, reversed(window)):
+        if row["command_id"] == command["command_id"]:
+            return NativeFinalsAdmission.model_validate_json(json.dumps(row["result"]["entry"]["admission"]))
+    raise G2IntegrityError("The Saved revision lacks the Finals admission of its own step")
+
+
+def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archive, recorded=None):
     spec = spec if spec is not None else pilot.finals
     if spec is None or pilot.finals_for(spec.edition_id) != spec or not rt.k27_enabled:
         raise ValueError("Finals admission requires an owned reservation and K-27 history")
@@ -203,7 +239,7 @@ def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archiv
     # Within one season their ordering is identical to the native Run clock.
     if spec.cutoff_week.week > 61 or spec.cutoff_week.season_index >= 50 or spec.participant_capacity > 128:
         raise ValueError("Finals admission exceeds the shared v1 Race schema bounds")
-    players, official, transition = _cutoff(rt, spec, historical=historical, archive=archive)
+    players, official, transition, unavailable = _cutoff(rt, spec, historical=historical, archive=archive)
     sources = eligible_sources(pilot, spec=spec)
     required = {e.edition_id for e in sources}
     if not required or not set(spec.direct_entry_event_ids) <= required:
@@ -259,13 +295,19 @@ def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archiv
         **common, race_snapshot_fingerprint=race.fingerprint, participant_capacity=spec.participant_capacity,
         direct_entry_event_ids=spec.direct_entry_event_ids,
     )
+    if recorded is not None and unavailable.intersection(p.player_id for p in recorded.selection.participants):
+        # Saved before retired players were passed over. Such Finals cannot be played, but
+        # the career must still open and replay, so that an earlier revision can be restored.
+        unavailable = frozenset()
     selection = select_world_tour_finals_participants(
         configuration=selection_config, race_snapshot=race, direct_entry_winners=tuple(winners),
+        unavailable_player_ids=unavailable,
     )
     return NativeFinalsAdmission(
         reservation_fingerprint=spec.fingerprint, portfolio_fingerprint=pilot.fingerprint,
         source_saved_head=source_saved_head, configuration=config, race=race,
         selection_configuration=selection_config, direct_winners=tuple(winners), selection=selection,
+        passed_over_player_ids=_passed_over(race, winners, selection, unavailable),
     )
 
 
@@ -304,7 +346,7 @@ def _verify_saved(rt, pilot, chain, signed, command_id, expected_data, *, spec, 
     try:
         frozen = NativeFinalsAdmission.model_validate_json(json.dumps(info["admission"]))
         expected = _build(rt, pilot, command_id=command_id, source_saved_head=source,
-                          historical=True, spec=spec, archive=archive)
+                          historical=True, spec=spec, archive=archive, recorded=frozen)
         if frozen != expected or info.get("admission_fingerprint") != expected.fingerprint:
             raise ValueError("Finals selection differs from authenticated Race")
         return frozen

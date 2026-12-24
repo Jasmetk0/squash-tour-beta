@@ -800,6 +800,8 @@ def _public_admission(rt, pilot, spec, fingerprint):
                  for row in frozen["race"]["rows"]],
         "participants": frozen["selection"]["participants"],
     }
+    if passed_over := frozen.get("passed_over_player_ids"):
+        public["passed_over"] = [{"player_id": player_id, "reason": "retired"} for player_id in passed_over]
     if digest is not None:
         rt.public_admissions[command] = fingerprint, digest, public
     return public

@@ -1,0 +1,44 @@
+"""Stop before Main. Verify only the opening Slam Q in a disposable campaign."""
+import json
+
+import pytest
+
+from tests.support.ordinary_campaign_stage import (
+    _campaign, _copy_checkpoint, _first_draw, advance, preflight,
+)
+
+
+@pytest.mark.smoke
+def test_reopen_after_first_full_qualification(tmp_path):
+    a, b, c, check = [tmp_path / name for name in ("open", "draw", "q", "cold")]
+    assert advance(a)["week"] == 2
+    assert advance(b, previous=a)["week"] == 9
+    previous = (b / "checkpoint.json").read_bytes()
+    report = advance(c, previous=b)
+    assert report["week"] == 10 and report["matches"] == 112 and not report["root_replay"]
+    assert previous == (b / "checkpoint.json").read_bytes()
+    plan = preflight(_campaign())
+    check.mkdir()
+    clone, record, index = _copy_checkpoint(c, check, plan)
+    assert plan["matches"][index] == 127
+    with clone.serve(startup_timeout=120) as tour:
+        view = tour.view()
+    assert view["saved_head_revision_id"] == report["head"]
+    assert view["tour_fingerprint"] == record["tour_fingerprint"]
+    proof = json.loads(previous)["first_draw"]
+    eid = plan["first"]
+    assert proof == record["first_draw"]
+    assert _first_draw(view, eid, proof["ranking"]) == proof["draw_input"]
+    matches = view["edition_evidence"][eid]["matches"]
+    assert len(matches) == 112 and {m["match_id"] for m in matches} == set(record["matches"])
+    binding, = [e["canonical_binding"] for e in view["state"]["editions"] if e["edition"]["edition_id"] == eid]
+    active = set(binding["draw_input"]["qualification_player_ids"])
+    for slot, count in enumerate((64, 32, 16), 1):
+        block = [m for m in matches if m["slot"] == slot]
+        assert len(block) == count and all(m["rally_count"] > 0 for m in block)
+        assert {m[k] for m in block for k in ("player_a_id", "player_b_id")} == active
+        active = {m["winner_player_id"] for m in block}
+        assert len(active) == count
+    print("S1W10 Q128 entrants=128 matches=112 qualified=16 cold=ok",
+          "rallies=", sum(m["rally_count"] for m in matches), "seconds=", report["seconds"],
+          "bytes=", report["database_bytes"])

@@ -35,6 +35,8 @@ from pathlib import Path
 import zlib
 
 from beta_engine.experiment_gen2 import threaded_deflate
+from beta_engine.experiment_gen2.column_body import MAGIC as COLUMN_MAGIC
+from beta_engine.experiment_gen2.column_body import DamagedColumns, column_text, column_writer
 from beta_engine.experiment_gen2.dense_archive import dense_archive, week_body
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 
@@ -132,12 +134,14 @@ def _authenticated_bytes(digest, body):
             raw = inflater.decompress(body, MAX_BODY_BYTES)
             if not inflater.eof or inflater.unused_data:
                 raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
+        elif body[:4] == COLUMN_MAGIC:
+            raw = column_text(body, MAX_BODY_BYTES)
         else:
             inflater = zlib.decompressobj()
             raw = inflater.decompress(body, MAX_BODY_BYTES)
             if inflater.unconsumed_tail or not inflater.eof or inflater.unused_data:
                 raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
-    except (zlib.error, lzma.LZMAError) as exc:
+    except (zlib.error, lzma.LZMAError, DamagedColumns) as exc:
         raise G2IntegrityError(f"Blob {digest[:12]} does not inflate") from exc
     if hashlib.sha256(raw).hexdigest() != digest:
         raise G2IntegrityError(f"Blob {digest[:12]} does not match its digest")
@@ -177,6 +181,7 @@ class L5Store:
     read_trace = None  # see verified_heads.py: digest -> packed digest of each authenticated body
     writable = False  # a read-only inspection never writes next to the career either
     finals_ahead = None  # see finals_ahead.py
+    columns = None  # see column_body.py, only an opened writable store has one
     dense = None  # see dense_archive.py, only an opened writable store has one
 
     def __init__(self, path, *, create=False, run_id="run", compression_level=6):
@@ -210,6 +215,7 @@ class L5Store:
         stat = os.stat(self.path)
         self.file_identity = (stat.st_dev, stat.st_ino)
         self.dense = dense_archive()
+        self.columns = column_writer()
 
     def _require_format(self):
         row = self.db.execute("SELECT value FROM l5_meta WHERE key='format'").fetchone()
@@ -277,7 +283,9 @@ class L5Store:
     def put_blob(self, text: str, digest: str | None = None) -> str:
         raw = text.encode()
         digest = digest or hashlib.sha256(raw).hexdigest()
-        body = week_body(raw) if self.dense is not None else None
+        body = self.columns(raw, self._compression_level) if self.columns is not None else None
+        if body is None and self.dense is not None:
+            body = week_body(raw)
         packed = body is not None
         if not packed:
             body = threaded_deflate.compress(raw, self._compression_level)

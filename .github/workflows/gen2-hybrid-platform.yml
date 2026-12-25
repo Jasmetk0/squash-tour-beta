@@ -22,6 +22,8 @@ on:
       - 'src/beta_engine/experiment_gen2/ledger.py'
       - 'src/beta_engine/experiment_gen2/compact_history.py'
       - 'src/beta_engine/experiment_gen2/dense_archive.py'
+      - 'src/beta_engine/experiment_gen2/column_body.py'
+      - 'src/beta_engine/experiment_gen2/column_codec.hpp'
       - 'src/beta_engine/experiment_gen2/compact_values.hpp'
       - 'src/beta_engine/experiment_gen2/shared_field_sets.py'
       - 'src/beta_engine/experiment_gen2/model_encoding.py'
@@ -53,6 +55,7 @@ on:
       - 'src/beta_engine/experiment_gen2/native_entry_portfolio.py'
       - 'tests/api/test_gen2_entry_result_v2.py'
       - 'tests/domain/test_entry_portfolio_result_v2.py'
+      - 'tests/experiment_gen2/test_column_body.py'
       - 'tests/experiment_gen2/test_dense_archive.py'
       - 'tests/experiment_gen2/test_gen2_ascii_hash.py'
       - 'tests/experiment_gen2/test_gen2_content_guard.py'
@@ -93,7 +96,7 @@ jobs:
             lock: fast-ci-linux
             paths: 'src:.'
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       PYTHONPATH: ${{ matrix.paths }}
       PYTHONUTF8: '1'
@@ -149,6 +152,13 @@ jobs:
           if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/workers.txt"; then echo "A match worker test was skipped"; exit 1; fi
       - name: Verify writer changes across draft, Save, audit and damaged data
         run: python -m pytest -sv -o addopts= tests/experiment_gen2/test_gen2_hybrid_handoff.py tests/experiment_gen2/test_dense_archive.py
+      - name: Column bodies with the built extension, never skipped
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -c "from beta_engine.experiment_gen2 import _g2_canonical as g; assert g.columns_encode and g.columns_decode"
+          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_column_body.py | tee "$RUNNER_TEMP/columns.txt"
+          if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/columns.txt"; then echo "A column body test was skipped"; exit 1; fi
       - name: Compact history with the built extension, never skipped
         shell: bash
         run: |

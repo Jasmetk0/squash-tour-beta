@@ -197,7 +197,7 @@ class BlobAuditState:
     parsed_pages: dict[str, dict[str, Any] | None] = field(default_factory=dict)
     parsed_segments: dict[str, dict[str, Any] | None] = field(default_factory=dict)
     counts: dict[str, int] = field(
-        default_factory=lambda: {"verified": 0, "zlib": 0, "xz": 0, "corrupt": 0}
+        default_factory=lambda: {"verified": 0, "zlib": 0, "xz": 0, "columns": 0, "corrupt": 0}
     )
 
 

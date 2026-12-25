@@ -12,6 +12,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "column_codec.hpp"
 #include "compact_values.hpp"
 #include "content_guard.hpp"
 #include "graph_codec.hpp"
@@ -356,6 +357,8 @@ PyMethodDef methods[] = {
     {"encode_graph", gen2_graph::encode_graph, METH_VARARGS, "One model graph for another process, or None."},
     {"decode_graph", gen2_graph::decode_graph, METH_VARARGS, "The model graph of encode_graph."},
     {"content_bytes", gen2_guard::content_bytes, METH_VARARGS, "The complete current content of one model graph, or None."},
+    {"columns_encode", gen2_columns::columns_encode, METH_O, "One canonical text by columns, or None."},
+    {"columns_decode", gen2_columns::columns_decode, METH_VARARGS, "The text of columns_encode."},
     {nullptr, nullptr, 0, nullptr}
 };
 PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, methods};

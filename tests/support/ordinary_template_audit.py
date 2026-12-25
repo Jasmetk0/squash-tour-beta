@@ -12,7 +12,7 @@ def run_isolated_l5(case, tmp_path):
     subprocess.run([sys.executable, "-m", __name__, case, str(tmp_path)], check=True, timeout=120)
 
 
-def _publication(runtime, selection, raw):
+def _publication(runtime, selection, raw, expected_policies=None):
     from beta_engine.domain.rankings.official import OfficialRankingPolicy
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
@@ -22,7 +22,12 @@ def _publication(runtime, selection, raw):
     # Synthetic expected component must be independent of Saved state.
     item = next(e for e in selection.editions if e.source.edition_id == binding.draw_input.event_id)
     prior = item.opening_notice.prior if item.opening_notice else None
-    policy = prior.policy if prior else OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    if expected_policies is not None:
+        policy = OfficialRankingPolicy.model_validate_json(json.dumps(expected_policies[item.source.edition_id]))
+        if prior is not None and policy != prior.policy:
+            raise ValueError("Archived policy differs from independent expectation")
+    else:
+        policy = prior.policy if prior else OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
     digest = canonical_hash(policy.model_dump(mode="json"))
     result = verify_saved_template_publication(runtime, selection, binding, ranking_policy_sha256=digest)
     wrong = policy.model_copy(update={"best_n": 14 if policy.best_n != 14 else 15})
@@ -233,8 +238,13 @@ def inspect(path, run, owner, pointer, request):
             assert runtime.closed_has("ed:" + eid) is archived
             authority = runtime.history_edition(eid)
             assert authority is not None and authority.result_confirmed
+        policies = request.get("expected_entry_policies")
+        if policies is not None:
+            expected_ids = {row["draw_input"]["event_id"] for row in request["bindings"]}
+            if set(policies) != expected_ids:
+                raise ValueError("Expected policies must cover exactly the audited Draws")
         for recorded in request["bindings"]:
-            _publication(runtime, selection, recorded)
+            _publication(runtime, selection, recorded, policies)
         if "seed_review" in request:
             recorded, = request["bindings"]
             _qualification_seed_review(runtime, selection, recorded, request["seed_review"])

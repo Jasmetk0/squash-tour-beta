@@ -550,6 +550,8 @@ class TournamentEntryFieldResolver:
     ) -> TournamentEntryField:
         apps = cls._canonical_applications(authority, applications)
         applications_fp = cls._applications_fingerprint(apps)
+        if previous.main_reservation is not None or previous.schema_version == "tournament_entry_field.v4":
+            previous = TournamentEntryField.model_validate_json(previous.model_dump_json())
         cls._validate_previous(
             authority=authority,
             previous=previous,
@@ -582,7 +584,9 @@ class TournamentEntryFieldResolver:
         if not newly_withdrawn:
             return previous
 
-        if previous.main_reservation and set(newly_withdrawn).intersection(previous.main_reservation.assigned_player_ids):
+        if previous.main_reservation and set(newly_withdrawn).intersection(
+            previous.main_reservation.assigned_player_ids,
+        ):
             raise ValueError("MAIN_RESERVATION_WITHDRAWAL_REQUIRES_REVIEW")
         withdrawn = already_withdrawn | set(newly_withdrawn)
         previous_main = set(previous.direct_main_player_ids)
@@ -618,7 +622,7 @@ class TournamentEntryFieldResolver:
             branch_id=authority.branch_id,
             event_id=authority.event_id,
             mode="pre_draw_repair",
-            schema_version=previous.schema_version,
+            schema_version="tournament_entry_field.v4" if previous.main_reservation else "tournament_entry_field.v1",
             main_reservation=previous.main_reservation,
             capacity=previous.capacity,
             tournament_ranking_authority_fingerprint=authority.fingerprint,

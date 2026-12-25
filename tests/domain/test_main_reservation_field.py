@@ -99,3 +99,25 @@ def test_main_and_q_withdrawals_backfill_without_displacing_reservations_and_ent
     assert set(inputs.wild_card_player_ids) == set(WC)
     draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id="draw")
     assert_schedule_plan(draw, VECTORS[0])
+
+
+def test_repair_rejects_stripped_or_displaced_reservation_proof():
+    case = _resolved()
+    field = build_reserved_main_field(**case)
+    with pytest.raises(ValueError, match="FIELD_VERSION"):
+        _repair(case, field.model_copy(update={"main_reservation": None}), IDS[0])
+    stamp = field.main_reservation.model_copy(update={"assigned_player_ids": IDS[22:23]})
+    with pytest.raises(ValueError, match="FIELD_SCOPE"):
+        _repair(case, field.model_copy(update={"main_reservation": stamp}), IDS[0])
+
+
+def test_later_repair_keeps_the_original_proof_and_rejects_new_reserved_withdrawal():
+    case = _resolved()
+    field = build_reserved_main_field(**case)
+    once = _repair(case, field, IDS[0])
+    twice = _repair(case, once, IDS[20])
+    assert twice.base_field_fingerprint == once.fingerprint
+    assert twice.main_reservation == once.main_reservation == field.main_reservation
+    assert twice.withdrawn_player_ids == (IDS[0], IDS[20])
+    with pytest.raises(ValueError, match="WITHDRAWAL_REQUIRES_REVIEW"):
+        _repair(case, twice, IDS[30])

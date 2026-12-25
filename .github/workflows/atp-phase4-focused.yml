@@ -12,26 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 8867f7303f5b7ad2abf49546eaa7e79e40bf4828
-          path: candidate
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 67a572879b337738d3f87b2e8d21bd46a47ce755
-          path: performance
-          fetch-depth: 5
-          persist-credentials: false
+          ref: 97024af80e78ee6b6fd9ca5c6df2a24555f62ee9
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
-          cd candidate
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          cd candidate
-          test "$(git rev-parse HEAD)" = "8867f7303f5b7ad2abf49546eaa7e79e40bf4828"
+          test "$(git rev-parse HEAD)" = "97024af80e78ee6b6fd9ca5c6df2a24555f62ee9"
           export PYTHONPATH=src
-          test "$(git -C ../performance rev-parse HEAD)" = "67a572879b337738d3f87b2e8d21bd46a47ce755"
-          git -C ../performance diff e1bed543fe4badf4c6bd01d2a3d0fd819c251195 HEAD -- src tests | git apply --check
-          git -C ../performance diff e1bed543fe4badf4c6bd01d2a3d0fd819c251195 HEAD -- src tests | git apply
-          python -m pytest -q --tb=short tests/api/test_gen2_finals_retired_player.py tests/api/test_gen2_finals_group_tie.py tests/experiment_gen2/test_native_finals_draw.py tests/api/test_gen2_ordinary_template_package.py::test_template_w52_real_entry_draw_play_publish_and_recovery
-          git diff --check
+          python -m pytest -vv -s --tb=short tests/domain/test_phase_rankings.py tests/domain/test_entry_timing_template.py
+          git diff --exit-code

@@ -42,6 +42,7 @@ PADDED_DRAW = "synthetic-w52-padded-qmain-v1"
 CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
 AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 ENTRY_PORTFOLIO = "synthetic-w52-entry-portfolio-v1"
+ORDINARY_TEMPLATE = "synthetic-w52-phase-entry-v1"
 FAX_CLOCK = "synthetic-fax-clock-w61-v1"
 FAX_REFERENCE = "fax-reference-v03-season-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
@@ -176,6 +177,15 @@ PORTFOLIO_PROFILE = replace(
 )
 
 
+# Exact-key managed acceptance only. Never accept a client package or path.
+ORDINARY_PROFILE = ReviewedTourProfile(
+    ORDINARY_TEMPLATE, "Synthetic W52 split dates", "synthetic-managed-phase",
+    RunCalendar.earth_default(start_year=2030, season_count=2), 48, 802,
+    (1, 2), (1, 2, 3), (6, 8, 2), (), main_seed_count=2, input_version=12,
+    auto_entry=True, entry_portfolio=True, play_week=9,
+)
+
+
 # Exact-key operator witness only. Do not list it in the default Admin
 # catalogue or confuse synthetic awards/entrants with reference FAX data.
 FAX_CLOCK_PROFILE = replace(
@@ -220,6 +230,10 @@ def _fax_reference_evidence():
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
+    if profile.key == ORDINARY_TEMPLATE:
+        from beta_engine.experiment_gen2 import managed_ordinary_template
+
+        return managed_ordinary_template.package(profile)
     if profile.fax_reference:
         return _fax_reference_package()
     if profile.entry_portfolio:
@@ -304,6 +318,8 @@ def listed_profiles():
 
 def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
+    if key == ORDINARY_TEMPLATE:
+        return ORDINARY_PROFILE
     if key == ENTRY_PORTFOLIO:
         return PORTFOLIO_PROFILE
     if key == FAX_CLOCK:

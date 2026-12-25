@@ -164,6 +164,11 @@ def _verify_publication(runtime, pilot, spec, binding, timing, publication, open
     snapshot = portfolio._snapshot(runtime, spec, verified_rankings=rankings)
     _require_entry_publication(runtime, pilot, spec, snapshot.fingerprint)
     authority = portfolio._ranking_authority(spec, runtime.state, snapshot, command)
+    if isinstance(spec, portfolio.PhasePortfolioEdition):
+        if (timing != spec.phase_timing or opening is not None or authority.ranking_week != publication
+                or binding.draw_input.committed_by_command_id != command):
+            raise ValueError("SAVED_TEMPLATE_PHASE_MISMATCH")
+        return VerifiedTemplateDraw(publication=authority, draw=draw)
     checked = verify_template_ranking_candidate(
         projection=timing, authority=authority, run_id=runtime.run_id, branch_id=runtime.branch_id, opening=opening,
         archived_main=bool(opening and spec.opening_notice.archived_main),

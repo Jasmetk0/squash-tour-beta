@@ -25,6 +25,10 @@ class PhaseRankingTemplate(FrozenInput):
     qualification_seed_before_play_weeks: int = Field(ge=0)
     promotion_order: Literal["qualification-list.v1"]
 
+    @property
+    def fingerprint(self):
+        return canonical_hash(self.model_dump(mode="json"))
+
 
 def _verify_publications(first, scope, references):
     seen = {}

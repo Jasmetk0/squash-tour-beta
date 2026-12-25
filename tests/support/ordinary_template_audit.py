@@ -278,6 +278,9 @@ def inspect(path, run, owner, pointer, request):
             assert authority is not None and authority.result_confirmed
         for recorded in request["bindings"]:
             _publication(runtime, selection, recorded)
+        if "phase_draw" in request:
+            from tests.api.test_gen2_phase_publications import check_saved_phase
+            check_saved_phase(runtime, selection, request["phase_draw"])
         if "seed_review" in request:
             recorded, = request["bindings"]
             _qualification_seed_review(runtime, selection, recorded, request["seed_review"])

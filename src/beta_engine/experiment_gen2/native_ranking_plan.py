@@ -22,12 +22,12 @@ def validity_exceptions(portfolio, clock):
 
 
 def preview_plan(document, portfolio, clock):
-    from beta_engine.experiment_gen2.native_entry_portfolio import OpeningPortfolioEdition
+    from beta_engine.experiment_gen2.native_entry_portfolio import OpeningPortfolioEdition, PhasePortfolioEdition
     from beta_engine.experiment_gen2.ordinary_template_package import check_opening_document
 
     timeline = read_timeline(document)
     overrides = validity_exceptions(portfolio, clock)
-    if timeline or overrides or any(isinstance(row, OpeningPortfolioEdition) for row in portfolio.editions):
+    if timeline or overrides or any(isinstance(row, (OpeningPortfolioEdition, PhasePortfolioEdition)) for row in portfolio.editions):
         check_opening_document(document)
     review = {}
     if timeline:

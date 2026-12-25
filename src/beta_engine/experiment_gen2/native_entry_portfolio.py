@@ -22,6 +22,9 @@ from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+from beta_engine.domain.tournaments.entry_timing_template import EntryTimingTemplateProjection
+from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
+from beta_engine.experiment_gen2 import native_phase_rankings
 from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
@@ -81,6 +84,7 @@ FAX_V03_PORTFOLIO_KIND = "native_entry_portfolio_edition.v8"
 SEEDED_KIND = "native_entry_portfolio_edition.v9"
 OPENING_KIND = "native_entry_portfolio_edition.v10"
 SEEDED_OPENING_KIND = "native_entry_portfolio_edition.v11"
+PHASE_KIND = "native_entry_portfolio_edition.v12"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -257,6 +261,27 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
             POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
             **({VALIDITY_KEY: self.result_validity_weeks} if self.result_validity_weeks is not None else {}),
         }})
+
+
+class PhasePortfolioEdition(GeneralSchedulePortfolioEdition):
+    """Native ordinary cutoffs and seeds pinned to independently dated publications."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v12"]
+    phase_policy: PhaseRankingTemplate
+    phase_timing: EntryTimingTemplateProjection
+
+    @model_validator(mode="after")
+    def check_phase_source(self):
+        timing, _ = native_phase_rankings.resolve_phase_dates(self.phase_policy, self.phase_timing)
+        dates = self.phase_timing.nominal_ordinals
+        if (self.phase_timing.edition.edition_id != self.edition_id
+                or self.phase_timing.first_play != self.first_play or timing != self.entry_timing
+                or self.round_schedule.fingerprint != self.phase_timing.edition.schedule_fingerprint
+                or self.announcement_week.ordinal != dates.announcement or self.draw_week.ordinal != dates.draw
+                or dates.final_commitment != dates.qualification_close or self.wild_card_slots
+                or self.forecast_policy is not None):
+            raise ValueError("PHASE_RANKING_SOURCE_MISMATCH")
+        return self
 
 
 class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
@@ -1390,6 +1415,7 @@ class PortfolioEntryService(CalendarTourService):
             changed, resolution = resolved.portfolio, resolved.resolution
             rankings = {spec.edition_id: _snapshot(rt, spec).fingerprint for spec, window in active
                         if life.week.ordinal >= spec.dates()["main_close"].ordinal}
+            native_phase_rankings.record_cutoffs(rt, active, position, command.command_id, info)
             if pilot.editions[0].availability_policy == CONCRETE_AVAILABILITY:
                 info.update(_review_cutoffs(rt, pilot, state, life, frozen.position, changed.applications,
                                             resolution, command.command_id))
@@ -1519,6 +1545,12 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
                                  main_close=main_close_proof, memo=memo, archived_origins=origins)
     if before != _receipt_position(rt):
         raise G2ConflictError("Saved history changed during Draw field verification")
+    if isinstance(spec, PhasePortfolioEdition):
+        pubs = native_phase_rankings.for_draw(rt, pilot, spec, command_id, portfolio_fingerprint)
+        field = native_phase_rankings.phase_field(
+            spec, _entry_schedule(spec), rows, pubs.entry, as_of=life.week, stage="draw",
+        )
+        return snapshot, pubs, field
     ranking = _ranking_authority(spec, state, snapshot, command_id)
     field = resolve_calendar_entry_field(
         _entry_schedule(spec), ranking=ranking, submissions=rows,
@@ -1615,13 +1647,20 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
                                   and (app.status == "confirmed" if final else app.origin == "main" and app.status != "withdrawn"))
             rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution),
                                          cache=cache, archived_origins=origins)
-            ranking = _ranking_authority(spec, state, snapshot, command_id)
-            field = resolve_calendar_entry_field(
-                _entry_schedule(spec), ranking=ranking, submissions=rows,
-                capacity=native_qmain.entry_capacity(spec), as_of=life.week,
-                stage="final_commitment" if final else "main_close", decision_slot=position[1],
-                archived_main=(spec.bound_notice(rt), origins) if has_archived_main(spec) else None,
-            )
+            if final and isinstance(spec, PhasePortfolioEdition):
+                entry = native_phase_rankings.entry_publications(rt, spec, command_id)
+                field = native_phase_rankings.phase_field(
+                    spec, _entry_schedule(spec), rows, entry, as_of=life.week,
+                    stage="final_commitment", decision_slot=position[1],
+                )
+            else:
+                ranking = _ranking_authority(spec, state, snapshot, command_id)
+                field = resolve_calendar_entry_field(
+                    _entry_schedule(spec), ranking=ranking, submissions=rows,
+                    capacity=native_qmain.entry_capacity(spec), as_of=life.week,
+                    stage="final_commitment" if final else "main_close", decision_slot=position[1],
+                    archived_main=(spec.bound_notice(rt), origins) if has_archived_main(spec) else None,
+                )
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}
             if final:
@@ -1877,12 +1916,18 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
         or command.get("command_id") != command_id or command.get("action") != "resolve-live-entry"
         or command.get("data") != expected_data or command.get("edition_id") is not None
         or command.get("expected_saved_head") != binding.saved_revision_id
-        or row.get("outcome") != "drawn" or row.get("ranking") != binding.draw_input.ranking_snapshot_fingerprint
+        or row.get("outcome") != "drawn"
+        or (not isinstance(spec, PhasePortfolioEdition)
+            and row.get("ranking") != binding.draw_input.ranking_snapshot_fingerprint)
         or row.get("ranking") != _snapshot(rt, spec, verified_rankings=verified_rankings).fingerprint
         or receipt_row.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
+    if isinstance(spec, PhasePortfolioEdition):
+        native_phase_rankings.verify_phase_draw(
+            rt, pilot, spec, binding, receipt_row, portfolio_fingerprint or pilot.fingerprint,
+        )
     if _closed_at_root(spec):
         owner = portfolio_fingerprint or pilot.fingerprint
         verify_opening_notices(rt, pilot, owner)

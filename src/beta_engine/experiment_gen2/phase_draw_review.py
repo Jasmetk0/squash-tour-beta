@@ -3,14 +3,12 @@ from dataclasses import dataclass
 
 from beta_engine.application.native_entry_portfolio_slot import validate_calendar_entry_submissions
 from beta_engine.application.native_entry_validation import field_applications
-from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-from beta_engine.domain.tournaments.calendar_tour import effective_policy
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.entry_timing_template import project_entry_timing_template
 from beta_engine.domain.tournaments.phase_rankings import (
-    DrawPublications, EntryPublications, PhaseRankingTemplate,
+    PhaseRankingTemplate,
 )
-from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
+from beta_engine.experiment_gen2.native_phase_rankings import draw_publications
 from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
 from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.experiment_gen2.ordinary_template_publication import (
@@ -47,34 +45,6 @@ def _applications(runtime, spec):
     return field_applications(rows)
 
 
-def _publications(runtime, spec, projection, policy, command):
-    dates = projection.nominal_ordinals
-    play = projection.first_play.ordinal
-    ordinals = (dates.main_ranking_publication, dates.qualification_ranking_publication,
-                play - policy.main_seed_before_play_weeks, play - policy.qualification_seed_before_play_weeks)
-    if any(not 0 <= ordinal <= dates.draw for ordinal in ordinals):
-        raise ValueError("PHASE_RANKING_UNAVAILABLE")
-    tables = runtime.rankings_at(tuple(sorted(set(ordinals))))
-
-    def at(ordinal):
-        season, index = divmod(ordinal, runtime.clock.weeks_per_year)
-        week = RunWeekPosition(calendar=runtime.clock, season_index=season, week=index+1)
-        table = tables.get(ordinal)
-        if table is None or table.policy != effective_policy(runtime.state, week).ranking:
-            raise ValueError("PHASE_RANKING_UNAVAILABLE")
-        return TournamentRankingSnapshotAuthority(
-            schema_version="tournament_ranking_snapshot_authority.v2",
-            run_id=runtime.run_id, branch_id=runtime.branch_id, event_id=spec.edition_id,
-            ranking_week=week, ranking_snapshot=table, adopted_by_command_id=command,
-        )
-
-    main, qualification, main_seed, q_seed = map(at, ordinals)
-    return DrawPublications(
-        entry=EntryPublications(policy=policy, timing=projection, main=main, qualification=qualification),
-        main_seed=main_seed, qualification_seed=q_seed,
-    )
-
-
 def _rebuild(spec, inputs, publications, apps):
     command = inputs.committed_by_command_id
     original = native_qmain.build_field(spec, publications.entry.main, apps)
@@ -105,7 +75,7 @@ def review_saved_phase_draw(runtime, request, binding, *, proposed, policy, rank
         template=proposed, edition=ref, schedule_fingerprint=ref.schedule_fingerprint,
         first_play=spec.first_play,
     )
-    pubs = _publications(runtime, spec, projection, policy, inputs.committed_by_command_id)
+    pubs = draw_publications(runtime, spec, projection, policy, inputs.committed_by_command_id)
     if (pubs.entry.main.ranking_snapshot_fingerprint != proof.main_snapshot_fingerprint
             or pubs.entry.qualification.ranking_snapshot_fingerprint
             != proof.proposed_qualification_snapshot_fingerprint):

@@ -233,6 +233,11 @@ def confirm_and_save():
     return reached
 
 
+def without_module_profile(requested):
+    """Only the final Python-only restart cannot verify against a removed native writer."""
+    return "fast" if requested == "fast-verify" else requested
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     parser = argparse.ArgumentParser(description=__doc__)
@@ -370,9 +375,11 @@ def main():
                 assert (career.position(), career.revision()) == branches["restored"]
                 report["restored_continues"] = career.play(lambda label: label == "Save")
                 assert career.revision() != branches["restored"][1]
-                # The same career goes on in the other mode, then in the first one without its native module.
+                # The same career goes on in the other mode, then with Python alone.
                 process = continued(process, "gen2-other-profile", profile=other)
-                process = continued(process, "gen2-without-module", remove_module=True)
+                fallback = without_module_profile(args.profile)
+                report["without_module_profile"] = fallback or GEN2_DEFAULT_PROFILE
+                process = continued(process, "gen2-without-module", profile=fallback, remove_module=True)
                 assert "Python only" in report["gen2-without-module"]["native"], report
                 position = career.position()
             browser.close()

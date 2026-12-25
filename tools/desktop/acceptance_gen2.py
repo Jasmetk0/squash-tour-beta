@@ -3,9 +3,11 @@
 Everything happens through the real page: creation, reviewed commands, Save,
 restart after a killed process, Restore, Fork and the public Viewer page. The
 default length ends with the first confirmed tournament result; ``--full-season``
-continues until the career has nothing left to play. The memory of the whole
-process tree is measured and nothing may keep running after the application
-ends. Run it as a module from the repository root:
+continues until the career has nothing left to play. The application chooses its
+own performance profile unless ``--profile`` names one. At the end the career
+goes on in the other mode, and once more without the native module. The memory
+of the whole process tree is measured and nothing may keep running after the
+application ends. Run it as a module from the repository root:
 ``python -m tools.desktop.acceptance_gen2``.
 """
 from __future__ import annotations
@@ -25,6 +27,7 @@ from pathlib import Path
 
 from tools.desktop.acceptance import explain_page, launch, stop
 from tools.desktop.acceptance_http import read_json
+from tools.desktop.launcher import GEN2_DEFAULT_PROFILE, GEN2_PROFILES
 from tools.desktop.process_tree import ProcessTree
 
 PROFILE = "fax-reference-v03-season-v1"
@@ -209,10 +212,14 @@ def closed_career(data, known):
     return heads
 
 
+def last_logged(data, heading):
+    """What the engine wrote after this heading at its last start."""
+    lines = [line for line in (data / "launcher.log").read_text(encoding="utf-8").splitlines() if heading in line]
+    return lines[-1].split(heading, 1)[1]
+
+
 def native_line(data):
-    """What the engine wrote about its native module at its last start."""
-    lines = [line for line in (data / "launcher.log").read_text(encoding="utf-8").splitlines() if "Gen II: " in line]
-    return lines[-1].split("Gen II: ", 1)[1]
+    return last_logged(data, "Gen II: ")
 
 
 def confirm_and_save():
@@ -232,8 +239,8 @@ def main():
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--evidence", type=Path, required=True)
     parser.add_argument("--full-season", action="store_true")
-    parser.add_argument("--fast-profile", action="store_true",
-                        help="Play with the proposed switches, then open the career without any")
+    parser.add_argument("--profile", choices=GEN2_PROFILES,
+                        help="Start the application with this profile instead of its own default")
     args = parser.parse_args()
     if sys.platform != "win32":
         raise SystemExit("This acceptance must execute the actual Windows executable on Windows.")
@@ -245,22 +252,40 @@ def main():
     package, data = work / "Program český prostor", work / "Kariéry žebříček"
     shutil.copytree(args.package.resolve(), package)
     metadata = json.loads((package / "build-info.json").read_text(encoding="utf-8"))
-    processes, report = [], {"source_commit": metadata["source_commit"], "profile": PROFILE,
-                             "fast_profile": args.fast_profile}
-    if args.fast_profile:
-        native = [path.name for path in package.rglob("_g2_canonical*.pyd")]
-        assert native, "This package was built without the native module"
-        # A switch named by the workflow would win over the profile.
-        for name in [name for name in os.environ if name.startswith("SQUASH_GEN2_")]:
-            del os.environ[name]
-    chosen, trees = "fast" if args.fast_profile else None, {}
+    expected = args.profile or GEN2_DEFAULT_PROFILE
+    other = "off" if expected != "off" else "fast"
+    processes, report = [], {"source_commit": metadata["source_commit"], "career_profile": PROFILE,
+                             "performance_profile": expected}
+    [module] = package.rglob("_g2_canonical*.pyd")
+    # A switch named by the workflow would win over the profile.
+    for name in [name for name in os.environ if name.startswith("SQUASH_GEN2_")]:
+        del os.environ[name]
+    trees = {}
     report["process_tree"], report["closed"], known = {}, {}, {}
 
-    def start(label, *, profile=chosen, **options):
+    def start(label, *, profile=args.profile, **options):
         process = launch(package, data, evidence, label, work, gen2=True, profile=profile, **options)
         processes.append(process)
         trees[process] = label, ProcessTree(process)
         wait_ready(process)
+        used = last_logged(data, "Gen II performance profile: ")
+        assert used == (profile or GEN2_DEFAULT_PROFILE), used
+        return process
+
+    def continued(process, label, *, remove_module=False, **options):
+        """Open the career in a new process that works differently, compare it and play on until a Save."""
+        saved = career.position(), career.revision()
+        close(process)
+        if remove_module:
+            module.unlink()  # of the copied package
+        process = start(label, **options)
+        started = time.monotonic()
+        reopen(page)
+        assert (career.position(), career.revision()) == saved
+        report[label] = {"native": native_line(data), "reopen_seconds": round(time.monotonic() - started, 1),
+                         "peak_memory_mib": peak_memory(process),
+                         "continues": career.play(lambda step: step == "Save")}
+        assert career.revision() != saved[1]
         return process
 
     def ended(process):
@@ -345,16 +370,11 @@ def main():
                 assert (career.position(), career.revision()) == branches["restored"]
                 report["restored_continues"] = career.play(lambda label: label == "Save")
                 assert career.revision() != branches["restored"][1]
-                position, saved = career.position(), career.revision()
-                if args.fast_profile:
-                    # Without the profile the first page reads the whole history in helper processes.
-                    close(process)
-                    process = start("gen2-restart-default", profile=None)
-                    started = time.monotonic()
-                    career = reopen(page)
-                    report["reopen_default_seconds"] = round(time.monotonic() - started, 1)
-                    report["peak_memory_mib"]["reopen_default"] = peak_memory(process)
-                    assert (career.position(), career.revision()) == (position, saved)
+                # The same career goes on in the other mode, then in the first one without its native module.
+                process = continued(process, "gen2-other-profile", profile=other)
+                process = continued(process, "gen2-without-module", remove_module=True)
+                assert "Python only" in report["gen2-without-module"]["native"], report
+                position = career.position()
             browser.close()
         close(process)
         for label, peak in report["process_tree"].items():

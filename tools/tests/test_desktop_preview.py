@@ -483,20 +483,47 @@ def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
     assert not (tmp_path / "gen2.zip").exists()
 
 
-@pytest.mark.parametrize("profile, hosted", [("fast", True), (None, True), ("fast", False)])
-def test_a_profile_belongs_to_gen2_careers_only(bundle, monkeypatch, tmp_path, capsys, profile, hosted):
-    root, _ = bundle
-    environ, seen = {"SQUASH_GEN2_PROFILE": "off"}, []
+@pytest.mark.parametrize("option, environment, chosen", [
+    (None, None, "fast"),
+    (None, "", "fast"),
+    (None, "off", "off"),
+    (None, "fast-verify", "fast-verify"),
+    ("off", None, "off"),
+    ("off", "fast", "off"),
+    ("fast", "off", "fast"),
+])
+def test_gen2_careers_start_fast_unless_another_profile_is_chosen(
+        bundle, monkeypatch, tmp_path, option, environment, chosen):
+    environ, seen = _started_with(bundle, monkeypatch, environment)
+    assert launcher.main(["--gen2", "--data-dir", str(tmp_path / "data"),
+                          *(["--profile", option] if option else [])]) == 0
+    assert seen == [("host_gen2", chosen)]
+    # One switch named by the user stays as it is, the engine lets it win over the profile.
+    assert environ["SQUASH_GEN2_MATCH_WORKERS"] == "0"
+
+
+def test_a_profile_belongs_to_gen2_careers_only(bundle, monkeypatch, tmp_path, capsys):
+    environ, seen = _started_with(bundle, monkeypatch, None)
+    data = ["--data-dir", str(tmp_path / "data")]
+    assert launcher.main([*data, "--profile", "off"]) == 1
+    assert "--profile requires --gen2" in capsys.readouterr().err
+    assert launcher.main(data) == 0
+    assert seen == [("host", None)] and "SQUASH_GEN2_PROFILE" not in environ
+
+
+def _started_with(bundle, monkeypatch, profile):
+    """Replace the environment and both hosts; return what they would have started with."""
+    environ, seen = {"SQUASH_GEN2_MATCH_WORKERS": "0"}, []
+    if profile is not None:
+        environ["SQUASH_GEN2_PROFILE"] = profile
     monkeypatch.setattr(launcher.os, "environ", environ)
-    monkeypatch.setattr(launcher, "resource_root", lambda: root)
+    monkeypatch.setattr(launcher, "resource_root", lambda: bundle[0])
     monkeypatch.setattr(launcher, "stop_on_enter", lambda stop: None)
     monkeypatch.setattr(launcher.signal, "signal", lambda *_: None)
-    monkeypatch.setattr(launcher, "host_gen2", lambda *_, **__: seen.append(environ["SQUASH_GEN2_PROFILE"]))
-    arguments = ["--data-dir", str(tmp_path / "data"), *(["--gen2"] if hosted else []),
-                 *(["--profile", profile] if profile else [])]
-    assert launcher.main(arguments) == (0 if hosted else 1)
-    assert seen == ([profile or "off"] if hosted else [])
-    assert ("--profile requires --gen2" in capsys.readouterr().err) == (not hosted)
+    for name in ("host", "host_gen2"):
+        monkeypatch.setattr(launcher, name, lambda *_, name=name, **__: seen.append(
+            (name, environ.get("SQUASH_GEN2_PROFILE"))))
+    return environ, seen
 
 
 def test_a_wrong_gen2_setting_stops_the_start_with_an_explanation(bundle, tmp_path):
@@ -512,3 +539,4 @@ def test_a_wrong_gen2_setting_stops_the_start_with_an_explanation(bundle, tmp_pa
                             env={**os.environ, "SQUASH_GEN2_PROFILE": "quick",
                                  "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO)])})
     assert "Wrong Gen II settings: SQUASH_GEN2_PROFILE must be one of" in result.stdout
+    assert "start with --profile off" in result.stdout

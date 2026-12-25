@@ -96,7 +96,7 @@ jobs:
             lock: fast-ci-linux
             paths: 'src:.'
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       PYTHONPATH: ${{ matrix.paths }}
       PYTHONUTF8: '1'

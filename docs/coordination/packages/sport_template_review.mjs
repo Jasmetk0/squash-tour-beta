@@ -464,6 +464,43 @@ const HISTORY = [
   }
 ];
 
+// Discovery dates and review routing only. No inferred effective intervals.
+const BOUNDARIES = [
+  [2000,"ranking","transition",null,"Race vs Entry and historical initialization"],
+  [2001,"seeding","edition",null,"Early Slams vs Wimbledon onward"],
+  [2007,"format","trial",null,"RR24, RR48 and staged knockout into groups. Check each graph"],
+  [2009,"category","season",null,"Map the 2008 category transition separately from point conversion"],
+  [2009,"points","conversion",null,"Existing results need independent conversion evidence"],
+  ...[2010,2011,2012].map(year=>[year,"qualification","conflict",null,"Resolve conflicting point forms by draw structure"]),
+  [2015,"entry","source-date","2015-04-26","Check applicability of entry and LL amendments"],
+  [2015,"entry","tournament-week","2015-05-04","Separate the affected tournament week from publication"],
+  [2016,"entry","sign-in","2016-07-04","Alternate sign-in needs the local clock"],
+  [2017,"entry","trial","2017-07-03","Protected ranking and alternate rules require separate evidence"],
+  [2017,"qualification","revision-window",null,"July 26/27 chronology unresolved"],
+  [2017,"format","edition",null,"Review Next Gen eligibility separately from unranked status"],
+  [2019,"finals","rule-change","2019-03-08","Review Finals tie-break scope"],
+  [2019,"qualification","clarification","2019-07-01","Check which qualifying lists this affects"],
+  [2020,"ranking","suspension","2020-03-12","Interruption of play"],
+  [2020,"ranking","frozen-table","2020-03-16","Publication held as a separate historical reference"],
+  [2020,"ranking","announcement","2020-07-06","Policy notice only"],
+  [2020,"ranking","resumption","2020-08-24","Check replacement rules and September addendum separately"],
+  [2021,"ranking","evidence-gap",null,"Do not project the 2020 terms forward"],
+  [2022,"ranking","evidence-gap",null,"Exact restoration of ordinary counting remains open"],
+  [2024,"entry","source-revision","2024-01-22","Earlier lists cannot establish zero LE or SE reservations"],
+  [2025,"category","edition",null,"Compare category, draw size and earlier-season deadlines by occurrence"],
+  [2026,"entry","partial-revision",null,"March source revision and shared-week reservations need exact scope"],
+];
+
+function historyReview() {
+  const reference="https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/UNIVERSAL_HISTORICAL_RULE_TIMELINE.md";
+  return HISTORY.map(row=>({...row,reference,
+    boundaries:BOUNDARIES.filter(([year])=>year===row.year).map(([,component,kind,date,scope])=>({
+      component,kind,observed_date:date,scope,effective_from:null,status:"open",
+    })),
+    special_counting:{mandatory:null,mandatory_zero:null,bonus:null,freeze:null},
+  }));
+}
+
 function requirePin(ok) {
   if (!ok) throw new Error("Coverage evidence changed. Review the inventory and create a new revision.");
 }
@@ -530,7 +567,7 @@ function coverageReport(audit, atp, packets, fingerprint, review) {
   const editions = candidates.map(row=>route(row,categories.get(row.id)??"grand_slam",index.get(row.id)));
   const result = {schema:"atp-coverage.v1",status:"REVIEW_ONLY",pins:PINS,
     not_held:audit.unresolved.filter(r=>r.state==="not_held").map(r=>r.id),
-    history:HISTORY,editions,components:[]};
+    history:historyReview(),editions,components:[]};
   for (const {id} of PINS.seeds) {
     const n = editions.filter(r=>r.qualification?.component===id).length;
     result.components.push({id,count:n,percent:Math.round(n*10000/editions.length)/100});
@@ -569,6 +606,15 @@ function runSelfTests(sha256) {
   const reject=(name,fn,pattern)=>check(name,()=>{try{fn();}catch(e){return String(e).includes(pattern);}return false;});
   const copy=JSON.parse.bind(JSON);
   const clone=x=>copy(JSON.stringify(x));
+  check("chronology covers every year once",()=>historyReview().length===27 &&
+    historyReview().every((r,i)=>r.year===2000+i));
+  check("source dates are not applicability",()=>historyReview().every(r=>r.boundaries.every(b=>
+    b.effective_from===null && b.status==="open" && (!b.observed_date || b.observed_date.startsWith(r.year+"-")))));
+  check("freeze has four distinct observations and no successor default",()=>{
+    const [freeze,next]=historyReview().slice(20,22);
+    return freeze.boundaries.map(x=>x.kind).join(",")==="suspension,frozen-table,announcement,resumption"
+      && next.boundaries[0].observed_date===null && next.special_counting.freeze===null;
+  });
   const h=x=>sha256("synthetic:"+x);
   function fixture() {
     const t=(id,version)=>({id,version,template_sha256:h(id+version),components:Object.fromEntries(COMPONENTS.map(k=>[k,h(k+version)]))});

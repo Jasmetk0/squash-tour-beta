@@ -29,3 +29,9 @@ The 27 annual history rows identify evidence gaps. Keep ranking reforms, mandato
 ## Calendar decision proposal, not enabled
 
 Compare positions in the chosen Run calendar after explicit date mapping. An ISO year change alone does not imply a Run boundary. An application or dated ranking may be in an earlier season. A pre-Run reference needs the exact historical publication. Never substitute W1. If Q and Main actually occupy different Run seasons, block the edition. A future opt-in version would need a single edition identity and field, immutable Q evidence through rollover, preserved advancement and reservations, a specified Race season, one combined result with a dated first publication, and Save, Restore, Fork and Replay at the boundary. Decide which season owns each of those rules before implementation.
+
+## Dated rule review
+
+Each annual record now has a reference to the pinned #2258 chronology and a list of component-specific observations. The `observed_date` is interpreted together with `kind`. A tournament week, a statement and a published table are separate observations. An absent date remains null. All `effective_from` fields stay null and all observations stay open. An empty list means no boundary encoded from this crosswalk. It gives no evidence that rules remained unchanged. The four special counting fields are deliberately unknown unless a future separate review establishes them.
+
+In particular, the four events recorded for 2020 do not implement a freeze, an award extension or an alternate result rule. 2021 requires its own evidence. The ordinary #2423 publication timeline cannot derive any of these exceptions from a Best N change.

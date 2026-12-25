@@ -30,14 +30,16 @@ class EntryRankingTemplate(FrozenInput):
     revision: int = Field(ge=1)
     periods: tuple[EntryRankingPeriod, ...] = Field(min_length=1)
 
+    def _check_clock(self, week):
+        if week.calendar != self.periods[0].first.calendar:
+            raise ValueError("ENTRY_RANKING_CLOCK_MISMATCH")
+
     @model_validator(mode="after")
     def check_periods(self):
-        clock = self.periods[0].first.calendar
         previous = None
         definitions = {}
         for period in self.periods:
-            if period.first.calendar != clock:
-                raise ValueError("ENTRY_RANKING_CLOCK_MISMATCH")
+            self._check_clock(period.first)
             if previous is not None and previous >= period.first.ordinal:
                 raise ValueError("ENTRY_RANKING_UNORDERED_OR_OVERLAPPING")
             previous = period.last.ordinal
@@ -47,8 +49,7 @@ class EntryRankingTemplate(FrozenInput):
         return self
 
     def at_publication(self, week):
-        if week.calendar != self.periods[0].first.calendar:
-            raise ValueError("ENTRY_RANKING_CLOCK_MISMATCH")
+        self._check_clock(week)
         for period in self.periods:
             if period.first.ordinal <= week.ordinal <= period.last.ordinal:
                 return period

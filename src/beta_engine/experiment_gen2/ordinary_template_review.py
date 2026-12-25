@@ -180,8 +180,9 @@ def native_ordinary_review_coverage(
 def _exact_reviews(scope, reviews, years):
     expected = {e.id: e.year for e in scope.expected_editions}
     index = {r.edition_id: r for r in reviews}
-    if (len(index) != len(reviews) or len(expected) != len(scope.expected_editions)
-            or set(index) != set(years) or set(expected) != set(years)):
+    if len(index) != len(reviews) or len(expected) != len(scope.expected_editions):
+        raise ValueError("TEMPLATE_REVIEW_ROSTER_MISMATCH")
+    if not index.keys() == expected.keys() == years.keys():
         raise ValueError("TEMPLATE_REVIEW_ROSTER_MISMATCH")
     if years != expected:
         raise ValueError("TEMPLATE_REVIEW_YEAR_MISMATCH")

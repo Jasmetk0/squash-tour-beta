@@ -50,19 +50,17 @@ def _visible_ids(weeks, transitions, rankings, *, current, as_of, opening_ids=()
     return tuple(visible)
 
 
-def saved_template_announcements(runtime, request: NativeTemplatePackage, *, as_of: RunWeekPosition):
-    """Return announced ordinary IDs only, in notice order, without future fields.
-
-    Internal audit on an authenticated L5 Saved head. This function neither
-    publishes a notice nor makes any Entry decision. Closed history and live
-    records share the same World Event and Official snapshot checks.
-    """
+def _notice_cut(runtime, as_of):
     history_lookup.check_history_head(runtime)
     current = runtime.signed.week
     if runtime.pending or runtime.state != runtime.signed:
         raise ValueError("TEMPLATE_NOTICE_CLEAN_SAVED_REQUIRED")
     if not isinstance(as_of, RunWeekPosition) or as_of.calendar != runtime.clock or as_of.ordinal > current.ordinal:
         raise ValueError("TEMPLATE_NOTICE_INVALID_CUT")
+    return current
+
+
+def _notice_weeks(runtime, request):
     packages = load_saved_run_package_state(
         runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
     )
@@ -70,6 +68,18 @@ def saved_template_announcements(runtime, request: NativeTemplatePackage, *, as_
     weeks = {spec.edition_id: spec.announcement_week for spec in runtime.native_qmain.editions}
     if set(weeks) != {item.source.edition_id for item in request.editions}:
         raise ValueError("TEMPLATE_NOTICE_SCOPE_MISMATCH")
+    return weeks
+
+
+def saved_template_announcements(runtime, request: NativeTemplatePackage, *, as_of: RunWeekPosition):
+    """Return announced ordinary IDs only, in notice order, without future fields.
+
+    Internal audit on an authenticated L5 Saved head. This function neither
+    publishes a notice nor makes any Entry decision. Closed history and live
+    records share the same World Event and Official snapshot checks.
+    """
+    current = _notice_cut(runtime, as_of)
+    weeks = _notice_weeks(runtime, request)
     records = _records(runtime, "tour.transitions", runtime.signed.transitions, CalendarTourTransition)
     opening = {item.source.edition_id for item in request.editions if item.opening_notice is not None}
     if opening:

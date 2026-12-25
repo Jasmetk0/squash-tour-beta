@@ -166,18 +166,18 @@ def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
     )
 
 
-def _check_nominations(
-    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False,
-) -> None:
-    fmt = projection.format_projection.template
+def _check_quota(count, review, error):
+    if count != (len(review.nominees) if review else 0):
+        raise NativeTemplateUnsupported(error)
+
+
+def _reviewed_nomination_blockers(fmt, review, opening):
     if not fmt.qualification_sections:
         raise NativeTemplateUnsupported("NATIVE_Q_REQUIRED")
     main = review and review.main
     qualification = review and review.qualification
-    if fmt.main_wild_cards != (len(main.nominees) if main else 0):
-        raise NativeTemplateUnsupported("NATIVE_MAIN_WC_REVIEW_REQUIRED")
-    if fmt.qualification_wild_cards != (len(qualification.nominees) if qualification else 0):
-        raise NativeTemplateUnsupported("NATIVE_Q_WC_REVIEW_REQUIRED")
+    _check_quota(fmt.main_wild_cards, main, "NATIVE_MAIN_WC_REVIEW_REQUIRED")
+    _check_quota(fmt.qualification_wild_cards, qualification, "NATIVE_Q_WC_REVIEW_REQUIRED")
     # Only the existing v7 authority can satisfy this single projection blocker.
     # It independently validates binary sections. Preserve every other refusal.
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
@@ -185,6 +185,13 @@ def _check_nominations(
         covered.add("format:Q_SEED_POLICY_RUNTIME_REQUIRED")
     if opening:
         covered.add("timing:PRESTART_BINDING_REQUIRED")
+    return covered
+
+
+def _check_nominations(
+    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False,
+) -> None:
+    covered = _reviewed_nomination_blockers(projection.format_projection.template, review, opening)
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:
         ordinals = projection.timing_projection.nominal_ordinals.model_dump()

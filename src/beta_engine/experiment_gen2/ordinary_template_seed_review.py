@@ -36,6 +36,16 @@ def _positions(plan):
     return {(r.section_ordinal, r.slot_index, r.seed_number, r.player_id) for r in plan.placements}
 
 
+def _verify_baseline(baseline, draw):
+    native = {
+        (section, slot.slot_index, slot.seed_number, slot.player_id)
+        for section, bracket in enumerate(draw.qualification_sections, 1)
+        for slot in bracket.slots if slot.seed_number is not None
+    }
+    if _positions(baseline) != native:
+        raise ValueError("SAVED_Q_SEED_BASELINE_MISMATCH")
+
+
 def compare_saved_qualification_seed_revision(
     runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
     proposed: OrdinaryKnockoutTemplate, ranking_policy_sha256: str,
@@ -69,13 +79,7 @@ def compare_saved_qualification_seed_revision(
     })
     plan_inputs = {"ranked_qualification_player_ids": inputs.qualification_player_ids, "draw_seed": inputs.draw_seed}
     baseline = project_full_field_qualification_seed_plan(template=current, edition=original_ref, **plan_inputs)
-    native = {
-        (section, slot.slot_index, slot.seed_number, slot.player_id)
-        for section, bracket in enumerate(verified.draw.qualification_sections, 1)
-        for slot in bracket.slots if slot.seed_number is not None
-    }
-    if _positions(baseline) != native:
-        raise ValueError("SAVED_Q_SEED_BASELINE_MISMATCH")
+    _verify_baseline(baseline, verified.draw)
     candidate = project_full_field_qualification_seed_plan(template=proposed, edition=proposed_ref, **plan_inputs)
     runtime._check_head()
     if saved_position != (runtime.head_id, runtime.head_root):

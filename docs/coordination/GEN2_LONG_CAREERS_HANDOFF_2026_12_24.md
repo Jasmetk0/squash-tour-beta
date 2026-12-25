@@ -1,14 +1,17 @@
 # Předání: dlouhé kariéry, paměť a disk (24. 12. 2026 večer)
 
-Průběžný stav práce tohoto vlákna, aby na ni šlo navázat jen s přístupem na GitHub. Poslední úprava 25. 12. 5:40 (Praha).
-Nic z toho není mergnuté ani zapnuté jako výchozí. O každém merge rozhoduje Radim.
+Průběžný stav práce tohoto vlákna, aby na ni šlo navázat jen s přístupem na GitHub. Poslední úprava 25. 12. 11:00 (Praha).
+Začleněná je jen oprava #2420 (merge commit `67a572879`). Nic není zapnuté jako výchozí, o každém merge rozhoduje Radim.
+
+**Rozhodnutí Radima 25. 12.:** #2416 zůstává samostatně a vypnutý. Dlouhé testy 20 a 25 sezón se bez generační obměny neopakují. Nový formát historie
+se zatím nezačíná.
 
 ## Stav
 
 | Práce | Kde | Stav |
 |---|---|---|
 | Kariéry 25 a 20 sezón, první běh | [běh 51655264650](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51655264650), [výsledky](../testing/GEN2_LONG_CAREERS_RESULTS_20261224.md) | neúplný: 13 sezón shodných, ve 14. sezóně chyba enginu u Finals |
-| Oprava té chyby: hráč po konci kariéry dostal místo ve Finals | [Draft PR #2420](https://github.com/Jasmetk0/squash-tour-beta/pull/2420) | hotovo, nezávislá revize proběhla; její jediný větší nález (neuložený výběr staršího enginu) řeší commit 00a5443cd, kontroly na něm prošly |
+| Oprava té chyby: hráč po konci kariéry dostal místo ve Finals | [Draft PR #2420](https://github.com/Jasmetk0/squash-tour-beta/pull/2420) | hotovo, nezávislá revize proběhla; její jediný větší nález (neuložený výběr staršího enginu) řeší commit 00a5443cd. **Začleněno do `buuk`** se souhlasem Radima |
 | Kariéry 25 a 20 sezón, druhý běh s opravou `9883eee24` | [běh 51681204020](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020), tato větev | neúplný: 18 sezón shodných a zkontrolovaných, v 19. málo přihlášených na jeden turnaj, viz [výsledky](../testing/GEN2_LONG_CAREERS_RESULTS_20261224.md) |
 | Poloviční databáze (`SQUASH_GEN2_COLUMN_BODIES`, vypnuto) | [Draft PR #2416](https://github.com/Jasmetk0/squash-tour-beta/pull/2416) | hotovo včetně měření celých sezón, doporučuji nechat vypnuté jako samostatnou volbu |
 | Měření celých sezón k #2416 | [běh 51666044433](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51666044433), větev `claude/project-thread-4d5cx1-columns-bench` (jen měření, nemergovat) | hotovo, prošlo |

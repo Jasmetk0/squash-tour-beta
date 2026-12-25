@@ -20,7 +20,9 @@ from tests.support.gen2_native import NativeCareer
 from tests.support.ordinary_template_season_runner import _planned_slot_counts
 
 # Half-open linear weeks. W1 only freezes the calendar for the short probe.
-STOPS = (1, 2, 26, 53, 78, 105)
+# Stop after the first Draw, Q and Main separately. Previously completed
+# W26 and later checkpoints still have the same cumulative match counts.
+STOPS = (1, 2, 9, 10, 11, 26, 53, 78, 105)
 
 
 def preflight(request):
@@ -38,9 +40,12 @@ def preflight(request):
     assert dates["main_open"].ordinal == 50 and dates["ranking_publication_week"].ordinal == 51
     counts = [sum(n for w in slots if a <= w < b for _, n in slots[w])
               for a, b in zip(STOPS, STOPS[1:])]
-    assert counts == [0, 487, 478, 487, 534]
+    assert counts == [0, 0, 112, 127, 248, 478, 487, 534]
     assert sum(counts) == sum(s.shape.population - 1 for s in specs) == 1986
-    return {"source": document.source_fingerprint, "matches": counts, "early": early.edition_id}
+    first, = [s for s in fields if s.first_play.ordinal == 8]
+    assert first.draw_week.ordinal == 7
+    return {"source": document.source_fingerprint, "matches": counts,
+            "early": early.edition_id, "first": first.edition_id}
 
 
 def _checked_index(record, plan, *, replay_only=False):
@@ -98,7 +103,36 @@ def _copy_checkpoint(previous, dest, plan, *, replay_only=False):
         db.backup(target)
     copied = NativeCareer(dest / "career.sqlite", source.opening)
     _saved_root(copied, record)
+    if record["week"] == 9:
+        _verify_first_draw_copy(copied, record, plan["first"])
     return copied, record, index
+
+
+def _first_draw(view, eid, ranking):
+    binding, = [row["canonical_binding"] for row in view["state"]["editions"]
+                if row["edition"]["edition_id"] == eid]
+    inputs = binding["draw_input"]
+    assert inputs["event_id"] == eid and inputs["ranking_snapshot_fingerprint"] == ranking
+    direct = set(inputs["direct_main_player_ids"])
+    wild = set(inputs["wild_card_player_ids"])
+    qualifying = set(inputs["qualification_player_ids"])
+    q_wild = set(inputs["qualification_wild_card_player_ids"])
+    assert (len(direct), len(wild), len(qualifying), len(q_wild)) == (104, 8, 128, 8)
+    assert q_wild <= qualifying and len(direct | wild | qualifying) == 240
+    assert (len(inputs["main_seed_player_ids"]), len(inputs["qualification_seed_player_ids"])) == (32, 32)
+    return canonical_hash(inputs)
+
+
+def _verify_first_draw_copy(career, record, first):
+    proof = record.get("first_draw", {})
+    if proof.get("edition") != first or not proof.get("ranking"):
+        raise ValueError("Missing first Draw evidence")
+    with career.serve(startup_timeout=120) as tour:
+        view = tour.view()
+    if (view["saved_head_revision_id"] != record["head"]
+            or view["tour_fingerprint"] != record["tour_fingerprint"]
+            or _first_draw(view, first, proof["ranking"]) != proof.get("draw_input")):
+        raise ValueError("Copied Draw differs from the original cold checkpoint")
 
 
 def _check_boundary(career, request, receipt, record):
@@ -111,6 +145,11 @@ def _check_boundary(career, request, receipt, record):
             cold = tour.view()
         assert cold["saved_head_revision_id"] == record["head"]
         assert cold["tour_fingerprint"] == receipt["tour_fingerprint"]
+        if week == 9:
+            eid, = receipt["draw_rankings"]
+            ranking = receipt["draw_rankings"][eid]
+            digest = _first_draw(cold, eid, ranking)
+            record["first_draw"] = {"edition": eid, "ranking": ranking, "draw_input": digest}
 
 
 def _write_manifest(dest, name, record):
@@ -171,6 +210,8 @@ def advance(dest, previous=None, *, retry_replay=None):
     ids = result["matches"]
     assert len(ids) == len(set(ids)) == plan["matches"][index]
     assert set(ids).isdisjoint(record["matches"])
+    if end == 9:
+        assert set(result["draw_rankings"]) == {plan["first"]} and not ids
     if end == 53:
         record["prior_entry"] = _before_rollover(result, plan["early"])
     if end == 78:

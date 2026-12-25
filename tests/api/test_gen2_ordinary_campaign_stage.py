@@ -8,7 +8,9 @@ from tests.support.ordinary_campaign_stage import advance, preflight, _campaign,
 
 @pytest.mark.pr_critical
 def test_eight_big_fields_and_prior_season_entry_compile_together():
-    assert sum(preflight(_campaign())["matches"]) == 1986
+    counts = preflight(_campaign())["matches"]
+    assert counts[:5] == [0, 0, 112, 127, 248]
+    assert sum(counts[:5]) == 487 and sum(counts) == 1986
 
 
 @pytest.mark.smoke
@@ -24,9 +26,9 @@ def test_freeze_and_reopen_exact_large_calendar_without_playing_it(tmp_path):
 
 @pytest.mark.pr_critical
 def test_checkpoint_rejects_duplicate_ids_and_lost_prior_season_evidence():
-    plan = {"matches": [0, 2, 1, 1, 1], "source": "synthetic"}
+    plan = {"matches": [0, 0, 1, 1, 0, 1, 1, 1], "source": "synthetic"}
     row = dict(week=26, source="synthetic", matches=["one", "two"])
-    assert _checked_index(row, plan) == 2
+    assert _checked_index(row, plan) == 5
     for ids in (["one", "one", "two"], ["one", "one"], ["one", None], "ab"):
         with pytest.raises(ValueError, match="match history"):
             _checked_index(dict(row, matches=ids), plan)
@@ -45,7 +47,7 @@ def test_short_real_resume_guards_do_not_enter_the_campaign(tmp_path):
     request = _request(_selection(_source(CLOCK, SMALL)))
     career = _create(original, request)
     result = _play_segment(career, request, 1, 2, career.root)
-    plan = dict(source="short-source", matches=[0, 1, 1, 1, 1])
+    plan = dict(source="short-source", matches=[0, 0, 1, 0, 0, 1, 1, 1])
     record = dict(week=2, source=plan["source"], matches=[], opening=career.opening,
                   head=result["saved_head_revision_id"])
     record["saved_root"] = _saved_root(career, record)
@@ -135,3 +137,24 @@ def test_interrupted_final_replay_rechecks_a_copy_without_replaying_the_segment(
     completed = json.loads((target / "checkpoint.json").read_text(encoding="utf-8"))
     assert completed["root_replay"] and completed["saved_root"] == record["saved_root"]
     assert ready.read_bytes() == original and not (source / "checkpoint.json").exists()
+
+
+@pytest.mark.smoke
+def test_eight_big_fields_stop_at_first_cold_draw_before_any_match(tmp_path):
+    opening = tmp_path / "opening"
+    draw = tmp_path / "draw"
+    advance(opening)
+    unchanged = (opening / "checkpoint.json").read_bytes()
+    result = advance(draw, previous=opening)
+    assert result["week"] == 9 and result["matches"] == 0 and not result["root_replay"]
+    assert (opening / "checkpoint.json").read_bytes() == unchanged
+    record = json.loads((draw / "checkpoint.json").read_text(encoding="utf-8"))
+    plan = preflight(_campaign())
+    assert record["first_draw"]["edition"] == plan["first"]
+    assert len(record["first_draw"]["draw_input"]) == 64
+    clone = tmp_path / "resume"
+    clone.mkdir()
+    _, copied, index = _copy_checkpoint(draw, clone, plan)
+    assert copied["first_draw"] == record["first_draw"] and plan["matches"][index] == 112
+    print(f"W52 S1W9 saved and reopened players=592 drawn=240 Q=128 Main=128 matches=0 "
+          f"bytes={result['database_bytes']} seconds={result['seconds']:.3f}")

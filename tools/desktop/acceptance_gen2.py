@@ -11,10 +11,12 @@ ends. Run it as a module from the repository root:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -188,6 +190,25 @@ def peak_memory(process):
     return round(int(answer.stdout) / 2**20)
 
 
+def closed_career(data, known):
+    """Check the files of an ordinarily closed application and return its Saved heads.
+
+    SQLite removes the write-ahead log when the last connection closes. A log
+    that is still there means a connection was left open. `known` holds the
+    root of every earlier head and must not change.
+    """
+    files = [path for path in (data / "gen2-careers").rglob("*") if path.is_file()]
+    left = [path.name for path in files if path.name.endswith(("-wal", "-shm", "-journal"))]
+    assert not left, f"The closed application left {left}"
+    [career] = [path for path in files if path.name == "career.sqlite"]
+    with contextlib.closing(sqlite3.connect(f"{career.as_uri()}?immutable=1", uri=True)) as database:
+        roots = dict(database.execute("SELECT revision_id, root FROM l5_revisions"))
+        heads = dict(database.execute("SELECT head_revision_id, head_root FROM l5_branches"))
+    assert all(roots.get(revision) == root for revision, root in {**known, **heads}.items())
+    known.update(heads)
+    return heads
+
+
 def native_line(data):
     """What the engine wrote about its native module at its last start."""
     lines = [line for line in (data / "launcher.log").read_text(encoding="utf-8").splitlines() if "Gen II: " in line]
@@ -233,7 +254,7 @@ def main():
         for name in [name for name in os.environ if name.startswith("SQUASH_GEN2_")]:
             del os.environ[name]
     chosen, trees = "fast" if args.fast_profile else None, {}
-    report["process_tree"] = {}
+    report["process_tree"], report["closed"], known = {}, {}, {}
 
     def start(label, *, profile=chosen, **options):
         process = launch(package, data, evidence, label, work, gen2=True, profile=profile, **options)
@@ -248,8 +269,12 @@ def main():
         report["process_tree"][label] = tree.finish()
 
     def close(process):
+        label = trees[process][0]
+        started = time.monotonic()
         stop(process)
+        seconds = round(time.monotonic() - started, 1)
         ended(process)
+        report["closed"][label] = {"seconds": seconds, "heads": closed_career(data, known)}
 
     try:
         process = start("gen2-first-start", batch=True)

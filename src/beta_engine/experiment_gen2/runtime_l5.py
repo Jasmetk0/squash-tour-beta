@@ -2018,16 +2018,37 @@ class L5Runtime(L2Runtime):
                         "entries": len(rows)}
             expected.append(json.loads(body))
             parent = link
-        for item in expected:
+        from beta_engine.experiment_gen2 import native_finals_admission
+
+        requests = [item["request"] for item in expected]
+        failure = self._repeat_draft(requests)
+        if failure is not None and any(map(native_finals_admission.is_admission, requests)):
+            # The draft may hold a Finals admission confirmed before retired players were
+            # passed over. Its confirmation proves whether the earlier rule made it.
+            self.earlier_finals_rule = True
             try:
-                self.execute(item["request"], journal=False)
-            except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
-                self._load_head(semantic=self._semantic)
-                return {"status": "rejected", "reason": f"replay failed: {exc}", "entries": len(rows)}
+                if self._repeat_draft(requests) is None:
+                    failure = None
+            finally:
+                self.earlier_finals_rule = False
+        if failure is not None:
+            return {"status": "rejected", "reason": f"replay failed: {failure}", "entries": len(rows)}
         self.draft_link = parent
         return {"status": "recovered", "entries": len(rows)}
 
+    def _repeat_draft(self, requests):
+        """Execute the journaled requests again; on a failure return it and keep only the Saved HEAD."""
+        for request in requests:
+            try:
+                self.execute(request, journal=False)
+            except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
+                self._load_head(semantic=self._semantic)
+                return exc
+        return None
+
     _replay = False
+    replayed_admission = None  # see native_finals_admission.replayed
+    earlier_finals_rule = False  # only while _recover_draft repeats an unsaved admission
     _absent_matches = ()
     _write_ok = True  # open() computes it under the K-20 write gate; migration/replay never pass open()
 

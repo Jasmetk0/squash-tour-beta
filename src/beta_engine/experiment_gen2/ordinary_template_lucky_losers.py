@@ -69,7 +69,7 @@ def _played_order(draw, ranking, topology, records):
     return type(order).model_validate_json(filtered.model_dump_json())
 
 
-def saved_lucky_loser_order(runtime, request, observed, *, ranking_policy_sha256):
+def _saved_qualification(runtime, request, observed, *, ranking_policy_sha256):
     """Use only the original signed tournament ranking and actual Q elimination records."""
     if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
         raise ValueError("LL_REQUIRES_CLEAN_HEAD")
@@ -89,4 +89,10 @@ def saved_lucky_loser_order(runtime, request, observed, *, ranking_policy_sha256
     runtime._check_head()
     if before != (runtime.head_id, runtime.head_root):
         raise ValueError("LL_SAVED_HEAD_CHANGED")
+    return verified, order, records
+
+
+def saved_lucky_loser_order(runtime, request, observed, *, ranking_policy_sha256):
+    """Rank eligible losers against the original signed tournament publication."""
+    _, order, _ = _saved_qualification(runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256)
     return order

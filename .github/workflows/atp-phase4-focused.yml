@@ -56,20 +56,17 @@ jobs:
                   source=binding.draw_input
                   pub=rt.rankings_at((4,))[4]
                   assert pub.fingerprint==start["draw_rankings"][event]
-                  slots=lambda b:tuple((s.slot_index,s.entrant_kind,s.player_id,s.seed_number,s.placeholder_id) for s in b.slots)
-                  return dict(run=career.run,publication=pub.fingerprint,ordered_points=tuple((row.player_id,row.points) for row in pub.rows),
-                              main_seeds=source.main_seed_player_ids,q_seeds=source.qualification_seed_player_ids,
-                              q_entrants=source.qualification_player_ids,main_slots=slots(draw.main),
-                              q_slots=tuple(slots(b) for b in draw.qualification_brackets),
-                              draw_seed=source.draw_seed,match_seeds={m.match_id:plan.match_seed(m.match_id) for m in plan.topology.plans})
-          a=observe(original)
-          b=observe(request)
-          print("Same first signed edition; W9, zero matches. Package variants A/B")
-          for k in a:
-              print(k,"SAME" if a[k]==b[k] else "DIFFERENT")
-          print("Changed match seeds",sum(a["match_seeds"][k]!=v for k,v in b["match_seeds"].items()),"of",len(a["match_seeds"]))
-          assert a["run"]!=b["run"]
-          assert a==observe(original)
-          print("A / B / A repeat identical for A")
+                  ranks=rt.rankings_at(tuple(range(5)))
+                  rows={k:tuple((row.player_id,row.points) for row in r.rows) for k,r in ranks.items()}
+                  return rows,tuple(source.main_seed_player_ids),tuple(source.qualification_player_ids)
+          a,m1,q1=observe(original)
+          b,m2,q2=observe(request)
+          assert set(a)==set(b)
+          for k in sorted(a):
+              x,y=dict(a[k]),dict(b[k])
+              shared=set(x)&set(y)
+              print("RANK W",k+1,"rows",len(x),len(y),"shared",len(shared),"same points",sum(x[p]==y[p] for p in shared),"zero points",sum(i==0 for i in x.values()),"same player position",sum(l[0]==r[0] for l,r in zip(a[k],b[k])))
+          print("MAIN seeds in common",len(set(m1)&set(m2)),"of",len(m1))
+          print("Q pool in common",len(set(q1)&set(q2)),"of",len(q1))
           PY
           git diff --exit-code

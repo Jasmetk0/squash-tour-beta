@@ -128,8 +128,9 @@ def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week, role):
     if week == 14:
         from tests.api.test_gen2_publication_timeline import selection
         template = request.editions[1]
-        item = _entry_for_week(clock, 3, 0, 14, timing_template=template.components.timing_template)
         initial = selection()
+        clock = initial.calendar
+        item = _entry_for_week(clock, 3, 0, 14, timing_template=template.components.timing_template)
         request = initial.model_copy(update={"editions": (*initial.editions,
             item.model_copy(update={"phase_policy":template.phase_policy}))})
     career = _create(tmp_path, request)

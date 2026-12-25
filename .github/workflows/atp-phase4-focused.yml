@@ -21,5 +21,5 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "ffd15649a892d8858f37ea1a7e48251dad74e69c"
           export PYTHONPATH=src
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_bound_main_seeds.py -k 'not large' tests/api/test_gen2_publication_timeline.py::test_entry_is_a_witness_not_a_live_policy_source tests/api/test_gen2_ordinary_template_seed_execution.py::test_authored_seed_rule_is_pinned_before_draw
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_bound_main_seeds.py -k 'large'
           git diff --exit-code

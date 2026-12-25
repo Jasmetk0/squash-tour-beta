@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Literal
 
 if TYPE_CHECKING:
+    from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
     from beta_engine.domain.tournaments.phase_rankings import DrawPublications
 
 from pydantic import Field, model_validator
@@ -598,6 +599,7 @@ class TournamentDrawInputAuthority(FrozenInput):
                 + len(self.qualifier_placeholder_ids)
                 - len(self.released_qualifier_placeholder_ids)
                 + len(self.lucky_loser_placeholder_ids)
+                + self.capacity.bye_slots
                 + self.late_bye_count
             )
             if expected_main_occupants != self.capacity.main_draw_size:
@@ -1080,6 +1082,7 @@ class TournamentDrawInputAuthorityBuilder:
     def build_lucky_loser_vacancy(
         *,
         previous: TournamentDrawInputAuthority,
+        predecessor_draw: TournamentDrawAuthority | None = None,
         command_id: str,
         withdrawn_player_id: str,
         placeholder_id: str,
@@ -1224,8 +1227,8 @@ class TournamentDrawInputAuthorityBuilder:
             replacement_source_authority_fingerprints=tuple(source_lineage),
             late_bye_count=previous.late_bye_count,
             released_wild_card_slot_ordinals=released_ordinals,
-            released_qualifier_placeholder_ids=(
-                previous.released_qualifier_placeholder_ids
+            released_qualifier_placeholder_ids=_released_qualifiers_for_ll(
+                previous, predecessor_draw, vacated_qualifier_placeholder_id, bool(released_ordinals),
             ),
             withdrawn_player_ids=(
                 previous.withdrawn_player_ids
@@ -2008,3 +2011,19 @@ class TournamentDrawInputAuthorityBuilder:
             main_seed_player_ids=main_seed_player_ids,
             qualification_seed_player_ids=qualification_seed_player_ids,
         )
+
+def _released_qualifiers_for_ll(previous, draw, vacated, has_released_wc):
+    """v6/v7 store a Q vacancy in the physical Draw only. v8/v9 require explicit links."""
+    if not has_released_wc and previous.schema_version != "tournament_draw_input_authority.v8":
+        return previous.released_qualifier_placeholder_ids
+    released = previous.released_qualifier_placeholder_ids
+    if draw is not None:
+        if draw.draw_input_fingerprint != previous.fingerprint:
+            raise ValueError("LL predecessor Draw/Input binding mismatch")
+        active = {slot.placeholder_id for slot in draw.main.slots if slot.entrant_kind == "qualifier_placeholder"}
+        missing = tuple(q for q in previous.qualifier_placeholder_ids if q not in active)
+        if previous.schema_version in {"tournament_draw_input_authority.v6", "tournament_draw_input_authority.v7"}:
+            released = missing
+        elif set(released) != set(missing):
+            raise ValueError("LL predecessor released Q links differ from physical Draw")
+    return (*released, vacated) if vacated is not None else released

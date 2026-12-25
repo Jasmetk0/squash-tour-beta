@@ -79,3 +79,12 @@ def test_two_frozen_wc_allocations_and_four_publications_play_to_completion(tmp_
     assert not (main | set(frozen["direct_main_player_ids"])) & set(frozen["qualification_player_ids"])
     assert qualification <= set(frozen["qualification_player_ids"])
     assert frozen["wild_card_authority_fingerprint"] != frozen["qualification_wild_card_authority_fingerprint"]
+
+
+@pytest.mark.smoke
+def test_final_ll_adapter_with_seeded_nominations(tmp_path):
+    request = reserved(OPEN28, 2)
+    item, = request.editions
+    policy = item.phase_policy.model_copy(update={"lucky_loser_reference": "qualification_seed", "revision": 3})
+    request = request.model_copy(update={"editions": (item.model_copy(update={"phase_policy": policy}),)})
+    _exercise_seeded(tmp_path, OPEN28, 2, request, 96, _entry)

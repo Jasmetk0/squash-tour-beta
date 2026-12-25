@@ -85,6 +85,7 @@ SEEDED_KIND = "native_entry_portfolio_edition.v9"
 OPENING_KIND = "native_entry_portfolio_edition.v10"
 SEEDED_OPENING_KIND = "native_entry_portfolio_edition.v11"
 PHASE_KIND = "native_entry_portfolio_edition.v12"
+SEEDED_PHASE_KIND = "native_entry_portfolio_edition.v13"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -438,6 +439,18 @@ class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides, SEED_RULE_KEY: self.qualification_seed_rule.model_dump_json(),
         }})
+
+
+class SeededPhasePortfolioEdition(PhasePortfolioEdition, TemplateSeedPortfolioEdition):
+    """Reuse the reviewed Q layer rule for independently dated, direct-entry fields."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v13"]
+
+    @model_validator(mode="after")
+    def require_direct_phase_field(self):
+        if self.initial_main_wild_cards is not None or self.initial_qualification_wild_cards is not None:
+            raise ValueError("PHASE_RANKING_DIRECT_ONLY")
+        return self
 
 
 class SeededOpeningPortfolioEdition(OpeningPortfolioEdition, TemplateSeedPortfolioEdition):

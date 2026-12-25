@@ -127,5 +127,7 @@ def verify_phase_draw(rt, pilot, spec, binding, receipt, portfolio_fingerprint):
         expected = build_draw_inputs(spec, receipt.command_id, pubs, field)
         if field.mode != "initial" or expected != binding.draw_input:
             raise ValueError("Phase Draw differs from its frozen field")
+    except G2IntegrityError:
+        raise
     except (ValueError, KeyError) as error:
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan") from error

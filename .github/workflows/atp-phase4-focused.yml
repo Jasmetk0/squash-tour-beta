@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: a8790f370ab2c65b810f5dc82c0a4039a8f1ebc3
+          ref: b1e47232073841aed91fd9c719e77793aa502e99
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "a8790f370ab2c65b810f5dc82c0a4039a8f1ebc3"
+          test "$(git rev-parse HEAD)" = "b1e47232073841aed91fd9c719e77793aa502e99"
           export PYTHONPATH=src
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_qualification_eligibility.py tests/api/test_gen2_ordinary_lucky_losers.py::test_wild_card_fallback_requires_the_reviewed_reserve_queue_to_be_exhausted[released] tests/api/test_gen2_reserved_phase_publications.py::test_final_ll_adapter_with_seeded_nominations
+          python -m pytest -q --tb=short tests/api/test_gen2_finals_retired_player.py tests/api/test_gen2_finals_group_tie.py tests/experiment_gen2/test_native_finals_draw.py tests/api/test_gen2_ordinary_template_package.py::test_template_w52_real_entry_draw_play_publish_and_recovery
           git diff --exit-code

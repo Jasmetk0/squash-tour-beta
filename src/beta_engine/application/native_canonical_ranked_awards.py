@@ -115,38 +115,34 @@ def _native_ranked_rows(plan, matches, *, configured):
     return draw, rows, progress.source_plan_fingerprint, terminal.week, table
 
 
+def _node_result(node_id, record, byes, plan_fingerprint, terminal_walkover):
+    if terminal_walkover is not None and terminal_walkover.match_id == node_id:
+        if record is not None or node_id in byes:
+            raise ValueError("A walkover cannot replace a played match or a BYE")
+        return (terminal_walkover.winner_player_id, terminal_walkover.withdrawn_player_id,
+                terminal_walkover.result.scoreline, terminal_walkover.fingerprint)
+    if record is not None:
+        result = record.result
+        return result.winner_player_id, result.loser_player_id, _scoreline(result), record.fingerprint
+    winner = byes[node_id]
+    fingerprint = canonical_hash({
+        "schema_version": "native_canonical_bye_result.v1",
+        "source_plan_fingerprint": plan_fingerprint,
+        "match_id": node_id,
+        "winner_player_id": winner,
+    })
+    return winner, None, "BYE", fingerprint
+
+
 def _native_result_rows(draw, accepted, progress, *, terminal_walkover=None):
     """Reuse the original BYE and played records. A reviewed W/O has no match log."""
     byes = dict(progress.bye_advances)
     rows = []
     for bracket in (*draw.qualification_brackets, draw.main):
         for node in bracket.nodes:
-            record = accepted.get(node.node_id)
-            if terminal_walkover is not None and terminal_walkover.match_id == node.node_id:
-                if record is not None or node.node_id in byes:
-                    raise ValueError("A walkover cannot replace a played match or a BYE")
-                winner = terminal_walkover.winner_player_id
-                loser = terminal_walkover.withdrawn_player_id
-                scoreline = terminal_walkover.result.scoreline
-                result_fingerprint = terminal_walkover.fingerprint
-            elif record is None:
-                # Automatic advancement is result evidence, never an accepted MatchEngine record.
-                winner = byes[node.node_id]
-                loser = None
-                scoreline = "BYE"
-                result_fingerprint = canonical_hash(
-                    {
-                        "schema_version": "native_canonical_bye_result.v1",
-                        "source_plan_fingerprint": progress.source_plan_fingerprint,
-                        "match_id": node.node_id,
-                        "winner_player_id": winner,
-                    }
-                )
-            else:
-                winner = record.result.winner_player_id
-                loser = record.result.loser_player_id
-                scoreline = _scoreline(record.result)
-                result_fingerprint = record.fingerprint
+            winner, loser, scoreline, result_fingerprint = _node_result(
+                node.node_id, accepted.get(node.node_id), byes, progress.source_plan_fingerprint, terminal_walkover,
+            )
             rows.append(
                 TournamentMatchResultAuthority(
                     match_id=node.node_id,

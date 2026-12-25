@@ -198,6 +198,42 @@ def _inspection_response(view):
     return view if b'"_sa' in response.body else response
 
 
+def _mount_ranking_routes(app, prefix, inspection, inspection_lock, check_position, *, ranking_web):
+    from beta_engine.experiment_gen2.ranking_change_review import RankingChangeReview, review_change
+
+    if ranking_web:
+        from beta_engine.experiment_gen2.ranking_window import ranking_window
+
+        @app.get(prefix + "/ranking-policy/window")
+        async def ranking_position():
+            try:
+                return ranking_window(app.state.gen2, app.state.ranking_version,
+                                      lambda rt: _consistent_inspection(rt, app.state.edition_history, inspection))
+            except (KeyError, ValueError, TypeError) as exc:
+                raise conflict(exc) from exc
+
+    @app.post(prefix + "/ranking-policy/impact")
+    async def ranking_impact(request: Request, payload: RankingChangeReview):
+        try:
+            async with inspection_lock():
+                check_position(request)
+                return _consistent_read(app.state.gen2, lambda rt: review_change(rt, payload))
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
+
+def _open_admin_readers(app, runtime, *, ranking_web, experimental):
+    if ranking_web:
+        from beta_engine.experiment_gen2.ranking_window import open_window
+
+        app.state.ranking_version = open_window(runtime)
+    if experimental:
+        if getattr(getattr(runtime, "native_qmain", None), "cross_week", False):
+            raise ValueError("Cross-week Q/Main requires normal Admin reads; disable SQUASH_GEN2_READ_V2")
+        from beta_engine.experiment_gen2.active_read import ActiveRead
+        app.state.active_read = ActiveRead(runtime)
+
+
 def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ranking_web=False):
     from beta_engine.experiment_gen2 import closed_seasons
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
@@ -259,15 +295,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
                 app.state.gen2 = runtime
                 app.state.edition_history = edition_history()
-                if ranking_web:
-                    from beta_engine.experiment_gen2.ranking_window import open_window
-
-                    app.state.ranking_version = open_window(runtime)
-                if experimental:
-                    if getattr(getattr(runtime, "native_qmain", None), "cross_week", False):
-                        raise ValueError("Cross-week Q/Main requires normal Admin reads; disable SQUASH_GEN2_READ_V2")
-                    from beta_engine.experiment_gen2.active_read import ActiveRead
-                    app.state.active_read = ActiveRead(runtime)
+                _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
                 yield
 
     # The runtime and its SQLite connection belong to the event-loop thread.
@@ -405,27 +433,9 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
 
     mount_entry_lists(app, prefix, run_id, branch_id, _inspection_version, inspection_lock)
 
-    from beta_engine.experiment_gen2.ranking_change_review import RankingChangeReview, review_change
-
+    _mount_ranking_routes(app, prefix, inspection, inspection_lock, check_position, ranking_web=ranking_web)
     if ranking_web:
-        from beta_engine.experiment_gen2.ranking_window import ranking_window, require_ranking_action
-
-        @app.get(prefix + "/ranking-policy/window")
-        async def ranking_position():
-            try:
-                return ranking_window(app.state.gen2, app.state.ranking_version,
-                                      lambda rt: _consistent_inspection(rt, app.state.edition_history, inspection))
-            except (KeyError, ValueError, TypeError) as exc:
-                raise conflict(exc) from exc
-
-    @app.post(prefix + "/ranking-policy/impact")
-    async def ranking_impact(request: Request, payload: RankingChangeReview):
-        try:
-            async with inspection_lock():
-                check_position(request)
-                return _consistent_read(app.state.gen2, lambda rt: review_change(rt, payload))
-        except (KeyError, ValueError, TypeError) as exc:
-            raise conflict(exc) from exc
+        from beta_engine.experiment_gen2.ranking_window import require_ranking_action
 
     @app.get(prefix)
     async def inspect():

@@ -3,7 +3,7 @@
 from bisect import bisect_left
 from dataclasses import dataclass
 from functools import partial
-from typing import ClassVar, Literal
+from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
 
@@ -15,30 +15,16 @@ from beta_engine.application.native_entry_portfolio_slot import (
 )
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
-from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource, SeededOpeningEvent
 from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
-from beta_engine.domain.tournaments.entry_timing_template import EntryTimingTemplateProjection
-from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
 from beta_engine.experiment_gen2 import native_phase_rankings
-from beta_engine.domain.tournaments.configured_qmain import (
-    SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
-    CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
-    EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
-    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY, VALIDITY_KEY,
-    REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE,
-)
-from beta_engine.domain.tournaments.edition_entry_timing import (
-    EditionEntryTiming, PrestartEntryTiming, entry_window_at, resolve_entry_timing,
-)
+from beta_engine.domain.tournaments.edition_entry_timing import PrestartEntryTiming, entry_window_at
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
-from beta_engine.domain.tournaments.main_reservation_offer import MainReservationOffer, reservation_scope, reservation_plan
-from beta_engine.domain.tournaments.main_reservation_release import MainReservationRelease
-from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
+from beta_engine.domain.tournaments.main_reservation_offer import reservation_plan
 from beta_engine.domain.tournaments.entry_portfolio import (
     ClosedEntryList,
     EntryPortfolioResult,
@@ -49,10 +35,6 @@ from beta_engine.domain.tournaments.entry_portfolio import (
 from beta_engine.domain.tournaments.entry_template import (
     entry_template_from_event_snapshot,
 )
-from beta_engine.domain.tournaments.public_entry_forecast import (
-    PublicEntryForecastPolicy,
-)
-from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
@@ -64,481 +46,51 @@ from beta_engine.experiment_gen2.native_finals_reservation import (
 )
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
-from beta_engine.experiment_gen2.native_commitment_review import (
-    ReviewedTransfer,
-    reviewed_transfer,
-)
+from beta_engine.experiment_gen2.native_commitment_review import reviewed_transfer
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
-    SyntheticInitialWildCards, ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
-    ReviewedInitialWildCardFieldPositions,
     initial_wild_cards, initial_qualification_wild_cards,
     remaining_reviewed_reserves,
 )
 
-SCOPE = "native_entry_portfolio_edition.v1"
-PADDED_KIND = "native_entry_portfolio_edition.v2"
-CROSS_KIND = "native_entry_portfolio_edition.v3"
-EXPLICIT_KIND = "native_entry_portfolio_edition.v4"
-GENERAL_KIND = "native_entry_portfolio_edition.v5"
-REVIEWED_WC_KIND = "native_entry_portfolio_edition.v6"
-REVIEWED_Q_WC_KIND = "native_entry_portfolio_edition.v7"
-FAX_V03_PORTFOLIO_KIND = "native_entry_portfolio_edition.v8"
-SEEDED_KIND = "native_entry_portfolio_edition.v9"
-OPENING_KIND = "native_entry_portfolio_edition.v10"
-SEEDED_OPENING_KIND = "native_entry_portfolio_edition.v11"
-PHASE_KIND = "native_entry_portfolio_edition.v12"
-SEEDED_PHASE_KIND = "native_entry_portfolio_edition.v13"
-RESERVED_PHASE_KIND = "native_entry_portfolio_edition.v14"
+# Keep the existing import surface for package readers and Saved career tooling.
+from beta_engine.experiment_gen2.native_portfolio_editions import (
+    SCOPE as SCOPE,
+    PADDED_KIND as PADDED_KIND,
+    CROSS_KIND as CROSS_KIND,
+    EXPLICIT_KIND as EXPLICIT_KIND,
+    GENERAL_KIND as GENERAL_KIND,
+    REVIEWED_WC_KIND as REVIEWED_WC_KIND,
+    REVIEWED_Q_WC_KIND as REVIEWED_Q_WC_KIND,
+    FAX_V03_PORTFOLIO_KIND as FAX_V03_PORTFOLIO_KIND,
+    SEEDED_KIND as SEEDED_KIND,
+    OPENING_KIND as OPENING_KIND,
+    SEEDED_OPENING_KIND as SEEDED_OPENING_KIND,
+    PHASE_KIND as PHASE_KIND,
+    SEEDED_PHASE_KIND as SEEDED_PHASE_KIND,
+    RESERVED_PHASE_KIND as RESERVED_PHASE_KIND,
+    CONCRETE_AVAILABILITY as CONCRETE_AVAILABILITY,
+    PortfolioEdition as PortfolioEdition,
+    PaddedPortfolioEdition as PaddedPortfolioEdition,
+    CrossWeekPortfolioEdition as CrossWeekPortfolioEdition,
+    ExplicitSchedulePortfolioEdition as ExplicitSchedulePortfolioEdition,
+    GeneralSchedulePortfolioEdition as GeneralSchedulePortfolioEdition,
+    PhasePortfolioEdition as PhasePortfolioEdition,
+    OpeningPortfolioEdition as OpeningPortfolioEdition,
+    ReviewedMainWildCardPortfolioEdition as ReviewedMainWildCardPortfolioEdition,
+    ReviewedQualificationWildCardPortfolioEdition as ReviewedQualificationWildCardPortfolioEdition,
+    TemplateSeedPortfolioEdition as TemplateSeedPortfolioEdition,
+    SeededPhasePortfolioEdition as SeededPhasePortfolioEdition,
+    ReservedPhasePortfolioEdition as ReservedPhasePortfolioEdition,
+    SeededOpeningPortfolioEdition as SeededOpeningPortfolioEdition,
+    FAX_V03_WORLD_TOUR_CATEGORIES as FAX_V03_WORLD_TOUR_CATEGORIES,
+    ReviewedFaxV03PortfolioEdition as ReviewedFaxV03PortfolioEdition,
+)
+
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
-CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
 FORECAST_SCHEMA = "native_entry_portfolio_slot.v2"
 FORECAST_POLICY = "native-reviewed-portfolio-public-forecast.v1"
 COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA, native_entry_lock.SCHEMA)
-
-
-class PortfolioEdition(legacy.AutoQMainSpec):
-    # This lifecycle schedules and announces before Entry, even if the
-    # edition belongs to a later season. Standalone manual Q/Main retains
-    # its narrower reviewed same-season admission.
-    allows_prior_season_announcement: ClassVar[bool] = True
-    schema_version: Literal["native_entry_portfolio_edition.v1"]
-    decision_slots_per_week: StrictInt = Field(default=1, ge=1, le=8)
-    forecast_policy: PublicEntryForecastPolicy | None = Field(default=None, exclude_if=lambda value: value is None)
-    site_id: str | None = Field(default=None, min_length=1, max_length=120, exclude_if=lambda value: value is None)
-
-    availability_policy: Literal["concrete-same-venue-slots.v1"] | None = Field(
-        default=None, exclude_if=lambda value: value is None,
-    )
-    reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
-    synthetic_initial_wild_cards: SyntheticInitialWildCards | None = Field(
-        default=None, exclude_if=lambda value: value is None,
-    )
-
-    @property
-    def first_play(self):
-        return self.week
-
-    def dates(self):
-        return resolve_entry_timing(self.entry_timing, self.first_play)
-
-    @property
-    def initial_main_wild_cards(self):
-        return self.synthetic_initial_wild_cards
-
-    @property
-    def initial_qualification_wild_cards(self):
-        return None
-
-    @property
-    def wild_card_slots(self):
-        return 1 if self.synthetic_initial_wild_cards is not None else 0
-
-    def source_event(self):
-        event = super().source_event()
-        if self.synthetic_initial_wild_cards is not None:
-            event = event.model_copy(update={
-                "wild_cards": self.wild_card_slots,
-                "event_level_overrides": {**event.event_level_overrides, SYNTHETIC_WC_OVERRIDE: self.wild_card_slots},
-            })
-        return event
-
-    @model_validator(mode="after")
-    def check_entry_timing(self):
-        if self.synthetic_initial_wild_cards is not None and (
-                self.cross_week or self.shape.main_entrants != 4 or not self.edition_id.startswith("synthetic-")
-        ):
-            raise ValueError("Explicit initial WC/RWC only supports the generated same-week four-player Main Draw")
-        if self.wild_card_slots and self.forecast_policy is not None:
-            # Neither signed experimental forecast establishes how a reviewed
-            # initial WC availability list becomes public to players.
-            raise ValueError("Synthetic initial WC/RWC and Entry forecasting require separate package proofs")
-        dates = self.dates()
-        ids = tuple(row.from_edition_id for row in self.reviewed_transfers)
-        if (ids != tuple(sorted(set(ids))) or (ids and self.availability_policy != CONCRETE_AVAILABILITY)):
-            raise ValueError("Reviewed transfers require exact unique sources and the explicit availability policy")
-        if (
-            (not self.requires_opening_notice and self.announcement_week.ordinal < 1)
-            or self.announcement_week.ordinal + 1 > dates["main_open"].ordinal
-            or self.draw_week.calendar != self.week.calendar
-            or dates["qualification_close"].ordinal >= self.draw_week.ordinal
-            or dates["final_commitment"] != dates["qualification_close"]
-            or self.draw_week.ordinal >= self.first_play.ordinal
-            or (self.entry_timing.ranking_publication_override is not None
-                and self.entry_timing.ranking_publication_override.ordinal > dates["main_close"].ordinal)
-        ):
-            raise ValueError("Portfolio requires reviewed notice, entry, commitment, draw and play chronology")
-        return self
-
-
-class PaddedPortfolioEdition(PortfolioEdition):
-    """Reuse the already executable padded Q/Main shape in automatic Entry."""
-
-    source_schema: ClassVar[str] = PADDED_SOURCE_SCHEMA
-    binding_schema: ClassVar[str] = PADDED_BINDING_SCHEMA
-    template_id: ClassVar[str] = PADDED_TEMPLATE
-    schema_version: Literal["native_entry_portfolio_edition.v2"]
-    geometry: PaddedConfiguredQMainGeometry
-
-
-class CrossWeekPortfolioEdition(PortfolioEdition):
-    """The existing reviewed consecutive W52 Q→Main shape, with automatic Entry."""
-
-    cross_week: ClassVar[bool] = True
-    source_schema: ClassVar[str] = CROSS_SOURCE_SCHEMA
-    binding_schema: ClassVar[str] = CROSS_BINDING_SCHEMA
-    template_id: ClassVar[str] = CROSS_TEMPLATE
-    schema_version: Literal["native_entry_portfolio_edition.v3"]
-    qualification_week: RunWeekPosition
-
-    @property
-    def first_play(self):
-        return self.qualification_week
-
-    def schedule(self):
-        return native_qmain.CrossWeekNativeQMainSpec.schedule(self)
-
-
-class ExplicitSchedulePortfolioEdition(PortfolioEdition):
-    """Owned round positions, including Main rounds across several weeks."""
-
-    cross_week: ClassVar[bool] = True
-    source_schema: ClassVar[str] = CROSS_SOURCE_SCHEMA
-    binding_schema: ClassVar[str] = CROSS_BINDING_SCHEMA
-    template_id: ClassVar[str] = CROSS_TEMPLATE
-    schema_version: Literal["native_entry_portfolio_edition.v4"]
-    permits_same_week: ClassVar[bool] = False
-    round_schedule: KnockoutRunSchedule
-
-    @property
-    def qualification_week(self):
-        return self.round_schedule.qualification[0].week
-
-    @property
-    def first_play(self):
-        return self.qualification_week
-
-    def schedule(self):
-        schedule = self.round_schedule
-        if (
-            schedule.calendar != self.week.calendar
-            or not schedule.qualification
-            or schedule.main[-1].week != self.week
-            or (not self.permits_same_week and schedule.qualification[0].week.ordinal >= self.week.ordinal)
-            or self.announcement_week.ordinal >= schedule.qualification[0].week.ordinal
-            or tuple(row.slot for row in schedule.qualification) != self.qualification_slots
-            or tuple(row.slot for row in schedule.main) != self.main_slots
-        ):
-            raise ValueError("Explicit multi-week schedule must match its owned first/last dates and exact slots")
-        schedule.validate_capacities(
-            main_capacity=self.shape.main_capacity,
-            qualification_capacities=(self.shape.qualification_section_capacity,) * self.shape.qualifier_spots,
-        )
-        return schedule
-
-    def source_event(self):
-        base = super().source_event()
-        return base.model_copy(update={"event_level_overrides": {
-            **base.event_level_overrides, EXPLICIT_SCHEDULE_KEY: EXPLICIT_SCHEDULE_VERSION,
-        }})
-
-
-class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
-    """General full Q/Main shapes using the explicit round position ledger."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v5"]
-    geometry: GeneralConfiguredQMainGeometry
-    result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
-    main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
-    main_offer: MainReservationOffer | None = Field(default=None, exclude_if=lambda v: v is None)
-    permits_same_week: ClassVar[bool] = True
-    portfolio_order_policy: Literal["terminal_week_then_edition_id.v1"] | None = Field(
-        default=None, exclude_if=lambda value: value is None,
-    )
-
-    @model_validator(mode="after")
-    def check_main_release(self):
-        scope = reservation_scope(self)
-        if scope is None:
-            return self
-        template = scope.template
-        if (self.schema_version != GENERAL_KIND or self.availability_policy != CONCRETE_AVAILABILITY
-                or self.edition_id != scope.edition.edition_id
-                or self.synthetic_initial_wild_cards is not None or template.main_wild_cards
-                or self.geometry.main_entrants != template.main_entrants
-                or self.geometry.main_seed_count != template.main_seeds
-                or self.geometry.qualification_entrants != sum(template.qualification_sections)
-                or self.geometry.qualifier_spots != len(template.qualification_sections)):
-            raise ValueError("NATIVE_MAIN_RELEASE_GEOMETRY")
-        return self
-
-    def source_event(self):
-        from beta_engine.domain.rankings.points import (
-            CLASSIC_SECTION_POINTS_GEOMETRY_V1, POINTS_GEOMETRY_OVERRIDE_KEY,
-        )
-
-        base = super().source_event()
-        return base.model_copy(update={"event_level_overrides": {
-            **base.event_level_overrides, GENERAL_GEOMETRY_KEY: GENERAL_GEOMETRY_VERSION,
-            POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
-            **({VALIDITY_KEY: self.result_validity_weeks} if self.result_validity_weeks is not None else {}),
-        }})
-
-
-class PhasePortfolioEdition(GeneralSchedulePortfolioEdition):
-    """Native ordinary cutoffs and seeds pinned to independently dated publications."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v12"]
-    reviewed_places: ClassVar[bool] = False
-    phase_policy: PhaseRankingTemplate
-    phase_timing: EntryTimingTemplateProjection
-
-    @model_validator(mode="after")
-    def check_phase_source(self):
-        timing, _ = native_phase_rankings.resolve_phase_dates(self.phase_policy, self.phase_timing)
-        dates = self.phase_timing.nominal_ordinals
-        if (self.phase_timing.edition.edition_id != self.edition_id
-                or self.phase_timing.first_play != self.first_play or timing != self.entry_timing
-                or self.round_schedule.fingerprint != self.phase_timing.edition.schedule_fingerprint
-                or self.announcement_week.ordinal != dates.announcement or self.draw_week.ordinal != dates.draw
-                or dates.final_commitment != dates.qualification_close
-                or self.phase_policy.requires_reviewed_places != self.reviewed_places
-                or (self.wild_card_slots and not self.reviewed_places)
-                or self.forecast_policy is not None):
-            raise ValueError("PHASE_RANKING_SOURCE_MISMATCH")
-        return self
-
-
-class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
-    """The original notice owns the full window. Entry timing schedules its live suffix."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v10"]
-    requires_opening_notice: ClassVar[bool] = True
-    announcement_week: PrestartWeek
-    draw_week: RunWeekPosition | PrestartWeek
-    opening_notice: OpeningNoticeSource
-    entry_timing: EditionEntryTiming | PrestartEntryTiming
-
-    @model_validator(mode="after")
-    def check_opening(self):
-        timing = self.opening_notice.timing
-        expected = self.opening_notice.resolved_dates(self.first_play)
-        live = self.dates()
-        commitment = self.opening_notice.commitment
-        if commitment and commitment.slot != self.decision_slots_per_week:
-            raise ValueError("OPENING_COMMITMENT_POSITION")
-        if self.opening_notice.prior is not None:
-            if (self.entry_timing != timing
-                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_slots)):
-                raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
-        elif isinstance(self.entry_timing, PrestartEntryTiming):
-            raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
-        elif self.opening_notice.archived_main:
-            if (live["main_open"].ordinal != 0
-                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
-                raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
-            expected["main_open"] = live["main_open"]
-        if (self.opening_notice.event_id != self.edition_id
-                or self.announcement_week != timing.announcement or self.draw_week != timing.draw
-                or any(live[k] != v for k, v in expected.items() if k not in ("draw", "announcement"))
-                or self.forecast_policy
-                # v11 uses the ordinary signed transfer checks in check_entry_timing
-                # and EntryPortfolio. Keep the original v10 scope unchanged.
-                or (self.schema_version == OPENING_KIND and (self.availability_policy or self.reviewed_transfers))
-                or self.portfolio_order_policy):
-            raise ValueError("Opening notice requires its exact ordinary live Entry window")
-        return self
-
-    def bound_notice(self, owner):
-        return self.opening_notice.bind(
-            run_id=owner.run_id, branch_id=owner.branch_id, event_id=self.edition_id,
-            version=self.fingerprint, play=self.first_play,
-        )
-
-    def _opening_event(self):
-        return self.opening_notice
-
-    def source_event(self):
-        base = super().source_event()
-        return base.model_copy(update={"event_level_overrides": {
-            **base.event_level_overrides, "synthetic_opening_notice": self._opening_event().model_dump_json(),
-        }})
-
-
-class ReviewedMainWildCardPortfolioEdition(GeneralSchedulePortfolioEdition):
-    """General dated geometry with explicit Main WC/RWC evidence."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v6"]
-    reviewed_initial_main_wild_cards: ReviewedInitialMainWildCards
-
-    @property
-    def initial_main_wild_cards(self):
-        return self.reviewed_initial_main_wild_cards
-
-    @property
-    def wild_card_slots(self):
-        config = self.reviewed_initial_main_wild_cards
-        return len(config.nominees) if config is not None else 0
-
-    @model_validator(mode="after")
-    def check_reviewed_main_wild_cards(self):
-        if self.synthetic_initial_wild_cards is not None:
-            raise ValueError("General reviewed Main WC cannot mix legacy synthetic nominations")
-        if self.wild_card_slots >= self.shape.main_entrants - self.shape.qualifier_spots:
-            raise ValueError("General reviewed Main WC must leave at least one direct Main slot")
-        return self
-
-    def source_event(self):
-        base = super().source_event()
-        if not self.wild_card_slots:
-            return base
-        return base.model_copy(update={
-            "wild_cards": self.wild_card_slots,
-            "event_level_overrides": {
-                **base.event_level_overrides, REVIEWED_MAIN_WC_OVERRIDE: self.wild_card_slots,
-            },
-        })
-
-
-class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfolioEdition):
-    """General binary Q sections with explicit Q WC and optional Main WC."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v7"]
-    reviewed_initial_main_wild_cards: ReviewedInitialMainWildCards | ReviewedInitialWildCardFieldPositions | None = Field(
-        default=None, exclude_if=lambda value: value is None,
-    )
-    reviewed_initial_qualification_wild_cards: ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions
-
-    @property
-    def initial_qualification_wild_cards(self):
-        return self.reviewed_initial_qualification_wild_cards
-
-    @model_validator(mode="after")
-    def check_reviewed_qualification_wild_cards(self):
-        main = self.initial_main_wild_cards
-        if isinstance(main, ReviewedInitialWildCardFieldPositions) and main.explicitly_unavailable:
-            raise ValueError("Main WC ordinal review cannot imply a withdrawal")
-        if (len(self.initial_qualification_wild_cards.nominees) > self.shape.qualification_entrants
-                or self.shape.draw_input_schema != "tournament_draw_input_authority.v3"):
-            raise ValueError("Reviewed Qualification WC requires full binary Q sections and exact capacity")
-        if self.forecast_policy is not None:
-            raise ValueError("Reviewed Qualification WC and Entry forecasting require separate package proofs")
-        return self
-
-    def source_event(self):
-        base = super().source_event()
-        return base.model_copy(update={"event_level_overrides": {
-            **base.event_level_overrides,
-            REVIEWED_QUALIFICATION_WC_OVERRIDE: len(self.initial_qualification_wild_cards.nominees),
-        }})
-
-
-class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition):
-    """Reviewed explicit seed layers, with or without reserved Q slots."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v9"]
-    qualification_seed_rule: QualificationSeedRule
-    reviewed_initial_qualification_wild_cards: (
-        ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions | None
-    ) = Field(default=None, exclude_if=lambda value: value is None)
-
-    @model_validator(mode="after")
-    def check_reviewed_qualification_wild_cards(self):
-        q = self.initial_qualification_wild_cards
-        if q is not None:
-            super().check_reviewed_qualification_wild_cards()
-        elif isinstance(self.initial_main_wild_cards, ReviewedInitialWildCardFieldPositions):
-            raise ValueError("Main-only WC requires identity review")
-        if self.forecast_policy is not None:
-            raise ValueError("Template seeding requires a reviewed non-forecast field")
-        if self.qualification_seed_rule.main_binding is not None:
-            if self.geometry.main_seed_count is not None:
-                raise ValueError("MAIN_SEED_DUPLICATE_SOURCE")
-            self.qualification_seed_rule.main_count(
-                self.shape.standard_main_seeds, entrants=self.shape.main_entrants, wild_cards=self.wild_card_slots,
-            )
-        self.qualification_seed_rule.check_geometry(
-            event_id=self.edition_id, sections=self.shape.qualifier_spots,
-            players=self.shape.qualification_entrants, wild_cards=len(q.nominees) if q else 0,
-        )
-        return self
-
-    def source_event(self):
-        if self.initial_qualification_wild_cards is None:
-            base = ReviewedMainWildCardPortfolioEdition.source_event(self)
-        else:
-            base = super().source_event()
-        return base.model_copy(update={"event_level_overrides": {
-            **base.event_level_overrides, SEED_RULE_KEY: self.qualification_seed_rule.model_dump_json(),
-        }})
-
-
-class SeededPhasePortfolioEdition(PhasePortfolioEdition, TemplateSeedPortfolioEdition):
-    """Reuse the reviewed Q layer rule for independently dated, direct-entry fields."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v13"]
-
-    @model_validator(mode="after")
-    def require_direct_phase_field(self):
-        if self.initial_main_wild_cards is not None or self.initial_qualification_wild_cards is not None:
-            raise ValueError("PHASE_RANKING_DIRECT_ONLY")
-        return self
-
-
-class ReservedPhasePortfolioEdition(PhasePortfolioEdition, TemplateSeedPortfolioEdition):
-    """Allocate nominated places on the frozen admission field before ranking the seeds."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v14"]
-    reviewed_places: ClassVar[bool] = True
-
-    @model_validator(mode="after")
-    def require_reviewed_places(self):
-        if self.initial_main_wild_cards is None and self.initial_qualification_wild_cards is None:
-            raise ValueError("PHASE_RANKING_NOMINATIONS_REQUIRED")
-        if self.availability_policy != CONCRETE_AVAILABILITY:
-            raise ValueError("PHASE_RANKING_CONCRETE_AVAILABILITY_REQUIRED")
-        return self
-
-
-class SeededOpeningPortfolioEdition(OpeningPortfolioEdition, TemplateSeedPortfolioEdition):
-    """Use the existing seed and nomination authorities before sealing the notice."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v11"]
-
-    @model_validator(mode="after")
-    def check_opening_reservations(self):
-        if (self.wild_card_slots or self.initial_qualification_wild_cards) and (
-            self.availability_policy != CONCRETE_AVAILABILITY
-        ):
-            raise ValueError("Opening Wild Cards require the concrete availability policy")
-        return self
-
-    def _opening_event(self):
-        return SeededOpeningEvent.from_rule(self.opening_notice, self.qualification_seed_rule, self.wild_card_slots)
-
-
-FAX_V03_WORLD_TOUR_CATEGORIES = Literal[
-    "BRONZE",
-    "SILVER",
-    "GOLD",
-    "PLATINUM",
-    "EMERALD",
-    "DIAMOND",
-    "WORLD_CHAMPIONSHIP",
-]
-
-
-class ReviewedFaxV03PortfolioEdition(ReviewedQualificationWildCardPortfolioEdition):
-    """Reviewed FAX v0.3 ordinary Edition with canonical ID and World Tour category."""
-
-    schema_version: Literal["native_entry_portfolio_edition.v8"]
-    edition_id: str = Field(pattern=r"^FAX-V03-[A-Z0-9]{2,16}$")
-    category: FAX_V03_WORLD_TOUR_CATEGORIES
-    result_validity_weeks: None = Field(default=None, exclude_if=lambda v: v is None)
-
-    def source_event(self):
-        base = super().source_event()
-        return base.model_copy(update={"category": self.category})
 
 
 @dataclass(frozen=True, slots=True)
@@ -1551,7 +1103,6 @@ def _signed_commitment(rt, pilot, spec, fingerprint):
     return final
 
 
-
 def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, portfolio_fingerprint):
     if not _entry_notices(rt, pilot, state, (spec,), portfolio_fingerprint):
         raise ValueError("Portfolio Draw requires its actual Saved announcement")
@@ -2062,7 +1613,6 @@ def _verify_draw_nominations(spec, binding, receipt_row, command_id):
           or "initial_qualification_wild_card_authority" in receipt_row.result):
         raise G2IntegrityError("Portfolio Draw has no reviewed Qualification WC configuration")
     return wild_cards, q_wc
-
 
 
 def finals_admission_blocker(rt):

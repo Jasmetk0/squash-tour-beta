@@ -1900,57 +1900,14 @@ class TournamentDrawInputAuthorityBuilder:
             raise ValueError(
                 "Tournament Entry Field is not bound to the supplied ranking authority"
             )
-        if field.capacity.wild_card_slots:
-            if wild_card_authority is None:
-                raise ValueError(
-                    "Canonical draw input commitment requires resolved Wild Card authority"
-                )
-            if (
-                wild_card_authority.run_id,
-                wild_card_authority.branch_id,
-                wild_card_authority.event_id,
-                wild_card_authority.entry_field_fingerprint,
-                wild_card_authority.field_sequence,
-            ) != (
-                field.run_id,
-                field.branch_id,
-                field.event_id,
-                field.fingerprint,
-                field_sequence,
-            ):
-                raise ValueError("Wild Card authority is stale for committed Entry Field")
-            if len(wild_card_authority.active_wild_card_player_ids) != field.capacity.wild_card_slots:
-                raise ValueError("All reserved Wild Card slots must be resolved before Draw Input")
-        elif wild_card_authority is not None:
-            raise ValueError("Wild Card authority supplied for event without WC capacity")
-
-        wc_players = (
-            wild_card_authority.active_wild_card_player_ids
-            if wild_card_authority is not None
-            else ()
-        )
-        qualification_players = (
-            wild_card_authority.adjusted_qualification_player_ids
-            if wild_card_authority is not None
-            else field.qualification_player_ids
-        )
+        wc_players, qualification_players = _committed_players(field, field_sequence, wild_card_authority)
 
         q_wc = qualification_wild_card_authority
         if (schema_version == TEMPLATE_DRAW) != (qualification_seed_rule is not None):
             raise ValueError("Q_SEED_RULE_SCHEMA_MISMATCH")
-        if schema_version == "tournament_draw_input_authority.v13" or (
-            schema_version == TEMPLATE_DRAW and q_wc is not None
-        ):
-            if q_wc is None:
-                raise ValueError("Draw Input v13 requires Qualification WC authority")
-            q_wc.verify_sources(
-                field=field, main_wild_cards=wild_card_authority, field_sequence=field_sequence,
-            )
-            if len(q_wc.active_player_ids) != q_wc.slot_count:
-                raise ValueError("All reserved Qualification WC slots must be resolved before Draw Input")
-            qualification_players = q_wc.qualification_player_ids
-        elif q_wc is not None:
-            raise ValueError("Qualification WC requires Draw Input v13")
+        qualification_players = _qualification_players(
+            schema_version, field, field_sequence, wild_card_authority, q_wc, qualification_players,
+        )
 
         if schema_version in {
             "tournament_draw_input_authority.v2",
@@ -2074,3 +2031,44 @@ def _released_qualifiers_for_ll(previous, draw, vacated, has_released_wc):
         elif set(released) != set(missing):
             raise ValueError("LL predecessor released Q links differ from physical Draw")
     return (*released, vacated) if vacated is not None else released
+
+
+def _committed_players(field, field_sequence, wild_card_authority):
+    if not field.capacity.wild_card_slots:
+        if wild_card_authority is not None:
+            raise ValueError("Wild Card authority supplied for event without WC capacity")
+        return (), field.qualification_player_ids
+    if wild_card_authority is None:
+        raise ValueError(
+            "Canonical draw input commitment requires resolved Wild Card authority"
+        )
+    if (
+        wild_card_authority.run_id,
+        wild_card_authority.branch_id,
+        wild_card_authority.event_id,
+        wild_card_authority.entry_field_fingerprint,
+        wild_card_authority.field_sequence,
+    ) != (
+        field.run_id,
+        field.branch_id,
+        field.event_id,
+        field.fingerprint,
+        field_sequence,
+    ):
+        raise ValueError("Wild Card authority is stale for committed Entry Field")
+    if len(wild_card_authority.active_wild_card_player_ids) != field.capacity.wild_card_slots:
+        raise ValueError("All reserved Wild Card slots must be resolved before Draw Input")
+    return wild_card_authority.active_wild_card_player_ids, wild_card_authority.adjusted_qualification_player_ids
+
+
+def _qualification_players(schema_version, field, field_sequence, main, q_wc, players):
+    if q_wc is None:
+        if schema_version == "tournament_draw_input_authority.v13":
+            raise ValueError("Draw Input v13 requires Qualification WC authority")
+        return players
+    if schema_version not in {"tournament_draw_input_authority.v13", TEMPLATE_DRAW}:
+        raise ValueError("Qualification WC requires Draw Input v13")
+    q_wc.verify_sources(field=field, main_wild_cards=main, field_sequence=field_sequence)
+    if len(q_wc.active_player_ids) != q_wc.slot_count:
+        raise ValueError("All reserved Qualification WC slots must be resolved before Draw Input")
+    return q_wc.qualification_player_ids

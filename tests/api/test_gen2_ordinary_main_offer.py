@@ -5,8 +5,7 @@ from beta_engine.domain.tournaments.main_reservation_offer import MainReservatio
 from beta_engine.experiment_gen2.ordinary_template_package import (
     NativeTemplateUnsupported, compile_native_template_package, verify_native_template_package,
 )
-from tests.api.test_gen2_native_entry_portfolio import finish_due
-from tests.api.test_gen2_ordinary_main_release import _live, _released
+from tests.api.test_gen2_ordinary_main_release import _entry_cuts, _live, _released
 from tests.api.test_gen2_ordinary_template_package import EVENT, _play_template_career, _request
 
 pytestmark = pytest.mark.pr_critical
@@ -52,23 +51,24 @@ def test_compiler_rejects_malformed_or_ambiguous_offers(change):
         compile_native_template_package(_live(item.model_copy(update={"main_offer": invalid})))
 
 
+def _check_offer(cut, offer):
+    proof = cut["main_offer"]
+    assert proof["offer"] == offer.fingerprint
+    assert proof["assigned"] == [NOMINEE]
+    assert len(proof["projection"]) == 64
+    assert cut["selected_main"][-1] == NOMINEE
+    assert NOMINEE not in cut.get("selected_qualification", [])
+
+
 def test_named_main_seat_survives_both_cuts_draw_and_saved_lineages(tmp_path):
     item = _offered()
     cuts = {}
 
     def enter(tour):
         for week in range(1, 8):
-            for receipt in finish_due(tour, week):
-                for key in ("main_cutoff", "final_commitment_fields"):
-                    if EVENT in receipt.get(key, {}):
-                        cut = receipt[key][EVENT]
-                        proof = cut["main_offer"]
-                        assert proof["offer"] == item.main_offer.fingerprint
-                        assert proof["assigned"] == [NOMINEE]
-                        assert len(proof["projection"]) == 64
-                        assert cut["selected_main"][-1] == NOMINEE
-                        assert NOMINEE not in cut.get("selected_qualification", [])
-                        cuts[key] = cut
+            for key, cut in _entry_cuts(tour, week):
+                _check_offer(cut, item.main_offer)
+                cuts[key] = cut
             tour.step("transition", f"open-w{week+1}")
             tour.save()
         first, final = cuts["main_cutoff"], cuts["final_commitment_fields"]

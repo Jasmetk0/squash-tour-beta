@@ -62,14 +62,17 @@ class OrdinaryKnockoutTemplate(FrozenInput):
     def _validate_main_seeding(self) -> None:
         # A complete bracket can protect a smaller number of full seed tiers.
         count = self.main_seeds
-        if self.qualification_seed_policy != "template-count.v2" or not self.qualification_sections:
-            raise ValueError("MAIN_SEED_EXPLICIT_DRAW_REQUIRED")
+        self._require_main_seed_source()
         if self.main_byes or self.other_main_reserved or self.revision < 2:
             raise ValueError("MAIN_SEED_FULL_REVISION_REQUIRED")
         if count < 2 or count & (count - 1) or count >= self.main_entrants // 4:
             raise ValueError("MAIN_SEED_REDUCED_TIERS_REQUIRED")
         if count > self.direct_main_entrants + self.main_wild_cards:
             raise ValueError("MAIN_SEED_POOL_TOO_SMALL")
+
+    def _require_main_seed_source(self):
+        if self.qualification_seed_policy != "template-count.v2" or not self.qualification_sections:
+            raise ValueError("MAIN_SEED_EXPLICIT_DRAW_REQUIRED")
 
     def _validate_main_geometry(self, section_count: int) -> None:
         assigned = self.direct_main_entrants + self.main_wild_cards + self.other_main_reserved

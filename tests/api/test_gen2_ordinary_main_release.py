@@ -72,20 +72,28 @@ def test_only_exact_explicit_release_enters_live_compiler(change):
         compile_native_template_package(_live(item.model_copy(update={"main_release": other})))
 
 
+def _entry_cuts(tour, week):
+    for receipt in finish_due(tour, week):
+        for name in ("main_cutoff", "final_commitment_fields"):
+            if EVENT in receipt.get(name, {}):
+                yield name, receipt[name][EVENT]
+
+
+def _release_evidence(cut, release):
+    assert cut["main_release"] == release.fingerprint
+    assert len(cut["selected_main"]) == 4
+    assert len(cut["main_release_cut"]) == 64
+
+
 def test_native_release_reaches_both_cuts_draw_and_restart(tmp_path):
     item = _released()
     evidence = {}
 
     def enter(tour):
         for week in range(1, 8):
-            for receipt in finish_due(tour, week):
-                for key in ("main_cutoff", "final_commitment_fields"):
-                    if EVENT in receipt.get(key, {}):
-                        cut = receipt[key][EVENT]
-                        assert cut["main_release"] == item.main_release.fingerprint
-                        assert len(cut["selected_main"]) == 4
-                        assert len(cut["main_release_cut"]) == 64
-                        evidence[key] = cut
+            for key, cut in _entry_cuts(tour, week):
+                _release_evidence(cut, item.main_release)
+                evidence[key] = cut
             tour.step("transition", f"open-w{week+1}")
             tour.save()
         assert len(evidence) == 2

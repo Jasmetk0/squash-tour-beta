@@ -29,8 +29,18 @@ def _check_role_snapshots(runtime, item, result, draw_input):
     assert draw_input.ranking_snapshot_fingerprint != main
 
 
-def _publication(runtime, selection, raw, expected_policies=None):
+def _expected_policy(item, prior, expected_policies):
     from beta_engine.domain.rankings.official import OfficialRankingPolicy
+
+    if expected_policies is None:
+        return prior.policy if prior else OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    policy = OfficialRankingPolicy.model_validate_json(json.dumps(expected_policies[item.source.edition_id]))
+    if prior is not None and policy != prior.policy:
+        raise ValueError("Archived policy differs from independent expectation")
+    return policy
+
+
+def _publication(runtime, selection, raw, expected_policies=None):
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
     from beta_engine.experiment_gen2.ordinary_template_publication import verify_saved_template_publication
@@ -39,12 +49,7 @@ def _publication(runtime, selection, raw, expected_policies=None):
     # Synthetic expected component must be independent of Saved state.
     item = next(e for e in selection.editions if e.source.edition_id == binding.draw_input.event_id)
     prior = item.opening_notice.prior if item.opening_notice else None
-    if expected_policies is not None:
-        policy = OfficialRankingPolicy.model_validate_json(json.dumps(expected_policies[item.source.edition_id]))
-        if prior is not None and policy != prior.policy:
-            raise ValueError("Archived policy differs from independent expectation")
-    else:
-        policy = prior.policy if prior else OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    policy = _expected_policy(item, prior, expected_policies)
     digest = canonical_hash(policy.model_dump(mode="json"))
     result = verify_saved_template_publication(runtime, selection, binding, ranking_policy_sha256=digest)
     wrong = policy.model_copy(update={"best_n": 14 if policy.best_n != 14 else 15})

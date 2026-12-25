@@ -90,18 +90,22 @@ class NativeTemplateInput(FrozenInput):
     def notice_target(self):
         return canonical_hash(self.model_dump(mode="json", exclude={"opening_notice"}))
 
+    def _require_phase_nominations(self):
+        if self.opening_notice:
+            raise NativeTemplateUnsupported("PHASE_RANKING_DIRECT_ONLY")
+        if not self.phase_policy.requires_reviewed_places:
+            if self.nominations:
+                raise NativeTemplateUnsupported("PHASE_RANKING_DIRECT_ONLY")
+            return
+        if not self.nominations or not (self.nominations.main or self.nominations.qualification):
+            raise NativeTemplateUnsupported("PHASE_RANKING_NOMINATIONS_REQUIRED")
+        if self.components.format_template.qualification_seed_policy != "template-count.v2":
+            raise NativeTemplateUnsupported("PHASE_RANKING_SEED_RULE_REQUIRED")
+
     def resolve_live_dates(self, projection):
         source = self.opening_notice
         if self.phase_policy is not None:
-            if source:
-                raise NativeTemplateUnsupported("PHASE_RANKING_DIRECT_ONLY")
-            if self.phase_policy.requires_reviewed_places:
-                if not self.nominations or not (self.nominations.main or self.nominations.qualification):
-                    raise NativeTemplateUnsupported("PHASE_RANKING_NOMINATIONS_REQUIRED")
-                if self.components.format_template.qualification_seed_policy != "template-count.v2":
-                    raise NativeTemplateUnsupported("PHASE_RANKING_SEED_RULE_REQUIRED")
-            elif self.nominations:
-                raise NativeTemplateUnsupported("PHASE_RANKING_DIRECT_ONLY")
+            self._require_phase_nominations()
             return resolve_phase_dates(self.phase_policy, projection)
         if source is None:
             return projection.initial_timing, projection.ranking_publication_week
@@ -214,10 +218,10 @@ def _reviewed_nomination_blockers(fmt, review, opening):
     return covered
 
 
-def _check_nominations(
-    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *,
-    opening=False, phase=False, release=None,
-) -> None:
+def _check_nominations(projection: OrdinaryEditionTemplateProjection, item: NativeTemplateInput, release) -> None:
+    opening = item.opening_notice is not None
+    phase = item.phase_policy is not None
+    review = item.nominations
     covered = _reviewed_nomination_blockers(projection.format_projection.template, review, opening)
     if phase:
         covered.add("timing:SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY")
@@ -321,6 +325,30 @@ def _check_entry_ranking(template, publication, timeline):
         raise NativeTemplateUnsupported("ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED")
 
 
+def _check_publication(item, request, publication):
+    opening = item.opening_notice
+    if opening is None or opening.prior is None:
+        if request.entry_ranking is not None:
+            _check_entry_ranking(request.entry_ranking, publication, request.ranking_timeline)
+        return
+    opening.resolved_dates(item.source.schedule.qualification[0].week)
+    if request.entry_ranking is None:
+        raise NativeTemplateUnsupported("ENTRY_HISTORICAL_POLICY_REQUIRED")
+    request.entry_ranking.require_publication(publication, opening.prior.policy)
+
+
+def _phase_fields(policy, timing, request):
+    if policy is None:
+        return {}
+    if request.entry_ranking is not None:
+        play = timing.first_play.ordinal
+        dates = (timing.nominal_ordinals.qualification_ranking_publication,
+                 play - policy.main_seed_before_play_weeks, play - policy.qualification_seed_before_play_weeks)
+        for day in dates:
+            _check_entry_ranking(request.entry_ranking, _position(request.calendar, day), request.ranking_timeline)
+    return {"phase_policy": policy, "phase_timing": timing}
+
+
 def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) -> GeneralSchedulePortfolioEdition:
     clock = request.calendar
     plan = item.source.schedule
@@ -335,8 +363,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     opening = item.opening_notice
     initial, publication = item.resolve_live_dates(projection.timing_projection)
     scope = reservation_scope(item)
-    _check_nominations(projection, item.nominations, opening=opening is not None,
-                       phase=item.phase_policy is not None, release=scope)
+    _check_nominations(projection, item, scope)
     if scope is not None and request.availability_policy != CONCRETE_AVAILABILITY:
         raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_CUTOFF_POLICY")
     _require_supported(projection)
@@ -344,22 +371,8 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     points = projection.award_projection.canonical_point_distribution
     if not points or initial is None:
         raise ValueError("NATIVE_PROJECTION_INCOMPLETE")
-    if opening is not None and opening.prior is not None:
-        opening.resolved_dates(plan.qualification[0].week)
-        if request.entry_ranking is None:
-            raise NativeTemplateUnsupported("ENTRY_HISTORICAL_POLICY_REQUIRED")
-        request.entry_ranking.require_publication(publication, opening.prior.policy)
-    elif request.entry_ranking is not None:
-        _check_entry_ranking(request.entry_ranking, publication, request.ranking_timeline)
-    phase_fields = {}
-    if item.phase_policy is not None:
-        phase_fields = {"phase_policy": item.phase_policy, "phase_timing": timing}
-        if request.entry_ranking is not None:
-            dates = timing.nominal_ordinals
-            for day in (dates.qualification_ranking_publication,
-                        timing.first_play.ordinal - item.phase_policy.main_seed_before_play_weeks,
-                        timing.first_play.ordinal - item.phase_policy.qualification_seed_before_play_weeks):
-                _check_entry_ranking(request.entry_ranking, _position(clock, day), request.ranking_timeline)
+    _check_publication(item, request, publication)
+    phase_fields = _phase_fields(item.phase_policy, timing, request)
     return _native_spec(
         item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
@@ -392,18 +405,21 @@ def _entity(spec: GeneralSchedulePortfolioEdition | NativeFinalsReservation) -> 
     )
 
 
+def _selected_components(edition):
+    parts = edition.components
+    yield from (parts.format_template, parts.award_template, parts.timing_template)
+    if edition.phase_policy is not None:
+        yield edition.phase_policy
+    scope = reservation_scope(edition)
+    if scope is not None:
+        yield scope.policy
+
+
 def _check_component_revisions(editions: tuple[NativeTemplateInput, ...]) -> None:
     """One definition per component type, ID and revision across the whole selection."""
     pinned = {}
     for edition in editions:
-        parts = edition.components
-        components = (parts.format_template, parts.award_template, parts.timing_template)
-        if edition.phase_policy is not None:
-            components += (edition.phase_policy,)
-        scope = reservation_scope(edition)
-        if scope is not None:
-            components += (scope.policy,)
-        for component in components:
+        for component in _selected_components(edition):
             key = (component.schema_version, component.template_id, component.revision)
             fingerprint = component.fingerprint
             if pinned.setdefault(key, fingerprint) != fingerprint:

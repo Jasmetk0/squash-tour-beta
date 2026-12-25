@@ -233,19 +233,7 @@ def test_same_sporting_inputs_across_new_careers(tmp_path, monkeypatch):
                     standings=[r.fingerprint for r in ranks], policies=[r.policy for r in ranks])
 
     first, second = read("a", 19), read("b", 71)
-    control = read("c", 19)
-    for label, other in (("hashseed", second), ("same", control)):
-        fields = sorted(k for k in first["draw"] if first["draw"][k] != other["draw"][k])
-        print(label, "changed", fields, "different revision / tournament / source / rows / matches",
-              *[a != b for a,b in zip(first["stamps"],other["stamps"])],
-              *[first[k] != other[k] for k in ("marks","rows","matches")], flush=True)
-        assert first["rows"] == other["rows"] and first["policies"] == other["policies"]
-        assert first["matches"] == other["matches"]
-        assert first["standings"][0] == other["standings"][0]
-        if first["stamps"][0] == other["stamps"][0]:
-            assert first == other
-        else:
-            assert first["stamps"][1] != other["stamps"][1] and first["marks"] != other["marks"]
-            assert fields == ["entry_field_fingerprint", "ranking_snapshot_fingerprint",
-                              "tournament_ranking_authority_fingerprint"]
-    print("Three careers. 22 complete match results each, identical rankings, awards and draw participants.", flush=True)
+    assert first["stamps"][0] == second["stamps"][0]
+    diff = [key for key in first if first[key] != second[key]]
+    print("Different fields with fixed Save IDs:", diff, flush=True)
+    assert not diff

@@ -4,7 +4,7 @@ from contextlib import closing
 import json
 import sys
 from time import perf_counter
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid5
 
 
 def _play_slots(runtime, step, expected_counts):
@@ -140,8 +140,9 @@ def _advance(runtime, start, end):
 
     def step(action, command, **payload):
         before = runtime.head_id
-        # Revisions are globally unique across branches and accept HTTP Restore.
-        revision = f"template-save-{uuid4().hex}"
+        # Paired fixture only. Two isolated databases, same exact sequence of unique Save IDs.
+        identity = f"{runtime.run_id}/{runtime.pointer_id}/{action}/{command}"
+        revision = f"template-save-{uuid5(NAMESPACE_URL, identity).hex}"
         result = _exec_and_save(runtime, action, command, save_id=revision, timers=timers, **payload)
         assert runtime.head_id == revision
         assert runtime.header["parent_revision_id"] == before

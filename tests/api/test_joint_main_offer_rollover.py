@@ -1,5 +1,4 @@
 """Cross-stack W61 trial with prior-season Main, an unused offer and amended Best N."""
-from contextlib import closing
 import json
 
 import pytest
@@ -80,14 +79,10 @@ def test_previous_season_close_unused_offer_and_new_policy(tmp_path):
         matches = result["edition_evidence"][EVENT]["matches"]
         assert {m["match_id"] for m in matches} == set(played["matches"])
         print("W61 results",len(counted),"rallies",sum(m["rally_count"] for m in matches),flush=True)
-    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+    from tests.api.test_gen2_ordinary_template_package import _audit_saved_evidence
 
-    with (
-        closing(L5Store(career.database, run_id=career.run)) as store,
-        closing(L5Runtime.open(store, career.run, career.source, pointer=career.source)) as runtime,
-    ):
-        assert runtime.head_id == result["saved_head_revision_id"]
-        snapshot = runtime.ranking_at(60)
-        assert snapshot == CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(original))
-        assert snapshot.fingerprint == frozen
+    _audit_saved_evidence(career, career.source, {
+        "selection": request.model_dump_json(), "revision": result["saved_head_revision_id"],
+        "bindings": [], "matches": {}, "past_publication": (60, original),
+    })
     _replay_from_root(career, played)

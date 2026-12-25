@@ -120,7 +120,7 @@ def _changed_qualification_ranks(binding, main, qualification):
     return len(changed)
 
 
-def _check_alternative_draw(runtime, selection, binding, proposed, digest):
+def _check_alternative_draw(runtime, selection, binding, proposed, digest, witness):
     from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
     from beta_engine.experiment_gen2.phase_draw_review import review_saved_phase_draw
 
@@ -132,6 +132,7 @@ def _check_alternative_draw(runtime, selection, binding, proposed, digest):
     before = runtime.head_id, runtime.head_root, binding.model_dump_json()
     proof = review_saved_phase_draw(
         runtime, selection, binding, proposed=proposed, policy=policy, ranking_policy_sha256=digest,
+        qualification_witness=witness,
     )
     original = binding.draw_input
     assert proof.original_field == original.entry_field_fingerprint
@@ -195,7 +196,7 @@ def _qualification_ranking_review(runtime, selection, expected):
     assert proof.ranked_position_changes_in_saved_qualification == _changed_qualification_ranks(
         binding, main, qualification,
     )
-    _check_alternative_draw(runtime, selection, binding, proposed, digest)
+    _check_alternative_draw(runtime, selection, binding, proposed, digest, witness)
     if expected.get("check_rejections"):
         for changes, error in (
             ({"revision": 1}, "SAVED_ENTRY_NEW_TIMING_REVISION_REQUIRED"),
@@ -313,6 +314,12 @@ def inspect(path, run, owner, pointer, request):
                 raise ValueError("Expected policies must cover exactly the audited Draws")
         for recorded in request["bindings"]:
             _publication(runtime, selection, recorded, policies)
+        if "past_publication" in request:
+            from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
+
+            ordinal, original = request["past_publication"]
+            snapshot = runtime.ranking_at(ordinal)
+            assert snapshot == CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(original))
         if "phase_draw" in request:
             from tests.api.test_gen2_phase_publications import check_saved_phase
             check_saved_phase(runtime, selection, request["phase_draw"])

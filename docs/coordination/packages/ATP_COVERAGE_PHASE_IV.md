@@ -94,3 +94,16 @@ node "$p" coverage-atp "$d/atp" "$d/slams" "$d/q16" "$d/extension" --crosswalk "
 With a review packet, put its path immediately before `--crosswalk`. The CLI checks the normalized input digest and exact 127 IDs, years and categories, then exposes the nine original gate labels in source order I/T/H/E/D/R/B/P/Z. A qualified gate needs review. A reported profile, profile equivalence or covered gate never sets `inputs_verified`. No source dates, entrant lists or source text are copied into the repository. The coverage output stays private.
 
 The source identifies two rows with an explicitly missing gate and eleven with a conflict flag. Four earlier-calendar-year Q observations are review candidates. The Run boundary is unknown until dates map to the chosen Run calendar. Four Finals observations have no onsite Q. These flags confer no season exception and do not imply approval of any Finals eligibility rule. Other seasons retain their existing evidence level.
+
+## Admission research by year
+
+The optional admission input adds the #2258 routing inventory. Use either research option independently or combine them, following any review packet.
+
+```sh
+git show 53814bb3d563da2810004f0cb7cf44eaca27f28e:docs/coordination/packages/atp_admission_evidence_routing.json > "$d/admission"
+node "$p" coverage-atp "$d/atp" "$d/slams" "$d/q16" "$d/extension" --crosswalk "$d/modern" --admission "$d/admission" > "$d/coverage.json"
+```
+
+The planner pins normalized UTF-8 input, checks 41 existing reference IDs and groups ten topics once each for all 27 years. Look up `history[].admission_research` by year. The source IDs point into the pinned file. The 18 boundary records are open research questions with no assumed effective dates. Even an observed Grand Slam case in the annual index cannot establish a general admission rule.
+
+An edition's `admission_research.season_ref` points to a year of research only. Grand Slams, Finals and Next Gen Finals keep separate scopes and a null pointer. The planner preserves unknowns, conflicting sources and gaps. No entry policy, field slot, runtime evidence, rights clearance or approval follows from a research reference. The information stays in the private diagnostic.

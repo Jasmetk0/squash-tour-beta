@@ -726,6 +726,80 @@ function attachCrosswalk(report, text, sha256) {
     with_seed_proposal:current.filter(row=>row.qualification).length};
 }
 
+const ADMISSION_SOURCE = {
+  commit:"53814bb3d563da2810004f0cb7cf44eaca27f28e",
+  path:"docs/coordination/packages/atp_admission_evidence_routing.json",
+  sha256:"86a5f9c0c47760c441c1ea8f50af74ebf5baca00c54458a39c98fe020b12b4db",
+};
+
+function topicRoutes(topics, groups) {
+  const statuses = new Map();
+  for (const {status,topics:members} of groups) {
+    for (const topic of members) {
+      requirePin(topics.includes(topic) && !statuses.has(topic));
+      statuses.set(topic,status);
+    }
+  }
+  requirePin(statuses.size===topics.length);
+  return Object.fromEntries(topics.map(topic=>[topic,statuses.get(topic)]));
+}
+
+function entryResearchScope(row) {
+  if (row.category==="grand_slam") return "separate_grand_slam";
+  if (["atp_finals","next_gen_finals"].includes(row.category)) return "separate_finals";
+  return "season_research_only";
+}
+
+function admissionIndex(input) {
+  const {sources,topics,years,boundaries} = input;
+  requirePin(input.schema==="research_admission_routing_review.v1" && input.state==="draft" &&
+    input.rights==="blocked_ip02" && years.length===27 && sources.length===41 && boundaries.length===18);
+  const known = new Set(sources.map(x=>x.id));
+  const index = new Map();
+  for (const year of years) {
+    requirePin(year.year===2000+index.size && year.state==="draft" && year.publication==="blocked_ip02" &&
+      year.sources.every(key=>known.has(key)));
+    index.set(year.year,{coverage:year.sourceCoverage,sources:year.sources,
+      topics:topicRoutes(topics,year.routing),boundaries:[]});
+  }
+  for (const item of boundaries) {
+    requirePin(item.state==="draft" && item.evidence.every(key=>known.has(key)) &&
+      item.years.every(y=>index.has(y)) && item.topics.every(t=>topics.includes(t)));
+    for (const year of item.years) index.get(year).boundaries.push(item.id);
+  }
+  return index;
+}
+
+function attachAdmission(report,text,sha256) {
+  requirePin(sha256(text)===ADMISSION_SOURCE.sha256 && !report.admission_review);
+  const input = parseReviewJson(text);
+  const index = admissionIndex(input);
+  const scopes = new Map();
+  requirePin(report.history.length===27 && report.history.every((r,i)=>r.year===2000+i));
+  for (const row of report.editions) {
+    requirePin(index.has(row.year));
+    const scope = entryResearchScope(row);
+    scopes.set(scope,(scopes.get(scope)??0)+1);
+    row.admission_research = {scope,season_ref:scope==="season_research_only" ? row.year : null};
+  }
+  for (const row of report.history) row.admission_research=index.get(row.year);
+  report.admission_review = {...ADMISSION_SOURCE,status:"draft",publication:input.rights,
+    topic_count:input.topics.length,scopes:Object.fromEntries(scopes),
+    boundaries:input.boundaries.map(({id,years,topics,classification,clock,evidence})=>
+      ({id,years,topics,classification,clock,evidence,effective_from:null,status:"open"}))};
+}
+
+function coverageInputs(args) {
+  const paths = [...args], options = new Map();
+  while (paths.length>=6 && paths.at(-2).startsWith("--")) {
+    const [option,path]=paths.splice(-2);
+    requirePin(["--crosswalk","--admission"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
+    options.set(option,path);
+  }
+  requirePin([4,5].includes(paths.length) && paths.every(p=>!p.startsWith("--")));
+  return {paths,options};
+}
+
 function coverageReport(audit, atp, packets, fingerprint, review) {
   requirePin(audit.roster_sha256===PINS.roster &&
     PINS.inputs.every((v,i)=>v===audit.source_text_sha256[i]));
@@ -854,6 +928,17 @@ function runSelfTests(sha256) {
   });
   reject("incomplete research labels",()=>parseCrosswalkRow(sourceLine.replace(" * ?"," ?")),"Coverage evidence");
   reject("masked missing input",()=>parseCrosswalkRow(sourceLine.replace("OPEN E","N*")),"Coverage evidence");
+  const paths=["a","s","q","x"], ll={status:"observed_only",topics:["ll"]};
+  check("old coverage invocation",()=>coverageInputs([...paths,"review"]).paths.length===5);
+  check("both research files",()=>coverageInputs([...paths,"--admission","r","--crosswalk","m"]).options.size===2);
+  reject("duplicate routing file",()=>coverageInputs([...paths,"--admission","r","--admission","s"]),"Coverage evidence");
+  reject("missing metadata path",()=>coverageInputs([...paths,"--admission"]),"Coverage evidence");
+  reject("routing digest mismatch",()=>attachAdmission({},"{}",sha256),"Coverage evidence");
+  reject("unclassified topic omitted",()=>topicRoutes(["se","ll"],[ll]),"Coverage evidence");
+  reject("topic counted twice",()=>topicRoutes(["ll"],[ll,ll]),"Coverage evidence");
+  check("observation stays observation",()=>topicRoutes(["ll"],[ll]).ll==="observed_only");
+  check("no annual policy assigned to slams or finals",()=>["grand_slam","atp_finals","next_gen_finals"]
+    .every(category=>entryResearchScope({category}).startsWith("separate_")));
   reject("unreviewed crosswalk text",()=>attachCrosswalk({editions:[]},sourceLine,sha256),"Coverage evidence");
   const h=x=>sha256("synthetic:"+x);
   function fixture() {
@@ -980,20 +1065,21 @@ try {
     const plan=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
     result=compareReviewReferences(plan,parseReviewJson(read(args[1])));
     if(result.missing.length||result.stale_or_unknown.length)process.exitCode=1;
-  } else if(mode==="coverage-atp" && ([4,5].includes(args.length) ||
-      ([6,7].includes(args.length) && args.at(-2)==="--crosswalk"))) {
-    const crosswalk = args.length>5 ? args.splice(-2)[1] : null;
-    const [a,s,q,x,review] = args.map(path=>read(path).replaceAll("\r\n","\n"));
+  } else if(mode==="coverage-atp") {
+    const {paths,options} = coverageInputs(args);
+    const [a,s,q,x,review] = paths.map(path=>read(path).replaceAll("\r\n","\n"));
     requirePin(sha256(q)==="4e6a44133bd523985acb575ad319d60ceb452dfbb74f6a8119eb9544f796c0b7" &&
       sha256(x)==="02a4b0e2fb207c8b176e7fb8315ac65cf49060bba347d37ffcf83a7b1952bd34");
     result=coverageReport(auditAtpRoster(a,s,sha256,true), parseReviewJson(a),
       [parseReviewJson(q),parseReviewJson(x)],value=>fingerprint(value,sha256),
       review===undefined ? null : buildReviewPlan(parseReviewJson(review),sha256));
-    if (crosswalk!==null) attachCrosswalk(result,read(crosswalk).replaceAll("\r\n","\n"),sha256);
+    for (const [option,attach] of [["--crosswalk",attachCrosswalk],["--admission",attachAdmission]]) {
+      if (options.has(option)) attach(result,read(options.get(option)).replaceAll("\r\n","\n"),sha256);
+    }
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN]");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

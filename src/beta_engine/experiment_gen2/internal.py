@@ -28,6 +28,9 @@ def configure_internal_runtime():
     requested = os.environ.get("SQUASH_GEN2_CPP_CANONICAL")
     if requested in {"on", "verify"}:
         os.environ["G2_CPP_CANONICAL"] = requested
+    from beta_engine.experiment_gen2.portable.runtime_env import sync_loaded_runtime_flags
+
+    sync_loaded_runtime_flags()
 
 
 def _read_only(path):
@@ -199,6 +202,7 @@ def main():
     imp_arch.add_argument("archive", type=Path)
     imp_arch.add_argument("target", type=Path, nargs="?")
     imp_arch.add_argument("--confirm-digest", metavar="ARCHIVE_DIGEST", default=None)
+    imp_arch.add_argument("--import-mode", choices=("new", "independent_copy"), default="new")
 
     copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")
     copy.add_argument("source", type=Path)
@@ -579,92 +583,9 @@ def main():
 
     if args.action in ("export-archive", "validate-archive", "import-archive"):
         configure_internal_runtime()
-        from beta_engine.experiment_gen2.portable_archive import (
-            export_compact_snapshot,
-            export_custom_archive,
-            export_full_archive,
-            import_standalone_archive,
-            preview_compact_snapshot,
-            preview_custom_export,
-            preview_full_export,
-            validate_archive_file,
-        )
+        from beta_engine.experiment_gen2.portable.cli import dispatch_archive_cli
 
-        if args.action == "export-archive":
-            mode = args.mode
-            branches = args.branches or []
-            if mode == "full_run":
-                preview = preview_full_export(
-                    args.database,
-                    display_name=args.display_name,
-                    profile_key=args.profile_key,
-                )
-            elif mode == "custom_branches":
-                preview = preview_custom_export(
-                    args.database,
-                    selected_branch_ids=branches,
-                    display_name=args.display_name,
-                    profile_key=args.profile_key,
-                )
-            else:
-                if len(branches) > 1:
-                    parser.error("compact_snapshot accepts at most one --branch")
-                preview = preview_compact_snapshot(
-                    args.database,
-                    branch_id=branches[0] if branches else None,
-                    display_name=args.display_name,
-                    profile_key=args.profile_key,
-                )
-            if args.confirm_digest is None:
-                print(json.dumps({**preview, "preview_only": True}, indent=2))
-                return
-            if args.output is None:
-                parser.error("export-archive --confirm-digest requires an OUTPUT path")
-            if mode == "full_run":
-                receipt, _ = export_full_archive(
-                    args.database,
-                    args.output,
-                    expected_branch_heads=preview["expected_branch_heads"],
-                    expected_archive_digest=args.confirm_digest,
-                    display_name=args.display_name,
-                    profile_key=args.profile_key,
-                )
-            elif mode == "custom_branches":
-                receipt, _ = export_custom_archive(
-                    args.database,
-                    args.output,
-                    selected_branch_ids=branches,
-                    expected_branch_heads=preview["expected_branch_heads"],
-                    expected_archive_digest=args.confirm_digest,
-                    display_name=args.display_name,
-                    profile_key=args.profile_key,
-                )
-            else:
-                receipt, _ = export_compact_snapshot(
-                    args.database,
-                    args.output,
-                    branch_id=branches[0] if branches else None,
-                    expected_branch_heads=preview["expected_branch_heads"],
-                    expected_archive_digest=args.confirm_digest,
-                    display_name=args.display_name,
-                    profile_key=args.profile_key,
-                )
-            print(json.dumps({**receipt, "preview_only": False}, indent=2))
-            return
-        if args.action == "validate-archive":
-            print(json.dumps(validate_archive_file(args.archive), indent=2))
-            return
-        if args.confirm_digest is None:
-            print(json.dumps({**validate_archive_file(args.archive), "preview_only": True}, indent=2))
-            return
-        if args.target is None:
-            parser.error("import-archive --confirm-digest requires a TARGET SQLite path")
-        receipt = import_standalone_archive(
-            args.archive,
-            args.target,
-            expected_archive_digest=args.confirm_digest,
-        )
-        print(json.dumps({**receipt, "preview_only": False}, indent=2))
+        dispatch_archive_cli(args, parser)
         return
 
     database = args.database.resolve(strict=True)

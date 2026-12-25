@@ -16,6 +16,17 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.api import gen2_managed_fork as managed_fork
 from beta_engine.api.gen2_admin import create_gen2_admin_app
+from beta_engine.api.gen2_managed_archives import (
+    ARCHIVE_UPLOAD_ROUTES as _ARCHIVE_UPLOAD_ROUTES,
+)
+from beta_engine.api.gen2_managed_archives import (
+    ARCHIVE_UPLOAD_TYPES as _ARCHIVE_UPLOAD_TYPES,
+)
+from beta_engine.api.gen2_managed_archives import (
+    forward_child_app,
+    project_local_run_envelope,
+    register_portable_archive_routes,
+)
 from beta_engine.api.gen2_managed_entry_history import (
     parse_entry_history_options,
     viewer_entry_history,
@@ -59,20 +70,15 @@ from beta_engine.experiment_gen2.managed_registry import (
     ManagedRegistryError,
 )
 from beta_engine.experiment_gen2.native_module import native_status
-from beta_engine.experiment_gen2.portable_archive import (
-    ARCHIVE_FILENAME,
-    ARCHIVE_MEDIA_TYPE,
-    COMPACT_SNAPSHOT_FILENAME,
-    CUSTOM_ARCHIVE_FILENAME,
+from beta_engine.experiment_gen2.portable import (
     ManagedPortableArchiveService,
-    PortableArchiveError,
+    PortableArchiveJobManager,
 )
 from beta_engine.experiment_gen2.reviewed_fax_managed import PROFILE as _REVIEWED_FAX
 
 ID = r"[A-Za-z0-9_-]{1,128}"
 BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
 BASE = "/admin/gen2"
-ARCHIVE_BASE = BASE + "/archives"
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
 READ_TOUR = re.compile(rf"/calendar-tour(?:/opening-status|/closed-history|/edition-drafts|/post-draw-withdrawal-review|/entry-lists(?:/{ID})?|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
@@ -88,10 +94,6 @@ _REVIEWED_FAX_ROUTES = re.compile(
     rf"/calendar-tour(?:/(?:opening-status|preview|execute|save|saved-revisions"
     rf"(?:/{ID}(?:/(?:restore-preflight|restore))?)?))?"
 )
-_ARCHIVE_UPLOAD_ROUTES = frozenset({ARCHIVE_BASE + "/import/preview", ARCHIVE_BASE + "/import/confirm"})
-_ARCHIVE_UPLOAD_TYPES = frozenset({ARCHIVE_MEDIA_TYPE, "application/octet-stream"})
-_MAX_ARCHIVE_UPLOAD_BYTES = 512 * 1024 * 1024
-_EXPORT_MODES = frozenset({"full_run", "custom_branches", "compact_snapshot"})
 
 
 _REVIEWED_FAX_DRAFT_PENDING = "Save the current reviewed FAX draft before switching careers"
@@ -110,19 +112,6 @@ class CreatePreview(BaseModel):
 class CreateConfirmation(CreatePreview):
     preview_fingerprint: str = Field(strict=True, pattern=r"^[a-f0-9]{64}$")
     command_id: str = Field(strict=True, pattern=rf"^{ID}$")
-
-
-class ArchiveExportPreviewRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    run_id: str = Field(strict=True, pattern=rf"^{ID}$")
-    mode: str = Field(default="full_run", strict=True)
-    selected_branch_ids: list[str] | None = None
-    branch_id: str | None = Field(default=None, strict=True, pattern=rf"^{ID}$")
-
-
-class ArchiveExportRequest(ArchiveExportPreviewRequest):
-    expected_branch_heads: dict[str, list[str]]
-    expected_archive_digest: str = Field(strict=True, pattern=r"^[a-f0-9]{64}$")
 
 
 def allowed(request: Request, host: str, origin: str):
@@ -203,6 +192,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     def exposed_runs():
         return tuple(run for run in registry.list_runs() if exposed(run))
 
+    archive_service = ManagedPortableArchiveService(registry, root)
+    job_manager = PortableArchiveJobManager(root)
+
     @asynccontextmanager
     async def lifespan(app):
         registry.recover()
@@ -218,15 +210,18 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         app.state.lock = Lock()
         app.state.active = None
         app.state.lifespan = AsyncExitStack()
-        async with app.state.lifespan:
-            if reviewed_fax is not None and any(
-                run.package_key == _REVIEWED_FAX for run in exposed_runs()
-            ):
-                opened = registry.open(reviewed_fax.review.run_id, reviewed_fax.review.branch_id, exposed=exposed)
-                # Full pilot replay may exceed the normal request deadline.
-                # Complete it before health goes ready, without changing that deadline.
-                await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
-            yield
+        try:
+            async with app.state.lifespan:
+                if reviewed_fax is not None and any(
+                    run.package_key == _REVIEWED_FAX for run in exposed_runs()
+                ):
+                    opened = registry.open(reviewed_fax.review.run_id, reviewed_fax.review.branch_id, exposed=exposed)
+                    # Full pilot replay may exceed the normal request deadline.
+                    # Complete it before health goes ready, without changing that deadline.
+                    await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
+                yield
+        finally:
+            job_manager.close()
 
     app = FastAPI(title="Squash Engine · Managed Gen II Admin", lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
@@ -254,19 +249,10 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     "full_run": True,
                     "custom_branches": True,
                     "compact_snapshot": True,
+                    "independent_copy": True,
+                    "streaming": True,
+                    "jobs": True,
                 }}
-
-    archive_service = ManagedPortableArchiveService(registry, root)
-
-    def _archive_error(exc: Exception):
-        if isinstance(exc, PortableArchiveError):
-            status = 404 if exc.code == "run_not_found" else (413 if exc.code == "archive_too_large" else 409)
-            raise HTTPException(status, {"code": exc.code, "message": str(exc)}) from exc
-        if isinstance(exc, ManagedNotFoundError):
-            raise HTTPException(404, {"code": "run_not_found", "message": str(exc)}) from exc
-        if isinstance(exc, ManagedConflictError):
-            raise HTTPException(409, {"code": "managed_conflict", "message": str(exc)}) from exc
-        raise HTTPException(409, {"code": "archive_failed", "message": str(exc)}) from exc
 
     def _has_live_draft(run_id: str) -> bool:
         active = app.state.active
@@ -279,106 +265,20 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             return bool(getattr(child.state.manual, "pending", False))
         return False
 
-    async def _read_archive_body(request: Request) -> bytes:
-        data = bytearray()
-        async for chunk in request.stream():
-            if len(data) + len(chunk) > _MAX_ARCHIVE_UPLOAD_BYTES:
-                raise HTTPException(
-                    413,
-                    {"code": "archive_too_large", "message": "Archive exceeds supported upload budget"},
-                )
-            data.extend(chunk)
-        return bytes(data)
+    async def _close_active_runtime() -> None:
+        if app.state.active is not None:
+            app.state.active = None
+            await app.state.lifespan.aclose()
 
-    @app.post(ARCHIVE_BASE + "/export/preview")
-    async def archive_export_preview(body: ArchiveExportPreviewRequest):
-        if body.mode not in _EXPORT_MODES:
-            raise HTTPException(422, {"code": "unsupported_export_mode", "message": f"Unsupported mode: {body.mode}"})
-        async with app.state.lock:
-            try:
-                _open_primary(body.run_id)
-                return archive_service.export_preview(
-                    body.run_id,
-                    mode=body.mode,  # type: ignore[arg-type]
-                    selected_branch_ids=body.selected_branch_ids,
-                    branch_id=body.branch_id,
-                    has_live_unsaved_draft=_has_live_draft(body.run_id),
-                )
-            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-                _archive_error(exc)
-
-    @app.post(ARCHIVE_BASE + "/export")
-    async def archive_export(body: ArchiveExportRequest):
-        if body.mode not in _EXPORT_MODES:
-            raise HTTPException(422, {"code": "unsupported_export_mode", "message": f"Unsupported mode: {body.mode}"})
-        async with app.state.lock:
-            try:
-                _open_primary(body.run_id)
-                _, raw = archive_service.export_bytes(
-                    body.run_id,
-                    expected_branch_heads=body.expected_branch_heads,
-                    expected_archive_digest=body.expected_archive_digest,
-                    mode=body.mode,  # type: ignore[arg-type]
-                    selected_branch_ids=body.selected_branch_ids,
-                    branch_id=body.branch_id,
-                    has_live_unsaved_draft=_has_live_draft(body.run_id),
-                )
-                filename = (
-                    CUSTOM_ARCHIVE_FILENAME
-                    if body.mode == "custom_branches"
-                    else (COMPACT_SNAPSHOT_FILENAME if body.mode == "compact_snapshot" else ARCHIVE_FILENAME)
-                )
-                return Response(
-                    raw,
-                    media_type=ARCHIVE_MEDIA_TYPE,
-                    headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-                )
-            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-                _archive_error(exc)
-
-    @app.post(ARCHIVE_BASE + "/import/preview")
-    async def archive_import_preview(
-        request: Request,
-        mode: str = "new",
-        target_display_name: str | None = None,
-    ):
-        if mode not in ("new", "replace_existing", "independent_copy"):
-            raise HTTPException(422, {"code": "invalid_import_mode", "message": f"Invalid import mode: {mode}"})
-        raw = await _read_archive_body(request)
-        async with app.state.lock:
-            try:
-                return archive_service.import_preview(raw, mode=mode, target_display_name=target_display_name)
-            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-                _archive_error(exc)
-
-    @app.post(ARCHIVE_BASE + "/import/confirm", status_code=201)
-    async def archive_import_confirm(
-        request: Request,
-        command_id: str,
-        expected_preview_fingerprint: str,
-        explicit_confirmation: bool = False,
-        mode: str = "new",
-        target_display_name: str | None = None,
-    ):
-        if mode not in ("new", "replace_existing", "independent_copy"):
-            raise HTTPException(422, {"code": "invalid_import_mode", "message": f"Invalid import mode: {mode}"})
-        raw = await _read_archive_body(request)
-        async with app.state.lock:
-            try:
-                # Close any active runtime handle before replacing an existing Run on disk.
-                if mode == "replace_existing" and app.state.active is not None:
-                    app.state.active = None
-                    await app.state.lifespan.aclose()
-                return archive_service.import_confirm(
-                    raw,
-                    command_id=command_id,
-                    expected_preview_fingerprint=expected_preview_fingerprint,
-                    explicit_confirmation=explicit_confirmation,
-                    mode=mode,
-                    target_display_name=target_display_name,
-                )
-            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-                _archive_error(exc)
+    register_portable_archive_routes(
+        app,
+        root=root,
+        archive_service=archive_service,
+        job_manager=job_manager,
+        open_primary=lambda rid: _open_primary(rid),
+        has_live_draft=_has_live_draft,
+        close_active_runtime=_close_active_runtime,
+    )
 
     @app.get(BASE + "/profiles/{profile_id}")
     async def exact_profile(profile_id: str):
@@ -512,7 +412,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     career = getattr(active[1].state, "gen2", None)
                     if career is not None and saved_reader.vouch(career, active[2]):
                         opened = replace(opened, career=career)
-                return presenter(opened, **options)
+                return project_local_run_envelope(
+                    presenter(opened, **options), local_run_id=run_id, sporting_run_id=opened.sporting_run_id
+                )
             except ViewerContinuationExpired as exc:
                 raise HTTPException(410, "Viewer ranking history continuation expired. Start again from the Saved revision.") from exc
             except (ManagedNotFoundError, ViewerUnavailable) as exc:
@@ -569,12 +471,13 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         if active is None or active[0] != key:
             app.state.active = None
             await app.state.lifespan.aclose()
+            ledger_run_id = opened.sporting_run_id
             if opened.run.package_key == _REVIEWED_FAX:
                 child = create_gen2_admin_app(
-                    opened.path, run_id, branch_id, fax_w3_review=reviewed_fax.review,
+                    opened.path, ledger_run_id, branch_id, fax_w3_review=reviewed_fax.review,
                 )
             else:
-                child = create_gen2_admin_app(opened.path, run_id, branch_id)
+                child = create_gen2_admin_app(opened.path, ledger_run_id, branch_id)
             await app.state.lifespan.enter_async_context(child.router.lifespan_context(child))
             runtime = child.state.gen2 if tour else child.state.manual
             if runtime.store.file_identity != opened.file_identity:
@@ -633,15 +536,19 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                             raise G2ConflictError("Reopen the managed Tour after an external write")
                         runtime.store.read_header(runtime.run_id, runtime.head_id, runtime.head_root)
                         week = runtime.state.week
-                        value = {
-                            "schema_version": "gen2_managed_tour_opening.v1",
-                            "run_id": runtime.run_id,
-                            "branch_id": runtime.pointer_id,
-                            "saved_head_revision_id": runtime.head_id,
-                            "season_index": week.season_index,
-                            "week": week.week,
-                            "pending_draft_entries": len(runtime.pending),
-                        }
+                        value = project_local_run_envelope(
+                            {
+                                "schema_version": "gen2_managed_tour_opening.v1",
+                                "run_id": runtime.run_id,
+                                "branch_id": runtime.pointer_id,
+                                "saved_head_revision_id": runtime.head_id,
+                                "season_index": week.season_index,
+                                "week": week.week,
+                                "pending_draft_entries": len(runtime.pending),
+                            },
+                            local_run_id=run_id,
+                            sporting_run_id=opened.sporting_run_id,
+                        )
                         if _inspection_version(runtime) != version:
                             raise G2ConflictError("Managed Tour changed during opening read")
                         # Intentionally no authority token, controls, or closed-history projection.
@@ -659,7 +566,11 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                                 scope, receive, send)
                         project = {"sport-history": saved_sport_history, "ranking": saved_ranking,
                                    "match-details": saved_match_details}[kind]
-                        value = project(child.state.gen2, historical[1], **options)
+                        value = project_local_run_envelope(
+                            project(child.state.gen2, historical[1], **options),
+                            local_run_id=run_id,
+                            sporting_run_id=opened.sporting_run_id,
+                        )
                         return await JSONResponse(value, headers={SNAPSHOT: position})(scope, receive, send)
                     if method == "POST":
                         saved_reader.drop(child.state.gen2)  # its memory belongs to the command now
@@ -681,6 +592,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                                 if value is None:
                                     raise G2ConflictError("Refresh the current Saved/Draft position")
                                 status = 201
+                            value = project_local_run_envelope(
+                                value, local_run_id=run_id, sporting_run_id=opened.sporting_run_id
+                            )
                             return await JSONResponse(value, status_code=status, headers={SNAPSHOT: position})(
                                 scope, receive, send)
                         except (ValueError, KeyError, TypeError):
@@ -720,16 +634,19 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 return await JSONResponse({"detail": "The verified career could not be opened"}, status_code=409)(
                     scope, receive, send)
 
-            child_path = f"/admin/runs/{run_id}/branches/{branch_id}{suffix}"
+            child_path = f"/admin/runs/{opened.sporting_run_id}/branches/{branch_id}{suffix}"
             child_scope = {**scope, "path": child_path, "raw_path": child_path.encode("ascii"), "root_path": "",
                            "path_params": {}, "app": child}
-
-            async def scoped_send(event):
-                if event["type"] == "http.response.start" and tour and 200 <= event["status"] < 300:
-                    event["headers"] = [*event.get("headers", ()), (SNAPSHOT.lower().encode(), tour_position(child).encode())]
-                await send(event)
-
-            await child(child_scope, receive, scoped_send)
+            snap_hdr_fn = (lambda: (SNAPSHOT.lower().encode(), tour_position(child).encode())) if tour else None
+            await forward_child_app(
+                child,
+                child_scope,
+                receive,
+                send,
+                local_run_id=run_id,
+                sporting_run_id=opened.sporting_run_id,
+                snapshot_header_fn=snap_hdr_fn,
+            )
 
     app.mount(BRANCH_PREFIX, career, name="managed-gen2-branch")
 

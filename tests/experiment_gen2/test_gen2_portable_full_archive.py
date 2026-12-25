@@ -17,7 +17,6 @@ import pytest
 
 from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.l5_storage_health import inspect_l5_storage
-from beta_engine.experiment_gen2.l5audit import replay_audit
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.managed_registry import (
     ManagedIdentity,
@@ -36,6 +35,7 @@ from beta_engine.experiment_gen2.portable_archive import (
 from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario, RankedMain
 from tests.support.gen2_native_qmain import published_professionals
+from tests.support.gen2_portable_support import run_replay_audit
 
 pytestmark = pytest.mark.pr_critical
 
@@ -236,7 +236,7 @@ def test_full_archive_roundtrip_multi_branch_matches_and_continuation_parity(tmp
         audit = imported.audit(branch=branch)
         assert audit["anchor"] == "not-used"
         with closing(L5Store(target_db, run_id=career.run)) as store:
-            rep = replay_audit(store, career.run, branch, from_anchor=False)
+            rep = run_replay_audit(store, career.run, branch, from_anchor=False)
             assert rep["head"] == audit["head"]
 
     # Cold reopen in new OS processes: verify views & histories match original.
@@ -542,19 +542,19 @@ def test_managed_import_conflicts_same_run_id_safety_backup_idempotency_and_roll
     diff = same_preview["same_run_diff"]
     assert diff["overall_relation"] == "archive_ahead"
     assert diff["available_resolutions"]["replace_existing"]["supported"] is True
-    assert diff["available_resolutions"]["independent_copy"]["supported"] is False
+    assert diff["available_resolutions"]["independent_copy"]["supported"] is True
 
-    # Independent copy is honestly rejected (no forged run_id).
-    with pytest.raises(PortableArchiveError) as exc_copy:
+    # Confirming independent_copy with a stale preview from mode='new' is rejected; reviewed independent_copy succeeds!
+    with pytest.raises(PortableArchiveError) as exc_stale_copy:
         dst_svc.import_confirm(
             raw2,
-            command_id="imp-copy-refused",
+            command_id="imp-copy-stale",
             expected_preview_fingerprint=same_preview["preview_fingerprint"],
             explicit_confirmation=True,
             mode="independent_copy",
             target_display_name="Alpha Tour Copy",
         )
-    assert exc_copy.value.code == "independent_copy_remapping_unsupported"
+    assert exc_stale_copy.value.code == "stale_import_preview"
 
     # Replace existing: review -> verify safety backup & atomic swap -> verify cold reopen & backup integrity!
     dst_before_open = dst_reg.open(run1.run_id, run1.branch_id)

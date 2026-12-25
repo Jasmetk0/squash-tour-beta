@@ -2,133 +2,40 @@
 
 from __future__ import annotations
 
-import json
 import shutil
-from urllib.error import HTTPError
-from urllib.parse import urlencode
-from urllib.request import Request
 
 import pytest
 
 from beta_engine.experiment_gen2 import managed_profiles as profiles
-from beta_engine.experiment_gen2.portable_archive import (
-    ARCHIVE_MEDIA_TYPE,
+from beta_engine.experiment_gen2.portable import (
     COMPACT_SNAPSHOT_FORMAT,
     CUSTOM_ARCHIVE_FORMAT,
 )
 from tests.support.gen2_managed import call, create, route, serve_managed
+from tests.support.gen2_portable_support import (
+    download_url_http,
+    managed_fork_http,
+    step_and_save_http,
+    upload_archive_http,
+)
 
 pytestmark = pytest.mark.pr_critical
 
 
 def _upload_archive(client, path: str, raw: bytes, expected_status: int, *, query: dict[str, object] | None = None):
-    qs = ("?" + urlencode({k: v for k, v in (query or {}).items() if v is not None})) if query else ""
-    headers = {
-        "Origin": str(client.base_url).rstrip("/"),
-        "X-Squash-Gen2-Intent": "managed-v1",
-        "Content-Type": ARCHIVE_MEDIA_TYPE,
-        "Accept": "application/json",
-    }
-    req = Request(client.base_url + path + qs, method="POST", headers=headers, data=raw)
-    try:
-        resp = client.opener.open(req, timeout=120)
-        with resp:
-            status = resp.status
-            body = resp.read().decode("utf-8")
-    except HTTPError as exc:
-        with exc:
-            status = exc.code
-            body = exc.read().decode("utf-8")
-    assert status == expected_status, (path, status, body[:900])
-    return json.loads(body)
+    return upload_archive_http(client, path, raw, expected_status, query=query)[1]
 
 
 def _download_archive(client, payload: dict[str, object]) -> bytes:
-    headers = {
-        "Origin": str(client.base_url).rstrip("/"),
-        "X-Squash-Gen2-Intent": "managed-v1",
-        "Content-Type": "application/json",
-    }
-    req = Request(
-        client.base_url + "/admin/gen2/archives/export",
-        method="POST",
-        headers=headers,
-        data=json.dumps(payload).encode("utf-8"),
-    )
-    with client.opener.open(req, timeout=120) as resp:
-        assert resp.status == 200
-        assert resp.headers["Content-Type"] == ARCHIVE_MEDIA_TYPE
-        return resp.read()
+    return download_url_http(client, "/admin/gen2/archives/export", method="POST", payload=payload)
 
 
 def _step_and_save(client, branch_url: str, action: str, name: str):
-    inspected = call(client, "GET", branch_url, 200)
-    snap = inspected.headers["X-Gen2-Managed-Snapshot"]
-    view = inspected.json()
-    cmd = {
-        "action": action,
-        "command_id": name,
-        "edition_id": None,
-        "expected_saved_head": view["saved_head_revision_id"],
-        "expected_checkpoint_fingerprint": view["checkpoint_fingerprint"],
-        "expected_tour_fingerprint": view["tour_fingerprint"],
-        "seed": 231,
-        "operator_label": "Admin",
-        "audit_reason": "Managed custom/compact archive HTTP test",
-        "data": {},
-    }
-    preview = call(client, "POST", branch_url + "/preview", 200, data=cmd, snapshot=snap)
-    call(
-        client,
-        "POST",
-        branch_url + "/execute",
-        201,
-        data={
-            "command": cmd,
-            "expected_preview_fingerprint": preview.json()["preview_fingerprint"],
-            "explicit_confirmation": True,
-        },
-        snapshot=preview.headers["X-Gen2-Managed-Snapshot"],
-    )
-    after_exec = call(client, "GET", branch_url, 200)
-    v = after_exec.json()
-    return call(
-        client,
-        "POST",
-        branch_url + "/save",
-        201,
-        data={
-            "expected_draft_version": v["draft_version"],
-            "expected_calendar_tour_fingerprint": v["tour_fingerprint"],
-        },
-        snapshot=after_exec.headers["X-Gen2-Managed-Snapshot"],
-    ).json()
+    return step_and_save_http(client, branch_url, action, name)
 
 
 def _managed_fork(client, branch_url: str, *, command_id: str, display_name: str, target_rev: str) -> str:
-    inspected = call(client, "GET", branch_url, 200)
-    fork_cmd = {"command_id": command_id, "display_name": display_name, "target_revision_id": target_rev}
-    prev = call(
-        client,
-        "POST",
-        branch_url + "/fork/preview",
-        200,
-        data=fork_cmd,
-        snapshot=inspected.headers["X-Gen2-Managed-Snapshot"],
-    )
-    res = call(
-        client,
-        "POST",
-        branch_url + "/fork/execute",
-        201,
-        data={
-            "command": fork_cmd,
-            "expected_preview_fingerprint": prev.json()["preview_fingerprint"],
-            "explicit_confirmation": True,
-        },
-        snapshot=prev.headers["X-Gen2-Managed-Snapshot"],
-    ).json()
-    return res["branch_id"]
+    return managed_fork_http(client, branch_url, command_id=command_id, display_name=display_name, target_rev=target_rev)["branch_id"]
 
 
 def test_managed_admin_http_custom_and_compact_export_import_and_post_compact_fork(tmp_path):
@@ -143,6 +50,9 @@ def test_managed_admin_http_custom_and_compact_export_import_and_post_compact_fo
             "full_run": True,
             "custom_branches": True,
             "compact_snapshot": True,
+            "independent_copy": True,
+            "streaming": True,
+            "jobs": True,
         }
 
         run = create(client, "Managed Multi Branch", profiles.TOUR, "cmd-create-cc")

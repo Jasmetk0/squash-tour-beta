@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import {
-  cancelManagedRunReservation, confirmManagedRun, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
+  cancelManagedRunReservation, confirmManagedRun, importedProfileFor, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
   managedCapabilityKey, managedPage, managedPendingKey, managedRunsKey, previewManagedRun,
   isFaxReference, isManagedPlanKey, managedPlanProfile, managedExistingPortfolioProfile, managedPortfolioProfileId,
   type CreateConfirm, type ManagedProfile, type ManagedRun,
@@ -16,6 +16,8 @@ import {
   ManagedCalendarPlan, calendarPlanKey, clearCalendarPlan, hasCalendarPlan, plannerId, readCalendarPlan, storeCalendarPlan,
 } from './ManagedCalendarPlan'
 import { ManagedManualCareer } from './ManagedManualCareer'
+import { ManagedPortableExport } from './ManagedPortableExport'
+import { ManagedPortableImport } from './ManagedPortableImport'
 import { ManagedTourCareer } from './ManagedTourCareer'
 import { managedViewerEntryPage } from './managedViewerRoute'
 import { useManagedOperation } from './managedOperation'
@@ -230,6 +232,13 @@ export function ManagedGen2CatalogPage(): JSX.Element {
         setCreated(run)
         void client.invalidateQueries({queryKey: managedRunsKey})
       }} />
+      {capability.data.portable_archives && (
+        <ManagedPortableImport
+          capability={capability.data.portable_archives}
+          cs={cs}
+          onImported={() => { void client.invalidateQueries({queryKey: managedRunsKey}) }}
+        />
+      )}
       <SectionCard title={cs ? 'Nativní kariéry' : 'Native careers'}>
         <button type="button" disabled={runs.isFetching} onClick={() => { void runs.refetch() }}>
           {cs ? 'Obnovit seznam kariér' : 'Refresh career list'}
@@ -293,7 +302,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
   const existingPortfolio = useQuery({queryKey:[...managedCapabilityKey,'admitted-portfolio'],
     enabled:enabled && !listed && exactKey === managedPortfolioProfileId,
     queryFn:({signal}) => managedExistingPortfolioProfile(signal),retry:false})
-  const profile = listed ?? exact.data ?? (exactKey === managedPortfolioProfileId ? existingPortfolio.data : undefined)
+  const profile = listed ?? exact.data ?? (exactKey === managedPortfolioProfileId ? existingPortfolio.data : importedProfileFor(exactKey))
   const tour = profile?.kind === 'tour' && career?.branch_id
   const manualBranchHistory = profile?.kind === 'manual' && capability.data?.manual_history === true
   const hasDirectory = Boolean(tour || manualBranchHistory)
@@ -335,6 +344,17 @@ export function ManagedGen2CareerPage(): JSX.Element {
           : <Link to={managedBranchPage(career.run_id,item.branch_id)}>{cs ? 'Otevřít' : 'Open'} {item.display_name}</Link>}
       </li>)}</ul>}
     </SectionCard>}
+    {mayOpen && career?.branch_id && nativeBranchId && capability.data?.portable_archives && profile && (
+      <ManagedPortableExport
+        runId={career.run_id}
+        currentBranchId={nativeBranchId}
+        primaryBranchId={career.branch_id}
+        branches={directory.isSuccess ? directory.data.branches : []}
+        isManual={profile.kind === 'manual'}
+        capability={capability.data.portable_archives}
+        cs={cs}
+      />
+    )}
     {mayOpen && career?.branch_id && nativeBranchId && profile?.kind === 'manual'
       && <ManagedManualCareer key={JSON.stringify([career.run_id,nativeBranchId])}
         run={career.run_id} branch={nativeBranchId} primaryBranch={career.branch_id} historyEnabled={manualBranchHistory}

@@ -397,19 +397,25 @@ def inspect_identity(path: Path, name: str, key: str | None):
             if meta.get("format") != FORMAT_L5 or len(choices) != 1:
                 raise ValueError("Not a single managed native opening")
             revision_id, branch_id, root, text, header = choices[0]
-            run_id = meta["run_id"]
+            from beta_engine.experiment_gen2.portable.identity import (
+                read_store_identity,
+            )
+
+            local_run_id, sporting_run_id, copy_prov = read_store_identity(meta)
+            if copy_prov is not None and not imported:
+                raise ValueError("Independent copy requires an imported catalogue profile")
             if header.get("kind") == COMPACT_SNAPSHOT_BASE:
                 origin = header["change_summary"]["compact_snapshot_origin"][field]
                 identity_ok = (
-                    (header["run_id"], header["branch_id"], header["revision_id"]) == (run_id, branch_id, revision_id)
+                    (header["run_id"], header["branch_id"], header["revision_id"]) == (sporting_run_id, branch_id, revision_id)
                     and header.get("sporting_branch_id") == origin["branch_id"]
-                    and origin["run_id"] == run_id
+                    and origin["run_id"] == sporting_run_id
                 )
             else:
                 origin = header["change_summary"][field]
                 identity_ok = (
-                    (header["run_id"], header["branch_id"], header["revision_id"]) == (run_id, branch_id, revision_id)
-                    and (origin["run_id"], origin["branch_id"], origin["revision_id"]) == (run_id, branch_id, revision_id)
+                    (header["run_id"], header["branch_id"], header["revision_id"]) == (sporting_run_id, branch_id, revision_id)
+                    and (origin["run_id"], origin["branch_id"], origin["revision_id"]) == (sporting_run_id, branch_id, revision_id)
                 )
             if (
                 header.get("payload_schema_version") != schema
@@ -439,4 +445,9 @@ def inspect_identity(path: Path, name: str, key: str | None):
                 raise ValueError("Opening branch is unavailable")
     except (sqlite3.DatabaseError, KeyError, TypeError) as exc:
         raise ValueError("Unverified managed native opening") from exc
-    return ManagedIdentity(run_id, branch_id, digest_text(u_text(origin)))
+    return ManagedIdentity(
+        local_run_id,
+        branch_id,
+        digest_text(u_text(origin)),
+        sporting_run_id=sporting_run_id,
+    )

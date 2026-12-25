@@ -206,7 +206,7 @@ def _active_viewer_lineage(lineage):
 @contextmanager
 def _viewer_probe(opened, store, head, target):
     """The visible revision ``target`` of the lineage under ``head``, for one page."""
-    run, branch = opened.run.run_id, opened.run.branch_id
+    run, branch = opened.sporting_run_id, opened.run.branch_id
     career = getattr(opened, "career", None)
 
     def designated(probe):
@@ -239,7 +239,7 @@ def _saved_view(opened, revision_id, project, *, with_lineage=False):
     ever appears, refuse rather than guessing that the opening Branch still
     owns public reads. Historical revisions cannot establish Viewer authority.
     """
-    run, branch = opened.run.run_id, opened.run.branch_id
+    run, branch = opened.sporting_run_id, opened.run.branch_id
     with closing(L5Store.inspection_reader(opened.path, run, opened.file_identity)) as store:
         store.db.execute("BEGIN")
         try:

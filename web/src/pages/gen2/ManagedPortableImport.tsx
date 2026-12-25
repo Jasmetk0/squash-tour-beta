@@ -1,0 +1,366 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import { newCommandId } from '../../admin/branchSimulation'
+import { managedBranchPage, type PortableArchivesCapability } from '../../api/gen2Managed'
+import {
+  cancelArchiveJob,
+  confirmManagedArchiveImport,
+  formatArchiveBytes,
+  pollArchiveJob,
+  previewManagedArchiveImport,
+  startManagedImportConfirmJob,
+  type ArchiveImportPreview,
+  type ArchiveImportReceipt,
+  type ArchiveJobSnapshot,
+  type ImportMode,
+} from '../../api/gen2ManagedArchives'
+import { SectionCard } from '../../components/RunScopedUi'
+
+async function waitForImportJob(
+  initial: ArchiveJobSnapshot,
+  signal: AbortSignal,
+  onUpdate: (job: ArchiveJobSnapshot) => void,
+): Promise<ArchiveJobSnapshot> {
+  let current = initial
+  onUpdate(current)
+  while (current.status === 'queued' || current.status === 'running') {
+    if (signal.aborted) throw new Error('Operation cancelled')
+    await new Promise(resolve => window.setTimeout(resolve, 150))
+    current = await pollArchiveJob(current.job_id, signal)
+    onUpdate(current)
+  }
+  return current
+}
+
+type Props = {
+  capability: PortableArchivesCapability
+  cs: boolean
+  onImported: (receipt: ArchiveImportReceipt) => void
+}
+
+export function ManagedPortableImport({ capability, cs, onImported }: Props): JSX.Element {
+  const [file, setFile] = useState<File | null>(null)
+  const [mode, setMode] = useState<ImportMode>('new')
+  const [targetName, setTargetName] = useState('')
+  const [preview, setPreview] = useState<ArchiveImportPreview>()
+  const [replaceConfirmed, setReplaceConfirmed] = useState(false)
+  const [receipt, setReceipt] = useState<ArchiveImportReceipt>()
+  const [job, setJob] = useState<ArchiveJobSnapshot>()
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState<string>()
+  const [error, setError] = useState<string>()
+  const abortRef = useRef<AbortController | null>(null)
+  const activeJobIdRef = useRef<string | null>(null)
+
+  useEffect(() => () => {
+    abortRef.current?.abort()
+    if (activeJobIdRef.current) void cancelArchiveJob(activeJobIdRef.current).catch(() => {})
+  }, [])
+
+  function handleFileChange(next: File | null) {
+    setFile(next)
+    setMode('new')
+    setTargetName('')
+    setPreview(undefined)
+    setReplaceConfirmed(false)
+    setReceipt(undefined)
+    setNotice(undefined)
+    setError(undefined)
+  }
+
+  async function handleCancel() {
+    abortRef.current?.abort()
+    abortRef.current = null
+    if (activeJobIdRef.current) {
+      const id = activeJobIdRef.current
+      activeJobIdRef.current = null
+      try {
+        setJob(await cancelArchiveJob(id))
+      } catch {
+        /* best-effort cancel */
+      }
+    }
+    setBusy(false)
+    setNotice(cs ? 'Importní operace byla bezpečně zrušena.' : 'Import operation was safely cancelled.')
+  }
+
+  async function runValidate(nextMode: ImportMode = mode, nextName: string = targetName) {
+    if (!file || busy) return
+    const controller = new AbortController()
+    abortRef.current = controller
+    setBusy(true)
+    setError(undefined)
+    setNotice(undefined)
+    setReplaceConfirmed(false)
+    try {
+      const result = await previewManagedArchiveImport(
+        file,
+        { mode: nextMode, targetDisplayName: nextName.trim() || undefined },
+        controller.signal,
+      )
+      if (!controller.signal.aborted) {
+        setMode(nextMode)
+        setPreview(result)
+        setTargetName(result.suggested_display_name ?? result.target_display_name)
+      }
+    } catch (reason) {
+      if (!controller.signal.aborted) {
+        setPreview(undefined)
+        setError(reason instanceof Error ? reason.message : String(reason))
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null
+        setBusy(false)
+      }
+    }
+  }
+
+  async function handleConfirm() {
+    if (!file || !preview || !preview.can_import || busy) return
+    if (mode === 'replace_existing' && !replaceConfirmed) return
+    const controller = new AbortController()
+    abortRef.current = controller
+    setBusy(true)
+    setError(undefined)
+    setNotice(undefined)
+    const options = {
+      commandId: newCommandId(),
+      expectedPreviewFingerprint: preview.preview_fingerprint,
+      mode,
+      targetDisplayName: preview.target_display_name,
+    }
+    try {
+      let confirmed: ArchiveImportReceipt
+      if (capability.jobs) {
+        const started = await startManagedImportConfirmJob(file, options, controller.signal)
+        activeJobIdRef.current = started.job_id
+        const finalJob = await waitForImportJob(started, controller.signal, setJob)
+        activeJobIdRef.current = null
+        if (finalJob.status === 'cancelled') {
+          setNotice(cs ? 'Import byl bezpečně zrušen.' : 'Import was safely cancelled.')
+          return
+        }
+        if (finalJob.status !== 'completed' || !finalJob.result) {
+          throw new Error(finalJob.error?.message || 'Import job failed')
+        }
+        confirmed = finalJob.result as unknown as ArchiveImportReceipt
+      } else {
+        confirmed = await confirmManagedArchiveImport(file, options, controller.signal)
+      }
+      setReceipt(confirmed)
+      setPreview(undefined)
+      onImported(confirmed)
+    } catch (reason) {
+      if (!controller.signal.aborted) {
+        setError(reason instanceof Error ? reason.message : String(reason))
+      }
+    } finally {
+      activeJobIdRef.current = null
+      if (abortRef.current === controller) {
+        abortRef.current = null
+        setBusy(false)
+      }
+    }
+  }
+
+  const sameRun = preview?.same_run_diff
+  const canConfirm = Boolean(
+    preview?.can_import && !busy && (mode !== 'replace_existing' || replaceConfirmed),
+  )
+
+  return (
+    <SectionCard title={cs ? 'Import přenositelné kariéry' : 'Import portable career'}>
+      <div>
+        <label htmlFor="portable-import-file">{cs ? 'Soubor archivu (.sqg2)' : 'Archive file (.sqg2)'}</label>{' '}
+        <input
+          id="portable-import-file"
+          type="file"
+          accept=".sqg2,.zip,application/octet-stream"
+          disabled={busy}
+          onChange={event => handleFileChange(event.target.files?.[0] ?? null)}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="portable-import-name">{cs ? 'Cílový název kariéry' : 'Target career name'}</label>{' '}
+        <input
+          id="portable-import-name"
+          type="text"
+          maxLength={256}
+          value={targetName}
+          disabled={busy || !file}
+          placeholder={cs ? 'Výchozí název z archivu' : 'Default name from archive'}
+          onChange={event => {
+            setTargetName(event.target.value)
+            setPreview(undefined)
+          }}
+        />
+      </div>
+
+      <div>
+        <button type="button" disabled={!file || busy} onClick={() => { void runValidate(mode, targetName) }}>
+          {cs ? 'Validovat archiv' : 'Validate archive'}
+        </button>{' '}
+        {busy && (
+          <button type="button" onClick={() => { void handleCancel() }}>
+            {cs ? 'Zrušit operaci' : 'Cancel operation'}
+          </button>
+        )}
+      </div>
+
+      {busy && (
+        <div role="status" aria-live="polite">
+          <p>
+            {cs ? 'Probíhá import' : 'Import in progress'}: {job ? `${job.stage} (${job.progress.percent} %)` : '…'}
+          </p>
+          {job && <progress value={job.progress.percent} max={100} />}
+        </div>
+      )}
+
+      {preview && (
+        <div aria-label={cs ? 'Výsledek validace archivu' : 'Archive validation preview'}>
+          <p>
+            <strong>{preview.display_name}</strong> · {preview.format} · {formatArchiveBytes(preview.archive_size_bytes)} ·{' '}
+            {preview.branches.length} {cs ? 'větví' : 'branches'} · {preview.revision_count}{' '}
+            {cs ? 'revizí' : 'revisions'} · {preview.blob_count} blobs
+          </p>
+          {preview.compact_source && (
+            <p role="note">
+              {cs
+                ? 'Kompaktní snapshot: obsahuje aktuální uložený stav bez předchozích revizí.'
+                : 'Compact snapshot: contains current Saved state without prior revisions.'}
+            </p>
+          )}
+
+          {preview.conflicts.length > 0 && (
+            <ul role="alert" aria-label={cs ? 'Konflikty importu' : 'Import conflicts'}>
+              {preview.conflicts.map(conflict => (
+                <li key={conflict.code}>
+                  <strong>{conflict.code}:</strong> {conflict.message}
+                  {conflict.suggested_display_name && (
+                    <>
+                      {' '}
+                      ({cs ? 'návrh' : 'suggested'}: <code>{conflict.suggested_display_name}</code>)
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {sameRun && (
+            <div aria-label={cs ? 'Porovnání stejné identity Runu' : 'Same run_id diff'}>
+              <p>
+                {cs ? 'Konflikt stejné identity Runu' : 'Same run_id detected'}: <code>{sameRun.run_id}</code> (
+                {cs ? 'vztah' : 'relation'}: <strong>{sameRun.overall_relation}</strong>)
+              </p>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{cs ? 'Větev' : 'Branch'}</th>
+                    <th scope="col">{cs ? 'Vztah' : 'Relation'}</th>
+                    <th scope="col">{cs ? 'Lokální revize' : 'Local revs'}</th>
+                    <th scope="col">{cs ? 'Archiv revize' : 'Archive revs'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sameRun.branches.map(row => (
+                    <tr key={row.branch_id}>
+                      <td>{row.branch_id}</td>
+                      <td>{row.relation}</td>
+                      <td>{row.local?.revision_count ?? '—'}</td>
+                      <td>{row.archive?.revision_count ?? '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div>
+                {capability.independent_copy && sameRun.available_resolutions.independent_copy.supported && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      const copyName =
+                        preview.suggested_display_name || `${preview.display_name} (Copy 1)`
+                      void runValidate('independent_copy', copyName)
+                    }}
+                  >
+                    {cs ? 'Připravit jako nezávislou kopii' : 'Prepare as independent copy'}
+                  </button>
+                )}{' '}
+                <button
+                  type="button"
+                  disabled={busy || sameRun.available_resolutions.replace_existing.blocked_by_unsaved_draft}
+                  onClick={() => { void runValidate('replace_existing', sameRun.local_display_name) }}
+                >
+                  {cs ? 'Připravit obnovu existující kariéry' : 'Prepare explicit replace of existing career'}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {mode === 'independent_copy' && (
+            <p role="note">
+              {cs
+                ? 'Nezávislá kopie dostane novou lokální identitu Runu a zachová původní sportovní historii i RNG seed bez přepisování historických hashů.'
+                : 'Independent copy receives a new local Run ID while preserving original sporting history and RNG seeds without rewriting historical hashes.'}
+            </p>
+          )}
+
+          {mode === 'replace_existing' && preview.can_import && (
+            <label style={{ display: 'block' }}>
+              <input
+                type="checkbox"
+                checked={replaceConfirmed}
+                disabled={busy}
+                onChange={event => setReplaceConfirmed(event.target.checked)}
+              />{' '}
+              {cs
+                ? 'Potvrzuji zálohování současného stavu a výslovné nahrazení existující kariéry.'
+                : 'I confirm creating a verified safety backup and explicitly replacing the existing career.'}
+            </label>
+          )}
+
+          {preview.can_import && (
+            <button type="button" disabled={!canConfirm} onClick={() => { void handleConfirm() }}>
+              {mode === 'independent_copy'
+                ? cs ? 'Potvrdit nezávislou kopii' : 'Confirm independent copy'
+                : mode === 'replace_existing'
+                  ? cs ? 'Zálohovat a obnovit kariéru' : 'Backup and replace career'
+                  : cs ? 'Potvrdit import kariéry' : 'Confirm career import'}
+            </button>
+          )}
+        </div>
+      )}
+
+      {receipt && (
+        <div role="status" aria-label={cs ? 'Import dokončen' : 'Import complete'}>
+          <p>
+            {cs ? 'Kariéra byla úspěšně importována' : 'Career imported successfully'}:{' '}
+            <strong>{receipt.display_name}</strong> ({receipt.mode}) ·{' '}
+            <Link to={managedBranchPage(receipt.run_id, receipt.branch_id)}>
+              {cs ? 'Otevřít importovanou kariéru' : 'Open imported career'}
+            </Link>
+          </p>
+          {receipt.safety_backup && (
+            <p>
+              {cs ? 'Bezpečnostní záloha' : 'Safety backup'}: <code>{receipt.safety_backup.backup_id}</code>
+            </p>
+          )}
+          {receipt.independent_copy_provenance && (
+            <p>
+              {cs ? 'Nové lokální ID' : 'New local ID'}: <code>{receipt.independent_copy_provenance.local_run_id}</code> ·{' '}
+              {cs ? 'Původní sportovní ID' : 'Original sporting ID'}:{' '}
+              <code>{receipt.independent_copy_provenance.sporting_run_id}</code>
+            </p>
+          )}
+        </div>
+      )}
+
+      {notice && <p role="status">{notice}</p>}
+      {error && <p role="alert">{error}</p>}
+    </SectionCard>
+  )
+}

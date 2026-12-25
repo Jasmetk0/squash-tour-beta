@@ -15,7 +15,7 @@ import pytest
 
 from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.l5_storage_health import inspect_l5_storage
-from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
+from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, L5Store
 from beta_engine.experiment_gen2.managed_registry import (
     ManagedIdentity,
@@ -39,6 +39,7 @@ from beta_engine.experiment_gen2.portable_archive import (
 from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario, RankedMain
 from tests.support.gen2_native_qmain import published_professionals
+from tests.support.gen2_portable_support import run_replay_audit
 
 pytestmark = pytest.mark.pr_critical
 
@@ -244,7 +245,7 @@ def test_custom_export_transitive_dependencies_excludes_sibling_and_future_paren
 
     with closing(L5Store(target_db, run_id=career.run)) as store:
         for bid in (ids["primary"], ids["fork_a"], ids["fork_b"]):
-            rep = replay_audit(store, career.run, bid, from_anchor=False)
+            rep = run_replay_audit(store, career.run, bid, from_anchor=False)
             assert rep["head"] == by_branch[bid]["head_revision_id"]
 
     # Continue simulation on fork_b and verify exact parity vs uninterrupted reference!
@@ -409,7 +410,7 @@ def test_compact_snapshot_of_primary_and_fork_drops_history_and_continues_with_e
 
     # Replay audit from compact base forward after post-import Save passes cleanly!
     with closing(L5Store(forkb_db, run_id=career.run)) as store:
-        rep = replay_audit(store, career.run, ids["fork_b"], from_anchor=False)
+        rep = run_replay_audit(store, career.run, ids["fork_b"], from_anchor=False)
         assert rep["head"] == imp_saved["saved_head_revision_id"]
         assert rep["revisions"] == 1
 

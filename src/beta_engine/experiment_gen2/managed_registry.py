@@ -62,6 +62,7 @@ class ManagedIdentity:
     run_id: str
     branch_id: str
     review_fingerprint: str | None = None
+    sporting_run_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -91,6 +92,11 @@ class ManagedOpen:
     file_identity: tuple[int, int]
     # The open runtime of this very file, when it may answer Viewer pages (see saved_reader.vouch).
     career: object = field(default=None, compare=False, repr=False)
+    sporting_run_id_override: str | None = None
+
+    @property
+    def sporting_run_id(self) -> str:
+        return self.sporting_run_id_override or self.run.run_id
 
 
 def _key(value: str) -> str:
@@ -430,8 +436,8 @@ class ManagedRegistry:
         home = self._home(row)
         _directory(home)
         path = home / "career.sqlite"
-        _, identity = self._verified(path, row)
-        return ManagedOpen(run, path, identity)
+        verified, identity = self._verified(path, row)
+        return ManagedOpen(run, path, identity, sporting_run_id_override=verified.sporting_run_id)
 
     def _reserve(
         self,
@@ -630,6 +636,55 @@ class ManagedRegistry:
                 (command_id,),
             )
 
+    def _prepare_staged_import(
+        self,
+        *,
+        name: str,
+        package_key: str | None,
+        staged_path: Path,
+        expected_run_id: str | None = None,
+    ) -> tuple[str, Path, ManagedIdentity]:
+        clean_name = normalize_run_display_name(name)
+        if package_key is not None:
+            _key(package_key)
+        staged = Path(staged_path).absolute()
+        if _file(staged, require_main=True) is None or any(
+            _stat(staged.with_name(staged.name + suffix)) is not None for suffix in _SUFFIXES[1:]
+        ):
+            raise ManagedStorageError("Imported Run staging file must be a closed single file")
+        try:
+            verified = self._inspect(staged, clean_name, package_key)
+            if not isinstance(verified, ManagedIdentity):
+                raise TypeError("Registry inspector returned no verified identity")
+            if expected_run_id is not None and verified.run_id != expected_run_id:
+                raise ValueError("Replacement Run identity differs from target run_id")
+            _key(verified.run_id)
+            _key(verified.branch_id)
+            _review_sha(verified.review_fingerprint)
+        except Exception as exc:
+            raise ManagedStorageError("Imported Run did not pass native identity verification") from exc
+        return clean_name, staged, verified
+
+    def _publish_imported_file(self, db: sqlite3.Connection, command_id: str, staged: Path, home: Path) -> None:
+        _mkdir_private(home)
+        dest = home / "career.sqlite"
+        try:
+            _sync(staged)
+            os.replace(staged, dest)
+            _sync(home, directory=True)
+            _sync(self._runs, directory=True)
+            row = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
+            self._verified(dest, row)
+        except BaseException:
+            if dest.exists():
+                dest.unlink(missing_ok=True)
+            if home.exists():
+                try:
+                    home.rmdir()
+                except OSError:
+                    pass
+            raise
+
     def register_imported(
         self,
         *,
@@ -640,25 +695,9 @@ class ManagedRegistry:
     ) -> ManagedRun:
         """Atomically publish a pre-validated staged L5 database as a new ready Run."""
         command_id = _key(command_id)
-        name = normalize_run_display_name(name)
-        if package_key is not None:
-            _key(package_key)
-        staged = Path(staged_path).absolute()
-        if _file(staged, require_main=True) is None or any(
-            _stat(staged.with_name(staged.name + suffix)) is not None for suffix in _SUFFIXES[1:]
-        ):
-            raise ManagedStorageError("Imported Run staging file must be a closed single file")
-
-        try:
-            verified = self._inspect(staged, name, package_key)
-            if not isinstance(verified, ManagedIdentity):
-                raise TypeError("Registry inspector returned no verified identity")
-            _key(verified.run_id)
-            _key(verified.branch_id)
-            _review_sha(verified.review_fingerprint)
-        except Exception as exc:
-            raise ManagedStorageError("Imported Run did not pass native identity verification") from exc
-
+        clean_name, staged, verified = self._prepare_staged_import(
+            name=name, package_key=package_key, staged_path=staged_path
+        )
         with self._transaction() as db:
             existing = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
             if existing is not None:
@@ -676,7 +715,7 @@ class ManagedRegistry:
                     "storage_id, state, run_id, branch_id) VALUES (?, ?, ?, ?, ?, 'ready', ?, ?)",
                     (
                         command_id,
-                        name,
+                        clean_name,
                         package_key,
                         verified.review_fingerprint,
                         storage_id,
@@ -686,26 +725,8 @@ class ManagedRegistry:
                 )
             except sqlite3.IntegrityError as exc:
                 raise ManagedConflictError("Imported Run identity or display name conflicts with catalogue") from exc
-
-            _mkdir_private(home)
-            dest = home / "career.sqlite"
-            try:
-                _sync(staged)
-                os.replace(staged, dest)
-                _sync(home, directory=True)
-                _sync(self._runs, directory=True)
-                row = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
-                self._verified(dest, row)
-            except BaseException:
-                if dest.exists():
-                    dest.unlink(missing_ok=True)
-                if home.exists():
-                    try:
-                        home.rmdir()
-                    except OSError:
-                        pass
-                raise
-            return ManagedRun(verified.run_id, verified.branch_id, name, package_key)
+            self._publish_imported_file(db, command_id, staged, home)
+            return ManagedRun(verified.run_id, verified.branch_id, clean_name, package_key)
 
     def replace_imported(
         self,
@@ -718,24 +739,9 @@ class ManagedRegistry:
     ) -> ManagedRun:
         """Atomically replace an existing ready Run after caller safety-backup callback."""
         run_id = _key(run_id)
-        name = normalize_run_display_name(name)
-        if package_key is not None:
-            _key(package_key)
-        staged = Path(staged_path).absolute()
-        if _file(staged, require_main=True) is None or any(
-            _stat(staged.with_name(staged.name + suffix)) is not None for suffix in _SUFFIXES[1:]
-        ):
-            raise ManagedStorageError("Imported replacement staging file must be a closed single file")
-
-        try:
-            verified = self._inspect(staged, name, package_key)
-            if not isinstance(verified, ManagedIdentity) or verified.run_id != run_id:
-                raise ValueError("Replacement Run identity differs from target run_id")
-            _key(verified.branch_id)
-            _review_sha(verified.review_fingerprint)
-        except Exception as exc:
-            raise ManagedStorageError("Imported replacement did not pass native identity verification") from exc
-
+        clean_name, staged, verified = self._prepare_staged_import(
+            name=name, package_key=package_key, staged_path=staged_path, expected_run_id=run_id
+        )
         with self._transaction() as db:
             row = db.execute(
                 "SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'",
@@ -747,22 +753,16 @@ class ManagedRegistry:
             _directory(home)
             dest = home / "career.sqlite"
             _file(dest, require_main=True)
-
-            # Update catalogue metadata first inside transaction so name conflicts roll back before touching disk.
             try:
                 db.execute(
                     "UPDATE managed_run SET display_name = ?, package_key = ?, review_fingerprint = ?, branch_id = ? "
                     "WHERE run_id = ? AND state = 'ready'",
-                    (name, package_key, verified.review_fingerprint, verified.branch_id, run_id),
+                    (clean_name, package_key, verified.review_fingerprint, verified.branch_id, run_id),
                 )
             except sqlite3.IntegrityError as exc:
                 raise ManagedConflictError("Replacement display name conflicts with another local Run") from exc
-
-            # Caller verifies live HEADs and writes durable pre-replace safety backup before swap.
             before_swap(dest, row["display_name"])
-
             _sync(staged)
-            # Clear closed WAL/SHM sidecars of the old database before atomic replace.
             for suffix in _SUFFIXES[1:]:
                 sidecar = dest.with_name(dest.name + suffix)
                 if sidecar.exists():
@@ -771,5 +771,5 @@ class ManagedRegistry:
             _sync(home, directory=True)
             updated = db.execute("SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'", (run_id,)).fetchone()
             self._verified(dest, updated)
-            return ManagedRun(verified.run_id, verified.branch_id, name, package_key)
+            return ManagedRun(verified.run_id, verified.branch_id, clean_name, package_key)
 

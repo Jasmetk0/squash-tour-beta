@@ -47,23 +47,24 @@ def branch_verified(opened, branch_id):
     primary = opened.run.branch_id
     if branch_id == primary:
         return True
-    with closing(L5Store.inspection_reader(opened.path, opened.run.run_id, opened.file_identity)) as store:
+    sporting_run_id = opened.sporting_run_id
+    with closing(L5Store.inspection_reader(opened.path, sporting_run_id, opened.file_identity)) as store:
         store.db.execute("BEGIN")
         if not store.db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (branch_id,)).fetchone():
             return False
-        _owned_lineage(store, opened.run.run_id, primary, branch_id)
+        _owned_lineage(store, sporting_run_id, primary, branch_id)
         store.assert_same_file()
     return True
 
 
 def directory(opened):
-    run_id, primary = opened.run.run_id, opened.run.branch_id
-    with closing(L5Store.inspection_reader(opened.path, run_id, opened.file_identity)) as store:
+    local_run_id, sporting_run_id, primary = opened.run.run_id, opened.sporting_run_id, opened.run.branch_id
+    with closing(L5Store.inspection_reader(opened.path, sporting_run_id, opened.file_identity)) as store:
         store.db.execute("BEGIN")  # one read snapshot, not mutable catalogue branch metadata
         authorized = []
         pointers = store.db.execute("SELECT branch_id FROM l5_branches ORDER BY branch_id").fetchall()
         for (branch,) in pointers:
-            chain = _owned_lineage(store, run_id, primary, branch)
+            chain = _owned_lineage(store, sporting_run_id, primary, branch)
             if branch == primary:
                 name, parent, target = INITIAL_BRANCH_DISPLAY_NAME, None, None
             else:
@@ -75,7 +76,7 @@ def directory(opened):
                 parent, target = origin["fork"]["source_pointer"], origin["parent_revision_id"]
                 if receipt := origin["change_summary"].get("managed_fork_receipt"):
                     reviewed_pointer = receipt["reviewed_pointer"]
-                    reviewed_chain = _owned_lineage(store, run_id, primary, reviewed_pointer)
+                    reviewed_chain = _owned_lineage(store, sporting_run_id, primary, reviewed_pointer)
                     if reviewed_pointer == branch or not any(
                         (rid, root) == (target, origin["parent_root"]) for rid, root, _ in reviewed_chain
                     ):
@@ -89,7 +90,7 @@ def directory(opened):
                 "from_revision_id": target, "saved_head_revision_id": chain[0][0],
             })
         store.assert_same_file()
-    return {"run_id": run_id, "primary_branch_id": primary,
+    return {"run_id": local_run_id, "primary_branch_id": primary,
             "branches": sorted(authorized, key=lambda row: (row["branch_id"] != primary, row["branch_id"]))}
 
 

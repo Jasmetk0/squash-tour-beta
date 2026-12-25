@@ -1,4 +1,4 @@
-// Optional accelerator for the trial only. No libm transcendentals.
+// Optional accelerator for the explicitly selected numerical contract. No libm transcendentals.
 // Same signed Q160 Horner evaluation and Python-generated coefficients as numerics_v3.
 // Restrict the fast path to compilers with wide fixed integers and arithmetic shift.
 #pragma once
@@ -23,7 +23,7 @@ struct Tables {
 };
 static Tables table;
 
-// The trial binds one immutable table from the same Python module. Decode signed
+// The loader binds one immutable table from the same Python module. Decode signed
 // coefficients by magnitude and sign, independent of byte order and Python digit size.
 static PyObject* magnitude_bytes(PyObject* integer) {
     PyObject* magnitude = PyNumber_Absolute(integer);

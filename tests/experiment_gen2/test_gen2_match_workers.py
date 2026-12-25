@@ -58,7 +58,7 @@ def _text(results):
 def test_saved_stream_per_task_and_reused_preview(workers):
     from beta_engine.domain.players.sport_rng_v3 import VERSION, SportStream
 
-    stream = SportStream(version=VERSION, seed=803)
+    stream = SportStream(version=VERSION, seed=803, numerics="sport-math.v3.candidate.1")
     slot, prepare, _, legacy = _slot(2)
     _wait(workers)
     workers.begin(slot, slot.remaining, prepare, stream=stream)
@@ -104,8 +104,14 @@ def test_fingerprints_of_children_belong_to_their_very_results(workers, monkeypa
         workers.results(tasks[:2], verify=True)
 
 
-def test_a_lost_child_is_replaced_by_this_process(workers, caplog):
+@pytest.mark.parametrize("with_stream", [False, True])
+def test_a_lost_child_is_replaced_by_this_process(workers, caplog, with_stream):
+    from beta_engine.domain.players.sport_rng_v3 import VERSION, SportStream
+
     tasks = _tasks(5)
+    if with_stream:
+        stream = SportStream(version=VERSION, seed=803, numerics="sport-math.v3.candidate.1")
+        tasks = [(*task, stream) for task in tasks]
     _wait(workers)
     workers.results(tasks[:2])
     workers.children[0].process.terminate()

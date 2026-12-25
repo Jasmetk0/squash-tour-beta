@@ -129,8 +129,13 @@ def configured_match_rng(*, replay=False, stream=None):
 @contextmanager
 def active_match_rng(*, replay=False, stream=None):
     """Use the configured source for the matches of one step of this thread."""
+    from beta_engine.core.sport_arithmetic import selected
+    from beta_engine.experiment_gen2.native_math import accelerator
+
+    backend = accelerator(stream, replay=replay)
     token = match_rng_source.set(configured_match_rng(replay=replay, stream=stream))
     try:
-        yield
+        with selected(stream, backend):
+            yield
     finally:
         match_rng_source.reset(token)

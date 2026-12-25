@@ -204,14 +204,44 @@ def _eligible(runtime, life, event):
         yield identity, players[identity.player_id]
 
 
+def _profiles(runtime, life):
+    from types import SimpleNamespace
+    from beta_engine.domain.players.sport_rng_v3 import verify_cohort_traits
+
+    profiles = {p.player_id: p for p in runtime.world.players}
+    stream = world_stream(runtime.world)
+    if stream is None or runtime.source is None:
+        return profiles
+    rows = {r["prospect_id"]: r for r in runtime.source.records}
+    for identity in life.players:
+        pid = identity.player_id
+        if pid not in rows:
+            continue
+        row = rows[pid]
+        verify_cohort_traits(stream, row)
+        if pid in profiles:
+            raise G2IntegrityError("Automatic Entry profile identity collision")
+        profiles[pid] = SimpleNamespace(
+            source_generation_fingerprint=identity.source_generation_fingerprint,
+            name=row.get("display_name") or pid, nationality=row["country_code"],
+            play_style="unspecified", archetype="unspecified", hidden_career_traits=None,
+        )
+    return profiles
+
+
 def _projection(runtime, identity, record, profile, perception, rng_seed, week):
     traits = profile.hidden_career_traits
     stream = world_stream(runtime.world)
+    own = traits
+    if own is None and stream:
+        from beta_engine.domain.players.sport_rng_v3 import cohort_personality
+
+        own = cohort_personality(stream, identity.player_id)
     observed = perceive_self(
         policy=perception, run_id=runtime.run_id, player_id=identity.player_id,
         attributes=record.attributes, seed=rng_seed, week_ordinal=week.ordinal,
         stream=stream.player(identity.player_id) if stream else None,
-        ambition=traits.ambition, professionalism=traits.professionalism,
+        ambition=own.ambition, professionalism=own.professionalism,
     )
     perceived = record.model_copy(update={
         "attributes": tuple((name, min(200, max(0, round(value)))) for name, value in observed.perceived_attributes),
@@ -244,11 +274,11 @@ def _applications(runtime, spec, life, stage, excluded):
     event = spec.source_event()
     countries = _countries(runtime, event)
     templates = entry_template_from_event_snapshot(event)
-    engine = EntryEngine(DeterministicRng(spec.seed), spec.tuning)
+    engine = EntryEngine(DeterministicRng(spec.seed), spec.tuning, world_stream(runtime.world))
     date = life.week.calendar_position
     rng = engine.rng.branch(SeedScope.WEEK, date.calendar_year, date.year_week, event.event_id)
     perception = spec.perception
-    profiles = {p.player_id: p for p in runtime.world.players}
+    profiles = _profiles(runtime, life)
     choices, selected = [], []
     target = EntryTarget.MAIN if stage == "main" else EntryTarget.QUALIFICATION
     for identity, record in _eligible(runtime, life, event):

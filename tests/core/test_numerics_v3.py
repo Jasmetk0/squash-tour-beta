@@ -82,6 +82,11 @@ def test_guarded_ranges(mode):
         ops.stamina_power(0.5, 2.0)
 
 
+def test_log1p_cache_keeps_signed_zero():
+    for value in (0.0, -0.0, -0.0, 0.0):
+        assert kernel.log1p(value).hex() == value.hex()
+
+
 @pytest.mark.parametrize("x", [-5e-324, -0.0, 0.0, 5e-324, 2**-60, -(2**-60), -0.9999999999999999])
 def test_cancellation(x):
     assert kernel.expm1(x).hex() == reference.expm1(x).hex()

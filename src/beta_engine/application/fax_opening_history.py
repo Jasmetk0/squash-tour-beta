@@ -298,7 +298,7 @@ def _professionals(world, life):
     evidence = _require_original_population(world, life)
     players = {p.player_id: p for p in life.players}
     decisions = preseason_decisions(
-        PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed),
+        PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed, life.sport_rng),
         players=world.players,
         model=evidence.model,
         bootstrap=evidence.sporting_bootstrap_policy,

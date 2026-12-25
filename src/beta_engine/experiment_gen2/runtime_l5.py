@@ -74,7 +74,7 @@ from beta_engine.experiment_gen2.content_guard import configured_guard
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.match_rng import active_match_rng
-from beta_engine.domain.players.sport_rng_v3 import world_stream
+from beta_engine.domain.players.sport_rng_v3 import world_stream, selected_stream
 from beta_engine.experiment_gen2.match_workers import active_match_workers
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
@@ -383,6 +383,21 @@ def _idle_step():
             _STEP_LOCK.release()
 
 
+def _sport_scope(method):
+    """Cover inspection and validation outside the inner command step."""
+    from functools import wraps
+
+    @wraps(method)
+    def scoped(self, *args, **kwargs):
+        stream = world_stream(getattr(self, "world", None))
+        if stream is None:
+            return method(self, *args, **kwargs)
+        with active_match_rng(replay=self._replay, stream=stream):
+            return method(self, *args, **kwargs)
+
+    return scoped
+
+
 class L5Runtime(L2Runtime):
     """Gen II-L5 runtime (see module docstring)."""
 
@@ -548,12 +563,18 @@ class L5Runtime(L2Runtime):
         # once per distinct complete content, within this load only.
         # Archived Finals sources are strict event reads too, so the encoder is
         # scoped to the complete cold verification.
+        summary = self.store.get_json(header["summary"])
+        origin = summary.get("facts", {}).get("native_creation", {})
+        command = origin.get("command", {})
+        stream = selected_stream(command.get("weekly_rng"), command.get("generation", {}).get("seed"),
+                                 command.get("numerics"))
         with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(),
+              active_match_rng(replay=self._replay, stream=stream),
               active_writer(self._native_writer)):
-            self._decode_head(rid, root, header, expected_head=expected_head,
+            self._decode_head(rid, root, header, summary, expected_head=expected_head,
                               fax_frame_inspection=fax_frame_inspection)
 
-    def _decode_head(self, rid, root, header, *, expected_head, fax_frame_inspection):
+    def _decode_head(self, rid, root, header, summary, *, expected_head, fax_frame_inspection):
         if fax_frame_inspection and (
             header.get("payload_schema_version") != FAX_SETUP_SCHEMA
             or header.get("kind") != FAX_SETUP_OPENING_FRAME
@@ -584,7 +605,6 @@ class L5Runtime(L2Runtime):
         self.public_admissions = {}  # command -> (portfolio, row digest, public part)
         self._digests = {}
         comps = header["components"]
-        summary = store.get_json(header["summary"])
         policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
         if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != policy:
             raise G2IntegrityError("Closed-history summary has a foreign identity")
@@ -1539,6 +1559,7 @@ class L5Runtime(L2Runtime):
             if native_draft_recovery_rejected(self):
                 raise G2ConflictError(REQUIRES_REVIEW)
 
+    @_sport_scope
     def preview(self, command):
         self._require_adopted()
         with _idle_step() as idle:
@@ -1558,6 +1579,7 @@ class L5Runtime(L2Runtime):
                 return super().preview(command)
         return super().preview(command)
 
+    @_sport_scope
     def execute(self, request_json, *, journal=True):
         from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 
@@ -2446,15 +2468,18 @@ class L5Runtime(L2Runtime):
                 break
         return resolved
 
+    @_sport_scope
     def match_detail(self, match_id):
         match = history_lookup.window_match(self, match_id)
         return match if match is not None else history_lookup.closed_match(self, match_id, _event_model)
 
+    @_sport_scope
     def match_details(self, match_ids, *, saved_revision=None, named_only=False):
         """Read an ordered batch; historical callers must authorize the lineage first."""
         return history_lookup.match_batch(
             self, match_ids, _event_model, saved_revision=saved_revision, named_only=named_only)
 
+    @_sport_scope
     def grouped_match_details(self, match_ids, *, named_only=False):
         """Private, one-position Finals read; only the opt-in archive facts outlive it."""
         return history_lookup.grouped_matches(self, match_ids, _event_model, named_only=named_only)

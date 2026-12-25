@@ -172,9 +172,6 @@ def project_native_sporting_birth_advance(
     stream = getattr(predecessor, "sport_rng", None)
     if (weekly_rng == "sport-rng.v3") != (stream is not None):
         raise ValueError("Weekly RNG differs from the native lifecycle")
-    if stream is not None and birth_event.births:
-        # Later cohorts still use technical Run IDs to generate identities and volume.
-        raise ValueError("Sport RNG v3 requires stable later-cohort keys before intake")
     calendar_world = SimpleNamespace(
         sport_rng=stream,
         players=predecessor.players,

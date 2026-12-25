@@ -6,12 +6,13 @@ No Run, Branch, command, package or policy object enters this interface.
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Literal
 
 from pydantic import Field
 
+from beta_engine.core.sport_arithmetic import Numerics
 from beta_engine.domain.rankings.official import FrozenInput
-
 from beta_engine.domain.run_packages import canonical_hash
 
 VERSION = "sport-rng.v3"
@@ -62,6 +63,9 @@ class PlayerRandomV3:
         return self._digest("nr.entry", _ordinal(ordinal))
 
     # The numerical policy is independent of the digest contract.
+    def trait_seed(self) -> str:
+        return self._digest("cohort.personality")[:32]
+
     def level_digest(self) -> str:
         return self._digest("self.level")
 
@@ -75,21 +79,55 @@ class PlayerRandomV3:
         return self._digest("self.week", _ordinal(ordinal))
 
 
+class Personality(FrozenInput):
+    professionalism: float
+    ambition: float
+    travel_tolerance: float
+    schedule_aggression: float
+    injury_proneness: float
+    resilience: float
+
+
+@lru_cache(maxsize=2048)
+def cohort_personality(stream, pid):
+    """Reuse the opening distribution without inventing legacy potential or growth."""
+    from beta_engine.core.portable_rng_v3 import PortableRngV3
+    from beta_engine.core.types import Seed
+    from beta_engine.domain.players.initial_pool import InitialPlayerPoolGenerator
+
+    if not pid.startswith("PR-"):
+        raise ValueError("Expected a native prospect")
+    rng = PortableRngV3(Seed(int(stream.player(pid).trait_seed(), 16)))
+    return Personality(**InitialPlayerPoolGenerator.personality(rng))
+
+
+def verify_cohort_traits(stream, row):
+    pid = row["prospect_id"]
+    expected = cohort_personality(stream, pid)
+    if (row.get("trait_seed") != stream.player(pid).trait_seed()
+            or row.get("traits", {}).get("personality") != expected.model_dump(mode="json")):
+        raise ValueError("Prospect personality differs from the recorded sporting stream")
+
+
 class SportStream(FrozenInput):
     """Provenance carried by lifecycle records and positive Turn Pro evidence."""
 
     version: Literal["sport-rng.v3"]
+    numerics: Numerics | None = Field(default=None, exclude_if=lambda v: v is None)
     seed: int = Field(ge=0, lt=1 << 63)
 
     def player(self, key: str) -> PlayerRandomV3:
         return PlayerRandomV3(seed=self.seed, player_key=key)
 
 
-def selected_stream(version, seed):
+def selected_stream(version, seed, numerics=None):
     if version is None or version == "logical-week.v2":
+        if numerics is not None:
+            raise ValueError("Explicit sport-rng.v3 required for candidate numerics")
         return None
-    return SportStream(version=version, seed=seed)
+    return SportStream(version=version, seed=seed, numerics=numerics)
 
 
 def world_stream(world):
-    return selected_stream(getattr(world, "weekly_rng", None), getattr(world, "bootstrap_seed", None))
+    return selected_stream(getattr(world, "weekly_rng", None), getattr(world, "bootstrap_seed", None),
+                           getattr(world, "numerics", None))

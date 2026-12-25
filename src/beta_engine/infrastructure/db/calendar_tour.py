@@ -68,6 +68,17 @@ def _turn_pro_replay_lifecycle(world, state, target):
     )[-1]
 
 
+def _verified_turn_pro_model(transition, receipt):
+    impact = receipt.result.get("impact", {})
+    recorded = [d.model_dump(mode="json") for d in transition.turn_pro_decisions]
+    model = transition.turn_pro_model
+    if impact.get("turn_pro_decisions", []) != recorded or impact.get(
+        "turn_pro_model"
+    ) != (None if model is None else model.model_dump(mode="json")):
+        raise ValueError("Turn Pro decisions differ from the confirmed transition impact")
+    return model
+
+
 def _verify_turn_pro_receipt(transition, receipt, world=None):
     """Bind a transition's Turn Pro evidence to its confirmed command receipt.
 
@@ -80,19 +91,16 @@ def _verify_turn_pro_receipt(transition, receipt, world=None):
     Transitions recorded without decision evidence keep their genuine historical
     reader and are accepted as recorded.
     """
-    impact = receipt.result.get("impact", {})
-    recorded = [d.model_dump(mode="json") for d in transition.turn_pro_decisions]
-    model = transition.turn_pro_model
-    if impact.get("turn_pro_decisions", []) != recorded or impact.get(
-        "turn_pro_model"
-    ) != (None if model is None else model.model_dump(mode="json")):
-        raise ValueError("Turn Pro decisions differ from the confirmed transition impact")
     from beta_engine.domain.players.sport_rng_v3 import world_stream
 
     stream = world_stream(world)
-    if model is None or model.decision_evidence is None:
-        if stream is not None or any(d.sport_rng is not None for d in transition.turn_pro_decisions):
-            raise ValueError("Native v3 requires a Turn Pro evidence model")
+    model = _verified_turn_pro_model(transition, receipt)
+    if any(d.sport_rng != stream for d in transition.turn_pro_decisions):
+        raise ValueError("Turn Pro decision has a foreign RNG contract")
+    historical = model is None or model.decision_evidence is None
+    if historical and stream is not None:
+        raise ValueError("Native v3 requires a Turn Pro evidence model")
+    if historical:
         return
     from beta_engine.domain.players.turn_pro_model import (
         verify_turn_pro_decision_evidence,
@@ -102,8 +110,6 @@ def _verify_turn_pro_receipt(transition, receipt, world=None):
     if type(seed) is not int:
         raise ValueError("Turn Pro replay requires the command seed")
     for decision in transition.turn_pro_decisions:
-        if decision.sport_rng != stream:
-            raise ValueError("Turn Pro decision has a foreign RNG contract")
         verify_turn_pro_decision_evidence(decision, policy=model, seed=seed)
 
 

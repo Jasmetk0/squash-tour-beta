@@ -86,8 +86,8 @@ class PlayerTurnProDecision(FrozenInput):
     def evidence_is_the_players_own(self):
         # Signed lifecycle replay projects entries without the Tour receipt.
         # The receipt verifier separately requires and checks all v3 evidence.
-        if self.sport_rng and isinstance(self.effective_week, PrestartWeek):
-            raise ValueError("Native v3 requires in-career Turn Pro evidence")
+        if self.sport_rng and isinstance(self.effective_week, PrestartWeek) and self.evidence is None:
+            raise ValueError("Native v3 requires dated Turn Pro evidence")
         if self.evidence is not None and self.evidence.observation.player_id != self.player_id:
             raise ValueError("Turn Pro evidence belongs to a different player")
         return self

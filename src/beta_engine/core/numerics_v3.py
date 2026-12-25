@@ -1,4 +1,4 @@
-"""sport-math.v3 candidate for the finite Gen II model inputs. No application routing.
+"""sport-math.v3 candidate for the finite Gen II model inputs.
 
 Fixed-point series and range reduction. All internal divisions and shifts floor,
 including for negative values. Only the final integer ratio rounds to binary64.
@@ -71,6 +71,12 @@ def log1p(x):
         raise ValueError("log1p input must exceed -1")
     if abs(x) < 2**-60:
         return x
+    # Positive and negative zero compare equal in Python cache keys.
+    return _log1p_nonzero(x)
+
+
+@lru_cache(maxsize=256)
+def _log1p_nonzero(x):
     n, d = x.as_integer_ratio()
     return _ln(n + d, d) / _ONE
 
@@ -113,6 +119,13 @@ def stamina_power(fill, exponent):
     if not fill:
         return 0.0
     return _exponential((_ln(*fill.as_integer_ratio()) * _POWERS[exponent]) >> _BITS)
+
+
+@lru_cache(maxsize=4096)
+def weight_power(x, exponent):
+    if x <= 0 or not isfinite(x):
+        raise ValueError("Expected positive finite allocation weight")
+    return _exponential((_ln(*x.as_integer_ratio()) * _fixed(exponent)) >> _BITS)
 
 
 def _trig_coefficients(odd):

@@ -22,8 +22,8 @@ static PyModuleDef module = {PyModuleDef_HEAD_INIT, "_rng_v3", nullptr, -1, fact
 PyMODINIT_FUNC PyInit__rng_v3() {
     PyObject* module = PyModule_Create(&v3::module);
     if (!module) return nullptr;
-    if (gen2_rng::prepare_type() && v3::prepare() && v3::register_api(module)
-            && sport_math::install(module)) return module;
+    const bool ready = gen2_rng::prepare_type() && v3::prepare();
+    if (ready && v3::register_api(module) && sport_math::install(module)) return module;
     Py_DECREF(module);
     return nullptr;
 }

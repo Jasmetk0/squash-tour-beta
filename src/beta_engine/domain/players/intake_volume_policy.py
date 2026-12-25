@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+from beta_engine.core.sport_arithmetic import total as sum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 

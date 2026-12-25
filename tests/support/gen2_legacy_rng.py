@@ -35,7 +35,12 @@ def digest(value):
     ).hexdigest()
 
 
-def command(rt, action, name, *, seed=231, data=None, edition_id=None):
+def command(rt, action, name, **options):
+    seed = options.pop("seed", 231)
+    data = options.pop("data", None)
+    edition_id = options.pop("edition_id", None)
+    if options:
+        raise TypeError(f"Unknown command fields {tuple(options)}")
     return CalendarTourCommand(
         action=action,
         command_id=name,
@@ -165,13 +170,7 @@ def turn_pro(rt, week, seed):
     return {**decision.model_dump(mode="json"), "tie_break_token": player.tie_break_token}
 
 
-def sport(rt, mode):
-    width, opening, publication = CASES[mode]
-    assert rt.cp.week.calendar.weeks_per_year == width
-    assert rt.world.bootstrap_seed == 803 and len(rt.world.players) == 24
-    check_version(rt.world, mode)
-    advance = check_version(rt.cp.events[-1].advance, mode)
-    life = rt.lifecycle[rt.cp.week.ordinal]
+def _development(advance):
     development = {}
     for before, after in zip(advance["completed_players"], advance["developed_players"], strict=True):
         assert before["player_id"] == after["player_id"]
@@ -182,6 +181,35 @@ def sport(rt, mode):
                 changes[name] = [old, new]
         if changes:
             development[before["player_id"]] = changes
+    return development
+
+
+def _matches(rt):
+    matches = {}
+    for cmd in ("semis", "final"):
+        for mid in rt.history_receipt(cmd).result["match_ids"]:
+            match = rt.match_detail(mid).model_dump(mode="json")
+            result = match["result"]
+            rallies = result["rally_log"]["events"]
+            assert rallies
+            matches[mid] = {
+                "winner": result["winner_player_id"],
+                "sets": result["sets"],
+                "rallies": len(rallies),
+                "rally_log": digest(result["rally_log"]),
+                "full_detail": digest(match),
+            }
+    assert len(matches) == 3
+    return matches
+
+
+def sport(rt, mode):
+    width, opening, publication = CASES[mode]
+    assert rt.cp.week.calendar.weeks_per_year == width
+    assert rt.world.bootstrap_seed == 803 and len(rt.world.players) == 24
+    check_version(rt.world, mode)
+    advance = check_version(rt.cp.events[-1].advance, mode)
+    life = rt.lifecycle[rt.cp.week.ordinal]
     snapshot = {
         "week": rt.cp.week.week,
         "turn_pro_w2": turn_pro(rt, 2, opening),
@@ -189,26 +217,12 @@ def sport(rt, mode):
         "players": {p.player_id: digest(p.model_dump(mode="json")) for p in rt.cp.players},
         "lifecycle": digest(life.model_dump(mode="json")),
         "ranking": [[row.player_id, row.points] for row in rt.state.rankings[-1].rows],
-        "development": development,
+        "development": _development(advance),
         "advance": digest(advance),
     }
     if rt.cp.week.week == 4:
         snapshot["turn_pro_w4"] = turn_pro(rt, 4, publication)
-        snapshot["matches"] = {}
-        for cmd in ("semis", "final"):
-            for mid in rt.history_receipt(cmd).result["match_ids"]:
-                match = rt.match_detail(mid).model_dump(mode="json")
-                result = match["result"]
-                rallies = result["rally_log"]["events"]
-                assert rallies
-                snapshot["matches"][mid] = {
-                    "winner": result["winner_player_id"],
-                    "sets": result["sets"],
-                    "rallies": len(rallies),
-                    "rally_log": digest(result["rally_log"]),
-                    "full_detail": digest(match),
-                }
-        assert len(snapshot["matches"]) == 3
+        snapshot["matches"] = _matches(rt)
         assert [points for _, points in snapshot["ranking"] if points] == [100, 60, 30, 30]
     return snapshot
 

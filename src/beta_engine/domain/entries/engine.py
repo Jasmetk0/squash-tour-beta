@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import exp
+from beta_engine.core.sport_arithmetic import exp
 
 from beta_engine.core import DeterministicRng, SeedScope
 from beta_engine.domain.countries import Country
@@ -17,6 +17,7 @@ from beta_engine.domain.entries.models import (
     UnlocatedEntryDecision,
 )
 from beta_engine.domain.players.models import Player
+from beta_engine.domain.players.sport_rng_v3 import SportStream, cohort_personality
 from beta_engine.domain.tournaments.models import CalendarEvent, TournamentTemplate, TourLevel
 
 
@@ -24,6 +25,7 @@ from beta_engine.domain.tournaments.models import CalendarEvent, TournamentTempl
 class EntryEngine:
     rng: DeterministicRng
     tuning: EntryTuningConfig
+    sport_rng: SportStream | None = None
 
     def build_acceptance_list(
         self,
@@ -187,6 +189,8 @@ class EntryEngine:
         age_score = self._age_score(player.age)
 
         traits = player.hidden_career_traits
+        if traits is None and self.sport_rng:
+            traits = cohort_personality(self.sport_rng, player.player_id)
         weighted_score = (
             self.tuning.baseline_bias
             + quality_score * self.tuning.player_quality_weight

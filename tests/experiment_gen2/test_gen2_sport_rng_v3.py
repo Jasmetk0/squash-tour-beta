@@ -13,9 +13,22 @@ MODULE = "tests.experiment_gen2.test_gen2_sport_rng_v3"
 ROOT = Path(__file__).resolve().parents[2]
 CHILD = "alternative"
 VERSION = "sport-rng.v3"
+MATH = "sport-math.v3.candidate.1"
+SEEDS = {52: 3136, 61: 5267}
+BIRTHS = {52: "PR-2030-W02-GER-0001-3253419E52853EB620EA",
+          61: "PR-2030-W02-GER-0001-951F4D5A5D37ED5F5644"}
 
 
-def _phase(path, operation, label, *owners, native=False):
+# Full sporting digest including signed source content, development and logs.
+COHORT_SPORT = {
+    52: "e40ca881f7bb952a61cd7b5cc473d692cc25bca685affbcf7578fb5d9159339b",
+    61: "aacbed46a8cb92d1844630c1f1028d6cb0c6da8a7c6317d0cf306baf00be68ad",
+}
+
+
+def _phase(path, operation, label, owners=()):
+    native = (operation in {"play", "resume"} and label != "other"
+              and os.getenv("TEST_RNG_V3_INTEGRATION") == "1" and (label != "fork" or operation == "resume"))
     env = {k: v for k, v in os.environ.items() if not k.startswith(("G2_", "SQUASH_GEN2_"))}
     env.update(PYTHONPATH=str(ROOT / "src"), BETA_ENGINE_MATCH_WORKERS="0",
                PYTHONHASHSEED="13" if label == "other" else "0",
@@ -33,22 +46,23 @@ def _phase(path, operation, label, *owners, native=False):
 def test_saved_sport_rng(tmp_path, width):
     from tests.experiment_gen2.test_gen2_legacy_saved_rng import _compare
 
-    native = os.getenv("TEST_RNG_V3_INTEGRATION") == "1"
+    mode = os.getenv("TEST_RNG_V3_COHORT", "0")
+    opening = (str(width), mode)
     path = tmp_path / "source.sqlite"
-    owners = _phase(path, "create", "source", str(width))
-    main = _phase(path, "play", "source", *owners, native=native)
-    fork = _phase(path, "play", "fork", *owners)
-    restored = _phase(path, "resume", "fork", *owners, native=native)
+    owners = _phase(path, "create", "source", opening)
+    main = _phase(path, "play", "source", owners)
+    fork = _phase(path, "play", "fork", owners)
+    restored = _phase(path, "resume", "fork", owners)
     other = tmp_path / "renamed.sqlite"
-    renamed = _phase(other, "create", "other", str(width))
+    renamed = _phase(other, "create", "other", opening)
     assert all(a != b for a, b in zip(owners, renamed, strict=True))
-    independent = _phase(other, "play", "other", *renamed)
+    independent = _phase(other, "play", "other", renamed)
     for name, result in (("fork", fork), ("restore", restored), ("rename", independent)):
         _compare(main["sport"], result["sport"], name)
         assert main["root"] != result["root"]
         assert main["anchors"] != result["anchors"]
     assert main["root"] == restored["parent"]
-    _phase(path, "damage", "source", *owners)
+    _phase(path, "damage", "source", owners)
 
 
 def _damage(path, run, source):
@@ -74,7 +88,7 @@ def _damage(path, run, source):
     assert damaged.read_bytes() == before
 
 
-def _create(path, label, width):
+def _create(path, label, width, cohort=False):
     from beta_engine.application.run_calendar_initial_pool_preview_service import (
         RunCalendarInitialPoolPreviewRequest,
     )
@@ -84,7 +98,8 @@ def _create(path, label, width):
     from tests.support.gen2_legacy_rng import L5Runtime, L5Store, step
     from tests.support.gen2_native import NativeScenario, RankedMain
 
-    scenario = NativeScenario(name="Native cup " + label, population=24, seed=803,
+    seed = SEEDS[width] if cohort else 803
+    scenario = NativeScenario(name="Native cup " + label, population=24, seed=seed,
                               width=width, offset=37 if width == 61 else 1)
     package = RankedMain().document(scenario.calendar)
     inputs = dict(
@@ -95,11 +110,14 @@ def _create(path, label, width):
         ),
         edition_package=CanonicalPackageDocument.model_validate_json(json.dumps(package)),
     )
+    if cohort:
+        inputs.update(cohort_target=14, numerics=MATH)
     preview = create(path, weekly_rng=VERSION, **inputs)
     assert preview["command"]["weekly_rng"] == VERSION
     confirmation = preview["preview_fingerprint"]
     with pytest.raises(ValueError, match="Creation inputs changed"):
-        create(path, confirmation=confirmation, **inputs)
+        create(path, confirmation=confirmation, weekly_rng=VERSION if cohort else "logical-week.v2",
+               **{**inputs, "numerics": None})
     assert not path.exists()
     created = create(path, weekly_rng=VERSION, confirmation=confirmation, **inputs)
     run, source = created["run_id"], created["branch_id"]
@@ -121,6 +139,9 @@ def _draw(rt, label):
     from tests.support.gen2_legacy_rng import CUP, step
 
     assert rt.cp.week.week == 2
+    if rt.source is not None:
+        newborn = next(p for p in rt.lifecycle[1].players if p.player_id == BIRTHS[rt.clock.weeks_per_year])
+        assert newborn.age == 15 and newborn.tour_entry_week is None
     step(rt, "transition", label + "-open3")
     rt.save(label + "-w3")
     players = [p.player_id for p in rt.lifecycle[2].players if p.tour_entry_week][:4]
@@ -155,7 +176,7 @@ def _week_three(rt):
 
     assert rt.cp.week.week == 3 and not rt.pending
     transition = rt.state.transitions[-1]
-    if rt.cp.week.calendar.weeks_per_year == 61:
+    if rt.source is not None or rt.cp.week.calendar.weeks_per_year == 61:
         assert not transition.turn_pro_decisions
         return None
     (decision,) = transition.turn_pro_decisions
@@ -187,8 +208,38 @@ def _reject_mixed_history(rt):
         _check_rng_history(setup, [rt.lifecycle[3].model_copy(update={"sport_rng": None})], rt.cp.events)
 
 
+def _newcomer(rt):
+    from beta_engine.domain.players.turn_pro_model import verify_turn_pro_decision_evidence
+
+    pid = BIRTHS[rt.clock.weeks_per_year]
+    transition = rt.state.transitions[-1]
+    (decision,) = transition.turn_pro_decisions
+    assert decision.player_id == pid and decision.effective_week.ordinal == 3
+    assert decision.sport_rng == rt.lifecycle[3].sport_rng
+    verify_turn_pro_decision_evidence(decision, policy=transition.turn_pro_model, seed=231)
+    player = next(p for p in rt.lifecycle[3].players if p.player_id == pid)
+    assert player.tour_entry_week == decision.effective_week
+    assert player.tie_break_token == decision.tie_break_token
+    return decision.evidence.model_dump(mode="json")
+
+
+def _roster(rt):
+    from tests.support.gen2_legacy_rng import digest
+
+    rows = {r["prospect_id"]: r for r in rt.source.records} if rt.source else {}
+    result = []
+    for p in rt.lifecycle[3].players:
+        data = p.model_dump(mode="json")
+        if p.player_id in rows:
+            # This link binds the owner-specific prospect source fingerprint.
+            # Root Replay checks the link. Compare the entire source row here.
+            del data["source_generation_fingerprint"]
+        result.append(data)
+    return result, digest(rows)
+
+
 def _finish(rt, prefix):
-    from tests.support.gen2_legacy_rng import CUP, check_version, digest, step
+    from tests.support.gen2_legacy_rng import CUP, check_version, step
 
     evidence = _week_three(rt)
     ids = []
@@ -203,6 +254,14 @@ def _finish(rt, prefix):
     assert rt.cp.week.week == 4
     check_version(rt.cp.events[-1].advance, VERSION)
     _reject_mixed_history(rt)
+    if rt.source:
+        evidence = _newcomer(rt)
+    return _snapshot(rt, ids, evidence)
+
+
+def _snapshot(rt, ids, evidence):
+    from tests.support.gen2_legacy_rng import digest
+
     results = {mid: rt.match_detail(mid).model_dump(mode="json")["result"] for mid in ids}
     anchors = [r["rally_log"]["input_snapshot_hash"] for r in results.values()]
     ranking = [[row.player_id, row.points] for row in rt.state.rankings[-1].rows]
@@ -210,7 +269,7 @@ def _finish(rt, prefix):
     sport = dict(
         evidence=evidence, opening=rt.world.initial_turn_pro.professional_player_ids,
         matches={mid: _match(result) for mid, result in results.items()},
-        lifecycle=[p.model_dump(mode="json") for p in rt.lifecycle[3].players],
+        lifecycle=_roster(rt),
         players={p.player_id: digest(p.model_dump(mode="json")) for p in rt.cp.players},
         ranking=ranking,
     )
@@ -221,12 +280,22 @@ def _finish(rt, prefix):
         for event in rt.cp.events if hasattr(event, "advance")
     }
     assert sport["development"]
+    if rt.source is not None:
+        assert digest(sport) == COHORT_SPORT[rt.clock.weeks_per_year]
     return sport, anchors
 
 
-def _continue(path, operation, label, run, source, root):
+def _check_choice(rt):
+    assert rt.world.weekly_rng == VERSION
+    if rt.source is None:
+        assert rt.world.bootstrap_seed == 803 and rt.world.numerics is None
+    else:
+        assert rt.world.bootstrap_seed == SEEDS[rt.clock.weeks_per_year]
+        assert rt.world.numerics == MATH
+
+
+def _observe():
     from beta_engine.experiment_gen2.match_rng import NativeSportMatches
-    from tests.support.gen2_legacy_rng import L5Runtime, L5Store, audit
 
     calls = []
     make = NativeSportMatches.__call__
@@ -236,13 +305,21 @@ def _continue(path, operation, label, run, source, root):
         return make(self, seed)
 
     NativeSportMatches.__call__ = observe
+    return calls
+
+
+def _continue(path, operation, label, identity):
+    from tests.support.gen2_legacy_rng import L5Runtime, L5Store, audit
+
+    calls = _observe()
+    run, source, root = identity
     pointer = CHILD if label == "fork" else source
     resume = operation == "resume"
     with closing(L5Store(path, run_id=run)) as store:
         parent = store.branch_head(run, source)
         with closing(L5Runtime.open(store, run, source, pointer=pointer)) as rt:
             assert rt.header["branch_id"] == pointer and rt.header["sporting_branch_id"] == source
-            assert rt.world.weekly_rng == VERSION and rt.world.bootstrap_seed == 803
+            _check_choice(rt)
             if resume:
                 assert rt.head_id == "child-restore"
             else:
@@ -271,9 +348,9 @@ if __name__ == "__main__":
     op, database, case, *identity = sys.argv[1:]
     file = Path(database)
     if op == "create":
-        result = _create(file, case, int(identity[0]))
+        result = _create(file, case, int(identity[0]), identity[1] == "1")
     elif op == "damage":
         result = _damage(file, identity[0], identity[1])
     else:
-        result = _continue(file, op, case, *identity)
+        result = _continue(file, op, case, identity)
     print(json.dumps(result))

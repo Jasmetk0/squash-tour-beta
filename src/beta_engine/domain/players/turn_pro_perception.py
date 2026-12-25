@@ -27,8 +27,10 @@ command seed and the target week. Processing order never matters.
 
 from __future__ import annotations
 
-import math
+from beta_engine.core import sport_arithmetic as math
+from beta_engine.core.sport_arithmetic import total as sum
 from functools import lru_cache
+from beta_engine.core.sport_arithmetic import _ops
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -42,6 +44,10 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
 ATTRIBUTE_GROUPS = tuple(dict.fromkeys(ATTRIBUTE_TO_GROUP[a] for a in CANONICAL_PLAYER_ATTRIBUTES))
+GROUP_MEMBERS = {
+    group: tuple(a for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
+    for group in ATTRIBUTE_GROUPS
+}
 REFLECTION_ATTRIBUTES = ("Analysis", "Self Control")
 CONFIDENCE_ATTRIBUTE = "Confidence"
 
@@ -143,7 +149,7 @@ def _normal_from_digest(digest: str) -> float:
 
 
 @lru_cache(maxsize=262_144)
-def _stream_error(stream: PlayerRandomV3, purpose: str, coordinate=None) -> float:
+def _stream_error(stream: PlayerRandomV3, backend_key, purpose: str, coordinate=None) -> float:
     if purpose == "level":
         digest = stream.level_digest()
     elif purpose == "week":
@@ -182,18 +188,19 @@ def perceive_self(
         raise ValueError("Financial Level is not modelled yet; record it as unknown")
     if stream is not None and stream.player_key != player_id:
         raise ValueError("Perception stream belongs to another player")
-    persistent = (policy.fingerprint, run_id, player_id)
+    fingerprint = policy.fingerprint
+    persistent = (fingerprint, run_id, player_id)
+    backend_key = id(_ops.get())
 
     def error(kind, *coordinates):
         if stream is not None:
-            return _stream_error(stream, kind, *coordinates)
+            return _stream_error(stream, backend_key, kind, *coordinates)
         if kind == "week":
             return _normal(*persistent, kind, seed, week_ordinal)
         return _normal(*persistent, kind, *coordinates)
 
     group_true = {
-        group: sum(true[a] for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
-        / sum(1 for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
+        group: sum(true[a] for a in GROUP_MEMBERS[group]) / len(GROUP_MEMBERS[group])
         for group in ATTRIBUTE_GROUPS
     }
     strongest = max(ATTRIBUTE_GROUPS, key=lambda g: (group_true[g], g))
@@ -222,8 +229,7 @@ def perceive_self(
         (
             group,
             round(
-                sum(perceived[a] for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
-                / sum(1 for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group),
+                sum(perceived[a] for a in GROUP_MEMBERS[group]) / len(GROUP_MEMBERS[group]),
                 6,
             ),
         )
@@ -243,5 +249,5 @@ def perceive_self(
         ambition=ambition,
         professionalism=professionalism,
         readiness=round(readiness, 12),
-        policy_fingerprint=policy.fingerprint,
+        policy_fingerprint=fingerprint,
     )

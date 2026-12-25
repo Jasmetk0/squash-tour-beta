@@ -29,15 +29,19 @@ def _run(phase, path, mode, *owners):
     return json.loads(output)
 
 
+def _compare_mapping(expected, actual, path):
+    assert expected.keys() == actual.keys(), f"{path}: {expected.keys() ^ actual.keys()}"
+    # Gameplay changes can propagate into several unrelated-looking digests.
+    priority = ("matches", "turn_pro_w4", "development", "ranking") if path.endswith(".sport") else ()
+    for key in dict.fromkeys((*priority, *expected)):
+        if key in expected:
+            _compare(expected[key], actual[key], f"{path}.{key}")
+
+
 def _compare(expected, actual, path):
     """Report a specific sporting field before cascading hash/root changes."""
     if isinstance(expected, dict) and isinstance(actual, dict):
-        assert expected.keys() == actual.keys(), f"{path}: {expected.keys() ^ actual.keys()}"
-        # Gameplay changes can propagate into several unrelated-looking digests.
-        priority = ("matches", "turn_pro_w4", "development", "ranking") if path.endswith(".sport") else ()
-        for key in dict.fromkeys((*priority, *expected)):
-            if key in expected:
-                _compare(expected[key], actual[key], f"{path}.{key}")
+        _compare_mapping(expected, actual, path)
     elif isinstance(expected, list) and isinstance(actual, list):
         assert len(expected) == len(actual), path
         for i, (a, b) in enumerate(zip(expected, actual, strict=True)):

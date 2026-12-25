@@ -17,6 +17,7 @@ from beta_engine.domain.players.calendar_lifecycle import (
     CalendarPlayerLifecycleState,
 )
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
+from beta_engine.core.sport_arithmetic import Numerics
 from beta_engine.domain.players.sport_rng_v3 import selected_stream, world_stream
 from beta_engine.domain.players.turn_pro_model import (
     InitialTurnProEvidence,
@@ -83,6 +84,7 @@ class CalendarInitialWorldState(FrozenInput):
     audit_reason: str = Field(min_length=1, max_length=1000)
     adoption_request_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     lifecycle_policy: PlayerLifecyclePolicy
+    numerics: Numerics | None = Field(default=None, exclude_if=lambda v: v is None)
     weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
     entry_result_format: EntryResultFormat | None = Field(default=None, exclude_if=lambda v: v is None)
     # Master v87 only; omitted otherwise so every earlier world keeps its bytes.
@@ -129,7 +131,7 @@ class CalendarInitialWorldState(FrozenInput):
                 "Opening Turn Pro evidence is required exactly under the v87 policy"
             )
         stream = world_stream(self)
-        if stream and (self.initial_turn_pro is None or self.initial_turn_pro.history_branch_id is not None
+        if stream and (self.initial_turn_pro is None
                        or self.initial_turn_pro.seed != stream.seed
                        or not self.initial_turn_pro.model.uses_self_perception):
             raise ValueError("Native v3 requires matching opening model, seed and history")
@@ -175,14 +177,12 @@ def initial_turn_pro_evidence(
                      if sporting_bootstrap_policy is not None else PlayerSportingBootstrapPolicy())
 
     if history_branch_id is not None:
-        if sport_rng is not None:
-            raise ValueError("The FAX pre-season pilot has no v3 contract")
         from beta_engine.application.fax_preseason import PreseasonSource, preseason_decisions
 
         if bootstrap is None or model.decision_evidence is None:
             raise ValueError("Weekly Turn Pro requires the recorded self-perception policy")
         decisions = preseason_decisions(
-            PreseasonSource(run_id, history_branch_id, run_calendar, seed),
+            PreseasonSource(run_id, history_branch_id, run_calendar, seed, sport_rng),
             players=players, model=model, bootstrap=bootstrap,
         )
         return InitialTurnProEvidence(
@@ -324,6 +324,7 @@ def build_calendar_initial_population(run_id, branch_id, request, pool, *, histo
         adoption_request_fingerprint=request.fingerprint(run_id, branch_id),
         lifecycle_policy=request.lifecycle_policy,
         weekly_rng=getattr(request, "weekly_rng", None),
+        numerics=getattr(request, "numerics", None),
         entry_result_format=getattr(request, "entry_result_format", None),
         initial_turn_pro=(
             initial_turn_pro_evidence(
@@ -332,7 +333,8 @@ def build_calendar_initial_population(run_id, branch_id, request, pool, *, histo
                 players=players,
                 model=default_turn_pro_model_policy(),
                 history_branch_id=history_branch_id,
-                sport_rng=selected_stream(getattr(request, "weekly_rng", None), request.generation.seed),
+                sport_rng=selected_stream(getattr(request, "weekly_rng", None), request.generation.seed,
+                                          getattr(request, "numerics", None)),
                 seed=request.generation.seed,
             )
             if request.lifecycle_policy.requires_turn_pro

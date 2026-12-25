@@ -19,7 +19,8 @@ evaluated, so logically simultaneous decisions stay order-independent.
 from __future__ import annotations
 
 import bisect
-import math
+from beta_engine.core import sport_arithmetic as math
+from beta_engine.core.sport_arithmetic import total as sum
 from collections.abc import Iterable
 from typing import Literal
 
@@ -339,6 +340,14 @@ def verify_turn_pro_decision_evidence(
     completed week's sporting record, available only on the native replay path) nor
     that no other prospect was omitted (the candidate set is not stored).
     """
+    # Receipt checks may be called outside the runtime (e.g. inspection).
+    if decision.sport_rng is not None:
+        with math.selected(decision.sport_rng):
+            return _verify_observation(decision, policy, seed)
+    return _verify_observation(decision, policy, seed)
+
+
+def _verify_observation(decision, policy, seed):
     evidence = decision.evidence
     if policy.decision_evidence is None:
         if evidence is not None:
@@ -594,6 +603,10 @@ def build_observed_turn_pro_candidates(
         if record is None:
             raise ValueError("Turn Pro self-perception requires the prospect's own record")
         trait = traits.get(player.player_id)
+        if trait is None and stream and player.player_id.startswith("PR-"):
+            from beta_engine.domain.players.sport_rng_v3 import cohort_personality
+
+            trait = cohort_personality(stream, player.player_id)
         observation = perceive_self(
             policy=policy.perception,
             run_id=predecessor.run_id,

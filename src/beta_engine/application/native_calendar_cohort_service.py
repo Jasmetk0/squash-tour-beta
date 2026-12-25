@@ -12,14 +12,15 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.application.run_prospect_cohort_reconcile import (
-    RunProspectCohortConflictError, reconcile_run_prospect_cohort,
+    reconcile_run_prospect_cohort,
 )
-from sqlalchemy import select, text
+from sqlalchemy import text
 
 from beta_engine.application.run_prospect_materialization_service import (
     PROFILE_VERSION, _stable_seed,
 )
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
+from beta_engine.core.sport_arithmetic import weight_power
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.countries import Country
 from beta_engine.domain.countries.population_resolver import resolve_population_for_calendar_year
@@ -132,6 +133,7 @@ def build_native_calendar_cohort(
     season_index: int, countries: list[Country],
     base_annual_intake_target: int = 200,
     country_content_fingerprint: str,
+    sport_rng=None,
 ) -> NativeCalendarCohort:
     """Produce exact full-calendar W-week record profiles, without side effects.
 
@@ -149,9 +151,17 @@ def build_native_calendar_cohort(
     ordered = sorted(countries, key=lambda c: c.code)
     annual_position = clock.start_year + season_index
     policy = IntakeVolumePolicy()
-    key = f"{NATIVE_COHORT_POLICY}|{run_id}|{world_id}|W{clock.weeks_per_year}|O{clock.season_start_year_week}|start{clock.start_year}|{season_index}"
+    cohort_version = NATIVE_COHORT_POLICY
+    identity = run_id
+    if sport_rng is not None:
+        from beta_engine.domain.players.calendar_prospect_birth import V3_POLICY_VERSION
+
+        cohort_version = V3_POLICY_VERSION
+        identity = canonical_hash([sport_rng.version, "cohort", sport_rng.seed,
+                                   clock.start_year, clock.weeks_per_year, clock.season_start_year_week])
+    key = f"{cohort_version}|{identity}|{world_id}|W{clock.weeks_per_year}|O{clock.season_start_year_week}|start{clock.start_year}|{season_index}"
     variation = policy._mapped_float(key + "|season-variation", 0.9, 1.1)
-    annual_target = round(base_annual_intake_target * (1.015 ** season_index) * variation)
+    annual_target = round(base_annual_intake_target * weight_power(1.015, season_index) * variation)
     if annual_target > MAX_NATIVE_ANNUAL_TARGET:
         raise ValueError("Derived native annual intake exceeds the reviewed limit")
     weights = [
@@ -165,7 +175,7 @@ def build_native_calendar_cohort(
     country_counts = {c.code: 0 for c in ordered}
     names = {c.code: c.name for c in ordered}
     source_policy = {
-        "schema_version": NATIVE_COHORT_POLICY,
+        "schema_version": cohort_version,
         "run_calendar": clock.to_metadata(),
         "season_index": season_index,
         "base_annual_intake_target": base_annual_intake_target,
@@ -174,6 +184,8 @@ def build_native_calendar_cohort(
         "sporting_profile_policy_fingerprint": DEFAULT_PROSPECT_SPORTING_PROFILE_POLICY.fingerprint,
         "quality_policy_fingerprint": quality_policy.fingerprint,
     }
+    if sport_rng is not None:
+        source_policy["sport_rng"] = sport_rng.model_dump(mode="json")
     source_policy["fingerprint"] = canonical_hash(source_policy)
     for week, volume in enumerate(week_counts, start=1):
         position = clock.season_to_calendar(season_index, week)
@@ -189,15 +201,21 @@ def build_native_calendar_cohort(
             country_counts[allocation.country_code] += allocation.allocated_count
             for sequence in range(1, allocation.allocated_count + 1):
                 prospect_id = deterministic_prospect_id(
-                    run_id=run_id, world_id=world_id,
+                    run_id=identity, world_id=world_id,
                     season_start_year=annual_position, season_week=week,
                     country_code=allocation.country_code, local_sequence=sequence,
-                    profile_version=PROFILE_VERSION, cohort_policy_version=NATIVE_COHORT_POLICY,
+                    profile_version=PROFILE_VERSION, cohort_policy_version=cohort_version,
                 )
                 seeds = {
-                    kind: _stable_seed(prospect_id, run_id, world_id, PROFILE_VERSION, kind)
+                    kind: _stable_seed(prospect_id, identity, world_id, PROFILE_VERSION, kind)
                     for kind in ("identity", "profile", "development", "potential", "trait")
                 }
+                traits = {"reserved_for_future_traits": True}
+                if sport_rng is not None:
+                    from beta_engine.domain.players.sport_rng_v3 import cohort_personality
+
+                    seeds["trait"] = sport_rng.player(prospect_id).trait_seed()
+                    traits = {"personality": cohort_personality(sport_rng, prospect_id).model_dump(mode="json")}
                 sporting = materialize_prospect_sporting_profile(
                     player_id=prospect_id, profile_seed=seeds["profile"],
                     development_seed=seeds["development"], potential_seed=seeds["potential"],
@@ -213,7 +231,7 @@ def build_native_calendar_cohort(
                     country_code=allocation.country_code,
                     country_name=names[allocation.country_code], status="prospect",
                     source_type=NATIVE_COHORT_SOURCE,
-                    cohort_policy_version=NATIVE_COHORT_POLICY, profile_version=PROFILE_VERSION,
+                    cohort_policy_version=cohort_version, profile_version=PROFILE_VERSION,
                     first_name=None, last_name=None, display_name=display, short_name=display,
                     identity_seed=seeds["identity"], profile_seed=seeds["profile"],
                     development_seed=seeds["development"], potential_seed=seeds["potential"],
@@ -260,7 +278,7 @@ def build_native_calendar_cohort(
                     trait_json={
                         "schema_version": PROFILE_VERSION,
                         "profile_version": PROFILE_VERSION,
-                        "reserved_for_future_traits": True,
+                        **traits,
                     },
                 ))
     if len(records) != annual_target or len({r.prospect_id for r in records}) != len(records):

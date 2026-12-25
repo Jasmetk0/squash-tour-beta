@@ -3,13 +3,14 @@ import json
 
 import pytest
 
-from tests.support.ordinary_campaign_stage import (
-    _campaign, _copy_checkpoint, _first_draw, advance, preflight,
-)
+
 
 
 @pytest.mark.smoke
 def test_reopen_after_first_full_qualification(tmp_path):
+    from tests.support.ordinary_campaign_stage import (
+        _campaign, _copy_checkpoint, _first_draw, advance, preflight,
+    )
     a, b, c, check = [tmp_path / name for name in ("open", "draw", "q", "cold")]
     assert advance(a)["week"] == 2
     assert advance(b, previous=a)["week"] == 9
@@ -31,13 +32,32 @@ def test_reopen_after_first_full_qualification(tmp_path):
     assert _first_draw(view, eid, proof["ranking"]) == proof["draw_input"]
     # The edition-level result projection is populated only after confirmation.
     # Inspect the Saved match records in their actual signed slot order instead.
+    import subprocess
+    import sys
+    subprocess.run([sys.executable, "-m", "tests.api.test_atp_first_q_checkpoint", str(c), str(check)],
+                   check=True, timeout=120)
+    print("S1W10 copied, first Draw unchanged", "seconds=", report["seconds"], "bytes=", report["database_bytes"])
+
+
+if __name__ == "__main__":
+    import sys
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+    configure_internal_runtime()
     from contextlib import closing
     from tests.support.ordinary_template_audit import _match_details
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+    from tests.support.gen2_native import NativeCareer
+    from pathlib import Path
+    directory = Path(sys.argv[1])
+    record = json.loads((directory / "checkpoint.json").read_text(encoding="utf-8"))
+    clone = NativeCareer(Path(sys.argv[2]) / "career.sqlite", record["opening"])
+    eid = record["first_draw"]["edition"]
     matches = []
     with (closing(L5Store(str(clone.database), run_id=clone.run)) as store,
           closing(L5Runtime.open(store, clone.run, clone.source, pointer=clone.source)) as runtime):
-        assert runtime.head_id == report["head"]
+        assert runtime.head_id == record["head"]
+        row, = [r for r in runtime.state.editions if r.edition.edition_id == eid]
+        binding = row.canonical_binding.model_dump(mode="json")
         for match, _ in _match_details(runtime, dict.fromkeys(record["matches"])):
             result = match.result
             assert result.timeline_log and result.stamina_log and result.rally_log.events
@@ -46,7 +66,6 @@ def test_reopen_after_first_full_qualification(tmp_path):
                                 player_b_id=result.player_b_id, winner_player_id=result.winner_player_id,
                                 rally_count=len(result.rally_log.events)))
     assert len(matches) == 112 and {m["match_id"] for m in matches} == set(record["matches"])
-    binding, = [e["canonical_binding"] for e in view["state"]["editions"] if e["edition"]["edition_id"] == eid]
     active = set(binding["draw_input"]["qualification_player_ids"])
     offset = 0
     for count in (64, 32, 16):
@@ -57,5 +76,4 @@ def test_reopen_after_first_full_qualification(tmp_path):
         active = {m["winner_player_id"] for m in block}
         assert len(active) == count
     print("S1W10 Q128 entrants=128 matches=112 qualified=16 cold=ok",
-          "rallies=", sum(m["rally_count"] for m in matches), "seconds=", report["seconds"],
-          "bytes=", report["database_bytes"])
+          "rallies=", sum(m["rally_count"] for m in matches))

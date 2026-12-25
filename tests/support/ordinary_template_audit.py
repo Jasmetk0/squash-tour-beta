@@ -12,7 +12,24 @@ def run_isolated_l5(case, tmp_path):
     subprocess.run([sys.executable, "-m", __name__, case, str(tmp_path)], check=True, timeout=120)
 
 
-def _publication(runtime, selection, raw):
+def _check_role_snapshots(runtime, item, result, draw_input):
+    from beta_engine.domain.run_packages import canonical_hash
+
+    play = item.source.schedule.qualification[0].week.ordinal
+    timing, policy = item.components.timing_template, item.phase_policy
+    offsets = (timing.main_ranking_publication_before_play_weeks,
+               timing.qualification_ranking_publication_before_play_weeks,
+               policy.main_seed_before_play_weeks, policy.qualification_seed_before_play_weeks)
+    main, qualification, main_seed, q_seed = (runtime.ranking_at(play - n).fingerprint for n in offsets)
+    assert result.ranking_snapshot_fingerprint == main
+    admission = canonical_hash(dict(main=main, qualification=qualification))
+    assert draw_input.ranking_snapshot_fingerprint == canonical_hash(
+        dict(entry=admission, main_seed=main_seed, qualification_seed=q_seed)
+    )
+    assert draw_input.ranking_snapshot_fingerprint != main
+
+
+def _publication(runtime, selection, raw, expected_policies=None):
     from beta_engine.domain.rankings.official import OfficialRankingPolicy
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
@@ -22,7 +39,12 @@ def _publication(runtime, selection, raw):
     # Synthetic expected component must be independent of Saved state.
     item = next(e for e in selection.editions if e.source.edition_id == binding.draw_input.event_id)
     prior = item.opening_notice.prior if item.opening_notice else None
-    policy = prior.policy if prior else OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+    if expected_policies is not None:
+        policy = OfficialRankingPolicy.model_validate_json(json.dumps(expected_policies[item.source.edition_id]))
+        if prior is not None and policy != prior.policy:
+            raise ValueError("Archived policy differs from independent expectation")
+    else:
+        policy = prior.policy if prior else OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
     digest = canonical_hash(policy.model_dump(mode="json"))
     result = verify_saved_template_publication(runtime, selection, binding, ranking_policy_sha256=digest)
     wrong = policy.model_copy(update={"best_n": 14 if policy.best_n != 14 else 15})
@@ -34,7 +56,10 @@ def _publication(runtime, selection, raw):
         assert str(error) == "SAVED_TEMPLATE_RANKING_POLICY_MISMATCH"
     else:
         raise AssertionError("A different Best N policy was accepted for the same ranking")
-    assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
+    if item.phase_policy is None:
+        assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
+    else:
+        _check_role_snapshots(runtime, item, result, binding.draw_input)
     # Deliberately compare with a real later publication, never an invented ranking.
     if prior:
         assert result.ranking_week == prior.effective
@@ -95,6 +120,31 @@ def _changed_qualification_ranks(binding, main, qualification):
     return len(changed)
 
 
+def _check_alternative_draw(runtime, selection, binding, proposed, digest):
+    from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
+    from beta_engine.experiment_gen2.phase_draw_review import review_saved_phase_draw
+
+    policy = PhaseRankingTemplate(
+        schema_version="phase_rankings.v1", template_id="synthetic:alternate-draw", revision=1,
+        timing_template_fingerprint=proposed.fingerprint, main_seed_before_play_weeks=2,
+        qualification_seed_before_play_weeks=1, promotion_order="qualification-list.v1",
+    )
+    before = runtime.head_id, runtime.head_root, binding.model_dump_json()
+    proof = review_saved_phase_draw(
+        runtime, selection, binding, proposed=proposed, policy=policy, ranking_policy_sha256=digest,
+    )
+    original = binding.draw_input
+    assert proof.original_field == original.entry_field_fingerprint
+    assert proof.proposed_field != proof.original_field
+    assert proof.main == original.direct_main_player_ids
+    assert set(proof.main_seeds) <= set(proof.main)
+    assert set(proof.qualification_seeds) <= set(proof.qualification)
+    assert len(proof.qualification) == len(original.qualification_player_ids)
+    assert before == (runtime.head_id, runtime.head_root, binding.model_dump_json())
+    changes = len(set(proof.qualification) - set(original.qualification_player_ids))
+    print(f"alternate-draw={proof.proposed_draw} changed-admissions={changes}", flush=True)
+
+
 def _qualification_ranking_review(runtime, selection, expected):
     import pytest
 
@@ -115,8 +165,24 @@ def _qualification_ranking_review(runtime, selection, expected):
             )
         print("W52 future Draw receipt refused after Restore", flush=True)
         return
+    witness = None
+    if "q_witness" in expected:
+        from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
+
+        witness = EntryRankingTemplate.model_validate_json(expected["q_witness"])
+        with pytest.raises(ValueError, match="SAVED_ENTRY_QUALIFICATION_POLICY_CHANGED"):
+            compare_saved_qualification_ranking_reference(
+                runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+            )
+        wrong = witness.periods[0].model_copy(update={"policy": ranking_policy})
+        with pytest.raises(ValueError, match="ENTRY_RANKING_PUBLICATION_MISMATCH"):
+            compare_saved_qualification_ranking_reference(
+                runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+                qualification_witness=witness.model_copy(update={"periods": (wrong,)}),
+            )
     proof = compare_saved_qualification_ranking_reference(
         runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+        qualification_witness=witness,
     )
     main = runtime.ranking_at(expected["main_ordinal"])
     qualification = runtime.ranking_at(expected["qualification_ordinal"])
@@ -129,6 +195,7 @@ def _qualification_ranking_review(runtime, selection, expected):
     assert proof.ranked_position_changes_in_saved_qualification == _changed_qualification_ranks(
         binding, main, qualification,
     )
+    _check_alternative_draw(runtime, selection, binding, proposed, digest)
     if expected.get("check_rejections"):
         for changes, error in (
             ({"revision": 1}, "SAVED_ENTRY_NEW_TIMING_REVISION_REQUIRED"),
@@ -239,8 +306,16 @@ def inspect(path, run, owner, pointer, request):
             assert runtime.closed_has("ed:" + eid) is archived
             authority = runtime.history_edition(eid)
             assert authority is not None and authority.result_confirmed
+        policies = request.get("expected_entry_policies")
+        if policies is not None:
+            expected_ids = {row["draw_input"]["event_id"] for row in request["bindings"]}
+            if set(policies) != expected_ids:
+                raise ValueError("Expected policies must cover exactly the audited Draws")
         for recorded in request["bindings"]:
-            _publication(runtime, selection, recorded)
+            _publication(runtime, selection, recorded, policies)
+        if "phase_draw" in request:
+            from tests.api.test_gen2_phase_publications import check_saved_phase
+            check_saved_phase(runtime, selection, request["phase_draw"])
         if "seed_review" in request:
             recorded, = request["bindings"]
             _qualification_seed_review(runtime, selection, recorded, request["seed_review"])

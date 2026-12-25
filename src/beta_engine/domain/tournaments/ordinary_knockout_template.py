@@ -151,6 +151,19 @@ def _nominal_capacity(template: OrdinaryKnockoutTemplate) -> TournamentEntryFiel
     return capacity
 
 
+def capacity_after_main_review(shape: KnockoutTemplateProjection) -> TournamentEntryFieldCapacity:
+    """Check all independent geometry rules again with assigned and released seats filled."""
+    if shape.blockers != ("OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED",):
+        raise ValueError("MAIN_RESERVATION_OTHER_BLOCKERS")
+    capacity = _nominal_capacity(shape.template)
+    actual = capacity.direct_main_slots + capacity.wild_card_slots
+    if shape.template.main_seeds != canonical_classic_seed_count(
+        bracket_capacity=capacity.main_draw_size, actual_player_count=actual,
+    ):
+        raise ValueError("MAIN_RESERVATION_SEED_COUNT")
+    return capacity
+
+
 def _main_compatibility(
     template: OrdinaryKnockoutTemplate, capacity: TournamentEntryFieldCapacity,
 ) -> tuple[int, tuple[TemplateBlocker, ...]]:

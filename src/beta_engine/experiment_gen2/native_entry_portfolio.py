@@ -22,17 +22,22 @@ from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+from beta_engine.domain.tournaments.entry_timing_template import EntryTimingTemplateProjection
+from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
+from beta_engine.experiment_gen2 import native_phase_rankings
 from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
     EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
-    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY,
+    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY, VALIDITY_KEY,
     REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import (
     EditionEntryTiming, PrestartEntryTiming, entry_window_at, resolve_entry_timing,
 )
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
+from beta_engine.domain.tournaments.main_reservation_offer import MainReservationOffer, reservation_scope, reservation_plan
+from beta_engine.domain.tournaments.main_reservation_release import MainReservationRelease
 from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.entry_portfolio import (
     ClosedEntryList,
@@ -81,6 +86,9 @@ FAX_V03_PORTFOLIO_KIND = "native_entry_portfolio_edition.v8"
 SEEDED_KIND = "native_entry_portfolio_edition.v9"
 OPENING_KIND = "native_entry_portfolio_edition.v10"
 SEEDED_OPENING_KIND = "native_entry_portfolio_edition.v11"
+PHASE_KIND = "native_entry_portfolio_edition.v12"
+SEEDED_PHASE_KIND = "native_entry_portfolio_edition.v13"
+RESERVED_PHASE_KIND = "native_entry_portfolio_edition.v14"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -240,10 +248,29 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
 
     schema_version: Literal["native_entry_portfolio_edition.v5"]
     geometry: GeneralConfiguredQMainGeometry
+    result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
+    main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
+    main_offer: MainReservationOffer | None = Field(default=None, exclude_if=lambda v: v is None)
     permits_same_week: ClassVar[bool] = True
     portfolio_order_policy: Literal["terminal_week_then_edition_id.v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+
+    @model_validator(mode="after")
+    def check_main_release(self):
+        scope = reservation_scope(self)
+        if scope is None:
+            return self
+        template = scope.template
+        if (self.schema_version != GENERAL_KIND or self.availability_policy != CONCRETE_AVAILABILITY
+                or self.edition_id != scope.edition.edition_id
+                or self.synthetic_initial_wild_cards is not None or template.main_wild_cards
+                or self.geometry.main_entrants != template.main_entrants
+                or self.geometry.main_seed_count != template.main_seeds
+                or self.geometry.qualification_entrants != sum(template.qualification_sections)
+                or self.geometry.qualifier_spots != len(template.qualification_sections)):
+            raise ValueError("NATIVE_MAIN_RELEASE_GEOMETRY")
+        return self
 
     def source_event(self):
         from beta_engine.domain.rankings.points import (
@@ -254,7 +281,32 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides, GENERAL_GEOMETRY_KEY: GENERAL_GEOMETRY_VERSION,
             POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
+            **({VALIDITY_KEY: self.result_validity_weeks} if self.result_validity_weeks is not None else {}),
         }})
+
+
+class PhasePortfolioEdition(GeneralSchedulePortfolioEdition):
+    """Native ordinary cutoffs and seeds pinned to independently dated publications."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v12"]
+    reviewed_places: ClassVar[bool] = False
+    phase_policy: PhaseRankingTemplate
+    phase_timing: EntryTimingTemplateProjection
+
+    @model_validator(mode="after")
+    def check_phase_source(self):
+        timing, _ = native_phase_rankings.resolve_phase_dates(self.phase_policy, self.phase_timing)
+        dates = self.phase_timing.nominal_ordinals
+        if (self.phase_timing.edition.edition_id != self.edition_id
+                or self.phase_timing.first_play != self.first_play or timing != self.entry_timing
+                or self.round_schedule.fingerprint != self.phase_timing.edition.schedule_fingerprint
+                or self.announcement_week.ordinal != dates.announcement or self.draw_week.ordinal != dates.draw
+                or dates.final_commitment != dates.qualification_close
+                or self.phase_policy.requires_reviewed_places != self.reviewed_places
+                or (self.wild_card_slots and not self.reviewed_places)
+                or self.forecast_policy is not None):
+            raise ValueError("PHASE_RANKING_SOURCE_MISMATCH")
+        return self
 
 
 class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
@@ -415,6 +467,33 @@ class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition
         }})
 
 
+class SeededPhasePortfolioEdition(PhasePortfolioEdition, TemplateSeedPortfolioEdition):
+    """Reuse the reviewed Q layer rule for independently dated, direct-entry fields."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v13"]
+
+    @model_validator(mode="after")
+    def require_direct_phase_field(self):
+        if self.initial_main_wild_cards is not None or self.initial_qualification_wild_cards is not None:
+            raise ValueError("PHASE_RANKING_DIRECT_ONLY")
+        return self
+
+
+class ReservedPhasePortfolioEdition(PhasePortfolioEdition, TemplateSeedPortfolioEdition):
+    """Allocate nominated places on the frozen admission field before ranking the seeds."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v14"]
+    reviewed_places: ClassVar[bool] = True
+
+    @model_validator(mode="after")
+    def require_reviewed_places(self):
+        if self.initial_main_wild_cards is None and self.initial_qualification_wild_cards is None:
+            raise ValueError("PHASE_RANKING_NOMINATIONS_REQUIRED")
+        if self.availability_policy != CONCRETE_AVAILABILITY:
+            raise ValueError("PHASE_RANKING_CONCRETE_AVAILABILITY_REQUIRED")
+        return self
+
+
 class SeededOpeningPortfolioEdition(OpeningPortfolioEdition, TemplateSeedPortfolioEdition):
     """Use the existing seed and nomination authorities before sealing the notice."""
 
@@ -449,6 +528,7 @@ class ReviewedFaxV03PortfolioEdition(ReviewedQualificationWildCardPortfolioEditi
     schema_version: Literal["native_entry_portfolio_edition.v8"]
     edition_id: str = Field(pattern=r"^FAX-V03-[A-Z0-9]{2,16}$")
     category: FAX_V03_WORLD_TOUR_CATEGORIES
+    result_validity_weeks: None = Field(default=None, exclude_if=lambda v: v is None)
 
     def source_event(self):
         base = super().source_event()
@@ -1389,6 +1469,7 @@ class PortfolioEntryService(CalendarTourService):
             changed, resolution = resolved.portfolio, resolved.resolution
             rankings = {spec.edition_id: _snapshot(rt, spec).fingerprint for spec, window in active
                         if life.week.ordinal >= spec.dates()["main_close"].ordinal}
+            native_phase_rankings.record_cutoffs(rt, active, position, command.command_id, info)
             if pilot.editions[0].availability_policy == CONCRETE_AVAILABILITY:
                 info.update(_review_cutoffs(rt, pilot, state, life, frozen.position, changed.applications,
                                             resolution, command.command_id))
@@ -1518,10 +1599,17 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
                                  main_close=main_close_proof, memo=memo, archived_origins=origins)
     if before != _receipt_position(rt):
         raise G2ConflictError("Saved history changed during Draw field verification")
+    if isinstance(spec, PhasePortfolioEdition):
+        pubs = native_phase_rankings.for_draw(rt, pilot, spec, command_id, portfolio_fingerprint)
+        field = native_phase_rankings.phase_field(
+            spec, _entry_schedule(spec), rows, pubs.entry, as_of=life.week, stage="draw",
+        )
+        return snapshot, pubs, field
     ranking = _ranking_authority(spec, state, snapshot, command_id)
     field = resolve_calendar_entry_field(
         _entry_schedule(spec), ranking=ranking, submissions=rows,
         capacity=native_qmain.entry_capacity(spec), stage="draw",
+        main_release=getattr(spec, "main_release", None), main_offer=getattr(spec, "main_offer", None),
         as_of=spec.draw_week if isinstance(spec.draw_week, PrestartWeek) else life.week,
         archived_main=(spec.bound_notice(rt), origins) if archived else None,
     )
@@ -1614,15 +1702,31 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
                                   and (app.status == "confirmed" if final else app.origin == "main" and app.status != "withdrawn"))
             rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution),
                                          cache=cache, archived_origins=origins)
-            ranking = _ranking_authority(spec, state, snapshot, command_id)
-            field = resolve_calendar_entry_field(
-                _entry_schedule(spec), ranking=ranking, submissions=rows,
-                capacity=native_qmain.entry_capacity(spec), as_of=life.week,
-                stage="final_commitment" if final else "main_close", decision_slot=position[1],
-                archived_main=(spec.bound_notice(rt), origins) if has_archived_main(spec) else None,
-            )
+            if final and isinstance(spec, PhasePortfolioEdition):
+                entry = native_phase_rankings.entry_publications(rt, spec, command_id)
+                field = native_phase_rankings.phase_field(
+                    spec, _entry_schedule(spec), rows, entry, as_of=life.week,
+                    stage="final_commitment", decision_slot=position[1],
+                )
+            else:
+                ranking = _ranking_authority(spec, state, snapshot, command_id)
+                field = resolve_calendar_entry_field(
+                    _entry_schedule(spec), ranking=ranking, submissions=rows,
+                    capacity=native_qmain.entry_capacity(spec), as_of=life.week,
+                    main_release=getattr(spec, "main_release", None),
+                    main_offer=getattr(spec, "main_offer", None),
+                    stage="final_commitment" if final else "main_close", decision_slot=position[1],
+                    archived_main=(spec.bound_notice(rt), origins) if has_archived_main(spec) else None,
+                )
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}
+            if offer := getattr(spec, "main_offer", None):
+                evidence["main_offer"] = offer.cut_evidence(field)
+            if release := getattr(spec, "main_release", None):
+                evidence["main_release"] = release.fingerprint
+                evidence["main_release_cut"] = (
+                    field.main_reservation.projection_fingerprint if field.main_reservation else None
+                )
             if final:
                 new_final[eid] = _final_evidence(spec, field, evidence)
             else:
@@ -1876,12 +1980,23 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
         or command.get("command_id") != command_id or command.get("action") != "resolve-live-entry"
         or command.get("data") != expected_data or command.get("edition_id") is not None
         or command.get("expected_saved_head") != binding.saved_revision_id
-        or row.get("outcome") != "drawn" or row.get("ranking") != binding.draw_input.ranking_snapshot_fingerprint
+        or row.get("outcome") != "drawn"
+        or (not isinstance(spec, PhasePortfolioEdition)
+            and row.get("ranking") != binding.draw_input.ranking_snapshot_fingerprint)
         or row.get("ranking") != _snapshot(rt, spec, verified_rankings=verified_rankings).fingerprint
         or receipt_row.result.get("adopted_source_plan_fingerprint") != binding.source_plan_fingerprint
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
+    plan = reservation_plan(getattr(spec, "main_offer", None), getattr(spec, "main_release", None))
+    if plan is not None:
+        try:
+            field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+            if field.fingerprint != binding.draw_input.entry_field_fingerprint:
+                raise ValueError("Main reservation field differs from the signed Draw")
+            plan.verify_draw_field(field)
+        except (ValueError, KeyError) as exc:
+            raise G2IntegrityError("Portfolio Draw differs from its explicit Main reservation") from exc
     if _closed_at_root(spec):
         owner = portfolio_fingerprint or pilot.fingerprint
         verify_opening_notices(rt, pilot, owner)
@@ -1894,7 +2009,16 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
                 or receipt_row.result.get("draw") != original.draw.model_dump(mode="json")):
             raise G2IntegrityError("Saved adoption differs from original Draw")
         command_id = draw_source_command(spec, command_id)
-    wild_cards = None
+    main, qualification = _verify_draw_nominations(spec, binding, receipt_row, command_id)
+    if isinstance(spec, PhasePortfolioEdition):
+        native_phase_rankings.verify_phase_draw(
+            rt, pilot, spec, binding, receipt_row, portfolio_fingerprint or pilot.fingerprint,
+            main=main, qualification=qualification,
+        )
+
+
+def _verify_draw_nominations(spec, binding, receipt_row, command_id):
+    wild_cards = q_wc = None
     if spec.initial_main_wild_cards is not None:
         try:
             field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
@@ -1920,7 +2044,9 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
                 or q_wc.fingerprint != binding.draw_input.qualification_wild_card_authority_fingerprint
                 or q_wc.slot_count != binding.draw_input.qualification_wild_card_slot_count
                 or q_wc.active_player_ids != binding.draw_input.qualification_wild_card_player_ids
-                or q_wc.qualification_player_ids != binding.draw_input.qualification_player_ids
+                # v14 verifies exact post-seeding order in verify_phase_draw below.
+                or (not isinstance(spec, ReservedPhasePortfolioEdition)
+                    and q_wc.qualification_player_ids != binding.draw_input.qualification_player_ids)
                 or receipt_row.result.get("initial_qualification_wild_card_authority") != q_wc.model_dump(mode="json")
             ):
                 raise ValueError("Qualification WC authority differs")
@@ -1929,6 +2055,7 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     elif (binding.draw_input.qualification_wild_card_authority_fingerprint is not None
           or "initial_qualification_wild_card_authority" in receipt_row.result):
         raise G2IntegrityError("Portfolio Draw has no reviewed Qualification WC configuration")
+    return wild_cards, q_wc
 
 
 

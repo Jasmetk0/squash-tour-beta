@@ -237,11 +237,24 @@ def test_two_actual_editions_entry_in_prior_season_and_padded_q(tmp_path, explic
 def test_w52_compares_a_separate_qualification_ranking_after_a_real_publication(
     tmp_path, feeder_week, target_season, target_week,
 ):
+    _compare_cutoffs(tmp_path, feeder_week, target_season, target_week)
+
+
+@pytest.mark.smoke
+def test_independent_qualification_policy_witness_across_a_best_n_change(tmp_path):
+    from tests.api.test_gen2_publication_timeline import change, plan
+    from tests.api.test_gen2_ordinary_template_ranking_periods import period, timeline
+
+    switch = change(CLOCK, 9, 3)
+    _compare_cutoffs(tmp_path, 9, 0, 13, rules=plan(switch), witness=timeline(period(CLOCK, 9, 9, switch.ranking)))
+
+
+def _compare_cutoffs(tmp_path, feeder_week, target_season, target_week, *, rules=None, witness=None):
     feeder = _entry_for_week(CLOCK, 1, 0, feeder_week)
     target = _entry_for_week(CLOCK, 2, target_season, target_week)
     play_week = CLOCK.ordinal(target_season, target_week) + 1
     main_ordinal = CLOCK.ordinal(0, feeder_week)
-    request = _request(feeder, target)
+    request = _request(feeder, target).model_copy(update={"ranking_timeline": rules})
     proposed = target.components.timing_template.model_copy(update={
         "revision": 2, "ranking_reference_rule": "separate-reference-proposal.v1",
         "main_ranking_publication_before_play_weeks": 4,
@@ -267,6 +280,8 @@ def test_w52_compares_a_separate_qualification_ranking_after_a_real_publication(
         "proposed": proposed.model_dump_json(), "main_ordinal": main_ordinal, "qualification_ordinal": main_ordinal + 1,
         "binding": binding,
     }
+    if witness is not None:
+        ranking_review["q_witness"] = witness.model_dump_json()
     request_evidence = {"selection": request.model_dump_json(), "bindings": [], "matches": {}}
     _audit_saved_evidence(career, career.source, {
         **request_evidence, "revision": final["saved_head_revision_id"],

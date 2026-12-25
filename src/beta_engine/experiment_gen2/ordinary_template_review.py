@@ -51,14 +51,32 @@ class EditionReview(FrozenInput):
     exceptions: tuple[ReviewException, ...]
 
 
+def _reservation_rule(item):
+    # The policy revision and the conditional rule are shared. Each nomination
+    # and its evidence remain in the exact edition binding only.
+    if item.main_offer is not None:
+        plan = item.main_offer
+        return {"reservation": {
+            "method": plan.schema_version, "condition": plan.condition,
+            "return": plan.otherwise.schema_version, "policy": plan.otherwise.policy.fingerprint,
+        }}
+    if item.main_release is not None:
+        return {"reservation": {
+            "method": item.main_release.schema_version, "policy": item.main_release.policy.fingerprint,
+        }}
+    return {}
+
+
 def _entry_policy(item: NativeTemplateInput, entity):
     # Event IDs, venues, actual nominees, seeds and absolute dates belong
     # to the individual binding. Rules governing admission belong to the group.
     payload = entity.payload
     return canonical_hash({
         "portfolio_schema": entity.entity_kind,
+        **_reservation_rule(item),
         **({"portfolio_order_policy": payload["portfolio_order_policy"]} if "portfolio_order_policy" in payload else {}),
         "timing": item.components.timing_template.fingerprint,
+        **({"phase_policy": item.phase_policy.fingerprint} if item.phase_policy else {}),
         "slots": payload["decision_slots_per_week"],
         "tuning": payload["tuning"],
         "perception": payload["perception"],
@@ -74,7 +92,10 @@ def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler
     return {
         "id": review.template_id,
         "version": review.template_version,
-        "template_sha256": canonical_hash(parts.model_dump(mode="json")),
+        "template_sha256": canonical_hash({
+            **parts.model_dump(mode="json"),
+            **({"phase_policy": item.phase_policy.model_dump(mode="json")} if item.phase_policy else {}),
+        }),
         "components": {
             "format": fmt.fingerprint,
             "award": parts.award_template.fingerprint,
@@ -86,6 +107,7 @@ def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler
                 "schema": fmt.schema_version, "main_seeds": fmt.main_seeds,
                 "qualification_seed_policy": fmt.qualification_seed_policy,
                 "qualification_seeds": fmt.qualification_seeds,
+                **({"phase_policy": item.phase_policy.fingerprint} if item.phase_policy else {}),
             }),
         },
     }
@@ -240,6 +262,11 @@ def native_template_review_input(
             "resolved": entity.model_dump(mode="json"),
         }
         template = _template(item, entity, review, compiler_digest)
+        if source.ranking_timeline is not None:
+            selected["ranking_timeline"] = canonical_hash(source.ranking_timeline.model_dump(mode="json"))
+            publication = source.publication_for(item)
+            if publication.ordinal >= 0 and source.ranking_timeline.at(publication) != review.ranking:
+                raise ValueError("ENTRY_RANKING_PUBLICATION_MISMATCH")
         if source.entry_ranking is not None:
             week = source.publication_for(item)
             period = source.entry_ranking.require_publication(week, review.ranking)

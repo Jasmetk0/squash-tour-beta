@@ -229,10 +229,11 @@ def test_same_sporting_inputs_across_new_careers(tmp_path, monkeypatch):
                   [v.model_dump(mode="json", exclude={"source_fingerprint"}) for v in r.counted_results],
                   r.disciplinary_zeros) for r in table.rows] for table in ranks
             ]
+        _replay_from_root(career, end)
         return dict(matches=matches, rows=sporting, stamps=stamps, marks=marks, draw=draw,
                     standings=[r.fingerprint for r in ranks], policies=[r.policy for r in ranks])
 
-    first, second = read("a", 19), read("b", 19)
+    first, second = read("a", 19), read("b", 71)
     fields = sorted(k for k in first["draw"] if first["draw"][k] != second["draw"][k])
     print("Different draw input keys:", fields, flush=True)
     print("Different saved revision, terminal, marks", first["stamps"][0]!=second["stamps"][0],
@@ -250,7 +251,6 @@ def test_same_sporting_inputs_across_new_careers(tmp_path, monkeypatch):
     from collections import Counter
 
     changes = Counter()
-    samples = {}
     def compare(x, y, path):
         if x == y:
             return
@@ -264,15 +264,30 @@ def test_same_sporting_inputs_across_new_careers(tmp_path, monkeypatch):
                 compare(a,b,path+"[]")
         else:
             changes[path] += 1
-            samples.setdefault(path, (str(x)[:84],str(y)[:84]))
 
     for mid in sorted(left):
         compare(left[mid].model_dump(mode="json"), right[mid].model_dump(mode="json"), "result")
     print("Different field count", len(changes))
     for k,n in changes.most_common(24):
-        print("Difference",k,n,samples[k],flush=True)
+        print("Difference",k,n,flush=True)
     for attr in ("rally_log", "timeline_log", "stamina_log"):
         row = getattr(left[sorted(left)[0]], attr)
         print("Log model", type(row).__module__, type(row).__name__, flush=True)
-    assert all(left[m].rally_log.events == right[m].rally_log.events for m in left)
+    # Diagnostic comparison of different Saved roots only. Never strip
+    # these fields in Replay or when comparing the same authority.
+    expected_paths = {
+        "rally_log": ("input_snapshot_hash", "match_log_hash",
+                      "events[].previous_event_hash", "events[].event_hash"),
+        "timeline_log": ("input_snapshot_hash", "match_log_hash", "events[].previous_event_hash",
+                         "events[].event_hash", "events[].rally_event_hash"),
+        "stamina_log": ("timeline_log_hash", "match_log_hash", "transitions[].source_timeline_event_hash",
+                        "transitions[].previous_transition_hash", "transitions[].transition_hash"),
+    }
+    assert set(changes) == {f"result.{log}.{path}" for log, paths in expected_paths.items() for path in paths}
+    assert fields == ["entry_field_fingerprint", "ranking_snapshot_fingerprint",
+                      "tournament_ranking_authority_fingerprint"]
+    assert first["stamps"][0] != second["stamps"][0]
+    assert first["stamps"][1] != second["stamps"][1] and first["marks"] != second["marks"]
     assert all(left[m].winner_player_id == right[m].winner_player_id for m in left)
+    assert changes["result.rally_log.events[].event_hash"] == sum(len(v.rally_log.events) for v in left.values())
+    print("Both complete Replays and all non-provenance match values verified", flush=True)

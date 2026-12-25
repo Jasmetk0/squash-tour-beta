@@ -31,7 +31,7 @@ python -m tools.rng_v3.probe_math
 python -m tools.rng_v3.benchmark --native --reference
 ```
 
-## Windows x64 results
+## Initial Windows x64 results at `75d176c73`
 
 [Raw paired measurements](GEN2_PORTABLE_MATCH_RNG_V3_20261225.json) on an Intel Core i7-9750H, CPython 3.12.10, Zig 0.13.0 C++17 with `-O3 -fno-fast-math -ffp-contract=off`. Each pair alternates legacy-first and candidate-first across six rounds after warmup. Both C++ variants use the same compilation of the existing header. No compiled artifacts or toolchain are shipped. Rates below use the median elapsed wall time and include Python call overhead.
 
@@ -59,3 +59,67 @@ The [host probe](../../tools/rng_v3/probe_math.py) matched on Windows x64 CPytho
 2. Agree on stable sporting IDs and explicit alternative seeds before activation. MatchEngine.simulate currently includes context.match_id and both player IDs. Prove these independent of storage and technical identities. Cover stepwise play, gameplans and any direct DeterministicRng constructors separately. Context injection exercises the full-match path only.
 3. Before shipping any compiled path, integrate through the verified production loader with source/ABI checks, a known-answer gate and independent Python Replay. Never load the experimental module in the application. Test Windows/Linux, x64/ARM where supported, compiler flags, and serial/parallel histories with the same effective policy.
 4. Compare the probe **and** decision thresholds. The match engine uses exp/log in scoring and control weights. Stamina uses powers 0.7 and 2.2. Turn Pro uses log1p/expm1 and self-perception uses log, sqrt, cos and exp. A last-bit difference can cross a threshold or change a saved float. Resolve any such differences under the versioned model before claiming whole-career parity. No numerical policy changes here.
+
+## Readiness follow-up · HOLD
+
+This is still an opt-in experiment. The optional [selector](../../src/beta_engine/experiment_gen2/match_rng_v3.py) has no application caller. Its only native entry is the existing verified `native_module()`. A disposable copy of that package can register `match_rng_v3(Seed)` and `MATCH_RNG_V3_API = 1` using [writer_test.cpp](../../tools/rng_v3/writer_test.cpp). The build record covers the combined binary and all copied C++ sources. The production writer, loader, installed package, version routing and #2457 fixtures are untouched. Do not copy the disposable binary into the application.
+
+The loader checks the platform, writer and file identity first. The selector checks the v3 API, CPython minor and literal substream, batch, mixed-cursor, shuffle, integer, unit and unfused scaling answers. Missing, disabled, unsupported, failing or incompatible builds select `PortableRngV3`. Replay bypasses native selection. Select once per v3 batch, before any draw. Never switch streams mid-match. The existing switch and legacy factory remain independent. Before integration, register the reviewed code in the real writer build, include its sources in the production digest and keep the above checks. Admit only the coordinator's explicitly recorded v3 origin. Run the unchanged #2457 histories and compare complete independent Python Replay, Restore, Fork and continued simulation after routing.
+
+### Identical-work comparison
+
+The first run above compared different trajectories. The [new data](GEN2_PORTABLE_MATCH_RNG_V3_PAIRED_20261225.json) compare **v3 at 75d176c73 vs this revision** on the same host, CPython 3.12.10, compiler and O3 flags, same six cases in six alternating pairs. All four variants repeated the same 315 rallies and complete result SHA-256 `93532bb903dea2b806dc443b0ef74c915b48de5d9c71e6467a745d79c5359584`. The benchmark aborts on a different result. Timing includes the same snapshot, simulation and dump work.
+
+| Median rate or duration | Python before → after | C++ before → after |
+| --- | ---: | ---: |
+| Units/s | 13,474,426 → 13,029,429 | 22,617,271 → 22,709,037 |
+| Integers/s | 1,868,893 → 2,165,538 | 18,684,255 → 18,619,893 |
+| Child seeds/s | 494,249 → 595,104 | 593,514 → 1,161,734 |
+| Branch plus first draw/s | 114,229 → 113,555 | 352,381 → 355,242 |
+| Seven-child batches/s | 19,253 → 19,832 | 115,783 → 116,634 |
+| Matches/s | 9.777 → 9.797 | 11.291 → 12.045 |
+| µs/rally including overhead | 1948.252 → 1944.213 | 1686.946 → 1581.422 |
+
+The native typed seed conversion dominated the initial microprobe. It now constructs an integer directly from 16 big-endian bytes. Python packs signed coordinates and caches at most 256 UTF-8 frames of strings up to 64 characters. No seed, generator or draw is cached. Small Python ranges keep their inline rejection loop. Across the six pairs, median elapsed change for derive was −14.7% Python and −48.7% native. Every pair improved. Per rally the median paired changes were −2.3% and −3.5%, with individual pairs reaching +5% and +7%. Small operations were noisy, including a lower Python unit rate in an unchanged method. No claim that the earlier legacy difference is eliminated. Typed derive timings do not predict branch or batch speed.
+
+### Numerical findings
+
+[Recorded Windows probe](GEN2_PORTABLE_MATCH_RNG_V3_EDGES_20261225.json) and [boundary calls](../../tools/rng_v3/decision_edges.py) use actual domain methods, one synthetic prospect, one development record and the first benchmark stamina profile. This is a single-process diagnostic with temporary substitutions, separate from a career replay. It injects rolls to exercise comparisons. No claim that a particular natural seeded draw occurred.
+
+* At base probability 0.688, starting at control −2 with equal effort, roll 6775155159528317 / 2^53 gives −1 locally and −2 with reference log/exp. The two adjacent grid points agree. At neutral terminal control and input `0x1.99d8846600bafp-3`, rounding to eight decimals gives 0.20012001 vs 0.20012000. The latter is a synthetic rounding stress input.
+* Half stamina against full changes the game probability from 0.56340679 to 0.51379865. Six of 2,050 sampled powers differ from the high-precision reference before rounding. For the half-full state two adjacent synthetic elapsed times starting at `0x1.bba3030fbfb59p-9` produce explosive recoveries 0.0001 and 0.0002. This brackets the four-place rounding boundary. No observed stamina mismatch between local runtimes.
+* W52 Turn Pro with observation seed 55, age 17 and a home opportunity gives weekly chance `0x1.1f194885ab781p-6` locally and `0x1.1f194885ab780p-6` with reference log1p/exp/expm1. The latter is exactly on the 52-bit draw grid. Injecting that draw yields entry locally and no entry at reference equality. W61 agrees for this case. With seed 446, ordered addition vs exact reduction before rounding gives readiness 0.363739937137 vs 0.363739937138. This exposes sensitivity to float summation across Python implementations. Box–Muller still uses host log, sqrt and cos.
+* W52/W61 development uses rational age and integer remainder. At age 27 the injected rolls 1097 and 1098 give attributes 101 and 100. One week later 1097 gives 100. Run the existing kernel equivalence suite too, since injected rolls bypass its fast hash branch.
+* CPython 3.13.6 `math.fma` confirmed the single-rounding sentinel above. Strict O2 combined writer and O3 standalone builds both repeated the first match digest. These are different builds of the same compiler family.
+
+[Reference transforms](../../tools/rng_v3/reference_math.py) use exact binary64 inputs and explicit 96-digit Decimal contexts with half-even rounding, then round each transcendental back to binary64. The power probe uses exp(exponent × ln(fill)) at that precision. The perception probe uses an exact rational sum. These are isolated numerical references for the v3 decision, with no change to calibration. Only match log/exp and weekly hazard transforms are substituted in `reference_log_exp`. Powers and summation are compared separately. Finite probes cannot guarantee correctly rounded libm or whole-engine portability. Before activation, specify versioned operation order, reduction, transform implementations and output rounding for all authoritative paths. Resolve differences against fixed vectors, including saved values even when decisions agree. Keep the slow reference outside rally loops.
+
+### Independent reproduction
+
+Use a fresh checkout per interpreter/target and the same backend dependencies. Supported native targets remain release CPython 3.11/3.12 on Windows x64 and Linux x64/aarch64. Use MSVC /O2 /fp:strict on Windows or append `--zig path/to/zig.exe` to both builds for the local variant. Repeat with GCC and Clang on Linux, also swapping O2 and O3. Keep fast math disabled, FMA contraction off and the default binary64 rounding environment. Record compiler, flags, CPU and interpreter. Never reuse build records across targets.
+
+```powershell
+$env:PYTHONPATH = "src;.;build/rng-v3"
+$env:TEST_RNG_V3_NATIVE = "0"
+python -m pytest -q -o addopts= tests/core/test_portable_rng_v3.py tests/core/test_rng_v3_numerics.py
+python tools/rng_v3/build.py --opt 3
+python tools/rng_v3/build.py --loader --opt 2
+$env:TEST_RNG_V3_NATIVE = "1"
+$env:TEST_RNG_V3_LOADER = "1"
+python -m pytest -q -o addopts= tests/core/test_portable_rng_v3.py tests/core/test_rng_v3_loader.py tests/core/test_rng_v3_numerics.py tests/core/test_rng.py tests/core/test_rng_derive_parity.py tests/domain/test_calendar_sporting_week_kernel_equivalence.py
+python -m tools.rng_v3.probe_math
+```
+
+```sh
+export PYTHONPATH=src:.:build/rng-v3 CXX=g++
+TEST_RNG_V3_NATIVE=0 python -m pytest -q -o addopts= tests/core/test_portable_rng_v3.py tests/core/test_rng_v3_numerics.py
+python tools/rng_v3/build.py --opt 3
+python tools/rng_v3/build.py --loader --opt 2
+export TEST_RNG_V3_NATIVE=1 TEST_RNG_V3_LOADER=1
+python -m pytest -q -o addopts= tests/core/test_portable_rng_v3.py tests/core/test_rng_v3_loader.py tests/core/test_rng_v3_numerics.py tests/core/test_rng.py tests/core/test_rng_derive_parity.py tests/domain/test_calendar_sporting_week_kernel_equivalence.py
+python -m tools.rng_v3.probe_math
+```
+
+For identical-work timing, create a separate detached checkout with `git worktree add --detach ../rng-before 75d176c738b79b8b608c3a0d027ffbd44d5320ce`. Build its standalone module with the same interpreter and compiler. Copy its `src/beta_engine/core/portable_rng_v3.py` and matching `build/rng-v3/_rng_v3*.pyd` or `.so` together into a trusted local `build/old` directory in the new checkout. Run `python -m tools.rng_v3.benchmark --native --baseline build/old`. Compare paired elapsed arrays, digests and rally counts. Compare probe fields across hosts excluding metadata and FMA availability. Treat changed decisions or literal vectors as blockers for integration. Preserve all earlier references.
+
+Windows x64 local results on 3.12.10, 3.12.16 and 3.13.6 were 40 Python-only tests and 85 expanded tests each. The combined CPython 3.12 writer passed through the verified loader on both 3.12 interpreters, including a complete match against Python Replay. Altered record, changed source and disabled cases fell back before import. On 3.13 the standalone module ran and the production loader correctly stayed on Python. Probe outputs matched apart from interpreter and FMA availability. No local 3.11, MSVC, Linux or ARM run. The copied writer emitted an existing signed-comparison warning in canonical_models.hpp. No external release or binary distribution.

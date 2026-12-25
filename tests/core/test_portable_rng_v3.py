@@ -58,7 +58,7 @@ def make(request):
 
 
 @pytest.mark.parametrize(
-    "seed, first, unit, last",
+    "vector",
     [
         (0, 3626764237, "0x1.8a7dbee104a64p-2", 3823568514),
         (1, 577090037, "0x1.236eb0b63c5abp-1", 3445702192),
@@ -68,7 +68,8 @@ def make(request):
         (MAX, 1009630920, "0x1.9091cf35fd75ap-1", 2125669722),
     ],
 )
-def test_words_and_binary64(make, seed, first, unit, last):
+def test_words_and_binary64(make, vector):
+    seed, first, unit, last = vector
     rng = make(Seed(seed))
     assert rng.seed == Seed(seed)
     assert (rng.word(), rng.random().hex(), rng.word()) == (first, unit, last)
@@ -207,6 +208,7 @@ def test_invalid_requests_do_not_consume_words(make):
         (rng.randint, (-(2**63) - 1, 0), ValueError),
         (rng.randint, (0, 2**63), ValueError),
         (rng.randint, (1.0, 2), TypeError),
+        (rng.randint, (2**64, False), TypeError),
         (rng.uniform, (0, math.nan), ValueError),
         (rng.uniform, (0, math.inf), ValueError),
         (rng.uniform, (-1e308, 1e308), ValueError),

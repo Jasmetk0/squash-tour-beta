@@ -1,5 +1,7 @@
 """Isolated sport-rng.v3 match candidate. No production routing or persistence."""
 
+from functools import lru_cache
+from struct import Struct, error as StructError
 from hashlib import blake2b
 from math import isfinite
 
@@ -76,13 +78,37 @@ def _accelerator():
 _FAST = _accelerator()
 
 
+_pack_int = Struct(">q").pack
+
+
+def _text(value):
+    data = value.encode("utf-8")
+    return b"s" + len(data).to_bytes(4, "big") + data
+
+
+# Cache bounded, seed-independent framing only. Never cache draws or generators.
+_short_text = lru_cache(maxsize=256)(_text)
+
+
 def _part(value):
-    if type(value) is int:
-        return b"i" + value.to_bytes(8, "big", signed=True)
     if type(value) is str:
-        data = value.encode("utf-8")
-        return b"s" + len(data).to_bytes(4, "big") + data
-    raise TypeError("expected an exact str or int coordinate")
+        return _short_text(value) if len(value) <= 64 else _text(value)
+    if type(value) is not int:
+        raise TypeError("expected an exact str or int coordinate")
+    try:
+        return b"i" + _pack_int(value)
+    except StructError as exc:
+        raise OverflowError("expected signed 64-bit coordinate") from exc
+
+
+def _batch(scope, children):
+    if type(scope) is not SeedScope:
+        raise TypeError("expected SeedScope")
+    if len(children) > 32:
+        raise ValueError("at most 32 children")
+    for parts in children:
+        if type(parts) is not tuple:
+            raise TypeError("expected a tuple of coordinates")
 
 
 def _bound(x):
@@ -132,17 +158,9 @@ class PortableRngV3:
         return type(self)(Seed(self._child(scope, parts)))
 
     def first_randoms(self, scope, *children):
-        if type(scope) is not SeedScope:
-            raise TypeError("expected SeedScope")
-        if len(children) > 32:
-            raise ValueError("at most 32 children")
+        _batch(scope, children)
         factory = self._factory or _MT
-        values = []
-        for parts in children:
-            if type(parts) is not tuple:
-                raise TypeError("expected a tuple of coordinates")
-            values.append(factory(self._child(scope, parts)).random())
-        return tuple(values)
+        return tuple([factory(self._child(scope, parts)).random() for parts in children])
 
     def _start(self):
         self._engine = (self._factory or _MT)(self.seed.value)
@@ -170,20 +188,26 @@ class PortableRngV3:
         bits = n.bit_length()
         # Same consumption as the existing small-range sampler, even for
         # powers of two. Low word first, high bits of the final partial word.
-        if bits <= 32 and self._factory:
-            engine = self._engine or self._start()
-            shift = 32 - bits
-            while (value := engine.getrandbits(32) >> shift) >= n:
-                pass
-            return value
-        while True:
-            value = self.word() >> max(0, 32 - bits)
-            if bits > 32:
-                value |= (self.word() >> max(0, 64 - bits)) << 32
-            if bits == 65:
-                value |= (self.word() >> 31) << 64
-            if value < n:
-                return value
+        if bits > 32 or not self._factory:
+            return self._sample_words(n, bits)
+        engine = self._engine or self._start()
+        shift = 32 - bits
+        while (value := engine.getrandbits(32) >> shift) >= n:
+            pass
+        return value
+
+    def _sample_words(self, n, bits):
+        while (value := self._bits(bits)) >= n:
+            pass
+        return value
+
+    def _bits(self, bits):
+        if bits <= 32:
+            return self.word() >> (32 - bits)
+        value = self.word() | (self.word() >> max(0, 64 - bits)) << 32
+        if bits == 65:
+            value |= (self.word() >> 31) << 64
+        return value
 
     def randint(self, a, b):
         if type(a) is not int or type(b) is not int:

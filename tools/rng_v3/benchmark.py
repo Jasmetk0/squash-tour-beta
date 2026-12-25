@@ -2,6 +2,9 @@
 
 import argparse
 import json
+from importlib.util import module_from_spec, spec_from_file_location
+from importlib.machinery import EXTENSION_SUFFIXES
+from pathlib import Path
 import platform
 from statistics import median
 from time import perf_counter_ns
@@ -23,24 +26,38 @@ SEGMENT = (
 )
 
 
-def _work(rng, operation, count):
-    if operation == "unit":
-        for _ in range(count):
-            rng.random()
-    elif operation == "integer":
-        for _ in range(count):
-            rng.randint(-1, 24)
-    elif operation == "derive":
-        for i in range(count):
-            rng.derive(MATCH, "segment", i)
-    elif operation == "branch_first":
-        for i in range(count):
-            rng.branch(MATCH, "segment", i).random()
-    elif operation == "segment_batch":
-        for _ in range(count):
-            rng.first_randoms(MATCH, *SEGMENT)
-    else:
-        raise ValueError(operation)
+def _unit(rng, count):
+    for _ in range(count):
+        rng.random()
+
+
+def _integer(rng, count):
+    for _ in range(count):
+        rng.randint(-1, 24)
+
+
+def _derive(rng, count):
+    for i in range(count):
+        rng.derive(MATCH, "segment", i)
+
+
+def _branch(rng, count):
+    for i in range(count):
+        rng.branch(MATCH, "segment", i).random()
+
+
+def _batch(rng, count):
+    for _ in range(count):
+        rng.first_randoms(MATCH, *SEGMENT)
+
+
+WORK = {
+    "unit": (_unit, 150000),
+    "integer": (_integer, 50000),
+    "derive": (_derive, 20000),
+    "branch_first": (_branch, 5000),
+    "segment_batch": (_batch, 1000),
+}
 
 
 def _pair(variants, rounds, measure):
@@ -54,12 +71,12 @@ def _pair(variants, rounds, measure):
 
 def _micro(variants, rounds, operation, count):
     for factory in variants:
-        _work(factory(Seed(803)), operation, 50)
+        operation(factory(Seed(803)), 50)
 
     def measure(factory, i):
         rng = factory(Seed(803 + i))
         start = perf_counter_ns()
-        _work(rng, operation, count)
+        operation(rng, count)
         return perf_counter_ns() - start
 
     samples = _pair(variants, rounds, measure)
@@ -106,53 +123,83 @@ def _matches(variants, rounds, count=6):
     ]
 
 
-def main():
+def _previous(name, path):
+    spec = spec_from_file_location("previous." + name, path)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _pairs(args):
+    folder = args.baseline
+    original = DeterministicRng
+    if folder:
+        original = _previous("core", folder / "portable_rng_v3.py").PortableRngV3
+    yield "python", (original, PortableRngV3)
+    if args.native:
+        import _rng_v3
+
+        old = _rng_v3.legacy
+        if folder:
+            binary = next(
+                folder / ("_rng_v3" + ext)
+                for ext in EXTENSION_SUFFIXES
+                if (folder / ("_rng_v3" + ext)).exists()
+            )
+            old = _previous("_rng_v3", binary).make
+        yield "native", (old, _rng_v3.make)
+
+
+def _checked(matches):
+    if matches[0]["digest"] != matches[1]["digest"]:
+        raise RuntimeError("Matched workloads diverged")
+    return matches
+
+
+def _fallback():
+    class Reference(PortableRngV3):
+        _factory = None
+
+    return _checked(_matches((PortableRngV3, Reference), 2, count=1))
+
+
+def _measure(pair, args):
+    results = {op: _micro(pair, args.rounds, *work) for op, work in WORK.items()}
+    matches = _matches(pair, args.rounds)
+    results["matches"] = _checked(matches) if args.baseline else matches
+    return results
+
+
+def _options():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native", action="store_true")
     parser.add_argument("--rounds", default=6, type=int)
     parser.add_argument("--reference", action="store_true", help="Also time the pure word fallback")
+    parser.add_argument(
+        "--baseline", type=Path, help="Trusted directory with previous portable_rng_v3.py and extension"
+    )
     args = parser.parse_args()
     if args.rounds < 2 or args.rounds % 2:
         parser.error("Use a positive even number of rounds")
-    pairs = {"python": (DeterministicRng, PortableRngV3)}
-    if args.native:
-        import _rng_v3
+    return args
 
-        pairs["native"] = (_rng_v3.legacy, _rng_v3.make)
 
+def main():
+    args = _options()
     report = {
         "python_version": platform.python_version(),
         "system": platform.system(),
         "machine": platform.machine(),
         "word_acceleration": PortableRngV3._factory is not None,
-        "order": ["legacy", "candidate"],
+        "order": ["previous_v3" if args.baseline else "legacy", "candidate"],
     }
-    for name, pair in pairs.items():
-        report[name] = {
-            op: _micro(pair, args.rounds, op, count)
-            for op, count in (
-                ("unit", 150000),
-                ("integer", 50000),
-                ("derive", 20000),
-                ("branch_first", 5000),
-                ("segment_batch", 1000),
-            )
-        }
-        report[name]["matches"] = _matches(pair, args.rounds)
+    for name, pair in _pairs(args):
+        report[name] = _measure(pair, args)
     if args.native:
-        for i in (0, 1):
-            if report["python"]["matches"][i]["digest"] != report["native"]["matches"][i]["digest"]:
-                raise RuntimeError("Python and C++ match results diverged")
+        for matches in zip(report["python"]["matches"], report["native"]["matches"], strict=True):
+            _checked(matches)
     if args.reference:
-
-        class Reference(PortableRngV3):
-            _factory = None
-
-        # A separate matched-work comparison with no stream change.
-        fallback = _matches((PortableRngV3, Reference), 2, count=1)
-        if fallback[0]["digest"] != fallback[1]["digest"]:
-            raise RuntimeError("Python accelerator and word reference diverged")
-        report["accelerated_vs_reference"] = fallback
+        report["accelerated_vs_reference"] = _fallback()
     print(json.dumps(report, indent=2))
 
 

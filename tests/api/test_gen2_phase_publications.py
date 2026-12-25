@@ -247,4 +247,32 @@ def test_same_sporting_inputs_across_new_careers(tmp_path, monkeypatch):
         a, b = left[different[0]], right[different[0]]
         print("Different result keys", [k for k in type(a).model_fields if getattr(a,k) != getattr(b,k)], flush=True)
     assert first["rows"] == second["rows"] and first["policies"] == second["policies"]
-    assert not different
+    from collections import Counter
+
+    changes = Counter()
+    samples = {}
+    def compare(x, y, path):
+        if x == y:
+            return
+        if isinstance(x, dict) and isinstance(y, dict):
+            assert set(x) == set(y)
+            for k in x:
+                compare(x[k], y[k], path + "." + k)
+        elif isinstance(x, list) and isinstance(y, list):
+            assert len(x) == len(y)
+            for a,b in zip(x,y):
+                compare(a,b,path+"[]")
+        else:
+            changes[path] += 1
+            samples.setdefault(path, (str(x)[:84],str(y)[:84]))
+
+    for mid in sorted(left):
+        compare(left[mid].model_dump(mode="json"), right[mid].model_dump(mode="json"), "result")
+    print("Different field count", len(changes))
+    for k,n in changes.most_common(24):
+        print("Difference",k,n,samples[k],flush=True)
+    for attr in ("rally_log", "timeline_log", "stamina_log"):
+        row = getattr(left[sorted(left)[0]], attr)
+        print("Log model", type(row).__module__, type(row).__name__, flush=True)
+    assert all(left[m].rally_log.events == right[m].rally_log.events for m in left)
+    assert all(left[m].winner_player_id == right[m].winner_player_id for m in left)

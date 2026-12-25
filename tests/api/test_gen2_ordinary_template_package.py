@@ -265,7 +265,7 @@ def test_saved_package_is_checked_against_an_independent_selection(tamper):
 
 
 def _inspect(career, pointer, request, view, *bindings, group_formats=(), edition_ids=None, seed_review=None,
-             notice_cuts=None):
+             notice_cuts=None, expected_entry_policies=None):
     if edition_ids is None:
         edition_ids = tuple(item.source.edition_id for item in request.editions)
     assert set(edition_ids) <= {item.source.edition_id for item in request.editions}
@@ -283,6 +283,8 @@ def _inspect(career, pointer, request, view, *bindings, group_formats=(), editio
         "revision": view["saved_head_revision_id"],
         "matches": expected,
     }
+    if expected_entry_policies is not None:
+        data["expected_entry_policies"] = expected_entry_policies
     if notice_cuts is not None:
         data["notice_cuts"] = notice_cuts
     if seed_review is not None:
@@ -396,7 +398,7 @@ def _published_results(view, rounds):
     return sum(row["rally_count"] for row in matches)
 
 
-def _check_lineages(career, draw, published, request, *, notice_cuts=None):
+def _check_lineages(career, draw, published, request, *, notice_cuts=None, expected_entry_policies=None):
     original = published["saved_head_revision_id"]
     target = draw["saved_head_revision_id"]
     branch = "template-fork"
@@ -413,8 +415,10 @@ def _check_lineages(career, draw, published, request, *, notice_cuts=None):
     assert career.audit(branch=branch)["head"] == restored["saved_head_revision_id"]
     assert career.audit()["head"] == original
     row, = draw["state"]["editions"]
-    _inspect(career, career.source, request, published, row["canonical_binding"], notice_cuts=notice_cuts)
-    _inspect(career, branch, request, restored, row["canonical_binding"], notice_cuts=notice_cuts)
+    _inspect(career, career.source, request, published, row["canonical_binding"], notice_cuts=notice_cuts,
+             expected_entry_policies=expected_entry_policies)
+    _inspect(career, branch, request, restored, row["canonical_binding"], notice_cuts=notice_cuts,
+             expected_entry_policies=expected_entry_policies)
     with closing(career.sqlite()) as db:
         assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
 
@@ -424,7 +428,7 @@ def test_template_w52_real_entry_draw_play_publish_and_recovery(tmp_path):
     _play_template_career(tmp_path, _request(_selection(source)))
 
 
-def _play_template_career(tmp_path, request, *, entry=_entry, notice_cuts=None, check_draw=None):
+def _play_template_career(tmp_path, request, *, entry=_entry, notice_cuts=None, check_draw=None, expected_entry_policies=None):
     source = request.editions[0].source
     career = _create(tmp_path, request)
     with career.serve() as tour:
@@ -445,7 +449,8 @@ def _play_template_career(tmp_path, request, *, entry=_entry, notice_cuts=None, 
         tour.step("transition", "publish-open")
         published = tour.save()
     rallies = _published_results(published, main_rounds)
-    _check_lineages(career, draw, published, request, notice_cuts=notice_cuts)
+    _check_lineages(career, draw, published, request, notice_cuts=notice_cuts,
+             expected_entry_policies=expected_entry_policies)
     print(f"W52 matches=11 players=12 rallies={rallies} replay=2 restore=2 fork=1 saved_log_checks=22")
 
 

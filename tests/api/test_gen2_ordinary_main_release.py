@@ -111,7 +111,13 @@ def test_native_release_reaches_both_cuts_draw_and_restart(tmp_path):
         assert len(draw["entry_field_fingerprint"]) == 64
         assert set(draw["direct_main_player_ids"]) == set(evidence["final_commitment_fields"]["selected_main"])
 
-    _play_template_career(tmp_path, request, entry=enter, check_draw=check)
+    from beta_engine.domain.rankings.publication_timeline import INITIAL
+    from beta_engine.domain.run_packages import canonical_hash
+
+    key = dict(season_index=0, week=5, best_n=1, tie_break_version=INITIAL.tie_break_version)
+    expected = INITIAL.model_copy(update={"policy_id": "best-n-" + canonical_hash(key), "best_n": 1})
+    _play_template_career(tmp_path, request, entry=enter, check_draw=check,
+                          expected_entry_policies={EVENT: expected.model_dump(mode="json")})
 
 
 def test_released_draw_verifies_exact_scope_and_evidence():

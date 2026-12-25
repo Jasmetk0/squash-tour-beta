@@ -1,0 +1,1516 @@
+{
+  "schema": "research_admission_routing_review.v1",
+  "scope": "ATP singles 2000-2026; Grand Slam entry rules separate; not approved production profiles",
+  "reviewHead": "c0fb8fe63403d159b42093488a610f8471e2ee07",
+  "base": "fa4cd02dc5227768f75b3d12d3501a40ded30a68",
+  "state": "draft",
+  "rights": "blocked_ip02",
+  "sourceInterpretation": "Pointers and manually reviewed evidence classifications only; no rule parameter values, no approval. not_classified is not absence.",
+  "topics": [
+    "ordinary",
+    "wc",
+    "ll",
+    "se",
+    "pr",
+    "le",
+    "ng",
+    "a_plus",
+    "pb",
+    "es"
+  ],
+  "sources": [
+    {
+      "id": "2000:rules",
+      "commit": "681c0d06094dfd1c949a152d0e5aabf9fac70e9a",
+      "path": "docs/data/tennis_research/season_rules/2000/rules.md",
+      "blob": "2fe957401e85b375f24633ccf31ba2fffb0a8db2"
+    },
+    {
+      "id": "2001:rules",
+      "commit": "681c0d06094dfd1c949a152d0e5aabf9fac70e9a",
+      "path": "docs/data/tennis_research/season_rules/2001/rules.md",
+      "blob": "29dfc87c2d142d0431331568423808229d0bf60c"
+    },
+    {
+      "id": "2002:rules",
+      "commit": "681c0d06094dfd1c949a152d0e5aabf9fac70e9a",
+      "path": "docs/data/tennis_research/season_rules/2002/rules.md",
+      "blob": "6589d3d573a3da77f977ed1f7a1361caffe33261"
+    },
+    {
+      "id": "2003:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2003/entries.md",
+      "blob": "6b69592a0e1a73f0ca91b8d0527476ce32898869"
+    },
+    {
+      "id": "2004:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2004/entries.md",
+      "blob": "ab7c58ebf44edb5250644d359ea2a6dbde4d5b5d"
+    },
+    {
+      "id": "2005:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2005/entries.md",
+      "blob": "8782393eac0f2b5f2826fd8e4ea7986c3ed55359"
+    },
+    {
+      "id": "2006:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2006/entries.md",
+      "blob": "f11831cde5867e6b120a5d77c81d86610a15c05d"
+    },
+    {
+      "id": "2007:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2007/entries.md",
+      "blob": "c95615e53de53eaa10eb2817008f1b47c32f8a6c"
+    },
+    {
+      "id": "2008:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2008/entries.md",
+      "blob": "c27ea446084161c722092507eb441d9fcd7f9398"
+    },
+    {
+      "id": "2009:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2009/entries.md",
+      "blob": "1b2ba551aef5cde3b57e6130287671b90bf2dffc"
+    },
+    {
+      "id": "2010:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2010/entries.md",
+      "blob": "227db692e2ef260ad7b2063a9baf89829b12adcb"
+    },
+    {
+      "id": "2011:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2011/entries.md",
+      "blob": "6de51e5cc770e3c148155e992b9fb2f55a1c646b"
+    },
+    {
+      "id": "2012:entries",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2012/entries.md",
+      "blob": "a25951d7c9b31ea140acadcdb4977b4601a982ab"
+    },
+    {
+      "id": "2015:entries_draws",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2015/entries_draws.md",
+      "blob": "032dbfca7b046ba6edb51e474202354f5553bdf0"
+    },
+    {
+      "id": "2016:entries_draws",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2016/entries_draws.md",
+      "blob": "fdca7fcff0f4069dde7cb985cec487c88ab31c9f"
+    },
+    {
+      "id": "2017:entries_draws",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2017/entries_draws.md",
+      "blob": "5942d3edbbaa3a94039481e83dfab0128fd79369"
+    },
+    {
+      "id": "2018:entries_draws",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2018/entries_draws.md",
+      "blob": "574bec32e4d10835eda3b59ecb0540d35602ca15"
+    },
+    {
+      "id": "2019:entries_draws",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2019/entries_draws.md",
+      "blob": "b9e437822c4be92574fc90f4b16e854ddc1b226d"
+    },
+    {
+      "id": "2020:rules",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2020/rules.md",
+      "blob": "75fdddc52b2c18c500fc3aadc33de261869d3e21"
+    },
+    {
+      "id": "2026:entries_draws",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2026/entries_draws.md",
+      "blob": "f1393c8888b55f784de9a771d9e0a23b06a3d169"
+    },
+    {
+      "id": "modern-method",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/method/rules.md",
+      "blob": "12ae137ce7f67a787ac9c13292d518aadfadd25b"
+    },
+    {
+      "id": "2018:se_regions",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2018/se_regions.md",
+      "blob": "7337029aefb2cfc52fccd40738a6e4ce06840d5d"
+    },
+    {
+      "id": "2019:se_regions",
+      "commit": "5a900db2caddb00884b5e61124c379595ca6d633",
+      "path": "docs/data/tennis_research/season_rules/2019/se_regions.md",
+      "blob": "f0aec6ec5f60282922075eaef02b099fb5402035"
+    },
+    {
+      "id": "atp_2024_adelaide",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2024/profiles/adelaide.md"
+    },
+    {
+      "id": "atp_2024_auckland",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2024/profiles/auckland.md"
+    },
+    {
+      "id": "atp_2024_montpellier",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2024/profiles/montpellier.md"
+    },
+    {
+      "id": "atp_2024_cordoba",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2024/profiles/cordoba.md"
+    },
+    {
+      "id": "atp_2024_dallas",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2024/profiles/dallas.md"
+    },
+    {
+      "id": "atp_2024_winston_salem",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2024/profiles/winston_salem.md"
+    },
+    {
+      "id": "atp_2025_winston_salem",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/winston_salem.md"
+    },
+    {
+      "id": "atp_2025_bucharest",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/bucharest.md"
+    },
+    {
+      "id": "atp_2025_s_hertogenbosch",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/s_hertogenbosch.md"
+    },
+    {
+      "id": "atp_2025_gstaad",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/gstaad.md"
+    },
+    {
+      "id": "atp_2025_kitzbuhel",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/kitzbuhel.md"
+    },
+    {
+      "id": "atp_2025_metz",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/metz.md"
+    },
+    {
+      "id": "atp_2025_stuttgart",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/stuttgart.md"
+    },
+    {
+      "id": "atp_2025_belgrade",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/belgrade.md"
+    },
+    {
+      "id": "atp_2025_rotterdam",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/rotterdam.md"
+    },
+    {
+      "id": "atp_2025_montpellier",
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "path": "docs/data/tennis_research/seasons/2025/profiles/montpellier.md"
+    },
+    {
+      "id": "2007:round_robin",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2007/round_robin.md",
+      "blob": "b26a02183cbccf9bc28100c78068e4960c15b810"
+    },
+    {
+      "id": "2007:transition",
+      "commit": "1f5da5227bab78509f981bea872e08fb7d5e9469",
+      "path": "docs/data/tennis_research/season_rules/2007/transition.md",
+      "blob": "0b2b8f0594f901cb317ad9a3b5c33b480ea7779c"
+    }
+  ],
+  "years": [
+    {
+      "year": 2000,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2000:rules"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll"
+          ]
+        },
+        {
+          "status": "known_gap",
+          "topics": [
+            "se",
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "general_rule_summary"
+    },
+    {
+      "year": 2001,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2001:rules"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll"
+          ]
+        },
+        {
+          "status": "known_gap",
+          "topics": [
+            "se",
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "general_rule_summary"
+    },
+    {
+      "year": 2002,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2002:rules"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll"
+          ]
+        },
+        {
+          "status": "known_gap",
+          "topics": [
+            "se",
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "general_rule_summary"
+    },
+    {
+      "year": 2003,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2003:entries"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "pr"
+          ]
+        },
+        {
+          "status": "known_gap",
+          "topics": [
+            "se"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2004,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2004:entries"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "pr"
+          ]
+        },
+        {
+          "status": "candidate_only",
+          "topics": [
+            "se"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2005,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2005:entries"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "pr"
+          ]
+        },
+        {
+          "status": "observed_only",
+          "topics": [
+            "se"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2006,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2006:entries"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll"
+          ]
+        },
+        {
+          "status": "conflicting_source",
+          "topics": [
+            "se"
+          ]
+        },
+        {
+          "status": "candidate_only",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2007,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2007:entries",
+        "2007:round_robin",
+        "2007:transition"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll"
+          ]
+        },
+        {
+          "status": "conflicting_source",
+          "topics": [
+            "se"
+          ]
+        },
+        {
+          "status": "candidate_only",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2008,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2008:entries"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll"
+          ]
+        },
+        {
+          "status": "conflicting_source",
+          "topics": [
+            "se"
+          ]
+        },
+        {
+          "status": "candidate_only",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2009,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2009:entries"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "se",
+            "ll",
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard",
+      "knownBoundary": "2009-ll-case-content-missing"
+    },
+    {
+      "year": 2010,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2010:entries"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll"
+          ]
+        },
+        {
+          "status": "known_gap",
+          "topics": [
+            "se",
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2011,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2011:entries"
+      ],
+      "routing": [
+        {
+          "status": "observed_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll"
+          ]
+        },
+        {
+          "status": "known_gap",
+          "topics": [
+            "se",
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2012,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2012:entries"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "partial_normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2013,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [],
+      "routing": [
+        {
+          "status": "inventory_gap",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "pr",
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "no_dedicated_shard_in_reviewed_prs"
+    },
+    {
+      "year": 2014,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [],
+      "routing": [
+        {
+          "status": "inventory_gap",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "pr",
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "no_dedicated_shard_in_reviewed_prs"
+    },
+    {
+      "year": 2015,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2015:entries_draws"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "a_plus"
+          ]
+        },
+        {
+          "status": "partial_normative_candidate",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "es"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "pb"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2016,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2016:entries_draws"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "a_plus"
+          ]
+        },
+        {
+          "status": "partial_normative_candidate",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "es"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "pb"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2017,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2017:entries_draws"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "a_plus"
+          ]
+        },
+        {
+          "status": "partial_normative_candidate",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "es"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "pb"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2018,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2018:entries_draws",
+        "2018:se_regions"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "a_plus"
+          ]
+        },
+        {
+          "status": "partial_normative_candidate",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "es"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "pb"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2019,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2019:entries_draws",
+        "2019:se_regions"
+      ],
+      "routing": [
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "a_plus"
+          ]
+        },
+        {
+          "status": "partial_normative_candidate",
+          "topics": [
+            "pr"
+          ]
+        },
+        {
+          "status": "normative_candidate",
+          "topics": [
+            "es"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "le",
+            "ng",
+            "pb"
+          ]
+        }
+      ],
+      "sourceCoverage": "entry_shard"
+    },
+    {
+      "year": 2020,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2020:rules"
+      ],
+      "routing": [
+        {
+          "status": "partial_normative_candidate",
+          "topics": [
+            "ordinary"
+          ]
+        },
+        {
+          "status": "known_gap",
+          "topics": [
+            "wc",
+            "ll",
+            "se",
+            "pr",
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "general_rule_summary"
+    },
+    {
+      "year": 2021,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [],
+      "routing": [
+        {
+          "status": "inventory_gap",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "pr",
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "no_dedicated_shard_in_reviewed_prs"
+    },
+    {
+      "year": 2022,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [],
+      "routing": [
+        {
+          "status": "inventory_gap",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "pr",
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "no_dedicated_shard_in_reviewed_prs"
+    },
+    {
+      "year": 2023,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [],
+      "routing": [
+        {
+          "status": "inventory_gap",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "pr",
+            "le",
+            "ng",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "no_dedicated_shard_in_reviewed_prs"
+    },
+    {
+      "year": 2024,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "modern-method",
+        "atp_2024_adelaide",
+        "atp_2024_auckland",
+        "atp_2024_montpellier",
+        "atp_2024_cordoba",
+        "atp_2024_dallas",
+        "atp_2024_winston_salem"
+      ],
+      "routing": [
+        {
+          "status": "edition_candidate_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "le",
+            "pb"
+          ]
+        },
+        {
+          "status": "not_classified",
+          "topics": [
+            "pr",
+            "ng",
+            "a_plus",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "edition_evidence_only_in_reviewed_prs"
+    },
+    {
+      "year": 2025,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "modern-method",
+        "atp_2025_winston_salem",
+        "atp_2025_bucharest",
+        "atp_2025_s_hertogenbosch",
+        "atp_2025_gstaad",
+        "atp_2025_kitzbuhel",
+        "atp_2025_metz",
+        "atp_2025_stuttgart",
+        "atp_2025_belgrade",
+        "atp_2025_rotterdam",
+        "atp_2025_montpellier"
+      ],
+      "routing": [
+        {
+          "status": "edition_candidate_only",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "le",
+            "pb"
+          ]
+        },
+        {
+          "status": "edition_candidate_only",
+          "topics": [
+            "ng",
+            "a_plus",
+            "es",
+            "pr"
+          ]
+        }
+      ],
+      "sourceCoverage": "edition_evidence_only_in_reviewed_prs"
+    },
+    {
+      "year": 2026,
+      "state": "draft",
+      "publication": "blocked_ip02",
+      "sources": [
+        "2026:entries_draws"
+      ],
+      "routing": [
+        {
+          "status": "partial_normative_candidate",
+          "topics": [
+            "le",
+            "ng"
+          ]
+        },
+        {
+          "status": "known_gap",
+          "topics": [
+            "ordinary",
+            "wc",
+            "ll",
+            "se",
+            "pr",
+            "a_plus",
+            "pb",
+            "es"
+          ]
+        }
+      ],
+      "sourceCoverage": "partial_special_entry_shard"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "2006-08-se-table-vs-prose",
+      "years": [
+        2006,
+        2007,
+        2008
+      ],
+      "topics": [
+        "se"
+      ],
+      "evidence": [
+        "2006:entries",
+        "2007:entries",
+        "2008:entries"
+      ],
+      "classification": "source_conflict",
+      "clock": "edition_and_source_rule_scope",
+      "state": "draft"
+    },
+    {
+      "id": "2007-rr-entry",
+      "years": [
+        2007
+      ],
+      "topics": [
+        "ordinary"
+      ],
+      "evidence": [
+        "2007:entries",
+        "2007:round_robin",
+        "2007:transition"
+      ],
+      "classification": "format_exception",
+      "clock": "edition_graph",
+      "state": "draft"
+    },
+    {
+      "id": "2009-ll-case-content-missing",
+      "years": [
+        2009
+      ],
+      "topics": [
+        "ll"
+      ],
+      "evidence": [
+        "2009:entries"
+      ],
+      "classification": "missing_rule_text",
+      "clock": "edition_and_revision",
+      "state": "draft"
+    },
+    {
+      "id": "2015-ll-transition",
+      "years": [
+        2015
+      ],
+      "topics": [
+        "ll"
+      ],
+      "evidence": [
+        "2015:entries_draws"
+      ],
+      "classification": "dated_policy_conflicts_with_master_default",
+      "clock": "tournament_week",
+      "state": "draft"
+    },
+    {
+      "id": "2015-entry-transition",
+      "years": [
+        2015
+      ],
+      "topics": [
+        "ordinary"
+      ],
+      "evidence": [
+        "2015:entries_draws"
+      ],
+      "classification": "dated_policy",
+      "clock": "entry_action",
+      "state": "draft"
+    },
+    {
+      "id": "2016-alternate-transition",
+      "years": [
+        2016
+      ],
+      "topics": [
+        "ordinary"
+      ],
+      "evidence": [
+        "2016:entries_draws"
+      ],
+      "classification": "dated_policy",
+      "clock": "local_entry_process",
+      "state": "draft"
+    },
+    {
+      "id": "2017-alt-and-se-trial",
+      "years": [
+        2017
+      ],
+      "topics": [
+        "ordinary",
+        "se"
+      ],
+      "evidence": [
+        "2017:entries_draws"
+      ],
+      "classification": "dated_trial_and_action_boundary",
+      "clock": "event_scope_and_entry_action",
+      "state": "draft"
+    },
+    {
+      "id": "2018-19-se-exhibit",
+      "years": [
+        2018,
+        2019
+      ],
+      "topics": [
+        "se"
+      ],
+      "evidence": [
+        "2018:entries_draws",
+        "2018:se_regions",
+        "2019:entries_draws",
+        "2019:se_regions"
+      ],
+      "classification": "pair_and_region_scope",
+      "clock": "source_and_specific_edition_pair",
+      "state": "draft"
+    },
+    {
+      "id": "2024-le-scope",
+      "years": [
+        2024
+      ],
+      "topics": [
+        "le",
+        "se"
+      ],
+      "evidence": [
+        "modern-method",
+        "atp_2024_adelaide",
+        "atp_2024_montpellier",
+        "atp_2024_auckland",
+        "atp_2024_cordoba",
+        "atp_2024_dallas"
+      ],
+      "classification": "rule_revision_vs_applicability",
+      "clock": "entry_deadline_and_edition",
+      "state": "draft"
+    },
+    {
+      "id": "2025-ng-main-subsets",
+      "years": [
+        2025
+      ],
+      "topics": [
+        "ng",
+        "se",
+        "le",
+        "es"
+      ],
+      "evidence": [
+        "atp_2025_bucharest",
+        "atp_2025_s_hertogenbosch",
+        "atp_2025_gstaad",
+        "atp_2025_kitzbuhel"
+      ],
+      "classification": "nominal_prose_resolution_actual_ledger_unknown",
+      "clock": "allocation_week_and_edition",
+      "state": "draft"
+    },
+    {
+      "id": "2025-ng-met-q",
+      "years": [
+        2025
+      ],
+      "topics": [
+        "ng"
+      ],
+      "evidence": [
+        "atp_2025_metz",
+        "atp_2025_belgrade",
+        "atp_2025_s_hertogenbosch",
+        "atp_2025_stuttgart"
+      ],
+      "classification": "nominal_phase_and_week_scope_actual_ledger_unknown",
+      "clock": "allocation_week_and_edition",
+      "state": "draft"
+    },
+    {
+      "id": "2024-25-pb",
+      "years": [
+        2024,
+        2025
+      ],
+      "topics": [
+        "pb",
+        "es",
+        "le"
+      ],
+      "evidence": [
+        "atp_2024_winston_salem",
+        "atp_2025_winston_salem"
+      ],
+      "classification": "geometry_and_entry_exception",
+      "clock": "edition_and_trigger",
+      "state": "draft"
+    },
+    {
+      "id": "2025-a-plus",
+      "years": [
+        2025
+      ],
+      "topics": [
+        "a_plus",
+        "wc"
+      ],
+      "evidence": [
+        "atp_2025_rotterdam"
+      ],
+      "classification": "explicit_conditional_wc",
+      "clock": "edition_specific_deadline",
+      "state": "draft"
+    },
+    {
+      "id": "2026-ng-le",
+      "years": [
+        2026
+      ],
+      "topics": [
+        "ng",
+        "le"
+      ],
+      "evidence": [
+        "2026:entries_draws"
+      ],
+      "classification": "revision_scope_and_edition_exception",
+      "clock": "allocation_week_and_entry_deadline",
+      "state": "draft"
+    },
+    {
+      "id": "2005-gs-ret-ll-witness",
+      "years": [
+        2005
+      ],
+      "topics": [
+        "ll"
+      ],
+      "evidence": [
+        "2005:entries"
+      ],
+      "classification": "observed_gs_case_not_general_atp_rule",
+      "clock": "actual_eligibility_and_replacement_cutoff",
+      "state": "draft"
+    },
+    {
+      "id": "2008-m28-seed-replacement",
+      "years": [
+        2008
+      ],
+      "topics": [
+        "ordinary"
+      ],
+      "evidence": [
+        "2008:entries"
+      ],
+      "classification": "geometry_and_missing_exception_text",
+      "clock": "edition_graph_and_draw_cutoff",
+      "state": "draft"
+    },
+    {
+      "id": "2012-pr-case-snapshot",
+      "years": [
+        2012
+      ],
+      "topics": [
+        "pr",
+        "ll",
+        "se"
+      ],
+      "evidence": [
+        "2012:entries"
+      ],
+      "classification": "late_year_normative_fragment_adaptation_required",
+      "clock": "case_origin_and_entry_action",
+      "state": "draft"
+    },
+    {
+      "id": "2016-19-emergency",
+      "years": [
+        2016,
+        2017,
+        2018,
+        2019
+      ],
+      "topics": [
+        "es",
+        "wc"
+      ],
+      "evidence": [
+        "2016:entries_draws",
+        "2017:entries_draws",
+        "2018:entries_draws",
+        "2019:entries_draws"
+      ],
+      "classification": "conditional_substitution_not_extra_slot",
+      "clock": "pre_event_cutoff_and_trigger",
+      "state": "draft"
+    }
+  ]
+}

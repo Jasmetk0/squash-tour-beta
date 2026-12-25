@@ -195,7 +195,7 @@ def _check_reserves(rt, binding, digest, order, draw, window):
                    active[1].model_copy(update={"status": "withdrawn"}))
 
     def project(reserves, **changes):
-        data = window.model_dump(mode="json", exclude={"schema_version"})
+        data = window.model_dump(mode="python", exclude={"schema_version"})
         data.update(schema_version="frozen-main-ll.v2", reserves=reserves,
                     nomination_fingerprint=binding.draw_input.wild_card_authority_fingerprint)
         data.update(changes)
@@ -230,7 +230,7 @@ def _check_reserve_guards(project, active, window, first):
     with pytest.raises(ValueError, match="STALE_REVISION"):
         project(active, revision_id="old")
     with pytest.raises(ValueError, match="declined"):
-        project([dict(player_id=first, status="declined"), active[1]])
+        project((dict(player_id=first, status="declined"), active[1]))
     wc = window.withdrawals[1].model_copy(update={"vacancy_ordinal": 1})
     nobody = tuple(r.model_copy(update={"status": "unavailable"}) for r in window.responses)
     only = project(active, withdrawals=(wc,), responses=nobody)

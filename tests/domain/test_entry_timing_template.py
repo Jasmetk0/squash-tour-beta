@@ -195,10 +195,10 @@ def test_model_copy_cannot_bypass_timing_validation():
         project(t)
 
 
-def ranking_authority(p, *, week=None, event_id=None):
+def ranking_authority(p, *, week=None, event_id=None, order="ABCDEFG"):
     publication=week or p.ranking_publication_week
     assert publication is not None
-    points={"A":100,"B":90,"C":80,"D":70,"E":60,"F":50,"G":40}
+    points={pid:100 - 10 * index for index, pid in enumerate(order)}
     snapshot=calculate_calendar_official_ranking(
         run_id="run",branch_id="branch",run_calendar=publication.calendar,
         week=CalendarRankingWeek(season_index=publication.season_index,week=publication.week),

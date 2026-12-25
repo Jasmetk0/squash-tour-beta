@@ -29,12 +29,29 @@ def test_reopen_after_first_full_qualification(tmp_path):
     eid = plan["first"]
     assert proof == record["first_draw"]
     assert _first_draw(view, eid, proof["ranking"]) == proof["draw_input"]
-    matches = view["edition_evidence"][eid]["matches"]
+    # The edition-level result projection is populated only after confirmation.
+    # Inspect the Saved match records in their actual signed slot order instead.
+    from contextlib import closing
+    from tests.support.ordinary_template_audit import _match_details
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+    matches = []
+    with (closing(L5Store(str(clone.database), run_id=clone.run)) as store,
+          closing(L5Runtime.open(store, clone.run, clone.source, pointer=clone.source)) as runtime):
+        assert runtime.head_id == report["head"]
+        for match, _ in _match_details(runtime, dict.fromkeys(record["matches"])):
+            result = match.result
+            assert result.timeline_log and result.stamina_log and result.rally_log.events
+            assert result.winner_player_id in (result.player_a_id, result.player_b_id)
+            matches.append(dict(match_id=match.match_id, player_a_id=result.player_a_id,
+                                player_b_id=result.player_b_id, winner_player_id=result.winner_player_id,
+                                rally_count=len(result.rally_log.events)))
     assert len(matches) == 112 and {m["match_id"] for m in matches} == set(record["matches"])
     binding, = [e["canonical_binding"] for e in view["state"]["editions"] if e["edition"]["edition_id"] == eid]
     active = set(binding["draw_input"]["qualification_player_ids"])
-    for slot, count in enumerate((64, 32, 16), 1):
-        block = [m for m in matches if m["slot"] == slot]
+    offset = 0
+    for count in (64, 32, 16):
+        block = matches[offset:offset+count]
+        offset += count
         assert len(block) == count and all(m["rally_count"] > 0 for m in block)
         assert {m[k] for m in block for k in ("player_a_id", "player_b_id")} == active
         active = {m["winner_player_id"] for m in block}

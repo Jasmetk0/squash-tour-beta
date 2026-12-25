@@ -51,12 +51,29 @@ class EditionReview(FrozenInput):
     exceptions: tuple[ReviewException, ...]
 
 
+def _reservation_rule(item):
+    # The policy revision and the conditional rule are shared. Each nomination
+    # and its evidence remain in the exact edition binding only.
+    if item.main_offer is not None:
+        plan = item.main_offer
+        return {"reservation": {
+            "method": plan.schema_version, "condition": plan.condition,
+            "return": plan.otherwise.schema_version, "policy": plan.otherwise.policy.fingerprint,
+        }}
+    if item.main_release is not None:
+        return {"reservation": {
+            "method": item.main_release.schema_version, "policy": item.main_release.policy.fingerprint,
+        }}
+    return {}
+
+
 def _entry_policy(item: NativeTemplateInput, entity):
     # Event IDs, venues, actual nominees, seeds and absolute dates belong
     # to the individual binding. Rules governing admission belong to the group.
     payload = entity.payload
     return canonical_hash({
         "portfolio_schema": entity.entity_kind,
+        **_reservation_rule(item),
         **({"portfolio_order_policy": payload["portfolio_order_policy"]} if "portfolio_order_policy" in payload else {}),
         "timing": item.components.timing_template.fingerprint,
         "slots": payload["decision_slots_per_week"],

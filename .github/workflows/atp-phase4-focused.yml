@@ -21,6 +21,10 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "18224fc15d4937ef311260747de89a9b4f1e533b"
           export PYTHONPATH=src
-          python -m pytest --collect-only -o addopts="" -q tests/api/test_gen2_ordinary_template_prestart.py tests/api/test_gen2_ordinary_template_ranking_periods.py tests/api/test_gen2_ordinary_template_initial_publication.py tests/api/test_gen2_ordinary_template_seed_execution.py tests/api/test_gen2_ordinary_template_entry_receipts.py tests/api/test_gen2_ordinary_template_review.py tests/api/test_gen2_ordinary_template_seasons.py tests/api/test_gen2_ordinary_template_w1_draw.py tests/domain/test_ordinary_template_review_scope.py tests/api/test_gen2_ordinary_template_prior_publication.py tests/api/test_gen2_ordinary_template_finals_review.py tests/api/test_gen2_ordinary_template_l5_bulletin.py tests/api/test_gen2_ordinary_template_wild_cards.py tests/domain/test_entry_timing_template.py tests/api/test_gen2_ordinary_template_w1_play.py tests/domain/test_knockout_award_template.py tests/domain/test_ordinary_knockout_template.py tests/api/test_gen2_ordinary_template_opening_parallel_draws.py tests/api/test_gen2_ordinary_template_prestart_package.py tests/api/test_gen2_ordinary_template_archived_qualification.py tests/api/test_gen2_ordinary_template_notice_boundary.py tests/api/test_gen2_ordinary_template_package.py tests/api/test_gen2_ordinary_template_periods.py tests/api/test_gen2_ordinary_template_finals.py tests/api/test_gen2_ordinary_template_shared_week.py tests/domain/test_ordinary_edition_template.py tests/api/test_gen2_ordinary_template_joint_carry.py tests/api/test_gen2_ordinary_template_carry.py tests/api/test_gen2_ordinary_template_opening.py
-          python -m pytest -vv --tb=short tests/api/test_gen2_ordinary_campaign_stage.py tests/api/test_gen2_startup.py tests/api/test_gen2_amendment_target_entry.py tests/api/test_gen2_ranking_change_review.py tests/api/test_gen2_ordinary_template_ranking_periods.py -k 'not test_actual_native_publication_selected_at_w5_and_checked_after_recovery'
+          node --version
+          npm --prefix web ci --ignore-scripts --no-fund
+          npm --prefix web run build
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          export SQUASH_BEST_N_BROWSER=1
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_best_n_browser.py
           git diff --exit-code

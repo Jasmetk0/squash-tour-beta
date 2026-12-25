@@ -12,6 +12,23 @@ def run_isolated_l5(case, tmp_path):
     subprocess.run([sys.executable, "-m", __name__, case, str(tmp_path)], check=True, timeout=120)
 
 
+def _check_role_snapshots(runtime, item, result, draw_input):
+    from beta_engine.domain.run_packages import canonical_hash
+
+    play = item.source.schedule.qualification[0].week.ordinal
+    timing, policy = item.components.timing_template, item.phase_policy
+    offsets = (timing.main_ranking_publication_before_play_weeks,
+               timing.qualification_ranking_publication_before_play_weeks,
+               policy.main_seed_before_play_weeks, policy.qualification_seed_before_play_weeks)
+    main, qualification, main_seed, q_seed = (runtime.ranking_at(play - n).fingerprint for n in offsets)
+    assert result.ranking_snapshot_fingerprint == main
+    admission = canonical_hash(dict(main=main, qualification=qualification))
+    assert draw_input.ranking_snapshot_fingerprint == canonical_hash(
+        dict(entry=admission, main_seed=main_seed, qualification_seed=q_seed)
+    )
+    assert draw_input.ranking_snapshot_fingerprint != main
+
+
 def _publication(runtime, selection, raw):
     from beta_engine.domain.rankings.official import OfficialRankingPolicy
     from beta_engine.domain.run_packages import canonical_hash
@@ -34,7 +51,10 @@ def _publication(runtime, selection, raw):
         assert str(error) == "SAVED_TEMPLATE_RANKING_POLICY_MISMATCH"
     else:
         raise AssertionError("A different Best N policy was accepted for the same ranking")
-    assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
+    if item.phase_policy is None:
+        assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
+    else:
+        _check_role_snapshots(runtime, item, result, binding.draw_input)
     # Deliberately compare with a real later publication, never an invented ranking.
     if prior:
         assert result.ranking_week == prior.effective

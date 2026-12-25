@@ -27,7 +27,12 @@ def preview_plan(document, portfolio, clock):
 
     timeline = read_timeline(document)
     overrides = validity_exceptions(portfolio, clock)
-    if timeline or overrides or any(isinstance(row, (OpeningPortfolioEdition, PhasePortfolioEdition)) for row in portfolio.editions):
+    needs_selection = any(
+        isinstance(row, (OpeningPortfolioEdition, PhasePortfolioEdition))
+        or getattr(getattr(row, "qualification_seed_rule", None), "main_binding", None) is not None
+        for row in portfolio.editions
+    )
+    if timeline or overrides or needs_selection:
         check_opening_document(document)
     review = {}
     if timeline:

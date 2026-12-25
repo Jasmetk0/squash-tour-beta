@@ -79,6 +79,42 @@ def _assert_main_tiers(binding, draw, count):
             TournamentDrawAuthorityBuilder.build(draw_input=invalid, command_id="tampered")
 
 
+def _four_dates(request, shape):
+    """Main keeps the original policy. Q and each seed list use later publications."""
+    from tests.api.test_gen2_ordinary_template_package import _selection
+    from tests.api.test_gen2_ordinary_template_ranking_periods import LIVE, period, timeline
+    from tests.api.test_gen2_phase_publications import phase_request
+    from tests.api.test_gen2_publication_timeline import change, plan
+
+    original, = request.editions
+    source = phase_request().editions[-1]
+    timing = source.components.timing_template
+    policy = source.phase_policy.model_copy(update={
+        "schema_version": "phase_rankings.v2", "revision": 2, "lucky_loser_reference": "qualification_entry",
+    })
+    item = _selection(original.source, shape, format_template=original.components.format_template,
+                      timing_template=timing)
+    item = item.model_copy(update={"phase_policy": policy, "nominations": original.nominations})
+    play = item.source.schedule.qualification[0].week.ordinal
+    switch = change(CLOCK, play - 3, 5)
+    references = timeline(period(CLOCK, 0, play - 4, LIVE), period(CLOCK, play - 3, play, switch.ranking))
+    return request.model_copy(update={
+        "editions": (item,), "ranking_timeline": plan(switch), "entry_ranking": references,
+    })
+
+
+@pytest.mark.pr_critical
+def test_split_dates_check_the_policy_at_each_publication():
+    from tests.api.test_gen2_ordinary_template_ranking_periods import LIVE, period, timeline
+
+    shape = (32, 24, 4, 4, 8, 8, 8, 32, 8)
+    request = _four_dates(_request_with_tiers(shape, 4), shape)
+    _spec(request)
+    stale = timeline(period(CLOCK, 0, 9, LIVE))
+    with pytest.raises(ValueError, match="ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED"):
+        compile_native_template_package(request.model_copy(update={"entry_ranking": stale}))
+
+
 @pytest.mark.smoke
 @pytest.mark.parametrize("shape,count,players", [
     pytest.param((32, 24, 4, 4, 8, 8, 8, 32, 8), 4, 128, id="small"),
@@ -86,6 +122,8 @@ def _assert_main_tiers(binding, draw, count):
 ])
 def test_reviewed_main_tiers_through_restart_and_replay(tmp_path, shape, count, players):
     request = _request_with_tiers(shape, count)
+    if shape[0] == 32:
+        request = _four_dates(request, shape)
     schedule = request.editions[0].source.schedule
     career = _create(tmp_path, request, players=players)
     with career.serve() as tour:

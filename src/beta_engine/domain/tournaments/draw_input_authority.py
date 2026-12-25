@@ -303,7 +303,7 @@ class TournamentDrawInputAuthority(FrozenInput):
         rule = self.qualification_seed_rule
         if rule is None:
             return default
-        return rule.main_count(default, entrants=self.capacity.main_draw_size,
+        return rule.main_count(default, entrants=self.capacity.main_draw_size - self.capacity.bye_slots,
                                wild_cards=len(self.wild_card_player_ids))
 
     def check_qualification_seed_rule(self) -> None:
@@ -1971,7 +1971,8 @@ class TournamentDrawInputAuthorityBuilder:
             if qualification_seed_rule is not None:
                 canonical_qualification = qualification_seed_rule.seed_count
                 canonical_main = qualification_seed_rule.main_count(
-                    canonical_main, entrants=field.capacity.main_draw_size, wild_cards=len(wc_players),
+                    canonical_main, entrants=field.capacity.main_draw_size - field.capacity.bye_slots,
+                    wild_cards=len(wc_players),
                 )
             if main_seed_count is not None and main_seed_count != canonical_main:
                 raise ValueError(

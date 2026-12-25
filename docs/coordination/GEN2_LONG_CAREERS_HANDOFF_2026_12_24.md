@@ -8,7 +8,7 @@ Nic z toho není mergnuté ani zapnuté jako výchozí. O každém merge rozhodu
 | Práce | Kde | Stav |
 |---|---|---|
 | Kariéry 25 a 20 sezón, první běh | [běh 51655264650](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51655264650), [výsledky](../testing/GEN2_LONG_CAREERS_RESULTS_20261224.md) | neúplný: 13 sezón shodných, ve 14. sezóně chyba enginu u Finals |
-| Oprava té chyby: hráč po konci kariéry dostal místo ve Finals | [Draft PR #2420](https://github.com/Jasmetk0/squash-tour-beta/pull/2420) | hotovo, kontroly na GitHubu prošly |
+| Oprava té chyby: hráč po konci kariéry dostal místo ve Finals | [Draft PR #2420](https://github.com/Jasmetk0/squash-tour-beta/pull/2420) | hotovo, nezávislá revize proběhla; její jediný větší nález (neuložený výběr staršího enginu) řeší commit 00a5443cd, kontroly na něm běží |
 | Kariéry 25 a 20 sezón, druhý běh s opravou `9883eee24` | [běh 51681204020](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020), tato větev | běží od 23:49, konec odhadem kolem 5:00 |
 | Poloviční databáze (`SQUASH_GEN2_COLUMN_BODIES`, vypnuto) | [Draft PR #2416](https://github.com/Jasmetk0/squash-tour-beta/pull/2416) | hotovo včetně měření celých sezón, doporučuji nechat vypnuté jako samostatnou volbu |
 | Měření celých sezón k #2416 | [běh 51666044433](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51666044433), větev `claude/project-thread-4d5cx1-columns-bench` (jen měření, nemergovat) | hotovo, prošlo |

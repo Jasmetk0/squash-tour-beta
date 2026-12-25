@@ -239,6 +239,11 @@ def native_template_review_input(
             "resolved": entity.model_dump(mode="json"),
         }
         template = _template(item, entity, review, compiler_digest)
+        if source.ranking_timeline is not None:
+            selected["ranking_timeline"] = canonical_hash(source.ranking_timeline.model_dump(mode="json"))
+            publication = source.publication_for(item)
+            if publication.ordinal >= 0 and source.ranking_timeline.at(publication) != review.ranking:
+                raise ValueError("ENTRY_RANKING_PUBLICATION_MISMATCH")
         if source.entry_ranking is not None:
             week = source.publication_for(item)
             period = source.entry_ranking.require_publication(week, review.ranking)

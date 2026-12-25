@@ -278,3 +278,19 @@ def cross_week_source_schedule(event):
         raise ValueError("Cross-week Q/Main supports one consecutive same-season W52 pilot")
     configured_ranked_publication_week(last)
     return schedule
+
+
+VALIDITY_KEY = "ordinary_result_validity_weeks.v1"
+
+
+def saved_result_validity(binding):
+    """Only a configured general Draw may replace W in its signed source."""
+    overrides = binding.source_event.event_level_overrides
+    if VALIDITY_KEY not in overrides:
+        return binding.calendar.weeks_per_year
+    weeks = overrides[VALIDITY_KEY]
+    if (binding.schema_version not in CONFIGURED_BINDINGS
+            or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION
+            or type(weeks) is not int or weeks < 1):
+        raise ValueError("INVALID_SAVED_RESULT_VALIDITY")
+    return weeks

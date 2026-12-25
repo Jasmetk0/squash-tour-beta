@@ -85,7 +85,8 @@ FAX_SETUP_CHILDREN = (
     FAX_FOUR_W2_FIRST_PLAY_SAVE, FAX_FOUR_W2_COMPLETION_SAVE, FAX_FOUR_W3_PUBLICATION_SAVE,
     FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESTORE_SAVE, FAX_FOUR_W3_RESUME_SAVE,
 )
-ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
+COMPACT_SNAPSHOT_BASE = "g2_l5_compact_snapshot_base"
+ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION, COMPACT_SNAPSHOT_BASE)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
 NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
 NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
@@ -487,6 +488,36 @@ class L5Store:
                 or header.get("change_summary") != {"kind": NATIVE_CREATION, "native_creation": origin}):
             raise G2IntegrityError("Invalid native creation history")
 
+    def _check_compact_snapshot_base(self, header):
+        summary = self.get_json(header["summary"])
+        facts = summary.get("facts") if isinstance(summary, dict) else None
+        origin = facts.get("native_creation") if isinstance(facts, dict) else None
+        change = header.get("change_summary")
+        cs = change.get("compact_snapshot_origin") if isinstance(change, dict) else None
+        if (
+            header.get("payload_schema_version") != NATIVE_SCHEMA
+            or header.get("steps") != []
+            or not isinstance(origin, dict)
+            or "migrated_from" in facts
+            or origin.get("run_id") != self.run_id
+            or origin.get("branch_id") != header.get("sporting_branch_id")
+            or not isinstance(change, dict)
+            or set(change) != {"kind", "compact_snapshot_origin"}
+            or change.get("kind") != COMPACT_SNAPSHOT_BASE
+            or not isinstance(cs, dict)
+            or cs.get("schema_version") != "gen2_l5_compact_snapshot_origin.v1"
+            or cs.get("native_creation") != origin
+            or not isinstance(cs.get("source_branch_id"), str)
+            or not cs["source_branch_id"]
+            or not isinstance(cs.get("source_revision_id"), str)
+            or not cs["source_revision_id"]
+            or not isinstance(cs.get("source_root"), str)
+            or len(cs["source_root"]) != 64
+            or type(cs.get("source_sequence")) is not int
+            or cs["source_sequence"] < 1
+        ):
+            raise G2IntegrityError("Invalid compact snapshot base history")
+
     def authenticated_lineage(self, run_id, branch_id, *, expected_head=None):
         """Newest-first L5 header chain, with explicit pointer / sporting owner edges.
 
@@ -712,6 +743,8 @@ class L5Store:
             if header["kind"] in ROOT_KINDS:
                 if header["kind"] == NATIVE_CREATION:
                     self._check_creation(header)
+                elif header["kind"] == COMPACT_SNAPSHOT_BASE:
+                    self._check_compact_snapshot_base(header)
                 elif header["kind"] == EMPTY_CREATION:
                     if header["payload_schema_version"] != EMPTY_SCHEMA or header["steps"]:
                         raise G2IntegrityError("Invalid native manual creation history")
@@ -721,8 +754,8 @@ class L5Store:
                 elif header.get("payload_schema_version") in NATIVE_SCHEMAS:
                     raise G2IntegrityError("Native creation cannot be relabelled as migration")
                 if (parent is not None or parent_root is not None or header["sequence"] != 1
-                        or header["branch_id"] != sporting):
-                    if header["kind"] in (NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION):
+                        or (header["kind"] != COMPACT_SNAPSHOT_BASE and header["branch_id"] != sporting)):
+                    if header["kind"] in (NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION, COMPACT_SNAPSHOT_BASE):
                         raise G2IntegrityError("Native creation has a foreign lineage")
                     raise G2IntegrityError("Migration revision has a foreign lineage")
                 break

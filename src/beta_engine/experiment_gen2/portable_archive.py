@@ -27,7 +27,7 @@ import shutil
 import sqlite3
 import stat
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,10 +49,12 @@ from beta_engine.experiment_gen2.l5_storage_health_blobs import inflate_blob
 from beta_engine.experiment_gen2.l5_storage_health_types import MANIFEST_KEYS
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 from beta_engine.experiment_gen2.l5store import (
+    COMPACT_SNAPSHOT_BASE,
     EMPTY_SCHEMA,
     FAX_SETUP_SCHEMA,
     FORMAT_L5,
     HEADER_L5,
+    NATIVE_SCHEMA,
     XZ_MAGIC,
     L5Store,
     digest_text,
@@ -62,10 +64,21 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 FULL_ARCHIVE_FORMAT = "gen2_l5_full_archive.v1"
 FULL_ARCHIVE_SCOPE = "full_saved_run"
+CUSTOM_ARCHIVE_FORMAT = "gen2_l5_custom_archive.v1"
+CUSTOM_ARCHIVE_SCOPE = "custom_saved_branches"
+COMPACT_SNAPSHOT_FORMAT = "gen2_l5_compact_snapshot.v1"
+COMPACT_SNAPSHOT_SCOPE = "compact_saved_branch_snapshot"
 MINIMUM_ENGINE = "gen2+portable-archive.v1"
-SUPPORTED_FORMATS = frozenset({FULL_ARCHIVE_FORMAT})
+SUPPORTED_FORMATS = frozenset({FULL_ARCHIVE_FORMAT, CUSTOM_ARCHIVE_FORMAT, COMPACT_SNAPSHOT_FORMAT})
+FORMAT_TO_SCOPE = {
+    FULL_ARCHIVE_FORMAT: FULL_ARCHIVE_SCOPE,
+    CUSTOM_ARCHIVE_FORMAT: CUSTOM_ARCHIVE_SCOPE,
+    COMPACT_SNAPSHOT_FORMAT: COMPACT_SNAPSHOT_SCOPE,
+}
 ARCHIVE_MEDIA_TYPE = "application/vnd.squash.gen2-archive+zip"
 ARCHIVE_FILENAME = "gen2-full-career-v1.sqg2"
+CUSTOM_ARCHIVE_FILENAME = "gen2-custom-career-v1.sqg2"
+COMPACT_SNAPSHOT_FILENAME = "gen2-compact-snapshot-v1.sqg2"
 
 IMPORTED_NATIVE_PROFILE_KEY = "imported-native-v1"
 IMPORTED_MANUAL_PROFILE_KEY = "imported-manual-v1"
@@ -79,6 +92,12 @@ OMITTED_AREAS = (
     "temporary_calculations",
     "worker_processes_and_task_controls",
     "global_packages",
+)
+COMPACT_OMITTED_AREAS = (
+    *OMITTED_AREAS,
+    "prior_saved_revisions",
+    "unselected_branches",
+    "restore_checkpoints",
 )
 
 # Fixed deterministic ZIP timestamp (2000-01-01 00:00:00) for byte-identical output.
@@ -234,9 +253,17 @@ class ManifestBranchEntry(_Closed):
 
 
 class PortableArchiveManifest(_Closed):
-    format: Literal["gen2_l5_full_archive.v1"]
+    format: Literal[
+        "gen2_l5_full_archive.v1",
+        "gen2_l5_custom_archive.v1",
+        "gen2_l5_compact_snapshot.v1",
+    ]
     minimum_engine: str = Field(min_length=1, max_length=128)
-    scope: Literal["full_saved_run"]
+    scope: Literal[
+        "full_saved_run",
+        "custom_saved_branches",
+        "compact_saved_branch_snapshot",
+    ]
     l5_format: Literal["g2.ledger.l5.v1"]
     run_id: Identifier
     primary_branch_id: Identifier
@@ -253,12 +280,23 @@ class PortableArchiveManifest(_Closed):
     blob_count: int = Field(ge=1)
     package_provenance: dict[str, Any]
     rng_contract: dict[str, Any]
+    compact_source: dict[str, Any] | None = None
     entries: tuple[ManifestEntry, ...] = Field(min_length=3)
     blobs: tuple[ManifestBlobEntry, ...] = Field(min_length=1)
 
 
 @dataclass(frozen=True, slots=True)
 class _SourceSnapshot:
+    archive_format: Literal[
+        "gen2_l5_full_archive.v1",
+        "gen2_l5_custom_archive.v1",
+        "gen2_l5_compact_snapshot.v1",
+    ]
+    archive_scope: Literal[
+        "full_saved_run",
+        "custom_saved_branches",
+        "compact_saved_branch_snapshot",
+    ]
     run_id: str
     primary_branch_id: str
     viewer_branch_id: str
@@ -268,10 +306,14 @@ class _SourceSnapshot:
     run_calendar: dict[str, Any]
     revision_offset: int | None
     branches: tuple[ManifestBranchEntry, ...]
+    omitted_branch_ids: tuple[str, ...]
+    omitted_areas: tuple[str, ...]
     revisions: tuple[tuple[str, str, int, str, str], ...]  # (rid, bid, seq, root, header_text)
     blob_digests: tuple[str, ...]
     package_provenance: dict[str, Any]
     rng_contract: dict[str, Any]
+    source_heads: dict[str, tuple[str, str]]
+    compact_source: dict[str, Any] | None = None
 
 
 def _extract_branch_info(
@@ -303,7 +345,7 @@ def _extract_branch_info(
         display_name = str(raw_name).strip() or branch_id
         parent_branch = (origin.get("fork") or {}).get("source_pointer")
         from_revision = origin.get("parent_revision_id")
-        receipt = change.get("managed_fork_receipt")
+        receipt = change.get("managed_fork_receipt") or change.get("manual_fork_receipt")
         if isinstance(receipt, dict) and receipt.get("reviewed_pointer"):
             parent_branch = receipt["reviewed_pointer"]
     return ManifestBranchEntry(
@@ -622,6 +664,8 @@ def _collect_full_snapshot(
                 store.db.execute("ROLLBACK")
 
     return _SourceSnapshot(
+        archive_format=FULL_ARCHIVE_FORMAT,
+        archive_scope=FULL_ARCHIVE_SCOPE,
         run_id=run_id,
         primary_branch_id=primary_branch,
         viewer_branch_id=viewer_branch,
@@ -631,10 +675,387 @@ def _collect_full_snapshot(
         run_calendar=run_calendar,
         revision_offset=revision_offset,
         branches=branch_entries,
+        omitted_branch_ids=(),
+        omitted_areas=OMITTED_AREAS,
         revisions=ordered_revs,
         blob_digests=blob_digests,
         package_provenance=pkg_prov,
         rng_contract=rng_contract,
+        source_heads={bid: (hrid, hroot) for bid, hrid, hroot in branch_rows},
+    )
+
+
+def _open_verified_source_chains(
+    source_path: Path,
+    *,
+    has_live_unsaved_draft: bool = False,
+) -> tuple[
+    Path,
+    tuple[int, int],
+    str,
+    int | None,
+    list[tuple[str, str, str]],
+    dict[str, list[tuple[str, str, dict[str, Any]]]],
+    str,
+    dict[str, Any],
+]:
+    """Read and authenticate all source branches under a single read-only snapshot."""
+    if has_live_unsaved_draft:
+        _fail("unsaved_changes", "Save or discard unsaved Working Draft changes before exporting")
+    resolved = Path(source_path).resolve(strict=True)
+    st = os.stat(resolved)
+    identity = (st.st_dev, st.st_ino)
+
+    with closing(sqlite3.connect(resolved.as_uri() + "?mode=ro", uri=True, isolation_level=None)) as probe:
+        probe.execute("BEGIN")
+        try:
+            meta = dict(probe.execute("SELECT key, value FROM l5_meta").fetchall())
+        except sqlite3.DatabaseError as exc:
+            raise PortableArchiveError("invalid_source_store", "Source database is not a valid Gen II L5 store") from exc
+    if meta.get("format") != FORMAT_L5 or not meta.get("run_id"):
+        _fail("invalid_source_store", "Source database is not a valid Gen II L5 store")
+    run_id = meta["run_id"]
+
+    with closing(L5Store.inspection_reader(str(resolved), run_id, identity)) as store:
+        store.db.execute("BEGIN")
+        try:
+            if store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone()[0] > 0:
+                _fail("unsaved_changes", "Save or discard unsaved Working Draft changes before exporting")
+            meta_rows = dict(store.db.execute("SELECT key, value FROM l5_meta").fetchall())
+            revision_offset = int(meta_rows["revision_offset"]) if "revision_offset" in meta_rows else None
+            branch_rows = store.db.execute(
+                "SELECT branch_id, head_revision_id, head_root FROM l5_branches ORDER BY branch_id"
+            ).fetchall()
+            if not branch_rows:
+                _fail("invalid_source_store", "Source Gen II store has no Saved branches")
+
+            chains: dict[str, list[tuple[str, str, dict[str, Any]]]] = {}
+            root_branches: set[str] = set()
+            root_header: dict[str, Any] | None = None
+            for branch_id, head_rid, head_root in branch_rows:
+                try:
+                    chain = store.authenticated_lineage(run_id, branch_id, expected_head=(head_rid, head_root))
+                except (G2IntegrityError, G2ConflictError, ValueError) as exc:
+                    raise PortableArchiveError("invalid_source_lineage", str(exc)) from exc
+                for _, _, header in chain:
+                    if is_native_fork_header(header) or header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
+                        _fail(
+                            "unsupported_source_schema",
+                            f"Schema {header.get('payload_schema_version')!r} is not supported by portable archive v1",
+                        )
+                chains[branch_id] = chain
+                root_header = chain[-1][2]
+                root_branches.add(root_header["branch_id"])
+
+            if len(root_branches) != 1 or root_header is None:
+                _fail("invalid_source_lineage", "Source branches do not share a single authenticated root")
+            primary_branch = next(iter(root_branches))
+            if primary_branch not in chains:
+                _fail("invalid_source_lineage", "Primary opening branch is missing from l5_branches")
+            store.assert_same_file()
+        finally:
+            if store.db.in_transaction:
+                store.db.execute("ROLLBACK")
+    return resolved, identity, run_id, revision_offset, branch_rows, chains, primary_branch, root_header
+
+
+def _collect_custom_snapshot(
+    source_path: Path,
+    selected_branch_ids: Sequence[str],
+    *,
+    display_name_override: str | None = None,
+    profile_key: str | None = None,
+    has_live_unsaved_draft: bool = False,
+) -> _SourceSnapshot:
+    """Collect selected branches plus transitive shared history & mandatory branch dependencies."""
+    if not selected_branch_ids:
+        _fail("invalid_branch_selection", "Custom export requires at least one selected branch")
+    selected_list = [str(bid) for bid in selected_branch_ids]
+    if len(set(selected_list)) != len(selected_list):
+        _fail("invalid_branch_selection", "Custom export branch selection contains duplicate branch_ids")
+
+    resolved, identity, run_id, revision_offset, branch_rows, chains, primary_branch, root_header = (
+        _open_verified_source_chains(source_path, has_live_unsaved_draft=has_live_unsaved_draft)
+    )
+    available_branches = {bid for bid, _, _ in branch_rows}
+    unknown = sorted(set(selected_list) - available_branches)
+    if unknown:
+        _fail("unknown_branch_id", f"Selected branch_ids do not exist in this Run: {', '.join(unknown)}")
+    selected_set = set(selected_list)
+
+    # Map each branch -> index of its highest required revision in chains[bid] (0 = full HEAD, larger = older).
+    # Selected branches always start at index 0 (their full current Saved HEAD).
+    required_index: dict[str, int] = {bid: 0 for bid in selected_set}
+    queue = list(selected_set)
+
+    def require_branch_at(bid: str, target_rid: str | None = None) -> None:
+        if bid not in chains:
+            _fail("missing_dependency", f"Required dependency branch {bid!r} is missing from source store")
+        chain = chains[bid]
+        if target_rid is None:
+            # Need the branch to exist in l5_branches at its minimal fork/root revision.
+            idx = next((i for i, (_, _, h) in enumerate(chain) if h["branch_id"] == bid and h["sequence"] == 1), 0)
+        else:
+            idx = next((i for i, (rid, _, _) in enumerate(chain) if rid == target_rid), None)
+            if idx is None:
+                _fail("missing_dependency", f"Dependency revision {target_rid!r} not found on branch {bid!r}")
+        prev = required_index.get(bid)
+        if prev is None or idx < prev:
+            required_index[bid] = idx
+            queue.append(bid)
+
+    while queue:
+        cur_bid = queue.pop()
+        cur_chain = chains[cur_bid][required_index[cur_bid] :]
+        for rid, _root, header in cur_chain:
+            owner = header["branch_id"]
+            if owner != cur_bid:
+                require_branch_at(owner, rid)
+            if header["kind"] == "g2_ledger_fork":
+                fork_meta = header.get("fork") or {}
+                src_ptr = fork_meta.get("source_pointer")
+                if isinstance(src_ptr, str) and src_ptr:
+                    require_branch_at(src_ptr, header.get("parent_revision_id"))
+                change = header.get("change_summary") or {}
+                m_receipt = change.get("managed_fork_receipt")
+                if isinstance(m_receipt, dict) and isinstance(m_receipt.get("reviewed_pointer"), str):
+                    rev_ptr = m_receipt["reviewed_pointer"]
+                    # Reviewed branch must exist in l5_branches and still reach parent_revision_id.
+                    parent_rid = header.get("parent_revision_id")
+                    if any(r == parent_rid for r, _, _ in chains[rev_ptr]):
+                        require_branch_at(rev_ptr, None)
+                man_receipt = change.get("manual_fork_receipt")
+                if isinstance(man_receipt, dict) and isinstance(man_receipt.get("reviewed_pointer"), str):
+                    rev_ptr = man_receipt["reviewed_pointer"]
+                    src_head = man_receipt.get("source_head")
+                    src_head_rid = src_head[0] if isinstance(src_head, list) and src_head else None
+                    require_branch_at(rev_ptr, src_head_rid)
+
+    # Always ensure primary_branch is present as root dependency at least at its genesis revision.
+    if primary_branch not in required_index:
+        require_branch_at(primary_branch, chains[primary_branch][-1][0])
+
+    included_chains: dict[str, list[tuple[str, str, dict[str, Any]]]] = {
+        bid: chains[bid][idx:] for bid, idx in sorted(required_index.items())
+    }
+    omitted_branches = tuple(sorted(available_branches - set(included_chains)))
+
+    with closing(L5Store.inspection_reader(str(resolved), run_id, identity)) as store:
+        store.db.execute("BEGIN")
+        try:
+            branch_entries = tuple(
+                _extract_branch_info(
+                    store,
+                    run_id,
+                    primary_branch,
+                    bid,
+                    included_chains[bid],
+                    role="selected" if bid in selected_set else "dependency",
+                )
+                for bid in sorted(included_chains)
+            )
+
+            unique_revs: dict[str, tuple[str, str, int, str, str]] = {}
+            all_headers: list[dict[str, Any]] = []
+            for chain in included_chains.values():
+                for rid, root, header in chain:
+                    if rid in unique_revs:
+                        continue
+                    header_text = u_text(header)
+                    if digest_text(header_text) != root:
+                        _fail("invalid_source_lineage", f"Revision {rid} root mismatch")
+                    unique_revs[rid] = (rid, header["branch_id"], header["sequence"], root, header_text)
+                    all_headers.append(header)
+
+            ordered_revs = tuple(sorted(unique_revs.values(), key=lambda row: (row[1], row[2], row[0])))
+            blob_digests = _collect_reachable_blobs(store, all_headers)
+            for digest in blob_digests:
+                row = store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
+                if row is None:
+                    _fail("missing_dependency", f"Reachable blob {digest[:12]} is missing from source store")
+                _, _, err = inflate_blob(digest, row[0])
+                if err is not None:
+                    _fail("corrupt_source_blob", f"Source blob {digest[:12]} failed verification: {err}")
+
+            rep_head = included_chains[primary_branch][0][2]
+            inferred_name, viewer_branch, run_calendar, pkg_prov, rng_contract = _extract_provenance_and_rng(
+                store, root_header, rep_head
+            )
+            if viewer_branch not in included_chains:
+                viewer_branch = primary_branch if primary_branch in selected_set else min(selected_set)
+            display_name = normalize_run_display_name(display_name_override or inferred_name)
+            store.assert_same_file()
+        finally:
+            if store.db.in_transaction:
+                store.db.execute("ROLLBACK")
+
+    omitted_areas = (*OMITTED_AREAS, "unselected_branches") if omitted_branches else OMITTED_AREAS
+    return _SourceSnapshot(
+        archive_format=CUSTOM_ARCHIVE_FORMAT,
+        archive_scope=CUSTOM_ARCHIVE_SCOPE,
+        run_id=run_id,
+        primary_branch_id=primary_branch,
+        viewer_branch_id=viewer_branch,
+        display_name=display_name,
+        profile_key=profile_key,
+        payload_schema_version=rep_head["payload_schema_version"],
+        run_calendar=run_calendar,
+        revision_offset=revision_offset,
+        branches=branch_entries,
+        omitted_branch_ids=omitted_branches,
+        omitted_areas=omitted_areas,
+        revisions=ordered_revs,
+        blob_digests=blob_digests,
+        package_provenance=pkg_prov,
+        rng_contract=rng_contract,
+        source_heads={bid: (hrid, hroot) for bid, hrid, hroot in branch_rows},
+    )
+
+
+def _collect_compact_snapshot(
+    source_path: Path,
+    *,
+    branch_id: str | None = None,
+    display_name_override: str | None = None,
+    profile_key: str | None = None,
+    has_live_unsaved_draft: bool = False,
+) -> _SourceSnapshot:
+    """Collect a continuable Compact Snapshot of one branch's current Saved HEAD only."""
+    resolved, identity, run_id, existing_offset, branch_rows, chains, primary_branch, root_header = (
+        _open_verified_source_chains(source_path, has_live_unsaved_draft=has_live_unsaved_draft)
+    )
+    target_branch = primary_branch if branch_id is None else str(branch_id)
+    if target_branch not in chains:
+        _fail("unknown_branch_id", f"Target branch {target_branch!r} does not exist in this Run")
+
+    chain = chains[target_branch]
+    head_rid, head_root, head_header = chain[0]
+    schema = head_header.get("payload_schema_version")
+    if schema != NATIVE_SCHEMA:
+        _fail(
+            "compact_snapshot_unsupported_schema",
+            f"Compact snapshot requires native Tour schema {NATIVE_SCHEMA!r} (got {schema!r}); "
+            "use Full or Custom archive for manual/exhibition Runs",
+        )
+
+    with closing(L5Store.inspection_reader(str(resolved), run_id, identity)) as store:
+        store.db.execute("BEGIN")
+        try:
+            summary = store.get_json(head_header["summary"])
+            facts = summary.get("facts") if isinstance(summary, dict) else None
+            native_origin = facts.get("native_creation") if isinstance(facts, dict) else None
+            if not isinstance(native_origin, dict) or "migrated_from" in facts:
+                _fail("compact_snapshot_unsupported_schema", "Source branch lacks authenticated native_creation facts")
+
+            orig_branch_info = _extract_branch_info(store, run_id, primary_branch, target_branch, chain, role="selected")
+            compact_rev_id = (
+                "compact-base-"
+                + digest_text(
+                    u_text(
+                        {
+                            "source_branch_id": target_branch,
+                            "source_revision_id": head_rid,
+                            "source_root": head_root,
+                        }
+                    )
+                )[:32]
+            )
+            compact_origin = {
+                "schema_version": "gen2_l5_compact_snapshot_origin.v1",
+                "source_branch_id": target_branch,
+                "source_revision_id": head_rid,
+                "source_root": head_root,
+                "source_sequence": head_header["sequence"],
+                "original_root_revision_id": root_header["revision_id"],
+                "original_root_kind": root_header["kind"],
+                "native_creation": native_origin,
+            }
+            compact_header = {
+                "format": HEADER_L5,
+                "payload_schema_version": NATIVE_SCHEMA,
+                "run_id": run_id,
+                "branch_id": target_branch,
+                "sporting_branch_id": head_header["sporting_branch_id"],
+                "revision_id": compact_rev_id,
+                "sequence": 1,
+                "parent_revision_id": None,
+                "parent_root": None,
+                "kind": COMPACT_SNAPSHOT_BASE,
+                "top": head_header["top"],
+                "components": head_header["components"],
+                "summary": head_header["summary"],
+                "steps": [],
+                "change_summary": {
+                    "kind": COMPACT_SNAPSHOT_BASE,
+                    "compact_snapshot_origin": compact_origin,
+                },
+                "tour_fingerprint": head_header["tour_fingerprint"],
+                "checkpoint_fingerprint": head_header["checkpoint_fingerprint"],
+            }
+            compact_header_text = u_text(compact_header)
+            compact_root = digest_text(compact_header_text)
+
+            blob_digests = _collect_reachable_blobs(store, [compact_header])
+            for digest in blob_digests:
+                row = store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
+                if row is None:
+                    _fail("missing_dependency", f"Reachable blob {digest[:12]} is missing from source store")
+                _, _, err = inflate_blob(digest, row[0])
+                if err is not None:
+                    _fail("corrupt_source_blob", f"Source blob {digest[:12]} failed verification: {err}")
+
+            inferred_name, _viewer, run_calendar, pkg_prov, rng_contract = _extract_provenance_and_rng(
+                store, root_header, head_header
+            )
+            display_name = normalize_run_display_name(display_name_override or inferred_name)
+            store.assert_same_file()
+        finally:
+            if store.db.in_transaction:
+                store.db.execute("ROLLBACK")
+
+    dropped_branches = tuple(sorted(bid for bid, _, _ in branch_rows if bid != target_branch))
+    dropped_revisions = max(0, len(chain) - 1)
+    compact_offset = (existing_offset or 0) + dropped_revisions
+    compact_branch_entry = ManifestBranchEntry(
+        branch_id=target_branch,
+        display_name=orig_branch_info.display_name,
+        status=orig_branch_info.status,
+        head_revision_id=compact_rev_id,
+        head_root=compact_root,
+        parent_branch_id=None,
+        from_revision_id=None,
+        role="selected",
+        revision_count=1,
+    )
+    compact_source = {
+        "source_branch_id": target_branch,
+        "source_revision_id": head_rid,
+        "source_root": head_root,
+        "source_sequence": head_header["sequence"],
+        "dropped_revision_count": dropped_revisions,
+        "dropped_branch_ids": list(dropped_branches),
+        "includes_prior_saved_revisions": False,
+    }
+    return _SourceSnapshot(
+        archive_format=COMPACT_SNAPSHOT_FORMAT,
+        archive_scope=COMPACT_SNAPSHOT_SCOPE,
+        run_id=run_id,
+        primary_branch_id=target_branch,
+        viewer_branch_id=target_branch,
+        display_name=display_name,
+        profile_key=profile_key,
+        payload_schema_version=NATIVE_SCHEMA,
+        run_calendar=run_calendar,
+        revision_offset=compact_offset,
+        branches=(compact_branch_entry,),
+        omitted_branch_ids=dropped_branches,
+        omitted_areas=COMPACT_OMITTED_AREAS,
+        revisions=((compact_rev_id, target_branch, 1, compact_root, compact_header_text),),
+        blob_digests=blob_digests,
+        package_provenance=pkg_prov,
+        rng_contract=rng_contract,
+        source_heads={bid: (hrid, hroot) for bid, hrid, hroot in branch_rows},
+        compact_source=compact_source,
     )
 
 
@@ -652,7 +1073,7 @@ def _write_zip_member(
     return ManifestEntry(path=path, size=len(data), sha256=_sha256_bytes(data))
 
 
-def _write_full_archive_stream(
+def _write_archive_stream(
     source_path: Path,
     snapshot: _SourceSnapshot,
     dest_file: Path | io.BytesIO,
@@ -697,8 +1118,7 @@ def _write_full_archive_stream(
                     "SELECT branch_id, head_revision_id, head_root FROM l5_branches"
                 ).fetchall()
             }
-            expected_heads = {b.branch_id: (b.head_revision_id, b.head_root) for b in snapshot.branches}
-            if current_heads != expected_heads:
+            if current_heads != snapshot.source_heads:
                 _fail("stale_export_preview", "Saved branch HEADs changed during export")
             if store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone()[0] > 0:
                 _fail("unsaved_changes", "Unsaved Working Draft appeared during export")
@@ -741,9 +1161,9 @@ def _write_full_archive_stream(
                         )
 
                 manifest = PortableArchiveManifest(
-                    format=FULL_ARCHIVE_FORMAT,
+                    format=snapshot.archive_format,
                     minimum_engine=MINIMUM_ENGINE,
-                    scope=FULL_ARCHIVE_SCOPE,
+                    scope=snapshot.archive_scope,
                     l5_format=FORMAT_L5,
                     run_id=snapshot.run_id,
                     primary_branch_id=snapshot.primary_branch_id,
@@ -754,12 +1174,13 @@ def _write_full_archive_stream(
                     run_calendar=snapshot.run_calendar,
                     revision_offset=snapshot.revision_offset,
                     branches=snapshot.branches,
-                    omitted_branch_ids=(),
-                    omitted_areas=OMITTED_AREAS,
+                    omitted_branch_ids=snapshot.omitted_branch_ids,
+                    omitted_areas=snapshot.omitted_areas,
                     revision_count=len(snapshot.revisions),
                     blob_count=len(blob_entries),
                     package_provenance=snapshot.package_provenance,
                     rng_contract=snapshot.rng_contract,
+                    compact_source=snapshot.compact_source,
                     entries=tuple(entries),
                     blobs=tuple(blob_entries),
                 )
@@ -797,57 +1218,33 @@ def _preview_dict(manifest: PortableArchiveManifest, *, archive_digest: str, arc
         "blob_count": manifest.blob_count,
         "package_provenance": manifest.package_provenance,
         "rng_contract": manifest.rng_contract,
+        "compact_source": manifest.compact_source,
         "capabilities": {
             "cold_import_original_identity": True,
             "independent_continuation": True,
+            "includes_prior_saved_revisions": manifest.format != COMPACT_SNAPSHOT_FORMAT,
             "replace_existing_with_safety_backup": True,
             "independent_copy_new_run_id": False,
         },
     }
 
 
-def preview_full_export(
-    source_path: Path,
-    *,
-    display_name: str | None = None,
-    profile_key: str | None = None,
-    has_live_unsaved_draft: bool = False,
-) -> dict[str, Any]:
-    """Read-only export preview returning exact archive size, digest, and branch heads."""
-    snapshot = _collect_full_snapshot(
-        source_path,
-        display_name_override=display_name,
-        profile_key=profile_key,
-        has_live_unsaved_draft=has_live_unsaved_draft,
-    )
+def _preview_from_snapshot(source_path: Path, snapshot: _SourceSnapshot) -> dict[str, Any]:
     with TemporaryDirectory(prefix="squash-gen2-export-preview-") as temp:
         candidate = Path(temp) / "preview.sqg2"
-        manifest = _write_full_archive_stream(source_path, snapshot, candidate)
+        manifest = _write_archive_stream(source_path, snapshot, candidate)
         size, archive_digest = _sha256_file(candidate)
     return _preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size)
 
 
-def export_full_archive(
+def _export_from_snapshot(
     source_path: Path,
-    destination: Path | None = None,
+    snapshot: _SourceSnapshot,
+    destination: Path | None,
     *,
     expected_branch_heads: dict[str, list[str] | tuple[str, str]],
     expected_archive_digest: str,
-    display_name: str | None = None,
-    profile_key: str | None = None,
-    has_live_unsaved_draft: bool = False,
 ) -> tuple[dict[str, Any], bytes | None]:
-    """Export deterministic Full Archive after verifying HEADs and digest match preview.
-
-    When ``destination`` is provided, writes atomically to disk and returns ``(preview, None)``.
-    When ``destination`` is ``None``, returns ``(preview, archive_bytes)`` for HTTP download.
-    """
-    snapshot = _collect_full_snapshot(
-        source_path,
-        display_name_override=display_name,
-        profile_key=profile_key,
-        has_live_unsaved_draft=has_live_unsaved_draft,
-    )
     actual_heads = {b.branch_id: [b.head_revision_id, b.head_root] for b in snapshot.branches}
     normalized_expected = {k: list(v) for k, v in expected_branch_heads.items()}
     if actual_heads != normalized_expected:
@@ -862,7 +1259,7 @@ def export_full_archive(
         with TemporaryDirectory(prefix=".gen2-export-", dir=dest.parent) as temp:
             staged = Path(temp) / "archive.sqg2"
             try:
-                manifest = _write_full_archive_stream(source_path, snapshot, staged)
+                manifest = _write_archive_stream(source_path, snapshot, staged)
                 size, archive_digest = _sha256_file(staged)
             except BaseException as exc:
                 if _is_disk_full_error(exc):
@@ -876,12 +1273,149 @@ def export_full_archive(
         return _preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size), None
 
     buffer = io.BytesIO()
-    manifest = _write_full_archive_stream(source_path, snapshot, buffer)
+    manifest = _write_archive_stream(source_path, snapshot, buffer)
     raw = buffer.getvalue()
     archive_digest = _sha256_bytes(raw)
     if archive_digest != expected_archive_digest:
         _fail("stale_export_preview", "Archive content changed since export preview; review again")
     return _preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=len(raw)), raw
+
+
+def preview_full_export(
+    source_path: Path,
+    *,
+    display_name: str | None = None,
+    profile_key: str | None = None,
+    has_live_unsaved_draft: bool = False,
+) -> dict[str, Any]:
+    """Read-only Full Archive export preview returning exact archive size, digest, and branch heads."""
+    snapshot = _collect_full_snapshot(
+        source_path,
+        display_name_override=display_name,
+        profile_key=profile_key,
+        has_live_unsaved_draft=has_live_unsaved_draft,
+    )
+    return _preview_from_snapshot(source_path, snapshot)
+
+
+def export_full_archive(
+    source_path: Path,
+    destination: Path | None = None,
+    *,
+    expected_branch_heads: dict[str, list[str] | tuple[str, str]],
+    expected_archive_digest: str,
+    display_name: str | None = None,
+    profile_key: str | None = None,
+    has_live_unsaved_draft: bool = False,
+) -> tuple[dict[str, Any], bytes | None]:
+    """Export deterministic Full Archive after verifying HEADs and digest match preview."""
+    snapshot = _collect_full_snapshot(
+        source_path,
+        display_name_override=display_name,
+        profile_key=profile_key,
+        has_live_unsaved_draft=has_live_unsaved_draft,
+    )
+    return _export_from_snapshot(
+        source_path,
+        snapshot,
+        destination,
+        expected_branch_heads=expected_branch_heads,
+        expected_archive_digest=expected_archive_digest,
+    )
+
+
+def preview_custom_export(
+    source_path: Path,
+    *,
+    selected_branch_ids: Sequence[str],
+    display_name: str | None = None,
+    profile_key: str | None = None,
+    has_live_unsaved_draft: bool = False,
+) -> dict[str, Any]:
+    """Read-only Custom Export preview showing selected branches, required dependencies, omitted branches & exact size."""
+    snapshot = _collect_custom_snapshot(
+        source_path,
+        selected_branch_ids,
+        display_name_override=display_name,
+        profile_key=profile_key,
+        has_live_unsaved_draft=has_live_unsaved_draft,
+    )
+    return _preview_from_snapshot(source_path, snapshot)
+
+
+def export_custom_archive(
+    source_path: Path,
+    destination: Path | None = None,
+    *,
+    selected_branch_ids: Sequence[str],
+    expected_branch_heads: dict[str, list[str] | tuple[str, str]],
+    expected_archive_digest: str,
+    display_name: str | None = None,
+    profile_key: str | None = None,
+    has_live_unsaved_draft: bool = False,
+) -> tuple[dict[str, Any], bytes | None]:
+    """Export deterministic Custom Archive with automatic shared ancestry & dependency closure."""
+    snapshot = _collect_custom_snapshot(
+        source_path,
+        selected_branch_ids,
+        display_name_override=display_name,
+        profile_key=profile_key,
+        has_live_unsaved_draft=has_live_unsaved_draft,
+    )
+    return _export_from_snapshot(
+        source_path,
+        snapshot,
+        destination,
+        expected_branch_heads=expected_branch_heads,
+        expected_archive_digest=expected_archive_digest,
+    )
+
+
+def preview_compact_snapshot(
+    source_path: Path,
+    *,
+    branch_id: str | None = None,
+    display_name: str | None = None,
+    profile_key: str | None = None,
+    has_live_unsaved_draft: bool = False,
+) -> dict[str, Any]:
+    """Read-only Compact Snapshot preview for one selected branch's current Saved state."""
+    snapshot = _collect_compact_snapshot(
+        source_path,
+        branch_id=branch_id,
+        display_name_override=display_name,
+        profile_key=profile_key,
+        has_live_unsaved_draft=has_live_unsaved_draft,
+    )
+    return _preview_from_snapshot(source_path, snapshot)
+
+
+def export_compact_snapshot(
+    source_path: Path,
+    destination: Path | None = None,
+    *,
+    branch_id: str | None = None,
+    expected_branch_heads: dict[str, list[str] | tuple[str, str]],
+    expected_archive_digest: str,
+    display_name: str | None = None,
+    profile_key: str | None = None,
+    has_live_unsaved_draft: bool = False,
+) -> tuple[dict[str, Any], bytes | None]:
+    """Export deterministic, continuable Compact Snapshot for one selected branch."""
+    snapshot = _collect_compact_snapshot(
+        source_path,
+        branch_id=branch_id,
+        display_name_override=display_name,
+        profile_key=profile_key,
+        has_live_unsaved_draft=has_live_unsaved_draft,
+    )
+    return _export_from_snapshot(
+        source_path,
+        snapshot,
+        destination,
+        expected_branch_heads=expected_branch_heads,
+        expected_archive_digest=expected_archive_digest,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -967,6 +1501,14 @@ def _open_and_parse_manifest(
             manifest = PortableArchiveManifest.model_validate_json(manifest_raw)
         except ValidationError as exc:
             raise PortableArchiveError("invalid_manifest", f"Archive manifest failed validation: {exc}") from exc
+
+        if FORMAT_TO_SCOPE.get(manifest.format) != manifest.scope:
+            _fail("invalid_manifest", f"Archive format {manifest.format!r} does not match scope {manifest.scope!r}")
+        if manifest.format == COMPACT_SNAPSHOT_FORMAT:
+            if len(manifest.branches) != 1 or manifest.revision_count != 1 or manifest.compact_source is None:
+                _fail("invalid_manifest", "Compact snapshot manifest must contain exactly one branch and one revision")
+        elif manifest.compact_source is not None:
+            _fail("invalid_manifest", "Non-compact archive manifest must not carry compact_source")
 
         declared_paths = [entry.path for entry in manifest.entries]
         if len(declared_paths) != len(set(declared_paths)):
@@ -1163,6 +1705,10 @@ def _verify_and_stage_l5(
                 )
                 if len(chain) != branch.revision_count:
                     _fail("invalid_manifest", f"Branch {branch.branch_id} revision count differs from manifest")
+                if manifest.format == COMPACT_SNAPSHOT_FORMAT and (
+                    len(chain) != 1 or chain[0][2].get("kind") != COMPACT_SNAPSHOT_BASE
+                ):
+                    _fail("invalid_manifest", "Compact snapshot archive must contain a single compact snapshot base revision")
                 if manifest.payload_schema_version == EMPTY_SCHEMA:
                     from beta_engine.experiment_gen2.native_empty import ManualRuntime
 
@@ -1172,11 +1718,12 @@ def _verify_and_stage_l5(
                 else:
                     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
+                    sporting_branch = chain[0][2].get("sporting_branch_id", manifest.primary_branch_id)
                     with closing(
                         L5Runtime.open(
                             store,
                             manifest.run_id,
-                            manifest.primary_branch_id,
+                            sporting_branch,
                             pointer=branch.branch_id,
                             semantic=True,
                         )
@@ -1540,9 +2087,10 @@ def _resolve_import_profile_key(manifest: PortableArchiveManifest, target_displa
     from beta_engine.experiment_gen2 import managed_profiles as profiles
 
     if manifest.payload_schema_version == EMPTY_SCHEMA:
-        if target_display_name == manifest.display_name and manifest.profile_key is None:
-            return IMPORTED_MANUAL_PROFILE_KEY
         return IMPORTED_MANUAL_PROFILE_KEY
+
+    if manifest.format == COMPACT_SNAPSHOT_FORMAT:
+        return IMPORTED_NATIVE_PROFILE_KEY
 
     if manifest.profile_key and target_display_name == manifest.display_name:
         try:
@@ -1569,14 +2117,40 @@ class ManagedPortableArchiveService:
             _fail("run_not_found", f"Managed Run {run_id!r} was not found")
         return self._registry.open(run_id, found.branch_id)
 
-    def export_preview(self, run_id: str, *, has_live_unsaved_draft: bool = False) -> dict[str, Any]:
+    def export_preview(
+        self,
+        run_id: str,
+        *,
+        mode: Literal["full_run", "custom_branches", "compact_snapshot"] = "full_run",
+        selected_branch_ids: Sequence[str] | None = None,
+        branch_id: str | None = None,
+        has_live_unsaved_draft: bool = False,
+    ) -> dict[str, Any]:
         opened = self._open_run(run_id)
-        return preview_full_export(
-            opened.path,
-            display_name=opened.run.display_name,
-            profile_key=opened.run.package_key,
-            has_live_unsaved_draft=has_live_unsaved_draft,
-        )
+        if mode == "full_run":
+            return preview_full_export(
+                opened.path,
+                display_name=opened.run.display_name,
+                profile_key=opened.run.package_key,
+                has_live_unsaved_draft=has_live_unsaved_draft,
+            )
+        if mode == "custom_branches":
+            return preview_custom_export(
+                opened.path,
+                selected_branch_ids=selected_branch_ids or (),
+                display_name=opened.run.display_name,
+                profile_key=opened.run.package_key,
+                has_live_unsaved_draft=has_live_unsaved_draft,
+            )
+        if mode == "compact_snapshot":
+            return preview_compact_snapshot(
+                opened.path,
+                branch_id=branch_id,
+                display_name=opened.run.display_name,
+                profile_key=opened.run.package_key,
+                has_live_unsaved_draft=has_live_unsaved_draft,
+            )
+        _fail("unsupported_export_mode", f"Unsupported export mode: {mode!r}")
 
     def export_bytes(
         self,
@@ -1584,18 +2158,46 @@ class ManagedPortableArchiveService:
         *,
         expected_branch_heads: dict[str, list[str] | tuple[str, str]],
         expected_archive_digest: str,
+        mode: Literal["full_run", "custom_branches", "compact_snapshot"] = "full_run",
+        selected_branch_ids: Sequence[str] | None = None,
+        branch_id: str | None = None,
         has_live_unsaved_draft: bool = False,
     ) -> tuple[dict[str, Any], bytes]:
         opened = self._open_run(run_id)
-        preview, raw = export_full_archive(
-            opened.path,
-            None,
-            expected_branch_heads=expected_branch_heads,
-            expected_archive_digest=expected_archive_digest,
-            display_name=opened.run.display_name,
-            profile_key=opened.run.package_key,
-            has_live_unsaved_draft=has_live_unsaved_draft,
-        )
+        if mode == "full_run":
+            preview, raw = export_full_archive(
+                opened.path,
+                None,
+                expected_branch_heads=expected_branch_heads,
+                expected_archive_digest=expected_archive_digest,
+                display_name=opened.run.display_name,
+                profile_key=opened.run.package_key,
+                has_live_unsaved_draft=has_live_unsaved_draft,
+            )
+        elif mode == "custom_branches":
+            preview, raw = export_custom_archive(
+                opened.path,
+                None,
+                selected_branch_ids=selected_branch_ids or (),
+                expected_branch_heads=expected_branch_heads,
+                expected_archive_digest=expected_archive_digest,
+                display_name=opened.run.display_name,
+                profile_key=opened.run.package_key,
+                has_live_unsaved_draft=has_live_unsaved_draft,
+            )
+        elif mode == "compact_snapshot":
+            preview, raw = export_compact_snapshot(
+                opened.path,
+                None,
+                branch_id=branch_id,
+                expected_branch_heads=expected_branch_heads,
+                expected_archive_digest=expected_archive_digest,
+                display_name=opened.run.display_name,
+                profile_key=opened.run.package_key,
+                has_live_unsaved_draft=has_live_unsaved_draft,
+            )
+        else:
+            _fail("unsupported_export_mode", f"Unsupported export mode: {mode!r}")
         assert raw is not None
         return preview, raw
 

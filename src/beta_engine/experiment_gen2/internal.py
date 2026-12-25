@@ -183,9 +183,11 @@ def main():
     empty.add_argument("--name", required=True)
     empty.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
-    exp_arch = subcommands.add_parser("export-archive", help="Preview or write a portable Gen II Full Archive (.sqg2).")
+    exp_arch = subcommands.add_parser("export-archive", help="Preview or write a portable Gen II archive (.sqg2).")
     exp_arch.add_argument("database", type=Path)
     exp_arch.add_argument("output", type=Path, nargs="?")
+    exp_arch.add_argument("--mode", choices=("full_run", "custom_branches", "compact_snapshot"), default="full_run")
+    exp_arch.add_argument("--branch", action="append", dest="branches", default=None)
     exp_arch.add_argument("--display-name", default=None)
     exp_arch.add_argument("--profile-key", default=None)
     exp_arch.add_argument("--confirm-digest", metavar="ARCHIVE_DIGEST", default=None)
@@ -578,31 +580,75 @@ def main():
     if args.action in ("export-archive", "validate-archive", "import-archive"):
         configure_internal_runtime()
         from beta_engine.experiment_gen2.portable_archive import (
+            export_compact_snapshot,
+            export_custom_archive,
             export_full_archive,
             import_standalone_archive,
+            preview_compact_snapshot,
+            preview_custom_export,
             preview_full_export,
             validate_archive_file,
         )
 
         if args.action == "export-archive":
-            preview = preview_full_export(
-                args.database,
-                display_name=args.display_name,
-                profile_key=args.profile_key,
-            )
+            mode = args.mode
+            branches = args.branches or []
+            if mode == "full_run":
+                preview = preview_full_export(
+                    args.database,
+                    display_name=args.display_name,
+                    profile_key=args.profile_key,
+                )
+            elif mode == "custom_branches":
+                preview = preview_custom_export(
+                    args.database,
+                    selected_branch_ids=branches,
+                    display_name=args.display_name,
+                    profile_key=args.profile_key,
+                )
+            else:
+                if len(branches) > 1:
+                    parser.error("compact_snapshot accepts at most one --branch")
+                preview = preview_compact_snapshot(
+                    args.database,
+                    branch_id=branches[0] if branches else None,
+                    display_name=args.display_name,
+                    profile_key=args.profile_key,
+                )
             if args.confirm_digest is None:
                 print(json.dumps({**preview, "preview_only": True}, indent=2))
                 return
             if args.output is None:
                 parser.error("export-archive --confirm-digest requires an OUTPUT path")
-            receipt, _ = export_full_archive(
-                args.database,
-                args.output,
-                expected_branch_heads=preview["expected_branch_heads"],
-                expected_archive_digest=args.confirm_digest,
-                display_name=args.display_name,
-                profile_key=args.profile_key,
-            )
+            if mode == "full_run":
+                receipt, _ = export_full_archive(
+                    args.database,
+                    args.output,
+                    expected_branch_heads=preview["expected_branch_heads"],
+                    expected_archive_digest=args.confirm_digest,
+                    display_name=args.display_name,
+                    profile_key=args.profile_key,
+                )
+            elif mode == "custom_branches":
+                receipt, _ = export_custom_archive(
+                    args.database,
+                    args.output,
+                    selected_branch_ids=branches,
+                    expected_branch_heads=preview["expected_branch_heads"],
+                    expected_archive_digest=args.confirm_digest,
+                    display_name=args.display_name,
+                    profile_key=args.profile_key,
+                )
+            else:
+                receipt, _ = export_compact_snapshot(
+                    args.database,
+                    args.output,
+                    branch_id=branches[0] if branches else None,
+                    expected_branch_heads=preview["expected_branch_heads"],
+                    expected_archive_digest=args.confirm_digest,
+                    display_name=args.display_name,
+                    profile_key=args.profile_key,
+                )
             print(json.dumps({**receipt, "preview_only": False}, indent=2))
             return
         if args.action == "validate-archive":

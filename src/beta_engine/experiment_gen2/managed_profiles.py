@@ -19,6 +19,7 @@ from beta_engine.application.run_calendar_initial_pool_preview_service import (
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.experiment_gen2.l5store import (
+    COMPACT_SNAPSHOT_BASE,
     EMPTY_CREATION,
     EMPTY_SCHEMA,
     FORMAT_L5,
@@ -385,24 +386,36 @@ def inspect_identity(path: Path, name: str, key: str | None):
         with closing(sqlite3.connect(uri, uri=True)) as db:
             meta = dict(db.execute("SELECT key,value FROM l5_meta"))
             roots = db.execute("SELECT revision_id,branch_id,root,header FROM l5_revisions WHERE sequence=1").fetchall()
+            allowed_kinds = (kind, COMPACT_SNAPSHOT_BASE) if (imported and not manual) else (kind,)
             choices = []
             for revision_id, branch_id, root, raw in roots:
                 text = raw.decode() if isinstance(raw, bytes) else raw
                 header = json.loads(text)
-                if header.get("kind") != kind or header.get("parent_revision_id") is not None:
+                if header.get("kind") not in allowed_kinds or header.get("parent_revision_id") is not None:
                     continue
                 choices.append((revision_id, branch_id, root, text, header))
             if meta.get("format") != FORMAT_L5 or len(choices) != 1:
                 raise ValueError("Not a single managed native opening")
             revision_id, branch_id, root, text, header = choices[0]
             run_id = meta["run_id"]
-            origin = header["change_summary"][field]
+            if header.get("kind") == COMPACT_SNAPSHOT_BASE:
+                origin = header["change_summary"]["compact_snapshot_origin"][field]
+                identity_ok = (
+                    (header["run_id"], header["branch_id"], header["revision_id"]) == (run_id, branch_id, revision_id)
+                    and header.get("sporting_branch_id") == origin["branch_id"]
+                    and origin["run_id"] == run_id
+                )
+            else:
+                origin = header["change_summary"][field]
+                identity_ok = (
+                    (header["run_id"], header["branch_id"], header["revision_id"]) == (run_id, branch_id, revision_id)
+                    and (origin["run_id"], origin["branch_id"], origin["revision_id"]) == (run_id, branch_id, revision_id)
+                )
             if (
                 header.get("payload_schema_version") != schema
                 or header.get("format") != HEADER_L5
                 or digest_text(text) != root or u_text(header) != text
-                or (header["run_id"], header["branch_id"], header["revision_id"]) != (run_id, branch_id, revision_id)
-                or (origin["run_id"], origin["branch_id"], origin["revision_id"]) != (run_id, branch_id, revision_id)
+                or not identity_ok
                 or (not imported and origin["display_name"] != name)
             ):
                 raise ValueError("Catalogue does not match the native opening")

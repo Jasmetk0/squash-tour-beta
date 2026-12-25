@@ -62,6 +62,8 @@ from beta_engine.experiment_gen2.native_module import native_status
 from beta_engine.experiment_gen2.portable_archive import (
     ARCHIVE_FILENAME,
     ARCHIVE_MEDIA_TYPE,
+    COMPACT_SNAPSHOT_FILENAME,
+    CUSTOM_ARCHIVE_FILENAME,
     ManagedPortableArchiveService,
     PortableArchiveError,
 )
@@ -89,6 +91,7 @@ _REVIEWED_FAX_ROUTES = re.compile(
 _ARCHIVE_UPLOAD_ROUTES = frozenset({ARCHIVE_BASE + "/import/preview", ARCHIVE_BASE + "/import/confirm"})
 _ARCHIVE_UPLOAD_TYPES = frozenset({ARCHIVE_MEDIA_TYPE, "application/octet-stream"})
 _MAX_ARCHIVE_UPLOAD_BYTES = 512 * 1024 * 1024
+_EXPORT_MODES = frozenset({"full_run", "custom_branches", "compact_snapshot"})
 
 
 _REVIEWED_FAX_DRAFT_PENDING = "Save the current reviewed FAX draft before switching careers"
@@ -113,6 +116,8 @@ class ArchiveExportPreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     run_id: str = Field(strict=True, pattern=rf"^{ID}$")
     mode: str = Field(default="full_run", strict=True)
+    selected_branch_ids: list[str] | None = None
+    branch_id: str | None = Field(default=None, strict=True, pattern=rf"^{ID}$")
 
 
 class ArchiveExportRequest(ArchiveExportPreviewRequest):
@@ -245,7 +250,11 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     async def capabilities():
         return {"enabled": True, "profiles": profiles.listed_profiles(), "manual_history": True,
                 "calendar_authoring": True, "tour_opening_status": True,
-                "portable_archives": {"full_run": True}}
+                "portable_archives": {
+                    "full_run": True,
+                    "custom_branches": True,
+                    "compact_snapshot": True,
+                }}
 
     archive_service = ManagedPortableArchiveService(registry, root)
 
@@ -283,18 +292,24 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
 
     @app.post(ARCHIVE_BASE + "/export/preview")
     async def archive_export_preview(body: ArchiveExportPreviewRequest):
-        if body.mode != "full_run":
+        if body.mode not in _EXPORT_MODES:
             raise HTTPException(422, {"code": "unsupported_export_mode", "message": f"Unsupported mode: {body.mode}"})
         async with app.state.lock:
             try:
                 _open_primary(body.run_id)
-                return archive_service.export_preview(body.run_id, has_live_unsaved_draft=_has_live_draft(body.run_id))
+                return archive_service.export_preview(
+                    body.run_id,
+                    mode=body.mode,  # type: ignore[arg-type]
+                    selected_branch_ids=body.selected_branch_ids,
+                    branch_id=body.branch_id,
+                    has_live_unsaved_draft=_has_live_draft(body.run_id),
+                )
             except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
                 _archive_error(exc)
 
     @app.post(ARCHIVE_BASE + "/export")
     async def archive_export(body: ArchiveExportRequest):
-        if body.mode != "full_run":
+        if body.mode not in _EXPORT_MODES:
             raise HTTPException(422, {"code": "unsupported_export_mode", "message": f"Unsupported mode: {body.mode}"})
         async with app.state.lock:
             try:
@@ -303,12 +318,20 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     body.run_id,
                     expected_branch_heads=body.expected_branch_heads,
                     expected_archive_digest=body.expected_archive_digest,
+                    mode=body.mode,  # type: ignore[arg-type]
+                    selected_branch_ids=body.selected_branch_ids,
+                    branch_id=body.branch_id,
                     has_live_unsaved_draft=_has_live_draft(body.run_id),
+                )
+                filename = (
+                    CUSTOM_ARCHIVE_FILENAME
+                    if body.mode == "custom_branches"
+                    else (COMPACT_SNAPSHOT_FILENAME if body.mode == "compact_snapshot" else ARCHIVE_FILENAME)
                 )
                 return Response(
                     raw,
                     media_type=ARCHIVE_MEDIA_TYPE,
-                    headers={"Content-Disposition": f'attachment; filename="{ARCHIVE_FILENAME}"'},
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'},
                 )
             except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
                 _archive_error(exc)

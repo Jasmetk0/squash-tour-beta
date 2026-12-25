@@ -12,50 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 2480584ca3441e80deb18e2737a9bb6b6e53a9b6
+          ref: 3ccb082e2656ca2eab595cd2bd345ea289b54c8f
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "2480584ca3441e80deb18e2737a9bb6b6e53a9b6"
+          test "$(git rev-parse HEAD)" = "3ccb082e2656ca2eab595cd2bd345ea289b54c8f"
           export PYTHONPATH=src
-          python - <<'PY'
-          from tempfile import TemporaryDirectory
-          from pathlib import Path
-          from types import SimpleNamespace as Record
-          from tests.api.test_gen2_ordinary_template_seasons import _pair, _advance_to_draw, _draw, _play_and_publish, _request, _create, EVENT
-          from tests.api.test_gen2_ordinary_template_large_campaign import _expected_points
-          from tests.support.ordinary_template_season_runner import _planned_slot_counts
-          from beta_engine.experiment_gen2.ordinary_template_publication import _decision_positions
-          import pytest
-          final = Record(week=Record(ordinal=51), slot_schedule=Record(group_slots=(3,2,1), knockout_slots=(4,5)))
-          assert _planned_slot_counts([], [final]) == {52: [(1,4),(2,4),(3,4),(4,2),(5,1)]}
-          with pytest.raises(AssertionError):
-              _planned_slot_counts([], [final,final])
-          assert len(_decision_positions(Record(decision_slots_per_week=2), 0, 3)) == 8
-          with TemporaryDirectory() as work:
-              first, second = _pair(False)
-              career = _create(Path(work), _request(first, second))
-              with career.serve() as tour:
-                  initial = _advance_to_draw(tour, 1, 8, EVENT, 2)
-                  _draw(tour, EVENT, initial, 0)
-                  published, _ = _play_and_publish(tour, first)
-              with career.serve() as tour:
-                  observations = tour.view()["edition_evidence"]
-                  evidence = observations[EVENT]
-                  assert evidence == published["edition_evidence"][EVENT]
-                  ids = {row["match_id"] for row in evidence["matches"]}
-                  end = first.source.schedule.main[-1].week.ordinal
-                  expected = {r["player_id"]: {EVENT:(end,(r["main_points"],r["qualification_points"]))} for r in evidence["results"]}
-                  assert len(expected) == 12 and len(ids) == 11
-                  for offset in (0, 51, 52):
-                      points = _expected_points([first], observations, end+1+offset, ids)
-                      assert points == (expected if offset<52 else {})
-                  with pytest.raises(AssertionError):
-                      _expected_points([first,first], observations, end+53, ids)
-                  print("passed 11 matches, 12 awards, offsets 0/51/52, duplicate checks, Finals slots and decision positions")
-          PY
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_ordinary_template_seasons.py::test_w52_compares_a_separate_qualification_ranking_after_a_real_publication[same-season]
+          python -m pytest -vv -s -x --tb=short tests/domain/test_entry_timing_template.py tests/api/test_gen2_ordinary_template_prestart_package.py tests/api/test_gen2_ordinary_template_notice_boundary.py::test_opening_batch_rejects_bad_history_even_after_archiving tests/api/test_gen2_ordinary_template_opening.py
           git diff --exit-code

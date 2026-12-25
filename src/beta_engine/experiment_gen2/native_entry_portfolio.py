@@ -13,7 +13,9 @@ from beta_engine.application.native_entry_portfolio_slot import (
     USE_FROZEN_FINGERPRINT, NativeEntrySchedule, freeze_calendar_entry_slot, resolve_native_portfolio_slot,
     origin_submissions, resolve_origin_submissions, resolve_calendar_entry_field,
 )
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource, SeededOpeningEvent
 from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
@@ -24,10 +26,12 @@ from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
     EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
-    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry,
+    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY,
     REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE,
 )
-from beta_engine.domain.tournaments.edition_entry_timing import entry_window_at, resolve_entry_timing
+from beta_engine.domain.tournaments.edition_entry_timing import (
+    EditionEntryTiming, PrestartEntryTiming, entry_window_at, resolve_entry_timing,
+)
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.entry_portfolio import (
@@ -43,11 +47,13 @@ from beta_engine.domain.tournaments.entry_template import (
 from beta_engine.domain.tournaments.public_entry_forecast import (
     PublicEntryForecastPolicy,
 )
+from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import entry_evidence, history_lookup, native_entry_lock, native_qmain
+from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, has_archived_main, reconstruct_main
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
@@ -72,6 +78,9 @@ GENERAL_KIND = "native_entry_portfolio_edition.v5"
 REVIEWED_WC_KIND = "native_entry_portfolio_edition.v6"
 REVIEWED_Q_WC_KIND = "native_entry_portfolio_edition.v7"
 FAX_V03_PORTFOLIO_KIND = "native_entry_portfolio_edition.v8"
+SEEDED_KIND = "native_entry_portfolio_edition.v9"
+OPENING_KIND = "native_entry_portfolio_edition.v10"
+SEEDED_OPENING_KIND = "native_entry_portfolio_edition.v11"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -141,7 +150,7 @@ class PortfolioEdition(legacy.AutoQMainSpec):
         if (ids != tuple(sorted(set(ids))) or (ids and self.availability_policy != CONCRETE_AVAILABILITY)):
             raise ValueError("Reviewed transfers require exact unique sources and the explicit availability policy")
         if (
-            self.announcement_week.ordinal < 1
+            (not self.requires_opening_notice and self.announcement_week.ordinal < 1)
             or self.announcement_week.ordinal + 1 > dates["main_open"].ordinal
             or self.draw_week.calendar != self.week.calendar
             or dates["qualification_close"].ordinal >= self.draw_week.ordinal
@@ -232,6 +241,9 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
     schema_version: Literal["native_entry_portfolio_edition.v5"]
     geometry: GeneralConfiguredQMainGeometry
     permits_same_week: ClassVar[bool] = True
+    portfolio_order_policy: Literal["terminal_week_then_edition_id.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
     def source_event(self):
         from beta_engine.domain.rankings.points import (
@@ -242,6 +254,62 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides, GENERAL_GEOMETRY_KEY: GENERAL_GEOMETRY_VERSION,
             POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
+        }})
+
+
+class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
+    """The original notice owns the full window. Entry timing schedules its live suffix."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v10"]
+    requires_opening_notice: ClassVar[bool] = True
+    announcement_week: PrestartWeek
+    draw_week: RunWeekPosition | PrestartWeek
+    opening_notice: OpeningNoticeSource
+    entry_timing: EditionEntryTiming | PrestartEntryTiming
+
+    @model_validator(mode="after")
+    def check_opening(self):
+        timing = self.opening_notice.timing
+        expected = self.opening_notice.resolved_dates(self.first_play)
+        live = self.dates()
+        commitment = self.opening_notice.commitment
+        if commitment and commitment.slot != self.decision_slots_per_week:
+            raise ValueError("OPENING_COMMITMENT_POSITION")
+        if self.opening_notice.prior is not None:
+            if (self.entry_timing != timing
+                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_slots)):
+                raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+        elif isinstance(self.entry_timing, PrestartEntryTiming):
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
+        elif self.opening_notice.archived_main:
+            if (live["main_open"].ordinal != 0
+                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
+                raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
+            expected["main_open"] = live["main_open"]
+        if (self.opening_notice.event_id != self.edition_id
+                or self.announcement_week != timing.announcement or self.draw_week != timing.draw
+                or any(live[k] != v for k, v in expected.items() if k not in ("draw", "announcement"))
+                or self.forecast_policy
+                # v11 uses the ordinary signed transfer checks in check_entry_timing
+                # and EntryPortfolio. Keep the original v10 scope unchanged.
+                or (self.schema_version == OPENING_KIND and (self.availability_policy or self.reviewed_transfers))
+                or self.portfolio_order_policy):
+            raise ValueError("Opening notice requires its exact ordinary live Entry window")
+        return self
+
+    def bound_notice(self, owner):
+        return self.opening_notice.bind(
+            run_id=owner.run_id, branch_id=owner.branch_id, event_id=self.edition_id,
+            version=self.fingerprint, play=self.first_play,
+        )
+
+    def _opening_event(self):
+        return self.opening_notice
+
+    def source_event(self):
+        base = super().source_event()
+        return base.model_copy(update={"event_level_overrides": {
+            **base.event_level_overrides, "synthetic_opening_notice": self._opening_event().model_dump_json(),
         }})
 
 
@@ -313,6 +381,57 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
         }})
 
 
+class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition):
+    """Reviewed explicit seed layers, with or without reserved Q slots."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v9"]
+    qualification_seed_rule: QualificationSeedRule
+    reviewed_initial_qualification_wild_cards: (
+        ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def check_reviewed_qualification_wild_cards(self):
+        q = self.initial_qualification_wild_cards
+        if q is not None:
+            super().check_reviewed_qualification_wild_cards()
+        elif isinstance(self.initial_main_wild_cards, ReviewedInitialWildCardFieldPositions):
+            raise ValueError("Main-only WC requires identity review")
+        if self.forecast_policy is not None:
+            raise ValueError("Template seeding requires a reviewed non-forecast field")
+        self.qualification_seed_rule.check_geometry(
+            event_id=self.edition_id, sections=self.shape.qualifier_spots,
+            players=self.shape.qualification_entrants, wild_cards=len(q.nominees) if q else 0,
+        )
+        return self
+
+    def source_event(self):
+        if self.initial_qualification_wild_cards is None:
+            base = ReviewedMainWildCardPortfolioEdition.source_event(self)
+        else:
+            base = super().source_event()
+        return base.model_copy(update={"event_level_overrides": {
+            **base.event_level_overrides, SEED_RULE_KEY: self.qualification_seed_rule.model_dump_json(),
+        }})
+
+
+class SeededOpeningPortfolioEdition(OpeningPortfolioEdition, TemplateSeedPortfolioEdition):
+    """Use the existing seed and nomination authorities before sealing the notice."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v11"]
+
+    @model_validator(mode="after")
+    def check_opening_reservations(self):
+        if (self.wild_card_slots or self.initial_qualification_wild_cards) and (
+            self.availability_policy != CONCRETE_AVAILABILITY
+        ):
+            raise ValueError("Opening Wild Cards require the concrete availability policy")
+        return self
+
+    def _opening_event(self):
+        return SeededOpeningEvent.from_rule(self.opening_notice, self.qualification_seed_rule, self.wild_card_slots)
+
+
 FAX_V03_WORLD_TOUR_CATEGORIES = Literal[
     "BRONZE",
     "SILVER",
@@ -350,6 +469,21 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
             or len({edition.availability_policy for edition in self.editions}) != 1
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
             raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
+        notices = [e.opening_notice.record_id for e in self.editions if isinstance(e, OpeningPortfolioEdition)]
+        publications = {}
+        for spec in archived_specs(self):
+            prior = spec.opening_notice.prior
+            if prior and publications.setdefault(prior.effective.ordinal, prior) != prior:
+                raise ValueError("OPENING_CONFLICTING_HISTORICAL_PUBLICATIONS")
+        if notices and (self.all_finals or len(set(notices)) != len(notices)):
+            raise ValueError("Opening notices require unique records and ordinary Editions")
+        orders = {getattr(e, "portfolio_order_policy", None) for e in self.editions}
+        if len(orders) != 1:
+            raise ValueError("A Portfolio cannot mix ordinary archive orders")
+        if CHRONOLOGICAL_ORDER in orders and (
+            self.all_finals or any(isinstance(e, ReviewedFaxV03PortfolioEdition) for e in self.editions)
+        ):
+            raise ValueError("The ordinary archive option cannot override a Finals or FAX order")
         by_id = {edition.edition_id: edition for edition in self.editions}
         for target in self.editions:
             for move in target.reviewed_transfers:
@@ -386,11 +520,13 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
     def schedule_week(self):
         earliest = min(e.announcement_week.ordinal for e in self.editions)
         earliest = min((earliest, *(spec.announcement_week.ordinal for spec in self.all_finals)))
-        return earliest - 1
+        return 0 if earliest < 0 else earliest - 1
 
     @property
     def chronological_closure(self):
-        return bool(self.all_finals) and all(
+        if not self.all_finals:
+            return getattr(self.editions[0], "portfolio_order_policy", None) == CHRONOLOGICAL_ORDER
+        return all(
             spec.portfolio_order_policy == CHRONOLOGICAL_ORDER for spec in self.all_finals)
 
     def schedule_sources(self):
@@ -460,7 +596,7 @@ class PortfolioCommand(FrozenInput):
     schema_version: Literal[
         "native_entry_portfolio_slot.v1", "native_entry_portfolio_slot.v2",
     ] = SCHEMA
-    stage: Literal["schedule", "decide", "draw", "finals-admission", "finals-draw"]
+    stage: Literal["schedule", "decide", "draw", "adopt-draw", "finals-admission", "finals-draw"]
     ordinal: StrictInt = Field(ge=1)
     edition_id: str | None = None
 
@@ -476,7 +612,7 @@ def is_portfolio(command):
 
 
 def key(week, stage, ordinal=1, edition_id=None):
-    if stage == "draw":
+    if stage in ("draw", "adopt-draw"):
         return f"native-portfolio:draw:{edition_id}"
     return f"native-portfolio:{stage}:{week}:{ordinal}"
 
@@ -488,6 +624,188 @@ def receipt(rt, command_id):
 def has_receipt(rt, command_id):
     """Whether the Tour holds this command."""
     return any(row.command_id == command_id for row in rt.signed.receipts) or rt.has_history_receipt(command_id)
+
+
+def _opening_notices(pilot, owner):
+    return [spec.bound_notice(owner).model_dump(mode="json") for spec in pilot.editions
+            if isinstance(spec, OpeningPortfolioEdition)]
+
+
+def _root_main(rt, pilot):
+    specs = archived_specs(pilot)
+    if not specs:
+        return None
+    archived = reconstruct_main(rt.world, specs)
+    root = rt.summary["facts"]["native_creation"]
+    if (rt.world.run_id != rt.run_id or rt.world.branch_id != rt.branch_id
+            or root.get("archived_main_fingerprint") != archived.fingerprint):
+        raise G2IntegrityError("Archived Main differs from its original native root")
+    return archived
+
+
+def _closed_at_root(spec):
+    return has_archived_main(spec) and spec.opening_notice.commitment is not None
+
+
+def _final_evidence(spec, field, evidence):
+    # The Draw owner resolves WC eligibility later. Only direct Q places
+    # are assigned at commitment, before any substitutions.
+    q_wc = spec.initial_qualification_wild_cards
+    selected = field.qualification_player_ids
+    if q_wc is not None:
+        pending = len(q_wc.nominees)
+        selected = selected[:spec.shape.qualification_entrants - pending]
+        evidence = {**evidence, "qualification_wc_allocation_pending": pending}
+    return {**evidence, "selected_qualification": list(selected)}
+
+
+def _archived_cuts(rt, specs, archived, *, final=False):
+    """Recover the exact field at a dated cut from the sealed applications."""
+    origins = archived.origins()
+    confirmed = {a.application_id for a in archived.applications() if a.status == "confirmed"} if final else set()
+    stage = "final_commitment" if final else "main_close"
+    cuts = {}
+    for spec in specs:
+        ranking = spec.bound_notice(rt)
+        close = spec.dates()[stage]
+        rows = tuple(row for group in origins.values() for row in group.values()
+                     if row.event_id == spec.edition_id
+                     and (row.application_id in confirmed if final else row.entry_window == "main"))
+        field = resolve_calendar_entry_field(
+            _entry_schedule(spec), ranking=ranking, submissions=rows, capacity=native_qmain.entry_capacity(spec),
+            as_of=close, stage=stage, decision_slot=spec.decision_slots_per_week,
+            archived_main=(ranking, origins),
+        )
+        cuts[spec.edition_id] = {
+            "selected_main": list(field.direct_main_player_ids),
+            "ranking": ranking.ranking_snapshot_fingerprint,
+            "position": [close.ordinal, spec.decision_slots_per_week],
+        }
+        if final:
+            evidence = {**cuts[spec.edition_id], "field_fingerprint": field.fingerprint}
+            cuts[spec.edition_id] = _final_evidence(spec, field, evidence)
+    return cuts
+
+
+def draw_source_command(spec, command_id):
+    return f"prestart-draw:{spec.edition_id}" if isinstance(spec.draw_week, PrestartWeek) else command_id
+
+
+def _opening_draw_source(life, spec, origins, confirmed, package_fingerprint):
+    ranking = spec.bound_notice(life)
+    rows = tuple(row for group in origins.values() for row in group.values()
+                 if row.event_id == spec.edition_id and row.application_id in confirmed)
+    field = resolve_calendar_entry_field(
+        _entry_schedule(spec), ranking=ranking, submissions=rows, capacity=native_qmain.entry_capacity(spec),
+        as_of=spec.draw_week, stage="draw", archived_main=(ranking, origins),
+    )
+    if not _complete(spec, field):
+        raise ValueError("OPENING_DRAW_INCOMPLETE")
+    source_id = draw_source_command(spec, None)
+    players = {r.player_id for r in rows}
+    wc, q_wc = _allocate_wc(spec, field, source_id, players, players)
+    inputs = native_qmain.build_draw_inputs(spec, source_id, ranking, field, wc, q_wc)
+    return native_qmain.make_draw_source(spec, source_id, inputs, package_fingerprint)
+
+
+def _opening_pair_warnings(spec, participants, reviewed):
+    # Reject incompatible travel before creation. Only a global slot can
+    # establish an actual collision between two players at the same site.
+    for other, theirs in reviewed:
+        warning = _check_pair(spec, participants, other, theirs)
+        if warning:
+            yield warning
+
+
+def prepare_opening_draw_facts(life, specs, archive, package_fingerprint):
+    """Seal synthetic Draws at creation, using only dated and confirmed professionals."""
+    prior = [s for s in specs if isinstance(s.draw_week, PrestartWeek)]
+    if not prior:
+        return {}
+    origins = archive.origins()
+    confirmed = {a.application_id for a in archive.applications() if a.status == "confirmed"}
+    draws = {}
+    reviewed = []
+    warnings = []
+    for spec in prior:
+        source = _opening_draw_source(life, spec, origins, confirmed, package_fingerprint)
+        if len(prior) > 1:
+            participants = native_qmain._draw_participants(source)
+            warnings.extend(_opening_pair_warnings(spec, participants, reviewed))
+            reviewed.append((spec, participants))
+        draws[spec.edition_id] = source.model_dump(mode="json")
+    # Retain the same pair review the user will see at adoption. A shared
+    # position is advisory. Only the global slot knows the actual players.
+    facts = {"prestart_draws": draws}
+    if warnings:
+        facts["prestart_commitment_review"] = sorted(warnings, key=lambda row: row["editions"])
+    return facts
+
+
+def _original_draw(rt, spec):
+    if not isinstance(spec.draw_week, PrestartWeek):
+        return None
+    try:
+        raw = rt.summary["facts"]["native_creation"]["prestart_draws"][spec.edition_id]
+        source = native_qmain.FaxReferencePlayerDraw.model_validate_json(u_text(raw))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise G2IntegrityError("Missing or invalid original Draw") from exc
+    command = draw_source_command(spec, None)
+    if (source.schema_version != spec.source_schema or source.source_event != spec.source_event()
+            or source.draw.generated_by_command_id != command or source.draw_input.committed_by_command_id != command
+            or source.calendar_projection_fingerprint != spec.fingerprint
+            or source.run_package_state_fingerprint != rt.cp.competition_root.package_fingerprint
+            or (source.draw_input.run_id, source.draw_input.branch_id) != (rt.run_id, rt.branch_id)):
+        raise G2IntegrityError("Original Draw belongs to another source")
+    return source
+
+
+def _schedule_facts(rt, pilot):
+    facts = {"opening_notices": _opening_notices(pilot, rt)}
+    if archived := _root_main(rt, pilot):
+        facts["archived_main_fingerprint"] = archived.fingerprint
+        closed = [s for s in archived_specs(pilot)
+                  if s.opening_notice.prior is not None
+                  and (s.availability_policy == CONCRETE_AVAILABILITY or _closed_at_root(s))]
+        if closed:
+            facts["main_cutoff"] = _archived_cuts(rt, closed, archived)
+        committed = [s for s in closed if _closed_at_root(s)]
+        if committed:
+            facts["final_commitment_fields"] = _archived_cuts(rt, committed, archived, final=True)
+            draws = {s.edition_id: _original_draw(rt, s).fingerprint for s in committed
+                     if isinstance(s.draw_week, PrestartWeek)}
+            if draws:
+                facts["prestart_draws"] = draws
+    return facts
+
+
+def verify_opening_notices(rt, pilot, portfolio_fingerprint):
+    """Match the signed W1 schedule to the public facts already in the root."""
+    facts = _schedule_facts(rt, pilot)
+    notices = facts["opening_notices"]
+    if not notices:
+        return frozenset()
+    ids = frozenset(row["announcement"]["event_id"] for row in notices)
+    signed = receipt(rt, key(0, "schedule"))
+    if signed is None and rt.signed.week.ordinal == 0:
+        return ids  # Public on the root before the first Schedule command.
+    info = _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint)
+    command = signed.request.get("command", {})
+    if (command.get("command_id") != key(0, "schedule") or command.get("action") != "resolve-live-entry"
+            or command.get("edition_id") is not None or not command.get("expected_saved_head")
+            or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
+            or not signed.request.get("explicit_confirmation")
+            or info != {"portfolio": portfolio_fingerprint, "stage": "schedule", "week": 0,
+                        "ordinal": 1, **facts}):
+        raise G2IntegrityError("Opening notice differs from the signed Portfolio schedule")
+    return ids
+
+
+def _entry_notices(rt, pilot, state, specs, fingerprint):
+    historical = verify_opening_notices(rt, pilot, fingerprint)
+    if historical and receipt(rt, key(0, "schedule")) is None:
+        return False
+    return all(spec.edition_id in historical or _announced(state, spec) for spec in specs)
 
 
 def _entry_schedule(spec):
@@ -513,6 +831,9 @@ def pending(rt):
     candidates = []
     if week.ordinal == schedule_week:
         candidates.append(PortfolioCommand(stage="schedule", ordinal=1))
+    if week.ordinal == 0:
+        candidates.extend(PortfolioCommand(stage="adopt-draw", ordinal=1, edition_id=e.edition_id)
+                          for e in pilot.editions if isinstance(e.draw_week, PrestartWeek))
     openings = _windows(pilot, week)
     if openings:
         candidates.extend(PortfolioCommand(stage="decide", ordinal=slot,
@@ -561,7 +882,7 @@ def _previous_command(pilot, position):
             if count == 0:
                 ordinal -= 1
                 count = spec.decision_slots_per_week
-        if ordinal >= dates["main_open"].ordinal:
+        if ordinal >= max(0, dates["main_open"].ordinal):
             previous.append((ordinal, count))
     if previous:
         ordinal, count = max(previous)
@@ -591,7 +912,7 @@ def _closed_editions(pilot, week_ordinal):
     """
     return frozenset(
         spec.edition_id for spec in pilot.editions
-        if spec.draw_week.ordinal < week_ordinal
+        if max(0, spec.draw_week.ordinal) < week_ordinal
         and (spec.availability_policy != CONCRETE_AVAILABILITY or spec.week.ordinal <= week_ordinal))
 
 
@@ -599,6 +920,9 @@ def _previous_carry(rt, pilot, position, *, portfolio_fingerprint):
     """What the exact earlier slot of ``_previous`` carries; see ``_carried``."""
     command = _previous_command(pilot, position)
     if command is None:
+        if (position == (0, 1) or any(_closed_at_root(s) for s in pilot.editions)) and (
+                archived := _root_main(rt, pilot)):
+            return archived.applications(), ()
         return (), ()
 
     build = partial(_carried, rt)
@@ -630,6 +954,7 @@ class SavedEntryInspection:
     command: str | None
     result: dict | None
     parsed: EntryPortfolioResult | None
+    opening_ids: frozenset[str] = frozenset()
 
 
 def past_editions(pilot, week_ordinal):
@@ -674,16 +999,22 @@ def inspect_saved_entries(rt, *, include_applications, editions=None):
     # The inspection uses one immutable package projection; do not re-hash it
     # per receipt or retain a cache across Saved heads.
     fingerprint = pilot.fingerprint
+    historical = verify_opening_notices(rt, pilot, fingerprint)
     command = _previous_command(pilot, (week.ordinal, pending))
     last = _entry(rt, pilot, command, portfolio_fingerprint=fingerprint) if command is not None else None
     parsed = entry_evidence.read_result(rt, last) if last else None
     shown = pilot.editions if editions is None else editions
     lists = (_applications_by_edition(rt, pilot, command, last, parsed, fingerprint, shown)
              if include_applications and parsed else {})
+    if include_applications and last is None and (archived := _root_main(rt, pilot)):
+        wanted = {spec.edition_id for spec in shown}
+        for app in archived.applications():
+            if app.edition_id in wanted:
+                lists.setdefault(app.edition_id, []).append(app)
     outcomes = _draw_outcomes(rt, pilot, shown, fingerprint)
     rows = []
     for spec in shown:
-        if spec.edition_id not in outcomes and not _announced(rt.signed, spec):
+        if spec.edition_id not in outcomes and spec.edition_id not in historical and not _announced(rt.signed, spec):
             continue
         rows.append({
             "edition_id": spec.edition_id,
@@ -693,12 +1024,18 @@ def inspect_saved_entries(rt, *, include_applications, editions=None):
         })
     return SavedEntryInspection(
         public={"edition_lists": rows, "saved_slot": [last["week"], last["ordinal"]] if last else None},
-        portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed,
+        portfolio_fingerprint=fingerprint, command=command, result=last, parsed=parsed, opening_ids=historical,
     )
 
 
-def is_public(rt, spec):
-    """Whether the Saved head announced or drew this Edition."""
+def is_public(rt, spec, *, opening_ids=None):
+    """Include reviewed pre-Run announcements from this Saved inspection."""
+    if isinstance(spec, OpeningPortfolioEdition):
+        if opening_ids is None:
+            pilot = rt.native_qmain
+            opening_ids = verify_opening_notices(rt, pilot, pilot.fingerprint)
+        if spec.edition_id in opening_ids:
+            return True
     return has_receipt(rt, key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)) or _announced(rt.signed, spec)
 
 
@@ -712,6 +1049,11 @@ def _applications_by_edition(rt, pilot, last_command, last, parsed, fingerprint,
     if entry_evidence.result_format(rt) is None:
         return lists
     consumed, dropped = _closed_list_commands(pilot, last["week"])
+    root_lists = {s.edition_id for s in shown if _closed_at_root(s) and s.edition_id not in lists}
+    if root_lists:
+        for app in _root_main(rt, pilot).applications():
+            if app.edition_id in root_lists:
+                lists.setdefault(app.edition_id, []).append(app)
     for week, command in sorted(at for at in {*consumed, *dropped}
                                 if wanted & (consumed.get(at, set()) | dropped.get(at, set()))):
         entry = last if command == last_command else _entry(
@@ -736,7 +1078,7 @@ def _closed_list_commands(pilot, week_ordinal):
     slots = {}
     for spec in pilot.editions:
         dates = spec.dates()
-        for week in range(dates["main_open"].ordinal, dates["qualification_close"].ordinal + 1):
+        for week in range(max(0, dates["main_open"].ordinal), dates["qualification_close"].ordinal + 1):
             slots[week] = max(slots.get(week, 0), spec.decision_slots_per_week)
     weeks = sorted(slots)
     consumed, dropped = {}, {}
@@ -746,10 +1088,12 @@ def _closed_list_commands(pilot, week_ordinal):
             continue
         before = bisect_left(weeks, spec.draw_week.ordinal) - 1
         if before < 0:
-            raise G2IntegrityError("A drawn Edition has no earlier Entry decision")
-        week = weeks[before]
-        consumed.setdefault((week, key(week, "decide", slots[week])), set()).add(spec.edition_id)
-        first = spec.draw_week.ordinal + 1
+            if not _closed_at_root(spec):
+                raise G2IntegrityError("A drawn Edition has no earlier Entry decision")
+        else:
+            week = weeks[before]
+            consumed.setdefault((week, key(week, "decide", slots[week])), set()).add(spec.edition_id)
+        first = max(0, spec.draw_week.ordinal) + 1
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             first = max(first, spec.week.ordinal)
         week = weeks[bisect_left(weeks, first)]
@@ -864,6 +1208,8 @@ def admin_commitment_attention(rt):
 
 def _snapshot(rt, spec, *, verified_rankings=None):
     publication = spec.dates()["ranking_publication_week"]
+    if isinstance(publication, PrestartWeek):
+        return spec.bound_notice(rt).publication
     snapshot = (rt.ranking_at(publication.ordinal) if verified_rankings is None
                 else verified_rankings.get(publication.ordinal))
     if snapshot is None or (snapshot.week.season_index, snapshot.week.week) != (publication.season_index, publication.week):
@@ -941,7 +1287,12 @@ class PortfolioEntryService(CalendarTourService):
                                               command_id=command.command_id)
                          if isinstance(spec, NativeFinalsReservation) else _planned_edition(spec)),
                 created_command_id=command.command_id, created_saved_head=rt.head_id,
-            ) for spec in pilot.schedule_sources())
+            ) for spec in pilot.schedule_sources() if not isinstance(spec, OpeningPortfolioEdition))
+            # Historical notices cannot be represented by an unbound planned
+            # Edition. The normal canonical Draw will adopt each one exactly once.
+            facts = _schedule_facts(rt, pilot)
+            if facts["opening_notices"]:
+                info.update(facts)
             if pilot.finals is not None:
                 info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
             elif pilot.finals_reservations:
@@ -1010,7 +1361,7 @@ class PortfolioEntryService(CalendarTourService):
                     previous_apps, occupied, _closed_editions(pilot, life.week.ordinal))
             active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
                            if intent.ordinal <= edition.decision_slots_per_week)
-            if any(not _announced(state, spec) for spec, _ in active):
+            if not _entry_notices(rt, pilot, state, (spec for spec, _ in active), fingerprint):
                 raise ValueError("Entry Portfolio requires actual Saved public announcements")
             choices = _preferences(rt, life, active, intent.ordinal)
             forecast = None
@@ -1054,7 +1405,11 @@ class PortfolioEntryService(CalendarTourService):
         if not _complete(spec, field):
             return state.model_copy(update={"editions": others}), {
                 **result, "entry": {**info, "outcome": "insufficient_applications"}}
-        wild_cards, q_wc = _resolve_reviewed_wc(rt, life, spec, field, command.command_id)
+        original = _original_draw(rt, spec)
+        if original is not None:
+            info["original_draw_fingerprint"] = original.fingerprint
+        source_id = draw_source_command(spec, command.command_id)
+        wild_cards, q_wc = _resolve_reviewed_wc(rt, life, spec, field, source_id)
         participants = _participants(field, wild_cards, q_wc)
         warnings = list(_require_available_draw(pilot, spec, participants, others))
         if not isinstance(spec, ReviewedFaxV03PortfolioEdition):
@@ -1067,14 +1422,17 @@ class PortfolioEntryService(CalendarTourService):
                 _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id,
                                                   portfolio_fingerprint=fingerprint)
                 if _complete(other, other_field):
-                    other_wc, other_q_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
+                    other_wc, other_q_wc = _resolve_reviewed_wc(
+                        rt, life, other, other_field, draw_source_command(other, other_id),
+                    )
                     warning = _check_pair(spec, participants, other, _participants(other_field, other_wc, other_q_wc))
                     if warning:
                         warnings.append(warning)
         if spec.availability_policy == CONCRETE_AVAILABILITY:
             info["commitment_review"] = sorted(warnings, key=lambda row: row["editions"])
         adopted, detail = native_qmain.bind_draw(
-            rt, spec, command, ranking, field, wild_card_authority=wild_cards, qualification_wild_card_authority=q_wc,
+            rt, spec, command, ranking, field, wild_card_authority=wild_cards,
+            qualification_wild_card_authority=q_wc, original=original,
         )
         if wild_cards is not None:
             detail["initial_wild_card_authority"] = wild_cards.model_dump(mode="json")
@@ -1098,15 +1456,31 @@ def _receipt_position(rt):
             rt.run_id, rt.pointer_id, rt.branch_id, rt.head_id, rt.head_root, rt.draft_version)
 
 
+def _signed_commitment(rt, pilot, spec, fingerprint):
+    schedule = _entry(rt, pilot, key(0, "schedule"), portfolio_fingerprint=fingerprint)
+    final = schedule.get("final_commitment_fields", {}).get(spec.edition_id)
+    if not final or final.get("position") != [spec.dates()["final_commitment"].ordinal, spec.decision_slots_per_week]:
+        raise G2IntegrityError("Missing original Final Commitment for W1 Draw")
+    return final
+
+
+
 def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, portfolio_fingerprint):
-    if not _announced(state, spec):
+    if not _entry_notices(rt, pilot, state, (spec,), portfolio_fingerprint):
         raise ValueError("Portfolio Draw requires its actual Saved announcement")
     snapshot = _snapshot(rt, spec)
     main_close = spec.dates()["main_close"]
-    position = (main_close.ordinal, spec.decision_slots_per_week)
+    # For archived Main the signed root and W1 Schedule own the cutoff.
+    # Check its first live Q decision too. Never request a negative live receipt.
+    position = (0, 1) if isinstance(main_close, PrestartWeek) else (main_close.ordinal, spec.decision_slots_per_week)
     before = _receipt_position(rt)
     memo = entry_evidence.active(rt)
-    if memo is None:
+    final = None
+    if _closed_at_root(spec):
+        final = _signed_commitment(rt, pilot, spec, portfolio_fingerprint)
+        rankings = {spec.edition_id: final["ranking"]}
+        main_close_proof = None
+    elif memo is None:
         close = _entry(rt, pilot, key(position[0], "decide", position[1]),
                        portfolio_fingerprint=portfolio_fingerprint)
         rankings = close["rankings"]
@@ -1138,19 +1512,30 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
                 eligible.difference_update(native_qmain._draw_participants(row.canonical_binding))
     apps = tuple(app for app in previous_apps if app.edition_id == spec.edition_id
                  and app.status == "confirmed" and app.player_id in eligible)
+    archived = _root_main(rt, pilot) if has_archived_main(spec) else None
+    origins = archived.origins() if archived else {}
     rows = _application_evidence(rt, pilot, apps, portfolio_fingerprint=portfolio_fingerprint,
-                                 main_close=main_close_proof, memo=memo)
+                                 main_close=main_close_proof, memo=memo, archived_origins=origins)
     if before != _receipt_position(rt):
         raise G2ConflictError("Saved history changed during Draw field verification")
     ranking = _ranking_authority(spec, state, snapshot, command_id)
     field = resolve_calendar_entry_field(
         _entry_schedule(spec), ranking=ranking, submissions=rows,
-        capacity=native_qmain.entry_capacity(spec), as_of=life.week, stage="draw",
+        capacity=native_qmain.entry_capacity(spec), stage="draw",
+        as_of=spec.draw_week if isinstance(spec.draw_week, PrestartWeek) else life.week,
+        archived_main=(spec.bound_notice(rt), origins) if archived else None,
     )
+    if final and field.fingerprint != final["field_fingerprint"]:
+        raise G2IntegrityError("W1 Draw differs from archived Final Commitment")
     return snapshot, ranking, field
 
 
 def _ranking_authority(spec, state, snapshot, command_id):
+    if isinstance(spec.entry_timing, PrestartEntryTiming):
+        bound = spec.bound_notice(state)
+        if bound.publication != snapshot:
+            raise G2IntegrityError("Historical ranking differs from its owned publication")
+        return bound
     return TournamentRankingSnapshotAuthority(
         schema_version="tournament_ranking_snapshot_authority.v2",
         run_id=state.run_id, branch_id=state.branch_id, event_id=spec.edition_id,
@@ -1159,7 +1544,18 @@ def _ranking_authority(spec, state, snapshot, command_id):
     )
 
 
-def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfolio_fingerprint=None, main_close=None, memo=None):
+def _check_archived_origins(apps, cache):
+    for app in apps:
+        if app.origin_position[0] >= 0:
+            continue
+        key = (app.edition_id, app.player_id, app.origin)
+        row = cache.get(app.origin_position, {}).get(key)
+        if row is None or app.application_id != row.application_id:
+            raise ValueError("Archived Main application identity differs")
+
+
+def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfolio_fingerprint=None, main_close=None, memo=None,
+                          archived_origins=None):
     def resolution_at(position):
         if current is not None and current[0] == position:
             return current[1]
@@ -1174,9 +1570,15 @@ def _application_evidence(rt, pilot, apps, *, current=None, cache=None, portfoli
         return NativeEntryResolution.model_validate_json(canonical_bytes(resolution))
 
     try:
+        if archived_origins:
+            cache = {} if cache is None else cache
+            cache.update(archived_origins)
+            _check_archived_origins(apps, cache)
         if memo is not None:
-            cache = {position: {(s.event_id, s.player_id, s.entry_window): s for s in _origin_evidence(
-                memo, rt, pilot, position, portfolio_fingerprint)[1]} for position in {a.origin_position for a in apps}}
+            cache = {} if cache is None else cache
+            for position in {a.origin_position for a in apps} - cache.keys():
+                cache[position] = {(s.event_id, s.player_id, s.entry_window): s for s in _origin_evidence(
+                    memo, rt, pilot, position, portfolio_fingerprint)[1]}
         return resolve_origin_submissions(apps, resolution_at, cache=cache, scope=(rt.run_id, rt.branch_id))
     except ValueError as error:
         raise G2IntegrityError("Portfolio field applicant lacks original eligibility evidence") from error
@@ -1194,6 +1596,8 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
         return {}
     current_cuts, all_main, all_final, new_final = {}, {}, {}, {}
     cache = {}
+    archived = _root_main(rt, pilot)
+    origins = archived.origins() if archived else {}
     for spec in pilot.editions:
         eid = spec.edition_id
         if spec.week.ordinal <= life.week.ordinal:
@@ -1208,34 +1612,25 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
             final = eid in committing_now
             accepted_apps = tuple(app for app in apps if app.edition_id == eid and app.player_id in eligible
                                   and (app.status == "confirmed" if final else app.origin == "main" and app.status != "withdrawn"))
-            rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution), cache=cache)
+            rows = _application_evidence(rt, pilot, accepted_apps, current=(position, current_resolution),
+                                         cache=cache, archived_origins=origins)
             ranking = _ranking_authority(spec, state, snapshot, command_id)
             field = resolve_calendar_entry_field(
                 _entry_schedule(spec), ranking=ranking, submissions=rows,
                 capacity=native_qmain.entry_capacity(spec), as_of=life.week,
                 stage="final_commitment" if final else "main_close", decision_slot=position[1],
+                archived_main=(spec.bound_notice(rt), origins) if has_archived_main(spec) else None,
             )
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}
             if final:
-                q_wc = spec.initial_qualification_wild_cards
-                if q_wc is None:
-                    new_final[eid] = {**evidence, "selected_qualification": list(field.qualification_player_ids)}
-                else:
-                    # Warnings at Final Commitment are provisional: the signed
-                    # Draw command resolves both WC lanes and rechecks the exact
-                    # resulting participants. Do not label reserved Q places
-                    # as ordinary direct acceptances in this earlier snapshot.
-                    direct_count = spec.shape.qualification_entrants - len(q_wc.nominees)
-                    new_final[eid] = {
-                        **evidence, "selected_qualification": list(field.qualification_player_ids[:direct_count]),
-                        "qualification_wc_allocation_pending": len(q_wc.nominees),
-                    }
+                new_final[eid] = _final_evidence(spec, field, evidence)
             else:
                 current_cuts[eid] = evidence
 
         def prior(at, group, eid=eid, ranking_fingerprint=snapshot.fingerprint):
-            proof = _entry(rt, pilot, key(at[0], "decide", at[1]))
+            command = key(0, "schedule") if at[0] < 0 else key(at[0], "decide", at[1])
+            proof = _entry(rt, pilot, command)
             historical = proof.get(group, {}).get(eid)
             if (not historical or historical.get("position") != list(at)
                     or historical.get("ranking") != ranking_fingerprint):
@@ -1263,6 +1658,10 @@ def _resolve_reviewed_wc(rt, life, spec, field, command_id):
         return None, None
     eligible = {identity.player_id for identity, _ in legacy._eligible(rt, life, spec.source_event())}
     owned = {identity.player_id for identity in life.players}
+    return _allocate_wc(spec, field, command_id, eligible, owned)
+
+
+def _allocate_wc(spec, field, command_id, eligible, owned):
     main = initial_wild_cards(spec, field, command_id, eligible=eligible, owned=owned)
     qualification = initial_qualification_wild_cards(
         spec, field, command_id, main, eligible=eligible, owned=owned,
@@ -1469,7 +1868,8 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     # The caller already authenticated this exact receipt. Don't inflate and
     # parse the same archive segment again merely to read its entry field.
     row = _entry_from_receipt(receipt_row, pilot, portfolio_fingerprint=portfolio_fingerprint)
-    expected_data = PortfolioCommand(stage="draw", ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
+    stage = "adopt-draw" if isinstance(spec.draw_week, PrestartWeek) else "draw"
+    expected_data = PortfolioCommand(stage=stage, ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
     command = receipt_row.request.get("command", {})
     if (
         receipt_row.command_id != command_id or not receipt_row.request.get("explicit_confirmation")
@@ -1482,6 +1882,18 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
+    if _closed_at_root(spec):
+        owner = portfolio_fingerprint or pilot.fingerprint
+        verify_opening_notices(rt, pilot, owner)
+        final = _signed_commitment(rt, pilot, spec, owner)
+        if binding.draw_input.entry_field_fingerprint != final["field_fingerprint"]:
+            raise G2IntegrityError("Saved W1 Draw differs from archived Final Commitment")
+    if (original := _original_draw(rt, spec)) is not None:
+        if (row.get("original_draw_fingerprint") != original.fingerprint or row.get("week") != 0
+                or row.get("stage") != stage or binding.draw_input != original.draw_input
+                or receipt_row.result.get("draw") != original.draw.model_dump(mode="json")):
+            raise G2IntegrityError("Saved adoption differs from original Draw")
+        command_id = draw_source_command(spec, command_id)
     wild_cards = None
     if spec.initial_main_wild_cards is not None:
         try:
@@ -1682,7 +2094,8 @@ def verify_planned(rt, pilot, authority, signed, *, portfolio_fingerprint=None):
     command = signed.request.get("command", {}) if signed else {}
     if (
         not signed or signed.command_id != schedule_id
-        or spec is None or authority.canonical_binding is not None or authority.draft_promotion is not None
+        or spec is None or isinstance(spec, OpeningPortfolioEdition)
+        or authority.canonical_binding is not None or authority.draft_promotion is not None
         or authority.edition != _planned_edition(spec) or authority.created_command_id != schedule_id
         or authority.created_saved_head != command.get("expected_saved_head")
         or command.get("command_id") != schedule_id or command.get("action") != "resolve-live-entry"

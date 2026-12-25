@@ -576,7 +576,13 @@ function summarizePilot(editions, evidence) {
 }
 
 function phaseSeedEvidence(editions) {
-  const played = new Set(["q16-main28-seed-layers","q16-main32-seed-layers"]);
+
+  const baseline = {tested_commit:"ff928efa220b9722196231d573cec132b1846857", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51772203563/job/160052002665"};
+  const large = {tested_commit:"54e0079d249de47ab0bf9ef09ef363f97cdc6db0", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51774890364/job/160060651192"};
+  const played = new Map([
+    ["q16-main28-seed-layers",baseline],["q16-main32-seed-layers",baseline],
+    ["q48-main96-seed-layers",large],
+  ]);
   const compiled = new Set([
     "q16-main28-seed-layers",
     "q16-main32-seed-layers",
@@ -588,12 +594,14 @@ function phaseSeedEvidence(editions) {
   ]);
   const evidence = PINS.seeds.filter(pin=>compiled.has(pin.id)).map(({id,sha256})=>({
     id,sha256,revision:1,policy:"template-count.v2",exercised:played.has(id),
+    played_evidence:played.get(id)??null,
   }));
-  requirePin(evidence.length===compiled.size && [...played].every(id=>compiled.has(id)));
+  requirePin(evidence.length===compiled.size && [...played.keys()].every(id=>compiled.has(id)));
+  const shapes = summarizePilot(editions,evidence);
+  const largeOnly = summarizePilot(editions,evidence.filter(row=>row.played_evidence===large));
   return {
-    source:"native_entry_portfolio_edition.v13", scope:"synthetic-direct-only",
-    tested_commit:"ff928efa220b9722196231d573cec132b1846857", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51772203563/job/160052002665",
-    components:evidence, ...summarizePilot(editions,evidence),
+    source:"native_entry_portfolio_edition.v13", scope:"synthetic-direct-only", ...baseline,
+    components:evidence, ...shapes, final_walkover_preview_shape:largeOnly.played_shape,
   };
 }
 

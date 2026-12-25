@@ -38,12 +38,13 @@ In particular, the four events recorded for 2020 do not implement a freeze, an a
 
 ## Dated Entry and Q seeding together
 
-The optional pilot report `seeded_phase_pilot` uses each edition key once and keeps two nested measures. The denominator is all candidates, including the missing profile. The 25 exclusions remain separate. The CLI associates a proposed geometry with a test through its pinned component and revision. It never uses the category to infer a draw. The association describes the reviewed seed layers only.
+The optional pilot report `seeded_phase_pilot` uses each edition key once and keeps three nested measures. The denominator is all candidates, including the missing profile. The 25 exclusions remain separate. The CLI associates a proposed geometry with a test through its pinned component and revision. It never uses the category to infer a draw. The association describes the reviewed seed layers only.
 
 | Synthetic evidence | Candidate keys sharing that geometry | Share |
 |---|---:|---:|
 | Direct-only native v13 compilation, seven seed components | 202 | 11.59% |
-| Played and reopened with four publication roles, Main 28 and 32 / Q16 | 170 | 9.75% |
+| Played and reopened with four publication roles, Main 28 and 32 / Q16 and Main 96 / Q48 | 188 | 10.79% |
+| Also exercised a final W/O preview on a matching phased geometry | 18 | 1.03% |
 | Historical editions verified through this pilot | 0 | 0% |
 
-The second row is a subset of the first. [Tested revision](https://github.com/Jasmetk0/squash-tour-beta/commit/ff928efa220b9722196231d573cec132b1846857) and [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51772203563/job/160052002665). Both synthetic fields used eight qualification seeds. No historical wild-card count, reference date, publication, ranking rule or award is implied. Actual historical runtime, approval and distribution fields stay unchanged by this evidence. A new component or changed digest needs a fresh test and review.
+The first three rows overlap. The compiled set contains the played set, which contains the W/O preview set. [Tested revision](https://github.com/Jasmetk0/squash-tour-beta/commit/ff928efa220b9722196231d573cec132b1846857) and [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51772203563/job/160052002665). The two Q16 fields used eight qualification seeds. [Additional integration](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51774890364/job/160060651192) on `54e0079d249de47ab0bf9ef09ef363f97cdc6db0` used 24 Q seeds and 32 Main seeds in the 96/48 field. Its W/O was projected on an isolated read. The original played a real final. The parent test reference records compilation, and each component now has its own played_evidence or null. No historical wild-card count, reference date, publication, ranking rule or award is implied. Actual historical runtime, approval and distribution fields stay unchanged by this evidence. A new component or changed digest needs a fresh test and review.

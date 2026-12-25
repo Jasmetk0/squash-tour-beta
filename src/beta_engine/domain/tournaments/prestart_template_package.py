@@ -38,22 +38,35 @@ class PrestartParticipationSource(FrozenInput):
     actions: tuple[PrestartParticipation, ...] = Field(min_length=1)
 
 
+def unique_edition_selections(selections):
+    """Preserve review order and reject a repeated edition before examining its binding."""
+    seen = set()
+    for selected in selections:
+        event = selected.edition.edition_id
+        if event in seen:
+            raise ValueError("PRESTART_DUPLICATE_SELECTION")
+        seen.add(event)
+        yield event, selected
+
+
+def _checked_history_binding(selected, entry_ranking, state, lifecycle):
+    play, binding = confirmed_template_entry(
+        state=state, template=selected.template, edition=selected.edition, calendar=lifecycle.week.calendar,
+    )
+    if entry_ranking is not None:
+        entry_ranking.require_publication(binding.publication.effective, binding.publication.policy)
+    policy = canonical_hash(binding.publication.policy.model_dump(mode="json"))
+    if binding.fingerprint != selected.binding_fingerprint or policy != selected.ranking_policy_fingerprint:
+        raise ValueError("PRESTART_PUBLICATION_OR_BINDING_MISMATCH")
+    return play, binding
+
+
 def _reviews(source, state, lifecycle):
     if (state.run_id, state.branch_id) != (lifecycle.run_id, lifecycle.branch_id):
         raise ValueError("PRESTART_OWNER_MISMATCH")
     reviews = {}
-    for selected in source.selections:
-        event = selected.edition.edition_id
-        if event in reviews:
-            raise ValueError("PRESTART_DUPLICATE_SELECTION")
-        play, binding = confirmed_template_entry(
-            state=state, template=selected.template, edition=selected.edition, calendar=lifecycle.week.calendar,
-        )
-        if source.entry_ranking is not None:
-            source.entry_ranking.require_publication(binding.publication.effective, binding.publication.policy)
-        policy = canonical_hash(binding.publication.policy.model_dump(mode="json"))
-        if binding.fingerprint != selected.binding_fingerprint or policy != selected.ranking_policy_fingerprint:
-            raise ValueError("PRESTART_PUBLICATION_OR_BINDING_MISMATCH")
+    for event, selected in unique_edition_selections(source.selections):
+        play, binding = _checked_history_binding(selected, source.entry_ranking, state, lifecycle)
         reviews[event] = HistoricalEntryReview(binding, play, lifecycle)
     if set(reviews) != {row.event_id for row in source.actions}:
         raise ValueError("PRESTART_ACTION_SCOPE_MISMATCH")

@@ -27,7 +27,7 @@ from beta_engine.domain.tournaments.prestart_participation import (
 )
 from beta_engine.domain.tournaments.prestart_template import calendar_template_play
 from beta_engine.domain.tournaments.prestart_template_package import (
-    check_history_actions, history_document, require_saved_history_document,
+    check_history_actions, history_document, require_saved_history_document, unique_edition_selections,
 )
 
 
@@ -117,18 +117,10 @@ def _check_scope(source, state, reviews, *, saved):
         raise ValueError("OPENING_NOTICE_CONFLICT")
 
 
-def _checked(source, state, lifecycle, *, saved):
-    source = OpeningEntrySource.model_validate_json(source.model_dump_json())
-    if not lifecycle.policy.requires_turn_pro:
-        raise ValueError("OPENING_V87_LIFECYCLE_REQUIRED")
-    if not saved and any(v.package_id == source.package_id for v in state.package_versions):
-        raise ValueError("PRESTART_HISTORY_ALREADY_BOUND")
+def _opening_reviews(source, state, lifecycle):
     reviews = {}
     definitions = {}
-    for selected in source.selections:
-        event = selected.edition.edition_id
-        if event in reviews:
-            raise ValueError("PRESTART_DUPLICATE_SELECTION")
+    for event, selected in unique_edition_selections(source.selections):
         template = selected.template
         key = template.template_id, template.revision
         if definitions.setdefault(key, template.fingerprint) != template.fingerprint:
@@ -137,6 +129,16 @@ def _checked(source, state, lifecycle, *, saved):
         dates = review.binding.timing.resolve(review.play)
         source.entry_ranking.at_publication(dates["ranking_publication_week"])
         reviews[event] = review
+    return reviews
+
+
+def _checked(source, state, lifecycle, *, saved):
+    source = OpeningEntrySource.model_validate_json(source.model_dump_json())
+    if not lifecycle.policy.requires_turn_pro:
+        raise ValueError("OPENING_V87_LIFECYCLE_REQUIRED")
+    if not saved and any(v.package_id == source.package_id for v in state.package_versions):
+        raise ValueError("PRESTART_HISTORY_ALREADY_BOUND")
+    reviews = _opening_reviews(source, state, lifecycle)
     _check_scope(source, state, reviews, saved=saved)
     check_history_actions(source, state, lifecycle, reviews, saved=saved)
     notices = tuple(s.notice for s in source.selections)

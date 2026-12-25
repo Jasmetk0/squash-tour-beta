@@ -283,6 +283,30 @@ def verify_template_ranking_candidate(
     The actual Run owner must still verify that the snapshot was published and
     adopted for this Entry process. No new authority or snapshot is manufactured.
     """
+    publication = _checked_candidate_week(projection, opening, archived_main)
+    if isinstance(opening, PrestartEntryTiming):
+        verified = PrestartBinding.model_validate_json(authority.model_dump_json())
+        if verified.timing != opening:
+            raise ValueError("ENTRY_RANKING_CANDIDATE_MISMATCH")
+        _require_candidate_scope(verified, run_id, branch_id, projection.edition.edition_id, publication)
+        return verified.verify(
+            run_id=run_id, branch_id=branch_id, event_id=verified.event_id,
+            version=verified.announcement.edition_version, play=projection.first_play,
+        )
+    verified = TournamentRankingSnapshotAuthority.model_validate_json(authority.model_dump_json())
+    if verified.schema_version != "tournament_ranking_snapshot_authority.v2":
+        raise ValueError("ENTRY_RANKING_CANDIDATE_MISMATCH")
+    _require_candidate_scope(verified, run_id, branch_id, projection.edition.edition_id, publication)
+    return verified
+
+
+def _require_candidate_scope(candidate, run_id, branch_id, edition_id, publication):
+    observed = candidate.run_id, candidate.branch_id, candidate.event_id, candidate.ranking_week
+    if observed != (run_id, branch_id, edition_id, publication):
+        raise ValueError("ENTRY_RANKING_CANDIDATE_MISMATCH")
+
+
+def _checked_candidate_week(projection, opening, archived_main):
     checked = project_entry_timing_template(
         template=projection.template, edition=projection.edition,
         schedule_fingerprint=projection.edition.schedule_fingerprint,
@@ -295,21 +319,4 @@ def verify_template_ranking_candidate(
         _, publication = resolve_announced_live_entry(checked, opening, archived_main=archived_main)
     elif checked.blockers or publication is None:
         raise ValueError("ENTRY_TIMING_BLOCKED")
-    if isinstance(opening, PrestartEntryTiming):
-        verified = PrestartBinding.model_validate_json(authority.model_dump_json())
-        if (verified.timing != opening or verified.run_id != run_id or verified.branch_id != branch_id
-                or verified.event_id != checked.edition.edition_id or verified.ranking_week != publication):
-            raise ValueError("ENTRY_RANKING_CANDIDATE_MISMATCH")
-        return verified.verify(
-            run_id=run_id, branch_id=branch_id, event_id=verified.event_id,
-            version=verified.announcement.edition_version, play=projection.first_play,
-        )
-    verified = TournamentRankingSnapshotAuthority.model_validate_json(authority.model_dump_json())
-    if (
-        verified.schema_version != "tournament_ranking_snapshot_authority.v2"
-        or verified.run_id != run_id or verified.branch_id != branch_id
-        or verified.event_id != checked.edition.edition_id
-        or verified.ranking_week != publication
-    ):
-        raise ValueError("ENTRY_RANKING_CANDIDATE_MISMATCH")
-    return verified
+    return publication

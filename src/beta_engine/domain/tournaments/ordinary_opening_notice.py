@@ -89,13 +89,17 @@ class OpeningNoticeSource(FrozenInput):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
         if (prior or self.schema_version.endswith(".v3")) != bool(self.archived_main):
             raise ValueError("OPENING_HISTORICAL_SLOTS_REQUIRED")
-        if self.archived_main:
-            positions = [(s.week_ordinal, s.slot) for s in self.archived_slots]
-            if positions != sorted(set(positions)) or positions[0][0] < self.timing.main_open.ordinal:
-                raise ValueError("OPENING_HISTORICAL_SLOT_ORDER")
-        elif self.schema_version.endswith(".v2") != isinstance(self.timing, VariableOpeningMainTiming):
-            raise ValueError("OPENING_NOTICE_TIMING_VERSION_MISMATCH")
+        self._check_archived_positions()
         return self
+
+    def _check_archived_positions(self):
+        if not self.archived_main:
+            if self.schema_version.endswith(".v2") != isinstance(self.timing, VariableOpeningMainTiming):
+                raise ValueError("OPENING_NOTICE_TIMING_VERSION_MISMATCH")
+            return
+        positions = [(s.week_ordinal, s.slot) for s in self.archived_slots]
+        if positions != sorted(set(positions)) or positions[0][0] < self.timing.main_open.ordinal:
+            raise ValueError("OPENING_HISTORICAL_SLOT_ORDER")
 
     def resolved_dates(self, play):
         if self.prior is None:

@@ -133,16 +133,44 @@ def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week, role):
         item = _entry_for_week(clock, 3, 0, 14, timing_template=template.components.timing_template)
         request = initial.model_copy(update={"editions": (*initial.editions,
             item.model_copy(update={"phase_policy":template.phase_policy}))})
+    if week == 14:
+        from tests.api.test_gen2_publication_timeline import plan
+        a, _, b, c = request.ranking_timeline.changes
+        request = request.model_copy(update={"ranking_timeline": plan(a, b, c)})
     career = _create(tmp_path, request)
     if week == 14:
         from tests.support.gen2_http import call
         with career.serve() as tour:
             payload = {"expected_revision": career.root, "season_index": 0, "week": 10, "best_n": 12}
             report = call("POST", tour.url + "/ranking-policy/impact", 200, payload)
-            assert report["exclusive_stop_ordinal"] == 10
-            assert [(r["publication"], r["role"]) for r in report["entry_references"]] == [(9, "main_entry")]
+            assert report["exclusive_stop_ordinal"] == 11
+            assert [(r["publication"], r["role"]) for r in report["entry_references"]] == [(9, "main_entry"), (10, "qualification_entry")]
     play = clock.ordinal(season, week)+1
-    drawn = _play_segment(career, request, 1, play, career.root)
+    if week == 14:
+        from tests.api.test_gen2_ordinary_template_package import _play, finish_due
+        from tests.api.test_gen2_ranking_amendment import _proposal
+        a = _play_segment(career, request, 1, 10, career.root)
+        ed = request.editions[1].source
+        with career.serve() as tour:
+            finish_due(tour, 10)
+            matches = _play(tour, (*ed.schedule.qualification, *ed.schedule.main))
+            assert sum(map(len, matches)) == 11
+            tour.step("confirm-result", "confirm-second", edition_id=ed.edition_id)
+            tour.save()
+            body = _proposal(tour, 11, 1)
+            report = call("POST", tour.url + "/ranking-policy/impact", 200, body["review"])
+            ref, = report["entry_references"]
+            assert ref["role"] == "qualification_entry" and ref["also_used_for_lucky_losers"]
+            print("reviewed changes=", len(report["projection"]["changes"]), ref, flush=True)
+            tour.step("policy", "as-of-qualification-entry", data=body)
+            tour.save()
+            tour.step("transition", "to-11")
+            start = tour.save()
+        drawn = _play_segment(career, request, 11, play, start["saved_head_revision_id"])
+        assert not drawn["matches"] and len(a["matches"]) == 11
+        drawn["matches"] = [*a["matches"], *(m for batch in matches for m in batch)]
+    else:
+        drawn = _play_segment(career, request, 1, play, career.root)
     assert len(drawn["matches"]) == (22 if week == 14 else 11)
     with career.serve() as tour:
         view = tour.view()

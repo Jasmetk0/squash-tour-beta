@@ -1,0 +1,155 @@
+"""Use the actual Gen II Admin against a disposable Saved timeline."""
+import pytest
+
+from tests.api.test_gen2_publication_timeline import _create, selection
+from tests.support.gen2_http import call
+
+
+@pytest.mark.smoke
+def test_saved_best_n_change_matches_preview_and_stops_at_next_root_version(tmp_path):
+    from tests.api.test_gen2_ordinary_template_best_n import _play_segment
+    from tests.api.test_gen2_ordinary_template_package import _play
+    from tests.api.test_gen2_publication_timeline import plan, publication
+
+    request = selection()
+    first, _, third, fourth = request.ranking_timeline.changes
+    request = request.model_copy(update={"ranking_timeline": plan(first, third, fourth)})
+    career = _create(tmp_path, request)
+    segment = _play_segment(career, request, 1, 10, career.root)
+    assert len(segment["matches"]) == 11
+    edition = request.editions[-1].source
+    with career.serve() as tour:
+        matches = _play(tour, (*edition.schedule.qualification, *edition.schedule.main))
+        assert sum(map(len, matches)) == 11
+        tour.step("confirm-result", "confirm-second", edition_id=edition.edition_id)
+        before = tour.save()
+    with career.serve() as tour:
+        # Restart resets the session draft counter. Compare the entire cold view
+        # on both sides of the review and the Saved authority across restart.
+        cold = tour.view()
+        assert cold == dict(before, draft_version=0)
+        reviewed = tour.review("transition", "next-week")
+        witness = {k:v for k, v in reviewed.items() if k != "explicit_confirmation"}
+        path = tour.url + "/ranking-policy/impact"
+        data = dict(expected_revision=before["saved_head_revision_id"], season_index=0, week=11, best_n=1,
+                    transition=witness)
+        report = call("POST", path, 200, data)
+        body = {"schema_version": "native_best_n_change.v1", "review": data,
+                "review_fingerprint": report["review_fingerprint"]}
+        tour.review("policy", "bad-review", data=dict(body, review_fingerprint="0"*64), expected=409)
+        tour.review("policy", "no-preview", data=dict(body, review=dict(data, transition=None)), expected=409)
+        tour.review("policy", "next-week", data=body, expected=409)
+        assert tour.view() == cold
+        commit = tour.review("policy", "change-n", data=body)
+        tour.execute(dict(commit, expected_preview_fingerprint="1"*64), expected=409)
+        assert tour.view() == cold
+        result = tour.execute(commit)
+        assert tour.execute(commit) == result
+        assert result["amendment"]["proposed_fingerprint"] == report["projection"]["proposed_fingerprint"]
+        amended = tour.save()
+        assert publication(amended, 4) == publication(before, 4)
+        assert amended["state"]["policies"] == before["state"]["policies"]
+    with career.serve() as tour:
+        tour.execute(reviewed, expected=409)
+        tour.review("policy", "stale", data=body, expected=409)
+        tour.step("transition", "next-week")
+        first_save = tour.save()
+        actual = publication(first_save, 1)
+        assert actual["policy"] == result["amendment"]["ranking"]
+        tour.step("transition", "after-change")
+        end = tour.save()
+        publication(end, 2)
+    assert career.audit()["head"] == end["saved_head_revision_id"]
+    branch = "best-n-fork"
+    career.fork(branch=branch, revision="changed-branch")
+    with career.serve(branch=branch) as tour:
+        tour.restore(before["saved_head_revision_id"])
+    with career.serve(branch=branch) as tour:
+        assert publication(tour.view(), 4) == publication(before, 4)
+        tour.step("transition", "unchanged")
+        restored = tour.save()
+        publication(restored, 4)
+    assert career.audit(branch=branch)["head"] == restored["saved_head_revision_id"]
+    with career.serve() as tour:
+        assert publication(tour.view(), 2) == publication(end, 2)
+
+
+def _proposal(tour, week, n):
+    transition = tour.review("transition", f"to-{week}")
+    review = dict(expected_revision=tour.view()["saved_head_revision_id"], season_index=0, week=week, best_n=n,
+                  transition={k: v for k, v in transition.items() if k != "explicit_confirmation"})
+    report = call("POST", tour.url + "/ranking-policy/impact", 200, review)
+    return dict(schema_version="native_best_n_change.v1", review=review, review_fingerprint=report["review_fingerprint"])
+
+
+@pytest.mark.smoke
+def test_fork_can_own_two_amendments_and_recover_an_unsaved_one(tmp_path):
+    from tests.api.test_gen2_publication_timeline import publication
+
+    from tests.api.test_gen2_ordinary_template_package import finish_due
+
+    career = _create(tmp_path, selection())
+    branch = "two-changes"
+    career.fork(branch=branch, revision="own-plan")
+    with career.serve(branch=branch) as tour:
+        finish_due(tour, 1)
+        body = _proposal(tour, 2, 6)
+        commit = tour.review("policy", "best-six", data=body)
+        wrong = dict(commit["command"], audit_reason="Changed after review")
+        tour.execute(dict(commit, command=wrong), expected=409)
+        receipt = tour.execute(commit)
+        assert not tour.view()["saved"]
+    with career.serve(branch=branch) as tour:
+        assert not tour.view()["saved"]
+        assert tour.execute(commit) == receipt
+        first = tour.save()
+        duplicate = dict(body["review"], expected_revision=first["saved_head_revision_id"])
+        call("POST", tour.url + "/ranking-policy/impact", 409, duplicate)
+        tour.step("transition", "to-2")
+        publication(tour.save(), 6)
+        finish_due(tour, 2)
+        second = _proposal(tour, 3, 5)
+        tour.step("policy", "best-five", data=second)
+        tour.save()
+        tour.step("transition", "to-3")
+        publication(tour.save(), 5)
+        finish_due(tour, 3)
+        tour.step("transition", "to-4")
+        end = tour.save()
+        publication(end, 5)
+    assert career.audit(branch=branch)["head"] == end["saved_head_revision_id"]
+    assert career.audit()["head"] == career.root
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize(("weeks", "offset"), [(52, 1), (61, 37)])
+def test_effective_at_actual_run_boundary(tmp_path, weeks, offset):
+    from tests.api.test_gen2_publication_timeline import (
+        RunCalendar, _entry_for_week, _request, change, plan, publication, saved_segment,
+    )
+
+    clock = RunCalendar(weeks, offset, 2030, 3)
+    rules = plan(change(clock, 4, 4), change(clock, weeks + 1, 2))
+    request = _request(_entry_for_week(clock, 1, 0, 9), clock=clock).model_copy(update={"ranking_timeline": rules})
+    career = _create(tmp_path, request)
+    final = saved_segment(career, request, 1, weeks, career.root)
+    assert len(final["matches"]) == 11
+    with career.serve() as tour:
+        command = tour.review("season-transition", "year-two")
+        witness = {k: v for k, v in command.items() if k != "explicit_confirmation"}
+        review = dict(expected_revision=final["saved_head_revision_id"], season_index=1, week=1,
+                      best_n=12, transition=witness)
+        report = call("POST", tour.url + "/ranking-policy/impact", 200, review)
+        assert not report["warnings"] and report["publications_in_scope"] == 1
+        data = dict(schema_version="native_best_n_change.v1", review=review,
+                    review_fingerprint=report["review_fingerprint"])
+        tour.step("policy", "as-of-season-two", data=data)
+        assert publication(tour.save(), 4) == publication(final, 4)
+    with career.serve() as tour:
+        tour.step("season-transition", "year-two")
+        first = publication(tour.save(), 12)
+        assert first["week"] == {"season_index": 1, "week": 1}
+        tour.step("transition", "year-two-second")
+        end = tour.save()
+        publication(end, 2)
+    assert career.audit()["head"] == end["saved_head_revision_id"]

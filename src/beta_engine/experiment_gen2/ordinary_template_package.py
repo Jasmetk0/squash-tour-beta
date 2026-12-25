@@ -23,6 +23,7 @@ from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMa
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.entry_timing_template import resolve_announced_live_entry
+from beta_engine.domain.tournaments.main_reservation_offer import MainReservationOffer, reservation_scope
 from beta_engine.domain.tournaments.main_reservation_release import MainReservationRelease
 from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
 from beta_engine.domain.tournaments.ordinary_edition_template import (
@@ -74,6 +75,7 @@ class NativeTemplateInput(FrozenInput):
     profile: NativeEditionProfile
     award_category_id: str | None = Field(default=None, min_length=1, exclude_if=lambda v: v is None)
     main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
+    main_offer: MainReservationOffer | None = Field(default=None, exclude_if=lambda v: v is None)
     nominations: NativeNominationReview | None = Field(default=None, exclude_if=lambda v: v is None)
     reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
     opening_notice: OpeningNoticeSource | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -290,8 +292,9 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     )
     opening = item.opening_notice
     initial, publication = item.resolve_live_dates(projection.timing_projection)
-    _check_nominations(projection, item.nominations, opening=opening is not None, release=item.main_release)
-    if item.main_release is not None and request.availability_policy != CONCRETE_AVAILABILITY:
+    scope = reservation_scope(item)
+    _check_nominations(projection, item.nominations, opening=opening is not None, release=scope)
+    if scope is not None and request.availability_policy != CONCRETE_AVAILABILITY:
         raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_CUTOFF_POLICY")
     _require_supported(projection)
     timing = projection.timing_projection
@@ -310,7 +313,8 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
         **item.profile.model_dump(mode="python", round_trip=True, exclude={"tuning", "perception"}),
         tuning=item.profile.tuning, perception=item.profile.perception,
-        geometry=_geometry(projection), round_schedule=plan, main_release=item.main_release,
+        geometry=_geometry(projection), round_schedule=plan,
+        main_release=item.main_release, main_offer=item.main_offer,
         portfolio_order_policy=(
             CHRONOLOGICAL_ORDER if request.schema_version == "synthetic_ordinary_chronological_package.v1" else None
         ),
@@ -340,7 +344,8 @@ def _check_component_revisions(editions: tuple[NativeTemplateInput, ...]) -> Non
     pinned = {}
     for edition in editions:
         parts = edition.components
-        extra = (edition.main_release.policy,) if edition.main_release else ()
+        scope = reservation_scope(edition)
+        extra = (scope.policy,) if scope else ()
         for component in (parts.format_template, parts.award_template, parts.timing_template, *extra):
             key = (component.schema_version, component.template_id, component.revision)
             fingerprint = component.fingerprint

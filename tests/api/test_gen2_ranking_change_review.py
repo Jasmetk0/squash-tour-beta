@@ -82,3 +82,27 @@ def test_next_publication_uses_exact_reviewed_transition_without_mutating_the_sa
             assert (original["rank"], original["points"]) == (row["prior_rank"], row["prior_points"])
         print(f"reviewed changes={len(changes)} roster={len(by_id)}", flush=True)
     assert career.audit()["head"] == after["saved_head_revision_id"]
+
+
+@pytest.mark.pr_critical
+def test_shared_publication_preserves_both_seed_roles_but_only_one_ll_reference():
+    from types import SimpleNamespace
+    from beta_engine.experiment_gen2.ranking_change_review import _entry_impacts
+
+    # Exercise the report adapter independently of the optional phase package.
+    timing = SimpleNamespace(first_play=SimpleNamespace(ordinal=54), nominal_ordinals=SimpleNamespace(
+        main_ranking_publication=50, qualification_ranking_publication=51,
+    ))
+    policy = SimpleNamespace(main_seed_before_play_weeks=2, qualification_seed_before_play_weeks=2,
+                             fingerprint="e"*64, lucky_loser_reference="qualification_seed")
+    dates = {"main_close": SimpleNamespace(ordinal=50), "qualification_close": SimpleNamespace(ordinal=51)}
+    item = SimpleNamespace(edition_id="rollover", phase_timing=timing, phase_policy=policy, dates=lambda: dates)
+    portfolio = SimpleNamespace(editions=(item,))
+    before = _entry_impacts(portfolio, 51, 52)
+    assert [row["role"] for row in before] == ["qualification_entry"]
+    seeds = _entry_impacts(portfolio, 52, 53)
+    assert [row["role"] for row in seeds] == ["main_seed", "qualification_seed"]
+    assert all(row["publication"] == 52 and row["phase_policy"] == policy.fingerprint for row in seeds)
+    assert "also_used_for_lucky_losers" not in seeds[0]
+    assert seeds[1]["also_used_for_lucky_losers"] is True
+    assert _entry_impacts(portfolio, 53, 54) == []

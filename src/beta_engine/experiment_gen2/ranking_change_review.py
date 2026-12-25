@@ -25,15 +25,39 @@ class RankingChangeReview(FrozenInput):
     transition: TransitionWitness | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
+def _publication_roles(spec, dates):
+    timing = getattr(spec, "phase_timing", None)
+    if timing is None:
+        return ((None, dates["ranking_publication_week"].ordinal),)
+    play = timing.first_play.ordinal
+    policy = spec.phase_policy
+    return (
+        ("main_entry", timing.nominal_ordinals.main_ranking_publication),
+        ("qualification_entry", timing.nominal_ordinals.qualification_ranking_publication),
+        ("main_seed", play - policy.main_seed_before_play_weeks),
+        ("qualification_seed", play - policy.qualification_seed_before_play_weeks),
+    )
+
+
+def _entry_reference(spec, dates, role, publication):
+    ref = {"edition_id": spec.edition_id, "publication": publication,
+           "main_close": dates["main_close"].ordinal,
+           "qualification_close": dates["qualification_close"].ordinal}
+    if role is not None:
+        policy = spec.phase_policy
+        ref.update(role=role, phase_policy=policy.fingerprint)
+        if role == getattr(policy, "lucky_loser_reference", None):
+            ref["also_used_for_lucky_losers"] = True
+    return ref
+
+
 def _entry_impacts(portfolio, first, stop):
     impacts = []
     for spec in portfolio.editions:
         dates = spec.dates()
-        publication = dates["ranking_publication_week"].ordinal
-        if first <= publication < stop:
-            impacts.append({"edition_id": spec.edition_id, "publication": publication,
-                            "main_close": dates["main_close"].ordinal,
-                            "qualification_close": dates["qualification_close"].ordinal})
+        for role, publication in _publication_roles(spec, dates):
+            if first <= publication < stop:
+                impacts.append(_entry_reference(spec, dates, role, publication))
     return sorted(impacts, key=lambda row: (row["publication"], row["edition_id"]))
 
 

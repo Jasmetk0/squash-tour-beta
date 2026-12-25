@@ -81,3 +81,29 @@ def test_named_main_seat_survives_both_cuts_draw_and_saved_lineages(tmp_path):
         assert NOMINEE in draw["direct_main_player_ids"]
 
     _play_template_career(tmp_path, _live(item), entry=enter, check_draw=check)
+
+
+def test_review_shares_the_rule_and_keeps_each_nominee_in_its_edition():
+    from tests.api.test_gen2_ordinary_template_review import ReviewEdition, ReviewScope, _fixture, _metadata
+
+    _, _, (review, _) = _fixture(1)
+    scope = ReviewScope(
+        id="synthetic-main-offer", first_year=2030, last_year=2030,
+        expected_editions=(ReviewEdition(id=EVENT, year=2030),),
+    )
+
+    def proposal(item):
+        return _metadata(_live(item), scope, (review.model_copy(update={"edition_id": EVENT}),))
+
+    offered = proposal(_offered())
+    changed = proposal(_offered("different"))
+    assert offered["templates"] == changed["templates"]
+    assert offered["bindings"] != changed["bindings"]
+    assert NOMINEE not in str(offered)
+    released = proposal(_released())
+    revised = proposal(_released(revision=2))
+    assert released["templates"] == proposal(_released(evidence="e"))["templates"]
+    for first, second in ((offered, released), (released, revised)):
+        before = first["templates"][0]["components"]
+        after = second["templates"][0]["components"]
+        assert {k for k in before if before[k] != after[k]} == {"entry"}

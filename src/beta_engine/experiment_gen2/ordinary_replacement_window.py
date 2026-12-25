@@ -185,7 +185,7 @@ class _RevisionStep:
             qualification_winner_evidence=winner,
         )
         inputs = TournamentDrawInputAuthorityBuilder.build_lucky_loser_vacancy(
-            previous=self.inputs, command_id=command, withdrawn_player_id=row.player_id,
+            previous=self.inputs, predecessor_draw=self.draw, command_id=command, withdrawn_player_id=row.player_id,
             placeholder_id=proof.placeholder_id, vacated_main_seed_number=proof.vacated_main_seed_number,
             vacated_qualifier_placeholder_id=winner.section_id if winner else None,
             replacement_source_authority_fingerprint=source.fingerprint if source else None,

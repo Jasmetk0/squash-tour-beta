@@ -152,6 +152,17 @@ def _check_window(rt, binding, digest, order, case):
     preview = project()
     assert project(withdrawals=queue[::-1], responses=replies[::-1]) == preview
     _assert_placements(draw, preview, order)
+    if case == "released":
+        assert preview.revisions[-1].successor_draw_input.released_qualifier_placeholder_ids == ("Q2",)
+        earlier = project(withdrawals=tuple(row.model_copy(update={"vacancy_ordinal": 3-row.vacancy_ordinal})
+                                            for row in queue))
+        assert earlier.revisions[0].replacement_source_authority.source == "lucky_loser_pending"
+        changed = earlier.revisions[-1].successor_draw_input
+        assert changed.released_qualifier_placeholder_ids == ("Q2",)
+        assert changed.released_wild_card_slot_ordinals == (1,)
+        assert changed.lucky_loser_player_ids == order.ordered_player_ids[2:4]
+        assert earlier.fingerprint != preview.fingerprint
+        _play_repaired(rt, earlier, order)
     for changes, error in (
         (dict(revision_id="another"), "STALE_REVISION"),
         (dict(order_fingerprint="e"*64), "STALE_ORDER"),

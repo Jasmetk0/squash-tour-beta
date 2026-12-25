@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: fc8f61f678ad57d2924a0880678605f32621c1b5
+          ref: d68c79d6b8e5ee47072b6dca8edf257b429a2744
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "fc8f61f678ad57d2924a0880678605f32621c1b5"
+          test "$(git rev-parse HEAD)" = "d68c79d6b8e5ee47072b6dca8edf257b429a2744"
           export PYTHONPATH=src
-          python -m pytest -vv -s --tb=short tests/api/test_gen2_ordinary_template_seasons.py -k 'independent_qualification_policy_witness or (separate_qualification and same-season)'
+          python -m pytest -vv -s --tb=short tests/api/test_gen2_ordinary_lucky_losers.py
           git diff --exit-code

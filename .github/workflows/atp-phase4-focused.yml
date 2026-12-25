@@ -21,5 +21,5 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "f0f01df859234567754992d7068081ee09fcca49"
           export PYTHONPATH=src
-          python -m pytest -vv -x --tb=short tests/domain/test_main_reservation*.py tests/domain/test_ordinary_knockout_template.py tests/domain/*entry_field*.py tests/domain/*draw_input_authority*.py
+          python -m pytest -vv -x --tb=short tests/domain/test_main_reservation*.py tests/domain/test_ordinary_knockout_template.py tests/domain/*entry_field*.py tests/infrastructure/test_tournament_draw_input_authority.py tests/infrastructure/test_tournament_draw_authority.py
           git diff --exit-code

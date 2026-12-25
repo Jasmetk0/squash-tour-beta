@@ -29,15 +29,14 @@ class RankingChangeReview(FrozenInput):
 def _publication_roles(spec, dates):
     timing = getattr(spec, "phase_timing", None)
     if timing is None:
-        return ((None, dates["ranking_publication_week"].ordinal),)
+        yield None, dates["ranking_publication_week"].ordinal
+        return
     play = timing.first_play.ordinal
     policy = spec.phase_policy
-    return (
-        ("main_entry", timing.nominal_ordinals.main_ranking_publication),
-        ("qualification_entry", timing.nominal_ordinals.qualification_ranking_publication),
-        ("main_seed", play - policy.main_seed_before_play_weeks),
-        ("qualification_seed", play - policy.qualification_seed_before_play_weeks),
-    )
+    yield "main_entry", timing.nominal_ordinals.main_ranking_publication
+    yield "qualification_entry", timing.nominal_ordinals.qualification_ranking_publication
+    yield "main_seed", play - policy.main_seed_before_play_weeks
+    yield "qualification_seed", play - policy.qualification_seed_before_play_weeks
 
 
 def _entry_reference(spec, dates, role, publication):

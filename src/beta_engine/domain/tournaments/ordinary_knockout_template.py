@@ -204,13 +204,15 @@ def _main_compatibility(
 def _qualification_count_blockers(
     template: OrdinaryKnockoutTemplate, master: int,
 ) -> tuple[TemplateBlocker, ...]:
+    blockers: list[TemplateBlocker] = []
+    mismatch = template.qualification_seeds != master
     if template.qualification_seed_policy == "master-classic.v1":
-        return ("Q_MASTER_COUNT_CONFLICT",) if template.qualification_seeds != master else ()
-    # Even equal nominal counts do not implement a pinned explicit policy for
-    # short fields or later lifecycle/replay operations. No-Q is the exception.
-    if template.qualification_seeds != master or template.qualification_sections:
-        return ("Q_SEED_POLICY_RUNTIME_REQUIRED",)
-    return ()
+        if mismatch:
+            blockers.append("Q_MASTER_COUNT_CONFLICT")
+    elif mismatch or template.qualification_sections:
+        # Even equal nominal counts need an explicit policy for a short field.
+        blockers.append("Q_SEED_POLICY_RUNTIME_REQUIRED")
+    return tuple(blockers)
 
 
 def _qualification_compatibility(

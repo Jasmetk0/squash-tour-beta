@@ -13,7 +13,7 @@ def _admit(client):
     assert PROFILE not in {row["id"] for row in listed}
     capability = call(client, "GET", f"/admin/gen2/profiles/{PROFILE}", 200).json()
     assert capability["edition_portfolio"] == [{"edition_id": EVENT, "label": "Synthetic W52 split dates"}]
-    print("operator package", capability["source_fingerprint"], flush=True)
+    assert capability["source_fingerprint"] == "61a1713e88d1c0e3a9b11b9da54c05f0aaa156a860d78ddb80a8b547eb215826"
     name = "Managed split publications"
     initial = {"display_name": name, "profile_id": PROFILE}
     call(client, "POST", "/admin/gen2/runs/preview", 422, data=dict(initial, package_path="foreign.json"))
@@ -45,6 +45,14 @@ def test_managed_split_template_reopens_after_draw_and_replays(tmp_path):
         matches = evidence["matches"]
         assert len(matches) == 11 and all(item["rally_count"] for item in matches)
         assert len(evidence["results"]) == 12
+        history = f"{url}/saved-revisions/{finale['saved_head']}/ranking"
+        ranking = call(client, "GET", history, 200).json()
+        expected = view["state"]["rankings"][-1]
+        assert ranking["ranking_week"] == expected["week"]
+        assert max(row["points"] for row in ranking["rows"]) >= 100
+        assert [(r["player_id"], r["points"]) for r in ranking["rows"]] == [
+            (r["player_id"], r["points"]) for r in expected["rows"][:len(ranking["rows"])]
+        ]
         print("managed matches", len(matches), "rallies", sum(m["rally_count"] for m in matches), flush=True)
     (database,) = root.rglob("career.sqlite")
     replay = run_cli("audit", database, "--run", career["run_id"], "--branch", career["branch_id"])

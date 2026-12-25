@@ -29,7 +29,7 @@ from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
     EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
-    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY,
+    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY, VALIDITY_KEY,
     REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import (
@@ -245,6 +245,7 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
 
     schema_version: Literal["native_entry_portfolio_edition.v5"]
     geometry: GeneralConfiguredQMainGeometry
+    result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
     permits_same_week: ClassVar[bool] = True
     portfolio_order_policy: Literal["terminal_week_then_edition_id.v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None,
@@ -259,6 +260,7 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides, GENERAL_GEOMETRY_KEY: GENERAL_GEOMETRY_VERSION,
             POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
+            **({VALIDITY_KEY: self.result_validity_weeks} if self.result_validity_weeks is not None else {}),
         }})
 
 
@@ -487,6 +489,7 @@ class ReviewedFaxV03PortfolioEdition(ReviewedQualificationWildCardPortfolioEditi
     schema_version: Literal["native_entry_portfolio_edition.v8"]
     edition_id: str = Field(pattern=r"^FAX-V03-[A-Z0-9]{2,16}$")
     category: FAX_V03_WORLD_TOUR_CATEGORIES
+    result_validity_weeks: None = Field(default=None, exclude_if=lambda v: v is None)
 
     def source_event(self):
         base = super().source_event()

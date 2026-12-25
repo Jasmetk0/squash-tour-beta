@@ -57,6 +57,16 @@ def check_saved_phase(runtime, selection, raw):
     spec = native_qmain.owned_edition(runtime.native_qmain, source.event_id)
     first = spec.first_play.ordinal
     tables = [runtime.ranking_at(first-offset) for offset in (4, 3, 2, 1)]
+    if selection.ranking_timeline:
+        assert [table.policy.best_n for table in tables] == [15, 4, 1, 2]
+        for table, ordinal in zip(tables, (8, 9, 10, 11), strict=True):
+            from beta_engine.domain.calendar.prestart_week import entry_position
+            week = entry_position(runtime.clock, ordinal)
+            assert table.policy == selection.ranking_timeline.at(week)
+            selection.entry_ranking.require_publication(week, table.policy)
+        assert any(row.points for row in tables[-1].rows)
+        assert not any(row.points for row in runtime.ranking_at(12).rows)
+        print("W9-12 Best N 15/4/1/2, feeder expired W13", flush=True)
     policy_hash = canonical_hash(tables[0].policy.model_dump(mode="json"))
     proof = verify_saved_template_draw(runtime, selection, binding, ranking_policy_sha256=policy_hash)
     assert proof.publication.ranking_snapshot == tables[0]
@@ -91,6 +101,32 @@ def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week):
 
     clock = RunCalendar.fax_default(start_year=CLOCK.start_year, season_count=2) if feeder == 61 else CLOCK
     request = phase_request(feeder, season, week, clock)
+    _exercise_recovery(tmp_path, request, season, week, clock)
+
+
+@pytest.mark.smoke
+def test_split_publications_across_dated_best_n_and_expiry(tmp_path):
+    from tests.api.test_gen2_publication_timeline import INITIAL, change, plan, period, timeline
+
+    request = phase_request()
+    first, second = request.editions
+    first = first.model_copy(update={"profile": first.profile.model_copy(update={"result_validity_weeks": 3})})
+    rules = plan(change(CLOCK, 9, 4), change(CLOCK, 10, 1), change(CLOCK, 11, 2))
+    periods = [period(CLOCK, 0, 8, INITIAL)] + [
+        period(CLOCK, i, i, rule.ranking) for i, rule in enumerate(rules.changes, start=9)
+    ]
+    request = request.model_copy(update=dict(editions=(first, second), entry_ranking=timeline(*periods),
+                                             ranking_timeline=rules))
+    compile_native_template_package(request)
+    for index in (1, 2, 3):
+        wrong = periods.copy()
+        wrong[index] = wrong[index].model_copy(update={"policy": INITIAL})
+        with pytest.raises(ValueError, match="ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED"):
+            compile_native_template_package(request.model_copy(update={"entry_ranking": timeline(*wrong)}))
+    _exercise_recovery(tmp_path, request, 0, 13, CLOCK)
+
+
+def _exercise_recovery(tmp_path, request, season, week, clock):
     career = _create(tmp_path, request)
     play = clock.ordinal(season, week)+1
     drawn = _play_segment(career, request, 1, play, career.root)

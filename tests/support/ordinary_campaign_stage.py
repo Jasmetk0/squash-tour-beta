@@ -6,6 +6,8 @@ from pathlib import Path
 import sqlite3
 from time import perf_counter
 
+from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
 from tests.api.test_gen2_ordinary_template_best_n import _play_segment, _replay_from_root
@@ -39,19 +41,50 @@ def preflight(request):
     return {"source": document.source_fingerprint, "matches": counts, "early": early.edition_id}
 
 
-def _copy_checkpoint(previous, dest, plan):
-    if previous.is_symlink() or previous.parent.is_symlink():
-        raise ValueError("Use a private checkpoint directory")
-    record = json.loads((previous / "checkpoint.json").read_text(encoding="utf-8"))
+def _checked_index(record, plan):
+    if type(record.get("week")) is not int or record["week"] not in STOPS:
+        raise ValueError("Unknown checkpoint boundary")
     index = STOPS.index(record["week"])
     if record["source"] != plan["source"] or not 0 < index < len(STOPS)-1:
         raise ValueError("Wrong campaign or no further segment")
-    if len(set(record["matches"])) != sum(plan["matches"][:index]):
+    matches = record["matches"]
+    if (not isinstance(matches, list) or not all(isinstance(mid, str) and mid for mid in matches)
+            or len(matches) != len(set(matches)) or len(matches) != sum(plan["matches"][:index])):
         raise ValueError("Checkpoint match history differs from the plan")
-    source = NativeCareer(previous / "career.sqlite", record["opening"])
+    if record["week"] >= 53 and not record.get("prior_entry"):
+        raise ValueError("Missing prior-season Entry evidence")
+    return index
+
+
+def _saved_root(career, record):
+    with closing(L5Store(str(career.database), run_id=career.run)) as store:
+        revision, root = store.branch_head(career.run, career.source)
+        if revision != record["head"] or ("saved_root" in record and root != record["saved_root"]):
+            raise ValueError("Checkpoint does not match the Saved head")
+        store.read_header(career.run, revision, root)
+        if store.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (career.source,)).fetchone():
+            raise ValueError("Checkpoint has pending commands")
+        return root
+
+
+def _copy_checkpoint(previous, dest, plan):
+    manifest, database = previous / "checkpoint.json", previous / "career.sqlite"
+    if (previous.resolve() != previous.absolute() or not manifest.is_file() or not database.is_file()
+            or any(p.is_symlink() for p in (manifest, database, *(previous / ("career.sqlite"+s)
+                                                                for s in ("-wal", "-shm", "-journal"))))):
+        raise ValueError("Use a private checkpoint directory with regular files")
+    record = json.loads(manifest.read_text(encoding="utf-8"))
+    checksum = record.pop("manifest_sha256", None)
+    if "saved_root" in record or checksum is not None:
+        if not record.get("saved_root") or canonical_hash(record) != checksum:
+            raise ValueError("Checkpoint manifest changed")
+    index = _checked_index(record, plan)
+    source = NativeCareer(database, record["opening"])
     with closing(source.sqlite()) as db, closing(sqlite3.connect(dest / "career.sqlite")) as target:
         db.backup(target)
-    return NativeCareer(dest / "career.sqlite", source.opening), record, index
+    copied = NativeCareer(dest / "career.sqlite", source.opening)
+    _saved_root(copied, record)
+    return copied, record, index
 
 
 def _check_boundary(career, request, receipt, record):
@@ -96,8 +129,10 @@ def advance(dest, previous=None):
     _check_boundary(career, request, result, record)
     with closing(career.sqlite()) as db:
         assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
+    record["saved_root"] = _saved_root(career, record)
     record["elapsed_seconds"] = perf_counter()-started
     record["database_bytes"] = career.database.stat().st_size
+    record["manifest_sha256"] = canonical_hash(record)
     draft = dest / "checkpoint.pending"
     draft.write_text(json.dumps(record, sort_keys=True), encoding="utf-8")
     draft.rename(dest / "checkpoint.json")

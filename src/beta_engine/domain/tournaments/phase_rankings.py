@@ -26,6 +26,9 @@ class PhaseRankingTemplate(FrozenInput):
     main_seed_before_play_weeks: int = Field(ge=0)
     qualification_seed_before_play_weeks: int = Field(ge=0)
     promotion_order: Literal["qualification-list.v1"]
+    lucky_loser_reference: Literal["main_entry", "qualification_entry", "main_seed", "qualification_seed"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
     @property
     def requires_reviewed_places(self):
@@ -128,6 +131,19 @@ class DrawPublications(FrozenInput):
             (*entry.references(), (self.main_seed, main), (self.qualification_seed, qualification)),
         )
         return self
+
+    def lucky_loser_publication(self, inputs) -> TournamentRankingSnapshotAuthority:
+        """Resolve the preselected table only for this exact frozen Draw Input."""
+        if (inputs.tournament_ranking_authority_fingerprint != self.fingerprint
+                or inputs.ranking_snapshot_fingerprint != self.ranking_snapshot_fingerprint
+                or (inputs.run_id, inputs.branch_id, inputs.event_id) != (
+                    self.entry.run_id, self.entry.branch_id, self.entry.event_id)):
+            raise ValueError("LL_PHASE_BINDING_MISMATCH")
+        role = self.entry.policy.lucky_loser_reference
+        if role is None:
+            raise ValueError("LL_EXPLICIT_RANKING_ROLE_REQUIRED")
+        return {"main_entry": self.entry.main, "qualification_entry": self.entry.qualification,
+                "main_seed": self.main_seed, "qualification_seed": self.qualification_seed}[role]
 
     def ordered_qualification(self, players):
         ranks = {row.player_id: row.rank for row in self.qualification_seed.ranking_snapshot.rows}

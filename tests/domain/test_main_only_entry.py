@@ -13,8 +13,6 @@ from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSche
 from tests.domain.test_match_engine import _player, _context
 from tests.domain.test_ordinary_knockout_template import build_fixture_ranking, edition_ref, fixture_clock, make_template
 
-pytestmark = pytest.mark.pr_critical
-
 
 def week(n):
     return RunWeekPosition(calendar=fixture_clock(), season_index=0, week=n)
@@ -70,6 +68,7 @@ def play(draw, schedule, field, *, retire_first=False):
     return len(matches["matches"]), len(topology.bye_match_ids)
 
 
+@pytest.mark.pr_critical
 @pytest.mark.parametrize("size,byes", [(6, 2), (13, 3), (32, 0)])
 def test_ranked_single_window_draw_plays_only_real_matches(size, byes):
     args = example(size)
@@ -86,6 +85,7 @@ def test_ranked_single_window_draw_plays_only_real_matches(size, byes):
     assert build_main_only_draw(**args) == output
 
 
+@pytest.mark.pr_critical
 def test_reject_wrong_window_clock_or_short_field():
     args = example()
     first, *rest = args["submissions"]
@@ -100,6 +100,7 @@ def test_reject_wrong_window_clock_or_short_field():
         build_main_only_draw(**{**args, "plan": args["plan"].model_copy(update={"publication": week(2)})})
 
 
+@pytest.mark.pr_critical
 @pytest.mark.parametrize("entrants,sections", [(7, [3, 4]), (5, [2, 3])])
 def test_short_q_is_a_real_qualification_and_never_uses_direct_only_admission(entrants, sections):
     # Physical 4+4 sections. No artificial entrant, no change to the allocation rule.
@@ -136,7 +137,12 @@ def _four_sections(ranking, applications):
     return field, TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id="qualifying")
 
 
-@pytest.mark.parametrize("entrants", range(16, 33))
+# A single 7/7/7/8 field in fast CI. The complete matrix takes about
+# 100 s with the real MatchEngine and belongs in focused acceptance.
+@pytest.mark.parametrize("entrants", [
+    pytest.param(n, marks=pytest.mark.pr_critical if n == 29 else pytest.mark.smoke)
+    for n in range(16, 33)
+])
 def test_four_full_or_balanced_short_sections_feed_main_32(entrants):
     # Four eight-slot sections. Use the existing balanced rule, without
     # assigning an observed historical distribution to a sporting template.

@@ -23,7 +23,9 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 )
 
 
-from beta_engine.domain.tournaments.qualification_wild_card_authority import QualificationWildCardAuthority
+from beta_engine.domain.tournaments.qualification_wild_card_authority import (
+    QualificationWildCardAuthority, require_resolved_main,
+)
 
 
 DrawInputSchemaVersion = Literal[
@@ -1826,9 +1828,16 @@ class TournamentDrawInputAuthorityBuilder:
         publications = None
         if isinstance(authority, DrawPublications):
             publications = DrawPublications.model_validate_json(authority.model_dump_json())
-            if (wild_card_authority is not None or qualification_wild_card_authority is not None
+            reservations = (wild_card_authority, qualification_wild_card_authority)
+            reserved = any(row is not None for row in reservations)
+            if (reserved != publications.entry.policy.requires_reviewed_places
+                    or (reserved and schema_version != TEMPLATE_DRAW)
+                    or any(row is not None and row.resolved_by_command_id != command_id for row in reservations)
                     or schema_version == "tournament_draw_input_authority.v1"):
                 raise ValueError("PHASE_RANKING_DRAW_SCOPE")
+            if wild_card_authority is not None and qualification_wild_card_authority is None:
+                # The Q authority replays Main itself when both are supplied.
+                require_resolved_main(field, field_sequence, wild_card_authority)
             authority = publications.entry
         if (field.run_id, field.branch_id, field.event_id) != (
             authority.run_id,

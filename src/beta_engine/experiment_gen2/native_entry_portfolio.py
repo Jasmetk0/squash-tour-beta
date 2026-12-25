@@ -86,6 +86,7 @@ OPENING_KIND = "native_entry_portfolio_edition.v10"
 SEEDED_OPENING_KIND = "native_entry_portfolio_edition.v11"
 PHASE_KIND = "native_entry_portfolio_edition.v12"
 SEEDED_PHASE_KIND = "native_entry_portfolio_edition.v13"
+RESERVED_PHASE_KIND = "native_entry_portfolio_edition.v14"
 SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
@@ -266,6 +267,7 @@ class PhasePortfolioEdition(GeneralSchedulePortfolioEdition):
     """Native ordinary cutoffs and seeds pinned to independently dated publications."""
 
     schema_version: Literal["native_entry_portfolio_edition.v12"]
+    reviewed_places: ClassVar[bool] = False
     phase_policy: PhaseRankingTemplate
     phase_timing: EntryTimingTemplateProjection
 
@@ -277,7 +279,9 @@ class PhasePortfolioEdition(GeneralSchedulePortfolioEdition):
                 or self.phase_timing.first_play != self.first_play or timing != self.entry_timing
                 or self.round_schedule.fingerprint != self.phase_timing.edition.schedule_fingerprint
                 or self.announcement_week.ordinal != dates.announcement or self.draw_week.ordinal != dates.draw
-                or dates.final_commitment != dates.qualification_close or self.wild_card_slots
+                or dates.final_commitment != dates.qualification_close
+                or self.phase_policy.requires_reviewed_places != self.reviewed_places
+                or (self.wild_card_slots and not self.reviewed_places)
                 or self.forecast_policy is not None):
             raise ValueError("PHASE_RANKING_SOURCE_MISMATCH")
         return self
@@ -450,6 +454,21 @@ class SeededPhasePortfolioEdition(PhasePortfolioEdition, TemplateSeedPortfolioEd
     def require_direct_phase_field(self):
         if self.initial_main_wild_cards is not None or self.initial_qualification_wild_cards is not None:
             raise ValueError("PHASE_RANKING_DIRECT_ONLY")
+        return self
+
+
+class ReservedPhasePortfolioEdition(PhasePortfolioEdition, TemplateSeedPortfolioEdition):
+    """Allocate nominated places on the frozen admission field before ranking the seeds."""
+
+    schema_version: Literal["native_entry_portfolio_edition.v14"]
+    reviewed_places: ClassVar[bool] = True
+
+    @model_validator(mode="after")
+    def require_reviewed_places(self):
+        if self.initial_main_wild_cards is None and self.initial_qualification_wild_cards is None:
+            raise ValueError("PHASE_RANKING_NOMINATIONS_REQUIRED")
+        if self.availability_policy != CONCRETE_AVAILABILITY:
+            raise ValueError("PHASE_RANKING_CONCRETE_AVAILABILITY_REQUIRED")
         return self
 
 
@@ -1934,10 +1953,6 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
-    if isinstance(spec, PhasePortfolioEdition):
-        native_phase_rankings.verify_phase_draw(
-            rt, pilot, spec, binding, receipt_row, portfolio_fingerprint or pilot.fingerprint,
-        )
     if _closed_at_root(spec):
         owner = portfolio_fingerprint or pilot.fingerprint
         verify_opening_notices(rt, pilot, owner)
@@ -1950,7 +1965,16 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
                 or receipt_row.result.get("draw") != original.draw.model_dump(mode="json")):
             raise G2IntegrityError("Saved adoption differs from original Draw")
         command_id = draw_source_command(spec, command_id)
-    wild_cards = None
+    main, qualification = _verify_draw_nominations(spec, binding, receipt_row, command_id)
+    if isinstance(spec, PhasePortfolioEdition):
+        native_phase_rankings.verify_phase_draw(
+            rt, pilot, spec, binding, receipt_row, portfolio_fingerprint or pilot.fingerprint,
+            main=main, qualification=qualification,
+        )
+
+
+def _verify_draw_nominations(spec, binding, receipt_row, command_id):
+    wild_cards = q_wc = None
     if spec.initial_main_wild_cards is not None:
         try:
             field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
@@ -1976,7 +2000,9 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
                 or q_wc.fingerprint != binding.draw_input.qualification_wild_card_authority_fingerprint
                 or q_wc.slot_count != binding.draw_input.qualification_wild_card_slot_count
                 or q_wc.active_player_ids != binding.draw_input.qualification_wild_card_player_ids
-                or q_wc.qualification_player_ids != binding.draw_input.qualification_player_ids
+                # v14 verifies exact post-seeding order in verify_phase_draw below.
+                or (not isinstance(spec, ReservedPhasePortfolioEdition)
+                    and q_wc.qualification_player_ids != binding.draw_input.qualification_player_ids)
                 or receipt_row.result.get("initial_qualification_wild_card_authority") != q_wc.model_dump(mode="json")
             ):
                 raise ValueError("Qualification WC authority differs")
@@ -1985,6 +2011,7 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     elif (binding.draw_input.qualification_wild_card_authority_fingerprint is not None
           or "initial_qualification_wild_card_authority" in receipt_row.result):
         raise G2IntegrityError("Portfolio Draw has no reviewed Qualification WC configuration")
+    return wild_cards, q_wc
 
 
 

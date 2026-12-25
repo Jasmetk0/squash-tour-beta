@@ -17,13 +17,19 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 
 
 class PhaseRankingTemplate(FrozenInput):
-    schema_version: Literal["phase_rankings.v1"]
+    """v1 is direct only. v2 reserves reviewed places before seed lists are applied."""
+
+    schema_version: Literal["phase_rankings.v1", "phase_rankings.v2"]
     template_id: str = Field(min_length=1)
     revision: int = Field(ge=1)
     timing_template_fingerprint: str = Field(min_length=1)
     main_seed_before_play_weeks: int = Field(ge=0)
     qualification_seed_before_play_weeks: int = Field(ge=0)
     promotion_order: Literal["qualification-list.v1"]
+
+    @property
+    def requires_reviewed_places(self):
+        return self.schema_version == "phase_rankings.v2"
 
     @property
     def fingerprint(self):

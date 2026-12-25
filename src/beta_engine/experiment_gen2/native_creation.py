@@ -137,6 +137,8 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.PhasePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_PHASE_KIND, 13):
             model = native_entry_portfolio.SeededPhasePortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.RESERVED_PHASE_KIND, 14):
+            model = native_entry_portfolio.ReservedPhasePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.GENERAL_KIND, 5):
             model = native_entry_portfolio.GeneralSchedulePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.REVIEWED_WC_KIND, 6):

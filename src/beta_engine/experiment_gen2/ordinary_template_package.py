@@ -38,7 +38,7 @@ from beta_engine.experiment_gen2.native_entry_portfolio import (
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
     ReviewedQualificationWildCardPortfolioEdition, SEEDED_KIND, TemplateSeedPortfolioEdition,
     SEEDED_OPENING_KIND, SeededOpeningPortfolioEdition, PHASE_KIND, PhasePortfolioEdition,
-    SEEDED_PHASE_KIND, SeededPhasePortfolioEdition,
+    SEEDED_PHASE_KIND, SeededPhasePortfolioEdition, RESERVED_PHASE_KIND, ReservedPhasePortfolioEdition,
 )
 from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
 from beta_engine.experiment_gen2.native_finals_reservation import CHRONOLOGICAL_ORDER, KIND as FINALS_KIND
@@ -87,7 +87,14 @@ class NativeTemplateInput(FrozenInput):
     def resolve_live_dates(self, projection):
         source = self.opening_notice
         if self.phase_policy is not None:
-            if source or self.nominations:
+            if source:
+                raise NativeTemplateUnsupported("PHASE_RANKING_DIRECT_ONLY")
+            if self.phase_policy.requires_reviewed_places:
+                if not self.nominations or not (self.nominations.main or self.nominations.qualification):
+                    raise NativeTemplateUnsupported("PHASE_RANKING_NOMINATIONS_REQUIRED")
+                if self.components.format_template.qualification_seed_policy != "template-count.v2":
+                    raise NativeTemplateUnsupported("PHASE_RANKING_SEED_RULE_REQUIRED")
+            elif self.nominations:
                 raise NativeTemplateUnsupported("PHASE_RANKING_DIRECT_ONLY")
             return resolve_phase_dates(self.phase_policy, projection)
         if source is None:
@@ -232,7 +239,10 @@ def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfigure
 def _seeded_spec(review, fmt, opening, fields):
     model, kind = TemplateSeedPortfolioEdition, SEEDED_KIND
     if "phase_policy" in fields:
-        model, kind = SeededPhasePortfolioEdition, SEEDED_PHASE_KIND
+        if fields["phase_policy"].requires_reviewed_places:
+            model, kind = ReservedPhasePortfolioEdition, RESERVED_PHASE_KIND
+        else:
+            model, kind = SeededPhasePortfolioEdition, SEEDED_PHASE_KIND
     elif opening is not None:
         model, kind = SeededOpeningPortfolioEdition, SEEDED_OPENING_KIND
         fields["opening_notice"] = opening
@@ -342,7 +352,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
 def _entity(spec: GeneralSchedulePortfolioEdition | NativeFinalsReservation) -> PackageEntity:
     versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7, SEEDED_KIND: 9,
                 OPENING_KIND: 10, SEEDED_OPENING_KIND: 11, PHASE_KIND: 12,
-                SEEDED_PHASE_KIND: 13, FINALS_KIND: 1}
+                SEEDED_PHASE_KIND: 13, RESERVED_PHASE_KIND: 14, FINALS_KIND: 1}
     return PackageEntity(
         source_entity_id=spec.edition_id, entity_kind=spec.schema_version,
         entity_schema_version=versions[spec.schema_version], scope=SCOPE,

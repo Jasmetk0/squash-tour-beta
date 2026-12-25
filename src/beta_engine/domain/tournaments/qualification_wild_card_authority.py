@@ -61,6 +61,21 @@ class QualificationWildCardAuthority(FrozenInput):
             raise ValueError("Qualification WC authority differs from canonical source replay")
 
 
+def require_resolved_main(field: TournamentEntryField, field_sequence: int, wc: TournamentWildCardAuthority):
+    """Validate all slot identities and the adjusted pool against this exact admission cut."""
+    replay = TournamentWildCardAuthorityBuilder.build(
+        field=field, field_sequence=field_sequence, command_id=wc.resolved_by_command_id,
+        original_wild_card_player_ids=wc.original_wild_card_player_ids,
+        reserve_wild_card_player_ids=wc.reserve_wild_card_player_ids,
+        unavailable_player_ids=wc.unavailable_player_ids,
+        decision_week=wc.decision_week, decision_slot_ordinal=wc.decision_slot_ordinal,
+        selection_policy_id=wc.selection_policy_id, operator_label=wc.operator_label,
+        audit_reason=wc.audit_reason,
+    )
+    if wc != replay or len(wc.active_wild_card_player_ids) != field.capacity.wild_card_slots:
+        raise ValueError("Qualification WC requires authentic fully resolved Main WC")
+
+
 def build_qualification_wild_cards(
     *, field: TournamentEntryField, main_wild_cards: TournamentWildCardAuthority | None,
     field_sequence: int, command_id: str, slot_count: int,
@@ -88,17 +103,7 @@ def build_qualification_wild_cards(
         if main_wild_cards is None:
             raise ValueError("Qualification WC requires resolved Main WC authority")
         wc = main_wild_cards
-        replay = TournamentWildCardAuthorityBuilder.build(
-            field=field, field_sequence=field_sequence, command_id=wc.resolved_by_command_id,
-            original_wild_card_player_ids=wc.original_wild_card_player_ids,
-            reserve_wild_card_player_ids=wc.reserve_wild_card_player_ids,
-            unavailable_player_ids=wc.unavailable_player_ids,
-            decision_week=wc.decision_week, decision_slot_ordinal=wc.decision_slot_ordinal,
-            selection_policy_id=wc.selection_policy_id, operator_label=wc.operator_label,
-            audit_reason=wc.audit_reason,
-        )
-        if wc != replay or len(wc.active_wild_card_player_ids) != cap.wild_card_slots:
-            raise ValueError("Qualification WC requires authentic fully resolved Main WC")
+        require_resolved_main(field, field_sequence, wc)
         main.update(wc.active_wild_card_player_ids)
         main_fp = wc.fingerprint
         pool = (*wc.adjusted_qualification_player_ids, *wc.adjusted_below_qualification_cut_player_ids)

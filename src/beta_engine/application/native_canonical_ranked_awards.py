@@ -111,12 +111,25 @@ def _native_ranked_rows(plan, matches, *, configured):
         )
 
     draw = plan.source.draw
+    rows = _native_result_rows(draw, accepted, progress)
+    return draw, rows, progress.source_plan_fingerprint, terminal.week, table
+
+
+def _native_result_rows(draw, accepted, progress, *, terminal_walkover=None):
+    """Reuse the original BYE and played records. A reviewed W/O has no match log."""
     byes = dict(progress.bye_advances)
     rows = []
     for bracket in (*draw.qualification_brackets, draw.main):
         for node in bracket.nodes:
             record = accepted.get(node.node_id)
-            if record is None:
+            if terminal_walkover is not None and terminal_walkover.match_id == node.node_id:
+                if record is not None or node.node_id in byes:
+                    raise ValueError("A walkover cannot replace a played match or a BYE")
+                winner = terminal_walkover.winner_player_id
+                loser = terminal_walkover.withdrawn_player_id
+                scoreline = terminal_walkover.result.scoreline
+                result_fingerprint = terminal_walkover.fingerprint
+            elif record is None:
                 # Automatic advancement is result evidence, never an accepted MatchEngine record.
                 winner = byes[node.node_id]
                 loser = None
@@ -147,7 +160,7 @@ def _native_ranked_rows(plan, matches, *, configured):
                 )
             )
 
-    return draw, tuple(rows), progress.source_plan_fingerprint, terminal.week, table
+    return tuple(rows)
 
 
 def prepare_native_canonical_ranked_awards(
@@ -207,13 +220,18 @@ def prepare_configured_native_ranked_awards(*, plan, matches):
     if plan.source.schema_version not in CONFIGURED_SOURCES:
         raise ValueError("Configured ranking requires its independently versioned neutral source")
     draw, rows, source, terminal, table = _native_ranked_rows(plan, matches, configured=True)
+    _, awards = _configured_outcome(plan, draw, rows, source, terminal, table)
+    return awards
+
+
+def _configured_outcome(plan, draw, rows, source, terminal, table):
     configured_ranked_publication_week(terminal)
     facts = assemble_knockout_result_facts(draw=draw, matches=rows)
     result = ConfiguredNativeKnockoutResult(
         **facts.model_dump(), run_id=draw.run_id, branch_id=draw.branch_id, event_id=draw.event_id,
         completed_week=terminal, source_plan_fingerprint=source,
     )
-    return build_knockout_player_point_awards(
+    return result, build_knockout_player_point_awards(
         result=result,
         point_authority=FrozenPointAwardAuthority(
             ranking_status="ranked", point_distribution=table,

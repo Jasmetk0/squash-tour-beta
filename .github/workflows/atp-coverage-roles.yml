@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f1e25a9ed26f040608014cb2ed773bc3a1184c86
+          ref: 5e9494b662ac829163bd395d1c87a738c0f7ce06
           path: cli
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -52,7 +52,7 @@ jobs:
             docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md
             docs/coordination/packages/atp_admission_evidence_routing.json
       - run: |
-          test "$(git -C cli rev-parse HEAD)" = "f1e25a9ed26f040608014cb2ed773bc3a1184c86"
+          test "$(git -C cli rev-parse HEAD)" = "5e9494b662ac829163bd395d1c87a738c0f7ce06"
           node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
           node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md --admission research/docs/coordination/packages/atp_admission_evidence_routing.json > "$RUNNER_TEMP/coverage.json"
           cd "$RUNNER_TEMP"
@@ -60,6 +60,19 @@ jobs:
           const r=require('./coverage.json'), checks=require('./checks.json'), m=r.seeded_phase_pilot;
           const assert=require('node:assert/strict');
           assert.equal(checks.passed,checks.total);
+          const study=r.slam_tier_study;
+          assert.equal(study.denominator,1743);
+          assert.equal(study.unchecked_slam_profiles,99);
+          assert.equal(study.historical_edition_credit.count,0);
+          assert.deepEqual(study.groups.map(g=>[g.main_seeds,g.geometry.count,g.geometry.percent]),[[16,6,0.34],[32,2,0.11]]);
+          const keys=study.groups.flatMap(g=>g.profiles.map(p=>p.id));
+          assert.equal(new Set(keys).size,8);
+          const matches=r.editions.filter(e=>keys.includes(e.id));
+          assert.equal(matches.length,8);
+          assert.equal(matches.filter(e=>e.year===2000).length,4);
+          assert.equal(r.editions.filter(e=>e.year===2000).length,69);
+          assert(matches.every(e=>e.category==='grand_slam' && e.runtime==='no_edition_proof' && e.approval==='unconfirmed' && e.rights==='uncleared' && e.format_template===null && e.qualification===null));
+          console.log("Slam groups",study.groups.map(g=>g.geometry),study.unchecked_slam_profiles,"outside scope");
           const queue=r.reservation_review;
           assert.equal(queue.denominator,1743);
           assert.equal(queue.ordinary.count,1600);

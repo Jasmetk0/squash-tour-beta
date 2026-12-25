@@ -164,6 +164,9 @@ def advance(dest, previous=None, *, retry_replay=None):
         record["prior_entry"] = _before_rollover(result, plan["early"])
     if end == 78:
         assert result["draw_rankings"][plan["early"]] == record["prior_entry"]
+    # _copy_checkpoint already authenticated the parent revision and root.
+    # A new segment has a new head. Only a Replay retry must keep its old root.
+    record.pop("saved_root", None)
     record.update(week=end, head=result["saved_head_revision_id"], matches=record["matches"] + ids)
     return _finish(dest, started, career, request, result, record)
 

@@ -77,10 +77,14 @@ def test_interrupted_final_replay_rechecks_a_copy_without_replaying_the_segment(
 
     # Shorten only the fixture. The simulation, backup, HTTP cold checks and retry audit stay real.
     request = _request(_selection(_source(CLOCK, SMALL)))
-    monkeypatch.setattr(stages, "STOPS", (1, 2))
+    monkeypatch.setattr(stages, "STOPS", (1, 2, 3))
     monkeypatch.setattr(stages, "_campaign", lambda: request)
-    monkeypatch.setattr(stages, "preflight", lambda req: dict(source="small", matches=[0]))
+    monkeypatch.setattr(stages, "preflight", lambda req: dict(source="small", matches=[0, 0]))
     monkeypatch.setattr(stages, "_create", lambda dest, req, *, players: _create(dest, req))
+    first = tmp_path / "first"
+    opening = advance(first)
+    assert opening["week"] == 2 and not opening["root_replay"]
+    previous_manifest = (first / "checkpoint.json").read_bytes()
     source = tmp_path / "interrupted"
 
     def interrupt(*args, **kwargs):
@@ -89,11 +93,14 @@ def test_interrupted_final_replay_rechecks_a_copy_without_replaying_the_segment(
     with monkeypatch.context() as fault:
         fault.setattr(stages, "_replay_from_root", interrupt)
         with pytest.raises(TimeoutExpired):
-            advance(source)
+            advance(source, previous=first)
     ready = source / "replay-ready.json"
     original = ready.read_bytes()
     record = json.loads(original)
-    assert record["root_replay"] is False
+    assert record["root_replay"] is False and record["week"] == 3
+    assert record["head"] != opening["head"]
+    assert record["saved_root"] != json.loads(previous_manifest)["saved_root"]
+    assert (first / "checkpoint.json").read_bytes() == previous_manifest
     assert not (source / "checkpoint.json").exists()
     monkeypatch.setattr(stages, "_play_segment", lambda *args: pytest.fail("Retry replayed the segment"))
     with pytest.raises(ValueError, match="private checkpoint"):

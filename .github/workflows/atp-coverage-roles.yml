@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 7a38253bef0ee35b0d081ac57c706a6754306de0
+          ref: be71a7d563e236996e47ae4957ab0432624a925c
           path: cli
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -52,7 +52,7 @@ jobs:
             docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md
             docs/coordination/packages/atp_admission_evidence_routing.json
       - run: |
-          test "$(git -C cli rev-parse HEAD)" = "7a38253bef0ee35b0d081ac57c706a6754306de0"
+          test "$(git -C cli rev-parse HEAD)" = "be71a7d563e236996e47ae4957ab0432624a925c"
           node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
           node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md --admission research/docs/coordination/packages/atp_admission_evidence_routing.json > "$RUNNER_TEMP/coverage.json"
           cd "$RUNNER_TEMP"
@@ -61,6 +61,14 @@ jobs:
           const assert=require('node:assert/strict');
           assert.equal(checks.passed,checks.total);
           const study=r.slam_tier_study;
+          const seats=r.saved_seat_study;
+          assert.equal(seats.denominator,1743);
+          assert.deepEqual(seats.union,{count:6,percent:0.34});
+          assert.deepEqual(seats.trials.map(t=>[t.main,t.matches,t.direct,t.qualified,t.geometry.count]),[[16,29,1,1,0],[32,87,6,0,0],[128,239,1,1,6]]);
+          assert.equal(seats.historical_edition_credit.count,0);
+          assert.deepEqual(seats.trials[2].profile_keys,study.groups[0].profiles.map(p=>p.id));
+          assert.equal(seats.trials[2].profile_keys.filter(id=>id.startsWith('atp_2000_')).length,4);
+          console.log("Replacement geometry",seats.union,seats.trials.map(t=>[t.main,t.matches,t.rallies,t.geometry.count]));
           assert.equal(study.denominator,1743);
           assert.equal(study.unchecked_slam_profiles,99);
           assert.equal(study.historical_edition_credit.count,0);

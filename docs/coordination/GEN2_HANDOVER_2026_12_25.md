@@ -1,4 +1,16 @@
-# Předávací dokument Gen II, stav k 25. 12. 2026, 5:30 Prahy
+# Předávací dokument Gen II, stav k 25. 12. 2026, 11:15 Prahy
+
+> **Nejnovější stav, má přednost před částmi 1 a 2.**
+>
+> - `buuk` = `67a572879` (merge #2420, strom shodný s `00a5443cd`, bod návratu `e1bed543f`). Chyba s ukončenou kariérou ve Finals je opravená.
+> - #2402 až #2404 jsou zavřené, protože jsou celé v `buuk`.
+> - **Druhý společný kandidát: Draft PR #2421**, větev `claude/project-thread-8526wd-joint2`, strom `d626e3e50`. Obsahuje #2414, #2417, #2418, #2419.
+>   Radim: po akceptaci předložit výsledky a doporučení, **nemergovat**. Výchozí profil neměnit, #2416 nechat stranou.
+> - Běží: režimy Gen II 51764458282, celé sezony FAX 51764788150 (pár proti `e1bed543f` v obou pořadích, výchozí stav proti profilu, druhý seed 2030002,
+>   dva úplné Replaye; větev `claude/project-thread-8526wd-joint2-fax`), aplikace pro Windows 51765105059, 51765107329, 51765109660
+>   (větev `claude/project-thread-yzu1tj-windows-acceptance`, commit `5be8a9929` se po prvním zeleném běhu převezme rychlým posunem).
+> - Zbývá: potom na konečném headu jednou `full-test-suite.yml` (workflow_dispatch) a Fast CI Final, výsledky do popisu #2421.
+> - Dlouhé testy 20 a 25 sezon neopakovat před generační obměnou. Nezačínat nový zápasový engine, formát historie ani kalibraci populace.
 
 Výsledky noci, měření a body k rozhodnutí: [GEN2_NIGHT_OVERVIEW_2026_12_25.md](GEN2_NIGHT_OVERVIEW_2026_12_25.md).
 

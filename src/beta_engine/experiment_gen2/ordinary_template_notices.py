@@ -55,7 +55,9 @@ def _notice_cut(runtime, as_of):
     current = runtime.signed.week
     if runtime.pending or runtime.state != runtime.signed:
         raise ValueError("TEMPLATE_NOTICE_CLEAN_SAVED_REQUIRED")
-    if not isinstance(as_of, RunWeekPosition) or as_of.calendar != runtime.clock or as_of.ordinal > current.ordinal:
+    if not isinstance(as_of, RunWeekPosition) or as_of.calendar != runtime.clock:
+        raise ValueError("TEMPLATE_NOTICE_INVALID_CUT")
+    if as_of.ordinal > current.ordinal:
         raise ValueError("TEMPLATE_NOTICE_INVALID_CUT")
     return current
 

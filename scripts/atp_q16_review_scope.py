@@ -42,14 +42,10 @@ def profile_paths(commit, year):
     return sorted(name for name in paths.splitlines() if name.endswith(".md"))
 
 
-def _components(packet):
-    if (packet["schema"] not in EXPECTED
-            or packet["approval"] is not False or packet["distribution"] is not False
-            or packet["status"] != "draft-evidence-only"):
-        raise ValueError("This tool only expands unapproved review candidates")
+def _expected_components(schema):
     expected = {}
     counts = {}
-    for main, sections, count in EXPECTED[packet["schema"]]:
+    for main, sections, count in EXPECTED[schema]:
         name = f"q{4*sections}-main{main}-seed-layers"
         capacity = 1 << (main - 1).bit_length()
         expected[name] = {
@@ -58,6 +54,15 @@ def _components(packet):
             "main_entrants": main, "main_physical_capacity": capacity, "main_seed_count": capacity // 4,
         }
         counts[name] = count
+    return expected, counts
+
+
+def _components(packet):
+    if (packet["schema"] not in EXPECTED
+            or packet["approval"] is not False or packet["distribution"] is not False
+            or packet["status"] != "draft-evidence-only"):
+        raise ValueError("This tool only expands unapproved review candidates")
+    expected, counts = _expected_components(packet["schema"])
     items = packet["components"]
     actual = {item["id"]: item for item in items}
     if len(actual) != len(items) or json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):

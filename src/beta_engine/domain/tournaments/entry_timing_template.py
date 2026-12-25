@@ -176,6 +176,28 @@ def _timing_blockers(
     return tuple(blockers)
 
 
+def _check_completed_week(resolved, nominal, override):
+    completed = resolved["default_ranking_completed_week"]
+    if completed is None:
+        if override is None or override.ordinal != 0 or nominal.main_close != 0:
+            raise ValueError("ENTRY_LIVE_COMPLETED_WEEK_REQUIRED")
+    elif completed.ordinal != nominal.default_ranking_completed_week:
+        raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
+
+
+def _checked_live_publication(resolved, nominal):
+    checks = (
+        "main_open", "main_close", "qualification_open", "qualification_close",
+        "final_commitment",
+    )
+    if any(resolved[name].ordinal != getattr(nominal, name) for name in checks):
+        raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
+    publication = resolved["ranking_publication_week"]
+    if publication is None or publication.ordinal != nominal.main_ranking_publication:
+        raise ValueError("ENTRY_SHARED_RANKING_WEEK_MISMATCH")
+    return publication
+
+
 def _resolve_in_run(
     template: EntryTimingTemplate, nominal: EntryTemplateOrdinals, first_play: RunWeekPosition,
 ) -> tuple[EditionEntryTiming, RunWeekPosition]:
@@ -197,22 +219,8 @@ def _resolve_in_run(
         ranking_publication_override=override,
     )
     resolved = resolve_entry_timing(timing, first_play)
-    checks = (
-        "main_open", "main_close", "qualification_open", "qualification_close",
-        "final_commitment",
-    )
-    completed = resolved["default_ranking_completed_week"]
-    if completed is None:
-        if override is None or override.ordinal != 0 or nominal.main_close != 0:
-            raise ValueError("ENTRY_LIVE_COMPLETED_WEEK_REQUIRED")
-    elif completed.ordinal != nominal.default_ranking_completed_week:
-        raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
-    if any(resolved[name].ordinal != getattr(nominal, name) for name in checks):
-        raise ValueError("ENTRY_SHARED_TIMING_MISMATCH")
-    publication = resolved["ranking_publication_week"]
-    if publication is None or publication.ordinal != nominal.main_ranking_publication:
-        raise ValueError("ENTRY_SHARED_RANKING_WEEK_MISMATCH")
-    return timing, publication
+    _check_completed_week(resolved, nominal, override)
+    return timing, _checked_live_publication(resolved, nominal)
 
 
 def project_entry_timing_template(

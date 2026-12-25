@@ -277,6 +277,17 @@ def _check_entry_ranking(template, publication):
         raise NativeTemplateUnsupported("ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED")
 
 
+def _check_publication_policy(request, item, publication):
+    opening = item.opening_notice
+    if opening is not None and opening.prior is not None:
+        opening.resolved_dates(item.source.schedule.qualification[0].week)
+        if request.entry_ranking is None:
+            raise NativeTemplateUnsupported("ENTRY_HISTORICAL_POLICY_REQUIRED")
+        request.entry_ranking.require_publication(publication, opening.prior.policy)
+    elif request.entry_ranking is not None:
+        _check_entry_ranking(request.entry_ranking, publication)
+
+
 def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) -> GeneralSchedulePortfolioEdition:
     clock = request.calendar
     plan = item.source.schedule
@@ -296,13 +307,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     points = projection.award_projection.canonical_point_distribution
     if not points or initial is None:
         raise ValueError("NATIVE_PROJECTION_INCOMPLETE")
-    if opening is not None and opening.prior is not None:
-        opening.resolved_dates(plan.qualification[0].week)
-        if request.entry_ranking is None:
-            raise NativeTemplateUnsupported("ENTRY_HISTORICAL_POLICY_REQUIRED")
-        request.entry_ranking.require_publication(publication, opening.prior.policy)
-    elif request.entry_ranking is not None:
-        _check_entry_ranking(request.entry_ranking, publication)
+    _check_publication_policy(request, item, publication)
     return _native_spec(
         item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,

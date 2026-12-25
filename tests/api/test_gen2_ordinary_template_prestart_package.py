@@ -110,6 +110,10 @@ def test_history_calendar_import_and_restart(tmp_path):
             assert code == 200 and result["eligible"] and result["revision_id"] == saved["revision_id"], result
         with pytest.raises(ValueError, match="ALREADY_BOUND"):
             compile_prestart_participation(source, state=state, lifecycle=life)
+        row = next(e for e in state.entities if e.source_package_id == document.package_id)
+        duplicate = state.model_copy(update={"entities": (*state.entities, row)})
+        with pytest.raises(ValueError, match="PRESTART_SAVED_ROSTER_MISMATCH"):
+            verify_saved_prestart_participation(source, state=duplicate, lifecycle=life)
         with pytest.raises(ValueError, match="SAVED_VERSION_MISMATCH"):
             verify_saved_prestart_participation(source.model_copy(update={"revision": 2}), state=state, lifecycle=life)
         altered = tuple(

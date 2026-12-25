@@ -46,6 +46,23 @@ def _verify_baseline(baseline, draw):
         raise ValueError("SAVED_Q_SEED_BASELINE_MISMATCH")
 
 
+def _compare_placements(item, proposed, inputs, draw):
+    current = item.components.format_template
+    proposed = OrdinaryKnockoutTemplate.model_validate_json(proposed.model_dump_json())
+    _check_seed_revision(current, proposed)
+    if len(current.qualification_sections) < 2:
+        raise ValueError("SAVED_Q_SEED_REQUIRES_MULTIPLE_SECTIONS")
+    original_ref = item.binding.format_ref
+    proposed_ref = original_ref.model_copy(update={
+        "template_revision": proposed.revision, "template_fingerprint": proposed.fingerprint,
+    })
+    plan_inputs = {"ranked_qualification_player_ids": inputs.qualification_player_ids, "draw_seed": inputs.draw_seed}
+    baseline = project_full_field_qualification_seed_plan(template=current, edition=original_ref, **plan_inputs)
+    _verify_baseline(baseline, draw)
+    candidate = project_full_field_qualification_seed_plan(template=proposed, edition=proposed_ref, **plan_inputs)
+    return baseline, candidate
+
+
 def compare_saved_qualification_seed_revision(
     runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
     proposed: OrdinaryKnockoutTemplate, ranking_policy_sha256: str,
@@ -68,19 +85,7 @@ def compare_saved_qualification_seed_revision(
         runtime, request, binding, ranking_policy_sha256=ranking_policy_sha256,
     )
     item = next(e for e in request.editions if e.source.edition_id == inputs.event_id)
-    current = item.components.format_template
-    proposed = OrdinaryKnockoutTemplate.model_validate_json(proposed.model_dump_json())
-    _check_seed_revision(current, proposed)
-    if len(current.qualification_sections) < 2:
-        raise ValueError("SAVED_Q_SEED_REQUIRES_MULTIPLE_SECTIONS")
-    original_ref = item.binding.format_ref
-    proposed_ref = original_ref.model_copy(update={
-        "template_revision": proposed.revision, "template_fingerprint": proposed.fingerprint,
-    })
-    plan_inputs = {"ranked_qualification_player_ids": inputs.qualification_player_ids, "draw_seed": inputs.draw_seed}
-    baseline = project_full_field_qualification_seed_plan(template=current, edition=original_ref, **plan_inputs)
-    _verify_baseline(baseline, verified.draw)
-    candidate = project_full_field_qualification_seed_plan(template=proposed, edition=proposed_ref, **plan_inputs)
+    baseline, candidate = _compare_placements(item, proposed, inputs, verified.draw)
     runtime._check_head()
     if saved_position != (runtime.head_id, runtime.head_root):
         raise ValueError("SAVED_Q_SEED_HEAD_CHANGED")

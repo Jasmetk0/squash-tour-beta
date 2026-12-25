@@ -151,14 +151,20 @@ def verify_saved_prestart_participation(source, *, state, lifecycle):
     return document.source_fingerprint
 
 
+def _saved_history_rows(state, package_id, expected_size):
+    selected = [e for e in state.entities if e.source_package_id == package_id]
+    rows = {e.source_entity_id: e for e in selected}
+    if len(rows) != expected_size or len(selected) != expected_size:
+        raise ValueError("PRESTART_SAVED_ROSTER_MISMATCH")
+    return rows
+
+
 def require_saved_history_document(document, state):
     expected = snapshot_new_run_packages((document,), state.run_id, state.branch_id)
     versions = tuple(v for v in state.package_versions if v.package_id == document.package_id)
     if versions != expected.package_versions:
         raise ValueError("PRESTART_SAVED_VERSION_MISMATCH")
-    rows = {e.source_entity_id: e for e in state.entities if e.source_package_id == document.package_id}
-    if len(rows) != len(expected.entities):
-        raise ValueError("PRESTART_SAVED_ROSTER_MISMATCH")
+    rows = _saved_history_rows(state, document.package_id, len(expected.entities))
     for wanted in expected.entities:
         actual = rows.get(wanted.source_entity_id)
         if actual is None or actual != wanted.model_copy(update={"run_local_id": actual.run_local_id}):

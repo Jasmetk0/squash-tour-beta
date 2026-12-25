@@ -896,6 +896,40 @@ function coverageInputs(args) {
   return {paths,options};
 }
 
+// Offline comparison only. Keep the two 2001 groups distinct even if a year
+// has one ranking policy. Do not extrapolate to later profiles or to Entry.
+function slamTierStudy(editions) {
+  const sources = new Map([
+    [2000,"f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3"],
+    [2001,"a3451f35f7435c7a8166ef2416a33bd9d57bf327"],
+  ]);
+  const series = ["australian_open","roland_garros","wimbledon","us_open"];
+  const rows = new Map(editions.map(r=>[r.id,r]));
+  requirePin(rows.size===editions.length);
+  const reduced=[], standard=[];
+  for (const [year,commit] of sources) {
+    for (const name of series) {
+      const id = "atp_"+year+"_grand_slam_"+name;
+      const row = rows.get(id);
+      requirePin(row?.category==="grand_slam" && row.year===year && row.profile==="reported_present");
+      const later = year===2001 && ["wimbledon","us_open"].includes(name);
+      const group = later ? standard : reduced;
+      group.push({id,profile_commit:commit,profile_path:"docs/data/tennis_research/seasons/"+year+
+        "/profiles/grand_slam_"+name+".md"});
+    }
+  }
+  const measure = count=>({count,percent:Math.round(count*10000/editions.length)/100});
+  return {schema:"slam-tier-study.v1",status:"REVIEW_ONLY",denominator:editions.length,
+    common:{main:128,sections:16,section_size:8,qualification_seeds:32},
+    groups:[
+      {main_seeds:16,profiles:reduced,geometry:measure(reduced.length),
+        synthetic:{tested_commit:"ffd15649a892d8858f37ea1a7e48251dad74e69c",
+          job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51822377674/job/160212085300"}},
+      {main_seeds:32,profiles:standard,geometry:measure(standard.length),synthetic:null}],
+    unchecked_slam_profiles:editions.filter(r=>r.category==="grand_slam").length-reduced.length-standard.length,
+    historical_edition_credit:measure(0)};
+}
+
 function coverageReport(audit, atp, packets, fingerprint, review) {
   requirePin(audit.roster_sha256===PINS.roster &&
     PINS.inputs.every((v,i)=>v===audit.source_text_sha256[i]));
@@ -914,6 +948,7 @@ function coverageReport(audit, atp, packets, fingerprint, review) {
     result.components.push({id,count:n,percent:Math.round(n*10000/editions.length)/100});
   }
   result.components.sort((a,b)=>b.count-a.count);
+  result.slam_tier_study = slamTierStudy(editions);
   result.seeded_phase_pilot = phaseSeedEvidence(editions);
   result.nomination_pilot = nominationEvidence(editions, nominationTrials());
   if (review) attachReview(result,review);
@@ -949,6 +984,28 @@ function runSelfTests(sha256) {
   const reject=(name,fn,pattern)=>check(name,()=>{try{fn();}catch(e){return String(e).includes(pattern);}return false;});
   const copy=JSON.parse.bind(JSON);
   const clone=x=>copy(JSON.stringify(x));
+  function slamRows() {
+    return [2000,2001].flatMap(year=>["wimbledon","us_open","australian_open","roland_garros"].map(name=>
+      ({id:"atp_"+year+"_grand_slam_"+name,year,category:"grand_slam",profile:"reported_present"})));
+  }
+  check("within-season change is keyed by edition, no inference beyond the sample",()=>{
+    const rows=slamRows().reverse(), before=JSON.stringify(rows);
+    const study=slamTierStudy([...rows,{id:"later",year:2002,category:"grand_slam"}]);
+    const [early,late]=study.groups;
+    return early.main_seeds===16 && early.profiles.length===6 && late.main_seeds===32 &&
+      late.profiles.map(r=>r.id).join(",")==="atp_2001_grand_slam_wimbledon,atp_2001_grand_slam_us_open" &&
+      study.unchecked_slam_profiles===1 && study.historical_edition_credit.count===0 &&
+      JSON.stringify(rows)===before;
+  });
+  reject("missing slam cannot silently shrink a group",()=>slamTierStudy(slamRows().slice(1)),"Coverage evidence");
+  reject("duplicate slam identity",()=>slamTierStudy([...slamRows(),slamRows()[0]]),"Coverage evidence");
+  for (const field of ["category","year","profile"]) {
+    reject("wrong slam "+field,()=>{
+      const rows=slamRows();
+      rows[3][field]="unknown";
+      slamTierStudy(rows);
+    },"Coverage evidence");
+  }
   check("chronology covers every year once",()=>historyReview().length===27 &&
     historyReview().every((r,i)=>r.year===2000+i));
   check("source dates are not applicability",()=>historyReview().every(r=>r.boundaries.every(b=>

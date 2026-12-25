@@ -127,3 +127,12 @@ With `--admission`, inspect `admission_review.research_queue` and each row's `ad
 * `union` deduplicates all ten topics. Percentages use 1,743 candidates. Keep unmatched source keys visible for reconciliation. No approval or redistribution follows.
 
 The [one-place conditional trial](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51803630169/job/160152332721) and the [joint Best N trial](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51804440503/job/160154903610) exercise M6/Q8 with one named player, two Q seeds and both Saved lineages. This adds no historical edition credit.
+
+## Grand Slam transition by edition
+
+`slam_tier_study` is an offline structural comparison using the existing [2000 profiles](https://github.com/Jasmetk0/squash-tour-beta/tree/f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3/docs/data/tennis_research/seasons/2000/profiles) and [2001 profiles](https://github.com/Jasmetk0/squash-tour-beta/tree/a3451f35f7435c7a8166ef2416a33bd9d57bf327/docs/data/tennis_research/seasons/2001/profiles).
+Only the eight named editions are in scope. Use the profile links for evidence quality and individual exceptions. A seed withdrawal does not change the nominal tier count.
+
+* Six keys match the reduced Main tiers exercised by [the synthetic large field](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51822377674/job/160212085300). Four are in 2000, two in early 2001. This is 6/1,743 (0.34%).
+* Two later 2001 keys belong to a separate comparison group starting at Wimbledon. No synthetic evidence is attached to that group by this study.
+* All 99 other Slam candidates remain outside this comparison. Membership grants no calendar, admission, scoring, ranking, Draw procedure, exception, approval, rights or historical runtime credit. Preserve any separate review packets. The comparison never populates them.

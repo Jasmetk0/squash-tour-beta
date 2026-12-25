@@ -155,7 +155,7 @@ export function TourActions({ scope, current, locked, submit }: Props) {
         onClick={() => submit(signal => execute(scope, current, review, signal), true)}>
         {policy ? (cs ? 'Potvrdit změnu Best N' : 'Confirm Best N change') : 'Execute'}
       </button></>}
-      {(policy || best !== '') && <button type="button" onClick={clear}>{cs ? 'Zrušit kontrolu' : 'Cancel review'}</button>
+      {(policy || best !== '') && <button type="button" onClick={clear}>{cs ? 'Zrušit kontrolu' : 'Cancel review'}</button>}
     </>}
     {!saved && <>
       <label><input type="checkbox" data-testid="save-consent" checked={confirmed} onChange={e => confirm(e.target.checked)}/>

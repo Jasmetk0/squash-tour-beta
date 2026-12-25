@@ -1,5 +1,9 @@
 """Admin-only impact of a prospective Best N. Reads an exact Saved position."""
+import json
+
 from pydantic import Field
+
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import FrozenInput
@@ -8,11 +12,17 @@ from beta_engine.domain.tournaments.calendar_tour import effective_policy
 from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
 
 
+class TransitionWitness(FrozenInput):
+    command: CalendarTourCommand
+    expected_preview_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class RankingChangeReview(FrozenInput):
     expected_revision: str = Field(min_length=1, max_length=128)
     season_index: int = Field(ge=0)
     week: int = Field(ge=1)
     best_n: int = Field(ge=1)
+    transition: TransitionWitness | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 def _entry_impacts(portfolio, first, stop):
@@ -58,4 +68,65 @@ def review_change(runtime, request):
         "entry_references": _entry_impacts(portfolio, target.ordinal, stop),
         "review_only": True, "player_positions_projected": False,
     }
+    if request.transition is not None:
+        details.update(schema="ordinary-ranking-impact.v2", player_positions_projected=True,
+                       projection=_next_publication(runtime, request, target))
     return {**details, "review_fingerprint": canonical_hash(details)}
+
+
+def _transition(runtime, request, target):
+    witness = request.transition
+    cmd = witness.command
+    if target.ordinal != runtime.state.week.ordinal + 1:
+        raise ValueError("RANKING_PROJECTION_NEXT_PUBLICATION_ONLY")
+    if (cmd.action != ("season-transition" if target.week == 1 else "transition")
+            or cmd.edition_id is not None or cmd.data or cmd.expected_saved_head != runtime.head_id
+            or cmd.expected_tour_fingerprint != runtime.tour_fingerprint
+            or cmd.expected_checkpoint_fingerprint != runtime.cp_fp):
+        raise ValueError("RANKING_PROJECTION_TRANSITION_MISMATCH")
+    preview = runtime.preview(cmd)[0]
+    if preview["preview_fingerprint"] != witness.expected_preview_fingerprint:
+        raise ValueError("RANKING_PROJECTION_STALE_PREVIEW")
+    impact = preview["impact"]
+    if impact["target_week"] != target.model_dump(mode="json"):
+        raise ValueError("RANKING_PROJECTION_TARGET_MISMATCH")
+    return impact
+
+
+def _change_rows(original, proposed):
+    previous = {row.player_id: row for row in original.rows}
+    if set(previous) != {row.player_id for row in proposed.rows}:
+        raise ValueError("RANKING_PROJECTION_ROSTER_CHANGED")
+    changes = []
+    for row in proposed.rows:
+        prior = previous[row.player_id]
+        if (row.rank, row.points, row.counted_results) == (prior.rank, prior.points, prior.counted_results):
+            continue
+        old = {r.edition_id for r in prior.counted_results}
+        new = {r.edition_id for r in row.counted_results}
+        changes.append(dict(player_id=row.player_id, prior_rank=prior.rank, proposed_rank=row.rank,
+                            prior_points=prior.points, proposed_points=row.points,
+                            newly_counted=sorted(new-old), no_longer_counted=sorted(old-new)))
+    return sorted(changes, key=lambda row: row["player_id"])
+
+
+def _next_publication(runtime, request, target):
+    """Reuse the reviewed transition's exact roster. Never execute it or edit a Saved root."""
+    from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
+
+    impact = _transition(runtime, request, target)
+    kwargs = dict(target=target, retired=tuple(impact["retired_player_ids"]),
+                  lifecycle=_parse_lifecycle_json(json.dumps(impact["lifecycle"])))
+    state = runtime.state
+    baseline = runtime.calculate_tour_ranking(state, runtime.cp, **kwargs)
+    if baseline.fingerprint != impact["ranking_fingerprint"] or baseline.model_dump(mode="json") != impact["ranking"]:
+        raise ValueError("RANKING_PROJECTION_BASELINE_MISMATCH")
+    base = effective_policy(state, target)
+    policy = base.ranking.model_copy(update=dict(
+        policy_id="review-only-" + canonical_hash(request.model_dump(mode="json")), best_n=request.best_n,
+    ))
+    amendment = base.model_copy(update=dict(effective_week=target, ranking=policy))
+    changes = tuple(sorted((*state.policies, amendment), key=lambda row: row.effective_week.ordinal))
+    proposed = runtime.calculate_tour_ranking(state.model_copy(update=dict(policies=changes)), runtime.cp, **kwargs)
+    return dict(baseline_fingerprint=baseline.fingerprint, proposed_fingerprint=proposed.fingerprint,
+                roster_size=len(baseline.rows), changes=_change_rows(baseline, proposed))

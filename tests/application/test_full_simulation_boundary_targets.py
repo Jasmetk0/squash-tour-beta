@@ -770,6 +770,30 @@ def test_corrupt_owned_source_cannot_become_success_and_recovery_revalidates_it(
 
     server, factory, gate = make_server(tmp_path)
     monkeypatch.setattr(routes, "_driver", gate.driver)
+    import tests.application.test_full_simulation_server_tasks as polling
+    from beta_engine.application.full_simulation_tasks import FullSimulationTaskWorker
+
+    failed_state_seen = Event()
+    finish = FullSimulationTaskWorker._finish
+    request = polling._request
+
+    def hold_worker(self, *args, **kwargs):
+        result = finish(self, *args, **kwargs)
+        if kwargs.get("error"):
+            assert failed_state_seen.wait(20)
+        return result
+
+    def observe(*args, **kwargs):
+        status, response = request(*args, **kwargs)
+        if status == 200 and isinstance(response, dict) and response.get("tasks"):
+            view = response["tasks"][0]
+            if view["state"] == "failed" and view["lease_expires_at_unix"] is not None:
+                print("Verified failure visible with lease held", flush=True)
+                failed_state_seen.set()
+        return status, response
+
+    monkeypatch.setattr(FullSimulationTaskWorker, "_finish", hold_worker)
+    monkeypatch.setattr(polling, "_request", observe)
     with server:
         flow = initialize(server, tmp_path)
         root = server.base_url + flow["scope"]
@@ -818,6 +842,7 @@ def test_corrupt_owned_source_cannot_become_success_and_recovery_revalidates_it(
             server, flow["scope"], ack["task_id"], {"failed", "target_reached"},
             require_release=True,
         )
+        assert failed_state_seen.is_set() and failed["lease_expires_at_unix"] is None
         assert failed["state"] == "failed" and "ownership" in failed["error"], failed
         assert (
             _request(

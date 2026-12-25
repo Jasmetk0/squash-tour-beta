@@ -105,13 +105,7 @@ class OpeningNoticeSource(FrozenInput):
         if self.prior is None:
             return self.timing.resolve(play)
         dates = resolve_entry_timing(self.timing, play)
-        q_open = dates["qualification_open"].ordinal
-        if self.archived_qualification:
-            if (self.archived_main[-1].week_ordinal >= q_open
-                    or self.archived_qualification[0].week_ordinal < q_open):
-                raise ValueError("OPENING_HISTORICAL_ENTRY_WINDOW")
-        elif q_open != 0:
-            raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+        self._check_qualification_window(dates["qualification_open"].ordinal)
         close = dates["qualification_close"]
         if self.commitment:
             self._check_commitment(close, dates["final_commitment"], play)
@@ -123,16 +117,32 @@ class OpeningNoticeSource(FrozenInput):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
         return dates
 
-    def _check_commitment(self, close, deadline, play):
-        decision = self.commitment
-        last = self.archived_qualification[-1]
+    def _check_qualification_window(self, q_open):
+        if not self.archived_qualification:
+            if q_open != 0:
+                raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+            return
+        last_main = self.archived_main[-1].week_ordinal
+        first_q = self.archived_qualification[0].week_ordinal
+        if not last_main < q_open <= first_q:
+            raise ValueError("OPENING_HISTORICAL_ENTRY_WINDOW")
+
+    def _check_commitment_position(self, close, deadline, play):
         prior_draw = self.schema_version.endswith(".v7")
-        draw = -1 if prior_draw else 0
-        if ((prior_draw and play.ordinal != 0) or close.ordinal != draw - 1
-                or close != deadline or decision.effective != close
-                or self.timing.draw.ordinal != draw
-                or (last.week_ordinal, last.slot) >= (close.ordinal, decision.slot)):
+        if prior_draw and play.ordinal != 0:
             raise ValueError("OPENING_COMMITMENT_POSITION")
+        expected_draw = -1 if prior_draw else 0
+        if (close.ordinal, self.timing.draw.ordinal) != (expected_draw - 1, expected_draw):
+            raise ValueError("OPENING_COMMITMENT_POSITION")
+        if close != deadline or self.commitment.effective != close:
+            raise ValueError("OPENING_COMMITMENT_POSITION")
+        last = self.archived_qualification[-1]
+        if (last.week_ordinal, last.slot) >= (close.ordinal, self.commitment.slot):
+            raise ValueError("OPENING_COMMITMENT_POSITION")
+
+    def _check_commitment(self, close, deadline, play):
+        self._check_commitment_position(close, deadline, play)
+        decision = self.commitment
         if len(decision.decisions) != sum(s.count for s in self.archived_slots):
             raise ValueError("OPENING_COMMITMENT_INCOMPLETE")
         # A vacated direct place needs a separately reviewed promotion.
@@ -222,9 +232,9 @@ def opening_week_from_draw(binding):
         event_id=event.event_id, version=binding.calendar_projection_fingerprint,
         play=binding.schedule.qualification[0].week,
     )
-    if isinstance(bound, PrestartBinding) and (
-        binding.draw_input.ranking_snapshot_fingerprint != bound.publication.fingerprint
-        or binding.draw_input.tournament_ranking_authority_fingerprint != bound.fingerprint
-    ):
-        raise ValueError("Opening Draw differs from its reviewed historical publication")
+    if isinstance(bound, PrestartBinding):
+        inputs = binding.draw_input
+        references = inputs.ranking_snapshot_fingerprint, inputs.tournament_ranking_authority_fingerprint
+        if references != (bound.publication.fingerprint, bound.fingerprint):
+            raise ValueError("Opening Draw differs from its reviewed historical publication")
     return bound.announcement.effective

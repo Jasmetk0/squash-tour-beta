@@ -33,14 +33,13 @@ def _check_entry_slot(row, pilot, position, *, portfolio_fingerprint):
     schema = portfolio.FORECAST_SCHEMA if pilot.forecast_policy else portfolio.SCHEMA
     intent = portfolio.PortfolioCommand(schema_version=schema, stage="decide", ordinal=slot)
     entry = portfolio._entry_from_receipt(row, pilot, portfolio_fingerprint=portfolio_fingerprint)
-    if (
-        row.request.get("explicit_confirmation") is not True
-        or command.get("command_id") != row.command_id
-        or command.get("action") != "resolve-live-entry" or command.get("edition_id") is not None
-        or command.get("data") != intent.model_dump(mode="json")
-        or entry.get("stage") != "decide" or entry.get("week") != week or entry.get("ordinal") != slot
-        or not isinstance(entry.get("rankings"), dict)
-    ):
+    if row.request.get("explicit_confirmation") is not True:
+        raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
+    identity = command.get("command_id"), command.get("action"), command.get("edition_id")
+    if identity != (row.command_id, "resolve-live-entry", None) or command.get("data") != intent.model_dump(mode="json"):
+        raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
+    observed = entry.get("stage"), entry.get("week"), entry.get("ordinal")
+    if observed != ("decide", week, slot) or not isinstance(entry.get("rankings"), dict):
         raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
     return entry["rankings"]
 
@@ -116,6 +115,23 @@ def verify_saved_template_draw(
     referenced Entry publication, which may precede the season of play.
     This proves neither packet approval nor the policy of later publications.
     """
+    binding, spec, item = _saved_draw_source(runtime, request, observed)
+    pilot = runtime.native_qmain
+    candidate = project_scheduled_ordinary_edition(
+        binding=item.binding, components=item.components, source=item.source,
+        runtime_calendar=runtime.clock,
+    )
+    opening = None
+    if item.opening_notice is not None:
+        _verify_opening_source(runtime, pilot, spec, binding)
+        opening = item.opening_notice.timing
+    _, expected = item.resolve_live_dates(candidate.timing_projection)
+    evidence = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection, expected, opening)
+    _check_publication_policy(runtime, spec, request.entry_ranking, expected, evidence.publication, ranking_policy_sha256)
+    return evidence
+
+
+def _saved_draw_source(runtime, request, observed):
     saved = load_saved_run_package_state(
         runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
     )
@@ -129,28 +145,20 @@ def verify_saved_template_draw(
         raise ValueError("SAVED_TEMPLATE_DRAW_SOURCE_MISMATCH")
     if binding.schedule != item.source.schedule:
         raise ValueError("SAVED_TEMPLATE_DRAW_SCHEDULE_MISMATCH")
-    candidate = project_scheduled_ordinary_edition(
-        binding=item.binding, components=item.components, source=item.source,
-        runtime_calendar=runtime.clock,
-    )
-    opening = None
-    if item.opening_notice is not None:
-        _verify_opening_source(runtime, pilot, spec, binding)
-        opening = item.opening_notice.timing
-    _, expected = item.resolve_live_dates(candidate.timing_projection)
-    evidence = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection, expected, opening)
-    publication = evidence.publication
+    return binding, spec, item
+
+
+def _check_publication_policy(runtime, spec, entry_ranking, expected, publication, ranking_policy_sha256):
     policy = publication.ranking_snapshot.policy
-    if request.entry_ranking is not None:
-        request.entry_ranking.require_publication(expected, policy)
+    if entry_ranking is not None:
+        entry_ranking.require_publication(expected, policy)
     if isinstance(publication, PrestartBinding):
-        if request.entry_ranking is None or publication != spec.bound_notice(runtime):
+        if entry_ranking is None or publication != spec.bound_notice(runtime):
             raise ValueError("SAVED_TEMPLATE_HISTORICAL_PUBLICATION_MISMATCH")
     elif policy != effective_policy(runtime.state, publication.ranking_week).ranking:
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
     if canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256:
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
-    return evidence
 
 
 def _verify_opening_source(runtime, pilot, spec, binding):

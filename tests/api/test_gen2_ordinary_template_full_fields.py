@@ -146,15 +146,7 @@ def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc,
         middle = tour.save()
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == middle["saved_head_revision_id"]
-        main = []
-        for week, rounds in groupby(schedule.main, key=lambda p: p.week.week):
-            if main:
-                tour.step("transition", f"open-w{week}")
-                tour.save()
-            main.extend(_play(tour, rounds))
-        counts = [shape[-2] >> n for n in range(1, len(main)+1)]
-        counts[0] -= shape[-2] - shape[0]
-        assert [len(r) for r in main] == counts
+        main = _play_weekly_main(tour, schedule, shape)
         tour.step("confirm-result", "confirm-open", edition_id=EVENT)
         tour.save()
         tour.step("transition", "publish-open")
@@ -163,6 +155,24 @@ def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc,
     matches = sum(map(len, q + main))
     print(f"W52 capacity publication verified matches={matches} rallies={rallies}", flush=True)
     _inspect(career, career.source, request, published, binding)
+    _check_capacity_replay(career, shape, published)
+    print(f"W52 M{shape[0]} Q{shape[3]*shape[4]} matches={matches} rallies={rallies} replay=1")
+
+
+def _play_weekly_main(tour, schedule, shape):
+    main = []
+    for week, rounds in groupby(schedule.main, key=lambda p: p.week.week):
+        if main:
+            tour.step("transition", f"open-w{week}")
+            tour.save()
+        main.extend(_play(tour, rounds))
+    counts = [shape[-2] >> n for n in range(1, len(main)+1)]
+    counts[0] -= shape[-2] - shape[0]
+    assert [len(r) for r in main] == counts
+    return main
+
+
+def _check_capacity_replay(career, shape, published):
     started = perf_counter()
     print("W52 capacity root replay started", flush=True)
     if shape[3] * shape[4] == 192 and os.environ.get("SQUASH_ATP_MEASURE_Q192_REPLAY") == "1":
@@ -179,4 +189,3 @@ def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc,
         audit = career.audit()
     assert audit["head"] == published["saved_head_revision_id"]
     print(f"W52 capacity root replay elapsed={perf_counter()-started:.3f}s", flush=True)
-    print(f"W52 M{shape[0]} Q{shape[3]*shape[4]} matches={matches} rallies={rallies} replay=1")

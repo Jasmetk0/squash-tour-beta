@@ -117,26 +117,9 @@ def test_original_and_live_q_play_in_one_ranked_field(tmp_path):
         assert len(main) == 24 and len(early_q) == 16 and main.isdisjoint(early_q)
         assert main.intersection(ranked) == set(ranked[4:])
         schedule, first, final = finish_due(tour, 1)
-        cut = schedule["main_cutoff"][EVENT]
-        selected.extend(cut["selected_main"])
-        assert cut["position"] == [-2, 2] and len(selected) == 21
-        assert selected[:4] == ranked[4:] and set(selected) <= main
-        assert first["rankings"] == final["rankings"] == {EVENT: cut["ranking"]}
-        committed = final["final_commitment_fields"][EVENT]
-        assert committed["selected_main"] == selected and committed["position"] == [0, 2]
-        assert committed["selected_qualification"][:4] == ranked[:4]
-        assert committed["qualification_wc_allocation_pending"] == 2
-        slots = {}
-        for receipt in (first, final):
-            apps = receipt["portfolio_result"]["applications"]
-            earlier = {a["player_id"]: (a["application_id"], a["origin_position"])
-                       for a in apps if a["origin"] == "qualification" and a["origin_position"][0] < 0}
-            assert earlier.keys() == early_q
-            assert sum(pos == [-1, 1] for _, pos in earlier.values()) == 12
-            assert sum(pos == [-1, 2] for _, pos in earlier.values()) == 4
-            if slots:
-                assert slots == earlier
-            slots.update(earlier)
+        selected.extend(_check_cutoffs(schedule, first, final, ranked, main))
+        _check_archived_slots(first, final, early_q)
+        apps = final["portfolio_result"]["applications"]
         live_q.update(a["player_id"] for a in apps if a["origin"] == "qualification"
                       and a["origin_position"][0] == 0 and a["status"] == "confirmed")
         assert set(ranked[:4]) <= live_q
@@ -151,6 +134,33 @@ def test_original_and_live_q_play_in_one_ranked_field(tmp_path):
     assert q <= main | early_q | live_q
     print(f"W52 M28 Q16 original_main={len(q & main)} archived_q={len(q & early_q)} "
           f"live_q={len(q & live_q)} stable_archived_q_ids=16", flush=True)
+
+
+def _check_archived_slots(first, final, early_q):
+    slots = {}
+    for receipt in (first, final):
+        apps = receipt["portfolio_result"]["applications"]
+        earlier = {a["player_id"]: (a["application_id"], a["origin_position"])
+                   for a in apps if a["origin"] == "qualification" and a["origin_position"][0] < 0}
+        assert earlier.keys() == early_q
+        assert sum(pos == [-1, 1] for _, pos in earlier.values()) == 12
+        assert sum(pos == [-1, 2] for _, pos in earlier.values()) == 4
+        if slots:
+            assert slots == earlier
+        slots.update(earlier)
+
+
+def _check_cutoffs(schedule, first, final, ranked, main):
+    cut = schedule["main_cutoff"][EVENT]
+    selected = list(cut["selected_main"])
+    assert cut["position"] == [-2, 2] and len(selected) == 21
+    assert selected[:4] == ranked[4:] and set(selected) <= main
+    assert first["rankings"] == final["rankings"] == {EVENT: cut["ranking"]}
+    committed = final["final_commitment_fields"][EVENT]
+    assert committed["selected_main"] == selected and committed["position"] == [0, 2]
+    assert committed["selected_qualification"][:4] == ranked[:4]
+    assert committed["qualification_wc_allocation_pending"] == 2
+    return selected
 
 
 def test_one_player_can_apply_to_main_and_q_at_the_same_archived_position():

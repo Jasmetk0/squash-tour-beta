@@ -125,6 +125,14 @@ def test_w52_prior_season_draw_and_opening_world_event(tmp_path):
         tour.step("transition", "second-open-q")
         tour.save()
         final = _play_open(tour, second, later)
+    _check_both_publications(final)
+    rallies = sum(m["rally_count"] for eid in (FIRST, SECOND) for m in final["edition_evidence"][eid]["matches"])
+    print(f"W52 M28/Q16 x2 seeds=8 matches=78 rallies={rallies} publication=S2W10", flush=True)
+    _recover(career, request, drawn, final, (early, later))
+    print("W52 notice boundary cold=3 replay=2 restore=2 fork=1", flush=True)
+
+
+def _check_both_publications(final):
     points = Counter()
     for eid in (FIRST, SECOND):
         for row in final["edition_evidence"][eid]["results"]:
@@ -135,10 +143,6 @@ def test_w52_prior_season_draw_and_opening_world_event(tmp_path):
     assert {r["player_id"]: r["points"] for r in official["rows"] if r["points"]} == {
         pid: value for pid, value in points.items() if pid in active
     }
-    rallies = sum(m["rally_count"] for eid in (FIRST, SECOND) for m in final["edition_evidence"][eid]["matches"])
-    print(f"W52 M28/Q16 x2 seeds=8 matches=78 rallies={rallies} publication=S2W10", flush=True)
-    _recover(career, request, drawn, final, (early, later))
-    print("W52 notice boundary cold=3 replay=2 restore=2 fork=1", flush=True)
 
 
 @pytest.mark.pr_critical

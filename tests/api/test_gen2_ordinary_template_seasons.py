@@ -92,6 +92,20 @@ def _play_and_publish(tour, item):
 def _check_results(view, previous, second_id, retired_points):
     evidence = view["edition_evidence"]
     assert evidence[EVENT] == previous
+    points = _points_for_both_editions(evidence, second_id)
+    latest = view["state"]["rankings"][-1]["rows"]
+    # A retirement removes the player from the current official ranking,
+    # never from the signed evidence above. Derive eligibility from the
+    # actual lifecycle, independently of the ranking under test.
+    status = {r["player_id"]: r["status"] for r in view["players"]}
+    retired = {pid for pid in points if status[pid] == "retired"}
+    assert tuple(sorted(points[pid] for pid in retired)) == retired_points
+    assert retired.isdisjoint(r["player_id"] for r in latest)
+    eligible = {pid: score for pid, score in points.items() if pid not in retired}
+    assert {r["player_id"]: r["points"] for r in latest if r["points"]} == eligible
+
+
+def _points_for_both_editions(evidence, second_id):
     matches, points = set(), Counter()
     for eid, count, champion in ((EVENT, 11, 100), (second_id, 9, 111)):
         rows = evidence[eid]
@@ -103,16 +117,7 @@ def _check_results(view, previous, second_id, retired_points):
         for row in rows["results"]:
             points[row["player_id"]] += row["main_points"] + row["qualification_points"]
     assert len(matches) == 20
-    latest = view["state"]["rankings"][-1]["rows"]
-    # A retirement removes the player from the current official ranking,
-    # never from the signed evidence above. Derive eligibility from the
-    # actual lifecycle, independently of the ranking under test.
-    status = {r["player_id"]: r["status"] for r in view["players"]}
-    retired = {pid for pid in points if status[pid] == "retired"}
-    assert tuple(sorted(points[pid] for pid in retired)) == retired_points
-    assert retired.isdisjoint(r["player_id"] for r in latest)
-    eligible = {pid: score for pid, score in points.items() if pid not in retired}
-    assert {r["player_id"]: r["points"] for r in latest if r["points"]} == eligible
+    return points
 
 
 def _publication(view):

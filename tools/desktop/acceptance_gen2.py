@@ -299,6 +299,13 @@ def main():
                 report["reopen_seconds"] = round(time.monotonic() - started, 1)
                 report["peak_memory_mib"]["reopen"] = peak_memory(process)
                 assert (career.position(), career.revision()) == (position, saved)
+                page.screenshot(path=str(evidence / "gen2-fax-career.png"))
+                # The restored week may lie before the first published entries.
+                page.goto(CATALOGUE)
+                page.get_by_role("link", name=re.compile("Zveřejněné přihlášky")).click()
+                page.get_by_text("FAX World Tour").first.wait_for()
+                assert not page.get_by_role("alert").count()
+                career = reopen(page)
 
                 # Both Branches survive another restart and the restored one goes on.
                 started = time.monotonic()
@@ -323,11 +330,6 @@ def main():
                     report["reopen_default_seconds"] = round(time.monotonic() - started, 1)
                     report["peak_memory_mib"]["reopen_default"] = peak_memory(process)
                     assert (career.position(), career.revision()) == (position, saved)
-                page.screenshot(path=str(evidence / "gen2-fax-career.png"))
-                page.goto(CATALOGUE)
-                page.get_by_role("link", name=re.compile("Zveřejněné přihlášky")).click()
-                page.get_by_text("FAX World Tour").first.wait_for()
-                assert not page.get_by_role("alert").count()
             browser.close()
         close(process)
         for label, peak in report["process_tree"].items():

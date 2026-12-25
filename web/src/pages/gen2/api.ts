@@ -23,6 +23,7 @@ export type Edition = { edition_id: string; name: string; week: TourWeek }
 type WindowData = Pick<TourView, 'saved' | 'next_slot' | 'transition_blockers' | 'season_transition_blockers'> & {
   history_mode: 'parallel' | 'serial'
   cooperative_history?: boolean
+  current_best_n?: number
   players: Array<TourView['players'][number] & { age: number }>
   leaders: Array<{ player_id: string; points: number; rank: number }>
   week: TourWeek
@@ -37,7 +38,7 @@ type WindowData = Pick<TourView, 'saved' | 'next_slot' | 'transition_blockers' |
 }
 export type Active = Envelope<WindowData>
 export type Action = 'resolve-live-entry' | 'adopt-saved-draw' | 'next-slot' |
-  'next-match' | 'confirm-result' | 'transition' | 'season-transition'
+  'next-match' | 'confirm-result' | 'transition' | 'season-transition' | 'policy'
 export type Command = Omit<TourCommand, 'action'> & { action: Action }
 type Participant = {
   player_id: string; race_rank: number; race_points: number
@@ -139,7 +140,7 @@ export async function adoption(scope: Scope, current: Active, eventId: string, s
   if (candidates.length !== 1) throw Error('Missing or ambiguous Saved Draw')
   return candidates[0]
 }
-function post(scope: Scope, current: Active, action: string, payload: unknown, signal: AbortSignal) {
+export function post(scope: Scope, current: Active, action: string, payload: unknown, signal: AbortSignal) {
   return request(branchPath(scope) + '/calendar-tour/' + action, signal, payload, current.snapshot)
 }
 export async function preview(scope: Scope, current: Active, command: Command, signal: AbortSignal) {

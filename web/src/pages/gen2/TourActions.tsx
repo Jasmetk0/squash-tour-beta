@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BestNReview, reviewBestN, type ReviewedPolicy } from './BestNReview'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { newCommandId } from '../../admin/branchSimulation'
 import { adoption, execute, preview, save, selection, type Action, type Active, type Preview, type Scope } from './api'
@@ -49,6 +50,10 @@ export function TourActions({ scope, current, locked, submit }: Props) {
   const [seed, setSeed] = useState('231')
   const [match, setMatch] = useState('')
   const [review, setReview] = useState<Preview>()
+  const [policy, setPolicy] = useState<ReviewedPolicy>()
+  const [best, setBest] = useState('')
+  const changeAvailable = current.data.current_best_n !== undefined && review?.impact.target_week &&
+    (review.command.action === 'transition' || review.command.action === 'season-transition')
   const [approved, approve] = useState(false)
   const [confirmed, confirm] = useState(false)
   const ready = !!reason.trim() && /^-?\d+$/.test(seed) && Number.isSafeInteger(Number(seed))
@@ -56,6 +61,8 @@ export function TourActions({ scope, current, locked, submit }: Props) {
     .map(b => b.slice('saved_draw_required:'.length))))
 
   function clear() {
+    setBest('')
+    setPolicy(undefined)
     setReview(undefined)
     approve(false)
     confirm(false)
@@ -75,6 +82,16 @@ export function TourActions({ scope, current, locked, submit }: Props) {
         expected_tour_fingerprint: current.tour_fingerprint
       }, signal)
       if (!signal.aborted) setReview(proposed)
+    })
+  }
+  function propose(transition: Preview) {
+    approve(false)
+    submit(async signal => {
+      const result = await reviewBestN(scope, current, transition, Number(best), signal)
+      if (signal.aborted) return
+      setBest('')
+      setPolicy(result)
+      setReview(result.preview)
     })
   }
   function button(action: Action, label: string, id?: string) {
@@ -120,11 +137,25 @@ export function TourActions({ scope, current, locked, submit }: Props) {
     {!!season.length && <p>{cs ? 'Přechod sezony blokuje' : 'Season transition blocked by'} · {season.join(', ')}</p>}
     {review && <>
       <Impact review={review} current={current}/>
+      {changeAvailable && <fieldset>
+        <legend>{cs ? 'Změnit pravidlo pro příští žebříček' : 'Change the next ranking rule'}</legend>
+        <label>Best N · {current.data.current_best_n} → <input data-testid="best-n" inputMode="numeric"
+          value={best} onChange={e => {approve(false); setBest(e.target.value)}}/></label>
+        <button type="button" data-testid="review-best-n" onClick={() => propose(review)}
+          disabled={!/^[1-9]\d*$/.test(best) || !Number.isSafeInteger(Number(best)) || Number(best) === current.data.current_best_n}>
+          {cs ? 'Zkontrolovat dopad změny' : 'Review impact'}
+        </button>
+      </fieldset>}
+      {policy && <BestNReview current={current} report={policy.report} cs={cs}/>}
+      {best === '' && <>
       <label><input type="checkbox" data-testid="consent" checked={approved} onChange={e => approve(e.target.checked)}/>
         {cs ? 'Potvrzuji zobrazenou operaci v tomto Runu a větvi.' : 'Confirm this operation on the displayed Run and Branch.'}
       </label>
       <button data-testid="execute" disabled={!approved}
-        onClick={() => submit(signal => execute(scope, current, review, signal), true)}>Execute</button>
+        onClick={() => submit(signal => execute(scope, current, review, signal), true)}>
+        {policy ? (cs ? 'Potvrdit změnu Best N' : 'Confirm Best N change') : 'Execute'}
+      </button></>}
+      {(policy || best !== '') && <button type="button" onClick={clear}>{cs ? 'Zrušit kontrolu' : 'Cancel review'}</button>
     </>}
     {!saved && <>
       <label><input type="checkbox" data-testid="save-consent" checked={confirmed} onChange={e => confirm(e.target.checked)}/>

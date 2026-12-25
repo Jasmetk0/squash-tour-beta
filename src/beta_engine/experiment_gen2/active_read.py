@@ -56,6 +56,20 @@ def _reply(rt, version, token, scope, data):
     return response
 
 
+def _next_best_n(rt, view):
+    """Offer the change only at a clean versioned publication boundary."""
+    origin = rt.summary.get("facts", {}).get("native_creation", {})
+    if not view["saved"] or not origin.get("ranking_review", {}).get("official_changes"):
+        return None
+    target = rt.state.week.ordinal + 1
+    if view.get("pending_auto_entry") or any(p.effective_week.ordinal == target
+                                             for p in (*rt.state.policies, *rt.state.ranking_amendments)):
+        return None
+    from beta_engine.domain.tournaments.calendar_tour import effective_policy
+
+    return effective_policy(rt.state, rt.state.week).ranking.best_n
+
+
 def _active(view):
     state = view["state"]
     keys = ("saved", "run_calendar", "next_slot", "transition_blockers",
@@ -367,7 +381,10 @@ def mount(app, prefix, inspect, conflict):
         rt, session = app.state.gen2, app.state.active_read
         try:
             token = _snapshot(rt, session.version)
-            data = _active(inspect(rt))
+            view = inspect(rt)
+            data = _active(view)
+            if (best_n := _next_best_n(rt, view)) is not None:
+                data["current_best_n"] = best_n
             _entry_action(data)
             data["history_mode"] = _history_mode(rt)
             data["cooperative_history"] = True

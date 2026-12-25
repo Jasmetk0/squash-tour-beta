@@ -130,7 +130,7 @@ class NativeQMainSpec(FrozenInput):
             qualification_draw_size=shape.qualification_entrants,
             qualifier_spots=shape.qualifier_spots,
             byes=shape.main_byes,
-            seeds_count=shape.standard_main_seeds,
+            seeds_count=_main_seeds(self),
             ranking_status="ranked",
             ranking_configuration_legacy=False,
             ranking_points_table=dict(self.point_table),
@@ -868,6 +868,14 @@ def build_field(spec, ranking, applications):
     )
 
 
+def _main_seeds(spec):
+    shape = spec.shape
+    rule = getattr(spec, "qualification_seed_rule", None)
+    if rule is None:
+        return shape.standard_main_seeds
+    return rule.main_count(shape.standard_main_seeds, entrants=shape.main_entrants, wild_cards=spec.wild_card_slots)
+
+
 def build_draw_inputs(spec, command_id, ranking, field, wild_card_authority=None, qualification_wild_card_authority=None):
     shape = spec.shape
     rule = getattr(spec, "qualification_seed_rule", None)
@@ -876,7 +884,7 @@ def build_draw_inputs(spec, command_id, ranking, field, wild_card_authority=None
         authority=ranking, field=field, field_sequence=1, command_id=command_id,
         draw_seed=spec.seed, schema_version=TEMPLATE_DRAW if rule is not None else schema,
         qualification_seed_rule=rule,
-        main_seed_count=shape.standard_main_seeds, qualification_seed_count=None, wild_card_authority=wild_card_authority,
+        main_seed_count=_main_seeds(spec), qualification_seed_count=None, wild_card_authority=wild_card_authority,
         qualification_wild_card_authority=qualification_wild_card_authority,
     )
 

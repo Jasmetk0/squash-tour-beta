@@ -451,6 +451,12 @@ class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition
             raise ValueError("Main-only WC requires identity review")
         if self.forecast_policy is not None:
             raise ValueError("Template seeding requires a reviewed non-forecast field")
+        if self.qualification_seed_rule.main_binding is not None:
+            if self.geometry.main_seed_count is not None:
+                raise ValueError("MAIN_SEED_DUPLICATE_SOURCE")
+            self.qualification_seed_rule.main_count(
+                self.shape.standard_main_seeds, entrants=self.shape.main_entrants, wild_cards=self.wild_card_slots,
+            )
         self.qualification_seed_rule.check_geometry(
             event_id=self.edition_id, sections=self.shape.qualifier_spots,
             players=self.shape.qualification_entrants, wild_cards=len(q.nominees) if q else 0,

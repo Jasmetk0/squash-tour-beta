@@ -42,6 +42,9 @@ class OrdinaryKnockoutTemplate(FrozenInput):
     qualification_sections: tuple[int, ...] = Field(max_length=128)
     qualification_wild_cards: int = Field(ge=0, le=128 * 128)
     main_seeds: int = Field(ge=0, le=128)
+    main_seed_policy: Literal["template-count.v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     qualification_seed_policy: Literal["master-classic.v1", "template-count.v1", "template-count.v2"]
     qualification_seeds: int = Field(ge=0, le=128 * 128)
 
@@ -51,8 +54,22 @@ class OrdinaryKnockoutTemplate(FrozenInput):
         if any(not 2 <= x <= 128 for x in sections):
             raise ValueError("Q_SECTION_CAPACITY")
         self._validate_main_geometry(len(sections))
+        if self.main_seed_policy is not None:
+            self._validate_main_seeding()
         self._validate_qualification_counts(sum(sections))
         return self
+
+    def _validate_main_seeding(self) -> None:
+        # A complete bracket can protect a smaller number of full seed tiers.
+        count = self.main_seeds
+        if self.qualification_seed_policy != "template-count.v2" or not self.qualification_sections:
+            raise ValueError("MAIN_SEED_EXPLICIT_DRAW_REQUIRED")
+        if self.main_byes or self.other_main_reserved or self.revision < 2:
+            raise ValueError("MAIN_SEED_FULL_REVISION_REQUIRED")
+        if count < 2 or count & (count - 1) or count >= self.main_entrants // 4:
+            raise ValueError("MAIN_SEED_REDUCED_TIERS_REQUIRED")
+        if count > self.direct_main_entrants + self.main_wild_cards:
+            raise ValueError("MAIN_SEED_POOL_TOO_SMALL")
 
     def _validate_main_geometry(self, section_count: int) -> None:
         assigned = self.direct_main_entrants + self.main_wild_cards + self.other_main_reserved

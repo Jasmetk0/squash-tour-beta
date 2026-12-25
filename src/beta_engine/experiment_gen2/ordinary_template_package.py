@@ -21,7 +21,7 @@ from beta_engine.domain.tournaments.award_template_period import (
     AwardTemplatePeriod, resolve_award_period, validate_award_periods,
 )
 from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMainGeometry
-from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
+from beta_engine.domain.tournaments.draw_input_authority import MainSeedBinding, QualificationSeedRule
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.entry_timing_template import resolve_announced_live_entry
 from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
@@ -207,6 +207,8 @@ def _reviewed_nomination_blockers(fmt, review, opening):
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
     if fmt.qualification_seed_policy == "template-count.v2":
         covered.add("format:Q_SEED_POLICY_RUNTIME_REQUIRED")
+    if fmt.main_seed_policy is not None:
+        covered.add("format:MAIN_SEED_POLICY_RUNTIME_REQUIRED")
     if opening:
         covered.add("timing:PRESTART_BINDING_REQUIRED")
     return covered
@@ -254,7 +256,7 @@ def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfigure
         main_entrants=fmt.main_entrants,
         qualification_entrants=sum(fmt.qualification_sections),
         qualifier_spots=len(fmt.qualification_sections),
-        main_seed_count=fmt.main_seeds,
+        main_seed_count=None if fmt.main_seed_policy else fmt.main_seeds,
     )
 
 
@@ -276,6 +278,9 @@ def _seeded_spec(review, fmt, opening, fields):
             policy=fmt.qualification_seed_policy, edition_id=fields["edition_id"],
             template_id=fmt.template_id, revision=fmt.revision, format_fingerprint=fmt.fingerprint,
             seed_count=fmt.qualification_seeds, wild_cards=fmt.qualification_wild_cards,
+            main_binding=MainSeedBinding(
+                policy=fmt.main_seed_policy, edition_id=fields["edition_id"], format_json=fmt.model_dump_json(),
+            ) if fmt.main_seed_policy else None,
         ),
     )
 

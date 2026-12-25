@@ -112,6 +112,28 @@ def canonical_qualification_seed_count(
 TEMPLATE_DRAW = "tournament_draw_input_authority.v14"
 
 
+class MainSeedBinding(FrozenInput):
+    """Edition-scoped witness for an opt-in reduction of the Main seed tiers."""
+
+    policy: Literal["template-count.v1"]
+    edition_id: str = Field(min_length=1, max_length=160)
+    format_json: str = Field(min_length=1, max_length=16384)
+
+    def checked_count(self, rule, *, entrants, wild_cards):
+        from beta_engine.domain.tournaments.ordinary_knockout_template import OrdinaryKnockoutTemplate
+
+        fmt = OrdinaryKnockoutTemplate.model_validate_json(self.format_json)
+        if (self.policy != "template-count.v1" or fmt.main_seed_policy != self.policy
+                or self.edition_id != rule.edition_id or fmt.fingerprint != rule.format_fingerprint
+                or (fmt.template_id, fmt.revision) != (rule.template_id, rule.revision)):
+            raise ValueError("MAIN_SEED_SELECTION_MISMATCH")
+        if (fmt.main_entrants != entrants or fmt.main_wild_cards != wild_cards
+                or fmt.qualification_seed_policy != rule.policy
+                or fmt.qualification_seeds != rule.seed_count or fmt.qualification_wild_cards != rule.wild_cards):
+            raise ValueError("MAIN_SEED_GEOMETRY_MISMATCH")
+        return fmt.main_seeds
+
+
 class QualificationSeedRule(FrozenInput):
     """Exact format selection for full, equal, binary qualification sections."""
 
@@ -123,12 +145,25 @@ class QualificationSeedRule(FrozenInput):
     seed_count: int = Field(ge=1, strict=True)
     wild_cards: int = Field(ge=0, strict=True)
 
+    main_binding: MainSeedBinding | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    def main_count(self, default, *, entrants, wild_cards):
+        if self.main_binding is None:
+            return default
+        return self.main_binding.checked_count(self, entrants=entrants, wild_cards=wild_cards)
+
     def check_geometry(self, *, event_id, sections, players, wild_cards):
         if self.edition_id != event_id or self.wild_cards != wild_cards:
             raise ValueError("Q_SEED_SOURCE_MISMATCH")
         if not 2 <= sections <= 128 or players % sections or self.seed_count % sections:
             raise ValueError("Q_SEED_COMPLETE_LAYERS_REQUIRED")
         size = players // sections
+        if self.main_binding is not None:
+            from beta_engine.domain.tournaments.ordinary_knockout_template import OrdinaryKnockoutTemplate
+
+            fmt = OrdinaryKnockoutTemplate.model_validate_json(self.main_binding.format_json)
+            if fmt.qualification_sections != (size,) * sections:
+                raise ValueError("MAIN_SEED_SECTIONS_MISMATCH")
         if not 2 <= size <= 128 or size & (size - 1) or self.seed_count > players // 2:
             raise ValueError("Q_SEED_BINARY_PROTECTED_LAYERS_REQUIRED")
 
@@ -263,6 +298,13 @@ class TournamentDrawInputAuthority(FrozenInput):
         default=(),
         exclude_if=lambda value: not value,
     )
+
+    def expected_main_seeds(self, default: int) -> int:
+        rule = self.qualification_seed_rule
+        if rule is None:
+            return default
+        return rule.main_count(default, entrants=self.capacity.main_draw_size,
+                               wild_cards=len(self.wild_card_player_ids))
 
     def check_qualification_seed_rule(self) -> None:
         rule = self.qualification_seed_rule
@@ -638,7 +680,7 @@ class TournamentDrawInputAuthority(FrozenInput):
                     + self.late_bye_count
                 ),
             )
-            if self.main_seed_count != expected_main_seeds:
+            if self.main_seed_count != self.expected_main_seeds(expected_main_seeds):
                 raise ValueError(
                     "Canonical v2 Main seed count differs from Master §15.2"
                 )
@@ -1928,6 +1970,9 @@ class TournamentDrawInputAuthorityBuilder:
             )
             if qualification_seed_rule is not None:
                 canonical_qualification = qualification_seed_rule.seed_count
+                canonical_main = qualification_seed_rule.main_count(
+                    canonical_main, entrants=field.capacity.main_draw_size, wild_cards=len(wc_players),
+                )
             if main_seed_count is not None and main_seed_count != canonical_main:
                 raise ValueError(
                     "Requested Main seed count differs from Master §15.2"

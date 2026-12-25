@@ -352,7 +352,7 @@ class TournamentDrawAuthorityBuilder:
                     + len(draw_input.wild_card_player_ids)
                 ),
             )
-            if draw_input.main_seed_count != expected_main_seed_count:
+            if draw_input.main_seed_count != draw_input.expected_main_seeds(expected_main_seed_count):
                 raise ValueError(
                     "Main seed count differs from the Master bracket seed formula"
                 )

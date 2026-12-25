@@ -1,9 +1,7 @@
-"""Stop before Main. Verify only the opening Slam Q in a disposable campaign."""
+"""Stop at the first Slam publication. Verify all three copies and Replay from root."""
 import json
 
 import pytest
-
-
 
 
 @pytest.mark.smoke
@@ -37,6 +35,41 @@ def test_reopen_after_first_full_qualification(tmp_path):
     subprocess.run([sys.executable, "-m", "tests.api.test_atp_first_q_checkpoint", str(c), str(check)],
                    check=True, timeout=120)
     print("S1W10 copied, first Draw unchanged", "seconds=", report["seconds"], "bytes=", report["database_bytes"])
+
+    from time import perf_counter
+    from tests.api.test_gen2_ordinary_template_best_n import _replay_from_root
+    from tests.api.test_gen2_ordinary_template_large_campaign import _expected_points, _check_ranked_points
+
+    q_before = (c / "checkpoint.json").read_bytes()
+    target = tmp_path / "main"
+    main = advance(target, previous=c)
+    assert (c / "checkpoint.json").read_bytes() == q_before
+    assert main["week"] == 11 and main["matches"] == 239 and not main["root_replay"]
+    copy = tmp_path / "published"
+    copy.mkdir()
+    latest, full, next_index = _copy_checkpoint(target, copy, plan)
+    assert plan["matches"][next_index] == 248 and full["first_draw"] == proof
+    assert full["matches"][:112] == record["matches"]
+    with latest.serve(startup_timeout=120) as tour:
+        published = tour.view()
+    assert published["tour_fingerprint"] == full["tour_fingerprint"]
+    assert published["saved_head_revision_id"] == main["head"]
+    ranking = published["state"]["rankings"][-1]
+    assert ranking["week"] == {"season_index": 0, "week": 11}
+    first, = [e for e in _campaign().editions if e.source.edition_id == eid]
+    evidence = published["edition_evidence"]
+    expected = _expected_points([first], evidence, 10, set(full["matches"]))
+    assert len(expected) == 240
+    _check_ranked_points(ranking, expected)
+    retired = {row["player_id"] for row in published["players"] if row["status"] == "retired"}
+    positive = {row["player_id"] for row in ranking["rows"] if row["points"] > 0}
+    assert positive == expected.keys() - retired
+    rallies = sum(m["rally_count"] for m in evidence[eid]["matches"])
+    print("S1W11 Q112 Main127 participants=240 ranking=verified rallies=", rallies,
+          "Main seconds=", main["seconds"], "bytes=", main["database_bytes"], flush=True)
+    started = perf_counter()
+    _replay_from_root(latest, published, timeout=360)
+    print("S1W11 Replay from root verified seconds=", perf_counter() - started, flush=True)
 
 
 if __name__ == "__main__":

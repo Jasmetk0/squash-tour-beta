@@ -75,7 +75,8 @@ def test_wild_card_fallback_requires_the_reviewed_reserve_queue_to_be_exhausted(
         _entry(tour)
         due = tour.view()["pending_auto_entry"]
         receipt = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
-        assert receipt["initial_wild_card_authority"]["active_wild_card_player_ids"] == ["P-2030-GER-0012"]
+        slot, = receipt["initial_wild_card_authority"]["slots"]
+        assert slot["active_player_id"] == "P-2030-GER-0012"
         tour.save()
         tour.step("transition", "open-q")
         tour.save()

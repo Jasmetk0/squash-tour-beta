@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import atexit
 from datetime import datetime, timezone
 import zipfile
 import tempfile
@@ -306,11 +307,14 @@ def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bo
         print(settings, flush=True)
         from beta_engine.api.gen2_managed_admin import create_managed_admin_app
         from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
+        from beta_engine.experiment_gen2.native_module import native_status
 
         try:
             app = create_managed_admin_app(data / GEN2_CAREERS, port=8000, dist=root / "web/dist")
         except (ValueError, ManagedRegistryError) as exc:
             raise LaunchError("Gen II careers cannot be opened: " + str(exc)) from exc
+        # Without the module everything works, only slower. The user should know why.
+        print("Gen II: " + native_status(), flush=True)
         server = uvicorn.Server(uvicorn.Config(
             app, host="127.0.0.1", port=8000, loop="asyncio", http="h11",
             ws="none", log_config=None, access_log=False, proxy_headers=False,
@@ -727,6 +731,35 @@ def main(argv=None) -> int:
         return 1
 
 
-if __name__ == "__main__":
+def leave_at_once(codes: list[int]) -> None:
+    """End the process as soon as everything is closed.
+
+    Python would first free a whole career from memory, object by object. After
+    a season that takes longer on Windows than the rest of the shutdown, while
+    the window looks stuck. The system takes the memory back at once.
+    """
+    if not codes:
+        return  # main() did not finish, so nothing is known to be closed
+    for child in multiprocessing.active_children():
+        if child.daemon:
+            child.terminate()
+        child.join()
+    logging.shutdown()
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None:
+            stream.flush()
+    os._exit(codes[-1])
+
+
+def run() -> None:
     multiprocessing.freeze_support()
-    sys.exit(main())
+    codes: list[int] = []
+    # The first handler runs last: after Python has waited for all ordinary
+    # threads and after the engine has ended its helper processes.
+    atexit.register(leave_at_once, codes)
+    codes.append(main())
+    sys.exit(codes[-1])
+
+
+if __name__ == "__main__":
+    run()

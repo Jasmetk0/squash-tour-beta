@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: f0c5f36d1ea4dc63e27b412940563728d74f3c99
+          ref: 66dd24929b400db79b04d76f71bc6078b78922b9
           path: cli
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -43,7 +43,7 @@ jobs:
             scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json
             scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json
       - run: |
-          test "$(git -C cli rev-parse HEAD)" = "f0c5f36d1ea4dc63e27b412940563728d74f3c99"
+          test "$(git -C cli rev-parse HEAD)" = "66dd24929b400db79b04d76f71bc6078b78922b9"
           node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
           node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json > "$RUNNER_TEMP/coverage.json"
           cd "$RUNNER_TEMP"
@@ -55,7 +55,10 @@ jobs:
           assert.equal(r.editions.filter(x=>x.profile==='reported_present').length,1742);
           assert(r.editions.every(x=>x.runtime==='no_edition_proof'&&x.approval==='unconfirmed'&&x.rights==='uncleared'));
           assert.deepEqual(m.compiled_shape,{count:202,percent:11.59});
-          assert.deepEqual(m.played_shape,{count:170,percent:9.75});
+          assert.deepEqual(m.played_shape,{count:188,percent:10.79});
+          assert.deepEqual(m.final_walkover_preview_shape,{count:18,percent:1.03});
+          assert.equal(m.components.filter(x=>x.played_evidence).length,3);
+          assert(m.components.every(x=>x.exercised===!!x.played_evidence));
           assert.equal(m.historical_edition_credit.count,0);
           console.log(checks.passed,'checks passed',m.tested_commit,m.compiled_shape,m.played_shape,m.historical_edition_credit);
           JS

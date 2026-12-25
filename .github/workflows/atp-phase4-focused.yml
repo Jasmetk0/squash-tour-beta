@@ -7,19 +7,94 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 829790fadb00fdee65d3846259fdf289ed96dd09
+          ref: c0c8f81d0c70864a85dbc8ee7719653609d57f67
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "829790fadb00fdee65d3846259fdf289ed96dd09"
+          test "$(git rev-parse HEAD)" = "c0c8f81d0c70864a85dbc8ee7719653609d57f67"
           export PYTHONPATH=src
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_saved_template_seats.py -k 'small or multiple'
+          set -eu
+          export PYTHONPATH=.:src
+          python -u - <<'PY'
+          from contextlib import closing
+          from pathlib import Path
+          import tempfile, os, json
+          from tests.api.test_gen2_ordinary_tier_transition import _selection_for_two_seasons, _create, _play_segment, _replay_from_root, _read_edition_document, compile_native_template_package, HORIZON
+          from tests.api.test_gen2_ordinary_template_large_campaign import _expected_points, _check_ranked_points, CalendarOfficialRankingSnapshot
+          request = _selection_for_two_seasons()
+          from tests.api.test_gen2_ordinary_tier_transition import _selection, FULL128
+          def switch_early(item, revision):
+              changed=_selection(item.source,FULL128,format_template=revision,award_template=item.components.award_template)
+              return changed.model_copy(update={"nominations":item.nominations})
+          first,*others=request.editions
+          later=others[-1].components.format_template
+          request=request.model_copy(update={"editions":(first,*(switch_early(i,later) for i in others))})
+          doc = compile_native_template_package(request)
+          portfolio = _read_edition_document(doc.entities, HORIZON, doc.explicit_scope)
+          ordered = sorted(portfolio.editions, key=lambda e:e.first_play.ordinal)
+          assert [e.source_event().seeds_count for e in ordered] == [16]+[32]*7
+          career = _create(Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"])), request, players=480)
+          start, head = 1, career.root
+          matches, publications, draws = set(), {}, {}
+          for index, end in enumerate((11,22),1):
+              segment = _play_segment(career,request,start,end,head)
+              assert len(segment["matches"])==239
+              matches.update(segment["matches"])
+              assert len(matches)==index*239
+              head = segment["saved_head_revision_id"]
+              start = end
+              draws.update(segment["draw_rankings"])
+              with career.serve(startup_timeout=120) as tour:
+                  view=tour.view()
+              assert view["saved_head_revision_id"]==head
+              assert view["tour_fingerprint"]==segment["tour_fingerprint"]
+              ranking = view["state"]["rankings"][-1]
+              assert ranking["week"]==dict(season_index=0,week=end)
+              publications[end-1]=CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(ranking)).fingerprint
+              evidence = view["edition_evidence"]
+              items = request.editions[:index]
+              ids = {e.source.edition_id for e in items}
+              assert ids==set(draws)
+              expected = _expected_points(items,evidence,end-1,matches)
+              retired = {row["player_id"] for row in view["players"] if row["status"]=="retired"}
+              positive = {row["player_id"] for row in ranking["rows"] if row["points"]>0}
+              assert positive==expected.keys()-retired
+              _check_ranked_points(ranking, expected)
+              print("COLD S1W",end,"matches",len(matches),"rallies",sum(m["rally_count"] for key in ids for m in evidence[key]["matches"]),"ranked",len(positive),"head",head)
+          from beta_engine.experiment_gen2.internal import configure_internal_runtime
+          configure_internal_runtime()
+          from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+          refs={e.edition_id:e.dates()["ranking_publication_week"].ordinal for e in ordered[:2]}
+          with closing(L5Store(career.database,run_id=career.run)) as store, closing(L5Runtime.open(store,career.run,career.source,pointer=career.source)) as rt:
+              for event,item,count in zip(ordered[:2],request.editions[:2],(16,32),strict=True):
+                  archived=rt.history_edition(event.edition_id)
+                  draw=archived.draw
+                  source=archived.canonical_binding.draw_input
+                  frozen=source.qualification_seed_rule
+                  assert frozen.format_fingerprint==item.components.format_template.fingerprint
+                  assert source.main_seed_count==count and len(source.main_seed_player_ids)==count
+                  main={s.seed_number:s.player_id for s in draw.main.slots if s.seed_number is not None}
+                  assert main==dict(enumerate(source.main_seed_player_ids,1))
+                  q={s.seed_number:s.player_id for b in draw.qualification_brackets for s in b.slots if s.seed_number is not None}
+                  assert len(q)==32 and q==dict(enumerate(source.qualification_seed_player_ids,1))
+                  print("FROZEN",event.edition_id,"revision",item.components.format_template.revision,"Main seeds",len(main),"Q seeds",len(q))
+              snapshots=rt.rankings_at(tuple(sorted(set(publications) | set(refs.values()))))
+              for k,v in publications.items():
+                  assert snapshots[k].fingerprint==v
+              for key,k in refs.items():
+                  print("DRAW",key,"week",k+1,"official",snapshots[k].fingerprint,"recorded",draws[key])
+                  assert snapshots[k].fingerprint==draws[key]
+          _replay_from_root(career,segment,timeout=610)
+          with closing(career.sqlite()) as db:
+              assert db.execute("PRAGMA integrity_check").fetchall()==[("ok",)]
+          print("ROOT REPLAY OK",head)
+          PY
           git diff --exit-code

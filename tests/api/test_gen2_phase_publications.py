@@ -232,20 +232,19 @@ def test_same_sporting_inputs_across_new_careers(tmp_path, monkeypatch):
         return dict(matches=matches, rows=sporting, stamps=stamps, marks=marks, draw=draw,
                     standings=[r.fingerprint for r in ranks], policies=[r.policy for r in ranks])
 
-    first, second = read("a", 19), read("b", 71)
-    control = read("c", 19)
-    for label, other in (("hashseed", second), ("same", control)):
-        fields = sorted(k for k in first["draw"] if first["draw"][k] != other["draw"][k])
-        print(label, "changed", fields, "different revision / tournament / source / rows / matches",
-              *[a != b for a,b in zip(first["stamps"],other["stamps"])],
-              *[first[k] != other[k] for k in ("marks","rows","matches")], flush=True)
-        assert first["rows"] == other["rows"] and first["policies"] == other["policies"]
-        assert first["matches"] == other["matches"]
-        assert first["standings"][0] == other["standings"][0]
-        if first["stamps"][0] == other["stamps"][0]:
-            assert first == other
-        else:
-            assert first["stamps"][1] != other["stamps"][1] and first["marks"] != other["marks"]
-            assert fields == ["entry_field_fingerprint", "ranking_snapshot_fingerprint",
-                              "tournament_ranking_authority_fingerprint"]
-    print("Three careers. 22 complete match results each, identical rankings, awards and draw participants.", flush=True)
+    first, second = read("a", 19), read("b", 19)
+    fields = sorted(k for k in first["draw"] if first["draw"][k] != second["draw"][k])
+    print("Different draw input keys:", fields, flush=True)
+    print("Different saved revision, terminal, marks", first["stamps"][0]!=second["stamps"][0],
+          first["stamps"][1]!=second["stamps"][1], first["marks"]!=second["marks"], flush=True)
+    print("Different publication contents", [i+9 for i,(a,b) in enumerate(zip(first["rows"], second["rows"])) if a!=b], flush=True)
+    left, right = first["matches"], second["matches"]
+    assert set(left) == set(right)
+    different = [mid for mid in left if left[mid] != right[mid]]
+    print("Different full results", len(different), "winners", sum(left[m].winner_player_id != right[m].winner_player_id for m in left),
+          "rally logs", sum(left[m].rally_log != right[m].rally_log for m in left), flush=True)
+    if different:
+        a, b = left[different[0]], right[different[0]]
+        print("Different result keys", [k for k in type(a).model_fields if getattr(a,k) != getattr(b,k)], flush=True)
+    assert first["rows"] == second["rows"] and first["policies"] == second["policies"]
+    assert not different

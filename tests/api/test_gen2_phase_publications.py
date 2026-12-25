@@ -75,15 +75,24 @@ def check_saved_phase(runtime, selection, raw):
                                    ranking_policy_sha256=policy_hash)
     close_id = portfolio.key(first-3, "decide", spec.decision_slots_per_week)
     assert portfolio.receipt(runtime, close_id).result["entry"]["phase_entry_cutoffs"][source.event_id]
+    from unittest.mock import patch
+    original = portfolio.receipt
+    with patch.object(portfolio, "receipt", side_effect=lambda rt, key: None if key == close_id else original(rt, key)):
+        with pytest.raises(G2IntegrityError, match="Missing authenticated phase cutoff"):
+            verify_saved_template_draw(runtime, selection, binding, ranking_policy_sha256=policy_hash)
     print(f"verified-live-phase={proof.draw.fingerprint} first={first} pointer={runtime.pointer_id}", flush=True)
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("feeder,season,week", [(9, 0, 13), (52, 1, 4)], ids=["same", "rollover"])
+@pytest.mark.parametrize("feeder,season,week", [(9, 0, 13), (52, 1, 4), (61, 1, 4)],
+                         ids=["same", "rollover", "fax-rollover"])
 def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week):
-    request = phase_request(feeder, season, week)
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+
+    clock = RunCalendar.fax_default(start_year=CLOCK.start_year, season_count=2) if feeder == 61 else CLOCK
+    request = phase_request(feeder, season, week, clock)
     career = _create(tmp_path, request)
-    play = CLOCK.ordinal(season, week)+1
+    play = clock.ordinal(season, week)+1
     drawn = _play_segment(career, request, 1, play, career.root)
     assert len(drawn["matches"]) == 11
     with career.serve() as tour:
@@ -105,3 +114,43 @@ def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week):
         assert restored["tour_fingerprint"] == drawn["tour_fingerprint"]
     _audit_saved_evidence(career, branch, dict(evidence, revision=restored["saved_head_revision_id"]))
     _replay_from_root(career, restored, branch=branch)
+
+    # Rebuild from the pre-Draw Save, with the original authenticated Q cut.
+    with career.serve(branch=branch) as tour:
+        receipt = tour.restore(binding["saved_revision_id"])
+    before = receipt["saved_revision"]["revision_id"]
+    repeated = _play_segment(career, request, play-1, play, before, branch=branch)
+    assert not repeated["matches"]
+    with career.serve(branch=branch) as tour:
+        redrawn = tour.view()
+        row, = [e for e in redrawn["state"]["editions"] if e["edition"]["edition_id"] == eid]
+        assert row["canonical_binding"]["draw_input"] == binding["draw_input"]
+        assert row["canonical_binding"]["saved_revision_id"] == before
+    print(f"identical regenerated Draw Input after pre-Draw Restore on W{clock.weeks_per_year}", flush=True)
+
+
+@pytest.mark.pr_critical
+def test_phase_policy_is_a_group_rule_and_requires_a_new_review():
+    from beta_engine.domain.rankings.official import OfficialRankingPolicy
+    from tests.api.test_gen2_ordinary_template_review import EditionReview, ReviewEdition, ReviewScope, _metadata
+
+    request = phase_request()
+    first, second = request.editions
+    scope = ReviewScope(
+        id="synthetic-phases", first_year=CLOCK.start_year, last_year=CLOCK.start_year,
+        expected_editions=tuple(ReviewEdition(id=i.source.edition_id, year=CLOCK.start_year)
+                                for i in request.editions),
+    )
+    reviews = tuple(EditionReview(
+        edition_id=i.source.edition_id, template_id=f"synthetic-{n}", template_version="v1",
+        evidence=b"synthetic", exceptions=(), ranking=OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15),
+    ) for n, i in enumerate(request.editions))
+    revised = second.phase_policy.model_copy(update={"main_seed_before_play_weeks": 1, "revision": 2})
+    changed = second.model_copy(update={"phase_policy": revised})
+    old = _metadata(request, scope, reviews)
+    new = _metadata(_request(first, changed), scope, reviews)
+    assert old["templates"][0] == new["templates"][0]
+    assert old["templates"][1]["template_sha256"] != new["templates"][1]["template_sha256"]
+    for component in ("entry", "seeding"):
+        assert old["templates"][1]["components"][component] != new["templates"][1]["components"][component]
+    assert old["bindings"][1]["binding_sha256"] != new["bindings"][1]["binding_sha256"]

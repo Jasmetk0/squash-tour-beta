@@ -4,6 +4,8 @@ This covers the generation/preview path only. Signed L5 continuation and old
 Saved compatibility are handled by the separate native Fork/legacy tests.
 """
 
+import hashlib
+import json
 import subprocess
 import sys
 
@@ -110,6 +112,27 @@ def _check(width, offset):
                != other[pid].source_generation_fingerprint for pid in shared)
     changed_draws = draws(different)
     assert all(changed_draws[pid] != expected_draws[pid] for pid in shared)
+
+    # Export an independently encoded, field-complete witness for comparing
+    # actual job results across OS/interpreter boundaries. The receipt fields
+    # omitted above are the only exclusions; each row can be compared on its own.
+    def digest(value):
+        return hashlib.sha256(json.dumps(
+            value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        ).encode("utf-8")).hexdigest()
+
+    def witness(players, streams):
+        return {
+            "roster": digest({pid: player_value(p) for pid, p in players.items()}),
+            "streams": digest(streams),
+            "players": {pid: digest(player_value(p)) for pid, p in players.items()},
+        }
+
+    print("RNG_OPENING_WITNESS " + json.dumps({
+        "width": width, "offset": offset,
+        "802": witness(first, expected_draws),
+        "803": witness(other, changed_draws),
+    }, sort_keys=True, separators=(",", ":")), flush=True)
 
 
 if __name__ == "__main__":

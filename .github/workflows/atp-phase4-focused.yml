@@ -21,10 +21,5 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "729868b473a87925f2779b20f88b7ab00cc718f4"
           export PYTHONPATH=src
-          node --version
-          npm --prefix web ci --ignore-scripts --no-fund
-          npm --prefix web run build
-          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
-          export SQUASH_BEST_N_BROWSER=1
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_best_n_browser.py
+          python -m pytest -vv -s --tb=short -x tests/api/test_gen2_ordinary_main_offer.py tests/api/test_gen2_ordinary_main_release.py tests/api/test_joint_main_offer.py tests/api/test_gen2_ordinary_walkover.py
           git diff --exit-code

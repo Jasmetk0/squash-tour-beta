@@ -34,6 +34,11 @@ def test_saved_best_n_change_matches_preview_and_stops_at_next_root_version(tmp_
         data = dict(expected_revision=before["saved_head_revision_id"], season_index=0, week=11, best_n=1,
                     transition=witness)
         report = call("POST", path, 200, data)
+        other = tour.review("transition", "different-administrative-id")
+        other_witness = {k: v for k, v in other.items() if k != "explicit_confirmation"}
+        same = call("POST", path, 200, dict(data, transition=other_witness))
+        assert report["projection"] == same["projection"]
+        assert report["review_fingerprint"] != same["review_fingerprint"]
         body = {"schema_version": "native_best_n_change.v1", "review": data,
                 "review_fingerprint": report["review_fingerprint"]}
         tour.review("policy", "bad-review", data=dict(body, review_fingerprint="0"*64), expected=409)
@@ -56,6 +61,11 @@ def test_saved_best_n_change_matches_preview_and_stops_at_next_root_version(tmp_
         first_save = tour.save()
         actual = publication(first_save, 1)
         assert actual["policy"] == result["amendment"]["ranking"]
+        by_id = {row["player_id"]: row for row in actual["rows"]}
+        assert report["projection"]["changes"]
+        for delta in report["projection"]["changes"]:
+            row = by_id[delta["player_id"]]
+            assert (row["rank"], row["points"]) == (delta["proposed_rank"], delta["proposed_points"])
         tour.step("transition", "after-change")
         end = tour.save()
         publication(end, 2)
@@ -103,7 +113,8 @@ def test_fork_can_own_two_amendments_and_recover_an_unsaved_one(tmp_path):
         assert not tour.view()["saved"]
         assert tour.execute(commit) == receipt
         first = tour.save()
-        duplicate = dict(body["review"], expected_revision=first["saved_head_revision_id"])
+        duplicate = dict(body["review"], expected_revision=first["saved_head_revision_id"], best_n=7)
+        duplicate.pop("transition")
         call("POST", tour.url + "/ranking-policy/impact", 409, duplicate)
         tour.step("transition", "to-2")
         publication(tour.save(), 6)
@@ -153,3 +164,23 @@ def test_effective_at_actual_run_boundary(tmp_path, weeks, offset):
         end = tour.save()
         publication(end, 2)
     assert career.audit()["head"] == end["saved_head_revision_id"]
+
+
+@pytest.mark.smoke
+def test_admin_cannot_silently_replace_a_pinned_entry_publication(tmp_path):
+    from tests.api.test_gen2_publication_timeline import CLOCK, INITIAL, period, saved_segment, timeline
+
+    request = selection()
+    expected = timeline(period(CLOCK, 0, 3, INITIAL), period(CLOCK, 4, 9, request.ranking_timeline.changes[0].ranking))
+    request = request.model_copy(update={"entry_ranking": expected})
+    career = _create(tmp_path, request)
+    saved_segment(career, request, 1, 5, career.root)
+    with career.serve() as tour:
+        from tests.api.test_gen2_native_entry_portfolio import finish_due
+
+        finish_due(tour, 5)
+        before = tour.view()
+        body = _proposal(tour, 6, 8)
+        error = tour.review("policy", "conflict", data=body, expected=409)
+        assert "RANKING_AMENDMENT_PINNED_ENTRY_REFERENCE" in str(error)
+        assert tour.view() == before

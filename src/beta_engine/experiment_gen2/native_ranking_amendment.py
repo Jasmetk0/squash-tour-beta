@@ -89,8 +89,11 @@ class RankingAmendmentService:
 def verify_saved_amendments(rt):
     """Check the ordered frame against its window or closed receipts. Replay also redoes the projection."""
     _source(rt)
-    for event in rt.state.ranking_amendments:
-        receipt = rt.receipt_ids.get(event.command_id)
+    events = rt.state.ranking_amendments
+    ids = tuple(event.command_id for event in events)
+    receipts = {receipt.command_id: receipt for receipt in rt.iter_history_receipts(ids)}
+    for event in events:
+        receipt = receipts.get(event.command_id)
         if not receipt or receipt.result != _result(event):
             raise G2IntegrityError("Missing or divergent Best N receipt")
         command = CalendarTourCommit.model_validate(receipt.request).command

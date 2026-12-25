@@ -150,18 +150,18 @@ def proposed_policy(previous, request):
 
 def _next_publication(runtime, request, target, in_step):
     """Reuse the reviewed transition's exact roster. Never execute it or edit a Saved root."""
-    from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
-
     impact = _transition(runtime, request, target, in_step)
     # Include expired, archived results in both input fingerprints just
     # like the actual transition, even when called by the read-only API.
     with nullcontext() if in_step else runtime._step_scope():
-        return _compare(runtime, request, target, impact, _parse_lifecycle_json)
+        return _compare(runtime, request, target, impact)
 
 
-def _compare(runtime, request, target, impact, parse):
+def _compare(runtime, request, target, impact):
+    from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
+
     kwargs = dict(target=target, retired=tuple(impact["retired_player_ids"]),
-                  lifecycle=parse(json.dumps(impact["lifecycle"])))
+                  lifecycle=_parse_lifecycle_json(json.dumps(impact["lifecycle"])))
     state = runtime.state
     baseline = runtime.calculate_tour_ranking(state, runtime.cp, **kwargs)
     if baseline.fingerprint != impact["ranking_fingerprint"] or baseline.model_dump(mode="json") != impact["ranking"]:

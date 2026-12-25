@@ -204,7 +204,7 @@ def closed_career(data, known):
     with contextlib.closing(sqlite3.connect(f"{career.as_uri()}?immutable=1", uri=True)) as database:
         roots = dict(database.execute("SELECT revision_id, root FROM l5_revisions"))
         heads = dict(database.execute("SELECT head_revision_id, head_root FROM l5_branches"))
-    assert all(roots.get(revision) == root for revision, root in {**known, **heads}.items())
+    assert all(roots.get(revision) == root for revision, root in [*known.items(), *heads.items()])
     known.update(heads)
     return heads
 

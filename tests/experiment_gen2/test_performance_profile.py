@@ -15,7 +15,7 @@ from beta_engine.experiment_gen2 import performance_profile as profile
 
 ROOT = Path(__file__).resolve().parents[2]
 FAST = {
-    "ARCHIVE_FACTS": "1", "COMPACT_HISTORY": "1", "COMPLETED_RESULT_REUSE": "1", "CONTENT_GUARD": "1",
+    "ARCHIVE_FACTS": "1", "ARCHIVE_READERS": "load", "COMPACT_HISTORY": "1", "COMPLETED_RESULT_REUSE": "1", "CONTENT_GUARD": "1",
     "CPP_CANONICAL": "on", "CPP_WEEK_COMPOSITION": "1", "DRAW_PLAN_REUSE": "1", "ENTRY_EVIDENCE_REUSE": "1",
     "FINALS_AHEAD": "1", "HISTORY_ON_DEMAND": "1", "MATCH_WORKERS": "1", "NATIVE_MATCH_RNG": "1",
     "PREPARED_APPLICATION_REUSE": "1", "SAVED_READER": "1", "SHARED_FIELD_SETS": "1", "STEP_GC_PAUSE": "1",
@@ -41,7 +41,7 @@ def test_the_profile_is_exactly_the_reviewed_set():
     assert checked.keys() == profile.values("fast").keys()
     for name, value in checked.items():
         allowed = profile.SWITCHES[name].values
-        assert value == ("verify" if "verify" in allowed else "1"), name
+        assert value == ("verify" if "verify" in allowed else FAST[name.removeprefix(profile.PREFIX)]), name
     # The owner decided that these four never become a default.
     assert not {"SEALED_MATCHES", "FINALS_DIRECT_EVENTS", "DENSE_ARCHIVE"} & FAST.keys()
     assert "stored" not in FAST.values()

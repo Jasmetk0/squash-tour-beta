@@ -59,6 +59,8 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
     # "stored" would keep proofs beyond the process, a different trust model.
     "VERIFIED_HEADS": Switch(("0", "off", "process", "stored", "verify"), fast="process", verify="verify"),
     # Memory and helper processes.
+    # The readers of a first open. They stay idle while ARCHIVE_FACTS=verify compares both ways.
+    "ARCHIVE_READERS": Switch(("0", "1", "load"), fast="load", verify="load"),
     "COMPACT_HISTORY": _IN_CHECKED,
     "FINALS_AHEAD": _IN,
     "MATCH_WORKERS": _IN_CHECKED,
@@ -79,7 +81,6 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
     "FINALS_DIRECT_EVENTS": Switch(_CHECKED),
     "SEALED_MATCHES": Switch(_CHECKED),
     "VERIFIED_HEADS_KEY": _SETTING,
-    "ARCHIVE_READERS": Switch(("0", "1")),
     "INSPECTION_FINE_PARTS": Switch(("0", "1")),
     "REPLAY_READ_REUSE": Switch(_CHECKED),
     "READ_V2": Switch(("0", "1")),

@@ -41,15 +41,19 @@ Jediný seznam je `SWITCHES` v `src/beta_engine/experiment_gen2/performance_prof
 |---|---|
 | Nativní modul | `CPP_CANONICAL=on`, `CPP_WEEK_COMPOSITION`, `NATIVE_MATCH_RNG` |
 | Neopakovat důkaz ve stejném procesu | `ARCHIVE_FACTS`, `COMPLETED_RESULT_REUSE`, `CONTENT_GUARD`, `DRAW_PLAN_REUSE`, `ENTRY_EVIDENCE_REUSE`, `PREPARED_APPLICATION_REUSE`, `TERMINAL_DIGEST_REUSE`, `WEEK_TEXT_REUSE`, `VERIFIED_HEADS=process` |
-| Paměť a pomocné procesy | `COMPACT_HISTORY`, `FINALS_AHEAD`, `MATCH_WORKERS`, `SHARED_FIELD_SETS`, `STEP_GC_PAUSE`, `THREADED_DEFLATE` |
+| Paměť a pomocné procesy | `ARCHIVE_READERS=load`, `COMPACT_HISTORY`, `FINALS_AHEAD`, `MATCH_WORKERS`, `SHARED_FIELD_SETS`, `STEP_GC_PAUSE`, `THREADED_DEFLATE` |
 | Admin | `HISTORY_ON_DEMAND`, `SAVED_READER` |
 
 Je to návrh z `docs/coordination/GEN2_JOINT_CANDIDATE_2026_12_24.md` s jednou změnou: `CPP_CANONICAL=on`.
 Měřicí nástroje si kompilovaný zápis vždy zapínaly samy, návrh ho nejmenoval, a Admin ani aplikace
 pro Windows by ho proto s navrženým profilem nepoužily.
 
+`ARCHIVE_READERS=load` přibylo ve společném kandidátovi 25. 12. Zrychluje první otevření a Restore dlouhé
+kariéry (po deseti sezonách 273 místo 657 s), ale celý strom procesů má při otevření špičku až 4,3 GiB místo 1,8 GiB. Podrobnosti:
+`docs/testing/GEN2_FIRST_OPEN_20261224.md`. S `fast-verify` čtenáři nic nepředpočítají, protože tam vše ověřuje hlavní proces.
+
 Mimo profil podle rozhodnutí Radima: `VERIFIED_HEADS=stored`, `SEALED_MATCHES`, `FINALS_DIRECT_EVENTS`
-a `DENSE_ARCHIVE`. Dále `ARCHIVE_READERS`, `INSPECTION_FINE_PARTS` a `REPLAY_READ_REUSE`, bez doloženého přínosu
+a `DENSE_ARCHIVE`. Dále `INSPECTION_FINE_PARTS` a `REPLAY_READ_REUSE`, bez doloženého přínosu
 v tomto složení.
 
 ## Měření 24. 12. 2026
@@ -75,7 +79,7 @@ Všech šest běhů má stejnou identitu kariéry i stejný kořen po Restore.
 `fast-verify` na téže kariéře do S1 W3: 278 s proti 83 s s `fast`, stejná identita, žádný rozdíl. Otevření
 57 proti 9 s.
 
-Neměřeno: celá sezona s tímto PR, aplikace pro Windows. Přepínače samy se proti #2412 nezměnily.
+Měření předchází zařazení `ARCHIVE_READERS=load`. Celou sezonu a aplikaci pro Windows měří až společný kandidát.
 
 ## Nová optimalizace
 

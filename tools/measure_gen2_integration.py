@@ -57,14 +57,16 @@ COMBINATION = ALL_SWITCHES[:11]
 # The proposed common profile. Also left out: DENSE_ARCHIVE and SEALED_MATCHES.
 PROFILE = (*COMBINATION, *("SQUASH_GEN2_" + name for name in (
     "FINALS_AHEAD", "MATCH_WORKERS", "THREADED_DEFLATE", "CONTENT_GUARD", "DRAW_PLAN_REUSE",
-    "SAVED_READER", "HISTORY_ON_DEMAND", "VERIFIED_HEADS")))
-VALUES = {"SQUASH_GEN2_VERIFIED_HEADS": "process"}  # never "stored", that would change the trust model
+    "SAVED_READER", "HISTORY_ON_DEMAND", "VERIFIED_HEADS", "ARCHIVE_READERS")))
+VALUES = {"SQUASH_GEN2_ARCHIVE_READERS": "load", "SQUASH_GEN2_VERIFIED_HEADS": "process"}  # never "stored", that would change the trust model
 # leg: (tree, switches, weekly development, Entry result, pinned identity)
 LEGS = {
     "A": ("baseline", (), "v1", None, False),
     "B": ("candidate", (), "v1", None, False),
     "C": ("candidate", COMBINATION, "v1", None, False),
     "N": ("candidate", PROFILE, "v1", None, False),
+    # The same switches on the older engine. A name or value it does not know has no effect there.
+    "O": ("baseline", PROFILE, "v1", None, False),
     "E1": ("candidate", COMBINATION, "v2", None, True),
     "E2": ("candidate", COMBINATION, "v2", V2, True),
     "L1": ("candidate", COMBINATION, "v2", None, False),
@@ -111,7 +113,7 @@ def _pin_identity():
 
 
 # ---------------------------------------------------------------- children, run inside one measured tree
-def play(out, db, target, seasons, weekly_rng, entry_format, pinned):
+def play(out, db, target, seasons, weekly_rng, entry_format, pinned, seed):
     from tools import bench_fax_v03_full_season as bench
 
     bench.configure_benchmark_runtime()
@@ -149,7 +151,7 @@ def play(out, db, target, seasons, weekly_rng, entry_format, pinned):
     if pinned:
         _pin_identity()
     options = {"entry_result_format": entry_format} if entry_format else {}
-    report = bench.run_benchmark(players=PLAYERS, seed=SEED, planned_seasons=seasons, target_ordinal=target,
+    report = bench.run_benchmark(players=PLAYERS, seed=seed, planned_seasons=seasons, target_ordinal=target,
                                  db_path=Path(db), verbose=False, verify_reopen_restore=False, **options)
     if (os.environ["SQUASH_GEN2_CPP_CANONICAL"] != "off"
             and (not report["serialization"].get("calls") or report["serialization"].get("fallback", 0))):
@@ -316,7 +318,7 @@ def measure_leg(label, trees, options, folder):
     row = {"leg": label, "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip(),
            "switches": list(switches),
            "values": switches if isinstance(switches, dict) else {name: VALUES.get(name, "1") for name in switches},
-           "weekly_rng": weekly_rng, "entry_result": entry_format or "v1"}
+           "seed": options.seed, "weekly_rng": weekly_rng, "entry_result": entry_format or "v1"}
 
     def phase(name, *args, active=switches, wal=None):
         print("START", label, name, flush=True)
@@ -325,7 +327,7 @@ def measure_leg(label, trees, options, folder):
         partial.unlink()
         _write(options.output / f"{label}.json", row)
 
-    phase("play", "play", db, options.target, options.seasons, weekly_rng, entry_format or "", int(pinned),
+    phase("play", "play", db, options.target, options.seasons, weekly_rng, entry_format or "", int(pinned), options.seed,
           wal=db.with_name(db.name + "-wal"))
     phase("reopen", "reopen", db, int(pinned))
     variants = {"restore": switches}
@@ -367,8 +369,8 @@ def main():
     if sys.argv[1:2] == ["child"]:
         name, out, *args = sys.argv[2:]
         if name == "play":
-            db, target, seasons, weekly_rng, entry_format, pinned = args
-            play(out, db, int(target), int(seasons), weekly_rng, entry_format or None, pinned == "1")
+            db, target, seasons, weekly_rng, entry_format, pinned, seed = args
+            play(out, db, int(target), int(seasons), weekly_rng, entry_format or None, pinned == "1", int(seed))
         else:
             db, pinned, *rest = args
             {"reopen": reopen, "restore": restore}[name](out, db, pinned == "1", *rest)
@@ -378,6 +380,7 @@ def main():
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--target", type=int, default=122, help="Weeks to play; 122 is S0 and the complete S1.")
     parser.add_argument("--seasons", type=int, default=2, help="Planned sporting seasons of the career.")
+    parser.add_argument("--seed", type=int, default=SEED, help="Seed of the career.")
     parser.add_argument("--replay", default="", help="Comma-separated legs to replay completely.")
     parser.add_argument("--replay-writer", choices=("off", "on"), default="off")
     parser.add_argument("--output", type=Path, required=True)

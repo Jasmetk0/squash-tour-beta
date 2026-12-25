@@ -26,7 +26,6 @@ from beta_engine.experiment_gen2.l5_storage_health_blobs import inflate_blob
 from tools.desktop.acceptance import launch
 from tools.desktop.acceptance_gen2 import (
     CATALOGUE,
-    FAST_PROFILE,
     CareerPage,
     confirm_and_save,
     create_career,
@@ -184,7 +183,7 @@ def main():
     evidence.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="squash-pair-"))
     engine = Engine(args.package and args.package.resolve(), evidence, work)
-    os.environ.update(FAST_PROFILE, SQUASH_GEN2_CPP_CANONICAL="on")
+    os.environ["SQUASH_GEN2_PROFILE"] = "fast"
     report = {"steps": args.steps, "legs": []}
     try:
         with sync_playwright() as playwright:

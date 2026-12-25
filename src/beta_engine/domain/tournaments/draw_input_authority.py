@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from beta_engine.domain.tournaments.phase_rankings import DrawPublications
 
 from pydantic import Field, model_validator
 
@@ -1806,7 +1809,7 @@ class TournamentDrawInputAuthorityBuilder:
     @staticmethod
     def build(
         *,
-        authority: TournamentRankingSnapshotAuthority,
+        authority: TournamentRankingSnapshotAuthority | DrawPublications,
         field: TournamentEntryField,
         field_sequence: int,
         command_id: str,
@@ -1818,6 +1821,15 @@ class TournamentDrawInputAuthorityBuilder:
         qualification_wild_card_authority: QualificationWildCardAuthority | None = None,
         qualification_seed_rule: QualificationSeedRule | None = None,
     ) -> TournamentDrawInputAuthority:
+        from beta_engine.domain.tournaments.phase_rankings import DrawPublications
+
+        publications = None
+        if isinstance(authority, DrawPublications):
+            publications = DrawPublications.model_validate_json(authority.model_dump_json())
+            if (wild_card_authority is not None or qualification_wild_card_authority is not None
+                    or schema_version == "tournament_draw_input_authority.v1"):
+                raise ValueError("PHASE_RANKING_DRAW_SCOPE")
+            authority = publications.entry
         if (field.run_id, field.branch_id, field.event_id) != (
             authority.run_id,
             authority.branch_id,
@@ -1930,11 +1942,13 @@ class TournamentDrawInputAuthorityBuilder:
                 "Qualification seed count exceeds canonical Qualification field"
             )
 
-        # TournamentEntryFieldResolver already orders each partition from the frozen
-        # Tournament Ranking Snapshot (with its canonical NR fallback). Reusing that
-        # order avoids consulting any newer/current ranking during draw commitment.
+        # The later seed lists can only reorder already admitted players.
+        if publications is not None:
+            qualification_players = publications.ordered_qualification(qualification_players)
+        seed_source = publications.main_seed if publications is not None else authority
+        commitment = publications if publications is not None else authority
         rank_by_player = {
-            row.player_id: row.rank for row in authority.ranking_snapshot.rows
+            row.player_id: row.rank for row in seed_source.ranking_snapshot.rows
         }
         main_players = tuple(
             sorted(
@@ -1966,8 +1980,8 @@ class TournamentDrawInputAuthorityBuilder:
             qualification_seed_count=qualification_seed_count,
             field_sequence=field_sequence,
             capacity=field.capacity,
-            tournament_ranking_authority_fingerprint=authority.fingerprint,
-            ranking_snapshot_fingerprint=authority.ranking_snapshot_fingerprint,
+            tournament_ranking_authority_fingerprint=commitment.fingerprint,
+            ranking_snapshot_fingerprint=commitment.ranking_snapshot_fingerprint,
             entry_field_fingerprint=field.fingerprint,
             wild_card_authority_fingerprint=(
                 wild_card_authority.fingerprint

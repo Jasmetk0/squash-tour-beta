@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 16c6cecf57cc38c0b98a61e8d238f1e154b83eb2
+          ref: a618e763b65132ccc656217a744b66330c0dee1d
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "16c6cecf57cc38c0b98a61e8d238f1e154b83eb2"
+          test "$(git rev-parse HEAD)" = "a618e763b65132ccc656217a744b66330c0dee1d"
           export PYTHONPATH=src
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_reserved_phase_publications.py -k 'new28 or new32 or new48'
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_ordinary_campaign_stage.py
           git diff --exit-code

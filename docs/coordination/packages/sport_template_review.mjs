@@ -815,7 +815,52 @@ function reservationSummary(editions) {
        main:28,q:16,q_seeds:4,assigned:2,released:1,scope:"field_repair_draw_schedule"},
       {pr:2446,commit:"da39e6fe56048aa73e5da68b5f21b60a18f07155",job:"160127407141",
        main:6,q:8,q_seeds:2,assigned:0,released:1,scope:"synthetic_career_both_lineages"},
+      {pr:2449,commit:"688e87d05eb07cc67b7b9d10c3b89e18a978eb67",job:"160152332721",
+       main:6,q:8,q_seeds:2,assigned:1,released:0,scope:"conditional_nomination_both_lineages"},
+      {pr:2449,commit:"c2d05c57b1f8716cdcdcc9a555aa0dec2d26ec78",job:"160154903610",
+       main:6,q:8,q_seeds:2,assigned:1,released:0,scope:"conditional_nomination_admin_best_n_both_lineages"},
     ]};
+}
+
+// A year-topic match is a research question, not an edition rule. Only
+// a literal candidate ID in the cited source set identifies an exact witness.
+function admissionQuestions(row,season,boundaries) {
+  const scope=entryResearchScope(row);
+  const review={scope,season_ref:null,source_listed:false,questions:[]};
+  if (scope!=="season_research_only") return review;
+  review.season_ref=row.year;
+  review.source_listed=season.sources.includes(row.id);
+  for (const b of boundaries) {
+    if (!b.years.includes(row.year) || b.classification==="observed_gs_case_not_general_atp_rule") continue;
+    const cited=b.evidence.includes(row.id);
+    requirePin(!cited || review.source_listed);
+    review.questions.push({boundary:b.id,source_key_match:cited});
+  }
+  return review;
+}
+
+function admissionQueue(editions,input) {
+  const total=editions.length;
+  const keys=new Set(editions.map(row=>row.id));
+  const boundaries=new Map(input.boundaries.map(b=>[b.id,b]));
+  requirePin(total>0 && keys.size===total && boundaries.size===input.boundaries.length);
+  const measure=n=>({count:n,percent:Math.round(n*10000/total)/100});
+  function summarize(rows,include=()=>true) {
+    const linked=rows.filter(r=>r.admission_research.questions.some(include));
+    const exact=linked.filter(r=>r.admission_research.questions.some(q=>q.source_key_match && include(q)));
+    return {year_topic:measure(linked.length),source_key:measure(exact.length),
+      seed_proposal:measure(linked.filter(r=>r.qualification?.status==="component_proposal_only").length)};
+  }
+  const ordinary=editions.filter(row=>row.admission_research.scope==="season_research_only");
+  const groups=input.topics.map(topic=>({topic,
+    ...summarize(ordinary,q=>boundaries.get(q.boundary).topics.includes(topic))}));
+  const by_topic=groups.sort((a,b)=>b.year_topic.count-a.year_topic.count ||
+    (a.topic<b.topic ? -1 : a.topic>b.topic ? 1 : 0));
+  const sources=input.sources.filter(r=>r.id.startsWith("atp_")).map(r=>r.id);
+  const listed=ordinary.filter(r=>r.admission_research.source_listed).length;
+  return {denominator:total,union:summarize(ordinary),by_topic,source_keys:sources.length,
+    listed:measure(listed),unmatched_source_keys:sources.filter(id=>!keys.has(id)),
+    historical_edition_credit:measure(0)};
 }
 
 function attachAdmission(report,text,sha256) {
@@ -829,12 +874,13 @@ function attachAdmission(report,text,sha256) {
     const scope = entryResearchScope(row);
     scopes.set(scope,(scopes.get(scope)??0)+1);
     row.reservation_review = reservationQueue(row,index,input.boundaries);
-    row.admission_research = {scope,season_ref:scope==="season_research_only" ? row.year : null};
+    row.admission_research = admissionQuestions(row,index.get(row.year),input.boundaries);
   }
   for (const row of report.history) row.admission_research=index.get(row.year);
   report.reservation_review = reservationSummary(report.editions);
   report.admission_review = {...ADMISSION_SOURCE,status:"draft",publication:input.rights,
     topic_count:input.topics.length,scopes:Object.fromEntries(scopes),
+    research_queue:admissionQueue(report.editions,input),
     boundaries:input.boundaries.map(({id,years,topics,classification,clock,evidence})=>
       ({id,years,topics,classification,clock,evidence,effective_from:null,status:"open"}))};
 }
@@ -1001,6 +1047,39 @@ function runSelfTests(sha256) {
   });
   reject("no incomplete topic route",()=>reservationQueue({year:2001},topicsIndex,notices),"Coverage evidence");
   reject("no duplicate review key",()=>reservationSummary([regular,regular]),"Coverage evidence");
+  const sourceYear={sources:["a","b"]};
+  const admissionBoundaries=[
+    {id:"one",years:[2024],topics:["ll","ordinary"],evidence:["a"]},
+    {id:"two",years:[2024],topics:["ordinary"],evidence:["annual"]},
+    {id:"gs",years:[2024],topics:["ll"],evidence:["annual"],classification:"observed_gs_case_not_general_atp_rule"},
+    {id:"past",years:[2023],topics:["ll"],evidence:["annual"]},
+  ];
+  const questionRow=(id,category="ordinary")=>({id,admission_research:
+    admissionQuestions({id,year:2024,category},sourceYear,admissionBoundaries)});
+  const firstQuestion=questionRow("a"),secondQuestion=questionRow("b");
+  check("annual status is broader than an exact source",()=>
+    firstQuestion.admission_research.questions[0].source_key_match &&
+    secondQuestion.admission_research.source_listed &&
+    secondQuestion.admission_research.questions.every(q=>!q.source_key_match));
+  check("no Slam observation or other year in ordinary questions",()=>
+    firstQuestion.admission_research.questions.map(q=>q.boundary).join()==="one,two");
+  check("no annual questions inherited by separate events",()=>
+    ["grand_slam","atp_finals","next_gen_finals"].every(c=>
+      !questionRow("a",c).admission_research.questions.length));
+  const inputs={topics:["ll","ordinary","pr"],sources:[{id:"atp_unknown"}],boundaries:admissionBoundaries};
+  check("same candidate counted once across topics and sources",()=>{
+    const report=admissionQueue([{...firstQuestion,qualification:{status:"component_proposal_only"}},
+      secondQuestion,questionRow("c","grand_slam")],inputs);
+    return report.union.year_topic.count===2 && report.union.year_topic.percent===66.67 &&
+      report.union.source_key.count===1 && report.union.seed_proposal.count===1 &&
+      report.by_topic[2].year_topic.count===0 && report.historical_edition_credit.count===0 &&
+      report.unmatched_source_keys.join()==="atp_unknown";
+  });
+  reject("cited key missing from the annual index",()=>admissionQuestions(
+    {year:2024,id:"a"},{sources:[]},admissionBoundaries),"Coverage evidence");
+  reject("ambiguous admission queue key",()=>admissionQueue([firstQuestion,firstQuestion],inputs),"Coverage evidence");
+  reject("ambiguous admission boundary",()=>admissionQueue([firstQuestion],
+    {...inputs,boundaries:[...admissionBoundaries,admissionBoundaries[0]]}),"Coverage evidence");
   check("both research files",()=>coverageInputs([...paths,"--admission","r","--crosswalk","m"]).options.size===2);
   reject("duplicate routing file",()=>coverageInputs([...paths,"--admission","r","--admission","s"]),"Coverage evidence");
   reject("missing metadata path",()=>coverageInputs([...paths,"--admission"]),"Coverage evidence");

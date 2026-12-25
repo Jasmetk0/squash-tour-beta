@@ -115,3 +115,15 @@ With `--admission`, each edition now carries a `reservation_review`. For ordinar
 The summary ranks the largest review queues first. All percentages use the entire 1,743-candidate roster. Boundary and topic totals overlap. Use `any_boundary_review` for their union by edition ID. A year without a boundary still needs independent evidence.
 
 The [M28/Q16 field and Draw](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51795447263/job/160126280180) uses four Q seeds, two assigned places and one release. The [live M6/Q8 trial](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51795796508/job/160127407141) tests one explicit release with no assignments. Neither grants historical runtime coverage. Keep the existing Q seed-layer denominator separate, even where nominal bracket sizes match.
+
+
+## Year and edition evidence for all ten admission topics
+
+With `--admission`, inspect `admission_review.research_queue` and each row's `admission_research.questions`. The queue is ordered by the size of the year-and-topic review. It joins only the pinned local inventory. The 2005 Grand Slam observation stays in the chronology and outside ordinary LL reviews. Grand Slams, Finals and Next Gen Finals keep separate scopes. A year without a question remains unverified.
+
+* `year_topic` counts distinct ordinary editions in a year touched by that topic. It marks a research question only.
+* `source_key` requires the edition ID itself in that specific boundary's evidence list and the year's source list. A source mentioned elsewhere in the year does not qualify. `source_listed` tracks that wider list separately. An exact key cannot establish eligibility, a slot, or an effective date.
+* `seed_proposal` is the intersection with the seven pinned seed groups. It can help select a reusable test fixture. It carries no Entry policy or playability credit.
+* `union` deduplicates all ten topics. Percentages use 1,743 candidates. Keep unmatched source keys visible for reconciliation. No approval or redistribution follows.
+
+The [one-place conditional trial](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51803630169/job/160152332721) and the [joint Best N trial](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51804440503/job/160154903610) exercise M6/Q8 with one named player, two Q seeds and both Saved lineages. This adds no historical edition credit.

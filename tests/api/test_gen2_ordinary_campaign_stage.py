@@ -61,6 +61,16 @@ def test_short_real_resume_guards_do_not_enter_the_campaign(tmp_path):
     wrong = dict(record, saved_root="a"*64)
     with pytest.raises(ValueError, match="Saved head"):
         copy("mixed", wrong, canonical_hash(wrong))
+    wrong = dict(record, week=26, matches=["false-match"])
+    with pytest.raises(ValueError, match="Saved Run boundary"):
+        copy("wrong-boundary", wrong, canonical_hash(wrong))
+    wrong = dict(record, tour_fingerprint="e"*64)
+    with pytest.raises(ValueError, match="Saved Tour"):
+        copy("wrong-publication", wrong, canonical_hash(wrong))
+    old = dict(record)
+    del old["saved_root"]
+    _, _, legacy = copy("legacy", old, None)
+    assert legacy == 1
     clone, restored, index = copy("clean", record, canonical_hash(record))
     assert index == 1 and restored == record
     next_week = _play_segment(clone, request, 2, 3, record["head"])
@@ -114,13 +124,14 @@ def test_interrupted_final_replay_rechecks_a_copy_without_replaying_the_segment(
     del altered["manifest_sha256"]
     altered["manifest_sha256"] = canonical_hash(altered)
     ready.write_text(json.dumps(altered), encoding="utf-8")
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError, match="Saved Tour"):
         advance(tmp_path / "wrong-tour", retry_replay=source)
     assert not (tmp_path / "wrong-tour" / "checkpoint.json").exists()
     ready.write_bytes(original)
     target = tmp_path / "retried"
     report = advance(target, retry_replay=source)
     assert report["root_replay"] and report["head"] == record["head"]
+    assert 0 < report["replay_seconds"] <= report["seconds"]
     completed = json.loads((target / "checkpoint.json").read_text(encoding="utf-8"))
     assert completed["root_replay"] and completed["saved_root"] == record["saved_root"]
     assert ready.read_bytes() == original and not (source / "checkpoint.json").exists()

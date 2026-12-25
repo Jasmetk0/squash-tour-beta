@@ -6,7 +6,9 @@ from pathlib import Path
 import sqlite3
 from time import perf_counter
 
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2.l2 import TOUR_KEY
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
@@ -63,7 +65,14 @@ def _saved_root(career, record):
         revision, root = store.branch_head(career.run, career.source)
         if revision != record["head"] or ("saved_root" in record and root != record["saved_root"]):
             raise ValueError("Checkpoint does not match the Saved head")
-        store.read_header(career.run, revision, root)
+        header = store.read_header(career.run, revision, root)
+        frame = json.loads(store.get_blob(header["components"][TOUR_KEY]))["frame"]
+        saved = RunWeekPosition.model_validate_json(json.dumps(frame["week"]))
+        if (saved.ordinal + 1 != record["week"] or saved.calendar.to_metadata() != record["opening"]["calendar"]
+                or frame["run_id"] != career.run or frame["branch_id"] != career.source):
+            raise ValueError("Checkpoint does not match the Saved Run boundary")
+        if "tour_fingerprint" in record and header["tour_fingerprint"] != record["tour_fingerprint"]:
+            raise ValueError("Checkpoint does not match the Saved Tour")
         if store.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (career.source,)).fetchone():
             raise ValueError("Checkpoint has pending commands")
         return root
@@ -115,6 +124,7 @@ def _finish(dest, started, career, request, result, record):
     _check_boundary(career, request, result, record)
     with closing(career.sqlite()) as db:
         assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
+    record["tour_fingerprint"] = result["tour_fingerprint"]
     record["saved_root"] = _saved_root(career, record)
     record["elapsed_seconds"] = perf_counter()-started
     record["database_bytes"] = career.database.stat().st_size
@@ -122,16 +132,17 @@ def _finish(dest, started, career, request, result, record):
     if record["week"] == STOPS[-1]:
         # A timed-out audit must never certify a checkpoint. Preserve the final
         # simulation and its independent cold check for a replay-only copy.
-        record["tour_fingerprint"] = result["tour_fingerprint"]
         _write_manifest(dest, "replay-ready.json", record)
+        replay_started = perf_counter()
         _replay_from_root(career, result, timeout=3600)
+        record["replay_seconds"] = perf_counter()-replay_started
         _saved_root(career, record)
         record["root_replay"] = True
         record["elapsed_seconds"] = perf_counter()-started
     _write_manifest(dest, "checkpoint.json", record)
     return {"week": record["week"], "matches": len(record["matches"]), "head": record["head"],
             "root_replay": record["root_replay"], "seconds": record["elapsed_seconds"],
-            "database_bytes": record["database_bytes"]}
+            "database_bytes": record["database_bytes"], "replay_seconds": record.get("replay_seconds")}
 
 
 def advance(dest, previous=None, *, retry_replay=None):

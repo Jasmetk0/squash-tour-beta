@@ -1,4 +1,4 @@
-"""Two frozen Main withdrawals through real L5 Save, play, publication and Replay."""
+"""Frozen Main withdrawals through real L5 Save, play, publication and Replay."""
 from contextlib import closing
 import json
 import subprocess
@@ -11,12 +11,35 @@ from tests.api.test_gen2_ordinary_template_full_fields import FULL128
 from tests.api.test_gen2_ordinary_template_package import EVENT, _check_lineages, _create, _entry, _inspect, _play
 
 SMALL = (16, 12, 2, 2, 8, 4, 4, 16, 8)
+# A smaller full field keeps six independent final-round losses affordable.
+MULTIPLE = (32, 20, 4, 8, 8, 8, 16, 32, 8)
 
 
 def _selection(shape):
+    if shape == MULTIPLE:
+        return _request_with_tiers(shape, 4)
     if shape == FULL128:
         return _request_with_tiers(shape, 16)
     return _four_dates(_request_with_tiers(SMALL, 2), SMALL)
+
+
+def _direct_windows(rt, draw, order, base, inputs):
+    """Stress vacancy counts without inferring an admission rule from them."""
+    from beta_engine.experiment_gen2.ordinary_replacement_window import MainWithdrawal
+
+    terminals = order.qualification_terminal_match_ids
+    losers = {rt.match_detail(mid).result.loser_player_id for mid in terminals}
+    available = [pid for pid in order.ordered_player_ids if pid in losers][:6]
+    assert len(available) == 6
+    replies = tuple(r.model_copy(update={
+        "status": "available" if r.player_id in available else "unavailable",
+    }) for r in base.responses)
+    direct = [s.player_id for s in draw.main.slots if s.entrant_kind == "player"
+              and s.seed_number is None and s.entry_status is None and s.player_id not in inputs.wild_card_player_ids]
+    withdrawals = tuple(MainWithdrawal(player_id=pid, vacancy_ordinal=i)
+                        for i, pid in enumerate(direct[:6], 1))
+    for count in (2, 3, 6):
+        yield base.model_copy(update={"withdrawals": withdrawals[:count][::-1], "responses": replies}), available[:count]
 
 
 def _read(path, run, owner, size):
@@ -30,7 +53,8 @@ def _read(path, run, owner, size):
     from beta_engine.experiment_gen2.template_seat_preview import preview_template_seats
     from tests.support.template_seats import _window
 
-    request = _selection(FULL128 if size == "128" else SMALL)
+    shape = {"16": SMALL, "32": MULTIPLE, "128": FULL128}[size]
+    request = _selection(shape)
     with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, owner, pointer=owner)) as rt:
         target = rt.history_edition(EVENT)
         binding = target.canonical_binding
@@ -40,7 +64,19 @@ def _read(path, run, owner, size):
         first = order.qualification_terminal_match_ids[0]
         winner = rt.match_detail(first).result.winner_player_id
         window = _window(rt.head_id, target.draw, binding.draw_input, order, winner)
-        preview = preview_template_seats(rt, request, binding, ranking_policy_sha256=digest, window=window)
+        def project(value):
+            return preview_template_seats(rt, request, binding, ranking_policy_sha256=digest, window=value)
+
+        if shape == MULTIPLE:
+            for current, expected in _direct_windows(rt, target.draw, order, window, binding.draw_input):
+                result = project(current)
+                assert [s.candidate.player_id for s in result.seats] == expected
+            window = current
+            short = tuple(r.model_copy(update={"status": "declined"}) if r.player_id == expected[-1] else r
+                          for r in window.responses)
+            with pytest.raises(ValueError, match="external reserve"):
+                project(window.model_copy(update={"responses": short}))
+        preview = project(window)
         return dict(schema_version="native_template_seats.v1", window=window.model_dump(mode="json"),
                     ranking_policy_sha256=digest, selection=request.model_dump(mode="json"),
                     preview_fingerprint=preview.fingerprint)
@@ -99,12 +135,22 @@ def _check_played(main, published, repair, shape):
         assert seat["replacement"] in players and seat["withdrawn"] not in players
         award = points[seat["replacement"]]
         assert award["qualification_points"] == 3 and award["main_points"] > 0
-    direct, qualified = repair["seats"]
-    assert direct["withdrawn"] not in points
-    assert points[qualified["withdrawn"]]["main_points"] == 0
-    assert points[qualified["withdrawn"]]["qualification_points"] == 20
+    if shape == MULTIPLE:
+        assert len(repair["seats"]) == 6
+        assert all(seat["withdrawn"] not in points for seat in repair["seats"])
+        winners = {pid for pid, row in points.items() if row["qualification_points"] == 20}
+        assert len(winners) == shape[3] and winners <= players
+    else:
+        direct, qualified = repair["seats"]
+        assert direct["withdrawn"] not in points
+        assert points[qualified["withdrawn"]]["main_points"] == 0
+        assert points[qualified["withdrawn"]]["qualification_points"] == 20
     count = shape[0] + shape[3] * (shape[4] - 1) - 1
-    assert len(evidence["matches"]) == len(points) == len(evidence["results"]) == count
+    assert len(evidence["matches"]) == count
+    # Each withdrawn direct entrant has no result. A withdrawn qualifier
+    # retains the Q result. Each LL already appears among the Q players.
+    missing = sum(s["previous"]["entrant_kind"] == "player" for s in repair["seats"])
+    assert len(points) == len(evidence["results"]) == shape[0] + shape[3] * (shape[4] - 1) - missing
     ranking = published["state"]["rankings"][-1]["rows"]
     assert {r["player_id"]: r["points"] for r in ranking if r["points"]} == {
         pid: r["qualification_points"] + r["main_points"] for pid, r in points.items()
@@ -113,7 +159,11 @@ def _check_played(main, published, repair, shape):
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("shape,players", [pytest.param(SMALL, 80, id="small"), pytest.param(FULL128, 480, id="large")])
+@pytest.mark.parametrize("shape,players", [
+    pytest.param(SMALL, 80, id="small"),
+    pytest.param(MULTIPLE, 192, id="multiple"),
+    pytest.param(FULL128, 480, id="large"),
+])
 def test_saved_main_replacements(tmp_path, shape, players):
     request = _selection(shape)
     schedule = request.editions[0].source.schedule

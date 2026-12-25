@@ -279,9 +279,11 @@ def _validate_ranked_qualification_field(
         raise ValueError("Q_SEED_ORDERED_TUPLE_REQUIRED")
     if len(ranked_ids) != q_count:
         raise ValueError("Q_SEED_FULL_FIELD_REQUIRED")
-    if not all(map(_valid_player_id, ranked_ids)):
-        raise ValueError("Q_SEED_FIELD_IDENTITY")
-    if len(set(ranked_ids)) != q_count:
+    _require_distinct_qualifiers(ranked_ids)
+
+
+def _require_distinct_qualifiers(ranked_ids):
+    if not all(map(_valid_player_id, ranked_ids)) or len(set(ranked_ids)) != len(ranked_ids):
         raise ValueError("Q_SEED_FIELD_IDENTITY")
 
 

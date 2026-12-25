@@ -87,6 +87,14 @@ def _year_candidates(groups, files, year, commit):
             }
 
 
+def _source_candidates(packet, source, counts, read_paths):
+    year, commit = source["year"], source["commit"]
+    files = read_paths(commit, year)
+    if len(files) != source["profiles"] or sorted(set(files)) != files:
+        raise ValueError("Unexpected profile tree")
+    return _year_candidates(_groups(packet, source, counts), files, year, commit)
+
+
 def resolve_scope(packet, read_paths=profile_paths):
     counts = _components(packet)
     rows = []
@@ -96,11 +104,7 @@ def resolve_scope(packet, read_paths=profile_paths):
         if not re.fullmatch("[0-9a-f]{40}", commit) or not 2000 <= year <= 2026 or year in seen:
             raise ValueError("Expected distinct years and immutable repository commits")
         seen.add(year)
-        files = read_paths(commit, year)
-        if len(files) != source["profiles"] or sorted(set(files)) != files:
-            raise ValueError("Unexpected profile tree")
-        groups = _groups(packet, source, counts)
-        rows.extend(_year_candidates(groups, files, year, commit))
+        rows.extend(_source_candidates(packet, source, counts, read_paths))
     if Counter(row["component"] for row in rows) != counts:
         raise ValueError("Unexpected candidate scope")
     return rows

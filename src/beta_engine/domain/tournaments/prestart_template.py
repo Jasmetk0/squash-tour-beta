@@ -43,6 +43,11 @@ def project_prestart_timing(
             else None
         ),
     )
+    _validate_prestart_dates(timing, first_play, dates)
+    return timing
+
+
+def _validate_prestart_dates(timing, first_play, dates):
     resolved = resolve_entry_timing(timing, first_play)
     for key in ("main_close", "qualification_open", "qualification_close", "final_commitment",
                 "default_ranking_completed_week"):
@@ -50,7 +55,6 @@ def project_prestart_timing(
             raise ValueError("PRESTART_TIMING_MISMATCH")
     if resolved["ranking_publication_week"].ordinal != dates.main_ranking_publication:
         raise ValueError("PRESTART_PUBLICATION_MISMATCH")
-    return timing
 
 
 def calendar_template_play(state, edition, calendar):

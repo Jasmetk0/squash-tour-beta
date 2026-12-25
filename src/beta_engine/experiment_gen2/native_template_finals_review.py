@@ -52,15 +52,20 @@ def native_finals_review_input(
     scope = ReviewScope.model_validate(scope.model_dump())
     reviews = tuple(EditionReview.model_validate(r.model_dump()) for r in reviews)
     pilot = _read_edition_document(trusted.entities, source.calendar, trusted.explicit_scope)
-    entities = {e.source_entity_id: e for e in trusted.entities}
-    authored = {item.source.edition_id: item for item in source.editions}
     years = {spec.edition_id: spec.week.calendar_position.calendar_year for spec in pilot.all_finals}
     by_id = _exact_reviews(scope, reviews, years)
-    proposals = []
+    return _review_payload(scope, [
+        (_template(spec, by_id[spec.edition_id], digest), _binding(by_id[spec.edition_id], evidence))
+        for spec, evidence in _finals_evidence(source, trusted, pilot)
+    ])
+
+
+def _finals_evidence(source, trusted, pilot):
+    entities = {e.source_entity_id: e for e in trusted.entities}
+    authored = {item.source.edition_id: item for item in source.editions}
     for spec in pilot.all_finals:
-        review = by_id[spec.edition_id]
         feeders = eligible_sources(pilot, spec=spec)
-        exact = {
+        yield spec, {
             "schema": source.schema_version,
             "package_id": source.package_id, "revision": source.revision,
             "reservation": entities[spec.edition_id].model_dump(mode="json"),
@@ -70,5 +75,3 @@ def native_finals_review_input(
                 for e in feeders
             ],
         }
-        proposals.append((_template(spec, review, digest), _binding(review, exact)))
-    return _review_payload(scope, proposals)

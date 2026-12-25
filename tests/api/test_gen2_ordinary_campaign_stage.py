@@ -66,3 +66,54 @@ def test_short_real_resume_guards_do_not_enter_the_campaign(tmp_path):
     next_week = _play_segment(clone, request, 2, 3, record["head"])
     assert next_week["saved_head_revision_id"] != record["head"] and not next_week["matches"]
     assert _saved_root(career, record) == record["saved_root"]
+
+
+@pytest.mark.smoke
+def test_interrupted_final_replay_rechecks_a_copy_without_replaying_the_segment(tmp_path, monkeypatch):
+    from subprocess import TimeoutExpired
+    from beta_engine.domain.run_packages import canonical_hash
+    from tests.api.test_gen2_ordinary_template_package import CLOCK, SMALL, _create, _request, _selection, _source
+    from tests.support import ordinary_campaign_stage as stages
+
+    # Shorten only the fixture. The simulation, backup, HTTP cold checks and retry audit stay real.
+    request = _request(_selection(_source(CLOCK, SMALL)))
+    monkeypatch.setattr(stages, "STOPS", (1, 2))
+    monkeypatch.setattr(stages, "_campaign", lambda: request)
+    monkeypatch.setattr(stages, "preflight", lambda req: dict(source="small", matches=[0]))
+    monkeypatch.setattr(stages, "_create", lambda dest, req, *, players: _create(dest, req))
+    source = tmp_path / "interrupted"
+
+    def interrupt(*args, **kwargs):
+        raise TimeoutExpired("audit", 3600)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(stages, "_replay_from_root", interrupt)
+        with pytest.raises(TimeoutExpired):
+            advance(source)
+    ready = source / "replay-ready.json"
+    original = ready.read_bytes()
+    record = json.loads(original)
+    assert record["root_replay"] is False
+    assert not (source / "checkpoint.json").exists()
+    monkeypatch.setattr(stages, "_play_segment", lambda *args: pytest.fail("Retry replayed the segment"))
+    with pytest.raises(ValueError, match="private checkpoint"):
+        advance(tmp_path / "as-segment", previous=source)
+    with pytest.raises(ValueError, match="either"):
+        advance(tmp_path / "ambiguous", previous=source, retry_replay=source)
+    altered = dict(record, tour_fingerprint="e"*64)
+    ready.write_text(json.dumps(altered), encoding="utf-8")
+    with pytest.raises(ValueError, match="manifest changed"):
+        advance(tmp_path / "changed", retry_replay=source)
+    del altered["manifest_sha256"]
+    altered["manifest_sha256"] = canonical_hash(altered)
+    ready.write_text(json.dumps(altered), encoding="utf-8")
+    with pytest.raises(AssertionError):
+        advance(tmp_path / "wrong-tour", retry_replay=source)
+    assert not (tmp_path / "wrong-tour" / "checkpoint.json").exists()
+    ready.write_bytes(original)
+    target = tmp_path / "retried"
+    report = advance(target, retry_replay=source)
+    assert report["root_replay"] and report["head"] == record["head"]
+    completed = json.loads((target / "checkpoint.json").read_text(encoding="utf-8"))
+    assert completed["root_replay"] and completed["saved_root"] == record["saved_root"]
+    assert ready.read_bytes() == original and not (source / "checkpoint.json").exists()

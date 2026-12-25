@@ -41,11 +41,13 @@ def preflight(request):
     return {"source": document.source_fingerprint, "matches": counts, "early": early.edition_id}
 
 
-def _checked_index(record, plan):
+def _checked_index(record, plan, *, replay_only=False):
     if type(record.get("week")) is not int or record["week"] not in STOPS:
         raise ValueError("Unknown checkpoint boundary")
     index = STOPS.index(record["week"])
-    if record["source"] != plan["source"] or not 0 < index < len(STOPS)-1:
+    if replay_only and index != len(STOPS)-1:
+        raise ValueError("Replay requires the final boundary")
+    if record["source"] != plan["source"] or not index or (index == len(STOPS)-1 and not replay_only):
         raise ValueError("Wrong campaign or no further segment")
     matches = record["matches"]
     if (not isinstance(matches, list) or not all(isinstance(mid, str) and mid for mid in matches)
@@ -67,18 +69,21 @@ def _saved_root(career, record):
         return root
 
 
-def _copy_checkpoint(previous, dest, plan):
-    manifest, database = previous / "checkpoint.json", previous / "career.sqlite"
+def _copy_checkpoint(previous, dest, plan, *, replay_only=False):
+    name = "replay-ready.json" if replay_only else "checkpoint.json"
+    manifest, database = previous / name, previous / "career.sqlite"
     if (previous.resolve() != previous.absolute() or not manifest.is_file() or not database.is_file()
             or any(p.is_symlink() for p in (manifest, database, *(previous / ("career.sqlite"+s)
                                                                 for s in ("-wal", "-shm", "-journal"))))):
         raise ValueError("Use a private checkpoint directory with regular files")
     record = json.loads(manifest.read_text(encoding="utf-8"))
     checksum = record.pop("manifest_sha256", None)
-    if "saved_root" in record or checksum is not None:
+    if replay_only or "saved_root" in record or checksum is not None:
         if not record.get("saved_root") or canonical_hash(record) != checksum:
             raise ValueError("Checkpoint manifest changed")
-    index = _checked_index(record, plan)
+    index = _checked_index(record, plan, replay_only=replay_only)
+    if replay_only and (record.get("root_replay") is not False or not record.get("tour_fingerprint")):
+        raise ValueError("Missing pre-Replay Tour evidence")
     source = NativeCareer(database, record["opening"])
     with closing(source.sqlite()) as db, closing(sqlite3.connect(dest / "career.sqlite")) as target:
         db.backup(target)
@@ -97,18 +102,52 @@ def _check_boundary(career, request, receipt, record):
             cold = tour.view()
         assert cold["saved_head_revision_id"] == record["head"]
         assert cold["tour_fingerprint"] == receipt["tour_fingerprint"]
-    if week == 105:
-        _replay_from_root(career, receipt, timeout=3600)
 
 
-def advance(dest, previous=None):
+def _write_manifest(dest, name, record):
+    signed = dict(record, manifest_sha256=canonical_hash(record))
+    draft = dest / (name + ".pending")
+    draft.write_text(json.dumps(signed, sort_keys=True), encoding="utf-8")
+    draft.rename(dest / name)
+
+
+def _finish(dest, started, career, request, result, record):
+    _check_boundary(career, request, result, record)
+    with closing(career.sqlite()) as db:
+        assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
+    record["saved_root"] = _saved_root(career, record)
+    record["elapsed_seconds"] = perf_counter()-started
+    record["database_bytes"] = career.database.stat().st_size
+    record["root_replay"] = False
+    if record["week"] == STOPS[-1]:
+        # A timed-out audit must never certify a checkpoint. Preserve the final
+        # simulation and its independent cold check for a replay-only copy.
+        record["tour_fingerprint"] = result["tour_fingerprint"]
+        _write_manifest(dest, "replay-ready.json", record)
+        _replay_from_root(career, result, timeout=3600)
+        _saved_root(career, record)
+        record["root_replay"] = True
+        record["elapsed_seconds"] = perf_counter()-started
+    _write_manifest(dest, "checkpoint.json", record)
+    return {"week": record["week"], "matches": len(record["matches"]), "head": record["head"],
+            "root_replay": record["root_replay"], "seconds": record["elapsed_seconds"],
+            "database_bytes": record["database_bytes"]}
+
+
+def advance(dest, previous=None, *, retry_replay=None):
     if not __debug__:
         raise RuntimeError("The campaign needs active verification assertions")
     started = perf_counter()
     request = _campaign()
     plan = preflight(request)
+    if retry_replay is not None and previous is not None:
+        raise ValueError("Choose either a new segment or a Replay retry")
     dest = dest.absolute()
     dest.mkdir(mode=0o700, exist_ok=False)
+    if retry_replay is not None:
+        career, record, _ = _copy_checkpoint(retry_replay.absolute(), dest, plan, replay_only=True)
+        result = dict(saved_head_revision_id=record["head"], tour_fingerprint=record["tour_fingerprint"])
+        return _finish(dest, started, career, request, result, record)
     if previous is None:
         career = _create(dest, request, players=592)
         record = {"source": plan["source"], "opening": career.opening, "head": career.root,
@@ -126,24 +165,14 @@ def advance(dest, previous=None):
     if end == 78:
         assert result["draw_rankings"][plan["early"]] == record["prior_entry"]
     record.update(week=end, head=result["saved_head_revision_id"], matches=record["matches"] + ids)
-    _check_boundary(career, request, result, record)
-    with closing(career.sqlite()) as db:
-        assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
-    record["saved_root"] = _saved_root(career, record)
-    record["elapsed_seconds"] = perf_counter()-started
-    record["database_bytes"] = career.database.stat().st_size
-    record["manifest_sha256"] = canonical_hash(record)
-    draft = dest / "checkpoint.pending"
-    draft.write_text(json.dumps(record, sort_keys=True), encoding="utf-8")
-    draft.rename(dest / "checkpoint.json")
-    return {"week": end, "matches": len(record["matches"]), "head": record["head"],
-            "root_replay": end == 105, "seconds": record["elapsed_seconds"],
-            "database_bytes": record["database_bytes"]}
+    return _finish(dest, started, career, request, result, record)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("--previous", type=Path)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--previous", type=Path)
+    source.add_argument("--retry-replay", type=Path, help="copy an interrupted final stage and rerun checks only")
     args = parser.parse_args()
-    print(json.dumps(advance(args.destination, args.previous)))
+    print(json.dumps(advance(args.destination, args.previous, retry_replay=args.retry_replay)))

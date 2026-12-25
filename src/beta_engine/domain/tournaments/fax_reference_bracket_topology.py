@@ -306,6 +306,7 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
         CROSS_TEMPLATE,
         EXPLICIT_SCHEDULE_KEY,
         GENERAL_GEOMETRY_KEY, SEED_RULE_KEY, qualification_seed_rule_from_event,
+        VALIDITY_KEY, require_validity_override,
         REVIEWED_MAIN_WC_OVERRIDE,
         REVIEWED_QUALIFICATION_WC_OVERRIDE,
         PADDED_TEMPLATE,
@@ -325,6 +326,9 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
             from beta_engine.domain.rankings.points import POINTS_GEOMETRY_OVERRIDE_KEY
 
             expected_overrides.update((GENERAL_GEOMETRY_KEY, POINTS_GEOMETRY_OVERRIDE_KEY))
+            if VALIDITY_KEY in event.event_level_overrides:
+                require_validity_override(event)
+                expected_overrides.add(VALIDITY_KEY)
             if qualification_seed_rule_from_event(event) is not None:
                 expected_overrides.add(SEED_RULE_KEY)
         schedule = cross_week_source_schedule(event)

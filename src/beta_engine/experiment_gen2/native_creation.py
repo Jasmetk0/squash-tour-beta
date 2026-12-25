@@ -380,6 +380,7 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
     setup = NativeSetup(generation=generation, weekly_rng=weekly_rng, entry_result_format=entry_result_format)
     documents = [document]
     edition_source = None
+    timeline, ranking_review = None, {}
     if edition_package is not None:
         if edition_package.explicit_scope == (native_fax_v03_reference.SCOPE,):
             if generation.world_package_id != OFFICIAL_FAX_WORLD_ID:
@@ -393,13 +394,10 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
             ):
                 raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
             edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
-            if isinstance(edition, native_entry_portfolio.EntryPortfolio) and any(
-                isinstance(row, (native_entry_portfolio.OpeningPortfolioEdition, native_entry_portfolio.PhasePortfolioEdition))
-                for row in edition.editions
-            ):
-                from beta_engine.experiment_gen2.ordinary_template_package import check_opening_document
+            if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+                from beta_engine.experiment_gen2.native_ranking_plan import preview_plan
 
-                check_opening_document(edition_package)
+                timeline, ranking_review = preview_plan(edition_package, edition, clock)
         if isinstance(edition, native_qmain.QMAIN_PACKAGES):
             composed = isinstance(edition, native_qmain.QMAIN_COMPOSITIONS)
             pilots = edition.editions if composed else (edition,)
@@ -432,7 +430,7 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
         bootstrap_policy=bootstrap,
         players=tuple(derive_bootstrap_record(p, bootstrap) for p in world.players),
     )
-    state, cp = upgrade(initial_tour(clock, root, life, life.week), root, head)
+    state, cp = upgrade(initial_tour(clock, root, life, life.week, timeline=timeline), root, head)
     payload = initial_saved_revision_payload(
         run_id=run,
         display_name=name,
@@ -464,6 +462,8 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
         "checkpoint_fingerprint": cp.fingerprint,
         "opening_state_fingerprint": canonical_hash(state.model_dump(mode="json")),
     }
+    if ranking_review:
+        origin["ranking_review"] = ranking_review
     if edition_source is not None:
         origin["edition_package"] = edition_source
     if edition_source and isinstance(edition, native_entry_portfolio.EntryPortfolio):
@@ -546,6 +546,10 @@ def validate_origin(rt, *, expected_head):
                 raise G2IntegrityError("Native Edition Package has foreign provenance")
             edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
             edition_source = _edition_evidence(version, edition)
+            if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+                from beta_engine.experiment_gen2.native_ranking_plan import verify_plan
+
+                verify_plan(version, edition, rt.state.competition_root_tour, origin)
     setup = NativeSetup.model_validate(origin["command"])
     _check_entry_result_format(setup, edition)
     ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)

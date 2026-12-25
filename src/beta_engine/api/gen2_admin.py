@@ -398,6 +398,16 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
 
     mount_entry_lists(app, prefix, run_id, branch_id, _inspection_version, inspection_lock)
 
+    from beta_engine.experiment_gen2.ranking_change_review import RankingChangeReview, review_change
+
+    @app.post(prefix + "/ranking-policy/impact")
+    async def ranking_impact(payload: RankingChangeReview):
+        try:
+            async with inspection_lock():
+                return _consistent_read(app.state.gen2, lambda rt: review_change(rt, payload))
+        except (KeyError, ValueError, TypeError) as exc:
+            raise conflict(exc) from exc
+
     @app.get(prefix)
     async def inspect():
         try:

@@ -590,6 +590,7 @@ def test_real_gen2_sqlite_rejected_q_wc_reserve_preserves_state_and_success_reop
         assert before_view["saved"] is True
         assert before_lineage["total_count"] >= 8
         assert before_sql.drafts == ()
+        assert len(before_sql.blobs) > 0
 
         # 1. Preview fails closed at the exact same materialize check.
         rejection = tour.review(
@@ -601,7 +602,8 @@ def test_real_gen2_sqlite_rejected_q_wc_reserve_preserves_state_and_success_reop
         assert rejection["detail"]["code"] == "calendar_tour_conflict"
         assert "Reviewed WC field position is outside the actual frozen field" in rejection["detail"]["message"]
 
-        # 2. Direct Execute attempt is also rejected closed without mutating state.
+        # 2. Direct Execute attempt is rejected by the same materialize check (before preview
+        # fingerprint comparison) without mutating any Saved, Draft, or SQLite blob state.
         direct_exec_rejection = tour.execute(
             {
                 "command": {
@@ -622,6 +624,10 @@ def test_real_gen2_sqlite_rejected_q_wc_reserve_preserves_state_and_success_reop
             expected=409,
         )
         assert direct_exec_rejection["detail"]["code"] == "calendar_tour_conflict"
+        assert (
+            "Reviewed WC field position is outside the actual frozen field"
+            in direct_exec_rejection["detail"]["message"]
+        )
 
         # 3. Live view (including draft_version), Saved lineage, and SQLite tables are untouched.
         assert tour.view() == before_view

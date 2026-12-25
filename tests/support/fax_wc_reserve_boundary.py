@@ -200,13 +200,15 @@ def build_analogous_q16_document(
 @dataclass(frozen=True, slots=True)
 class SqliteStoreSnapshot:
     branches: tuple[tuple[str, str, str], ...]
-    revisions: tuple[tuple[str, str, int, str], ...]
-    drafts: tuple[tuple[str, int, str, str], ...]
-    blob_count: int
+    revisions: tuple[tuple[str, str, int, str, str], ...]
+    drafts: tuple[tuple[str, int, str, str, str], ...]
+    blobs: tuple[tuple[str, str], ...]
 
 
 def snapshot_sqlite_state(career) -> SqliteStoreSnapshot:
-    """Read-only SQLite snapshot of L5 branch heads, saved revisions, drafts and blobs."""
+    """Read-only SQLite snapshot of L5 branch heads, revisions, drafts, and blob digests/contents."""
+    import hashlib
+
     with closing(career.sqlite()) as db:
         branches = tuple(
             db.execute(
@@ -214,20 +216,27 @@ def snapshot_sqlite_state(career) -> SqliteStoreSnapshot:
             ).fetchall()
         )
         revisions = tuple(
-            db.execute(
-                "SELECT revision_id, branch_id, sequence, root FROM l5_revisions "
+            (revision_id, branch_id, sequence, root, hashlib.sha256(header).hexdigest())
+            for revision_id, branch_id, sequence, root, header in db.execute(
+                "SELECT revision_id, branch_id, sequence, root, header FROM l5_revisions "
                 "ORDER BY branch_id, sequence"
             ).fetchall()
         )
         drafts = tuple(
-            db.execute(
-                "SELECT branch_id, seq, base_root, link FROM l5_drafts ORDER BY branch_id, seq"
+            (branch_id, seq, base_root, link, hashlib.sha256(body).hexdigest())
+            for branch_id, seq, base_root, link, body in db.execute(
+                "SELECT branch_id, seq, base_root, link, body FROM l5_drafts ORDER BY branch_id, seq"
             ).fetchall()
         )
-        blob_count = db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()[0]
+        blobs = tuple(
+            (digest, hashlib.sha256(body).hexdigest())
+            for digest, body in db.execute(
+                "SELECT digest, body FROM l5_blobs ORDER BY digest"
+            ).fetchall()
+        )
     return SqliteStoreSnapshot(
         branches=branches,
         revisions=revisions,
         drafts=drafts,
-        blob_count=blob_count,
+        blobs=blobs,
     )

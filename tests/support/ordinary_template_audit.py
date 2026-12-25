@@ -104,8 +104,24 @@ def _qualification_ranking_review(runtime, selection, expected):
             )
         print("W52 future Draw receipt refused after Restore", flush=True)
         return
+    witness = None
+    if "q_witness" in expected:
+        from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
+
+        witness = EntryRankingTemplate.model_validate_json(expected["q_witness"])
+        with pytest.raises(ValueError, match="SAVED_ENTRY_QUALIFICATION_POLICY_CHANGED"):
+            compare_saved_qualification_ranking_reference(
+                runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+            )
+        wrong = witness.periods[0].model_copy(update={"policy": ranking_policy})
+        with pytest.raises(ValueError, match="ENTRY_RANKING_PUBLICATION_MISMATCH"):
+            compare_saved_qualification_ranking_reference(
+                runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+                qualification_witness=witness.model_copy(update={"periods": (wrong,)}),
+            )
     proof = compare_saved_qualification_ranking_reference(
         runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+        qualification_witness=witness,
     )
     main = runtime.ranking_at(expected["main_ordinal"])
     qualification = runtime.ranking_at(expected["qualification_ordinal"])

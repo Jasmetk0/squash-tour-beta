@@ -17,7 +17,7 @@ The following source changes were combined into a single line of work. The indic
 | Reservations, release and conditional Main offer | [#2442](https://github.com/Jasmetk0/squash-tour-beta/pull/2442) `8db5d1f0`, [#2445](https://github.com/Jasmetk0/squash-tour-beta/pull/2445) `f0f01df8`, [#2446](https://github.com/Jasmetk0/squash-tour-beta/pull/2446) `ad11a6dc`, [#2449](https://github.com/Jasmetk0/squash-tour-beta/pull/2449) `81b87da2` |
 | Staged workload and cold checkpoint checks | [#2424](https://github.com/Jasmetk0/squash-tour-beta/pull/2424) `efa9e501` |
 
-Review the [Phase V delta](https://github.com/Jasmetk0/squash-tour-beta/compare/e7b0261ff0eebc80725a7fcfdcf6ba073e05ca7d...18224fc15d4937ef311260747de89a9b4f1e533b) separately from the #2415 baseline. The optional quality follow-up at `434390a0`, #2428 cohort eligibility, #2436 and #2447 test infrastructure, player RNG and performance work remain separate. Keep the review and rights sources #2258, #2396 and #2397 → #2422 separate as well.
+Review the [initial Phase V delta](https://github.com/Jasmetk0/squash-tour-beta/compare/e7b0261ff0eebc80725a7fcfdcf6ba073e05ca7d...18224fc15d4937ef311260747de89a9b4f1e533b) separately from the #2415 baseline. The optional quality follow-up at `434390a0`, #2428 cohort eligibility, #2436 and #2447 test infrastructure, player RNG and performance work remain separate. Keep the review and rights sources #2258, #2396 and #2397 → #2422 separate as well.
 
 ## Boundaries enforced by the candidate
 
@@ -38,7 +38,7 @@ python -m pytest -q tests/api/test_gen2_bound_main_seeds.py -k 'not large'
 python -m pytest -q 'tests/api/test_gen2_phase_publications.py::test_live_phase_draw_and_recovery[ll-reference]'
 ```
 
-The large case is isolated via `tests/api/test_gen2_bound_main_seeds.py -k large`. Use the PR log for exact tested revisions. The native CLI Preview and confirmation path, real squash matches, SQLite reopening, Restore, Fork and root Replay are separate from ordinary Admin import acceptance. The 1,986-match, eight-large-field checkpoint plan is a technology test. S3W1 and the full 27-season owner gate remain outstanding.
+The large case is isolated via `tests/api/test_gen2_bound_main_seeds.py -k large`. Use the PR log for exact tested revisions. The managed operator test below exercises one pinned selection. Arbitrary file import and interactive catalogue selection remain outside that proof. The 1,986-match, eight-large-field checkpoint plan is a technology test. S3W1 and the full 27-season owner gate remain outstanding.
 
 ## Focused integration evidence
 
@@ -50,3 +50,21 @@ The large case is isolated via `tests/api/test_gen2_bound_main_seeds.py -k large
 | [18224fc1](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51822540821/job/160212595417) | Three passed including the explicit LL reference, refusal without a role, and ordinary ranking fallback. Verified six LL candidates against the frozen Q admission publication and actual played losses. |
 
 These are successive checkpoints. Review later test results and outstanding findings on the Draft PR before considering integration.
+
+## Further checkpoints on the same candidate
+
+The [following changes](https://github.com/Jasmetk0/squash-tour-beta/compare/1b440fb1333759529e2c9e3d99a479da6bcf362a...98eb84e3e4d9ddcdf8dc95ac248758909af063a1) keep the same Gen II creation and player RNG contracts. The older checks are attached to their own revisions.
+
+| Tested code | Observation |
+| --- | --- |
+| 729868b4 | Split edition definitions from runtime Entry and simplified validation branches. [167 targeted tests](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51824289579), [19 offer, release and W/O tests](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51824516233), [10 combined tests](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51824524941) and [Chrome](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51824506767) passed. Selections overlap. |
+| 1b440fb1 → 729868b4 | [Cross-version probe](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51824707791). Five compiled package digests identical. Preserved Saved head, edition state and tour fingerprint. Continued from 11 to 22 matches and replayed from the opening. |
+| 91f97697 | [Small field](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51825154166) and [large field](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51825525875) tested LL seats with 28 and 112 candidates. The unchanged tournaments completed 59 and 239 matches respectively. [Seven regressions](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51825195601) included the existing WC path. |
+| bb6c44ae → 068ab681 | [Managed operator](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51826083135) followed by [101 checks](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51826366948) with pinned source and ranking readback. 11 matches and 517 rallies on the synthetic W52 field. |
+| 98eb84e3 | [Two tests](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51826610840) compiled one selection with eight Main 128 / Q128 editions. The first six use 16 Main seeds. The final two use 32 starting in S2W33. A conflicting definition under one revision fails. S2W4 uses the prior publication at ordinal 51. Saved the calendar, restarted at S1W2 and replayed from root. No matches played in that probe. |
+
+### How to reproduce
+
+* Run `tests/api/test_gen2_managed_split_template.py` in isolation with the normal managed loopback test harness. The exact server-owned profile ID is `synthetic-w52-phase-entry-v1`. Its phase policy uses direct admission with independent Main and Q Entry and seed dates. No nominations. The operator reads the capability by ID, previews and confirms through the standard managed routes, reopens after Draw and checks the published ranking and full audit. The public catalogue stays unchanged. No uploaded path or third-party package is accepted.
+* Run `tests/api/test_gen2_bound_main_seeds.py -k small` before the large case. After all Q results and before opening Main, `preview_template_seats` maps direct and qualified withdrawals to physical slots on a clean Saved v14 Draw. It validates the revision, process window, chronology, complete responses and frozen order, then uses the common vacancy proof and candidate selection. WC withdrawals require the separate reserve decision. No reseeding, successor Draw or persisted change follows. The subsequent matches are played on the original bracket.
+* Run `tests/api/test_gen2_ordinary_tier_transition.py` for the short eight-field check. It uses separate artificial schedules and leaves the original 1,986-match plan unchanged. See [the offline comparison](https://github.com/Jasmetk0/squash-tour-beta/pull/2422#issuecomment-8072879525) for its narrower structural correspondence. No historical sporting, commercial or distribution clearance.

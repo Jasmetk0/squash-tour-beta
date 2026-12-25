@@ -283,14 +283,19 @@ def cross_week_source_schedule(event):
 VALIDITY_KEY = "ordinary_result_validity_weeks.v1"
 
 
+def require_validity_override(event):
+    weeks = event.event_level_overrides[VALIDITY_KEY]
+    if type(weeks) is not int or weeks < 1:
+        raise ValueError("INVALID_SAVED_RESULT_VALIDITY")
+    return weeks
+
+
 def saved_result_validity(binding):
     """Only a configured general Draw may replace W in its signed source."""
     overrides = binding.source_event.event_level_overrides
     if VALIDITY_KEY not in overrides:
         return binding.calendar.weeks_per_year
-    weeks = overrides[VALIDITY_KEY]
     if (binding.schema_version not in CONFIGURED_BINDINGS
-            or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION
-            or type(weeks) is not int or weeks < 1):
+            or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION):
         raise ValueError("INVALID_SAVED_RESULT_VALIDITY")
-    return weeks
+    return require_validity_override(binding.source_event)

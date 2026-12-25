@@ -39,7 +39,7 @@ def test_effective_publication_and_inheritance(clock):
     assert rules.at(change(clock, w*2, 1).effective_week) == b.ranking
     assert plan(change(clock, 0, 4)).at(a.effective_week).best_n == 4
     with pytest.raises(ValueError, match="CHANGE_CLOCK"):
-        rules.at(change(CLOCK, 1, 2).effective_week)
+        rules.at(change(RunCalendar(52, 1, 2031, 3), 1, 2).effective_week)
     for pair in ((a, a), (b, a)):
         with pytest.raises(ValueError, match="CHANGE_ORDER"):
             plan(*pair)

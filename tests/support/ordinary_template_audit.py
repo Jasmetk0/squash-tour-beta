@@ -84,6 +84,17 @@ def _qualification_seed_review(runtime, selection, raw, expected):
           f"proposed_seeds={proof.proposed.seed_count} pointer={runtime.pointer_id}", flush=True)
 
 
+def _changed_qualification_ranks(binding, main, qualification):
+    main_order = tuple(row.player_id for row in main.rows)
+    qualification_order = tuple(row.player_id for row in qualification.rows)
+    assert main_order != qualification_order
+    field = set(binding.draw_input.qualification_player_ids)
+    old_positions = {(row.player_id, row.rank) for row in main.rows if row.player_id in field}
+    new_positions = {(row.player_id, row.rank) for row in qualification.rows if row.player_id in field}
+    changed = {pid for pid, _ in old_positions ^ new_positions}
+    return len(changed)
+
+
 def _qualification_ranking_review(runtime, selection, expected):
     import pytest
 
@@ -115,14 +126,9 @@ def _qualification_ranking_review(runtime, selection, expected):
     assert proof.source_plan_fingerprint == binding.source_plan_fingerprint
     assert proof.proposed_timing_ref.template_fingerprint == proposed.fingerprint
     assert not any(row.points for row in main.rows) and any(row.points for row in qualification.rows)
-    main_order = tuple(row.player_id for row in main.rows)
-    qualification_order = tuple(row.player_id for row in qualification.rows)
-    assert main_order != qualification_order
-    field = set(binding.draw_input.qualification_player_ids)
-    old_positions = {(row.player_id, row.rank) for row in main.rows if row.player_id in field}
-    new_positions = {(row.player_id, row.rank) for row in qualification.rows if row.player_id in field}
-    changed = {pid for pid, _ in old_positions ^ new_positions}
-    assert proof.ranked_position_changes_in_saved_qualification == len(changed)
+    assert proof.ranked_position_changes_in_saved_qualification == _changed_qualification_ranks(
+        binding, main, qualification,
+    )
     if expected.get("check_rejections"):
         for changes, error in (
             ({"revision": 1}, "SAVED_ENTRY_NEW_TIMING_REVISION_REQUIRED"),

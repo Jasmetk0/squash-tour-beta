@@ -20,15 +20,20 @@ def saved_opening_publication(repository, source, *, run_id, branch_id, event_id
         raise ValueError("OPENING_SAVED_TOUR_REQUIRED")
     if tour.week.ordinal < reference.ordinal:
         return None
+    snapshot = _verified_snapshot(tour, reference, (run_id, branch_id))
+    source.entry_ranking.require_publication(reference, snapshot.policy)
+    return snapshot
+
+
+def _verified_snapshot(tour, reference, owner):
     matches = [row for row in tour.rankings if row.week == ranking_week(reference)]
     if len(matches) != 1:
         raise ValueError("OPENING_EXACT_PUBLICATION_REQUIRED")
     snapshot, = matches
-    if (snapshot.run_id, snapshot.branch_id) != (run_id, branch_id):
+    if (snapshot.run_id, snapshot.branch_id) != owner:
         raise ValueError("OPENING_FOREIGN_PUBLICATION")
     if snapshot.policy != effective_policy(tour, reference).ranking:
         raise ValueError("OPENING_TOUR_POLICY_MISMATCH")
-    source.entry_ranking.require_publication(reference, snapshot.policy)
     return snapshot
 
 

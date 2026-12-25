@@ -29,11 +29,10 @@ def test_prospective_ranking_review_is_scoped_and_read_only(tmp_path):
     assert career.audit()["head"] == career.root
 
 
-@pytest.mark.smoke
-def test_next_publication_uses_exact_reviewed_transition_without_mutating_the_save(tmp_path):
+def saved_before_amendment(tmp_path):
     from tests.api.test_gen2_ordinary_template_best_n import _play_segment
     from tests.api.test_gen2_ordinary_template_package import _play
-    from tests.api.test_gen2_publication_timeline import plan, publication
+    from tests.api.test_gen2_publication_timeline import plan
 
     request = selection()
     first, _, third, fourth = request.ranking_timeline.changes
@@ -47,17 +46,30 @@ def test_next_publication_uses_exact_reviewed_transition_without_mutating_the_sa
         assert sum(map(len, matches)) == 11
         tour.step("confirm-result", "confirm-second", edition_id=edition.edition_id)
         before = tour.save()
+    return career, before
+
+
+def reviewed_amendment(tour, before):
+    # Restart resets the session draft counter. Compare the entire cold view
+    # on both sides of the review and the Saved authority across restart.
+    cold = tour.view()
+    assert cold == dict(before, draft_version=0)
+    reviewed = tour.review("transition", "next-week")
+    witness = {k:v for k, v in reviewed.items() if k != "explicit_confirmation"}
+    path = tour.url + "/ranking-policy/impact"
+    data = dict(expected_revision=before["saved_head_revision_id"], season_index=0, week=11, best_n=1,
+                transition=witness)
+    report = call("POST", path, 200, data)
+    return cold, reviewed, witness, path, data, report
+
+
+@pytest.mark.smoke
+def test_next_publication_uses_exact_reviewed_transition_without_mutating_the_save(tmp_path):
+    from tests.api.test_gen2_publication_timeline import publication
+
+    career, before = saved_before_amendment(tmp_path)
     with career.serve() as tour:
-        # Restart resets the session draft counter. Compare the entire cold view
-        # on both sides of the review and the Saved authority across restart.
-        cold = tour.view()
-        assert cold == dict(before, draft_version=0)
-        reviewed = tour.review("transition", "next-week")
-        witness = {k:v for k, v in reviewed.items() if k != "explicit_confirmation"}
-        path = tour.url + "/ranking-policy/impact"
-        data = dict(expected_revision=before["saved_head_revision_id"], season_index=0, week=11, best_n=1,
-                    transition=witness)
-        report = call("POST", path, 200, data)
+        cold, reviewed, witness, path, data, report = reviewed_amendment(tour, before)
         assert report["player_positions_projected"] and report["review_only"]
         assert report["publications_in_scope"] == 1
         assert report["schema"] == "ordinary-ranking-impact.v2"

@@ -172,6 +172,15 @@ def required_stages(size):
     )
 
 
+class BestNAmendment(FrozenInput):
+    command_id: str = Field(min_length=1, max_length=100)
+    decided_week: RunWeekPosition
+    effective_week: RunWeekPosition
+    ranking: OfficialRankingPolicy
+    review_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    proposed_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
 class CalendarTourPolicy(FrozenInput):
     effective_week: RunWeekPosition
     ranking: OfficialRankingPolicy
@@ -690,9 +699,15 @@ class CalendarTourState(FrozenInput):
 
 
 def effective_policy(state, week):
-    return next(
+    base = next(
         p for p in reversed(state.policies) if p.effective_week.ordinal <= week.ordinal
     )
+    for change in reversed(getattr(state, "ranking_amendments", ())):
+        if change.effective_week.ordinal <= base.effective_week.ordinal:
+            break
+        if change.effective_week.ordinal <= week.ordinal:
+            return base.model_copy(update={"effective_week": change.effective_week, "ranking": change.ranking})
+    return base
 
 
 def parse_tour_json(raw):

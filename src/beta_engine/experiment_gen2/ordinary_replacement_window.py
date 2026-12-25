@@ -24,6 +24,9 @@ from beta_engine.domain.tournaments.lucky_loser_authority import (
     TournamentLuckyLoserVacancyAuthorityBuilder,
 )
 from beta_engine.domain.tournaments.native_cross_week import expected_positions
+from beta_engine.domain.tournaments.post_draw_wild_card_repair import (
+    TournamentPostDrawWildCardRepairAuthorityBuilder,
+)
 from beta_engine.domain.tournaments.replacement_cutoff_authority import (
     TournamentPlayedMatchCutoffEvidence, TournamentPlayerReplacementCutoffAuthorityBuilder,
 )
@@ -33,6 +36,7 @@ from beta_engine.domain.tournaments.replacement_source_authority import (
 from beta_engine.domain.tournaments.wild_card_authority import TournamentWildCardAuthority
 from beta_engine.experiment_gen2 import native_entry_portfolio
 from beta_engine.experiment_gen2.ledger import u_text
+from beta_engine.experiment_gen2.native_initial_wild_cards import remaining_reviewed_reserves
 from beta_engine.experiment_gen2.ordinary_template_lucky_losers import _saved_qualification
 
 
@@ -46,8 +50,8 @@ class CandidateResponse(FrozenInput):
     status: Literal["available", "declined", "unavailable"]
 
 
-class FrozenWindow(FrozenInput):
-    schema_version: Literal["frozen-main-ll.v1"]
+class _WindowFacts(FrozenInput):
+    schema_version: str
     revision_id: str = Field(min_length=1)
     process: TournamentDrawProcessAuthority
     main_window: int = Field(ge=1)
@@ -56,9 +60,25 @@ class FrozenWindow(FrozenInput):
     order_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
+class FrozenWindow(_WindowFacts):
+    schema_version: Literal["frozen-main-ll.v1"]
+
+
+class ReserveAvailability(FrozenInput):
+    player_id: str = Field(min_length=1)
+    status: Literal["available", "withdrawn", "ineligible"]
+
+
+class FrozenReserveWindow(_WindowFacts):
+    """Reviewed facts at this exact head and process window, never a new nomination order."""
+    schema_version: Literal["frozen-main-ll.v2"]
+    nomination_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    reserves: tuple[ReserveAvailability, ...] = Field(min_length=1)
+
+
 @dataclass(frozen=True)
 class ReplacementPreview:
-    request: FrozenWindow
+    request: FrozenWindow | FrozenReserveWindow
     revisions: tuple[TournamentDrawRevision, ...]
     topology_fingerprint: str
 
@@ -70,7 +90,8 @@ class ReplacementPreview:
 
 
 def _normalize(window, draw, order):
-    window = FrozenWindow.model_validate_json(window.model_dump_json())
+    schema = FrozenReserveWindow if isinstance(window, FrozenReserveWindow) else FrozenWindow
+    window = schema.model_validate_json(window.model_dump_json())
     process = window.process
     if (process.run_id, process.branch_id, process.event_id, process.draw_authority_fingerprint) != (
             draw.run_id, draw.branch_id, draw.event_id, draw.fingerprint):
@@ -141,12 +162,37 @@ def _main_nominations(receipt, inputs):
     return nominations
 
 
+def _reserve_window(window, inputs, field, nominations):
+    if not isinstance(window, FrozenReserveWindow):
+        return window
+    if nominations is None or window.nomination_fingerprint != nominations.fingerprint:
+        raise ValueError("LL_WC_STALE_NOMINATIONS")
+    if not any(w.player_id in inputs.wild_card_player_ids for w in window.withdrawals):
+        raise ValueError("LL_WC_WITHDRAWAL_REQUIRED")
+    pending = remaining_reviewed_reserves(field, nominations)
+    if set(pending).intersection(inputs.qualification_player_ids):
+        # Neither mutate a played Q nor decide a dual role through an LL reply.
+        raise ValueError("LL_WC_PLAYED_Q_RESERVE_UNSUPPORTED")
+    facts = {r.player_id: r for r in window.reserves}
+    if len(facts) != len(window.reserves) or set(facts) != set(pending):
+        raise ValueError("LL_WC_RESERVE_SET")
+    return window.model_copy(update={"reserves": tuple(facts[pid] for pid in pending)})
+
+
+def _unavailable(window, nominations):
+    if not isinstance(window, FrozenReserveWindow):
+        return ()
+    return tuple(sorted(set(nominations.unavailable_player_ids).union(
+        r.player_id for r in window.reserves if r.status != "available"
+    )))
+
+
 @dataclass(frozen=True)
 class _RevisionStep:
     draw: TournamentDrawAuthority
     inputs: TournamentDrawInputAuthority
     field: TournamentEntryField
-    window: FrozenWindow
+    window: FrozenWindow | FrozenReserveWindow
     sequence: int
 
     def common(self, inputs, command):
@@ -166,12 +212,31 @@ class _RevisionStep:
             predecessor=self.draw, predecessor_draw_input=self.inputs, withdrawn_player_id=player,
             replacement_cutoff_authority=cutoff, qualification_start_evidence=evidence, main_start_evidence=None,
             base_wild_card_authority=nominations, lucky_loser_order_authority=None, external_reserve_player_ids=(),
+            unavailable_player_ids=_unavailable(self.window, nominations),
         )
-        # Initial availability or an LL decline does not prove a later RWC
-        # refusal. A remaining reserve needs a separate reviewed decision.
+        # No LL response can waive the still-applicable priority of a reserve.
         if source.source != "lucky_loser_pending":
             raise ValueError("LL_WC_RESERVE_DECISION_REQUIRED")
         return source
+
+    def assign_reserve(self, row, nominations, expected):
+        command = f"rwc-{self.window.order_fingerprint}:{row.vacancy_ordinal}"
+        proof = TournamentPostDrawWildCardRepairAuthorityBuilder.build(
+            predecessor=self.draw, predecessor_draw_input=self.inputs, command_id=command,
+            withdrawn_player_id=row.player_id, base_wild_card_authority=nominations,
+            unavailable_player_ids=_unavailable(self.window, nominations),
+            replacement_cutoff_authority=played_cutoff(self.draw, row.player_id, {}, (), "main"),
+        )
+        if proof.replacement_player_id != expected or proof.replacement_source == "qualification":
+            raise ValueError("LL_WC_RESERVE_ORDER_MISMATCH")
+        inputs = TournamentDrawInputAuthorityBuilder.build_post_draw_wild_card_repair(
+            previous=self.inputs, command_id=command, withdrawn_player_id=row.player_id,
+            replacement_player_id=proof.replacement_player_id, repair_authority_fingerprint=proof.fingerprint,
+            main_vacated_seed_number=proof.vacated_main_seed_number,
+        )
+        return TournamentDrawRevisionBuilder.build_frozen_wild_card_repair(
+            **self.common(inputs, command), wild_card_repair_authority=proof,
+        )
 
     def vacancy(self, row, start, winner, first, nominations):
         command = f"ll-vacancy-{self.window.order_fingerprint}:{row.vacancy_ordinal}"
@@ -210,10 +275,27 @@ class _RevisionStep:
         )
 
 
+def _partition(window, inputs):
+    """Reserve fills are not LL vacancies. Preserve chronology within both queues."""
+    if not isinstance(window, FrozenReserveWindow):
+        return (), window.withdrawals
+    available = iter(r.player_id for r in window.reserves if r.status == "available")
+    repairs, vacancies = [], []
+    for row in window.withdrawals:
+        reserve = next(available, None) if row.player_id in inputs.wild_card_player_ids else None
+        if reserve is not None:
+            repairs.append((row, reserve))
+        else:
+            vacancies.append(row.model_copy(update={"vacancy_ordinal": len(vacancies) + 1}))
+    return repairs, vacancies
+
+
 def _project(window, draw, inputs, field, order, start, winners, first, nominations):
     window = _normalize(window, draw, order)
+    window = _reserve_window(window, inputs, field, nominations)
+    repairs, vacancies = _partition(window, inputs)
     blocked = tuple(r.player_id for r in window.responses if r.status != "available")
-    if len(order.candidates) - len(blocked) < len(window.withdrawals):
+    if len(order.candidates) - len(blocked) < len(vacancies):
         raise ValueError("LL_EXTERNAL_RESERVE_REQUIRED")
     occupants = set(inputs.direct_main_player_ids) | set(winners) | set(inputs.wild_card_player_ids)
     if any(w.player_id not in occupants for w in window.withdrawals):
@@ -226,9 +308,11 @@ def _project(window, draw, inputs, field, order, start, winners, first, nominati
         prior = history[-1]
         return _RevisionStep(prior.successor_draw, prior.successor_draw_input, field, window, len(history)+1)
 
-    for row in window.withdrawals:
+    for row, reserve in repairs:
+        history.append(step().assign_reserve(row, nominations, reserve))
+    for row in vacancies:
         history.append(step().vacancy(row, start, winners.get(row.player_id), first, nominations))
-    for _ in window.withdrawals:
+    for _ in vacancies:
         history.append(step().fill(order, blocked))
     topology = project_canonical_draw_nodes(draw=history[-1].successor_draw)
     return ReplacementPreview(window, tuple(history), topology.fingerprint)

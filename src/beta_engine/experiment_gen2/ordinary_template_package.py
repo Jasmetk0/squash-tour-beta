@@ -23,6 +23,7 @@ from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMa
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.entry_timing_template import resolve_announced_live_entry
+from beta_engine.domain.tournaments.main_reservation_release import MainReservationRelease
 from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
 from beta_engine.domain.tournaments.ordinary_edition_template import (
     OrdinaryEditionTemplateBinding,
@@ -72,6 +73,7 @@ class NativeTemplateInput(FrozenInput):
     source: ScheduledEditionInput
     profile: NativeEditionProfile
     award_category_id: str | None = Field(default=None, min_length=1, exclude_if=lambda v: v is None)
+    main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
     nominations: NativeNominationReview | None = Field(default=None, exclude_if=lambda v: v is None)
     reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
     opening_notice: OpeningNoticeSource | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -167,7 +169,7 @@ def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
 
 
 def _check_nominations(
-    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False,
+    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False, release=None,
 ) -> None:
     fmt = projection.format_projection.template
     if not fmt.qualification_sections:
@@ -181,6 +183,11 @@ def _check_nominations(
     # Only the existing v7 authority can satisfy this single projection blocker.
     # It independently validates binary sections. Preserve every other refusal.
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
+    if release is not None:
+        if (release.shape != projection.format_projection or review is not None or opening
+                or fmt.qualification_seed_policy != "master-classic.v1"):
+            raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+        covered.add("format:OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED")
     if fmt.qualification_seed_policy == "template-count.v2":
         covered.add("format:Q_SEED_POLICY_RUNTIME_REQUIRED")
     if opening:
@@ -283,7 +290,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     )
     opening = item.opening_notice
     initial, publication = item.resolve_live_dates(projection.timing_projection)
-    _check_nominations(projection, item.nominations, opening=opening is not None)
+    _check_nominations(projection, item.nominations, opening=opening is not None, release=item.main_release)
     _require_supported(projection)
     timing = projection.timing_projection
     points = projection.award_projection.canonical_point_distribution
@@ -301,7 +308,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
         **item.profile.model_dump(mode="python", round_trip=True, exclude={"tuning", "perception"}),
         tuning=item.profile.tuning, perception=item.profile.perception,
-        geometry=_geometry(projection), round_schedule=plan,
+        geometry=_geometry(projection), round_schedule=plan, main_release=item.main_release,
         portfolio_order_policy=(
             CHRONOLOGICAL_ORDER if request.schema_version == "synthetic_ordinary_chronological_package.v1" else None
         ),
@@ -331,7 +338,8 @@ def _check_component_revisions(editions: tuple[NativeTemplateInput, ...]) -> Non
     pinned = {}
     for edition in editions:
         parts = edition.components
-        for component in (parts.format_template, parts.award_template, parts.timing_template):
+        extra = (edition.main_release.policy,) if edition.main_release else ()
+        for component in (parts.format_template, parts.award_template, parts.timing_template, *extra):
             key = (component.schema_version, component.template_id, component.revision)
             fingerprint = component.fingerprint
             if pinned.setdefault(key, fingerprint) != fingerprint:

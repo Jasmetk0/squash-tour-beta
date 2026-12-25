@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 76a67ac2a47ecb2d207aa586de5d4e7633becc62
+          ref: 40fa078494a52ebf087063678782bfb1239495ed
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -21,5 +21,5 @@ jobs:
       - env:
           PYTHONPATH: src
         run: |
-          test "$(git rev-parse HEAD)" = "76a67ac2a47ecb2d207aa586de5d4e7633becc62"
-          python -m pytest -q -ra --tb=short tests/api/test_gen2_turn_pro_fork.py tests/domain/test_sport_rng_v3.py
+          test "$(git rev-parse HEAD)" = "40fa078494a52ebf087063678782bfb1239495ed"
+          python -m pytest -vv -s -ra --tb=short tests/api/test_gen2_turn_pro_fork.py

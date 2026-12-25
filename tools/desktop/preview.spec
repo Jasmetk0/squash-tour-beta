@@ -15,6 +15,7 @@ a = Analysis(
     hiddenimports=collect_submodules("beta_engine") + [
         "uvicorn.loops.asyncio", "uvicorn.protocols.http.h11_impl", "uvicorn.lifespan.on",
     ],
+    runtime_hooks=[str(root / "tools/desktop/leave_trace.py")],
     excludes=["pytest", "playwright", "tests"],
 )
 pyz = PYZ(a.pure)

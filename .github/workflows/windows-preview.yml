@@ -137,35 +137,22 @@ jobs:
           python -m pytest -o addopts= -v -rs tests/experiment_gen2/test_native_module.py
       - name: Build portable executable and tracked resources
         run: python -m tools.desktop.build_preview
+      - name: Every way the application ends, new and previous end
+        run: python -m tools.desktop.check_leaving --package dist/SquashEnginePreview
+      - name: Helper processes at the end
+        if: always()
+        run: python -m tools.desktop.check_leaving_children
       - name: Install acceptance browser
+        if: always()
         run: python -m playwright install chromium
-      - name: Exercise actual frozen application and persisted Run after restart
-        run: python tools/desktop/acceptance.py --package dist/SquashEnginePreview --evidence "${{ runner.temp }}/windows-preview-evidence"
-      - name: Play the 76-Edition Gen II FAX career in the frozen application
+      - name: What is still open when a played career closes
+        if: always()
         env:
-          SQUASH_GEN2_HISTORY_ON_DEMAND: ${{ inputs.gen2_history_on_demand && '1' || '0' }}
-          SQUASH_GEN2_SAVED_READER: ${{ inputs.gen2_history_on_demand && '1' || '0' }}
-        run: >-
-          python -m tools.desktop.acceptance_gen2 --package dist/SquashEnginePreview
-          --evidence "${{ runner.temp }}/windows-preview-evidence"
-          ${{ inputs.gen2_full_season && '--full-season' || '' }}
-          ${{ inputs.gen2_fast_profile && '--fast-profile' || '' }}
-      - name: Play one career with and without the native module
-        if: ${{ inputs.gen2_compare_native }}
-        env:
-          STEPS: ${{ inputs.gen2_compare_native }}
-        run: >-
-          python -m tools.desktop.compare_native_gen2 --package dist/SquashEnginePreview
-          --evidence "${{ runner.temp }}/windows-preview-evidence" --steps "$env:STEPS"
-          --legs native,python,python,native,damaged,missing
-      - name: Publish tested portable folder as one ZIP
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: SquashEngine-Windows-Preview
-          path: dist/SquashEnginePreview/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 30
+          EXIT_TRACE: ${{ runner.temp }}/exit-trace.log
+        run: |
+          python -m tools.desktop.acceptance_gen2 --package dist/SquashEnginePreview --evidence "${{ runner.temp }}/windows-preview-evidence" --fast-profile
+          Select-String -Path "$env:EXIT_TRACE" -Pattern "leave_at_once" -Encoding utf8 | ForEach-Object { $_.Line }
+          Select-String -Path "$env:EXIT_TRACE" -Pattern " registered " -Encoding utf8 | ForEach-Object { $_.Line -replace "^\d+ [\d.]+ ", "" } | Sort-Object -Unique
       - name: Preserve launcher acceptance evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

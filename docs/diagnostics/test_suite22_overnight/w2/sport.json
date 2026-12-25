@@ -1,0 +1,565 @@
+{
+  "method": "Keep ordinary UUID histories separate. W2 and W3 draws use the predecessor checkpoint fingerprint. No cross-run equality is assumed after the initial projection.",
+  "order": [
+    "A3",
+    "F1",
+    "F2",
+    "A4"
+  ],
+  "runs": {
+    "A3": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "cases": {
+        "W52-unscored": {
+          "projection_sha256_sequences_4_to_9": [
+            "0cf91dc9efc3839be79fb0e19e9f3b08e3e85d7383513a09124e762f718beb95",
+            "720e5288030b17f2b25f9f13bbcbf52a0d003cd527702437ff07fa9fd2cec644",
+            "2e0c82747e98eac721a8eca6ba9ed1820f129f84bf594ba066c817aaa78ffe97",
+            "9471f139f1a1e761e8e401b22b5fd4683523ad0ed3a084fe2e19034ccf746513",
+            "720e5288030b17f2b25f9f13bbcbf52a0d003cd527702437ff07fa9fd2cec644",
+            "9471f139f1a1e761e8e401b22b5fd4683523ad0ed3a084fe2e19034ccf746513"
+          ],
+          "opening_checkpoint": "d453930ead94c9197185b84f9f238a9854877e59a3a71fd2e31b0c6e8348a5a0",
+          "W2_checkpoint": "bd8b43eb34c4ab1a9b6b9d253c5ca0c33002ee5074c24c5228d87ba25ada0963",
+          "W2_recovered_players": "484fe05183aa5a68e3851ec3b162f4d82dedd5c72533be6e8f43fa847c0a51bd",
+          "W3_recovered_players": "c135a4e70423dbd28d7726f0e8515e005658a7539fa8c7161901be2a6b895557",
+          "changed_attributes_W2_W3": [
+            1,
+            0
+          ],
+          "final_winner": "P-2030-HUN-0002",
+          "followup_matches": 7,
+          "followup_rallies": 375,
+          "prepared_points": [],
+          "tournament_projection_sha256": "d8fb0e8f81f5db217cd460aff2e7ded20c0c9c158edc5ed9a4473bda07f971a2"
+        },
+        "W52-scored": {
+          "projection_sha256_sequences_4_to_9": [
+            "0cf91dc9efc3839be79fb0e19e9f3b08e3e85d7383513a09124e762f718beb95",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "acfa7299a396befc338e1debd4e0650ffb02a6dcf402f6d562c6f88adf7d665c",
+            "2f7a4232883a817817da30e679f200fbe29e218e540910951949383c95900f72",
+            "acfa7299a396befc338e1debd4e0650ffb02a6dcf402f6d562c6f88adf7d665c",
+            "2f7a4232883a817817da30e679f200fbe29e218e540910951949383c95900f72"
+          ],
+          "opening_checkpoint": "d6f9fc9cc0bf945830242105e26c3b69590122c393923912e803e77d6aa74271",
+          "W2_checkpoint": "a6f2d5679455fb15dd8b161cae71b31a3f502dbe3ae3623823affe0761a0c361",
+          "W2_recovered_players": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+          "W3_recovered_players": "e14d591834836eaa13116683ed4de6ec9fb41554124ee39af1a53983f29d58d2",
+          "changed_attributes_W2_W3": [
+            0,
+            3
+          ],
+          "final_winner": "P-2030-GER-0001",
+          "followup_matches": 3,
+          "followup_rallies": 174,
+          "prepared_points": [
+            30,
+            30,
+            60,
+            100
+          ],
+          "tournament_projection_sha256": "93bad8d2d6690079273124bc31fb1f299540edaefd8453b60a2a06c4f568ce0e"
+        },
+        "W80-unscored": {
+          "projection_sha256_sequences_4_to_9": [
+            "749055b0cfe8473c435e3c21705fcb5d9c463baaf3a16adf501d0a87fd27fd31",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "2725c530949e42eaf1d8960b4bd2a1ebc28a5046e03d75c4366f95b75d6072ca",
+            "8c62bcd2530c16896e94dfcdf85b50c3dba35e8372ef3c8881cc83ef41886a80",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "8c62bcd2530c16896e94dfcdf85b50c3dba35e8372ef3c8881cc83ef41886a80"
+          ],
+          "opening_checkpoint": "c80f87a5e7dceb9197f65cfa4a62e5f7c2af50f0c69c52478b71dffa24372d34",
+          "W2_checkpoint": "0b1e69641e55977907f9325d041f20d9dc8da96b18cec846ce71a31065203fe4",
+          "W2_recovered_players": "c829b9b0819b932352dde43d315e19d45f9303a7e543cc671e333bc1bfe73162",
+          "W3_recovered_players": "62bed72dec4614580411ecfb1e4d2757f9b7bad3e93c2ef6731d0bf786cc4544",
+          "changed_attributes_W2_W3": [
+            0,
+            1
+          ],
+          "final_winner": "P-2030-HUN-0001",
+          "followup_matches": 7,
+          "followup_rallies": 305,
+          "prepared_points": [],
+          "tournament_projection_sha256": "3c1304b33d3a62c3029873a6d844adc42e2b506ad2867de878f687fdefc3bb76"
+        },
+        "W80-scored": {
+          "projection_sha256_sequences_4_to_9": [
+            "749055b0cfe8473c435e3c21705fcb5d9c463baaf3a16adf501d0a87fd27fd31",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "c45fa1e5506cffde72ff00e3e87c637f4ccb6adfabae1a9328bee9274697b44b",
+            "8edda7d2ad4585c0e040861064116d3da37b8d1bf039f7227d02ab3f3bb16ce2",
+            "c45fa1e5506cffde72ff00e3e87c637f4ccb6adfabae1a9328bee9274697b44b",
+            "8edda7d2ad4585c0e040861064116d3da37b8d1bf039f7227d02ab3f3bb16ce2"
+          ],
+          "opening_checkpoint": "1bfcb6c00254de0972fd1b021c21790739d1ea1e14ef6e3a6e29bec5628516b5",
+          "W2_checkpoint": "1b9fca40845aa6574b0df3702104ac475acd86374a4c74f3b2b471d7940f4c74",
+          "W2_recovered_players": "c829b9b0819b932352dde43d315e19d45f9303a7e543cc671e333bc1bfe73162",
+          "W3_recovered_players": "5f4996e77e50e1735a627f24cca327ec076e493ced8302d774859948a614db9e",
+          "changed_attributes_W2_W3": [
+            0,
+            0
+          ],
+          "final_winner": "P-2030-GER-0001",
+          "followup_matches": 3,
+          "followup_rallies": 174,
+          "prepared_points": [
+            30,
+            30,
+            60,
+            100
+          ],
+          "tournament_projection_sha256": "20f07cbdfb3a7a6d921e2b189852fbdb8ca4beaccf15b38ee2b8f536875b21c7"
+        }
+      },
+      "within_width": {
+        "W52": {
+          "different_setup_revision_ids": 3,
+          "different_saved_opening_and_W2_payloads": 2,
+          "independent_later_ids": true,
+          "different_W2_attributes": [
+            {
+              "player": "P-2030-GER-0002",
+              "attribute": "Toughness",
+              "before": 99,
+              "unscored": {
+                "after": 100,
+                "draw": 778
+              },
+              "scored": {
+                "after": 99,
+                "draw": 306028
+              },
+              "modulus": 520000,
+              "threshold": 854
+            }
+          ]
+        },
+        "W80": {
+          "different_setup_revision_ids": 3,
+          "different_saved_opening_and_W2_payloads": 2,
+          "independent_later_ids": true,
+          "different_W2_attributes": []
+        }
+      }
+    },
+    "F1": {
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "cases": {
+        "W52-unscored": {
+          "projection_sha256_sequences_4_to_9": [
+            "0cf91dc9efc3839be79fb0e19e9f3b08e3e85d7383513a09124e762f718beb95",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "e7d539838eec0477d83cfe6ef73609d3bd9c07cdf6ba111456792aff614bca89",
+            "4ec690a360d8f3602f5ccf20e501aa1664a9a0fe35069168e2053dc416d26a3e",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "4ec690a360d8f3602f5ccf20e501aa1664a9a0fe35069168e2053dc416d26a3e"
+          ],
+          "opening_checkpoint": "b33915b11867b0756c86ec4d8c743c6ce0e7e867ccba8bec54d3e08df1ce39e1",
+          "W2_checkpoint": "b673f78736cbc7c628e9d56f08d3aa43cb2a6a7f2920781e3ebc1bda1e7ad0d8",
+          "W2_recovered_players": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+          "W3_recovered_players": "11c106395a7fb18bc75be004b53730ba3a0113ad37c808d4014706cf1f493e64",
+          "changed_attributes_W2_W3": [
+            0,
+            1
+          ],
+          "final_winner": "P-2030-HUN-0002",
+          "followup_matches": 7,
+          "followup_rallies": 375,
+          "prepared_points": [],
+          "tournament_projection_sha256": "d8fb0e8f81f5db217cd460aff2e7ded20c0c9c158edc5ed9a4473bda07f971a2"
+        },
+        "W52-scored": {
+          "projection_sha256_sequences_4_to_9": [
+            "0cf91dc9efc3839be79fb0e19e9f3b08e3e85d7383513a09124e762f718beb95",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "acfa7299a396befc338e1debd4e0650ffb02a6dcf402f6d562c6f88adf7d665c",
+            "1c18ccf217040c5eda51ca1a0082e7c7725301558b56994c9204440dd92f89c1",
+            "acfa7299a396befc338e1debd4e0650ffb02a6dcf402f6d562c6f88adf7d665c",
+            "1c18ccf217040c5eda51ca1a0082e7c7725301558b56994c9204440dd92f89c1"
+          ],
+          "opening_checkpoint": "b33915b11867b0756c86ec4d8c743c6ce0e7e867ccba8bec54d3e08df1ce39e1",
+          "W2_checkpoint": "b673f78736cbc7c628e9d56f08d3aa43cb2a6a7f2920781e3ebc1bda1e7ad0d8",
+          "W2_recovered_players": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+          "W3_recovered_players": "53baa0b24032efb987469c2baafae3a198364c87b686662f5d26e740e9c21c73",
+          "changed_attributes_W2_W3": [
+            0,
+            0
+          ],
+          "final_winner": "P-2030-GER-0001",
+          "followup_matches": 3,
+          "followup_rallies": 174,
+          "prepared_points": [
+            30,
+            30,
+            60,
+            100
+          ],
+          "tournament_projection_sha256": "93bad8d2d6690079273124bc31fb1f299540edaefd8453b60a2a06c4f568ce0e"
+        },
+        "W80-unscored": {
+          "projection_sha256_sequences_4_to_9": [
+            "749055b0cfe8473c435e3c21705fcb5d9c463baaf3a16adf501d0a87fd27fd31",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "2725c530949e42eaf1d8960b4bd2a1ebc28a5046e03d75c4366f95b75d6072ca",
+            "f1f4a81c4ef4f92b773bf77fd1f6e7963591e76ca21c241d41634de15fe9e6b1",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "f1f4a81c4ef4f92b773bf77fd1f6e7963591e76ca21c241d41634de15fe9e6b1"
+          ],
+          "opening_checkpoint": "b7632ee66a33d6491c1b8a2dea3b13bd0934bbb612b41ca941534cfd51b57933",
+          "W2_checkpoint": "d75aadba61ea1f4b34cd87288ca2191b2044b65f167816d7bd98a198f05f92b5",
+          "W2_recovered_players": "c829b9b0819b932352dde43d315e19d45f9303a7e543cc671e333bc1bfe73162",
+          "W3_recovered_players": "a0f82f4dbedf67950496a0306cdb71397d148cf96209e713695a0afe74b616a7",
+          "changed_attributes_W2_W3": [
+            0,
+            0
+          ],
+          "final_winner": "P-2030-HUN-0001",
+          "followup_matches": 7,
+          "followup_rallies": 305,
+          "prepared_points": [],
+          "tournament_projection_sha256": "3c1304b33d3a62c3029873a6d844adc42e2b506ad2867de878f687fdefc3bb76"
+        },
+        "W80-scored": {
+          "projection_sha256_sequences_4_to_9": [
+            "749055b0cfe8473c435e3c21705fcb5d9c463baaf3a16adf501d0a87fd27fd31",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "c45fa1e5506cffde72ff00e3e87c637f4ccb6adfabae1a9328bee9274697b44b",
+            "8edda7d2ad4585c0e040861064116d3da37b8d1bf039f7227d02ab3f3bb16ce2",
+            "c45fa1e5506cffde72ff00e3e87c637f4ccb6adfabae1a9328bee9274697b44b",
+            "8edda7d2ad4585c0e040861064116d3da37b8d1bf039f7227d02ab3f3bb16ce2"
+          ],
+          "opening_checkpoint": "b7632ee66a33d6491c1b8a2dea3b13bd0934bbb612b41ca941534cfd51b57933",
+          "W2_checkpoint": "d75aadba61ea1f4b34cd87288ca2191b2044b65f167816d7bd98a198f05f92b5",
+          "W2_recovered_players": "c829b9b0819b932352dde43d315e19d45f9303a7e543cc671e333bc1bfe73162",
+          "W3_recovered_players": "5f4996e77e50e1735a627f24cca327ec076e493ced8302d774859948a614db9e",
+          "changed_attributes_W2_W3": [
+            0,
+            0
+          ],
+          "final_winner": "P-2030-GER-0001",
+          "followup_matches": 3,
+          "followup_rallies": 174,
+          "prepared_points": [
+            30,
+            30,
+            60,
+            100
+          ],
+          "tournament_projection_sha256": "20f07cbdfb3a7a6d921e2b189852fbdb8ca4beaccf15b38ee2b8f536875b21c7"
+        }
+      },
+      "within_width": {
+        "W52": {
+          "different_setup_revision_ids": 0,
+          "different_saved_opening_and_W2_payloads": 0,
+          "independent_later_ids": true,
+          "different_W2_attributes": []
+        },
+        "W80": {
+          "different_setup_revision_ids": 0,
+          "different_saved_opening_and_W2_payloads": 0,
+          "independent_later_ids": true,
+          "different_W2_attributes": []
+        }
+      }
+    },
+    "F2": {
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "cases": {
+        "W52-unscored": {
+          "projection_sha256_sequences_4_to_9": [
+            "0cf91dc9efc3839be79fb0e19e9f3b08e3e85d7383513a09124e762f718beb95",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "e7d539838eec0477d83cfe6ef73609d3bd9c07cdf6ba111456792aff614bca89",
+            "b37b2e4775b59ecf1396d725b8a84c443a742e60295f8ebc7657b3f28093fa71",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "b37b2e4775b59ecf1396d725b8a84c443a742e60295f8ebc7657b3f28093fa71"
+          ],
+          "opening_checkpoint": "6eb82d6e4e7efe0a641226541f08789c2afe6c007f1cc792830565f8c9422308",
+          "W2_checkpoint": "e221ef1fa6e82fd6ed7ea04064fb34466d28abaec4452335a0e1cd3341455c18",
+          "W2_recovered_players": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+          "W3_recovered_players": "12b2b0d0af536902d3d697830184a434439c88749b488771b2ed09a43926591e",
+          "changed_attributes_W2_W3": [
+            0,
+            0
+          ],
+          "final_winner": "P-2030-HUN-0002",
+          "followup_matches": 7,
+          "followup_rallies": 375,
+          "prepared_points": [],
+          "tournament_projection_sha256": "d8fb0e8f81f5db217cd460aff2e7ded20c0c9c158edc5ed9a4473bda07f971a2"
+        },
+        "W52-scored": {
+          "projection_sha256_sequences_4_to_9": [
+            "0cf91dc9efc3839be79fb0e19e9f3b08e3e85d7383513a09124e762f718beb95",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "acfa7299a396befc338e1debd4e0650ffb02a6dcf402f6d562c6f88adf7d665c",
+            "5764148da5884c13d6748faf7153554c8823b32a366a5c411c2fde84b6163d36",
+            "acfa7299a396befc338e1debd4e0650ffb02a6dcf402f6d562c6f88adf7d665c",
+            "5764148da5884c13d6748faf7153554c8823b32a366a5c411c2fde84b6163d36"
+          ],
+          "opening_checkpoint": "6eb82d6e4e7efe0a641226541f08789c2afe6c007f1cc792830565f8c9422308",
+          "W2_checkpoint": "e221ef1fa6e82fd6ed7ea04064fb34466d28abaec4452335a0e1cd3341455c18",
+          "W2_recovered_players": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+          "W3_recovered_players": "bdf0f1b6606dd9e4c27c53fd5aa8427ff4be11b9df0acff000beb65e2dd75bb6",
+          "changed_attributes_W2_W3": [
+            0,
+            2
+          ],
+          "final_winner": "P-2030-GER-0001",
+          "followup_matches": 3,
+          "followup_rallies": 174,
+          "prepared_points": [
+            30,
+            30,
+            60,
+            100
+          ],
+          "tournament_projection_sha256": "93bad8d2d6690079273124bc31fb1f299540edaefd8453b60a2a06c4f568ce0e"
+        },
+        "W80-unscored": {
+          "projection_sha256_sequences_4_to_9": [
+            "749055b0cfe8473c435e3c21705fcb5d9c463baaf3a16adf501d0a87fd27fd31",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "2725c530949e42eaf1d8960b4bd2a1ebc28a5046e03d75c4366f95b75d6072ca",
+            "f1f4a81c4ef4f92b773bf77fd1f6e7963591e76ca21c241d41634de15fe9e6b1",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "f1f4a81c4ef4f92b773bf77fd1f6e7963591e76ca21c241d41634de15fe9e6b1"
+          ],
+          "opening_checkpoint": "00c4bca5be79172f0c7dcb3214e4c616fd16e79deb02a8102eb6909bf8a9a330",
+          "W2_checkpoint": "4981ade37dd88a88c0ffdbaff880c7ccc4ac056c7d6a114e41fb91a060123f96",
+          "W2_recovered_players": "c829b9b0819b932352dde43d315e19d45f9303a7e543cc671e333bc1bfe73162",
+          "W3_recovered_players": "a0f82f4dbedf67950496a0306cdb71397d148cf96209e713695a0afe74b616a7",
+          "changed_attributes_W2_W3": [
+            0,
+            0
+          ],
+          "final_winner": "P-2030-HUN-0001",
+          "followup_matches": 7,
+          "followup_rallies": 305,
+          "prepared_points": [],
+          "tournament_projection_sha256": "3c1304b33d3a62c3029873a6d844adc42e2b506ad2867de878f687fdefc3bb76"
+        },
+        "W80-scored": {
+          "projection_sha256_sequences_4_to_9": [
+            "749055b0cfe8473c435e3c21705fcb5d9c463baaf3a16adf501d0a87fd27fd31",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "c45fa1e5506cffde72ff00e3e87c637f4ccb6adfabae1a9328bee9274697b44b",
+            "8edda7d2ad4585c0e040861064116d3da37b8d1bf039f7227d02ab3f3bb16ce2",
+            "c45fa1e5506cffde72ff00e3e87c637f4ccb6adfabae1a9328bee9274697b44b",
+            "8edda7d2ad4585c0e040861064116d3da37b8d1bf039f7227d02ab3f3bb16ce2"
+          ],
+          "opening_checkpoint": "00c4bca5be79172f0c7dcb3214e4c616fd16e79deb02a8102eb6909bf8a9a330",
+          "W2_checkpoint": "4981ade37dd88a88c0ffdbaff880c7ccc4ac056c7d6a114e41fb91a060123f96",
+          "W2_recovered_players": "c829b9b0819b932352dde43d315e19d45f9303a7e543cc671e333bc1bfe73162",
+          "W3_recovered_players": "5f4996e77e50e1735a627f24cca327ec076e493ced8302d774859948a614db9e",
+          "changed_attributes_W2_W3": [
+            0,
+            0
+          ],
+          "final_winner": "P-2030-GER-0001",
+          "followup_matches": 3,
+          "followup_rallies": 174,
+          "prepared_points": [
+            30,
+            30,
+            60,
+            100
+          ],
+          "tournament_projection_sha256": "20f07cbdfb3a7a6d921e2b189852fbdb8ca4beaccf15b38ee2b8f536875b21c7"
+        }
+      },
+      "within_width": {
+        "W52": {
+          "different_setup_revision_ids": 0,
+          "different_saved_opening_and_W2_payloads": 0,
+          "independent_later_ids": true,
+          "different_W2_attributes": []
+        },
+        "W80": {
+          "different_setup_revision_ids": 0,
+          "different_saved_opening_and_W2_payloads": 0,
+          "independent_later_ids": true,
+          "different_W2_attributes": []
+        }
+      }
+    },
+    "A4": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "cases": {
+        "W52-unscored": {
+          "projection_sha256_sequences_4_to_9": [
+            "0cf91dc9efc3839be79fb0e19e9f3b08e3e85d7383513a09124e762f718beb95",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "e7d539838eec0477d83cfe6ef73609d3bd9c07cdf6ba111456792aff614bca89",
+            "b37b2e4775b59ecf1396d725b8a84c443a742e60295f8ebc7657b3f28093fa71",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "b37b2e4775b59ecf1396d725b8a84c443a742e60295f8ebc7657b3f28093fa71"
+          ],
+          "opening_checkpoint": "6a006801f2d3e12670032bee0586d77ce690c099fc72b572088b6ffb60b71af8",
+          "W2_checkpoint": "fe529daa7c484ea7d297cbc67c1df4329ef7f9152cba1b8b31ab06de60445098",
+          "W2_recovered_players": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+          "W3_recovered_players": "12b2b0d0af536902d3d697830184a434439c88749b488771b2ed09a43926591e",
+          "changed_attributes_W2_W3": [
+            0,
+            0
+          ],
+          "final_winner": "P-2030-HUN-0002",
+          "followup_matches": 7,
+          "followup_rallies": 375,
+          "prepared_points": [],
+          "tournament_projection_sha256": "d8fb0e8f81f5db217cd460aff2e7ded20c0c9c158edc5ed9a4473bda07f971a2"
+        },
+        "W52-scored": {
+          "projection_sha256_sequences_4_to_9": [
+            "0cf91dc9efc3839be79fb0e19e9f3b08e3e85d7383513a09124e762f718beb95",
+            "69d00f8e0cc13f816d79d26b17a6f1b80d6e8d2dfa26eb99748aae190fe3cfab",
+            "acfa7299a396befc338e1debd4e0650ffb02a6dcf402f6d562c6f88adf7d665c",
+            "20cd41945bde819ec9fecbd197d0eb1d5b832d8668cac15628658b2283e33dee",
+            "acfa7299a396befc338e1debd4e0650ffb02a6dcf402f6d562c6f88adf7d665c",
+            "20cd41945bde819ec9fecbd197d0eb1d5b832d8668cac15628658b2283e33dee"
+          ],
+          "opening_checkpoint": "f8811c1c4f232834126584e726df71d7846b8dd01cfb05495cb9d224064e36b8",
+          "W2_checkpoint": "63686e8775193a5a90bbd7b067f673fc9a8d8c4a7fa777afafb34e56e70bae6e",
+          "W2_recovered_players": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+          "W3_recovered_players": "297ccef08220ab8c304fb6c8233614061c2235fd64fdea2b7c9a5a95cd955261",
+          "changed_attributes_W2_W3": [
+            0,
+            1
+          ],
+          "final_winner": "P-2030-GER-0001",
+          "followup_matches": 3,
+          "followup_rallies": 174,
+          "prepared_points": [
+            30,
+            30,
+            60,
+            100
+          ],
+          "tournament_projection_sha256": "93bad8d2d6690079273124bc31fb1f299540edaefd8453b60a2a06c4f568ce0e"
+        },
+        "W80-unscored": {
+          "projection_sha256_sequences_4_to_9": [
+            "749055b0cfe8473c435e3c21705fcb5d9c463baaf3a16adf501d0a87fd27fd31",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "2725c530949e42eaf1d8960b4bd2a1ebc28a5046e03d75c4366f95b75d6072ca",
+            "cc05ba07f0022ad521de6f2fe932b91b2cc56368284ab636722935633722ca4d",
+            "cdd61e5b7cd8a3b80b76e635d870a232be317dada7e7ac7b9a9b236e63027247",
+            "cc05ba07f0022ad521de6f2fe932b91b2cc56368284ab636722935633722ca4d"
+          ],
+          "opening_checkpoint": "8bdd8b19dc13016135f6a968ccf1e382968bf105df52983db8f64e82fa3a7bb9",
+          "W2_checkpoint": "1bc852695bb69882677c50657ea48551f2b82b6c08cf89d006804b15ee9826e8",
+          "W2_recovered_players": "c829b9b0819b932352dde43d315e19d45f9303a7e543cc671e333bc1bfe73162",
+          "W3_recovered_players": "991f90dbfbe8cd3310e7798d9627a685a95558f7f0f66e0bf14f851e9c04765b",
+          "changed_attributes_W2_W3": [
+            0,
+            1
+          ],
+          "final_winner": "P-2030-HUN-0001",
+          "followup_matches": 7,
+          "followup_rallies": 305,
+          "prepared_points": [],
+          "tournament_projection_sha256": "3c1304b33d3a62c3029873a6d844adc42e2b506ad2867de878f687fdefc3bb76"
+        },
+        "W80-scored": {
+          "projection_sha256_sequences_4_to_9": [
+            "749055b0cfe8473c435e3c21705fcb5d9c463baaf3a16adf501d0a87fd27fd31",
+            "161c0bfd429fbddee17050ebcbbdd7b36a4a0b8b5759cd93f2d13a8733637764",
+            "b6a598430b95e8a30ac58e1a59d01acc0acfdf5e83ef3f9db85c1a495966a464",
+            "3c0c01d4ee5d179e9ce24db5e5da83c271f859ee732ca62143d997d4914ede06",
+            "b6a598430b95e8a30ac58e1a59d01acc0acfdf5e83ef3f9db85c1a495966a464",
+            "3c0c01d4ee5d179e9ce24db5e5da83c271f859ee732ca62143d997d4914ede06"
+          ],
+          "opening_checkpoint": "84212028d053a33503bb19f3cb81926ece731eba28d0ec8be83164939f0d8c05",
+          "W2_checkpoint": "e4c13c42acae92b24c62f8ebfec9c5790dbcf49fe68a7fed793e1e724fb770fd",
+          "W2_recovered_players": "f15f812471757adb490e0a49faa15dde60d6e36909356849154a0925704d048e",
+          "W3_recovered_players": "5f61fb3afd426e3b21e01f140f23f1ea98e0c9293587488fe1f3f9bd837bf457",
+          "changed_attributes_W2_W3": [
+            1,
+            0
+          ],
+          "final_winner": "P-2030-GER-0001",
+          "followup_matches": 3,
+          "followup_rallies": 174,
+          "prepared_points": [
+            30,
+            30,
+            60,
+            100
+          ],
+          "tournament_projection_sha256": "20f07cbdfb3a7a6d921e2b189852fbdb8ca4beaccf15b38ee2b8f536875b21c7"
+        }
+      },
+      "within_width": {
+        "W52": {
+          "different_setup_revision_ids": 3,
+          "different_saved_opening_and_W2_payloads": 2,
+          "independent_later_ids": true,
+          "different_W2_attributes": []
+        },
+        "W80": {
+          "different_setup_revision_ids": 3,
+          "different_saved_opening_and_W2_payloads": 2,
+          "independent_later_ids": true,
+          "different_W2_attributes": [
+            {
+              "player": "P-2030-GER-0003",
+              "attribute": "Backhand",
+              "before": 110,
+              "unscored": {
+                "after": 110,
+                "draw": 769030
+              },
+              "scored": {
+                "after": 111,
+                "draw": 737
+              },
+              "modulus": 800000,
+              "threshold": 1098
+            }
+          ]
+        }
+      }
+    }
+  },
+  "distinct_values": {
+    "W52-unscored": {
+      "opening_checkpoint": 4,
+      "W2_checkpoint": 4,
+      "W2_recovered_players": 2,
+      "W3_recovered_players": 3,
+      "final_winner": 1,
+      "followup_rallies": 1,
+      "tournament_projection_sha256": 1
+    },
+    "W52-scored": {
+      "opening_checkpoint": 4,
+      "W2_checkpoint": 4,
+      "W2_recovered_players": 1,
+      "W3_recovered_players": 4,
+      "final_winner": 1,
+      "followup_rallies": 1,
+      "tournament_projection_sha256": 1
+    },
+    "W80-unscored": {
+      "opening_checkpoint": 4,
+      "W2_checkpoint": 4,
+      "W2_recovered_players": 1,
+      "W3_recovered_players": 3,
+      "final_winner": 1,
+      "followup_rallies": 1,
+      "tournament_projection_sha256": 1
+    },
+    "W80-scored": {
+      "opening_checkpoint": 4,
+      "W2_checkpoint": 4,
+      "W2_recovered_players": 2,
+      "W3_recovered_players": 2,
+      "final_winner": 1,
+      "followup_rallies": 1,
+      "tournament_projection_sha256": 1
+    }
+  }
+}

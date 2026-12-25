@@ -1,0 +1,124 @@
+{
+  "a2": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "driver_sha256": "e10a4770e7a406f23394e626f6d66144ff7b2e911e4d21b35e83d74cd273d942",
+    "seed_sha256": "deab5a7345170999e926d3fcab6284267bfc560e2741c4b98709c7e81c8bc004",
+    "projections": {
+      "calendar_evidence": "9c90f53e31d389b22002adb59bdddcb480ec900132b8e0ef7b2990164ad78adb",
+      "source": {
+        "before_sha256": "ae865fe0b3cc934d35d639c994e082b1f131c7a48358ea7b8552ad909c31c83d",
+        "after_sha256": "5087c322be5e93868e3e242def52a8e4dd43742a9f369601a600add6fa26d9a1",
+        "players_before": "ebad3f4eaa01bb980cbf0413ff6baac893ad0695baafe33941a75ac716aef3ac",
+        "players_after": "441fbb367d10365fd6ee7ed8db96d5131b3dd4ecb882d7e17e8cf61248a2adfd",
+        "ages_sha256": "960eb4b97d098d0660c519ed0d37373cb5c1f7f98fd6106eccb17cf46083aa6a",
+        "ids_sha256": "364c1ddafc1eb21aa1a429119adb559b733b458bdf4aeab1531ea762dce6ec6f",
+        "context_fingerprint": "3e2e8797592e65967265645b3785cb842cd6e0e06ad34547c496f032cb75b22f",
+        "predecessor_fingerprint": "ae865fe0b3cc934d35d639c994e082b1f131c7a48358ea7b8552ad909c31c83d",
+        "count": 456,
+        "draws_sha256": "897d6696071bdb20ab540a29552a888e4ed42b520165bd929a9af8f8a65ed5d1",
+        "changes": []
+      },
+      "target": {
+        "before_sha256": "68bb158d10175acfd7b7af0d43f4c14e61ec6474e11d4c16d3c15b7472859aca",
+        "after_sha256": "67b28ebca51ad221816b779762c9b5a9ad21e54c026878a22d032583fd5751da",
+        "players_before": "ebad3f4eaa01bb980cbf0413ff6baac893ad0695baafe33941a75ac716aef3ac",
+        "players_after": "df01791e07fc03a8de442018da330f290b375067450e09c942159e328db1c7f1",
+        "ages_sha256": "960eb4b97d098d0660c519ed0d37373cb5c1f7f98fd6106eccb17cf46083aa6a",
+        "ids_sha256": "364c1ddafc1eb21aa1a429119adb559b733b458bdf4aeab1531ea762dce6ec6f",
+        "context_fingerprint": "7510c0e6422232453a0bb54f36f2179e5aa02d258bee97e3748f87546947bd3a",
+        "predecessor_fingerprint": "68bb158d10175acfd7b7af0d43f4c14e61ec6474e11d4c16d3c15b7472859aca",
+        "count": 456,
+        "draws_sha256": "f387b25bc4576390939a851bcf77857737edd087699afdce9ce9789f5f32b758",
+        "changes": [
+          {
+            "player_sha256": "7b08f23b395312d05e2c265b8e701555ea46082e0aa1d88a54d4d29167d86aba",
+            "age": 21,
+            "shifted_age": 24,
+            "attribute": "Hustle",
+            "before": 148,
+            "after": 149,
+            "draw": 10,
+            "threshold": 18
+          },
+          {
+            "player_sha256": "1e6b856cc45ef23f7fd1f1bc7cd8309072c9bf62a6aa2816f6c47eb41ba72368",
+            "age": 18,
+            "shifted_age": 18,
+            "attribute": "Composure",
+            "before": 92,
+            "after": 93,
+            "draw": 0,
+            "threshold": 18
+          }
+        ]
+      }
+    },
+    "rejected": {
+      "before_sha256": "Wrong W2 source",
+      "after_sha256": "Wrong W3 owners",
+      "players_after": "Different W3 players",
+      "ids_sha256": "IDs differ"
+    }
+  },
+  "b2": {
+    "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+    "driver_sha256": "e10a4770e7a406f23394e626f6d66144ff7b2e911e4d21b35e83d74cd273d942",
+    "seed_sha256": "658cefec92c747fc94b7440451cbc15430f540f9de6ef6f84f65a74047dac3fa",
+    "projections": {
+      "calendar_evidence": "9c90f53e31d389b22002adb59bdddcb480ec900132b8e0ef7b2990164ad78adb",
+      "source": {
+        "before_sha256": "ae865fe0b3cc934d35d639c994e082b1f131c7a48358ea7b8552ad909c31c83d",
+        "after_sha256": "5087c322be5e93868e3e242def52a8e4dd43742a9f369601a600add6fa26d9a1",
+        "players_before": "ebad3f4eaa01bb980cbf0413ff6baac893ad0695baafe33941a75ac716aef3ac",
+        "players_after": "441fbb367d10365fd6ee7ed8db96d5131b3dd4ecb882d7e17e8cf61248a2adfd",
+        "ages_sha256": "960eb4b97d098d0660c519ed0d37373cb5c1f7f98fd6106eccb17cf46083aa6a",
+        "ids_sha256": "364c1ddafc1eb21aa1a429119adb559b733b458bdf4aeab1531ea762dce6ec6f",
+        "context_fingerprint": "3e2e8797592e65967265645b3785cb842cd6e0e06ad34547c496f032cb75b22f",
+        "predecessor_fingerprint": "ae865fe0b3cc934d35d639c994e082b1f131c7a48358ea7b8552ad909c31c83d",
+        "count": 456,
+        "draws_sha256": "897d6696071bdb20ab540a29552a888e4ed42b520165bd929a9af8f8a65ed5d1",
+        "changes": []
+      },
+      "target": {
+        "before_sha256": "68bb158d10175acfd7b7af0d43f4c14e61ec6474e11d4c16d3c15b7472859aca",
+        "after_sha256": "67b28ebca51ad221816b779762c9b5a9ad21e54c026878a22d032583fd5751da",
+        "players_before": "ebad3f4eaa01bb980cbf0413ff6baac893ad0695baafe33941a75ac716aef3ac",
+        "players_after": "df01791e07fc03a8de442018da330f290b375067450e09c942159e328db1c7f1",
+        "ages_sha256": "960eb4b97d098d0660c519ed0d37373cb5c1f7f98fd6106eccb17cf46083aa6a",
+        "ids_sha256": "364c1ddafc1eb21aa1a429119adb559b733b458bdf4aeab1531ea762dce6ec6f",
+        "context_fingerprint": "7510c0e6422232453a0bb54f36f2179e5aa02d258bee97e3748f87546947bd3a",
+        "predecessor_fingerprint": "68bb158d10175acfd7b7af0d43f4c14e61ec6474e11d4c16d3c15b7472859aca",
+        "count": 456,
+        "draws_sha256": "f387b25bc4576390939a851bcf77857737edd087699afdce9ce9789f5f32b758",
+        "changes": [
+          {
+            "player_sha256": "7b08f23b395312d05e2c265b8e701555ea46082e0aa1d88a54d4d29167d86aba",
+            "age": 21,
+            "shifted_age": 24,
+            "attribute": "Hustle",
+            "before": 148,
+            "after": 149,
+            "draw": 10,
+            "threshold": 18
+          },
+          {
+            "player_sha256": "1e6b856cc45ef23f7fd1f1bc7cd8309072c9bf62a6aa2816f6c47eb41ba72368",
+            "age": 18,
+            "shifted_age": 18,
+            "attribute": "Composure",
+            "before": 92,
+            "after": 93,
+            "draw": 0,
+            "threshold": 18
+          }
+        ]
+      }
+    },
+    "rejected": {
+      "before_sha256": "Wrong W2 source",
+      "after_sha256": "Wrong W3 owners",
+      "players_after": "Different W3 players",
+      "ids_sha256": "IDs differ"
+    }
+  }
+}

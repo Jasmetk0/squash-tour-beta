@@ -1,0 +1,16 @@
+diff --git a/tests/experiment_gen2/test_phase8_reference.py b/tests/experiment_gen2/test_phase8_reference.py
+index e9d7cf0b5..7c77de021 100644
+--- a/tests/experiment_gen2/test_phase8_reference.py
++++ b/tests/experiment_gen2/test_phase8_reference.py
+@@ -18,7 +18,10 @@ def _run(path, *args, fail=False):
+     result = subprocess.run([sys.executable,"-m","tools.phase8_reference","--trust",path/"trust",
+                              "--vault",path/"vault",*args],capture_output=True,env=env,timeout=240)
+     if fail:
+-        assert result.returncode != 0
++        # Both retries must reject an existing destination, even if other errors also fail.
++        assert result.returncode == 1
++        assert not result.stdout
++        assert result.stderr.splitlines() == [b"Reference operation stopped (FileExistsError)"]
+         return
+     assert result.returncode == 0, result.stderr
+     return json.loads(result.stdout)

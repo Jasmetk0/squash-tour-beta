@@ -1,0 +1,1231 @@
+{
+  "outcomes_sha256": "0d4abc1ff1e85e91b3227c725a3076a3574648b28fbd3d65d7b00cef781ead24",
+  "runs": {
+    "a2": {
+      "passed": true,
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "driver_sha256": "7e4e08e583b2ae7bf8498479b3dee425a2c25a0c70ca7d372d4e6b512a31fc25",
+      "seed_sha256": "deab5a7345170999e926d3fcab6284267bfc560e2741c4b98709c7e81c8bc004",
+      "fixed_ids": true,
+      "stages": {
+        "read_reopened_positions": {
+          "source_w2_sporting_sha256": "ae865fe0b3cc934d35d639c994e082b1f131c7a48358ea7b8552ad909c31c83d",
+          "source": "262771896577b1eb6943887e0d35a253eddba014a2d06a3f9a181931200861eb",
+          "target": "c90ee4340fdf1cb205d13cba5c9cabfbc4618aeea320e898fe59cf0fa499cdc6",
+          "source_history": "d0e26b353df6eecebb5c9678f82859f7279c073ee1deb39f21b1e2d7340ea03b",
+          "target_history": "fa21a7141fc428199d10abf6b4f70af01531c00a968d479fd13f9640957d7e7f",
+          "wall_s": 183.164181,
+          "cpu_s": 142.718031,
+          "VmHWM": 1709904,
+          "VmRSS": 686884,
+          "io": {
+            "read_bytes": 8192,
+            "write_bytes": 4096,
+            "rchar": 4639059871,
+            "wchar": 17057
+          }
+        },
+        "stale_revision": {
+          "status": 409,
+          "wall_s": 40.280562,
+          "cpu_s": 39.08897,
+          "VmHWM": 1709904,
+          "VmRSS": 692812,
+          "io": {
+            "read_bytes": 262144,
+            "write_bytes": 0,
+            "rchar": 2387399678,
+            "wchar": 473
+          }
+        },
+        "advance_source_with_fork_command_ids": {
+          "head": "saved-revision-226adacd8e6f5c38b6024dc765a8f249",
+          "wall_s": 320.389329,
+          "cpu_s": 314.518707,
+          "VmHWM": 2186008,
+          "VmRSS": 1067464,
+          "io": {
+            "read_bytes": 107495424,
+            "write_bytes": 401223680,
+            "rchar": 13855255423,
+            "wchar": 598314209
+          }
+        },
+        "both_week_3": {
+          "source": "4409f7eb74549a271cdd1ff00dbf56dab9f33188a4ac1655c3ff3946919e6a4e",
+          "source_history": "cef5a62f66f10bac2b9fb4c4fdd12e48d7e6c856ebeb5a9bd898cb605de2730e",
+          "players_sha256": [
+            "441fbb367d10365fd6ee7ed8db96d5131b3dd4ecb882d7e17e8cf61248a2adfd",
+            "df01791e07fc03a8de442018da330f290b375067450e09c942159e328db1c7f1"
+          ],
+          "distinct_players_per_branch": 8,
+          "player_ids_sha256": "364c1ddafc1eb21aa1a429119adb559b733b458bdf4aeab1531ea762dce6ec6f",
+          "branch_sporting_hashes": [
+            "5087c322be5e93868e3e242def52a8e4dd43742a9f369601a600add6fa26d9a1",
+            "67b28ebca51ad221816b779762c9b5a9ad21e54c026878a22d032583fd5751da"
+          ],
+          "unchanged_saved_prefix": 8,
+          "appended_saved_rows": 3,
+          "wall_s": 79.643258,
+          "cpu_s": 78.149769,
+          "VmHWM": 2186008,
+          "VmRSS": 1075236,
+          "io": {
+            "read_bytes": 17305600,
+            "write_bytes": 8192,
+            "rchar": 7292630512,
+            "wchar": 19083
+          }
+        },
+        "restore_preflight": {
+          "status": 200,
+          "can_restore": true,
+          "blockers": [],
+          "wall_s": 7.142165,
+          "cpu_s": 7.136338,
+          "VmHWM": 2186008,
+          "VmRSS": 1075236,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 4096,
+            "rchar": 1325735609,
+            "wchar": 834
+          }
+        },
+        "reject_stale_save": {
+          "status": 409,
+          "expected_draft_version": 9,
+          "actual_draft_version": 12,
+          "wall_s": 30.145697,
+          "cpu_s": 30.115117,
+          "VmHWM": 2186008,
+          "VmRSS": 1090532,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 5039411455,
+            "wchar": 425
+          }
+        },
+        "reject_stale_restore": {
+          "status": 409,
+          "wall_s": 13.098667,
+          "cpu_s": 13.078501,
+          "VmHWM": 2186008,
+          "VmRSS": 1088372,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 3713644730,
+            "wchar": 502
+          }
+        },
+        "restore_source": {
+          "status": 201,
+          "restored_head": "saved-revision-8858b53e156a58b3aca5cb3450dde261",
+          "wall_s": 45.10633,
+          "cpu_s": 44.98125,
+          "VmHWM": 2186008,
+          "VmRSS": 1175284,
+          "io": {
+            "read_bytes": 454656,
+            "write_bytes": 269455360,
+            "rchar": 3312366089,
+            "wchar": 269492587
+          }
+        },
+        "restored_source_only": {
+          "source": "036b0ba4e22ded9efa5165926a4a3e041146ac5359cf0ad0f5edd1dc9ca7ce8a",
+          "source_w2_sporting_sha256": "ae865fe0b3cc934d35d639c994e082b1f131c7a48358ea7b8552ad909c31c83d",
+          "target": "c90ee4340fdf1cb205d13cba5c9cabfbc4618aeea320e898fe59cf0fa499cdc6",
+          "source_history": "6c0a4b825a1996ffcb6017f188d97fc08df8d72faa601fb9b5f16d28d4c5b763",
+          "target_history": "fa21a7141fc428199d10abf6b4f70af01531c00a968d479fd13f9640957d7e7f",
+          "unchanged_saved_prefix": 11,
+          "appended_saved_rows": 1,
+          "checkpoint_link_sha256": "d6cdec2f6cfcf02f7d9fd7b20e0298976a8a031809437867324f9f91ffaa3152",
+          "wall_s": 83.775662,
+          "cpu_s": 83.696747,
+          "VmHWM": 2224820,
+          "VmRSS": 1190128,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 8192,
+            "rchar": 7756982836,
+            "wchar": 20046
+          }
+        },
+        "corrupt_ancestor_in_private_copy": {
+          "status": 409,
+          "wall_s": 15.468367,
+          "cpu_s": 15.429386,
+          "VmHWM": 2224820,
+          "VmRSS": 1190100,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 134131712,
+            "rchar": 3846931018,
+            "wchar": 133075070
+          }
+        }
+      },
+      "target_at_start": {
+        "authoritative_simulation_commands": {
+          "count": 2,
+          "sha256": "89b6324c9b743a25c31b1963a5c33d69d90e40bfdc5ce95adf6ea1f28bb65caa"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 2,
+          "sha256": "de78c93bcacf5560bf212e77c47b9a803a9a428652307d12805ad0b3c23665b5"
+        },
+        "authoritative_world_events": {
+          "count": 2,
+          "sha256": "98ac059ab405e90d047d3a7026f127f44c0ff7602d6f9a2af0771c9d4d39a223"
+        },
+        "authoritative_world_states": {
+          "count": 1,
+          "sha256": "89fd4378e310dba1a50fc7488c64893a971d8fca99e1b2e8782729a4a69baab7"
+        },
+        "branch_revision_audit_events": {
+          "count": 4,
+          "sha256": "881d7fef6aa7bc2835c1120bcffef61c8528eace17c918d9a8593806c40c47b0"
+        },
+        "branch_saved_revisions": {
+          "count": 4,
+          "sha256": "2ae4dc94b4f570fe7f16a347f088e5e5edc79302be9360a3d1773f64bf5e73bf"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "bf2d94385700fe089e688f3a8928cb4a69e1257a2f3aad1d610b396c4f3f274e"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "9250b8bc2143b6484a47e86555d5950129f9b04fe9bacd45b8c9b00abe13a0ec"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 2,
+          "sha256": "5737bd9a844fbe78a557807e34fed65b2b082e4bb2aae4449b092de2175fb7cb"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "d9145f674086220507fdc07d6f353e49a6fb0340a3bd5fe06618613486211c30"
+        },
+        "official_ranking_candidates": {
+          "count": 3,
+          "sha256": "dab8ecd80a2f2ca5c9cf43cd7fc709af9bfc05b46628566326cf30106fbce8d3"
+        },
+        "official_ranking_commands": {
+          "count": 3,
+          "sha256": "d9fa0f3c88d5851cf128036413ccc028e6eb8fc88f8c4285959a5b24645d85ae"
+        },
+        "player_health_week_states": {
+          "count": 3,
+          "sha256": "a80185df4199386e5cdcfed2d5925a514cc68e1c8071ec1d3039831b1a2fa92c"
+        },
+        "player_lifecycle_week_states": {
+          "count": 3,
+          "sha256": "9654dac63b45aab7e25eb440d45ce756420cd238c8fb0bf05eed453cb892b759"
+        },
+        "player_sporting_week_states": {
+          "count": 3,
+          "sha256": "5729d76576e1c3e3a46a83cff1f16cd4c7ea76d58b5bf95763f4462138f5432c"
+        },
+        "published_official_rankings": {
+          "count": 3,
+          "sha256": "d31ec878a7bedfa578346cc415e53e7cb56d3e1849a6365c4f208e740b4857d9"
+        },
+        "ranking_transition_authorities": {
+          "count": 2,
+          "sha256": "59c986ad4a9fd1cef85a7403a81c84c257dd6606746a06a5595ccd4f82a3a729"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "63be98e860b3ebb11f9c47a73d7e7be02c40eba1d29ce0c88796a63fccbeb967"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "86bfcd348c1eeebe5518775fc4ffb5047ea3e15f76eac651b786de335ba8bd41"
+        }
+      },
+      "source_at_start": {
+        "authoritative_simulation_commands": {
+          "count": 1,
+          "sha256": "e2c8b1c16575ccbd56a507c29679b96ec80a5d3d10099609592bee9d878e6ec9"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 1,
+          "sha256": "aa3c2b895b5f26b80028a547698fefdc74da2ec26d5dcac4fa7bb18627f15a4b"
+        },
+        "authoritative_world_events": {
+          "count": 1,
+          "sha256": "18b8bd2df1a73e46068e3c6e64a455879657da5e5e0a81b5b621755eb8f0daab"
+        },
+        "authoritative_world_states": {
+          "count": 1,
+          "sha256": "95785749a0d2b5ab55cd7305702630470eb40086f46b30775ef32cc75219e907"
+        },
+        "branch_revision_audit_events": {
+          "count": 7,
+          "sha256": "e0a015f3584b657901de19d06744ff38f3c5ae3d41b4840445800269c5018823"
+        },
+        "branch_saved_revisions": {
+          "count": 8,
+          "sha256": "a3f96ac2185b5fde5250121d00e00d063195f865b0592aae4381331d92d2df3a"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "6773b06cf9ba7cd1b187578b8091f238679bbd309f598d872332a0b94eea9af7"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "3976d090142f24a8a3bc3bd393af3691537c0fa6c3f665156031e8aa4413fa01"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 1,
+          "sha256": "3c6fc0452dcb5236b62ea88ff858d227fdba7fb78d4b488b874107c8136eda54"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "dcc4bb286d4b38d6c5a33f5b3704742a76e4fb69ad568d390440149310e589ac"
+        },
+        "official_ranking_candidates": {
+          "count": 2,
+          "sha256": "33cc6fdff403f7bc44847320585d45b06522e57aa34e170bbe96aae0029da452"
+        },
+        "official_ranking_commands": {
+          "count": 2,
+          "sha256": "20b98fbea4ff8095779b4ad9c3ea1c38f7b960794290f75ff4f99e0d1618c7d8"
+        },
+        "player_health_week_states": {
+          "count": 2,
+          "sha256": "06c89ac38a7854263bc53dfe5ae59c9c2bf3b3c2ea63f83d24ac59423a62298b"
+        },
+        "player_lifecycle_week_states": {
+          "count": 2,
+          "sha256": "329c902ccbe1eae2693fe4679d420b7e303b75e86730bb5a5635357871239806"
+        },
+        "player_sporting_week_states": {
+          "count": 2,
+          "sha256": "119e10c52022876f97130ae4611bf7cb18167ab7098954edcad76be6b89eac7e"
+        },
+        "published_official_rankings": {
+          "count": 2,
+          "sha256": "e712431cdb02776c344a54cee09436a5331ead99e55e7d62d90ec3e10152c420"
+        },
+        "ranking_transition_authorities": {
+          "count": 1,
+          "sha256": "5e55dfbc4a5867ecf0d46a761a5d446b5c7d7711391aea71fb33fd1e2bc18e88"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "9b7528b0a1b063e74381074d550a003e06adbfa7bc3640f5a3a9f4d7a6972397"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "0121a1a3d108fc63c2f4c57768cc3469fbb9aba54c4b40ad9e81b92ae2606934"
+        }
+      },
+      "source_after_week_3": {
+        "authoritative_simulation_commands": {
+          "count": 2,
+          "sha256": "54a07f65240337dccd325a64b648a3ba0d170b824796739b21aed2cdfa54ac4d"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 2,
+          "sha256": "ce2929f83826a7ae4b3ebc66e1278b881f6d787a9e4464fe9f6033da78bbb70c"
+        },
+        "authoritative_world_events": {
+          "count": 2,
+          "sha256": "94ace9874be9cbaa216e6f5a61b4e7a59fb6f875bdc552fe70228f985ff0c732"
+        },
+        "authoritative_world_states": {
+          "count": 1,
+          "sha256": "a4da275c646ff62d0a9405df0c6d41dd806f78b9efdfe49023a0c423f6cf1e30"
+        },
+        "branch_revision_audit_events": {
+          "count": 10,
+          "sha256": "0f08ec4138a31f66db1f76d9a2eeeb15753d7801b1060768dd7e5f3b43bb92aa"
+        },
+        "branch_saved_revisions": {
+          "count": 11,
+          "sha256": "e8d9a7bc8bf63362f0ce498a260bfdd1659e7f28821814fef447711f8c8f6b5d"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "6773b06cf9ba7cd1b187578b8091f238679bbd309f598d872332a0b94eea9af7"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "a4bcbdc7cb7bf7f5d9d9041e0039729514be35871ebc43d53ea9a788a7053c41"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 2,
+          "sha256": "17a9bfc7ffe9595996baa5722cfb25faef2dd0a073d63e7c0a4c7591021fe055"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "dcc4bb286d4b38d6c5a33f5b3704742a76e4fb69ad568d390440149310e589ac"
+        },
+        "official_ranking_candidates": {
+          "count": 3,
+          "sha256": "1c0a591f89b2ab379adef8f50b1622ef6c2127a6dc721f7c00b83c9f23fecf49"
+        },
+        "official_ranking_commands": {
+          "count": 3,
+          "sha256": "56c4502fe3dbe80473d38b7a0f3fdf2de2119e166db5ec0f4f2dedb8d5ba28dd"
+        },
+        "player_health_week_states": {
+          "count": 3,
+          "sha256": "f85f0615b2757f926dfe5fd1ae04ee4f07aecb4d45f5bebc9d3890e24ab1cf15"
+        },
+        "player_lifecycle_week_states": {
+          "count": 3,
+          "sha256": "5cc4c8611ac4a053a88ee93dff7671aa065a6d760fb8832ddf87883f07142f85"
+        },
+        "player_sporting_week_states": {
+          "count": 3,
+          "sha256": "97cd1f9d6b52dff35112eb6f4e2b1d4ce31bb8864730be7e61679c1a4d64dcf9"
+        },
+        "published_official_rankings": {
+          "count": 3,
+          "sha256": "eb5d2f4b30f5d56377c501ff32a466ff33dd4daff719d184b7cf14e77c2a322d"
+        },
+        "ranking_transition_authorities": {
+          "count": 2,
+          "sha256": "4f542ffd00499da8ae1e3b05af8ba091ac54d28e702dd9219f9e559892be00e2"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "a4f41718f0328edea86c17e5e40b1e497ea81f5fbe843ab43af5884175cebd58"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "0121a1a3d108fc63c2f4c57768cc3469fbb9aba54c4b40ad9e81b92ae2606934"
+        }
+      },
+      "source_restored": {
+        "authoritative_simulation_commands": {
+          "count": 1,
+          "sha256": "e2c8b1c16575ccbd56a507c29679b96ec80a5d3d10099609592bee9d878e6ec9"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 1,
+          "sha256": "aa3c2b895b5f26b80028a547698fefdc74da2ec26d5dcac4fa7bb18627f15a4b"
+        },
+        "authoritative_world_events": {
+          "count": 1,
+          "sha256": "18b8bd2df1a73e46068e3c6e64a455879657da5e5e0a81b5b621755eb8f0daab"
+        },
+        "authoritative_world_states": {
+          "count": 1,
+          "sha256": "95785749a0d2b5ab55cd7305702630470eb40086f46b30775ef32cc75219e907"
+        },
+        "branch_revision_audit_events": {
+          "count": 11,
+          "sha256": "44d58841191a7c506f169e8172f99c40fc63bc9183bf03eaf32cafbb78723e1d"
+        },
+        "branch_saved_revision_checkpoints": {
+          "count": 1,
+          "sha256": "23bc18a1e7c609e9aace00ca8ae1c0288cd35cff684a5ebf38c7832584f4249c"
+        },
+        "branch_saved_revisions": {
+          "count": 12,
+          "sha256": "c8b24e679369fd9d8de109688b5f4d25a59e41e2b6fcd3f5a29d5c2bb3ad45a0"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "6773b06cf9ba7cd1b187578b8091f238679bbd309f598d872332a0b94eea9af7"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "b1d3d64a98e1107697ae96f1c9fc5c8905944b2d1938bc6599a9b33b90a254c6"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 1,
+          "sha256": "3c6fc0452dcb5236b62ea88ff858d227fdba7fb78d4b488b874107c8136eda54"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "dcc4bb286d4b38d6c5a33f5b3704742a76e4fb69ad568d390440149310e589ac"
+        },
+        "official_ranking_candidates": {
+          "count": 2,
+          "sha256": "33cc6fdff403f7bc44847320585d45b06522e57aa34e170bbe96aae0029da452"
+        },
+        "official_ranking_commands": {
+          "count": 2,
+          "sha256": "20b98fbea4ff8095779b4ad9c3ea1c38f7b960794290f75ff4f99e0d1618c7d8"
+        },
+        "player_health_week_states": {
+          "count": 2,
+          "sha256": "06c89ac38a7854263bc53dfe5ae59c9c2bf3b3c2ea63f83d24ac59423a62298b"
+        },
+        "player_lifecycle_week_states": {
+          "count": 2,
+          "sha256": "329c902ccbe1eae2693fe4679d420b7e303b75e86730bb5a5635357871239806"
+        },
+        "player_sporting_week_states": {
+          "count": 2,
+          "sha256": "119e10c52022876f97130ae4611bf7cb18167ab7098954edcad76be6b89eac7e"
+        },
+        "published_official_rankings": {
+          "count": 2,
+          "sha256": "e712431cdb02776c344a54cee09436a5331ead99e55e7d62d90ec3e10152c420"
+        },
+        "ranking_restore_checkpoints": {
+          "count": 1,
+          "sha256": "e2ac69f4b2bc7f9aac5bf4d538ff1c35f96108bdaa2bac52ba247ddff8195dcf"
+        },
+        "ranking_transition_authorities": {
+          "count": 1,
+          "sha256": "5e55dfbc4a5867ecf0d46a761a5d446b5c7d7711391aea71fb33fd1e2bc18e88"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "52738388bae52c6ac819d2572821b2d19d514c55125f1b16b924c12f87b1609e"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "4397894a31c4109af9ace2f09c0333ddd994c22a71d937161679d6149043002c"
+        }
+      },
+      "tables_after_restore": {
+        "authoritative_simulation_commands": {
+          "count": 3,
+          "sha256": "829ba29389df63e8317248158c29aedd20923503789949ddd60d730dbe3ed7b7"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 3,
+          "sha256": "d15d1a408a007370f51a6760a5a46429123694faaa15758ccdd8b916987c6422"
+        },
+        "authoritative_world_events": {
+          "count": 3,
+          "sha256": "5e1989c39195535071196462abac391b945867911e8c01a30ee6e9722e8c30d5"
+        },
+        "authoritative_world_states": {
+          "count": 2,
+          "sha256": "22a0ec64640ffaefafd824daa2c2cd100c41c83fb1823b61fe5fa839c88822ec"
+        },
+        "branch_revision_audit_events": {
+          "count": 15,
+          "sha256": "0681f32728206f6d7e8027e3331388c450c57c623a603003636d9dd8c4875d2d"
+        },
+        "branch_saved_revision_checkpoints": {
+          "count": 1,
+          "sha256": "e23a2d07e6038b4243a0ac4fd62210d5988006f7aef3ae55d0a20ea24a03db74"
+        },
+        "branch_saved_revisions": {
+          "count": 16,
+          "sha256": "06c10254389283f0ade264974a6152b53ebcba183d72af839f94c83c91ac9612"
+        },
+        "branch_states": {
+          "count": 2,
+          "sha256": "3d72444a766cac4812d143c14398a407feedc8ed287d3b08fd76eaa99644a52c"
+        },
+        "branch_working_drafts": {
+          "count": 2,
+          "sha256": "8ec9c5630925e2239619f7e89b4ad2b1584d82ab9f5f4c1a5b6df955d7c873cf"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 3,
+          "sha256": "64eb43b64cfdc27413b0f3c60b2ac5dd0715f3e96a81511b93dba160fe86d0ce"
+        },
+        "initial_world_states": {
+          "count": 2,
+          "sha256": "a5c77dbb04eb2a840b2e3b9c2ce8e0808b69ea6a65df928922109ecb7622d559"
+        },
+        "official_ranking_candidates": {
+          "count": 5,
+          "sha256": "56f3fdadb8d69f472613a64cce5b2810525df4e95ecde13324180102f549376d"
+        },
+        "official_ranking_commands": {
+          "count": 5,
+          "sha256": "19f20970e17d613ef32a9edbb8c910438822296061cf47dc4fc4a0552ee61f4f"
+        },
+        "player_health_week_states": {
+          "count": 5,
+          "sha256": "80ed18f67dc076bfcae8056f9a997b6c6c99d8aae410ed64370faf288d0c6815"
+        },
+        "player_lifecycle_week_states": {
+          "count": 5,
+          "sha256": "e746fecf24e285d3b66479dee273f322c11bfedad0a90c8007cba9ccaabce0bf"
+        },
+        "player_sporting_week_states": {
+          "count": 5,
+          "sha256": "1b15abb76e20638d5726e05a2aac6d29a079a3d970f31b74df246757e1cb94ec"
+        },
+        "published_official_rankings": {
+          "count": 5,
+          "sha256": "a3c881e4e85cbcb667f773b37965b2e70c12360068a1269455da6f9bb950b02c"
+        },
+        "ranking_restore_checkpoints": {
+          "count": 1,
+          "sha256": "e2ac69f4b2bc7f9aac5bf4d538ff1c35f96108bdaa2bac52ba247ddff8195dcf"
+        },
+        "ranking_transition_authorities": {
+          "count": 3,
+          "sha256": "dc938e483f3593be4075ada9b4f619e971c8f7b349824bd1d817a62b8e48cb6c"
+        },
+        "run_branches": {
+          "count": 2,
+          "sha256": "e60a33b692fe747738c1afdea5457f6df2f641334981a652c86b8d783b9d2bad"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "2f3928d0c21e524b6f0b0609f5bb93217d94157ec9cf3402b61f2ecda55dff4c"
+        },
+        "run_package_states": {
+          "count": 2,
+          "sha256": "96c82c554c219444fe58ee0f9dbee92dbd7874d4f521a2d36733a2c67fe08a52"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "9f1e189b0bb2e399df288df4432c7522d51f35cc4a6bb060931a338a8dac5d12"
+        }
+      },
+      "wall_s": 844.299355,
+      "cpu_s": 789.150167,
+      "VmHWM": 2224820,
+      "VmRSS": 1060456,
+      "io": {
+        "read_bytes": 126996480,
+        "write_bytes": 1817251840,
+        "rchar": 60626445135,
+        "wchar": 1997223934
+      },
+      "seed_unchanged": true
+    },
+    "b2": {
+      "passed": true,
+      "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+      "driver_sha256": "7e4e08e583b2ae7bf8498479b3dee425a2c25a0c70ca7d372d4e6b512a31fc25",
+      "seed_sha256": "658cefec92c747fc94b7440451cbc15430f540f9de6ef6f84f65a74047dac3fa",
+      "fixed_ids": true,
+      "stages": {
+        "read_reopened_positions": {
+          "source_w2_sporting_sha256": "ae865fe0b3cc934d35d639c994e082b1f131c7a48358ea7b8552ad909c31c83d",
+          "source": "262771896577b1eb6943887e0d35a253eddba014a2d06a3f9a181931200861eb",
+          "target": "c90ee4340fdf1cb205d13cba5c9cabfbc4618aeea320e898fe59cf0fa499cdc6",
+          "source_history": "d0e26b353df6eecebb5c9678f82859f7279c073ee1deb39f21b1e2d7340ea03b",
+          "target_history": "fa21a7141fc428199d10abf6b4f70af01531c00a968d479fd13f9640957d7e7f",
+          "wall_s": 180.021235,
+          "cpu_s": 141.296011,
+          "VmHWM": 1692996,
+          "VmRSS": 673264,
+          "io": {
+            "read_bytes": 129597440,
+            "write_bytes": 12288,
+            "rchar": 4639059834,
+            "wchar": 17057
+          }
+        },
+        "stale_revision": {
+          "status": 409,
+          "wall_s": 47.180134,
+          "cpu_s": 37.079328,
+          "VmHWM": 1692996,
+          "VmRSS": 675032,
+          "io": {
+            "read_bytes": 32899072,
+            "write_bytes": 0,
+            "rchar": 2387399680,
+            "wchar": 473
+          }
+        },
+        "advance_source_with_fork_command_ids": {
+          "head": "saved-revision-226adacd8e6f5c38b6024dc765a8f249",
+          "wall_s": 340.580785,
+          "cpu_s": 289.558476,
+          "VmHWM": 2173564,
+          "VmRSS": 1054992,
+          "io": {
+            "read_bytes": 100229120,
+            "write_bytes": 401199104,
+            "rchar": 13855255417,
+            "wchar": 598314210
+          }
+        },
+        "both_week_3": {
+          "source": "4409f7eb74549a271cdd1ff00dbf56dab9f33188a4ac1655c3ff3946919e6a4e",
+          "source_history": "cef5a62f66f10bac2b9fb4c4fdd12e48d7e6c856ebeb5a9bd898cb605de2730e",
+          "players_sha256": [
+            "441fbb367d10365fd6ee7ed8db96d5131b3dd4ecb882d7e17e8cf61248a2adfd",
+            "df01791e07fc03a8de442018da330f290b375067450e09c942159e328db1c7f1"
+          ],
+          "distinct_players_per_branch": 8,
+          "player_ids_sha256": "364c1ddafc1eb21aa1a429119adb559b733b458bdf4aeab1531ea762dce6ec6f",
+          "branch_sporting_hashes": [
+            "5087c322be5e93868e3e242def52a8e4dd43742a9f369601a600add6fa26d9a1",
+            "67b28ebca51ad221816b779762c9b5a9ad21e54c026878a22d032583fd5751da"
+          ],
+          "unchanged_saved_prefix": 8,
+          "appended_saved_rows": 3,
+          "wall_s": 88.158689,
+          "cpu_s": 86.791178,
+          "VmHWM": 2173564,
+          "VmRSS": 1050976,
+          "io": {
+            "read_bytes": 94257152,
+            "write_bytes": 12288,
+            "rchar": 7292630512,
+            "wchar": 19083
+          }
+        },
+        "restore_preflight": {
+          "status": 200,
+          "can_restore": true,
+          "blockers": [],
+          "wall_s": 5.795799,
+          "cpu_s": 5.671155,
+          "VmHWM": 2173564,
+          "VmRSS": 1050976,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 1325735609,
+            "wchar": 834
+          }
+        },
+        "reject_stale_save": {
+          "status": 409,
+          "expected_draft_version": 9,
+          "actual_draft_version": 12,
+          "wall_s": 31.839669,
+          "cpu_s": 31.190644,
+          "VmHWM": 2173564,
+          "VmRSS": 1063484,
+          "io": {
+            "read_bytes": 4096,
+            "write_bytes": 0,
+            "rchar": 5039411455,
+            "wchar": 425
+          }
+        },
+        "reject_stale_restore": {
+          "status": 409,
+          "wall_s": 9.7019,
+          "cpu_s": 9.503906,
+          "VmHWM": 2173564,
+          "VmRSS": 1062120,
+          "io": {
+            "read_bytes": 0,
+            "write_bytes": 0,
+            "rchar": 3713644730,
+            "wchar": 502
+          }
+        },
+        "restore_source": {
+          "status": 201,
+          "restored_head": "saved-revision-8858b53e156a58b3aca5cb3450dde261",
+          "wall_s": 52.598089,
+          "cpu_s": 43.01901,
+          "VmHWM": 2173564,
+          "VmRSS": 1141960,
+          "io": {
+            "read_bytes": 6971392,
+            "write_bytes": 269398016,
+            "rchar": 3312366085,
+            "wchar": 269492587
+          }
+        },
+        "restored_source_only": {
+          "source": "036b0ba4e22ded9efa5165926a4a3e041146ac5359cf0ad0f5edd1dc9ca7ce8a",
+          "source_w2_sporting_sha256": "ae865fe0b3cc934d35d639c994e082b1f131c7a48358ea7b8552ad909c31c83d",
+          "target": "c90ee4340fdf1cb205d13cba5c9cabfbc4618aeea320e898fe59cf0fa499cdc6",
+          "source_history": "6c0a4b825a1996ffcb6017f188d97fc08df8d72faa601fb9b5f16d28d4c5b763",
+          "target_history": "fa21a7141fc428199d10abf6b4f70af01531c00a968d479fd13f9640957d7e7f",
+          "unchanged_saved_prefix": 11,
+          "appended_saved_rows": 1,
+          "checkpoint_link_sha256": "d6cdec2f6cfcf02f7d9fd7b20e0298976a8a031809437867324f9f91ffaa3152",
+          "wall_s": 102.669765,
+          "cpu_s": 80.490601,
+          "VmHWM": 2176608,
+          "VmRSS": 1141960,
+          "io": {
+            "read_bytes": 7708672,
+            "write_bytes": 4096,
+            "rchar": 7756978740,
+            "wchar": 20046
+          }
+        },
+        "corrupt_ancestor_in_private_copy": {
+          "status": 409,
+          "wall_s": 13.757657,
+          "cpu_s": 10.803614,
+          "VmHWM": 2176608,
+          "VmRSS": 1178792,
+          "io": {
+            "read_bytes": 385024,
+            "write_bytes": 134123520,
+            "rchar": 3846926922,
+            "wchar": 133075070
+          }
+        }
+      },
+      "target_at_start": {
+        "authoritative_simulation_commands": {
+          "count": 2,
+          "sha256": "89b6324c9b743a25c31b1963a5c33d69d90e40bfdc5ce95adf6ea1f28bb65caa"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 2,
+          "sha256": "de78c93bcacf5560bf212e77c47b9a803a9a428652307d12805ad0b3c23665b5"
+        },
+        "authoritative_world_events": {
+          "count": 2,
+          "sha256": "98ac059ab405e90d047d3a7026f127f44c0ff7602d6f9a2af0771c9d4d39a223"
+        },
+        "authoritative_world_states": {
+          "count": 1,
+          "sha256": "89fd4378e310dba1a50fc7488c64893a971d8fca99e1b2e8782729a4a69baab7"
+        },
+        "branch_revision_audit_events": {
+          "count": 4,
+          "sha256": "a1a3337513794f62c2ab2233f0933aeac452bb867d786c079bdb68ecebe3e130"
+        },
+        "branch_saved_revisions": {
+          "count": 4,
+          "sha256": "0c4612417c2cf1f401e6e0bdc5575deaa6bb044d6736c6f14261bb9c3dcec3ed"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "bf2d94385700fe089e688f3a8928cb4a69e1257a2f3aad1d610b396c4f3f274e"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "b4d90a8c1f288ad0ee5fda704b203176a827f7580fb97b2bde92d047d1a4d4e4"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 2,
+          "sha256": "5737bd9a844fbe78a557807e34fed65b2b082e4bb2aae4449b092de2175fb7cb"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "d9145f674086220507fdc07d6f353e49a6fb0340a3bd5fe06618613486211c30"
+        },
+        "official_ranking_candidates": {
+          "count": 3,
+          "sha256": "dab8ecd80a2f2ca5c9cf43cd7fc709af9bfc05b46628566326cf30106fbce8d3"
+        },
+        "official_ranking_commands": {
+          "count": 3,
+          "sha256": "d9fa0f3c88d5851cf128036413ccc028e6eb8fc88f8c4285959a5b24645d85ae"
+        },
+        "player_health_week_states": {
+          "count": 3,
+          "sha256": "a80185df4199386e5cdcfed2d5925a514cc68e1c8071ec1d3039831b1a2fa92c"
+        },
+        "player_lifecycle_week_states": {
+          "count": 3,
+          "sha256": "9654dac63b45aab7e25eb440d45ce756420cd238c8fb0bf05eed453cb892b759"
+        },
+        "player_sporting_week_states": {
+          "count": 3,
+          "sha256": "5729d76576e1c3e3a46a83cff1f16cd4c7ea76d58b5bf95763f4462138f5432c"
+        },
+        "published_official_rankings": {
+          "count": 3,
+          "sha256": "d31ec878a7bedfa578346cc415e53e7cb56d3e1849a6365c4f208e740b4857d9"
+        },
+        "ranking_transition_authorities": {
+          "count": 2,
+          "sha256": "59c986ad4a9fd1cef85a7403a81c84c257dd6606746a06a5595ccd4f82a3a729"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "63be98e860b3ebb11f9c47a73d7e7be02c40eba1d29ce0c88796a63fccbeb967"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "86bfcd348c1eeebe5518775fc4ffb5047ea3e15f76eac651b786de335ba8bd41"
+        }
+      },
+      "source_at_start": {
+        "authoritative_simulation_commands": {
+          "count": 1,
+          "sha256": "e2c8b1c16575ccbd56a507c29679b96ec80a5d3d10099609592bee9d878e6ec9"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 1,
+          "sha256": "aa3c2b895b5f26b80028a547698fefdc74da2ec26d5dcac4fa7bb18627f15a4b"
+        },
+        "authoritative_world_events": {
+          "count": 1,
+          "sha256": "18b8bd2df1a73e46068e3c6e64a455879657da5e5e0a81b5b621755eb8f0daab"
+        },
+        "authoritative_world_states": {
+          "count": 1,
+          "sha256": "95785749a0d2b5ab55cd7305702630470eb40086f46b30775ef32cc75219e907"
+        },
+        "branch_revision_audit_events": {
+          "count": 7,
+          "sha256": "492312dcbaebbb6555e50f60d2aa2b6c1382cc588b4b22d72a43c6a81ce24a68"
+        },
+        "branch_saved_revisions": {
+          "count": 8,
+          "sha256": "32554ee8910c95df9a0ed6aafd73197507dc300016d18d6a2ed617f46738594f"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "6773b06cf9ba7cd1b187578b8091f238679bbd309f598d872332a0b94eea9af7"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "a3864aec1650c0217e58ebb701bc2626e42c0e1c34cdf8a9ecb3e9d040f768af"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 1,
+          "sha256": "3c6fc0452dcb5236b62ea88ff858d227fdba7fb78d4b488b874107c8136eda54"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "dcc4bb286d4b38d6c5a33f5b3704742a76e4fb69ad568d390440149310e589ac"
+        },
+        "official_ranking_candidates": {
+          "count": 2,
+          "sha256": "33cc6fdff403f7bc44847320585d45b06522e57aa34e170bbe96aae0029da452"
+        },
+        "official_ranking_commands": {
+          "count": 2,
+          "sha256": "20b98fbea4ff8095779b4ad9c3ea1c38f7b960794290f75ff4f99e0d1618c7d8"
+        },
+        "player_health_week_states": {
+          "count": 2,
+          "sha256": "06c89ac38a7854263bc53dfe5ae59c9c2bf3b3c2ea63f83d24ac59423a62298b"
+        },
+        "player_lifecycle_week_states": {
+          "count": 2,
+          "sha256": "329c902ccbe1eae2693fe4679d420b7e303b75e86730bb5a5635357871239806"
+        },
+        "player_sporting_week_states": {
+          "count": 2,
+          "sha256": "119e10c52022876f97130ae4611bf7cb18167ab7098954edcad76be6b89eac7e"
+        },
+        "published_official_rankings": {
+          "count": 2,
+          "sha256": "e712431cdb02776c344a54cee09436a5331ead99e55e7d62d90ec3e10152c420"
+        },
+        "ranking_transition_authorities": {
+          "count": 1,
+          "sha256": "5e55dfbc4a5867ecf0d46a761a5d446b5c7d7711391aea71fb33fd1e2bc18e88"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "9b7528b0a1b063e74381074d550a003e06adbfa7bc3640f5a3a9f4d7a6972397"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "0121a1a3d108fc63c2f4c57768cc3469fbb9aba54c4b40ad9e81b92ae2606934"
+        }
+      },
+      "source_after_week_3": {
+        "authoritative_simulation_commands": {
+          "count": 2,
+          "sha256": "54a07f65240337dccd325a64b648a3ba0d170b824796739b21aed2cdfa54ac4d"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 2,
+          "sha256": "ce2929f83826a7ae4b3ebc66e1278b881f6d787a9e4464fe9f6033da78bbb70c"
+        },
+        "authoritative_world_events": {
+          "count": 2,
+          "sha256": "94ace9874be9cbaa216e6f5a61b4e7a59fb6f875bdc552fe70228f985ff0c732"
+        },
+        "authoritative_world_states": {
+          "count": 1,
+          "sha256": "a4da275c646ff62d0a9405df0c6d41dd806f78b9efdfe49023a0c423f6cf1e30"
+        },
+        "branch_revision_audit_events": {
+          "count": 10,
+          "sha256": "c7cf1440c807700ea4d3d4c9ca26a9648bbc75af6cc2667aa7e79cea652db2e1"
+        },
+        "branch_saved_revisions": {
+          "count": 11,
+          "sha256": "78c08dc56c4cab2b7557d34187ec9e14a38caede3744e9d3ba13f9ae2f34faa1"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "6773b06cf9ba7cd1b187578b8091f238679bbd309f598d872332a0b94eea9af7"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "84c0d1f004577142196f6c449892bded2bf8d6b4fcfd68d994a189ee4b524ed1"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 2,
+          "sha256": "17a9bfc7ffe9595996baa5722cfb25faef2dd0a073d63e7c0a4c7591021fe055"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "dcc4bb286d4b38d6c5a33f5b3704742a76e4fb69ad568d390440149310e589ac"
+        },
+        "official_ranking_candidates": {
+          "count": 3,
+          "sha256": "1c0a591f89b2ab379adef8f50b1622ef6c2127a6dc721f7c00b83c9f23fecf49"
+        },
+        "official_ranking_commands": {
+          "count": 3,
+          "sha256": "56c4502fe3dbe80473d38b7a0f3fdf2de2119e166db5ec0f4f2dedb8d5ba28dd"
+        },
+        "player_health_week_states": {
+          "count": 3,
+          "sha256": "f85f0615b2757f926dfe5fd1ae04ee4f07aecb4d45f5bebc9d3890e24ab1cf15"
+        },
+        "player_lifecycle_week_states": {
+          "count": 3,
+          "sha256": "5cc4c8611ac4a053a88ee93dff7671aa065a6d760fb8832ddf87883f07142f85"
+        },
+        "player_sporting_week_states": {
+          "count": 3,
+          "sha256": "97cd1f9d6b52dff35112eb6f4e2b1d4ce31bb8864730be7e61679c1a4d64dcf9"
+        },
+        "published_official_rankings": {
+          "count": 3,
+          "sha256": "eb5d2f4b30f5d56377c501ff32a466ff33dd4daff719d184b7cf14e77c2a322d"
+        },
+        "ranking_transition_authorities": {
+          "count": 2,
+          "sha256": "4f542ffd00499da8ae1e3b05af8ba091ac54d28e702dd9219f9e559892be00e2"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "a4f41718f0328edea86c17e5e40b1e497ea81f5fbe843ab43af5884175cebd58"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "0121a1a3d108fc63c2f4c57768cc3469fbb9aba54c4b40ad9e81b92ae2606934"
+        }
+      },
+      "source_restored": {
+        "authoritative_simulation_commands": {
+          "count": 1,
+          "sha256": "e2c8b1c16575ccbd56a507c29679b96ec80a5d3d10099609592bee9d878e6ec9"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 1,
+          "sha256": "aa3c2b895b5f26b80028a547698fefdc74da2ec26d5dcac4fa7bb18627f15a4b"
+        },
+        "authoritative_world_events": {
+          "count": 1,
+          "sha256": "18b8bd2df1a73e46068e3c6e64a455879657da5e5e0a81b5b621755eb8f0daab"
+        },
+        "authoritative_world_states": {
+          "count": 1,
+          "sha256": "95785749a0d2b5ab55cd7305702630470eb40086f46b30775ef32cc75219e907"
+        },
+        "branch_revision_audit_events": {
+          "count": 11,
+          "sha256": "0326ffa399fac62b9d353784300e616163cf38d8b8636ed8d3cdb48dce4e086a"
+        },
+        "branch_saved_revision_checkpoints": {
+          "count": 1,
+          "sha256": "7e2da0330c2ed9fa75b2c594e8b926ddc91257fa18e841b1cb459bf8992f9932"
+        },
+        "branch_saved_revisions": {
+          "count": 12,
+          "sha256": "df1f4048625927bc0add595b21443bd2a89f07eac271590406738dca9a401628"
+        },
+        "branch_states": {
+          "count": 1,
+          "sha256": "6773b06cf9ba7cd1b187578b8091f238679bbd309f598d872332a0b94eea9af7"
+        },
+        "branch_working_drafts": {
+          "count": 1,
+          "sha256": "e6b0237bd2aafec6d3874d35d76a3cd2b6f88f53b56a2443be8224e7e6a33aca"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 1,
+          "sha256": "3c6fc0452dcb5236b62ea88ff858d227fdba7fb78d4b488b874107c8136eda54"
+        },
+        "initial_world_states": {
+          "count": 1,
+          "sha256": "dcc4bb286d4b38d6c5a33f5b3704742a76e4fb69ad568d390440149310e589ac"
+        },
+        "official_ranking_candidates": {
+          "count": 2,
+          "sha256": "33cc6fdff403f7bc44847320585d45b06522e57aa34e170bbe96aae0029da452"
+        },
+        "official_ranking_commands": {
+          "count": 2,
+          "sha256": "20b98fbea4ff8095779b4ad9c3ea1c38f7b960794290f75ff4f99e0d1618c7d8"
+        },
+        "player_health_week_states": {
+          "count": 2,
+          "sha256": "06c89ac38a7854263bc53dfe5ae59c9c2bf3b3c2ea63f83d24ac59423a62298b"
+        },
+        "player_lifecycle_week_states": {
+          "count": 2,
+          "sha256": "329c902ccbe1eae2693fe4679d420b7e303b75e86730bb5a5635357871239806"
+        },
+        "player_sporting_week_states": {
+          "count": 2,
+          "sha256": "119e10c52022876f97130ae4611bf7cb18167ab7098954edcad76be6b89eac7e"
+        },
+        "published_official_rankings": {
+          "count": 2,
+          "sha256": "e712431cdb02776c344a54cee09436a5331ead99e55e7d62d90ec3e10152c420"
+        },
+        "ranking_restore_checkpoints": {
+          "count": 1,
+          "sha256": "e2ac69f4b2bc7f9aac5bf4d538ff1c35f96108bdaa2bac52ba247ddff8195dcf"
+        },
+        "ranking_transition_authorities": {
+          "count": 1,
+          "sha256": "5e55dfbc4a5867ecf0d46a761a5d446b5c7d7711391aea71fb33fd1e2bc18e88"
+        },
+        "run_branches": {
+          "count": 1,
+          "sha256": "52738388bae52c6ac819d2572821b2d19d514c55125f1b16b924c12f87b1609e"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_states": {
+          "count": 1,
+          "sha256": "4397894a31c4109af9ace2f09c0333ddd994c22a71d937161679d6149043002c"
+        }
+      },
+      "tables_after_restore": {
+        "authoritative_simulation_commands": {
+          "count": 3,
+          "sha256": "829ba29389df63e8317248158c29aedd20923503789949ddd60d730dbe3ed7b7"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 3,
+          "sha256": "d15d1a408a007370f51a6760a5a46429123694faaa15758ccdd8b916987c6422"
+        },
+        "authoritative_world_events": {
+          "count": 3,
+          "sha256": "5e1989c39195535071196462abac391b945867911e8c01a30ee6e9722e8c30d5"
+        },
+        "authoritative_world_states": {
+          "count": 2,
+          "sha256": "22a0ec64640ffaefafd824daa2c2cd100c41c83fb1823b61fe5fa839c88822ec"
+        },
+        "branch_revision_audit_events": {
+          "count": 15,
+          "sha256": "0681f32728206f6d7e8027e3331388c450c57c623a603003636d9dd8c4875d2d"
+        },
+        "branch_saved_revision_checkpoints": {
+          "count": 1,
+          "sha256": "e23a2d07e6038b4243a0ac4fd62210d5988006f7aef3ae55d0a20ea24a03db74"
+        },
+        "branch_saved_revisions": {
+          "count": 16,
+          "sha256": "06c10254389283f0ade264974a6152b53ebcba183d72af839f94c83c91ac9612"
+        },
+        "branch_states": {
+          "count": 2,
+          "sha256": "3d72444a766cac4812d143c14398a407feedc8ed287d3b08fd76eaa99644a52c"
+        },
+        "branch_working_drafts": {
+          "count": 2,
+          "sha256": "8ec9c5630925e2239619f7e89b4ad2b1584d82ab9f5f4c1a5b6df955d7c873cf"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 3,
+          "sha256": "64eb43b64cfdc27413b0f3c60b2ac5dd0715f3e96a81511b93dba160fe86d0ce"
+        },
+        "initial_world_states": {
+          "count": 2,
+          "sha256": "a5c77dbb04eb2a840b2e3b9c2ce8e0808b69ea6a65df928922109ecb7622d559"
+        },
+        "official_ranking_candidates": {
+          "count": 5,
+          "sha256": "56f3fdadb8d69f472613a64cce5b2810525df4e95ecde13324180102f549376d"
+        },
+        "official_ranking_commands": {
+          "count": 5,
+          "sha256": "19f20970e17d613ef32a9edbb8c910438822296061cf47dc4fc4a0552ee61f4f"
+        },
+        "player_health_week_states": {
+          "count": 5,
+          "sha256": "80ed18f67dc076bfcae8056f9a997b6c6c99d8aae410ed64370faf288d0c6815"
+        },
+        "player_lifecycle_week_states": {
+          "count": 5,
+          "sha256": "e746fecf24e285d3b66479dee273f322c11bfedad0a90c8007cba9ccaabce0bf"
+        },
+        "player_sporting_week_states": {
+          "count": 5,
+          "sha256": "1b15abb76e20638d5726e05a2aac6d29a079a3d970f31b74df246757e1cb94ec"
+        },
+        "published_official_rankings": {
+          "count": 5,
+          "sha256": "a3c881e4e85cbcb667f773b37965b2e70c12360068a1269455da6f9bb950b02c"
+        },
+        "ranking_restore_checkpoints": {
+          "count": 1,
+          "sha256": "e2ac69f4b2bc7f9aac5bf4d538ff1c35f96108bdaa2bac52ba247ddff8195dcf"
+        },
+        "ranking_transition_authorities": {
+          "count": 3,
+          "sha256": "dc938e483f3593be4075ada9b4f619e971c8f7b349824bd1d817a62b8e48cb6c"
+        },
+        "run_branches": {
+          "count": 2,
+          "sha256": "e60a33b692fe747738c1afdea5457f6df2f641334981a652c86b8d783b9d2bad"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "09475378f7e135dd1d92b229984f610e2d45c791936190c6d6806f116e6957b9"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "2f3928d0c21e524b6f0b0609f5bb93217d94157ec9cf3402b61f2ecda55dff4c"
+        },
+        "run_package_states": {
+          "count": 2,
+          "sha256": "96c82c554c219444fe58ee0f9dbee92dbd7874d4f521a2d36733a2c67fe08a52"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "9f1e189b0bb2e399df288df4432c7522d51f35cc4a6bb060931a338a8dac5d12"
+        }
+      },
+      "wall_s": 897.522316,
+      "cpu_s": 755.155862,
+      "VmHWM": 2176608,
+      "VmRSS": 1012220,
+      "io": {
+        "read_bytes": 373198848,
+        "write_bytes": 1817309184,
+        "rchar": 60626434563,
+        "wchar": 1997223935
+      },
+      "seed_unchanged": true
+    }
+  }
+}

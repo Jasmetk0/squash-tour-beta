@@ -1,0 +1,197 @@
+{
+  "sha": "9a8e1b95ef71e95c76071edbc9c91d3dc99e9cb9",
+  "tree": "22eba8559316259c46367d51cf5d080920aad4d8",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    4
+  ],
+  "label": "storage",
+  "start": "2026-12-15T08:12:57.514470+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "tests/experiment_gen2/test_phase7_reference.py",
+    "tests/experiment_gen2/test_phase8_bench.py",
+    "tests/experiment_gen2/test_phase8_budget.py",
+    "tests/experiment_gen2/test_phase8_catalog.py",
+    "tests/experiment_gen2/test_phase8_drive.py",
+    "tests/experiment_gen2/test_phase8_inventory.py",
+    "tests/experiment_gen2/test_phase8_payload.py",
+    "tests/experiment_gen2/test_phase8_reference.py"
+  ],
+  "wall_s": 640.0448973220009,
+  "finish": "2026-12-15T08:23:37.559562+00:00",
+  "returncode": 0,
+  "user_s": 476.314926,
+  "sys_s": 29.09539,
+  "peak_kib": 494424,
+  "inblock": 10536,
+  "oublock": 1416912,
+  "log_sha256": "90ef331ed33a32f7283f7ba49db3d9cc51184ba92192d3a32ece566fa7cb6990",
+  "events_sha256": "63f9d79b7678ba818915f072b7a0f66850a994a15f9e74095f84cbf7571497e6",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "63f9d79b7678ba818915f072b7a0f66850a994a15f9e74095f84cbf7571497e6",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 224.170119,
+        "ru_stime": 6.627392,
+        "ru_maxrss": 494424,
+        "ru_inblock": 848,
+        "ru_oublock": 452072
+      },
+      "waited_children": {
+        "ru_utime": 250.187746,
+        "ru_stime": 22.39302,
+        "ru_maxrss": 494424,
+        "ru_inblock": 9688,
+        "ru_oublock": 964720
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T08:12:57.756976+00:00",
+    "exit_code": 0,
+    "selected_cases": 126,
+    "cases_with_teardown_report": 126,
+    "collection_seconds": 0.3501087369986635,
+    "test_process_wall_seconds": 637.0037873149995,
+    "test_process_runner_minutes": 10.616729788583324,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 0.8606806499810773,
+      "call": 633.1022127800279,
+      "teardown": 0.1482280180134694
+    },
+    "phase_outcomes": {
+      "setup:passed": 126,
+      "call:passed": 126,
+      "teardown:passed": 126
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_reference.py::test_separate_cli_processes_and_save_after_local_restore",
+        "seconds": 235.82100902400634
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_real_save_restart_from_independent_local_transport",
+        "seconds": 206.38280500800101
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase7_reference.py::test_two_private_objects_and_real_play_after_pinned_restore",
+        "seconds": 189.68936674700308
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_bench.py::test_all_available_codecs_and_measurements",
+        "seconds": 0.2169585139999981
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[512]",
+        "seconds": 0.15728318400215358
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[65536]",
+        "seconds": 0.1288285909977276
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_payload.py::test_exact_recovery_including_overflow_changed_rowids_and_non_blob_pages[4096]",
+        "seconds": 0.11156835200381465
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[promote]",
+        "seconds": 0.1090503350023937
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[readback]",
+        "seconds": 0.1055711950029945
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_phase8_catalog.py::test_recover_ambiguous_transfer_without_replacing_prior[upload]",
+        "seconds": 0.10328171800210839
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tests/experiment_gen2/test_phase8_catalog.py:66::sample",
+        "seconds": 0.7847410819922516,
+        "setups": 38
+      },
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.01839423600176815,
+        "setups": 51
+      },
+      {
+        "fixture": "monkeypatch.py:35::monkeypatch",
+        "seconds": 0.0019311069772811607,
+        "setups": 85
+      },
+      {
+        "fixture": "python.py:1230::kind",
+        "seconds": 0.0016464850050397217,
+        "setups": 25
+      },
+      {
+        "fixture": "tests/experiment_gen2/test_phase8_drive.py:87::wire",
+        "seconds": 0.0010156149983231444,
+        "setups": 37
+      },
+      {
+        "fixture": "python.py:1230::bad",
+        "seconds": 0.0004986830062989611,
+        "setups": 15
+      },
+      {
+        "fixture": "python.py:1230::fault",
+        "seconds": 0.00038510100057465024,
+        "setups": 9
+      },
+      {
+        "fixture": "python.py:1230::item",
+        "seconds": 0.0002974110029754229,
+        "setups": 11
+      },
+      {
+        "fixture": "python.py:1230::start",
+        "seconds": 0.00025901100525516085,
+        "setups": 6
+      },
+      {
+        "fixture": "python.py:1230::advisory",
+        "seconds": 0.00024509999639121816,
+        "setups": 6
+      }
+    ]
+  }
+}

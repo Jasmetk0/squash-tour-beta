@@ -1,0 +1,512 @@
+{
+  "scope": "Independent read-only source and evidence review of three local smoke failures. Existing runs only. No test execution, checkout edits, timeout changes, retries, DB reads, waiver or transfer of evidence.",
+  "sha": "642e209574408af660c8c44713e6e6133812aad9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "src_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+  "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+  "evidence": {
+    "location": "measurements/extended",
+    "runner": "extended22.py",
+    "runner_file_sha256_at_review": "d3024b648c77dd85aefb4dd69885552f8e491850de7c12b168eea08ea62f2257",
+    "recorded_inline_runner_sha256": "67ca4cba0ac1b22b31975e644e2846e0d71504b82de20eae55d7b22dcd1ae247",
+    "linux_lock": ".github/requirements/fast-ci-linux.lock.txt",
+    "linux_lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux x86_64",
+    "argv": [
+      "-o",
+      "addopts=",
+      "-o",
+      "tmp_path_retention_policy=failed",
+      "-p",
+      "no:cacheprovider",
+      "-m",
+      "not pr_critical and not long_season",
+      "-vv",
+      "--tb=short",
+      "--durations=20"
+    ],
+    "selection": "The diagnostic driver verifies the exact ordered noncritical, non-long-season collection before choosing each batch. These batches overlap in wall time. They were run locally, outside the two dedicated Actions workflows.",
+    "checks": "Recalculated log, events and inline runner hashes. Matched start and result, telemetry summary, plan, exact ordered selection and every setup, call and teardown report. Matched the four line-map source hashes and lock against git show. Log line numbers are one-based and inclusive.",
+    "units": "Each batch wall time spans the full pytest subprocess. User and system seconds, Linux peak KiB and block counts are batch-wide. Pytest seconds per test include in-call preparation, checks and server shutdown. No per-test CPU, job queue, billed time, runner-minute savings or resource attribution is available from the failed runs. Complete means every selected case reached teardown. Exit codes and outcomes determine pass or fail.",
+    "batches": {
+      "application-1": {
+        "files_sha256": {
+          "start.json": "21541d20e52c222c2c84ab7337e64d78e996673747ed15bf441ae48770de36e6",
+          "result.json": "ad4cb03c1786de8a8f16c61f2cf681bfd8f6b3193a9680df40b6382c965132f8",
+          "selection.json": "2fb1a969826513af5176943cf59040d8152a3ac198bcd8aed086ca449d210823",
+          "log.txt": "a1b01a6f849780180329498e233dd4b86180190eaf064d5ec91a4ca7ca445980",
+          "events/summary.json": "02aa4b2a9d02d93336260fddea0cbf15688db761d96dea3bacae20f7ea1e9274",
+          "events/events.jsonl": "92c3be3a5d9c183395044f668ed35def29847bd0bbe02ee7e954ac8164d7716f"
+        },
+        "affinity": [
+          1
+        ],
+        "start": "2026-12-15T09:26:47.859395+00:00",
+        "finish": "2026-12-15T11:12:29.207949+00:00",
+        "exit_code": 1,
+        "wall_s": 6341.348626484996,
+        "user_s": 4811.960188,
+        "sys_s": 263.05111,
+        "peak_kib": 5518528,
+        "inblock": 1415384,
+        "oublock": 28212464,
+        "clean": true,
+        "complete": true,
+        "selected_cases": 866,
+        "cases_with_teardown_report": 866,
+        "collection_seconds": 77.63774525899862,
+        "test_process_wall_seconds": 6329.866137156998,
+        "phase_outcomes": {
+          "setup:passed": 866,
+          "call:passed": 849,
+          "teardown:passed": 866,
+          "call:failed": 17
+        },
+        "audited_failures": 2
+      },
+      "tour-1": {
+        "files_sha256": {
+          "start.json": "dfe491f2222ac2bf7b2cb8ebf47bb09957e9b2b614f4af843a2a881155ef66de",
+          "result.json": "85b823ff7cdbe6c75d75f046afff8aec66420e698d0e30c279d7cd7ca22e437e",
+          "selection.json": "05c9e038f0f48c6568e3bd72fe0d62982244efe5b36fa08954dafdfdb752e571",
+          "log.txt": "730520fcc559ef8e0556a6c0c5563cb67cc7a75b4e21e37b3237a9b71e193db8",
+          "events/summary.json": "ee9246d82cd096eefe450bf5db6b4036da88d00f67d1a4a032d226af49887bd4",
+          "events/events.jsonl": "271d72b417ffab13a70c2e2b2f68ee9eb5f78cc79dab0474b3df9a9dfed8ab1d"
+        },
+        "affinity": [
+          4
+        ],
+        "start": "2026-12-15T09:38:03.274018+00:00",
+        "finish": "2026-12-15T12:03:38.065243+00:00",
+        "exit_code": 1,
+        "wall_s": 8734.79033901,
+        "user_s": 6736.838423,
+        "sys_s": 121.868616,
+        "peak_kib": 3056836,
+        "inblock": 168656,
+        "oublock": 9824024,
+        "clean": true,
+        "complete": true,
+        "selected_cases": 43,
+        "cases_with_teardown_report": 43,
+        "collection_seconds": 74.85162709600263,
+        "test_process_wall_seconds": 8729.802850209999,
+        "phase_outcomes": {
+          "setup:passed": 43,
+          "call:passed": 42,
+          "teardown:passed": 43,
+          "call:failed": 1
+        },
+        "audited_failures": 1
+      }
+    }
+  },
+  "diagnosis": {
+    "classification": "All three pytest setups and teardowns passed. Each call failed with TimeoutError while waiting for the response status line of a synchronous state-changing request. None of the observed failures is a pytest fixture exception, an assertion about an incorrect sports result or an HTTP conflict response.",
+    "limits": "Passing setup does not exclude expensive preparation inside the test, earlier state differences, a validation bug or resource contention. Only the FIFA W3 middleware provides direct elapsed evidence for the failed operation. Exact server stage, error status, lock contention, CPU attribution and transaction outcome cannot be read from these traces.",
+    "transport": {
+      "source": "tests/api/test_saved_revision_history_api.py:23-71",
+      "client_wait": "urllib.request.urlopen -> http.client.HTTPResponse.begin -> _read_status -> socket.readinto -> recv_into",
+      "socket_timeout_s": 120,
+      "readiness_deadline_s": 10,
+      "join_timeout_s": 10,
+      "meaning": "120 seconds applies to blocking transport operations, not the whole request or test. Readiness is a polling deadline. The daemon Uvicorn server runs in a thread. Shutdown sets should_exit and joins for up to 10 seconds without proving termination. A timeout does not establish cancellation. Subsequent in-process cases may overlap with lingering work. No overlap is proven here."
+    },
+    "runtime": "Both paths exercise Gen I Run and Branch state over production HTTP and SQLite. Inline Saved v1 is expected from the clean driver environment and src/beta_engine/infrastructure/db/saved_v2_hooks.py:34-54. Physical storage rows were not inspected in these three failed cases. Neither Native Tour nomenclature nor a calendar evidence schema v2 implies Saved v2 or Gen II L5.",
+    "timing": "Earth middleware measures call_next with perf_counter and prints in finally, rounded to milliseconds. It can log an exception or return before the body finishes. It does not record response status. Successful prior completions are inferred from the required assertions and subsequent requests. Null means missing or unreached. Week numbers follow the ordered source loop, checked position requests and preceding Save/transition sequences."
+  },
+  "cases": [
+    {
+      "node_id": "tests/application/test_earth_world_package_run_integration.py::test_earth_package_survives_real_run_generation_weeks_reopen_and_forks[fifa_earth]",
+      "batch": "application-1",
+      "log_trace_lines": [
+        1013,
+        1051
+      ],
+      "client_frames_outer_first": [
+        "tests/application/test_earth_world_package_run_integration.py:604",
+        "tests/application/test_earth_world_package_run_integration.py:386",
+        "tests/application/test_earth_world_package_run_integration.py:213",
+        "tests/api/test_saved_revision_history_api.py:66"
+      ],
+      "pytest_seconds": {
+        "setup": 0.0005866030005563516,
+        "call": 1566.1897885100007,
+        "teardown": 0.0003473739998298697
+      },
+      "world": "fifa_earth",
+      "operation": "confirm_authoritative_empty_week",
+      "failed_source_week": 3,
+      "completed_source_transitions": 2,
+      "middleware_log_lines": [
+        1053,
+        1101
+      ],
+      "middleware_steps": 49,
+      "middleware_initial_21_s": 528.931,
+      "middleware_initial_steps_s": {
+        "health": 0.505,
+        "create_run": 0.634,
+        "read_branch_index": 0.031,
+        "world_preview": 44.118,
+        "world_confirm": 75.537,
+        "world_save": 69.736,
+        "calendar_preview": 9.619,
+        "calendar_confirm": 35.596,
+        "calendar_save": 49.942,
+        "countries": 26.991,
+        "generation_preview": 36.144,
+        "generation_replay": 24.175,
+        "adoption_preview": 26.263,
+        "adoption_confirm": 32.367,
+        "adoption_save_preview": 2.401,
+        "adoption_save": 38.335,
+        "ranking_preview": 4.615,
+        "ranking_derive": 3.857,
+        "ranking_save_preview": 3.273,
+        "ranking_save": 44.779,
+        "publish_initial": 0.013
+      },
+      "middleware_timeline": [
+        {
+          "week": 1,
+          "position_s": 38.971,
+          "empty_complete_s": 91.411,
+          "empty_complete_client": "accepted_201_zero_competitive_matches",
+          "remaining_week_steps_s": {
+            "simulation_save_preview": 3.93,
+            "simulation_save": 45.076,
+            "authority_preview": 0.055,
+            "authority_derive": 0.053,
+            "authority_save_preview": 3.921,
+            "authority_save": 44.56,
+            "transition_preview": 25.94,
+            "transition_replay": 27.407,
+            "transition_confirm": 23.286,
+            "ranking_save_preview": 4.905,
+            "ranking_save": 53.048
+          }
+        },
+        {
+          "week": 2,
+          "position_s": 47.651,
+          "empty_complete_s": 109.456,
+          "empty_complete_client": "accepted_201_zero_competitive_matches",
+          "remaining_week_steps_s": {
+            "simulation_save_preview": 5.911,
+            "simulation_save": 61.399,
+            "authority_preview": 0.114,
+            "authority_derive": 0.116,
+            "authority_save_preview": 9.241,
+            "authority_save": 56.553,
+            "transition_preview": 36.536,
+            "transition_replay": 35.199,
+            "transition_confirm": 26.994,
+            "ranking_save_preview": 7.793,
+            "ranking_save": 64.798
+          }
+        },
+        {
+          "week": 3,
+          "position_s": 49.929,
+          "empty_complete_s": 127.416,
+          "empty_complete_client": "status_read_timeout",
+          "remaining_week_steps_s": null
+        }
+      ],
+      "server_commit_or_rollback_on_timeout": "unknown",
+      "unverified": "The timed-out completion receipt, subsequent Save and transition, W4 attribute evolution, reopen and fork assertions were not reached."
+    },
+    {
+      "node_id": "tests/application/test_earth_world_package_run_integration.py::test_earth_package_survives_real_run_generation_weeks_reopen_and_forks[atp_earth]",
+      "batch": "application-1",
+      "log_trace_lines": [
+        1102,
+        1140
+      ],
+      "client_frames_outer_first": [
+        "tests/application/test_earth_world_package_run_integration.py:604",
+        "tests/application/test_earth_world_package_run_integration.py:386",
+        "tests/application/test_earth_world_package_run_integration.py:213",
+        "tests/api/test_saved_revision_history_api.py:66"
+      ],
+      "pytest_seconds": {
+        "setup": 0.005107384000439197,
+        "call": 855.1552495009964,
+        "teardown": 0.0003893570028594695
+      },
+      "world": "atp_earth",
+      "operation": "confirm_authoritative_empty_week",
+      "failed_source_week": 1,
+      "completed_source_transitions": 0,
+      "middleware_log_lines": [
+        1142,
+        1163
+      ],
+      "middleware_steps": 22,
+      "middleware_initial_21_s": 656.9,
+      "middleware_initial_steps_s": {
+        "health": 0.283,
+        "create_run": 0.302,
+        "read_branch_index": 0.012,
+        "world_preview": 48.743,
+        "world_confirm": 70.779,
+        "world_save": 62.607,
+        "calendar_preview": 9.936,
+        "calendar_confirm": 54.165,
+        "calendar_save": 64.332,
+        "countries": 42.223,
+        "generation_preview": 45.768,
+        "generation_replay": 40.822,
+        "adoption_preview": 37.0,
+        "adoption_confirm": 40.036,
+        "adoption_save_preview": 3.405,
+        "adoption_save": 61.815,
+        "ranking_preview": 8.396,
+        "ranking_derive": 4.475,
+        "ranking_save_preview": 4.222,
+        "ranking_save": 57.563,
+        "publish_initial": 0.016
+      },
+      "middleware_timeline": [
+        {
+          "week": 1,
+          "position_s": 50.331,
+          "empty_complete_s": null,
+          "empty_complete_client": "status_read_timeout",
+          "remaining_week_steps_s": null
+        }
+      ],
+      "server_commit_or_rollback_on_timeout": "unknown",
+      "unverified": "The timed-out completion receipt, subsequent Save and transition, W4 attribute evolution, reopen and fork assertions were not reached."
+    },
+    {
+      "node_id": "tests/api/test_calendar_tour_flow.py::test_configured_tour_two_weeks_real_matches_rankings_and_restart[52]",
+      "batch": "tour-1",
+      "log_trace_lines": [
+        54,
+        90
+      ],
+      "client_frames_outer_first": [
+        "tests/api/test_calendar_tour_flow.py:417",
+        "tests/api/test_calendar_population_sporting_checkpoint.py:68",
+        "tests/api/test_saved_revision_history_api.py:66"
+      ],
+      "pytest_seconds": {
+        "setup": 0.0027514699977473356,
+        "call": 981.732360121001,
+        "teardown": 0.0003991920020780526
+      },
+      "operation": "confirm_restore_final_saved_revision_after_first_restore",
+      "server_seconds": null,
+      "server_commit_or_rollback_on_timeout": "unknown",
+      "reached": "W6 Save, second final replay, live-tamper rejections, reopened W6 and first final replay, idempotent transition, initial Restore and zero editions, final Restore preflight allowed.",
+      "unverified": "Final Restore response and new revision lookup, restored W6, and both exact final replays at lines 418-423."
+    }
+  ],
+  "earth": {
+    "selection": ".github/workflows/earth-full-stack-acceptance.yml:6-26,41-50 dispatch or non-draft PR changing that workflow. Two separate 300-minute jobs, one smoke parameter per world, under the earth_full_stack_acceptance event sentinel.",
+    "source": "tests/application/test_earth_world_package_run_integration.py",
+    "marker": "smoke",
+    "players": 1000,
+    "seed": 2000071,
+    "source_weeks": [
+      1,
+      2,
+      3
+    ],
+    "fork_week": 4,
+    "target_continuation": false,
+    "test_path": [
+      "tests/application/test_authoritative_simulation_api.py:220-251 creates disposable match and points services, registry overrides and an isolated SQLite app. Lines 62-89 of the Earth test remove W1-W3 events before calendar adoption.",
+      "Lines 42-59, 91-185 and 262-383 create a real Run, review and Save world and calendar packages, verify 250 countries and historical cohort weights, replay deterministic generation, adopt by fingerprint, Save and publish the initial ranking. The authoring World copy is removed before the first week in both cases.",
+      "Lines 188-259 and 385-392 read position, confirm an empty week, require a 201 zero-match receipt, Save simulation, derive and Save authority, preview transition twice with exact equality, confirm and Save ranking. See tests/application/test_authoritative_three_completed_weeks.py:88-113 and tests/application/test_official_run_full_season_acceptance.py:110-173.",
+      "Lines 398-527 and 585-604 require W4, evolved attributes, exact reopened snapshot and fingerprint, independent fork identity, receipt and event counts, equal player state and distinct sporting fingerprints, and unchanged source position. The restart is a fresh app thread on the same DB. The smoke case ends without advancing the target."
+    ],
+    "production_path_on_a_new_command": [
+      "src/beta_engine/api/routers/admin_authoritative_simulation.py:547-593 validates the command and calls the synchronous driver. The preceding position read already succeeded in every case.",
+      "src/beta_engine/application/authoritative_run_simulation_driver.py:1249-1468 reserves the SQLite writer, checks writable scope and idempotence, reads position again and validates expected week, position fingerprint and exact HEAD at 9051-9062. This is separate from the earlier client read.",
+      "The same driver at 1108-1119, 1171-1195, 9136-9175 and 9397-9454 uses Run-owned Calendar authority and package state. Lines 1288-1435 exclude events, packages, adopted schedules, slots and ranking history, require lifecycle and sporting rosters and write explicit zero-match evidence for every player.",
+      "Lines 1436-1468 recompute position after the mutation and flush a receipt. Position at 12390-12419 and 12847-12858 includes readiness. src/beta_engine/infrastructure/db/authoritative_week_transition.py:249-301 can short-circuit on blockers or execute real staging in a rolled-back savepoint. Reaching that expensive path in a failed request is unproven.",
+      "src/beta_engine/infrastructure/db/run_package_state.py:13-26 validates the full stored package state, owner and fingerprint. src/beta_engine/domain/run_packages.py:17-22,180-226 verifies source/version/reference consistency and hashes canonical JSON. Repeated reads merit measurement with all checks intact."
+    ]
+  },
+  "critical_fifa_reference": {
+    "node_id": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+    "source": "tests/application/test_earth_world_package_run_integration.py:528-596",
+    "marker": "pr_critical",
+    "players": 8,
+    "source_weeks": [
+      1
+    ],
+    "fork_week": 2,
+    "target_continuation": true,
+    "contract": "After one completed source week, the target advances W2 to W3 while the source stays at W2. It checks unique target HEAD, W3 sporting rows on target only and divergent event counts. Both-branch continuation and cold Restore require separate diagnostic work. The three-week two-world attribute check and large population are unique to smoke here.",
+    "comparison_limits": "Separate pre-existing fixed-ID instrumented run of the small node at the same commit, source, config, lock and test blob. These client helper times include instrumentation and different inputs. They do not measure the failing smoke calls or predict speedup. Nested thread CPU values overlap. Frame counts include background activity and are not additive CPU estimates.",
+    "case": "fifa-sample",
+    "measurement_sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "archived_in_git": "964f725f96f58607252d45f37d248056f84c83f4",
+    "archive_directory": "docs/diagnostics/test_suite22_overnight/earth",
+    "test_blob": "f6a4367334304f196417deddfff8eeb07a778a65",
+    "profile_files_sha256": {
+      "profiles.json": "308e71d62d0b51e146b39904e1aa46abbbcc8be132a22f2169b23497feeb68b8",
+      "requests.jsonl": "0e96d47a2160c74404684eb475c66748a2c6fe283454cf0df8111bd385e32d5d",
+      "measure.py": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+      "observe.py": "e87f89c943693376da02fd5c2ca786be4624355e85b7025819e012899a528e51"
+    },
+    "storage": "v1",
+    "affinity": [
+      0
+    ],
+    "passed": true,
+    "sampled_wall_s": 1245.741741,
+    "sampled_cpu_s": 1230.283269,
+    "successful_empty_completions_in_source_then_fork_order": [
+      {
+        "index": 28,
+        "wall_s": 70.140656,
+        "process_cpu_s": 69.022679,
+        "helper_thread_cpu": {
+          "_packages": {
+            "calls": 3,
+            "inclusive_cpu_ns": 13963408042
+          },
+          "_position": {
+            "calls": 2,
+            "inclusive_cpu_ns": 55792531357
+          }
+        },
+        "sql_counts": {
+          "cursor_executions": 98,
+          "saved_selects": 4
+        },
+        "driver_stack_observations": 178,
+        "position_stack_observations": 148,
+        "calendar_authority_stack_observations": 115,
+        "deepest_engine_frame_canonical_hash": 69
+      },
+      {
+        "index": 49,
+        "wall_s": 74.346108,
+        "process_cpu_s": 73.463578,
+        "helper_thread_cpu": {
+          "_packages": {
+            "calls": 3,
+            "inclusive_cpu_ns": 15614710332
+          },
+          "_position": {
+            "calls": 2,
+            "inclusive_cpu_ns": 59825431208
+          }
+        },
+        "sql_counts": {
+          "cursor_executions": 98,
+          "saved_selects": 4
+        },
+        "driver_stack_observations": 179,
+        "position_stack_observations": 150,
+        "calendar_authority_stack_observations": 116,
+        "deepest_engine_frame_canonical_hash": 70
+      }
+    ]
+  },
+  "tour": {
+    "selection": ".github/workflows/prealpha-native-tour-api.yml:4-65,154-177 dispatch or matching non-draft PR. The native-tour-api job runs the full module under native_tour_api_acceptance with a 45-minute job timeout.",
+    "source": "tests/api/test_calendar_tour_flow.py",
+    "marker": "smoke",
+    "players": 8,
+    "seed": 802,
+    "calendar": {
+      "weeks_per_year": 52,
+      "season_start_year_week": 35,
+      "start_year": 2030,
+      "initial_seasons": 3,
+      "extended_seasons": 4
+    },
+    "test_path": [
+      "The parameter 52 specifies weeks per year. The test plays two real Tour editions and reaches W6. Lines 93-124 and 189-196 use a private SQLite Run and ordinary branch. tests/api/test_calendar_population_sporting_checkpoint.py:26-61 uses the official FAX World, generation, adoption and explicit Save. The Tour setup then initializes health, an opening knockout and continuation. See tests/api/test_calendar_initial_world_adoption.py:7-11,21-56 and tests/api/test_player_generation_calendar_gate.py:25-41.",
+      "Lines 150-186, 197-373 exercise approval and a signed draw, unsaved play rejection, MatchEngine execution, result confirmation, stale and foreign rejection, transaction rollback under a late injected failure, a wrong preview fingerprint, Official points, policy activation, horizon extension, five rankings and exact replay.",
+      "Lines 374-405 deliberately rehash three damaged disposable live rows in turn, require a conflict for changed points, transition receipt and pre-play provenance, and restore the row in finally. Saved history is untouched by those injections.",
+      "Lines 406-423 reopen the same DB in a fresh app thread, replay and retry, Restore the initial Tour, check zero editions, then Restore the final signed snapshot. tests/api/test_calendar_population_sporting_checkpoint.py:64-76 requires an allowed preflight, explicit confirmation against the current HEAD, viewer branch and draft version, a 201 receipt and stored revision lookup. The timeout occurs during this second confirmation."
+    ],
+    "production_path_on_the_ordinary_branch": [
+      "src/beta_engine/api/routers/run_containers.py:856-919 dispatches to src/beta_engine/application/run_saved_revision_restore_service.py:41-89. The service requires explicit confirmation, creates checkpoint, new revision and audit identities, and calls the atomic repository method.",
+      "src/beta_engine/application/native_fork_runtime_service.py:48-59 routes by HEAD schema. This test creates no native fork. src/beta_engine/infrastructure/db/repositories.py:3199-3234,5237-5295,5478-5568 authenticates the reachable lineage, retaining HEAD and target payloads. The preflight is advisory. Confirmation repeats checks under BEGIN IMMEDIATE and rejects stale state.",
+      "The repository at 5784-5830 and 5940-6004 restores coupled components using same-transaction verified sources. src/beta_engine/infrastructure/db/calendar_standalone_match_state.py:631-675 checks the live match owner, restores the Tour and checkpoint, then replaces match state. src/beta_engine/infrastructure/db/calendar_tour.py:560-583 checks equality with signed live state before replacing the Tour.",
+      "Repository lines 6083-6150,6197-6375 preserve the extended horizon, recapture state, claim draft, HEAD and viewer, write checkpoint, revision and audit, flush and re-read actual state to verify the receipt. No server traceback or timing in this log proves which steps ran on the timed-out request."
+    ]
+  },
+  "history_review": {
+    "method": "Read local non-shallow Git history and blame at the baseline. Each listed SHA is an ancestor. Commit subjects describe earlier intent, not measured effects.",
+    "notes": "ad3b49ab changed the shared socket timeout from 60 to 120 seconds for synchronous orchestration. 967f5e45 separated the small critical case from smoke. af3a3917 added the post-fork continuation. 26fb969c placed Tour recovery in dedicated acceptance. 47397b21 already avoids redundant lineage walks within a source lookup.",
+    "commits": [
+      {
+        "sha": "e0c7a18e9201c1236c7acd1426250bb10fca3ef3",
+        "date": "2026-08-30",
+        "subject": "feat: restore branches from saved revisions"
+      },
+      {
+        "sha": "a125ed5713ed7554bc6126e000b0702f06e635c4",
+        "date": "2026-09-21",
+        "subject": "Add authoritative empty-week completion"
+      },
+      {
+        "sha": "ad3b49abc7349f864a1f034495468d7aea342602",
+        "date": "2026-09-24",
+        "subject": "Harden full simulation branch orchestration"
+      },
+      {
+        "sha": "bd7c2e1d275a64c7daa6fb2d20f54e3e4b7f1131",
+        "date": "2026-10-08",
+        "subject": "Fix Earth Run hashing and Saved Revision integration bottlenecks"
+      },
+      {
+        "sha": "967f5e45671ff80287180bb5c5ff46240740d2e0",
+        "date": "2026-10-08",
+        "subject": "Fork: keep real one-week HTTP regression fast; reserve full three-week Earth acceptance for smoke"
+      },
+      {
+        "sha": "af3a39173df4fe70426429dc0af206d565f4731a",
+        "date": "2026-10-08",
+        "subject": "Acceptance: advance an Earth fork independently through a real saved Week Transition"
+      },
+      {
+        "sha": "bc0aadd1f49f1badffab001f7835f0b0ff4bb407",
+        "date": "2026-10-08",
+        "subject": "CI: add separate two-world 1000-player three-week acceptance workflow"
+      },
+      {
+        "sha": "d8c4e0060252a84408c6ff3b594f82f7a4271764",
+        "date": "2026-10-18",
+        "subject": "Integrate native configured Tour with Entry, actual matches and Official weeks"
+      },
+      {
+        "sha": "7ea93d0ce9a24c2679905640a3432bb1da9c1489",
+        "date": "2026-10-18",
+        "subject": "Batch configured Tour Entry, approval and draw before strict manual Save boundaries"
+      },
+      {
+        "sha": "26fb969c2cc67764808efb535af7e65fa159eeea",
+        "date": "2026-10-18",
+        "subject": "Run expensive native Tour API restore acceptance alongside Fast CI instead of inside its critical selector"
+      },
+      {
+        "sha": "47397b218752d79f64e50b8f46e3ea76fdca4d7e",
+        "date": "2026-11-18",
+        "subject": "Authenticate Restore sources in one lineage walk"
+      }
+    ]
+  },
+  "recommendation": {
+    "policy": "Retain all three failures and existing independent contracts. No selector, fixture pooling, timeout, gate or runtime change is supported by this evidence.",
+    "repeat": "Repeat each full node separately in a fresh pytest process with a clean copy of this exact pin, matching dependencies, default storage, assertions enabled, private scratch and the original timeout. Record process affinity, host load, markers, collection, all phases and exact exit. A pass in isolation does not invalidate the original failure.",
+    "optional_probe": "slow-request-probe.py",
+    "sha256": "a6a218f273e3280f689d927ec4b9a753130a0bd3ed721e917278094a0681362d",
+    "validation": "Compilation, import and source map checked. No pytest session or live test was run by this reviewer.",
+    "usage": "Append the external probe directory to PYTHONPATH. Add -p slow-request-probe --slow-request-jsonl <new-private-file> to the isolated rerun. Use a new file outside the checkout per run. Linux, CPython 3.11, single process, assertions enabled.",
+    "interpretation": "Read call_start, sample, call_end, report and end. Require a complete trace, exact intended node, phase outcomes, measured gaps and exit code separately. The one-second sampler observes code metadata, process counters and optional active worker scheduler counters. No payloads, arguments or client URLs are collected. Compare the client status wait with worker frames and runtime versus run-queue deltas on the same continuous worker. Scheduling delay, GIL stalls and blocked I/O can leave gaps. Never treat missing samples as inactivity or as success.",
+    "handoff": "For Earth inspect package validation, canonical hashing, calendar projection and both position reads inside the transaction. For Tour separate writer acquisition, ancestor/owner checks, component restore, post-write verification and serialization. Preserve preflight versus confirmation, before versus after validation and every negative control."
+  }
+}

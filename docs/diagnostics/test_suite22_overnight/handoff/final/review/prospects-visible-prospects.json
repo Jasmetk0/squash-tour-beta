@@ -1,0 +1,414 @@
+{
+  "schema": "visible_prospects_fixture_replay.v1",
+  "project": "Jasmetk0/squash-tour-beta",
+  "base": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "test_blob": "561eb13c8cc5e5352cb40638595866132ba39609"
+  },
+  "candidate": {
+    "branch": "suite22/overnight-visible-prospects",
+    "commit": "5ef5ce2483af0fe6af87160c528c4c106d7b3c1f",
+    "tree": "4458ec68e25ebf6273a12872083ade16a52b2ace",
+    "parent": "642e209574408af660c8c44713e6e6133812aad9",
+    "test_blob": "8c3dc61e7ee2d67fc9d546fd16c0a088a6965e2a",
+    "test_sha256": "bcaa64cb317d14f8974abc32ada210a51c07f73eea59f6e7c18db6a2ebdf01c5",
+    "changed_files": [
+      "tests/api/test_visible_prospects_api.py"
+    ],
+    "git_diff_check": "clean",
+    "status": "clean"
+  },
+  "decision": "Both original unmarked cases can be restored using real Saved Revision fixtures, unchanged public status expectations and stronger source checks. The independent live-versus-Saved diagnostic remains an open product defect.",
+  "historical_contract": [
+    {
+      "commit": "d3945dd4709ff7481647cf819d283719403ef8f3",
+      "scope": "Historical birth-week visibility, exact branch lifecycle and missing authority or metadata."
+    },
+    {
+      "commit": "9731ea5132b6e990cefc85bbd6ebce144cf70404",
+      "scope": "Public fields and pagination after filtering."
+    },
+    {
+      "commit": "5751bee643077681a176ae8159290d465123ef70",
+      "scope": "Changed only the marked legacy prospect case to reject checkpoint-only Viewer reads with 409. It preserved explicit Admin history. The two unmarked cases still created the same legacy checkpoint."
+    },
+    {
+      "reference": "SQUASH_ENGINE_MASTER_VISION.md lines 1069, 1441-1443, 1579-1583 and 4357",
+      "scope": "Viewer must expose the saved point only. The pre-Tour prospect section uses a limited profile. Future status and information stay hidden."
+    }
+  ],
+  "original_group": {
+    "path": "measurements/extended/api-1",
+    "result_sha256": "dcedadda39e4f552bc984fe768603a2760636e3d9b4820b63795d16fd7a12a8b",
+    "log_sha256": "1789cae37b486aec54ef561e0029cb35a2d136a74f784b592dd955741cd0a839",
+    "recorded_clean": false,
+    "selected": 674,
+    "marker": "not pr_critical and not long_season",
+    "evidence": "Log lines 702-712 contain the two failures below. An isolated clean-tree replay reproduced both. No claim is made for unrelated failures or the whole group after the change.",
+    "reasons": [
+      "Viewer Branch has no Saved Revision boundary",
+      "Player lifecycle target week already has different authoritative state"
+    ]
+  },
+  "fixture_delta": [
+    "The legacy /runs checkpoint remains solely for the unchanged pr_critical rejection. The other cases use /run-containers and returned Run/Branch IDs. The source preview and confirmed Save execute on the real HTTP stack.",
+    "The positive fixture records Week 1 and Week 2 lifecycle, a matching Week 2 official publication and world head, and both Week 2 and Week 3 prospect source records. It verifies the saved content, exact lifecycle fingerprints, restricted fields, filtered totals/pages, Admin opening history and SQLite read purity.",
+    "The negative fixture stores a single immutable Week 1 identity without its metadata. An unrelated future source row allows an explicit Save. The first 409 must identify the missing authoritative world. A real ranking Save then captures the current world and the same lifecycle. The second 409 must identify the absent matching prospect record. No deletion, implicit replacement or flush workaround is used."
+  ],
+  "preservation": {
+    "same_names_and_markers": true,
+    "legacy_test_function_source_identical": true,
+    "shared_database_session_and_prospect_row_sources_identical": true,
+    "prior_positive_assertions_retained": 29,
+    "new_positive_assertions": 4,
+    "run_id_change": "Compare with the exact ID returned by canonical creation instead of a fixed legacy literal.",
+    "negative_statuses": [
+      409,
+      409
+    ],
+    "stronger_negative_reason_checks": true,
+    "runtime_edits": false,
+    "release_decision": false
+  },
+  "checks": {
+    "method": "CPU 2 at nice +15. Python 3.11.16 and pytest 9.2.0. Local FastAPI/Uvicorn on loopback with fresh SQLite files. Only this test module, two adjacent Saved Viewer controls and small diagnostics. No network service, real season, shared database or release workflow.",
+    "command": "python -B -m pytest -o addopts= -o tmp_path_retention_policy=none -p no:cacheprovider --basetemp=<private per-run directory> -vv --tb=short --disable-warnings <node IDs listed under each run>",
+    "coverage": "before is clean base. after precedes the local commit and has the exact committed test SHA-256. pin reruns the clean candidate with two neighboring Viewer controls. reverse_v2 reruns its three cases in reverse order with BETA_ENGINE_NEW_RUN_SAVED_STORAGE=saved_v2.",
+    "table_count_order": [
+      "branch_saved_revisions",
+      "run_saved_storage_formats",
+      "player_lifecycle_week_states",
+      "run_prospects",
+      "authoritative_world_states",
+      "published_official_rankings"
+    ],
+    "table_count_method": "Read-only counts after each pytest invocation. The legacy checkpoint has no Saved Revision. Canonical run storage format rows are present only for the explicit v2 run.",
+    "runs": {
+      "before": {
+        "log_sha256": "5bb591cf8b3b3073b8968fa3ed224c6d24bd63b0267e0099893851dedea9f11d",
+        "exit_code": 1,
+        "seconds": 210.83,
+        "warnings": 173,
+        "outcomes": {
+          "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneration": "FAILED",
+          "tests/api/test_visible_prospects_api.py::test_legacy_live_prospect_state_is_not_a_viewer_fallback_but_admin_history_stays_exact": "PASSED",
+          "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata": "FAILED"
+        },
+        "db_table_counts": {
+          "legacy": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "negative": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0
+          ],
+          "visible": [
+            0,
+            0,
+            2,
+            2,
+            1,
+            0
+          ]
+        }
+      },
+      "after": {
+        "log_sha256": "65ee3947c5f2983f91b902a90dc2406b933928de8980ebbee5a12ec2ed89278b",
+        "exit_code": 0,
+        "seconds": 34.71,
+        "warnings": 103,
+        "outcomes": {
+          "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneration": "PASSED",
+          "tests/api/test_visible_prospects_api.py::test_legacy_live_prospect_state_is_not_a_viewer_fallback_but_admin_history_stays_exact": "PASSED",
+          "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata": "PASSED"
+        },
+        "db_table_counts": {
+          "legacy": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "negative": [
+            3,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "visible": [
+            2,
+            0,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      },
+      "pin": {
+        "log_sha256": "39f9e766fc523a6322a3073a2376c66f16610b4ceec94f29c40ebeb5467345e9",
+        "exit_code": 0,
+        "seconds": 68.82,
+        "warnings": 148,
+        "outcomes": {
+          "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneration": "PASSED",
+          "tests/api/test_visible_prospects_api.py::test_legacy_live_prospect_state_is_not_a_viewer_fallback_but_admin_history_stays_exact": "PASSED",
+          "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata": "PASSED",
+          "tests/api/test_viewer_saved_revision_boundary_api.py::test_canonical_viewer_context_uses_verified_saved_revision_without_legacy_binding": "PASSED",
+          "tests/api/test_viewer_official_ranking_api.py::test_viewer_current_ranking_uses_public_world_head_and_ignores_future_publication": "PASSED"
+        },
+        "db_table_counts": {
+          "legacy": [
+            0,
+            0,
+            1,
+            1,
+            1,
+            0
+          ],
+          "negative": [
+            3,
+            0,
+            1,
+            1,
+            1,
+            1
+          ],
+          "visible": [
+            2,
+            0,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      },
+      "reverse_v2": {
+        "log_sha256": "e232c6f1cca65436d6a1c49a346d02da3bd9f60e58211c0b6639d320422e80e2",
+        "exit_code": 0,
+        "seconds": 55.44,
+        "warnings": 103,
+        "outcomes": {
+          "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata": "PASSED",
+          "tests/api/test_visible_prospects_api.py::test_legacy_live_prospect_state_is_not_a_viewer_fallback_but_admin_history_stays_exact": "PASSED",
+          "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneration": "PASSED"
+        },
+        "db_table_counts": {
+          "legacy": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "negative": [
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "visible": [
+            2,
+            1,
+            2,
+            2,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "source_sha256": {
+      "experiments.py": "dd4a16563183af56a669df4585112f3396796dd5a7c983c5263899a0c96358b6",
+      "experiments.json": "ceda39cfaa9749da7a6362c2077ba1edb79546fc45181d1537b36cf81e91eb99",
+      "pending.py": "470d22fd46ec5531e916736db7204896151722c30fc43570694d41955e766193",
+      "pending.json": "b2b1970e886557669a9b766201022389d748ae71c6d7e02c33888a45be9d2005"
+    },
+    "http": {
+      "pin": "642e209574408af660c8c44713e6e6133812aad9",
+      "cases": {
+        "only_live_over_empty_revision": {
+          "status": 200,
+          "week": 2,
+          "total": 1,
+          "players": [
+            "prospect-visible"
+          ],
+          "raw_private": false
+        },
+        "positive_saved": {
+          "weeks": [
+            1,
+            2
+          ],
+          "week_head": 2,
+          "source_rows": 2
+        },
+        "viewer_week_2": {
+          "status": 200,
+          "week": 2,
+          "total": 1,
+          "players": [
+            "prospect-visible"
+          ],
+          "raw_private": false
+        },
+        "admin_week_1": {
+          "status": 200,
+          "week": 1,
+          "total": 0,
+          "players": [],
+          "raw_private": false
+        },
+        "admin_week_2": {
+          "status": 200,
+          "week": 2,
+          "total": 1,
+          "players": [
+            "prospect-visible"
+          ],
+          "raw_private": false
+        },
+        "post_filter_page": {
+          "status": 200,
+          "week": 2,
+          "total": 1,
+          "players": [],
+          "raw_private": false
+        },
+        "read_only": true,
+        "live_week_3_while_saved_week_2": {
+          "unchanged_saved_revision": true,
+          "observed": {
+            "status": 200,
+            "week": 3,
+            "total": 2,
+            "players": [
+              "prospect-future",
+              "prospect-visible"
+            ],
+            "raw_private": false
+          }
+        },
+        "negative_saved_without_world": {
+          "weeks": [
+            1
+          ],
+          "week_head": null,
+          "source_rows": 1
+        },
+        "missing_world": {
+          "status": 409,
+          "code": "prospect_read_model_unavailable",
+          "reason": "Effective lifecycle requires an authoritative world head"
+        },
+        "negative_saved_with_world": {
+          "weeks": [
+            1
+          ],
+          "week_head": 1,
+          "source_rows": 1
+        },
+        "missing_metadata": {
+          "status": 409,
+          "code": "prospect_read_model_unavailable",
+          "reason": "Visible lifecycle prospect is missing its Run prospect metadata"
+        },
+        "pending_deletion_then_replacement": {
+          "error": "ValueError",
+          "reason": "Player lifecycle target week already has different authoritative state"
+        },
+        "unsaved_metadata_repair": {
+          "status": 200,
+          "week": 1,
+          "total": 1,
+          "players": [
+            "missing-prospect-row"
+          ],
+          "raw_private": false
+        }
+      }
+    },
+    "pending_deletion": {
+      "base": "642e209574408af660c8c44713e6e6133812aad9",
+      "mode": "Synthetic SQLite with the lifecycle table and production engine, session factory and lifecycle store. No HTTP, production DB, Save or restore.",
+      "cases": [
+        {
+          "delete_pending": false,
+          "same_fingerprint": true,
+          "result": "returned",
+          "returned_requested": true,
+          "pending_after_call": false,
+          "durable_state": "original"
+        },
+        {
+          "delete_pending": false,
+          "same_fingerprint": false,
+          "result": "ValueError",
+          "message": "Player lifecycle target week already has different authoritative state",
+          "durable_state": "original"
+        },
+        {
+          "delete_pending": true,
+          "same_fingerprint": true,
+          "result": "returned",
+          "returned_requested": true,
+          "pending_after_call": true,
+          "durable_state": "absent"
+        },
+        {
+          "delete_pending": true,
+          "same_fingerprint": false,
+          "result": "ValueError",
+          "message": "Player lifecycle target week already has different authoritative state",
+          "durable_state": "original"
+        }
+      ]
+    }
+  },
+  "open_findings": [
+    {
+      "severity": "material product discrepancy",
+      "scope": "Controlled SQLite fixture, real Viewer HTTP read. No natural end-to-end simulation path to this divergence was established.",
+      "observation": "With the signed Week 2 revision ID and stored lifecycle, world and source verified unchanged, moving only live lifecycle and the live publication/world to Week 3 returned 200, Week 3, total 2 and the formerly future player. An empty initial Saved Revision also allowed live-only visibility. Inserting a missing metadata row without a Save changed a 409 to 200.",
+      "source": [
+        "src/beta_engine/api/routers/prospects.py lines 77-87",
+        "src/beta_engine/infrastructure/db/repositories.py lines 7456-7504",
+        "src/beta_engine/application/effective_player_lifecycle.py lines 24-61",
+        "src/beta_engine/application/visible_prospect_read_model.py lines 78-159"
+      ],
+      "recommendation": "Handle separately. Resolve lifecycle, world, Tour entry triggers and source enrichment from a single authenticated revision at its effective week. Fail closed on absent dependencies. Keep explicit Admin history separate and add controls for unsaved advancement and metadata changes."
+    },
+    {
+      "severity": "persistence edge case",
+      "scope": "Direct synthetic ORM use. Production restore uses an executed SQL DELETE at player_lifecycle_state.py lines 645-652. No production loss path was demonstrated.",
+      "observation": "With autoflush disabled, scheduling ORM deletion and calling put_lifecycle for the identical state returns success while deletion remains pending. Commit leaves the row absent. A different state raises ValueError and rollback retains the original row.",
+      "source": [
+        "src/beta_engine/infrastructure/db/engine.py lines 57-60",
+        "src/beta_engine/infrastructure/db/player_lifecycle_state.py lines 102-141"
+      ],
+      "recommendation": "Review an explicit pending-deletion guard or document and test the unsupported call order independently. Do not mask it with a fixture flush."
+    }
+  ],
+  "limits": "Fixture setup persists scoped synthetic lifecycle, source, ranking and world rows. Viewer/Admin requests and the Saves are real. Passing these tests cannot establish Saved-only reads under live divergence, validate full cohort generation or approve release."
+}

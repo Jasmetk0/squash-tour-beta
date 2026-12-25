@@ -1,0 +1,775 @@
+{
+  "schema": "independent_w30_validator_review.v1",
+  "source": {
+    "repository": "Jasmetk0/squash-tour-beta",
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "verified_git_blobs": {
+      "tools/release_w30_setup.py": "5cef6ff3db6979b6bc0d3cf35427f6dd544b399a",
+      "tools/release_w30_checks.py": "7148091fb03d817d2daa4567d9698f449253967b",
+      "tools/release_w30_evidence.py": "958a73df95c78bc6f307fb8ba6a2588b7520ebc5",
+      "tools/release_w30.py": "87a20a81368d4fae300657e0bb92529cf5f2cff3",
+      "tools/release_calendar_baseline.py": "ef720e7c38ed9fb0b2993a54cd6c7320e6f4d086",
+      "tests/tools/w30_evidence_fixture.py": "00ce01bd0f77543984045e0cea720796597f834c",
+      "tests/tools/test_release_w30_evidence.py": "f48bcf842f0910c078afc8bcfa4e49e6d389e035",
+      "tests/tools/test_release_calendar_baseline.py": "57b493482232055822a040fe145f4c8cfe230ba8"
+    }
+  },
+  "conclusion": "A consistent assignment of 60 points to either semifinal loser can pass the W30 evidence validator and the enclosing synthetic calendar baseline. The played bracket still names a different finalist. These tests did not simulate matches or authorize a release.",
+  "scope": {
+    "method": "Read-only source review and local tests in a private git archive of the exact source pin. Linux, locked Python 3.11.16, bytecode disabled, CPU 0, nice +10, PYTHONPATH=src:.:tests/tools. Each independent synthetic fixture used a fresh temporary directory. No repository changes or remote actions.",
+    "separation": "The checked-in synthetic W30Fixture intentionally uses a placeholder SHA of forty a characters, synthetic HTTP, process and replay records and a minimal disposable SQLite table. Code provenance is the commit above. No production season, live database, Windows host, MatchEngine run or real saved career was used.",
+    "meaning": "Accepted means the full validator returned a passed W30 report with release_approved false. The composed check uses a synthetic Windows envelope in a Linux process. It leaves the layer blocked. No inference about corrupt data in any existing artifact or a defect in the production scorer follows from these examples.",
+    "limits": "No real W30 artifact was examined. A tracked-tree scan at this pin found no W30 transcript by W30 filename or explicit prealpha_w30_evidence.v1, release-w30-cup, release-w30-opening or synthetic_four_player_w30 markers in MD, JSON, JSONL or YAML. Compressed contents, historical objects and remote artifacts were outside the review."
+  },
+  "sources": {
+    "input": "tools/release_w30_setup.py:7-30 defines a single ranked four-player edition in week 29 with 100, 60 and 30 points.",
+    "sport": "tools/release_w30_checks.py:80-130 validates the matches, entrants, opposing semifinal winners, points multiset and champion award. The other finalist is never bound to 60. Lines 132-154 compare the final ID, winner and rally count to replay.",
+    "season": "tools/release_w30_evidence.py:118-136,157-165,270-282,344-381 validates the envelope, source input, HTTP-backed cup, before/after archive, champion, four-row ranking map, SQLite integrity and final branch HEAD. Neither the ranking map nor HEAD identifies the final loser.",
+    "fixture": "tests/tools/w30_evidence_fixture.py:220-255,307-322,375-423 constructs and rehashes the small synthetic reports. tests/tools/test_release_w30_evidence.py:149-163,385-402 covers missing play, isolated ranking mismatch, disjoint opponents and incorrect semifinal winners.",
+    "producer": "tools/release_w30.py:160-163,274-336 checks three matches, positive rally counts and total 220. The post-confirm Save inspection supplies both cup_inspection and the pre-transition view for the W29 to W30 transition. The earlier W29 arrival is a different observation.",
+    "signed_history": "tools/release_w30_checks.py:211-238 checks materialized clocks, policy, owners and matching lineage hash fields. src/beta_engine/application/calendar_continuation_service.py:318-345 returns the match ID, replay flag, winner, fingerprint and rally count without the loser.",
+    "consumers": "tools/run_w30_acceptance.py:43 and tools/release_calendar_baseline.py:265-275 call validate_w30_report. docs/W30_INTERNAL_ACCEPTANCE.md:64-109 separates the W30 row from whole release approval."
+  },
+  "minimal_reproduction": {
+    "call": "Construct tests.tools.w30_evidence_fixture.W30Fixture in an empty private directory, use its SHA and call tools.release_w30_evidence.validate_w30_report(fixture.path, SHA) each time.",
+    "unchanged_final": {
+      "match_id": "release-w30-cup:final",
+      "player_a_id": "p1",
+      "player_b_id": "p3",
+      "rally_count": 33,
+      "winner_player_id": "p1"
+    },
+    "unchanged_semifinals": [
+      [
+        "p1",
+        "p2",
+        "p1"
+      ],
+      [
+        "p3",
+        "p4",
+        "p3"
+      ]
+    ],
+    "semifinal_columns": [
+      "player_a",
+      "player_b",
+      "winner"
+    ],
+    "player_order": [
+      "p1",
+      "p2",
+      "p3",
+      "p4"
+    ],
+    "original": [
+      100,
+      30,
+      60,
+      30
+    ],
+    "false_assignments": [
+      [
+        100,
+        30,
+        30,
+        60
+      ],
+      [
+        100,
+        60,
+        30,
+        30
+      ]
+    ],
+    "mutation": "Use replace_body on cup_inspection.edition_evidence[release-w30-cup].results to assign main_points by player ID. Use replace_roles on season_before and season_after to assign the same points by player ID in selected.last_week_published_ranking.top_players. Leave matches and winner fixed. Rehash role files, matching HTTP responses, trace and report via the fixture helpers. Each of the 52 direct cases had exactly one corresponding raw GET in each of phases 0, 1 and 2, verified against its stored hash.",
+    "countercontrols": "For the p2/p3 swap, changing only the cup or changing only both archive roles yields ValueError for ranking disagreement. Changing all three roles passes. The sums and multiset are identical."
+  },
+  "direct_checks": {
+    "count": 52,
+    "accepted": 32,
+    "rejected_by_type": {
+      "ValueError": 18,
+      "TypeError": 1,
+      "AttributeError": 1
+    },
+    "columns": [
+      "allocation_or_case",
+      "baseline_accepted",
+      "supplemental_awards_if_baseline_accepted",
+      "exception_or_null"
+    ],
+    "allocations": [
+      [
+        [
+          30,
+          30,
+          60,
+          100
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          30,
+          30,
+          100,
+          60
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          30,
+          60,
+          30,
+          100
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          30,
+          60,
+          100,
+          30
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          30,
+          100,
+          30,
+          60
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          30,
+          100,
+          60,
+          30
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          60,
+          30,
+          30,
+          100
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          60,
+          30,
+          100,
+          30
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          60,
+          100,
+          30,
+          30
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          100,
+          30,
+          30,
+          60
+        ],
+        true,
+        false,
+        null
+      ],
+      [
+        [
+          100,
+          30,
+          60,
+          30
+        ],
+        true,
+        true,
+        null
+      ],
+      [
+        [
+          100,
+          60,
+          30,
+          30
+        ],
+        true,
+        false,
+        null
+      ]
+    ],
+    "stock_or_minimal_mutation": [
+      [
+        "pristine",
+        true,
+        true,
+        null
+      ],
+      [
+        [
+          100,
+          60,
+          30,
+          30
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        [
+          100,
+          60,
+          30,
+          30
+        ],
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        "order-independent",
+        true,
+        true,
+        null
+      ],
+      [
+        "winner-on-b",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-float",
+        true,
+        false,
+        null
+      ],
+      [
+        "ranking-float",
+        true,
+        false,
+        null
+      ],
+      [
+        "cup-string",
+        false,
+        null,
+        "TypeError"
+      ],
+      [
+        "cup-invalid-result-shape",
+        false,
+        null,
+        "AttributeError"
+      ],
+      [
+        "cup-duplicate-player",
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        "ranking-player-duplicate",
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        "cup-foreign-head",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-foreign-checkpoint",
+        true,
+        true,
+        null
+      ],
+      [
+        "missing-final",
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        "cup-wrong-final-pair",
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        "cup-bad-winner",
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        "cup-bad-replay",
+        false,
+        null,
+        "ValueError"
+      ],
+      [
+        "ranking-wrong-champion",
+        false,
+        null,
+        "ValueError"
+      ]
+    ],
+    "projected_shape_or_mutation": [
+      [
+        "rich-healthy",
+        true,
+        true,
+        null
+      ],
+      [
+        "rich-awards-and-archive-only",
+        true,
+        false,
+        null
+      ],
+      [
+        "rich-fabricated-branch",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-stage-contradiction",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-stage-omitted",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-foreign-edition",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-zero-validity",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-unranked",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-future-publication",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-qualification-ignored",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-foreign-match",
+        true,
+        true,
+        null
+      ],
+      [
+        "cup-invalid-slot",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-noncontiguous-rank",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-rank-omitted",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-bool-rank",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-wrong-order",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-reversed-tie",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-false-finalist",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-omits-finalist",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-extra-unchecked-total",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-bad-inner-owner",
+        true,
+        true,
+        null
+      ],
+      [
+        "ranking-bad-source-fingerprint",
+        true,
+        true,
+        null
+      ]
+    ],
+    "rejection_reasons": {
+      "permutation": "Cup champion award differs",
+      "cup-only": "Published ranking differs from the signed cup awards",
+      "ranking-only": "Published ranking differs from the signed cup awards",
+      "cup-string": "'<' not supported between instances of 'str' and 'int'",
+      "cup-invalid-result-shape": "'list' object has no attribute 'get'",
+      "cup-duplicate-player": "Cup awards repeat players",
+      "ranking-player-duplicate": "Published ranking differs from the signed cup awards",
+      "missing-final": "Late cup did not play its three matches",
+      "cup-wrong-final-pair": "Cup final did not use the actual semifinal winners",
+      "cup-bad-winner": "Cup winner is outside the match",
+      "cup-bad-replay": "Cup replay changed actual match evidence",
+      "ranking-wrong-champion": "Signed season changed actual champion"
+    },
+    "interpretation": "Some accepted rows are intended controls. Supplemental awards checks only the allocation and exact integer points. It does not check stage, chronology, rank or source authority. Exception types other than ValueError stopped validation but exposed inconsistent malformed-input handling."
+  },
+  "projection_comparison": {
+    "method": "Ran derive_followup_awards, project_edition, calculate_calendar_official_ranking and native_tour_season_summary using reviewed W30 input, a v1 edition and synthetic match, authority, player, transition and receipt records. Used placeholder source fingerprints and 33 dummy rally items per match. Changed only event version between calendar_followup_knockout.v5 and .v6. Output differed only in match slots.",
+    "code": [
+      "src/beta_engine/domain/players/calendar_followup_points.py:71-113",
+      "src/beta_engine/application/calendar_followup_knockout_service.py:188-263",
+      "src/beta_engine/domain/players/calendar_native_competition.py:224-232,407-429",
+      "src/beta_engine/application/calendar_tour_service.py:649-659,716-717,1999-2071",
+      "src/beta_engine/application/calendar_tour_evidence.py:10-45",
+      "src/beta_engine/domain/tournaments/calendar_tour.py:65-74,647-697",
+      "src/beta_engine/domain/rankings/calendar_official.py:110-120,265-304",
+      "src/beta_engine/application/calendar_tour_season_summary.py:95-162,171-206"
+    ],
+    "projected": {
+      "rows_in_result_order": [
+        [
+          "p1",
+          "champion",
+          100
+        ],
+        [
+          "p2",
+          "semifinal",
+          30
+        ],
+        [
+          "p3",
+          "finalist",
+          60
+        ],
+        [
+          "p4",
+          "semifinal",
+          30
+        ]
+      ],
+      "ranking": [
+        {
+          "player_id": "p1",
+          "rank": 1,
+          "points": 100
+        },
+        {
+          "player_id": "p3",
+          "rank": 2,
+          "points": 60
+        },
+        {
+          "player_id": "p2",
+          "rank": 3,
+          "points": 30
+        },
+        {
+          "player_id": "p4",
+          "rank": 4,
+          "points": 30
+        }
+      ],
+      "finalist": "p3",
+      "match_suffixes": [
+        "sf1",
+        "sf2",
+        "final"
+      ],
+      "slots": {
+        "v5": [
+          4,
+          5,
+          6
+        ],
+        "v6": [
+          4,
+          4,
+          5
+        ]
+      },
+      "result_keys": [
+        "completed_week",
+        "edition_id",
+        "first_publication_week",
+        "main_points",
+        "player_id",
+        "qualification_points",
+        "ranked",
+        "source_fingerprint",
+        "stage",
+        "terminal_status",
+        "validity_weeks"
+      ]
+    },
+    "stock": {
+      "ranking_columns": [
+        "rank",
+        "player",
+        "points"
+      ],
+      "ranking": [
+        [
+          1,
+          "p1",
+          100
+        ],
+        [
+          2,
+          "p2",
+          30
+        ],
+        [
+          3,
+          "p3",
+          60
+        ],
+        [
+          4,
+          "p4",
+          30
+        ]
+      ],
+      "semifinal_id_suffixes": [
+        "semi-1",
+        "semi-2"
+      ],
+      "stage_and_finalist_present": false,
+      "cup_body_equals_boundary_28_before": false
+    },
+    "caution": "These projection probes do not establish which event version a live W30 attempt currently produces. Slot values depend on version. Original synthetic ranks place p2 with 30 before p3 with 60. Neither exact slots nor a hard-coded ID tie order is a safe general placement rule."
+  },
+  "calendar_baseline": {
+    "method": "Used tests/tools/test_release_calendar_baseline.py BaselineFixture and the unchanged validate_baseline with the child fixture SHA. Rebuilt mutated child data with the same synthetic Windows process metadata. Rehashed all parent references via rehash_rows. No child CLI executed.",
+    "linked_cases": "Inserted the projected cup and selected season body, linked the identical cup view to boundaries[28].before and used one corresponding GET, retaining the original W29 arrival. The false-finalist variant relabels p2 and p3 in results and in both summaries, including player totals, names, edition finalist and ordered ranks. The matches stay unchanged. The fabricated-branch control also relabels those IDs inside all three matches. Source fingerprints remain synthetic, with no external authority.",
+    "other_cases": "stock-swap-all is the minimal reproduction. The default swaps p2 and p3, while the independent p3/p4 swap changes p4 to 60 and p3 to 30. pre-restart-only-float changed 30 to 30.0 in the first archive and its own raw GET alone. The fixture input variants changed cup.point_table.finalist to 60.0 or cup.ranked to 1 respectively.",
+    "count": 12,
+    "stock_p3_p4_swap": [
+      {
+        "case": "stock-swap-all",
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      }
+    ],
+    "stock_p2_p3_and_v5": [
+      {
+        "case": "stock-parent",
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      },
+      {
+        "case": "stock-swap-cup-only",
+        "matrix_accepted": false,
+        "error": "ValueError",
+        "reason": "Published ranking differs from the signed cup awards"
+      },
+      {
+        "case": "stock-swap-all",
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      },
+      {
+        "case": "linked-real-shape",
+        "identical_boundary_28": true,
+        "final_loser": "p3",
+        "archive_finalist": "p3",
+        "second_place": "p3",
+        "supplemental_awards": true,
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      },
+      {
+        "case": "linked-false-finalist",
+        "identical_boundary_28": true,
+        "final_loser": "p3",
+        "archive_finalist": "p2",
+        "second_place": "p2",
+        "supplemental_awards": false,
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      },
+      {
+        "case": "linked-fabricated-branch",
+        "identical_boundary_28": true,
+        "final_loser": "p2",
+        "archive_finalist": "p2",
+        "second_place": "p2",
+        "supplemental_awards": true,
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      },
+      {
+        "case": "pre-restart-only-float",
+        "archive_digests_differ": true,
+        "archive_python_equal": true,
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      },
+      {
+        "case": "float-input",
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      },
+      {
+        "case": "bool-input",
+        "matrix_accepted": false,
+        "error": "ValueError",
+        "reason": "Late W30 cup must publish actual points"
+      }
+    ],
+    "v6": [
+      {
+        "case": "linked-real-shape",
+        "identical_boundary_28": true,
+        "final_loser": "p3",
+        "archive_finalist": "p3",
+        "second_place": "p3",
+        "supplemental_awards": true,
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      },
+      {
+        "case": "linked-false-finalist",
+        "identical_boundary_28": true,
+        "final_loser": "p3",
+        "archive_finalist": "p2",
+        "second_place": "p2",
+        "supplemental_awards": false,
+        "matrix_accepted": true,
+        "w30": "passed",
+        "layer_status": "blocked",
+        "release_approved": false
+      }
+    ]
+  },
+  "additional_observations": [
+    "The validator accepts 30.0 for integer points in either the cup or both rankings. With only the pre-restart value changed, Python equality still returns true although the canonical JSON digests differ. The same issue permits 60.0 in the input point table. The explicit ranked is True check does reject 1.",
+    "For stock fixtures, unrelated nonempty cup HEAD or checkpoint values can pass. For projected fixtures, contradictory stage, edition ID, publication, validity, qualification, ranking rank/order, finalist, ownership, totals and ranking source metadata are accepted. These are separate verification gaps with varying compatibility costs.",
+    "The relabelled bracket control passes even the supplemental placement oracle. Coherence among the reported opponents, awards and ranks cannot independently attest that the source matches were played by those participants."
+  ],
+  "supplemental_oracle": {
+    "status": "Private comparison only. No change was made to production, tests, workflows, fixture bytes or release policy in the repository.",
+    "formula": "After the existing validity and bracket checks, take the unique final loser from the two final player IDs minus the winner. Build the expected map for the four validated entrant IDs using the reviewed champion, finalist and semifinal points. Require four distinct matching players and type(value) is int in both result and ranking rows. Compare each map independently to that expectation.",
+    "trials": "24 player-role assignments times two winner sides times 12 distinct allocation permutations. Results and rankings used opposite row order. These 576 calls ran only the proposed local placement function. The earlier direct checks ran the production validator.",
+    "expected_and_observed": {
+      "rejected": 528,
+      "accepted": 48
+    }
+  },
+  "recommendations": [
+    "Close the participant-to-points gap with the existing bracket guards intact. Use the reviewed fixture constants, explicit object and scalar type checks, unique ID checks and the derived map. Do not rely on row position, published rank, a hard-coded winner side or equal point totals. Retain the single-role negatives and add both coordinated swaps.",
+    "Check both archived copies or compare their canonical json_digest values before validating the final one. Apply canonical equality to the reviewed input as well. Keep raw HTTP and artifact checks. Strict point typing only after restart misses the demonstrated one-sided change.",
+    "For richer contracts, first align the reduced fixture with valid publication order, actual stage and finalist keys and the post-confirm W29 observation. Validate contiguous integer ranks and non-increasing points without inventing tie order. Use the pre-W30 transition, never W29 arrival, as the cup inspection anchor.",
+    "Before requiring new fields or cross-linking source proofs, revalidate retained real same-schema artifacts where available and run both clean Windows attempts on the new pin. Preserve older raw evidence and treat incompatible versions explicitly. Consider checking the playing checkpoint and signed play receipt against the projected bracket and awards in a separate reviewed step.",
+    "Run focused W30 and calendar baseline validator tests together. At this pin .github/workflows/w30-internal-acceptance.yml:4-20,62-80 includes W30 path changes and two Windows attempts. The paths in .github/workflows/calendar-internal-acceptance.yml:4-19 omit W30-only tooling changes. Neither workflow was triggered here."
+  ]
+}

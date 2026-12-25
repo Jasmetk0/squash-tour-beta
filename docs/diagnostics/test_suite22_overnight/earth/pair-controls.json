@@ -1,0 +1,33 @@
+{
+  "baseline": "642e209574408af660c8c44713e6e6133812aad9",
+  "candidate": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+  "observations_before_http_grouping_sha256": "8e8970a928017102c8efaceb083cbac05da27555f6fb809ed20c590002f3f88f",
+  "rejected_report_changes": {
+    "different_body": "Changed raw body",
+    "different_history": "b1: changed HTTP exchange",
+    "missing_teardown_event": "Wrong pytest phase sequence",
+    "forged_call_timing": "Changed node timing",
+    "earlier_commit": "b1: different environment",
+    "wrong_module": "Wrong module",
+    "unexpected_backup": "Missing or unexpected backup",
+    "changed_pytest_duration": "Changed phase timing",
+    "different_lock": "b1: different environment",
+    "wrong_configuration": "b1: different environment",
+    "unsuccessful_exit": "b1: failed test",
+    "lost_response": "Unexpected number of HTTP responses",
+    "reordered_responses": "b1: changed HTTP exchange",
+    "wrong_identity": "b1: changed HTTP exchange",
+    "wrong_http_status": "Missing or unsuccessful HTTP exchange",
+    "different_save_request": "b1: changed HTTP exchange",
+    "repeated_first_week": "b1: changed helper sequence",
+    "different_calendar_path": "b1: changed calendar input",
+    "different_calendar_bytes": "b1: changed calendar input",
+    "missing_pytest_phase": "b1: incomplete pytest phases",
+    "wrong_teardown_count": "Missing case",
+    "changed_saved_history": "b1: changed SQLite evidence",
+    "changed_transition_receipts": "b1: changed SQLite evidence"
+  },
+  "positive_retry": true,
+  "unchanged_sources": true,
+  "accepted_for_paired_comparison": false
+}

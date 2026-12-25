@@ -1,0 +1,586 @@
+{
+  "interpreter": "3.11.16",
+  "before": {
+    "order-evidence.json": "4b58c3bf75cacb0d0684083e6e7d9a87b089b5d56443998d16719d338a8797fd",
+    "evidence.json": "467e6dc98f747a36537c862396db0c71f6d1b856830dae56781ec72907ed56c2",
+    "runs.jsonl": "da3daa3936bf6d64d5e416f902817410cf0b51b59b07d62761007f7cb7513ade",
+    "order-runs.jsonl": "538e59f5062ea786fc4be55641a5368739670a5e9d459ce8a873b472e244a9ba",
+    "verify.py": "c30a47e12dc61c1ac552d91260516e94a06016ad94d5273d078e6026d3d9c24f"
+  },
+  "after": {
+    "order-evidence.json": "4b58c3bf75cacb0d0684083e6e7d9a87b089b5d56443998d16719d338a8797fd",
+    "evidence.json": "467e6dc98f747a36537c862396db0c71f6d1b856830dae56781ec72907ed56c2",
+    "runs.jsonl": "da3daa3936bf6d64d5e416f902817410cf0b51b59b07d62761007f7cb7513ade",
+    "order-runs.jsonl": "538e59f5062ea786fc4be55641a5368739670a5e9d459ce8a873b472e244a9ba",
+    "verify.py": "7b50629e203b56dd8941286d9a77bf8a7e9d03bd53441d608f8270cbd4149ba0"
+  },
+  "test_command_modes": [
+    "python -B",
+    "python -B -O"
+  ],
+  "probe_sha256": "9aac885c81ce5ff0bb95cb5ef7d8adc502f8d126d55dcc1c9b87c0eda16c0896",
+  "unchanged_stdout_sha256": "b02deb9e3521bfdd918da642f4eb3528f95acec2b1710bd32d8f47f8a2d78f5e",
+  "negative_cases_per_implementation_and_mode": 80,
+  "positive_cases_per_implementation_and_mode": 2,
+  "invocations": 328,
+  "common_results": {
+    "unmodified": {
+      "test_index": false,
+      "exit_code": 0,
+      "diagnostic": "",
+      "archive_hash": "1faa3e595512a07ec9e0aaa344cb2ae26571e08a7ee89ca8a616412a2d2967e8"
+    },
+    "changed-bytes-order-evidence.json": {
+      "test_index": false,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-evidence.json",
+      "archive_hash": "2a3e4b675e0e92da4c87c60ddbbfb5929f9ea5297039a41e1955484c24c2a222"
+    },
+    "changed-bytes-evidence.json": {
+      "test_index": false,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in evidence.json",
+      "archive_hash": "3b1f5b6eb2a8810481cbe578aa9ee6f8f73c0deb4bfe70e4d547a4288e3994f6"
+    },
+    "changed-bytes-runs.jsonl": {
+      "test_index": false,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in runs.jsonl",
+      "archive_hash": "f712baa73645e836fa8a90c859c37e75d35933f5f0151f43b2382a08f4b6622a"
+    },
+    "changed-bytes-order-runs.jsonl": {
+      "test_index": false,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-runs.jsonl",
+      "archive_hash": "f4eea631188460d122127889b227339f94d832ec6fb68d7341ce42357c135910"
+    },
+    "reserialized-control": {
+      "test_index": true,
+      "exit_code": 0,
+      "diagnostic": "",
+      "archive_hash": "49d45ae00c0d875658538a6c3983985ce515eac469959a3cbda3aa83fa393958"
+    },
+    "lost-original": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in A",
+      "archive_hash": "86beb1a5f9b44564b2f4936c2754ae7b395738068a2ce4dad22c9f51b0b82e53"
+    },
+    "changed-open-set": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in C",
+      "archive_hash": "a021c77618dd100983672a6e92bc0d252c4f773aa446374dbe5c33cd94b52f99"
+    },
+    "changed-pass-count": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in C",
+      "archive_hash": "2d6298b7a4cc16eba4eed4fcdff3bbff41a5b32cddc6297b11b3f1067492138a"
+    },
+    "changed-exception": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in C",
+      "archive_hash": "c8813061c604d3485691dec7db4b3bfc684d95bfb4d8ab68c4415368ca317081"
+    },
+    "lost-original-reverse": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in A",
+      "archive_hash": "d04c88cb22bf95e9bebc28d191598d69141cad1e70dbcbc9b1fa946473e9d159"
+    },
+    "changed-open-set-reverse": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in C",
+      "archive_hash": "0db04957e739c8151751d1124e520130ab99300a0ed2bca47600cdd26af36125"
+    },
+    "changed-pass-count-reverse": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in C",
+      "archive_hash": "4a0cf9dc9a83a1eafdd1789681f9f142262ae043fee01ef3c349a581902c21e5"
+    },
+    "changed-exception-reverse": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in C",
+      "archive_hash": "909f7d19bf7abd2496123102eeefa8810bbecb20d1891fbc72e9f28265dd1aec"
+    },
+    "lost-fault": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in fault count",
+      "archive_hash": "2ec165987bac82a3943bb66baac5788de5a5a089836a6ef3ce4e13cf03ccfcfe"
+    },
+    "lost-report": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in run count",
+      "archive_hash": "c383972a04c89d89fcbd23a32b46766c87cd92bab3adfc91a9dfafb58b6924f7"
+    },
+    "duplicate-label": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in run count",
+      "archive_hash": "413a52363ae51791302fa01a69106b28e7d15f77866f5a1f487b0ba7caa0ce92"
+    },
+    "shuffled-reports": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in run order",
+      "archive_hash": "b2a5b21e67d47a7c26c46f3975229cede99f52f44f4d66a50842787870b8767d"
+    },
+    "stale-individual-digest": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-recheck",
+      "archive_hash": "9b15a4d0a8da6ddec77048697adae96527dfc9ab9cc17d373f64cd1405f3c459"
+    },
+    "other-revision": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-control",
+      "archive_hash": "00e976619c5b7ddb259a6dfe9df3d917818b04df383cac74fae90ff3cf959a86"
+    },
+    "other-tree": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-reverse",
+      "archive_hash": "15ad695ea2bd86f2542a9bd375c0533bf97d53a8fb0cc92239ef3edf7e2b053b"
+    },
+    "other-manifest": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-full",
+      "archive_hash": "486cb4d938a5d8b093ce30c39073ee3fb7f957510f4f01f57c1300cc34fae04c"
+    },
+    "item-node": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-control",
+      "archive_hash": "26e3b79b821b4e8942255fb5752733fe38c370a0ca9a8e104fa1598453a17376"
+    },
+    "item-order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-reverse",
+      "archive_hash": "a8d5038c751a069b48d5b01e76b1e96fc2a95a102dc6fb9d658cc1ad7b20a2d1"
+    },
+    "missing-item": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-full",
+      "archive_hash": "95bb1758b17d15680b03e839fc924b4540a7aa7d15117a0f763a00ed234400a8"
+    },
+    "wrong-argv-tail": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-full",
+      "archive_hash": "e00d24d44ee2ee2c0517027f07e1328ae4cb90e596e65b6c0588ae093db7d5c9"
+    },
+    "wrong-cost-order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-reverse",
+      "archive_hash": "e930326dcec05b652cae49770471fc1cc3f2c6687aa6da909c9da5e84239d6e4"
+    },
+    "short-export": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-full",
+      "archive_hash": "4d38492cc6c0ce1d7d74417cf4c0d7f48ab71bac347bb89caec99ffe3b200e5d"
+    },
+    "wrong-test-source": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-control",
+      "archive_hash": "fd866ad1a4dcd421bb11a33cccd43e8283059c524189273c490c2d0239bbb141"
+    },
+    "mutated-control": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-control",
+      "archive_hash": "16e7b71b0eeef6a27b06c230c95dcc17d4eb1b5ea9d22b08375e9931f673cc25"
+    },
+    "unrecorded-edit": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "d4899f2827a4726912e079895c13ef3cbc3aee39f3ed1ae9eb9bcd71c640f11a"
+    },
+    "edit-in-clean-control": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-control",
+      "archive_hash": "685a553005651438b1b1b146b702049871d352d2aa2f8106c5c1ed77bacad387"
+    },
+    "zero-edits": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "6e8064556d106404727901f5f0382c82fecc78fbfbb3ae9e64610dd1f60512f0"
+    },
+    "multiple-edits": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "0ac4e3eb358b7759925b3524d5eadb35e8e67cd6e697a6b8e47e0d66859a045f"
+    },
+    "other-edit-id": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "fca41c54dd0af87ffddc377b92da4d594897ae79403f3c6d023c51a9e12bb62b"
+    },
+    "other-edit-line": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "82acb93f563de856c8ac782bfccce5bee057794409230011ce0ede68213b4aff"
+    },
+    "other-edit-target": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "4ee1b732840e9a1d0ac00dfed13cf68d7b93a820ca5b4bee712da22471690a96"
+    },
+    "other-edit-original": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "0383ccf652c1b6dd23be9b8672a119342e7475113ad53857249fa494a9898102"
+    },
+    "other-edit-changed": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "4f115fa4eacd89832ca4afcbf8ee5d437b57ecc22f7776ad979e98058d98231c"
+    },
+    "other-loaded-source": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "ffe3ad83004f23fc719b1c32c07a9fdfdd45b38766648fe9925e95e23a1f789f"
+    },
+    "wrong-phase-node": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-reverse",
+      "archive_hash": "a9a3309e94165a5d9684ffd67fbd6edea52b43b6a186f605f3821be8895570c5"
+    },
+    "phase-order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-full",
+      "archive_hash": "c718741a695ee20b06e73e08d42d9cb22b2f970e07802a1d9356a3208cb2a7aa"
+    },
+    "xfail-true": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-control",
+      "archive_hash": "1a5a281d0dd5142a012a096d21c21136186e1c5d7fce409bea57809619181274"
+    },
+    "xfail-int-zero": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-control",
+      "archive_hash": "3673997c758c1430640aef73cedef2ed90cb8a15e502e0e406568e57df402d7b"
+    },
+    "setup-fails": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-open",
+      "archive_hash": "eecd542061a8f895eb890c6cfdf2a5d17ca61328df449875d5303d1b44588ab2"
+    },
+    "teardown-fails": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "814778dae49ca1b3a1a548e2804212b47e35a68de2e09104ab8bf66fbb5074f1"
+    },
+    "clean-skipped": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-reverse",
+      "archive_hash": "4bbd5eb4fdfdc4bcde9e3e8f565ffb1f13031ec79c12e9ad604373665534a49a"
+    },
+    "open-failure-missing": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-open",
+      "archive_hash": "1b6ba9e8183611f9ca39623f0e44d4297fda21659cd701932693c97350e1c9c8"
+    },
+    "open-exception-value": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-open",
+      "archive_hash": "4cc37338bb35939f65c2466704fcb064d8b4ca51c35184dc9bd60e6fb311f26b"
+    },
+    "open-exception-type": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-open",
+      "archive_hash": "974db0f0077318c6041fca5c928bb11db8b80e40aba38b1b196d016976b86ed2"
+    },
+    "fault-exception-type": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "fde22de5011b187001f53944180d49ef54b196b7afe70fdcc1a3d69e87bdd6a3"
+    },
+    "fault-exception-source": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "329fdae28005c3b74ecd4d1b8ec5ea4afccdefe263bb07c9338b2686e5b25aa0"
+    },
+    "fault-exception-line": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "0ad9b55ef5c943efcac21d2f1d6c0d64e2d0eead55500638cd085b4767817d27"
+    },
+    "result-clean": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-full",
+      "archive_hash": "fedba4802e0d1f241524fe36f8ffca0a8a1ae0ce2efcd0dff3220668b002eef9"
+    },
+    "result-open": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-open",
+      "archive_hash": "ebfe4da26edac0f6eaa8b70804594fcb3504d2faf645d8b3a7b2850642369233"
+    },
+    "result-fault": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "f8ab07afa26937b0f5f0eac0bdbeace2f5bc8ff307a9e6b22175cffa3638b67e"
+    },
+    "missing-control-pass-order-C-control": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-control",
+      "archive_hash": "79e129cd94c10782b12371231ca6380073acb16a9f9e5008b24750c9e6d47eb7"
+    },
+    "missing-control-pass-order-C-recheck": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-recheck",
+      "archive_hash": "39bc4e2f1ed078e0ce0cd6d7a1eff546f0d28ebd5f5c5f4777a49fbee5cf6135"
+    },
+    "missing-control-pass-order-D-control": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-control",
+      "archive_hash": "354d8c778a7ab8f370955299ef481192ba8a968b03f8b2e65da4a1d9938e6a0a"
+    },
+    "missing-control-pass-order-D-recheck": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-recheck",
+      "archive_hash": "5fae1cf495d2348773aa273cedaaab70b968a336eff02f5a9814bb17550346d8"
+    },
+    "C-flipped-normalized_order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-normalized_order",
+      "archive_hash": "d50ce068c0aaed72d93a2e3f4a636e46d52eaad327adbe03bdaaeb624a037765"
+    },
+    "D-missed-normalized_order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-normalized_order",
+      "archive_hash": "b4b4350a4ab7f25ff38f4cc9ba6fa50c007e15cf9d27384db57e2a3cdadb1693"
+    },
+    "C-flipped-registry_order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-registry_order",
+      "archive_hash": "7777f7c4594d4b9eab0d465af9b628b51b7a82aba32e2f04fcb837f327209844"
+    },
+    "D-missed-registry_order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-registry_order",
+      "archive_hash": "86516703545f0173877cb0077e04d5229a268c0045403b9588c8f2213154e113"
+    },
+    "C-flipped-package_order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-package_order",
+      "archive_hash": "9968a58c567572a252cbd0d837ec9c83733aa74c783084d158cecb7bf0def18e"
+    },
+    "D-missed-package_order": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-package_order",
+      "archive_hash": "67674c97a6988532d24d467381a4110331d5efee824acbf36908e930bd2f8390"
+    },
+    "C-flipped-descending": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-descending",
+      "archive_hash": "ee8d4e45d912273a16fe1e84b78dec8f0988938b2598fcf157f0706a1e8c4f83"
+    },
+    "D-missed-descending": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-descending",
+      "archive_hash": "6a3ee5ee8f7c804054e49d13a30562a3801dd00744ce9e4af1d42f463c178da8"
+    },
+    "C-flipped-first_only": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-first_only",
+      "archive_hash": "58b43402061f14f0fb80a61623b0e06ec9e69f91aab2e457360b97c45f37cdfb"
+    },
+    "D-missed-first_only": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-first_only",
+      "archive_hash": "cab4a913ca6069481c50881d1bbc354211963cc2819f0e598f06a7a2446c4759"
+    },
+    "C-flipped-drop_points": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-drop_points",
+      "archive_hash": "5cc1ce66acebc9afdac15580ccfb20111eb2e7ba999a4d7690e95ef27982d853"
+    },
+    "D-missed-drop_points": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-drop_points",
+      "archive_hash": "aab13432f9096522c3a1e4820224ea271e31498d26454770cd920d45524489ce"
+    },
+    "C-flipped-scope_dropped": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-scope_dropped",
+      "archive_hash": "d31e183f9d50b22e4af14eec8e3cfb445a3febd5424f561c990fbc8f2d0aa6c0"
+    },
+    "D-missed-scope_dropped": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-scope_dropped",
+      "archive_hash": "d61652404c7742d5a920815f437582f5c8635d729b2d110a672cfb5eb9a4c51a"
+    },
+    "C-flipped-null_draw": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-null_draw",
+      "archive_hash": "db8250a417ccf909b10ad23503e5d3b31d1c2519454fb22aed4fab0080337dc3"
+    },
+    "D-missed-null_draw": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-null_draw",
+      "archive_hash": "777f2441b94ed3b15d1232bc1b58a12048edab64a125e2ac127c57e2d4997b36"
+    },
+    "C-flipped-no_tournaments": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-no_tournaments",
+      "archive_hash": "56014c101ed70b21cf3cb0713ecf56a8296c83851c89f9b5acb71cbec8a638a6"
+    },
+    "D-missed-no_tournaments": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-no_tournaments",
+      "archive_hash": "57a082d21014f8c7b1676b7babc35f087bd10593b3aed73d88aa606623b97df8"
+    },
+    "C-flipped-constant": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-C-constant",
+      "archive_hash": "02b3fd55962480d44451b10b7873626bbf8c84bfa5a4500026cc697de3fe0a84"
+    },
+    "D-missed-constant": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "Evidence mismatch in order-D-constant",
+      "archive_hash": "37610d624af59705db0bc7ad88c90ad77d7b3e082acc1d1ac9077c96a82c54fe"
+    },
+    "short-phases": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "ValueError: zip() argument 2 is longer than argument 1",
+      "archive_hash": "c9deca0c1ff25af16f2589dbb4b2b91c739bb7aecb53f2158dbaf04ad331475b"
+    },
+    "long-phases": {
+      "test_index": true,
+      "exit_code": 1,
+      "diagnostic": "ValueError: zip() argument 2 is shorter than argument 1",
+      "archive_hash": "9ea23b5447a3956e06eeb15eda44f009543343ff01fb224dcf2a06e8353d254d"
+    }
+  },
+  "scope": "Offline verifier equivalence on archived slot evidence only",
+  "baseline": "722537e2803e4d785eac62baaaabffebca683196",
+  "candidate": "d2150dc24cf51ee8022d7c1d037cb75e127fb11d",
+  "changed": [
+    "docs/diagnostics/test_suite22_overnight/slot-recovery/verify.py"
+  ],
+  "git_blob_digests_checked": true,
+  "complexity": {
+    "tool": "cc_compare.py",
+    "tool_sha256": "d1a48ad2669c671982ec2d0dc3a925a0939af11a3422e8fd31718798564292f0",
+    "before": {
+      "functions": 5,
+      "mean_complexity": 6.4,
+      "max_complexity": 16,
+      "max_nesting": 3,
+      "max_arguments_including_self": 6,
+      "function_complexity": {
+        "require": 3,
+        "digest": 1,
+        "read": 1,
+        "check_run": 16,
+        "main": 11
+      }
+    },
+    "after": {
+      "functions": 14,
+      "mean_complexity": 2.929,
+      "max_complexity": 5,
+      "max_nesting": 2,
+      "max_arguments_including_self": 4,
+      "function_complexity": {
+        "require": 3,
+        "digest": 1,
+        "read": 1,
+        "check_prior_runs": 5,
+        "read_runs": 4,
+        "check_controls": 2,
+        "check_faults": 3,
+        "main": 1,
+        "__init__": 1,
+        "check_inputs": 4,
+        "check_edit": 4,
+        "check_exception": 3,
+        "check_phase": 4,
+        "verify": 5
+      }
+    }
+  },
+  "candidate_qa": [
+    "ruff 0.17.7",
+    "ruff check --no-cache passed",
+    "ruff format --no-cache --check passed",
+    "git diff --check passed",
+    "python -B and python -B -O both passed"
+  ],
+  "procedure": [
+    "Used private copies of the four archived files and the exact verifier bytes for each Git pin. Each case ran in a new interpreter for each implementation and each mode. Results list the common outcome after all four invocations agreed.",
+    "With test_index=false the verifier ran directly as a script. Four controls appended one space to a single input without updating its digest. Every corruption failed at the expected file.",
+    "With test_index=true the harness regenerated dependent digests in private synthetic archives and set the verifier's in-memory INDEX_SHA256 to the synthetic catalog digest through runpy. No source file or authentic archive was modified. The shuffled reports and stale report digest cases retained prior report digests to exercise those checks. A reserialized positive control passed.",
+    "Negative controls required exit 1, empty stdout and the expected final diagnostic. Missing and extra phases were required to trigger the original strict zip error. Positive controls required exit 0, byte-identical expected stdout and empty stderr.",
+    "Each archive_hash is SHA-256 over unseparated bytes of order-evidence.json, evidence.json, runs.jsonl and order-runs.jsonl in that order."
+  ],
+  "limits": [
+    "This finite differential check tests preserved validation behavior. Synthetic inputs do not authenticate any new result or transfer test evidence to another revision.",
+    "No slot simulations, production operations, CI or hosted CodeScene run performed here. Local complexity comes from the stated AST tool."
+  ]
+}

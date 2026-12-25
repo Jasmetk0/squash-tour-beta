@@ -1,0 +1,24 @@
+{
+  "sha": "e5d0b2a8724b7ca3a04d6f78e65b4a44b5dd79a5",
+  "tree": "da588b56402f64f5b61bc1444e323e63432faa40",
+  "items": [
+    {
+      "label": "indexes",
+      "cases": 35,
+      "wall_s": 5.4439933440007735,
+      "cpu_s": 4.37361,
+      "rss_kib": 128412,
+      "pytest_s": 4.411270484000852,
+      "collection_s": 2.880195191002713,
+      "inblock": 144,
+      "oublock": 18448
+    }
+  ],
+  "modules": {
+    "tests/experiment_gen2/test_fax_finals_publication.py": 17,
+    "tests/experiment_gen2/test_history_lookup.py": 6,
+    "tests/infrastructure/test_native_fork_source_projection.py": 12
+  },
+  "total": 35,
+  "ordered_ids_sha256": "2b20adc9b0de846f62d764c69ca08fbcd2b9581cd40236d315303dcb9fe6fa08"
+}

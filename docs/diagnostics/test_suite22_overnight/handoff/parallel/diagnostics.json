@@ -1,0 +1,407 @@
+[
+  {
+    "pr": 2194,
+    "pr_sha": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+    "log_lines": 471,
+    "sha_mentions": 6,
+    "reported": [
+      "10 passed, 196 warnings in 78.81s (0:01:18)"
+    ],
+    "run": 49399841791,
+    "workflow": "Phase 7 bounded private transport validation",
+    "driver_sha": "ccfc94923bf9f38386e6604419c8ffe02b702bf1",
+    "attempt": 1,
+    "job": 152046334546,
+    "job_name": "roundtrip",
+    "conclusion": "success",
+    "created": "2026-12-14T21:41:17Z",
+    "started": "2026-12-14T21:41:18Z",
+    "completed": "2026-12-14T21:43:00Z",
+    "os": [
+      "ubuntu-latest"
+    ],
+    "actual_git_outputs": [
+      "55cdd2ce80bbd27eca2d3244436d4542013afa85"
+    ],
+    "duration_s": 102,
+    "created_to_start_s": 1,
+    "log_excerpts": [
+      [
+        256,
+        "python -m pytest -o addopts=\"\" -q -s --tb=short tests/experiment_gen2/test_phase7_reference.py"
+      ]
+    ]
+  },
+  {
+    "pr": 2197,
+    "pr_sha": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+    "log_lines": 301,
+    "sha_mentions": 6,
+    "reported": [
+      "====================== 16 passed, 10 deselected in 0.27s ======================="
+    ],
+    "run": 49411222180,
+    "workflow": "Phase 8 acceptance request comparison",
+    "driver_sha": "51da0596ecf12b536c7e4e1d5036fd3d9d9404d5",
+    "attempt": 1,
+    "job": 152086734318,
+    "job_name": "compare",
+    "conclusion": "success",
+    "created": "2026-12-14T22:40:43Z",
+    "started": "2026-12-14T22:40:45Z",
+    "completed": "2026-12-14T22:41:02Z",
+    "os": [
+      "ubuntu-latest"
+    ],
+    "actual_git_outputs": [
+      "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f"
+    ],
+    "duration_s": 17,
+    "created_to_start_s": 2,
+    "log_excerpts": [
+      [
+        193,
+        "python -m pytest tools/tests/test_desktop_preview.py -k 'bad_identity or portable_created or loopback or unsupported_write' -o addopts=''"
+      ]
+    ]
+  },
+  {
+    "pr": 2197,
+    "pr_sha": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+    "log_lines": 813,
+    "sha_mentions": 7,
+    "reported": [
+      "95 passed, 31 warnings in 10.44s"
+    ],
+    "run": 49411221661,
+    "workflow": "Windows preview",
+    "driver_sha": "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f",
+    "attempt": 1,
+    "job": 152086782257,
+    "job_name": "Portable Windows build and restart acceptance",
+    "conclusion": "success",
+    "created": "2026-12-14T22:40:48Z",
+    "started": "2026-12-14T22:40:50Z",
+    "completed": "2026-12-14T22:45:36Z",
+    "os": [
+      "windows-latest"
+    ],
+    "actual_git_outputs": [
+      "0edbb88cdce2cd2d668aa751ad908dcce5b4b44f"
+    ],
+    "duration_s": 286,
+    "created_to_start_s": 2,
+    "log_excerpts": [
+      [
+        367,
+        "python -m pytest tools/tests/test_desktop_preview.py tools/tests/test_desktop_backup.py tests/application/test_codeql_security_boundaries.py --maxfail=1"
+      ],
+      [
+        378,
+        ".......................                                                  [100%]"
+      ]
+    ]
+  },
+  {
+    "pr": 2198,
+    "pr_sha": "0bfae841d59289550a29edc6058f0b4d830bad7f",
+    "log_lines": 566,
+    "sha_mentions": 7,
+    "reported": [],
+    "run": 49411023274,
+    "workflow": "Phase 8 evidence regression",
+    "driver_sha": "9a6e5d9238c7bccea8d479ad8b496a70fa93c7b1",
+    "attempt": 1,
+    "job": 152086030072,
+    "job_name": "reference",
+    "conclusion": "success",
+    "created": "2026-12-14T22:39:39Z",
+    "started": "2026-12-14T22:39:41Z",
+    "completed": "2026-12-14T22:40:58Z",
+    "os": [
+      "ubuntu-latest"
+    ],
+    "actual_git_outputs": [
+      "9a6e5d9238c7bccea8d479ad8b496a70fa93c7b1",
+      "0bfae841d59289550a29edc6058f0b4d830bad7f"
+    ],
+    "duration_s": 77,
+    "created_to_start_s": 2,
+    "log_excerpts": [
+      [
+        366,
+        "python -m pytest -q -ra --tb=short tests/experiment_gen2/test_fax_finals_publication.py tests/experiment_gen2/test_history_lookup.py tests/infrastructure/test_gen2_history_directory.py"
+      ],
+      [
+        367,
+        "python -m pytest -q -ra --tb=short -m smoke tests/api/test_gen2_history_restore.py"
+      ],
+      [
+        407,
+        "..................................                                       [100%]"
+      ],
+      [
+        408,
+        ".                                                                        [100%]"
+      ]
+    ]
+  },
+  {
+    "pr": 2204,
+    "pr_sha": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+    "log_lines": 783,
+    "sha_mentions": 8,
+    "reported": [
+      "38 passed in 4.27s",
+      "7 passed, 265 warnings in 129.46s (0:02:09)"
+    ],
+    "run": 49412263918,
+    "workflow": "Phase 8 measured private serial reader overlap",
+    "driver_sha": "b4fddb3d07330dc1c38cadbf9c1f7cf721c2711b",
+    "attempt": 1,
+    "job": 152090441905,
+    "job_name": "focused",
+    "conclusion": "success",
+    "created": "2026-12-14T22:46:27Z",
+    "started": "2026-12-14T22:58:14Z",
+    "completed": "2026-12-14T23:01:37Z",
+    "os": [
+      "ubuntu-latest"
+    ],
+    "actual_git_outputs": [
+      "7e726802ab09f596d27d478dd8e96bfdfecf45ad"
+    ],
+    "duration_s": 203,
+    "created_to_start_s": 707,
+    "log_excerpts": [
+      [
+        269,
+        "python -m pytest -q -o addopts=\"\" --tb=short tests/api/test_gen2_cooperative_history.py tests/api/test_phase5_overlap.py tests/api/test_phase6_host.py tests/api/test_gen2_inspection_integrity.py tests/api/test_gen2_inspection_workers.py"
+      ],
+      [
+        282,
+        "......................................                                   [100%]"
+      ],
+      [
+        328,
+        "python -m pytest -q -o addopts=\"\" --tb=short -s tests/api/test_phase5_active.py \\"
+      ]
+    ]
+  },
+  {
+    "pr": 2204,
+    "pr_sha": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+    "log_lines": 444,
+    "sha_mentions": 6,
+    "reported": [],
+    "run": 49412263918,
+    "workflow": "Phase 8 measured private serial reader overlap",
+    "driver_sha": "b4fddb3d07330dc1c38cadbf9c1f7cf721c2711b",
+    "attempt": 1,
+    "job": 152090442025,
+    "job_name": "browser",
+    "conclusion": "success",
+    "created": "2026-12-14T22:46:27Z",
+    "started": "2026-12-14T22:59:34Z",
+    "completed": "2026-12-14T23:01:40Z",
+    "os": [
+      "ubuntu-latest"
+    ],
+    "actual_git_outputs": [
+      "7e726802ab09f596d27d478dd8e96bfdfecf45ad"
+    ],
+    "duration_s": 126,
+    "created_to_start_s": 787,
+    "log_excerpts": [
+      [
+        321,
+        "Test Files  1 passed (1)"
+      ],
+      [
+        322,
+        "Tests  12 passed (12)"
+      ]
+    ]
+  },
+  {
+    "pr": 2206,
+    "pr_sha": "035ac929f3ef9250922310291663be6db131c1bf",
+    "log_lines": 1181,
+    "sha_mentions": 9,
+    "reported": [
+      "5 failed, 196 warnings in 54.63s",
+      "11 passed, 441 warnings in 197.14s (0:03:17)",
+      "17 passed, 196 warnings in 60.15s (0:01:00)"
+    ],
+    "run": 49413343239,
+    "workflow": "Phase 8 Saved Branch ownership",
+    "driver_sha": "183005b205744f6b009311e6729a4acc6c3f9b24",
+    "attempt": 1,
+    "job": 152094274803,
+    "job_name": "owner",
+    "conclusion": "success",
+    "created": "2026-12-14T22:52:28Z",
+    "started": "2026-12-14T22:58:24Z",
+    "completed": "2026-12-14T23:05:08Z",
+    "os": [
+      "ubuntu-latest"
+    ],
+    "actual_git_outputs": [
+      "035ac929f3ef9250922310291663be6db131c1bf",
+      "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "ce1e4263f2aa360abaf096f2aee02c63167c8517"
+    ],
+    "duration_s": 404,
+    "created_to_start_s": 356,
+    "log_excerpts": [
+      [
+        471,
+        "python -m pytest -q -o addopts=\"\" --tb=short tests/api/test_gen2_branch_ownership.py --junitxml=\"$RUNNER_TEMP/parent.xml\" || test \"$?\" = 1"
+      ],
+      [
+        657,
+        "python -m pytest -q -s -o addopts=\"\" --tb=short tests/api/test_gen2_branch_ownership.py tests/api/test_gen2_internal.py tests/experiment_gen2/test_phase6_checkpoint.py"
+      ],
+      [
+        1003,
+        "python -m pytest -q -o addopts=\"\" --tb=short tests/api/test_gen2_branch_ownership.py tests/experiment_gen2/test_finals_execution.py"
+      ],
+      [
+        1021,
+        ".................                                                        [100%]"
+      ]
+    ]
+  },
+  {
+    "pr": 2207,
+    "pr_sha": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+    "log_lines": 500,
+    "sha_mentions": 8,
+    "reported": [
+      "====================== 114 passed, 2 deselected in 9.25s ======================",
+      "========= 2 passed, 39 deselected, 392 warnings in 279.36s (0:04:39) =========="
+    ],
+    "run": 49418118077,
+    "workflow": "Phase 8 isolated storage diagnostics",
+    "driver_sha": "9ac62249d664c8500141a6448776549e33acfb75",
+    "attempt": 1,
+    "job": 152111012202,
+    "job_name": "prefix (windows-latest, 3.12, windows-preview-win-amd64.lock.txt, src;.;tests/api)",
+    "conclusion": "success",
+    "created": "2026-12-14T23:19:24Z",
+    "started": "2026-12-14T23:21:59Z",
+    "completed": "2026-12-14T23:27:43Z",
+    "os": [
+      "windows-latest"
+    ],
+    "actual_git_outputs": [
+      "4c2951eb3248352bc934bb88bf9a3ccd2db96825"
+    ],
+    "duration_s": 344,
+    "created_to_start_s": 155,
+    "log_excerpts": [
+      [
+        345,
+        "python -m pytest -sv --disable-warnings --tb=short @files -k 'not real_save and not separate_cli'"
+      ],
+      [
+        367,
+        "tests\\experiment_gen2\\test_phase8_bench.py ...."
+      ],
+      [
+        368,
+        "tests\\experiment_gen2\\test_phase8_budget.py ............"
+      ],
+      [
+        369,
+        "tests\\experiment_gen2\\test_phase8_catalog.py ......................................"
+      ],
+      [
+        370,
+        "tests\\experiment_gen2\\test_phase8_drive.py ....................................."
+      ],
+      [
+        371,
+        "tests\\experiment_gen2\\test_phase8_inventory.py ................."
+      ],
+      [
+        372,
+        "tests\\experiment_gen2\\test_phase8_payload.py ....."
+      ],
+      [
+        373,
+        "tests\\experiment_gen2\\test_phase8_reference.py ."
+      ],
+      [
+        377,
+        "python -m pytest -sv --disable-warnings --tb=short tests/experiment_gen2/test_phase8_reference.py tests/experiment_gen2/test_phase8_catalog.py -k 'real_save or separate_cli'"
+      ]
+    ]
+  },
+  {
+    "pr": 2207,
+    "pr_sha": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+    "log_lines": 456,
+    "sha_mentions": 8,
+    "reported": [
+      "====================== 114 passed, 2 deselected in 1.60s =======================",
+      "========== 2 passed, 39 deselected, 392 warnings in 247.96s (0:04:07) =========="
+    ],
+    "run": 49418118077,
+    "workflow": "Phase 8 isolated storage diagnostics",
+    "driver_sha": "9ac62249d664c8500141a6448776549e33acfb75",
+    "attempt": 1,
+    "job": 152111011766,
+    "job_name": "prefix (ubuntu-latest, 3.11.16, fast-ci-linux.lock.txt, src:.:tests/api)",
+    "conclusion": "success",
+    "created": "2026-12-14T23:19:24Z",
+    "started": "2026-12-14T23:22:10Z",
+    "completed": "2026-12-14T23:26:49Z",
+    "os": [
+      "ubuntu-latest"
+    ],
+    "actual_git_outputs": [
+      "4c2951eb3248352bc934bb88bf9a3ccd2db96825"
+    ],
+    "duration_s": 279,
+    "created_to_start_s": 166,
+    "log_excerpts": [
+      [
+        275,
+        "python -m pytest -sv --disable-warnings --tb=short @files -k 'not real_save and not separate_cli'"
+      ],
+      [
+        298,
+        "tests/experiment_gen2/test_phase8_bench.py ...."
+      ],
+      [
+        299,
+        "tests/experiment_gen2/test_phase8_budget.py ............"
+      ],
+      [
+        300,
+        "tests/experiment_gen2/test_phase8_catalog.py ......................................"
+      ],
+      [
+        301,
+        "tests/experiment_gen2/test_phase8_drive.py ....................................."
+      ],
+      [
+        302,
+        "tests/experiment_gen2/test_phase8_inventory.py ................."
+      ],
+      [
+        303,
+        "tests/experiment_gen2/test_phase8_payload.py ....."
+      ],
+      [
+        304,
+        "tests/experiment_gen2/test_phase8_reference.py ."
+      ],
+      [
+        308,
+        "python -m pytest -sv --disable-warnings --tb=short tests/experiment_gen2/test_phase8_reference.py tests/experiment_gen2/test_phase8_catalog.py -k 'real_save or separate_cli'"
+      ]
+    ]
+  }
+]

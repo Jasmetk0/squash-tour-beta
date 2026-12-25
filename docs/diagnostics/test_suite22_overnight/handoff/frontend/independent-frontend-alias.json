@@ -1,0 +1,77 @@
+{
+  "script_sha256": "4dbf85c8f45594c298b65da1831fdc4d839d7efbed236ab22772145e356f7622",
+  "observations": [
+    {
+      "label": "direct",
+      "body": "import { vi } from 'vitest'; export const v=await vi.importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": true
+    },
+    {
+      "label": "namespace",
+      "body": "import * as h from 'vitest'; export const v=await h.vi.importActual('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "label": "computed_namespace",
+      "body": "import * as h from 'vitest'; export const v=await h['vi'].importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "computed_dynamic",
+      "body": "const h=await import('vitest'); export const v=await h['vi'].importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "indexed_destructure",
+      "body": "const {['vi']: tools}=await import('vitest'); export const v=await tools.importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "literal_destructure",
+      "body": "const {'vi': tools}=await import('vitest'); export const v=await tools.importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "computed_global",
+      "body": "export const v = await globalThis['vi'].importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "computed_global_indirect",
+      "body": "const met = 'importActual'; export const v=await globalThis['vi'][met]('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "computed_conditional",
+      "body": "const h=await import('vitest'); const key='vi'; const method='importActual'; export const v=await h[key][method]('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "chained",
+      "body": "import {vi} from 'vitest'; export const v=await vi.resetModules().importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "direct_method_alias",
+      "body": "import {vi} from 'vitest'; const getter=vi.importActual; export const v=await getter('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "label": "vi_element",
+      "body": "import {vi} from 'vitest'; export const v=await vi['importActual']('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    }
+  ]
+}

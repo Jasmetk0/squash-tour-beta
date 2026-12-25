@@ -1,0 +1,412 @@
+{
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "snapshot": {
+    "read_begin": "2026-12-15 12:29:12 UTC",
+    "read_end": "2026-12-15 12:42:01 UTC",
+    "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+    "buuk_end": "642e209574408af660c8c44713e6e6133812aad9",
+    "source": "GitHub branch and PR metadata, Checks API response for the exact commit, classic commit statuses and Actions run list by source SHA. Activity on a branch or separate manual dispatch does not satisfy an automatic PR check. A skipped job is not a pass.",
+    "items": [
+      {
+        "number": "buuk",
+        "pin": "642e209574408af660c8c44713e6e6133812aad9",
+        "counts": {
+          "success": 9,
+          "failure": 1
+        },
+        "total": 10,
+        "classic": 0,
+        "workflow_count": 3,
+        "failures": [
+          "SonarCloud Code Analysis"
+        ],
+        "incomplete": []
+      },
+      {
+        "number": 2177,
+        "pin": "038348c85d13369fbbd9b2c5f1c0adb5c29e003b",
+        "counts": {
+          "success": 8,
+          "skipped": 6
+        },
+        "total": 14,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2191,
+        "pin": "81548c45d1650e551aea5a1be91559d00361038b",
+        "counts": {
+          "success": 8,
+          "skipped": 6
+        },
+        "total": 14,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2189,
+        "pin": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+        "counts": {
+          "failure": 1,
+          "success": 33,
+          "skipped": 42
+        },
+        "total": 76,
+        "classic": 0,
+        "workflow_count": 29,
+        "failures": [
+          "CodeScene Code Health Review (buuk)"
+        ],
+        "incomplete": []
+      },
+      {
+        "number": 2194,
+        "pin": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+        "counts": {
+          "success": 18,
+          "skipped": 4
+        },
+        "total": 22,
+        "classic": 0,
+        "workflow_count": 1,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2190,
+        "pin": "3bb106e5b532c523732a19bfd5595958f058288e",
+        "counts": {
+          "success": 19,
+          "skipped": 4
+        },
+        "total": 23,
+        "classic": 0,
+        "workflow_count": 1,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2192,
+        "pin": "71b859334d787f19433ae9d0016e545d54909a3d",
+        "counts": {
+          "success": 95,
+          "skipped": 3,
+          "failure": 1
+        },
+        "total": 99,
+        "classic": 0,
+        "workflow_count": 24,
+        "failures": [
+          "CodeScene Code Health Review (buuk)"
+        ],
+        "incomplete": []
+      },
+      {
+        "number": 2193,
+        "pin": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+        "counts": {
+          "success": 23,
+          "skipped": 17
+        },
+        "total": 40,
+        "classic": 0,
+        "workflow_count": 6,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2195,
+        "pin": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "counts": {
+          "success": 23,
+          "skipped": 20
+        },
+        "total": 43,
+        "classic": 0,
+        "workflow_count": 7,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2216,
+        "pin": "f686d5bdd7d376c8250d3ca20371ed25baf463e7",
+        "counts": {
+          "success": 26,
+          "skipped": 3
+        },
+        "total": 29,
+        "classic": 0,
+        "workflow_count": 3,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2217,
+        "pin": "fd2062faaea1074a115c4304ff8a62291ae85c04",
+        "counts": {
+          "success": 24,
+          "skipped": 4
+        },
+        "total": 28,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2219,
+        "pin": "5bc8b8d77e5b43a30eba12d361520235072a6c69",
+        "counts": {
+          "success": 24,
+          "skipped": 4
+        },
+        "total": 28,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2221,
+        "pin": "45ad9567db2a0d4c3081f9f8d341c07ea5d01ba4",
+        "counts": {
+          "success": 25,
+          "skipped": 4
+        },
+        "total": 29,
+        "classic": 0,
+        "workflow_count": 3,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2222,
+        "pin": "b70adf19aeb9b18443e69ee55e01bc462af3ac12",
+        "counts": {
+          "success": 9,
+          "skipped": 6
+        },
+        "total": 15,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2223,
+        "pin": "a36cabb07875ab55062b1194034d6f7ee9608a7a",
+        "counts": {
+          "success": 29,
+          "skipped": 2
+        },
+        "total": 31,
+        "classic": 0,
+        "workflow_count": 4,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2224,
+        "pin": "b6881bac54fe7aebef3d4c752df9b51cb6d42403",
+        "counts": {
+          "success": 37,
+          "failure": 1,
+          "skipped": 18
+        },
+        "total": 56,
+        "classic": 0,
+        "workflow_count": 30,
+        "failures": [
+          "Real 1000 players UI, SQLite Save and restart"
+        ],
+        "incomplete": []
+      },
+      {
+        "number": 2225,
+        "pin": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+        "counts": {
+          "success": 48,
+          "skipped": 17
+        },
+        "total": 65,
+        "classic": 0,
+        "workflow_count": 8,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2226,
+        "pin": "3fa3cd8ceaad4481e823e77b67b60a0be920bec3",
+        "counts": {
+          "success": 25,
+          "skipped": 5
+        },
+        "total": 30,
+        "classic": 0,
+        "workflow_count": 4,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2227,
+        "pin": "122041197c6593ab098157b68265b91592826a2d",
+        "counts": {
+          "success": 9,
+          "skipped": 6
+        },
+        "total": 15,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2228,
+        "pin": "95941031524d0da497fd79e7c4719e316776592c",
+        "counts": {
+          "success": 9,
+          "skipped": 6
+        },
+        "total": 15,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2229,
+        "pin": "5311c2e0df4cf6f91c752037f68a7fa33fcc45a8",
+        "counts": {
+          "success": 26,
+          "skipped": 2
+        },
+        "total": 28,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2231,
+        "pin": "72f0c0e3b412a078e6f21e3e8fafe63e40c10760",
+        "counts": {
+          "success": 29,
+          "skipped": 28
+        },
+        "total": 57,
+        "classic": 0,
+        "workflow_count": 12,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2235,
+        "pin": "204aff626ab2ba494a416a7e498d5363c717f7c2",
+        "counts": {
+          "success": 24,
+          "skipped": 4
+        },
+        "total": 28,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2236,
+        "pin": "e7bf1d564716557f599991f38a1353149972755f",
+        "counts": {
+          "success": 24,
+          "skipped": 4
+        },
+        "total": 28,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2237,
+        "pin": "b340676c02fbc3166b319a6c215b2bed4160dfd0",
+        "counts": {
+          "success": 9,
+          "skipped": 6
+        },
+        "total": 15,
+        "classic": 0,
+        "workflow_count": 2,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2238,
+        "pin": "6c159e0a024712df4a5b139189182a9cd3367b09",
+        "counts": {
+          "success": 36,
+          "skipped": 8
+        },
+        "total": 44,
+        "classic": 0,
+        "workflow_count": 4,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2239,
+        "pin": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "counts": {
+          "success": 59,
+          "skipped": 4
+        },
+        "total": 63,
+        "classic": 0,
+        "workflow_count": 3,
+        "failures": [],
+        "incomplete": []
+      },
+      {
+        "number": 2240,
+        "pin": "a5f3e2d693801917dbf110e984f18d53640f6b57",
+        "counts": {
+          "success": 32,
+          "skipped": 12
+        },
+        "total": 44,
+        "classic": 0,
+        "workflow_count": 18,
+        "failures": [],
+        "incomplete": []
+      }
+    ],
+    "definition": "Rows returned by the GitHub checks endpoint on each exact head. No manual deduplication by name. Distinct runs may use the same label. The read was sequential and #2240 was refreshed after its CI finished. A PR merge ref can change and does not replace the checkout in a log."
+  },
+  "summary": {
+    "split": {
+      "pull_request": {
+        "runs": 26,
+        "job_s": 184795,
+        "wait_s": 4191
+      },
+      "dynamic": {
+        "runs": 19,
+        "job_s": 8102,
+        "wait_s": 745
+      },
+      "workflow_dispatch": {
+        "runs": 27,
+        "job_s": 34017,
+        "wait_s": 808
+      }
+    },
+    "currentBackendFast": 15,
+    "below20": 3,
+    "backendFast_s": 176100,
+    "workflowCount": 96,
+    "jobRecords": 623
+  }
+}

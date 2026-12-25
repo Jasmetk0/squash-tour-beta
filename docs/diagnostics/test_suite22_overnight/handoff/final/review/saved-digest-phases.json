@@ -1,0 +1,596 @@
+{
+  "schema": "suite22_saved_v2_http_phases.v1",
+  "sha": "642e209574408af660c8c44713e6e6133812aad9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "origin": "49c9ceca27c57babb9bdab2cdb1312c874004846",
+  "node_id": "tests/api/test_saved_v2_digest_reuse_http.py::test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+  "finding": "All four original test bodies passed. The two clean controls show 65 authenticated text digest returns across seven HTTP calls. Only 15 are inside Save. Forcing all 16 lookups in that Save to miss leaves 50 hits elsewhere. Discarding all 15 successful returns in the next layer leaves 65 aggregate hits and 15 Save hits. Both faults eliminate physical digest rows in Save and raise its materialize calls from 4 to 17. A Save-only return count would miss the second fault.",
+  "scope": "Gen I native Tour using saved_v2.rope.1. Real localhost HTTP, SQLite, synthetic eight-player built-in FAX world and a successful transition Save followed by a second dirty transition with corrupted history. No Gen II, live career or historical import.",
+  "fixture": {
+    "calendar": [
+      52,
+      35,
+      2030,
+      3
+    ],
+    "seed_bytes": 7622656,
+    "seed_sha256": "3cfaf639775668719fad8837baf2ab0cdaca3ca05e18062abc6a454dc4f7d24b",
+    "record": "The control ran the original module fixture and test. Each replay uses that same immutable SQLite backup via a direct digest_seed parameter [shared-real-backup] in a fresh pytest process. The original test clears TEXT_DIGESTS and makes an exclusive byte-checked private copy. Seed SHA-256 and absence of seed journal sidecars checked before and after each replay. No attempt to freeze generated IDs."
+  },
+  "preliminary_setup": {
+    "result": "First minimal export omitted the built-in official_fax_world fixture and failed at setup, before the observation. Recovered with pinned synthetic world and standard configuration. Excluded from contract evidence.",
+    "receipt": {
+      "mode": "control",
+      "start": "2026-12-15T11:50:58.963247+00:00",
+      "wall_s": 32.775647,
+      "cpu_s": 12.844116,
+      "maxrss_kib": 220232,
+      "inblock": 0,
+      "oublock": 8176,
+      "returncode": 1,
+      "raw_sha256": "60b60dce53e3ca4ef94fb50ab07f976a2a50e86ed4630395da0dfa22261f260b"
+    }
+  },
+  "method": {
+    "environment": "Linux, CPython 3.11.16, pytest 9.2.0. CPU 0, nice 10. Process metrics include startup and pytest. CPU seconds are user plus system, maxrss in KiB, block counts from getrusage. Local shared load and setup differ. No performance or billing claim.",
+    "export": "git archive $SHA src tests pyproject.toml config/world_packages/official_fax_world config/player_generation config/balance config/points config/tournament_templates | tar -xf - -C $PRIVATE_EXPORT",
+    "test_command": "PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:.:$SCRATCH PHASE_MODE=$MODE taskset -c 0 nice -n 10 $LOCKED_PYTHON -B -m pytest -p no:cacheprovider -p $PROBE -o addopts= -vv --tb=short --durations=6 --basetemp=$PRIVATE_TMP/$MODE \"$NODE_ID\"",
+    "probe": "Use a private HOME and TMPDIR. Use phase_probe for control and phase_probe_v2 for private replays with PHASE_SEED_SHA set to the verified original backup hash. After setup wrap test_calendar_tour_flow._request without altering responses. Start counting only after the test installs its own observer. During each synchronous call, count stored_text_sha256 returns, read_physical_row results containing StoredTextDigest and materialize roots. Map roots and revision IDs to SQLite sequence numbers privately. Replays also wrap the collected module direct _request, correlate the pre-POST envelope set and read the active repository frame line and SQLite in_transaction flag for Save calls. They also count operations inside the real repository save_viewer_branch_selection_atomically method.",
+    "fault": "Within only the sixth observed request, a POST to the exact Tour Save route, return None from TextDigestIndex.get for TEXT_DIGESTS only when called directly by stored_text_sha256. Preserve may_hold_validation_proof hints. All other lookups call the original. This reproduces a cache miss and exercises real materialization. A separate discard-save experiment leaves every lookup intact but returns None instead of a valid digest from _stored_v2_digest on this same POST only. No fake response, fabricated hash or change to the writer. Leave the test tamper and rejection unchanged.",
+    "probes": {
+      "phase_probe.py": "9cb5db5395cd89e487bcae4c25b3cf6ea15e4ade652e10f92145243cf4d45ea0",
+      "phase_probe_v2.py": "2c4857772b92cb4beaac6af6c5dc9e6bb4965bf4ab0a0534dbd3eb4bc7cb892f",
+      "run.py": "bd27d756a521252ae4e1229bf0f5adce9cec08775c5ac3573b4c8a8a60cd5adb",
+      "run_v2.py": "fc986a1517ca54715837230e36734b5ae1366b4f36ccf9df79adfa37c32bcd1b"
+    },
+    "phase_order": [
+      "Inspect",
+      "Preview",
+      "Execute",
+      "Execute replay",
+      "Inspect dirty",
+      "Save",
+      "Inspect saved"
+    ],
+    "expected_status": [
+      200,
+      200,
+      201,
+      201,
+      200,
+      201,
+      200
+    ],
+    "interpretation": "Counts cover the seven requests before the positive assertion. Every observed non-null text digest in this window came through read_physical_row. In controls digest hits and returned StoredTextDigest values matched by count and revision set. Materializations count calls to stored payload graph expansion. Multiple calls can concern one revision."
+  },
+  "cases": [
+    {
+      "receipt": {
+        "mode": "control",
+        "start": "2026-12-15T11:51:47.855706+00:00",
+        "wall_s": 265.025432,
+        "cpu_s": 80.726878,
+        "maxrss_kib": 440520,
+        "inblock": 1304,
+        "oublock": 68528,
+        "returncode": 0,
+        "raw_sha256": "6bdc82e0241718b77aa80c365b0e2e62cd5eccd455146bf9e2798fa09d6c8eb0",
+        "pytest_phase_s_rounded": {
+          "setup": 144.47,
+          "call": 78.56,
+          "teardown": 0.03
+        },
+        "events_sha256": "3a43e8505364bd0d00f449cf28c9468c211851e7a4e86ed6c88c986a9f99185d"
+      },
+      "phases": {
+        "authenticated_hits": [
+          7,
+          7,
+          14,
+          7,
+          7,
+          15,
+          8
+        ],
+        "digest_lookups": [
+          7,
+          7,
+          14,
+          7,
+          7,
+          16,
+          8
+        ],
+        "actual_materializations": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          4,
+          1
+        ],
+        "forced_misses": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wall_s": [
+          4.252431,
+          3.899245,
+          5.04817,
+          4.104939,
+          5.093476,
+          5.400533,
+          2.499332
+        ]
+      },
+      "post_save": {
+        "hit_sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "materialized_sequences": [
+          7,
+          8,
+          9
+        ]
+      },
+      "aggregate_hits": 65,
+      "outside_post_save": 50,
+      "original_aggregate_passes": true,
+      "post_had_digest_hit": true,
+      "post_returned_historical_digest_row": true,
+      "post_had_historical_hit_without_root_materialization": true,
+      "scope_limit": "The primary probe covered every helper request in the positive assertion. It counted sixteen later lookups outside that helper. Its direct tampered POST and final GET are evidenced by the original test assertions. The replay plugin also observes those requests via the collected module."
+    },
+    {
+      "receipt": {
+        "mode": "no-save",
+        "start": "2026-12-15T12:00:31.436440+00:00",
+        "wall_s": 28.443849,
+        "cpu_s": 27.498534,
+        "maxrss_kib": 364516,
+        "inblock": 36816,
+        "oublock": 16584,
+        "returncode": 0,
+        "raw_sha256": "8b04858a90be019ef78f4ca28a734491a2ec8906ffde8188cea842fb326a3c2f",
+        "pytest_phase_s_rounded": {
+          "call": 18.14,
+          "setup": 0.01,
+          "teardown": 0.01
+        },
+        "events_sha256": "6458dccf86b314fc5b71ff61202d24769ff465ffd694fa4f90628d92f0e8ac70"
+      },
+      "phases": {
+        "authenticated_hits": [
+          7,
+          7,
+          14,
+          7,
+          7,
+          0,
+          8
+        ],
+        "digest_lookups": [
+          7,
+          7,
+          14,
+          7,
+          7,
+          16,
+          8
+        ],
+        "actual_materializations": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          17,
+          1
+        ],
+        "forced_misses": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          16,
+          0
+        ],
+        "wall_s": [
+          0.816735,
+          0.749155,
+          1.072547,
+          0.921189,
+          0.984138,
+          1.397824,
+          0.500204
+        ]
+      },
+      "post_save": {
+        "hit_sequences": [],
+        "materialized_sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "prior_sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "previous_hits": 0,
+        "previous_shortcuts": 0,
+        "previous_hit_roots_never_materialized": 0,
+        "new_revision": true,
+        "repository_calls": {
+          "6666 transaction=1": 7,
+          "7356 transaction=1": 9
+        },
+        "repository_scope": [
+          {
+            "calls": 16,
+            "hits": 0,
+            "physical_shortcuts": 0,
+            "materializations": 17
+          }
+        ]
+      },
+      "aggregate_hits": 50,
+      "outside_post_save": 50,
+      "original_aggregate_passes": true,
+      "post_had_digest_hit": false,
+      "post_returned_historical_digest_row": false,
+      "post_had_historical_hit_without_root_materialization": false,
+      "damaged_history": {
+        "http_statuses": [
+          409,
+          409
+        ],
+        "digest_errors": [
+          1,
+          1
+        ],
+        "table_rows_equal_before_after_post": {
+          "branch_saved_revisions": true,
+          "run_branches": true,
+          "saved_revision_nodes": true
+        }
+      }
+    },
+    {
+      "receipt": {
+        "mode": "control2",
+        "start": "2026-12-15T12:01:03.363276+00:00",
+        "wall_s": 90.35258,
+        "cpu_s": 34.0734,
+        "maxrss_kib": 357480,
+        "inblock": 0,
+        "oublock": 16576,
+        "returncode": 0,
+        "raw_sha256": "4d20fcd6ed6222da7063bd982a8024e7310a2ae57f907d52ce779763a5615e95",
+        "pytest_phase_s_rounded": {
+          "call": 55.23,
+          "setup": 0.02,
+          "teardown": 0.02
+        },
+        "events_sha256": "4068ec121a39e82c8b5b771cccde22a6e543a96e2c203814fcbbbe8cd54cce15"
+      },
+      "phases": {
+        "authenticated_hits": [
+          7,
+          7,
+          14,
+          7,
+          7,
+          15,
+          8
+        ],
+        "digest_lookups": [
+          7,
+          7,
+          14,
+          7,
+          7,
+          16,
+          8
+        ],
+        "actual_materializations": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          4,
+          1
+        ],
+        "forced_misses": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wall_s": [
+          2.004147,
+          2.093343,
+          3.575535,
+          2.183074,
+          2.64776,
+          3.478307,
+          1.794371
+        ]
+      },
+      "post_save": {
+        "hit_sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "materialized_sequences": [
+          7,
+          8,
+          9
+        ],
+        "prior_sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "previous_hits": 15,
+        "previous_shortcuts": 15,
+        "previous_hit_roots_never_materialized": 6,
+        "new_revision": true,
+        "repository_calls": {
+          "6666 transaction=1": 7,
+          "7356 transaction=1": 9
+        },
+        "repository_hits": {
+          "6666 transaction=1": 7,
+          "7356 transaction=1": 8
+        },
+        "repository_scope": [
+          {
+            "calls": 16,
+            "hits": 15,
+            "physical_shortcuts": 15,
+            "materializations": 4
+          }
+        ]
+      },
+      "aggregate_hits": 65,
+      "outside_post_save": 50,
+      "original_aggregate_passes": true,
+      "post_had_digest_hit": true,
+      "post_returned_historical_digest_row": true,
+      "post_had_historical_hit_without_root_materialization": true,
+      "damaged_history": {
+        "http_statuses": [
+          409,
+          409
+        ],
+        "digest_errors": [
+          1,
+          1
+        ],
+        "table_rows_equal_before_after_post": {
+          "branch_saved_revisions": true,
+          "run_branches": true,
+          "saved_revision_nodes": true
+        }
+      }
+    },
+    {
+      "receipt": {
+        "mode": "discard-save",
+        "start": "2026-12-15T12:02:39.001905+00:00",
+        "wall_s": 97.453713,
+        "cpu_s": 37.501218,
+        "maxrss_kib": 367724,
+        "inblock": 56,
+        "oublock": 16648,
+        "returncode": 0,
+        "raw_sha256": "8a3e2e8ef15fae6be72d18de58233e0e2f8fef749db22e7280107ccea29bc0cf",
+        "pytest_phase_s_rounded": {
+          "call": 63.13,
+          "setup": 0.03,
+          "teardown": 0.02
+        },
+        "events_sha256": "32ed1afdb4b125b5fa1a035e916677cc2920b9f74e8d84066ab0b72b92a728af"
+      },
+      "phases": {
+        "authenticated_hits": [
+          7,
+          7,
+          14,
+          7,
+          7,
+          15,
+          8
+        ],
+        "digest_lookups": [
+          7,
+          7,
+          14,
+          7,
+          7,
+          16,
+          8
+        ],
+        "actual_materializations": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          17,
+          1
+        ],
+        "forced_misses": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "wall_s": [
+          2.567573,
+          2.836574,
+          4.658937,
+          2.585316,
+          2.588689,
+          6.123471,
+          3.74927
+        ]
+      },
+      "post_save": {
+        "hit_sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "materialized_sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "prior_sequences": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "previous_hits": 15,
+        "previous_shortcuts": 0,
+        "previous_hit_roots_never_materialized": 0,
+        "new_revision": true,
+        "repository_calls": {
+          "6666 transaction=1": 7,
+          "7356 transaction=1": 9
+        },
+        "repository_hits": {
+          "6666 transaction=1": 7,
+          "7356 transaction=1": 8
+        },
+        "repository_scope": [
+          {
+            "calls": 16,
+            "hits": 15,
+            "physical_shortcuts": 0,
+            "materializations": 17
+          }
+        ],
+        "discarded": 15
+      },
+      "aggregate_hits": 65,
+      "outside_post_save": 50,
+      "original_aggregate_passes": true,
+      "post_had_digest_hit": true,
+      "post_returned_historical_digest_row": false,
+      "post_had_historical_hit_without_root_materialization": false,
+      "damaged_history": {
+        "http_statuses": [
+          409,
+          409
+        ],
+        "digest_errors": [
+          1,
+          1
+        ],
+        "table_rows_equal_before_after_post": {
+          "branch_saved_revisions": true,
+          "run_branches": true,
+          "saved_revision_nodes": true
+        }
+      }
+    }
+  ],
+  "where": "The ordinary Save route delegates to save_calendar_tour, then save_viewer_branch_selection_atomically. Every measured digest lookup in the successful replay POST is inside this one repository call with SQLite in_transaction true. In the clean replay the draft read at repositories.py line 6666 returns seven hits. The staged actual_dependency_signature at line 7356 returns eight hits in nine calls. Both occur within BEGIN IMMEDIATE before commit and before the route computes receipt continuity.",
+  "safety": "The fault is absent on the second dirty transition and its post-tamper Save. The original checks require 409, unchanged revision count and HEAD and a failing independent GET. Replays additionally compare every row in the three named tables just after the synthetic corruption and after the rejected POST. No assertion about unrelated tables, internal writes rolled back or WAL bytes.",
+  "limits": [
+    "Text digest reuse authenticates historical content by envelope and graph. The incremental encoder uses a separate subtree index. The after_insert hook still verifies the newly stored text. This probe cannot establish absence of other caching or all possible materialization work.",
+    "The companion warm Inspect test measures SQL reads independently. Low-level tests cover missing, changed and foreign nodes. Keep those, every existing operation and the negative 409, revision count, HEAD and reader checks. No change to long-season selection follows from this finding."
+  ],
+  "decision": "Add an assertion inside the existing test. A localized monkeypatch around save_tour can observe the real repository method, read_physical_row and materialize while forwarding all calls. Keep the existing aggregate and the two real Inspect operations around the Save. Observe nonempty evidence for at least one pre-existing same-Run revision during the actual repository Save where the physical payload is represented by StoredTextDigest and the corresponding historical root needs no materialize call. Avoid exact counts, fixed sequence numbers or an expectation of zero materialization for the whole Save. These are offline predicates on measured events. The original test body was unchanged. No runtime or selection edits. The stronger predicate has not been exercised as an in-tree assertion.",
+  "sources": [
+    "tests/api/test_saved_v2_digest_reuse_http.py:29-53",
+    "tests/api/test_saved_v2_digest_reuse_http.py:60-90",
+    "tests/api/test_saved_v2_digest_reuse_http.py:92-117",
+    "tests/api/test_saved_v2_digest_reuse_http.py:120-148",
+    "tests/api/test_calendar_tour_flow.py:38-41",
+    "tests/api/test_calendar_tour_flow.py:59-71",
+    "tests/api/test_calendar_tour_flow.py:74-90",
+    "src/beta_engine/api/deps.py:187-192",
+    "src/beta_engine/api/routers/admin_calendar_tour.py:331-356",
+    "src/beta_engine/application/run_working_draft_service.py:365-375",
+    "src/beta_engine/infrastructure/db/repositories.py:6650-6669",
+    "src/beta_engine/infrastructure/db/repositories.py:7355-7359",
+    "src/beta_engine/infrastructure/db/repositories.py:7379-7408",
+    "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:157-181",
+    "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:582-590",
+    "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:616-624",
+    "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:637-671",
+    "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:1068-1098",
+    "src/beta_engine/infrastructure/db/saved_v2_store.py:917-942",
+    "src/beta_engine/infrastructure/db/saved_v2_store.py:1024-1047",
+    "src/beta_engine/infrastructure/db/saved_v2_hooks.py:67-89",
+    "src/beta_engine/infrastructure/db/saved_v2_hooks.py:92-130",
+    "src/beta_engine/infrastructure/db/saved_v2_hooks.py:234-264",
+    "src/beta_engine/infrastructure/db/saved_v2_hooks.py:275-292",
+    "tests/infrastructure/test_saved_v2_text_digest_reuse.py:50-73",
+    "tests/infrastructure/test_saved_v2_text_digest_reuse.py:76-92",
+    "tests/infrastructure/test_saved_v2_text_digest_reuse.py:166-180"
+  ]
+}

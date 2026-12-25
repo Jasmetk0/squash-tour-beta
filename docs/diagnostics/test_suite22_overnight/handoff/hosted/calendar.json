@@ -1,0 +1,2083 @@
+{
+  "sha": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+  "run_id": 49533103052,
+  "attempt": 1,
+  "workflow": ".github/workflows/calendar-internal-acceptance.yml",
+  "summary": {
+    "id": 49533103052,
+    "status": "success",
+    "elapsed": 1238,
+    "jobs_s": 6475,
+    "wait_s": 432,
+    "job_count": 35,
+    "shards_s": 0,
+    "max_shard_s": null,
+    "max_shard_q": null,
+    "active": []
+  },
+  "gate": {
+    "composition_job": 152513787894,
+    "matched_both_reports": true,
+    "completion": "completed",
+    "layer_status": "failed",
+    "gate": {
+      "evidence_status": "incomplete",
+      "outstanding_required_checks": [
+        "atp_w52_eight_slams",
+        "fax_w61_reference",
+        "calendar_semantics",
+        "manual_pair_browser",
+        "full_backend",
+        "backend_long_w52",
+        "backend_long_w61",
+        "backend_long_w80",
+        "frontend_full",
+        "shell_1000",
+        "export_full",
+        "export_custom",
+        "independent_recovery",
+        "fax_input_readiness",
+        "fax_signed_season_audit",
+        "fax_25_seasons",
+        "windows_reference_comparison"
+      ],
+      "release_approved": false,
+      "owner_decision_required": true,
+      "external_release_clearance": "not_assessed"
+    },
+    "counts": {
+      "passed": 14,
+      "pending": 9,
+      "blocked": 7,
+      "failed": 1,
+      "running": 0
+    },
+    "matrix": {
+      "path": "matrix.json",
+      "sha256": "12691c4bd5a835d3cfc592e74401212ad1fd1dc3627768054aa5a4021c63f1eb",
+      "bytes": 692003
+    },
+    "summary": {
+      "path": "summary.md",
+      "sha256": "c5928fec3ff3cd9105e65d4a6160c6e69a64a9742540146c9b3ded8242aae36d",
+      "bytes": 5140
+    },
+    "exit_scope": "same_sha_evidence_collection_not_release_approval"
+  },
+  "windows": {
+    "job": 152502773117,
+    "layer_status": "blocked",
+    "gate": {
+      "evidence_status": "incomplete",
+      "outstanding_required_checks": [
+        "atp_w52_eight_slams",
+        "fax_w61_reference",
+        "w80",
+        "calendar_extension",
+        "history_scope_corruption",
+        "calendar_semantics",
+        "manual_pair_browser",
+        "full_backend",
+        "backend_long_w52",
+        "backend_long_w61",
+        "backend_long_w80",
+        "frontend_full",
+        "shell_1000",
+        "export_full",
+        "export_custom",
+        "export_compact",
+        "independent_recovery",
+        "fax_input_readiness",
+        "fax_signed_season_audit",
+        "fax_25_seasons",
+        "windows_reference_comparison"
+      ],
+      "release_approved": false,
+      "owner_decision_required": true,
+      "external_release_clearance": "not_assessed"
+    },
+    "status_counts": {
+      "passed": 10,
+      "pending": 16,
+      "blocked": 5,
+      "failed": 0,
+      "running": 0
+    },
+    "checks": [
+      {
+        "id": "build_frontend",
+        "status": "passed",
+        "configuration_sha256": "304377716d1137faf6c078431432f8557f3a5fd19ae32f27532b464e961ef673",
+        "input": {
+          "package_lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442"
+        },
+        "stage_elapsed_seconds": null
+      },
+      {
+        "id": "build_windows",
+        "status": "passed",
+        "configuration_sha256": "2a6f42995ee024e83fcc2c18fcdf29ccf287fb919b0456427459854d2b30b25c",
+        "input": {
+          "source_sha": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+          "dependency_lock_sha256": "6612f633f61c87d806f21f032d608462dfdbdbc52099d390e0b389ff1f8c9bf7"
+        },
+        "stage_elapsed_seconds": null
+      },
+      {
+        "id": "desktop_restart",
+        "status": "passed",
+        "configuration_sha256": "2a6f42995ee024e83fcc2c18fcdf29ccf287fb919b0456427459854d2b30b25c",
+        "input": {
+          "config_sha256": "787a3240855d3ceaebdedd4e25349838e00dd1541fa7c9ff1f465fd54725890c",
+          "run_id": "run-8b6e6edd40c248a9a5c96379b430f0fc",
+          "revision_path": "/run-containers/run-8b6e6edd40c248a9a5c96379b430f0fc/branches/branch-741f8ea19fa442cdb6a5c47d1910626b/saved-revisions/saved-revision-6a8e8498bd7f4b358a63847adc8cb971"
+        },
+        "stage_elapsed_seconds": null
+      },
+      {
+        "id": "empty_run",
+        "status": "passed",
+        "configuration_sha256": "d0212fbe90a288c8e35947cca79a6e59a7bb22151b7bcc62ecac61538e0dacf7",
+        "input": {
+          "path": "standalone/input.json",
+          "sha256": "a35e77784df6ae7c9aa1831e0856df32358759af32d906e3ac5020f0ed52d14c",
+          "bytes": 2294,
+          "branch_id": "branch-836a19414741466da88fdc639b92f5f6",
+          "initial_revision_id": "saved-revision-4ded66c3a1e74af1b956a3eefe9d0166",
+          "run_id": "run-7581705bbbae49fdb3da6c0374bc2c99",
+          "saved_revision_id": "saved-revision-75b3383c9ba4499ead9792451603089d",
+          "source_mode": "production_http_sqlite_process"
+        },
+        "stage_elapsed_seconds": 9.382187
+      },
+      {
+        "id": "manual_players",
+        "status": "passed",
+        "configuration_sha256": "d0212fbe90a288c8e35947cca79a6e59a7bb22151b7bcc62ecac61538e0dacf7",
+        "input": {
+          "path": "standalone/input.json",
+          "sha256": "a35e77784df6ae7c9aa1831e0856df32358759af32d906e3ac5020f0ed52d14c",
+          "bytes": 2294,
+          "branch_id": "branch-836a19414741466da88fdc639b92f5f6",
+          "initial_revision_id": "saved-revision-4ded66c3a1e74af1b956a3eefe9d0166",
+          "run_id": "run-7581705bbbae49fdb3da6c0374bc2c99",
+          "saved_revision_id": "saved-revision-75b3383c9ba4499ead9792451603089d",
+          "source_mode": "production_http_sqlite_process"
+        },
+        "stage_elapsed_seconds": 0.050596
+      },
+      {
+        "id": "standalone_match",
+        "status": "passed",
+        "configuration_sha256": "d0212fbe90a288c8e35947cca79a6e59a7bb22151b7bcc62ecac61538e0dacf7",
+        "input": {
+          "path": "standalone/input.json",
+          "sha256": "a35e77784df6ae7c9aa1831e0856df32358759af32d906e3ac5020f0ed52d14c",
+          "bytes": 2294,
+          "branch_id": "branch-836a19414741466da88fdc639b92f5f6",
+          "initial_revision_id": "saved-revision-4ded66c3a1e74af1b956a3eefe9d0166",
+          "run_id": "run-7581705bbbae49fdb3da6c0374bc2c99",
+          "saved_revision_id": "saved-revision-75b3383c9ba4499ead9792451603089d",
+          "source_mode": "production_http_sqlite_process"
+        },
+        "stage_elapsed_seconds": 0.737977
+      },
+      {
+        "id": "explicit_save",
+        "status": "passed",
+        "configuration_sha256": "d0212fbe90a288c8e35947cca79a6e59a7bb22151b7bcc62ecac61538e0dacf7",
+        "input": {
+          "path": "standalone/input.json",
+          "sha256": "a35e77784df6ae7c9aa1831e0856df32358759af32d906e3ac5020f0ed52d14c",
+          "bytes": 2294,
+          "branch_id": "branch-836a19414741466da88fdc639b92f5f6",
+          "initial_revision_id": "saved-revision-4ded66c3a1e74af1b956a3eefe9d0166",
+          "run_id": "run-7581705bbbae49fdb3da6c0374bc2c99",
+          "saved_revision_id": "saved-revision-75b3383c9ba4499ead9792451603089d",
+          "source_mode": "production_http_sqlite_process"
+        },
+        "stage_elapsed_seconds": 1.551311
+      },
+      {
+        "id": "process_restart",
+        "status": "passed",
+        "configuration_sha256": "d0212fbe90a288c8e35947cca79a6e59a7bb22151b7bcc62ecac61538e0dacf7",
+        "input": {
+          "path": "standalone/input.json",
+          "sha256": "a35e77784df6ae7c9aa1831e0856df32358759af32d906e3ac5020f0ed52d14c",
+          "bytes": 2294,
+          "branch_id": "branch-836a19414741466da88fdc639b92f5f6",
+          "initial_revision_id": "saved-revision-4ded66c3a1e74af1b956a3eefe9d0166",
+          "run_id": "run-7581705bbbae49fdb3da6c0374bc2c99",
+          "saved_revision_id": "saved-revision-75b3383c9ba4499ead9792451603089d",
+          "source_mode": "production_http_sqlite_process"
+        },
+        "stage_elapsed_seconds": 5.713909
+      },
+      {
+        "id": "historical_integrity",
+        "status": "passed",
+        "configuration_sha256": "d0212fbe90a288c8e35947cca79a6e59a7bb22151b7bcc62ecac61538e0dacf7",
+        "input": {
+          "path": "standalone/input.json",
+          "sha256": "a35e77784df6ae7c9aa1831e0856df32358759af32d906e3ac5020f0ed52d14c",
+          "bytes": 2294,
+          "branch_id": "branch-836a19414741466da88fdc639b92f5f6",
+          "initial_revision_id": "saved-revision-4ded66c3a1e74af1b956a3eefe9d0166",
+          "run_id": "run-7581705bbbae49fdb3da6c0374bc2c99",
+          "saved_revision_id": "saved-revision-75b3383c9ba4499ead9792451603089d",
+          "source_mode": "production_http_sqlite_process"
+        },
+        "stage_elapsed_seconds": 0.957221
+      },
+      {
+        "id": "manual_pair_browser",
+        "status": "blocked",
+        "configuration_sha256": "caa42d19fb214c3a10ccb88e0b9fd190855df7ac35744801e14563e11d18d885",
+        "input": {
+          "path": "manual-pair-browser/input.json",
+          "sha256": "050913cf0784f8a19b7d6b3b66c3855758373cbd6d362ae63aa70cde5f59922a",
+          "bytes": 2272,
+          "branch_id": "branch-f4d48c79fb634f65beb36c1ed6a3afea",
+          "initial_saved_revision_id": "saved-revision-ae9132e5c63e4cb7acd31a28349dd89d",
+          "manual_player_ids": [
+            "BROWSER-MANUAL-A",
+            "BROWSER-MANUAL-B"
+          ],
+          "run_id": "run-9266577a7b52456eaffea9574bea76a5",
+          "source_mode": "chromium_production_http_sqlite"
+        },
+        "stage_elapsed_seconds": null
+      },
+      {
+        "id": "w30",
+        "status": "passed",
+        "configuration_sha256": "7bde1887658b2730125c929438324d787d71ffaaef17e9b60ba5a58fb6e6223a",
+        "input": {
+          "path": "w30/input.json",
+          "sha256": "145476c618d3285c52156766993c2c8444c78dd4ef4784ebb10d054ecd1dd031",
+          "bytes": 1176,
+          "branch_id": "branch-8187e1c1bfb645b1ad9cced6d9b8ea18",
+          "cup_edition_id": "release-w30-cup",
+          "initial_revision_id": "saved-revision-3ffbbba02a2f4c0b85f7d35b517d5f9c",
+          "opening_match_id": "release-w30-opening",
+          "opening_revision_id": "saved-revision-68cd5b9cd75443a3b1c01f904e4019d5",
+          "run_id": "run-35b93aadaada44cdbd6923698fb238a1",
+          "saved_revision_id": "saved-revision-2c668ea98e034c628aae0f8fc35d5d41",
+          "w30_revision_id": "saved-revision-bd88a727ff69473ea1ccad83414bcd66",
+          "materialized": true,
+          "source_mode": "synthetic_w30_production_http_sqlite"
+        },
+        "stage_elapsed_seconds": {
+          "all_weeks": 201.743345,
+          "explicit_save": 23.528054,
+          "historical_integrity": 48.197005,
+          "process_restart": 46.649916,
+          "season_transition": 10.931576,
+          "setup": 14.302828,
+          "sporting": 8.613005
+        }
+      }
+    ],
+    "w30_status": "passed",
+    "w30_s": 355.3443754,
+    "w30_checks": {
+      "all_weeks": {
+        "elapsed_s": 201.743345,
+        "status": "passed",
+        "evidence_count": 364
+      },
+      "explicit_save": {
+        "elapsed_s": 23.528054,
+        "status": "passed",
+        "evidence_count": 18
+      },
+      "historical_integrity": {
+        "elapsed_s": 48.197005,
+        "status": "passed",
+        "evidence_count": 27
+      },
+      "process_restart": {
+        "elapsed_s": 46.649916,
+        "status": "passed",
+        "evidence_count": 27
+      },
+      "season_transition": {
+        "elapsed_s": 10.931576,
+        "status": "passed",
+        "evidence_count": 7
+      },
+      "setup": {
+        "elapsed_s": 14.302828,
+        "status": "passed",
+        "evidence_count": 24
+      },
+      "sporting": {
+        "elapsed_s": 8.613005,
+        "status": "passed",
+        "evidence_count": 9
+      }
+    }
+  },
+  "browser": {
+    "players": 1000,
+    "weeks_per_year": 80,
+    "season_start_year_week": 80,
+    "final_observed_week": 6,
+    "operations": 21,
+    "explicit_saves": 17,
+    "backend_pids": [
+      2444,
+      2692
+    ],
+    "last_saved_head": "saved-revision-3aa23bb2b9b54e389ec485019f72cd6a",
+    "total_seconds": 375.370918348,
+    "basis": "pinned_executed_browser_assertions_and_retained_artifacts",
+    "does_not_prove_all_80_browser_weeks": true
+  },
+  "import_gap": {
+    "job": 152502773171,
+    "status": "completed",
+    "acceptance": "failed",
+    "inputs": {
+      "cases": [
+        "full_unresolved",
+        "exclude_week58"
+      ],
+      "restart": "new_application_and_thread_SQLite_reopen_not_OS_process",
+      "scope": "Master 6.11 generic source Calendar import diagnostic; no sporting play",
+      "source": "synthetic_W61_offset1_not_reference_FAX",
+      "source_weeks": [
+        10,
+        58
+      ],
+      "target_calendar": {
+        "schema_version": "run_calendar.v1",
+        "season_count": 2,
+        "season_start_year_week": 1,
+        "start_year": 2000,
+        "weeks_per_year": 52
+      }
+    },
+    "observations": {
+      "full_unresolved": {
+        "case_id": "full_unresolved",
+        "confirm_status": 200,
+        "save_status": 201,
+        "reopen_performed": true,
+        "canon_violation_reproduced": true,
+        "preview_status": 200,
+        "saved": {
+          "revision_id": "saved-revision-fa3774c6b28944cd92cc4c87edce2446",
+          "content_hash": "e4a1491c2ab20366592f88db17469f47ce4cc935e75340ab8ccfb286898b2e33",
+          "package_fingerprint": "baeafc34b871764e338f6a9f506320aad7e8ca8c4763d081f630510ed8d8a105",
+          "events": {
+            "probe-w10": 10,
+            "probe-w58": 58
+          },
+          "outside_target": [
+            "probe-w58"
+          ]
+        },
+        "behavior": "unresolved_week58_saved_in_w52",
+        "run_id": "run-05f8b2eb8a9247b0a075168312439699",
+        "branch_id": "branch-e7e58800081c4f3fbb3ca0da4867a76d",
+        "original_saved_rows_unchanged": true,
+        "source_input_unchanged": true,
+        "release_approved": false
+      },
+      "exclude_week58": {
+        "case_id": "exclude_week58",
+        "confirm_status": 200,
+        "save_status": 201,
+        "reopen_performed": true,
+        "canon_violation_reproduced": false,
+        "preview_status": 200,
+        "saved": {
+          "revision_id": "saved-revision-b91d03571682449dbb58fd751575ec95",
+          "content_hash": "ecc0d9773b5d2c2a595e4a54e3d048e658f07e3fb3d5fc9efd518051dfb5ac32",
+          "package_fingerprint": "0acd6b50b8eb81d27f36dd44f90c613524feca030a2d1920dd69a15082b767cd",
+          "events": {
+            "probe-w10": 10
+          },
+          "outside_target": []
+        },
+        "behavior": "selected_calendar_saved",
+        "run_id": "run-dbe0fda46ae1482aaa595c5b2fad1dd3",
+        "branch_id": "branch-63b20e781389411095c5223662ca9758",
+        "original_saved_rows_unchanged": true,
+        "source_input_unchanged": true,
+        "release_approved": false
+      }
+    },
+    "files": [
+      {
+        "path": "src/beta_engine/api/routers/admin_run_packages.py",
+        "base": "53258681af9eb96569ad3d43fcee7284275d0689",
+        "candidate": "53258681af9eb96569ad3d43fcee7284275d0689",
+        "identical": true
+      },
+      {
+        "path": "src/beta_engine/application/calendar_package_run_adapter.py",
+        "base": "60f2f24b0fa8a0c155a28a2b16b78821c731282d",
+        "candidate": "60f2f24b0fa8a0c155a28a2b16b78821c731282d",
+        "identical": true
+      },
+      {
+        "path": "src/beta_engine/application/run_package_service.py",
+        "base": "7fb590948676375f8911e850b2e048d65f36248f",
+        "candidate": "7fb590948676375f8911e850b2e048d65f36248f",
+        "identical": true
+      },
+      {
+        "path": "src/beta_engine/application/season_calendar_service.py",
+        "base": "61304759f154309d7e95a83bcf01c8b312662ddf",
+        "candidate": "61304759f154309d7e95a83bcf01c8b312662ddf",
+        "identical": true
+      },
+      {
+        "path": "src/beta_engine/domain/calendar/run_calendar.py",
+        "base": "ec92f8b3fbe46ac409b51609d25d37febe3e4de6",
+        "candidate": "ec92f8b3fbe46ac409b51609d25d37febe3e4de6",
+        "identical": true
+      },
+      {
+        "path": "src/beta_engine/domain/run_packages.py",
+        "base": "2e878b8129caa0b238f673b9037566186ddfa6db",
+        "candidate": "2e878b8129caa0b238f673b9037566186ddfa6db",
+        "identical": true
+      },
+      {
+        "path": "src/beta_engine/domain/run_revisions.py",
+        "base": "a88e8d80e9686bad1e9a41d8ea7bbb3c97d6ba73",
+        "candidate": "a88e8d80e9686bad1e9a41d8ea7bbb3c97d6ba73",
+        "identical": true
+      },
+      {
+        "path": "src/beta_engine/domain/tournaments/models.py",
+        "base": "528622158e12d855637c272ad4db9d9e28218408",
+        "candidate": "528622158e12d855637c272ad4db9d9e28218408",
+        "identical": true
+      },
+      {
+        "path": "src/beta_engine/infrastructure/db/run_package_state.py",
+        "base": "ad5b2ce7444570dfe36c192580dc69eeb5014a64",
+        "candidate": "ad5b2ce7444570dfe36c192580dc69eeb5014a64",
+        "identical": true
+      },
+      {
+        "path": "tests/api/test_saved_revision_history_api.py",
+        "base": "e3b5a404ea54d24e5b1751c91eebbddf65502332",
+        "candidate": "e3b5a404ea54d24e5b1751c91eebbddf65502332",
+        "identical": true
+      },
+      {
+        "path": "tools/probe_calendar_import_gap.py",
+        "base": "43d3f1d3b2651a07f44e9a317f23a7e54c3f6c43",
+        "candidate": "43d3f1d3b2651a07f44e9a317f23a7e54c3f6c43",
+        "identical": true
+      },
+      {
+        "path": "tools/release_calendar_checks.py",
+        "base": "ef847708c84627c19ec00fa9fece5f7479baf601",
+        "candidate": "ef847708c84627c19ec00fa9fece5f7479baf601",
+        "identical": true
+      },
+      {
+        "path": "tools/release_calendar_import_diagnostic.py",
+        "base": "93e4cf2e06d49178e687451b40b4d46af6573338",
+        "candidate": "93e4cf2e06d49178e687451b40b4d46af6573338",
+        "identical": true
+      },
+      {
+        "path": "tools/release_evidence.py",
+        "base": "e7175767e62424196bc9ee93a115b928fd8eee7d",
+        "candidate": "e7175767e62424196bc9ee93a115b928fd8eee7d",
+        "identical": true
+      }
+    ]
+  },
+  "scope": {
+    "components": 31,
+    "pytest_components": 27,
+    "executed_unique": 140,
+    "downloaded_zip_digests": 32,
+    "matched_upload_digests": 35,
+    "bytes_verified_meaning": "Compressed file matched expected SHA-256 and length locally. Three oversized files have metadata and upload log comparison only. Component observations were compared between execution and composition logs."
+  },
+  "jobs": [
+    {
+      "id": 152502280524,
+      "name": "Calendar evidence guards",
+      "job_s": 46,
+      "queue_s": 3,
+      "tests": [
+        "582 passed, 34 warnings in 14.23s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877405826,
+        "name": "internal-calendar-guards-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 11017,
+        "api_digest": "sha256:fdd21a37662cea9261441688f1cd3ab0bf4afc881aec57383eceb9f71b60875e",
+        "job_sha256": "fdd21a37662cea9261441688f1cd3ab0bf4afc881aec57383eceb9f71b60875e",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502773117,
+      "name": "Same-SHA Windows baseline / W30 / one attempt",
+      "job_s": 752,
+      "queue_s": 2,
+      "tests": [],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877497755,
+        "name": "calendar-baseline-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 35860533,
+        "api_digest": "sha256:845a956911dd648ba61fa07c8f0eb22d1b9cc20f48f1370e70fb44ec3eed810a",
+        "job_sha256": "845a956911dd648ba61fa07c8f0eb22d1b9cc20f48f1370e70fb44ec3eed810a",
+        "bytes_verified": false
+      }
+    },
+    {
+      "id": 152502773171,
+      "name": "Calendar import / actual HTTP diagnostic",
+      "job_s": 32,
+      "queue_s": 1,
+      "tests": [],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877456100,
+        "name": "calendar-import-gap-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 140414,
+        "api_digest": "sha256:4f60d592dac034084c98ab658ee02f4ec006dfb6a60bed869d80444509ddeec2",
+        "job_sha256": "4f60d592dac034084c98ab658ee02f4ec006dfb6a60bed869d80444509ddeec2",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502773392,
+      "name": "Chromium / export-full-browser",
+      "job_s": 100,
+      "queue_s": 1,
+      "tests": [],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16875467135,
+        "name": "calendar-export-full-browser-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 1720251,
+        "api_digest": "sha256:826b3d93b708e530eab507c5713d3883289579cc5e320bd998e24fa1d09c4049",
+        "job_sha256": "826b3d93b708e530eab507c5713d3883289579cc5e320bd998e24fa1d09c4049",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502773405,
+      "name": "Chromium / export-compact-browser",
+      "job_s": 118,
+      "queue_s": 1,
+      "tests": [],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877651351,
+        "name": "calendar-export-compact-browser-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 2139930,
+        "api_digest": "sha256:7c0c8b61017247731a2da572658cc9c722253407da5a6c18e72d0309b88e6d0c",
+        "job_sha256": "7c0c8b61017247731a2da572658cc9c722253407da5a6c18e72d0309b88e6d0c",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502773533,
+      "name": "Chromium / w80-browser",
+      "job_s": 427,
+      "queue_s": 1,
+      "tests": [],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16875767744,
+        "name": "calendar-w80-browser-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 97579311,
+        "api_digest": "sha256:888efe2dd7ef9bb8e98d77cdae73ff84bd908030ce0eb353bb2dcf960ebe3b58",
+        "job_sha256": "888efe2dd7ef9bb8e98d77cdae73ff84bd908030ce0eb353bb2dcf960ebe3b58",
+        "bytes_verified": false
+      }
+    },
+    {
+      "id": 152502773574,
+      "name": "Chromium / export-custom-browser",
+      "job_s": 108,
+      "queue_s": 2,
+      "tests": [],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16875537174,
+        "name": "calendar-export-custom-browser-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 1729564,
+        "api_digest": "sha256:4c427464d36effab17c03dee04d5e693c160ed696348028790ad4089f2192020",
+        "job_sha256": "4c427464d36effab17c03dee04d5e693c160ed696348028790ad4089f2192020",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774334,
+      "name": "Calendar, history and exports / extension-final-short-original",
+      "job_s": 236,
+      "queue_s": 2,
+      "tests": [
+        "1 passed, 433 warnings in 208.72s (0:03:28)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16875367572,
+        "name": "calendar-extension-final-short-original-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 9181099,
+        "api_digest": "sha256:a2aa187eb70366ea59211733bbe86fa62044552e37a5f983e9d51d379c90143e",
+        "job_sha256": "a2aa187eb70366ea59211733bbe86fa62044552e37a5f983e9d51d379c90143e",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774399,
+      "name": "Calendar, history and exports / extension-final-best-one",
+      "job_s": 180,
+      "queue_s": 21,
+      "tests": [
+        "1 passed, 358 warnings in 152.88s (0:02:32)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877886477,
+        "name": "calendar-extension-final-best-one-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 7873293,
+        "api_digest": "sha256:8c2abbb8bc9dfcdea8ef995ce1b7c8150bd85bcad0a248787d1acdeddba44c22",
+        "job_sha256": "8c2abbb8bc9dfcdea8ef995ce1b7c8150bd85bcad0a248787d1acdeddba44c22",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774415,
+      "name": "Calendar, history and exports / w80-worker",
+      "job_s": 647,
+      "queue_s": 40,
+      "tests": [
+        "1 passed, 1515 warnings in 471.71s (0:07:51)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876307845,
+        "name": "calendar-w80-worker-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 10723294,
+        "api_digest": "sha256:b4806a5eb9accbf1e48b059805ac8221eae9892a8e7ae803765647a05c214423",
+        "job_sha256": "b4806a5eb9accbf1e48b059805ac8221eae9892a8e7ae803765647a05c214423",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774416,
+      "name": "Calendar, history and exports / extension-final-w52",
+      "job_s": 449,
+      "queue_s": 39,
+      "tests": [
+        "1 passed, 1174 warnings in 426.66s (0:07:06)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876442833,
+        "name": "calendar-extension-final-w52-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 20287498,
+        "api_digest": "sha256:79b8fb0d069f7c004b97c2f7874395a64037d573ca6e66d4003d4a351c3e4460",
+        "job_sha256": "79b8fb0d069f7c004b97c2f7874395a64037d573ca6e66d4003d4a351c3e4460",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774426,
+      "name": "Calendar, history and exports / extension-final-w61",
+      "job_s": 578,
+      "queue_s": 2,
+      "tests": [
+        "1 passed, 1185 warnings in 546.44s (0:09:06)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877942268,
+        "name": "calendar-extension-final-w61-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 6827371,
+        "api_digest": "sha256:be0eeab15588de5e1638539a343639cf7fc35b614dc1ced44d108cb2f4e36761",
+        "job_sha256": "be0eeab15588de5e1638539a343639cf7fc35b614dc1ced44d108cb2f4e36761",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774434,
+      "name": "Calendar, history and exports / semantic-math",
+      "job_s": 26,
+      "queue_s": 2,
+      "tests": [
+        "33 passed in 0.04s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876481304,
+        "name": "calendar-semantic-math-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 53086,
+        "api_digest": "sha256:4640942b592bc991a57f02bf59bb5f288b4854fa3df6a7f3df8a7689b29436af",
+        "job_sha256": "4640942b592bc991a57f02bf59bb5f288b4854fa3df6a7f3df8a7689b29436af",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774446,
+      "name": "Calendar, history and exports / semantic-development",
+      "job_s": 22,
+      "queue_s": 19,
+      "tests": [
+        "3 passed in 0.09s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16875936722,
+        "name": "calendar-semantic-development-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 51440,
+        "api_digest": "sha256:0172fc16476e7b722cdf191d0ef6bb3c243d72c3eef81973d9204311d57dd895",
+        "job_sha256": "0172fc16476e7b722cdf191d0ef6bb3c243d72c3eef81973d9204311d57dd895",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774461,
+      "name": "Calendar, history and exports / history-api",
+      "job_s": 36,
+      "queue_s": 2,
+      "tests": [
+        "7 passed, 163 warnings in 12.95s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876621324,
+        "name": "calendar-history-api-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 775456,
+        "api_digest": "sha256:343ed066e3423e19b7c1cc16b5cf92c457c8121bd1d7857ec6fa2eee19e7a281",
+        "job_sha256": "343ed066e3423e19b7c1cc16b5cf92c457c8121bd1d7857ec6fa2eee19e7a281",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774486,
+      "name": "Calendar, history and exports / history-source-guards",
+      "job_s": 31,
+      "queue_s": 30,
+      "tests": [
+        "3 passed, 45 warnings in 9.06s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877606176,
+        "name": "calendar-history-source-guards-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 376275,
+        "api_digest": "sha256:cba2effd9b3633eca5165dc1a9724dc86f160dedfc7a61d27c65e890235f6ead",
+        "job_sha256": "cba2effd9b3633eca5165dc1a9724dc86f160dedfc7a61d27c65e890235f6ead",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774496,
+      "name": "Calendar, history and exports / extension-final-short-fork",
+      "job_s": 285,
+      "queue_s": 2,
+      "tests": [
+        "1 passed, 436 warnings in 253.25s (0:04:13)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876511542,
+        "name": "calendar-extension-final-short-fork-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 4028853,
+        "api_digest": "sha256:075f88fc9880a6328cba747ce5d1ccbe60a6be853142c0e08bd98ee4a09a3615",
+        "job_sha256": "075f88fc9880a6328cba747ce5d1ccbe60a6be853142c0e08bd98ee4a09a3615",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774523,
+      "name": "Calendar, history and exports / extension-final-w80",
+      "job_s": 1085,
+      "queue_s": 2,
+      "tests": [
+        "1 passed, 1470 warnings in 766.21s (0:12:46)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877413716,
+        "name": "calendar-extension-final-w80-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 13672902,
+        "api_digest": "sha256:10f608113c69b144cef1c8b0ecd004ba091e25428c550d2bdbbafef45caa2bb7",
+        "job_sha256": "10f608113c69b144cef1c8b0ecd004ba091e25428c550d2bdbbafef45caa2bb7",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774524,
+      "name": "Calendar, history and exports / extension-saved",
+      "job_s": 203,
+      "queue_s": 35,
+      "tests": [
+        "6 passed, 356 warnings in 179.06s (0:02:59)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877221404,
+        "name": "calendar-extension-saved-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 5251852,
+        "api_digest": "sha256:1c7b31271c3cc1f9d9d30ac9d06925ad25fb29e0c2a208125ff61a01bf659851",
+        "job_sha256": "1c7b31271c3cc1f9d9d30ac9d06925ad25fb29e0c2a208125ff61a01bf659851",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774527,
+      "name": "Calendar, history and exports / semantic-projection",
+      "job_s": 19,
+      "queue_s": 1,
+      "tests": [
+        "8 passed in 0.18s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876595973,
+        "name": "calendar-semantic-projection-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 56401,
+        "api_digest": "sha256:02cba348de949320fbbb2fc16fb257f5dba51b60b1180f6376686be5cbfc8ed2",
+        "job_sha256": "02cba348de949320fbbb2fc16fb257f5dba51b60b1180f6376686be5cbfc8ed2",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774529,
+      "name": "Calendar, history and exports / export-compact-api",
+      "job_s": 59,
+      "queue_s": 2,
+      "tests": [
+        "3 passed, 143 warnings in 31.07s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876386167,
+        "name": "calendar-export-compact-api-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 1790974,
+        "api_digest": "sha256:db6b33c45cc00219ed61047fad0dd2909b205961a25add3b2c8680ace33633fe",
+        "job_sha256": "db6b33c45cc00219ed61047fad0dd2909b205961a25add3b2c8680ace33633fe",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774537,
+      "name": "Calendar, history and exports / semantic-weekly",
+      "job_s": 173,
+      "queue_s": 2,
+      "tests": [
+        "2 passed, 256 warnings in 136.97s (0:02:16)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16878011055,
+        "name": "calendar-semantic-weekly-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 7484361,
+        "api_digest": "sha256:9b50118780e84030a78c25cf5f80663c7873705212e2e2ce889c2fd53aa2a0ee",
+        "job_sha256": "9b50118780e84030a78c25cf5f80663c7873705212e2e2ce889c2fd53aa2a0ee",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774561,
+      "name": "Calendar, history and exports / semantic-target-preview",
+      "job_s": 38,
+      "queue_s": 2,
+      "tests": [
+        "5 passed, 77 warnings in 7.65s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877871008,
+        "name": "calendar-semantic-target-preview-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 550355,
+        "api_digest": "sha256:8980946641c0a8930b3e99e72efe48d086d18aa3694ed2ee4fe517b789f9c7eb",
+        "job_sha256": "8980946641c0a8930b3e99e72efe48d086d18aa3694ed2ee4fe517b789f9c7eb",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774564,
+      "name": "Calendar, history and exports / semantic-import-preview",
+      "job_s": 36,
+      "queue_s": 2,
+      "tests": [
+        "1 passed, 14 warnings in 6.26s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876356088,
+        "name": "calendar-semantic-import-preview-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 196981,
+        "api_digest": "sha256:c177dc49ea296e4689210d9fb2d93397df53a21ca7c1af0ddbf5d657fe336373",
+        "job_sha256": "c177dc49ea296e4689210d9fb2d93397df53a21ca7c1af0ddbf5d657fe336373",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774567,
+      "name": "Calendar, history and exports / export-custom-api",
+      "job_s": 48,
+      "queue_s": 2,
+      "tests": [
+        "2 passed, 79 warnings in 22.76s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16875681854,
+        "name": "calendar-export-custom-api-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 806369,
+        "api_digest": "sha256:c87b8cc2f5c21e737ebe7f9e537622510a9960663efee83d5178d601d8f4727f",
+        "job_sha256": "c87b8cc2f5c21e737ebe7f9e537622510a9960663efee83d5178d601d8f4727f",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774571,
+      "name": "Calendar, history and exports / semantic-authority",
+      "job_s": 28,
+      "queue_s": 2,
+      "tests": [
+        "8 passed, 106 warnings in 2.88s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876490946,
+        "name": "calendar-semantic-authority-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 235637,
+        "api_digest": "sha256:2190b34596bb99c05b257616a2883e7c6528637d41fc6dc51b34b6a2c5e992ae",
+        "job_sha256": "2190b34596bb99c05b257616a2883e7c6528637d41fc6dc51b34b6a2c5e992ae",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774576,
+      "name": "Calendar, history and exports / export-full-api",
+      "job_s": 46,
+      "queue_s": 2,
+      "tests": [
+        "2 passed, 87 warnings in 21.31s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16875521963,
+        "name": "calendar-export-full-api-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 1126054,
+        "api_digest": "sha256:7d501f268aec018a6f3ad50cfee957f23a5460fad039d55aa6cb68737fe480ff",
+        "job_sha256": "7d501f268aec018a6f3ad50cfee957f23a5460fad039d55aa6cb68737fe480ff",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774582,
+      "name": "Calendar, history and exports / history-service",
+      "job_s": 71,
+      "queue_s": 2,
+      "tests": [
+        "15 passed, 1582 warnings in 44.15s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876916056,
+        "name": "calendar-history-service-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 1440039,
+        "api_digest": "sha256:632471a1f56a898012c009fb6f4d4108f234b773a1c9632385c25ded18580167",
+        "job_sha256": "632471a1f56a898012c009fb6f4d4108f234b773a1c9632385c25ded18580167",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774601,
+      "name": "Calendar, history and exports / semantic-birth",
+      "job_s": 219,
+      "queue_s": 2,
+      "tests": [
+        "4 passed, 726 warnings in 190.23s (0:03:10)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16876151832,
+        "name": "calendar-semantic-birth-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 13675224,
+        "api_digest": "sha256:2c9dba0b82f9082906d0519af6e8eab55a6c1851d8777898bd06584367336e51",
+        "job_sha256": "2c9dba0b82f9082906d0519af6e8eab55a6c1851d8777898bd06584367336e51",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774628,
+      "name": "Calendar, history and exports / semantic-creation",
+      "job_s": 29,
+      "queue_s": 50,
+      "tests": [
+        "5 passed, 107 warnings in 8.03s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877906122,
+        "name": "calendar-semantic-creation-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 558017,
+        "api_digest": "sha256:fae6a10532aaa5b4088a3d65c906c1118f8e3ebd9f0b92f50166d8b036ebd797",
+        "job_sha256": "fae6a10532aaa5b4088a3d65c906c1118f8e3ebd9f0b92f50166d8b036ebd797",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774629,
+      "name": "Calendar, history and exports / semantic-expiry",
+      "job_s": 154,
+      "queue_s": 42,
+      "tests": [
+        "2 passed, 162 warnings in 119.20s (0:01:59)"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877141262,
+        "name": "calendar-semantic-expiry-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 2961685,
+        "api_digest": "sha256:0873b922a49db16b41e84191029ef73200682c7fdeb6d481dcfa2557cdd6ba84",
+        "job_sha256": "0873b922a49db16b41e84191029ef73200682c7fdeb6d481dcfa2557cdd6ba84",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774661,
+      "name": "Calendar, history and exports / semantic-ranking",
+      "job_s": 21,
+      "queue_s": 36,
+      "tests": [
+        "5 passed in 0.03s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16875646810,
+        "name": "calendar-semantic-ranking-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 53057,
+        "api_digest": "sha256:50160c5c123dfad7de4cbb335f3f36a3de43d67a3c2e0a7045784624cd519826",
+        "job_sha256": "50160c5c123dfad7de4cbb335f3f36a3de43d67a3c2e0a7045784624cd519826",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774665,
+      "name": "Calendar, history and exports / semantic-age",
+      "job_s": 24,
+      "queue_s": 43,
+      "tests": [
+        "18 passed in 0.04s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877980798,
+        "name": "calendar-semantic-age-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 51646,
+        "api_digest": "sha256:b5c1dce4ec0b96bd2cc99c09d822e0b172c72adb6deb3e136f11a7adf47a3c6d",
+        "job_sha256": "b5c1dce4ec0b96bd2cc99c09d822e0b172c72adb6deb3e136f11a7adf47a3c6d",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152502774840,
+      "name": "Calendar, history and exports / export-checkpoint-api",
+      "job_s": 56,
+      "queue_s": 32,
+      "tests": [
+        "1 passed, 33 warnings in 17.47s"
+      ],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877685901,
+        "name": "calendar-export-checkpoint-api-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 178399,
+        "api_digest": "sha256:458c7e9eae927da805ae913fb4d243412f2dea47ec3ed9a1bbc9ca35ad7cda37",
+        "job_sha256": "458c7e9eae927da805ae913fb4d243412f2dea47ec3ed9a1bbc9ca35ad7cda37",
+        "bytes_verified": true
+      }
+    },
+    {
+      "id": 152513787894,
+      "name": "Validate calendar components and compose the release matrix",
+      "job_s": 93,
+      "queue_s": 3,
+      "tests": [],
+      "checkout": "843939cf559a3d872ea14c2f8f7a35badec8c7af",
+      "artifact": {
+        "id": 16877914595,
+        "name": "internal-calendar-acceptance-843939cf559a3d872ea14c2f8f7a35badec8c7af",
+        "archive_bytes": 249767628,
+        "api_digest": "sha256:b9b13f9d859af44fce98bd13adc1aa134706ef59eb7805d078dbdc3496deacaf",
+        "job_sha256": "b9b13f9d859af44fce98bd13adc1aa134706ef59eb7805d078dbdc3496deacaf",
+        "bytes_verified": false
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "w80-browser",
+      "job": 152502773533,
+      "row": "w80",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 381.323999863,
+          "timeout": 1100,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "c5b7ba0f30f39defe22ce2fa01facfbb6902bc2a1cf0e5703fb75111c3d47816",
+      "component_sha256": "1eacb6e90fbfb724ef7ad052cbddbc67cbe1fc78ff5dbd8e14b4b870e257d8a2"
+    },
+    {
+      "id": "export-full-browser",
+      "job": 152502773392,
+      "row": "export_full",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 43.201606127999995,
+          "timeout": 620,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "ac74ddb5c61a1a48c82da20a74982bfa9a2a2a733eabc975c217644351971b94",
+      "component_sha256": "f750ec09b391c44fa69a480dc135757b329d816f08755ea885d752f8c57e2527"
+    },
+    {
+      "id": "export-compact-browser",
+      "job": 152502773405,
+      "row": "export_compact",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 56.70218156999999,
+          "timeout": 560,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "f0dfacc00af194647870e1bf40d50ece01c201a2c3972efaf43eb9667b7c8976",
+      "component_sha256": "7fd96f255f5c9edbeff5ca679e8a53c744cfa172fc2c78c165e32cbb8f0d92b4"
+    },
+    {
+      "id": "extension-final-best-one",
+      "job": 152502774399,
+      "row": "calendar_extension",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 155.89703433100001,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "e6d1323f0c0aae45b0c64ba521cdae5c4f653ad825fe051460f8365b7c58930b",
+      "executed_nodes": [
+        "tests/api/test_native_final_week_closing.py::test_real_two_editions_outgoing_best_one_counts_one_result_per_player"
+      ],
+      "component_sha256": "d4cd7babc0f9bb9e2e06fc677f4fd1e6e8aab5ea4ffc53506e88f8576afef363"
+    },
+    {
+      "id": "export-custom-browser",
+      "job": 152502773574,
+      "row": "export_custom",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 30.419612303999997,
+          "timeout": 320,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "5150b60c8898fbdfc3300eeea97db0e37941eae838b246d777d0852124cbcc67",
+      "component_sha256": "2a4de1839878b2a250ae920c44102e3b2033703c43d0345e41553751bcc303ee"
+    },
+    {
+      "id": "extension-final-short-original",
+      "job": 152502774334,
+      "row": "calendar_extension",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 211.12979679300003,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "597fba0b6b1ae571e859af7ed58a8b39cb0fc964d41960e51a7558b398654b8c",
+      "executed_nodes": [
+        "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[short-original]"
+      ],
+      "component_sha256": "439394a1c438f8dcb1af34ad05ef68d93f5936ca89549a9525202b8226fc23c3"
+    },
+    {
+      "id": "extension-final-w52",
+      "job": 152502774416,
+      "row": "calendar_extension",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 430.115545729,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "761ac544474701e3813d7444298d5254655fa01574a1c66a0ad55d46cab07401",
+      "executed_nodes": [
+        "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w52]"
+      ],
+      "component_sha256": "75eb8ce5b3862778f6b5dbe2eef459ef597904349079f127e66f85cadbb6e5fa"
+    },
+    {
+      "id": "extension-final-w61",
+      "job": 152502774426,
+      "row": "calendar_extension",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 549.1244989569999,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "8c1e8e16d6e50667ddbd0638f820421b9c5e16688baf4e4a83f247f4eec2e603",
+      "executed_nodes": [
+        "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w61]"
+      ],
+      "component_sha256": "83607942f81c6c92d109810319a747a10c39fa00500cf72f946a785efe978103"
+    },
+    {
+      "id": "w80-worker",
+      "job": 152502774415,
+      "row": "w80",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 474.07555424899994,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "restart",
+          "seconds": 143.50604741899997,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "c35100b4633b2d901ab4f2f8d418b0314c68a66da7e4ba578d0ddf9a91b9df83",
+      "executed_nodes": [
+        "tests/api/test_native_full_simulation_tasks.py::test_native_task_actual_match_points_all_weeks_and_real_season_rollover[w80]"
+      ],
+      "component_sha256": "a5e9a87feb8e972ff582e3e01edddba4e7d4a0478f7e0f09eedc53c56285511b",
+      "reopen": [
+        {
+          "index": 0,
+          "pid": 6196,
+          "platform": "linux",
+          "http_roles": [
+            "branches",
+            "history:branch",
+            "history:branch-25bc4548498447c39fc8dbfa1c77b014",
+            "revision:branch-25bc4548498447c39fc8dbfa1c77b014:r0",
+            "revision:branch-25bc4548498447c39fc8dbfa1c77b014:saved-revision-4f7d0c5020884f679f39fe58d6194262",
+            "revision:branch-25bc4548498447c39fc8dbfa1c77b014:saved-revision-8dab13d2302c472fb46821b0c69528b9",
+            "revision:branch:r0",
+            "revision:branch:saved-revision-2ca678aa2fd94f00a21ec944ca758cc2",
+            "run",
+            "season",
+            "seasons",
+            "tasks:branch",
+            "tasks:branch-25bc4548498447c39fc8dbfa1c77b014",
+            "tour:branch",
+            "tour:branch-25bc4548498447c39fc8dbfa1c77b014"
+          ],
+          "wait": true,
+          "snapshot": "2e818fcfe70548b87d1ce91858d8171df17c4c5868ed81a0cb2c55a7883743f4",
+          "world_manifest": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a"
+        },
+        {
+          "index": 1,
+          "pid": 6548,
+          "platform": "linux",
+          "http_roles": [
+            "branches",
+            "history:branch",
+            "history:branch-25bc4548498447c39fc8dbfa1c77b014",
+            "revision:branch-25bc4548498447c39fc8dbfa1c77b014:r0",
+            "revision:branch-25bc4548498447c39fc8dbfa1c77b014:saved-revision-4f7d0c5020884f679f39fe58d6194262",
+            "revision:branch-25bc4548498447c39fc8dbfa1c77b014:saved-revision-8dab13d2302c472fb46821b0c69528b9",
+            "revision:branch:r0",
+            "revision:branch:saved-revision-2ca678aa2fd94f00a21ec944ca758cc2",
+            "run",
+            "season",
+            "seasons",
+            "tasks:branch",
+            "tasks:branch-25bc4548498447c39fc8dbfa1c77b014",
+            "tour:branch",
+            "tour:branch-25bc4548498447c39fc8dbfa1c77b014"
+          ],
+          "wait": true,
+          "snapshot": "2e818fcfe70548b87d1ce91858d8171df17c4c5868ed81a0cb2c55a7883743f4",
+          "world_manifest": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a"
+        }
+      ]
+    },
+    {
+      "id": "semantic-math",
+      "job": 152502774434,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 1.2675343980000093,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 0.5151369529999954,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "4caefc490f4e0322d493dbb9c362893a47f46f06e7ba56457d1e4062be421431",
+      "executed_nodes": [
+        "tests/domain/calendar/test_run_calendar.py::test_all_week_round_trips_and_season_boundary[calendar0-2035-last_year_week0-first_next0]",
+        "tests/domain/calendar/test_run_calendar.py::test_all_week_round_trips_and_season_boundary[calendar1-2035/2036-last_year_week1-first_next1]",
+        "tests/domain/calendar/test_run_calendar.py::test_all_week_round_trips_and_season_boundary[calendar2-2000/2001-last_year_week2-first_next2]",
+        "tests/domain/calendar/test_run_calendar.py::test_all_week_round_trips_and_season_boundary[calendar3-2080/2081-last_year_week3-first_next3]",
+        "tests/domain/calendar/test_run_calendar.py::test_fax_legacy_read_semantics_without_retagging_historical_payloads",
+        "tests/domain/calendar/test_run_calendar.py::test_explicit_defaults_and_metadata_round_trip",
+        "tests/domain/calendar/test_run_calendar.py::test_extension_only_changes_the_end_and_old_week_positions",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs0]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs1]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs2]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs3]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs4]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs5]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs6]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs7]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs8]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs9]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs10]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_calendar_rejected[kwargs11]",
+        "tests/domain/calendar/test_run_calendar.py::test_explicit_malformed_or_unversioned_metadata_never_defaults[None]",
+        "tests/domain/calendar/test_run_calendar.py::test_explicit_malformed_or_unversioned_metadata_never_defaults[metadata1]",
+        "tests/domain/calendar/test_run_calendar.py::test_explicit_malformed_or_unversioned_metadata_never_defaults[metadata2]",
+        "tests/domain/calendar/test_run_calendar.py::test_explicit_malformed_or_unversioned_metadata_never_defaults[metadata3]",
+        "tests/domain/calendar/test_run_calendar.py::test_explicit_malformed_or_unversioned_metadata_never_defaults[metadata4]",
+        "tests/domain/calendar/test_run_calendar.py::test_explicit_malformed_or_unversioned_metadata_never_defaults[metadata5]",
+        "tests/domain/calendar/test_run_calendar.py::test_invalid_positions_rejected_instead_of_wrap_or_clamp",
+        "tests/domain/calendar/test_run_calendar.py::test_run_scoped_week_targets_cross_calendar_and_season_boundaries[calendar0-start0-1-expected0]",
+        "tests/domain/calendar/test_run_calendar.py::test_run_scoped_week_targets_cross_calendar_and_season_boundaries[calendar1-start1-1-expected1]",
+        "tests/domain/calendar/test_run_calendar.py::test_run_scoped_week_targets_cross_calendar_and_season_boundaries[calendar2-start2-1-expected2]",
+        "tests/domain/calendar/test_run_calendar.py::test_run_scoped_week_targets_cross_calendar_and_season_boundaries[calendar3-start3-1-expected3]",
+        "tests/domain/calendar/test_run_calendar.py::test_run_scoped_week_targets_cross_calendar_and_season_boundaries[calendar4-start4-1-expected4]",
+        "tests/domain/calendar/test_run_calendar.py::test_run_scoped_week_targets_cross_calendar_and_season_boundaries[calendar5-start5-1-expected5]",
+        "tests/domain/calendar/test_run_calendar.py::test_run_scoped_ordinal_horizon_is_strict_not_modulo"
+      ],
+      "component_sha256": "59252789fc1265c3744964a122de6b427b19d8c62bf1f1dcf866bd8b836ad418"
+    },
+    {
+      "id": "history-api",
+      "job": 152502774461,
+      "row": "history_scope_corruption",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 15.144425639999994,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "9b923095fb8c74544225c5663e0517c81de8b666fd8b3736fcd99fc6c92e50eb",
+      "executed_nodes": [
+        "tests/api/test_saved_revision_history_api.py::test_saved_revision_history_api_supports_historical_branching",
+        "tests/api/test_saved_revision_history_api.py::test_saved_revision_history_api_is_scoped_and_fail_closed",
+        "tests/api/test_saved_revision_history_api.py::test_saved_revision_restore_api_requires_confirmation_and_returns_checkpoint",
+        "tests/api/test_saved_revision_history_api.py::test_saved_revision_recovery_activity_api_is_scoped_and_fail_closed",
+        "tests/api/test_saved_revision_history_api.py::test_saved_revision_restore_api_rejects_uncaptured_ranking",
+        "tests/api/test_saved_revision_history_api.py::test_saved_revision_restore_api_restores_captured_ranking_to_empty",
+        "tests/api/test_saved_revision_history_api.py::test_independent_ranking_save_api"
+      ],
+      "component_sha256": "709d56990f83e2cb0064f2d41945e3055f2a3e68bfa0da671a02837da640694e"
+    },
+    {
+      "id": "semantic-development",
+      "job": 152502774446,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 1.317098903999998,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 0.7158337029999977,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "2969c8bba240616e5872d449d85c28a56e1fd2d00e94f37e7f7470d6dc6078eb",
+      "executed_nodes": [
+        "tests/domain/test_calendar_sporting_week.py::test_annual_exposure_is_inverse_W_and_weekly_recovery_is_not_rescaled",
+        "tests/domain/test_calendar_sporting_week.py::test_development_reads_terminal_form_before_regression_and_is_seed_reproducible",
+        "tests/domain/test_calendar_sporting_week.py::test_age_uses_actual_birth_week_and_fraction_of_Run_year"
+      ],
+      "component_sha256": "c902ee4095c69ada3042d6edb273123af96870a99aecc0c5a3fa4ce48b23f06b"
+    },
+    {
+      "id": "extension-final-w80",
+      "job": 152502774523,
+      "row": "calendar_extension",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 768.8695289340001,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "restart",
+          "seconds": 276.2201451400001,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "b2e147154bb3a685041cc2edb63e2c205e8ca3eacc67f10eb8b2f3a9937a105b",
+      "executed_nodes": [
+        "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[w80]"
+      ],
+      "component_sha256": "b6dd579cb869cf34e3527c5fdfc86edadcf492805ffd301f82e8d797334829b9",
+      "reopen": [
+        {
+          "index": 0,
+          "pid": 6960,
+          "platform": "linux",
+          "http_roles": [
+            "branches",
+            "history:branch",
+            "history:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:3c1b67c8-32c5-5b93-8dc0-e2feeb1884b5",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:r0",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:saved-revision-60a3841fa1dc4b9cb3a83cd91c9310b9",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:saved-revision-6bb5e29e1d6840739b3d3ab28fa93238",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:saved-revision-b3821d95fc164ee4812a6e0a7103d32e",
+            "revision:branch:45f43542-2be4-5aed-8c46-47546c32f010",
+            "revision:branch:r0",
+            "run",
+            "season",
+            "seasons",
+            "tasks:branch",
+            "tasks:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a",
+            "tour:branch",
+            "tour:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a"
+          ],
+          "wait": true,
+          "snapshot": "b51b12d69ccbdeb0e5dd0d1f5a6a8e9c67e200781a1e3241e84a6dad16e1f831",
+          "world_manifest": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a"
+        },
+        {
+          "index": 1,
+          "pid": 7502,
+          "platform": "linux",
+          "http_roles": [
+            "branches",
+            "history:branch",
+            "history:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:3c1b67c8-32c5-5b93-8dc0-e2feeb1884b5",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:r0",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:saved-revision-60a3841fa1dc4b9cb3a83cd91c9310b9",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:saved-revision-6bb5e29e1d6840739b3d3ab28fa93238",
+            "revision:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a:saved-revision-b3821d95fc164ee4812a6e0a7103d32e",
+            "revision:branch:45f43542-2be4-5aed-8c46-47546c32f010",
+            "revision:branch:r0",
+            "run",
+            "season",
+            "seasons",
+            "tasks:branch",
+            "tasks:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a",
+            "tour:branch",
+            "tour:branch-5ba0d5fe0f8f4b5b8d16aad51fae312a"
+          ],
+          "wait": true,
+          "snapshot": "b51b12d69ccbdeb0e5dd0d1f5a6a8e9c67e200781a1e3241e84a6dad16e1f831",
+          "world_manifest": "5c5470fafc9f471061e87b7df52aaac39e59b1305a94c631bf46673cdd0afa6a"
+        }
+      ]
+    },
+    {
+      "id": "history-source-guards",
+      "job": 152502774486,
+      "row": "history_scope_corruption",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 11.340716783999994,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "bfd7cabfdac2c14f9f724fe46787cd60a7cf1a50e47fdd600aa638f80808ad0f",
+      "executed_nodes": [
+        "tests/api/test_run_branch_archive_boundaries.py::test_corrupt_actual_source_lineage_cannot_be_exported[foreign_head]",
+        "tests/api/test_run_branch_archive_boundaries.py::test_corrupt_actual_source_lineage_cannot_be_exported[bad_hash]",
+        "tests/api/test_run_branch_archive_boundaries.py::test_corrupt_actual_source_lineage_cannot_be_exported[cycle]"
+      ],
+      "component_sha256": "baad5240634b2b7c31e67f11e1f4616ffd6c41737947c2fc5b767861459d6846"
+    },
+    {
+      "id": "extension-final-short-fork",
+      "job": 152502774496,
+      "row": "calendar_extension",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 256.111113107,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "73967abf6581c96555f67557d8d858eadeb530ba2fd39b671625824787390654",
+      "executed_nodes": [
+        "tests/api/test_native_final_week_closing.py::test_real_final_week_edition_closing_save_restart_and_extension[short-fork]"
+      ],
+      "component_sha256": "f8d3c798d48ca3d59be01e760524fe98638a6639e0bc76080691cf3ac003d90a"
+    },
+    {
+      "id": "export-compact-api",
+      "job": 152502774529,
+      "row": "export_compact",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 6.931466104999998,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 33.443023342000004,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "403c328ea3dba6d0ed6875eb6379cb860ec6e654d9582d2a2157b3262eed4d9e",
+      "executed_nodes": [
+        "tests/api/test_compact_snapshot_api.py::test_compact_snapshot_of_non_viewer_branch_exports_only_current_saved_state",
+        "tests/api/test_compact_snapshot_api.py::test_compact_snapshot_guards_and_corruption",
+        "tests/api/test_compact_snapshot_api.py::test_compact_snapshot_of_materialized_played_fork_is_self_contained"
+      ],
+      "component_sha256": "79d7ccbc77adba7e721368315ceb9d4a0a31947b8bba096b15af29dbb866aa68"
+    },
+    {
+      "id": "extension-saved",
+      "job": 152502774524,
+      "row": "calendar_extension",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 181.20386354299998,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "6681de2f6646cf7ddf812a17cc359a418747e42a5b3a714dca07d5f1c45fb7d9",
+      "executed_nodes": [
+        "tests/api/test_run_calendar_extension_commit_api.py::test_http_two_branches_review_save_history_retry_and_cold_restart",
+        "tests/api/test_run_calendar_extension_commit_api.py::test_http_late_branch_invalidates_old_review_and_is_not_dropped",
+        "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock0]",
+        "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_scored_knockout_extension_restart_and_historical_restore[clock1]",
+        "tests/api/test_calendar_sporting_horizon_extension.py::test_unsaved_awards_and_deleted_live_match_block_extension_without_writes",
+        "tests/api/test_calendar_sporting_horizon_extension.py::test_saved_exhibition_can_extend_without_replaying_or_resigning"
+      ],
+      "component_sha256": "f944278842385bab008739b371a18acb602c0d50482b81718c4ce06ac8dcd4c1"
+    },
+    {
+      "id": "semantic-projection",
+      "job": 152502774527,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 1.3662070959999966,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 0.6148996090000018,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "c454cd6e11eb8a736f528e130268cb4598b233291f0fda9a4141a819b76fe8ba",
+      "executed_nodes": [
+        "tests/application/test_atp_qualification_week_projection.py::test_source_window_maps_to_w5_with_the_actual_run_offset[rotterdam-1-2025-0-5]",
+        "tests/application/test_atp_qualification_week_projection.py::test_source_window_maps_to_w5_with_the_actual_run_offset[rotterdam-37-2024-0-21]",
+        "tests/application/test_atp_qualification_week_projection.py::test_source_window_maps_to_w5_with_the_actual_run_offset[dallas-1-2025-0-5]",
+        "tests/application/test_atp_qualification_week_projection.py::test_source_window_maps_to_w5_with_the_actual_run_offset[dallas-37-2024-0-21]",
+        "tests/application/test_atp_qualification_week_projection.py::test_outside_horizon_never_becomes_a_clipped_phase",
+        "tests/application/test_atp_qualification_week_projection.py::test_partial_window_and_iso_week_53_remain_explicit_conflicts",
+        "tests/application/test_atp_qualification_week_projection.py::test_no_proportional_calendar_conversion[61]",
+        "tests/application/test_atp_qualification_week_projection.py::test_no_proportional_calendar_conversion[80]"
+      ],
+      "component_sha256": "479d71899452022d362bbe80188b3215d6ef93e6a5b46cadb830627ece30646a"
+    },
+    {
+      "id": "semantic-import-preview",
+      "job": 152502774564,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 7.379111605000006,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 7.931580490000002,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "637c26add8a57e8f6baaf4e675fd95e23cd433a5edb97ba4546fd1f8943a9f25",
+      "executed_nodes": [
+        "tests/api/test_atp_saved_run_week_preview_api.py::test_previewer_rejects_wrong_saved_clock_scope_and_invalid_selected_year"
+      ],
+      "component_sha256": "b01305a13021deac076dbe3a17697e5e83d37d7be8f2c0fc3583b5fb46576567"
+    },
+    {
+      "id": "semantic-weekly",
+      "job": 152502774537,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 5.779538954000003,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 138.44897566999998,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "52a1e063ca4c8444a153d2d79c0dd52d368ef2a3969e12ba89ac5ce3f2666895",
+      "executed_nodes": [
+        "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock0]",
+        "tests/api/test_calendar_sporting_week_flow.py::test_real_sporting_weeks_consume_terminal_state_then_drive_new_matches_and_restore[clock1]"
+      ],
+      "component_sha256": "688bea80c307cddcaceb19697c6c14f88fa90fbd5405a3f2489137e193fcb93c"
+    },
+    {
+      "id": "semantic-target-preview",
+      "job": 152502774561,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 7.1302120089999335,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 9.98875104299998,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "097a581c95a7234ba460d65b3fcc86d1bd6a79f2af9e4a02dd9dba75f94bc6c9",
+      "executed_nodes": [
+        "tests/api/test_run_calendar_target_preview_api.py::test_fax_http_preview_maps_year_rollover_and_next_season_without_writes",
+        "tests/api/test_run_calendar_target_preview_api.py::test_http_read_only_future_w52_calendar_is_valid_math_but_not_executable[calendar0-52-1-expected0]",
+        "tests/api/test_run_calendar_target_preview_api.py::test_http_read_only_future_w52_calendar_is_valid_math_but_not_executable[calendar1-18-1-expected1]",
+        "tests/api/test_run_calendar_target_preview_api.py::test_http_read_only_future_w52_calendar_is_valid_math_but_not_executable[calendar2-52-1-expected2]",
+        "tests/api/test_run_calendar_target_preview_api.py::test_legacy_absent_calendar_and_tampered_current_metadata_fail_closed"
+      ],
+      "component_sha256": "9ea702cfcd88b7fa4cad0313a1caa6837dff363aeb5e0e259d45de3ca683d758"
+    },
+    {
+      "id": "export-full-api",
+      "job": 152502774576,
+      "row": "export_full",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 5.5751614590000145,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 23.210036267000078,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "9a097ff786370f3a682dd21bb6db6dad30b059bc5bc1486b45eca91e8cc405d0",
+      "executed_nodes": [
+        "tests/api/test_full_run_archive_api.py::test_full_archive_cold_roundtrip_saved_v2_includes_every_branch",
+        "tests/api/test_full_run_archive_api.py::test_full_export_rejects_new_branch_or_dirty_branch_without_affecting_branch_mode"
+      ],
+      "component_sha256": "381130cbaa0bb2e0ae2871d6cf6cb71523c9c8f1263797cab5463b6f410393c8"
+    },
+    {
+      "id": "export-custom-api",
+      "job": 152502774567,
+      "row": "export_custom",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 6.076788948000001,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 24.816679053,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "eba020edec576a3a2718579464d1ff8214e286eb3b4262fa8a7bc7afb300b49a",
+      "executed_nodes": [
+        "tests/api/test_custom_run_archive_api.py::test_custom_archive_deduplicates_shared_history_and_cold_restores",
+        "tests/api/test_custom_run_archive_api.py::test_custom_export_binds_other_selected_head_and_rejects_foreign_ids"
+      ],
+      "component_sha256": "54deae9f833b51e7bcea61b3b17c43b7fb733a90df8921717c81ed0f2944b780"
+    },
+    {
+      "id": "semantic-authority",
+      "job": 152502774571,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 3.1209303610000063,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 3.922745968000001,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "375805b45d529adc70df3164d7fae98fc176ba044ca385e20fe8f36e037889ef",
+      "executed_nodes": [
+        "tests/application/test_run_calendar_read_authority.py::test_verified_calendar_projection_still_binds_all_actual_saved_bytes[whitespace]",
+        "tests/application/test_run_calendar_read_authority.py::test_verified_calendar_projection_still_binds_all_actual_saved_bytes[payload]",
+        "tests/application/test_run_calendar_read_authority.py::test_verified_calendar_projection_still_binds_all_actual_saved_bytes[change-summary]",
+        "tests/application/test_run_calendar_read_authority.py::test_verified_calendar_projection_still_binds_all_actual_saved_bytes[declared-hash]",
+        "tests/application/test_run_calendar_read_authority.py::test_verified_calendar_projection_still_binds_all_actual_saved_bytes[rehash-clock]",
+        "tests/application/test_run_calendar_read_authority.py::test_verified_calendar_projection_still_binds_all_actual_saved_bytes[rehash-identity]",
+        "tests/application/test_run_calendar_read_authority.py::test_saved_run_calendar_is_read_with_verified_hash_and_no_writes",
+        "tests/application/test_run_calendar_read_authority.py::test_history_absence_and_broken_explicit_metadata_are_distinct"
+      ],
+      "component_sha256": "117db74cfe15b31b7378f6c187d2e58374d097ddbcc00f92f9ae08a9d72dc571"
+    },
+    {
+      "id": "history-service",
+      "job": 152502774582,
+      "row": "history_scope_corruption",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "main",
+          "seconds": 46.07980541699999,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "90d9d412276cb8b7580b902f2cad8dc5268cc98a0f785bee039cbfd557256aac",
+      "executed_nodes": [
+        "tests/application/test_saved_revision_history.py::test_history_reads_shared_lineage_oldest_first_without_mutation",
+        "tests/application/test_saved_revision_history.py::test_history_hides_revisions_outside_selected_branch_lineage",
+        "tests/application/test_saved_revision_history.py::test_history_rejects_tampered_shared_ancestor_fail_closed",
+        "tests/application/test_saved_revision_history.py::test_history_validates_shared_fork_origin_after_branch_has_own_revisions",
+        "tests/application/test_saved_revision_history.py::test_cached_revision_validation_still_rejects_ancestor_corruption[payload]",
+        "tests/application/test_saved_revision_history.py::test_cached_revision_validation_still_rejects_ancestor_corruption[summary]",
+        "tests/application/test_saved_revision_history.py::test_cached_revision_validation_still_rejects_ancestor_corruption[sequence]",
+        "tests/application/test_saved_revision_history.py::test_cached_revision_validation_still_rejects_ancestor_corruption[owner]",
+        "tests/application/test_saved_revision_history.py::test_cached_revision_validation_still_rejects_ancestor_corruption[rehashed_component]",
+        "tests/application/test_saved_revision_history.py::test_revision_validation_cache_keeps_no_payloads_and_returns_independent_reads",
+        "tests/application/test_saved_revision_history.py::test_history_page_reuses_verified_rows_and_keeps_exact_summaries",
+        "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[payload]",
+        "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[summary]",
+        "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[content_hash]",
+        "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[parent]"
+      ],
+      "component_sha256": "9e7c78bed963515bab1111b7a1cbe148192704fe49fcb892efde1beb67df0dc3"
+    },
+    {
+      "id": "semantic-creation",
+      "job": 152502774628,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 5.223904547,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 9.285669676999998,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "5c3060ff3ea3c9660190468778ff5ee48f8dadc26fc324860c748feae36eda45",
+      "executed_nodes": [
+        "tests/api/test_run_calendar_creation_api.py::test_real_custom_calendar_create_save_fork_and_runtime_restart[1]",
+        "tests/api/test_run_calendar_creation_api.py::test_real_custom_calendar_create_save_fork_and_runtime_restart[35]",
+        "tests/api/test_run_calendar_creation_api.py::test_pure_creation_preview_end_year_and_count_are_equivalent_without_writes",
+        "tests/api/test_run_calendar_creation_api.py::test_invalid_calendar_requests_never_silently_fall_back_or_create_a_run",
+        "tests/api/test_run_calendar_creation_api.py::test_name_only_creation_stays_default_fax_and_same_clock_is_supported"
+      ],
+      "component_sha256": "5a752d4edeebccf2c03d19e0dab62eb8a57647f0bb6ebd35c54825e3f00d7d63"
+    },
+    {
+      "id": "semantic-birth",
+      "job": 152502774601,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 6.324999691000016,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 191.50278221199994,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "e7d2005335fdde74e5b699c0631a87c9b901fc6f79b8cfa371f78e7d77b63aef",
+      "executed_nodes": [
+        "tests/api/test_calendar_native_birth_week_execution.py::test_native_birth_week_is_atomic_signed_and_recoverable[earth]",
+        "tests/api/test_calendar_native_birth_week_execution.py::test_native_birth_week_is_atomic_signed_and_recoverable[fax]",
+        "tests/api/test_calendar_native_birth_week_execution.py::test_native_birth_week_is_atomic_signed_and_recoverable[extended]",
+        "tests/api/test_calendar_native_birth_week_execution.py::test_native_birth_week_is_atomic_signed_and_recoverable[short_year]"
+      ],
+      "component_sha256": "5b14cffc5e9e94f0b3c78b00ec929d5dea1e49e848fbc9ff942135da10968638"
+    },
+    {
+      "id": "semantic-ranking",
+      "job": 152502774661,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 0.96599306600001,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 0.5149037470000053,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "54cf3bc0bedfc56d22a849c8f2a07e6fde8567d702991036a2e119aec9722017",
+      "executed_nodes": [
+        "tests/domain/test_calendar_official_ranking.py::test_W_expiry_across_season_and_exact_boundary[52]",
+        "tests/domain/test_calendar_official_ranking.py::test_W_expiry_across_season_and_exact_boundary[61]",
+        "tests/domain/test_calendar_official_ranking.py::test_W_expiry_across_season_and_exact_boundary[80]",
+        "tests/domain/test_calendar_official_ranking.py::test_disciplinary_zero_reduces_bestN_and_expires_in_real_weeks",
+        "tests/domain/test_calendar_official_ranking.py::test_tour_entry_is_next_week_only_and_retired_are_hidden"
+      ],
+      "component_sha256": "e017bb8249e76130c4e34f572f24ca251c265f3660d3dd8b5f7a0bb7988a49f7"
+    },
+    {
+      "id": "semantic-age",
+      "job": 152502774665,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 1.3177005290000068,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 0.5156468170000039,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "310892c05892d97745d34b73d9786c5d63a54a3aa64e5e7d6cca39ea05d06b05",
+      "executed_nodes": [
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_year_units_birthday_boundary_and_run_offset_do_not_scale_age[1-1]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_year_units_birthday_boundary_and_run_offset_do_not_scale_age[7-3]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_year_units_birthday_boundary_and_run_offset_do_not_scale_age[52-1]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_year_units_birthday_boundary_and_run_offset_do_not_scale_age[52-35]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_year_units_birthday_boundary_and_run_offset_do_not_scale_age[61-37]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_year_units_birthday_boundary_and_run_offset_do_not_scale_age[80-80]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_fifteenth_birthday_keeps_birth_identity_and_maps_through_requested_offset[52-1]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_fifteenth_birthday_keeps_birth_identity_and_maps_through_requested_offset[52-35]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_fifteenth_birthday_keeps_birth_identity_and_maps_through_requested_offset[61-37]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_fifteenth_birthday_keeps_birth_identity_and_maps_through_requested_offset[80-80]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_explicit_earth_clock_rejects_old_out_of_range_birthday_without_conversion",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_invalid_year_scale_is_rejected_at_all_age_and_identity_entrypoints[0]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_invalid_year_scale_is_rejected_at_all_age_and_identity_entrypoints[-1]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_invalid_year_scale_is_rejected_at_all_age_and_identity_entrypoints[True]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_invalid_year_scale_is_rejected_at_all_age_and_identity_entrypoints[52.0]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_invalid_year_scale_is_rejected_at_all_age_and_identity_entrypoints[52]",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_synthesized_identity_stays_deterministic_and_in_its_original_scale",
+        "tests/domain/calendar/test_player_age_calendar_units.py::test_missing_scale_retains_legacy_fax_age_and_week_meaning"
+      ],
+      "component_sha256": "5344a5f4553e609416180788396330687871cd5833879f2fe4096f84e31a7f0b"
+    },
+    {
+      "id": "semantic-expiry",
+      "job": 152502774629,
+      "row": "calendar_semantics",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 7.079030793999998,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 120.992867117,
+          "timeout": 4500,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "58277266b0722874380a9be652b915392f58f2ece0dc9eb18571c2e3147b8943",
+      "executed_nodes": [
+        "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock0]",
+        "tests/api/test_calendar_signed_knockout_standings_flow.py::test_w52_w80_signed_as_of_standings_replay_expiry_restart_restore[clock1]"
+      ],
+      "component_sha256": "710e49756e32fab784a07a81aa78061f6d261854be7ae27c7eb99546e9e15711"
+    },
+    {
+      "id": "export-checkpoint-api",
+      "job": 152502774840,
+      "row": "export_full",
+      "status": "passed",
+      "commands": [
+        {
+          "phase": "collect",
+          "seconds": 8.741710163999997,
+          "timeout": 120,
+          "timed_out": false,
+          "exit_code": 0
+        },
+        {
+          "phase": "main",
+          "seconds": 19.972681256,
+          "timeout": 600,
+          "timed_out": false,
+          "exit_code": 0
+        }
+      ],
+      "input": "c994311830bafc83d6805b6f682df6709258fe30e7601e4e395e7d26681d01dc",
+      "executed_nodes": [
+        "tests/tools/test_calendar_archive_checkpoint.py::test_full_archive_restores_safety_checkpoint_and_audit"
+      ],
+      "component_sha256": "28965672cd2b78bb423d6ab9a72d5078b5afb354e69cafa926dde11e90e3111c"
+    }
+  ]
+}

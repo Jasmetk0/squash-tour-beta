@@ -1,0 +1,347 @@
+{
+  "full1": {
+    "tree": "cdd7b6bb6c9ef2fda373d87f8676c1c1e31ec746",
+    "checkout": "447e47646e4e479c71e36cedf6ec430a8d599cd9",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "064d0116713430f77d94274954935c4521d5a99a",
+    "files": [
+      ".github/workflows/ci.yml",
+      "web/scripts/ciFrontendStable.json",
+      "web/scripts/ciFrontendTests.mjs",
+      "web/scripts/ciFrontendTests.test.mjs",
+      "web/src/App.module17.test.tsx",
+      "web/src/App.viewerPhase1A.test.tsx"
+    ],
+    "affinity": [
+      1
+    ],
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "started": "2026-12-15T02:44:45.676302+00:00",
+    "lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+    "wall_s": 1368.3943562119994,
+    "user_s": 959.193734,
+    "sys_s": 91.673283,
+    "rss_kib": 794512,
+    "inblock": 24496,
+    "oublock": 197592,
+    "completed": "2026-12-15T03:07:34.671286+00:00",
+    "exit_code": 1,
+    "clean": true,
+    "reports": {
+      "full": {
+        "numTotalTestSuites": 895,
+        "numPassedTestSuites": 883,
+        "numFailedTestSuites": 12,
+        "numPendingTestSuites": 0,
+        "numTotalTests": 4175,
+        "numPassedTests": 4162,
+        "numFailedTests": 13,
+        "numPendingTests": 0,
+        "numTodoTests": 0,
+        "success": false,
+        "files": 415,
+        "ids_sha256": "f03243e22aa61c990ab21116b1a57216ced8e02780f47373e5f23fba029092a0",
+        "failures": [
+          [
+            "src/pages/AdminDiagnosticsPage.test.tsx",
+            "AdminDiagnosticsPage launcher renders Czech diagnostics copy and keeps available vs planned separation",
+            "Error: No QueryClient set, use QueryClientProvider to set one"
+          ],
+          [
+            "src/pages/AdminDiagnosticsPage.test.tsx",
+            "AdminDiagnosticsPage launcher switches to English without resetting the selected diagnostics filter",
+            "Error: No QueryClient set, use QueryClientProvider to set one"
+          ],
+          [
+            "src/pages/AdminDiagnosticsPage.test.tsx",
+            "AdminDiagnosticsPage launcher does not invent a last Run link when there is no remembered Run",
+            "Error: No QueryClient set, use QueryClientProvider to set one"
+          ],
+          [
+            "src/pages/AdminDiagnosticsPage.test.tsx",
+            "AdminDiagnosticsPage launcher escapes the trimmed last Run ID as one route segment in both diagnostic shortcuts and keeps raw ID",
+            "Error: No QueryClient set, use QueryClientProvider to set one"
+          ],
+          [
+            "src/pages/AdminDiagnosticsPage.test.tsx",
+            "AdminDiagnosticsPage launcher treats a whitespace-only remembered Run ID as absent",
+            "Error: No QueryClient set, use QueryClientProvider to set one"
+          ],
+          [
+            "src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+            "Player/country preview route source guard keeps player/country list and target page source read-only without Admin controls or mutation calls",
+            "AssertionError: expected 'import { compareCodeUnits } from \\'..\u2026' not to match /<button|type=\\\"submit\\\"/i"
+          ],
+          [
+            "src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+            "Viewer run-scoped module final source guard keeps completed run-scoped Viewer sources Viewer-only and read-only",
+            "AssertionError: expected 'import { compareCodeUnits } from \\'..\u2026' not to contain '<button'"
+          ],
+          [
+            "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+            "Viewer shell/navigation source guard keeps Viewer navigation and link builder sources Viewer-only",
+            "AssertionError: ViewerTopbar.tsx must not mix Admin labels into Viewer navigation: expected 'import { useEffect, useRef, useState \u2026' not to match /(?:"
+          ],
+          [
+            "src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+            "Viewer shell/navigation source guard keeps shell/navigation/top-level sources read-only and free of backend mutation affordances",
+            "AssertionError: ViewerRunBrowserPage.tsx must not match /\\b(?:post|put|patch|delete)(?:Json|Data|Run|Season|Tournament|Player|Country)?\\s*\\(/i: expect"
+          ],
+          [
+            "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+            "Viewer top-level route source guard keeps top-level and deferred Viewer sources read-only",
+            "AssertionError: ViewerRunBrowserPage.tsx must not match /<button\\b/i: expected 'import { useEffect, useState, type Fo\u2026' not to match /<button\\b/i"
+          ],
+          [
+            "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+            "Viewer top-level route source guard keeps deferred page sources conservative and free of unsafe route templates",
+            "AssertionError: ./deferred/ViewerNo1PublishedHistoryPage.tsx must not match /from ['\"][^'\"]*\\/(?:rankings|players-countries|calendar|tournaments|histo"
+          ],
+          [
+            "src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+            "Viewer top-level route source guard keeps top-level target pages from importing completed run-scoped production modules directly",
+            "AssertionError: ViewerHomePage.tsx must not match /from ['\"][^'\"]*\\/(?:rankings|players-countries|calendar|tournaments|history-finals)\\//: expected 'i"
+          ],
+          [
+            "src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+            "Viewer deferred canonical source guard uses Product Run identity on all shared deferred pages",
+            "AssertionError: expected 'import { ViewerTourArchivePage } from\u2026' to contain 'useActiveViewerProductRunId'"
+          ]
+        ]
+      },
+      "stable": {
+        "numTotalTestSuites": 25,
+        "numPassedTestSuites": 25,
+        "numFailedTestSuites": 0,
+        "numPendingTestSuites": 0,
+        "numTotalTests": 254,
+        "numPassedTests": 254,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "numTodoTests": 0,
+        "success": true,
+        "files": 14,
+        "ids_sha256": "9f176f97b4679eca6c45edb0e097e0185d2a6b15f841d8db6a958e000c5ce206",
+        "failures": []
+      }
+    }
+  },
+  "full2": {
+    "tree": "4fb5d70ed7ea97009eeb1bfc85c2e0bd47aec87a",
+    "checkout": "3646bb2af4d3d5a0b8dbb38a1290da7f15ef1360",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "d9bc03ea77d72526ab0a9609fa68a1a35a17f59f",
+    "files": [
+      ".github/workflows/ci.yml",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/README.md",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/SHA256SUMS",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/cases.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/faults.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/independent.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/origin.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/runs.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/sources.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/README.md",
+      "docs/diagnostics/test_suite22_overnight/viewer/home17-final-results.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/home17-results.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/independent-viewer-fa3a86d3.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/README.md",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/attempts.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/contracts.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/faults.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/matrix.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/validation.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/link-check.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/ordered.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/viewer-final-qa.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/viewer-qa-22785482a.json",
+      "web/scripts/ciFrontendStable.json",
+      "web/scripts/ciFrontendTests.mjs",
+      "web/scripts/ciFrontendTests.test.mjs",
+      "web/src/App.module17.test.tsx",
+      "web/src/App.viewerPhase1A.test.tsx",
+      "web/src/pages/AdminDiagnosticsPage.test.tsx",
+      "web/src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      "web/src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      "web/src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "web/src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      "web/src/test/viewerLocalActions.ts",
+      "web/src/test/viewerSource.test.ts",
+      "web/src/test/viewerSource.ts",
+      "web/src/test/viewerSourceControls.ts",
+      "web/src/test/viewerSourceReaders.ts"
+    ],
+    "affinity": [
+      1
+    ],
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "started": "2026-12-15T04:32:18.777146+00:00",
+    "lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+    "wall_s": 1443.7989457619988,
+    "user_s": 1005.2865820000001,
+    "sys_s": 92.747437,
+    "rss_kib": 754852,
+    "inblock": 141536,
+    "oublock": 198016,
+    "completed": "2026-12-15T04:56:23.132114+00:00",
+    "exit_code": 1,
+    "clean": true,
+    "reports": {
+      "full": {
+        "numTotalTestSuites": 898,
+        "numPassedTestSuites": 894,
+        "numFailedTestSuites": 4,
+        "numPendingTestSuites": 0,
+        "numTotalTests": 4245,
+        "numPassedTests": 4242,
+        "numFailedTests": 3,
+        "numPendingTests": 0,
+        "numTodoTests": 0,
+        "success": false,
+        "files": 416,
+        "ids_sha256": "c8c8f1c9a2e00a6b4995115fb4975aa6c05b982c7dec774b8b255d8658127c04",
+        "failures": [
+          [
+            "src/pages/RunPage.test.tsx",
+            "Run Home V1 canonical projections displays real future tournaments and published champions from the selected saved revision",
+            "Error: Unable to find an element with the text: Saved Autumn Open. This could be because the text is broken up by multiple elements. In this case, you"
+          ],
+          [
+            "src/pages/RunPage.test.tsx",
+            "Run Home V1 canonical projections does not display cached ranking movements while Saved ranking refresh is pending or failed",
+            "Error: Unable to find an element with the text: OLD-RANKING-PLAYER. This could be because the text is broken up by multiple elements. In this case, yo"
+          ],
+          [
+            "src/pages/WorldLibraryPage.test.tsx",
+            "built-in World cloning preserves an authored clone review across same-source renames and resets cleanly after creation",
+            "Error: Unable to find an element with the text: Retained clone opened. This could be because the text is broken up by multiple elements. In this case,"
+          ]
+        ]
+      },
+      "stable": {
+        "numTotalTestSuites": 25,
+        "numPassedTestSuites": 25,
+        "numFailedTestSuites": 0,
+        "numPendingTestSuites": 0,
+        "numTotalTests": 254,
+        "numPassedTests": 254,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "numTodoTests": 0,
+        "success": true,
+        "files": 14,
+        "ids_sha256": "9f176f97b4679eca6c45edb0e097e0185d2a6b15f841d8db6a958e000c5ce206",
+        "failures": []
+      }
+    }
+  },
+  "full3": {
+    "tree": "94475c1a0b8efe94640ab6322d5896c557580f91",
+    "checkout": "105c553fcfd261673993ce8428ab160b8a87c0c1",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "head": "28c5ef1bdfb143d83103c4055b159b537bc6921b",
+    "files": [
+      ".github/workflows/ci.yml",
+      "docs/diagnostics/test_suite22_overnight/admin-diagnostics/README.md",
+      "docs/diagnostics/test_suite22_overnight/admin-diagnostics/contracts.json",
+      "docs/diagnostics/test_suite22_overnight/admin-diagnostics/faults.json",
+      "docs/diagnostics/test_suite22_overnight/admin-diagnostics/runs.json",
+      "docs/diagnostics/test_suite22_overnight/admin-diagnostics/verification.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/4a510026-normalized.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/6478451d-normalized.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/README.md",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/SHA256SUMS",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/cases.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/faults.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/grouping.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/independent.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/origin.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/quality-independent.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/quality-replay.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/quality.md",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/runs.json",
+      "docs/diagnostics/test_suite22_overnight/viewer-guards/sources.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/README.md",
+      "docs/diagnostics/test_suite22_overnight/viewer/home17-final-results.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/home17-results.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/independent-viewer-fa3a86d3.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/README.md",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/attempts.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/contracts.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/faults.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/matrix.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/legacy-review/validation.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/link-check.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/ordered.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/viewer-final-qa.json",
+      "docs/diagnostics/test_suite22_overnight/viewer/viewer-qa-22785482a.json",
+      "web/scripts/ciFrontendStable.json",
+      "web/scripts/ciFrontendTests.mjs",
+      "web/scripts/ciFrontendTests.test.mjs",
+      "web/src/App.module17.test.tsx",
+      "web/src/App.viewerPhase1A.test.tsx",
+      "web/src/pages/AdminDiagnosticsPage.test.tsx",
+      "web/src/pages/viewer/PlayerCountryRouteSourceGuard.test.ts",
+      "web/src/pages/viewer/ViewerRunScopedModuleFinalGuard.test.ts",
+      "web/src/pages/viewer/ViewerShellNavigationSourceGuard.test.ts",
+      "web/src/pages/viewer/ViewerTopLevelRouteSourceGuard.test.ts",
+      "web/src/pages/viewer/deferred/ViewerDeferredCanonicalSourceGuard.test.ts",
+      "web/src/test/viewerLocalActions.ts",
+      "web/src/test/viewerSource.test.ts",
+      "web/src/test/viewerSource.ts",
+      "web/src/test/viewerSourceControls.ts",
+      "web/src/test/viewerSourceReaders.ts"
+    ],
+    "affinity": [
+      1
+    ],
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "started": "2026-12-15T07:41:35.313835+00:00",
+    "lock_sha256": "343a70d812ac13d05aa368cb5b66c08f8eb33397b809133fd5304a97ecdf1442",
+    "wall_s": 1044.0080354339989,
+    "user_s": 889.856638,
+    "sys_s": 83.551423,
+    "rss_kib": 743052,
+    "inblock": 135504,
+    "oublock": 192952,
+    "completed": "2026-12-15T07:58:59.747056+00:00",
+    "exit_code": 0,
+    "clean": true,
+    "reports": {
+      "full": {
+        "numTotalTestSuites": 898,
+        "numPassedTestSuites": 898,
+        "numFailedTestSuites": 0,
+        "numPendingTestSuites": 0,
+        "numTotalTests": 4245,
+        "numPassedTests": 4245,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "numTodoTests": 0,
+        "success": true,
+        "files": 416,
+        "ids_sha256": "4e73f4f8a2e6a4c6d1d818f0359fd15f56592924feee8aabb9dc8e69f1cf3d5d",
+        "failures": []
+      },
+      "stable": {
+        "numTotalTestSuites": 25,
+        "numPassedTestSuites": 25,
+        "numFailedTestSuites": 0,
+        "numPendingTestSuites": 0,
+        "numTotalTests": 254,
+        "numPassedTests": 254,
+        "numFailedTests": 0,
+        "numPendingTests": 0,
+        "numTodoTests": 0,
+        "success": true,
+        "files": 14,
+        "ids_sha256": "9f176f97b4679eca6c45edb0e097e0185d2a6b15f841d8db6a958e000c5ce206",
+        "failures": []
+      }
+    }
+  }
+}

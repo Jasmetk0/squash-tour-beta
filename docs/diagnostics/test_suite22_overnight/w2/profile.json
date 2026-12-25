@@ -1,0 +1,368 @@
+{
+  "source": "GitHub Actions REST through 2026-12-15 02:38 UTC. Two pages of 50. All returned run IDs unique. Jobs and logs fetched only for latest listed success.",
+  "scope": ".github/workflows/prealpha-native-sporting-profile.yml",
+  "history_counts": {
+    "cancelled": 10,
+    "failure": 1,
+    "skipped": 15,
+    "success": 28
+  },
+  "all_events": "pull_request",
+  "dispatch_count": 0,
+  "run_ids": [
+    40769080306,
+    40390623850,
+    40387394870,
+    40378129056,
+    40343927869,
+    40304377105,
+    40294521045,
+    40237179178,
+    40236989127,
+    40233703427,
+    40231782834,
+    40208396364,
+    40204506488,
+    40118772031,
+    40118324346,
+    40114527793,
+    40091843772,
+    40091829994,
+    40090986186,
+    39654078359,
+    39653913271,
+    39653912263,
+    39650003011,
+    39643263123,
+    39641330927,
+    39641241704,
+    39641164001,
+    39641085407,
+    39641040429,
+    39634248908,
+    39630996792,
+    39630883886,
+    39630799376,
+    39623406915,
+    39622154048,
+    39621438606,
+    39620157032,
+    39619162095,
+    39605170944,
+    39600742342,
+    39572476514,
+    39567816874,
+    39564709155,
+    39563741804,
+    39396383118,
+    39395959615,
+    39395654311,
+    39395606086,
+    39389803194,
+    39386075960,
+    39336769192,
+    39288916898,
+    39253513072,
+    39253268287
+  ],
+  "latest": {
+    "conclusion": "success",
+    "created_at": "2026-10-28T21:06:06Z",
+    "event": "pull_request",
+    "head_sha": "0a2713ddee38b262942e6ef2e894bd032ed39f94",
+    "id": 40769080306,
+    "path": ".github/workflows/prealpha-native-sporting-profile.yml",
+    "run_attempt": 1,
+    "status": "completed",
+    "updated_at": "2026-10-28T21:11:12Z"
+  },
+  "elapsed_created_to_updated_s": 306.0,
+  "sum_successful_job_runtime_s": 1095,
+  "sum_created_to_start_s": 8,
+  "jobs": [
+    {
+      "job": 123101051126,
+      "job_attempt": 1,
+      "name": "Eight-match W80 / candidate",
+      "checkout_sha": "0a2713ddee38b262942e6ef2e894bd032ed39f94",
+      "runner_labels": [
+        "ubuntu-latest"
+      ],
+      "environment": "Python 3.11.17, pytest-9.2.0, pluggy-1.7.0",
+      "created_at": "2026-10-28T21:06:07Z",
+      "started_at": "2026-10-28T21:06:09Z",
+      "completed_at": "2026-10-28T21:10:32Z",
+      "created_to_start_s": 2,
+      "runtime_s": 263,
+      "profile": {
+        "elapsed_s": 237.826,
+        "exit_code": 0,
+        "operations": {
+          "checkpoint.live_read": {
+            "calls": 57,
+            "inclusive_s": 21.206
+          },
+          "checkpoint.saved_full_fold": {
+            "calls": 19,
+            "inclusive_s": 27.35
+          },
+          "checkpoint.sporting_fold": {
+            "calls": 48,
+            "inclusive_s": 74.483
+          },
+          "continuation.live_checkpoint_read": {
+            "calls": 14,
+            "inclusive_s": 5.431
+          },
+          "continuation.live_match_read": {
+            "calls": 14,
+            "inclusive_s": 9.685
+          },
+          "match.saved_parse": {
+            "calls": 44,
+            "inclusive_s": 26.189
+          },
+          "opening.live_match_read": {
+            "calls": 26,
+            "inclusive_s": 7.264
+          }
+        },
+        "scenario": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]"
+      }
+    },
+    {
+      "job": 123101051486,
+      "job_attempt": 1,
+      "name": "Eight-match W52 / baseline",
+      "checkout_sha": "af0e906ce374c3406fb43c29fe65b007546b9303",
+      "runner_labels": [
+        "ubuntu-latest"
+      ],
+      "environment": "Python 3.11.17, pytest-9.2.0, pluggy-1.7.0",
+      "created_at": "2026-10-28T21:06:07Z",
+      "started_at": "2026-10-28T21:06:09Z",
+      "completed_at": "2026-10-28T21:11:11Z",
+      "created_to_start_s": 2,
+      "runtime_s": 302,
+      "profile": {
+        "elapsed_s": 278.871,
+        "exit_code": 0,
+        "operations": {
+          "checkpoint.live_read": {
+            "calls": 57,
+            "inclusive_s": 26.889
+          },
+          "checkpoint.saved_full_fold": {
+            "calls": 19,
+            "inclusive_s": 30.235
+          },
+          "checkpoint.sporting_fold": {
+            "calls": 48,
+            "inclusive_s": 81.972
+          },
+          "continuation.live_checkpoint_read": {
+            "calls": 14,
+            "inclusive_s": 16.104
+          },
+          "continuation.live_match_read": {
+            "calls": 14,
+            "inclusive_s": 11.091
+          },
+          "match.saved_parse": {
+            "calls": 44,
+            "inclusive_s": 25.592
+          },
+          "opening.live_match_read": {
+            "calls": 26,
+            "inclusive_s": 5.502
+          }
+        },
+        "scenario": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]"
+      }
+    },
+    {
+      "job": 123101051493,
+      "job_attempt": 1,
+      "name": "Eight-match W52 / candidate",
+      "checkout_sha": "0a2713ddee38b262942e6ef2e894bd032ed39f94",
+      "runner_labels": [
+        "ubuntu-latest"
+      ],
+      "environment": "Python 3.11.17, pytest-9.2.0, pluggy-1.7.0",
+      "created_at": "2026-10-28T21:06:07Z",
+      "started_at": "2026-10-28T21:06:09Z",
+      "completed_at": "2026-10-28T21:10:43Z",
+      "created_to_start_s": 2,
+      "runtime_s": 274,
+      "profile": {
+        "elapsed_s": 253.142,
+        "exit_code": 0,
+        "operations": {
+          "checkpoint.live_read": {
+            "calls": 57,
+            "inclusive_s": 24.595
+          },
+          "checkpoint.saved_full_fold": {
+            "calls": 19,
+            "inclusive_s": 28.595
+          },
+          "checkpoint.sporting_fold": {
+            "calls": 48,
+            "inclusive_s": 82.862
+          },
+          "continuation.live_checkpoint_read": {
+            "calls": 14,
+            "inclusive_s": 5.973
+          },
+          "continuation.live_match_read": {
+            "calls": 14,
+            "inclusive_s": 7.446
+          },
+          "match.saved_parse": {
+            "calls": 44,
+            "inclusive_s": 23.585
+          },
+          "opening.live_match_read": {
+            "calls": 26,
+            "inclusive_s": 6.046
+          }
+        },
+        "scenario": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]"
+      }
+    },
+    {
+      "job": 123101051506,
+      "job_attempt": 1,
+      "name": "Eight-match W80 / baseline",
+      "checkout_sha": "af0e906ce374c3406fb43c29fe65b007546b9303",
+      "runner_labels": [
+        "ubuntu-latest"
+      ],
+      "environment": "Python 3.11.17, pytest-9.2.0, pluggy-1.7.0",
+      "created_at": "2026-10-28T21:06:07Z",
+      "started_at": "2026-10-28T21:06:09Z",
+      "completed_at": "2026-10-28T21:10:25Z",
+      "created_to_start_s": 2,
+      "runtime_s": 256,
+      "profile": {
+        "elapsed_s": 236.816,
+        "exit_code": 0,
+        "operations": {
+          "checkpoint.live_read": {
+            "calls": 57,
+            "inclusive_s": 20.785
+          },
+          "checkpoint.saved_full_fold": {
+            "calls": 19,
+            "inclusive_s": 25.004
+          },
+          "checkpoint.sporting_fold": {
+            "calls": 48,
+            "inclusive_s": 70.463
+          },
+          "continuation.live_checkpoint_read": {
+            "calls": 14,
+            "inclusive_s": 12.709
+          },
+          "continuation.live_match_read": {
+            "calls": 14,
+            "inclusive_s": 9.054
+          },
+          "match.saved_parse": {
+            "calls": 44,
+            "inclusive_s": 24.81
+          },
+          "opening.live_match_read": {
+            "calls": 26,
+            "inclusive_s": 6.234
+          }
+        },
+        "scenario": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]"
+      }
+    }
+  ],
+  "pins": {
+    "candidate": "0a2713ddee38b262942e6ef2e894bd032ed39f94",
+    "baseline": "af0e906ce374c3406fb43c29fe65b007546b9303",
+    "integration_control": "642e209574408af660c8c44713e6e6133812aad9",
+    "replay": "9de931740fd814fa214ecda4016be149153db558",
+    "final": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906"
+  },
+  "source_blobs": {
+    ".github/workflows/prealpha-native-sporting-profile.yml": {
+      "candidate": "a6c43636eb3dcbba215a87a11920647ed3b83f0a",
+      "baseline": "a6c43636eb3dcbba215a87a11920647ed3b83f0a",
+      "integration_control": "a6c43636eb3dcbba215a87a11920647ed3b83f0a",
+      "replay": "a6c43636eb3dcbba215a87a11920647ed3b83f0a",
+      "final": "a6c43636eb3dcbba215a87a11920647ed3b83f0a"
+    },
+    "tests/api/test_calendar_followup_eight_knockout_flow.py": {
+      "candidate": "d544b153f397b2ed22caffbafa951f85769d7498",
+      "baseline": "d544b153f397b2ed22caffbafa951f85769d7498",
+      "integration_control": "d544b153f397b2ed22caffbafa951f85769d7498",
+      "replay": "ba16ca39bdf51bb1e814f71e636a78cda2cefde9",
+      "final": "fe52916260999f4ffcb82adbd6b8b9493aad1c6c"
+    },
+    "tests/api/conftest.py": {
+      "candidate": "d9ef507366688691fa5f44efed7916947458f75f",
+      "baseline": "d9ef507366688691fa5f44efed7916947458f75f",
+      "integration_control": "e7443b2eca7171da0f49b61d37837b2a4ff052ee",
+      "replay": "49cc069901996e9996a9b9e8301667dc1feb6ea2",
+      "final": "68d1a5561f1d4ca53f898a01922929268915822d"
+    },
+    "tests/api/test_calendar_population_sporting_checkpoint.py": {
+      "candidate": "4a5a772606281aa21e2b3ab3466363c3119b553b",
+      "baseline": "4a5a772606281aa21e2b3ab3466363c3119b553b",
+      "integration_control": "4a5a772606281aa21e2b3ab3466363c3119b553b",
+      "replay": "4a5a772606281aa21e2b3ab3466363c3119b553b",
+      "final": "4a5a772606281aa21e2b3ab3466363c3119b553b"
+    },
+    "tests/api/test_calendar_sporting_week_flow.py": {
+      "candidate": "52461fecde921a175833c93227795a1f66eca323",
+      "baseline": "52461fecde921a175833c93227795a1f66eca323",
+      "integration_control": "52461fecde921a175833c93227795a1f66eca323",
+      "replay": "52461fecde921a175833c93227795a1f66eca323",
+      "final": "52461fecde921a175833c93227795a1f66eca323"
+    },
+    "tests/api/test_calendar_continuation_flow.py": {
+      "candidate": "74ab71dbeb06b70d4cdbabf7adfcf4fecfda70e8",
+      "baseline": "74ab71dbeb06b70d4cdbabf7adfcf4fecfda70e8",
+      "integration_control": "74ab71dbeb06b70d4cdbabf7adfcf4fecfda70e8",
+      "replay": "74ab71dbeb06b70d4cdbabf7adfcf4fecfda70e8",
+      "final": "74ab71dbeb06b70d4cdbabf7adfcf4fecfda70e8"
+    },
+    "tests/api/test_saved_revision_history_api.py": {
+      "candidate": "e3b5a404ea54d24e5b1751c91eebbddf65502332",
+      "baseline": "e3b5a404ea54d24e5b1751c91eebbddf65502332",
+      "integration_control": "e3b5a404ea54d24e5b1751c91eebbddf65502332",
+      "replay": "e3b5a404ea54d24e5b1751c91eebbddf65502332",
+      "final": "e3b5a404ea54d24e5b1751c91eebbddf65502332"
+    },
+    "src/beta_engine/application/calendar_opening_knockout_service.py": {
+      "candidate": "e9b3ecc0972d45c09743a7e84ab1aa5c4e6b4a12",
+      "baseline": "e9b3ecc0972d45c09743a7e84ab1aa5c4e6b4a12",
+      "integration_control": "e9b3ecc0972d45c09743a7e84ab1aa5c4e6b4a12",
+      "replay": "e9b3ecc0972d45c09743a7e84ab1aa5c4e6b4a12",
+      "final": "e9b3ecc0972d45c09743a7e84ab1aa5c4e6b4a12"
+    },
+    "src/beta_engine/application/calendar_continuation_service.py": {
+      "candidate": "b4137ffa4735b78cf7b49b68cbab49e5fc2d65c5",
+      "baseline": "c2bd7426cb8313b38766f5754d1f4f1ee8cda8a6",
+      "integration_control": "b4137ffa4735b78cf7b49b68cbab49e5fc2d65c5",
+      "replay": "b4137ffa4735b78cf7b49b68cbab49e5fc2d65c5",
+      "final": "b4137ffa4735b78cf7b49b68cbab49e5fc2d65c5"
+    },
+    "src/beta_engine/domain/players/calendar_sporting_week.py": {
+      "candidate": "6f1730facf43dc196bd5d1e1d8d6ee2df0388a93",
+      "baseline": "6f1730facf43dc196bd5d1e1d8d6ee2df0388a93",
+      "integration_control": "2789afd40adfeeb83184b94e410794c53eb54038",
+      "replay": "2789afd40adfeeb83184b94e410794c53eb54038",
+      "final": "2789afd40adfeeb83184b94e410794c53eb54038"
+    }
+  },
+  "job_sources": "Head and checkout SHAs are separate. Each checkout matches both logged git identifiers. The profile object is the last SPORTING_CONTEXT_PROFILE JSON in each log. Counts and timings are inclusive and may overlap.",
+  "purpose": "Each job instruments seven production methods on a single real Gen I HTTP case. Every job gets one pytest process and one width. No W2 sharing within a job.",
+  "retention": "Keep this profile distinct from Fast CI. A fixture or helper change compromises paired interpretation even if the node ID is unchanged. Compare pinned checkout inputs and use unchanged scenarios across the pair.",
+  "manual_limit": "The manual event has neither pull_request.base.sha nor pull_request.head.sha. The checkout expression on each arm therefore lacks an explicit commit. Treat as one selected-ref repetition only. No manual run was available in this history.",
+  "selector_gap": "Only the workflow and two service files are listed. Neither the fixture nor the eight-player module triggers this profile by itself. Preserve manual runs. Review before changing triggers or moving the same-server POST."
+}

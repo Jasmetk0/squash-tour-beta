@@ -1,0 +1,180 @@
+{
+  "sha": "75bff666838c6036bc59af01462188196b29250c",
+  "tree": "ffba8eb627983e20829d9c0886c8708c234b84fa",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    0
+  ],
+  "label": "directory",
+  "start": "2026-12-15T09:12:00.912204+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "tests/infrastructure/test_gen2_history_directory.py"
+  ],
+  "wall_s": 2.1684106860011525,
+  "finish": "2026-12-15T09:12:03.080810+00:00",
+  "returncode": 0,
+  "user_s": 1.875464,
+  "sys_s": 0.17552199999999998,
+  "peak_kib": 60164,
+  "inblock": 0,
+  "oublock": 11896,
+  "log_sha256": "fe6ee527e4a5a79157d6c9a7d190b2e3178990860c99be5c2f0cb5cfb3f95dfc",
+  "events_sha256": "51e3236e29e1d2be79bd7fe4cd335b7cef201aeb43c2eff1d2a4d8c651a29b6c",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "51e3236e29e1d2be79bd7fe4cd335b7cef201aeb43c2eff1d2a4d8c651a29b6c",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 1.7917489999999998,
+        "ru_stime": 0.173582,
+        "ru_maxrss": 60164,
+        "ru_inblock": 0,
+        "ru_oublock": 11872
+      },
+      "waited_children": {
+        "ru_utime": 0.0,
+        "ru_stime": 0.0,
+        "ru_maxrss": 0,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T09:12:01.042669+00:00",
+    "exit_code": 0,
+    "selected_cases": 11,
+    "cases_with_teardown_report": 11,
+    "collection_seconds": 0.05515484400166315,
+    "test_process_wall_seconds": 1.9521226280012343,
+    "test_process_runner_minutes": 0.0325353771333539,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 0.10922482699606917,
+      "call": 0.6174475139960123,
+      "teardown": 0.02501150300304289
+    },
+    "phase_outcomes": {
+      "setup:passed": 11,
+      "call:passed": 11,
+      "teardown:passed": 11
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_paired_directory_reads[1525]",
+        "seconds": 0.4375642820014036
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_paired_directory_reads[305]",
+        "seconds": 0.09698025800025789
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_pending_and_verified_history_across_page_and_batch_boundaries[lifecycle.states]",
+        "seconds": 0.05998266399546992
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_pending_and_verified_history_across_page_and_batch_boundaries[health.states]",
+        "seconds": 0.05310425899733673
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_paired_directory_reads[61]",
+        "seconds": 0.028652521999902092
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-elements-value4]",
+        "seconds": 0.01715497300028801
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[page-segments-value1]",
+        "seconds": 0.013775931995041901
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-seq-health.states]",
+        "seconds": 0.01272124200113467
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-start-True]",
+        "seconds": 0.011740421003196388
+      },
+      {
+        "node_id": "tests/infrastructure/test_gen2_history_directory.py::test_correctly_hashed_invalid_directory_is_rejected[segment-start-0]",
+        "seconds": 0.010102699998242315
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tests/infrastructure/test_gen2_history_directory.py:18::history",
+        "seconds": 0.09066774500388419,
+        "setups": 11
+      },
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.00848027300889953,
+        "setups": 11
+      },
+      {
+        "fixture": "python.py:1230::field",
+        "seconds": 0.0004757589995278977,
+        "setups": 6
+      },
+      {
+        "fixture": "python.py:1230::target",
+        "seconds": 0.0003763779968721792,
+        "setups": 6
+      },
+      {
+        "fixture": "python.py:1230::weeks",
+        "seconds": 0.00016926600437727757,
+        "setups": 3
+      },
+      {
+        "fixture": "python.py:1230::value",
+        "seconds": 0.00013911100541008636,
+        "setups": 6
+      },
+      {
+        "fixture": "python.py:1230::name",
+        "seconds": 0.00012042199887218885,
+        "setups": 2
+      },
+      {
+        "fixture": "tmpdir.py:313::tmp_path_factory",
+        "seconds": 9.400199996889569e-05,
+        "setups": 1
+      }
+    ]
+  }
+}

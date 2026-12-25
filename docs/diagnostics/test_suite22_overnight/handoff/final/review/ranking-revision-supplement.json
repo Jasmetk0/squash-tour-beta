@@ -1,0 +1,206 @@
+{
+  "schema": "suite22_ranking_revision_retry.v1",
+  "sha": "642e209574408af660c8c44713e6e6133812aad9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "node_id": "tests/infrastructure/test_ranking_revision_install.py::test_install_recapture_retry_and_original_command_replay",
+  "conclusion": "Reproduced a regression against the documented exact no-write retry contract of the same-scope component installer. Keep the failing smoke test. Do not change its expectation to a rejection.",
+  "supplement": {
+    "partition": "infrastructure-1",
+    "selected": 255,
+    "passed": 253,
+    "failed": 1,
+    "skipped": 1,
+    "phase_s": {
+      "setup": 0.268658,
+      "call": 0.03691,
+      "teardown": 0.005774
+    },
+    "log_sha256": "dda1ca193040aadf890fff91ef3f442f310f58fbea930595ac1fbd5b881440ba",
+    "result_sha256": "217e399f64df46aa5c1c876cdf33f6ef7c2309448f5121619e06cfc8cc4acf59",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "driver_sha256": "67ca4cba0ac1b22b31975e644e2846e0d71504b82de20eae55d7b22dcd1ae247",
+    "other_passing_cases_by_module": {
+      "tests/infrastructure/test_ranking_revision_install.py": 7,
+      "tests/infrastructure/test_ranking_revision_state.py": 14,
+      "tests/infrastructure/test_ranking_state_restore.py": 13
+    }
+  },
+  "isolated": {
+    "label": "isolated",
+    "returncode": 1,
+    "start": "2026-12-15T11:30:04.544078+00:00",
+    "wall_s": 27.899897,
+    "cpu_s": 4.353048,
+    "maxrss_kib": 116384,
+    "inblock": 3936,
+    "oublock": 10944,
+    "raw_sha256": "8a79df064568827392986f3f399ad275ecf51593beadfbbc0315b99de5f194fd",
+    "phase_s_rounded": {
+      "setup": 3.58,
+      "call": 0.35,
+      "teardown": 0.02
+    }
+  },
+  "command": "Run from a clean checkout with a private HOME and TMPDIR under scratch. PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. taskset -c 0 nice -n 8 ../locked/bin/python -B -m pytest -p no:cacheprovider -o addopts= -vv --tb=short --durations=8 --basetemp=$SCRATCH/tmp/isolated \"$NODE_ID\"",
+  "environment": "Linux, CPython 3.11.16 and pytest 9.2.0. Wall and wait4 CPU in seconds include process startup. Peak RSS is in KiB. No timing, runner or billing comparison.",
+  "trace": {
+    "same_in_both_runs": true,
+    "supplement_log_lines": [
+      267,
+      275
+    ],
+    "frames": [
+      "tests/infrastructure/test_ranking_revision_install.py:46",
+      "tests/infrastructure/test_ranking_revision_install.py:27",
+      "src/beta_engine/infrastructure/db/ranking_revision_state.py:162"
+    ],
+    "exception": "ValueError: Ranking restore target is read-only",
+    "failure_point": "The initial install, matching retry and replay of the original bootstrap command already succeeded. The branch is then set read-only. The third direct install fails before the session cleanliness assertion."
+  },
+  "post_failure_sqlite": "An immutable read of the private isolated file found a writable Run and read-only nonfork Branch. Three candidates, three matching receipts with request payloads and manifests, two source versions and zero restore checkpoints remained. Week 2 and Week 3 preserve 100 then corrected 300 points. The database integrity check passed.",
+  "cause": {
+    "contract_and_test_origin": "0ddbc196a12f9ee721582fbb9b065eeb6595dd4c",
+    "ordering": [
+      {
+        "sha": "28730756ca2e16f1791de00a8a76cbdbad7d32cc",
+        "fingerprint_check_line": 150,
+        "read_only_guard_line": 166
+      },
+      {
+        "sha": "8d186328b8a9fd2f44080928fa8c5eb8dea7dcf4",
+        "fingerprint_check_line": 207,
+        "read_only_guard_line": 152
+      },
+      {
+        "sha": "642e209574408af660c8c44713e6e6133812aad9",
+        "fingerprint_check_line": 221,
+        "read_only_guard_line": 161
+      }
+    ],
+    "explanation": "The trusted fork restriction moved the read-only rejection ahead of recapture and exact fingerprint equality on ordinary targets too. The history comparison is static. No earlier checkout was executed.",
+    "pr2189": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "pr2189_note": "No diff in the installer, checkpoint restore, original test or component contract. No PR execution implied."
+  },
+  "diagnostic": {
+    "process": {
+      "label": "probe",
+      "returncode": 0,
+      "start": "2026-12-15T11:31:52.640405+00:00",
+      "wall_s": 45.991495,
+      "cpu_s": 10.079054,
+      "maxrss_kib": 120528,
+      "inblock": 744,
+      "oublock": 173408,
+      "raw_sha256": "ff32503ab4fa0a16a391d5f69ee59183304015981f7c4ec6a52b09a08492e4b6"
+    },
+    "private_probe_sha256": "4013a4da395b2731553c36754b3d494e770c8599cd171c3f78db9964751abcf5",
+    "method": "Sixteen separate temporary SQLite databases using the original database, captured and empty_target fixtures. For seeded cases, install under BEGIN IMMEDIATE, recapture, repeat while writable and replay the bootstrap command. Change only the selected flags and scenario setup, then observe the tested operation under another BEGIN IMMEDIATE. Read-only here refers to the Run or Branch flag.",
+    "cases": "Exact uses the same three-week payload. Empty noop uses identical empty components. New tries to install into empty storage. Different targets only the first entry. Hash and scope change one input. Trusted nonempty fork marks a populated synthetic target with fork metadata and passes the explicit install flag. Checkpoint retry repeats a successful replacement using the same restore command. New restore has no checkpoint.",
+    "checks": "Only SELECT statements or no statements during each observed call. Zero SQLite total_changes delta, no new, dirty or deleted ORM objects. The logical SQLite dump and recaptured state were unchanged after commit in all sixteen cases. Setup writes are separate. All four exact variants had one common verified live fingerprint.",
+    "interpretation": "The probes recorded implementation behavior. The original positive contract is still failing. Returned means equality with the expected target. Other outcomes identify a ValueError. The probe did not alter application code, permissions or production data.",
+    "matrix": [
+      {
+        "case": "exact-writable",
+        "observed": "returned",
+        "selects": 17
+      },
+      {
+        "case": "exact-branch",
+        "observed": "read_only",
+        "selects": 2
+      },
+      {
+        "case": "exact-run",
+        "observed": "read_only",
+        "selects": 2
+      },
+      {
+        "case": "exact-both",
+        "observed": "read_only",
+        "selects": 2
+      },
+      {
+        "case": "empty_noop-branch",
+        "observed": "read_only",
+        "selects": 2
+      },
+      {
+        "case": "new-branch",
+        "observed": "read_only",
+        "selects": 2
+      },
+      {
+        "case": "new-run",
+        "observed": "read_only",
+        "selects": 2
+      },
+      {
+        "case": "different-writable",
+        "observed": "different",
+        "selects": 17
+      },
+      {
+        "case": "different-branch",
+        "observed": "read_only",
+        "selects": 2
+      },
+      {
+        "case": "hash-branch",
+        "observed": "identity_or_hash",
+        "selects": 0
+      },
+      {
+        "case": "scope-branch",
+        "observed": "identity_or_hash",
+        "selects": 0
+      },
+      {
+        "case": "trusted_nonempty_fork-writable",
+        "observed": "fork_nonempty",
+        "selects": 3
+      },
+      {
+        "case": "trusted_nonempty_fork-branch",
+        "observed": "read_only",
+        "selects": 2
+      },
+      {
+        "case": "checkpoint_retry-branch",
+        "observed": "returned",
+        "selects": 25
+      },
+      {
+        "case": "checkpoint_retry-run",
+        "observed": "returned",
+        "selects": 25
+      },
+      {
+        "case": "new_restore-branch",
+        "observed": "read_only",
+        "selects": 29
+      }
+    ]
+  },
+  "handoff": [
+    "The runtime owner should restore exact no-write retry for supported ordinary scopes after validating the external fingerprint, full scope, physical transaction, live receipts and exact current fingerprint. Never trust a supplied hash alone. Preserve the write guard before any new installation.",
+    "Keep fork materialization separate. The trusted route must still require an eligible empty writable target, supported history and correct lineage. Do not use the ordinary equality shortcut on a populated trusted-fork target.",
+    "Preserve the separate checkpoint restore contract, rollback on partial failures, unchanged other branches, original command replay, and rejection of changed, corrupt or legacy data. Recheck these with the original red test plus run-only and branch-only read-only variants. No public Restore, Gen II or new sports rule was tested."
+  ],
+  "source": [
+    "tests/infrastructure/test_ranking_revision_install.py:17-27",
+    "tests/infrastructure/test_ranking_revision_install.py:35-47",
+    "tests/infrastructure/test_ranking_revision_install.py:80-105",
+    "tests/infrastructure/test_ranking_revision_state.py:28-58",
+    "tests/infrastructure/test_ranking_state_restore.py:32-51",
+    "docs/RANKING_REVISION_STATE_V1.md:36-55",
+    "docs/RANKING_REVISION_STATE_V1.md:73-85",
+    "src/beta_engine/domain/rankings/revision_state.py:384-388",
+    "src/beta_engine/infrastructure/db/ranking_revision_state.py:43-55",
+    "src/beta_engine/infrastructure/db/ranking_inspection.py:27-66",
+    "src/beta_engine/infrastructure/db/ranking_revision_state.py:142-163",
+    "src/beta_engine/infrastructure/db/ranking_revision_state.py:164-207",
+    "src/beta_engine/infrastructure/db/ranking_revision_state.py:214-234",
+    "src/beta_engine/infrastructure/db/ranking_state_restore.py:74-105",
+    "src/beta_engine/infrastructure/db/repositories.py:3891-3906"
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "id": 49457963992,
+  "name": "Saved v2 season acceptance",
+  "attempt": 1,
+  "head": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+  "created": "2026-12-15T03:48:35Z",
+  "updated": "2026-12-15T04:40:45Z",
+  "status": "success",
+  "aggregate": {
+    "id": 49457963992,
+    "status": "success",
+    "elapsed": 3130,
+    "jobs_s": 7189,
+    "wait_s": 8,
+    "job_count": 3,
+    "active": []
+  },
+  "jobs": [
+    {
+      "id": 152247645398,
+      "job": "Saved v2 / two closed seasons / w61",
+      "created": "2026-12-15T03:48:36Z",
+      "started": "2026-12-15T03:48:39Z",
+      "completed": "2026-12-15T04:26:31Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 2272,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run real HTTP and SQLite Save, Restore and restart",
+      "primary_step_s": 2249,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed",
+          "seconds": 2246.9
+        }
+      ],
+      "nodes": [
+        "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]"
+      ],
+      "browsers": [],
+      "evidence": [
+        {
+          "width": 61,
+          "revisions": 147,
+          "node_body_bytes": 24071607,
+          "sqlite_bytes": 68796416
+        }
+      ]
+    },
+    {
+      "id": 152247645662,
+      "job": "Saved v2 / two closed seasons / w80",
+      "created": "2026-12-15T03:48:36Z",
+      "started": "2026-12-15T03:48:38Z",
+      "completed": "2026-12-15T04:40:44Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 3126,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run real HTTP and SQLite Save, Restore and restart",
+      "primary_step_s": 3101,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed",
+          "seconds": 3098.57
+        }
+      ],
+      "nodes": [
+        "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]"
+      ],
+      "browsers": [],
+      "evidence": [
+        {
+          "width": 80,
+          "revisions": 185,
+          "node_body_bytes": 24964001,
+          "sqlite_bytes": 73986048
+        }
+      ]
+    },
+    {
+      "id": 152247645802,
+      "job": "Saved v2 / two closed seasons / w52",
+      "created": "2026-12-15T03:48:36Z",
+      "started": "2026-12-15T03:48:39Z",
+      "completed": "2026-12-15T04:18:30Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 1791,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run real HTTP and SQLite Save, Restore and restart",
+      "primary_step_s": 1770,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed",
+          "seconds": 1767.99
+        }
+      ],
+      "nodes": [
+        "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]"
+      ],
+      "browsers": [],
+      "evidence": [
+        {
+          "width": 52,
+          "revisions": 129,
+          "node_body_bytes": 21606395,
+          "sqlite_bytes": 62017536
+        }
+      ]
+    }
+  ]
+}

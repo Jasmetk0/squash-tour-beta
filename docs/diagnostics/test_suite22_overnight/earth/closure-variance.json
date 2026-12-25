@@ -1,0 +1,606 @@
+{
+  "metadata": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "source_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+    "runner_sha256": "452555b969b033f9301c718e9282b039c53be22acc7c9a191e95abd6969cd68d",
+    "metrics_sha256": "b17e21b2af1e451e10c100248f117a7122970b24f36081987b688023c70c7480",
+    "process_measurement_sha256": "994dc722c013b56c9a6c1deb054ae26e8091937287689099b4cf4f7b703263bc",
+    "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_count": 5,
+    "hardware": {
+      "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "system": "Linux",
+      "machine": "x86_64",
+      "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "logical_cpus": 5,
+      "total_memory_mib": 18008,
+      "python": "3.11.16",
+      "memory_metric": "resident set size"
+    },
+    "cpu_affinity_count": 1,
+    "dependencies": {
+      "fastapi": "0.162.0",
+      "pydantic": "2.14.2",
+      "sqlalchemy": "2.1.6",
+      "uvicorn": "0.54.0",
+      "pytest": "9.2.0"
+    },
+    "pythonhashseed": "0",
+    "new_run_storage": "v1",
+    "affinity": [
+      2
+    ],
+    "sqlite": "3.53.1",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "driver_sha256": "723a4edc4c1c9d6b1e84d8d3241e99b408c9b4304b94ef0ff04ef448eee7bd23",
+    "measure_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+    "growth_sha256": "ba767fa907631cd48e69f20046d25d8326aea4e1a780eca57f60d2f3b152d968",
+    "links_sha256": "748a0ab6362d64035611677ee799ac1b0487eecc386291e04d7870e3f614e85b",
+    "process_clock_sha256": "8f4eb51dab64476c8745d3c52f3518fa38939b06ddb9082601a8ad42d7704a6b",
+    "test_sha256": "3df308292bc6dfc4d3e6917565e8d352feb6d5e5c34f9d8fc6da52b519277bb8",
+    "tests_tree": "41dc925360a0590d5e592b14805ddf8cb76b41b4",
+    "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925"
+  },
+  "accepted_performance_saving": false,
+  "strict_stock": {
+    "accepted": false,
+    "reason": "Sporting outcomes differ"
+  },
+  "strict_technical_ids": {
+    "accepted": false,
+    "reason": "Changing technical IDs affected sporting results"
+  },
+  "comparisons": {
+    "52": {
+      "operation_signature": "40f05e913c5812444577df55f4db7c3ad388e92b38f4d8334b386763f485541f",
+      "stock_pair_vs_single": {
+        "same_sporting_records": false,
+        "first_sha256": "cf2b2ece43997633e688ceaa4d3500cdd4cd184089c12746df9a55950a4622b2",
+        "second_sha256": "b8477672a8d1eb0d3830317012ad58d0337d6f288a35b0ec24ea6326cd37c42c",
+        "changed_components": [
+          "population_sha256",
+          "elimination_matches"
+        ],
+        "different_match_results": [],
+        "development_witnesses": [
+          {
+            "stage": "week-advance",
+            "seed": 431,
+            "player": "P-2030-GER-0004",
+            "attribute": "Unpredictability",
+            "threshold": 1098,
+            "before_sha256": "b564e077d0500172470876c2265f915614f12ef06eb18e1a25d0197b95fe0e74",
+            "first": {
+              "checkpoint": "2c25f11826175f177dfbc9b5cc01622eb1fc7c3cfe349243bd61a2da610e5a9b",
+              "saved_head": "saved-revision-c0dd8e27899f4621bf944b14609d1acb",
+              "modulus": 520000,
+              "candidate_draw": 43823,
+              "observed_change": null
+            },
+            "second": {
+              "checkpoint": "53271f0de99943eb6e8e0b1d51ede3e265361323c63fbf5b8780f92ef82a3df1",
+              "saved_head": "saved-revision-547f732b4b01463794220be14d8b7cef",
+              "modulus": 520000,
+              "candidate_draw": 900,
+              "observed_change": {
+                "attribute": "Unpredictability",
+                "from": 87,
+                "to": 88,
+                "draw": 900
+              }
+            }
+          },
+          {
+            "stage": "week-after-closed",
+            "seed": 431,
+            "player": "P-2030-GER-0003",
+            "attribute": "Durability",
+            "threshold": 854,
+            "before_sha256": "82ed5fda2e5324c2db1737b08adf0acdc4922823830f1a11306c6ba773ec68d7",
+            "first": {
+              "checkpoint": "1a4ed39e96b1a0b53d772d9bf7ab1f98433c70165767cd8567d04295c11533ec",
+              "saved_head": "saved-revision-65adc0b5a0e04df2a06356a999570c79",
+              "modulus": 520000,
+              "candidate_draw": 418793,
+              "observed_change": null
+            },
+            "second": {
+              "checkpoint": "f36fb842003c7d1b55d3b7f77632fbd294f0d0ffb5aa89af3e4a539e36e629ce",
+              "saved_head": "saved-revision-f0493bf56f744cea9f654f1ed30eaebe",
+              "modulus": 520000,
+              "candidate_draw": 499,
+              "observed_change": {
+                "attribute": "Durability",
+                "from": 109,
+                "to": 110,
+                "draw": 499
+              }
+            }
+          },
+          {
+            "stage": "week-after-closed",
+            "seed": 431,
+            "player": "P-2030-HUN-0001",
+            "attribute": "Durability",
+            "threshold": 854,
+            "before_sha256": "1b0852665f3b8abc0883482cf268a64add08885b2eef3222e78b43995edb61a2",
+            "first": {
+              "checkpoint": "1a4ed39e96b1a0b53d772d9bf7ab1f98433c70165767cd8567d04295c11533ec",
+              "saved_head": "saved-revision-65adc0b5a0e04df2a06356a999570c79",
+              "modulus": 520000,
+              "candidate_draw": 313259,
+              "observed_change": null
+            },
+            "second": {
+              "checkpoint": "f36fb842003c7d1b55d3b7f77632fbd294f0d0ffb5aa89af3e4a539e36e629ce",
+              "saved_head": "saved-revision-f0493bf56f744cea9f654f1ed30eaebe",
+              "modulus": 520000,
+              "candidate_draw": 335,
+              "observed_change": {
+                "attribute": "Durability",
+                "from": 167,
+                "to": 166,
+                "draw": 335
+              }
+            }
+          },
+          {
+            "stage": "week-after-closed",
+            "seed": 431,
+            "player": "P-2030-HUN-0001",
+            "attribute": "Efficiency",
+            "threshold": 854,
+            "before_sha256": "1b0852665f3b8abc0883482cf268a64add08885b2eef3222e78b43995edb61a2",
+            "first": {
+              "checkpoint": "1a4ed39e96b1a0b53d772d9bf7ab1f98433c70165767cd8567d04295c11533ec",
+              "saved_head": "saved-revision-65adc0b5a0e04df2a06356a999570c79",
+              "modulus": 520000,
+              "candidate_draw": 233072,
+              "observed_change": null
+            },
+            "second": {
+              "checkpoint": "f36fb842003c7d1b55d3b7f77632fbd294f0d0ffb5aa89af3e4a539e36e629ce",
+              "saved_head": "saved-revision-f0493bf56f744cea9f654f1ed30eaebe",
+              "modulus": 520000,
+              "candidate_draw": 810,
+              "observed_change": {
+                "attribute": "Efficiency",
+                "from": 142,
+                "to": 141,
+                "draw": 810
+              }
+            }
+          }
+        ]
+      },
+      "fixed_pair_vs_single": {
+        "same_sporting_records": true,
+        "first_sha256": "193e457149b2b19deda6b477a2bb24a8fcaeccd86dcd66be7bc221d53f0f059e",
+        "second_sha256": "193e457149b2b19deda6b477a2bb24a8fcaeccd86dcd66be7bc221d53f0f059e",
+        "changed_components": [],
+        "different_match_results": [],
+        "development_witnesses": []
+      },
+      "pair_stock_vs_fixed": {
+        "same_sporting_records": false,
+        "first_sha256": "cf2b2ece43997633e688ceaa4d3500cdd4cd184089c12746df9a55950a4622b2",
+        "second_sha256": "193e457149b2b19deda6b477a2bb24a8fcaeccd86dcd66be7bc221d53f0f059e",
+        "changed_components": [
+          "population_sha256",
+          "elimination_matches"
+        ],
+        "different_match_results": [],
+        "development_witnesses": [
+          {
+            "stage": "week-advance",
+            "seed": 431,
+            "player": "P-2030-GER-0003",
+            "attribute": "Balance",
+            "threshold": 1098,
+            "before_sha256": "0b744c193058e0c8fc1f0f5cff126804864e8a866db423b5d5a250001fac3312",
+            "first": {
+              "checkpoint": "2c25f11826175f177dfbc9b5cc01622eb1fc7c3cfe349243bd61a2da610e5a9b",
+              "saved_head": "saved-revision-c0dd8e27899f4621bf944b14609d1acb",
+              "modulus": 520000,
+              "candidate_draw": 484233,
+              "observed_change": null
+            },
+            "second": {
+              "checkpoint": "f12e71f75182f04aba29ff535aab0d62f3dcfccdd3d7fb4b9ea963d1e9f445e1",
+              "saved_head": "saved-revision-9414f2ef510d5d698d0f511283b68a43",
+              "modulus": 520000,
+              "candidate_draw": 41,
+              "observed_change": {
+                "attribute": "Balance",
+                "from": 108,
+                "to": 109,
+                "draw": 41
+              }
+            }
+          }
+        ]
+      },
+      "single_stock_vs_fixed": {
+        "same_sporting_records": false,
+        "first_sha256": "b8477672a8d1eb0d3830317012ad58d0337d6f288a35b0ec24ea6326cd37c42c",
+        "second_sha256": "193e457149b2b19deda6b477a2bb24a8fcaeccd86dcd66be7bc221d53f0f059e",
+        "changed_components": [
+          "population_sha256",
+          "elimination_matches"
+        ],
+        "different_match_results": [],
+        "development_witnesses": [
+          {
+            "stage": "week-advance",
+            "seed": 431,
+            "player": "P-2030-GER-0003",
+            "attribute": "Balance",
+            "threshold": 1098,
+            "before_sha256": "0b744c193058e0c8fc1f0f5cff126804864e8a866db423b5d5a250001fac3312",
+            "first": {
+              "checkpoint": "53271f0de99943eb6e8e0b1d51ede3e265361323c63fbf5b8780f92ef82a3df1",
+              "saved_head": "saved-revision-547f732b4b01463794220be14d8b7cef",
+              "modulus": 520000,
+              "candidate_draw": 498349,
+              "observed_change": null
+            },
+            "second": {
+              "checkpoint": "f12e71f75182f04aba29ff535aab0d62f3dcfccdd3d7fb4b9ea963d1e9f445e1",
+              "saved_head": "saved-revision-9414f2ef510d5d698d0f511283b68a43",
+              "modulus": 520000,
+              "candidate_draw": 41,
+              "observed_change": {
+                "attribute": "Balance",
+                "from": 108,
+                "to": 109,
+                "draw": 41
+              }
+            }
+          },
+          {
+            "stage": "week-advance",
+            "seed": 431,
+            "player": "P-2030-GER-0004",
+            "attribute": "Unpredictability",
+            "threshold": 1098,
+            "before_sha256": "b564e077d0500172470876c2265f915614f12ef06eb18e1a25d0197b95fe0e74",
+            "first": {
+              "checkpoint": "53271f0de99943eb6e8e0b1d51ede3e265361323c63fbf5b8780f92ef82a3df1",
+              "saved_head": "saved-revision-547f732b4b01463794220be14d8b7cef",
+              "modulus": 520000,
+              "candidate_draw": 900,
+              "observed_change": {
+                "attribute": "Unpredictability",
+                "from": 87,
+                "to": 88,
+                "draw": 900
+              }
+            },
+            "second": {
+              "checkpoint": "f12e71f75182f04aba29ff535aab0d62f3dcfccdd3d7fb4b9ea963d1e9f445e1",
+              "saved_head": "saved-revision-9414f2ef510d5d698d0f511283b68a43",
+              "modulus": 520000,
+              "candidate_draw": 304179,
+              "observed_change": null
+            }
+          },
+          {
+            "stage": "week-after-closed",
+            "seed": 431,
+            "player": "P-2030-HUN-0001",
+            "attribute": "Durability",
+            "threshold": 854,
+            "before_sha256": "1b0852665f3b8abc0883482cf268a64add08885b2eef3222e78b43995edb61a2",
+            "first": {
+              "checkpoint": "f36fb842003c7d1b55d3b7f77632fbd294f0d0ffb5aa89af3e4a539e36e629ce",
+              "saved_head": "saved-revision-f0493bf56f744cea9f654f1ed30eaebe",
+              "modulus": 520000,
+              "candidate_draw": 335,
+              "observed_change": {
+                "attribute": "Durability",
+                "from": 167,
+                "to": 166,
+                "draw": 335
+              }
+            },
+            "second": {
+              "checkpoint": "4049be7bd41d797722700f7ddd7ebc81b759f73c41830634ed83a261376fc7d8",
+              "saved_head": "saved-revision-8ba0aac5609850de800e777391c382ab",
+              "modulus": 520000,
+              "candidate_draw": 458488,
+              "observed_change": null
+            }
+          },
+          {
+            "stage": "week-after-closed",
+            "seed": 431,
+            "player": "P-2030-HUN-0001",
+            "attribute": "Efficiency",
+            "threshold": 854,
+            "before_sha256": "1b0852665f3b8abc0883482cf268a64add08885b2eef3222e78b43995edb61a2",
+            "first": {
+              "checkpoint": "f36fb842003c7d1b55d3b7f77632fbd294f0d0ffb5aa89af3e4a539e36e629ce",
+              "saved_head": "saved-revision-f0493bf56f744cea9f654f1ed30eaebe",
+              "modulus": 520000,
+              "candidate_draw": 810,
+              "observed_change": {
+                "attribute": "Efficiency",
+                "from": 142,
+                "to": 141,
+                "draw": 810
+              }
+            },
+            "second": {
+              "checkpoint": "4049be7bd41d797722700f7ddd7ebc81b759f73c41830634ed83a261376fc7d8",
+              "saved_head": "saved-revision-8ba0aac5609850de800e777391c382ab",
+              "modulus": 520000,
+              "candidate_draw": 400138,
+              "observed_change": null
+            }
+          }
+        ]
+      }
+    },
+    "80": {
+      "operation_signature": "40f05e913c5812444577df55f4db7c3ad388e92b38f4d8334b386763f485541f",
+      "stock_pair_vs_single": {
+        "same_sporting_records": false,
+        "first_sha256": "d7e5467fc333ea070f870c2a33075b6f930afb017c335e4f4cef44407a12164c",
+        "second_sha256": "deac63f642802ba066558d23824c5a972d7e56ad135c0d639d8c5b2a2c537808",
+        "changed_components": [
+          "population_sha256"
+        ],
+        "different_match_results": [],
+        "development_witnesses": [
+          {
+            "stage": "week-after-closed",
+            "seed": 431,
+            "player": "P-2030-GER-0003",
+            "attribute": "Volley",
+            "threshold": 854,
+            "before_sha256": "f160db587eddbd1c034d8341641f465eaee31aa6df5306b91c3776ba008b9f0c",
+            "first": {
+              "checkpoint": "cb0864f5a258bdc8fdccc60e718ddbbc15cf58a33295ba4fcf61bc5793595909",
+              "saved_head": "saved-revision-470286b5c0664fd29d016dd4db7969f4",
+              "modulus": 800000,
+              "candidate_draw": 466,
+              "observed_change": {
+                "attribute": "Volley",
+                "from": 109,
+                "to": 110,
+                "draw": 466
+              }
+            },
+            "second": {
+              "checkpoint": "ffd73082aa786dd1ea6be026f8068cc39d447c9820a72f4781e81965ebc2152a",
+              "saved_head": "saved-revision-51b66abd8c2e4a129b5ed8e0da0aa0fd",
+              "modulus": 800000,
+              "candidate_draw": 34898,
+              "observed_change": null
+            }
+          }
+        ]
+      },
+      "fixed_pair_vs_single": {
+        "same_sporting_records": true,
+        "first_sha256": "deac63f642802ba066558d23824c5a972d7e56ad135c0d639d8c5b2a2c537808",
+        "second_sha256": "deac63f642802ba066558d23824c5a972d7e56ad135c0d639d8c5b2a2c537808",
+        "changed_components": [],
+        "different_match_results": [],
+        "development_witnesses": []
+      },
+      "pair_stock_vs_fixed": {
+        "same_sporting_records": false,
+        "first_sha256": "d7e5467fc333ea070f870c2a33075b6f930afb017c335e4f4cef44407a12164c",
+        "second_sha256": "deac63f642802ba066558d23824c5a972d7e56ad135c0d639d8c5b2a2c537808",
+        "changed_components": [
+          "population_sha256"
+        ],
+        "different_match_results": [],
+        "development_witnesses": [
+          {
+            "stage": "week-after-closed",
+            "seed": 431,
+            "player": "P-2030-GER-0003",
+            "attribute": "Volley",
+            "threshold": 854,
+            "before_sha256": "f160db587eddbd1c034d8341641f465eaee31aa6df5306b91c3776ba008b9f0c",
+            "first": {
+              "checkpoint": "cb0864f5a258bdc8fdccc60e718ddbbc15cf58a33295ba4fcf61bc5793595909",
+              "saved_head": "saved-revision-470286b5c0664fd29d016dd4db7969f4",
+              "modulus": 800000,
+              "candidate_draw": 466,
+              "observed_change": {
+                "attribute": "Volley",
+                "from": 109,
+                "to": 110,
+                "draw": 466
+              }
+            },
+            "second": {
+              "checkpoint": "638d7fbb41b52390a1c2bfa5548dc8ed836e66f14b31192c3961ae92e0adf62a",
+              "saved_head": "saved-revision-e3061ff526b35922957cedab7a79ffa4",
+              "modulus": 800000,
+              "candidate_draw": 389103,
+              "observed_change": null
+            }
+          }
+        ]
+      },
+      "single_stock_vs_fixed": {
+        "same_sporting_records": true,
+        "first_sha256": "deac63f642802ba066558d23824c5a972d7e56ad135c0d639d8c5b2a2c537808",
+        "second_sha256": "deac63f642802ba066558d23824c5a972d7e56ad135c0d639d8c5b2a2c537808",
+        "changed_components": [],
+        "different_match_results": [],
+        "development_witnesses": []
+      }
+    }
+  },
+  "stock_observations": {
+    "wall_s": {
+      "together": 1965.101298,
+      "separate_sum": 2347.465258,
+      "extra_if_separate": 382.36396000000013
+    },
+    "cpu_s": {
+      "together": 1591.812817,
+      "separate_sum": 1706.744248,
+      "extra_if_separate": 114.93143099999998
+    },
+    "process_through_pytest_wall_s": {
+      "together": 1966.192892,
+      "separate_sum": 2350.649483,
+      "extra_if_separate": 384.4565910000001
+    },
+    "process_through_pytest_cpu_s": {
+      "together": 1592.445076,
+      "separate_sum": 1709.2368259999998,
+      "extra_if_separate": 116.79174999999987
+    },
+    "child_cpu_s": {
+      "together": 0.068536,
+      "separate_sum": 0.178559,
+      "extra_if_separate": 0.110023
+    },
+    "phase_seconds": {
+      "together": 1953.2656094799986,
+      "separate_sum": 2321.218260617001,
+      "extra_if_separate": 367.95265113700225
+    },
+    "collection_s": {
+      "together": 9.05874026499987,
+      "separate_sum": 18.26163617599923,
+      "extra_if_separate": 9.20289591099936
+    },
+    "invocation_overhead_s": {
+      "together": 11.83568852000144,
+      "separate_sum": 26.246997382999098,
+      "extra_if_separate": 14.411308862997657
+    },
+    "read_bytes": {
+      "together": 25210880,
+      "separate_sum": 12877824,
+      "extra_if_separate": -12333056
+    },
+    "write_bytes": {
+      "together": 592232448,
+      "separate_sum": 592343040,
+      "extra_if_separate": 110592
+    },
+    "peak_kib": {
+      "pair": 1660436,
+      "52": 1215400,
+      "80": 1325512
+    }
+  },
+  "fixed": {
+    "widths": {
+      "52": {
+        "node": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]",
+        "pair_phase_s": 721.1328609750017,
+        "singleton_phase_s": 1372.2765674989969,
+        "differences": [],
+        "sports_sha256": "193e457149b2b19deda6b477a2bb24a8fcaeccd86dcd66be7bc221d53f0f059e",
+        "identities": {
+          "together": "d78c7a15f0fc874ad3ca26ce602cb0c4ae3b770f6b323879580d9d0a6b38309f",
+          "separate": "d78c7a15f0fc874ad3ca26ce602cb0c4ae3b770f6b323879580d9d0a6b38309f"
+        }
+      },
+      "80": {
+        "node": "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[80]",
+        "pair_phase_s": 848.824773467004,
+        "singleton_phase_s": 1373.1954379630006,
+        "differences": [],
+        "sports_sha256": "deac63f642802ba066558d23824c5a972d7e56ad135c0d639d8c5b2a2c537808",
+        "identities": {
+          "together": "bc29fdcf5ea459eaa64af362b2ba44303a5e9669b85a26db2c88366550bdc29c",
+          "separate": "bc29fdcf5ea459eaa64af362b2ba44303a5e9669b85a26db2c88366550bdc29c"
+        }
+      }
+    },
+    "timing": {
+      "wall_s": {
+        "together": 1578.954615,
+        "separate_sum": 2774.413001,
+        "extra_if_separate": 1195.4583859999998
+      },
+      "cpu_s": {
+        "together": 1574.438421,
+        "separate_sum": 1703.02331,
+        "extra_if_separate": 128.58488899999998
+      },
+      "process_through_pytest_wall_s": {
+        "together": 1579.203163,
+        "separate_sum": 2776.236127,
+        "extra_if_separate": 1197.0329640000002
+      },
+      "process_through_pytest_cpu_s": {
+        "together": 1574.578973,
+        "separate_sum": 1704.007236,
+        "extra_if_separate": 129.42826300000002
+      },
+      "child_cpu_s": {
+        "together": 0.057145,
+        "separate_sum": 0.150982,
+        "extra_if_separate": 0.093837
+      },
+      "phase_seconds": {
+        "together": 1569.9576344420057,
+        "separate_sum": 2745.4720054619975,
+        "extra_if_separate": 1175.5143710199918
+      },
+      "collection_s": {
+        "together": 6.73730209399946,
+        "separate_sum": 19.77416578300108,
+        "extra_if_separate": 13.03686368900162
+      },
+      "invocation_overhead_s": {
+        "together": 8.996980557994448,
+        "separate_sum": 28.940995538002653,
+        "extra_if_separate": 19.944014980008205
+      },
+      "read_bytes": {
+        "together": 831488,
+        "separate_sum": 1343488,
+        "extra_if_separate": 512000
+      },
+      "write_bytes": {
+        "together": 608264192,
+        "separate_sum": 592371712,
+        "extra_if_separate": -15892480
+      },
+      "peak_kib": {
+        "pair": 1606864,
+        "52": 1197972,
+        "80": 1324980
+      }
+    },
+    "run_hashes": {
+      "pair": "05a888b140a5c696523c9dce95930ec71d07c11679175aebd9c3d31b3a801b20",
+      "52": "06ed2edf2a9026d0d6dff4281fdd9fbaf69cf1d175c57c63ab7609f3bea9243d",
+      "80": "1555adcef335c029c712bf5f7568207cf8bf871c5b458f68076125e0e842c337"
+    }
+  },
+  "rejected_memory_only_changes": {
+    "wrong_development_seed": "Fixed-identity mismatch",
+    "wrong_commit": "Changed environment",
+    "lost_node": "Incomplete collection or different execution order",
+    "wrong_width": "Incomplete collection or different execution order",
+    "failed_process": "Incomplete process",
+    "incomplete_phase": "Incomplete phases",
+    "wrong_saved_parent": "Fixed-identity mismatch",
+    "changed_receipt": "Fixed-identity mismatch",
+    "changed_match": "Fixed-identity mismatch",
+    "changed_safety_checkpoint": "Fixed-identity mismatch",
+    "missing_final_event": "Wrong pytest phase sequence",
+    "changed_wall_record": "Changed phase timing",
+    "changed_points": "Sporting outcomes differ"
+  },
+  "input_digests": {
+    "stock": "202ee008e94126921e6a37b9571c1f28f3d69cd29e1271b9de34183c7945c7ce",
+    "fixed": "4926d867e0244cea16773ff106d6c998bd05a6f4b88bc95fcdddf7ed1220264b"
+  }
+}

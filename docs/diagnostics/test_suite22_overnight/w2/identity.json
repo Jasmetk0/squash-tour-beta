@@ -1,0 +1,129 @@
+{
+  "commit": "642e209574408af660c8c44713e6e6133812aad9",
+  "probe_sha256": "c6d6eb9b833fe2c11500abf1685d36b90a1d88fd9f63ca05e10164a8d586ff91",
+  "method": "Fresh W52 synthetic HTTP and SQLite through Saved W2 in each leg. The labels identify recorded A2 UUIDs. No follow-up tournament has begun. All generated IDs except the initial-world revision were held fixed. Payload hashes cover exact UTF-8 payload_json in order. No insertion timestamps are compared.",
+  "legs": [
+    {
+      "witness": "unscored",
+      "provider_calls": [
+        "saved-revision-b6ff661a6b6d425cb01495500411b996",
+        "revision-audit-event-7a0dad113c0644f9abc77e77bfe484a5",
+        "saved-revision-5968403dc0174fae9a50fbf40a958929",
+        "revision-audit-event-9db6f4bf728f4010aac54a2be3eb1172",
+        "saved-revision-ae229e45a24545c398d604236d08536a",
+        "revision-audit-event-d539b8216a8742aaa23861ec53bc4957"
+      ],
+      "position": 0,
+      "saved": {
+        "ids": [
+          "r0",
+          "r1",
+          "saved-revision-b6ff661a6b6d425cb01495500411b996",
+          "saved-revision-5968403dc0174fae9a50fbf40a958929",
+          "saved-revision-ae229e45a24545c398d604236d08536a"
+        ],
+        "payload_sha256": [
+          "86fa36bfbdc41bc08f1de5a024e18ab4998dd102028a82bc9293da45a499c9cf",
+          "194af15373c285a10b834132f64fe85e51580aa14e7cdce1e9bfea7f76f93b9a",
+          "1f53d175b661b03e7cd781114b1570c511c910a088c0f82003800ddf0c6c3c03",
+          "848f11eec8d836e58d62b1a3f158d340656c3c3bbe35ed02555218e99d397dd6",
+          "4bb6b6f3e92443e4cc47bbf5d46321fb22f86368daabbe71374f725ddb8c5523"
+        ]
+      },
+      "inspection_sha256": "5fd065ef3f7a4954f84248e6a3f3859b035207ca90379445d01147c65fab800d",
+      "opening_fingerprint": "b1e362f7e0a1e62c5a63186faba996807c7ed3c642566b8cf66880ad3200ff61",
+      "week_two_fingerprint": "4bbeb1eecaf5ea9917343da858abb1d1097feffe640e0a2a617e3f3a6c74c5c1",
+      "recovered_players_sha256": "d11816e4d9021ee1b0fd9c37c79a9f53e807cd43614f2b1bba0296fe842da465",
+      "draw": 443,
+      "attribute": "Flair",
+      "week_values": [
+        88,
+        89
+      ]
+    },
+    {
+      "witness": "scored",
+      "provider_calls": [
+        "saved-revision-b8262e1ea35347ceb86ec5f4f958f4e0",
+        "revision-audit-event-7a0dad113c0644f9abc77e77bfe484a5",
+        "saved-revision-5968403dc0174fae9a50fbf40a958929",
+        "revision-audit-event-9db6f4bf728f4010aac54a2be3eb1172",
+        "saved-revision-ae229e45a24545c398d604236d08536a",
+        "revision-audit-event-d539b8216a8742aaa23861ec53bc4957"
+      ],
+      "position": 0,
+      "saved": {
+        "ids": [
+          "r0",
+          "r1",
+          "saved-revision-b8262e1ea35347ceb86ec5f4f958f4e0",
+          "saved-revision-5968403dc0174fae9a50fbf40a958929",
+          "saved-revision-ae229e45a24545c398d604236d08536a"
+        ],
+        "payload_sha256": [
+          "86fa36bfbdc41bc08f1de5a024e18ab4998dd102028a82bc9293da45a499c9cf",
+          "194af15373c285a10b834132f64fe85e51580aa14e7cdce1e9bfea7f76f93b9a",
+          "1f53d175b661b03e7cd781114b1570c511c910a088c0f82003800ddf0c6c3c03",
+          "1424110e7f22fe4c6311ff69abbe88a715c5628b93bd198aabd38dad5d86368e",
+          "9c4c2f06d98e5b9efba66ef700a1c58803910bc97c33bdeeb315cccb48c15c29"
+        ]
+      },
+      "inspection_sha256": "dac1b55781db06c3ffdb3ec01c03e05f52c8c55d2220140e7c295e6684c97191",
+      "opening_fingerprint": "6f9cb9bc0d9af069de6740d718698f0305e851ad4647a20654e2252aeb2ac736",
+      "week_two_fingerprint": "7334fba6d15141e88ef74dde44e6b05e1008afaaf8ddd67dd7b75f0c4b843082",
+      "recovered_players_sha256": "2c942bb7df5e8d926a2e70dc5c8238fe17de00de1a25d21cb5c59ad6177067d4",
+      "draw": 116294,
+      "attribute": "Flair",
+      "week_values": [
+        88,
+        88
+      ]
+    },
+    {
+      "witness": "unscored",
+      "provider_calls": [
+        "saved-revision-b6ff661a6b6d425cb01495500411b996",
+        "revision-audit-event-7a0dad113c0644f9abc77e77bfe484a5",
+        "saved-revision-5968403dc0174fae9a50fbf40a958929",
+        "revision-audit-event-9db6f4bf728f4010aac54a2be3eb1172",
+        "saved-revision-ae229e45a24545c398d604236d08536a",
+        "revision-audit-event-d539b8216a8742aaa23861ec53bc4957"
+      ],
+      "position": 0,
+      "saved": {
+        "ids": [
+          "r0",
+          "r1",
+          "saved-revision-b6ff661a6b6d425cb01495500411b996",
+          "saved-revision-5968403dc0174fae9a50fbf40a958929",
+          "saved-revision-ae229e45a24545c398d604236d08536a"
+        ],
+        "payload_sha256": [
+          "86fa36bfbdc41bc08f1de5a024e18ab4998dd102028a82bc9293da45a499c9cf",
+          "194af15373c285a10b834132f64fe85e51580aa14e7cdce1e9bfea7f76f93b9a",
+          "1f53d175b661b03e7cd781114b1570c511c910a088c0f82003800ddf0c6c3c03",
+          "848f11eec8d836e58d62b1a3f158d340656c3c3bbe35ed02555218e99d397dd6",
+          "4bb6b6f3e92443e4cc47bbf5d46321fb22f86368daabbe71374f725ddb8c5523"
+        ]
+      },
+      "inspection_sha256": "5fd065ef3f7a4954f84248e6a3f3859b035207ca90379445d01147c65fab800d",
+      "opening_fingerprint": "b1e362f7e0a1e62c5a63186faba996807c7ed3c642566b8cf66880ad3200ff61",
+      "week_two_fingerprint": "4bbeb1eecaf5ea9917343da858abb1d1097feffe640e0a2a617e3f3a6c74c5c1",
+      "recovered_players_sha256": "d11816e4d9021ee1b0fd9c37c79a9f53e807cd43614f2b1bba0296fe842da465",
+      "draw": 443,
+      "attribute": "Flair",
+      "week_values": [
+        88,
+        89
+      ]
+    }
+  ],
+  "diagnostic_only": {
+    "wall_after_import_s": 103.21073486899968,
+    "user_s": 83.008142,
+    "sys_s": 1.410649,
+    "maxrss_kib": 457976,
+    "inblock": 16,
+    "oublock": 170016
+  }
+}

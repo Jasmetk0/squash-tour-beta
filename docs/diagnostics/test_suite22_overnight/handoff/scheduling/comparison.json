@@ -1,0 +1,2249 @@
+{
+  "method": "Measured phase sums, matched by module and ordered IDs. Each forecast uses the same run's paid outer session fixture mean per target shard. Non-phase time uses observed shard job seconds less pytest phases divided by 13. Keep the lag before the last-finishing shard became eligible and the final tail. Assume no queue in the wall illustration. Treat placement and different shard counts as scenarios only.",
+  "counts": {
+    "matrices": 24,
+    "archives": 360,
+    "module_samples": 13812,
+    "cases": 124740,
+    "phase_invocations": 312
+  },
+  "cohorts": {
+    "schedule": {
+      "runs": [
+        49423440632,
+        49437913670,
+        49442603371,
+        49446679201,
+        49450566871
+      ],
+      "actual_peak_median_s": 986.617,
+      "actual_under_20min": 2,
+      "widths": {
+        "9": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 5,
+          "peak_change_median_s": 321.64,
+          "largest_peak_increase_s": 327.64,
+          "peak_median_s": 1312.227,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": -231.988,
+          "modeled_under_20min_no_wait": 0
+        },
+        "10": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 5,
+          "peak_change_median_s": 202.985,
+          "largest_peak_increase_s": 229.505,
+          "peak_median_s": 1193.572,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": -173.991,
+          "modeled_under_20min_no_wait": 0
+        },
+        "11": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 5,
+          "peak_change_median_s": 119.489,
+          "largest_peak_increase_s": 144.502,
+          "peak_median_s": 1110.076,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": -115.994,
+          "modeled_under_20min_no_wait": 0
+        },
+        "12": {
+          "peak_wins": 1,
+          "ties": 0,
+          "peak_regressions": 4,
+          "peak_change_median_s": 32.452,
+          "largest_peak_increase_s": 51.094,
+          "peak_median_s": 1023.039,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": -57.997,
+          "modeled_under_20min_no_wait": 2
+        },
+        "13": {
+          "peak_wins": 0,
+          "ties": 5,
+          "peak_regressions": 0,
+          "peak_change_median_s": 0.0,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 986.617,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": 0.0,
+          "modeled_under_20min_no_wait": 3
+        },
+        "14": {
+          "peak_wins": 3,
+          "ties": 2,
+          "peak_regressions": 0,
+          "peak_change_median_s": -3.43,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 979.021,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": 57.996,
+          "modeled_under_20min_no_wait": 3
+        },
+        "15": {
+          "peak_wins": 3,
+          "ties": 2,
+          "peak_regressions": 0,
+          "peak_change_median_s": -3.43,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 979.021,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": 115.993,
+          "modeled_under_20min_no_wait": 3
+        },
+        "16": {
+          "peak_wins": 3,
+          "ties": 2,
+          "peak_regressions": 0,
+          "peak_change_median_s": -3.43,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 979.021,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": 173.99,
+          "modeled_under_20min_no_wait": 3
+        },
+        "18": {
+          "peak_wins": 3,
+          "ties": 2,
+          "peak_regressions": 0,
+          "peak_change_median_s": -3.43,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 979.021,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": 289.984,
+          "modeled_under_20min_no_wait": 3
+        },
+        "20": {
+          "peak_wins": 3,
+          "ties": 2,
+          "peak_regressions": 0,
+          "peak_change_median_s": -3.43,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 979.021,
+          "phase_change_median_s": 0.0,
+          "job_change_from_13_median_s": 405.978,
+          "modeled_under_20min_no_wait": 3
+        }
+      }
+    },
+    "original": {
+      "runs": [
+        49425682271,
+        49429857718,
+        49432802783,
+        49437489470,
+        49442781674,
+        49446037790,
+        49446443566,
+        49450205468,
+        49452636569,
+        49453045359,
+        49455899079,
+        49457937884,
+        49458941360
+      ],
+      "actual_peak_median_s": 1003.07,
+      "actual_under_20min": 4,
+      "widths": {
+        "9": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 13,
+          "peak_change_median_s": 289.683,
+          "largest_peak_increase_s": 398.763,
+          "peak_median_s": 1286.303,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": -233.279,
+          "modeled_under_20min_no_wait": 0
+        },
+        "10": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 13,
+          "peak_change_median_s": 162.984,
+          "largest_peak_increase_s": 328.997,
+          "peak_median_s": 1145.937,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": -174.959,
+          "modeled_under_20min_no_wait": 0
+        },
+        "11": {
+          "peak_wins": 2,
+          "ties": 0,
+          "peak_regressions": 11,
+          "peak_change_median_s": 78.76,
+          "largest_peak_increase_s": 161.431,
+          "peak_median_s": 1073.962,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": -116.64,
+          "modeled_under_20min_no_wait": 0
+        },
+        "12": {
+          "peak_wins": 6,
+          "ties": 2,
+          "peak_regressions": 5,
+          "peak_change_median_s": 0.0,
+          "largest_peak_increase_s": 100.496,
+          "peak_median_s": 993.869,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": -58.32,
+          "modeled_under_20min_no_wait": 3
+        },
+        "13": {
+          "peak_wins": 9,
+          "ties": 3,
+          "peak_regressions": 1,
+          "peak_change_median_s": -50.129,
+          "largest_peak_increase_s": 45.561,
+          "peak_median_s": 946.478,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": 0.0,
+          "modeled_under_20min_no_wait": 6
+        },
+        "14": {
+          "peak_wins": 10,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -86.881,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 892.942,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": 58.32,
+          "modeled_under_20min_no_wait": 8
+        },
+        "15": {
+          "peak_wins": 10,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -81.499,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 892.942,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": 116.64,
+          "modeled_under_20min_no_wait": 8
+        },
+        "16": {
+          "peak_wins": 10,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -133.982,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 892.942,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": 174.96,
+          "modeled_under_20min_no_wait": 8
+        },
+        "18": {
+          "peak_wins": 10,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -133.982,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 892.942,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": 291.6,
+          "modeled_under_20min_no_wait": 8
+        },
+        "20": {
+          "peak_wins": 10,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -133.982,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 892.942,
+          "phase_change_median_s": -41.379,
+          "job_change_from_13_median_s": 408.239,
+          "modeled_under_20min_no_wait": 8
+        }
+      }
+    },
+    "without_fifa": {
+      "runs": [
+        49425682271,
+        49432802783,
+        49446037790,
+        49446443566,
+        49450205468,
+        49452636569,
+        49453045359,
+        49455899079,
+        49457937884,
+        49458941360
+      ],
+      "actual_peak_median_s": 1003.857,
+      "actual_under_20min": 3,
+      "widths": {
+        "9": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 10,
+          "peak_change_median_s": 286.865,
+          "largest_peak_increase_s": 398.763,
+          "peak_median_s": 1279.497,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": -234.498,
+          "modeled_under_20min_no_wait": 0
+        },
+        "10": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 10,
+          "peak_change_median_s": 165.928,
+          "largest_peak_increase_s": 240.954,
+          "peak_median_s": 1154.255,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": -175.874,
+          "modeled_under_20min_no_wait": 0
+        },
+        "11": {
+          "peak_wins": 1,
+          "ties": 0,
+          "peak_regressions": 9,
+          "peak_change_median_s": 81.678,
+          "largest_peak_increase_s": 161.431,
+          "peak_median_s": 1076.274,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": -117.249,
+          "modeled_under_20min_no_wait": 0
+        },
+        "12": {
+          "peak_wins": 4,
+          "ties": 2,
+          "peak_regressions": 4,
+          "peak_change_median_s": 0.0,
+          "largest_peak_increase_s": 43.345,
+          "peak_median_s": 997.181,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": -58.624,
+          "modeled_under_20min_no_wait": 2
+        },
+        "13": {
+          "peak_wins": 7,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -57.965,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 937.711,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": 0.0,
+          "modeled_under_20min_no_wait": 5
+        },
+        "14": {
+          "peak_wins": 7,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -82.489,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 924.685,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": 58.625,
+          "modeled_under_20min_no_wait": 6
+        },
+        "15": {
+          "peak_wins": 7,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -95.647,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 924.685,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": 117.25,
+          "modeled_under_20min_no_wait": 6
+        },
+        "16": {
+          "peak_wins": 7,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -100.751,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 924.685,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": 175.875,
+          "modeled_under_20min_no_wait": 6
+        },
+        "18": {
+          "peak_wins": 7,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -100.751,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 924.685,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": 293.124,
+          "modeled_under_20min_no_wait": 6
+        },
+        "20": {
+          "peak_wins": 7,
+          "ties": 3,
+          "peak_regressions": 0,
+          "peak_change_median_s": -100.751,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 924.685,
+          "phase_change_median_s": -41.097,
+          "job_change_from_13_median_s": 410.373,
+          "modeled_under_20min_no_wait": 6
+        }
+      }
+    },
+    "one_per_pr": {
+      "runs": [
+        49450205468,
+        49442781674,
+        49446443566,
+        49455899079,
+        49453045359,
+        49457937884,
+        49458941360
+      ],
+      "actual_peak_median_s": 1014.654,
+      "actual_under_20min": 3,
+      "widths": {
+        "9": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 7,
+          "peak_change_median_s": 284.048,
+          "largest_peak_increase_s": 398.763,
+          "peak_median_s": 1264.456,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": -230.234,
+          "modeled_under_20min_no_wait": 0
+        },
+        "10": {
+          "peak_wins": 0,
+          "ties": 0,
+          "peak_regressions": 7,
+          "peak_change_median_s": 145.001,
+          "largest_peak_increase_s": 218.223,
+          "peak_median_s": 1121.258,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": -172.675,
+          "modeled_under_20min_no_wait": 0
+        },
+        "11": {
+          "peak_wins": 2,
+          "ties": 0,
+          "peak_regressions": 5,
+          "peak_change_median_s": 72.287,
+          "largest_peak_increase_s": 161.431,
+          "peak_median_s": 1023.358,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": -115.117,
+          "modeled_under_20min_no_wait": 0
+        },
+        "12": {
+          "peak_wins": 3,
+          "ties": 1,
+          "peak_regressions": 3,
+          "peak_change_median_s": 0.0,
+          "largest_peak_increase_s": 43.345,
+          "peak_median_s": 967.287,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": -57.558,
+          "modeled_under_20min_no_wait": 3
+        },
+        "13": {
+          "peak_wins": 6,
+          "ties": 1,
+          "peak_regressions": 0,
+          "peak_change_median_s": -67.521,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 908.274,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": 0.0,
+          "modeled_under_20min_no_wait": 6
+        },
+        "14": {
+          "peak_wins": 6,
+          "ties": 1,
+          "peak_regressions": 0,
+          "peak_change_median_s": -97.661,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 869.594,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": 57.559,
+          "modeled_under_20min_no_wait": 6
+        },
+        "15": {
+          "peak_wins": 6,
+          "ties": 1,
+          "peak_regressions": 0,
+          "peak_change_median_s": -133.982,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 822.725,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": 115.117,
+          "modeled_under_20min_no_wait": 6
+        },
+        "16": {
+          "peak_wins": 6,
+          "ties": 1,
+          "peak_regressions": 0,
+          "peak_change_median_s": -138.28,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 822.725,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": 172.676,
+          "modeled_under_20min_no_wait": 6
+        },
+        "18": {
+          "peak_wins": 6,
+          "ties": 1,
+          "peak_regressions": 0,
+          "peak_change_median_s": -138.28,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 822.725,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": 287.793,
+          "modeled_under_20min_no_wait": 6
+        },
+        "20": {
+          "peak_wins": 6,
+          "ties": 1,
+          "peak_regressions": 0,
+          "peak_change_median_s": -138.28,
+          "largest_peak_increase_s": 0.0,
+          "peak_median_s": 822.725,
+          "phase_change_median_s": -41.701,
+          "job_change_from_13_median_s": 402.91,
+          "modeled_under_20min_no_wait": 6
+        }
+      }
+    }
+  },
+  "observations": {
+    "49423440632": {
+      "pr": 2216,
+      "per_shard_non_phase_s": 58.137,
+      "observed_peak_s": 1035.354,
+      "observed_job_s": 12168.0,
+      "observed_workflow_s": 3841.0,
+      "observed_critical_path": {
+        "pre_shards_s": 510.0,
+        "final_partition": 6,
+        "wait_s": 2249.0,
+        "job_s": 1055.0,
+        "tail_s": 27.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1325.481,
+          "peak_change_from_actual_s": 290.127,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11676.45,
+          "job_change_from_13_s": -232.55,
+          "model_no_wait_wall_s": 1920.618
+        },
+        "10": {
+          "model_peak_s": 1250.369,
+          "peak_change_from_actual_s": 215.015,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11734.588,
+          "job_change_from_13_s": -174.412,
+          "model_no_wait_wall_s": 1845.506
+        },
+        "11": {
+          "model_peak_s": 1164.768,
+          "peak_change_from_actual_s": 129.414,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11792.725,
+          "job_change_from_13_s": -116.275,
+          "model_no_wait_wall_s": 1759.905
+        },
+        "12": {
+          "model_peak_s": 1083.676,
+          "peak_change_from_actual_s": 48.322,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11850.862,
+          "job_change_from_13_s": -58.138,
+          "model_no_wait_wall_s": 1678.813
+        },
+        "13": {
+          "model_peak_s": 1035.354,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11909.0,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1630.491
+        },
+        "14": {
+          "model_peak_s": 922.805,
+          "peak_change_from_actual_s": -112.549,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11967.137,
+          "job_change_from_13_s": 58.137,
+          "model_no_wait_wall_s": 1517.942
+        },
+        "15": {
+          "model_peak_s": 864.845,
+          "peak_change_from_actual_s": -170.509,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 12025.275,
+          "job_change_from_13_s": 116.275,
+          "model_no_wait_wall_s": 1459.982
+        },
+        "16": {
+          "model_peak_s": 860.812,
+          "peak_change_from_actual_s": -174.542,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 12083.412,
+          "job_change_from_13_s": 174.412,
+          "model_no_wait_wall_s": 1455.949
+        },
+        "18": {
+          "model_peak_s": 860.812,
+          "peak_change_from_actual_s": -174.542,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 12199.687,
+          "job_change_from_13_s": 290.687,
+          "model_no_wait_wall_s": 1455.949
+        },
+        "20": {
+          "model_peak_s": 860.812,
+          "peak_change_from_actual_s": -174.542,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 12315.962,
+          "job_change_from_13_s": 406.962,
+          "model_no_wait_wall_s": 1455.949
+        }
+      }
+    },
+    "49425682271": {
+      "pr": 2217,
+      "per_shard_non_phase_s": 60.1,
+      "observed_peak_s": 1004.644,
+      "observed_job_s": 11914.0,
+      "observed_workflow_s": 3475.0,
+      "observed_critical_path": {
+        "pre_shards_s": 766.0,
+        "final_partition": 8,
+        "wait_s": 1512.0,
+        "job_s": 1034.0,
+        "tail_s": 163.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1326.428,
+          "peak_change_from_actual_s": 321.784,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11441.601,
+          "job_change_from_13_s": -240.399,
+          "model_no_wait_wall_s": 2315.528
+        },
+        "10": {
+          "model_peak_s": 1245.598,
+          "peak_change_from_actual_s": 240.954,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11501.701,
+          "job_change_from_13_s": -180.299,
+          "model_no_wait_wall_s": 2234.698
+        },
+        "11": {
+          "model_peak_s": 1123.792,
+          "peak_change_from_actual_s": 119.148,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11561.801,
+          "job_change_from_13_s": -120.199,
+          "model_no_wait_wall_s": 2112.892
+        },
+        "12": {
+          "model_peak_s": 1004.644,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11621.9,
+          "job_change_from_13_s": -60.1,
+          "model_no_wait_wall_s": 1993.744
+        },
+        "13": {
+          "model_peak_s": 1004.644,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11682.0,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1993.744
+        },
+        "14": {
+          "model_peak_s": 1004.644,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11742.1,
+          "job_change_from_13_s": 60.1,
+          "model_no_wait_wall_s": 1993.744
+        },
+        "15": {
+          "model_peak_s": 1004.644,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11802.199,
+          "job_change_from_13_s": 120.199,
+          "model_no_wait_wall_s": 1993.744
+        },
+        "16": {
+          "model_peak_s": 1004.644,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11862.299,
+          "job_change_from_13_s": 180.299,
+          "model_no_wait_wall_s": 1993.744
+        },
+        "18": {
+          "model_peak_s": 1004.644,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11982.498,
+          "job_change_from_13_s": 300.498,
+          "model_no_wait_wall_s": 1993.744
+        },
+        "20": {
+          "model_peak_s": 1004.644,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 12102.697,
+          "job_change_from_13_s": 420.697,
+          "model_no_wait_wall_s": 1993.744
+        }
+      }
+    },
+    "49429857718": {
+      "pr": 2219,
+      "per_shard_non_phase_s": 60.137,
+      "observed_peak_s": 995.202,
+      "observed_job_s": 11228.0,
+      "observed_workflow_s": 2639.0,
+      "observed_critical_path": {
+        "pre_shards_s": 855.0,
+        "final_partition": 0,
+        "wait_s": 775.0,
+        "job_s": 1000.0,
+        "tail_s": 9.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1302.472,
+          "peak_change_from_actual_s": 307.27,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 10716.959,
+          "job_change_from_13_s": -240.549,
+          "model_no_wait_wall_s": 2226.609
+        },
+        "10": {
+          "model_peak_s": 1113.37,
+          "peak_change_from_actual_s": 118.168,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 10777.096,
+          "job_change_from_13_s": -180.412,
+          "model_no_wait_wall_s": 2037.507
+        },
+        "11": {
+          "model_peak_s": 1073.962,
+          "peak_change_from_actual_s": 78.76,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 10837.234,
+          "job_change_from_13_s": -120.274,
+          "model_no_wait_wall_s": 1998.099
+        },
+        "12": {
+          "model_peak_s": 946.478,
+          "peak_change_from_actual_s": -48.724,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 10897.371,
+          "job_change_from_13_s": -60.137,
+          "model_no_wait_wall_s": 1870.615
+        },
+        "13": {
+          "model_peak_s": 946.478,
+          "peak_change_from_actual_s": -48.724,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 10957.508,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1870.615
+        },
+        "14": {
+          "model_peak_s": 946.478,
+          "peak_change_from_actual_s": -48.724,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 11017.646,
+          "job_change_from_13_s": 60.138,
+          "model_no_wait_wall_s": 1870.615
+        },
+        "15": {
+          "model_peak_s": 946.478,
+          "peak_change_from_actual_s": -48.724,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 11077.783,
+          "job_change_from_13_s": 120.275,
+          "model_no_wait_wall_s": 1870.615
+        },
+        "16": {
+          "model_peak_s": 946.478,
+          "peak_change_from_actual_s": -48.724,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 11137.92,
+          "job_change_from_13_s": 180.412,
+          "model_no_wait_wall_s": 1870.615
+        },
+        "18": {
+          "model_peak_s": 946.478,
+          "peak_change_from_actual_s": -48.724,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 11258.195,
+          "job_change_from_13_s": 300.687,
+          "model_no_wait_wall_s": 1870.615
+        },
+        "20": {
+          "model_peak_s": 946.478,
+          "peak_change_from_actual_s": -48.724,
+          "phase_change_from_actual_s": -40.492,
+          "modeled_shard_job_s_with_average_overhead": 11378.469,
+          "job_change_from_13_s": 420.961,
+          "model_no_wait_wall_s": 1870.615
+        }
+      }
+    },
+    "49432802783": {
+      "pr": 2221,
+      "per_shard_non_phase_s": 58.32,
+      "observed_peak_s": 973.342,
+      "observed_job_s": 11416.0,
+      "observed_workflow_s": 1860.0,
+      "observed_critical_path": {
+        "pre_shards_s": 273.0,
+        "final_partition": 1,
+        "wait_s": 546.0,
+        "job_s": 1031.0,
+        "tail_s": 10.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1313.169,
+          "peak_change_from_actual_s": 339.827,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 10962.082,
+          "job_change_from_13_s": -233.279,
+          "model_no_wait_wall_s": 1654.489
+        },
+        "10": {
+          "model_peak_s": 1142.214,
+          "peak_change_from_actual_s": 168.872,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11020.402,
+          "job_change_from_13_s": -174.959,
+          "model_no_wait_wall_s": 1483.534
+        },
+        "11": {
+          "model_peak_s": 1060.477,
+          "peak_change_from_actual_s": 87.135,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11078.721,
+          "job_change_from_13_s": -116.64,
+          "model_no_wait_wall_s": 1401.797
+        },
+        "12": {
+          "model_peak_s": 955.752,
+          "peak_change_from_actual_s": -17.59,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11137.041,
+          "job_change_from_13_s": -58.32,
+          "model_no_wait_wall_s": 1297.072
+        },
+        "13": {
+          "model_peak_s": 877.035,
+          "peak_change_from_actual_s": -96.307,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11195.361,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1218.355
+        },
+        "14": {
+          "model_peak_s": 832.587,
+          "peak_change_from_actual_s": -140.755,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11253.681,
+          "job_change_from_13_s": 58.32,
+          "model_no_wait_wall_s": 1173.907
+        },
+        "15": {
+          "model_peak_s": 832.587,
+          "peak_change_from_actual_s": -140.755,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11312.001,
+          "job_change_from_13_s": 116.64,
+          "model_no_wait_wall_s": 1173.907
+        },
+        "16": {
+          "model_peak_s": 832.587,
+          "peak_change_from_actual_s": -140.755,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11370.321,
+          "job_change_from_13_s": 174.96,
+          "model_no_wait_wall_s": 1173.907
+        },
+        "18": {
+          "model_peak_s": 832.587,
+          "peak_change_from_actual_s": -140.755,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11486.961,
+          "job_change_from_13_s": 291.6,
+          "model_no_wait_wall_s": 1173.907
+        },
+        "20": {
+          "model_peak_s": 832.587,
+          "peak_change_from_actual_s": -140.755,
+          "phase_change_from_actual_s": -39.639,
+          "modeled_shard_job_s_with_average_overhead": 11603.6,
+          "job_change_from_13_s": 408.239,
+          "model_no_wait_wall_s": 1173.907
+        }
+      }
+    },
+    "49437489470": {
+      "pr": 2219,
+      "per_shard_non_phase_s": 58.172,
+      "observed_peak_s": 963.859,
+      "observed_job_s": 11663.0,
+      "observed_workflow_s": 1184.0,
+      "observed_critical_path": {
+        "pre_shards_s": 151.0,
+        "final_partition": 1,
+        "wait_s": 2.0,
+        "job_s": 1023.0,
+        "tail_s": 8.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1286.303,
+          "peak_change_from_actual_s": 322.444,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11133.661,
+          "job_change_from_13_s": -232.686,
+          "model_no_wait_wall_s": 1503.475
+        },
+        "10": {
+          "model_peak_s": 1292.856,
+          "peak_change_from_actual_s": 328.997,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11191.832,
+          "job_change_from_13_s": -174.515,
+          "model_no_wait_wall_s": 1510.028
+        },
+        "11": {
+          "model_peak_s": 1106.381,
+          "peak_change_from_actual_s": 142.522,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11250.004,
+          "job_change_from_13_s": -116.343,
+          "model_no_wait_wall_s": 1323.553
+        },
+        "12": {
+          "model_peak_s": 1064.355,
+          "peak_change_from_actual_s": 100.496,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11308.176,
+          "job_change_from_13_s": -58.171,
+          "model_no_wait_wall_s": 1281.527
+        },
+        "13": {
+          "model_peak_s": 1009.42,
+          "peak_change_from_actual_s": 45.561,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11366.347,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1226.592
+        },
+        "14": {
+          "model_peak_s": 876.978,
+          "peak_change_from_actual_s": -86.881,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11424.519,
+          "job_change_from_13_s": 58.172,
+          "model_no_wait_wall_s": 1094.15
+        },
+        "15": {
+          "model_peak_s": 882.36,
+          "peak_change_from_actual_s": -81.499,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11482.691,
+          "job_change_from_13_s": 116.344,
+          "model_no_wait_wall_s": 1099.532
+        },
+        "16": {
+          "model_peak_s": 811.059,
+          "peak_change_from_actual_s": -152.8,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11540.863,
+          "job_change_from_13_s": 174.516,
+          "model_no_wait_wall_s": 1028.231
+        },
+        "18": {
+          "model_peak_s": 811.059,
+          "peak_change_from_actual_s": -152.8,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11657.206,
+          "job_change_from_13_s": 290.859,
+          "model_no_wait_wall_s": 1028.231
+        },
+        "20": {
+          "model_peak_s": 811.059,
+          "peak_change_from_actual_s": -152.8,
+          "phase_change_from_actual_s": -43.653,
+          "modeled_shard_job_s_with_average_overhead": 11773.55,
+          "job_change_from_13_s": 407.203,
+          "model_no_wait_wall_s": 1028.231
+        }
+      }
+    },
+    "49437913670": {
+      "pr": 2216,
+      "per_shard_non_phase_s": 57.997,
+      "observed_peak_s": 984.884,
+      "observed_job_s": 11480.0,
+      "observed_workflow_s": 1179.0,
+      "observed_critical_path": {
+        "pre_shards_s": 126.0,
+        "final_partition": 0,
+        "wait_s": 2.0,
+        "job_s": 1041.0,
+        "tail_s": 10.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1312.524,
+          "peak_change_from_actual_s": 327.64,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11013.012,
+          "job_change_from_13_s": -231.988,
+          "model_no_wait_wall_s": 1506.521
+        },
+        "10": {
+          "model_peak_s": 1132.12,
+          "peak_change_from_actual_s": 147.236,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11071.009,
+          "job_change_from_13_s": -173.991,
+          "model_no_wait_wall_s": 1326.117
+        },
+        "11": {
+          "model_peak_s": 1051.877,
+          "peak_change_from_actual_s": 66.993,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11129.006,
+          "job_change_from_13_s": -115.994,
+          "model_no_wait_wall_s": 1245.874
+        },
+        "12": {
+          "model_peak_s": 989.442,
+          "peak_change_from_actual_s": 4.558,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11187.003,
+          "job_change_from_13_s": -57.997,
+          "model_no_wait_wall_s": 1183.439
+        },
+        "13": {
+          "model_peak_s": 984.884,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11245.0,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1178.881
+        },
+        "14": {
+          "model_peak_s": 984.884,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11302.996,
+          "job_change_from_13_s": 57.996,
+          "model_no_wait_wall_s": 1178.881
+        },
+        "15": {
+          "model_peak_s": 984.884,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11360.993,
+          "job_change_from_13_s": 115.993,
+          "model_no_wait_wall_s": 1178.881
+        },
+        "16": {
+          "model_peak_s": 984.884,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11418.99,
+          "job_change_from_13_s": 173.99,
+          "model_no_wait_wall_s": 1178.881
+        },
+        "18": {
+          "model_peak_s": 984.884,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11534.984,
+          "job_change_from_13_s": 289.984,
+          "model_no_wait_wall_s": 1178.881
+        },
+        "20": {
+          "model_peak_s": 984.884,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11650.978,
+          "job_change_from_13_s": 405.978,
+          "model_no_wait_wall_s": 1178.881
+        }
+      }
+    },
+    "49442603371": {
+      "pr": 2216,
+      "per_shard_non_phase_s": 58.524,
+      "observed_peak_s": 986.617,
+      "observed_job_s": 11461.0,
+      "observed_workflow_s": 1206.0,
+      "observed_critical_path": {
+        "pre_shards_s": 141.0,
+        "final_partition": 2,
+        "wait_s": 2.0,
+        "job_s": 1052.0,
+        "tail_s": 11.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1239.288,
+          "peak_change_from_actual_s": 252.671,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 10978.904,
+          "job_change_from_13_s": -234.096,
+          "model_no_wait_wall_s": 1449.812
+        },
+        "10": {
+          "model_peak_s": 1216.122,
+          "peak_change_from_actual_s": 229.505,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11037.428,
+          "job_change_from_13_s": -175.572,
+          "model_no_wait_wall_s": 1426.646
+        },
+        "11": {
+          "model_peak_s": 1090.789,
+          "peak_change_from_actual_s": 104.172,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11095.952,
+          "job_change_from_13_s": -117.048,
+          "model_no_wait_wall_s": 1301.313
+        },
+        "12": {
+          "model_peak_s": 1037.711,
+          "peak_change_from_actual_s": 51.094,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11154.476,
+          "job_change_from_13_s": -58.524,
+          "model_no_wait_wall_s": 1248.235
+        },
+        "13": {
+          "model_peak_s": 986.617,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11213.0,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1197.141
+        },
+        "14": {
+          "model_peak_s": 976.316,
+          "peak_change_from_actual_s": -10.301,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11271.524,
+          "job_change_from_13_s": 58.524,
+          "model_no_wait_wall_s": 1186.84
+        },
+        "15": {
+          "model_peak_s": 976.316,
+          "peak_change_from_actual_s": -10.301,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11330.049,
+          "job_change_from_13_s": 117.049,
+          "model_no_wait_wall_s": 1186.84
+        },
+        "16": {
+          "model_peak_s": 976.316,
+          "peak_change_from_actual_s": -10.301,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11388.573,
+          "job_change_from_13_s": 175.573,
+          "model_no_wait_wall_s": 1186.84
+        },
+        "18": {
+          "model_peak_s": 976.316,
+          "peak_change_from_actual_s": -10.301,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11505.621,
+          "job_change_from_13_s": 292.621,
+          "model_no_wait_wall_s": 1186.84
+        },
+        "20": {
+          "model_peak_s": 976.316,
+          "peak_change_from_actual_s": -10.301,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11622.669,
+          "job_change_from_13_s": 409.669,
+          "model_no_wait_wall_s": 1186.84
+        }
+      }
+    },
+    "49442781674": {
+      "pr": 2219,
+      "per_shard_non_phase_s": 57.558,
+      "observed_peak_s": 1014.654,
+      "observed_job_s": 11120.0,
+      "observed_workflow_s": 1226.0,
+      "observed_critical_path": {
+        "pre_shards_s": 129.0,
+        "final_partition": 8,
+        "wait_s": 2.0,
+        "job_s": 1077.0,
+        "tail_s": 18.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1189.502,
+          "peak_change_from_actual_s": 174.848,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 10617.065,
+          "job_change_from_13_s": -230.234,
+          "model_no_wait_wall_s": 1394.06
+        },
+        "10": {
+          "model_peak_s": 1116.873,
+          "peak_change_from_actual_s": 102.219,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 10674.624,
+          "job_change_from_13_s": -172.675,
+          "model_no_wait_wall_s": 1321.431
+        },
+        "11": {
+          "model_peak_s": 1009.755,
+          "peak_change_from_actual_s": -4.899,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 10732.182,
+          "job_change_from_13_s": -115.117,
+          "model_no_wait_wall_s": 1214.313
+        },
+        "12": {
+          "model_peak_s": 944.843,
+          "peak_change_from_actual_s": -69.811,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 10789.741,
+          "job_change_from_13_s": -57.558,
+          "model_no_wait_wall_s": 1149.401
+        },
+        "13": {
+          "model_peak_s": 849.506,
+          "peak_change_from_actual_s": -165.148,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 10847.299,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1054.064
+        },
+        "14": {
+          "model_peak_s": 822.725,
+          "peak_change_from_actual_s": -191.929,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 10904.858,
+          "job_change_from_13_s": 57.559,
+          "model_no_wait_wall_s": 1027.283
+        },
+        "15": {
+          "model_peak_s": 822.725,
+          "peak_change_from_actual_s": -191.929,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 10962.416,
+          "job_change_from_13_s": 115.117,
+          "model_no_wait_wall_s": 1027.283
+        },
+        "16": {
+          "model_peak_s": 822.725,
+          "peak_change_from_actual_s": -191.929,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 11019.975,
+          "job_change_from_13_s": 172.676,
+          "model_no_wait_wall_s": 1027.283
+        },
+        "18": {
+          "model_peak_s": 822.725,
+          "peak_change_from_actual_s": -191.929,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 11135.092,
+          "job_change_from_13_s": 287.793,
+          "model_no_wait_wall_s": 1027.283
+        },
+        "20": {
+          "model_peak_s": 822.725,
+          "peak_change_from_actual_s": -191.929,
+          "phase_change_from_actual_s": -41.701,
+          "modeled_shard_job_s_with_average_overhead": 11250.209,
+          "job_change_from_13_s": 402.91,
+          "model_no_wait_wall_s": 1027.283
+        }
+      }
+    },
+    "49446037790": {
+      "pr": 2221,
+      "per_shard_non_phase_s": 56.001,
+      "observed_peak_s": 1003.07,
+      "observed_job_s": 11231.0,
+      "observed_workflow_s": 1231.0,
+      "observed_critical_path": {
+        "pre_shards_s": 149.0,
+        "final_partition": 0,
+        "wait_s": 2.0,
+        "job_s": 1064.0,
+        "tail_s": 16.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1225.041,
+          "peak_change_from_actual_s": 221.971,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 10749.299,
+          "job_change_from_13_s": -224.004,
+          "model_no_wait_wall_s": 1446.042
+        },
+        "10": {
+          "model_peak_s": 1166.054,
+          "peak_change_from_actual_s": 162.984,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 10805.3,
+          "job_change_from_13_s": -168.003,
+          "model_no_wait_wall_s": 1387.055
+        },
+        "11": {
+          "model_peak_s": 1079.292,
+          "peak_change_from_actual_s": 76.222,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 10861.301,
+          "job_change_from_13_s": -112.002,
+          "model_no_wait_wall_s": 1300.293
+        },
+        "12": {
+          "model_peak_s": 1005.185,
+          "peak_change_from_actual_s": 2.115,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 10917.302,
+          "job_change_from_13_s": -56.001,
+          "model_no_wait_wall_s": 1226.186
+        },
+        "13": {
+          "model_peak_s": 1003.07,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 10973.303,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1224.071
+        },
+        "14": {
+          "model_peak_s": 1003.07,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 11029.304,
+          "job_change_from_13_s": 56.001,
+          "model_no_wait_wall_s": 1224.071
+        },
+        "15": {
+          "model_peak_s": 1003.07,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 11085.305,
+          "job_change_from_13_s": 112.002,
+          "model_no_wait_wall_s": 1224.071
+        },
+        "16": {
+          "model_peak_s": 1003.07,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 11141.306,
+          "job_change_from_13_s": 168.003,
+          "model_no_wait_wall_s": 1224.071
+        },
+        "18": {
+          "model_peak_s": 1003.07,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 11253.308,
+          "job_change_from_13_s": 280.005,
+          "model_no_wait_wall_s": 1224.071
+        },
+        "20": {
+          "model_peak_s": 1003.07,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -38.697,
+          "modeled_shard_job_s_with_average_overhead": 11365.31,
+          "job_change_from_13_s": 392.007,
+          "model_no_wait_wall_s": 1224.071
+        }
+      }
+    },
+    "49446443566": {
+      "pr": 2221,
+      "per_shard_non_phase_s": 54.482,
+      "observed_peak_s": 929.549,
+      "observed_job_s": 11046.0,
+      "observed_workflow_s": 1129.0,
+      "observed_critical_path": {
+        "pre_shards_s": 134.0,
+        "final_partition": 1,
+        "wait_s": 2.0,
+        "job_s": 980.0,
+        "tail_s": 13.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1219.232,
+          "peak_change_from_actual_s": 289.683,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 10583.741,
+          "job_change_from_13_s": -217.929,
+          "model_no_wait_wall_s": 1420.714
+        },
+        "10": {
+          "model_peak_s": 1110.428,
+          "peak_change_from_actual_s": 180.879,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 10638.223,
+          "job_change_from_13_s": -163.447,
+          "model_no_wait_wall_s": 1311.91
+        },
+        "11": {
+          "model_peak_s": 1023.358,
+          "peak_change_from_actual_s": 93.809,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 10692.705,
+          "job_change_from_13_s": -108.965,
+          "model_no_wait_wall_s": 1224.84
+        },
+        "12": {
+          "model_peak_s": 936.644,
+          "peak_change_from_actual_s": 7.095,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 10747.187,
+          "job_change_from_13_s": -54.483,
+          "model_no_wait_wall_s": 1138.126
+        },
+        "13": {
+          "model_peak_s": 863.749,
+          "peak_change_from_actual_s": -65.8,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 10801.67,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1065.231
+        },
+        "14": {
+          "model_peak_s": 807.686,
+          "peak_change_from_actual_s": -121.863,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 10856.152,
+          "job_change_from_13_s": 54.482,
+          "model_no_wait_wall_s": 1009.168
+        },
+        "15": {
+          "model_peak_s": 795.567,
+          "peak_change_from_actual_s": -133.982,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 10910.634,
+          "job_change_from_13_s": 108.964,
+          "model_no_wait_wall_s": 997.049
+        },
+        "16": {
+          "model_peak_s": 795.567,
+          "peak_change_from_actual_s": -133.982,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 10965.116,
+          "job_change_from_13_s": 163.446,
+          "model_no_wait_wall_s": 997.049
+        },
+        "18": {
+          "model_peak_s": 795.567,
+          "peak_change_from_actual_s": -133.982,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 11074.081,
+          "job_change_from_13_s": 272.411,
+          "model_no_wait_wall_s": 997.049
+        },
+        "20": {
+          "model_peak_s": 795.567,
+          "peak_change_from_actual_s": -133.982,
+          "phase_change_from_actual_s": -34.33,
+          "modeled_shard_job_s_with_average_overhead": 11183.045,
+          "job_change_from_13_s": 381.375,
+          "model_no_wait_wall_s": 997.049
+        }
+      }
+    },
+    "49446679201": {
+      "pr": 2216,
+      "per_shard_non_phase_s": 56.88,
+      "observed_peak_s": 990.587,
+      "observed_job_s": 12048.0,
+      "observed_workflow_s": 1369.0,
+      "observed_critical_path": {
+        "pre_shards_s": 154.0,
+        "final_partition": 7,
+        "wait_s": 206.0,
+        "job_s": 992.0,
+        "tail_s": 17.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1312.227,
+          "peak_change_from_actual_s": 321.64,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11565.481,
+          "job_change_from_13_s": -227.519,
+          "model_no_wait_wall_s": 1540.107
+        },
+        "10": {
+          "model_peak_s": 1193.572,
+          "peak_change_from_actual_s": 202.985,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11622.361,
+          "job_change_from_13_s": -170.639,
+          "model_no_wait_wall_s": 1421.452
+        },
+        "11": {
+          "model_peak_s": 1110.076,
+          "peak_change_from_actual_s": 119.489,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11679.24,
+          "job_change_from_13_s": -113.76,
+          "model_no_wait_wall_s": 1337.956
+        },
+        "12": {
+          "model_peak_s": 1023.039,
+          "peak_change_from_actual_s": 32.452,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11736.12,
+          "job_change_from_13_s": -56.88,
+          "model_no_wait_wall_s": 1250.919
+        },
+        "13": {
+          "model_peak_s": 990.587,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11793.0,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1218.467
+        },
+        "14": {
+          "model_peak_s": 990.587,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11849.879,
+          "job_change_from_13_s": 56.879,
+          "model_no_wait_wall_s": 1218.467
+        },
+        "15": {
+          "model_peak_s": 990.587,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11906.759,
+          "job_change_from_13_s": 113.759,
+          "model_no_wait_wall_s": 1218.467
+        },
+        "16": {
+          "model_peak_s": 990.587,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11963.639,
+          "job_change_from_13_s": 170.639,
+          "model_no_wait_wall_s": 1218.467
+        },
+        "18": {
+          "model_peak_s": 990.587,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 12077.398,
+          "job_change_from_13_s": 284.398,
+          "model_no_wait_wall_s": 1218.467
+        },
+        "20": {
+          "model_peak_s": 990.587,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 12191.157,
+          "job_change_from_13_s": 398.157,
+          "model_no_wait_wall_s": 1218.467
+        }
+      }
+    },
+    "49450205468": {
+      "pr": 2217,
+      "per_shard_non_phase_s": 58.93,
+      "observed_peak_s": 967.05,
+      "observed_job_s": 11599.0,
+      "observed_workflow_s": 1178.0,
+      "observed_critical_path": {
+        "pre_shards_s": 126.0,
+        "final_partition": 7,
+        "wait_s": 2.0,
+        "job_s": 1038.0,
+        "tail_s": 12.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1365.813,
+          "peak_change_from_actual_s": 398.763,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11120.141,
+          "job_change_from_13_s": -235.718,
+          "model_no_wait_wall_s": 1562.743
+        },
+        "10": {
+          "model_peak_s": 1185.273,
+          "peak_change_from_actual_s": 218.223,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11179.071,
+          "job_change_from_13_s": -176.788,
+          "model_no_wait_wall_s": 1382.203
+        },
+        "11": {
+          "model_peak_s": 1128.481,
+          "peak_change_from_actual_s": 161.431,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11238.0,
+          "job_change_from_13_s": -117.859,
+          "model_no_wait_wall_s": 1325.411
+        },
+        "12": {
+          "model_peak_s": 1010.395,
+          "peak_change_from_actual_s": 43.345,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11296.93,
+          "job_change_from_13_s": -58.929,
+          "model_no_wait_wall_s": 1207.325
+        },
+        "13": {
+          "model_peak_s": 918.994,
+          "peak_change_from_actual_s": -48.056,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11355.859,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1115.924
+        },
+        "14": {
+          "model_peak_s": 869.594,
+          "peak_change_from_actual_s": -97.456,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11414.789,
+          "job_change_from_13_s": 58.93,
+          "model_no_wait_wall_s": 1066.524
+        },
+        "15": {
+          "model_peak_s": 788.961,
+          "peak_change_from_actual_s": -178.089,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11473.719,
+          "job_change_from_13_s": 117.86,
+          "model_no_wait_wall_s": 985.891
+        },
+        "16": {
+          "model_peak_s": 788.961,
+          "peak_change_from_actual_s": -178.089,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11532.648,
+          "job_change_from_13_s": 176.789,
+          "model_no_wait_wall_s": 985.891
+        },
+        "18": {
+          "model_peak_s": 788.961,
+          "peak_change_from_actual_s": -178.089,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11650.507,
+          "job_change_from_13_s": 294.648,
+          "model_no_wait_wall_s": 985.891
+        },
+        "20": {
+          "model_peak_s": 788.961,
+          "peak_change_from_actual_s": -178.089,
+          "phase_change_from_actual_s": -46.141,
+          "modeled_shard_job_s_with_average_overhead": 11768.367,
+          "job_change_from_13_s": 412.508,
+          "model_no_wait_wall_s": 985.891
+        }
+      }
+    },
+    "49450566871": {
+      "pr": 2216,
+      "per_shard_non_phase_s": 57.074,
+      "observed_peak_s": 982.451,
+      "observed_job_s": 11130.0,
+      "observed_workflow_s": 1173.0,
+      "observed_critical_path": {
+        "pre_shards_s": 122.0,
+        "final_partition": 4,
+        "wait_s": 1.0,
+        "job_s": 1041.0,
+        "tail_s": 9.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1307.517,
+          "peak_change_from_actual_s": 325.066,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 10676.702,
+          "job_change_from_13_s": -228.298,
+          "model_no_wait_wall_s": 1495.591
+        },
+        "10": {
+          "model_peak_s": 1156.191,
+          "peak_change_from_actual_s": 173.74,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 10733.777,
+          "job_change_from_13_s": -171.223,
+          "model_no_wait_wall_s": 1344.265
+        },
+        "11": {
+          "model_peak_s": 1126.953,
+          "peak_change_from_actual_s": 144.502,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 10790.851,
+          "job_change_from_13_s": -114.149,
+          "model_no_wait_wall_s": 1315.027
+        },
+        "12": {
+          "model_peak_s": 979.021,
+          "peak_change_from_actual_s": -3.43,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 10847.926,
+          "job_change_from_13_s": -57.074,
+          "model_no_wait_wall_s": 1167.095
+        },
+        "13": {
+          "model_peak_s": 982.451,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 10905.0,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1170.525
+        },
+        "14": {
+          "model_peak_s": 979.021,
+          "peak_change_from_actual_s": -3.43,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 10962.075,
+          "job_change_from_13_s": 57.075,
+          "model_no_wait_wall_s": 1167.095
+        },
+        "15": {
+          "model_peak_s": 979.021,
+          "peak_change_from_actual_s": -3.43,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11019.149,
+          "job_change_from_13_s": 114.149,
+          "model_no_wait_wall_s": 1167.095
+        },
+        "16": {
+          "model_peak_s": 979.021,
+          "peak_change_from_actual_s": -3.43,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11076.224,
+          "job_change_from_13_s": 171.224,
+          "model_no_wait_wall_s": 1167.095
+        },
+        "18": {
+          "model_peak_s": 979.021,
+          "peak_change_from_actual_s": -3.43,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11190.372,
+          "job_change_from_13_s": 285.372,
+          "model_no_wait_wall_s": 1167.095
+        },
+        "20": {
+          "model_peak_s": 979.021,
+          "peak_change_from_actual_s": -3.43,
+          "phase_change_from_actual_s": 0.0,
+          "modeled_shard_job_s_with_average_overhead": 11304.521,
+          "job_change_from_13_s": 399.521,
+          "model_no_wait_wall_s": 1167.095
+        }
+      }
+    },
+    "49452636569": {
+      "pr": 2223,
+      "per_shard_non_phase_s": 59.175,
+      "observed_peak_s": 1043.998,
+      "observed_job_s": 11817.0,
+      "observed_workflow_s": 1279.0,
+      "observed_critical_path": {
+        "pre_shards_s": 156.0,
+        "final_partition": 8,
+        "wait_s": 2.0,
+        "job_s": 1109.0,
+        "tail_s": 12.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1250.358,
+          "peak_change_from_actual_s": 206.36,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11197.804,
+          "job_change_from_13_s": -236.702,
+          "model_no_wait_wall_s": 1477.533
+        },
+        "10": {
+          "model_peak_s": 1162.574,
+          "peak_change_from_actual_s": 118.576,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11256.979,
+          "job_change_from_13_s": -177.527,
+          "model_no_wait_wall_s": 1389.749
+        },
+        "11": {
+          "model_peak_s": 1093.247,
+          "peak_change_from_actual_s": 49.249,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11316.155,
+          "job_change_from_13_s": -118.351,
+          "model_no_wait_wall_s": 1320.422
+        },
+        "12": {
+          "model_peak_s": 993.869,
+          "peak_change_from_actual_s": -50.129,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11375.33,
+          "job_change_from_13_s": -59.176,
+          "model_no_wait_wall_s": 1221.044
+        },
+        "13": {
+          "model_peak_s": 993.869,
+          "peak_change_from_actual_s": -50.129,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11434.506,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1221.044
+        },
+        "14": {
+          "model_peak_s": 993.869,
+          "peak_change_from_actual_s": -50.129,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11493.681,
+          "job_change_from_13_s": 59.175,
+          "model_no_wait_wall_s": 1221.044
+        },
+        "15": {
+          "model_peak_s": 993.869,
+          "peak_change_from_actual_s": -50.129,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11552.856,
+          "job_change_from_13_s": 118.35,
+          "model_no_wait_wall_s": 1221.044
+        },
+        "16": {
+          "model_peak_s": 993.869,
+          "peak_change_from_actual_s": -50.129,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11612.032,
+          "job_change_from_13_s": 177.526,
+          "model_no_wait_wall_s": 1221.044
+        },
+        "18": {
+          "model_peak_s": 993.869,
+          "peak_change_from_actual_s": -50.129,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11730.383,
+          "job_change_from_13_s": 295.877,
+          "model_no_wait_wall_s": 1221.044
+        },
+        "20": {
+          "model_peak_s": 993.869,
+          "peak_change_from_actual_s": -50.129,
+          "phase_change_from_actual_s": -41.494,
+          "modeled_shard_job_s_with_average_overhead": 11848.733,
+          "job_change_from_13_s": 414.227,
+          "model_no_wait_wall_s": 1221.044
+        }
+      }
+    },
+    "49453045359": {
+      "pr": 2224,
+      "per_shard_non_phase_s": 56.887,
+      "observed_peak_s": 1023.948,
+      "observed_job_s": 11523.0,
+      "observed_workflow_s": 1236.0,
+      "observed_critical_path": {
+        "pre_shards_s": 134.0,
+        "final_partition": 1,
+        "wait_s": 2.0,
+        "job_s": 1089.0,
+        "tail_s": 11.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1255.275,
+          "peak_change_from_actual_s": 231.327,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11051.072,
+          "job_change_from_13_s": -227.549,
+          "model_no_wait_wall_s": 1457.162
+        },
+        "10": {
+          "model_peak_s": 1121.258,
+          "peak_change_from_actual_s": 97.31,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11107.959,
+          "job_change_from_13_s": -170.662,
+          "model_no_wait_wall_s": 1323.145
+        },
+        "11": {
+          "model_peak_s": 1020.723,
+          "peak_change_from_actual_s": -3.225,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11164.847,
+          "job_change_from_13_s": -113.774,
+          "model_no_wait_wall_s": 1222.61
+        },
+        "12": {
+          "model_peak_s": 1000.493,
+          "peak_change_from_actual_s": -23.455,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11221.734,
+          "job_change_from_13_s": -56.887,
+          "model_no_wait_wall_s": 1202.38
+        },
+        "13": {
+          "model_peak_s": 956.427,
+          "peak_change_from_actual_s": -67.521,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11278.621,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1158.314
+        },
+        "14": {
+          "model_peak_s": 956.427,
+          "peak_change_from_actual_s": -67.521,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11335.509,
+          "job_change_from_13_s": 56.888,
+          "model_no_wait_wall_s": 1158.314
+        },
+        "15": {
+          "model_peak_s": 956.427,
+          "peak_change_from_actual_s": -67.521,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11392.396,
+          "job_change_from_13_s": 113.775,
+          "model_no_wait_wall_s": 1158.314
+        },
+        "16": {
+          "model_peak_s": 956.427,
+          "peak_change_from_actual_s": -67.521,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11449.283,
+          "job_change_from_13_s": 170.662,
+          "model_no_wait_wall_s": 1158.314
+        },
+        "18": {
+          "model_peak_s": 956.427,
+          "peak_change_from_actual_s": -67.521,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11563.058,
+          "job_change_from_13_s": 284.437,
+          "model_no_wait_wall_s": 1158.314
+        },
+        "20": {
+          "model_peak_s": 956.427,
+          "peak_change_from_actual_s": -67.521,
+          "phase_change_from_actual_s": -41.379,
+          "modeled_shard_job_s_with_average_overhead": 11676.833,
+          "job_change_from_13_s": 398.212,
+          "model_no_wait_wall_s": 1158.314
+        }
+      }
+    },
+    "49455899079": {
+      "pr": 2223,
+      "per_shard_non_phase_s": 60.453,
+      "observed_peak_s": 1031.222,
+      "observed_job_s": 12088.0,
+      "observed_workflow_s": 1275.0,
+      "observed_critical_path": {
+        "pre_shards_s": 165.0,
+        "final_partition": 10,
+        "wait_s": 2.0,
+        "job_s": 1099.0,
+        "tail_s": 9.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1315.27,
+          "peak_change_from_actual_s": 284.048,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11429.243,
+          "job_change_from_13_s": -241.81,
+          "model_no_wait_wall_s": 1549.723
+        },
+        "10": {
+          "model_peak_s": 1145.937,
+          "peak_change_from_actual_s": 114.715,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11489.695,
+          "job_change_from_13_s": -181.358,
+          "model_no_wait_wall_s": 1380.39
+        },
+        "11": {
+          "model_peak_s": 1073.255,
+          "peak_change_from_actual_s": 42.033,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11550.148,
+          "job_change_from_13_s": -120.905,
+          "model_no_wait_wall_s": 1307.708
+        },
+        "12": {
+          "model_peak_s": 967.287,
+          "peak_change_from_actual_s": -63.935,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11610.6,
+          "job_change_from_13_s": -60.453,
+          "model_no_wait_wall_s": 1201.74
+        },
+        "13": {
+          "model_peak_s": 908.274,
+          "peak_change_from_actual_s": -122.948,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11671.053,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1142.727
+        },
+        "14": {
+          "model_peak_s": 892.942,
+          "peak_change_from_actual_s": -138.28,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11731.505,
+          "job_change_from_13_s": 60.452,
+          "model_no_wait_wall_s": 1127.395
+        },
+        "15": {
+          "model_peak_s": 892.942,
+          "peak_change_from_actual_s": -138.28,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11791.958,
+          "job_change_from_13_s": 120.905,
+          "model_no_wait_wall_s": 1127.395
+        },
+        "16": {
+          "model_peak_s": 892.942,
+          "peak_change_from_actual_s": -138.28,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11852.41,
+          "job_change_from_13_s": 181.357,
+          "model_no_wait_wall_s": 1127.395
+        },
+        "18": {
+          "model_peak_s": 892.942,
+          "peak_change_from_actual_s": -138.28,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 11973.315,
+          "job_change_from_13_s": 302.262,
+          "model_no_wait_wall_s": 1127.395
+        },
+        "20": {
+          "model_peak_s": 892.942,
+          "peak_change_from_actual_s": -138.28,
+          "phase_change_from_actual_s": -44.947,
+          "modeled_shard_job_s_with_average_overhead": 12094.22,
+          "job_change_from_13_s": 423.167,
+          "model_no_wait_wall_s": 1127.395
+        }
+      }
+    },
+    "49457937884": {
+      "pr": 2225,
+      "per_shard_non_phase_s": 59.605,
+      "observed_peak_s": 1027.403,
+      "observed_job_s": 11827.0,
+      "observed_workflow_s": 1236.0,
+      "observed_critical_path": {
+        "pre_shards_s": 137.0,
+        "final_partition": 0,
+        "wait_s": 2.0,
+        "job_s": 1084.0,
+        "tail_s": 13.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1294.539,
+          "peak_change_from_actual_s": 267.136,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11343.764,
+          "job_change_from_13_s": -238.421,
+          "model_no_wait_wall_s": 1504.144
+        },
+        "10": {
+          "model_peak_s": 1172.404,
+          "peak_change_from_actual_s": 145.001,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11403.369,
+          "job_change_from_13_s": -178.816,
+          "model_no_wait_wall_s": 1382.009
+        },
+        "11": {
+          "model_peak_s": 1099.69,
+          "peak_change_from_actual_s": 72.287,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11462.974,
+          "job_change_from_13_s": -119.211,
+          "model_no_wait_wall_s": 1309.295
+        },
+        "12": {
+          "model_peak_s": 1027.403,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11522.58,
+          "job_change_from_13_s": -59.605,
+          "model_no_wait_wall_s": 1237.008
+        },
+        "13": {
+          "model_peak_s": 1027.403,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11582.185,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1237.008
+        },
+        "14": {
+          "model_peak_s": 1027.403,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11641.791,
+          "job_change_from_13_s": 59.606,
+          "model_no_wait_wall_s": 1237.008
+        },
+        "15": {
+          "model_peak_s": 1027.403,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11701.396,
+          "job_change_from_13_s": 119.211,
+          "model_no_wait_wall_s": 1237.008
+        },
+        "16": {
+          "model_peak_s": 1027.403,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11761.001,
+          "job_change_from_13_s": 178.816,
+          "model_no_wait_wall_s": 1237.008
+        },
+        "18": {
+          "model_peak_s": 1027.403,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11880.212,
+          "job_change_from_13_s": 298.027,
+          "model_no_wait_wall_s": 1237.008
+        },
+        "20": {
+          "model_peak_s": 1027.403,
+          "peak_change_from_actual_s": 0.0,
+          "phase_change_from_actual_s": -40.815,
+          "modeled_shard_job_s_with_average_overhead": 11999.423,
+          "job_change_from_13_s": 417.238,
+          "model_no_wait_wall_s": 1237.008
+        }
+      }
+    },
+    "49458941360": {
+      "pr": 2226,
+      "per_shard_non_phase_s": 55.147,
+      "observed_peak_s": 885.541,
+      "observed_job_s": 10825.0,
+      "observed_workflow_s": 1126.0,
+      "observed_critical_path": {
+        "pre_shards_s": 160.0,
+        "final_partition": 5,
+        "wait_s": 2.0,
+        "job_s": 947.0,
+        "tail_s": 17.0
+      },
+      "model": {
+        "9": {
+          "model_peak_s": 1264.456,
+          "peak_change_from_actual_s": 378.915,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10334.448,
+          "job_change_from_13_s": -220.588,
+          "model_no_wait_wall_s": 1496.603
+        },
+        "10": {
+          "model_peak_s": 1071.893,
+          "peak_change_from_actual_s": 186.352,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10389.595,
+          "job_change_from_13_s": -165.441,
+          "model_no_wait_wall_s": 1304.04
+        },
+        "11": {
+          "model_peak_s": 1022.146,
+          "peak_change_from_actual_s": 136.605,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10444.742,
+          "job_change_from_13_s": -110.294,
+          "model_no_wait_wall_s": 1254.293
+        },
+        "12": {
+          "model_peak_s": 924.394,
+          "peak_change_from_actual_s": 38.853,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10499.889,
+          "job_change_from_13_s": -55.147,
+          "model_no_wait_wall_s": 1156.541
+        },
+        "13": {
+          "model_peak_s": 805.196,
+          "peak_change_from_actual_s": -80.345,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10555.036,
+          "job_change_from_13_s": 0.0,
+          "model_no_wait_wall_s": 1037.343
+        },
+        "14": {
+          "model_peak_s": 787.88,
+          "peak_change_from_actual_s": -97.661,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10610.183,
+          "job_change_from_13_s": 55.147,
+          "model_no_wait_wall_s": 1020.027
+        },
+        "15": {
+          "model_peak_s": 761.769,
+          "peak_change_from_actual_s": -123.772,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10665.33,
+          "job_change_from_13_s": 110.294,
+          "model_no_wait_wall_s": 993.916
+        },
+        "16": {
+          "model_peak_s": 743.809,
+          "peak_change_from_actual_s": -141.732,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10720.477,
+          "job_change_from_13_s": 165.441,
+          "model_no_wait_wall_s": 975.956
+        },
+        "18": {
+          "model_peak_s": 743.809,
+          "peak_change_from_actual_s": -141.732,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10830.772,
+          "job_change_from_13_s": 275.736,
+          "model_no_wait_wall_s": 975.956
+        },
+        "20": {
+          "model_peak_s": 743.809,
+          "peak_change_from_actual_s": -141.732,
+          "phase_change_from_actual_s": -41.964,
+          "modeled_shard_job_s_with_average_overhead": 10941.066,
+          "job_change_from_13_s": 386.03,
+          "model_no_wait_wall_s": 975.956
+        }
+      }
+    }
+  }
+}

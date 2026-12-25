@@ -1,0 +1,377 @@
+{
+  "commit": "642e209574408af660c8c44713e6e6133812aad9",
+  "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "test": "tests/application/test_season_closing_ranking_resolution.py::test_resolver_requires_published_world_head",
+  "decision": "Preserve the pending-deletion expectation and add the physically absent case separately. A flush-only replacement would remove a distinct failure mode. Keep the pending case red until the runtime owner resolves its contract.",
+  "cause": "The owned source append flushes setup, including the world and publication rows. The session factory disables autoflush. Session.delete puts the world in Session.deleted, while inspect(world).persistent remains true and inspect(world).deleted remains false. Session.get in the resolver returns the identity-mapped instance without a second world SELECT. No DELETE reaches SQLite before resolution. The expected ValueError is absent and pytest rolls back setup.",
+  "environment": {
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "sqlalchemy": "2.1.6",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "cpu": 0,
+    "nice": 5,
+    "session_autoflush": false,
+    "week": 61
+  },
+  "evidence_scope": "Disposable source export, synthetic two-player fixtures only. Two pytest invocations plus a separate ordered SQLite trace, ORM observations and focused helper controls. SQLite callbacks retained only statement shapes. No checkout or product edit. No real history, whole-season simulation, complete transition command or Actions run.",
+  "pytest": {
+    "unchanged": {
+      "selected": 1,
+      "failed": 1,
+      "exit_code": 1,
+      "signal": "DID NOT RAISE ValueError",
+      "log_sha256": "05b56e7274a6f9d21d0803b7ee2be3c3b8252deb716bbe2e085a3711230deae6"
+    },
+    "diagnostic_copy": {
+      "selected": 4,
+      "passed": 3,
+      "failed": 1,
+      "exit_code": 1,
+      "preserved_failure": "tests/application/test_season_closing_ranking_resolution.py::test_resolver_requires_published_world_head",
+      "added_case": "test_resolver_requires_physically_absent_world_head_diagnostic",
+      "log_sha256": "42ed23c58d3c802ec30cd911874b1c9ee277c13d5f490fa6e3e81074e7cf489b",
+      "test_copy_sha256": "a4b766828b2521038c30055d4c92022539eecca4d27edd89f67b71a7b8ded200",
+      "exact_original_prefix": true,
+      "same_setup_deletion_and_raises_ast": true,
+      "result": "Both existing positive cases and the added flushed case passed. The original unmarked case still failed."
+    }
+  },
+  "physical_checks": {
+    "method": "After session.delete, SELECT count(*) in the same transaction before and after session.flush. Bound by the synthetic Run and Branch. Check the original Week 61 publication separately. Confirm final counts on an independent read-only connection.",
+    "world_before_flush": 1,
+    "world_after_flush": 0,
+    "matching_publication_after_flush": 1,
+    "same_error_match": "published authoritative Week 61 head",
+    "after_flushed_sibling_commit": [
+      0,
+      1,
+      0
+    ]
+  },
+  "trace_examples": {
+    "method": "Separate direct invocations of the intact and appended test bodies with the original database fixture. Ordered DBAPI trace callbacks and scoped Python observations inside the exact resolver. Event ordinals include unlisted setup and ranking reads.",
+    "original": [
+      {
+        "n": 13,
+        "action": "INSERT authoritative_world_states",
+        "in_tx": true
+      },
+      {
+        "n": 15,
+        "action": "INSERT published_official_rankings",
+        "in_tx": true
+      },
+      {
+        "n": 16,
+        "action": "SELECT authoritative_world_states",
+        "in_tx": true
+      },
+      {
+        "n": 17,
+        "action": "enter resolver",
+        "pending": [
+          "AuthoritativeWorldStateModel"
+        ]
+      },
+      {
+        "n": 21,
+        "action": "SELECT published_official_rankings",
+        "in_tx": true
+      },
+      {
+        "n": 22,
+        "action": "world bound",
+        "in_session_deleted": true,
+        "persistent": true,
+        "deleted": false
+      },
+      {
+        "n": 36,
+        "action": "resolver return",
+        "snapshot": true
+      },
+      {
+        "n": 37,
+        "action": "ROLLBACK",
+        "in_tx": true
+      }
+    ],
+    "flushed_sibling": [
+      {
+        "n": 16,
+        "action": "SELECT authoritative_world_states",
+        "in_tx": true
+      },
+      {
+        "n": 17,
+        "action": "SELECT count authoritative_world_states",
+        "in_tx": true
+      },
+      {
+        "n": 18,
+        "action": "DELETE authoritative_world_states",
+        "in_tx": true
+      },
+      {
+        "n": 19,
+        "action": "SELECT count authoritative_world_states",
+        "in_tx": true
+      },
+      {
+        "n": 20,
+        "action": "SELECT count published_official_rankings",
+        "in_tx": true
+      },
+      {
+        "n": 22,
+        "action": "enter resolver",
+        "pending": []
+      },
+      {
+        "n": 27,
+        "action": "SELECT authoritative_world_states",
+        "in_tx": true
+      },
+      {
+        "n": 28,
+        "action": "world absent"
+      },
+      {
+        "n": 30,
+        "action": "resolver raises",
+        "matches_expected": true
+      },
+      {
+        "n": 32,
+        "action": "COMMIT",
+        "in_tx": true
+      }
+    ]
+  },
+  "control_fields": [
+    "closing_row_before_call",
+    "season_index",
+    "case",
+    "deleted_target",
+    "observed_result",
+    "committed_row_counts"
+  ],
+  "row_count_order": [
+    "authoritative_world_states",
+    "published_official_rankings",
+    "season_closing_rankings"
+  ],
+  "controls": [
+    [
+      "new",
+      0,
+      "committed-absence",
+      "world",
+      "resolver rejected",
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    [
+      "new",
+      0,
+      "committed-absence",
+      "publication",
+      "resolver rejected",
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    [
+      "new",
+      0,
+      "healthy-package",
+      null,
+      "healthy package returned",
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    [
+      "new",
+      0,
+      "pending-stage",
+      "world",
+      "stage returned, caller committed deletion",
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    [
+      "new",
+      0,
+      "pending-stage",
+      "publication",
+      "stage returned, caller committed deletion",
+      [
+        1,
+        0,
+        1
+      ]
+    ],
+    [
+      "new",
+      0,
+      "pending-package",
+      "world",
+      "package rejected, rollback restored seed",
+      [
+        1,
+        1,
+        0
+      ]
+    ],
+    [
+      "new",
+      0,
+      "pending-package",
+      "publication",
+      "package rejected, rollback restored seed",
+      [
+        1,
+        1,
+        0
+      ]
+    ],
+    [
+      "new",
+      49,
+      "healthy-package",
+      null,
+      "healthy package returned",
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    [
+      "new",
+      49,
+      "pending-package",
+      "world",
+      "package rejected, rollback restored seed",
+      [
+        1,
+        1,
+        0
+      ]
+    ],
+    [
+      "existing",
+      0,
+      "healthy-package",
+      null,
+      "healthy package returned",
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    [
+      "existing",
+      0,
+      "pending-package",
+      "world",
+      "package returned, caller committed deletion",
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    [
+      "existing",
+      0,
+      "pending-package",
+      "publication",
+      "package returned, caller committed deletion",
+      [
+        1,
+        0,
+        1
+      ]
+    ],
+    [
+      "existing",
+      49,
+      "healthy-package",
+      null,
+      "healthy package returned",
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    [
+      "existing",
+      49,
+      "pending-package",
+      "world",
+      "package returned, caller committed deletion",
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    [
+      "existing",
+      49,
+      "pending-package",
+      "publication",
+      "package returned, caller committed deletion",
+      [
+        1,
+        0,
+        1
+      ]
+    ]
+  ],
+  "production_interpretation": [
+    "The resolver documents persisted canonical inputs. Committed absence of either head in a fresh session raises the expected error. Pending deletion is a different state in the caller-owned unit of work.",
+    "With no prior closing, a direct call to stage resolves the old head. Store.append inserts the closing and flushes the pending deletion. An isolated caller that commits immediately can leave a closing without the world or publication. Both transition writers normally request the closure package next. In the new-row probes the package rejected the missing head. Propagating the error rolled back all changes and matched the original full logical dump.",
+    "With an identical closing already installed, append returns early without flushing. Stage and package can both return with the deletion pending. In all four injected world or publication cases across season indexes 0 and 49 the caller commit then removed that head. Healthy repeats preserved the full logical dump.",
+    "These probes deliberately queued deletions in the test session. The production driver opens a fresh writer transaction and checks preflight and retry conditions. No production path scheduling this deletion before staging was identified in the inspected callers. A full command publishing invalid data has not been demonstrated."
+  ],
+  "recommendations": [
+    "Keep a separately named flushed-missing check with direct SQL preconditions, plus the pending negative and a matching publication case. Do not remove the original assertion, change its expected result or globally enable autoflush.",
+    "Ask the runtime owner to evaluate targeted rejection of the relevant world and publication objects in session.deleted before accepting them in resolution and package validation. Test unrelated scope, fresh and existing closing, ordinary and final boundaries, and rollback. Avoid flushing unrelated caller work in a read helper."
+  ],
+  "refs": {
+    "tests/application/test_season_closing_ranking_resolution.py": "60-83 fixture, 116-160 setup, 291-302 pending expectation",
+    "src/beta_engine/infrastructure/db/engine.py": "57-60",
+    "src/beta_engine/infrastructure/db/owned_tournament_sources.py": "25-38",
+    "src/beta_engine/application/season_closing_ranking_resolution.py": "125-160, 231-246",
+    "src/beta_engine/infrastructure/db/season_closing_rankings.py": "190-209 early return, 232-250 insert and flush",
+    "src/beta_engine/application/season_closure_resolution.py": "39-65",
+    "src/beta_engine/application/ordinary_season_transition.py": "368-395, 453-464, 478-485",
+    "src/beta_engine/application/final_season_transition.py": "211-224, 271-282",
+    "src/beta_engine/application/authoritative_run_simulation_driver.py": "2618-2628, 2745-2814",
+    "src/beta_engine/infrastructure/db/ranking_state_restore.py": "119-145 separate bulk DML restore path"
+  },
+  "local_evidence_sha256": {
+    "tree/tests/application/test_season_closing_ranking_resolution.py": "e070807747f10ab16164bea26399e19aee05b6f6a0bcc500e92b1572b1c19cdc",
+    "trace.py": "940ea52929df47548bce7809a370631adbb32a15d50ede7665640331c3f5da34",
+    "events.json": "7b62f976fc86f0f22313389a64a47019560bb61e0bfa58c7175ba80fb1917c81",
+    "existing.py": "698a24718e349e72a94016a5c1b442fd0b516a750370b69946f6a69076090401",
+    "existing-events.json": "305ae00eaa6092aa8e8c6542e385acdddcc4ce26f5d60d677471e2fefcb02007"
+  }
+}

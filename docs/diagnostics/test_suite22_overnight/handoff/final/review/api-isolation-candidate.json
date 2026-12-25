@@ -1,0 +1,70 @@
+{
+  "candidate": "26ee6bb8174c92b63943fd5128dadf8c46d9ea6f",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "trials": {
+    "candidate-order": {
+      "indices": [
+        65,
+        66,
+        67,
+        70,
+        71,
+        75,
+        281,
+        285,
+        287,
+        289,
+        296,
+        297,
+        298,
+        310
+      ],
+      "run_sha256": "0ffee4df27d88e4a8672162f6f2ef1ee04e31d5db417906cbfb64f6e6878c672",
+      "trace_sha256": "3a7a21edaca6692407a2b1e5a7aed2a94cb6e10a9429728680984e7dade51c79"
+    },
+    "candidate-standalone": {
+      "indices": [
+        71
+      ],
+      "run_sha256": "32f48bdd9ab73e9c9d1dc22566f07e1cdf3685c031cee1a8c277bec6166ddcc8",
+      "trace_sha256": "be522ad33c45ffebc3d6da9fc27317d153793676c5f811a6b6d687a126b2cf85"
+    },
+    "candidate-sentinel": {
+      "indices": [
+        310,
+        298,
+        297,
+        296,
+        289,
+        287,
+        285,
+        281,
+        75,
+        71,
+        70,
+        67,
+        66,
+        65
+      ],
+      "run_sha256": "5b67de35fe47bcc303e1cb7682d1d8cbcc33343f687b1a4d3ae6b93346584ff5",
+      "trace_sha256": "8e4f79bf149ae3744c167cb2515d5f1a3eb7b74b7b036e229e8cae2fca9010e4"
+    }
+  },
+  "distinct_temporary_directories": 29,
+  "single_season_sha256": {
+    "2000/2001": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66",
+    "2002/2003": "0180aefd1653313126fba1d29cacd2478b16b49c438dfaea53f5ca81f6f98ce4",
+    "2004/2005": "e13e03947d37bb3310c7ae10ccb2bb8ec4a5f7422078687f10fd5233d1d7040d",
+    "2006/2007": "a2007136d8c928cfbda342aca5bf0df65d22205adaddd811c711546b1787ce3d"
+  },
+  "default_sentinel_sha256": "b478d4e3c9836461d33393f75735e481b28f144af9020134f8d0c4d604a1589c",
+  "sentinel_stat_and_bytes_unchanged": true,
+  "measurements_six_failure_control_default_sha256": "9c93227f960dbec92112182aa9e3d5f518a4b207422ccc3d875238883f96617d",
+  "control_after": {
+    "size": 889,
+    "mtime_ns": 1797334634883841663,
+    "ctime_ns": 1797334634883841663,
+    "sha256": "9c93227f960dbec92112182aa9e3d5f518a4b207422ccc3d875238883f96617d"
+  },
+  "profile_driver_sha256": "058e1e331b5faaaf892fde56b7fc126ccce0fe19c074d837b9c0894773c72df3"
+}

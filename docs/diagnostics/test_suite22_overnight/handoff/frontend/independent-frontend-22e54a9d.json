@@ -1,0 +1,289 @@
+{
+  "pin": "22e54a9d51047f98baf3bc5d2ada83a3f30bb215",
+  "previous": "a10433ba08ac39c54a64a492e28c50a74549fb78",
+  "sha256": {
+    "web/scripts/ciFrontendTests.mjs": "c73f1dbba4f7347956aedf18b1a785e1c26922d9b9045f86b2f5bf8a53aa9070",
+    "web/scripts/ciFrontendStable.json": "fd638def0ced29f36c99f4f6d0c6cf8a699da29032de7094c742e5e504669128",
+    ".github/workflows/ci.yml": "ebee6d5f8a668b4453207758025ca6b05d76acf77d7cb69558a3071ae4aa7310"
+  },
+  "prior_result_sha256": "43b4c3c83b4b390a56ed9ec73f11024afd9a97bb052ff0e8bf25dc741ec9f903",
+  "scope": "Exact Git blobs, direct exported Node functions and in-memory imports. Reused the same collection and graph oracle as the previous pin. No full Vitest, build or hosted run.",
+  "equal_prior_controls_count": {
+    "initial": 34,
+    "extra": 17,
+    "credit": 30,
+    "real": 2,
+    "alias": 9
+  },
+  "equal_prior_stable_credit": {
+    "cases": 254,
+    "files": 14,
+    "rejected": {
+      "unchanged": 0,
+      "removed": 14,
+      "replacement": 14,
+      "new_case": 14,
+      "duplicate_one": 14,
+      "reordered": 0,
+      "stale_witness": 14
+    }
+  },
+  "report_boundary": "verifyReport still accepts a shorter reconciled file and a repeated fullName with unchanged structural titles. Roster equality separately denies stable credit when a row is missing.",
+  "graph_comparisons": [
+    {
+      "label": "shared_ordering",
+      "tracked": 884,
+      "expected": 72,
+      "actual": 72,
+      "expected_cases": 1064,
+      "actual_overlap": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/pages/AdminRunBranchesPage.test.tsx"
+      ],
+      "expected_overlap_cases": 101
+    },
+    {
+      "label": "route_and_stable",
+      "tracked": 884,
+      "expected": 22,
+      "actual": 22,
+      "expected_cases": 379,
+      "actual_overlap": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/components/Layout.test.tsx"
+      ],
+      "expected_overlap_cases": 19
+    }
+  ],
+  "old_12_import_retest": {
+    "direct": true,
+    "namespace": true,
+    "computed_namespace": true,
+    "computed_dynamic": true,
+    "indexed_destructure": true,
+    "literal_destructure": true,
+    "computed_global": true,
+    "computed_global_indirect": true,
+    "computed_conditional": true,
+    "chained": true,
+    "direct_method_alias": true,
+    "vi_element": true
+  },
+  "additional_fixture": "web/src/a.ts changed. a.test.ts imports a and b.test.ts imports b. Each synthetic body is b.ts. IncludesConsumer is true on full or when b.test.ts is selected. TypeScript graph parsing only, without executing the sample imports.",
+  "additional_results": [
+    {
+      "name": "chained_clear",
+      "body": "import {vi} from 'vitest';export const q=await vi.clearAllMocks().importActual('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "chained_stub",
+      "body": "import {vi} from 'vitest';export const q=await vi.stubGlobal('x',null)['importActual']('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "chained_mock",
+      "body": "import {vi} from 'vitest';export const q=await vi.doMock('./b').importActual('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "direct_global",
+      "body": "export const q=await globalThis.vi.importActual('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "optional_global",
+      "body": "export const q=await globalThis?.vi?.importActual?.('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "alias_dot",
+      "body": "const env=globalThis;export const q=await env['vi'].importActual('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "alias_brackets",
+      "body": "const env=globalThis;export const q=await env['vi']['importActual']('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "name": "alias_key",
+      "body": "const env=globalThis,key='vi',method='importActual';export const q=await env[key][method]('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "name": "alias_get",
+      "body": "const tools=Reflect.get(globalThis,'vi');export const q=await tools['importActual']('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "name": "alias_global_destructure",
+      "body": "const {['vi']: tools}=globalThis;export const q=await tools['importActual']('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "name": "alias_window_destructure",
+      "body": "const {'vi': tools}=window;export const q=await tools['importActual']('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "name": "documented_global",
+      "body": "const {vitest}=globalThis;export const q=await vitest.importActual('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "default_import",
+      "body": "import vt from 'vitest';export const q=await vt['vi']['importActual']('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "getter_chain",
+      "body": "import {vi} from 'vitest';const {importActual:load}=vi.resetAllMocks();export const q=await load('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "direct_meta",
+      "body": "export const q=import.meta.glob('./*.ts')",
+      "mode": "affected",
+      "includesConsumer": true
+    },
+    {
+      "name": "alias_meta",
+      "body": "const m=import.meta;export const q=m.glob('./*.ts')",
+      "mode": "affected",
+      "includesConsumer": true
+    },
+    {
+      "name": "package_fs",
+      "body": "import {readFileSync} from 'node:fs';export const q=readFileSync('src/a.ts')",
+      "mode": "affected",
+      "includesConsumer": true
+    },
+    {
+      "name": "node_fs_computed",
+      "body": "const p=process;export const q=p['getBuiltinModule']('fs').readFileSync('src/a.ts')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "name": "node_fs_direct",
+      "body": "export const q=process.getBuiltinModule('fs').readFileSync('src/a.ts')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "node_fs_global",
+      "body": "export const q=globalThis.process['getBuiltinModule']('node:fs').readFileSync('src/a.ts')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "name": "package_external",
+      "body": "import loader from 'unreviewed'; export const q=loader('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "import_path_computed",
+      "body": "const stem='a'; export const q=import('./'+stem)",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "name": "import_local_barrel",
+      "body": "export * from './a'",
+      "mode": "affected",
+      "includesConsumer": true
+    },
+    {
+      "name": "env_computed_import",
+      "body": "export const q=import(import.meta.env.TEST_MODULE)",
+      "mode": "full",
+      "includesConsumer": true
+    }
+  ],
+  "additional_omissions": [
+    "alias_brackets",
+    "alias_key",
+    "alias_get",
+    "alias_global_destructure",
+    "alias_window_destructure",
+    "node_fs_computed",
+    "node_fs_global"
+  ],
+  "configuration": "For each extra tracked file, the isolated Git fixture still changed only web/src/a.ts. These results assess discovery with pre-existing extra configuration, not a diff that itself edits the extra config.",
+  "extra_tracked_inputs": [
+    {
+      "name": "vite.config.js",
+      "mode": "affected"
+    },
+    {
+      "name": "vite.config.mts",
+      "mode": "affected"
+    },
+    {
+      "name": "vitest.config.ts",
+      "mode": "full"
+    },
+    {
+      "name": "vitest.config.cjs",
+      "mode": "full"
+    },
+    {
+      "name": "vitest.config.mjs",
+      "mode": "full"
+    },
+    {
+      "name": "nested/vitest.config.ts",
+      "mode": "full"
+    },
+    {
+      "name": "src/other/tsconfig.json",
+      "mode": "affected"
+    },
+    {
+      "name": "src/o.test.mts",
+      "mode": "full"
+    },
+    {
+      "name": "test/hide.spec.jsx",
+      "mode": "full"
+    },
+    {
+      "name": "scripts/hide.test.mjs",
+      "mode": "affected"
+    },
+    {
+      "name": "tests/hidden.test.ts",
+      "mode": "full"
+    },
+    {
+      "name": ".env.test",
+      "mode": "affected"
+    },
+    {
+      "name": "tsconfig.app.json",
+      "mode": "affected"
+    },
+    {
+      "name": "src/types.d.ts",
+      "mode": "affected"
+    }
+  ],
+  "configuration_limit": "Installed Vitest 4.1.12 tries vitest.config.* before vite.config.* and .ts before .js within each family. Alternate Vitest configurations broadened. An extra vite.config.js is not evidence of a Vitest override. The build tool may order configurations differently. Arbitrary nested project and environment inputs are outside the four pinned digests.",
+  "finding": "The eight prior misses are fixed. Further computed global and process aliases remain outside a syntax-only module graph. Cases are parser fixtures only. Exact closure on the two current samples cannot prove arbitrary computed-loader coverage."
+}

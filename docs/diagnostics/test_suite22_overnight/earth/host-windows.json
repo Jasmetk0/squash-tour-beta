@@ -1,0 +1,1410 @@
+{
+  "scope": "Shared Linux cgroup observed immediately before and after each command on this host. All concurrent work contributes. Timing includes post-test forensic work. No job-level attribution, cost or throughput correction.",
+  "units": {
+    "cpu_usage": "Linux cpu.stat",
+    "cpu_max": "quota period in microseconds",
+    "events": "memory.events",
+    "cgroup_limit": "memory.max bytes",
+    "cgroup_used": "memory.current bytes",
+    "anon": "memory.stat bytes",
+    "inactive_file": "memory.stat bytes",
+    "disk_free": "filesystem bytes",
+    "time": "UTC"
+  },
+  "windows": {
+    "aligned-fifa-a1": {
+      "start": {
+        "anon": 5571506176,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 11073814528,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 33220594162,
+          "user_usec": 31251443912,
+          "system_usec": 1969150249,
+          "nice_usec": 2688938203,
+          "nr_periods": 84369,
+          "nr_throttled": 77704,
+          "throttled_usec": 7362375612,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10533199872,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 37285,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 607891456,
+        "time": "2026-12-15T03:17:53.048877+00:00"
+      },
+      "stop": {
+        "anon": 7500308480,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 12689686528,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 39638057076,
+          "user_usec": 37297656623,
+          "system_usec": 2340400452,
+          "nice_usec": 3499678627,
+          "nr_periods": 100413,
+          "nr_throttled": 93740,
+          "throttled_usec": 8939230590,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 8137609216,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 62005,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 782897152,
+        "time": "2026-12-15T03:44:37.481345+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1595.151065,
+      "outer_boundary_wall_s": 1604.432468,
+      "cpu_delta": {
+        "usage_usec": 6417462914,
+        "user_usec": 6046212711,
+        "system_usec": 371250203,
+        "nice_usec": 810740424,
+        "nr_periods": 16044,
+        "nr_throttled": 16036,
+        "throttled_usec": 1576854978,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 24720,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.99983,
+      "cgroup_throttled_period_fraction": 0.9995
+    },
+    "aligned-fifa-b1": {
+      "start": {
+        "anon": 7555575808,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 12748001280,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 39639429464,
+          "user_usec": 37298729283,
+          "system_usec": 2340700181,
+          "nice_usec": 3499870440,
+          "nr_periods": 100416,
+          "nr_throttled": 93743,
+          "throttled_usec": 8939497305,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 8137289728,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 62005,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 785571840,
+        "time": "2026-12-15T03:44:37.809138+00:00"
+      },
+      "stop": {
+        "anon": 9526689792,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 13598588928,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 46587349576,
+          "user_usec": 43849277364,
+          "system_usec": 2738072211,
+          "nice_usec": 4251882319,
+          "nr_periods": 117789,
+          "nr_throttled": 110899,
+          "throttled_usec": 10612734377,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 9156968448,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 92222,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 476622848,
+        "time": "2026-12-15T04:13:35.097520+00:00"
+      },
+      "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+      "observed_invocation_wall_s": 1725.824728,
+      "outer_boundary_wall_s": 1737.288382,
+      "cpu_delta": {
+        "usage_usec": 6947920112,
+        "user_usec": 6550548081,
+        "system_usec": 397372030,
+        "nice_usec": 752011879,
+        "nr_periods": 17373,
+        "nr_throttled": 17156,
+        "throttled_usec": 1673237072,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 30217,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.99929,
+      "cgroup_throttled_period_fraction": 0.98751
+    },
+    "stock-pair": {
+      "start": {
+        "anon": 7923949568,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 13943697408,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 41972575464,
+          "user_usec": 39471466186,
+          "system_usec": 2501109277,
+          "nice_usec": 3781751230,
+          "nr_periods": 106251,
+          "nr_throttled": 99366,
+          "throttled_usec": 9478454883,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 8310829056,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 62005,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1072898048,
+        "time": "2026-12-15T03:54:21.285896+00:00"
+      },
+      "stop": {
+        "anon": 7310311424,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 13206900736,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 49908746545,
+          "user_usec": 47014302169,
+          "system_usec": 2894444376,
+          "nice_usec": 4594591005,
+          "nr_periods": 126112,
+          "nr_throttled": 117399,
+          "throttled_usec": 11171295812,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 6791950336,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 486789120,
+        "time": "2026-12-15T04:27:27.423182+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1965.101298,
+      "outer_boundary_wall_s": 1986.137286,
+      "cpu_delta": {
+        "usage_usec": 7936171081,
+        "user_usec": 7542835983,
+        "system_usec": 393335099,
+        "nice_usec": 812839775,
+        "nr_periods": 19861,
+        "nr_throttled": 18033,
+        "throttled_usec": 1692840929,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 36349,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.99578,
+      "cgroup_throttled_period_fraction": 0.90796
+    },
+    "aligned-fifa-b2": {
+      "start": {
+        "anon": 9488482304,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 13559250944,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 46588569604,
+          "user_usec": 43850304436,
+          "system_usec": 2738265168,
+          "nice_usec": 4252058482,
+          "nr_periods": 117792,
+          "nr_throttled": 110902,
+          "throttled_usec": 10612993166,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 9156964352,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 92222,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 476635136,
+        "time": "2026-12-15T04:13:35.392676+00:00"
+      },
+      "stop": {
+        "anon": 3856019456,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 9721876480,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 53513233173,
+          "user_usec": 50390657722,
+          "system_usec": 3122575451,
+          "nice_usec": 4807983287,
+          "nr_periods": 135127,
+          "nr_throttled": 126231,
+          "throttled_usec": 12014852542,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 11152064512,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1333633024,
+        "time": "2026-12-15T04:42:28.874527+00:00"
+      },
+      "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+      "observed_invocation_wall_s": 1717.816186,
+      "outer_boundary_wall_s": 1733.481851,
+      "cpu_delta": {
+        "usage_usec": 6924663569,
+        "user_usec": 6540353286,
+        "system_usec": 384310283,
+        "nice_usec": 555924805,
+        "nr_periods": 17335,
+        "nr_throttled": 15329,
+        "throttled_usec": 1401859376,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 6132,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.99466,
+      "cgroup_throttled_period_fraction": 0.88428
+    },
+    "stock-52": {
+      "start": {
+        "anon": 7315017728,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 13212311552,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 49910510417,
+          "user_usec": 47015299749,
+          "system_usec": 2895210668,
+          "nice_usec": 4594779005,
+          "nr_periods": 126117,
+          "nr_throttled": 117399,
+          "throttled_usec": 11171295812,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 6791950336,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 486793216,
+        "time": "2026-12-15T04:27:27.869096+00:00"
+      },
+      "stop": {
+        "anon": 5559083008,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 13090254848,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 54323444191,
+          "user_usec": 51136294359,
+          "system_usec": 3187149832,
+          "nice_usec": 4861880766,
+          "nr_periods": 137153,
+          "nr_throttled": 128256,
+          "throttled_usec": 12208620096,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 9395470336,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1850892288,
+        "time": "2026-12-15T04:45:51.447164+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1085.746744,
+      "outer_boundary_wall_s": 1103.578068,
+      "cpu_delta": {
+        "usage_usec": 4412933774,
+        "user_usec": 4120994610,
+        "system_usec": 291939164,
+        "nice_usec": 267101761,
+        "nr_periods": 11036,
+        "nr_throttled": 10857,
+        "throttled_usec": 1037324284,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.99875,
+      "cgroup_throttled_period_fraction": 0.98378
+    },
+    "stock-80": {
+      "start": {
+        "anon": 5411188736,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 12938444800,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 54324685208,
+          "user_usec": 51137355762,
+          "system_usec": 3187329446,
+          "nice_usec": 4861977394,
+          "nr_periods": 137156,
+          "nr_throttled": 128259,
+          "throttled_usec": 12208914489,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 9395470336,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1850892288,
+        "time": "2026-12-15T04:45:51.756041+00:00"
+      },
+      "stop": {
+        "anon": 4516827136,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 10956312576,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 59445415644,
+          "user_usec": 55907474650,
+          "system_usec": 3537940994,
+          "nice_usec": 5219885923,
+          "nr_periods": 149977,
+          "nr_throttled": 139152,
+          "throttled_usec": 13174094222,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10395676672,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2179780608,
+        "time": "2026-12-15T05:07:13.885190+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1261.718514,
+      "outer_boundary_wall_s": 1282.129149,
+      "cpu_delta": {
+        "usage_usec": 5120730436,
+        "user_usec": 4770118888,
+        "system_usec": 350611548,
+        "nice_usec": 357908529,
+        "nr_periods": 12821,
+        "nr_throttled": 10893,
+        "throttled_usec": 965179733,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.99393,
+      "cgroup_throttled_period_fraction": 0.84962
+    },
+    "aligned-cold-b2": {
+      "start": {
+        "anon": 3192684544,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 9746132992,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 55551913843,
+          "user_usec": 52279260036,
+          "system_usec": 3272653807,
+          "nice_usec": 4963874956,
+          "nr_periods": 140226,
+          "nr_throttled": 131203,
+          "throttled_usec": 12488407716,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10468343808,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2213199872,
+        "time": "2026-12-15T04:50:58.804447+00:00"
+      },
+      "stop": {
+        "anon": 5125181440,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 12231946240,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 59155696944,
+          "user_usec": 55635253138,
+          "system_usec": 3520443806,
+          "nice_usec": 5200018317,
+          "nr_periods": 149253,
+          "nr_throttled": 138428,
+          "throttled_usec": 13105543340,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 9698586624,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2026938368,
+        "time": "2026-12-15T05:06:01.461594+00:00"
+      },
+      "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+      "observed_invocation_wall_s": 897.522316,
+      "outer_boundary_wall_s": 902.657147,
+      "cpu_delta": {
+        "usage_usec": 3603783101,
+        "user_usec": 3355993102,
+        "system_usec": 247789999,
+        "nice_usec": 236143361,
+        "nr_periods": 9027,
+        "nr_throttled": 7225,
+        "throttled_usec": 617135624,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.99242,
+      "cgroup_throttled_period_fraction": 0.80038
+    },
+    "aligned-fifa-a2": {
+      "start": {
+        "anon": 5162790912,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 11246292992,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 59164004392,
+          "user_usec": 55642480014,
+          "system_usec": 3521524377,
+          "nice_usec": 5200563393,
+          "nr_periods": 149274,
+          "nr_throttled": 138449,
+          "throttled_usec": 13107555013,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10694090752,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2026815488,
+        "time": "2026-12-15T05:06:03.540999+00:00"
+      },
+      "stop": {
+        "anon": 5170810880,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 12790112256,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 65513555295,
+          "user_usec": 61618090124,
+          "system_usec": 3895465171,
+          "nice_usec": 5644116105,
+          "nr_periods": 165151,
+          "nr_throttled": 154088,
+          "throttled_usec": 14616271050,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10440142848,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1629036544,
+        "time": "2026-12-15T05:32:31.269900+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1571.712007,
+      "outer_boundary_wall_s": 1587.728901,
+      "cpu_delta": {
+        "usage_usec": 6349550903,
+        "user_usec": 5975610110,
+        "system_usec": 373940794,
+        "nice_usec": 443552712,
+        "nr_periods": 15877,
+        "nr_throttled": 15639,
+        "throttled_usec": 1508716037,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.99914,
+      "cgroup_throttled_period_fraction": 0.98501
+    },
+    "fixed-80": {
+      "start": {
+        "anon": 4517855232,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 10957713408,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 59447019252,
+          "user_usec": 55908874272,
+          "system_usec": 3538144980,
+          "nice_usec": 5220001346,
+          "nr_periods": 149981,
+          "nr_throttled": 139156,
+          "throttled_usec": 13174482366,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10395631616,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2179809280,
+        "time": "2026-12-15T05:07:14.285968+00:00"
+      },
+      "stop": {
+        "anon": 7078313984,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 14658408448,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 65092662613,
+          "user_usec": 61227860983,
+          "system_usec": 3864801629,
+          "nice_usec": 5597204465,
+          "nr_periods": 164099,
+          "nr_throttled": 153036,
+          "throttled_usec": 14513122379,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10475601920,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1680105472,
+        "time": "2026-12-15T05:30:46.048744+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1387.957781,
+      "outer_boundary_wall_s": 1411.762776,
+      "cpu_delta": {
+        "usage_usec": 5645643361,
+        "user_usec": 5318986711,
+        "system_usec": 326656649,
+        "nice_usec": 377203119,
+        "nr_periods": 14118,
+        "nr_throttled": 13880,
+        "throttled_usec": 1338640013,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.999,
+      "cgroup_throttled_period_fraction": 0.98314
+    },
+    "fixed-52": {
+      "start": {
+        "anon": 7092375552,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 14672187392,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 65093939797,
+          "user_usec": 61228980518,
+          "system_usec": 3864959278,
+          "nice_usec": 5597316969,
+          "nr_periods": 164102,
+          "nr_throttled": 153039,
+          "throttled_usec": 14513422491,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10475593728,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1680154624,
+        "time": "2026-12-15T05:30:46.363245+00:00"
+      },
+      "stop": {
+        "anon": 4011618304,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 13089898496,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 70645696691,
+          "user_usec": 66393153698,
+          "system_usec": 4252542993,
+          "nice_usec": 6086854765,
+          "nr_periods": 178092,
+          "nr_throttled": 162880,
+          "throttled_usec": 15285681075,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 8356728832,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2319720448,
+        "time": "2026-12-15T05:54:05.407110+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1386.45522,
+      "outer_boundary_wall_s": 1399.043865,
+      "cpu_delta": {
+        "usage_usec": 5551756894,
+        "user_usec": 5164173180,
+        "system_usec": 387583715,
+        "nice_usec": 489537796,
+        "nr_periods": 13990,
+        "nr_throttled": 9841,
+        "throttled_usec": 772258584,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.96825,
+      "cgroup_throttled_period_fraction": 0.70343
+    },
+    "aligned-cold-a2": {
+      "start": {
+        "anon": 4370034688,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 11861630976,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 67694667182,
+          "user_usec": 63641073335,
+          "system_usec": 4053593847,
+          "nice_usec": 5827063780,
+          "nr_periods": 170618,
+          "nr_throttled": 159203,
+          "throttled_usec": 15078963922,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10219556864,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1938763776,
+        "time": "2026-12-15T05:41:37.976515+00:00"
+      },
+      "stop": {
+        "anon": 2342490112,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 9964359680,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 71032604297,
+          "user_usec": 66751394773,
+          "system_usec": 4281209523,
+          "nice_usec": 6086854765,
+          "nr_periods": 179120,
+          "nr_throttled": 163121,
+          "throttled_usec": 15285908364,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 9829588992,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2241720320,
+        "time": "2026-12-15T05:55:48.187634+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 844.299355,
+      "outer_boundary_wall_s": 850.211119,
+      "cpu_delta": {
+        "usage_usec": 3337937115,
+        "user_usec": 3110321438,
+        "system_usec": 227615676,
+        "nice_usec": 259790985,
+        "nr_periods": 8502,
+        "nr_throttled": 3918,
+        "throttled_usec": 206944442,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.92601,
+      "cgroup_throttled_period_fraction": 0.46083
+    },
+    "fixed-pair": {
+      "start": {
+        "anon": 4011618304,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 13090009088,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 70646419786,
+          "user_usec": 66393734395,
+          "system_usec": 4252685390,
+          "nice_usec": 6086854765,
+          "nr_periods": 178094,
+          "nr_throttled": 162880,
+          "throttled_usec": 15285681075,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 8356728832,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2319720448,
+        "time": "2026-12-15T05:54:05.589153+00:00"
+      },
+      "stop": {
+        "anon": 2620866560,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 8342175744,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 75480658689,
+          "user_usec": 70985027421,
+          "system_usec": 4495631268,
+          "nice_usec": 6086854765,
+          "nr_periods": 194071,
+          "nr_throttled": 163123,
+          "throttled_usec": 15286038447,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10806820864,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1672101888,
+        "time": "2026-12-15T06:20:43.254024+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1578.954615,
+      "outer_boundary_wall_s": 1597.664871,
+      "cpu_delta": {
+        "usage_usec": 4834238903,
+        "user_usec": 4591293026,
+        "system_usec": 242945878,
+        "nice_usec": 0,
+        "nr_periods": 15977,
+        "nr_throttled": 243,
+        "throttled_usec": 357372,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 3.02582,
+      "cgroup_throttled_period_fraction": 0.01521
+    },
+    "aligned-fifa-sample": {
+      "start": {
+        "anon": 2342494208,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 9964163072,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 71032966265,
+          "user_usec": 66751668132,
+          "system_usec": 4281298133,
+          "nice_usec": 6086854765,
+          "nr_periods": 179121,
+          "nr_throttled": 163121,
+          "throttled_usec": 15285908364,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 9829584896,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 2241716224,
+        "time": "2026-12-15T05:55:48.309342+00:00"
+      },
+      "stop": {
+        "anon": 3523211264,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 10428391424,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 74771517980,
+          "user_usec": 70304557081,
+          "system_usec": 4466960899,
+          "nice_usec": 6086854765,
+          "nr_periods": 191669,
+          "nr_throttled": 163121,
+          "throttled_usec": 15285908364,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 9686990848,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1728532480,
+        "time": "2026-12-15T06:16:43.107559+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 1245.741741,
+      "outer_boundary_wall_s": 1254.798217,
+      "cpu_delta": {
+        "usage_usec": 3738551715,
+        "user_usec": 3552888949,
+        "system_usec": 185662766,
+        "nice_usec": 0,
+        "nr_periods": 12548,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 2.9794,
+      "cgroup_throttled_period_fraction": 0.0
+    },
+    "aligned-w52": {
+      "start": {
+        "anon": 3534446592,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 9462603776,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 74897244188,
+          "user_usec": 70413366855,
+          "system_usec": 4483877332,
+          "nice_usec": 6086854765,
+          "nr_periods": 192096,
+          "nr_throttled": 163121,
+          "throttled_usec": 15285908364,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10665713664,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1710989312,
+        "time": "2026-12-15T06:17:25.784703+00:00"
+      },
+      "stop": {
+        "anon": 1838276608,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 6486810624,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 76454797382,
+          "user_usec": 71941422827,
+          "system_usec": 4513374555,
+          "nice_usec": 6086854765,
+          "nr_periods": 199043,
+          "nr_throttled": 163123,
+          "throttled_usec": 15286038447,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10843582464,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1117609984,
+        "time": "2026-12-15T06:29:00.451140+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 691.19821,
+      "outer_boundary_wall_s": 694.666437,
+      "cpu_delta": {
+        "usage_usec": 1557553194,
+        "user_usec": 1528055972,
+        "system_usec": 29497223,
+        "nice_usec": 0,
+        "nr_periods": 6947,
+        "nr_throttled": 2,
+        "throttled_usec": 130083,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 2.24216,
+      "cgroup_throttled_period_fraction": 0.00029
+    },
+    "aligned-w80": {
+      "start": {
+        "anon": 1838276608,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 6486880256,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 76455057339,
+          "user_usec": 71941597313,
+          "system_usec": 4513460026,
+          "nice_usec": 6086854765,
+          "nr_periods": 199044,
+          "nr_throttled": 163123,
+          "throttled_usec": 15286038447,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10843582464,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 1117609984,
+        "time": "2026-12-15T06:29:00.582795+00:00"
+      },
+      "stop": {
+        "anon": 45740032,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 3756851200,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 77593796393,
+          "user_usec": 73040561104,
+          "system_usec": 4553235289,
+          "nice_usec": 6086854765,
+          "nr_periods": 206510,
+          "nr_throttled": 163123,
+          "throttled_usec": 15286038447,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10791436288,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 654934016,
+        "time": "2026-12-15T06:41:27.214519+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 743.179096,
+      "outer_boundary_wall_s": 746.631724,
+      "cpu_delta": {
+        "usage_usec": 1138739054,
+        "user_usec": 1098963791,
+        "system_usec": 39775263,
+        "nice_usec": 0,
+        "nr_periods": 7466,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 1.52517,
+      "cgroup_throttled_period_fraction": 0.0
+    },
+    "aligned-atp_preview": {
+      "start": {
+        "anon": 45735936,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 3757039616,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 77593922022,
+          "user_usec": 73040587740,
+          "system_usec": 4553334281,
+          "nice_usec": 6086854765,
+          "nr_periods": 206512,
+          "nr_throttled": 163123,
+          "throttled_usec": 15286038447,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10791436288,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 654934016,
+        "time": "2026-12-15T06:41:27.340038+00:00"
+      },
+      "stop": {
+        "anon": 45740032,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 3761905664,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 77709244293,
+          "user_usec": 73139391980,
+          "system_usec": 4569852312,
+          "nice_usec": 6086854765,
+          "nr_periods": 207697,
+          "nr_throttled": 163123,
+          "throttled_usec": 15286038447,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10791399424,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 613126144,
+        "time": "2026-12-15T06:43:25.836799+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 115.965497,
+      "outer_boundary_wall_s": 118.496761,
+      "cpu_delta": {
+        "usage_usec": 115322271,
+        "user_usec": 98804240,
+        "system_usec": 16518031,
+        "nice_usec": 0,
+        "nr_periods": 1185,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 0.97321,
+      "cgroup_throttled_period_fraction": 0.0
+    },
+    "aligned-atp_adopt": {
+      "start": {
+        "anon": 45740032,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 3762081792,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 77709355293,
+          "user_usec": 73139432760,
+          "system_usec": 4569922533,
+          "nice_usec": 6086854765,
+          "nr_periods": 207698,
+          "nr_throttled": 163123,
+          "throttled_usec": 15286038447,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10791399424,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 613126144,
+        "time": "2026-12-15T06:43:25.948011+00:00"
+      },
+      "stop": {
+        "anon": 45735936,
+        "cgroup_limit": 17179869184,
+        "cgroup_used": 3688153088,
+        "cpu_max": "400000 100000",
+        "cpu_usage": {
+          "usage_usec": 77973547006,
+          "user_usec": 73377369991,
+          "system_usec": 4596177014,
+          "nice_usec": 6086854765,
+          "nr_periods": 210387,
+          "nr_throttled": 163123,
+          "throttled_usec": 15286038447,
+          "nr_bursts": 0,
+          "burst_usec": 0
+        },
+        "disk_free": 10791346176,
+        "events": {
+          "low": 0,
+          "high": 0,
+          "max": 98354,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0
+        },
+        "inactive_file": 564666368,
+        "time": "2026-12-15T06:47:54.925758+00:00"
+      },
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "observed_invocation_wall_s": 265.786529,
+      "outer_boundary_wall_s": 268.977747,
+      "cpu_delta": {
+        "usage_usec": 264191713,
+        "user_usec": 237937231,
+        "system_usec": 26254481,
+        "nice_usec": 0,
+        "nr_periods": 2689,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      },
+      "memory_event_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0
+      },
+      "mean_cgroup_cpus": 0.98221,
+      "cgroup_throttled_period_fraction": 0.0
+    }
+  }
+}

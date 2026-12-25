@@ -1,0 +1,179 @@
+name: Offline Gen I to Gen II storage recovery
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/gen2-private-storage.yml'
+      - '.github/requirements/fast-ci-linux.lock.txt'
+      - '.github/requirements/windows-preview-win-amd64.lock.txt'
+      - '.gitattributes'
+      - '.gitignore'
+      - 'pyproject.toml'
+      - 'pytest.ini'
+      - '.pytest.ini'
+      - 'pytest.toml'
+      - '.pytest.toml'
+      - 'tox.ini'
+      - 'setup.cfg'
+      - 'conftest.py'
+      # The Phase 6 validator manifest hashes the entire Python package.
+      - 'src/beta_engine/**'
+      - 'config/world_packages/official_fax_world/**'
+      - 'config/balance/**'
+      - 'config/player_generation/**'
+      - 'config/calendar/**'
+      - 'config/points/**'
+      - 'config/tournament_templates/**'
+      - 'config/settings*.toml'
+      - 'tools/__init__.py'
+      - 'tools/phase6_checkpoint*.py'
+      - 'tools/phase7_*.py'
+      - 'tools/phase8_*.py'
+      - 'docs/diagnostics/gen2_storage_phase8/projections.json'
+      - 'tests/__init__.py'
+      - 'tests/conftest.py'
+      - 'tests/support/**'
+      - 'tests/experiment_gen2/__init__.py'
+      - 'tests/experiment_gen2/conftest.py'
+      - 'tests/experiment_gen2/test_phase6_checkpoint.py'
+      - 'tests/experiment_gen2/test_phase7_*.py'
+      - 'tests/experiment_gen2/test_phase8_*.py'
+      # Imports used by the real eight-player HTTP, migration and Save fixture.
+      - 'tests/api/__init__.py'
+      - 'tests/api/conftest.py'
+      - 'tests/api/test_admin_player_health_api.py'
+      - 'tests/api/test_calendar_continuation_flow.py'
+      - 'tests/api/test_calendar_global_slots.py'
+      - 'tests/api/test_calendar_health_edit.py'
+      - 'tests/api/test_calendar_initial_health.py'
+      - 'tests/api/test_calendar_initial_world_adoption.py'
+      - 'tests/api/test_calendar_opening_knockout_flow.py'
+      - 'tests/api/test_calendar_population_sporting_checkpoint.py'
+      - 'tests/api/test_calendar_sporting_week_flow.py'
+      - 'tests/api/test_calendar_standalone_match_flow.py'
+      - 'tests/api/test_calendar_tour_flow.py'
+      - 'tests/api/test_gen2_internal.py'
+      - 'tests/api/test_player_generation_calendar_gate.py'
+      - 'tests/api/test_saved_revision_history_api.py'
+      - 'tests/application/__init__.py'
+      - 'tests/application/conftest.py'
+      - 'tests/application/test_run_package_review_acceptance.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  recover:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.11.16'
+            lock: fast-ci-linux.lock.txt
+            imports: 'src:.:tests/api'
+          - os: windows-2022
+            python: '3.12.10'
+            lock: windows-preview-win-amd64.lock.txt
+            imports: 'src;.;tests/api'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install locked wheels
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -m pip install --only-binary=:all: --require-hashes -r ".github/requirements/${{ matrix.lock }}"
+          python -I -m pip check
+      - name: Offline transport, real SQLite recovery and continuation
+        shell: python
+        env:
+          PYTHONPATH: ${{ matrix.imports }}
+          PYTHONUTF8: '1'
+          PYTHONHASHSEED: '0'
+          BETA_ENGINE_MATCH_WORKERS: '0'
+        run: |
+          import hashlib, json, os, subprocess, sys
+          from pathlib import Path
+
+          modules = [
+              "tests/experiment_gen2/test_phase7_reference.py",
+              "tests/experiment_gen2/test_phase8_bench.py",
+              "tests/experiment_gen2/test_phase8_budget.py",
+              "tests/experiment_gen2/test_phase8_catalog.py",
+              "tests/experiment_gen2/test_phase8_drive.py",
+              "tests/experiment_gen2/test_phase8_inventory.py",
+              "tests/experiment_gen2/test_phase8_payload.py",
+              "tests/experiment_gen2/test_phase8_reference.py",
+          ]
+          expected = "246fddd93a864baa67656807db2e31b99baa65eca50d2b2580c6c5e8624539c3"
+
+          class Audit:
+              def __init__(self):
+                  self.selected, self.invalid = [], False
+                  self.passed = {"setup": [], "call": [], "teardown": []}
+
+              def pytest_collection_finish(self, session):
+                  self.selected = [item.nodeid for item in session.items]
+
+              def pytest_deselected(self, items):
+                  if items:
+                      self.invalid = True
+
+              def pytest_runtest_logreport(self, report):
+                  if not report.passed or hasattr(report, "wasxfail"):
+                      self.invalid = True
+                  else:
+                      self.passed[report.when].append(report.nodeid)
+
+              def local_http(self, event, args):
+                  if event == "http.client.connect" and args[1] not in ("127.0.0.1", "localhost", "::1"):
+                      self.invalid = True
+                      raise RuntimeError("External HTTP transport forbidden in storage tests")
+
+          def verify_checkout(sha):
+              head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+              if head != sha or subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal"]):
+                  raise SystemExit("Unexpected or dirty checkout")
+
+          if __name__ == "__main__":
+              sha = os.environ["GITHUB_SHA"]
+              verify_checkout(sha)
+              blocked = ("SQUASH_DRIVE_", "SQUASH_REFERENCE_", "SQUASH_CATALOG_", "SQUASH_PROJECT_",
+                         "G2_ATTEST_", "GOOGLE_APPLICATION_CREDENTIALS", "PYTEST_ADDOPTS", "PYTEST_PLUGINS")
+              if not __debug__ or not os.environ.get("GITHUB_ACTIONS") or any(k.startswith(blocked) for k in os.environ):
+                  raise SystemExit("Unexpected credentials or test overrides")
+              found = {p.as_posix() for p in Path("tests/experiment_gen2").glob("test_phase[78]_*.py")}
+              if found != set(modules):
+                  raise SystemExit("Review changed storage module list")
+
+              audit = Audit()
+              sys.addaudithook(audit.local_http)
+              import pytest
+              status = pytest.main(["-o", "addopts=", "-v", "--tb=short", *modules], plugins=[audit])
+              digest = hashlib.sha256(("\n".join(audit.selected) + "\n").encode()).hexdigest()
+              print("Storage checkout, collection, passed calls, ordered SHA-256", sha,
+                    len(audit.selected), len(audit.passed["call"]), digest)
+              incomplete = any(done != audit.selected for done in audit.passed.values())
+              if status or audit.invalid or digest != expected or incomplete:
+                  raise SystemExit("Storage result or roster mismatch")
+
+              from tools.phase8_budget import scenarios
+              projection = Path("docs/diagnostics/gen2_storage_phase8/projections.json")
+              if scenarios() != json.loads(projection.read_bytes()):
+                  raise SystemExit("Budget projection mismatch")
+              verify_checkout(sha)

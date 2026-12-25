@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "source_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+    "metrics_sha256": "b17e21b2af1e451e10c100248f117a7122970b24f36081987b688023c70c7480",
+    "process_measurement_sha256": "994dc722c013b56c9a6c1deb054ae26e8091937287689099b4cf4f7b703263bc",
+    "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_count": 5,
+    "hardware": {
+      "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "system": "Linux",
+      "machine": "x86_64",
+      "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "logical_cpus": 5,
+      "total_memory_mib": 18008,
+      "python": "3.11.16",
+      "memory_metric": "resident set size"
+    },
+    "cpu_affinity_count": 1,
+    "dependencies": {
+      "fastapi": "0.162.0",
+      "pydantic": "2.14.2",
+      "sqlalchemy": "2.1.6",
+      "uvicorn": "0.54.0",
+      "pytest": "9.2.0"
+    },
+    "pythonhashseed": "0",
+    "new_run_storage": "v1",
+    "native_week_helpers_sha256": "452555b969b033f9301c718e9282b039c53be22acc7c9a191e95abd6969cd68d",
+    "driver_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+    "observer_sha256": "e87f89c943693376da02fd5c2ca786be4624355e85b7025819e012899a528e51",
+    "workspace_driver_sha256": "d2374a6e50e56e52c6653e529140cd2007bfe900dc9fb18198de4d7e6cc8742c",
+    "process_clock_sha256": "8f4eb51dab64476c8745d3c52f3518fa38939b06ddb9082601a8ad42d7704a6b",
+    "response_driver_sha256": "e9c5d416d109dc8c6e19f9a2b17e032f4e5e5df96cbcd6d77f55c84f79601cac",
+    "root_path_sha256": "cb1812739bd9968cad7d51c8bc5840ab33071c882017cf3f30f2e2e5017ef547",
+    "sqlite": "3.53.1",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+    "affinity": [
+      0
+    ]
+  },
+  "first": {
+    "source_file_sha256": "80c8a8d67ea1b1d2f2c2e8b3c3265a431915f7fb67021dac2dfa1c6fa33eb1bb",
+    "path_sha256": "17e2afc1095dabcf79ee217d58ec6c08b88c483d0bbb5188fa10f4143be39ab2",
+    "build_fingerprint": "885a9543434286e16412cf7f6b2a55b478e7295aa6cfe458fc3d8befe20bd0b7",
+    "entire_calendar_sha256": "a69f0095954ce0fd6dd9352fee78004d8e0fbf4c456fa96a76a13258d44000b5",
+    "canonical_source_calendar_fingerprint": "a69f0095954ce0fd6dd9352fee78004d8e0fbf4c456fa96a76a13258d44000b5",
+    "package_fingerprint": "15221bd50d9c3d99d377cd99aa08f888aa21fda8ac242b38e879e9d893aecfff",
+    "all_other_package_fields_sha256": "f3559a7857acaaaa72afc811a90f36cd373bb6ad9374a8c3c583e7ddf1532c65"
+  },
+  "other_path": {
+    "source_file_sha256": "a9db336970a058918ac72ceaed200aed6cf433ae06dbe7ed79bc409f79dd532f",
+    "path_sha256": "0cb2a0a588f9f3b5a9b43f9cd4068f181189594f78e4fe6102a5bd7fcea5f38f",
+    "build_fingerprint": "885a9543434286e16412cf7f6b2a55b478e7295aa6cfe458fc3d8befe20bd0b7",
+    "entire_calendar_sha256": "39b2f1ceb654526f91032c81cc86ecdc728effaaa081d70e31b3783c6a68dc7a",
+    "canonical_source_calendar_fingerprint": "39b2f1ceb654526f91032c81cc86ecdc728effaaa081d70e31b3783c6a68dc7a",
+    "package_fingerprint": "c7bd0ab32e448da8ec28640bfb9b0249305e5bbefc2536e2222727d668473064",
+    "all_other_package_fields_sha256": "f3559a7857acaaaa72afc811a90f36cd373bb6ad9374a8c3c583e7ddf1532c65"
+  },
+  "fresh_retry": {
+    "source_file_sha256": "80c8a8d67ea1b1d2f2c2e8b3c3265a431915f7fb67021dac2dfa1c6fa33eb1bb",
+    "path_sha256": "17e2afc1095dabcf79ee217d58ec6c08b88c483d0bbb5188fa10f4143be39ab2",
+    "build_fingerprint": "885a9543434286e16412cf7f6b2a55b478e7295aa6cfe458fc3d8befe20bd0b7",
+    "entire_calendar_sha256": "a69f0095954ce0fd6dd9352fee78004d8e0fbf4c456fa96a76a13258d44000b5",
+    "canonical_source_calendar_fingerprint": "a69f0095954ce0fd6dd9352fee78004d8e0fbf4c456fa96a76a13258d44000b5",
+    "package_fingerprint": "15221bd50d9c3d99d377cd99aa08f888aa21fda8ac242b38e879e9d893aecfff",
+    "all_other_package_fields_sha256": "f3559a7857acaaaa72afc811a90f36cd373bb6ad9374a8c3c583e7ddf1532c65"
+  }
+}

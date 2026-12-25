@@ -1,0 +1,21 @@
+{
+  "accepted_for_paired_comparison": false,
+  "description": "Three independent generated source files from the ordinary-ID run and the two completed/observed pilot B2 and A2 setups. Line 1 is the exact source file. Line 2 replaces only the persistence_path value with <own-scratch> in a separate text stream. Line 3 hashes the exact absolute path without line ending. No Saved bytes or test inputs were edited.",
+  "observations": {
+    "stock": {
+      "file_sha256": "f1920cfe0e4ce42d02f5cf0fb2e0a215f5b0a71b2a05f8025e782c963c6ea474",
+      "file_sha256_after_path_replacement": "7cd1d14d8e151b1d2a6ec15a00824c1113a41be68f4a86d5228290439e7abb59",
+      "path_sha256": "379884cf5564e041e92fabaa9b375697b06efcb8f741bb8f93c2c1bc13d08c06"
+    },
+    "b2": {
+      "file_sha256": "170f4a81acf9adef57adae56506a4de27110a5e9fa56a86f0e453b2b2008ef94",
+      "file_sha256_after_path_replacement": "7cd1d14d8e151b1d2a6ec15a00824c1113a41be68f4a86d5228290439e7abb59",
+      "path_sha256": "5a708a0397bff7fadf91268b3000f085c977bf5639b6b3abf8ca09528098e1f2"
+    },
+    "a2": {
+      "file_sha256": "34d4f89a857bfb60f55079bff90c5e0be0d39c42c01292adb5b28f178c49c58d",
+      "file_sha256_after_path_replacement": "7cd1d14d8e151b1d2a6ec15a00824c1113a41be68f4a86d5228290439e7abb59",
+      "path_sha256": "ac4ae340534d4a94c0c630a0121661addf3d5734f4d44d59347e54824b6630ae"
+    }
+  }
+}

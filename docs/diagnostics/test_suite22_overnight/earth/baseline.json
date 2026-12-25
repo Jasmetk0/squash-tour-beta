@@ -1,0 +1,487 @@
+{
+  "sha": "642e209574408af660c8c44713e6e6133812aad9",
+  "diff": "",
+  "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+  "sqlite": {
+    "db_bytes": 995520512,
+    "wal_bytes": 136545072,
+    "revisions": 12,
+    "stored_payload_column_bytes": 728379000
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+  "affinity": [
+    0
+  ],
+  "runner_sha256": "f659aa26c5d2bfaccb45798a8dfafd62c493587cabdb5995b3e436db0fa71562",
+  "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "argv": [
+    "-q",
+    "-s",
+    "-vv",
+    "--durations=0",
+    "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently"
+  ],
+  "pytest_exit": 0,
+  "wall_seconds": 1206.721810791,
+  "cpu_seconds": 1072.8310611840002,
+  "rss_max_kib": 3437688,
+  "proc_io": {
+    "rchar": 42915176717,
+    "wchar": 3092346140,
+    "syscr": 10391904,
+    "syscw": 811073,
+    "read_bytes": 37117952,
+    "write_bytes": 2268086272,
+    "cancelled_write_bytes": 1867776
+  },
+  "headers": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "headers_s": 0.446
+    },
+    {
+      "method": "POST",
+      "path": "/run-containers",
+      "headers_s": 0.27
+    },
+    {
+      "method": "GET",
+      "path": "/run-branches",
+      "headers_s": 0.012
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/packages/source-world/fifa_earth/preview",
+      "headers_s": 23.12
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/packages/source-world/fifa_earth/confirm",
+      "headers_s": 39.459
+    },
+    {
+      "method": "POST",
+      "path": "/run-containers/run-id/branches/branch-id/working-draft/save",
+      "headers_s": 30.579
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/packages/source-calendar/2000-2001/preview",
+      "headers_s": 6.512
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/packages/source-calendar/2000-2001/confirm",
+      "headers_s": 25.663
+    },
+    {
+      "method": "POST",
+      "path": "/run-containers/run-id/branches/branch-id/working-draft/save",
+      "headers_s": 34.173
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/packages/world/fifa_earth/countries",
+      "headers_s": 19.455
+    },
+    {
+      "method": "POST",
+      "path": "/admin/players/runs/run-id/branches/branch-id/initial-pool/world-package/preview",
+      "headers_s": 22.33
+    },
+    {
+      "method": "POST",
+      "path": "/admin/players/runs/run-id/branches/branch-id/initial-pool/world-package/preview",
+      "headers_s": 21.407
+    },
+    {
+      "method": "POST",
+      "path": "/admin/players/runs/run-id/branches/branch-id/initial-world/world-package/preview",
+      "headers_s": 22.123
+    },
+    {
+      "method": "POST",
+      "path": "/admin/players/runs/run-id/branches/branch-id/initial-world/world-package",
+      "headers_s": 21.244
+    },
+    {
+      "method": "GET",
+      "path": "/admin/players/runs/run-id/branches/branch-id/initial-world/save/preview",
+      "headers_s": 2.221
+    },
+    {
+      "method": "POST",
+      "path": "/admin/players/runs/run-id/branches/branch-id/initial-world/save",
+      "headers_s": 28.383
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/prepare/initial/derived/preview",
+      "headers_s": 1.709
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/prepare/initial/derived",
+      "headers_s": 1.833
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save/preview",
+      "headers_s": 1.763
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+      "headers_s": 28.322
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/publish-initial",
+      "headers_s": 0.01
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/position",
+      "headers_s": 26.423
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/empty-week/complete",
+      "headers_s": 63.282
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/save/preview",
+      "headers_s": 2.116
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/save",
+      "headers_s": 41.042
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/transition-authorities/derived/preview",
+      "headers_s": 0.029
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/transition-authorities/derived",
+      "headers_s": 0.014
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save/preview",
+      "headers_s": 3.61
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+      "headers_s": 43.342
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/week-transitions/derived/preview",
+      "headers_s": 17.057
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/week-transitions/derived/preview",
+      "headers_s": 13.531
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/week-transitions",
+      "headers_s": 9.114
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save/preview",
+      "headers_s": 2.652
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+      "headers_s": 25.764
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/position",
+      "headers_s": 26.289
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "headers_s": 1.02
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/packages/world/fifa_earth/countries",
+      "headers_s": 18.587
+    },
+    {
+      "method": "GET",
+      "path": "/admin/players/runs/run-id/branches/branch-id/initial-world",
+      "headers_s": 0.006
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/position",
+      "headers_s": 27.368
+    },
+    {
+      "method": "POST",
+      "path": "/run-containers/run-id/branches",
+      "headers_s": 67.326
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/position",
+      "headers_s": 36.415
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/position",
+      "headers_s": 58.784
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/empty-week/complete",
+      "headers_s": 78.395
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/save/preview",
+      "headers_s": 16.524
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/save",
+      "headers_s": 45.791
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/transition-authorities/derived/preview",
+      "headers_s": 0.008
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/transition-authorities/derived",
+      "headers_s": 0.031
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save/preview",
+      "headers_s": 5.505
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+      "headers_s": 46.84
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/week-transitions/derived/preview",
+      "headers_s": 23.985
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/week-transitions/derived/preview",
+      "headers_s": 20.324
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/week-transitions",
+      "headers_s": 11.302
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save/preview",
+      "headers_s": 4.557
+    },
+    {
+      "method": "POST",
+      "path": "/admin/runs/run-id/branches/branch-id/ranking-candidates/save",
+      "headers_s": 35.618
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/position",
+      "headers_s": 34.14
+    },
+    {
+      "method": "GET",
+      "path": "/run-containers/run-id/branches/branch-id/saved-revisions",
+      "headers_s": 4.016
+    },
+    {
+      "method": "GET",
+      "path": "/admin/runs/run-id/branches/branch-id/authoritative-simulation/position",
+      "headers_s": 37.253
+    }
+  ],
+  "header_seconds": 1179.094,
+  "saved_revisions": [
+    [
+      1,
+      "initial_run_creation",
+      565
+    ],
+    [
+      2,
+      "run_package_state",
+      66163530
+    ],
+    [
+      3,
+      "run_package_state",
+      66165460
+    ],
+    [
+      4,
+      "initial_world",
+      66197476
+    ],
+    [
+      5,
+      "ranking_preparation",
+      66202156
+    ],
+    [
+      6,
+      "authoritative_simulation",
+      66205675
+    ],
+    [
+      7,
+      "ranking_preparation",
+      66207858
+    ],
+    [
+      8,
+      "ranking_preparation",
+      66238205
+    ],
+    [
+      9,
+      "branch_fork_materialized",
+      66239097
+    ],
+    [
+      10,
+      "authoritative_simulation",
+      66241439
+    ],
+    [
+      11,
+      "ranking_preparation",
+      66243595
+    ],
+    [
+      12,
+      "ranking_preparation",
+      66273944
+    ]
+  ],
+  "storage_rows": 0,
+  "pytest_call_seconds": 1200.58,
+  "pytest_wall_seconds": 1204.69,
+  "warnings": 134,
+  "tables": {
+    "authoritative_simulation_commands": {
+      "count": 3,
+      "sha256": "53aace17cae81fb4e408ff7c0d3a762649449a5965b3d1df0f8bd4db1de10b40"
+    },
+    "authoritative_week_transition_receipts": {
+      "count": 3,
+      "sha256": "f3efbf550a41d1043f1b2c4369da5684075f74c073d0573f0b3300bd2152100f"
+    },
+    "authoritative_world_events": {
+      "count": 3,
+      "sha256": "0e1af0de88f617deececf55c887380fc2127eebfe50e244f46d9db4f528ab861"
+    },
+    "authoritative_world_states": {
+      "count": 2,
+      "sha256": "0fde8ed93e6658026cb7d8b2fd7826ac0ad9c52fb96b56559de729967bd8a998"
+    },
+    "branch_revision_audit_events": {
+      "count": 11,
+      "sha256": "a3e698f202d4d0829af94035c5d6fecc22aa6f548e1fb8430f8a362c71703555"
+    },
+    "branch_saved_revisions": {
+      "count": 12,
+      "sha256": "2f85f15f8f19b90156e08684a5458b88978781ca237b71525488b3f5eee2de93"
+    },
+    "branch_states": {
+      "count": 2,
+      "sha256": "8b74b83f2e3b42eec14d0a67e50961ad8888d6ed9418f0f0af27a7cf9d17ab03"
+    },
+    "branch_working_drafts": {
+      "count": 2,
+      "sha256": "423230842fa8d657ae5fbed8dfd5623e876bb2b5999db3d8273497e63b79c8da"
+    },
+    "completed_week_sporting_contexts": {
+      "count": 3,
+      "sha256": "f83cff72041b9c92129783271b33a041ff217a3c3dbffec1c9d9cff4754751fd"
+    },
+    "initial_world_states": {
+      "count": 2,
+      "sha256": "738b492e6ade454be6f58f84c427152f76ef5b156cb446a68b8e5696863ea812"
+    },
+    "official_ranking_candidates": {
+      "count": 5,
+      "sha256": "f8e779d7026392c7ec19c2ea1869691ff88650ee37b099ec42d011b41ee6b15f"
+    },
+    "official_ranking_commands": {
+      "count": 5,
+      "sha256": "52d6b50d9686e882b677e499a141d6c761ddac63812272b71d4c36b29032c43b"
+    },
+    "player_health_week_states": {
+      "count": 5,
+      "sha256": "8f7876ec1373636923e965cdd48dc2644f78aab278a0b85fc41c8343d65ec9b3"
+    },
+    "player_lifecycle_week_states": {
+      "count": 5,
+      "sha256": "55c08332adbc1ea7de66df25af5b0d47425db7ddd67c627324fee4fac05cd983"
+    },
+    "player_sporting_week_states": {
+      "count": 5,
+      "sha256": "8e9a5554e5db5554b73c479e647c65773485642222933b6b108af486fed1437b"
+    },
+    "published_official_rankings": {
+      "count": 5,
+      "sha256": "a2c21a989b53c6b60d32c02286d0bc0a66923f248d6ee862067ab595d5c91782"
+    },
+    "ranking_transition_authorities": {
+      "count": 3,
+      "sha256": "d8d77c616e4627189b5de50fde21e1d139146470bf75d8f83d2ac4cd7a540003"
+    },
+    "run_branches": {
+      "count": 2,
+      "sha256": "590f1f84db3af5ebcbdecbcaf25d2d33e5f5f8adac9b45e441277d799fd2119e"
+    },
+    "run_package_application_receipts": {
+      "count": 2,
+      "sha256": "25a004ebe7ba3f753b5f2c63a33a043f4a5094946984fac877e309b1c2cd5168"
+    },
+    "run_package_identity_allocators": {
+      "count": 1,
+      "sha256": "4422ee6c5283364b5c634e18bfd44f84cb57f5d1543d7fad2a3b0ccf2b5b71e7"
+    },
+    "run_package_states": {
+      "count": 2,
+      "sha256": "7902befc0221c21183880be5ca4de2cc825ed5b8ed9496aa46b0e34420619f2a"
+    },
+    "run_saved_storage_formats": {
+      "count": 0,
+      "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+    },
+    "runs": {
+      "count": 1,
+      "sha256": "16339d875e42a351f711993031cfcfc55b32c518ab16a6b200bbc255ba25194d"
+    }
+  },
+  "sqlite_version": "3.53.1"
+}

@@ -1,0 +1,592 @@
+{
+  "buuk": "642e209574408af660c8c44713e6e6133812aad9",
+  "chain": {
+    "2189": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "2194": "55cdd2ce80bbd27eca2d3244436d4542013afa85",
+    "2207": "4c2951eb3248352bc934bb88bf9a3ccd2db96825"
+  },
+  "suite": {
+    "2216": "f686d5bdd7d376c8250d3ca20371ed25baf463e7",
+    "2217": "88183153d8500db939694cfd4dc533dd6a28a6fd",
+    "2221": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+    "2223": "a36cabb07875ab55062b1194034d6f7ee9608a7a",
+    "shared": "7d259b62a2919c5094102ea32b325128e12c59f8"
+  },
+  "observed_tree": "7d2ab3b9df86efceb6cdd9f346486d4ef2959a8e",
+  "synthetic_head": "27a9387de313ed19c7cded08cf8665ed9976f997",
+  "local_checkout": "c9914c06a655da9de94e7d4864e39a0d969a5e93",
+  "shared_workflow": ".github/workflows/gen2-internal.yml",
+  "union_blob": "eece7202c9f257c60e15cb608f935f6df21c9f28",
+  "test_changes": {
+    "docs/TEST_SUITE_TELEMETRY.md": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/README.md": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/collection-08e5bd11.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/collection-advice.md": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/collection.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/earth-cli-da969ceb.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/earth-schedule-75ef9cdd.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/fifa-last.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/fifa-refresh.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/fourth-replay.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/holdouts.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49381009552.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49423440632.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49425682271.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49429857718.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49432802783.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49437489470.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49437913670.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49442603371.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49442781674.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49446679201-zips.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/hosted/49446679201.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/independent-schedule-full-b56a5feb.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/module-samples.jsonl": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/replay.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/retained-controls.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/schedule-qa-2736a5e7.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/scheduler-qa-08e5bd11.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/slots-local.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/split-width.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/study.json": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/scheduling/third-replay.json": [
+      "2216"
+    ],
+    "pyproject.toml": [
+      "2216"
+    ],
+    "tests/tools/test_critical_costs.py": [
+      "2216"
+    ],
+    "tools/critical_costs.py": [
+      "2216"
+    ],
+    "tools/fast_ci_observed_module_seconds.json": [
+      "2216"
+    ],
+    "tools/run_pr_critical_shard.py": [
+      "2216"
+    ],
+    "docs/diagnostics/test_suite22_overnight/README.md": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/49425682271.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/README.md": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/contexts.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/critical.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/fixed-calendar.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/frontend.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/input-checks.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/jobs.jsonl": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/overlap-direct.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/overlap.jsonl": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/triggers.jsonl": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/baseline/workflows.jsonl": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/browser/README.md": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/browser/browser.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/browser/history-admin.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/browser/selector.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/browser/summary.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/browser/support.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/HASHES": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/README.md": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/closure.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/earth-guard.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/environment.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/fifa.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/frontend.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/generation-two-followup.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/generation-two.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/implicit-tools.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/inventory.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/matrix.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/overlap.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/postsave.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/projection.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/saved-selection.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/scheduling-controls.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/scheduling.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/storage-controls.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/week-fifty-two.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/evidence/week-two.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/index.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/independent-review/manifest.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/README.md": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/audit-probes.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/branch-triggers.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/fixture-audit.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/inventory.json.gz": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/local-results.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/qa-archive-check.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/qa-cli.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/qa-identity.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/replay-qa2.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/replay-qa3.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/review.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/summary.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/traces.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/inventory/verification.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/README.md": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/collection.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/contracts.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/digest-http.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/history.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/identity.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/mixed.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/opens.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/pairs.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/result.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/selector-current-v5.json": [
+      "2217"
+    ],
+    "docs/diagnostics/test_suite22_overnight/legacy/selector-live-v5.jsonl": [
+      "2217"
+    ],
+    "tests/tools/test_suite_inventory.py": [
+      "2217"
+    ],
+    "tests/tools/test_suite_inventory_collection.py": [
+      "2217"
+    ],
+    "tests/tools/test_suite_inventory_evidence.py": [
+      "2217"
+    ],
+    "tests/tools/test_suite_inventory_paths.py": [
+      "2217"
+    ],
+    "tests/tools/test_suite_inventory_workflows.py": [
+      "2217"
+    ],
+    "tools/suite_inventory/__init__.py": [
+      "2217"
+    ],
+    "tools/suite_inventory/__main__.py": [
+      "2217"
+    ],
+    "tools/suite_inventory/catalog.py": [
+      "2217"
+    ],
+    "tools/suite_inventory/collect.py": [
+      "2217"
+    ],
+    "tools/suite_inventory/evidence.py": [
+      "2217"
+    ],
+    "tools/suite_inventory/paths.py": [
+      "2217"
+    ],
+    "tools/suite_inventory/sources.py": [
+      "2217"
+    ],
+    "tools/suite_inventory/web_deps.mjs": [
+      "2217"
+    ],
+    "tools/suite_inventory/workflows.py": [
+      "2217"
+    ],
+    ".github/workflows/gen2-internal.yml": [
+      "2221",
+      "shared"
+    ],
+    "docs/diagnostics/test_suite22_overnight/gen2/FOLLOWUP.md": [
+      "2221"
+    ],
+    "docs/diagnostics/test_suite22_overnight/gen2/README.md": [
+      "2221"
+    ],
+    "docs/diagnostics/test_suite22_overnight/gen2/evidence.json": [
+      "2221"
+    ],
+    "docs/diagnostics/test_suite22_overnight/gen2/followup.json": [
+      "2221"
+    ],
+    "tests/api/gen2_season_awards.py": [
+      "2221"
+    ],
+    "tests/api/gen2_season_pair.py": [
+      "2221"
+    ],
+    "tests/api/test_gen2_season_parity.py": [
+      "2221"
+    ],
+    "tools/probe_gen2_completed_seasons.py": [
+      "2221"
+    ],
+    ".github/workflows/ci.yml": [
+      "2223"
+    ],
+    ".github/workflows/test-suite-selector-audit.yml": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/README.md": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/ambiguous-pilot.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/ambiguous.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/archive-recheck-pilot.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/archive-recheck.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/archives.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/collections.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/faults.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/independent-matrix-5cf56.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/index-cost.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/iter-after-pilot.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/iter-before-pilot.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/iter.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/local-final.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/local.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/matrix-qa-0ebd63db.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/matrix-scheduler-qa-0ebd63db.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/matrix-static-c1822271.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/nested.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/retries.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/schema-v2.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/scope.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/selector-paths.json": [
+      "2223"
+    ],
+    "docs/diagnostics/test_suite22_overnight/matrix/witness-cost.json": [
+      "2223"
+    ],
+    "tests/tools/test_fast_ci_checkout.py": [
+      "2223"
+    ],
+    "tests/tools/test_fast_ci_evidence.py": [
+      "2223"
+    ],
+    "tests/tools/test_fast_ci_preflight_wiring.py": [
+      "2223"
+    ],
+    "tests/tools/test_fast_ci_scope.py": [
+      "2223"
+    ],
+    "tests/tools/test_pytest_telemetry.py": [
+      "2223"
+    ],
+    "tests/tools/test_selector_collection.py": [
+      "2223"
+    ],
+    "tools/fast_ci_critical_witness.json": [
+      "2223"
+    ],
+    "tools/pytest_telemetry.py": [
+      "2223"
+    ],
+    "tools/selector_collection.py": [
+      "2223"
+    ],
+    "tools/verify_critical_matrix.py": [
+      "2223"
+    ],
+    ".github/workflows/gen2-hybrid-platform.yml": [
+      "shared"
+    ],
+    ".github/workflows/prealpha-native-full-simulation.yml": [
+      "shared"
+    ],
+    ".github/workflows/prealpha-native-global-slots.yml": [
+      "shared"
+    ],
+    ".github/workflows/prealpha-w52-shared-input.yml": [
+      "shared"
+    ],
+    "tests/api/conftest.py": [
+      "shared"
+    ],
+    "tests/api/test_calendar_global_slots.py": [
+      "shared"
+    ],
+    "tests/api/test_checkpoint_decode_cpu_reuse.py": [
+      "shared"
+    ],
+    "tests/api/test_checkpoint_input_isolation.py": [
+      "shared"
+    ],
+    "tests/api/test_global_slot_seed.py": [
+      "shared"
+    ],
+    "tests/api/test_native_full_simulation_prepared_step.py": [
+      "shared"
+    ],
+    "tests/api/test_resilience_v3_verified_backup.py": [
+      "shared"
+    ],
+    "tests/api/test_storage_fault_resilience_http.py": [
+      "shared"
+    ],
+    "tests/api/test_storage_fault_seed.py": [
+      "shared"
+    ],
+    "tests/api/test_tour_save_deferred_origin_rows.py": [
+      "shared"
+    ],
+    "tests/infrastructure/test_native_runtime_canonical_single_pass.py": [
+      "shared"
+    ],
+    "tests/infrastructure/test_resilience_v3_desktop_backup.py": [
+      "shared"
+    ],
+    "tests/infrastructure/test_storage_fault_paths.py": [
+      "shared"
+    ],
+    "tests/infrastructure/test_storage_faults.py": [
+      "shared"
+    ],
+    "tests/support/sqlite_reader.py": [
+      "shared"
+    ],
+    "tests/support/sqlite_seed.py": [
+      "shared"
+    ],
+    "tests/support/storage_faults.py": [
+      "shared"
+    ],
+    "tests/tools/test_w52_inputs.py": [
+      "shared"
+    ],
+    "tools/run_w52_inputs.py": [
+      "shared"
+    ],
+    "tools/w52_inputs.json": [
+      "shared"
+    ]
+  },
+  "base_src": "f9c08a5bd22c551729a751e60acd003ac64aec22",
+  "guarantee": "Full tree of #2207 with test-only overlays. Exact src, config, web, Phase 6/7/8 tools and experiment tests. Detached offline checkout. No actions or release credit."
+}

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "ci": {
+    "run_id": "49492558196",
+    "run_attempt": "1",
+    "workflow": "Pre-alpha W52 shared input",
+    "job": "consumers",
+    "event_name": "workflow_dispatch",
+    "sha": "d16cf617e0bf5b620beebf9ab247907cc42be8db"
+  },
+  "pr_head_sha": "d16cf617e0bf5b620beebf9ab247907cc42be8db",
+  "python": "3.11.18",
+  "pytest": "9.2.0",
+  "os": "Linux",
+  "arch": "x86_64",
+  "runner_image": "20261129.15.1",
+  "partition": 0,
+  "partitions": 1,
+  "mode": "execution",
+  "started_at": "2026-12-15T07:58:29.886481+00:00",
+  "exit_code": 0,
+  "selected_cases": 46,
+  "cases_with_teardown_report": 46,
+  "collection_seconds": 5.2879753879999924,
+  "test_process_wall_seconds": 141.40526439500002,
+  "test_process_runner_minutes": 2.3567544065833337,
+  "time_to_first_failure_seconds": null,
+  "phase_seconds": {
+    "setup": 45.33507588899997,
+    "call": 89.82998733000005,
+    "teardown": 0.021351320000036367
+  },
+  "phase_outcomes": {
+    "setup:passed": 46,
+    "call:passed": 46,
+    "teardown:passed": 46
+  },
+  "top_tests": [
+    {
+      "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_cold_lineage_is_flat_and_identical_to_the_original_order",
+      "seconds": 44.165869756999996
+    },
+    {
+      "node_id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_invalid_values_are_rejected_identically_by_both_encodings",
+      "seconds": 26.92426370299998
+    },
+    {
+      "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_cold_read_after_extension_replays_each_calendar_binding_once",
+      "seconds": 13.544750683999979
+    },
+    {
+      "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_extension_save_promotes_only_authenticated_ancestors[extension_revision]",
+      "seconds": 8.633881249999973
+    },
+    {
+      "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_extension_save_promotes_only_authenticated_ancestors[old_ancestor]",
+      "seconds": 8.30402440200001
+    },
+    {
+      "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_extension_revision_is_fully_validated_by_the_next_read",
+      "seconds": 7.887373918999998
+    },
+    {
+      "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_failed_extension_save_rolls_back_without_promoting_any_proof",
+      "seconds": 7.082093710999999
+    },
+    {
+      "node_id": "tests/api/test_checkpoint_decode_cpu_reuse.py::test_decoded_json_parse_equals_the_original_json_dumps_parse",
+      "seconds": 4.511217347999974
+    },
+    {
+      "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_changed_ancestor_is_rejected_cold_and_warm[after_successful_read]",
+      "seconds": 4.221107575000019
+    },
+    {
+      "node_id": "tests/api/test_native_long_run_cold_lineage.py::test_changed_ancestor_is_rejected_cold_and_warm[cold]",
+      "seconds": 3.0781265439999856
+    }
+  ],
+  "top_fixtures": [
+    {
+      "fixture": "tests/api/conftest.py:44::prepared_slots",
+      "seconds": 40.234888530000006,
+      "setups": 1
+    },
+    {
+      "fixture": "tests/api/conftest.py:10::prepared_slots_w52",
+      "seconds": 40.234651136999986,
+      "setups": 1
+    },
+    {
+      "fixture": "tests/api/test_checkpoint_decode_cpu_reuse.py:74::_checkpoint_input",
+      "seconds": 3.889305054999994,
+      "setups": 1
+    },
+    {
+      "fixture": "tests/api/test_checkpoint_decode_cpu_reuse.py:87::raw_checkpoint",
+      "seconds": 1.1770148379999057,
+      "setups": 23
+    },
+    {
+      "fixture": "tmpdir.py:328::tmp_path",
+      "seconds": 0.007742156999853478,
+      "setups": 31
+    },
+    {
+      "fixture": "tests/api/test_checkpoint_decode_cpu_reuse.py:115::_clean_memo",
+      "seconds": 0.002822540999972034,
+      "setups": 38
+    },
+    {
+      "fixture": "monkeypatch.py:35::monkeypatch",
+      "seconds": 0.0003631689999963328,
+      "setups": 12
+    },
+    {
+      "fixture": "python.py:1230::run_id",
+      "seconds": 0.0002625899999770809,
+      "setups": 6
+    },
+    {
+      "fixture": "python.py:1230::right",
+      "seconds": 0.00016822999995724786,
+      "setups": 7
+    },
+    {
+      "fixture": "python.py:1230::left",
+      "seconds": 0.00016393300001027455,
+      "setups": 7
+    }
+  ]
+}

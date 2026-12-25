@@ -1,0 +1,187 @@
+{
+  "pins": {
+    "control": "642e209574408af660c8c44713e6e6133812aad9",
+    "replay": "9de931740fd814fa214ecda4016be149153db558",
+    "guarded": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+    "final": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906"
+  },
+  "runtime": "Gen I HTTP + SQLite, default inline v1. The fixture also segregates opt-in Saved v2 by its creation marker. No L5 or Gen III path.",
+  "input": {
+    "run": "run",
+    "branch": "branch",
+    "calendars": [
+      [
+        52,
+        52,
+        2030,
+        3
+      ],
+      [
+        80,
+        80,
+        2030,
+        3
+      ]
+    ],
+    "players": 8,
+    "world_package": "official_fax_world",
+    "generation_seed": 802,
+    "opening_seed": 833,
+    "week_seed": 431
+  },
+  "real_setup": [
+    "tests/api/test_calendar_population_sporting_checkpoint.py::prepare",
+    "tests/api/test_calendar_population_sporting_checkpoint.py::play",
+    "tests/api/test_calendar_population_sporting_checkpoint.py::save",
+    "tests/api/test_calendar_continuation_flow.py::root",
+    "tests/api/test_calendar_sporting_week_flow.py::weekly_command",
+    "tests/api/test_calendar_sporting_week_flow.py::advance",
+    "tests/api/test_calendar_continuation_flow.py::save_continuation"
+  ],
+  "candidate_fixture": "tests/api/conftest.py::saved_followup_week_two",
+  "candidate_copy": "tests/support/followup_week_two.py::WeekTwoSeed",
+  "server_boundary": "Warm inspection before the backup, cold inspection on each clone, then POST. Control used one server through W2 and POST. Both preserve the later independent reopen and Restore.",
+  "authority": "The opening match component comes from the original Save HTTP response and is compared independently with persisted history. Both receipts remain immutable JSON or revision IDs.",
+  "production_service": "src/beta_engine/application/calendar_followup_knockout_service.py::CalendarFollowupKnockoutService.simulate",
+  "scenarios": [
+    {
+      "module": "tests/api/test_calendar_followup_eight_knockout_flow.py",
+      "function": "test_real_eight_knockout_save_replay_week_and_restore",
+      "marker": "pr_critical",
+      "widths": [
+        52,
+        80
+      ],
+      "suffix_from": "command = eight_command(view)",
+      "versions": {
+        "control": {
+          "git_blob": "d544b153f397b2ed22caffbafa951f85769d7498",
+          "assert_statements": 38,
+          "suffix_sha256": "4d5e76acad5b1873dd87c47228b631c6dac7229ca919572427ad21de07fadd27"
+        },
+        "replay": {
+          "git_blob": "ba16ca39bdf51bb1e814f71e636a78cda2cefde9",
+          "assert_statements": 39,
+          "suffix_sha256": "6e2ea2c978009ab83c0cbf3d5d11ff6802191e6309b14dd93b7a8c60b7d4de17"
+        },
+        "guarded": {
+          "git_blob": "fe52916260999f4ffcb82adbd6b8b9493aad1c6c",
+          "assert_statements": 41,
+          "suffix_sha256": "2fc8738fd096248a60f3b191da3a84f0ad3a44a6cb2b0173a93cc2b995690008"
+        },
+        "final": {
+          "git_blob": "fe52916260999f4ffcb82adbd6b8b9493aad1c6c",
+          "assert_statements": 41,
+          "suffix_sha256": "2fc8738fd096248a60f3b191da3a84f0ad3a44a6cb2b0173a93cc2b995690008"
+        }
+      },
+      "guarded_to_control_substitutions": [
+        [
+          "week_id",
+          "week_saved[\"revision_id\"]",
+          2
+        ],
+        [
+          "        opening_match = stored[\"payload\"][\"content\"][\"calendar_standalone_match\"]\n        assert opening_match == week.opening_match\n        assert opening_match == opening_saved.payload[\"content\"][\"calendar_standalone_match\"]",
+          "        assert stored[\"payload\"][\"content\"][\"calendar_standalone_match\"] == opening_saved[\"payload\"][\"content\"][\"calendar_standalone_match\"]",
+          1
+        ]
+      ],
+      "normalized_sha256": "4d5e76acad5b1873dd87c47228b631c6dac7229ca919572427ad21de07fadd27",
+      "seed": 841,
+      "route": "/calendar-continuation/knockouts/simulate-eight",
+      "checkpoint": "v6",
+      "negative_http": [
+        "7 entrants 422",
+        "stale checkpoint 409",
+        "blocked pending event 409",
+        "unchanged database after both initial rejections"
+      ],
+      "rehash_rejections": [
+        "missing",
+        "fake-champion",
+        "participant",
+        "downgrade"
+      ],
+      "persisted": [
+        "7 real matches, bracket propagation and winner",
+        "no ranking publication or prepared awards",
+        "idempotence before and after Save and restart",
+        "opening receipt and W2 hash",
+        "exact replay of all matches before and after restart",
+        "W3 recovery for 14 player appearances",
+        "Restore W2 then W3"
+      ]
+    },
+    {
+      "module": "tests/api/test_calendar_followup_scored_knockout_flow.py",
+      "function": "test_scored_later_knockout_authentic_points_save_and_recovery",
+      "marker": "pr_critical",
+      "widths": [
+        52,
+        80
+      ],
+      "suffix_from": "request = scored_command(ready)",
+      "versions": {
+        "control": {
+          "git_blob": "7dbb92f1a3e9ddea4cec5b92c56b804cdb4f2e5d",
+          "assert_statements": 27,
+          "suffix_sha256": "ef82d673e995767762abfd12d37c91944c600bddaed4b72086b70bad510041eb"
+        },
+        "replay": {
+          "git_blob": "9d323a27f33f27648666c0ca657e2c66f014441b",
+          "assert_statements": 28,
+          "suffix_sha256": "ef82d673e995767762abfd12d37c91944c600bddaed4b72086b70bad510041eb"
+        },
+        "guarded": {
+          "git_blob": "9857e50a35fd94769f5346e995460b99061347f7",
+          "assert_statements": 29,
+          "suffix_sha256": "ef82d673e995767762abfd12d37c91944c600bddaed4b72086b70bad510041eb"
+        },
+        "final": {
+          "git_blob": "9857e50a35fd94769f5346e995460b99061347f7",
+          "assert_statements": 29,
+          "suffix_sha256": "ef82d673e995767762abfd12d37c91944c600bddaed4b72086b70bad510041eb"
+        }
+      },
+      "guarded_to_control_substitutions": [],
+      "normalized_sha256": "ef82d673e995767762abfd12d37c91944c600bddaed4b72086b70bad510041eb",
+      "seed": 919,
+      "route": "/calendar-continuation/knockouts/simulate-scored",
+      "checkpoint": "v5",
+      "negative_http": [
+        "unconfirmed points 422",
+        "wrong validity 409"
+      ],
+      "rehash_rejections": [
+        "points",
+        "source",
+        "policy",
+        "downgrade",
+        "schema"
+      ],
+      "persisted": [
+        "prepared points 30/30/60/100 and winner binding",
+        "source policy and tournament fingerprints",
+        "no ranking publication",
+        "idempotence before and after Save and restart",
+        "W3 recovery for 6 player appearances",
+        "Saved checkpoint hash and exact replay after restart",
+        "Restore scored W2 then W3"
+      ]
+    }
+  ],
+  "identical_git_objects": {
+    "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+    "config": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+    ".github": "e5949d077faf1d161e4123f2cd687e0bb1137b15",
+    "pyproject.toml": "cef42443006b35b7866dbfd6eb638f0a5fb5a91b",
+    "tests/api/test_calendar_population_sporting_checkpoint.py": "4a5a772606281aa21e2b3ab3466363c3119b553b",
+    "tests/api/test_calendar_continuation_flow.py": "74ab71dbeb06b70d4cdbabf7adfcf4fecfda70e8",
+    "tests/api/test_calendar_sporting_week_flow.py": "52461fecde921a175833c93227795a1f66eca323",
+    "tests/api/test_saved_revision_history_api.py": "e3b5a404ea54d24e5b1751c91eebbddf65502332",
+    "tests/api/test_calendar_followup_eight_scored_knockout_flow.py": "4714717b824121c82bb473c2c264b54f11734625",
+    "tests/api/test_calendar_followup_knockout_flow.py": "b954b84265a91310b21a9d23418eac7d3fd0738b"
+  },
+  "guard_only_diff_sha256": "90186dcf65818570b28b6aad23774b97b3e144db8cf38050bc3e3c1ef8c4a915"
+}

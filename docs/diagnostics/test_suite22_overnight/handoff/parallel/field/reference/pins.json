@@ -1,0 +1,119 @@
+{
+  "parent": "9a8e1b95ef71e95c76071edbc9c91d3dc99e9cb9",
+  "parent_tree": "22eba8559316259c46367d51cf5d080920aad4d8",
+  "sources": {
+    "2189": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+    "2205": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+    "2207": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+    "2211": "8a1a00b48cbd7ac9c9ee4aa6ea8071da63ce6b04",
+    "2230": "ff84826ed881a7b401d427fcad280312e02c5330",
+    "2232": "87b6cf5370091f6290fb1f5240ed70cfd36c7d04",
+    "2234": "3226224eff237186dce135729e43902e2689b5b6",
+    "2207-b": "a8342ebdf0dac2f6995e88d8529a8f95de7e8a61"
+  },
+  "patches": {
+    "storage": {
+      "parent": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+      "head": "a8342ebdf0dac2f6995e88d8529a8f95de7e8a61",
+      "paths": [
+        "docs/GEN2_PRIVATE_TRANSPORT_V2.md",
+        "docs/diagnostics/gen2_storage_phase8/README.md",
+        "tests/experiment_gen2/test_phase8_catalog.py",
+        "tests/experiment_gen2/test_phase8_drive_recovery.py",
+        "tools/phase8_catalog.py",
+        "tools/phase8_inventory.py"
+      ],
+      "scope": [
+        "."
+      ],
+      "diff_sha256": "5acaf5fa7f95d2b304a9905a99b9a664fee0e737164fe2e9502e75c2e6c61682"
+    },
+    "second": {
+      "parent": "60c378bf209b559c3809a7a6c0225aba5ee52089",
+      "head": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "paths": [
+        "src/beta_engine/application/fax_reference_entry_schedule.py",
+        "src/beta_engine/application/fax_second_season.py",
+        "src/beta_engine/application/pre_alpha_fax_acceptance_calendar_source.py",
+        "src/beta_engine/application/pre_alpha_fax_reference_finals.py",
+        "src/beta_engine/domain/tournaments/opening_main.py",
+        "src/beta_engine/experiment_gen2/fax_finals_draw.py",
+        "src/beta_engine/experiment_gen2/fax_regular_entry.py",
+        "src/beta_engine/experiment_gen2/fax_regular_sources.py",
+        "src/beta_engine/experiment_gen2/fax_second_preview.py",
+        "tests/experiment_gen2/test_fax_second_season.py",
+        "tests/support/fax_reference_second_season_v1.json"
+      ],
+      "scope": [
+        "."
+      ],
+      "diff_sha256": "e422a84c774cb57ba0ec39d69c17aec8ca84922aca6be2fa490e479f834124a0"
+    },
+    "entries": {
+      "parent": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "head": "87b6cf5370091f6290fb1f5240ed70cfd36c7d04",
+      "paths": [
+        "src/beta_engine/domain/tournaments/opening_main.py",
+        "src/beta_engine/experiment_gen2/fax_regular_draw.py",
+        "src/beta_engine/experiment_gen2/fax_regular_sources.py",
+        "src/beta_engine/experiment_gen2/fax_week_two.py",
+        "tests/application/test_native_entry_qualification.py",
+        "tests/application/test_opening_main.py",
+        "tests/experiment_gen2/test_fax_entry_lineage.py",
+        "tests/experiment_gen2/test_fax_second_season.py"
+      ],
+      "scope": [
+        "."
+      ],
+      "diff_sha256": "2d6dda7a417eb2651c1464fcaf30246f79717da8e615531d61734c44bb2c4b38"
+    },
+    "finals": {
+      "parent": "c55f9b23071dc9417a2f8160ca363ea79d30b29d",
+      "head": "3226224eff237186dce135729e43902e2689b5b6",
+      "paths": [
+        "src/beta_engine/application/fax_finals_receipt.py",
+        "src/beta_engine/application/native_canonical_draw_adoption.py",
+        "src/beta_engine/experiment_gen2/fax_finals_entry.py",
+        "src/beta_engine/experiment_gen2/fax_w61_overlap.py",
+        "tests/experiment_gen2/test_fax_w61_overlap.py"
+      ],
+      "scope": [
+        "."
+      ],
+      "diff_sha256": "c14693886a0b6a34c3b03b8ea075d6259e9d86eb87669b4fbe68e44a9a3f6222"
+    },
+    "pair": {
+      "parent": "72c4602a4be85dae75602747ee0a2aecc2955d00",
+      "head": "6dbc56b06f028ddd3c401db9abf51b339ad0baee",
+      "paths": [
+        "tests/api/gen2_season_awards.py",
+        "tests/api/gen2_season_pair.py",
+        "tests/api/gen2_season_ranking.py",
+        "tests/api/test_gen2_season_parity.py"
+      ],
+      "scope": [
+        "tests"
+      ],
+      "diff_sha256": "7cd7a45b878f95f164d690f34461657aeeaf624520a48db0effcdb1b8eb76ae2"
+    },
+    "launcher": {
+      "parent": "89688b12f6fc42b3a0fdf8e60fbc040dbf965d40",
+      "head": "ac7e2c8d43ccd09302eedef195074bb7b6a65009",
+      "paths": [
+        ".github/workflows/prealpha-w52-shared-input.yml",
+        "tests/api/test_checkpoint_decode_cpu_reuse.py",
+        "tests/support/sqlite_seed.py",
+        "tests/tools/test_w52_inputs.py",
+        "tools/run_w52_inputs.py"
+      ],
+      "scope": [
+        ".",
+        ":(exclude)docs/"
+      ],
+      "diff_sha256": "a63d0f62b8d7e53c0546917128a66ad44abdfec6f1ea77309591843eb51a28e6"
+    }
+  },
+  "tree": "ffba8eb627983e20829d9c0886c8708c234b84fa",
+  "local_checkout": "75bff666838c6036bc59af01462188196b29250c",
+  "scope": "Apply the storage delta from its earlier pin, then #2205, #2232, #2234 (including #2211), the W6 test delta and the W52 launcher delta. Exclude only the W52 docs and the new W6 trigger. Require byte-for-byte Git blob agreement before and after each delta. Independent order must agree. Reverse patches must restore the parent tree. No manual conflict resolution or release credit."
+}

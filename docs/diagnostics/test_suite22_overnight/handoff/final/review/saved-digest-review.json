@@ -1,0 +1,277 @@
+{
+  "schema": "suite22_independent_saved_digest_static_review.v1",
+  "final_static_assessment": "The revised test at 635a6ac closes both new observer-lifetime and attribution concerns raised on 52d95ef for this serial helper. No blocking regression was identified in the revised source. This review supplies no runtime pass status.",
+  "method": "Independent static inspection of Git objects at the two pins, the API helper, repository call paths, ORM hooks, SQLite reader, existing tamper tests, prior measurement and locally locked library sources. No tests, fault injection, Actions, remote reads, checkout edits or performance measurements in this review. All proposed outcomes below are predictions.",
+  "revised_source": {
+    "repository": "Jasmetk0/squash-tour-beta",
+    "branch": "suite22/overnight-digest-evidence",
+    "base_commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "initial_candidate": "52d95ef6754a26a6f1b739bcb91b05d8e0d63f7a",
+    "comment_revision": "30915abc443c47f291348fda90ed863c7f53f348",
+    "revised_commit": "635a6ac93d1ec649283785419445651660c09e76",
+    "revised_tree": "3350f2d30b79ef10e03c8f241f24e300423da2c7",
+    "sole_changed_file": "tests/api/test_saved_v2_digest_reuse_http.py",
+    "revised_blob": "a7005bcb0f8dc726891899302e14a8db65344bca",
+    "original_test_ids": [
+      "test_save_reuses_v2_digests_and_rejects_a_damaged_historical_node",
+      "test_warm_tour_reads_do_not_materialize_every_historical_payload"
+    ],
+    "marker": "pr_critical",
+    "ancestry": "Verified linear commit chain in the order shown. Git diff against the base changes only the test file. Neither test identity, module fixture, test marker, selection, CI or production code changed."
+  },
+  "revised_findings": [
+    {
+      "id": "worker-patch-lifetime",
+      "status": "closed in revised source",
+      "locations": [
+        "tests/api/test_saved_v2_digest_reuse_http.py:70-76,89-97,125-132,152-165"
+      ],
+      "assessment": "The HTTP client now owns the short-lived module patches to native.read_physical_row and st.materialize and the repository instance patch. A worker returning after a client interruption can reset its own ContextVar but has no patch context to undo. The pre-existing st.stored_text_sha256 observer has wider, client-owned pytest fixture lifetime. A timed-out server itself can still outlive the client. This test does not claim to stop stalled worker code."
+    },
+    {
+      "id": "cross-call-correlation",
+      "status": "closed for the observed synchronous path",
+      "locations": [
+        "tests/api/test_saved_v2_digest_reuse_http.py:70-123,152-172"
+      ],
+      "assessment": "A fresh _SaveReads gets independent buffers via default_factory for each repository invocation. The token is set in that synchronous call and reset in finally. Unrelated contexts forward reads and materializations without adding per-Save evidence. Only matching receipts contribute to all(s.used) and all(s.used - s.expanded). The broad aggregate cannot rescue absent per-Save evidence. Inherited copies of the active context, overlapping global patch owners and future offloaded readers remain outside this serial contract."
+    },
+    {
+      "id": "negative-claim",
+      "status": "comment corrected",
+      "locations": [
+        "tests/api/test_saved_v2_digest_reuse_http.py:174-199",
+        "src/beta_engine/api/routers/admin_calendar_tour.py:32-47,398-399",
+        "src/beta_engine/infrastructure/db/saved_v2_store.py:106"
+      ],
+      "assessment": "The comment now names the two actual post-rejection state checks. The unchanged status assertions do not prove the exact cause of every 409. This route can map a ValueError, including SavedV2IntegrityError, to a conflict. The independent pre-existing diagnostic compared complete tables and counted digest errors."
+    },
+    {
+      "id": "module-import",
+      "status": "no new listener registration expected on ordinary collection",
+      "locations": [
+        "tests/api/test_saved_v2_digest_reuse_http.py:18-29",
+        "tests/api/test_saved_revision_history_api.py:14",
+        "src/beta_engine/main.py:10-13",
+        "src/beta_engine/api/routes.py:43",
+        "src/beta_engine/api/routers/admin_run_home.py:38",
+        "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:71-78"
+      ],
+      "assessment": "The explicit native module import can register a global Engine listener earlier. The original ApiServer import already resolves the same fully qualified module via the main API router. No additional listener from a second module identity is evident. A fresh standalone collection remains a useful regression control."
+    },
+    {
+      "id": "scope-limits",
+      "status": "accepted bounded claim",
+      "locations": [
+        "tests/api/test_saved_v2_digest_reuse_http.py:99-123,166-172,202-230"
+      ],
+      "assessment": "The scoped check only requires one qualifying historical root per matched Save, as stated in the new comment. It is not a claim about all roots, phases or speed. The warm Inspect and tamper assertions remain complementary. The process-cache and private tamper connection observations below predate both changes."
+    }
+  ],
+  "revised_validation_guidance": "For the interruption control, inspect three bindings after exiting the client helper while the worker remains blocked. After releasing it check that no late worker cleanup replaced the next observer. Verify the fourth, wider digest observer separately after pytest teardown. Retain the real no-save, discard-save and expand-all cases. The earlier recommendations below refer to their initial pin.",
+  "initial_review": {
+    "schema": "suite22_independent_saved_digest_static_review.v1",
+    "source": {
+      "repository": "Jasmetk0/squash-tour-beta",
+      "branch": "suite22/overnight-digest-evidence",
+      "candidate": "52d95ef6754a26a6f1b739bcb91b05d8e0d63f7a",
+      "candidate_tree": "d8e51a7e5a5431445a56c5609e16dd69a2f29486",
+      "sole_parent": "642e209574408af660c8c44713e6e6133812aad9",
+      "parent_tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "changed_file": "tests/api/test_saved_v2_digest_reuse_http.py",
+      "old_blob": "2803d16b922e994b007b4f2eef7ae3ef52e68b11",
+      "new_blob": "b745ecb9f67e2e1411e300d1323dfce5eb271864",
+      "prior_evidence": {
+        "file": "saved-digest-phases.json",
+        "sha256": "05430529d336528941599caa6c52808f414363e6490d010ba6d155bce38211dc",
+        "role": "Prior measurements only at the parent commit. No transfer of candidate pass status, timings or coverage."
+      }
+    },
+    "method": "Independent static inspection of Git objects at the two pins, the API helper, repository call paths, ORM hooks, SQLite reader, existing tamper tests, prior measurement and locally locked library sources. No tests, fault injection, Actions, remote reads, checkout edits or performance measurements in this review. All proposed outcomes below are predictions.",
+    "assessment": "The added checks address both measured false positives under the serial HTTP harness. Preserve them and move module patch lifetimes into the client context before publication. No sporting policy, persistence, release gate, marker, fixture, node ID or selection change was found.",
+    "scope": "Gen I native Tour with saved_v2.rope.1. For each observed repository Save returning the HTTP revision ID there must be at least one pre-existing run/branch root where a matching digest row was returned, with no observed materialize call for that root during the repository method. This is an existence check for one or more roots.",
+    "prior_observations": {
+      "source": "saved-digest-phases.json at sole_parent only",
+      "fields": [
+        "case",
+        "aggregate_hits",
+        "hits_in_save_post",
+        "repository_physical_shortcuts",
+        "repository_materializations",
+        "prior_hit_roots_never_materialized"
+      ],
+      "rows": [
+        [
+          "control2",
+          65,
+          15,
+          15,
+          4,
+          6
+        ],
+        [
+          "no-save",
+          50,
+          0,
+          0,
+          17,
+          0
+        ],
+        [
+          "discard-save",
+          65,
+          15,
+          0,
+          17,
+          0
+        ]
+      ],
+      "interpretation": "All prior test bodies passed. The two faults both remove physical shortcut rows. A positive aggregate or even an isolated count of digest returns in Save cannot by itself distinguish them. Original probe setup errors are excluded."
+    },
+    "evidence": [
+      {
+        "locations": [
+          "tests/api/test_saved_v2_digest_reuse_http.py:32-66,121-149",
+          "tests/api/test_calendar_tour_flow.py:34-41,59-124"
+        ],
+        "observation": "The module seed still uses a real server, SQLite backup, exclusive copy and fingerprint comparison. Both transition commands, Preview, Execute, replay, and the two Inspect operations around the successful Save remain. Prior metadata comes from a distinct, closed SQLite connection against the private copy and never invokes the ORM payload projection."
+      },
+      {
+        "locations": [
+          "src/beta_engine/api/deps.py:187-192",
+          "src/beta_engine/api/routers/admin_calendar_tour.py:331-399",
+          "src/beta_engine/application/run_working_draft_service.py:365-372",
+          "src/beta_engine/infrastructure/db/repositories.py:6650-6679,7355-7379"
+        ],
+        "observation": "The route receives the same runtime repository. Its service calls the observed repository method with the Tour fingerprint. The draft read and staged dependency signature both occur under BEGIN IMMEDIATE in the original implementation. The router computes receipt continuity afterward, outside the observer. The assertion itself does not independently measure the SQL transaction."
+      },
+      {
+        "locations": [
+          "tests/api/test_saved_v2_digest_reuse_http.py:68-117,138-153",
+          "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:582-624,637-671,786-795,1223-1235",
+          "src/beta_engine/infrastructure/db/models.py:1222-1226"
+        ],
+        "observation": "The physical row indices are correct and revision_id is the primary key. The tuple must have the expected Run, Branch and prior revision. The test binds character count and digest to the exact prior envelope and an observed lookup since the read started. An earlier Inspect, another envelope, a new revision alone or a lookup followed by a text fallback cannot satisfy the predicate in a single synchronous execution."
+      },
+      {
+        "locations": [
+          "src/beta_engine/infrastructure/db/saved_v2_store.py:124-141,196-227,917-942,1024-1047,1065-1084",
+          "src/beta_engine/infrastructure/db/saved_v2_hooks.py:202-220,234-264,275-292",
+          "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:674-694,1068-1118,1285-1292"
+        ],
+        "observation": "The current SQLite function resolves read_payload and materialize dynamically. The digest reader authenticates reachable nodes, and a distinct writer path checks the newly stored text. The new assertion permits those legitimate expansions. Loaded-row digest calls outside read_physical_row do not qualify. The observer never supplies a response, digest or proof."
+      },
+      {
+        "locations": [
+          "tests/api/test_saved_v2_digest_reuse_http.py:155-211",
+          "tests/infrastructure/test_saved_v2_text_digest_reuse.py:32-110,141-181"
+        ],
+        "observation": "The original HTTP tamper, 409, revision count, HEAD and failing reader checks remain, as does the separate warm Inspect SQL count. Lower-level tests exercise changed, missing and foreign nodes, envelope identity, signature equality and fresh-snapshot reads. These independent controls remain necessary."
+      }
+    ],
+    "findings": [
+      {
+        "id": "worker-patch-lifetime",
+        "priority": "address before publication",
+        "introduced": true,
+        "locations": [
+          "tests/api/test_saved_v2_digest_reuse_http.py:80-114",
+          "tests/api/test_saved_revision_history_api.py:23-71",
+          "src/beta_engine/api/routers/admin_calendar_tour.py:331-343",
+          "fastapi 0.162.0 routing.py:363-376",
+          "uvicorn 0.54.0 config.py:236, server.py:284-325",
+          "pytest 9.2.0 _pytest/monkeypatch.py:150-172,254-272,433-438"
+        ],
+        "risk": "The two module attributes are patched in the synchronous server worker, using a distinct MonkeyPatch.context. A client timeout (socket timeout 120 seconds) or interruption can leave the worker inside save(). ApiServer signals exit but joins for only 10 seconds, with no completion check. The client can leave pytest teardown while the worker still owns process-wide patches. A later worker unwind may overwrite another test’s replacements. This is a credible static failure path, not an observed timeout.",
+        "counterevidence": "Normal worker returns and exceptions unwind the nested contexts correctly. The locked pytest handles inherited instance methods by restoring the prior instance dictionary state. The measured clean Save timings were well below the socket timeout.",
+        "recommendation": "Install the repository and both module wrappers in the client-owned context around save_tour. Use a thread-local or ContextVar value activated only inside the repository method and reset in finally. Have inactive wrappers forward directly. This handles client interruption without extending or disabling any timeout."
+      },
+      {
+        "id": "cross-call-correlation",
+        "priority": "mitigate with the same scope change",
+        "introduced": true,
+        "locations": [
+          "tests/api/test_saved_v2_digest_reuse_http.py:80-109,138-147",
+          "src/beta_engine/main.py:47-55",
+          "src/beta_engine/application/full_simulation_tasks.py:494-522,738-750"
+        ],
+        "risk": "The current start offset is temporal. Neither prior IDs nor a matching Run/envelope/digest proves worker ownership in a shared process with another active copy of the same seed. A concurrent read can supply matching evidence, and a concurrent expansion can remove a qualifying root. An out-of-order restoration of overlapping module patches can corrupt later observers.",
+        "counterevidence": "The normal helper sends requests sequentially and this test enqueues no background simulation. A separate process does not share the observers. No concurrent contamination was established in the measured baseline.",
+        "recommendation": "Keep the broad aggregate assertion for continuity, but use an operation-local evidence buffer for qualifying per-read hits and expansions. Let each successful Save contribute its own tuple. Do not initialize the active token only on the client thread."
+      },
+      {
+        "id": "scope-limits",
+        "priority": "document",
+        "introduced": false,
+        "locations": [
+          "tests/api/test_saved_v2_digest_reuse_http.py:70-103,115-117,149-153",
+          "src/beta_engine/infrastructure/db/saved_v2_store.py:930-941",
+          "src/beta_engine/infrastructure/db/native_fork_runtime_state.py:1252-1269"
+        ],
+        "risk": "The test accepts a partial regression that still leaves one qualifying historical root. It observes a physical return and the current materialize entry point, without proving consumption by every signature, the absence of cached plaintext, all descendant expansions, all phases, or the absence of work outside the repository Save. An equivalent representation or future lazy reader can legitimately fail the implementation-specific type and tuple checks.",
+        "recommendation": "Keep the existential scope. Avoid exact counts, sequence numbers and zero-materialization thresholds. Retain the component tests and reassess the observer if the physical representation or dispatch changes."
+      },
+      {
+        "id": "negative-claim",
+        "priority": "correct comment",
+        "introduced": false,
+        "locations": [
+          "tests/api/test_saved_v2_digest_reuse_http.py:155-180",
+          "src/beta_engine/main.py:66-70"
+        ],
+        "risk": "The comment at line 174 promises stability of every other node. The test itself checks revision count and HEAD. It accepts a 409 without checking its cause, and a reader status other than 200 without proving it is the storage conflict. Prior external probes also compared three entire tables and counted digest errors. That stronger proof is separate.",
+        "recommendation": "Describe exactly the retained assertions. Preserve the existing direct corrupted-history POST and independent GET. Any stronger error binding should use the actual reader outcome on this pin and avoid brittle exact wording."
+      },
+      {
+        "id": "existing-isolation",
+        "priority": "separate follow-up only",
+        "introduced": false,
+        "locations": [
+          "tests/api/test_saved_v2_digest_reuse_http.py:37-65,121-126,163-168,183-190",
+          "tests/api/test_saved_revision_history_api.py:49-51",
+          "src/beta_engine/infrastructure/db/saved_v2_store.py:963-1002"
+        ],
+        "risk": "TEXT_DIGESTS is cleared at entry and can retain bounded process memo entries after a test. sqlite3.Connection as a context manager commits or rolls back but does not close the tamper connection. The API server also has a timed join. These lifecycle details predate the change. The new prior metadata read itself closes the connection.",
+        "recommendation": "Do not infer general thread or cache isolation from private database copies alone. Keep lifecycle cleanup separate from the digest evidence change."
+      }
+    ],
+    "proposed_isolated_controls": [
+      {
+        "case": "stock",
+        "method": "Run the original seed and the tested node alone, then before and after the companion warm reader, in separate processes as needed.",
+        "expected": "Both cases pass, both Inspect operations and the real tamper rejection remain visible. Exact reuse counts may vary."
+      },
+      {
+        "case": "no-save",
+        "method": "Use the prior probe recipe to force only Save digest lookups to miss while preserving proof hints.",
+        "expected": "The old aggregate can pass. The candidate must fail the authenticated historical row assertion."
+      },
+      {
+        "case": "discard-save",
+        "method": "Return no shortcut from the private experiment’s next layer after each successful Save lookup. Preserve the real authentication and ordinary fallback.",
+        "expected": "The aggregate and Save hit counts can stay positive. The physical-row assertion must reject."
+      },
+      {
+        "case": "expand-all",
+        "method": "After each genuine qualifying physical digest read, explicitly invoke the true materializer for that root using the same snapshot in the isolated experiment. Preserve the original row, digest, response and SQL writer.",
+        "expected": "The aggregate and physical row checks pass. The used-minus-expanded assertion must fail. Expanding one root while another qualifies should pass."
+      },
+      {
+        "case": "wrong-scope",
+        "method": "Replay a captured predicate sample with a mismatched receipt, foreign branch, post-insert-only revision, mismatched digest or character count, and a lookup predating the read. Keep at most one candidate qualifying event in each negative.",
+        "expected": "Mismatched receipt fails the Save observation check. Each remaining mismatch independently yields no eligible historical row."
+      },
+      {
+        "case": "client-interruption",
+        "method": "In a throwaway process, hold the Save worker at a deterministic barrier, force only the diagnostic client to raise, snapshot module and repository bindings before releasing the worker, then release and join in finally. Do not change production transport limits.",
+        "expected": "Before and after worker completion, the client-owned scopes restore the original bindings. A late exit cannot replace a sentinel installed by the next scope. The present worker-owned patch can still be active at the first check."
+      },
+      {
+        "case": "same-seed-overlap",
+        "method": "In a disposable two-thread harness, observe the same Run and seed identifiers outside the targeted Save context. Keep all real target shortcuts disabled while the unrelated operation has a real qualifying read. Reverse the interference by expanding the only qualifying root externally.",
+        "expected": "Outside activity cannot make a deficient Save pass or cause a healthy Save to fail after context isolation."
+      }
+    ],
+    "selection": "At this pin .github/workflows/saved-v2-acceptance.yml:4-14,23-32,43-52 still matches the changed API test path. The seasonal job skips draft PRs and runs W52/W61/W80 when eligible. Its command names the long-season module. No activation or narrowing was performed here."
+  }
+}

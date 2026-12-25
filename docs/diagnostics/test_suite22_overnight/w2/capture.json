@@ -1,0 +1,214 @@
+{
+  "direct": {
+    "initial": {
+      "commit": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+      "readback": {
+        "control": {
+          "accepted": true,
+          "quick_check_ok": true,
+          "user_version": 7
+        },
+        "different_valid_sqlite": {
+          "accepted": true,
+          "quick_check_ok": true,
+          "user_version": 122
+        },
+        "header_damage": {
+          "accepted": true,
+          "quick_check_ok": false,
+          "user_version": null
+        },
+        "interrupted": {
+          "accepted": false,
+          "reason": "interrupted readback"
+        },
+        "missing_page": {
+          "accepted": true,
+          "quick_check_ok": false,
+          "user_version": null
+        },
+        "mutable_image": {
+          "accepted": true,
+          "quick_check_ok": true,
+          "user_version": 7
+        }
+      },
+      "sqlite": "3.53.1"
+    },
+    "final": {
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "readback": {
+        "control": {
+          "accepted": true,
+          "quick_check_ok": true,
+          "user_version": 7
+        },
+        "different_valid_sqlite": {
+          "accepted": false,
+          "reason": "W2 seed changed"
+        },
+        "header_damage": {
+          "accepted": false,
+          "reason": "W2 seed changed"
+        },
+        "interrupted": {
+          "accepted": false,
+          "reason": "interrupted readback"
+        },
+        "missing_page": {
+          "accepted": false,
+          "reason": "W2 seed changed"
+        },
+        "mutable_image": {
+          "accepted": false,
+          "reason": "W2 seed must be immutable bytes"
+        }
+      },
+      "sqlite": "3.53.1"
+    }
+  },
+  "independent": {
+    "initial": {
+      "commit": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+      "implementation": "4b695f33508dcac06da10661142bf6297abccb28b2a85b4b2de581e986d3dced",
+      "sqlite": "3.53.1",
+      "faults": {
+        "control": {
+          "accepted": true,
+          "altered": 1,
+          "same_bytes": true,
+          "clone_quick_check": true,
+          "version": 0
+        },
+        "interrupted": {
+          "accepted": false,
+          "altered": 1,
+          "reason": "diagnostic interrupted"
+        },
+        "truncated": {
+          "accepted": true,
+          "altered": 1,
+          "same_bytes": false,
+          "clone_quick_check": false,
+          "version": null
+        },
+        "header_damage": {
+          "accepted": true,
+          "altered": 1,
+          "same_bytes": false,
+          "clone_quick_check": false,
+          "version": null
+        },
+        "different_valid_pragma": {
+          "accepted": true,
+          "altered": 1,
+          "same_bytes": false,
+          "clone_quick_check": true,
+          "version": 122
+        }
+      },
+      "aliases": {
+        "same": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "dangling": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "symlink": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "hardlink": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "-wal": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "-shm": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "-journal": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "parent_alias": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        }
+      }
+    },
+    "final": {
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "implementation": "ad76825b53c9f52774a1510b6a6e7d5f5e2973f788043f5f144353fadb9a60fa",
+      "sqlite": "3.53.1",
+      "faults": {
+        "control": {
+          "accepted": true,
+          "altered": 1,
+          "same_bytes": true,
+          "clone_quick_check": true,
+          "version": 0
+        },
+        "interrupted": {
+          "accepted": false,
+          "altered": 1,
+          "reason": "diagnostic interrupted"
+        },
+        "truncated": {
+          "accepted": false,
+          "altered": 1,
+          "reason": "W2 seed changed"
+        },
+        "header_damage": {
+          "accepted": false,
+          "altered": 1,
+          "reason": "W2 seed changed"
+        },
+        "different_valid_pragma": {
+          "accepted": false,
+          "altered": 1,
+          "reason": "W2 seed changed"
+        }
+      },
+      "aliases": {
+        "same": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "dangling": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "symlink": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "hardlink": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "-wal": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "-shm": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "-journal": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        },
+        "parent_alias": {
+          "accepted": false,
+          "reason": "FileExistsError"
+        }
+      }
+    }
+  }
+}

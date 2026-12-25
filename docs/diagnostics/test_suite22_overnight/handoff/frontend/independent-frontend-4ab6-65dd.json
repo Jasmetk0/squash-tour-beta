@@ -1,0 +1,115 @@
+{
+  "method": "Two isolated synthetic source inventories, temporary tracked repository and current-report fixtures. Pure selector functions and a live TypeScript file read. No Vitest, backend, workflow result or CI credit.",
+  "before": {
+    "pin": "4ab6b5faa86e40035eb9fccc4a2928a1b2441a0d",
+    "script_sha256": "9415668c35af14e937920e01f08bd155f4fc52e9334fc4a66fe2597d59d21da1",
+    "report_file": "independent-frontend-4ab6b5fa.json",
+    "report_sha256": "bf7a03cdaddd618928d7d005fe9a6bc7ea5f186e2bbf7386180f834c3868f294"
+  },
+  "after": {
+    "pin": "65dd868393676e8ae5a603f58520acc570e666af",
+    "script_sha256": "90e912dd8010fd532f5c858a1aeed41ac585db815f7e1013fbb01a9329600c5e",
+    "report_file": "independent-frontend-65dd8683.json",
+    "report_sha256": "fa6fd367568300a7d80d8900a05256056b9a5ebf255a8e550c6a8d5e6a5f7fa3"
+  },
+  "scope": "Static graph, bounded to the reviewed import forms and configuration. No claim of exhaustive evaluation, attestation or runtime behavior.",
+  "node": "20.20.2",
+  "typescript": "5.9.3",
+  "both": {
+    "prior_alias_probes": 12,
+    "additional_graph_probes": 24,
+    "full_on_config_additions": 13,
+    "unchanged_explicit_vite_exclusion": [
+      "scripts/hide.test.mjs"
+    ],
+    "checkout_and_report_assertions": 22,
+    "additional_synthetic_sources": 16,
+    "read_proof": {
+      "body": "import ts from 'typescript'; export const x=ts.sys.readFile('src/a.ts')",
+      "first": "export const x=1",
+      "second": "export const x=2"
+    }
+  },
+  "source_columns": [
+    "name",
+    "prior_mode",
+    "prior_consumer",
+    "corrected_mode",
+    "corrected_consumer"
+  ],
+  "changed": [
+    [
+      "typescript_default",
+      "affected",
+      false,
+      "affected",
+      true
+    ],
+    [
+      "typescript_namespace",
+      "affected",
+      false,
+      "affected",
+      true
+    ],
+    [
+      "typescript_destructured",
+      "affected",
+      false,
+      "affected",
+      true
+    ],
+    [
+      "typescript_bracket",
+      "affected",
+      false,
+      "affected",
+      true
+    ],
+    [
+      "typescript_reexport",
+      "affected",
+      false,
+      "affected",
+      true
+    ],
+    [
+      "typescript_compiler",
+      "affected",
+      false,
+      "affected",
+      true
+    ],
+    [
+      "typed_utility",
+      "affected",
+      false,
+      "affected",
+      true
+    ],
+    [
+      "type_parser_only",
+      "affected",
+      false,
+      "affected",
+      true
+    ]
+  ],
+  "prior_six_risk_patterns": [
+    "typescript_default",
+    "typescript_namespace",
+    "typescript_destructured",
+    "typescript_bracket",
+    "typescript_reexport",
+    "typescript_compiler"
+  ],
+  "corrected_missed_patterns": [],
+  "interpretation": "Each affected graph has a direct test and a second test importing a helper through a re-export. Six TypeScript consumer patterns were previously outside the selected set. Only the first default-import read was executed against real changing inputs. The corrected policy also includes two deliberately harmless TypeScript controls. The independent unrelated consumer stays out.",
+  "controls_sha256": {
+    "front-review4.mjs": "ccb7d24a5f394d844c653f3fe758e9282b1e3cc0075d413af9bc6fd2405e4a26",
+    "independent_frontend_alias.mjs": "5933978524b42042220ba6f887375e5140510e9b2b1dbe42c5571b43db43114e",
+    "compare.py": "fc80392ff9e3b00263dcff798b1a1fb0eea947b942e8448cfbc3c5c789366105",
+    "inputs.mjs": "86c0b5655b60ea2821ba73c7ec89c8216bc069522bb333f6e88ffb853c204c26",
+    "checkout.mjs": "01c92ef7ad2568fc095a85850a6e793e3a1610c9158b687a839959c023ecc814"
+  }
+}

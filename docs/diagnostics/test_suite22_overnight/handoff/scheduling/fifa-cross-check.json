@@ -1,0 +1,1353 @@
+{
+  "provenance": "Each training subset and its held-out run share all seven test Git blobs and the report fixture blob. Every other weight stays fixed at the two-run #2216 calibration. All comparisons use complete target phase times and a 13-way scenario, never a CI credit. A forward_only row strictly uses earlier run IDs.",
+  "trained": [
+    49381009552,
+    49399212682
+  ],
+  "activated": false,
+  "runs": [
+    49429857718,
+    49437489470,
+    49442781674
+  ],
+  "blobs": {
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py": "1c14f5c0e64680bdabde731494bb200c065cf0b1",
+    "tests/application/test_fifa_country_calibration_signals.py": "30f67338131fb66180a229055d7150d90aa8b962",
+    "tests/application/test_fifa_dimension_evidence_scores.py": "107bd4984e77ff5b09c53bfdb2216e6e195ca53c",
+    "tests/application/test_fifa_dimension_score_prototype_audit.py": "4061d0b52a41c97a1d2e612ed7eceb3ef3f532ef",
+    "tests/application/test_fifa_observation_identity_resolutions.py": "247405af776415f35f38a54effce4f784cca1941",
+    "tests/application/test_fifa_prototype_signal_audit.py": "3f8572852cd6f9d5343ad15806bc17390d89c252",
+    "tests/application/test_fifa_structural_feature_hypotheses.py": "fc56917730adeb673a4af69e3cc75e78cb51f3c6",
+    "tests/support/fifa_reports.py": "b606d6a1e7fd31782e5ab89589255d529c40d0c8"
+  },
+  "prior": {
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py": [
+      6,
+      88.112,
+      "0f381cddcdca217cfa53f612e0e35a742d521943d1cf851b02f69f475f30507c"
+    ],
+    "tests/application/test_fifa_country_calibration_signals.py": [
+      5,
+      69.511,
+      "df158e29afcfaab39e0193b359f7cf6b686fed54e55423348cb02fd2b0c6f30a"
+    ],
+    "tests/application/test_fifa_dimension_evidence_scores.py": [
+      7,
+      74.698,
+      "b0436a835ca35fc11779e6155d9119426213f6695ae2f60713914348de1e64a1"
+    ],
+    "tests/application/test_fifa_dimension_score_prototype_audit.py": [
+      5,
+      84.209,
+      "977c0489b41e89653e8ebd85b93b1080681dac10f9dcbe03ec9b744c44144052"
+    ],
+    "tests/application/test_fifa_observation_identity_resolutions.py": [
+      4,
+      37.207,
+      "08a100d47a96d1f84b08cecd07491f403c910835ac39013b66d318103f6d5d84"
+    ],
+    "tests/application/test_fifa_prototype_signal_audit.py": [
+      4,
+      69.771,
+      "e66a026bed74c4999b9abc4e328dfd28b12260ea3cfbfd91653c4dc72d6977eb"
+    ],
+    "tests/application/test_fifa_structural_feature_hypotheses.py": [
+      5,
+      86.22,
+      "99b32c6d8f43a2caa2afea31ebb15ceb635aae512f019e0edabc0bc35f3d85f6"
+    ]
+  },
+  "median_all_seven": {
+    "tests/application/test_fifa_2023_ranking_outcome_validation.py": [
+      6,
+      48.489,
+      "0f381cddcdca217cfa53f612e0e35a742d521943d1cf851b02f69f475f30507c"
+    ],
+    "tests/application/test_fifa_country_calibration_signals.py": [
+      5,
+      13.643,
+      "df158e29afcfaab39e0193b359f7cf6b686fed54e55423348cb02fd2b0c6f30a"
+    ],
+    "tests/application/test_fifa_dimension_evidence_scores.py": [
+      7,
+      40.676,
+      "b0436a835ca35fc11779e6155d9119426213f6695ae2f60713914348de1e64a1"
+    ],
+    "tests/application/test_fifa_dimension_score_prototype_audit.py": [
+      5,
+      16.883,
+      "977c0489b41e89653e8ebd85b93b1080681dac10f9dcbe03ec9b744c44144052"
+    ],
+    "tests/application/test_fifa_observation_identity_resolutions.py": [
+      4,
+      11.915,
+      "08a100d47a96d1f84b08cecd07491f403c910835ac39013b66d318103f6d5d84"
+    ],
+    "tests/application/test_fifa_prototype_signal_audit.py": [
+      4,
+      17.954,
+      "e66a026bed74c4999b9abc4e328dfd28b12260ea3cfbfd91653c4dc72d6977eb"
+    ],
+    "tests/application/test_fifa_structural_feature_hypotheses.py": [
+      5,
+      17.328,
+      "99b32c6d8f43a2caa2afea31ebb15ceb635aae512f019e0edabc0bc35f3d85f6"
+    ]
+  },
+  "all_proposals": [
+    {
+      "train": [
+        49437489470,
+        49442781674
+      ],
+      "holdout": 49429857718,
+      "forward_only": false,
+      "measured": {
+        "phases_s": 10216.215,
+        "maximum_s": 995.202,
+        "stddev_s": 148.789,
+        "loads_s": [
+          946.478,
+          809.06,
+          921.546,
+          675.282,
+          665.939,
+          916.233,
+          898.616,
+          685.386,
+          995.202,
+          816.147,
+          811.433,
+          599.971,
+          474.921
+        ]
+      },
+      "prior": {
+        "phases_s": 10175.723,
+        "maximum_s": 946.478,
+        "stddev_s": 65.146,
+        "loads_s": [
+          946.478,
+          682.873,
+          799.209,
+          758.881,
+          785.199,
+          822.215,
+          826.051,
+          790.34,
+          685.825,
+          779.46,
+          806.75,
+          772.7,
+          719.742
+        ],
+        "matched": 573,
+        "cases": 5161,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_native_tournament_result_closure_flow.py",
+            946.478
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10175.723,
+        "maximum_s": 946.478,
+        "stddev_s": 84.565,
+        "loads_s": [
+          946.478,
+          682.873,
+          814.964,
+          698.208,
+          784.769,
+          885.053,
+          871.6,
+          744.822,
+          677.788,
+          763.777,
+          851.987,
+          780.282,
+          673.123
+        ],
+        "matched": 573,
+        "cases": 5161,
+        "assigned": {
+          "4": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py",
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_observation_identity_resolutions.py",
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py"
+          ],
+          "12": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_native_tournament_result_closure_flow.py",
+            946.478
+          ]
+        ]
+      },
+      "delta_vs_prior_s": 0.0,
+      "delta_vs_actual_s": -48.724
+    },
+    {
+      "train": [
+        49437489470
+      ],
+      "holdout": 49429857718,
+      "forward_only": false,
+      "measured": {
+        "phases_s": 10216.215,
+        "maximum_s": 995.202,
+        "stddev_s": 148.789,
+        "loads_s": [
+          946.478,
+          809.06,
+          921.546,
+          675.282,
+          665.939,
+          916.233,
+          898.616,
+          685.386,
+          995.202,
+          816.147,
+          811.433,
+          599.971,
+          474.921
+        ]
+      },
+      "prior": {
+        "phases_s": 10175.723,
+        "maximum_s": 946.478,
+        "stddev_s": 65.146,
+        "loads_s": [
+          946.478,
+          682.873,
+          799.209,
+          758.881,
+          785.199,
+          822.215,
+          826.051,
+          790.34,
+          685.825,
+          779.46,
+          806.75,
+          772.7,
+          719.742
+        ],
+        "matched": 573,
+        "cases": 5161,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_native_tournament_result_closure_flow.py",
+            946.478
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10175.723,
+        "maximum_s": 946.478,
+        "stddev_s": 87.593,
+        "loads_s": [
+          946.478,
+          682.873,
+          825.904,
+          693.743,
+          786.966,
+          883.248,
+          879.104,
+          731.79,
+          677.646,
+          760.574,
+          860.816,
+          780.185,
+          666.395
+        ],
+        "matched": 573,
+        "cases": 5161,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ],
+          "4": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "12": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_native_tournament_result_closure_flow.py",
+            946.478
+          ]
+        ]
+      },
+      "delta_vs_prior_s": 0.0,
+      "delta_vs_actual_s": -48.724
+    },
+    {
+      "train": [
+        49442781674
+      ],
+      "holdout": 49429857718,
+      "forward_only": false,
+      "measured": {
+        "phases_s": 10216.215,
+        "maximum_s": 995.202,
+        "stddev_s": 148.789,
+        "loads_s": [
+          946.478,
+          809.06,
+          921.546,
+          675.282,
+          665.939,
+          916.233,
+          898.616,
+          685.386,
+          995.202,
+          816.147,
+          811.433,
+          599.971,
+          474.921
+        ]
+      },
+      "prior": {
+        "phases_s": 10175.723,
+        "maximum_s": 946.478,
+        "stddev_s": 65.146,
+        "loads_s": [
+          946.478,
+          682.873,
+          799.209,
+          758.881,
+          785.199,
+          822.215,
+          826.051,
+          790.34,
+          685.825,
+          779.46,
+          806.75,
+          772.7,
+          719.742
+        ],
+        "matched": 573,
+        "cases": 5161,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_native_tournament_result_closure_flow.py",
+            946.478
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10175.723,
+        "maximum_s": 946.478,
+        "stddev_s": 81.986,
+        "loads_s": [
+          946.478,
+          682.873,
+          818.333,
+          683.354,
+          764.182,
+          893.047,
+          847.462,
+          754.084,
+          721.581,
+          748.697,
+          864.407,
+          769.408,
+          681.819
+        ],
+        "matched": 573,
+        "cases": 5161,
+        "assigned": {
+          "3": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "4": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ],
+          "9": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_native_tournament_result_closure_flow.py",
+            946.478
+          ]
+        ]
+      },
+      "delta_vs_prior_s": 0.0,
+      "delta_vs_actual_s": -48.724
+    },
+    {
+      "train": [
+        49429857718,
+        49442781674
+      ],
+      "holdout": 49437489470,
+      "forward_only": false,
+      "measured": {
+        "phases_s": 10653.768,
+        "maximum_s": 963.859,
+        "stddev_s": 124.024,
+        "loads_s": [
+          811.059,
+          963.859,
+          902.97,
+          936.314,
+          833.895,
+          658.04,
+          630.219,
+          942.037,
+          921.254,
+          855.81,
+          881.467,
+          741.847,
+          574.997
+        ]
+      },
+      "prior": {
+        "phases_s": 10610.115,
+        "maximum_s": 1009.42,
+        "stddev_s": 81.823,
+        "loads_s": [
+          811.059,
+          804.31,
+          766.019,
+          860.937,
+          1009.42,
+          737.831,
+          666.352,
+          887.542,
+          741.136,
+          879.498,
+          795.072,
+          802.345,
+          848.593
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_resilience_v2_crash_operations_http.py",
+            298.296
+          ],
+          [
+            "tests/api/test_crash_phase_recovery_http.py",
+            198.906
+          ],
+          [
+            "tests/api/test_storage_fault_resilience_http.py",
+            116.361
+          ],
+          [
+            "tests/api/test_calendar_global_slots.py",
+            88.539
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10610.115,
+        "maximum_s": 952.215,
+        "stddev_s": 60.301,
+        "loads_s": [
+          811.059,
+          804.31,
+          804.994,
+          837.58,
+          952.215,
+          804.144,
+          680.985,
+          872.407,
+          740.167,
+          821.789,
+          837.589,
+          814.072,
+          828.805
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "4": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_dimension_evidence_scores.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "12": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py",
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_resilience_v2_crash_operations_http.py",
+            298.296
+          ],
+          [
+            "tests/api/test_crash_phase_recovery_http.py",
+            198.906
+          ],
+          [
+            "tests/api/test_storage_fault_resilience_http.py",
+            116.361
+          ],
+          [
+            "tests/api/test_calendar_global_slots.py",
+            88.539
+          ]
+        ]
+      },
+      "delta_vs_prior_s": -57.205,
+      "delta_vs_actual_s": -11.644
+    },
+    {
+      "train": [
+        49429857718
+      ],
+      "holdout": 49437489470,
+      "forward_only": true,
+      "measured": {
+        "phases_s": 10653.768,
+        "maximum_s": 963.859,
+        "stddev_s": 124.024,
+        "loads_s": [
+          811.059,
+          963.859,
+          902.97,
+          936.314,
+          833.895,
+          658.04,
+          630.219,
+          942.037,
+          921.254,
+          855.81,
+          881.467,
+          741.847,
+          574.997
+        ]
+      },
+      "prior": {
+        "phases_s": 10610.115,
+        "maximum_s": 1009.42,
+        "stddev_s": 81.823,
+        "loads_s": [
+          811.059,
+          804.31,
+          766.019,
+          860.937,
+          1009.42,
+          737.831,
+          666.352,
+          887.542,
+          741.136,
+          879.498,
+          795.072,
+          802.345,
+          848.593
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_resilience_v2_crash_operations_http.py",
+            298.296
+          ],
+          [
+            "tests/api/test_crash_phase_recovery_http.py",
+            198.906
+          ],
+          [
+            "tests/api/test_storage_fault_resilience_http.py",
+            116.361
+          ],
+          [
+            "tests/api/test_calendar_global_slots.py",
+            88.539
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10610.115,
+        "maximum_s": 960.769,
+        "stddev_s": 60.631,
+        "loads_s": [
+          811.059,
+          804.31,
+          802.656,
+          843.845,
+          960.769,
+          793.614,
+          687.315,
+          876.478,
+          749.956,
+          809.971,
+          835.285,
+          806.823,
+          828.034
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "4": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_dimension_evidence_scores.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "9": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_resilience_v2_crash_operations_http.py",
+            298.296
+          ],
+          [
+            "tests/api/test_crash_phase_recovery_http.py",
+            198.906
+          ],
+          [
+            "tests/api/test_storage_fault_resilience_http.py",
+            116.361
+          ],
+          [
+            "tests/api/test_calendar_global_slots.py",
+            88.539
+          ]
+        ]
+      },
+      "delta_vs_prior_s": -48.651,
+      "delta_vs_actual_s": -3.09
+    },
+    {
+      "train": [
+        49442781674
+      ],
+      "holdout": 49437489470,
+      "forward_only": false,
+      "measured": {
+        "phases_s": 10653.768,
+        "maximum_s": 963.859,
+        "stddev_s": 124.024,
+        "loads_s": [
+          811.059,
+          963.859,
+          902.97,
+          936.314,
+          833.895,
+          658.04,
+          630.219,
+          942.037,
+          921.254,
+          855.81,
+          881.467,
+          741.847,
+          574.997
+        ]
+      },
+      "prior": {
+        "phases_s": 10610.115,
+        "maximum_s": 1009.42,
+        "stddev_s": 81.823,
+        "loads_s": [
+          811.059,
+          804.31,
+          766.019,
+          860.937,
+          1009.42,
+          737.831,
+          666.352,
+          887.542,
+          741.136,
+          879.498,
+          795.072,
+          802.345,
+          848.593
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_resilience_v2_crash_operations_http.py",
+            298.296
+          ],
+          [
+            "tests/api/test_crash_phase_recovery_http.py",
+            198.906
+          ],
+          [
+            "tests/api/test_storage_fault_resilience_http.py",
+            116.361
+          ],
+          [
+            "tests/api/test_calendar_global_slots.py",
+            88.539
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10610.115,
+        "maximum_s": 982.925,
+        "stddev_s": 67.78,
+        "loads_s": [
+          811.059,
+          804.31,
+          783.429,
+          833.621,
+          982.925,
+          792.954,
+          675.298,
+          868.958,
+          737.621,
+          819.8,
+          824.126,
+          837.008,
+          839.006
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "3": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "4": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ],
+          "9": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_resilience_v2_crash_operations_http.py",
+            298.296
+          ],
+          [
+            "tests/api/test_crash_phase_recovery_http.py",
+            198.906
+          ],
+          [
+            "tests/api/test_storage_fault_resilience_http.py",
+            116.361
+          ],
+          [
+            "tests/api/test_calendar_global_slots.py",
+            88.539
+          ]
+        ]
+      },
+      "delta_vs_prior_s": -26.495,
+      "delta_vs_actual_s": 19.066
+    },
+    {
+      "train": [
+        49429857718,
+        49437489470
+      ],
+      "holdout": 49442781674,
+      "forward_only": true,
+      "measured": {
+        "phases_s": 10140.74,
+        "maximum_s": 1014.654,
+        "stddev_s": 146.657,
+        "loads_s": [
+          822.371,
+          989.597,
+          866.913,
+          672.48,
+          752.374,
+          729.19,
+          580.783,
+          844.601,
+          1014.654,
+          747.816,
+          788.49,
+          872.229,
+          459.241
+        ]
+      },
+      "prior": {
+        "phases_s": 10099.039,
+        "maximum_s": 849.506,
+        "stddev_s": 52.166,
+        "loads_s": [
+          822.371,
+          822.725,
+          757.925,
+          803.283,
+          806.078,
+          756.779,
+          635.564,
+          811.133,
+          751.278,
+          772.653,
+          734.475,
+          775.268,
+          849.506
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_sporting_horizon_extension.py",
+            202.857
+          ],
+          [
+            "tests/application/test_earth_country_history_integration.py",
+            189.351
+          ],
+          [
+            "tests/api/test_calendar_knockout_health_flow.py",
+            159.954
+          ],
+          [
+            "tests/api/test_resilience_v3_verified_backup.py",
+            102.497
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10099.039,
+        "maximum_s": 822.725,
+        "stddev_s": 48.111,
+        "loads_s": [
+          822.371,
+          822.725,
+          795.196,
+          788.434,
+          754.476,
+          800.539,
+          645.275,
+          785.507,
+          764.798,
+          708.766,
+          798.301,
+          809.2,
+          803.451
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "3": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "4": [
+            "tests/application/test_fifa_country_calibration_signals.py",
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ],
+          "12": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/application/test_earth_world_package_run_integration.py",
+            822.725
+          ]
+        ]
+      },
+      "delta_vs_prior_s": -26.781,
+      "delta_vs_actual_s": -191.929
+    },
+    {
+      "train": [
+        49429857718
+      ],
+      "holdout": 49442781674,
+      "forward_only": true,
+      "measured": {
+        "phases_s": 10140.74,
+        "maximum_s": 1014.654,
+        "stddev_s": 146.657,
+        "loads_s": [
+          822.371,
+          989.597,
+          866.913,
+          672.48,
+          752.374,
+          729.19,
+          580.783,
+          844.601,
+          1014.654,
+          747.816,
+          788.49,
+          872.229,
+          459.241
+        ]
+      },
+      "prior": {
+        "phases_s": 10099.039,
+        "maximum_s": 849.506,
+        "stddev_s": 52.166,
+        "loads_s": [
+          822.371,
+          822.725,
+          757.925,
+          803.283,
+          806.078,
+          756.779,
+          635.564,
+          811.133,
+          751.278,
+          772.653,
+          734.475,
+          775.268,
+          849.506
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_sporting_horizon_extension.py",
+            202.857
+          ],
+          [
+            "tests/application/test_earth_country_history_integration.py",
+            189.351
+          ],
+          [
+            "tests/api/test_calendar_knockout_health_flow.py",
+            159.954
+          ],
+          [
+            "tests/api/test_resilience_v3_verified_backup.py",
+            102.497
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10099.039,
+        "maximum_s": 822.725,
+        "stddev_s": 46.701,
+        "loads_s": [
+          822.371,
+          822.725,
+          791.013,
+          788.614,
+          744.182,
+          802.627,
+          651.499,
+          789.408,
+          759.095,
+          715.976,
+          799.583,
+          805.506,
+          806.44
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "4": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_dimension_evidence_scores.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "9": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/application/test_earth_world_package_run_integration.py",
+            822.725
+          ]
+        ]
+      },
+      "delta_vs_prior_s": -26.781,
+      "delta_vs_actual_s": -191.929
+    },
+    {
+      "train": [
+        49437489470
+      ],
+      "holdout": 49442781674,
+      "forward_only": true,
+      "measured": {
+        "phases_s": 10140.74,
+        "maximum_s": 1014.654,
+        "stddev_s": 146.657,
+        "loads_s": [
+          822.371,
+          989.597,
+          866.913,
+          672.48,
+          752.374,
+          729.19,
+          580.783,
+          844.601,
+          1014.654,
+          747.816,
+          788.49,
+          872.229,
+          459.241
+        ]
+      },
+      "prior": {
+        "phases_s": 10099.039,
+        "maximum_s": 849.506,
+        "stddev_s": 52.166,
+        "loads_s": [
+          822.371,
+          822.725,
+          757.925,
+          803.283,
+          806.078,
+          756.779,
+          635.564,
+          811.133,
+          751.278,
+          772.653,
+          734.475,
+          775.268,
+          849.506
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "5": [
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "6": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "10": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/api/test_calendar_sporting_horizon_extension.py",
+            202.857
+          ],
+          [
+            "tests/application/test_earth_country_history_integration.py",
+            189.351
+          ],
+          [
+            "tests/api/test_calendar_knockout_health_flow.py",
+            159.954
+          ],
+          [
+            "tests/api/test_resilience_v3_verified_backup.py",
+            102.497
+          ]
+        ]
+      },
+      "seven_updated": {
+        "phases_s": 10099.039,
+        "maximum_s": 822.725,
+        "stddev_s": 44.392,
+        "loads_s": [
+          822.371,
+          822.725,
+          774.884,
+          795.49,
+          747.96,
+          806.817,
+          659.458,
+          773.715,
+          771.402,
+          717.173,
+          801.298,
+          806.303,
+          799.442
+        ],
+        "matched": 573,
+        "cases": 5162,
+        "assigned": {
+          "2": [
+            "tests/application/test_fifa_2023_ranking_outcome_validation.py"
+          ],
+          "4": [
+            "tests/application/test_fifa_country_calibration_signals.py"
+          ],
+          "7": [
+            "tests/application/test_fifa_dimension_evidence_scores.py",
+            "tests/application/test_fifa_structural_feature_hypotheses.py"
+          ],
+          "8": [
+            "tests/application/test_fifa_prototype_signal_audit.py"
+          ],
+          "11": [
+            "tests/application/test_fifa_observation_identity_resolutions.py"
+          ],
+          "12": [
+            "tests/application/test_fifa_dimension_score_prototype_audit.py"
+          ]
+        },
+        "most_expensive": [
+          [
+            "tests/application/test_earth_world_package_run_integration.py",
+            822.725
+          ]
+        ]
+      },
+      "delta_vs_prior_s": -26.781,
+      "delta_vs_actual_s": -191.929
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "scope": "Offline full pr_critical collection and 13-way plan only. No execution proof for other matrix nodes.",
+  "digest": "SHA-256 of compact ASCII JSON arrays in collection order within each shard",
+  "host_baseline_collection_same_set": 49381009552,
+  "control": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "node_count": 5159,
+    "module_count": 573,
+    "ordered_sha256": "d0ac882201db26d8824bcf86c2717ebb8af2eb34eb37f7a54f45e8a4c3fae2c4",
+    "counts": [
+      2,
+      530,
+      474,
+      266,
+      271,
+      394,
+      353,
+      472,
+      276,
+      445,
+      378,
+      965,
+      333
+    ],
+    "partition_sha256": [
+      "41ffb41339950ecfcd4891997121a3747b160b53e579654e8482d7bb8f277e6d",
+      "378f8ad0adff2801605934e6663d7aad3a1474c018aa9923059d9f0835a19822",
+      "078f8db0582336b8fa73a1b205bd3d6302d65e17b22849b9803e0647a7091748",
+      "cc8a19a180c9dd58f867e639bd6ec8ff19d4e178f316ceb7263c8db2cac411ea",
+      "35872f8b177974dd1a5f0182a4fe704b4908b5e44fa90d117b5cd9870889c54e",
+      "37c1504926940e4d336aa59681e6a17d70931fe15eccbb5c3fcd7f0388dcdabe",
+      "816051a3a9a08512eed81a8832dbe6451312239f8240926fd1e2d9f601a3ed2a",
+      "392293d8feaec87df9e386a2c63294fe957e8a0a949dd0c128806ea1eb08143a",
+      "834bf2dd1fdc82a49ac7f7a10b2d9fce9bedfa2bd2fd7234afb9d7586161215d",
+      "48c659779fefb04967e9d58bbb8c1170f6166cc097ecfe65bd756e595c759f62",
+      "9b4dbe6b049be4da8dde139698b89661f04ea8076c64646b66acf3c051b720f7",
+      "52fb1cf8b5ca7d9569b19a91db70b73ad533855e9e9d66f70782dd16a50eb51c",
+      "dcc755495280f3f21efece2a7148bae4948121bcff908244b51e0902d03c9da5"
+    ],
+    "w2_shards": [
+      5,
+      8
+    ],
+    "w2_consumers": [],
+    "markers": {
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": [
+        "parametrize",
+        "pr_critical"
+      ]
+    }
+  },
+  "removed": [],
+  "old_relative_order": "identical",
+  "planned_union_exact_and_disjoint": true,
+  "intermediate": {
+    "commit": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+    "tree": "ea76a31035b511afbc9bf23dcd5390884a148492",
+    "node_count": 5164,
+    "module_count": 574,
+    "ordered_sha256": "5ed63d9889e59a9a651396e326ab66f65e48ab136a27ef5c79e7d618d7294bc2",
+    "counts": [
+      2,
+      302,
+      531,
+      724,
+      348,
+      252,
+      340,
+      309,
+      380,
+      516,
+      388,
+      519,
+      553
+    ],
+    "partition_sha256": [
+      "41ffb41339950ecfcd4891997121a3747b160b53e579654e8482d7bb8f277e6d",
+      "416e824a7df88f9d2ae75285199680a07a5e6afb1b84c90ac4c45ba06f17520e",
+      "eeb59e12b41b304788ae9d4259beda10e4f7b4bb5e67c05a8dc9f527b6b39ab9",
+      "00a682533cf4ed0b4ba058057cb4da88bf0e253ba6f60869c67c69fa3b822559",
+      "45e05f17a53b09d99856c93e54978c7c997cd33e62e40f584faf7064a4754d37",
+      "b04e89143f3120552b68cdbc4074681394772f4e6bf9a6edbeb61e0a2f352cc9",
+      "f9670ce061f1b3827e80d6bb197f4ff4d8cc3635c539a674a71be488de8f751b",
+      "3d24917c9edc836da6cfb624c21d68da80464577025dd34843a97101425aae35",
+      "9b7f26fee3506cec34e508617b645f0aeddeddb9a7f7ebd1aec36fb252f9197a",
+      "4cd0c7cdd499e767b65784aa06b3cb0e2f4a4f7734e901cebdce54ec337f8d5c",
+      "0947869b269e417cd33a057695fbb6a93856798534f7e8d086f9e2c45f2861b3",
+      "226fb8e292e949c0da27652528c3eebeab91f3a330a66cf430a42e518e267d77",
+      "3c6b377777971291d1f9c3ca775402ef5f78408c1defc18ed461409c4f928eab"
+    ],
+    "w2_shards": [
+      4
+    ],
+    "w2_consumers": [
+      "tests/api/test_calendar_followup_eight_knockout_flow.py",
+      "tests/api/test_calendar_followup_scored_knockout_flow.py"
+    ],
+    "markers": {
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": [
+        "parametrize",
+        "pr_critical"
+      ]
+    }
+  },
+  "final": {
+    "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+    "tree": "51b5587e557126e72f1bb467f1d38ac88cf21058",
+    "node_count": 5165,
+    "module_count": 574,
+    "ordered_sha256": "8d864a40e6b61f5aae07ea23f5a0eea7abbe3e745584116e096f5da9454447e7",
+    "counts": [
+      2,
+      437,
+      374,
+      782,
+      473,
+      368,
+      277,
+      398,
+      526,
+      249,
+      425,
+      318,
+      536
+    ],
+    "partition_sha256": [
+      "41ffb41339950ecfcd4891997121a3747b160b53e579654e8482d7bb8f277e6d",
+      "19f5081d73afe9259e8b161a389eb9f58194734f0dfc84484b005fdd1f102bfd",
+      "3bdfe3abaa13d3abf2015e681f361a2d87521f3e8fc2adf5e9e6949a868280a3",
+      "de14b60edab4d98b415bf3cbcd342259c11eaac385125f9c49f80349907ff8eb",
+      "b19f8e1eeadaa8b89466501cce9ff86db2755de448fc65caf06fb1ffdd4cf659",
+      "4febe8e326875961559bef306d352ea7add4d10602163017f17a209488414aa6",
+      "a29015ec3e9de31ce0d99cb74ab84eaba415985b892e3a6a5f947e3fa4b80ce4",
+      "021138a19ffd12ad670c31ab7255de5d8114be318db92f81ab0f776d59030df7",
+      "b6eda45e479a776fe5e3bc535b0bb7b296f1615d783b8610ca929422e379711b",
+      "933aa9ffe7863ef78dbe5e55aa17a05a211caa4520903987897a70463686c6d7",
+      "75bbc3774b9508adf3e6595c457c73e968210a396eda9263e16915131f943302",
+      "d7c09d43dbe8b88bcf7e74f98759c5c9a653be462b371250fd7ed6b8a2737868",
+      "f088f89346f335efa69f7af2494a3ba42bcf4c90d1380717a404d6372479451c"
+    ],
+    "w2_shards": [
+      4
+    ],
+    "w2_consumers": [
+      "tests/api/test_calendar_followup_eight_knockout_flow.py",
+      "tests/api/test_calendar_followup_scored_knockout_flow.py"
+    ],
+    "markers": {
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]": [
+        "parametrize",
+        "pr_critical"
+      ],
+      "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]": [
+        "parametrize",
+        "pr_critical"
+      ]
+    }
+  },
+  "added_intermediate": [
+    "tests/api/test_followup_week_two_seed.py::test_clone_refuses_existing_sources_sidecars_and_links",
+    "tests/api/test_followup_week_two_seed.py::test_interrupted_sqlite_backup_is_discarded_and_retry_succeeds",
+    "tests/api/test_followup_week_two_seed.py::test_open_writer_cannot_change_cached_wal_snapshot_or_another_consumer",
+    "tests/api/test_followup_week_two_seed.py::test_parallel_consumers_and_failed_consumer_leave_private_copies",
+    "tests/api/test_followup_week_two_seed.py::test_reject_damaged_seed_and_damaged_copy_before_use"
+  ],
+  "added_final": [
+    "tests/api/test_followup_week_two_seed.py::test_capture_rejects_bad_readback_even_when_the_image_is_valid_sqlite",
+    "tests/api/test_followup_week_two_seed.py::test_clone_refuses_existing_sources_sidecars_and_links",
+    "tests/api/test_followup_week_two_seed.py::test_interrupted_sqlite_backup_is_discarded_and_retry_succeeds",
+    "tests/api/test_followup_week_two_seed.py::test_open_writer_cannot_change_cached_wal_snapshot_or_another_consumer",
+    "tests/api/test_followup_week_two_seed.py::test_parallel_consumers_and_failed_consumer_leave_private_copies",
+    "tests/api/test_followup_week_two_seed.py::test_reject_damaged_seed_and_damaged_copy_before_use"
+  ]
+}

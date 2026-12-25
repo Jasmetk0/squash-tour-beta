@@ -1,0 +1,175 @@
+{
+  "before": "c9914c06a655da9de94e7d4864e39a0d969a5e93",
+  "after": "f275fa9c8a4e95e3c344815d8626fd81b76799a1",
+  "tree": "29a92b1aba8e61f57341c716d9eefdfca850b655",
+  "source_pr": 2207,
+  "source_pin": "4c2951eb3248352bc934bb88bf9a3ccd2db96825",
+  "path": "tests/experiment_gen2/test_phase8_reference.py",
+  "before_sha256": "3878ca436b4e85d8755d50c7536fd9d408920e25c9cbabc795f16a928d3d2df0",
+  "after_sha256": "cb71997cb9be21d73f25595cc4b2172ada20f7ec38de4ecbffff03f8d71d43cb",
+  "patch_sha256": "795d0d1ef57b14da410c57841239d1916fda7b33cf9817d95d76abfe80957678",
+  "scope": "Private local test-only diagnostic. Reject crashes, wrong failures and unexpected output. No production or other agent ref changes. No release or adoption claim.",
+  "method": "Paired in-memory child process results, separately for each call site. Two true positives and nine negatives per command. LF and CRLF fixtures do not prove Windows execution. Two real local init-local calls in a fresh private directory, no remote or real user data. See separate full-path run.",
+  "real_init": {
+    "success_exit": 0,
+    "repeat_exit": 1,
+    "repeat_stdout_bytes": 0,
+    "repeat_stderr": "Reference operation stopped (FileExistsError)\n"
+  },
+  "observations": [
+    {
+      "action": "init-local",
+      "case": "error LF",
+      "expected_accepted": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "action": "init-local",
+      "case": "error CRLF",
+      "expected_accepted": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "action": "init-local",
+      "case": "unexpected success",
+      "expected_accepted": false,
+      "before": false,
+      "after": false
+    },
+    {
+      "action": "init-local",
+      "case": "empty stderr",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "init-local",
+      "case": "unexpected exception",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "init-local",
+      "case": "invalid command line",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "init-local",
+      "case": "import error",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "init-local",
+      "case": "crash",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "init-local",
+      "case": "wrong exit",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "init-local",
+      "case": "unexpected stdout",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "init-local",
+      "case": "extra stderr",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "error LF",
+      "expected_accepted": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "action": "restore-local",
+      "case": "error CRLF",
+      "expected_accepted": true,
+      "before": true,
+      "after": true
+    },
+    {
+      "action": "restore-local",
+      "case": "unexpected success",
+      "expected_accepted": false,
+      "before": false,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "empty stderr",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "unexpected exception",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "invalid command line",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "import error",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "crash",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "wrong exit",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "unexpected stdout",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    },
+    {
+      "action": "restore-local",
+      "case": "extra stderr",
+      "expected_accepted": false,
+      "before": true,
+      "after": false
+    }
+  ]
+}

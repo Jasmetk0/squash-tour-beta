@@ -1,0 +1,463 @@
+{
+  "ended_without_full_result": {
+    "2193-w61-1": "Cloud interruption",
+    "2195-w52-1": "Cloud interruption",
+    "2195-w61-2": "Closed output before execution",
+    "2195-w80-2": "Closed output before execution"
+  },
+  "attempts": {
+    "2193-w52-1": {
+      "ref": "2193",
+      "clock": "w52",
+      "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        3
+      ],
+      "started": "2026-12-14T22:41:05.366122+00:00",
+      "completed": "2026-12-14T23:37:11.932743+00:00",
+      "exit_code": 0,
+      "wall_s": 3366.566089972,
+      "user_s": 2731.641292,
+      "sys_s": 38.299666,
+      "largest_rss_kib": 1781404,
+      "inblock": 32504,
+      "oublock": 5257400,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 3355.61
+      },
+      "pytest_result": [
+        "1 passed in 3362.07s (0:56:02)"
+      ],
+      "before_restore": {
+        "revisions": 127,
+        "revisions_sha256": "4aec7c619da97a28e59913303da90f857f5bab3715cba2b8e4624eef039b9334",
+        "nodes": 4720,
+        "nodes_sha256": "9116da5d180dfd70e0cb41115125321f7562ce9409c3228ae65e94df159c19d1",
+        "db_bytes": 62267392
+      },
+      "after_restore": {
+        "revisions": 129,
+        "revisions_sha256": "3c8d5c6d8ccbc5279e570d73450fcd3b9627c229c2aba59d86524b45f42b6f44",
+        "nodes": 4748,
+        "nodes_sha256": "1a9356db586f9121cf7976dc30a527c43b316081ce6fddc8d799bc0f1a02dfe1",
+        "db_bytes": 62267392
+      },
+      "raw_sha256": "de6ceaf816f6e64297c6a97d7b3311dcb5e66b242b8a588114cf67d471fe3263",
+      "log_sha256": "5f61a26d6f02b5c70ac9bb18da0ae18f846b40b3126ae97c79d40db262585cea"
+    },
+    "2193-w61-2": {
+      "ref": "2193",
+      "clock": "w61",
+      "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        3
+      ],
+      "started": "2026-12-15T00:58:21.742546+00:00",
+      "completed": "2026-12-15T02:07:56.001233+00:00",
+      "exit_code": 0,
+      "wall_s": 4174.258147059,
+      "user_s": 3313.28425,
+      "sys_s": 46.71235,
+      "largest_rss_kib": 1889916,
+      "inblock": 64656,
+      "oublock": 6351864,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 4162.16
+      },
+      "pytest_result": [
+        "1 passed in 4168.09s (1:09:28)"
+      ],
+      "before_restore": {
+        "revisions": 145,
+        "revisions_sha256": "bec2f720796ff4144980b663d51b361a57ac32abcd1d724397913365e0ebfa16",
+        "nodes": 5345,
+        "nodes_sha256": "5f6d1c801df7155af8f3aa8bb19e999f560dd12e43a1aef4ae6d4e8c4214fe8b",
+        "db_bytes": 69177344
+      },
+      "after_restore": {
+        "revisions": 147,
+        "revisions_sha256": "6ad956f793f9278976fe621f9e7abeab9c07b7db6296786c2c35174f7a18c503",
+        "nodes": 5373,
+        "nodes_sha256": "fc76651d53a366ea6c1ef8d57a90e2336bec6af5603004bcaf0401735fec7e6f",
+        "db_bytes": 69177344
+      },
+      "raw_sha256": "3853cc5419b97bafb33a2219e0105dfcb37edcb17c49b7c17de7a12aa200f58b",
+      "log_sha256": "93decee6d24f6b39afe53a0a28831ce178a1b13699efe4fd853d21d52596664f"
+    },
+    "2193-w80-2": {
+      "ref": "2193",
+      "clock": "w80",
+      "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        3
+      ],
+      "started": "2026-12-15T02:07:57.047389+00:00",
+      "completed": "2026-12-15T04:22:59.580553+00:00",
+      "exit_code": 1,
+      "wall_s": 8102.532804816,
+      "user_s": 4938.804957,
+      "sys_s": 81.262239,
+      "largest_rss_kib": 2292580,
+      "inblock": 63088,
+      "oublock": 8837264,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 8088.6
+      },
+      "pytest_result": [
+        "1 failed in 8098.00s (2:14:57)"
+      ],
+      "raw_sha256": "7c4c65fff66f87b4426f0bff1de948f4419b914fe422a8776352a60f43af5396",
+      "log_sha256": "5f3bf1e765b7887372461ff7b9145731d82dc7357f9a716ef79b890695688c0b",
+      "partial_retry": {
+        "width": 80,
+        "source_sha256": "214cfa20f3fafb6d6981768584f0fc0adf6239382280c1c0b892ffe771e7b10b",
+        "elapsed_s": 422.58374758399987,
+        "through_save_s": 312.6719374200002,
+        "cpu_s": 338.92396600000006,
+        "largest_rss_kib": 2165660,
+        "initial": {
+          "revisions": 183,
+          "revisions_sha256": "5fdd6880ef417789727761e4f51a5e6c82f3b515a79d323d2ddf506f53c8e81d",
+          "nodes": 6241,
+          "nodes_sha256": "ddb857f66d896ad1c97022cc59df324d054ec0db61eb98ba69eb8d2e8ad019e5",
+          "db_bytes": 75194368
+        },
+        "final": {
+          "revisions": 185,
+          "revisions_sha256": "f7dd8794bb4333b9943a11c74750e55a16b7c4f4e53e289d670731837da35c01",
+          "nodes": 6269,
+          "nodes_sha256": "e621f6bcabb1db1a59dcedd5928ffff5b580fc2c5201d574a7f2027d77a43212",
+          "db_bytes": 75194368
+        }
+      }
+    },
+    "2193-w80-3": {
+      "ref": "2193",
+      "clock": "w80",
+      "head": "4acf9c70b3b65f9cc916b7a31c79a8665c822e95",
+      "tree": "56c01f4e20c5df5fa5216b0aa4db8594d83f8eb1",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        2
+      ],
+      "started": "2026-12-15T07:49:35.922650+00:00",
+      "completed": "2026-12-15T09:31:16.356716+00:00",
+      "exit_code": 0,
+      "wall_s": 6100.424233607002,
+      "user_s": 5080.169091,
+      "sys_s": 84.23046,
+      "largest_rss_kib": 2615724,
+      "inblock": 74872,
+      "oublock": 8917192,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 6091.06
+      },
+      "pytest_result": [
+        "1 passed in 6096.01s (1:41:36)"
+      ],
+      "before_restore": {
+        "revisions": 183,
+        "revisions_sha256": "77e0d084447293f22243d534acec95f4cbe529fc10ce1f36b7eb145ff2081dce",
+        "nodes": 6247,
+        "nodes_sha256": "f6dc739d51e604cc924f4be12ecd913f5025b91df8b48520acf1f18ec7520668",
+        "db_bytes": 74551296
+      },
+      "after_restore": {
+        "revisions": 185,
+        "revisions_sha256": "cd9532922aadad7aa6208de45dfabefa381320357ce8358724c6a3e9c423ea32",
+        "nodes": 6275,
+        "nodes_sha256": "98da85e26a11cb3d9e244b5b3e9bc3671114b7e67fd2a1cd3ae91418aa4e50a4",
+        "db_bytes": 74551296
+      },
+      "raw_sha256": "3cc278aeeffd55d76bee566768bf2622aa10b4cda592e7ab8cc9290bd0048cf1",
+      "log_sha256": "d0422f9b165178227c9467525f5f61d9bf73f973876fff5f4e800e4d91a610a0"
+    },
+    "2195-w52-2": {
+      "ref": "2195",
+      "clock": "w52",
+      "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        4
+      ],
+      "started": "2026-12-15T01:02:59.252291+00:00",
+      "completed": "2026-12-15T02:35:48.288220+00:00",
+      "exit_code": 0,
+      "wall_s": 5569.035438886,
+      "user_s": 3195.278326,
+      "sys_s": 53.748236,
+      "largest_rss_kib": 1878012,
+      "inblock": 122224,
+      "oublock": 5225672,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 5552.44
+      },
+      "pytest_result": [
+        "1 passed in 5562.20s (1:32:42)"
+      ],
+      "raw_sha256": "f26f678eafe7e5de212cd3b8e296c4b32aff75167759eaa4f2cbd27d6f642fbb",
+      "log_sha256": "a8b88c8f546372e4a03fa170f5cb285432bee281ea7dd203385bb4017352cb80",
+      "rehydrated": {
+        "ref": "2195",
+        "clock": "w52",
+        "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+        "tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+        "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w52]",
+        "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+        "python": "3.11.16",
+        "pytest": "9.2.0",
+        "sqlite": "3.53.1",
+        "cpu": [
+          4
+        ],
+        "started": "2026-12-15T01:02:59.252291+00:00",
+        "completed": "2026-12-15T02:35:48.288220+00:00",
+        "exit_code": 0,
+        "wall_s": 5569.035438886,
+        "user_s": 3195.278326,
+        "sys_s": 53.748236,
+        "largest_rss_kib": 1878012,
+        "inblock": 122224,
+        "oublock": 5225672,
+        "tracked_diff": [],
+        "pytest_phases_s": {
+          "call": 5552.44
+        },
+        "pytest_result": [
+          "1 passed in 5562.20s (1:32:42)"
+        ],
+        "before_restore": {
+          "revisions": 127,
+          "revisions_sha256": "87f3b04ab235a883cbb79fbe7feaaea8ec08074d7cd9797876cf2cf98dd7dfe8",
+          "nodes": 4700,
+          "nodes_sha256": "4e4f0f0ecb98db660efad50f5b080b450bd1da599dc580476a32a9bcab160cc3",
+          "db_bytes": 62218240
+        },
+        "after_restore": {
+          "revisions": 129,
+          "revisions_sha256": "d3c808259216873bbbbe3d4a2de124896171fa0251022f7368c3396443db7de5",
+          "nodes": 4728,
+          "nodes_sha256": "36805d905acd75b4ab0efd235afeb065caba60850f2f4940ba74d908834f2d37",
+          "db_bytes": 62218240
+        },
+        "after_proof_replayed": "2026-12-15T02:36:41.556022+00:00"
+      }
+    },
+    "2195-w61-3": {
+      "ref": "2195",
+      "clock": "w61",
+      "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w61]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        4
+      ],
+      "started": "2026-12-15T02:36:39.742547+00:00",
+      "completed": "2026-12-15T04:39:37.145694+00:00",
+      "exit_code": 0,
+      "wall_s": 7377.366934032999,
+      "user_s": 4263.593941,
+      "sys_s": 71.62789,
+      "largest_rss_kib": 2168124,
+      "inblock": 38864,
+      "oublock": 6354752,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 7364.39
+      },
+      "pytest_result": [
+        "1 passed in 7371.65s (2:02:51)"
+      ],
+      "before_restore": {
+        "revisions": 145,
+        "revisions_sha256": "4e63d2bda9dad1d10458c3f4277757ee71b71b23e679f30ce60391e143856074",
+        "nodes": 5336,
+        "nodes_sha256": "88cb9d7298652d5e3afb6e66fb64365520c0da3a3786def7249b1fb237e81395",
+        "db_bytes": 69226496
+      },
+      "after_restore": {
+        "revisions": 147,
+        "revisions_sha256": "c1fb327e88bae8f4a151a66957645c3a29ab496237e804e5862034922c1a5506",
+        "nodes": 5364,
+        "nodes_sha256": "58d97d0a774e1a7fb1962f6bc4e466ddb0cb07f0ff598f0ac3c7456cf0f7fb55",
+        "db_bytes": 69226496
+      },
+      "raw_sha256": "3269bab3b39264313b5dadb95013321164261824ac290ddb8bae2873b5dc7bf1",
+      "log_sha256": "200637b7067be39fb816786e4d1cfc8950b02eccefec10619740a7771793b734"
+    },
+    "2195-w80-3": {
+      "ref": "2195",
+      "clock": "w80",
+      "head": "174781d2baf9b674802393a8b3c27f4b661f887f",
+      "tree": "b031592dca84e7db4d2cb7a6bdebd326e3c696f9",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w80]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        4
+      ],
+      "started": "2026-12-15T04:39:38.660324+00:00",
+      "completed": "2026-12-15T06:35:53.208967+00:00",
+      "exit_code": 0,
+      "wall_s": 6974.548403254999,
+      "user_s": 5727.368415,
+      "sys_s": 106.586425,
+      "largest_rss_kib": 2484260,
+      "inblock": 42344,
+      "oublock": 8917112,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 6963.18
+      },
+      "pytest_result": [
+        "1 passed in 6970.83s (1:56:10)"
+      ],
+      "before_restore": {
+        "revisions": 183,
+        "revisions_sha256": "319097eb2f495f5b813ee5e936cfa04d04a32010b5d89e64690306bf5ce06aa9",
+        "nodes": 6259,
+        "nodes_sha256": "5f0e098efa167bac05d5fa6533ee716c94efe5e132ea29914fed6d83a1f68cd7",
+        "db_bytes": 74035200
+      },
+      "after_restore": {
+        "revisions": 185,
+        "revisions_sha256": "e399e7ee2dcaf3166d7a905c48e5da9f41706ab32e44370c21ddc600d942b68f",
+        "nodes": 6287,
+        "nodes_sha256": "e003c61e521d98a54b4891f02c7095a25a9348b6b8715c4582c976bd57c13497",
+        "db_bytes": 74035200
+      },
+      "raw_sha256": "6b6c9bd323082f1aa8bf6cf98e0d2c84726a4d8bfa278c0f70ca0b347fcf186d",
+      "log_sha256": "cd2fcf8e6ae79ca264cdf8c5056393a04c03e7c2a6807eed2412a5c82bc51ff0"
+    },
+    "postfinal-w6-1": {
+      "ref": "postfinal",
+      "clock": "w6",
+      "head": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "tree": "e04ab12f052d109a3761eaeb67d35d145337806b",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T08:10:52.548669+00:00",
+      "completed": "2026-12-15T08:24:35.735021+00:00",
+      "exit_code": 0,
+      "wall_s": 823.1862234069995,
+      "user_s": 641.349722,
+      "sys_s": 15.642622,
+      "largest_rss_kib": 1128396,
+      "inblock": 42776,
+      "oublock": 664120,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 812.22
+      },
+      "pytest_result": [
+        "1 passed in 818.63s (0:13:38)"
+      ],
+      "before_restore": {
+        "revisions": 35,
+        "revisions_sha256": "38b5ec8bf97cbc9d1428597ccd399ad15649b3a16732175bfdfc24b9505b9e0e",
+        "nodes": 2472,
+        "nodes_sha256": "54c25e83966650356b1955a972a56b8e45e733fa54872eba99bac0795816bc50",
+        "db_bytes": 40656896
+      },
+      "after_restore": {
+        "revisions": 37,
+        "revisions_sha256": "e375f0b3aa12c64adb0a855dd2a5d9e6a5cd147ab2cbbde0581bb01ff7767500",
+        "nodes": 2495,
+        "nodes_sha256": "9c8a9e868fe122352825e0983e5d1defe4852dbcff000bf753a5570d9b651e81",
+        "db_bytes": 40656896
+      },
+      "raw_sha256": "2611f92752d3b0759e8d0eeb9e1f0db189543d5e52dc974b5470a19041024256",
+      "log_sha256": "122ed552ad5ef6171112ebc8a37eec335ab326a3ae7ab3547f0850e7dc3341fa"
+    },
+    "postsave-w6-1": {
+      "ref": "postsave",
+      "clock": "w6",
+      "head": "2c31d7402803fee37b1592eb7e912b90b9ef3262",
+      "tree": "f51c1cf47c679d3461b199e947da6fa755abcaef",
+      "node": "tests/api/test_saved_v2_long_seasons.py::test_saved_v2_two_closed_seasons_save_restart_restore[w6]",
+      "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "sqlite": "3.53.1",
+      "cpu": [
+        1
+      ],
+      "started": "2026-12-15T02:32:12.525468+00:00",
+      "completed": "2026-12-15T02:44:31.603389+00:00",
+      "exit_code": 0,
+      "wall_s": 739.0775500649997,
+      "user_s": 575.809786,
+      "sys_s": 14.117873,
+      "largest_rss_kib": 1072192,
+      "inblock": 15008,
+      "oublock": 665720,
+      "tracked_diff": [],
+      "pytest_phases_s": {
+        "call": 729.95
+      },
+      "pytest_result": [
+        "1 passed in 735.13s (0:12:15)"
+      ],
+      "before_restore": {
+        "revisions": 35,
+        "revisions_sha256": "569a4152203910a5f041dddda79adeeb3fd1823cbd52121621e858ce433d251e",
+        "nodes": 2473,
+        "nodes_sha256": "98c0bedad122579b8107d8fdec53b2a6ba32d4c10360db69558c7f026e0a9de8",
+        "db_bytes": 40685568
+      },
+      "after_restore": {
+        "revisions": 37,
+        "revisions_sha256": "9ca6696ab8c9399455630830a0d5e782926ff1faceac58039a902fb36354f50e",
+        "nodes": 2496,
+        "nodes_sha256": "ec0d5a29b0f395c5b323c3e768f4f7ddecaaed442e530889d554467e1534c909",
+        "db_bytes": 40685568
+      },
+      "raw_sha256": "8b96b3ea32158651848899c6392e4084c145d5a7e3acfc5e11874f6d604efd57",
+      "log_sha256": "65349b57be5ca4bad29978f8c7f35c880e59f1838c5b56ee8407f900b024d87e"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "sha": "75bff666838c6036bc59af01462188196b29250c",
+  "tree": "ffba8eb627983e20829d9c0886c8708c234b84fa",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    0
+  ],
+  "label": "pair",
+  "start": "2026-12-15T09:16:41.244266+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "tests/api/test_gen2_season_parity.py"
+  ],
+  "wall_s": 450.27486838299956,
+  "finish": "2026-12-15T09:24:11.519288+00:00",
+  "returncode": 0,
+  "user_s": 357.647639,
+  "sys_s": 19.307921,
+  "peak_kib": 803684,
+  "inblock": 1392,
+  "oublock": 319816,
+  "log_sha256": "31a727a4e2f9fec07bb52f06ac53796f6d0e7702b90cb73314755b3a792fdd54",
+  "events_sha256": "f83d0220c4f1cddd9b937d4de8fc880349151d515da20aea7e12080fa249e726",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "f83d0220c4f1cddd9b937d4de8fc880349151d515da20aea7e12080fa249e726",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 83.225887,
+        "ru_stime": 2.120162,
+        "ru_maxrss": 391844,
+        "ru_inblock": 624,
+        "ru_oublock": 79768
+      },
+      "waited_children": {
+        "ru_utime": 272.19377,
+        "ru_stime": 17.149811,
+        "ru_maxrss": 803684,
+        "ru_inblock": 768,
+        "ru_oublock": 240016
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T09:16:41.382584+00:00",
+    "exit_code": 0,
+    "selected_cases": 1,
+    "cases_with_teardown_report": 1,
+    "collection_seconds": 7.764926345000276,
+    "test_process_wall_seconds": 447.63715356600005,
+    "test_process_runner_minutes": 7.460619226100001,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 0.005850924000696978,
+      "call": 437.1775744639999,
+      "teardown": 0.027625742000964237
+    },
+    "phase_outcomes": {
+      "setup:passed": 1,
+      "call:passed": 1,
+      "teardown:passed": 1
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/api/test_gen2_season_parity.py::test_saved_v2_and_l5_agree_through_rollover_restore_and_replay",
+        "seconds": 437.2110511300016
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.004917767000733875,
+        "setups": 1
+      },
+      {
+        "fixture": "tmpdir.py:313::tmp_path_factory",
+        "seconds": 7.51330007915385e-05,
+        "setups": 1
+      }
+    ]
+  }
+}

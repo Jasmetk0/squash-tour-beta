@@ -1,0 +1,16 @@
+{
+  "parent": "e5d0b2a8724b7ca3a04d6f78e65b4a44b5dd79a5",
+  "parent_tree": "da588b56402f64f5b61bc1444e323e63432faa40",
+  "source_base": "7e726802ab09f596d27d478dd8e96bfdfecf45ad",
+  "source_head": "ff84826ed881a7b401d427fcad280312e02c5330",
+  "paths": [
+    "src/beta_engine/experiment_gen2/active_read.py",
+    "src/beta_engine/experiment_gen2/edition_inspection.py",
+    "src/beta_engine/experiment_gen2/inspection_transfer.py",
+    "tests/api/test_gen2_inspection_transfer.py"
+  ],
+  "diff_sha256": "c43f4222abc1abe74d4ff181c8830e0a6808dacf902acc62ce08fc84e48d45a4",
+  "tree": "22eba8559316259c46367d51cf5d080920aad4d8",
+  "local_checkout": "9a8e1b95ef71e95c76071edbc9c91d3dc99e9cb9",
+  "scope": "Only the four #2230 paths differ from the earlier isolated field validation. Each file matched its source base, the new blob matches the exact source tip. Reverse application restores the complete input tree."
+}

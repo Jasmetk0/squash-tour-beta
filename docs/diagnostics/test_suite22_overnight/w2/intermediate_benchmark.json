@@ -1,0 +1,277 @@
+{
+  "scope": "Four unchanged W52/W80 scenario IDs each time. Setup, call, teardown in node order. Local elapsed and Linux wait4 counters. No GitHub Actions run. Seed timings are nested in calls.",
+  "environment": {
+    "affinity": [
+      2
+    ],
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "installed": [
+      "PyYAML==6.0.3",
+      "Pygments==2.21.0",
+      "SQLAlchemy==2.1.6",
+      "annotated-doc==0.0.5",
+      "annotated-types==0.8.0",
+      "anyio==4.15.1",
+      "click==8.5.0",
+      "fastapi==0.162.0",
+      "h11==0.16.0",
+      "httptools==0.9.0",
+      "idna==3.20",
+      "iniconfig==2.3.1",
+      "opentelemetry-api==1.45.2",
+      "packaging==26.3",
+      "pip==24.0",
+      "pluggy==1.7.0",
+      "pydantic==2.14.2",
+      "pydantic_core==2.50.2",
+      "pytest==9.2.0",
+      "python-dotenv==1.2.4",
+      "setuptools==79.0.1",
+      "starlette==1.10.0",
+      "typing-inspection==0.4.4",
+      "typing_extensions==4.16.0",
+      "uvicorn==0.54.0",
+      "uvloop==0.23.0",
+      "watchfiles==1.3.0",
+      "websockets==17.4"
+    ],
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f"
+  },
+  "nodes": [
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]"
+  ],
+  "completed_before_restart": [
+    {
+      "label": "A2",
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "started_at": "2026-12-14T23:25:50.073090+00:00",
+      "exit": 0,
+      "wall_s": 1364.249653,
+      "local_process_wall_min": 22.737494,
+      "user_s": 1063.030301,
+      "sys_s": 11.908416,
+      "cpu_s": 1074.938717,
+      "maxrss_kib": 1058984,
+      "inblock": 2112,
+      "oublock": 898584,
+      "pytest_s": 1361.304858,
+      "collection_s": 7.022162,
+      "phase_total_s": 1351.782531,
+      "outcomes": {
+        "setup:passed": 4,
+        "call:passed": 4,
+        "teardown:passed": 4
+      },
+      "phase_s_in_node_order": [
+        [
+          0.003032,
+          452.757944,
+          0.000213
+        ],
+        [
+          0.001516,
+          393.370739,
+          0.001429
+        ],
+        [
+          0.002693,
+          246.18681,
+          0.000277
+        ],
+        [
+          0.001461,
+          259.456162,
+          0.000254
+        ]
+      ],
+      "seed_preparation_s": {},
+      "failure_nodes": []
+    },
+    {
+      "label": "B1",
+      "commit": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+      "tree": "ea76a31035b511afbc9bf23dcd5390884a148492",
+      "started_at": "2026-12-14T23:48:34.725966+00:00",
+      "exit": 0,
+      "wall_s": 1380.827095,
+      "local_process_wall_min": 23.013785,
+      "user_s": 1072.645213,
+      "sys_s": 12.311362,
+      "cpu_s": 1084.956575,
+      "maxrss_kib": 1045632,
+      "inblock": 9944,
+      "oublock": 1026304,
+      "pytest_s": 1377.172999,
+      "collection_s": 8.287728,
+      "phase_total_s": 1365.431231,
+      "outcomes": {
+        "setup:passed": 4,
+        "call:passed": 4,
+        "teardown:passed": 4
+      },
+      "phase_s_in_node_order": [
+        [
+          0.006191,
+          465.760761,
+          0.000247
+        ],
+        [
+          0.002857,
+          427.757139,
+          0.000228
+        ],
+        [
+          0.001126,
+          235.003845,
+          0.000217
+        ],
+        [
+          0.00129,
+          236.876858,
+          0.020471
+        ]
+      ],
+      "seed_preparation_s": {
+        "52": 35.188514,
+        "80": 37.086708
+      },
+      "failure_nodes": []
+    },
+    {
+      "label": "B2",
+      "commit": "7a1f0d48f614335065b6ffc6bba2b0a747928391",
+      "tree": "ea76a31035b511afbc9bf23dcd5390884a148492",
+      "started_at": "2026-12-15T00:11:35.788191+00:00",
+      "exit": 0,
+      "wall_s": 1322.92195,
+      "local_process_wall_min": 22.048699,
+      "user_s": 1031.030606,
+      "sys_s": 11.882348,
+      "cpu_s": 1042.912954,
+      "maxrss_kib": 1050700,
+      "inblock": 3760,
+      "oublock": 1017880,
+      "pytest_s": 1320.319167,
+      "collection_s": 9.318884,
+      "phase_total_s": 1307.74959,
+      "outcomes": {
+        "setup:passed": 4,
+        "call:passed": 4,
+        "teardown:passed": 4
+      },
+      "phase_s_in_node_order": [
+        [
+          0.005975,
+          487.508042,
+          0.000209
+        ],
+        [
+          0.001183,
+          393.792177,
+          0.000316
+        ],
+        [
+          0.001385,
+          218.671446,
+          0.000357
+        ],
+        [
+          0.001481,
+          207.743651,
+          0.023369
+        ]
+      ],
+      "seed_preparation_s": {
+        "52": 38.573643,
+        "80": 34.894407
+      },
+      "failure_nodes": []
+    }
+  ],
+  "excluded_attempts": [
+    {
+      "label": "A1",
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "started_at": "2026-12-14T22:54:12.499321+00:00",
+      "exit": 1,
+      "wall_s": 1457.269883,
+      "local_process_wall_min": 24.287831,
+      "user_s": 772.531917,
+      "sys_s": 10.106931,
+      "cpu_s": 782.638848,
+      "maxrss_kib": 963048,
+      "inblock": 304,
+      "oublock": 734736,
+      "pytest_s": 1453.777213,
+      "collection_s": 53.155674,
+      "phase_total_s": 1392.024581,
+      "outcomes": {
+        "setup:passed": 4,
+        "call:failed": 1,
+        "teardown:passed": 4,
+        "call:passed": 3
+      },
+      "phase_s_in_node_order": [
+        [
+          0.010796,
+          400.404254,
+          0.000344
+        ],
+        [
+          0.001117,
+          502.067536,
+          0.000256
+        ],
+        [
+          0.000895,
+          236.934911,
+          0.000217
+        ],
+        [
+          0.000944,
+          252.603053,
+          0.00026
+        ]
+      ],
+      "seed_preparation_s": {},
+      "failure_nodes": [
+        "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]"
+      ],
+      "reason": "HTTP timeout on the first repeated unscored W52 POST at test_calendar_followup_eight_knockout_flow.py:79. Three other cases passed. Excluded in full before restarting."
+    },
+    {
+      "label": "A3-interrupted",
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "phases": [
+        {
+          "kind": "phase",
+          "node_id": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+          "phase": "setup",
+          "seconds": 0.003754772000320372,
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "exit": null,
+      "wall_s": null,
+      "cpu_s": null,
+      "event_log_sha256": "2948b4289e80c6739c996e2920f9d4c258a4853f3ab6170d949f63ad4dfb067c",
+      "reason": "Cloud runtime disconnected before first call report. No process counters or pytest summary survived. This attempt was never reused."
+    }
+  ],
+  "first_pair_guarded_minus_control": {
+    "wall_s": 16.577442,
+    "cpu_s": 10.017858,
+    "maxrss_kib": -13352,
+    "inblock": 7832,
+    "oublock": 127720
+  },
+  "caution": "A2 B1 B2 do not form a complete ABBA. The replacement A3 starts a new cohort after a cloud restart. B is superseded by F. Random persistence identities alter development inputs."
+}

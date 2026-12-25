@@ -1,0 +1,748 @@
+{
+  "schema": "suite22_independent_matrix_dispatch.v1",
+  "base": "642e209574408af660c8c44713e6e6133812aad9",
+  "base_tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+  "candidate": "d1f400c25f4423fc63f4257f18af44e954125d0a",
+  "candidate_tree": "0ccbb8a32e44be7bedf0e65625052886414cc3f9",
+  "git_diff": [
+    {
+      "file": ".github/workflows/gen2-hybrid-platform.yml",
+      "old_blob": "cc35e27b189075fc15c3ff2f35eea83682e03935",
+      "new_blob": "0a71645dbbb75c1888f4ed7a6a1b4d4d45f40a6f",
+      "change": "Two positive PR trigger paths for the Windows x64 and Linux x64 locks."
+    },
+    {
+      "file": ".github/workflows/claude-native-readers-acceptance.yml",
+      "old_blob": "a03050f887a04dd1749838a4fc5f8e8ebfaebcd7",
+      "new_blob": "81eaf4610bd5f37d153ea50e7c27a0eb64a1c560",
+      "change": "A final Bash case arm sends a diagnostic to stderr and exits 64 on unknown labels."
+    },
+    {
+      "file": "tests/application/test_ci_matrix_dispatch.py",
+      "new_blob": "6ad8845c42605ce722346261895ec6598d9c29db",
+      "change": "Three new pr_critical source guards."
+    }
+  ],
+  "verdict": "No existing trigger, platform, lock assignment, node mapping, manual event or release check was removed in the YAML diff. Both specific pre-existing gaps are addressed. The new tests do not establish that all protected checks will run on every relevant PR. Strengthen activation and guard the executable Hybrid steps before describing these checks as comprehensive.",
+  "method": {
+    "provenance": "Verified the candidate has exactly the stated parent. Read Git objects and exported the guard, workflow texts, selected test sources and lock files to a private, bounded directory. Checked the five relevant workflow and guard Git blob IDs before probing.",
+    "environment": {
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "PyYAML": "6.0.3",
+      "cpu": 0,
+      "nice": 10,
+      "bytecode": false,
+      "assertions": true
+    },
+    "execution": "Imported only the candidate guard file via runpy and called each of its three functions directly on fresh text variants. Parsed workflow YAML with BaseLoader. Wrote changes only to isolated copies and restored the source after each observation. Repeated the candidate after restoration. Neither workflow body, action, shell fragment, target module, acceptance workload, dependency installer nor runner script was executed. No remote actions.",
+    "crosscheck": "Independently split the existing Native case text into logical commands and tokenized it as data with shlex. Resolved selectors to top-level test definitions and explicit literal pytest parameter values through Python AST. Checked direct target paths against the simple component-wise PR path globs present at this pin. Parsed lock entries for distinct exact pins and SHA-256 clause syntax. Compared versions across platforms.",
+    "bounds": "Counts are static expansions of test definitions and literal parameters. Real collection, implicit fixture expansion, skips, runner provisioning, hosted platform behavior, action expressions, PowerShell exits, wheel availability, file hash authenticity and the actual GitHub diff were not verified. The private checks did not import the product or the target tests. No runtime, coverage, cost or success claim outside the three new guard functions.",
+    "id_digest": "SHA-256 of sorted static node identities with an LF after each one. Independent static inventory only.",
+    "private_probe_sha256": {
+      "guard_driver": "f9449be35c97c832a359896abc3bffad428ecfe5323462f17bed96a6764632eb",
+      "guard_log": "dc9edc6f5e199cf79cc739ed4b87d325704e6ec732a42e020a77f31e20b20bb9",
+      "static_driver": "5422e27e9b949c0abcbe332b995cb918140534477d7eef25b49820aad087dcc5",
+      "static_output": "5528c85b0b01540892ffa096f6b19fffa2ee23b6baf5b7806134b378a59c1bbb"
+    }
+  },
+  "summary": {
+    "variants": 67,
+    "direct_assertion_calls": 201,
+    "variants_with_rejection": 36,
+    "individual_guard_rejections": [
+      15,
+      6,
+      16
+    ],
+    "all_three_accept": 31,
+    "interpretation": "The candidate passes before and after the probes. The original two YAML files using the candidate guards fail the Hybrid trigger and Native fallback checks. The old Hybrid install check passes. The passing variants include controls and out-of-scope edits. They do not all represent actionable false greens.",
+    "roster": "The 14 Native API labels supply 18 selector arguments across 14 modules, with 41 static identities and no overlap. The three Hybrid modules have 13, 1 and 4 definitions per platform. All 25 package pins shared across the three lock files agree. The two Linux package/version sets are identical. Each supplied requirement has at least one SHA-256 clause."
+  },
+  "current_changes": [
+    {
+      "finding": "The new guards lack guaranteed activation on workflow-only changes.",
+      "origin": "New guard integration gap on pre-existing Fast CI filters.",
+      "priority": "high",
+      "locations": [
+        ".github/workflows/ci.yml:35-69,92-119,166-170,214-230,321-335",
+        ".github/workflows/test-suite-preflight.yml:3-8,35-46",
+        "tests/application/test_ci_matrix_dispatch.py:8-12"
+      ],
+      "evidence": "The current diff includes tests/** so both backend and backend_core match. Neither protected YAML is matched by those filters when changed alone. The fast-ci-linux lock matches backend and python_environment alone, not backend_core. The Windows preview and Gen II ARM locks are absent from both backend filters. The two acceptance workflows themselves never invoke these guards.",
+      "action": "Use a small positive filter for these two workflows, the guard, and the three lock files. Run an explicit guard invocation in existing setup, including workflow-only PRs. Avoid enabling all thirteen backend shards for YAML-only edits. Ensure a missing guard file cannot be silently ignored."
+    },
+    {
+      "finding": "The Hybrid guard permits loss or misdirection of every actual test step.",
+      "origin": "New guard scope, no loss in the actual YAML diff.",
+      "priority": "high",
+      "locations": [
+        "tests/application/test_ci_matrix_dispatch.py:71-107",
+        ".github/workflows/gen2-hybrid-platform.yml:46-89"
+      ],
+      "evidence": "H-delete-all-test-steps, H-echo-handoff, H-misdirect-internal, H-writer-off, H-install-after-comparison and H-install-shell-echo all passed. Both the setup and install strings may be present while nothing exercises the proper three test targets.",
+      "action": "Bind one occurrence of each reviewed pytest command in order after the install, verify the writer mode on the internal test, and constrain the execution shell. Preserve the independent ABI and reproducibility checks. Avoid duplicating the full build script."
+    },
+    {
+      "finding": "PYTEST_ADDOPTS can silently turn both test jobs into collection-only checks.",
+      "origin": "New guard blind spot. No such override in candidate YAML.",
+      "priority": "high",
+      "locations": [
+        "tests/application/test_ci_matrix_dispatch.py:88-107,133-146",
+        "pytest 9.2.0 _pytest/config/__init__.py:1694-1700"
+      ],
+      "evidence": "The direct --collect-only command mutation in Native was rejected. The environment variant on a step, job or workflow passed. Hybrid job and step variants passed too. The pytest parser prepends environment options even when a command overrides the addopts ini setting.",
+      "action": "Reject unexpected pytest option overrides at the three YAML scopes or explicitly clear them immediately before test execution. Keep the existing fail-fast shell behavior. Do not equate exact command spelling with evidence of a test call."
+    },
+    {
+      "finding": "Native command mapping is strong within the guarded step but independent controls have different activation.",
+      "origin": "Boundary of new guard and pre-existing policy tests.",
+      "priority": "medium",
+      "locations": [
+        "tests/application/test_ci_matrix_dispatch.py:110-146",
+        ".github/workflows/claude-native-readers-acceptance.yml:3-50,60-146",
+        "tests/application/test_ci_acceptance_phase_policy.py:124-155,158-187",
+        ".github/workflows/ci.yml:214-221"
+      ],
+      "evidence": "N-skip-job, N-workflow-no-manual and N-pr-no-ready pass these three guards alone. The older phase policy explicitly checks the job gate, manual dispatch and event types whenever it runs. It is not invoked on workflow-only PRs at this pin. The three new guards also admit removing Native hash enforcement or substituting the install lock, checkout or interpreter.",
+      "action": "Reuse the older policy where it is already active. For a small standalone guard, bind the job gate, PR event types and local setup prerequisites as needed. Keep the Native dispatch fallback and command mapping checks."
+    },
+    {
+      "finding": "Mappings protect invocation text, not the semantics of future targets.",
+      "origin": "New guard boundary, no current label or target mismatch.",
+      "priority": "advisory",
+      "locations": [
+        "tests/application/test_ci_matrix_dispatch.py:17-57",
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py:45-50,82-98",
+        "tests/api/test_native_season_archive_comparison.py:71-75",
+        "tests/api/test_native_season_archive_wide.py:131-137"
+      ],
+      "evidence": "The current label-to-parameter values are correct. Independent private text substitutions assigning width 7 to w6 or flipping the two ranked IDs were accepted without importing either target. Deleted target paths would ordinarily fail the real pytest invocation if it runs.",
+      "action": "Prefer real collection and a few value-sensitive assertions at the source over committing another blanket AST implementation. Keep the reviewed label map independent of the YAML. A new continuation, alternate command layout or case order can require synchronized review."
+    }
+  ],
+  "preexisting": [
+    {
+      "locations": [
+        ".github/workflows/gen2-hybrid-platform.yml:5-22,80-89",
+        "tests/experiment_gen2/test_gen2_hybrid_handoff.py:40-54",
+        "tests/api/test_gen2_internal.py:64",
+        "tests/api/conftest.py:10-30"
+      ],
+      "finding": "Hybrid directly executes tests/api/test_gen2_internal.py and the handoff imports its invoke helper, but an edit only to that module does not trigger Hybrid. Likewise the W52 fixture and affected preparation helpers have no direct Hybrid path. This is a platform-specific activation gap, not evidence that the module is never exercised elsewhere.",
+      "limit": "The focused backend preflight also runs the internal module on relevant backend changes. Adding platforms to every helper change has resource implications and is a separate scope decision."
+    },
+    {
+      "locations": [
+        ".github/workflows/claude-native-readers-acceptance.yml:6-50,90-92,168-170,204-206"
+      ],
+      "finding": "The Native API and long-season jobs install fast-ci-linux. The browser job installs saved-branch-browser. Neither lock path appears in this workflow’s trigger set. The current patch does not change this policy.",
+      "limit": "Adding the locks to the common path list can launch all three long seasons and four browser cases. Consider a separate owner-reviewed setup check before expanding that trigger."
+    },
+    {
+      "locations": [
+        ".github/workflows/gen2-hybrid-platform.yml:59-89",
+        "tests/experiment_gen2/test_gen2_native_encoding.py:27-32,100-112",
+        "tests/experiment_gen2/test_gen2_hybrid_handoff.py:99-100",
+        "src/beta_engine/experiment_gen2/native_encoding.py:36-55"
+      ],
+      "finding": "Only the build step explicitly selects Bash. The two subsequent multi-command steps use the platform default. On Windows, an earlier failing native command can be masked by a later successful command under PowerShell settings which inspect only the last native exit code. This could hide a failed install followed by pip check. Some extension tests use importorskip.",
+      "limit": "This is a static risk. The build performs an earlier conformance probe, and the final internal test requests verify mode. Neither an observed Windows failure nor a completely green missing-extension run was established.",
+      "action": "Use the already exercised explicit Bash shell for these steps or require explicit native exit checks on Windows. Do not infer valid installation solely from the presence of the --require-hashes string."
+    },
+    {
+      "locations": [
+        ".github/workflows/gen2-hybrid-platform.yml:53-58",
+        ".github/workflows/claude-native-readers-acceptance.yml:84-92"
+      ],
+      "finding": "Both jobs check out the default event ref at this pin and provide no explicit head pin. A PR merge ref can differ from its source head. Treat hosted results only as evidence for their actual Git checkout.",
+      "limit": "H-step-other-checkout and N-step-other-checkout also pass the new guards. Do not change the intended PR ref as a side effect of this narrowly scoped patch."
+    }
+  ],
+  "complement": "Every Native API direct selector currently has a matching PR path. W6 is distinct from the separate W52, W61 and W80 long-season selectors. The exact fallback exits with a nonzero code in the reviewed Bash text. The guard checks label membership, quote preservation and continuation spelling. Linux and Windows lock files legitimately differ in wheel and platform packages. The lock-content substitutions test the scope of source guards and are not claims about successful installs.",
+  "observed_static_mapping": {
+    "reader_cases": {
+      "opening": {
+        "targets": [
+          "tests/api/test_calendar_turn_pro_opening_adoption.py"
+        ],
+        "static_cases": 2
+      },
+      "pre_tour": {
+        "targets": [
+          "tests/api/test_calendar_tour_turn_pro_v87_pre_tour.py"
+        ],
+        "static_cases": 3
+      },
+      "default_model": {
+        "targets": [
+          "tests/api/test_calendar_tour_turn_pro_v87_default_model.py"
+        ],
+        "static_cases": 1
+      },
+      "birth": {
+        "targets": [
+          "tests/api/test_calendar_native_turn_pro_v87_birth.py"
+        ],
+        "static_cases": 1
+      },
+      "fork_turn_pro": {
+        "targets": [
+          "tests/api/test_native_fork_turn_pro_v87.py"
+        ],
+        "static_cases": 1
+      },
+      "canonical_admission": {
+        "targets": [
+          "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_admits_only_professionals"
+        ],
+        "static_cases": 4
+      },
+      "canonical_played_ranked": {
+        "targets": [
+          "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_actual_q_to_main_played_confirmed_saved_and_reopened[ranked]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          true
+        ]
+      },
+      "canonical_played_unranked": {
+        "targets": [
+          "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_actual_q_to_main_played_confirmed_saved_and_reopened[unranked]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          false
+        ]
+      },
+      "canonical_ai": {
+        "targets": [
+          "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_accepts_players_who_turned_pro_through_the_ai"
+        ],
+        "static_cases": 2
+      },
+      "careers_alerts": {
+        "targets": [
+          "tests/api/test_calendar_tour_player_career_v87.py",
+          "tests/api/test_follow_notifications_v87.py",
+          "tests/api/test_native_fork_career_alerts_v87.py"
+        ],
+        "static_cases": 3
+      },
+      "seasons_same_ranking": {
+        "targets": [
+          "tests/api/test_native_season_archive_comparison.py::test_archive_and_comparison_survive_extension_and_restart[same-ranking-policy]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          false
+        ]
+      },
+      "seasons_changed_policy": {
+        "targets": [
+          "tests/api/test_native_season_archive_comparison.py::test_archive_and_comparison_survive_extension_and_restart[changed-ranking-policy]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          true
+        ]
+      },
+      "long_run_reads": {
+        "targets": [
+          "tests/api/test_native_long_run_cold_lineage.py",
+          "tests/infrastructure/test_native_long_run_read_proofs.py",
+          "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success"
+        ],
+        "static_cases": 19
+      },
+      "seasons_w6": {
+        "targets": [
+          "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w6]"
+        ],
+        "static_cases": 1,
+        "single_value": [
+          6
+        ]
+      }
+    },
+    "reader_label_count": 14,
+    "selector_arguments": 18,
+    "distinct_reader_modules": 14,
+    "reader_static_cases": 41,
+    "reader_overlap": 0,
+    "reader_static_id_sha256": "9486ace458e393fded9653d4aa7f345f8de19541d51e1884b14155ff18d11cc9",
+    "hybrid": {
+      "tests/experiment_gen2/test_gen2_native_encoding.py": {
+        "static_cases": 13,
+        "self_path_triggers": true
+      },
+      "tests/experiment_gen2/test_gen2_hybrid_handoff.py": {
+        "static_cases": 1,
+        "self_path_triggers": true
+      },
+      "tests/api/test_gen2_internal.py": {
+        "static_cases": 4,
+        "self_path_triggers": false
+      }
+    },
+    "hybrid_cases_per_platform": 18,
+    "hybrid_static_id_sha256": "cf155876d322576f0fd812e7f965be98ca6e1be9b4bc225b677e5c1d0dec5024",
+    "locks": {
+      "ubuntu-24.04-arm": {
+        "python": "3.11.16",
+        "path": ".github/requirements/gen2-linux-arm64.lock.txt",
+        "pythonpath": "src:.",
+        "packages": 26,
+        "sha256_clauses": 26,
+        "git_blob": "d0d301b32cfdbcd2ee0a059c5ce19ac773072a2d"
+      },
+      "windows-2022": {
+        "python": "3.12.10",
+        "path": ".github/requirements/windows-preview-win-amd64.lock.txt",
+        "pythonpath": "src;.",
+        "packages": 35,
+        "sha256_clauses": 35,
+        "git_blob": "b8156afc65fa7c1e87829dfe04b582715499ef59"
+      },
+      "ubuntu-24.04": {
+        "python": "3.11.16",
+        "path": ".github/requirements/fast-ci-linux.lock.txt",
+        "pythonpath": "src:.",
+        "packages": 26,
+        "sha256_clauses": 32,
+        "git_blob": "b5494179da63434da3cbd1c35382d852daee3055"
+      }
+    },
+    "cross_platform_common_package_count": 25,
+    "common_version_differences": [],
+    "linux_only": [
+      "uvloop"
+    ],
+    "windows_only": [
+      "altgraph",
+      "colorama",
+      "greenlet",
+      "pefile",
+      "playwright",
+      "pyee",
+      "pyinstaller",
+      "pyinstaller-hooks-contrib",
+      "pywin32-ctypes",
+      "setuptools"
+    ]
+  },
+  "direct_guard_results": {
+    "columns": [
+      "edit",
+      "test_hybrid_pr_tracks_every_installed_lock",
+      "test_hybrid_uses_each_selected_platform_and_hashed_lock",
+      "test_native_reader_dispatch_executes_each_explicit_selection_or_fails"
+    ],
+    "rows": [
+      [
+        "candidate",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "base-both",
+        "AssertionError",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "base-hybrid",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "base-readers",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "H-remove-trigger-gen2-linux-arm64.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-without-file-gen2-linux-arm64.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-remove-trigger-windows-preview-win-amd64.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-without-file-windows-preview-win-amd64.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-remove-trigger-fast-ci-linux.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-without-file-fast-ci-linux.lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-negate-lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-remove-manual",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-narrow-branches",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-drop-runtime-path",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-drop-test-path",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-wrong-lock",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-wrong-runner",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-wrong-python",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-wrong-separator",
+        "AssertionError",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-hardcode-runner",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-skip-job",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-skip-step",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-ignore-install-failure",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-no-hashes",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-wrong-setup-python",
+        "pass",
+        "AssertionError",
+        "pass"
+      ],
+      [
+        "H-setup-wrong-arch",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-step-other-checkout",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-install-shell-echo",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-step-addopts-collect-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-job-addopts-collect-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-writer-off",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-echo-handoff",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-misdirect-internal",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-delete-all-test-steps",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-install-after-comparison",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-empty-lock",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "H-lock-content-substitution",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-drop-case",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-duplicate-case",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-invent-case",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-switch-reader-parameter",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-remove-quote",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-omit-long-read-target",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-no-continuation",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-ignore-error",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-missing-unset",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-cmd-collect-only",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-conditional-step",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-step-masked-failure",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-job-masked-failure",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-misdirect-case",
+        "pass",
+        "pass",
+        "AssertionError"
+      ],
+      [
+        "N-skip-job",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-workflow-no-manual",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-pr-no-ready",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-pr-no-own-path",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-env-addopts-collect-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-job-addopts-collect-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-workflow-addopts-collect-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-skip-install",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-no-hashes",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-wrong-lock",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-step-other-checkout",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-step-alt-interpreter",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-extra-comment",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-W6-relabel-static-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "N-ranked-relabel-static-only",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      [
+        "candidate-after-restoration",
+        "pass",
+        "pass",
+        "pass"
+      ]
+    ],
+    "legend": "H and N denote isolated Hybrid and Native changes. pass means a guard returned normally. AssertionError means a guard rejected the edit. The base variants combine the new guards with one or both original workflows. Static-only relabelling changed inert private source text and never executed it."
+  }
+}

@@ -1,0 +1,615 @@
+{
+  "id": 49463499385,
+  "name": "Native career season and follow acceptance",
+  "attempt": 1,
+  "head": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+  "created": "2026-12-15T04:30:00Z",
+  "updated": "2026-12-15T06:02:13Z",
+  "status": "success",
+  "aggregate": {
+    "id": 49463499385,
+    "status": "success",
+    "elapsed": 5533,
+    "jobs_s": 16100,
+    "wait_s": 52,
+    "job_count": 21,
+    "active": []
+  },
+  "jobs": [
+    {
+      "id": 152266167892,
+      "job": "Native readers / two full seasons / w61",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T05:42:31Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 4348,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Play two complete seasons over real HTTP/SQLite",
+      "primary_step_s": 4328,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 2584 warnings",
+          "seconds": 4323.64
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w61]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168180,
+      "job": "Native readers / real Chromium / player_career",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:32:03Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 120,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/saved-branch-browser.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Exercise the actual Admin page in CS and EN",
+      "primary_step_s": 92,
+      "primary_step_result": "success",
+      "pytest": [],
+      "nodes": [],
+      "browsers": [
+        "Player career browser acceptance passed"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 152266168233,
+      "job": "Native readers / two full seasons / w80",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T06:02:12Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 5529,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Play two complete seasons over real HTTP/SQLite",
+      "primary_step_s": 5516,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 3268 warnings",
+          "seconds": 5512.48
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w80]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168248,
+      "job": "Native readers / real Chromium / season_archive",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:36:38Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 394,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/saved-branch-browser.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Exercise the actual Admin page in CS and EN",
+      "primary_step_s": 363,
+      "primary_step_result": "success",
+      "pytest": [],
+      "nodes": [],
+      "browsers": [
+        "Season archive browser acceptance passed"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 152266168266,
+      "job": "Native readers / real HTTP SQLite / default_model",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:32:34Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 150,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 124,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 426 warnings",
+          "seconds": 122.21
+        }
+      ],
+      "nodes": [
+        "tests/api/test_calendar_tour_turn_pro_v87_default_model.py::test_genuine_prospect_turns_pro_under_the_default_model_and_plays"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168344,
+      "job": "Native readers / real Chromium / saved_draw_readiness",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:31:12Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 69,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/saved-branch-browser.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Exercise the actual Admin page in CS and EN",
+      "primary_step_s": 44,
+      "primary_step_result": "success",
+      "pytest": [],
+      "nodes": [],
+      "browsers": [
+        "Saved Draw readiness browser acceptance passed"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 152266168347,
+      "job": "Native readers / real Chromium / follow_alerts",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:32:57Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 173,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/saved-branch-browser.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Exercise the actual Admin page in CS and EN",
+      "primary_step_s": 144,
+      "primary_step_result": "success",
+      "pytest": [],
+      "nodes": [],
+      "browsers": [
+        "Follow alerts browser acceptance passed"
+      ],
+      "evidence": []
+    },
+    {
+      "id": 152266168397,
+      "job": "Native readers / real HTTP SQLite / careers_alerts",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:34:31Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 267,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 249,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "3 passed, 776 warnings",
+          "seconds": 246.74
+        }
+      ],
+      "nodes": [
+        "tests/api/test_calendar_tour_player_career_v87.py::test_first_recorded_title_and_turn_pro_have_exact_sources_and_no_future",
+        "tests/api/test_follow_notifications_v87.py::test_following_alerts_group_dedupe_persist_and_never_touch_sport",
+        "tests/api/test_native_fork_career_alerts_v87.py::test_forked_branch_career_and_alerts_do_not_leak_between_siblings"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168414,
+      "job": "Native readers / two full seasons / w52",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T05:10:58Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 2454,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Play two complete seasons over real HTTP/SQLite",
+      "primary_step_s": 2442,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 2260 warnings",
+          "seconds": 2437.02
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w52]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168484,
+      "job": "Native readers / real HTTP SQLite / seasons_same_ranking",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:35:31Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 327,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 305,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 624 warnings",
+          "seconds": 301.05
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_season_archive_comparison.py::test_archive_and_comparison_survive_extension_and_restart[same-ranking-policy]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168538,
+      "job": "Native readers / real HTTP SQLite / seasons_changed_policy",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:35:39Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 336,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 317,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 639 warnings",
+          "seconds": 313.21
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_season_archive_comparison.py::test_archive_and_comparison_survive_extension_and_restart[changed-ranking-policy]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168570,
+      "job": "Native readers / real HTTP SQLite / birth",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:33:05Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 182,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 161,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 285 warnings",
+          "seconds": 158.68
+        }
+      ],
+      "nodes": [
+        "tests/api/test_calendar_native_turn_pro_v87_birth.py::test_v87_native_birth_weeks_run_record_and_replay_turn_pro"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168578,
+      "job": "Native readers / real HTTP SQLite / fork_turn_pro",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:31:12Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 69,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 54,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 134 warnings",
+          "seconds": 51.11
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_fork_turn_pro_v87.py::test_v87_native_fork_runs_records_and_replays_turn_pro"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168584,
+      "job": "Native readers / real HTTP SQLite / opening",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:30:28Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 25,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 10,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "2 passed, 76 warnings",
+          "seconds": 8.28
+        }
+      ],
+      "nodes": [
+        "tests/api/test_calendar_turn_pro_opening_adoption.py::test_v87_adoption_records_saves_and_forks_opening_professionals",
+        "tests/api/test_calendar_turn_pro_opening_adoption.py::test_historical_policy_adoption_has_no_opening_turn_pro_evidence"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168591,
+      "job": "Native readers / real HTTP SQLite / pre_tour",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:31:28Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 84,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 57,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "3 passed, 303 warnings",
+          "seconds": 54.59
+        }
+      ],
+      "nodes": [
+        "tests/api/test_calendar_tour_turn_pro_v87_pre_tour.py::test_exhibition_week_turn_pro_is_recorded_replayable_and_not_repeated",
+        "tests/api/test_calendar_tour_turn_pro_v87_pre_tour.py::test_pre_tour_record_rejects_missing_changed_or_forged_history",
+        "tests/api/test_calendar_tour_turn_pro_v87_pre_tour.py::test_pre_tour_never_pro_retirement_is_saved_before_initialization_and_survives_restart"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168605,
+      "job": "Native readers / real HTTP SQLite / canonical_admission",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:32:28Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 145,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 127,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "4 passed, 456 warnings",
+          "seconds": 124.66
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_admits_only_professionals[prospects-in-draw-unranked]",
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_admits_only_professionals[prospects-in-draw-ranked]",
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_admits_only_professionals[professionals-only-unranked]",
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_admits_only_professionals[professionals-only-ranked]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168622,
+      "job": "Native readers / real HTTP SQLite / canonical_played_unranked",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:36:04Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 361,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 346,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 376 warnings",
+          "seconds": 340.7
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_actual_q_to_main_played_confirmed_saved_and_reopened[unranked]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168649,
+      "job": "Native readers / real HTTP SQLite / long_run_reads",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:32:18Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 134,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 110,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "19 passed, 1640 warnings",
+          "seconds": 107.08
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_long_run_cold_lineage.py::test_cold_lineage_is_flat_and_identical_to_the_original_order",
+        "tests/api/test_native_long_run_cold_lineage.py::test_changed_ancestor_is_rejected_cold_and_warm[cold]",
+        "tests/api/test_native_long_run_cold_lineage.py::test_changed_ancestor_is_rejected_cold_and_warm[after_successful_read]",
+        "tests/api/test_native_long_run_cold_lineage.py::test_extension_save_promotes_only_authenticated_ancestors[extension_revision]",
+        "tests/api/test_native_long_run_cold_lineage.py::test_extension_save_promotes_only_authenticated_ancestors[old_ancestor]",
+        "tests/api/test_native_long_run_cold_lineage.py::test_extension_revision_is_fully_validated_by_the_next_read",
+        "tests/api/test_native_long_run_cold_lineage.py::test_cold_read_after_extension_replays_each_calendar_binding_once",
+        "tests/api/test_native_long_run_cold_lineage.py::test_failed_extension_save_rolls_back_without_promoting_any_proof",
+        "tests/infrastructure/test_native_long_run_read_proofs.py::test_gc_collection_callback_can_reenter_a_paused_operation",
+        "tests/infrastructure/test_native_long_run_read_proofs.py::test_restore_append_proofs_only_cover_verified_ancestors_in_scope",
+        "tests/infrastructure/test_native_long_run_read_proofs.py::test_digest_reuse_is_bound_to_identical_actual_text",
+        "tests/infrastructure/test_native_long_run_read_proofs.py::test_memoized_dependency_graph_equals_original_and_follows_writes",
+        "tests/infrastructure/test_native_long_run_read_proofs.py::test_changed_actual_row_is_rejected_even_with_a_warm_snapshot",
+        "tests/infrastructure/test_native_long_run_read_proofs.py::test_cyclic_gc_pause_is_nested_thread_safe_and_restored",
+        "tests/infrastructure/test_native_long_run_read_proofs.py::test_cyclic_gc_pause_is_bounded_under_continuous_overlap",
+        "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[payload]",
+        "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[summary]",
+        "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[content_hash]",
+        "tests/application/test_saved_revision_history.py::test_long_lineage_keeps_proofs_yet_rejects_changed_ancestor_after_success[parent]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168708,
+      "job": "Native readers / real HTTP SQLite / canonical_ai",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:31:36Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 92,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 78,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "2 passed, 272 warnings",
+          "seconds": 75.82
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_accepts_players_who_turned_pro_through_the_ai[unranked]",
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_saved_fax_draw_accepts_players_who_turned_pro_through_the_ai[ranked]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168774,
+      "job": "Native readers / real HTTP SQLite / seasons_w6",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:03Z",
+      "completed": "2026-12-15T04:34:46Z",
+      "status": "success",
+      "queue_s": 2,
+      "job_s": 283,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 270,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 604 warnings",
+          "seconds": 268.1
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_season_archive_wide.py::test_two_closed_seasons_archive_compare_extend_and_restart[w6]"
+      ],
+      "browsers": [],
+      "evidence": []
+    },
+    {
+      "id": 152266168901,
+      "job": "Native readers / real HTTP SQLite / canonical_played_ranked",
+      "created": "2026-12-15T04:30:01Z",
+      "started": "2026-12-15T04:30:04Z",
+      "completed": "2026-12-15T04:39:22Z",
+      "status": "success",
+      "queue_s": 3,
+      "job_s": 558,
+      "checked_out": "82fc29ce2487251a5c9adc6ac8fb6e2cb2b70639",
+      "locked": ".github/requirements/fast-ci-linux.lock.txt",
+      "python": "3.11.18",
+      "git_diff": "success",
+      "primary_step": "Run the actual source and persistence contracts",
+      "primary_step_s": 543,
+      "primary_step_result": "success",
+      "pytest": [
+        {
+          "outcome": "1 passed, 453 warnings",
+          "seconds": 537.25
+        }
+      ],
+      "nodes": [
+        "tests/api/test_native_canonical_knockout_turn_pro_v87.py::test_v87_actual_q_to_main_played_confirmed_saved_and_reopened[ranked]"
+      ],
+      "browsers": [],
+      "evidence": []
+    }
+  ]
+}

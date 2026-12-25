@@ -1,0 +1,1223 @@
+{
+  "scope": "Independent diagnosis of an untracked points registry from a 674-node local batch. Only four test modules changed. No production config, API, check, selector or release requirement changed.",
+  "original": {
+    "sha": "642e209574408af660c8c44713e6e6133812aad9",
+    "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+    "sha256": {
+      "selection.json": "da26ac06089919220c9c8247fb4dd8d20b452c7e03425a1e0d44759007954908",
+      "result.json": "dcedadda39e4f552bc984fe768603a2760636e3d9b4820b63795d16fd7a12a8b",
+      "log.txt": "1789cae37b486aec54ef561e0029cb35a2d136a74f784b592dd955741cd0a839",
+      "events/summary.json": "08609cfc3e53d5eaf71b6eeff8cab68177c4224435f280a3e6add3db3ebfc011",
+      "events/events.jsonl": "7bf4429246996be12f7f5a42f1a67cf5be63c3a94d2e111c9e1cdb2a56197826"
+    },
+    "driver_sha256": "67ca4cba0ac1b22b31975e644e2846e0d71504b82de20eae55d7b22dcd1ae247",
+    "driver_file_sha256_at_review": "d3024b648c77dd85aefb4dd69885552f8e491850de7c12b168eea08ea62f2257",
+    "selection_count": 674,
+    "phase_outcomes": {
+      "setup:passed": 674,
+      "call:passed": 668,
+      "teardown:passed": 674,
+      "call:failed": 6
+    },
+    "exit_code": 1,
+    "clean": false,
+    "complete": true,
+    "source_status": {
+      "untracked": "config/simulation/season_category_points.json",
+      "metadata": {
+        "size": 889,
+        "mtime_ns": 1797334634883841663,
+        "ctime_ns": 1797334634883841663,
+        "sha256": "9c93227f960dbec92112182aa9e3d5f518a4b207422ccc3d875238883f96617d"
+      },
+      "mtime_utc": "2026-12-15T11:37:14.883842+00:00"
+    },
+    "chronology": {
+      "method": "Sum ordered, non-overlapping pytest setup, call and teardown durations from reported start plus collection time. Bound total non-phase overhead before the first failure by the measured time to first failure minus collection and the phases through that call. Compare these bounds to the untracked file mtime. Assume stable real versus monotonic clocks, with no background writer. The original telemetry does not include per-test wall-clock timestamps or process identity for filesystem writes.",
+      "started_at": "2026-12-15T11:22:58.386854+00:00",
+      "collection_s": 71.03790799700073,
+      "time_to_first_failure_s": 4569.206686076002,
+      "first_failure_index": 561,
+      "through_first_failure_phases_s": 4495.660898085,
+      "overhead_upper_bound_s": 2.5078799940019962,
+      "call_windows_overlapping_mtime": {
+        "289": {
+          "earliest_start_minus_mtime_s": -2.560632,
+          "latest_end_minus_mtime_s": 1.181936,
+          "reported_seconds": 1.2346879339966108
+        },
+        "290": {
+          "earliest_start_minus_mtime_s": -1.321124,
+          "latest_end_minus_mtime_s": 4.492292,
+          "reported_seconds": 3.3055361680017086
+        }
+      },
+      "evidence": "Only case 289 explicitly calls initialize within the overlapping windows. Case 290 requests the read-only preview. Static attribution is corroborated by the separate replay and exact-byte fingerprint, without claiming direct tracing of the original worker."
+    },
+    "indices": {
+      "65": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_replace_all_is_blocked_deferred",
+      "66": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_duplicate_selected_source_event_ids_rejected",
+      "67": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_unknown_selected_source_event_id_rejected",
+      "70": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_existing_target_calendar_produces_deterministic_target_fingerprint",
+      "71": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_target_fingerprint_mismatch_reported",
+      "75": "tests/api/test_admin_calendar_template_apply_contract_api.py::test_template_and_calendar_files_unchanged_and_no_audit_created",
+      "281": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_existing_target_calendar_comparison",
+      "285": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_identity_readiness_blocked_for_existing_target_without_policy",
+      "287": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_existing_target_with_merge_preview_has_no_policy_conflict",
+      "289": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_result_identity_changes_with_overwrite_policy",
+      "290": "tests/api/test_admin_season_builder_dry_run_build_api.py::test_builder_dry_run_build_result_identity_excludes_audit_metadata",
+      "296": "tests/api/test_admin_season_builder_preflight_api.py::test_builder_preflight_existing_calendar_requires_policy",
+      "297": "tests/api/test_admin_season_builder_preflight_api.py::test_builder_preflight_existing_calendar_merge_preview_policy",
+      "298": "tests/api/test_admin_season_builder_preflight_api.py::test_builder_preflight_existing_calendar_overwrite_preview_policy",
+      "310": "tests/api/test_admin_season_calendar_api.py::test_persisted_build_requires_explicit_points_initialization_without_mutation",
+      "561": "tests/api/test_simulation_api.py::test_create_product_branch_from_saved_revision_api",
+      "575": "tests/api/test_simulation_api.py::test_legacy_late_replacement_authoring_endpoints_are_retired",
+      "582": "tests/api/test_simulation_api.py::test_run_activity_endpoint_returns_compact_deterministic_feed",
+      "592": "tests/api/test_simulation_api.py::test_run_prospects_endpoint_is_read_only_and_filterable",
+      "615": "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_uses_lifecycle_visibility_and_never_future_pregeneration",
+      "616": "tests/api/test_visible_prospects_api.py::test_viewer_next_gen_fails_closed_without_canonical_world_or_metadata"
+    },
+    "history": [
+      {
+        "sha": "e4d7df9824fe8a4d5f46ffb119dacfa600ac73eb",
+        "subject": "Require explicit category points initialization",
+        "date": "2026-08-13"
+      },
+      {
+        "sha": "4626266c43267ee9d354f53955ee62aec31b9e25",
+        "subject": "Stabilize integration baseline contracts",
+        "date": "2026-09-17"
+      }
+    ]
+  },
+  "candidate": "26ee6bb8174c92b63943fd5128dadf8c46d9ea6f",
+  "branch": "suite22/overnight-api-isolation",
+  "root_cause": [
+    "Three API server fixtures set season_calendar_registry_path and omitted season_category_points_registry_path. src/beta_engine/main.py:31,87-88 and src/beta_engine/api/deps.py:349-365 therefore selected the default relative registry under config/simulation.",
+    "src/beta_engine/api/routers/admin_seasons.py:125-130 calls explicit initialization. src/beta_engine/application/season_category_points_service.py:42,54-62,131-154 loads the registry, returns existing entries and atomically replaces the whole file when a new season is initialized. The first initializer and three later dry-run test preparations produced the exact final 889 bytes.",
+    "The fixture for comparison against an existing calendar performs a real persisted calendar build before the read-only request under test. The dry-run and preflight operations themselves did not create this registry.",
+    "src/beta_engine/application/season_calendar_service.py:176-197 requires prior explicit initialization for persistence. The template tests at positions 70, 71 and 75 depended on position 65 or another earlier initializer. Only tests 70 and 75 visibly failed when the default was empty. Test 71 passed with no persisted calendar. src/beta_engine/application/calendar_template_apply_contract_service.py:103-106,124-126 considers a supplied wrong fingerprint a mismatch even when the target is missing."
+  ],
+  "active_default_write_indices": [
+    65,
+    281,
+    285,
+    289
+  ],
+  "observed_atomic_write_stack_inner_first": [
+    [
+      "application/season_category_points_service.py",
+      "_save",
+      154
+    ],
+    [
+      "application/season_category_points_service.py",
+      "initialize",
+      61
+    ],
+    [
+      "api/routers/admin_seasons.py",
+      "initialize_season_category_points",
+      128
+    ]
+  ],
+  "unchanged_six": [
+    {
+      "index": 561,
+      "contract": "Missing source revision.",
+      "outcome": "409 instead of 404",
+      "signature_both_replays": {
+        "kind": "AssertionError",
+        "frames": [
+          [
+            "tests/api/test_simulation_api.py",
+            301
+          ]
+        ],
+        "message_sha256": "db908b287b351719a7c83f4c74833be1e44ace02851e3fa0e203ab6b5b6e4eb0"
+      },
+      "source_explanation": "tests/api/test_simulation_api.py:293-302 -> application/run_branch_creation_service.py:94-98 -> infrastructure/db/repositories.py:3404-3420 -> api/routers/run_containers.py:653-657. An unreachable revision takes the conflict route."
+    },
+    {
+      "index": 575,
+      "contract": "Retired late replacement and historical audit.",
+      "outcome": "AttributeError on ApiServer.app",
+      "signature_both_replays": {
+        "kind": "AttributeError",
+        "frames": [
+          [
+            "tests/api/test_simulation_api.py",
+            1043
+          ]
+        ],
+        "message_sha256": "9ea0b50b437bcffc8181153e92471f46fc2786ff9661d952f790bcd61d6b29fa"
+      },
+      "source_explanation": "tests/api/test_simulation_api.py:37-48 stores the app in a local variable. Line 1043 accesses an unavailable server attribute after the retirement checks."
+    },
+    {
+      "index": 582,
+      "contract": "Legacy wildcard read during activity setup.",
+      "outcome": "410 instead of 200",
+      "signature_both_replays": {
+        "kind": "AssertionError",
+        "frames": [
+          [
+            "tests/api/test_simulation_api.py",
+            1348
+          ]
+        ],
+        "message_sha256": "3e77031467674b02f248a52dcebf9334bee9c2f2cee264b77564350f294256a5"
+      },
+      "source_explanation": "tests/api/test_simulation_api.py:1343-1348 -> api/routers/history.py:352-368. The legacy wildcard route is retired."
+    },
+    {
+      "index": 592,
+      "contract": "Filtered prospect lookup after synthetic insert.",
+      "outcome": "409 instead of 200",
+      "signature_both_replays": {
+        "kind": "AssertionError",
+        "frames": [
+          [
+            "tests/api/test_simulation_api.py",
+            1716
+          ]
+        ],
+        "message_sha256": "4fb83a3ce9ab150bd4ed0288648b6f69c5a3db8640acd80d36b94e02a015a984"
+      },
+      "source_explanation": "tests/api/test_simulation_api.py:67-76,1714-1716 -> api/routers/history.py:106-125 -> application/api_services.py:928-942 -> domain/players/talent_quality_policy.py:161-166. The fixture supplies intake_volume_v1 without talent_quality. Only weekly_15yo_cohort_v1 with the expected profile permits that fallback."
+    },
+    {
+      "index": 615,
+      "contract": "Viewer Next Gen.",
+      "outcome": "409 instead of 200, no Saved Revision boundary",
+      "signature_both_replays": {
+        "kind": "AssertionError",
+        "frames": [
+          [
+            "tests/api/test_visible_prospects_api.py",
+            203
+          ]
+        ],
+        "message_sha256": "9e282ed80ef9df8999d3858992a743ef113807835e502b90ec291a1e8adc87d6"
+      },
+      "source_explanation": "tests/api/test_visible_prospects_api.py:198-203 -> api/routers/prospects.py:70-97 -> infrastructure/db/repositories.py:7491. The legacy run lacks a Viewer Saved boundary."
+    },
+    {
+      "index": 616,
+      "contract": "Inserting deliberately inconsistent lifecycle state.",
+      "outcome": "ValueError on conflicting authoritative week",
+      "signature_both_replays": {
+        "kind": "ValueError",
+        "frames": [
+          [
+            "tests/api/test_visible_prospects_api.py",
+            384
+          ],
+          [
+            "src/beta_engine/infrastructure/db/player_lifecycle_state.py",
+            124
+          ]
+        ],
+        "message_sha256": "704a99a761db65ba43f42cf9c3f2fa7c46c4888b82ad769b0d54e4e7c30022c9"
+      },
+      "source_explanation": "tests/api/test_visible_prospects_api.py:379-384 deletes an existing row and calls put_lifecycle before an explicit flush. infrastructure/db/player_lifecycle_state.py:115-126 rejects a different existing authoritative state."
+    }
+  ],
+  "relationship": "All six original failures reproduce on the original SHA with an absent default and again after the exact 889-byte registry is generated. Their exception classes, source frames and message SHA-256 values match across both reruns. No registry open or atomic replacement by production code was observed in these six cases. Their failures remain open and are outside the fix.",
+  "method": [
+    "One process at a time in private Git archive subsets. Every exported file is matched to its pinned Git blob before and after each run. Built-in FAX source and baseline point tables are read-only inputs. Only the diagnostic default registry is allowed as a new export entry. The original dirty checkout is checked through Git status, stat and hash. Existing logs and events were hashed and left unchanged.",
+    "The original driver used the full checkout and 674 selected IDs. Replays use the same Python lock, hash seed zero and explicit ordered IDs. Temporary-directory retention changes from failed to none for storage only. The observer reads pytest reports, records private file hashes before teardown and uses a CPython audit hook for matching open and os.rename events from production frames. No fixture, HTTP or SQL call is replaced. Filesystem existence checks without open are outside this audit hook.",
+    "A trial on CPU1 at nice 15 reproduced 70 and the false green 71 but 75 hit the original server readiness timeout. That probe is excluded from paired conclusions. The next CPU1 process was interrupted during import before pytest collection when CPU2 became available. All records remain available. Replays on CPU2 at nice 4 use unchanged startup, transport and shutdown limits.",
+    "Candidate order covers all 13 implicated nodes and independent missing-points refusal 310. The previously false-green node 71 also ran alone. Reverse order used malformed bytes solely at the disposable export default. The sentinel bytes and file metadata were unchanged. Each initialized temporary registry exactly matched the corresponding single-season projection of the reproduced original output.",
+    "CPU and wall metrics cover full local pytest subprocesses including import, collection, observer, cleanup and concurrent load. Linux peak RSS is in KiB. Baseline and candidate diagnostic totals exercise different controls. No timing improvement, hosted run, queue or runner-minute savings claim is made."
+  ],
+  "exports": {
+    "642e209574408af660c8c44713e6e6133812aad9": {
+      "export_roots": [
+        "src",
+        "tests",
+        "tools",
+        "pyproject.toml",
+        ".github/requirements/fast-ci-linux.lock.txt",
+        "config/world_packages/official_fax_world",
+        "config/player_generation",
+        "config/balance",
+        "config/settings.example.toml",
+        "config/points",
+        "config/calendar",
+        "config/tournament_templates",
+        "config/reference_packages"
+      ],
+      "files": 1648,
+      "manifest_sha256": "355030678cf8538f640e9f48dc40a2cf789768294832dd4dbdb6710d9ee6e90d",
+      "git_index_sha256": "3b08defbc90dc9c6e714dc029c6f8983a4e7ea40d0708f360035359c5bb0fc04",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f"
+    },
+    "26ee6bb8174c92b63943fd5128dadf8c46d9ea6f": {
+      "export_roots": [
+        "src",
+        "tests",
+        "tools",
+        "pyproject.toml",
+        ".github/requirements/fast-ci-linux.lock.txt",
+        "config/world_packages/official_fax_world",
+        "config/player_generation",
+        "config/balance",
+        "config/settings.example.toml",
+        "config/points",
+        "config/calendar",
+        "config/tournament_templates",
+        "config/reference_packages"
+      ],
+      "files": 1648,
+      "manifest_sha256": "856cb6f26fbe474d984239543a3ac722c5e30643ad28fb53ae27fd9f08a4376b",
+      "git_index_sha256": "8a5d2045760293f2485aba124b2d59acf754c3e93f2b763aba231f2fe1c6ce22",
+      "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f"
+    }
+  },
+  "runtime_totals": {
+    "base": {
+      "executions": 29,
+      "distinct": 20,
+      "failed": 14,
+      "sum_process_wall_s": 134.48182289700344,
+      "sum_cpu_s": 77.055786,
+      "max_process_rss_kib": 288376
+    },
+    "candidate": {
+      "executions": 29,
+      "distinct": 14,
+      "failed": 0,
+      "sum_process_wall_s": 115.48138054000447,
+      "sum_cpu_s": 60.360654000000004,
+      "max_process_rss_kib": 287292
+    }
+  },
+  "dynamic_runs": {
+    "cold-builds": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "proof_sha256": "0f3a9de1ea59766d040b4d367e2f3afbb0de3e221218561537fd01e051afda79",
+      "cpu": [
+        1
+      ],
+      "nice": 15,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "order": [
+        70,
+        71,
+        75
+      ],
+      "failed": [
+        70,
+        75
+      ],
+      "per_node": {
+        "70": {
+          "call_s": 34.12269228800142,
+          "calendar_file": false,
+          "events": {}
+        },
+        "71": {
+          "call_s": 44.65469125499658,
+          "calendar_file": false,
+          "events": {}
+        },
+        "75": {
+          "call_s": 10.916643215001386,
+          "calendar_file": false,
+          "events": {}
+        }
+      },
+      "exit_code": 1,
+      "wall_s": 534.8697759909992,
+      "user_s": 15.416156,
+      "sys_s": 1.131456,
+      "maxrss_kib": 233972,
+      "inblock": 0,
+      "oublock": 24072,
+      "trace_sha256": "7d6f6f36317fbe5551eb1e00933939ea26fcd547dd9e8adc6a3cd1e45bd7bf3c",
+      "log_sha256": "f2d15b6bb0bbfffdccc13be04fe1d75cb6058cc71c235e5b5c162e450426bef5",
+      "observer_sha256": "9949c803862148d8796404c4fcd586b042fadca89f839b06b73cbefcd0ad09f8",
+      "runner_sha256": "ca6e06398e10638c770ed4a3c80f0118b60536ee604c952d4ef38fdb38b9737b"
+    },
+    "cpu2-cold-builds": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "proof_sha256": "f362521e4c991bf43b1b414a1c06b7e492a4aa152e7d7647b193927d849957f2",
+      "cpu": [
+        2
+      ],
+      "nice": 4,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "order": [
+        70,
+        71,
+        75
+      ],
+      "failed": [
+        70,
+        75
+      ],
+      "per_node": {
+        "70": {
+          "call_s": 1.4213046580043738,
+          "calendar_file": false,
+          "events": {}
+        },
+        "71": {
+          "call_s": 2.117088541999692,
+          "calendar_file": false,
+          "events": {}
+        },
+        "75": {
+          "call_s": 1.352199749002466,
+          "calendar_file": false,
+          "events": {}
+        }
+      },
+      "exit_code": 1,
+      "wall_s": 21.041703119000886,
+      "user_s": 12.336384,
+      "sys_s": 0.990099,
+      "maxrss_kib": 242956,
+      "inblock": 0,
+      "oublock": 23728,
+      "trace_sha256": "615b789274aec9ca6987b73c25718be86133a182106b6c97822e729a5d2f5377",
+      "log_sha256": "c684526c7275c1f5f9b943e4dae751df8a78eb1d62cb4c81ce883cddbdaa9323",
+      "observer_sha256": "32f671d18316a3d196ba31c594c5884fc2a796d1904fe108808136c75f56f600",
+      "runner_sha256": "c1c2be43e06dd3f61ddd711344030e0c63a8e43e727f15c2b1ee203133246cff"
+    },
+    "cpu2-absent-six": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "proof_sha256": "012bc5af87859c2ae90d0bfb7068eef8171265a2be404a3168e93ee9c5adea25",
+      "cpu": [
+        2
+      ],
+      "nice": 4,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "order": [
+        561,
+        575,
+        582,
+        592,
+        615,
+        616
+      ],
+      "failed": [
+        561,
+        575,
+        582,
+        592,
+        615,
+        616
+      ],
+      "per_node": {
+        "561": {
+          "call_s": 2.868354623999039,
+          "calendar_file": false,
+          "events": {}
+        },
+        "575": {
+          "call_s": 2.8977183640017756,
+          "calendar_file": false,
+          "events": {}
+        },
+        "582": {
+          "call_s": 2.1588140890016803,
+          "calendar_file": false,
+          "events": {}
+        },
+        "592": {
+          "call_s": 2.939524077999522,
+          "calendar_file": false,
+          "events": {}
+        },
+        "615": {
+          "call_s": 2.2418043020006735,
+          "calendar_file": false,
+          "events": {}
+        },
+        "616": {
+          "call_s": 3.090859697003907,
+          "calendar_file": false,
+          "events": {}
+        }
+      },
+      "exit_code": 1,
+      "wall_s": 36.331003837003664,
+      "user_s": 19.656868,
+      "sys_s": 1.082856,
+      "maxrss_kib": 269620,
+      "inblock": 0,
+      "oublock": 53168,
+      "trace_sha256": "35c8e40f732971fe62f51d73500b82999dc93c8418ebe81a4b77f8f7d7e5cae9",
+      "log_sha256": "57b886d4672acbfe2fecb88e8bfeca9a159f7ddb295eeafa113c01fa36b2402d",
+      "observer_sha256": "32f671d18316a3d196ba31c594c5884fc2a796d1904fe108808136c75f56f600",
+      "runner_sha256": "c1c2be43e06dd3f61ddd711344030e0c63a8e43e727f15c2b1ee203133246cff"
+    },
+    "cpu2-original-order": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "proof_sha256": "77b687c05c2a8731fc27a9d8f6733ec8059ef60ae3026b8cc181e3922a32143b",
+      "cpu": [
+        2
+      ],
+      "nice": 4,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "order": [
+        65,
+        66,
+        67,
+        70,
+        71,
+        75,
+        281,
+        285,
+        287,
+        289,
+        296,
+        297,
+        298,
+        310
+      ],
+      "failed": [],
+      "per_node": {
+        "65": {
+          "call_s": 1.2149160350018064,
+          "calendar_file": false,
+          "events": {
+            "default_os.rename": 1
+          },
+          "changed_default_to": {
+            "bytes": 238,
+            "sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66",
+            "seasons": [
+              "2000/2001"
+            ],
+            "provenance": {
+              "2000/2001": [
+                "seeded_from_baseline"
+              ]
+            }
+          }
+        },
+        "66": {
+          "call_s": 1.9526076030015247,
+          "calendar_file": false,
+          "events": {
+            "default_open": 2
+          }
+        },
+        "67": {
+          "call_s": 1.5962920969977858,
+          "calendar_file": false,
+          "events": {
+            "default_open": 2
+          }
+        },
+        "70": {
+          "call_s": 1.4118432239993126,
+          "calendar_file": true,
+          "events": {
+            "default_open": 1
+          }
+        },
+        "71": {
+          "call_s": 2.491387146001216,
+          "calendar_file": true,
+          "events": {
+            "default_open": 1
+          }
+        },
+        "75": {
+          "call_s": 1.2532688380015315,
+          "calendar_file": true,
+          "events": {
+            "default_open": 1
+          }
+        },
+        "281": {
+          "call_s": 1.4535044680014835,
+          "calendar_file": true,
+          "events": {
+            "default_open": 2,
+            "default_os.rename": 1
+          },
+          "changed_default_to": {
+            "bytes": 455,
+            "sha256": "ccb010cfbce847cf55b04c9c4461156b5982e1882a024a4b9185363e3ae3902b",
+            "seasons": [
+              "2000/2001",
+              "2002/2003"
+            ],
+            "provenance": {
+              "2000/2001": [
+                "seeded_from_baseline"
+              ],
+              "2002/2003": [
+                "seeded_from_baseline"
+              ]
+            }
+          }
+        },
+        "285": {
+          "call_s": 1.0004961949962308,
+          "calendar_file": true,
+          "events": {
+            "default_open": 2,
+            "default_os.rename": 1
+          },
+          "changed_default_to": {
+            "bytes": 672,
+            "sha256": "0bbe80e3e200d7f1264d4a53030ad08d56400647437e728984ce57ed27358458",
+            "seasons": [
+              "2000/2001",
+              "2002/2003",
+              "2004/2005"
+            ],
+            "provenance": {
+              "2000/2001": [
+                "seeded_from_baseline"
+              ],
+              "2002/2003": [
+                "seeded_from_baseline"
+              ],
+              "2004/2005": [
+                "seeded_from_baseline"
+              ]
+            }
+          }
+        },
+        "287": {
+          "call_s": 2.5921390209987294,
+          "calendar_file": true,
+          "events": {
+            "default_open": 3
+          }
+        },
+        "289": {
+          "call_s": 1.408453844000178,
+          "calendar_file": true,
+          "events": {
+            "default_open": 2,
+            "default_os.rename": 1
+          },
+          "changed_default_to": {
+            "bytes": 889,
+            "sha256": "9c93227f960dbec92112182aa9e3d5f518a4b207422ccc3d875238883f96617d",
+            "seasons": [
+              "2000/2001",
+              "2002/2003",
+              "2004/2005",
+              "2006/2007"
+            ],
+            "provenance": {
+              "2000/2001": [
+                "seeded_from_baseline"
+              ],
+              "2002/2003": [
+                "seeded_from_baseline"
+              ],
+              "2004/2005": [
+                "seeded_from_baseline"
+              ],
+              "2006/2007": [
+                "seeded_from_baseline"
+              ]
+            }
+          }
+        },
+        "296": {
+          "call_s": 3.5629567680007312,
+          "calendar_file": true,
+          "events": {
+            "default_open": 3
+          }
+        },
+        "297": {
+          "call_s": 1.3146711439985665,
+          "calendar_file": true,
+          "events": {
+            "default_open": 3
+          }
+        },
+        "298": {
+          "call_s": 1.3698977349995403,
+          "calendar_file": true,
+          "events": {
+            "default_open": 3
+          }
+        },
+        "310": {
+          "call_s": 2.138616706004541,
+          "calendar_file": false,
+          "events": {}
+        }
+      },
+      "exit_code": 0,
+      "wall_s": 44.317685116002394,
+      "user_s": 22.62664,
+      "sys_s": 1.5239989999999999,
+      "maxrss_kib": 288376,
+      "inblock": 872,
+      "oublock": 110448,
+      "trace_sha256": "ab8292ca8d16c2ec654f330675ad8266b545b068da4a2c2b11b1d576111ab4b0",
+      "log_sha256": "7651d0ad0c49f039c8e0ce975a0837ccaef7637408d037a10ccfd075784f4b0c",
+      "observer_sha256": "32f671d18316a3d196ba31c594c5884fc2a796d1904fe108808136c75f56f600",
+      "runner_sha256": "c1c2be43e06dd3f61ddd711344030e0c63a8e43e727f15c2b1ee203133246cff"
+    },
+    "cpu2-present-six": {
+      "sha": "642e209574408af660c8c44713e6e6133812aad9",
+      "proof_sha256": "ab8c090a5ec66c089431c7c43badb01752e9be92efec256dffa8e710bfd31d92",
+      "cpu": [
+        2
+      ],
+      "nice": 4,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "order": [
+        561,
+        575,
+        582,
+        592,
+        615,
+        616
+      ],
+      "failed": [
+        561,
+        575,
+        582,
+        592,
+        615,
+        616
+      ],
+      "per_node": {
+        "561": {
+          "call_s": 2.461688971001422,
+          "calendar_file": false,
+          "events": {}
+        },
+        "575": {
+          "call_s": 2.27478433700162,
+          "calendar_file": false,
+          "events": {}
+        },
+        "582": {
+          "call_s": 1.4648808950005332,
+          "calendar_file": false,
+          "events": {}
+        },
+        "592": {
+          "call_s": 2.5101839430062682,
+          "calendar_file": false,
+          "events": {}
+        },
+        "615": {
+          "call_s": 1.5510534819986788,
+          "calendar_file": false,
+          "events": {}
+        },
+        "616": {
+          "call_s": 3.0315378730010707,
+          "calendar_file": false,
+          "events": {}
+        }
+      },
+      "exit_code": 1,
+      "wall_s": 32.791430824996496,
+      "user_s": 17.547474,
+      "sys_s": 1.291466,
+      "maxrss_kib": 274732,
+      "inblock": 24,
+      "oublock": 53120,
+      "trace_sha256": "2293b23830a263d941b4571ecd0fcfb03892211c10fb9238d1a6ce94cd928ff7",
+      "log_sha256": "8998bbf0c83788b6bf57991245ba1341ff4adfdce958db1349b748732a0250e4",
+      "observer_sha256": "32f671d18316a3d196ba31c594c5884fc2a796d1904fe108808136c75f56f600",
+      "runner_sha256": "c1c2be43e06dd3f61ddd711344030e0c63a8e43e727f15c2b1ee203133246cff"
+    },
+    "cpu2-candidate-order": {
+      "sha": "26ee6bb8174c92b63943fd5128dadf8c46d9ea6f",
+      "proof_sha256": "0ffee4df27d88e4a8672162f6f2ef1ee04e31d5db417906cbfb64f6e6878c672",
+      "cpu": [
+        2
+      ],
+      "nice": 4,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "order": [
+        65,
+        66,
+        67,
+        70,
+        71,
+        75,
+        281,
+        285,
+        287,
+        289,
+        296,
+        297,
+        298,
+        310
+      ],
+      "failed": [],
+      "per_node": {
+        "65": {
+          "call_s": 2.080970429997251,
+          "calendar_file": false,
+          "events": {
+            "private_os.rename": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "66": {
+          "call_s": 1.7960377290000906,
+          "calendar_file": false,
+          "events": {
+            "private_os.rename": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "67": {
+          "call_s": 2.394262638001237,
+          "calendar_file": false,
+          "events": {
+            "private_os.rename": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "70": {
+          "call_s": 1.0974960929961526,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "71": {
+          "call_s": 2.309383113999502,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "75": {
+          "call_s": 1.5820192500032135,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "281": {
+          "call_s": 1.5516676300030667,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "0180aefd1653313126fba1d29cacd2478b16b49c438dfaea53f5ca81f6f98ce4"
+        },
+        "285": {
+          "call_s": 2.7601231539956643,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "e13e03947d37bb3310c7ae10ccb2bb8ec4a5f7422078687f10fd5233d1d7040d"
+        },
+        "287": {
+          "call_s": 1.280220645996451,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "e13e03947d37bb3310c7ae10ccb2bb8ec4a5f7422078687f10fd5233d1d7040d"
+        },
+        "289": {
+          "call_s": 1.3347217839982477,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "a2007136d8c928cfbda342aca5bf0df65d22205adaddd811c711546b1787ce3d"
+        },
+        "296": {
+          "call_s": 2.65830251800071,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "297": {
+          "call_s": 1.8061034050042508,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "298": {
+          "call_s": 1.317745690997981,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "310": {
+          "call_s": 2.325281097997504,
+          "calendar_file": false,
+          "events": {}
+        }
+      },
+      "exit_code": 0,
+      "wall_s": 46.13565911800106,
+      "user_s": 24.175283,
+      "sys_s": 1.426886,
+      "maxrss_kib": 287292,
+      "inblock": 0,
+      "oublock": 110072,
+      "trace_sha256": "3a7a21edaca6692407a2b1e5a7aed2a94cb6e10a9429728680984e7dade51c79",
+      "log_sha256": "ee3430fa18920b5d02898f11e56dc82cb69d2c533199fa86e54bfd095b99f821",
+      "observer_sha256": "32f671d18316a3d196ba31c594c5884fc2a796d1904fe108808136c75f56f600",
+      "runner_sha256": "c1c2be43e06dd3f61ddd711344030e0c63a8e43e727f15c2b1ee203133246cff"
+    },
+    "cpu2-candidate-standalone": {
+      "sha": "26ee6bb8174c92b63943fd5128dadf8c46d9ea6f",
+      "proof_sha256": "32f48bdd9ab73e9c9d1dc22566f07e1cdf3685c031cee1a8c277bec6166ddcc8",
+      "cpu": [
+        2
+      ],
+      "nice": 4,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "order": [
+        71
+      ],
+      "failed": [],
+      "per_node": {
+        "71": {
+          "call_s": 2.2456526799942367,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        }
+      },
+      "exit_code": 0,
+      "wall_s": 24.971855955998763,
+      "user_s": 12.262138,
+      "sys_s": 0.709533,
+      "maxrss_kib": 223528,
+      "inblock": 0,
+      "oublock": 8128,
+      "trace_sha256": "be522ad33c45ffebc3d6da9fc27317d153793676c5f811a6b6d687a126b2cf85",
+      "log_sha256": "ea0614e0a50809a27098ac0d7170dbce14a9976147ccead0a5f03acea290c873",
+      "observer_sha256": "32f671d18316a3d196ba31c594c5884fc2a796d1904fe108808136c75f56f600",
+      "runner_sha256": "c1c2be43e06dd3f61ddd711344030e0c63a8e43e727f15c2b1ee203133246cff"
+    },
+    "cpu2-candidate-sentinel": {
+      "sha": "26ee6bb8174c92b63943fd5128dadf8c46d9ea6f",
+      "proof_sha256": "5b67de35fe47bcc303e1cb7682d1d8cbcc33343f687b1a4d3ae6b93346584ff5",
+      "cpu": [
+        2
+      ],
+      "nice": 4,
+      "python": "3.11.16",
+      "pytest": "9.2.0",
+      "order": [
+        310,
+        298,
+        297,
+        296,
+        289,
+        287,
+        285,
+        281,
+        75,
+        71,
+        70,
+        67,
+        66,
+        65
+      ],
+      "failed": [],
+      "per_node": {
+        "310": {
+          "call_s": 1.9467655350017594,
+          "calendar_file": false,
+          "events": {}
+        },
+        "298": {
+          "call_s": 1.2986291100023664,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "297": {
+          "call_s": 2.5560016770032234,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "296": {
+          "call_s": 1.1728454820040497,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "289": {
+          "call_s": 2.1009077160051675,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "a2007136d8c928cfbda342aca5bf0df65d22205adaddd811c711546b1787ce3d"
+        },
+        "287": {
+          "call_s": 1.3024783689979813,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "e13e03947d37bb3310c7ae10ccb2bb8ec4a5f7422078687f10fd5233d1d7040d"
+        },
+        "285": {
+          "call_s": 1.2267773630010197,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "e13e03947d37bb3310c7ae10ccb2bb8ec4a5f7422078687f10fd5233d1d7040d"
+        },
+        "281": {
+          "call_s": 2.5302482610059087,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "0180aefd1653313126fba1d29cacd2478b16b49c438dfaea53f5ca81f6f98ce4"
+        },
+        "75": {
+          "call_s": 1.2377174740031478,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "71": {
+          "call_s": 1.1863134859959246,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "70": {
+          "call_s": 2.36624457599828,
+          "calendar_file": true,
+          "events": {
+            "private_os.rename": 1,
+            "private_open": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "67": {
+          "call_s": 1.3550919279950904,
+          "calendar_file": false,
+          "events": {
+            "private_os.rename": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "66": {
+          "call_s": 1.465653391001979,
+          "calendar_file": false,
+          "events": {
+            "private_os.rename": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        },
+        "65": {
+          "call_s": 2.111801351995382,
+          "calendar_file": false,
+          "events": {
+            "private_os.rename": 1
+          },
+          "private_points_sha256": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66"
+        }
+      },
+      "exit_code": 0,
+      "wall_s": 44.373865466004645,
+      "user_s": 20.472562,
+      "sys_s": 1.314252,
+      "maxrss_kib": 280072,
+      "inblock": 0,
+      "oublock": 110384,
+      "trace_sha256": "8e4f79bf149ae3744c167cb2515d5f1a3eb7b74b7b036e229e8cae2fca9010e4",
+      "log_sha256": "a9502e513347554d3f6d95cea8ecead0acba4fd0c9edbafea279345d7e9fbc07",
+      "observer_sha256": "32f671d18316a3d196ba31c594c5884fc2a796d1904fe108808136c75f56f600",
+      "runner_sha256": "c1c2be43e06dd3f61ddd711344030e0c63a8e43e727f15c2b1ee203133246cff"
+    }
+  },
+  "original_interrupted_import": {
+    "log_sha256": "5ad2973d85d3776e03896bae266bf53551b72246055b6211c5ad504f062e49ba",
+    "requested_indices": [
+      561,
+      575,
+      582,
+      592,
+      615,
+      616
+    ],
+    "test_cases_started": 0
+  },
+  "candidate_controls": {
+    "candidate": "26ee6bb8174c92b63943fd5128dadf8c46d9ea6f",
+    "base": "642e209574408af660c8c44713e6e6133812aad9",
+    "trials": {
+      "candidate-order": {
+        "indices": [
+          65,
+          66,
+          67,
+          70,
+          71,
+          75,
+          281,
+          285,
+          287,
+          289,
+          296,
+          297,
+          298,
+          310
+        ],
+        "run_sha256": "0ffee4df27d88e4a8672162f6f2ef1ee04e31d5db417906cbfb64f6e6878c672",
+        "trace_sha256": "3a7a21edaca6692407a2b1e5a7aed2a94cb6e10a9429728680984e7dade51c79"
+      },
+      "candidate-standalone": {
+        "indices": [
+          71
+        ],
+        "run_sha256": "32f48bdd9ab73e9c9d1dc22566f07e1cdf3685c031cee1a8c277bec6166ddcc8",
+        "trace_sha256": "be522ad33c45ffebc3d6da9fc27317d153793676c5f811a6b6d687a126b2cf85"
+      },
+      "candidate-sentinel": {
+        "indices": [
+          310,
+          298,
+          297,
+          296,
+          289,
+          287,
+          285,
+          281,
+          75,
+          71,
+          70,
+          67,
+          66,
+          65
+        ],
+        "run_sha256": "5b67de35fe47bcc303e1cb7682d1d8cbcc33343f687b1a4d3ae6b93346584ff5",
+        "trace_sha256": "8e4f79bf149ae3744c167cb2515d5f1a3eb7b74b7b036e229e8cae2fca9010e4"
+      }
+    },
+    "distinct_temporary_directories": 29,
+    "single_season_sha256": {
+      "2000/2001": "233cc8af62739e3c5aa70239c321a2f88e896c056e50370251cb6802134a5b66",
+      "2002/2003": "0180aefd1653313126fba1d29cacd2478b16b49c438dfaea53f5ca81f6f98ce4",
+      "2004/2005": "e13e03947d37bb3310c7ae10ccb2bb8ec4a5f7422078687f10fd5233d1d7040d",
+      "2006/2007": "a2007136d8c928cfbda342aca5bf0df65d22205adaddd811c711546b1787ce3d"
+    },
+    "default_sentinel_sha256": "b478d4e3c9836461d33393f75735e481b28f144af9020134f8d0c4d604a1589c",
+    "sentinel_stat_and_bytes_unchanged": true,
+    "measurements_six_failure_control_default_sha256": "9c93227f960dbec92112182aa9e3d5f518a4b207422ccc3d875238883f96617d",
+    "control_after": {
+      "size": 889,
+      "mtime_ns": 1797334634883841663,
+      "ctime_ns": 1797334634883841663,
+      "sha256": "9c93227f960dbec92112182aa9e3d5f518a4b207422ccc3d875238883f96617d"
+    },
+    "profile_driver_sha256": "058e1e331b5faaaf892fde56b7fc126ccce0fe19c074d837b9c0894773c72df3"
+  },
+  "contract_check": {
+    "file_sha256": "18344b09560211e0c0bd95b97c1403e015f0dd0312701d105488472a30064cbb",
+    "method": "Compare AST call inventories within each test after inlining only the new one-call initialize_points helper. Existing assertion predicates must be a multiset subset in the same test. Check function signatures and decorators per test. This structural check complements the real HTTP and SQLite runs.",
+    "checker_sha256": "ec9fbc93711ab1d3bb4d61bf74950f9a8537bbde79ba49b9b3fcf51f2968cd3b",
+    "unmodified_blob_or_tree": {
+      "src": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+      "config": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+      "tools": "9fba035a4da6123d12644705b545884406806b74",
+      ".github": "e5949d077faf1d161e4123f2cd687e0bb1137b15",
+      "tests/api/test_admin_season_calendar_api.py": "9305cb0d34f90778ccaddd93621e8f930562976e",
+      "tests/api/test_simulation_api.py": "92fb60278496cf83b6b9d5a803bfc22575a1d2a7",
+      "tests/api/test_visible_prospects_api.py": "561eb13c8cc5e5352cb40638595866132ba39609"
+    },
+    "tested_module_scope": {
+      "tests/api/test_admin_calendar_template_apply_contract_api.py": {
+        "tests": 14,
+        "original_test_assertions_preserved": 65,
+        "assertions_added_including_helpers": 12,
+        "original_blob": "27a672a17e8438cb5e24d26f0c893f928a5a974a",
+        "candidate_blob": "588ee5c201d457a587f3a1a85427aa2bd01e0290"
+      },
+      "tests/api/test_admin_calendar_templates_api.py": {
+        "tests": 4,
+        "original_test_assertions_preserved": 24,
+        "assertions_added_including_helpers": 0,
+        "original_blob": "1cac7c28de72e2fc8af845981a7dc133cb38f009",
+        "candidate_blob": "1e8ef7f5064f0c0c02b7b2f78ee9a0c50ebddef2"
+      },
+      "tests/api/test_admin_season_builder_dry_run_build_api.py": {
+        "tests": 26,
+        "original_test_assertions_preserved": 297,
+        "assertions_added_including_helpers": 3,
+        "original_blob": "9be5ac0945b3f028cd92d4e2e35b530d9ad0f327",
+        "candidate_blob": "21ba896a43f107c13ff3132e4d67b5917d98d8a0"
+      },
+      "tests/api/test_admin_season_builder_preflight_api.py": {
+        "tests": 11,
+        "original_test_assertions_preserved": 52,
+        "assertions_added_including_helpers": 3,
+        "original_blob": "7e14b1a3b948f5f2543341e469b95d4d1e8243ce",
+        "candidate_blob": "b4d2543dcbfe1bc1932fd87440da24669ec64eaa"
+      }
+    },
+    "limits": "Structural review includes all 55 tests in four edited modules. Dynamic candidate review covers 14 IDs. Neither the full set of edited modules nor the 674-node batch nor the entire CI matrix was executed on the candidate as part of this review."
+  },
+  "preserved_contracts": "Real season-point initialization and calendar persistence, wrong-target fingerprint rejection with an existing target, read-only template and calendar bytes, no audit file, invalid and duplicate source selections, deferred replace-all policy, all dry-run and preflight policy checks, and independent refusal to persist without explicitly initialized points. New checks also protect the private registry and its bytes across read-only readiness."
+}

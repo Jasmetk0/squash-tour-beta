@@ -1,0 +1,35 @@
+{
+  "commit": "642e209574408af660c8c44713e6e6133812aad9",
+  "driver_sha256": "ad4bb4a608b512e894ad399ec456ae1490ee5f3d836dc630046d6c4d5d3a11bb",
+  "capture_sha256": "e9c5d416d109dc8c6e19f9a2b17e032f4e5e5df96cbcd6d77f55c84f79601cac",
+  "successful_reads": 24,
+  "total_bytes": 33326,
+  "captured_history": {
+    "method": "GET",
+    "path": "/run-containers/run-id/branches/branch-id/saved-revisions",
+    "status": 200,
+    "request_sha256": "b617e5c86c5b7b696c4908d95d8c04cbd101bd0236399cdf5843c5707e2c1274",
+    "identity_sha256": "86b120d97b30034e21f4f70e6c2cd3acb80119454c554f92c9f79a86a40bca29",
+    "wall_s": 0.152672,
+    "cpu_s": 0.025272,
+    "VmHWM": 221196,
+    "VmRSS": 221196,
+    "io": {
+      "read_bytes": 0,
+      "write_bytes": 0,
+      "rchar": 1583,
+      "wchar": 10271
+    },
+    "bytes": 10086,
+    "wire_sha256": "14d5dca7a8b445ff06447d36daf2394f50f74ee418d44b7182fa16fa5b3958f9",
+    "hash_cpu_ns": 16625,
+    "response_sha256": "4ed4c9d6cc20ab8fa79b4c556a4e26b64dc8cb18a123dc69d9c62f5986bd9eef",
+    "saved_rows_sha256": "428732c1227b012726f4a808b02690d4f0209409b5f90c598431255acd3356b6",
+    "saved_count": 12
+  },
+  "rejected": {
+    "created_at": "History differs from SQLite",
+    "content_hash": "History differs from SQLite",
+    "revision_id": "History differs from SQLite"
+  }
+}

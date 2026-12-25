@@ -1,0 +1,1197 @@
+{
+  "accepted_pair": false,
+  "node": "tests/application/test_earth_world_package_run_integration.py::test_fifa_earth_small_run_can_fork_and_continue_independently",
+  "baseline_metadata": {
+    "commit": "642e209574408af660c8c44713e6e6133812aad9",
+    "source_tree": "41f77a2afaa75c05babbccc4b4ef52906d079c29",
+    "metrics_sha256": "b17e21b2af1e451e10c100248f117a7122970b24f36081987b688023c70c7480",
+    "process_measurement_sha256": "994dc722c013b56c9a6c1deb054ae26e8091937287689099b4cf4f7b703263bc",
+    "python": "3.11.16 (main, Sep 24 2026, 17:56:40) [Clang 22.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "cpu_count": 5,
+    "hardware": {
+      "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "system": "Linux",
+      "machine": "x86_64",
+      "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+      "logical_cpus": 5,
+      "total_memory_mib": 18008,
+      "python": "3.11.16",
+      "memory_metric": "resident set size"
+    },
+    "cpu_affinity_count": 1,
+    "dependencies": {
+      "fastapi": "0.162.0",
+      "pydantic": "2.14.2",
+      "sqlalchemy": "2.1.6",
+      "uvicorn": "0.54.0",
+      "pytest": "9.2.0"
+    },
+    "pythonhashseed": "0",
+    "new_run_storage": "v1",
+    "native_week_helpers_sha256": "452555b969b033f9301c718e9282b039c53be22acc7c9a191e95abd6969cd68d",
+    "driver_sha256": "6e3273ab47ff7baf800f5f6ea00018111a2e7a2488da46a3ae37119e5478fe14",
+    "observer_sha256": "e87f89c943693376da02fd5c2ca786be4624355e85b7025819e012899a528e51",
+    "sqlite": "3.53.1",
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+    "config_tree": "b680a5fd3d53c09375dc63c78fc9d087a8c74925",
+    "affinity": [
+      0
+    ]
+  },
+  "first_difference_from_a1": "/admin/runs/run-id/branches/branch-id/packages/source-calendar/2000-2001/preview",
+  "completed_independent_observations": {
+    "a1": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "report_sha256": "2d154cda554bdc1f85a3ccfdafa1dfe3985444fb52dc5902440a6fb08de8310b",
+      "wall_s": 1315.155453,
+      "cpu_s": 1094.05317,
+      "peak_kib": 3504544,
+      "io": {
+        "read_bytes": 191660032,
+        "write_bytes": 2263465984,
+        "rchar": 42910969986,
+        "wchar": 3092160690
+      },
+      "pytest": {
+        "setup": 0.0009471890000014582,
+        "call": 1309.415001378,
+        "teardown": 0.00026375800007372163
+      },
+      "responses": 57,
+      "exchange_sha256": "74e9a1ce836eac5628575c354fa3483238aed1fc5fa0b19bca7446a33c22dbaf",
+      "changed_exchanges_from_a1": [],
+      "sqlite": {
+        "db_bytes": 995520512,
+        "wal_bytes": 136545072,
+        "revisions": 12,
+        "stored_payload_column_bytes": 728378940
+      },
+      "tables": {
+        "authoritative_simulation_commands": {
+          "count": 3,
+          "sha256": "ef2f4cfc677c2c0929ca077e99c42d9730c2014b2cd09fe267471994ef59c05f"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 3,
+          "sha256": "a44a97dea0e316eac93dd86e1fbe81194aaa9503c44204b3a7f4bf91c929e8f6"
+        },
+        "authoritative_world_events": {
+          "count": 3,
+          "sha256": "33547c4db63ad9ad6e163dd170973a71a7325ff978db180e4394b066f8dd5066"
+        },
+        "authoritative_world_states": {
+          "count": 2,
+          "sha256": "22a0ec64640ffaefafd824daa2c2cd100c41c83fb1823b61fe5fa839c88822ec"
+        },
+        "branch_revision_audit_events": {
+          "count": 11,
+          "sha256": "211e97423efbeee7facf87fa9eddf0951cd1bbd77a07c9e375eefcf4a93077fe"
+        },
+        "branch_saved_revisions": {
+          "count": 12,
+          "sha256": "98488ea0d9c21b64db6d259d18ea50377a668d0b78e5e30614b082972e7cfe4e"
+        },
+        "branch_states": {
+          "count": 2,
+          "sha256": "3d72444a766cac4812d143c14398a407feedc8ed287d3b08fd76eaa99644a52c"
+        },
+        "branch_working_drafts": {
+          "count": 2,
+          "sha256": "63e0c7c1ca30c2f284bcdb8d6016c45468dcb12b3a52bf7cd4aa17d7d3d42066"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 3,
+          "sha256": "8c5c6ebe28bbe88860fc86316e35826079b6188270f731497acd504ab559b58a"
+        },
+        "initial_world_states": {
+          "count": 2,
+          "sha256": "503d1643a281a83c3fb857c00132d56d2b9ea8f6f6919c0ac198b9412d5e2973"
+        },
+        "official_ranking_candidates": {
+          "count": 5,
+          "sha256": "56f3fdadb8d69f472613a64cce5b2810525df4e95ecde13324180102f549376d"
+        },
+        "official_ranking_commands": {
+          "count": 5,
+          "sha256": "443e0085498988343688639b57c3819ed003b3a3b0c0563b46db06adf2dc65dc"
+        },
+        "player_health_week_states": {
+          "count": 5,
+          "sha256": "a9db31b8a5e850c9439ae994392702980337b0da6d178fab775bb21816040264"
+        },
+        "player_lifecycle_week_states": {
+          "count": 5,
+          "sha256": "a6ad2ddcc31040ba3b1efb94087e4947855f380c7573b7ae2f3ea18fad4d18d3"
+        },
+        "player_sporting_week_states": {
+          "count": 5,
+          "sha256": "70b3fb55cb84b1ef9c328593b2c68e40e2bc166373a9a9a828b98f4e3554aa4f"
+        },
+        "published_official_rankings": {
+          "count": 5,
+          "sha256": "a3c881e4e85cbcb667f773b37965b2e70c12360068a1269455da6f9bb950b02c"
+        },
+        "ranking_transition_authorities": {
+          "count": 3,
+          "sha256": "dc938e483f3593be4075ada9b4f619e971c8f7b349824bd1d817a62b8e48cb6c"
+        },
+        "run_branches": {
+          "count": 2,
+          "sha256": "f0ee20f282c029dbef41eaca4454bf7bc84ad0fe64e5a8d5e008a6bcfe47e703"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "2c8321277706c5413cdbb9684378b6c0de6ffee0033b4fd06766a0bd33572ee1"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "2f3928d0c21e524b6f0b0609f5bb93217d94157ec9cf3402b61f2ecda55dff4c"
+        },
+        "run_package_states": {
+          "count": 2,
+          "sha256": "9ed68e78e4380966ffb8d000b5147d2829cbaa1cc56d3831460929d21831e82f"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "9f1e189b0bb2e399df288df4432c7522d51f35cc4a6bb060931a338a8dac5d12"
+        }
+      },
+      "changed_tables_from_a1": [],
+      "seed_sha256": null,
+      "telemetry": {
+        "events_sha256": "c56f3db4821ab2e211f31e5e42e4b88a2b18e9087167213aeb2fd37fa84a00cf",
+        "summary_sha256": "a12e9caecbccdffe1b59978c41d94c546d2ebddc710d7a6028b1b53b45fb8ecc",
+        "started_at": "2026-12-15T00:57:35.180587+00:00",
+        "collection_seconds": 4.155891139999994,
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        }
+      }
+    },
+    "b1": {
+      "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+      "report_sha256": "64218ec11ae7348e45be9bce9f699380e33b1ace18549b5b5371a8f3e3aaeac8",
+      "wall_s": 1560.995407,
+      "cpu_s": 1230.614104,
+      "peak_kib": 2907100,
+      "io": {
+        "read_bytes": 161513472,
+        "write_bytes": 2265358336,
+        "rchar": 42910976722,
+        "wchar": 3092162537
+      },
+      "pytest": {
+        "setup": 0.000859195999964868,
+        "call": 1552.2204393079999,
+        "teardown": 0.00029315199981283513
+      },
+      "responses": 57,
+      "exchange_sha256": "e4df3dd32c29dd0e6e2bfce1e4c0d91d076d4a435961841e6d1c29345bf29ce4",
+      "changed_exchanges_from_a1": [
+        {
+          "index": 6,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 7,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 9,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 10,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 11,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 12,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 13,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 14,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 15,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 16,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 17,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 18,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 19,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 21,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 22,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 23,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 24,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 27,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 28,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 31,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 32,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 33,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 34,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 36,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 37,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 38,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 40,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 41,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 42,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 43,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 44,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 47,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 48,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 51,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 52,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 53,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 54,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 56,
+          "request": false,
+          "response_fields": true
+        }
+      ],
+      "sqlite": {
+        "db_bytes": 995520512,
+        "wal_bytes": 136545072,
+        "revisions": 12,
+        "stored_payload_column_bytes": 728378940
+      },
+      "tables": {
+        "authoritative_simulation_commands": {
+          "count": 3,
+          "sha256": "5720feb7d862655a336ab967486a85fc4a20342aad2321b6a07f3b4e9f3764ec"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 3,
+          "sha256": "6cfee4dc0e17e02648c469f846cc2139f5441ef80a0b899f3ad47598622fc9b0"
+        },
+        "authoritative_world_events": {
+          "count": 3,
+          "sha256": "6bbe00d56c4c0282c55db34b1bac02c41d377015e8a48ddf63ca87a4adbb90e2"
+        },
+        "authoritative_world_states": {
+          "count": 2,
+          "sha256": "22a0ec64640ffaefafd824daa2c2cd100c41c83fb1823b61fe5fa839c88822ec"
+        },
+        "branch_revision_audit_events": {
+          "count": 11,
+          "sha256": "cbd61707b6acb1adeef57ce1e183d57a5cd17c723b0b59b07371d4c005f99976"
+        },
+        "branch_saved_revisions": {
+          "count": 12,
+          "sha256": "083e6a29bb413f1257c3697217d3ad36de5e5a52cc07a596fbd807c25cdb718a"
+        },
+        "branch_states": {
+          "count": 2,
+          "sha256": "3d72444a766cac4812d143c14398a407feedc8ed287d3b08fd76eaa99644a52c"
+        },
+        "branch_working_drafts": {
+          "count": 2,
+          "sha256": "63e0c7c1ca30c2f284bcdb8d6016c45468dcb12b3a52bf7cd4aa17d7d3d42066"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 3,
+          "sha256": "7b122c0c11119e673b5b14fa5688f3187599fec4d78934926f2e968cc6eebfee"
+        },
+        "initial_world_states": {
+          "count": 2,
+          "sha256": "dfda4a3a393e805aa2738d97acf4a72a7a163d25f3d90d7fe78a6fcbb82bf7ee"
+        },
+        "official_ranking_candidates": {
+          "count": 5,
+          "sha256": "56f3fdadb8d69f472613a64cce5b2810525df4e95ecde13324180102f549376d"
+        },
+        "official_ranking_commands": {
+          "count": 5,
+          "sha256": "58259ff886c58790d894920b61e9605eb6a0690225b9e47972c2d9dc0ac364b0"
+        },
+        "player_health_week_states": {
+          "count": 5,
+          "sha256": "cb1d2760d7f1b04afd550a1e019ca56abf1b5d23e6c449492fcecd4711642605"
+        },
+        "player_lifecycle_week_states": {
+          "count": 5,
+          "sha256": "f96616c572e803d2930282328d37a9a67ce51f6f5642bc7e0c76f0dd9437f805"
+        },
+        "player_sporting_week_states": {
+          "count": 5,
+          "sha256": "54a89c346895631f770628e1c323c092ea3d944b75057bde16b59ab13f57aad4"
+        },
+        "published_official_rankings": {
+          "count": 5,
+          "sha256": "a3c881e4e85cbcb667f773b37965b2e70c12360068a1269455da6f9bb950b02c"
+        },
+        "ranking_transition_authorities": {
+          "count": 3,
+          "sha256": "dc938e483f3593be4075ada9b4f619e971c8f7b349824bd1d817a62b8e48cb6c"
+        },
+        "run_branches": {
+          "count": 2,
+          "sha256": "f0ee20f282c029dbef41eaca4454bf7bc84ad0fe64e5a8d5e008a6bcfe47e703"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "99058b528917ce7d1cb1540b86736332a48401c901157b05a779a3e2306a01d7"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "2f3928d0c21e524b6f0b0609f5bb93217d94157ec9cf3402b61f2ecda55dff4c"
+        },
+        "run_package_states": {
+          "count": 2,
+          "sha256": "303ca40889035e94651340a9f27f5c4c38a4a6cdf478693b8e6d8452f0128480"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "9f1e189b0bb2e399df288df4432c7522d51f35cc4a6bb060931a338a8dac5d12"
+        }
+      },
+      "changed_tables_from_a1": [
+        "authoritative_simulation_commands",
+        "authoritative_week_transition_receipts",
+        "authoritative_world_events",
+        "branch_revision_audit_events",
+        "branch_saved_revisions",
+        "completed_week_sporting_contexts",
+        "initial_world_states",
+        "official_ranking_commands",
+        "player_health_week_states",
+        "player_lifecycle_week_states",
+        "player_sporting_week_states",
+        "run_package_application_receipts",
+        "run_package_states"
+      ],
+      "seed_sha256": null,
+      "telemetry": {
+        "events_sha256": "ec6ffee8f47a8416fa6cf24c4b525a60558373d9293b3e59d0f78af96d42c05b",
+        "summary_sha256": "6a05bb4b6de2803d6e0e052ccdab5ff6c7108bc49159e4a389ccb9e98239d59e",
+        "started_at": "2026-12-15T01:19:37.898198+00:00",
+        "collection_seconds": 7.3781522479998785,
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        }
+      }
+    },
+    "b2": {
+      "commit": "673ee8a950fe8da3b01de5cf6e1dff606ac16293",
+      "report_sha256": "5f14708b2599c10b838afa168cd855119125b93537a548d57f8bd74753fe8796",
+      "wall_s": 1659.569295,
+      "cpu_s": 1313.570137,
+      "peak_kib": 2996932,
+      "io": {
+        "read_bytes": 44195840,
+        "write_bytes": 2262511616,
+        "rchar": 42910968004,
+        "wchar": 3092162522
+      },
+      "pytest": {
+        "setup": 0.002252708000014536,
+        "call": 1650.84772109,
+        "teardown": 0.0002374380001128884
+      },
+      "responses": 57,
+      "exchange_sha256": "e44a16405ee8c2ce256eb389df89e8e378148699b1568087a75eb6cb4d683615",
+      "changed_exchanges_from_a1": [
+        {
+          "index": 6,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 7,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 9,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 10,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 11,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 12,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 13,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 14,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 15,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 16,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 17,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 18,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 19,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 21,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 22,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 23,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 24,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 27,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 28,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 31,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 32,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 33,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 34,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 36,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 37,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 38,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 40,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 41,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 42,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 43,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 44,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 47,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 48,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 51,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 52,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 53,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 54,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 56,
+          "request": false,
+          "response_fields": true
+        }
+      ],
+      "sqlite": {
+        "db_bytes": 995520512,
+        "wal_bytes": 136545072,
+        "revisions": 12,
+        "stored_payload_column_bytes": 728378940
+      },
+      "tables": {
+        "authoritative_simulation_commands": {
+          "count": 3,
+          "sha256": "9bff8ed79d8e60b470a5906c614207f034da02ef44819c54a538145cf0f01584"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 3,
+          "sha256": "8fb4c37912548945e3faf95c32029256cbf4f23f1da2c737d98efd9c942fc2ab"
+        },
+        "authoritative_world_events": {
+          "count": 3,
+          "sha256": "534207f61f63589a1525ae9256219cd320c19f6aa42e775d93ec62fe0b9dfdb0"
+        },
+        "authoritative_world_states": {
+          "count": 2,
+          "sha256": "22a0ec64640ffaefafd824daa2c2cd100c41c83fb1823b61fe5fa839c88822ec"
+        },
+        "branch_revision_audit_events": {
+          "count": 11,
+          "sha256": "c12ae5e0190fb83172d33659c0b88de87b549e2d0532962b0f539169ad813fe1"
+        },
+        "branch_saved_revisions": {
+          "count": 12,
+          "sha256": "454d3d197d64574c98dd2c67ea14d5bdfd53ec728b43550bbe2c47d23d612e48"
+        },
+        "branch_states": {
+          "count": 2,
+          "sha256": "3d72444a766cac4812d143c14398a407feedc8ed287d3b08fd76eaa99644a52c"
+        },
+        "branch_working_drafts": {
+          "count": 2,
+          "sha256": "63e0c7c1ca30c2f284bcdb8d6016c45468dcb12b3a52bf7cd4aa17d7d3d42066"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 3,
+          "sha256": "b1d822a1240162dda97e2961a63cc4deddb97355a53b7cab9862881c01a4ae1c"
+        },
+        "initial_world_states": {
+          "count": 2,
+          "sha256": "e656c1403ebb0dc91085aa3e99f231a267a4abb7e3484f994b0dc8bb66bb7763"
+        },
+        "official_ranking_candidates": {
+          "count": 5,
+          "sha256": "56f3fdadb8d69f472613a64cce5b2810525df4e95ecde13324180102f549376d"
+        },
+        "official_ranking_commands": {
+          "count": 5,
+          "sha256": "2d9eaf829677b9dab2ba4854430d11b882a3581c16ad0edffb559ad44ee10a7b"
+        },
+        "player_health_week_states": {
+          "count": 5,
+          "sha256": "7d99b4675c68c2a02470745cb538c499aef1abd2d213ea966b7ef9043243671c"
+        },
+        "player_lifecycle_week_states": {
+          "count": 5,
+          "sha256": "9224dabafeb53c31091335de4ce1ec9b4b3b839fadf4093460c529ceb81aef0e"
+        },
+        "player_sporting_week_states": {
+          "count": 5,
+          "sha256": "d8acf9119796cd12f2be351607acb7abcf8e45c9c441cff3ab7512f4a0c014b9"
+        },
+        "published_official_rankings": {
+          "count": 5,
+          "sha256": "a3c881e4e85cbcb667f773b37965b2e70c12360068a1269455da6f9bb950b02c"
+        },
+        "ranking_transition_authorities": {
+          "count": 3,
+          "sha256": "dc938e483f3593be4075ada9b4f619e971c8f7b349824bd1d817a62b8e48cb6c"
+        },
+        "run_branches": {
+          "count": 2,
+          "sha256": "f0ee20f282c029dbef41eaca4454bf7bc84ad0fe64e5a8d5e008a6bcfe47e703"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "69c18772775b82efe2d3496f9f677351b657616f56da9eba2f872f6b752d22a1"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "2f3928d0c21e524b6f0b0609f5bb93217d94157ec9cf3402b61f2ecda55dff4c"
+        },
+        "run_package_states": {
+          "count": 2,
+          "sha256": "42fadc944844f79d83747d35caf5ce3e356db15c75d68bcbf198630911f230ac"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "9f1e189b0bb2e399df288df4432c7522d51f35cc4a6bb060931a338a8dac5d12"
+        }
+      },
+      "changed_tables_from_a1": [
+        "authoritative_simulation_commands",
+        "authoritative_week_transition_receipts",
+        "authoritative_world_events",
+        "branch_revision_audit_events",
+        "branch_saved_revisions",
+        "completed_week_sporting_contexts",
+        "initial_world_states",
+        "official_ranking_commands",
+        "player_health_week_states",
+        "player_lifecycle_week_states",
+        "player_sporting_week_states",
+        "run_package_application_receipts",
+        "run_package_states"
+      ],
+      "seed_sha256": "2f06ecd3161b1577937b03f7bc7d07acfbc81792fa4daf80ce43e42d433c29cb",
+      "telemetry": {
+        "events_sha256": "c3180f24aa89348b3bbd86e6f8b2be0e567cef6e3000d76205db9a0188aec337",
+        "summary_sha256": "c1247d4c286bcdb89d4af57f44fef0c92897ad79b58f092d5cdb519f2b190ff3",
+        "started_at": "2026-12-15T01:45:47.205664+00:00",
+        "collection_seconds": 6.7592408270002124,
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        }
+      }
+    },
+    "a2": {
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "report_sha256": "eba7e24ae7ff9a788c4868aac06778bbb0139cca9d44897ded29c47f57aff04c",
+      "wall_s": 1615.874733,
+      "cpu_s": 1224.934038,
+      "peak_kib": 3438756,
+      "io": {
+        "read_bytes": 136355840,
+        "write_bytes": 2267754496,
+        "rchar": 42910969742,
+        "wchar": 3092160697
+      },
+      "pytest": {
+        "setup": 0.0017098890002671396,
+        "call": 1607.519857624,
+        "teardown": 0.00032923700018727686
+      },
+      "responses": 57,
+      "exchange_sha256": "0e80c79fc382e07764c1196fdf60cdfc7e549bf14bb505714c12290e0985ee9a",
+      "changed_exchanges_from_a1": [
+        {
+          "index": 6,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 7,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 9,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 10,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 11,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 12,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 13,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 14,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 15,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 16,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 17,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 18,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 19,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 21,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 22,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 23,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 24,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 27,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 28,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 31,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 32,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 33,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 34,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 36,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 37,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 38,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 40,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 41,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 42,
+          "request": true,
+          "response_fields": true
+        },
+        {
+          "index": 43,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 44,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 47,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 48,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 51,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 52,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 53,
+          "request": true,
+          "response_fields": false
+        },
+        {
+          "index": 54,
+          "request": false,
+          "response_fields": true
+        },
+        {
+          "index": 56,
+          "request": false,
+          "response_fields": true
+        }
+      ],
+      "sqlite": {
+        "db_bytes": 995520512,
+        "wal_bytes": 136545072,
+        "revisions": 12,
+        "stored_payload_column_bytes": 728378940
+      },
+      "tables": {
+        "authoritative_simulation_commands": {
+          "count": 3,
+          "sha256": "135078f07532d9536bc141f2457b58087112a61b8680c162b96dfa4b7d938d53"
+        },
+        "authoritative_week_transition_receipts": {
+          "count": 3,
+          "sha256": "aaf1de2c26a9c84e7e4027633689c3c4c8c4f4c83ebc52b69d0bb074a5ce3cb0"
+        },
+        "authoritative_world_events": {
+          "count": 3,
+          "sha256": "2716ee412406bb6db42bacd444c43e2056e77bf45bfbfcac7c32bc1416b04e65"
+        },
+        "authoritative_world_states": {
+          "count": 2,
+          "sha256": "22a0ec64640ffaefafd824daa2c2cd100c41c83fb1823b61fe5fa839c88822ec"
+        },
+        "branch_revision_audit_events": {
+          "count": 11,
+          "sha256": "f55ffcbaca069bdf3456d7dc018e8ecb070cc1e6a3936497b670ccbab78c2044"
+        },
+        "branch_saved_revisions": {
+          "count": 12,
+          "sha256": "019f322ddb18cc333900224f2974a9c0ff75c21adb746d78ddf7a96f3b43a32f"
+        },
+        "branch_states": {
+          "count": 2,
+          "sha256": "3d72444a766cac4812d143c14398a407feedc8ed287d3b08fd76eaa99644a52c"
+        },
+        "branch_working_drafts": {
+          "count": 2,
+          "sha256": "63e0c7c1ca30c2f284bcdb8d6016c45468dcb12b3a52bf7cd4aa17d7d3d42066"
+        },
+        "completed_week_sporting_contexts": {
+          "count": 3,
+          "sha256": "7efba4b2bb615aac3b27052faedeb2e3e260380da24252c5c6d491237587c82b"
+        },
+        "initial_world_states": {
+          "count": 2,
+          "sha256": "98545f984196ecb653f61d749037817f747735b39d2c07be95c557c93faeb784"
+        },
+        "official_ranking_candidates": {
+          "count": 5,
+          "sha256": "56f3fdadb8d69f472613a64cce5b2810525df4e95ecde13324180102f549376d"
+        },
+        "official_ranking_commands": {
+          "count": 5,
+          "sha256": "feeb1a2e4a5ddd333eecb77c7cd80843bf90e3426c41bdbf69ca92f39b9e2753"
+        },
+        "player_health_week_states": {
+          "count": 5,
+          "sha256": "afe5f70bfd98e4d40fe865bff86a6b1500e9682f739a1905e7f97382479d3b84"
+        },
+        "player_lifecycle_week_states": {
+          "count": 5,
+          "sha256": "3e06f436cc11b606317508ec3967d6c23daa07e3fa146f4d2193585ec3ead80f"
+        },
+        "player_sporting_week_states": {
+          "count": 5,
+          "sha256": "2d220c81dcc83c39fc57cc478d46b3defcf5fee81f0084775ae3ead2dcae1e3f"
+        },
+        "published_official_rankings": {
+          "count": 5,
+          "sha256": "a3c881e4e85cbcb667f773b37965b2e70c12360068a1269455da6f9bb950b02c"
+        },
+        "ranking_transition_authorities": {
+          "count": 3,
+          "sha256": "dc938e483f3593be4075ada9b4f619e971c8f7b349824bd1d817a62b8e48cb6c"
+        },
+        "run_branches": {
+          "count": 2,
+          "sha256": "f0ee20f282c029dbef41eaca4454bf7bc84ad0fe64e5a8d5e008a6bcfe47e703"
+        },
+        "run_package_application_receipts": {
+          "count": 2,
+          "sha256": "cda73ce7949a95be779033ad8b668f6e8c513fbca284ae8c8d69411d4db74f24"
+        },
+        "run_package_identity_allocators": {
+          "count": 1,
+          "sha256": "2f3928d0c21e524b6f0b0609f5bb93217d94157ec9cf3402b61f2ecda55dff4c"
+        },
+        "run_package_states": {
+          "count": 2,
+          "sha256": "6e849c58f637806f04bc7a98e2fb96f99ebef16fd6a7a716d1320ecc9f3eb983"
+        },
+        "run_saved_storage_formats": {
+          "count": 0,
+          "sha256": "e93347ac4202ecc403bfc10a1ca0b953d5bc79bf69128f7dfa03b384d430464b"
+        },
+        "runs": {
+          "count": 1,
+          "sha256": "9f1e189b0bb2e399df288df4432c7522d51f35cc4a6bb060931a338a8dac5d12"
+        }
+      },
+      "changed_tables_from_a1": [
+        "authoritative_simulation_commands",
+        "authoritative_week_transition_receipts",
+        "authoritative_world_events",
+        "branch_revision_audit_events",
+        "branch_saved_revisions",
+        "completed_week_sporting_contexts",
+        "initial_world_states",
+        "official_ranking_commands",
+        "player_health_week_states",
+        "player_lifecycle_week_states",
+        "player_sporting_week_states",
+        "run_package_application_receipts",
+        "run_package_states"
+      ],
+      "seed_sha256": "8ce0df9810cc8f237aff030c9ed1223aea2c91aa4cf9e4a58337187538a248a9",
+      "telemetry": {
+        "events_sha256": "136ef5572b45a97f3957f41422a8bd879d4c14d75a3e8a17df107ae9ecd7a9a5",
+        "summary_sha256": "a69037a1bbe7cc87c6c861cebcd73a26ae2c56409d6099208e3bd506364e3981",
+        "started_at": "2026-12-15T02:33:07.766232+00:00",
+        "collection_seconds": 6.133280658000331,
+        "phase_outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        }
+      }
+    }
+  }
+}

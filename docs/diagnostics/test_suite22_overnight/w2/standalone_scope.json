@@ -1,0 +1,53 @@
+{
+  "scope": "Only complete, fresh standalone processes with confirmed identity and three passing phases count. Incomplete or deferred invocations convey no result.",
+  "attempts": [
+    {
+      "request": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "status": "passed",
+      "measurement": {
+        "label": "solo-eight-52",
+        "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+        "tree": "51b5587e557126e72f1bb467f1d38ac88cf21058",
+        "started_at": "2026-12-15T03:42:42.344921+00:00",
+        "exit": 0,
+        "outcomes": {
+          "setup:passed": 1,
+          "call:passed": 1,
+          "teardown:passed": 1
+        },
+        "phase_s_in_node_order": [
+          [
+            0.011702,
+            509.945622,
+            0.009249
+          ]
+        ],
+        "seed_preparation_s": {
+          "52": 39.688738
+        },
+        "wall_s": 525.413188,
+        "user_s": 382.215284,
+        "sys_s": 6.663654,
+        "maxrss_kib": 920972,
+        "inblock": 50392,
+        "oublock": 327784,
+        "cpu_s": 388.878938,
+        "local_process_wall_min": 8.756886,
+        "pytest_s": 522.047202,
+        "collection_s": 9.275322,
+        "phase_total_s": 509.966573,
+        "node": "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]"
+      }
+    },
+    {
+      "request": "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]",
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "status": "deferred"
+    }
+  ],
+  "unrequested_separate_nodes": [
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]"
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "sha": "9a8e1b95ef71e95c76071edbc9c91d3dc99e9cb9",
+  "tree": "22eba8559316259c46367d51cf5d080920aad4d8",
+  "env": {
+    "LANG": "C.UTF-8",
+    "PYTHONPATH": "src:.",
+    "PYTHONHASHSEED": "0",
+    "BETA_ENGINE_MATCH_WORKERS": "0"
+  },
+  "lock": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f",
+  "python": "3.11.16",
+  "sqlite": "3.53.1",
+  "nice": 0,
+  "cpus": [
+    4
+  ],
+  "label": "indexes",
+  "start": "2026-12-15T07:57:33.552336+00:00",
+  "argv": [
+    "-o",
+    "addopts=",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "-sv",
+    "--tb=short",
+    "--durations=8",
+    "tests/experiment_gen2/test_fax_finals_publication.py",
+    "tests/experiment_gen2/test_history_lookup.py",
+    "tests/infrastructure/test_native_fork_source_projection.py"
+  ],
+  "wall_s": 4.345648062000691,
+  "finish": "2026-12-15T07:57:37.898449+00:00",
+  "returncode": 0,
+  "user_s": 3.203359,
+  "sys_s": 0.26192,
+  "peak_kib": 128224,
+  "inblock": 408,
+  "oublock": 18440,
+  "log_sha256": "7b53699a4a8a41f8da102ec5d5dd9dbdb4b0d40d03e6d908898f302bfd39ac44",
+  "events_sha256": "be99f223a29794dc925dac4ef580a3469f891a30d82b25e22c6aac5aebc25684",
+  "pytest": {
+    "schema_version": 1,
+    "identity": null,
+    "events_sha256": "be99f223a29794dc925dac4ef580a3469f891a30d82b25e22c6aac5aebc25684",
+    "linux_rusage": {
+      "process": {
+        "ru_utime": 2.598926,
+        "ru_stime": 0.25823399999999996,
+        "ru_maxrss": 127952,
+        "ru_inblock": 408,
+        "ru_oublock": 18416
+      },
+      "waited_children": {
+        "ru_utime": 0.0,
+        "ru_stime": 0.0,
+        "ru_maxrss": 0,
+        "ru_inblock": 0,
+        "ru_oublock": 0
+      }
+    },
+    "ci": {
+      "run_id": null,
+      "run_attempt": null,
+      "workflow": null,
+      "job": null,
+      "event_name": null,
+      "sha": null
+    },
+    "pr_head_sha": null,
+    "python": "3.11.16",
+    "pytest": "9.2.0",
+    "os": "Linux",
+    "arch": "x86_64",
+    "runner_image": null,
+    "partition": 0,
+    "partitions": 1,
+    "partition_counts": null,
+    "mode": "execution",
+    "started_at": "2026-12-15T07:57:33.682912+00:00",
+    "exit_code": 0,
+    "selected_cases": 35,
+    "cases_with_teardown_report": 35,
+    "collection_seconds": 2.244456591000926,
+    "test_process_wall_seconds": 3.4670234990007884,
+    "test_process_runner_minutes": 0.057783724983346475,
+    "time_to_first_failure_seconds": null,
+    "phase_seconds": {
+      "setup": 0.07104627299850108,
+      "call": 0.13123454399828915,
+      "teardown": 0.007222695014206693
+    },
+    "phase_outcomes": {
+      "setup:passed": 35,
+      "call:passed": 35,
+      "teardown:passed": 35
+    },
+    "top_tests": [
+      {
+        "node_id": "tests/infrastructure/test_native_fork_source_projection.py::test_global_checkpoint_decode_binds_complete_values_and_isolates_nested_copies",
+        "seconds": 0.11846340099873487
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_history_lookup.py::test_current_window_requires_owned_match",
+        "seconds": 0.021274842001730576
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_history_lookup.py::test_read_again_after_foreign_write_at_unchanged_head",
+        "seconds": 0.01930155899754027
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_history_lookup.py::test_no_retained_mutable_response_or_foreign_segment",
+        "seconds": 0.009061709999514278
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_history_lookup.py::test_warm_lookup_authenticates_the_segment[corrupt]",
+        "seconds": 0.008628394996776478
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_history_lookup.py::test_warm_lookup_authenticates_the_segment[missing]",
+        "seconds": 0.008044173999223858
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_history_lookup.py::test_warm_lookup_authenticates_the_segment[pending]",
+        "seconds": 0.007110355996701401
+      },
+      {
+        "node_id": "tests/experiment_gen2/test_fax_finals_publication.py::test_recover_closed_announcement_from_its_own_receipt",
+        "seconds": 0.0013398110022535548
+      },
+      {
+        "node_id": "tests/infrastructure/test_native_fork_source_projection.py::test_equal_evidence_is_shared_privately_without_sharing_caller_mutations",
+        "seconds": 0.0012975669997103978
+      },
+      {
+        "node_id": "tests/infrastructure/test_native_fork_source_projection.py::test_projected_copy_retains_deepcopy_hooks_and_private_values",
+        "seconds": 0.0011724379983206745
+      }
+    ],
+    "top_fixtures": [
+      {
+        "fixture": "tests/experiment_gen2/test_history_lookup.py:15::saved",
+        "seconds": 0.05581878500379389,
+        "setups": 6
+      },
+      {
+        "fixture": "tmpdir.py:328::tmp_path",
+        "seconds": 0.004480657997191884,
+        "setups": 6
+      },
+      {
+        "fixture": "tests/experiment_gen2/test_fax_finals_publication.py:17::signed_notice",
+        "seconds": 0.0018722060012805741,
+        "setups": 10
+      },
+      {
+        "fixture": "python.py:1230::damage",
+        "seconds": 0.0005000440032745246,
+        "setups": 10
+      },
+      {
+        "fixture": "monkeypatch.py:35::monkeypatch",
+        "seconds": 0.0003636070032371208,
+        "setups": 14
+      },
+      {
+        "fixture": "tests/experiment_gen2/test_fax_finals_publication.py:92::final",
+        "seconds": 0.00012516900096670724,
+        "setups": 7
+      },
+      {
+        "fixture": "python.py:1230::field",
+        "seconds": 0.00011343000005581416,
+        "setups": 6
+      },
+      {
+        "fixture": "python.py:1230::owned_capture",
+        "seconds": 6.066100104362704e-05,
+        "setups": 2
+      },
+      {
+        "fixture": "python.py:1230::foreign",
+        "seconds": 4.3534997530514374e-05,
+        "setups": 2
+      },
+      {
+        "fixture": "tmpdir.py:313::tmp_path_factory",
+        "seconds": 2.332599979126826e-05,
+        "setups": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,273 @@
+{
+  "pin": "a10433ba08ac39c54a64a492e28c50a74549fb78",
+  "file_sha256": {
+    "web/scripts/ciFrontendTests.mjs": "4dbf85c8f45594c298b65da1831fdc4d839d7efbed236ab22772145e356f7622",
+    "web/scripts/ciFrontendStable.json": "fd638def0ced29f36c99f4f6d0c6cf8a699da29032de7094c742e5e504669128",
+    ".github/workflows/ci.yml": "ebee6d5f8a668b4453207758025ca6b05d76acf77d7cb69558a3071ae4aa7310"
+  },
+  "scope": "Unmodified selector API, retained independent static graph comparisons and synthetic Git, discovery, report, eligibility and import fixtures. No new Vitest runs or GitHub Actions. Selector checks run only inside the top-level frontend job.",
+  "graph_base": "642e209574408af660c8c44713e6e6133812aad9",
+  "graph_comparisons": [
+    {
+      "label": "shared_ordering",
+      "tracked": 884,
+      "expected": 72,
+      "actual": 72,
+      "expected_cases": 1064,
+      "actual_overlap": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/pages/AdminRunBranchesPage.test.tsx"
+      ],
+      "expected_overlap_cases": 101
+    },
+    {
+      "label": "route_and_stable",
+      "tracked": 884,
+      "expected": 22,
+      "actual": 22,
+      "expected_cases": 379,
+      "actual_overlap": [
+        "src/App.runtimeSmoke.test.tsx",
+        "src/components/Layout.test.tsx"
+      ],
+      "expected_overlap_cases": 19
+    }
+  ],
+  "graph_case_scope": "Expected cases from collection. Exact file and overlap sets compared. No execution or duration inferred.",
+  "plans": {
+    "control": "full",
+    "mixed_unknown": "full",
+    "mixed_backend": "full",
+    "mixed_other_workflow": "full",
+    "mixed_dependency": "full",
+    "mixed_config": "full",
+    "shared_setup_dependency": "full",
+    "shared_setup": "full",
+    "missing": "full",
+    "unknown_web": "full",
+    "dynamic_computed": "full",
+    "source_alias": "full",
+    "unresolved": "full",
+    "bad_syntax": "full",
+    "file_deleted": "full",
+    "viewer": "affected"
+  },
+  "plan_control": "Synthetic a.ts feeds shared setup transitively, hence full.",
+  "git_evidence": {
+    "control": [
+      "web/src/a.ts"
+    ],
+    "wrong_count": null,
+    "stale_base": null,
+    "dirty": null,
+    "hidden_modification": null,
+    "incomplete": null
+  },
+  "discovery": {
+    "control": "affected",
+    "alt_config": "full",
+    "external": "full",
+    "script": "full",
+    "node_test": "affected",
+    "symlink": "reject",
+    "vite.config.ts": "full",
+    "tsconfig.json": "full",
+    "package-lock.json": "full",
+    "package.json": "full"
+  },
+  "accepted_report": {
+    "control": true,
+    "duplicate_suite": false,
+    "pending": false,
+    "skipped": false,
+    "todo": false,
+    "failed": false,
+    "contradictory": false,
+    "missing_assertion": false,
+    "duplicate_title": true,
+    "suite_failed": false,
+    "no_success": false,
+    "wrong_file": false,
+    "valid_shorter": true,
+    "failed_snapshot": false,
+    "missing_fullname": false,
+    "invalid_fullname": false,
+    "changed_suite_type": false,
+    "failed_message": false,
+    "additional_outside": false
+  },
+  "accepted_attempts": "duplicate_title changed only fullName, leaving ancestorTitles and title intact. valid_shorter removed one row while reconciling both successful totals. Both passed per-file verification. That step does not prove a complete or unique assertion roster. The affected rerun has no all-files assertion witness.",
+  "credit_controls": {
+    "vitest_list_sha256": "36f4ef7af9c69bc326e268d738089a698d33efd1b2660a4849c5a54c0515dfda",
+    "cases": 254,
+    "rejection_counts": {
+      "unchanged": 0,
+      "removed": 14,
+      "replacement": 14,
+      "new_case": 14,
+      "duplicate_one": 14,
+      "reordered": 0,
+      "stale_witness": 14
+    }
+  },
+  "stable_files": 14,
+  "credit_counts_by_plan": {
+    "shared_ordering": {
+      "control": 2,
+      "additional_unrequested": 2,
+      "missing_all": 0,
+      "one_unfinished": 1,
+      "full": 0
+    },
+    "route_and_stable": {
+      "control": 2,
+      "additional_unrequested": 2,
+      "missing_all": 0,
+      "one_unfinished": 1,
+      "full": 0
+    },
+    "app_only": {
+      "control": 1,
+      "additional_unrequested": 1,
+      "missing_all": 0,
+      "one_unfinished": 0,
+      "full": 0
+    },
+    "layout_only": {
+      "control": 1,
+      "additional_unrequested": 1,
+      "missing_all": 0,
+      "one_unfinished": 0,
+      "full": 0
+    },
+    "viewer": {
+      "control": 0,
+      "additional_unrequested": 0,
+      "missing_all": 0,
+      "one_unfinished": 0,
+      "full": 0
+    },
+    "2192_web_only": {
+      "control": 2,
+      "additional_unrequested": 2,
+      "missing_all": 0,
+      "one_unfinished": 1,
+      "full": 0
+    }
+  },
+  "credit_boundary": "Eligibility uses sorted joined ancestorTitles and title, including multiplicity, not fullName, assertion bodies, inputs, or order. Inputs here were synthetic successful reports reconstructed from actual stable names. Only exact requested stable intersections receive same-job credit after a successful first subprocess. Reordering preserves eligibility. Full mode never credits. testsComplete alone does not attest build or live PR freshness.",
+  "prior_alias_controls": {
+    "direct": {
+      "mode": "affected",
+      "included_or_full": true
+    },
+    "exported_name": {
+      "mode": "affected",
+      "included_or_full": true
+    },
+    "imported_alias": {
+      "mode": "full",
+      "included_or_full": true
+    },
+    "bracket_literal": {
+      "mode": "full",
+      "included_or_full": true
+    },
+    "destructured": {
+      "mode": "full",
+      "included_or_full": true
+    },
+    "dynamic_alias": {
+      "mode": "full",
+      "included_or_full": true
+    },
+    "worker": {
+      "mode": "affected",
+      "included_or_full": true
+    },
+    "indirect_url": {
+      "mode": "affected",
+      "included_or_full": true
+    },
+    "indirect_fs": {
+      "mode": "full",
+      "included_or_full": true
+    }
+  },
+  "additional_import_controls": [
+    {
+      "label": "direct",
+      "body": "import { vi } from 'vitest'; export const v=await vi.importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": true
+    },
+    {
+      "label": "namespace",
+      "body": "import * as h from 'vitest'; export const v=await h.vi.importActual('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "label": "computed_namespace",
+      "body": "import * as h from 'vitest'; export const v=await h['vi'].importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "computed_dynamic",
+      "body": "const h=await import('vitest'); export const v=await h['vi'].importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "indexed_destructure",
+      "body": "const {['vi']: tools}=await import('vitest'); export const v=await tools.importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "literal_destructure",
+      "body": "const {'vi': tools}=await import('vitest'); export const v=await tools.importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "computed_global",
+      "body": "export const v = await globalThis['vi'].importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "computed_global_indirect",
+      "body": "const met = 'importActual'; export const v=await globalThis['vi'][met]('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "computed_conditional",
+      "body": "const h=await import('vitest'); const key='vi'; const method='importActual'; export const v=await h[key][method]('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "chained",
+      "body": "import {vi} from 'vitest'; export const v=await vi.resetModules().importActual('./a')",
+      "mode": "affected",
+      "includesConsumer": false
+    },
+    {
+      "label": "direct_method_alias",
+      "body": "import {vi} from 'vitest'; const getter=vi.importActual; export const v=await getter('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    },
+    {
+      "label": "vi_element",
+      "body": "import {vi} from 'vitest'; export const v=await vi['importActual']('./a')",
+      "mode": "full",
+      "includesConsumer": true
+    }
+  ],
+  "additional_import_fixture": "web/src/a.ts changed. a.test.ts imports a and b.test.ts imports b. Each synthetic body is b.ts. IncludesConsumer is true on full or when b.test.ts is selected. TypeScript graph parsing only, without executing the sample imports.",
+  "finding": "8 of 12 additional synthetic import shapes omit the second consumer. This does not demonstrate a current repository omission. Compared to the previous changed/colocated-only job, impact selection adds coverage but cannot prove closure for all future sources. Do not rely on this selector to narrow existing acceptance until these constructs conservatively broaden or are explicitly modeled."
+}

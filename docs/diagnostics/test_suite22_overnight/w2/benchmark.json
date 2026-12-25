@@ -1,0 +1,347 @@
+{
+  "scope": "Four real W52/W80 scenario IDs in each main run, one fresh process per run. Setup, call, teardown in node order. Seed times are part of call times. The ordinary UUID stream affects development inputs. These are descriptive differences.",
+  "environment": {
+    "affinity": [
+      2
+    ],
+    "python": "3.11.16",
+    "sqlite": "3.53.1",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "installed": [
+      "PyYAML==6.0.3",
+      "Pygments==2.21.0",
+      "SQLAlchemy==2.1.6",
+      "annotated-doc==0.0.5",
+      "annotated-types==0.8.0",
+      "anyio==4.15.1",
+      "click==8.5.0",
+      "fastapi==0.162.0",
+      "h11==0.16.0",
+      "httptools==0.9.0",
+      "idna==3.20",
+      "iniconfig==2.3.1",
+      "opentelemetry-api==1.45.2",
+      "packaging==26.3",
+      "pip==24.0",
+      "pluggy==1.7.0",
+      "pydantic==2.14.2",
+      "pydantic_core==2.50.2",
+      "pytest==9.2.0",
+      "python-dotenv==1.2.4",
+      "setuptools==79.0.1",
+      "starlette==1.10.0",
+      "typing-inspection==0.4.4",
+      "typing_extensions==4.16.0",
+      "uvicorn==0.54.0",
+      "uvloop==0.23.0",
+      "watchfiles==1.3.0",
+      "websockets==17.4"
+    ],
+    "lock_sha256": "4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f"
+  },
+  "nodes": [
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[52]",
+    "tests/api/test_calendar_followup_eight_knockout_flow.py::test_real_eight_knockout_save_replay_week_and_restore[80]",
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[52]",
+    "tests/api/test_calendar_followup_scored_knockout_flow.py::test_scored_later_knockout_authentic_points_save_and_recovery[80]"
+  ],
+  "main_runs": [
+    {
+      "label": "A3",
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "started_at": "2026-12-15T00:57:53.293388+00:00",
+      "exit": 0,
+      "outcomes": {
+        "setup:passed": 4,
+        "call:passed": 4,
+        "teardown:passed": 4
+      },
+      "phase_s_in_node_order": [
+        [
+          0.001743,
+          424.329326,
+          0.000586
+        ],
+        [
+          0.001683,
+          375.697956,
+          0.000222
+        ],
+        [
+          0.000903,
+          184.018181,
+          0.000429
+        ],
+        [
+          0.001539,
+          194.381441,
+          0.000287
+        ]
+      ],
+      "seed_preparation_s": {},
+      "wall_s": 1187.06164,
+      "user_s": 977.01499,
+      "sys_s": 8.651781,
+      "maxrss_kib": 1049416,
+      "inblock": 29848,
+      "oublock": 898368,
+      "cpu_s": 985.666771,
+      "local_process_wall_min": 19.784361,
+      "pytest_s": 1184.462668,
+      "collection_s": 4.132361,
+      "phase_total_s": 1178.434297
+    },
+    {
+      "label": "F1",
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "tree": "51b5587e557126e72f1bb467f1d38ac88cf21058",
+      "started_at": "2026-12-15T01:17:41.882598+00:00",
+      "exit": 0,
+      "outcomes": {
+        "setup:passed": 4,
+        "call:passed": 4,
+        "teardown:passed": 4
+      },
+      "phase_s_in_node_order": [
+        [
+          0.003918,
+          410.416173,
+          0.000258
+        ],
+        [
+          0.00105,
+          371.066957,
+          0.00025
+        ],
+        [
+          0.001913,
+          198.183715,
+          0.000208
+        ],
+        [
+          0.001,
+          218.892692,
+          0.016179
+        ]
+      ],
+      "seed_preparation_s": {
+        "52": 29.173662,
+        "80": 32.02463
+      },
+      "wall_s": 1212.674261,
+      "user_s": 959.407144,
+      "sys_s": 10.321489,
+      "maxrss_kib": 1066040,
+      "inblock": 24,
+      "oublock": 1047464,
+      "cpu_s": 969.728633,
+      "local_process_wall_min": 20.211238,
+      "pytest_s": 1210.014609,
+      "collection_s": 8.845899,
+      "phase_total_s": 1198.584313
+    },
+    {
+      "label": "F2",
+      "commit": "75a3bf5cca8f632a6e854685cbef2c09f2cdf906",
+      "tree": "51b5587e557126e72f1bb467f1d38ac88cf21058",
+      "started_at": "2026-12-15T01:37:54.861684+00:00",
+      "exit": 0,
+      "outcomes": {
+        "setup:passed": 4,
+        "call:passed": 4,
+        "teardown:passed": 4
+      },
+      "phase_s_in_node_order": [
+        [
+          0.005842,
+          437.513342,
+          0.000205
+        ],
+        [
+          0.00212,
+          397.965479,
+          0.00033
+        ],
+        [
+          0.001997,
+          203.539798,
+          0.000238
+        ],
+        [
+          0.003782,
+          218.676576,
+          0.013675
+        ]
+      ],
+      "seed_preparation_s": {
+        "52": 28.019965,
+        "80": 36.695753
+      },
+      "wall_s": 1269.899642,
+      "user_s": 1000.705798,
+      "sys_s": 9.400955,
+      "maxrss_kib": 1043040,
+      "inblock": 11544,
+      "oublock": 1018208,
+      "cpu_s": 1010.106753,
+      "local_process_wall_min": 21.164994,
+      "pytest_s": 1267.019782,
+      "collection_s": 6.738865,
+      "phase_total_s": 1257.723384
+    },
+    {
+      "label": "A4",
+      "commit": "642e209574408af660c8c44713e6e6133812aad9",
+      "tree": "53382478a6d29c74a7f6ad8339449f47194ab633",
+      "started_at": "2026-12-15T01:59:05.045155+00:00",
+      "exit": 0,
+      "outcomes": {
+        "setup:passed": 4,
+        "call:passed": 4,
+        "teardown:passed": 4
+      },
+      "phase_s_in_node_order": [
+        [
+          0.004031,
+          433.784701,
+          0.000254
+        ],
+        [
+          0.001879,
+          423.421836,
+          0.000311
+        ],
+        [
+          0.001157,
+          248.243483,
+          0.000253
+        ],
+        [
+          0.001496,
+          256.26226,
+          0.000272
+        ]
+      ],
+      "seed_preparation_s": {},
+      "wall_s": 1374.723726,
+      "user_s": 1073.733604,
+      "sys_s": 11.19574,
+      "maxrss_kib": 1052176,
+      "inblock": 28984,
+      "oublock": 898672,
+      "cpu_s": 1084.929344,
+      "local_process_wall_min": 22.912062,
+      "pytest_s": 1372.015539,
+      "collection_s": 7.4035,
+      "phase_total_s": 1361.721934
+    }
+  ],
+  "arithmetic_means": {
+    "wall_s": {
+      "control_mean": 1280.892683,
+      "guarded_mean": 1241.286951,
+      "control_minus_guarded": 39.605732,
+      "control_minus_guarded_pct": 3.092
+    },
+    "local_process_wall_min": {
+      "control_mean": 21.348211,
+      "guarded_mean": 20.688116,
+      "control_minus_guarded": 0.660095,
+      "control_minus_guarded_pct": 3.092
+    },
+    "user_s": {
+      "control_mean": 1025.374297,
+      "guarded_mean": 980.056471,
+      "control_minus_guarded": 45.317826,
+      "control_minus_guarded_pct": 4.4196
+    },
+    "sys_s": {
+      "control_mean": 9.923761,
+      "guarded_mean": 9.861222,
+      "control_minus_guarded": 0.062539,
+      "control_minus_guarded_pct": 0.6302
+    },
+    "cpu_s": {
+      "control_mean": 1035.298057,
+      "guarded_mean": 989.917693,
+      "control_minus_guarded": 45.380364,
+      "control_minus_guarded_pct": 4.3833
+    },
+    "maxrss_kib": {
+      "control_mean": 1050796,
+      "guarded_mean": 1054540,
+      "control_minus_guarded": -3744,
+      "control_minus_guarded_pct": -0.3563
+    },
+    "inblock": {
+      "control_mean": 29416,
+      "guarded_mean": 5784,
+      "control_minus_guarded": 23632,
+      "control_minus_guarded_pct": 80.3372
+    },
+    "oublock": {
+      "control_mean": 898520,
+      "guarded_mean": 1032836,
+      "control_minus_guarded": -134316,
+      "control_minus_guarded_pct": -14.9486
+    },
+    "pytest_s": {
+      "control_mean": 1278.239104,
+      "guarded_mean": 1238.517196,
+      "control_minus_guarded": 39.721908,
+      "control_minus_guarded_pct": 3.1075
+    },
+    "collection_s": {
+      "control_mean": 5.767931,
+      "guarded_mean": 7.792382,
+      "control_minus_guarded": -2.024451,
+      "control_minus_guarded_pct": -35.0984
+    },
+    "phase_total_s": {
+      "control_mean": 1270.078115,
+      "guarded_mean": 1228.153849,
+      "control_minus_guarded": 41.924267,
+      "control_minus_guarded_pct": 3.3009
+    }
+  },
+  "pairs": [
+    {
+      "control": "A3",
+      "guarded": "F1",
+      "control_minus_guarded": {
+        "wall_s": -25.612621,
+        "local_process_wall_min": -0.426877,
+        "user_s": 17.607846,
+        "sys_s": -1.669708,
+        "cpu_s": 15.938138,
+        "maxrss_kib": -16624,
+        "inblock": 29824,
+        "oublock": -149096,
+        "pytest_s": -25.551941,
+        "collection_s": -4.713538,
+        "phase_total_s": -20.150016
+      }
+    },
+    {
+      "control": "A4",
+      "guarded": "F2",
+      "control_minus_guarded": {
+        "wall_s": 104.824084,
+        "local_process_wall_min": 1.747068,
+        "user_s": 73.027806,
+        "sys_s": 1.794785,
+        "cpu_s": 74.822591,
+        "maxrss_kib": 9136,
+        "inblock": 17440,
+        "oublock": -119536,
+        "pytest_s": 104.995757,
+        "collection_s": 0.664635,
+        "phase_total_s": 103.99855
+      }
+    }
+  ],
+  "other_validation": [],
+  "hosted_candidate": null,
+  "billed_minutes": null
+}

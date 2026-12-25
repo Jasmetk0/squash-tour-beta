@@ -133,6 +133,8 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.CrossWeekPortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.EXPLICIT_KIND, 4):
             model = native_entry_portfolio.ExplicitSchedulePortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.PHASE_KIND, 12):
+            model = native_entry_portfolio.PhasePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.GENERAL_KIND, 5):
             model = native_entry_portfolio.GeneralSchedulePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.REVIEWED_WC_KIND, 6):
@@ -388,7 +390,8 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
                 raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
             edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
             if isinstance(edition, native_entry_portfolio.EntryPortfolio) and any(
-                isinstance(row, native_entry_portfolio.OpeningPortfolioEdition) for row in edition.editions
+                isinstance(row, (native_entry_portfolio.OpeningPortfolioEdition, native_entry_portfolio.PhasePortfolioEdition))
+                for row in edition.editions
             ):
                 from beta_engine.experiment_gen2.ordinary_template_package import check_opening_document
 

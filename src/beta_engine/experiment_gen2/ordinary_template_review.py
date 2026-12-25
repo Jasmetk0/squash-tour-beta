@@ -59,6 +59,7 @@ def _entry_policy(item: NativeTemplateInput, entity):
         "portfolio_schema": entity.entity_kind,
         **({"portfolio_order_policy": payload["portfolio_order_policy"]} if "portfolio_order_policy" in payload else {}),
         "timing": item.components.timing_template.fingerprint,
+        **({"phase_policy": item.phase_policy.fingerprint} if item.phase_policy else {}),
         "slots": payload["decision_slots_per_week"],
         "tuning": payload["tuning"],
         "perception": payload["perception"],
@@ -74,7 +75,10 @@ def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler
     return {
         "id": review.template_id,
         "version": review.template_version,
-        "template_sha256": canonical_hash(parts.model_dump(mode="json")),
+        "template_sha256": canonical_hash({
+            **parts.model_dump(mode="json"),
+            **({"phase_policy": item.phase_policy.model_dump(mode="json")} if item.phase_policy else {}),
+        }),
         "components": {
             "format": fmt.fingerprint,
             "award": parts.award_template.fingerprint,
@@ -86,6 +90,7 @@ def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler
                 "schema": fmt.schema_version, "main_seeds": fmt.main_seeds,
                 "qualification_seed_policy": fmt.qualification_seed_policy,
                 "qualification_seeds": fmt.qualification_seeds,
+                **({"phase_policy": item.phase_policy.fingerprint} if item.phase_policy else {}),
             }),
         },
     }

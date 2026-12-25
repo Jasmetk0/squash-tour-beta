@@ -67,11 +67,11 @@ jobs:
           assert.deepEqual(study.groups.map(g=>[g.main_seeds,g.geometry.count,g.geometry.percent]),[[16,6,0.34],[32,2,0.11]]);
           const keys=study.groups.flatMap(g=>g.profiles.map(p=>p.id));
           assert.equal(new Set(keys).size,8);
-          const matches=r.editions.filter(e=>keys.includes(e.id));
-          assert.equal(matches.length,8);
-          assert.equal(matches.filter(e=>e.year===2000).length,4);
+          const studyMatches=r.editions.filter(e=>keys.includes(e.id));
+          assert.equal(studyMatches.length,8);
+          assert.equal(studyMatches.filter(e=>e.year===2000).length,4);
           assert.equal(r.editions.filter(e=>e.year===2000).length,69);
-          assert(matches.every(e=>e.category==='grand_slam' && e.runtime==='no_edition_proof' && e.approval==='unconfirmed' && e.rights==='uncleared' && e.format_template===null && e.qualification===null));
+          assert(studyMatches.every(e=>e.category==='grand_slam' && e.runtime==='no_edition_proof' && e.approval==='unconfirmed' && e.rights==='uncleared' && e.format_template===null && e.qualification===null));
           console.log("Slam groups",study.groups.map(g=>g.geometry),study.unchecked_slam_profiles,"outside scope");
           const queue=r.reservation_review;
           assert.equal(queue.denominator,1743);

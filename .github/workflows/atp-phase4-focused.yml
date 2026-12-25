@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 02b4b2616f17403a5d6dbb12b0bd1a1316a2c64d
+          ref: f0f01df859234567754992d7068081ee09fcca49
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "02b4b2616f17403a5d6dbb12b0bd1a1316a2c64d"
+          test "$(git rev-parse HEAD)" = "f0f01df859234567754992d7068081ee09fcca49"
           export PYTHONPATH=src
-          python -m pytest -vv -x --tb=short tests/domain/test_main_reservation*.py tests/domain/test_ordinary_knockout_template.py tests/domain/*entry_field*.py
+          python -m pytest -vv -x --tb=short tests/domain/test_main_reservation*.py tests/domain/test_ordinary_knockout_template.py tests/domain/*entry_field*.py tests/domain/*draw_input_authority*.py
           git diff --exit-code

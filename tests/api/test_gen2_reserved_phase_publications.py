@@ -79,3 +79,35 @@ def test_two_frozen_wc_allocations_and_four_publications_play_to_completion(tmp_
     assert not (main | set(frozen["direct_main_player_ids"])) & set(frozen["qualification_player_ids"])
     assert qualification <= set(frozen["qualification_player_ids"])
     assert frozen["wild_card_authority_fingerprint"] != frozen["qualification_wild_card_authority_fingerprint"]
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize("shape,q_slots,role", [
+    pytest.param(OPEN28, 2, "qualification_entry", id="new28"),
+    pytest.param(OPEN32, 3, "main_seed", id="new32"),
+    pytest.param((48, 38, 4, 6, 4, 16, 6, 64, 4), 2, "qualification_seed", id="new48"),
+    pytest.param((32, 23, 3, 6, 4, 8, 6, 32, 4), 3, "qualification_entry", id="m32"),
+    pytest.param((48, 40, 4, 4, 4, 16, 4, 64, 4), 2, "main_entry", id="m48"),
+    pytest.param((56, 45, 4, 7, 4, 16, 7, 64, 4), 4, "qualification_seed", id="m56"),
+    pytest.param((96, 76, 8, 12, 4, 32, 12, 128, 4), 4, "main_seed", id="m96"),
+])
+def test_promotions_survive_four_dated_policies(tmp_path, shape, q_slots, role):
+    from tests.api.test_gen2_publication_timeline import INITIAL, change, plan, period, timeline
+
+    request = reserved(shape, q_slots)
+    item, = request.editions
+    policy = item.phase_policy.model_copy(update={"lucky_loser_reference": role, "revision": 3})
+    request = request.model_copy(update={"editions": (item.model_copy(update={"phase_policy": policy}),)})
+    first = item.source.schedule.qualification[0].week.ordinal - 4
+    rules = plan(*(change(CLOCK, first+n, best) for n, best in enumerate((4, 1, 2), 1)))
+    periods = [period(CLOCK, 0, first, INITIAL)] + [
+        period(CLOCK, i, i, rule.ranking) for i, rule in enumerate(rules.changes, start=first+1)
+    ]
+    request = request.model_copy(update=dict(entry_ranking=timeline(*periods), ranking_timeline=rules))
+    compile_native_template_package(request)
+    for index in (1, 2, 3):
+        wrong = periods.copy()
+        wrong[index] = wrong[index].model_copy(update={"policy": INITIAL})
+        with pytest.raises(ValueError, match="ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED"):
+            compile_native_template_package(request.model_copy(update={"entry_ranking": timeline(*wrong)}))
+    _exercise_seeded(tmp_path, shape, q_slots, request, max(112, shape[0] * 3), _entry)

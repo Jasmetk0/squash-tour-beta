@@ -325,6 +325,9 @@ def inspect(path, run, owner, pointer, request):
             ordinal, original = request["past_publication"]
             snapshot = runtime.ranking_at(ordinal)
             assert snapshot == CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(original))
+        if "template_seats" in request:
+            from tests.support.template_seats import check_template_seats
+            check_template_seats(runtime, selection, request["template_seats"])
         if "phase_draw" in request:
             from tests.api.test_gen2_phase_publications import check_saved_phase
             check_saved_phase(runtime, selection, request["phase_draw"])

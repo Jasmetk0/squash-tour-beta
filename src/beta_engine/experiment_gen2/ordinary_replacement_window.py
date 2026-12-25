@@ -149,6 +149,16 @@ def played_cutoff(draw, player, positions, matches, draw_type):
     )
 
 
+def _vacancy_proof(draw, inputs, command, row, cutoff, source, start, winner):
+    return TournamentLuckyLoserVacancyAuthorityBuilder.build(
+        predecessor=draw, predecessor_draw_input=inputs, command_id=command,
+        withdrawn_player_id=row.player_id, lucky_loser_ordinal=row.vacancy_ordinal,
+        withdrawn_player_cutoff_authority=cutoff, replacement_source_authority=source,
+        qualification_start_authority=start, qualification_origin_player_ids=inputs.qualification_player_ids,
+        qualification_winner_evidence=winner,
+    )
+
+
 def _main_nominations(receipt, inputs):
     if not inputs.wild_card_player_ids:
         return None
@@ -242,13 +252,7 @@ class _RevisionStep:
         command = f"ll-vacancy-{self.window.order_fingerprint}:{row.vacancy_ordinal}"
         cutoff = played_cutoff(self.draw, row.player_id, {}, (), "main")
         source = self._release_source(row.player_id, cutoff, first, nominations)
-        proof = TournamentLuckyLoserVacancyAuthorityBuilder.build(
-            predecessor=self.draw, predecessor_draw_input=self.inputs, command_id=command,
-            withdrawn_player_id=row.player_id, lucky_loser_ordinal=row.vacancy_ordinal,
-            withdrawn_player_cutoff_authority=cutoff, replacement_source_authority=source,
-            qualification_start_authority=start, qualification_origin_player_ids=self.inputs.qualification_player_ids,
-            qualification_winner_evidence=winner,
-        )
+        proof = _vacancy_proof(self.draw, self.inputs, command, row, cutoff, source, start, winner)
         inputs = TournamentDrawInputAuthorityBuilder.build_lucky_loser_vacancy(
             previous=self.inputs, predecessor_draw=self.draw, command_id=command, withdrawn_player_id=row.player_id,
             placeholder_id=proof.placeholder_id, vacated_main_seed_number=proof.vacated_main_seed_number,

@@ -11,7 +11,7 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
 )
 from tests.api.test_gen2_ordinary_template_full_fields import FULL128, _published, _with_reserve
 from tests.api.test_gen2_ordinary_template_package import (
-    CLOCK, EVENT, _check_lineages, _create, _entry, _play, format_template,
+    CLOCK, EVENT, _audit_saved_evidence, _check_lineages, _create, _entry, _play, format_template,
 )
 from tests.api.test_gen2_ordinary_template_seed_execution import _resolve_draw
 from tests.api.test_gen2_ordinary_template_wild_cards import _reviewed
@@ -134,6 +134,13 @@ def test_reviewed_main_tiers_through_restart_and_replay(tmp_path, shape, count, 
         tour.step("transition", "open-q")
         tour.save()
         q = _play(tour, schedule.qualification)
+        frozen = tour.view()
+    _audit_saved_evidence(career, career.source, dict(
+        selection=request.model_dump_json(), bindings=[], matches={}, template_seats=binding,
+        revision=frozen["saved_head_revision_id"],
+    ))
+    with career.serve() as tour:
+        assert tour.view()["tour_fingerprint"] == frozen["tour_fingerprint"]
         tour.step("transition", "open-main")
         middle = tour.save()
     with career.serve() as tour:

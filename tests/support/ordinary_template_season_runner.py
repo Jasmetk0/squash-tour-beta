@@ -1,0 +1,220 @@
+"""Play a generated ordinary-template season segment through the native L5 commands."""
+from collections import defaultdict
+from contextlib import closing
+from itertools import chain
+import json
+import sys
+from time import perf_counter
+from uuid import uuid4
+
+
+def _play_slots(runtime, step, expected_counts):
+    from beta_engine.application.calendar_global_slot_service import slot_inspection
+
+    matches = []
+    result = {}
+    for number, count in expected_counts:
+        slot = slot_inspection(runtime.state, runtime.cp)
+        assert slot and slot["remaining"] and slot["number"] == number
+        result = step("next-slot", f"w{runtime.state.week.ordinal+1}-slot-{number}")
+        assert len(result["match_ids"]) == count
+        matches.extend(result["match_ids"])
+    remaining = slot_inspection(runtime.state, runtime.cp)
+    assert not remaining or not remaining["remaining"]
+    assert len(set(matches)) == len(matches)
+    return matches, result
+
+
+def _played_round_counts(capacity, entrants):
+    # A physical bracket has one executable match for each pair of
+    # actual entrants in Round 1. Later rounds have no original BYEs.
+    first = capacity // 2
+    return (entrants - first, *(capacity >> n for n in range(2, capacity.bit_length())))
+
+
+def _ordinary_occupancy(spec):
+    schedule, shape = spec.schedule(), spec.shape
+    section_counts = _played_round_counts(shape.qualification_section_capacity,
+                                          shape.qualification_entrants // shape.qualifier_spots)
+    qualification = tuple(count * shape.qualifier_spots for count in section_counts)
+    main = _played_round_counts(shape.main_capacity, shape.main_entrants)
+    positions = (*schedule.qualification, *schedule.main)
+    for pos, count in zip(positions, (*qualification, *main), strict=True):
+        yield pos.week.ordinal + 1, pos.slot, count
+
+
+def _finals_occupancy(spec):
+    schedule = spec.slot_schedule
+    slots = (*schedule.group_slots, *schedule.knockout_slots)
+    for number, count in zip(slots, (4, 4, 4, 2, 1), strict=True):
+        yield spec.week.ordinal + 1, number, count
+
+
+def _planned_slot_counts(specs, finals):
+    """Assert native slot occupancy from authored bracket sizes."""
+    planned = defaultdict(list)
+    ordinary = chain.from_iterable(map(_ordinary_occupancy, specs))
+    finals_slots = chain.from_iterable(map(_finals_occupancy, finals))
+    for week, number, count in chain(ordinary, finals_slots):
+        planned[week].append((number, count))
+    for slots in planned.values():
+        assert len({number for number, _ in slots}) == len(slots)
+        slots.sort()
+    return planned
+
+
+class _SegmentEvidence:
+    """Collect signed Entry and Finals proofs for one contiguous stretch of the career."""
+
+    def __init__(self, specs, finals):
+        self.seasons = {item.edition_id: item.week.season_index for item in specs}
+        self.finals_ids = {item.edition_id for item in finals}
+        self.finals_at_cutoff = {item.cutoff_week.ordinal + 1: item.edition_id for item in finals}
+        self.finals = {}
+        self.bindings = {}
+        self.draw_rankings = {}
+        self.prior_refs = {}
+        self.prior_main = defaultdict(lambda: defaultdict(set))
+
+    def _prior_decisions(self, applications, season, week):
+        for app in applications:
+            eid = app["edition_id"]
+            if (app["origin"] == "main" and app["status"] != "withdrawn"
+                    and app["origin_position"][0] == week - 1 and self.seasons[eid] > season):
+                self.prior_main[eid][week].add(app["application_id"])
+
+    def _schedule(self, runtime, entry, started):
+        scheduled = {row.edition.edition_id for row in runtime.state.editions}
+        assert scheduled == set(self.seasons) | self.finals_ids
+        if runtime.native_qmain.chronological_closure:
+            assert set(entry["scheduled_edition_ids"]) == scheduled
+        print(f"W52 native schedule committed {len(scheduled)} editions "
+              f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
+
+    def _draw(self, runtime, eid, entry):
+        assert entry["outcome"] == "drawn"
+        self.draw_rankings[eid] = entry["ranking"]
+        if self.finals_ids:
+            row, = [r for r in runtime.state.editions if r.edition.edition_id == eid]
+            self.bindings[eid] = row.canonical_binding.model_dump(mode="json")
+
+    def record(self, runtime, week, due, entry, started):
+        assert entry["week"] == week - 1
+        season = runtime.state.week.season_index
+        for eid, fingerprint in entry.get("rankings", {}).items():
+            if self.seasons[eid] > season:
+                recorded = self.prior_refs.setdefault(eid, {})
+                assert recorded.setdefault(week, fingerprint) == fingerprint
+        stage = due["stage"]
+        if stage == "decide":
+            self._prior_decisions(entry["portfolio_result"]["applications"], season, week)
+        elif stage == "schedule":
+            self._schedule(runtime, entry, started)
+        elif stage == "draw":
+            self._draw(runtime, due["edition_id"], entry)
+        elif stage == "finals-admission":
+            admission = entry["admission"]
+            eid = admission["configuration"]["finals_event_id"]
+            self.finals[eid] = {"admission": admission, "admission_fingerprint": entry["admission_fingerprint"]}
+        elif stage == "finals-draw":
+            proof = self.finals[self.finals_at_cutoff[week]]
+            assert proof["admission_fingerprint"] == entry["admission_fingerprint"]
+            proof["drawn_head"] = runtime.head_id
+
+    def summary(self):
+        return {
+            "prior_season_refs": self.prior_refs,
+            "prior_season_main_applications": {
+                eid: {week: len(apps) for week, apps in weeks.items()} for eid, weeks in self.prior_main.items()
+            },
+            "draw_rankings": self.draw_rankings, "finals": self.finals, "ordinary_bindings": self.bindings,
+        }
+
+
+def _advance(runtime, start, end):
+    from beta_engine.experiment_gen2.native_entry_portfolio import pending
+    from tools.bench_fax_v03_full_season import _exec_and_save
+
+    timers, matches = {}, []
+    specs = runtime.native_qmain.editions
+    finals = runtime.native_qmain.all_finals
+    assert all(f.cutoff_week == f.week for f in finals)  # This fixture plays Finals in their admission week.
+    closing_weeks = defaultdict(list)
+    for item in (*specs, *finals):
+        closing_weeks[item.week.ordinal + 1].append(item.edition_id)
+    planned_slots = _planned_slot_counts(specs, finals)
+    ordinary_populations = {item.edition_id: item.shape.population for item in specs}
+    evidence = _SegmentEvidence(specs, finals)
+    started = perf_counter()
+
+    def step(action, command, **payload):
+        before = runtime.head_id
+        # Revisions are globally unique across branches and accept HTTP Restore.
+        revision = f"template-save-{uuid4().hex}"
+        result = _exec_and_save(runtime, action, command, save_id=revision, timers=timers, **payload)
+        assert runtime.head_id == revision
+        assert runtime.header["parent_revision_id"] == before
+        return result
+
+    for week in range(start, end):
+        assert runtime.state.week.ordinal + 1 == week
+        while due := pending(runtime):
+            result = step("resolve-live-entry", due["command_id"], data=due["data"])
+            evidence.record(runtime, week, due, result["entry"], started)
+        ids, terminal = _play_slots(runtime, step, planned_slots.get(week, ()))
+        matches.extend(ids)
+        for eid in closing_weeks.get(week, ()):
+            is_finals = eid in evidence.finals_ids
+            if is_finals:
+                proof = evidence.finals[eid]
+                assert len(closing_weeks[week]) == 1
+                proof["match_ids"] = ids
+                proof["awards"] = terminal["completed_editions"][eid]["prepared_awards"]
+            confirmed = step("confirm-result", f"confirm-{eid}", edition_id=eid)
+            assert len(confirmed["results"]) == (8 if is_finals else ordinary_populations[eid])
+            print(f"Native template confirmed W{week} cumulative_segment_matches={len(matches)} "
+                  f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
+        action = "season-transition" if runtime.state.week.week == runtime.clock.weeks_per_year else "transition"
+        step(action, f"open-w{week+1}")
+        if action == "season-transition":
+            pos = runtime.state.week
+            print(f"W52 official season transition to S{pos.season_index+1}W{pos.week}",
+                  file=sys.stderr, flush=True)
+    assert runtime.state.week.ordinal + 1 == end
+    assert len(set(matches)) == len(matches)
+    assert set(evidence.draw_rankings) == {
+        item.edition_id for item in specs if start <= item.draw_week.ordinal + 1 < end
+    }
+    return {**runtime.tour_view(), "matches": matches, **evidence.summary()}
+
+
+def main(path, run, owner, pointer, start, end, expected_head):
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
+    from beta_engine.experiment_gen2.ordinary_template_package import (
+        NativeTemplatePackage, verify_saved_template_selection,
+    )
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    selection = NativeTemplatePackage.model_validate_json(sys.stdin.read())
+
+    def check_selection(runtime):
+        saved = load_saved_run_package_state(runtime.payload, run_id=run, branch_id=runtime.branch_id)
+        verify_saved_template_selection(selection, saved)
+
+    with (
+        closing(L5Store(path, run_id=run)) as store,
+        closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime,
+    ):
+        assert (runtime.branch_id, runtime.pointer_id) == (owner, pointer)
+        assert runtime.head_id == expected_head
+        check_selection(runtime)
+        result = _advance(runtime, int(start), int(end))
+        check_selection(runtime)
+    print(json.dumps(result))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

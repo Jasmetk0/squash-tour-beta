@@ -109,6 +109,16 @@ class HistoricalEntryReview:
             raise OutsideEntryWindow("Historical application outside its Entry window")
 
 
+def require_distinct_slot_actions(actions):
+    error = "Missing or duplicate historical Entry decisions"
+    if not actions:
+        raise ValueError(error)
+    if len({(a.event_id, a.player_id) for a in actions}) != len(actions):
+        raise ValueError(error)
+    if len({a.source_fingerprint for a in actions}) != len(actions):
+        raise ValueError(error)
+
+
 def participation_index(packages):
     actions = {}
     for record in historical_records(packages, PARTICIPATION, PrestartParticipation):

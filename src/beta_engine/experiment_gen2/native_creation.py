@@ -141,6 +141,12 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.ReviewedQualificationWildCardPortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.FAX_V03_PORTFOLIO_KIND, 8):
             model = native_entry_portfolio.ReviewedFaxV03PortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_KIND, 9):
+            model = native_entry_portfolio.TemplateSeedPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.OPENING_KIND, 10):
+            model = native_entry_portfolio.OpeningPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_OPENING_KIND, 11):
+            model = native_entry_portfolio.SeededOpeningPortfolioEdition
         else:
             raise ValueError("Entry Portfolio needs exact versioned owned Editions")
         edition = model.model_validate_json(u_text(entity.payload))
@@ -381,6 +387,12 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
             ):
                 raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
             edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
+            if isinstance(edition, native_entry_portfolio.EntryPortfolio) and any(
+                isinstance(row, native_entry_portfolio.OpeningPortfolioEdition) for row in edition.editions
+            ):
+                from beta_engine.experiment_gen2.ordinary_template_package import check_opening_document
+
+                check_opening_document(edition_package)
         if isinstance(edition, native_qmain.QMAIN_PACKAGES):
             composed = isinstance(edition, native_qmain.QMAIN_COMPOSITIONS)
             pilots = edition.editions if composed else (edition,)
@@ -447,6 +459,15 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
     }
     if edition_source is not None:
         origin["edition_package"] = edition_source
+    if edition_source and isinstance(edition, native_entry_portfolio.EntryPortfolio):
+        from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, reconstruct_main
+
+        if specs := archived_specs(edition):
+            archive = reconstruct_main(world, specs)
+            origin["archived_main_fingerprint"] = archive.fingerprint
+            origin.update(native_entry_portfolio.prepare_opening_draw_facts(
+                life, specs, archive, cp.competition_root.package_fingerprint,
+            ))
     return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
 
 

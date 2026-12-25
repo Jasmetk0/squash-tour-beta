@@ -319,10 +319,8 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     if item.phase_policy is not None:
         phase_fields = {"phase_policy": item.phase_policy, "phase_timing": timing}
         if request.entry_ranking is not None:
-            dates = timing.nominal_ordinals
-            for day in (dates.qualification_ranking_publication,
-                        timing.first_play.ordinal - item.phase_policy.main_seed_before_play_weeks,
-                        timing.first_play.ordinal - item.phase_policy.qualification_seed_before_play_weeks):
+            roles = item.phase_policy.publication_roles(timing)
+            for day in sorted(set(roles.values()) - {publication.ordinal}):
                 _check_entry_ranking(request.entry_ranking, _position(clock, day), request.ranking_timeline)
     return _native_spec(
         item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,

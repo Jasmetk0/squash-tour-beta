@@ -25,6 +25,19 @@ class PhaseRankingTemplate(FrozenInput):
     qualification_seed_before_play_weeks: int = Field(ge=0)
     promotion_order: Literal["qualification-list.v1"]
 
+    def publication_roles(self, timing):
+        """Positions in the Run calendar, independent of the order of the four dates."""
+        if timing.template.fingerprint != self.timing_template_fingerprint:
+            raise ValueError("PHASE_RANKING_TIMING")
+        first = timing.first_play.ordinal
+        dates = timing.nominal_ordinals
+        return {
+            "main_entry": dates.main_ranking_publication,
+            "qualification_entry": dates.qualification_ranking_publication,
+            "main_seed": first - self.main_seed_before_play_weeks,
+            "qualification_seed": first - self.qualification_seed_before_play_weeks,
+        }
+
     @property
     def fingerprint(self):
         return canonical_hash(self.model_dump(mode="json"))
@@ -77,9 +90,8 @@ class EntryPublications(FrozenInput):
                 (self.qualification, dates.qualification_ranking_publication))
 
     def seed_dates(self):
-        first = self.timing.first_play.ordinal
-        return (first - self.policy.main_seed_before_play_weeks,
-                first - self.policy.qualification_seed_before_play_weeks)
+        roles = self.policy.publication_roles(self.timing)
+        return roles["main_seed"], roles["qualification_seed"]
 
     @model_validator(mode="after")
     def verify_entry(self) -> EntryPublications:

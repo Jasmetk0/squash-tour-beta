@@ -81,8 +81,7 @@ Podrobné předání k nočním testům, #2416 a rozboru paměti:
 
 ## 5. Otevřená rozhodnutí
 
-1. Začlenit opravu #2420. Doporučuji ji jako první, před výkonnostními PR.
-1. Začlenit #2414, #2416, #2417, #2418 a #2419, každý zvlášť, až budou ověřené.
+1. Začlenit opravu #2420 jako první a potom výkonnostní PR společně. Možnosti a důsledky: část 10 přehledu noci.
 2. Kdy udělat profil výchozím nastavením.
 3. Zavřít otevřené PR, které jsou celé v `buuk`: #2360, #2391 až #2395, #2402 až #2404. #2164, #2368 a #2056 nezavírat.
 4. Přihlášky v2 jako výchozí formát nových kariér.

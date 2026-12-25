@@ -128,16 +128,19 @@ class OpeningNoticeSource(FrozenInput):
             raise ValueError("OPENING_HISTORICAL_ENTRY_WINDOW")
 
     def _check_commitment_position(self, close, deadline, play):
+        self._check_draw_window(close, play)
+        if close != deadline or self.commitment.effective != close:
+            raise ValueError("OPENING_COMMITMENT_POSITION")
+        last = self.archived_qualification[-1]
+        if (last.week_ordinal, last.slot) >= (close.ordinal, self.commitment.slot):
+            raise ValueError("OPENING_COMMITMENT_POSITION")
+
+    def _check_draw_window(self, close, play):
         prior_draw = self.schema_version.endswith(".v7")
         if prior_draw and play.ordinal != 0:
             raise ValueError("OPENING_COMMITMENT_POSITION")
         expected_draw = -1 if prior_draw else 0
         if (close.ordinal, self.timing.draw.ordinal) != (expected_draw - 1, expected_draw):
-            raise ValueError("OPENING_COMMITMENT_POSITION")
-        if close != deadline or self.commitment.effective != close:
-            raise ValueError("OPENING_COMMITMENT_POSITION")
-        last = self.archived_qualification[-1]
-        if (last.week_ordinal, last.slot) >= (close.ordinal, self.commitment.slot):
             raise ValueError("OPENING_COMMITMENT_POSITION")
 
     def _check_commitment(self, close, deadline, play):

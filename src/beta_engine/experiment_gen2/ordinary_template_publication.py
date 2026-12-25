@@ -219,21 +219,16 @@ def _check_entry_reference_revision(current: EntryTimingTemplate, proposed: Entr
         raise ValueError("SAVED_ENTRY_SEPARATE_REFERENCES_REQUIRED")
 
 
-def compare_saved_qualification_ranking_reference(
-    runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
-    proposed: EntryTimingTemplate, ranking_policy_sha256: str,
-) -> SavedEntryRankingComparison:
-    """Evaluate an in-Run Q ranking alternative without deriving admission or a Draw."""
-    if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
-        raise ValueError("SAVED_ENTRY_REQUIRES_CLEAN_HEAD")
-    runtime._check_head()
-    before = runtime.head_id, runtime.head_root
+def _entry_reference_item(request, observed):
     binding = NativeCanonicalDrawBinding.model_validate_json(observed.model_dump_json())
     item = next((edition for edition in request.editions
                  if edition.source.edition_id == binding.draw_input.event_id), None)
     if item is None:
         raise ValueError("SAVED_TEMPLATE_DRAW_SOURCE_MISMATCH")
-    proposed = EntryTimingTemplate.model_validate_json(proposed.model_dump_json())
+    return binding, item
+
+
+def _proposed_reference_projection(item, proposed):
     _check_entry_reference_revision(item.components.timing_template, proposed)
     original_ref = item.binding.timing_ref
     ref = original_ref.model_copy(update={
@@ -245,10 +240,10 @@ def compare_saved_qualification_ranking_reference(
     )
     if projection.blockers != ("SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY",):
         raise ValueError("SAVED_ENTRY_REFERENCE_CUTOFF_UNAVAILABLE")
-    dates = projection.nominal_ordinals
-    original = verify_saved_template_draw(
-        runtime, request, binding, ranking_policy_sha256=ranking_policy_sha256,
-    ).publication
+    return projection
+
+
+def _qualification_publication(runtime, dates, original):
     if dates.main_ranking_publication != original.ranking_week.ordinal:
         raise ValueError("SAVED_ENTRY_MAIN_REFERENCE_CHANGED")
     if dates.qualification_ranking_publication == dates.main_ranking_publication:
@@ -259,10 +254,35 @@ def compare_saved_qualification_ranking_reference(
         raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISSING")
     if candidate.policy != original.ranking_snapshot.policy:
         raise ValueError("SAVED_ENTRY_QUALIFICATION_POLICY_CHANGED")
+    return candidate
+
+
+def _qualification_rank_changes(binding, original, candidate):
     main_ranks = {row.player_id: row.rank for row in original.ranking_snapshot.rows}
     qualification_ranks = {row.player_id: row.rank for row in candidate.rows}
     changes = sum(main_ranks.get(pid) != qualification_ranks.get(pid)
                   for pid in binding.draw_input.qualification_player_ids)
+    return changes
+
+
+def compare_saved_qualification_ranking_reference(
+    runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
+    proposed: EntryTimingTemplate, ranking_policy_sha256: str,
+) -> SavedEntryRankingComparison:
+    """Evaluate an in-Run Q ranking alternative without deriving admission or a Draw."""
+    if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
+        raise ValueError("SAVED_ENTRY_REQUIRES_CLEAN_HEAD")
+    runtime._check_head()
+    before = runtime.head_id, runtime.head_root
+    binding, item = _entry_reference_item(request, observed)
+    proposed = EntryTimingTemplate.model_validate_json(proposed.model_dump_json())
+    projection = _proposed_reference_projection(item, proposed)
+    dates = projection.nominal_ordinals
+    original = verify_saved_template_draw(
+        runtime, request, binding, ranking_policy_sha256=ranking_policy_sha256,
+    ).publication
+    candidate = _qualification_publication(runtime, dates, original)
+    changes = _qualification_rank_changes(binding, original, candidate)
     runtime._check_head()
     if before != (runtime.head_id, runtime.head_root):
         raise ValueError("SAVED_ENTRY_HEAD_CHANGED")

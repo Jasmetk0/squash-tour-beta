@@ -100,16 +100,24 @@ def _dated_record(world, life, source, player, active_player, before):
     )
 
 
+def _active_professionals_at_start(life):
+    return {p.player_id: p for p in life.players
+            if p.status == "active" and getattr(p, "tour_entry_week", None) == life.week}
+
+
 def _dated_professionals(world, life, before, count, *, ranked=()):
     evidence = world.initial_turn_pro
     if not evidence or not evidence.sporting_bootstrap_policy:
         raise ValueError("OPENING_DATED_TURN_PRO_REQUIRED")
-    active = {p.player_id: p for p in life.players
-              if p.status == "active" and getattr(p, "tour_entry_week", None) == life.week}
+    active = _active_professionals_at_start(life)
     source = PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed)
     remaining = set(ranked)
     if not remaining.issubset(active):
         raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
+    return _collect_dated_records(world, life, source, before, count, active, remaining)
+
+
+def _collect_dated_records(world, life, source, before, count, active, remaining):
     records = {}
     for player in sorted(world.players, key=lambda p: p.player_id):
         pid = player.player_id

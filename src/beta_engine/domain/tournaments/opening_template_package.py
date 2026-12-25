@@ -116,11 +116,15 @@ def _review(selected, state, lifecycle):
     return HistoricalEntryReview(binding, play, lifecycle)
 
 
-def _check_scope(source, state, reviews, *, saved):
+def _check_archived_main_actions(source, reviews):
     # Avoid treating missing decisions as an empty Main list.
     earlier = {eid for eid, r in reviews.items() if r.binding.timing.main_open.ordinal < 0}
     if any(a.action != "main" for a in source.actions) or {a.event_id for a in source.actions} != earlier:
         raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
+
+
+def _check_scope(source, state, reviews, *, saved):
+    _check_archived_main_actions(source, reviews)
     found = [n for n in historical_records(state, ANNOUNCEMENT, PublicAnnouncement) if n.event_id in reviews]
     expected = [s.notice for s in source.selections] if saved else []
     if len(found) != len(expected) or {r.fingerprint for r in found} != {r.fingerprint for r in expected}:

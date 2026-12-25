@@ -52,31 +52,41 @@ def project_opening_timing(*, template, edition, schedule_fingerprint, first_pla
         template=template, edition=edition, schedule_fingerprint=schedule_fingerprint, first_play=first_play,
     )
     dates = plan.nominal_ordinals
+    initial = _uses_initial_publication(plan)
+    timing = _opening_timing(template, dates, first_play.calendar, initial)
+    resolved = timing.resolve(first_play)
+    _check_opening_dates(resolved, dates, initial)
+    if resolved["ranking_publication_week"].ordinal != dates.main_ranking_publication:
+        raise ValueError("OPENING_PUBLICATION_MISMATCH")
+    return timing
+
+
+def _uses_initial_publication(plan):
+    dates = plan.nominal_ordinals
     initial = (plan.template.ranking_reference_rule == "single-explicit-publication.v1"
                and dates.main_open < 0 and dates.main_close == dates.main_ranking_publication == 0)
-    if (plan.blockers != ("PRESTART_BINDING_REQUIRED",) or dates.announcement >= 0
-            or dates.main_ranking_publication < 0 or dates.first_operation != dates.main_open
-            or (not initial and plan.template.ranking_reference_rule != "single-main-close.v1")):
+    if plan.blockers != ("PRESTART_BINDING_REQUIRED",) or dates.announcement >= 0:
         raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
-    clock = first_play.calendar
+    if dates.main_ranking_publication < 0 or dates.first_operation != dates.main_open:
+        raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
+    if not initial and plan.template.ranking_reference_rule != "single-main-close.v1":
+        raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
+    return initial
+
+
+def _opening_timing(template, dates, clock, initial):
     positions = dict(
         announcement=entry_position(clock, dates.announcement),
         main_open=entry_position(clock, dates.main_open),
         draw=entry_position(clock, dates.draw),
     )
     if not initial and (template.main_duration_weeks, template.qualification_duration_weeks) == (2, 1):
-        timing = OpeningMainTiming(**positions)
-    else:
-        timing = VariableOpeningMainTiming(
-            schema_version="opening_main_timing.v3" if initial else "opening_main_timing.v2", **positions,
-            main_duration_weeks=template.main_duration_weeks,
-            qualification_duration_weeks=template.qualification_duration_weeks,
-        )
-    resolved = timing.resolve(first_play)
-    _check_opening_dates(resolved, dates, initial)
-    if resolved["ranking_publication_week"].ordinal != dates.main_ranking_publication:
-        raise ValueError("OPENING_PUBLICATION_MISMATCH")
-    return timing
+        return OpeningMainTiming(**positions)
+    return VariableOpeningMainTiming(
+        schema_version="opening_main_timing.v3" if initial else "opening_main_timing.v2", **positions,
+        main_duration_weeks=template.main_duration_weeks,
+        qualification_duration_weeks=template.qualification_duration_weeks,
+    )
 
 
 def _check_opening_dates(resolved, dates, initial):

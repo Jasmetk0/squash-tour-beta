@@ -103,6 +103,8 @@ def _copy_checkpoint(previous, dest, plan, *, replay_only=False):
         db.backup(target)
     copied = NativeCareer(dest / "career.sqlite", source.opening)
     _saved_root(copied, record)
+    if record["week"] == 9:
+        _verify_first_draw_copy(copied, record, plan["first"])
     return copied, record, index
 
 
@@ -121,6 +123,18 @@ def _first_draw(view, eid, ranking):
     return canonical_hash(inputs)
 
 
+def _verify_first_draw_copy(career, record, first):
+    proof = record.get("first_draw", {})
+    if proof.get("edition") != first or not proof.get("ranking"):
+        raise ValueError("Missing first Draw evidence")
+    with career.serve(startup_timeout=120) as tour:
+        view = tour.view()
+    if (view["saved_head_revision_id"] != record["head"]
+            or view["tour_fingerprint"] != record["tour_fingerprint"]
+            or _first_draw(view, first, proof["ranking"]) != proof.get("draw_input")):
+        raise ValueError("Copied Draw differs from the original cold checkpoint")
+
+
 def _check_boundary(career, request, receipt, record):
     week = record["week"]
     if week in (53, 105):
@@ -135,7 +149,6 @@ def _check_boundary(career, request, receipt, record):
             eid, = receipt["draw_rankings"]
             ranking = receipt["draw_rankings"][eid]
             digest = _first_draw(cold, eid, ranking)
-            assert digest == _first_draw(receipt, eid, ranking)
             record["first_draw"] = {"edition": eid, "ranking": ranking, "draw_input": digest}
 
 

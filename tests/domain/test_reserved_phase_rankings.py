@@ -72,3 +72,33 @@ def test_phase_nominations_reject_substitution_and_unfilled_slots():
     )
     with pytest.raises(ValueError, match="All reserved Qualification WC slots"):
         TournamentDrawInputAuthorityBuilder.build(**dict(args, qualification_wild_card_authority=empty))
+
+
+def test_main_only_rebuilds_the_adjusted_pool_before_applying_seed_order():
+    args = _case()
+    args.update(qualification_wild_card_authority=None,
+                qualification_seed_rule=args["qualification_seed_rule"].model_copy(update={"wild_cards": 0}))
+    draw = TournamentDrawInputAuthorityBuilder.build(**args)
+    assert draw.wild_card_player_ids == ("G",)
+    assert draw.qualification_player_ids == ("F", "C", "D", "E")
+    main = args["wild_card_authority"]
+    args["wild_card_authority"] = main.model_copy(update={"adjusted_qualification_player_ids": ("F", "D", "C", "E")})
+    with pytest.raises(ValueError):
+        TournamentDrawInputAuthorityBuilder.build(**args)
+
+
+def test_qualification_only_uses_the_pool_left_by_direct_main_admissions():
+    args = _case()
+    entry = args["authority"].entry
+    apps, _ = cut(entry)
+    capacity = TournamentEntryFieldCapacity(main_draw_size=4, qualification_draw_size=4, qualifier_spots=2)
+    field = TournamentEntryFieldResolver.build_initial(authority=entry, applications=apps, capacity=capacity)
+    assert field.direct_main_player_ids == ("A", "C")
+    q = build_qualification_wild_cards(
+        field=field, main_wild_cards=None, field_sequence=1, command_id="commit", slot_count=1,
+        original_player_ids=("B",), reserve_player_ids=(),
+    )
+    args.update(field=field, wild_card_authority=None, qualification_wild_card_authority=q)
+    draw = TournamentDrawInputAuthorityBuilder.build(**args)
+    assert draw.qualification_wild_card_player_ids == ("B",)
+    assert draw.qualification_player_ids == ("F", "B", "E", "G")

@@ -64,10 +64,14 @@ def test_reserved_phases_require_reviewed_places_and_a_new_source():
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("shape,q_slots", [(OPEN28, 2), (OPEN32, 3)], ids=["main28", "main32"])
+@pytest.mark.parametrize("shape,q_slots", [
+    pytest.param(OPEN28, 2, id="main28"),
+    pytest.param(OPEN32, 3, id="main32"),
+    pytest.param((48, 38, 4, 6, 4, 16, 6, 64, 4), 2, id="main48"),
+])
 def test_two_frozen_wc_allocations_and_four_publications_play_to_completion(tmp_path, shape, q_slots):
     request = reserved(shape, q_slots)
-    frozen = _exercise_seeded(tmp_path, shape, q_slots, request, 96, _entry)
+    frozen = _exercise_seeded(tmp_path, shape, q_slots, request, max(96, 3 * shape[0]), _entry)
     main = set(frozen["wild_card_player_ids"])
     qualification = set(frozen["qualification_wild_card_player_ids"])
     assert len(main) == shape[2] and len(qualification) == q_slots

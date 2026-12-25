@@ -272,7 +272,7 @@ def advance_calendar_lifecycle_with_prospects(
         players=tuple(sorted((*advanced.players, *additions), key=lambda p: p.player_id)),
         source_initial_world_fingerprint=advanced.source_initial_world_fingerprint,
         predecessor_fingerprint=advanced.predecessor_fingerprint,
-        policy=advanced.policy,
+        policy=advanced.policy, sport_rng=advanced.sport_rng,
         birth_event=event,
     )
 

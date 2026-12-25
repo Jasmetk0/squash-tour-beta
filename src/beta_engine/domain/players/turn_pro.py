@@ -22,6 +22,7 @@ from pydantic import Field, model_validator
 
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.players.sport_rng_v3 import SportStream
 from beta_engine.domain.players.turn_pro_perception import TurnProObservation
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
@@ -71,6 +72,7 @@ class PlayerTurnProDecision(FrozenInput):
     player_id: str = Field(min_length=1)
     effective_week: RunWeekPosition
     decision_source: TurnProDecisionSource
+    sport_rng: SportStream | None = Field(default=None, exclude_if=lambda v: v is None)
     # Fingerprint of the exact pre-transition inputs the decision was made from.
     source_state_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     provenance: str = Field(min_length=1)
@@ -82,12 +84,18 @@ class PlayerTurnProDecision(FrozenInput):
 
     @model_validator(mode="after")
     def evidence_is_the_players_own(self):
+        # Signed lifecycle replay projects entries without the Tour receipt.
+        # The receipt verifier separately requires and checks all v3 evidence.
+        if self.sport_rng and isinstance(self.effective_week, PrestartWeek):
+            raise ValueError("Native v3 requires in-career Turn Pro evidence")
         if self.evidence is not None and self.evidence.observation.player_id != self.player_id:
             raise ValueError("Turn Pro evidence belongs to a different player")
         return self
 
     @property
     def tie_break_token(self) -> str:
+        if self.sport_rng is not None:
+            return self.sport_rng.player(self.player_id).entry_token(self.effective_week.ordinal)
         return turn_pro_tie_break_token(
             run_id=self.run_id, branch_id=self.branch_id, player_id=self.player_id
         )

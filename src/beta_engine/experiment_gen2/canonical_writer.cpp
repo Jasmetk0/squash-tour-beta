@@ -7,6 +7,7 @@
 #include "canonical_text.hpp"
 #include "encoded_objects.hpp"
 #include "match_rng.hpp"
+#include "match_rng_v3.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstring>
@@ -389,7 +390,7 @@ PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, metho
 PyMODINIT_FUNC PyInit__g2_canonical() {
     PyObject* result = PyModule_Create(&module);
     if (!result) return nullptr;
-    if (!gen2_rng::prepare_type()) {
+    if (!gen2_rng::prepare_type() || !v3::register_api(result)) {
         Py_DECREF(result);
         return nullptr;
     }

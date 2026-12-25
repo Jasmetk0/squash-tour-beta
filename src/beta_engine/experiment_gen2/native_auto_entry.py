@@ -15,6 +15,7 @@ from beta_engine.core import DeterministicRng, SeedScope
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.application.native_entry_portfolio_slot import eligible_native_identities
 from beta_engine.domain.entries import EntryEngine, EntryTarget, EntryTuningConfig
+from beta_engine.domain.players.sport_rng_v3 import world_stream
 from beta_engine.domain.players.turn_pro_perception import (
     SelfPerceptionPolicy,
     default_self_perception_policy,
@@ -205,9 +206,11 @@ def _eligible(runtime, life, event):
 
 def _projection(runtime, identity, record, profile, perception, rng_seed, week):
     traits = profile.hidden_career_traits
+    stream = world_stream(runtime.world)
     observed = perceive_self(
         policy=perception, run_id=runtime.run_id, player_id=identity.player_id,
         attributes=record.attributes, seed=rng_seed, week_ordinal=week.ordinal,
+        stream=stream.player(identity.player_id) if stream else None,
         ambition=traits.ambition, professionalism=traits.professionalism,
     )
     perceived = record.model_copy(update={

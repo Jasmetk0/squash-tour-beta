@@ -1,6 +1,5 @@
 """Persistence, Saved publication and restore for the Run-calendar Tour adapter."""
 
-import hashlib
 import json
 
 from beta_engine.domain.tournaments.calendar_tour import (
@@ -69,7 +68,7 @@ def _turn_pro_replay_lifecycle(world, state, target):
     )[-1]
 
 
-def _verify_turn_pro_receipt(transition, receipt):
+def _verify_turn_pro_receipt(transition, receipt, world=None):
     """Bind a transition's Turn Pro evidence to its confirmed command receipt.
 
     Separates three proofs. (1) DTO consistency: the stored decisions and model equal
@@ -88,7 +87,12 @@ def _verify_turn_pro_receipt(transition, receipt):
         "turn_pro_model"
     ) != (None if model is None else model.model_dump(mode="json")):
         raise ValueError("Turn Pro decisions differ from the confirmed transition impact")
+    from beta_engine.domain.players.sport_rng_v3 import world_stream
+
+    stream = world_stream(world)
     if model is None or model.decision_evidence is None:
+        if stream is not None or any(d.sport_rng is not None for d in transition.turn_pro_decisions):
+            raise ValueError("Native v3 requires a Turn Pro evidence model")
         return
     from beta_engine.domain.players.turn_pro_model import (
         verify_turn_pro_decision_evidence,
@@ -98,6 +102,8 @@ def _verify_turn_pro_receipt(transition, receipt):
     if type(seed) is not int:
         raise ValueError("Turn Pro replay requires the command seed")
     for decision in transition.turn_pro_decisions:
+        if decision.sport_rng != stream:
+            raise ValueError("Turn Pro decision has a foreign RNG contract")
         verify_turn_pro_decision_evidence(decision, policy=model, seed=seed)
 
 
@@ -368,7 +374,7 @@ def verify_tour(state, checkpoint, world=None, *, _native_payload=None):
                     transition.target_week,
                 )
             )
-        _verify_turn_pro_receipt(transition, receipt)
+        _verify_turn_pro_receipt(transition, receipt, world)
         if transition.public_event != expected_public:
             raise ValueError(
                 "Public Week Transition event differs from effective announcements/ranking"

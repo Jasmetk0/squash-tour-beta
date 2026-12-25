@@ -26,6 +26,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.players.sport_rng_v3 import SportStream
 from beta_engine.domain.players.turn_pro import (
     PlayerTurnProDecision,
     TurnProDecisionEvidence,
@@ -202,6 +203,12 @@ def turn_pro_draw(
     return int(digest[:13], 16) / 16**13
 
 
+def _decision_draw(stream, *, seed, run_id, branch_id, player_id, target):
+    if stream is not None:
+        return stream.player(player_id).weekly_draw(target.ordinal)
+    return turn_pro_draw(seed=seed, run_id=run_id, branch_id=branch_id, player_id=player_id, target=target)
+
+
 def decide_turn_pro(
     *,
     predecessor,
@@ -242,13 +249,16 @@ def decide_turn_pro(
             "candidates": [c.model_dump(mode="json") for c in ordered],
         }
     )
+    stream = getattr(predecessor, "sport_rng", None)
+    if stream is not None and (not policy.uses_self_perception or policy.decision_evidence is None):
+        raise ValueError("Native v3 requires the observed Turn Pro model")
     decisions = []
     for candidate in ordered:
         chance = weekly_turn_pro_chance(
             policy, candidate, weeks_per_year=target.calendar.weeks_per_year
         )
-        draw = turn_pro_draw(
-            seed=seed,
+        draw = _decision_draw(
+            stream, seed=seed,
             run_id=predecessor.run_id,
             branch_id=predecessor.branch_id,
             player_id=candidate.player_id,
@@ -262,6 +272,7 @@ def decide_turn_pro(
                     player_id=candidate.player_id,
                     effective_week=target,
                     decision_source="player_ai",
+                    sport_rng=stream,
                     source_state_fingerprint=source,
                     provenance=_decision_provenance(policy, chance, draw),
                     evidence=(
@@ -349,8 +360,8 @@ def verify_turn_pro_decision_evidence(
     chance = weekly_turn_pro_chance(
         policy, candidate, weeks_per_year=decision.effective_week.calendar.weeks_per_year
     )
-    draw = turn_pro_draw(
-        seed=seed,
+    draw = _decision_draw(
+        decision.sport_rng, seed=seed,
         run_id=decision.run_id,
         branch_id=decision.branch_id,
         player_id=decision.player_id,
@@ -513,6 +524,7 @@ def initial_professional_ids(
     *,
     run_id: str,
     players: Iterable[InitialTurnProPlayer],
+    sport_rng: SportStream | None = None,
     policy: TurnProModelPolicy,
     seed: int,
     weeks_per_year: int,
@@ -540,7 +552,8 @@ def initial_professional_ids(
             weeks_per_year=weeks_per_year,
             observation=observation,
         )
-        draw = initial_turn_pro_draw(seed=seed, run_id=run_id, player_id=player.player_id)
+        draw = (sport_rng.player(player.player_id).opening_draw() if sport_rng is not None
+                else initial_turn_pro_draw(seed=seed, run_id=run_id, player_id=player.player_id))
         if draw < chance:
             chosen.append(player.player_id)
     return tuple(chosen)
@@ -567,6 +580,7 @@ def build_observed_turn_pro_candidates(
     if not policy.uses_self_perception:
         raise ValueError("Observed candidates require the self-perception model")
     target_by_id = {p.player_id: p for p in target_lifecycle.players}
+    stream = getattr(predecessor, "sport_rng", None)
     traits = traits_by_player or {}
     home = home_opportunity_by_player or {}
     candidates = []
@@ -587,6 +601,7 @@ def build_observed_turn_pro_candidates(
             attributes=record.attributes,
             seed=seed,
             week_ordinal=target.ordinal,
+            stream=stream.player(player.player_id) if stream else None,
             ambition=None if trait is None else trait.ambition,
             professionalism=None if trait is None else trait.professionalism,
         )

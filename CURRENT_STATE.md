@@ -1,3 +1,11 @@
+# Gen II RNG v3 integration candidate — 25 December 2026 (Draft / HOLD)
+
+The [integration contract and local evidence](docs/testing/GEN2_RNG_V3_INTEGRATION.md)
+cover explicit native v3 creation, two short W52/W61 career prefixes, C++ and
+Python match streams, independent root Replay and both frozen legacy careers.
+Default creation remains logical-week.v2. Numerical policy activation, later
+cohort identities and platform acceptance remain open.
+
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 
 The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares

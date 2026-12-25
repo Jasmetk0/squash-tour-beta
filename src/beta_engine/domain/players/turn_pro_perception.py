@@ -37,6 +37,7 @@ from beta_engine.domain.players.attribute_catalog import (
     ATTRIBUTE_TO_GROUP,
     CANONICAL_PLAYER_ATTRIBUTES,
 )
+from beta_engine.domain.players.sport_rng_v3 import PlayerRandomV3
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
@@ -132,9 +133,28 @@ class TurnProObservation(FrozenInput):
 def _normal(*key) -> float:
     """Deterministic standard normal from a hashed key (Box-Muller)."""
     digest = canonical_hash({"kind": "turn_pro_self_perception.v1", "key": list(key)})
+    return _normal_from_digest(digest)
+
+
+def _normal_from_digest(digest: str) -> float:
     u1 = (int(digest[:13], 16) + 1) / (16**13 + 1)
     u2 = int(digest[13:26], 16) / 16**13
     return math.sqrt(-2.0 * math.log(u1)) * math.cos(2.0 * math.pi * u2)
+
+
+@lru_cache(maxsize=262_144)
+def _stream_error(stream: PlayerRandomV3, purpose: str, coordinate=None) -> float:
+    if purpose == "level":
+        digest = stream.level_digest()
+    elif purpose == "week":
+        digest = stream.weekly_digest(coordinate)
+    elif purpose == "group":
+        digest = stream.group_digest(coordinate)
+    elif purpose == "attribute":
+        digest = stream.attribute_digest(coordinate)
+    else:
+        raise ValueError("Unknown self-perception stream")
+    return _normal_from_digest(digest)
 
 
 def perceive_self(
@@ -148,6 +168,7 @@ def perceive_self(
     ambition: float | None = None,
     professionalism: float | None = None,
     financial_level: int | None = None,
+    stream: PlayerRandomV3 | None = None,
 ) -> TurnProObservation:
     names = tuple(name for name, _ in attributes)
     if names != CANONICAL_PLAYER_ATTRIBUTES:
@@ -159,7 +180,17 @@ def perceive_self(
     ) * min(max(reflection, 0.0), 200.0) / 200.0
     if financial_level is not None:
         raise ValueError("Financial Level is not modelled yet; record it as unknown")
+    if stream is not None and stream.player_key != player_id:
+        raise ValueError("Perception stream belongs to another player")
     persistent = (policy.fingerprint, run_id, player_id)
+
+    def error(kind, *coordinates):
+        if stream is not None:
+            return _stream_error(stream, kind, *coordinates)
+        if kind == "week":
+            return _normal(*persistent, kind, seed, week_ordinal)
+        return _normal(*persistent, kind, *coordinates)
+
     group_true = {
         group: sum(true[a] for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
         / sum(1 for a in CANONICAL_PLAYER_ATTRIBUTES if ATTRIBUTE_TO_GROUP[a] == group)
@@ -168,22 +199,22 @@ def perceive_self(
     strongest = max(ATTRIBUTE_GROUPS, key=lambda g: (group_true[g], g))
     level = (
         policy.confidence_bias_per_point * (true[CONFIDENCE_ATTRIBUTE] - 100)
-        + factor * policy.level_error_sd * _normal(*persistent, "level")
-        + factor * policy.weekly_error_sd * _normal(*persistent, "week", seed, week_ordinal)
+        + factor * policy.level_error_sd * error("level")
+        + factor * policy.weekly_error_sd * error("week", week_ordinal)
     )
     group_sd = dict(policy.group_error_sd)
     group_error = {
         group: factor
         * group_sd[group]
         * (policy.strongest_group_factor if group == strongest else 1.0)
-        * _normal(*persistent, "group", group)
+        * error("group", group)
         for group in ATTRIBUTE_GROUPS
     }
     perceived = {
         name: true[name]
         + level
         + group_error[ATTRIBUTE_TO_GROUP[name]]
-        + factor * policy.attribute_error_sd * _normal(*persistent, "attribute", name)
+        + factor * policy.attribute_error_sd * error("attribute", name)
         for name in CANONICAL_PLAYER_ATTRIBUTES
     }
     overall = sum(perceived.values()) / len(perceived)

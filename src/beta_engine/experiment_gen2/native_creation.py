@@ -23,6 +23,7 @@ from beta_engine.application.world_package_run_adapter import WorldPackageRunAda
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.calendar_sporting_week import LogicalWeeklyRng
+from beta_engine.domain.players.sport_rng_v3 import selected_stream
 from beta_engine.domain.tournaments.entry_portfolio import EntryResultFormat
 from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
@@ -455,6 +456,21 @@ def _check_entry_result_format(setup, edition):
         raise ValueError("The v2 Entry result requires an owned native Entry Portfolio")
 
 
+def _check_rng_history(setup, lifecycles, events):
+    """Check the live window against the immutable creation command.
+
+    The root audit reconstructs the closed prefix, including every archived week.
+    """
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+
+    stream = selected_stream(setup.weekly_rng, setup.generation.seed)
+    if any(life.sport_rng != stream for life in lifecycles):
+        raise G2IntegrityError("Native lifecycle RNG differs from its authenticated origin")
+    for event in events:
+        if isinstance(event, CalendarNativeSportingWeek) and event.advance.weekly_rng != setup.weekly_rng:
+            raise G2IntegrityError("Native weekly RNG differs from its authenticated origin")
+
+
 def validate_origin(rt, *, expected_head):
     """Check the captured source and sporting owner without consulting the current registry."""
     origin = rt.summary["facts"]["native_creation"]
@@ -519,6 +535,7 @@ def validate_origin(rt, *, expected_head):
             edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
             edition_source = _edition_evidence(version, edition)
     setup = NativeSetup.model_validate(origin["command"])
+    _check_rng_history(setup, rt.lifecycle.values(), rt.cp.events)
     _check_entry_result_format(setup, edition)
     ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)
     if (
@@ -601,7 +618,8 @@ def create(
     generation: RunCalendarInitialPoolPreviewRequest,
     confirmation: str | None = None,
     edition_package: CanonicalPackageDocument | None = None,
-    # Creation policy only. Missing fields on stored roots must continue to mean v1.
+    # Sole persisted selector. Missing = checkpoint.v1. Only an explicit
+    # sport-rng.v3 request opts into player streams and portable match RNG.
     weekly_rng: LogicalWeeklyRng | None = "logical-week.v2",
     # Experimental and off: "entry_portfolio_result.v2" stops repeating the
     # Entry lists of drawn Editions. It cannot be changed after creation.

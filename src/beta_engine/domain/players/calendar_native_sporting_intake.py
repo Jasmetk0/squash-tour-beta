@@ -168,9 +168,15 @@ def project_native_sporting_birth_advance(
         or any(type(n) is not int or n < 0 for _, n in played_counts)
     ):
         raise ValueError("Native sporting projection requires actual completed-week counts")
-    # Existing kernel needs ONLY .players (birth year/week) and .lifecycle_policy.
-    # Do not change its historic algorithms, RNG namespace or W-dependent rate.
+    # Only the explicit v3 kernel needs the generation seed from the lifecycle.
+    stream = getattr(predecessor, "sport_rng", None)
+    if (weekly_rng == "sport-rng.v3") != (stream is not None):
+        raise ValueError("Weekly RNG differs from the native lifecycle")
+    if stream is not None and birth_event.births:
+        # Later cohorts still use technical Run IDs to generate identities and volume.
+        raise ValueError("Sport RNG v3 requires stable later-cohort keys before intake")
     calendar_world = SimpleNamespace(
+        sport_rng=stream,
         players=predecessor.players,
         lifecycle_policy=predecessor.policy,
     )

@@ -74,6 +74,7 @@ from beta_engine.experiment_gen2.content_guard import configured_guard
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
 from beta_engine.experiment_gen2.match_rng import active_match_rng
+from beta_engine.domain.players.sport_rng_v3 import world_stream
 from beta_engine.experiment_gen2.match_workers import active_match_workers
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
@@ -691,6 +692,8 @@ class L5Runtime(L2Runtime):
         if self.mirror is not None:
             self.mirror.close()
         native = header["payload_schema_version"] == NATIVE_SCHEMA
+        if not native and world_stream(self.world) is not None:
+            raise G2IntegrityError("Sport RNG v3 requires a native origin")
         if (native != ("native_creation" in summary["facts"])
                 or native != (cp.competition_root.schema_version == "native_sporting_root.v1")
                 or (header["kind"] == NATIVE_CREATION and not native)):
@@ -960,7 +963,8 @@ class L5Runtime(L2Runtime):
     @contextlib.contextmanager
     def _step_scope(self):
         with (_STEP_LOCK, _step_collector(), active_writer(self._native_writer),
-              active_match_rng(replay=self._replay), super()._step_scope(), self._l5_patches()):
+              active_match_rng(replay=self._replay, stream=world_stream(getattr(self, "world", None))),
+              super()._step_scope(), self._l5_patches()):
             yield
 
     @contextlib.contextmanager

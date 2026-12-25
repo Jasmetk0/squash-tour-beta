@@ -153,7 +153,7 @@ def _check_ranked_points(ranking, expected):
 
 def _check_saved_points(view, items, matches, position):
     ranking = view["state"]["rankings"][-1]
-    assert ranking["week"] == {"season_index": position // 52, "week": 1}
+    assert ranking["week"] == {"season_index": position // 52, "week": position % 52 + 1}
     evidence = view["edition_evidence"]
     assert evidence.keys() == {item.source.edition_id for item in items}
     expected = _expected_points(items, evidence, position, matches)
@@ -170,8 +170,14 @@ def _check_publication(career, items, played, matches, position):
     assert view["saved_head_revision_id"] == played["saved_head_revision_id"]
     assert view["tour_fingerprint"] == played["tour_fingerprint"]
     _check_saved_points(view, items, matches, position)
-    print(f"W52 large-field S{position//52+1}W1 cold tournament/ranking check "
-          f"editions={len(items)} matches={len(matches)} elapsed={perf_counter()-started:.3f}s", flush=True)
+    ranking = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(view["state"]["rankings"][-1]))
+    evidence = view["edition_evidence"].values()
+    rallies = sum(m["rally_count"] for item in evidence for m in item["matches"])
+    print(f"W52 large-field S{position//52+1}W{position%52+1} cold tournament/ranking check "
+          f"editions={len(items)} matches={len(matches)} rallies={rallies} "
+          f"elapsed={perf_counter()-started:.3f}s", flush=True)
+    return dict(ranking=ranking.fingerprint, editions=len(items), matches=len(matches), rallies=rallies,
+                result_rows=sum(len(item["results"]) for item in evidence))
 
 
 def _before_rollover(result, edition_id):

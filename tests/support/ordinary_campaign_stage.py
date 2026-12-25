@@ -135,11 +135,21 @@ def _verify_first_draw_copy(career, record, first):
         raise ValueError("Copied Draw differs from the original cold checkpoint")
 
 
+def _record_publication(record, proof):
+    # A Replay-only copy must reproduce exactly the same independently
+    # reconstructed publication. Older manifests have no such summary.
+    week = str(record["week"])
+    publications = record.setdefault("publications", {})
+    if publications.setdefault(week, proof) != proof:
+        raise ValueError("Checkpoint publication changed")
+
+
 def _check_boundary(career, request, receipt, record):
     week = record["week"]
-    if week in (53, 105):
+    if week in (11, 26, 53, 78, 105):
         items = [i for i in request.editions if i.source.schedule.main[-1].week.ordinal < week-1]
-        _check_publication(career, items, receipt, set(record["matches"]), week-1)
+        proof = _check_publication(career, items, receipt, set(record["matches"]), week-1)
+        _record_publication(record, proof)
     else:
         with career.serve(startup_timeout=120) as tour:
             cold = tour.view()
@@ -179,7 +189,9 @@ def _finish(dest, started, career, request, result, record):
         record["root_replay"] = True
         record["elapsed_seconds"] = perf_counter()-started
     _write_manifest(dest, "checkpoint.json", record)
+    publication = record.get("publications", {}).get(str(record["week"]))
     return {"week": record["week"], "matches": len(record["matches"]), "head": record["head"],
+            **({"publication": publication} if publication is not None else {}),
             "root_replay": record["root_replay"], "seconds": record["elapsed_seconds"],
             "database_bytes": record["database_bytes"], "replay_seconds": record.get("replay_seconds")}
 

@@ -158,3 +158,20 @@ def test_eight_big_fields_stop_at_first_cold_draw_before_any_match(tmp_path):
     assert copied["first_draw"] == record["first_draw"] and plan["matches"][index] == 112
     print(f"W52 S1W9 saved and reopened players=592 drawn=240 Q=128 Main=128 matches=0 "
           f"bytes={result['database_bytes']} seconds={result['seconds']:.3f}")
+
+
+@pytest.mark.pr_critical
+def test_replay_retry_cannot_overwrite_the_cold_publication():
+    from tests.support.ordinary_campaign_stage import _record_publication
+
+    record = {"week": 11}
+    first = dict(ranking="a"*64, editions=1, matches=239, rallies=12000, result_rows=240)
+    _record_publication(record, first)
+    record["week"] = 26
+    second = dict(ranking="b"*64, editions=3, matches=487, rallies=25000, result_rows=490)
+    _record_publication(record, second)
+    _record_publication(record, dict(second))
+    for changed in (dict(second, ranking="e"*64), dict(second, rallies=24999)):
+        with pytest.raises(ValueError, match="publication changed"):
+            _record_publication(record, changed)
+    assert record["publications"] == {"11": first, "26": second}

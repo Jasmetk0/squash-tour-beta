@@ -53,22 +53,29 @@ def _check_publication_reference(rankings, edition_id, week, cut, fingerprint):
         raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
 
 
+def _decision_positions(spec, start, end):
+    return {
+        portfolio.key(week, "decide", slot): (week, slot)
+        for week in range(start, end + 1)
+        for slot in range(1, spec.decision_slots_per_week + 1)
+    }
+
+
+def _require_prestart_commitment(runtime, pilot, spec, fingerprint):
+    # verify_draw has independently reconstructed the signed Schedule.
+    # No live decision exists for this Edition, even in a mixed portfolio.
+    final = portfolio._signed_commitment(runtime, pilot, spec, pilot.fingerprint)
+    if final["ranking"] != fingerprint:
+        raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
+
+
 def _require_entry_publication(runtime, pilot, spec, fingerprint):
     dates = spec.dates()
     start, end = max(0, dates["main_open"].ordinal), dates["qualification_close"].ordinal
     cut = dates["main_close"].ordinal
     if end < 0:
-        # verify_draw has independently reconstructed the signed Schedule.
-        # No live decision exists for this Edition, even in a mixed portfolio.
-        final = portfolio._signed_commitment(runtime, pilot, spec, pilot.fingerprint)
-        if final["ranking"] != fingerprint:
-            raise ValueError("SAVED_TEMPLATE_ENTRY_PUBLICATION_MISMATCH")
-        return
-    pending = {
-        portfolio.key(week, "decide", slot): (week, slot)
-        for week in range(start, end + 1)
-        for slot in range(1, spec.decision_slots_per_week + 1)
-    }
+        return _require_prestart_commitment(runtime, pilot, spec, fingerprint)
+    pending = _decision_positions(spec, start, end)
     # One sealed receipt traversal, including Main decisions before the cut.
     # A prior publication override changes the chosen snapshot, not the
     # decision at which the Portfolio first binds that snapshot to the field.

@@ -1,6 +1,7 @@
 """Play a generated ordinary-template season segment through the native L5 commands."""
 from collections import defaultdict
 from contextlib import closing
+from itertools import chain
 import json
 import sys
 from time import perf_counter
@@ -31,23 +32,31 @@ def _played_round_counts(capacity, entrants):
     return (entrants - first, *(capacity >> n for n in range(2, capacity.bit_length())))
 
 
+def _ordinary_occupancy(spec):
+    schedule, shape = spec.schedule(), spec.shape
+    section_counts = _played_round_counts(shape.qualification_section_capacity,
+                                          shape.qualification_entrants // shape.qualifier_spots)
+    qualification = tuple(count * shape.qualifier_spots for count in section_counts)
+    main = _played_round_counts(shape.main_capacity, shape.main_entrants)
+    positions = (*schedule.qualification, *schedule.main)
+    for pos, count in zip(positions, (*qualification, *main), strict=True):
+        yield pos.week.ordinal + 1, pos.slot, count
+
+
+def _finals_occupancy(spec):
+    schedule = spec.slot_schedule
+    slots = (*schedule.group_slots, *schedule.knockout_slots)
+    for number, count in zip(slots, (4, 4, 4, 2, 1), strict=True):
+        yield spec.week.ordinal + 1, number, count
+
+
 def _planned_slot_counts(specs, finals):
     """Assert native slot occupancy from authored bracket sizes."""
     planned = defaultdict(list)
-    for spec in specs:
-        schedule, shape = spec.schedule(), spec.shape
-        section_counts = _played_round_counts(shape.qualification_section_capacity,
-                                              shape.qualification_entrants // shape.qualifier_spots)
-        qualification = tuple(count * shape.qualifier_spots for count in section_counts)
-        main = _played_round_counts(shape.main_capacity, shape.main_entrants)
-        positions = (*schedule.qualification, *schedule.main)
-        for pos, count in zip(positions, (*qualification, *main), strict=True):
-            planned[pos.week.ordinal + 1].append((pos.slot, count))
-    for spec in finals:
-        schedule = spec.slot_schedule
-        slots = (*schedule.group_slots, *schedule.knockout_slots)
-        for number, count in zip(slots, (4, 4, 4, 2, 1), strict=True):
-            planned[spec.week.ordinal + 1].append((number, count))
+    ordinary = chain.from_iterable(map(_ordinary_occupancy, specs))
+    finals_slots = chain.from_iterable(map(_finals_occupancy, finals))
+    for week, number, count in chain(ordinary, finals_slots):
+        planned[week].append((number, count))
     for slots in planned.values():
         assert len({number for number, _ in slots}) == len(slots)
         slots.sort()

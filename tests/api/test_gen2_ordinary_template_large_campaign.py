@@ -116,6 +116,13 @@ def _qualification_points(plan, award, by_round):
     return qualification, qualifiers, q_points["qualifier"]
 
 
+def _record_active_awards(expected, awards, edition_id, end, position):
+    if position - (end + 1) >= 52:
+        return
+    for player_id, score in awards.items():
+        expected[player_id][edition_id] = (end, score)
+
+
 def _expected_points(items, evidence, position, matches):
     read_matches, expected = set(), defaultdict(dict)
     for item in items:
@@ -125,9 +132,7 @@ def _expected_points(items, evidence, position, matches):
         assert len(ids) == len(current["matches"]) and ids.isdisjoint(read_matches)
         read_matches.update(ids)
         awards = _verify_awards(item, current)
-        if position - (end + 1) < 52:
-            for player_id, score in awards.items():
-                expected[player_id][eid] = (end, score)
+        _record_active_awards(expected, awards, eid, end, position)
     assert read_matches == matches
     return expected
 

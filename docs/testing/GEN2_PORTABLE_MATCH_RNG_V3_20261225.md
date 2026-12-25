@@ -68,7 +68,7 @@ The loader checks the platform, writer and file identity first. The selector che
 
 ### Identical-work comparison
 
-The first run above compared different trajectories. The [new data](GEN2_PORTABLE_MATCH_RNG_V3_PAIRED_20261225.json) compare **v3 at 75d176c73 vs this revision** on the same host, CPython 3.12.10, compiler and O3 flags, same six cases in six alternating pairs. All four variants repeated the same 315 rallies and complete result SHA-256 `93532bb903dea2b806dc443b0ef74c915b48de5d9c71e6467a745d79c5359584`. The benchmark aborts on a different result. Timing includes the same snapshot, simulation and dump work.
+The first run above compared different trajectories. The [new data](GEN2_PORTABLE_MATCH_RNG_V3_PAIRED_20261225.json) compare **v3 at 75d176c73 vs dfc316ca9** on the same host, CPython 3.12.10, compiler and O3 flags, same six cases in six alternating pairs. All four variants repeated the same 315 rallies and complete result SHA-256 `93532bb903dea2b806dc443b0ef74c915b48de5d9c71e6467a745d79c5359584`. The benchmark aborts on a different result. Timing includes the same snapshot, simulation and dump work.
 
 | Median rate or duration | Python before → after | C++ before → after |
 | --- | ---: | ---: |
@@ -81,6 +81,8 @@ The first run above compared different trajectories. The [new data](GEN2_PORTABL
 | µs/rally including overhead | 1948.252 → 1944.213 | 1686.946 → 1581.422 |
 
 The native typed seed conversion dominated the initial microprobe. It now constructs an integer directly from 16 big-endian bytes. Python packs signed coordinates and caches at most 256 UTF-8 frames of strings up to 64 characters. No seed, generator or draw is cached. Small Python ranges keep their inline rejection loop. Across the six pairs, median elapsed change for derive was −14.7% Python and −48.7% native. Every pair improved. Per rally the median paired changes were −2.3% and −3.5%, with individual pairs reaching +5% and +7%. Small operations were noisy, including a lower Python unit rate in an unchanged method. No claim that the earlier legacy difference is eliminated. Typed derive timings do not predict branch or batch speed.
+
+A final CodeScene pass unified the Python word interface and split the hazard probe. A focused repeat of the Python integer operation against 75d176c73 (six alternating pairs, 150,000 calls each) gave 2,216,003 → 2,230,543 calls/s. The expanded suite and probe were repeated on all three interpreters. The paired table above retains its original run.
 
 ### Numerical findings
 

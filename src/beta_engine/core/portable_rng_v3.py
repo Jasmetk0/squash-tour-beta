@@ -56,6 +56,12 @@ class _MT:
         x ^= (x << 15) & 0xEFC60000
         return x ^ (x >> 18)
 
+    def getrandbits(self, bits):
+        """Same raw word interface as the checked CPython accelerator."""
+        if bits != 32:
+            raise ValueError("only full MT words are supported")
+        return self.word()
+
     def random(self):
         return (((self.word() >> 5) << 26) | (self.word() >> 6)) * (2.0**-53)
 
@@ -168,7 +174,7 @@ class PortableRngV3:
 
     def word(self):
         engine = self._engine or self._start()
-        return engine.getrandbits(32) if self._factory else engine.word()
+        return engine.getrandbits(32)
 
     def random(self):
         return (self._engine or self._start()).random()
@@ -188,7 +194,7 @@ class PortableRngV3:
         bits = n.bit_length()
         # Same consumption as the existing small-range sampler, even for
         # powers of two. Low word first, high bits of the final partial word.
-        if bits > 32 or not self._factory:
+        if bits > 32:
             return self._sample_words(n, bits)
         engine = self._engine or self._start()
         shift = 32 - bits
@@ -202,8 +208,6 @@ class PortableRngV3:
         return value
 
     def _bits(self, bits):
-        if bits <= 32:
-            return self.word() >> (32 - bits)
         value = self.word() | (self.word() >> max(0, 64 - bits)) << 32
         if bits == 65:
             value |= (self.word() >> 31) << 64

@@ -12,15 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: ca5a4a601ed25c9d0912f34f15201b570b5f9632
+          ref: d1849a6d82d864d72b69d865cc98545ef4a9a1cf
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "ca5a4a601ed25c9d0912f34f15201b570b5f9632"
+          test "$(git rev-parse HEAD)" = "d1849a6d82d864d72b69d865cc98545ef4a9a1cf"
           export PYTHONPATH=src
-          git grep -nE 'execution_fingerprint|canonical_binding !=|!= .*canonical_binding|\.binding != authority' -- src/beta_engine/{domain/tournaments,application,experiment_gen2} | grep -E 'slot|authority|edition|binding' 
-          git grep -n 'plan.source.draw\b' -- src/beta_engine/{domain/tournaments,application,experiment_gen2} | head -80
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_saved_template_seats.py
           git diff --exit-code

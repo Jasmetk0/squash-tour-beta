@@ -1627,7 +1627,8 @@ class L5Runtime(L2Runtime):
             raise G2IntegrityError("Slot identity changed after checkpoint calculation")
         # Stage the normal ledger encoding early, while the journal is untouched.
         # The live window, closure and Save all use this exact digest and text.
-        if self.digest_of(event) != encoding.checkpoint_digest:
+        digest = self.digest_of(event)
+        if not encoding.agrees(digest, self._digests[id(event)][2]):
             raise G2IntegrityError("Slot content changed after checkpoint calculation")
 
     def _apply_slot(self, command, preview, slot):

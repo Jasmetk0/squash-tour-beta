@@ -86,12 +86,12 @@ class SlotEncoding:
         self.remaining = _MAX_BYTES
         self.entries = {}
         self.checkpoint_event = None
-        self.checkpoint_digest = None
+        self.checkpoint_text = None
 
     def clear(self):
         self.entries.clear()
         self.checkpoint_event = None
-        self.checkpoint_digest = None
+        self.checkpoint_text = None
         self.owner = None
         self.source = None
         self.remaining = 0
@@ -113,7 +113,18 @@ class SlotEncoding:
         if (event.week, event.number) != (self.source.week, self.source.number):
             return
         self.checkpoint_event = event
-        self.checkpoint_digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        self.checkpoint_text = text
+
+    def agrees(self, digest, text):
+        """Is this the content that entered the checkpoint? ``text`` is what ``digest`` stands for, if known."""
+        if self.checkpoint_text is None:
+            return False
+        if text is None:
+            return hashlib.sha256(self.checkpoint_text.encode("utf-8")).hexdigest() == digest
+        if text != self.checkpoint_text:
+            return False
+        self.checkpoint_text = text  # tens of megabytes, held once
+        return True
 
     def capture(self, match, observed):
         # The detached dump is the same snapshot used to hash the effects.

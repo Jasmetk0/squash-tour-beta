@@ -36,7 +36,7 @@ inline unsigned scalar_kind(PyObject* value) {
 
 struct PlannedField {
     Owned name;
-    std::string prefix;  // the encoded key and its colon
+    std::string prefix;  // a comma, the encoded key and its colon
     std::vector<Admitted> admitted;
     unsigned scalars = 0;
     Owned exclude_if;  // the field's own predicate, or null
@@ -200,6 +200,7 @@ inline ModelPlan compile_model(PyObject* row, size_t model_count) {
         const View name = utf8(PyTuple_GET_ITEM(item, 0));
         require(plan.fields.empty() || utf8(plan.fields.back().name.get()) < name, "Unordered model fields");
         field.name.reset(Py_NewRef(PyTuple_GET_ITEM(item, 0)));
+        field.prefix = ',';
         quoted(field.prefix, name);
         field.prefix += ':';
         PyObject* admitted = PyTuple_GET_ITEM(item, 1);

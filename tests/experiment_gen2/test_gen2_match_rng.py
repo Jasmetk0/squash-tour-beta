@@ -98,6 +98,48 @@ def test_calls_outside_the_supported_range_fail_instead_of_differing():
         type(ours)()
 
 
+@compiled
+def test_first_randoms_of_many_children_equal_their_own_branches():
+    source = random.Random(20261224)
+    for count in [*range(33), *range(33)]:
+        ours, reference = pair(source.getrandbits(source.choice((8, 32, 64, 96, 128))))
+        children = [("č", source.randint(-9, 2**40), "x" * source.randint(0, 150))[:source.randint(0, 3)]
+                    for _ in range(count)]
+        before = ours.branch(MATCH, "same").random()
+        assert ours.first_randoms(MATCH, *children) == reference.first_randoms(MATCH, *children) == tuple(
+            reference.branch(MATCH, *parts).random() for parts in children)
+        assert ours.branch(MATCH, "same").random() == before
+        same(ours.random(), reference.random())
+
+
+@compiled
+def test_first_randoms_rejects_wrong_calls():
+    ours, _ = pair(3)
+    with pytest.raises(ValueError):
+        ours.first_randoms(MATCH, *[("a",)] * 33)
+    for children in ((["a"],), ("a",), (("a",), None)):
+        with pytest.raises(TypeError):
+            ours.first_randoms(MATCH, *children)
+    with pytest.raises(TypeError):
+        ours.first_randoms()
+    with pytest.raises(UnicodeEncodeError):
+        ours.first_randoms(MATCH, ("a",), ("\ud800",))
+
+
+@compiled
+def test_verify_mode_catches_a_differing_batch():
+    class Wrong:
+        seed = Seed(3)
+
+        def first_randoms(self, scope, *children):
+            return (0.5,) * len(children)
+
+    checked = switch.CheckedRng(native.match_rng(Seed(3)), DeterministicRng(3))
+    assert checked.first_randoms(MATCH, ("a",)) == DeterministicRng(3).first_randoms(MATCH, ("a",))
+    with pytest.raises(G2IntegrityError, match="differs"):
+        switch.CheckedRng(Wrong(), DeterministicRng(3)).first_randoms(MATCH, ("a",))
+
+
 def outputs():
     cases = bench.match_set()[:6]
     results = [bench.production_match(*case) for case in cases[:3]]

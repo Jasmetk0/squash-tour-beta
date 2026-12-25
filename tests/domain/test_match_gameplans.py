@@ -295,7 +295,7 @@ def test_gameplan_control_drive_changes_control_distribution_without_direct_poin
                 intensity_a=1.0,
                 intensity_b=1.0,
                 calibration=calibration,
-                rng=DeterministicRng(seed),
+                roll=DeterministicRng(seed).random(),
                 gameplan_control_drive=drive,
             )
             values.append(MatchEngine.CONTROL_VALUE[state])

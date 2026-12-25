@@ -12,8 +12,10 @@ on:
       - 'src/beta_engine/experiment_gen2/canonical_fields.hpp'
       - 'src/beta_engine/experiment_gen2/canonical_models.hpp'
       - 'src/beta_engine/experiment_gen2/canonical_text.hpp'
+      - 'src/beta_engine/experiment_gen2/encoded_objects.hpp'
       - 'src/beta_engine/experiment_gen2/content_guard.hpp'
       - 'src/beta_engine/experiment_gen2/content_guard.py'
+      - 'src/beta_engine/experiment_gen2/slot_encoding.py'
       - 'src/beta_engine/experiment_gen2/graph_codec.hpp'
       - 'src/beta_engine/experiment_gen2/graph_codec.py'
       - 'src/beta_engine/experiment_gen2/match_workers.py'
@@ -53,10 +55,12 @@ on:
       - 'src/beta_engine/domain/tournaments/entry_portfolio.py'
       - 'src/beta_engine/experiment_gen2/native_entry_portfolio.py'
       - 'tests/api/test_gen2_entry_result_v2.py'
+      - 'tests/api/test_gen2_slot_records.py'
       - 'tests/domain/test_entry_portfolio_result_v2.py'
       - 'tests/experiment_gen2/test_dense_archive.py'
       - 'tests/experiment_gen2/test_gen2_ascii_hash.py'
       - 'tests/experiment_gen2/test_gen2_content_guard.py'
+      - 'tests/experiment_gen2/test_gen2_shared_texts.py'
       - 'tests/experiment_gen2/test_gen2_draw_plans.py'
       - 'tests/experiment_gen2/test_gen2_graph_codec.py'
       - 'tests/experiment_gen2/test_gen2_match_workers.py'
@@ -147,7 +151,7 @@ jobs:
         run: |
           set -euo pipefail
           python -c "from beta_engine.experiment_gen2 import _g2_canonical as g; assert g.graph_table and g.content_bytes"
-          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_match_workers.py tests/experiment_gen2/test_gen2_graph_codec.py tests/experiment_gen2/test_gen2_content_guard.py tests/experiment_gen2/test_gen2_draw_plans.py tests/experiment_gen2/test_gen2_terminal_digest_reuse.py tests/experiment_gen2/test_gen2_ascii_hash.py tests/experiment_gen2/test_gen2_threaded_deflate.py | tee "$RUNNER_TEMP/workers.txt"
+          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_match_workers.py tests/experiment_gen2/test_gen2_graph_codec.py tests/experiment_gen2/test_gen2_content_guard.py tests/experiment_gen2/test_gen2_shared_texts.py tests/experiment_gen2/test_gen2_draw_plans.py tests/experiment_gen2/test_gen2_terminal_digest_reuse.py tests/experiment_gen2/test_gen2_ascii_hash.py tests/experiment_gen2/test_gen2_threaded_deflate.py | tee "$RUNNER_TEMP/workers.txt"
           if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/workers.txt"; then echo "A match worker test was skipped"; exit 1; fi
       - name: One performance profile, equal careers with and without it
         run: python -m pytest -v -o addopts= tests/experiment_gen2/test_performance_profile.py
@@ -169,7 +173,7 @@ jobs:
       - name: Exercise internal HTTP migration, competing admin journals, Save, restart and full audit
         env:
           SQUASH_GEN2_CPP_CANONICAL: verify
-        run: python -m pytest -sv -o addopts= --maxfail=1 tests/api/test_gen2_internal.py
+        run: python -m pytest -sv -o addopts= --maxfail=1 tests/api/test_gen2_internal.py tests/api/test_gen2_slot_records.py
   admin-reads:
     name: Saved Admin and Viewer reads on Windows
     runs-on: windows-2022

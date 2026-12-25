@@ -65,6 +65,23 @@ Across these three jobs, the seven synthetic fields played 462 matches. A single
 
 The additional `nomination_pilot` counts the union of matching **seed geometries** separately for reviewed Main and Q nominations, a dated Best N change, and LL order reconstruction from an explicit ranking role. A candidate may appear in several subsets. Do not add them. The 27 annual denominators and underlying pinned component membership are unchanged. Trial WC capacities, ranking policy sequences and selected LL roles apply only to the synthetic test. They do not populate historical Entry rules. Follow the exact job links in `trials` for the tested commits, including isolated verification trees. A reconstructed order confers no right to alter Saved history.
 
+### Dated policies and LL order in the same career
+
+The field `dated_lucky_loser_order` requires one trial with both the dated Best N sequence (15, 4, 1, 2) and a verified publication for Lucky Loser priority. Each trial also used reviewed Main and Qualification Wild Cards. Group by seed component only after applying both checks. Two trials that each satisfy one condition cannot be combined. `dated_lucky_loser_by_role` retains all four possible roles and the 27 annual denominators. A shape exercised under multiple roles contributes at most once to the total.
+
+The seven matching groups cover 202 candidate keys out of 1,743 (11.59%) for seed geometry. The figures below count synthetic play once per shape, excluding replays and restored copies. LL candidates are eligible Qualification losers, not replacements made in a Saved career. No historical ranking selection, availability, substitution or distribution right follows.
+
+| Main / Q | Frozen LL role | Candidates | Matches | Rallies | Verification |
+|---|---|---:|---:|---:|---|
+| 28 / 16 | qualification_entry | 12 | 39 | 1886 | [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51787085842/job/160099614384) |
+| 32 / 16 | main_seed | 12 | 43 | 2120 | [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51787085842/job/160099614384) |
+| 32 / 24 | qualification_entry | 18 | 49 | 2543 | [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51781553611/job/160081979589) |
+| 48 / 16 | main_entry | 12 | 59 | 3095 | [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51781862161/job/160082920305) |
+| 48 / 24 | qualification_seed | 18 | 65 | 3222 | [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51787085842/job/160099614384) |
+| 56 / 28 | qualification_seed | 21 | 76 | 4006 | [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51781862161/job/160082920305) |
+| 96 / 48 | main_seed | 36 | 131 | 6864 | [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51781856616/job/160082902191) |
+| Total | | 129 | 462 | 23736 | |
+
 ## Optional research metadata
 
 To include the previous two-season research inventory, add the following input to the private generation procedure after loading the seed scopes.

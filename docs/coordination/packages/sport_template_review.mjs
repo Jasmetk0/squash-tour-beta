@@ -617,6 +617,7 @@ function phaseSeedEvidence(editions) {
 
 // Count the union of matching *seed geometries* once per question. Multiple careers
 // can exercise one component. Their nominations and publication roles stay synthetic.
+const LL_ROLES = ["main_entry","qualification_entry","main_seed","qualification_seed"];
 function nominationEvidence(editions, trials, seeds=PINS.seeds) {
   const sources = new Map(seeds.map(pin=>[pin.id,pin.sha256]));
   const cases = new Set(), geometry = new Map();
@@ -626,7 +627,7 @@ function nominationEvidence(editions, trials, seeds=PINS.seeds) {
     requirePin(Number.isSafeInteger(main_wc) && main_wc>0 && main_wc<main-q/4);
     requirePin(Number.isSafeInteger(q_wc) && q_wc>0 && q_wc<q);
     requirePin(/^[0-9a-f]{40}$/.test(tested_commit) && /^https:\/\/github\.com\/Jasmetk0\/squash-tour-beta\/actions\/runs\/\d+\/job\/\d+$/.test(job));
-    requirePin(role===null || ["main_entry","qualification_entry","main_seed","qualification_seed"].includes(role));
+    requirePin(role===null || LL_ROLES.includes(role));
     requirePin(best_n===null || JSON.stringify(best_n)==="[15,4,1,2]");
     const key = job+"#"+id;
     requirePin(!cases.has(key));
@@ -640,9 +641,14 @@ function nominationEvidence(editions, trials, seeds=PINS.seeds) {
     const evidence = [...new Set(trials.filter(filter).map(t=>t.id))].map(id=>geometry.get(id));
     return {...summarizePilot(editions,evidence), by_season:pilotBySeason(editions,evidence)};
   }
+  // Filter trials before grouping by component. Two unrelated single-feature
+  // careers can never establish that their rules worked together.
+  const combined = t => t.best_n!==null && t.role!==null;
+  const byRole = LL_ROLES.map(role=>[role,scope(t=>combined(t) && t.role===role)]);
   return {source:"native_entry_portfolio_edition.v14",scope:"synthetic-nominations-seed-geometry-only",
     trials,components:[...geometry.values()],any_nominations:scope(()=>true),
-    dated_best_n:scope(t=>t.best_n!==null),lucky_loser_order:scope(t=>t.role!==null)};
+    dated_best_n:scope(t=>t.best_n!==null),lucky_loser_order:scope(t=>t.role!==null),
+    dated_lucky_loser_order:scope(combined),dated_lucky_loser_by_role:Object.fromEntries(byRole)};
 }
 
 function nominationTrials() {
@@ -659,11 +665,15 @@ function nominationTrials() {
   const entryQ=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781553611/job/160081979589");
   const wide=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781856616/job/160082902191");
   const middle=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781862161/job/160082920305");
+  const finalGroup=run("16c6cecf57cc38c0b98a61e8d238f1e154b83eb2","51787085842/job/160099614384");
   return [small(28,16,3,2),small(32,16,3,3),padded(48,24,4,2),dated(28,16,3,2,true),
     entryQ(32,24,3,3,true,"qualification_entry"),
     wide(96,48,8,4,true,"main_seed"),
     middle(56,28,4,4,true,"qualification_seed"),
-    middle(48,16,4,2,true,"main_entry")];
+    middle(48,16,4,2,true,"main_entry"),
+    finalGroup(28,16,3,2,true,"qualification_entry"),
+    finalGroup(32,16,3,3,true,"main_seed"),
+    finalGroup(48,24,4,2,true,"qualification_seed")];
 }
 
 // Optional offline #2258 projection. Keep review metadata separate from authored inputs.
@@ -809,6 +819,25 @@ function runSelfTests(sha256) {
       r.dated_best_n.played_shape.count===1 && r.lucky_loser_order.played_shape.count===0 &&
       r.any_nominations.by_season[0].played_shape.count===0 && r.any_nominations.historical_edition_credit.count===0 &&
       !sample.entry_template && !sample.runtime;
+  });
+  check("separate dated and LL trials cannot earn joint evidence",()=>{
+    const orderOnly={...trial,role:"main_seed"};
+    const r=nominationEvidence([sample,other],[orderOnly,nominationTrials()[3]]);
+    return r.dated_best_n.played_shape.count===1 && r.lucky_loser_order.played_shape.count===1 &&
+      r.dated_lucky_loser_order.played_shape.count===0 &&
+      r.dated_lucky_loser_by_role.main_seed.played_shape.count===0;
+  });
+  check("two combined LL roles still cover a single seed shape once",()=>{
+    const dated=nominationTrials()[3];
+    const a={...trial,best_n:dated.best_n,role:"qualification_seed"};
+    const b={...dated,role:"main_entry"};
+    const r=nominationEvidence([sample,other],[a,b]);
+    const roles=r.dated_lucky_loser_by_role;
+    return r.dated_lucky_loser_order.played_shape.percent===50 &&
+      r.dated_lucky_loser_order.by_season[1].played_shape.count===1 &&
+      roles.main_entry.played_shape.count===1 && roles.qualification_seed.played_shape.count===1 &&
+      roles.qualification_entry.played_shape.count===0 && roles.main_seed.played_shape.count===0 &&
+      Object.values(roles).every(x=>x.historical_edition_credit.count===0);
   });
   for (const [label,change] of [
     ["role",{role:"latest"}],["seed count",{seeds:4}],["reviewed capacity",{main_wc:28}],

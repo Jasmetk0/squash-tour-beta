@@ -33,7 +33,7 @@ from beta_engine.domain.tournaments.ordinary_edition_template import (
     project_scheduled_ordinary_edition,
 )
 from beta_engine.experiment_gen2.native_entry_portfolio import (
-    GENERAL_KIND, OPENING_KIND, OpeningPortfolioEdition, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
+    CONCRETE_AVAILABILITY, GENERAL_KIND, OPENING_KIND, OpeningPortfolioEdition, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
     ReviewedQualificationWildCardPortfolioEdition, SEEDED_KIND, TemplateSeedPortfolioEdition,
     SEEDED_OPENING_KIND, SeededOpeningPortfolioEdition,
@@ -291,6 +291,8 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     opening = item.opening_notice
     initial, publication = item.resolve_live_dates(projection.timing_projection)
     _check_nominations(projection, item.nominations, opening=opening is not None, release=item.main_release)
+    if item.main_release is not None and request.availability_policy != CONCRETE_AVAILABILITY:
+        raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_CUTOFF_POLICY")
     _require_supported(projection)
     timing = projection.timing_projection
     points = projection.award_projection.canonical_point_distribution

@@ -33,16 +33,22 @@ def _released(event=EVENT, evidence="a", revision=1):
     return item.model_copy(update={"main_release": release})
 
 
+def _live(*items):
+    return _request(*items).model_copy(update={"availability_policy": "concrete-same-venue-slots.v1"})
+
+
 def test_release_is_pinned_by_package_and_never_implicit():
     item = _released()
-    complete = compile_native_template_package(_request(item))
+    with pytest.raises(NativeTemplateUnsupported, match="MAIN_RELEASE_CUTOFF_POLICY"):
+        compile_native_template_package(_request(item))
+    complete = compile_native_template_package(_live(item))
     assert complete.entities[0].payload["main_release"] == item.main_release.model_dump(mode="json")
     for changed in (_released(evidence="b"), _released(revision=2)):
-        assert complete.source_fingerprint != compile_native_template_package(_request(changed)).source_fingerprint
+        assert complete.source_fingerprint != compile_native_template_package(_live(changed)).source_fingerprint
         with pytest.raises(ValueError):
-            verify_native_template_package(_request(changed), complete)
+            verify_native_template_package(_live(changed), complete)
     with pytest.raises(NativeTemplateUnsupported, match="OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED"):
-        compile_native_template_package(_request(item.model_copy(update={"main_release": None})))
+        compile_native_template_package(_live(item.model_copy(update={"main_release": None})))
     ordinary = _selection(_source(CLOCK, SMALL))
     assert "main_release" not in compile_native_template_package(_request(ordinary)).entities[0].payload
 
@@ -63,7 +69,7 @@ def test_only_exact_explicit_release_enters_live_compiler(change):
         }
         other = plan.model_copy(update={"uses": (use.model_copy(update=changes[change]),)})
     with pytest.raises(ValueError, match="MAIN_RELEASE"):
-        compile_native_template_package(_request(item.model_copy(update={"main_release": other})))
+        compile_native_template_package(_live(item.model_copy(update={"main_release": other})))
 
 
 def test_native_release_reaches_both_cuts_draw_and_restart(tmp_path):
@@ -89,4 +95,31 @@ def test_native_release_reaches_both_cuts_draw_and_restart(tmp_path):
         assert len(draw["entry_field_fingerprint"]) == 64
         assert set(draw["direct_main_player_ids"]) == set(evidence["final_commitment_fields"]["selected_main"])
 
-    _play_template_career(tmp_path, _request(item), entry=enter, check_draw=check)
+    _play_template_career(tmp_path, _live(item), entry=enter, check_draw=check)
+
+
+def test_released_draw_verifies_exact_scope_and_evidence():
+    from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldCapacity, TournamentEntryFieldResolver
+    from tests.domain.test_main_reservation_review import _case, _use
+
+    case = _case()
+    release = MainReservationRelease(
+        schema_version="main_reservation_release.v1", template=case["template"],
+        edition=case["review"].edition, policy=case["policy"],
+        uses=tuple(_use(q.kind, released=q.places) for q in case["policy"].quotas),
+    )
+    args = dict(authority=case["authority"], applications=case["applications"])
+    ordinary = TournamentEntryFieldResolver.build_initial(
+        **args, capacity=TournamentEntryFieldCapacity.for_main_entrant_count(
+            main_entrant_count=28, qualification_draw_size=16, qualifier_spots=4, wild_card_slots=3,
+        ),
+    )
+    released = release.resolve(**args, ordinary=ordinary)
+    release.verify_draw_field(released)
+    with pytest.raises(ValueError, match="DRAW_SCOPE"):
+        release.verify_draw_field(ordinary)
+    with pytest.raises(ValueError, match="DRAW_EVIDENCE"):
+        release.verify_draw_field(released.model_copy(update={"applications_fingerprint": "d" * 64}))
+    few = dict(args, applications=args["applications"][:3])
+    short = TournamentEntryFieldResolver.build_initial(**few, capacity=ordinary.capacity)
+    assert release.resolve(**few, ordinary=short) == short

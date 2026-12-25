@@ -252,7 +252,8 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
         if self.main_release is None:
             return self
         template = self.main_release.template
-        if (self.schema_version != GENERAL_KIND or self.edition_id != self.main_release.edition.edition_id
+        if (self.schema_version != GENERAL_KIND or self.availability_policy != CONCRETE_AVAILABILITY
+                or self.edition_id != self.main_release.edition.edition_id
                 or self.synthetic_initial_wild_cards is not None or template.main_wild_cards
                 or self.geometry.main_entrants != template.main_entrants
                 or self.geometry.main_seed_count != template.main_seeds

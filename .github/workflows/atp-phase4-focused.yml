@@ -12,14 +12,32 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 8072c06e5b774e34e22b14c84abf98bd27cc1225
+          ref: c5b0af621d2b00eaca4fb048fe0d478f205a3cb6
+          path: candidate
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d626e3e50cda0be517f6c975a9af30f82a4e02ab
+          path: performance
+          persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
+          cd candidate
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "8072c06e5b774e34e22b14c84abf98bd27cc1225"
+          cd candidate
+          test "$(git rev-parse HEAD)" = "c5b0af621d2b00eaca4fb048fe0d478f205a3cb6"
           export PYTHONPATH=src
-          python -m pytest -vv -s --tb=short tests/api/test_gen2_ranking_change_review.py
-          git diff --exit-code
+          test "$(git -C ../performance rev-parse HEAD)" = "d626e3e50cda0be517f6c975a9af30f82a4e02ab"
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          paths = ["src/beta_engine/api/gen2_managed_admin.py","src/beta_engine/core/rng.py","src/beta_engine/domain/canonical_records.py","src/beta_engine/domain/finals/participant_selection.py","src/beta_engine/domain/matches/gameplans.py","src/beta_engine/domain/matches/match_engine.py","src/beta_engine/domain/matches/rallies.py","src/beta_engine/domain/tournaments/calendar_global_slots.py","src/beta_engine/domain/tournaments/inspection_inputs.py","src/beta_engine/experiment_gen2/archive_facts.py","src/beta_engine/experiment_gen2/archive_workers.py","src/beta_engine/experiment_gen2/canonical_fields.hpp","src/beta_engine/experiment_gen2/canonical_models.hpp","src/beta_engine/experiment_gen2/canonical_writer.cpp","src/beta_engine/experiment_gen2/compact_history.py","src/beta_engine/experiment_gen2/content_guard.hpp","src/beta_engine/experiment_gen2/content_guard.py","src/beta_engine/experiment_gen2/encoded_objects.hpp","src/beta_engine/experiment_gen2/finals_ahead.py","src/beta_engine/experiment_gen2/graph_codec.py","src/beta_engine/experiment_gen2/history_lookup.py","src/beta_engine/experiment_gen2/internal.py","src/beta_engine/experiment_gen2/l5audit.py","src/beta_engine/experiment_gen2/l5store.py","src/beta_engine/experiment_gen2/load_readers.py","src/beta_engine/experiment_gen2/match_rng.hpp","src/beta_engine/experiment_gen2/match_rng.py","src/beta_engine/experiment_gen2/native_encoding.py","src/beta_engine/experiment_gen2/native_finals_admission.py","src/beta_engine/experiment_gen2/native_module.py","src/beta_engine/experiment_gen2/native_target.py","src/beta_engine/experiment_gen2/performance_profile.py","src/beta_engine/experiment_gen2/runtime_l5.py","src/beta_engine/experiment_gen2/shared_field_sets.py","src/beta_engine/experiment_gen2/slot_encoding.py","tests/api/test_gen2_finals_group_tie.py","tests/api/test_gen2_finals_retired_player.py","tests/api/test_gen2_slot_records.py","tests/api/test_gen2_small_old_population.py","tests/domain/test_match_gameplans.py","tests/domain/test_rally_control.py","tests/experiment_gen2/test_archive_facts.py","tests/experiment_gen2/test_finals_availability.py","tests/experiment_gen2/test_gen2_finals_ahead.py","tests/experiment_gen2/test_gen2_hybrid_handoff.py","tests/experiment_gen2/test_gen2_match_rng.py","tests/experiment_gen2/test_gen2_native_encoding.py","tests/experiment_gen2/test_gen2_shared_texts.py","tests/experiment_gen2/test_load_readers.py","tests/experiment_gen2/test_native_finals_draw.py","tests/experiment_gen2/test_native_module.py","tests/experiment_gen2/test_performance_profile.py","tests/experiment_gen2/test_ranking_archive_batch.py","tests/experiment_gen2/test_recovery_career.py","tests/support/gen2_early_retirement.py","tools/audit_gen2_fax_saved_pilot.py","tools/audit_gen2_native_saved.py","tools/build_gen2_canonical.py","tools/desktop/acceptance_gen2.py","tools/desktop/build_preview.py","tools/desktop/compare_native_gen2.py","tools/desktop/launcher.py","tools/desktop/preview.spec","tools/measure_gen2_integration.py","tools/measure_gen2_replay_memory.py","tools/tests/test_desktop_preview.py"]
+          for item in paths:
+              path = Path(item)
+              path.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(Path("../performance") / path, path)
+          PY
+          python -m pytest -vv -s --tb=short tests/api/test_gen2_finals_retired_player.py tests/api/test_gen2_ordinary_template_package.py::test_template_w52_real_entry_draw_play_publish_and_recovery tests/api/test_gen2_ordinary_template_prior_publication.py::test_real_q_and_main_use_the_prior_table_and_publish_live_points
+          git diff --check

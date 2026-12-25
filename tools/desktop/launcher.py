@@ -274,7 +274,13 @@ def wait_until_started(server, thread: threading.Thread, failures: list, stop: t
 
 GEN2_CAREERS = "gen2-careers"
 GEN2_PROFILES = ("off", "fast", "fast-verify")  # performance_profile.PROFILES, known before the engine loads
+GEN2_DEFAULT_PROFILE = "fast"  # of this application only, the engine itself starts without a profile
 GEN2_PAGE = "http://127.0.0.1:8000/admin/runs/new"
+
+
+def choose_gen2_profile(environ, option: str | None) -> None:
+    """The option wins over the environment. Without either the application plays with its own default."""
+    environ["SQUASH_GEN2_PROFILE"] = option or environ.get("SQUASH_GEN2_PROFILE") or GEN2_DEFAULT_PROFILE
 
 
 def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bool) -> None:
@@ -301,10 +307,14 @@ def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bo
         try:
             configure_internal_runtime()
         except ValueError as exc:
-            raise LaunchError("Wrong Gen II settings: " + str(exc)) from exc
+            raise LaunchError("Wrong Gen II settings: " + str(exc)
+                              + ". Correct them, or start with --profile off.") from exc
         settings = performance_profile.summary(os.environ)
         logging.getLogger("desktop.gen2").info("%s", settings)
         print(settings, flush=True)
+        if os.environ.get("SQUASH_GEN2_PROFILE", "off") != "off":
+            print("Reference mode without the profile / Referencni rezim bez profilu: "
+                  "Spustit_Squash_Engine_Gen2.bat --profile off", flush=True)
         from beta_engine.api.gen2_managed_admin import create_managed_admin_app
         from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
         from beta_engine.experiment_gen2.native_module import native_status
@@ -681,7 +691,8 @@ def main(argv=None) -> int:
     parser.add_argument("--gen2", action="store_true",
                         help="Open the experimental Gen II careers; they keep a separate data folder")
     parser.add_argument("--profile", choices=GEN2_PROFILES,
-                        help="Performance profile of the Gen II careers, instead of SQUASH_GEN2_PROFILE")
+                        help="Performance profile of the Gen II careers, instead of SQUASH_GEN2_PROFILE; "
+                             f"{GEN2_DEFAULT_PROFILE} unless chosen, off is the reference mode")
     parser.add_argument("--data-dir", type=Path, help="Advanced: empty or same-build test data folder")
     parser.add_argument("--version", action="store_true")
     parser.add_argument("--backup", action="store_true", help="Create a safe offline ZIP backup")
@@ -691,8 +702,8 @@ def main(argv=None) -> int:
     try:
         if args.profile and not args.gen2:
             raise LaunchError("--profile requires --gen2.")
-        if args.profile:
-            os.environ["SQUASH_GEN2_PROFILE"] = args.profile
+        if args.gen2:
+            choose_gen2_profile(os.environ, args.profile)
         root = resource_root()
         build = read_build(root)
         if args.version:

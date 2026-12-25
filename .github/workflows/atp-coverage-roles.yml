@@ -1,0 +1,101 @@
+name: ATP component coverage
+on:
+  push:
+    branches: ['verification/atp-joint-role-map-20261225']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 2f50dfc16552d3fab55895376ca934fb37639d12
+          path: cli
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/coordination/packages/sport_template_review.mjs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fa4cd02dc5227768f75b3d12d3501a40ded30a68
+          path: atp
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            config/reference_packages/atp_tour_1990_2026/calendar.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4174cc9993f155c5f30178fb9b1e6f4de219004c
+          path: slam
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8867f7303f5b7ad2abf49546eaa7e79e40bf4828
+          path: scope
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json
+            scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 53814bb3d563da2810004f0cb7cf44eaca27f28e
+          path: research
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md
+      - run: |
+          test "$(git -C cli rev-parse HEAD)" = "2f50dfc16552d3fab55895376ca934fb37639d12"
+          node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
+          node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md > "$RUNNER_TEMP/coverage.json"
+          cd "$RUNNER_TEMP"
+          node <<'JS'
+          const r=require('./coverage.json'), checks=require('./checks.json'), m=r.seeded_phase_pilot;
+          const assert=require('node:assert/strict');
+          assert.equal(checks.passed,checks.total);
+          assert.deepEqual([r.history.length,r.editions.length,r.not_held.length,m.components.length],[27,1743,25,7]);
+          assert.equal(r.editions.filter(x=>x.profile==='reported_present').length,1742);
+          assert(r.editions.every(x=>x.runtime==='no_edition_proof'&&x.approval==='unconfirmed'&&x.rights==='uncleared'));
+          assert.deepEqual(m.compiled_shape,{count:202,percent:11.59});
+          assert.deepEqual(m.played_shape,{count:202,percent:11.59});
+          assert.deepEqual(m.final_walkover_preview_shape,{count:18,percent:1.03});
+          assert.equal(m.components.filter(x=>x.played_evidence).length,7);
+          assert(m.components.every(x=>x.exercised===!!x.played_evidence));
+          assert.equal(m.historical_edition_credit.count,0);
+          assert.equal(m.by_season.length,27);
+          assert.equal(m.by_season.reduce((sum,x)=>sum+x.denominator,0),1743);
+          assert.equal(m.by_season.reduce((sum,x)=>sum+x.played_shape.count,0),202);
+          assert(m.by_season.every((x,i)=>x.year===2000+i && x.historical_edition_credit.count===0));
+          const c=r.modern_review;
+          assert.deepEqual([c.matched,c.explicitly_missing,c.conflict,c.prior_year_q,c.no_onsite_q,c.with_seed_proposal],[127,2,11,4,4,54]);
+          assert.equal(r.editions.filter(row=>row.crosswalk).length,127);
+          assert(r.editions.filter(row=>row.crosswalk).every(row=>row.crosswalk.run_boundary===null && row.inputs_verified===false && row.calendar==="unvalidated"));
+          console.log("offline metadata",JSON.stringify(c));
+          const pilot = r.nomination_pilot;
+          for (const [dimension,expected] of Object.entries({any_nominations:202,dated_best_n:202,lucky_loser_order:202,dated_lucky_loser_order:202})) {
+            const out=pilot[dimension];
+            assert.equal(out.played_shape.count,expected);
+            assert.equal(out.historical_edition_credit.count,0);
+            assert.equal(out.by_season.length,27);
+            assert.equal(out.by_season.reduce((sum,row)=>sum+row.played_shape.count,0),expected);
+            assert(out.by_season.every(row=>row.historical_edition_credit.count===0));
+            console.log(dimension,expected,out.played_shape.percent);
+          }
+          const roles=pilot.dated_lucky_loser_by_role;
+          assert.equal(pilot.trials.filter(t=>t.best_n && t.role).length,7);
+          for (const [role,data] of Object.entries(roles)) {
+            assert(data.played_shape.count>0);
+            assert.equal(data.historical_edition_credit.count,0);
+            assert.equal(data.by_season.length,27);
+            assert.equal(data.by_season.reduce((n,row)=>n+row.played_shape.count,0),data.played_shape.count);
+            console.log("LL reference",role,data.played_shape.count,data.played_shape.percent);
+          }
+          console.log("annual counts",JSON.stringify(m.by_season.map(x=>[x.year,x.denominator,x.played_shape.count])));
+          console.log(checks.passed,'checks passed',m.tested_commit,m.compiled_shape,m.played_shape,m.historical_edition_credit);
+          JS

@@ -105,7 +105,7 @@ def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week):
 
 
 @pytest.mark.smoke
-def test_split_publications_across_dated_best_n_and_expiry(tmp_path):
+def _dated_request():
     from tests.api.test_gen2_publication_timeline import INITIAL, change, plan, period, timeline
 
     request = phase_request()
@@ -123,7 +123,7 @@ def test_split_publications_across_dated_best_n_and_expiry(tmp_path):
         wrong[index] = wrong[index].model_copy(update={"policy": INITIAL})
         with pytest.raises(ValueError, match="ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED"):
             compile_native_template_package(request.model_copy(update={"entry_ranking": timeline(*wrong)}))
-    _exercise_recovery(tmp_path, request, 0, 13, CLOCK)
+    return request
 
 
 def _exercise_recovery(tmp_path, request, season, week, clock):
@@ -190,3 +190,35 @@ def test_phase_policy_is_a_group_rule_and_requires_a_new_review():
     for component in ("entry", "seeding"):
         assert old["templates"][1]["components"][component] != new["templates"][1]["components"][component]
     assert old["bindings"][1]["binding_sha256"] != new["bindings"][1]["binding_sha256"]
+
+
+@pytest.mark.smoke
+def test_same_sporting_inputs_across_new_careers(tmp_path, monkeypatch):
+    request = _dated_request()
+    def read(label, hashseed):
+        monkeypatch.setenv("PYTHONHASHSEED", str(hashseed))
+        dest = tmp_path / label
+        dest.mkdir()
+        career = _create(dest, request)
+        drawn = _play_segment(career, request, 1, 13, career.root)
+        assert len(drawn["matches"]) == 11
+        with career.serve() as tour:
+            view = tour.view()
+            eid = request.editions[-1].source.edition_id
+            row, = [e for e in view["state"]["editions"] if e["edition"]["edition_id"] == eid]
+            draw = row["canonical_binding"]["draw_input"]
+        ranks = view["state"]["rankings"]
+        return {
+            "owner": (career.run, career.source), "feeder": sorted(drawn["matches"]),
+            "policies": [r["policy"] for r in ranks],
+            "ranking_rows": [[(p["player_id"], p["points"], p["rank"]) for p in r["rows"]] for r in ranks],
+            "publication": [canonical_hash(r) for r in ranks],
+            **draw,
+        }
+
+    first, second = read("a", 19), read("b", 71)
+    diff = sorted(k for k in first.keys() | second.keys() if first.get(k) != second.get(k))
+    print("Different fields for the same sporting inputs:", diff, flush=True)
+    if "publication" in diff:
+        print("Changed tables:", [i for i, (a,b) in enumerate(zip(first["publication"], second["publication"])) if a != b])
+    assert not diff

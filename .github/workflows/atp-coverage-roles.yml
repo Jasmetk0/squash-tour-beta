@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 2ea828495477f29ebf0a98854cb77390f4849ce7
+          ref: f1e25a9ed26f040608014cb2ed773bc3a1184c86
           path: cli
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -52,7 +52,7 @@ jobs:
             docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md
             docs/coordination/packages/atp_admission_evidence_routing.json
       - run: |
-          test "$(git -C cli rev-parse HEAD)" = "2ea828495477f29ebf0a98854cb77390f4849ce7"
+          test "$(git -C cli rev-parse HEAD)" = "f1e25a9ed26f040608014cb2ed773bc3a1184c86"
           node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
           node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md --admission research/docs/coordination/packages/atp_admission_evidence_routing.json > "$RUNNER_TEMP/coverage.json"
           cd "$RUNNER_TEMP"
@@ -74,6 +74,27 @@ jobs:
             .some(t=>t.open_boundaries.length)).length);
           console.log("reservation-union",JSON.stringify(queue.any_boundary_review));
           const adm=r.admission_review;
+          const admission=adm.research_queue;
+          assert.equal(admission.denominator,1743);
+          assert.equal(admission.by_topic.length,10);
+          assert.equal(admission.historical_edition_credit.count,0);
+          const ordinary=r.editions.filter(e=>e.admission_research.scope==="season_research_only");
+          assert(r.editions.filter(e=>!ordinary.includes(e)).every(e=>!e.admission_research.questions.length));
+          const matches=(e,b)=>b.years.includes(e.year) && b.classification!=="observed_gs_case_not_general_atp_rule";
+          for (const e of ordinary) {
+            assert.deepEqual(e.admission_research.questions,adm.boundaries.filter(b=>matches(e,b))
+              .map(b=>({boundary:b.id,source_key_match:b.evidence.includes(e.id)})));
+          }
+          for (const {topic,year_topic,source_key,seed_proposal} of admission.by_topic) {
+            const rows=ordinary.filter(e=>adm.boundaries.some(b=>matches(e,b)&&b.topics.includes(topic)));
+            assert.equal(rows.length,year_topic.count);
+            assert.equal(rows.filter(e=>e.qualification).length,seed_proposal.count);
+            assert.equal(rows.filter(e=>adm.boundaries.some(b=>matches(e,b)&&b.topics.includes(topic)&&
+              b.evidence.includes(e.id))).length,source_key.count);
+          }
+          assert.equal(admission.union.year_topic.count,ordinary.filter(e=>e.admission_research.questions.length).length);
+          assert.equal(admission.union.source_key.count,ordinary.filter(e=>e.admission_research.questions.some(q=>q.source_key_match)).length);
+          console.log("admission-summary",JSON.stringify({...admission,unmatched_source_keys:admission.unmatched_source_keys.length}));
           assert.equal(adm.boundaries.length,18);
           assert(adm.boundaries.every(b=>b.effective_from===null && b.status==='open'));
           assert(r.history.every(h=>Object.keys(h.admission_research.topics).length===10));

@@ -44,9 +44,31 @@ Kořeny HEAD i obnovené revize jsou ve všech čtyřech bězích stejné.
 Vzorek šesti velkých slotů (82 MB textu), jedno vlákno: zápis 890 ms proti 829 ms (rozložení se zpětnou kontrolou 424 ms, zlib
 466 ms), čtení 108 ms proti 165 ms bez SHA-256, které stojí v obou případech stejně.
 
-Dvě celé simulované sezóny s oběma způsoby uložení (obě pořadí na stejném stroji) a potom úplný Replay běží na GitHubu:
-[běh 51659367271](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51659367271). Výsledky sem doplním. Do té doby **není ověřené**,
-jestli uložení nezpomaluje celou sezónu.
+### Dvě celé simulované sezóny
+
+[Běh 51666044433](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51666044433), v každé úloze oba způsoby na stejném stroji, 5 258 zápasů
+za sezónu, společný profil přepínačů:
+
+| | sloupce první: sloupce / zlib | zlib první: sloupce / zlib |
+|---|---:|---:|
+| Sezóna 1 | 731 / 702 s | 734 / 726 s |
+| Sezóna 2 | 760 / 740 s | 760 / 771 s |
+| Z toho Save, sezóna 1 a 2 | 79, 85 / 62, 67 s | 78, 83 / 60, 65 s |
+| CPU hlavního procesu, sezóna 1 a 2 | 663, 692 / 677, 715 s | 667, 692 / 703, 749 s |
+| Špička stromu procesů | 4 385 / 4 397 MiB | 4 367 / 4 385 MiB |
+| Databáze po 2 sezónách | 769 / 1 562 MiB | 769 / 1 562 MiB |
+| Studené otevření | 97,4 / 100,5 s | 98,1 / 103,0 s |
+| Audit | 17,5 / 21,3 s | 17,7 / 21,6 s |
+| Restore | 27,9 / 30,6 s | 28,2 / 31,5 s |
+
+- Kořeny a žebříčky jsou v obou pořadích stejné. Po Restore dohraná část má stejné žebříčky a populaci.
+- **Úplný Replay** kariéry uložené po sloupcích prošel bez přepínačů a bez audit anchoru: 1 201 shodných revizí, 5 202 s, špička
+  jednoho procesu 6 486 MiB.
+- **Cena:** Save je o 17 až 18 s za sezónu pomalejší, protože se text rozkládá a hned zpětně ověřuje. Celá sezóna vyšla o −1,3 až +4,1 %
+  jinak, za obě pořadí dohromady +1,6 %. Stejné běhy se mezi sebou liší až o 4 %, takže přesněji to z tohoto měření říct nejde.
+- Předem stanovené kritérium pro zařazení do výkonnostního profilu (každá sezóna do 4 %) **těsně nevyšlo**: jedna ze čtyř sezón má +4,1 %.
+  Proto přepínač do společného profilu nenavrhuji. Dává smysl jako samostatná volba pro dlouhé kariéry, kde rozhoduje disk.
+- Dřívější běh 51659367271 jako měření sloupců neplatí, přepínač se v něm omylem nezapnul. Ukazuje jen běžný rozptyl.
 
 ## Srovnání s `DENSE_ARCHIVE` (xz)
 

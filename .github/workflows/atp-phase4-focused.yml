@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 6f83f638f6431338d42078f0689943a355bb4726
+          ref: d1de551af78e9c85fdf5a65c114324949d5dc05c
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "6f83f638f6431338d42078f0689943a355bb4726"
+          test "$(git rev-parse HEAD)" = "d1de551af78e9c85fdf5a65c114324949d5dc05c"
           export PYTHONPATH=src
-          python -m pytest -vv -s --tb=short tests/api/test_gen2_ordinary_lucky_losers.py -k wild_card
+          python -m pytest -vv -s -x --tb=short tests/domain/test_reserved_phase_rankings.py tests/api/test_gen2_reserved_phase_publications.py::test_promotions_survive_four_dated_policies[m32]
           git diff --exit-code

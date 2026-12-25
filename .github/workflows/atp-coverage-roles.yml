@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 72be1331e0184670824238e67ca96915ec17afb9
+          ref: 2ea828495477f29ebf0a98854cb77390f4849ce7
           path: cli
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -52,7 +52,7 @@ jobs:
             docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md
             docs/coordination/packages/atp_admission_evidence_routing.json
       - run: |
-          test "$(git -C cli rev-parse HEAD)" = "72be1331e0184670824238e67ca96915ec17afb9"
+          test "$(git -C cli rev-parse HEAD)" = "2ea828495477f29ebf0a98854cb77390f4849ce7"
           node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
           node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md --admission research/docs/coordination/packages/atp_admission_evidence_routing.json > "$RUNNER_TEMP/coverage.json"
           cd "$RUNNER_TEMP"
@@ -60,6 +60,19 @@ jobs:
           const r=require('./coverage.json'), checks=require('./checks.json'), m=r.seeded_phase_pilot;
           const assert=require('node:assert/strict');
           assert.equal(checks.passed,checks.total);
+          const queue=r.reservation_review;
+          assert.equal(queue.denominator,1743);
+          assert.equal(queue.ordinary.count,1600);
+          assert.equal(queue.separate.count,143);
+          assert.equal(queue.historical_edition_credit.count,0);
+          for (const [k,v] of Object.entries(queue.by_topic)) {
+            assert.equal(v.season_status.reduce((n,x)=>n+x.count,0),1600);
+            console.log("reservation-topic",k,JSON.stringify(v));
+          }
+          assert(r.editions.every(e=>e.reservation_review.quota===null && e.reservation_review.edition_rule===null));
+          assert.equal(queue.any_boundary_review.count,r.editions.filter(e=>Object.values(e.reservation_review.topics)
+            .some(t=>t.open_boundaries.length)).length);
+          console.log("reservation-union",JSON.stringify(queue.any_boundary_review));
           const adm=r.admission_review;
           assert.equal(adm.boundaries.length,18);
           assert(adm.boundaries.every(b=>b.effective_from===null && b.status==='open'));

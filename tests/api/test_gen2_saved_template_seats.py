@@ -125,12 +125,31 @@ def _finish(career, schedule, saved):
     return main, published
 
 
-def _check_played(main, published, repair, shape):
-    evidence = published["edition_evidence"][EVENT]
-    ids = {mid for group in main for mid in group}
-    players = {m[key] for m in evidence["matches"] if m["match_id"] in ids for key in ("player_a_id", "player_b_id")}
-    assert len(players) == shape[0]
-    points = {r["player_id"]: r for r in evidence["results"]}
+def _check_successor(before, saved):
+    from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
+    from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
+
+    old, = before["state"]["editions"]
+    current, = saved["state"]["editions"]
+    binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(current["canonical_binding"]))
+    prior = TournamentDrawAuthority.model_validate_json(json.dumps(old["draw"]))
+    revised = TournamentDrawAuthority.model_validate_json(json.dumps(current["draw"]))
+    delta = binding.main_repair
+    assert delta.original(revised) == prior
+    assert delta.apply(prior, binding.draw_input) == revised
+    assert prior.qualification_brackets == revised.qualification_brackets
+    with pytest.raises(ValueError, match="LL_WRONG_PREDECESSOR"):
+        delta.apply(revised, binding.draw_input)
+    with pytest.raises(ValueError, match="LL_ORIGINAL_DRAW_CHANGED"):
+        delta.model_copy(update={"previous_draw": "0"*64}).original(revised)
+    with pytest.raises(ValueError, match="LL_PLAYED_LOSS_REQUIRED"):
+        delta.verify_played(prior, ())
+    forged = delta.seats[0].model_copy(update={"replacement": delta.seats[0].withdrawn})
+    with pytest.raises(ValueError, match="LL_NOT_QUALIFICATION_PLAYER"):
+        forged.check_entrants(binding.draw_input.qualification_player_ids)
+
+
+def _check_awards(repair, players, points, shape):
     for seat in repair["seats"]:
         assert seat["replacement"] in players and seat["withdrawn"] not in players
         award = points[seat["replacement"]]
@@ -145,16 +164,29 @@ def _check_played(main, published, repair, shape):
         assert direct["withdrawn"] not in points
         assert points[qualified["withdrawn"]]["main_points"] == 0
         assert points[qualified["withdrawn"]]["qualification_points"] == 20
+
+
+def _check_ranking(published, points):
+    ranking = published["state"]["rankings"][-1]["rows"]
+    assert {r["player_id"]: r["points"] for r in ranking if r["points"]} == {
+        pid: r["qualification_points"] + r["main_points"] for pid, r in points.items()
+    }
+
+
+def _check_played(main, published, repair, shape):
+    evidence = published["edition_evidence"][EVENT]
+    ids = {mid for group in main for mid in group}
+    players = {m[key] for m in evidence["matches"] if m["match_id"] in ids for key in ("player_a_id", "player_b_id")}
+    assert len(players) == shape[0]
+    points = {r["player_id"]: r for r in evidence["results"]}
+    _check_awards(repair, players, points, shape)
     count = shape[0] + shape[3] * (shape[4] - 1) - 1
     assert len(evidence["matches"]) == count
     # Each withdrawn direct entrant has no result. A withdrawn qualifier
     # retains the Q result. Each LL already appears among the Q players.
     missing = sum(s["previous"]["entrant_kind"] == "player" for s in repair["seats"])
     assert len(points) == len(evidence["results"]) == shape[0] + shape[3] * (shape[4] - 1) - missing
-    ranking = published["state"]["rankings"][-1]["rows"]
-    assert {r["player_id"]: r["points"] for r in ranking if r["points"]} == {
-        pid: r["qualification_points"] + r["main_points"] for pid, r in points.items()
-    }
+    _check_ranking(published, points)
     print("LL played", len(evidence["matches"]), sum(m["rally_count"] for m in evidence["matches"]), flush=True)
 
 
@@ -175,6 +207,7 @@ def test_saved_main_replacements(tmp_path, shape, players):
     ))
     saved, repair = _commit(career, data)
     assert repair["revision_id"] == before["saved_head_revision_id"]
+    _check_successor(before, saved)
     main, published = _finish(career, schedule, saved)
     _check_played(main, published, repair, shape)
     _inspect(career, career.source, request, published, saved["state"]["editions"][0]["canonical_binding"])

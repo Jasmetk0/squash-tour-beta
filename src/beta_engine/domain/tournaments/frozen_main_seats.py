@@ -16,6 +16,27 @@ class FrozenSeat(FrozenInput):
     elimination_match_id: str = Field(min_length=1)
     vacancy_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
 
+    def check_entrants(self, qualification):
+        if self.replacement not in qualification:
+            raise ValueError("LL_NOT_QUALIFICATION_PLAYER")
+        qualifier = self.previous.entrant_kind == "qualifier_placeholder"
+        if not qualifier and (self.previous.entry_status is not None or self.previous.player_id != self.withdrawn):
+            raise ValueError("LL_NOT_DIRECT_MAIN")
+        if qualifier and self.withdrawn not in qualification:
+            raise ValueError("LL_INVALID_QUALIFIER")
+
+    def check_results(self, records, terminals, q_ids):
+        loss = records.get(self.elimination_match_id)
+        if self.elimination_match_id not in q_ids or loss is None:
+            raise ValueError("LL_PLAYED_LOSS_REQUIRED")
+        if loss.loser_player_id != self.replacement or loss.termination_reason != MatchTerminationReason.COMPLETED:
+            raise ValueError("LL_PLAYED_LOSS_REQUIRED")
+        if self.previous.entrant_kind != "qualifier_placeholder":
+            return
+        winner = records.get(terminals.get(self.previous.placeholder_id))
+        if winner is None or winner.winner_player_id != self.withdrawn:
+            raise ValueError("LL_WRONG_QUALIFICATION_WINNER")
+
     def filled(self, ordinal):
         return TournamentDrawSlot(
             slot_index=self.previous.slot_index, idealized_slot_number=self.previous.idealized_slot_number,
@@ -78,14 +99,7 @@ class FrozenMainSeats(FrozenInput):
                 or draw.generated_by_command_id != self.previous_command or draw.main.bye_slot_indexes):
             raise ValueError("LL_WRONG_PREDECESSOR")
         for item in self.seats:
-            if item.replacement not in inputs.qualification_player_ids:
-                raise ValueError("LL_NOT_QUALIFICATION_PLAYER")
-            slot = item.previous
-            if slot.entrant_kind == "qualifier_placeholder":
-                if item.withdrawn not in inputs.qualification_player_ids:
-                    raise ValueError("LL_INVALID_QUALIFIER")
-            elif slot.entry_status is not None or slot.player_id != item.withdrawn:
-                raise ValueError("LL_NOT_DIRECT_MAIN")
+            item.check_entrants(inputs.qualification_player_ids)
         return self._project(draw, reverse=False)
 
     def verify_played(self, draw, matches):
@@ -94,11 +108,4 @@ class FrozenMainSeats(FrozenInput):
                      for b in draw.qualification_brackets}
         q_ids = {n.node_id for b in draw.qualification_brackets for n in b.nodes}
         for item in self.seats:
-            loss = records.get(item.elimination_match_id)
-            if (item.elimination_match_id not in q_ids or loss is None
-                    or loss.loser_player_id != item.replacement or loss.termination_reason != MatchTerminationReason.COMPLETED):
-                raise ValueError("LL_PLAYED_LOSS_REQUIRED")
-            if item.previous.entrant_kind == "qualifier_placeholder":
-                winner = records.get(terminals.get(item.previous.placeholder_id))
-                if winner is None or winner.winner_player_id != item.withdrawn:
-                    raise ValueError("LL_WRONG_QUALIFICATION_WINNER")
+            item.check_results(records, terminals, q_ids)

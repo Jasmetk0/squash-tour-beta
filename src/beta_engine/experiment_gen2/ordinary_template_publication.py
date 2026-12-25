@@ -168,6 +168,23 @@ def _verify_opening_source(runtime, pilot, spec, binding):
         raise ValueError("SAVED_TEMPLATE_OPENING_SOURCE_MISMATCH")
 
 
+def _confirmed_main(runtime, edition_id, binding, original):
+    draw = binding.main_repair.apply(original, binding.draw_input)
+    active = runtime.history_edition(edition_id)
+    if active is None or active.canonical_binding != binding or active.draw != draw:
+        raise ValueError("LL_SAVED_DRAW_MISMATCH")
+    return draw
+
+
+def _verified_draw(runtime, edition_id, binding, row):
+    # Rebuild the signed feeder plan from the real Draw, including nested inputs.
+    draw = TournamentDrawAuthority.model_validate_json(u_text(row.result["draw"]))
+    if binding.main_repair is not None:
+        draw = _confirmed_main(runtime, edition_id, binding, draw)
+    binding.plan(draw)
+    return draw
+
+
 def _verify_publication(runtime, pilot, spec, binding, timing, publication, opening):
     if publication is None or spec.dates()["ranking_publication_week"] != publication:
         raise ValueError("SAVED_TEMPLATE_RANKING_DATE_MISMATCH")
@@ -177,14 +194,7 @@ def _verify_publication(runtime, pilot, spec, binding, timing, publication, open
     if row is None:
         raise ValueError("SAVED_TEMPLATE_DRAW_RECEIPT_MISSING")
     portfolio.verify_draw(runtime, pilot, spec, binding, row, verified_rankings=rankings)
-    # Rebuild the signed feeder plan from the real Draw, including nested inputs.
-    draw = TournamentDrawAuthority.model_validate_json(u_text(row.result["draw"]))
-    if binding.main_repair is not None:
-        draw = binding.main_repair.apply(draw, binding.draw_input)
-        active = runtime.history_edition(spec.edition_id)
-        if active is None or active.canonical_binding != binding or active.draw != draw:
-            raise ValueError("LL_SAVED_DRAW_MISMATCH")
-    binding.plan(draw)
+    draw = _verified_draw(runtime, spec.edition_id, binding, row)
     snapshot = portfolio._snapshot(runtime, spec, verified_rankings=rankings)
     _require_entry_publication(runtime, pilot, spec, snapshot.fingerprint)
     authority = portfolio._ranking_authority(spec, runtime.state, snapshot, command)

@@ -72,14 +72,19 @@ def verify_receipt(binding, draw_receipt, receipt):
         raise ValueError("LL_MISSING_CONFIRMATION")
     original = TournamentDrawAuthority.model_validate_json(u_text(draw_receipt.result["draw"]))
     successor = repair.apply(original, binding.draw_input)
-    command = receipt.request["command"]
-    data = command["data"]
-    if (command["action"] != "resolve-live-entry" or command["command_id"] != repair.command_id
-            or command["expected_saved_head"] != repair.revision_id
-            or data["schema_version"] != "native_template_seats.v1"
-            or data["window"]["process"]["event_id"] != binding.draw_input.event_id
-            or data["preview_fingerprint"] != repair.preview_fingerprint
-            or data["window"]["revision_id"] != repair.revision_id
-            or receipt.result.get("effective_draw") != successor.fingerprint
+    _verify_confirmation(receipt.request["command"], repair, binding.draw_input.event_id)
+    if (receipt.result.get("effective_draw") != successor.fingerprint
             or receipt.result.get("template_seats") != repair.model_dump(mode="json")):
+        raise ValueError("LL_RECEIPT_MISMATCH")
+
+
+def _verify_confirmation(command, repair, event_id):
+    if (command["action"] != "resolve-live-entry" or command["command_id"] != repair.command_id
+            or command["expected_saved_head"] != repair.revision_id):
+        raise ValueError("LL_RECEIPT_MISMATCH")
+    data = command["data"]
+    if (data["schema_version"] != "native_template_seats.v1"
+            or data["preview_fingerprint"] != repair.preview_fingerprint
+            or data["window"]["process"]["event_id"] != event_id
+            or data["window"]["revision_id"] != repair.revision_id):
         raise ValueError("LL_RECEIPT_MISMATCH")

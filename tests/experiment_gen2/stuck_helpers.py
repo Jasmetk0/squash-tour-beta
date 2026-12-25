@@ -10,6 +10,12 @@ from contextlib import contextmanager
 def new_processes_never_start(directory):
     """Every process that is spawned meanwhile hangs before it reads what its parent sent."""
     if os.name != "nt":
+        # A first spawn also starts Python's shared resource tracker. If it
+        # inherits the sleeping executable, Python waits for it at shutdown
+        # even after every test worker has been reaped. Stall only the workers.
+        from multiprocessing import resource_tracker
+
+        resource_tracker.ensure_running()
         program, original = directory / "python", multiprocessing.spawn._python_exe
         program.write_text("#!/bin/sh\nexec sleep 3600\n", encoding="utf-8")
         program.chmod(0o700)

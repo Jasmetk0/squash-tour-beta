@@ -595,6 +595,18 @@ class TournamentEntryFieldResolver:
             base_field_fingerprint=previous.fingerprint,
         )
 
+    @classmethod
+    def review_main_priority(
+        cls, *, authority: TournamentRankingSnapshotAuthority,
+        applications: Iterable[TournamentEntryApplication],
+    ) -> tuple[tuple[str, ...], str]:
+        """Eligible Main order before any seat allocation, and identity of the complete application set."""
+        apps = cls._canonical_applications(authority, applications)
+        eligible = tuple(app for app in apps if app.eligible)
+        cls._validate_nr_tokens(authority, eligible)
+        ranked = cls._ranked(authority, (app for app in eligible if app.entry_window == "main"))
+        return tuple(app.player_id for app in ranked), cls._applications_fingerprint(apps)
+
     @staticmethod
     def _canonical_applications(
         authority: TournamentRankingSnapshotAuthority,

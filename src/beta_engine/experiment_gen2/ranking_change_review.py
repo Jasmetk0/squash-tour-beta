@@ -70,11 +70,11 @@ def review_change(runtime, request):
     target = RunWeekPosition(calendar=runtime.clock, season_index=request.season_index, week=request.week)
     if target.ordinal <= runtime.state.week.ordinal:
         raise ValueError("RANKING_REVIEW_ALREADY_PUBLISHED")
-    changes = runtime.state.policies
+    changes = (*runtime.state.policies, *getattr(runtime.state, "ranking_amendments", ()))
     if any(p.effective_week.ordinal == target.ordinal for p in changes):
         raise ValueError("RANKING_REVIEW_EXPLICIT_VERSION_AT_TARGET")
     horizon = runtime.clock.season_count * runtime.clock.weeks_per_year
-    stop = next((p.effective_week.ordinal for p in changes if p.effective_week.ordinal > target.ordinal), horizon)
+    stop = min((p.effective_week.ordinal for p in changes if p.effective_week.ordinal > target.ordinal), default=horizon)
     previous = effective_policy(runtime.state, target).ranking
     if request.best_n == previous.best_n:
         raise ValueError("RANKING_REVIEW_NO_CHANGE")
@@ -85,7 +85,7 @@ def review_change(runtime, request):
         warnings.append("OUTSIDE_RECOMMENDED_BEST_N")
     details = {
         "schema": "ordinary-ranking-impact.v1", "run_id": runtime.run_id,
-        "branch_id": runtime.pointer_id, "saved_root": runtime.head_root,
+        "branch_id": runtime.header["branch_id"] if getattr(runtime, "_replay", False) else runtime.pointer_id, "saved_root": runtime.head_root,
         "request": request.model_dump(mode="json"), "effective_ordinal": target.ordinal,
         "previous": previous.model_dump(mode="json"), "exclusive_stop_ordinal": stop,
         "publications_in_scope": stop-target.ordinal, "warnings": warnings,
@@ -134,6 +134,14 @@ def _change_rows(original, proposed):
     return sorted(changes, key=lambda row: row["player_id"])
 
 
+def proposed_policy(previous, request):
+    from beta_engine.domain.rankings.official import OfficialRankingPolicy
+
+    values = previous.model_dump(mode="json")
+    values.update(policy_id="best-n-" + canonical_hash(request.model_dump(mode="json")), best_n=request.best_n)
+    return OfficialRankingPolicy.model_validate(values)
+
+
 def _next_publication(runtime, request, target):
     """Reuse the reviewed transition's exact roster. Never execute it or edit a Saved root."""
     from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
@@ -146,9 +154,7 @@ def _next_publication(runtime, request, target):
     if baseline.fingerprint != impact["ranking_fingerprint"] or baseline.model_dump(mode="json") != impact["ranking"]:
         raise ValueError("RANKING_PROJECTION_BASELINE_MISMATCH")
     base = effective_policy(state, target)
-    policy = base.ranking.model_copy(update=dict(
-        policy_id="review-only-" + canonical_hash(request.model_dump(mode="json")), best_n=request.best_n,
-    ))
+    policy = proposed_policy(base.ranking, request)
     amendment = base.model_copy(update=dict(effective_week=target, ranking=policy))
     changes = tuple(sorted((*state.policies, amendment), key=lambda row: row.effective_week.ordinal))
     proposed = runtime.calculate_tour_ranking(state.model_copy(update=dict(policies=changes)), runtime.cp, **kwargs)

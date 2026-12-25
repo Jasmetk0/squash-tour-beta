@@ -72,6 +72,7 @@ from beta_engine.domain.tournaments.calendar_native_tour import (
     CalendarNativeTourState,
 )
 from beta_engine.domain.tournaments.calendar_tour import (
+    BestNAmendment,
     CalendarEditionAuthority,
     CalendarTourState,
 )
@@ -1077,7 +1078,29 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         )
 
 
+def _check_amendments(tour):
+    if tour.policies != tour.competition_root_tour.policies:
+        raise ValueError("RANKING_AMENDMENT_ROOT_CHANGED")
+    dates = {p.effective_week.ordinal for p in tour.policies}
+    previous = -1
+    for event in tour.ranking_amendments:
+        date = event.effective_week
+        if (date.calendar != tour.week.calendar or event.decided_week.calendar != tour.week.calendar
+                or event.decided_week.ordinal > tour.week.ordinal or date.ordinal != event.decided_week.ordinal + 1
+                or date.ordinal <= previous or date.ordinal in dates):
+            raise ValueError("RANKING_AMENDMENT_OUT_OF_ORDER")
+        previous = date.ordinal
+
+
 class GlobalTourState(CalendarNativeCompetitionTourState):
+    ranking_amendments: tuple[BestNAmendment, ...] = Field(default=(), exclude_if=lambda items: not items)
+
+    @model_validator(mode="after")
+    def check_amendments(self):
+        if self.ranking_amendments:
+            _check_amendments(self)
+        return self
+
     schema_version: Literal["calendar_tour_authority.v5"] = "calendar_tour_authority.v5"
     competition_root_tour: (
         CalendarTourState | CalendarNativeTourState | CalendarNativeCompetitionTourState

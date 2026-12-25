@@ -502,6 +502,15 @@ def test_gen2_careers_start_fast_unless_another_profile_is_chosen(
     assert environ["SQUASH_GEN2_MATCH_WORKERS"] == "0"
 
 
+@pytest.mark.parametrize("requested, fallback", [
+    (None, None), ("off", "off"), ("fast", "fast"), ("fast-verify", "fast"),
+])
+def test_gen2_acceptance_without_module_preserves_supported_modes(requested, fallback):
+    from tools.desktop.acceptance_gen2 import without_module_profile
+
+    assert without_module_profile(requested) == fallback
+
+
 def test_a_profile_belongs_to_gen2_careers_only(bundle, monkeypatch, tmp_path, capsys):
     environ, seen = _started_with(bundle, monkeypatch, None)
     data = ["--data-dir", str(tmp_path / "data")]

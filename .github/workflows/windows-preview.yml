@@ -22,6 +22,7 @@ on:
       - 'Spustit_Squash_Engine.bat'
       - 'src/beta_engine/experiment_gen2/managed_profiles.py'
       - 'src/beta_engine/experiment_gen2/native_module.py'
+      - 'src/beta_engine/experiment_gen2/performance_profile.py'
       - 'src/beta_engine/experiment_gen2/native_target.py'
       - 'src/beta_engine/experiment_gen2/*.cpp'
       - 'src/beta_engine/experiment_gen2/*.hpp'
@@ -51,6 +52,7 @@ on:
       - 'Spustit_Squash_Engine.bat'
       - 'src/beta_engine/experiment_gen2/managed_profiles.py'
       - 'src/beta_engine/experiment_gen2/native_module.py'
+      - 'src/beta_engine/experiment_gen2/performance_profile.py'
       - 'src/beta_engine/experiment_gen2/native_target.py'
       - 'src/beta_engine/experiment_gen2/*.cpp'
       - 'src/beta_engine/experiment_gen2/*.hpp'
@@ -65,14 +67,11 @@ on:
         description: Play all 76 Editions of the Gen II FAX season (takes hours)
         type: boolean
         default: false
-      gen2_history_on_demand:
-        description: Play the Gen II career with the experimental history on demand
-        type: boolean
-        default: false
-      gen2_fast_profile:
-        description: Play the Gen II career with the proposed fast profile
-        type: boolean
-        default: false
+      gen2_profile:
+        description: Play the Gen II career with this performance profile instead of the default of the application
+        type: choice
+        options: ['', 'off', 'fast', 'fast-verify']
+        default: ''
       gen2_compare_native:
         description: Commands of one career to play with and without the native module (empty to skip)
         type: string
@@ -82,7 +81,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-preview-${{ github.event.pull_request.number || github.ref }}${{ inputs.gen2_history_on_demand && '-on-demand' || '' }}${{ inputs.gen2_fast_profile && '-fast' || '' }}${{ inputs.gen2_compare_native && '-pair' || '' }}
+  group: windows-preview-${{ github.event.pull_request.number || github.ref }}${{ inputs.gen2_profile && format('-{0}', inputs.gen2_profile) || '' }}${{ inputs.gen2_compare_native && '-pair' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -142,14 +141,11 @@ jobs:
       - name: Exercise actual frozen application and persisted Run after restart
         run: python tools/desktop/acceptance.py --package dist/SquashEnginePreview --evidence "${{ runner.temp }}/windows-preview-evidence"
       - name: Play the 76-Edition Gen II FAX career in the frozen application
-        env:
-          SQUASH_GEN2_HISTORY_ON_DEMAND: ${{ inputs.gen2_history_on_demand && '1' || '0' }}
-          SQUASH_GEN2_SAVED_READER: ${{ inputs.gen2_history_on_demand && '1' || '0' }}
         run: >-
           python -m tools.desktop.acceptance_gen2 --package dist/SquashEnginePreview
           --evidence "${{ runner.temp }}/windows-preview-evidence"
           ${{ inputs.gen2_full_season && '--full-season' || '' }}
-          ${{ inputs.gen2_fast_profile && '--fast-profile' || '' }}
+          ${{ inputs.gen2_profile && format('--profile {0}', inputs.gen2_profile) || '' }}
       - name: Play one career with and without the native module
         if: ${{ inputs.gen2_compare_native }}
         env:

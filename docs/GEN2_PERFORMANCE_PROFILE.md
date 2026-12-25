@@ -1,11 +1,11 @@
 # Výkonnostní profil Gen II
 
-Jedna proměnná `SQUASH_GEN2_PROFILE` místo dvaceti přepínačů. Výchozí stav se nemění:
-bez ní běží engine stejně jako dřív.
+Jedna proměnná `SQUASH_GEN2_PROFILE` místo dvaceti přepínačů. Bez ní běží engine stejně jako dřív.
+Jen zabalená aplikace pro Windows si bez výslovné volby sama vybere `fast`.
 
 | Hodnota | Význam |
 |---|---|
-| nenastaveno, `off` | Všechny přepínače jako dřív. |
+| nenastaveno, `off` | Referenční režim, všechny přepínače jako dřív. |
 | `fast` | Celý výkonnostní profil. |
 | `fast-verify` | Totéž a každý znovu použitý nebo souběžný výsledek spočítá i běžná cesta a porovná se. Pomalé, vyžaduje nativní modul. Vedle kariéry vznikne pomocný soubor `*.verified`, který lze smazat. |
 
@@ -17,7 +17,10 @@ Podporované a testované jsou jen tyto tři stavy. Ostatní kombinace zůstáva
 SQUASH_GEN2_PROFILE=fast python -m beta_engine.experiment_gen2.internal serve-managed DATA
 ```
 
-Ve Windows: `Spustit_Squash_Engine_Gen2.bat --profile fast`. Program při startu vypíše
+Aplikace pro Windows (`Spustit_Squash_Engine_Gen2.bat`) používá `fast`. Přednost má volba
+`--profile off`, `fast` nebo `fast-verify`, po ní proměnná `SQUASH_GEN2_PROFILE`. Prázdná proměnná není volba.
+Výchozí hodnotu drží jediné místo, `GEN2_DEFAULT_PROFILE` v `tools/desktop/launcher.py`. Server spuštěný
+z příkazové řádky, testy, měření i `audit` zůstávají bez profilu. Program při startu vypíše
 například `Gen II performance profile: fast; set separately: MATCH_WORKERS=0`.
 Profil se mění jen restartem. Do kariéry se nezapisuje a stejnou kariéru lze otevřít s ním i bez něj.
 

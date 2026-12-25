@@ -123,15 +123,25 @@ Data jsou v oddělené složce, běžné Runy ani jejich databáze se nemění:
 Zalohovat_Squash_Engine.bat kariéry Gen II nezahrnuje. Ukonči program přes Enter,
 počkej na `STOPPED / UKONCENO` a zkopíruj celou datovou složku. 
 
-Výkonnostní profil Gen II je vypnutý. Zapne ho volba
-`Spustit_Squash_Engine_Gen2.bat --profile fast`, uložená data se tím nemění a další
-start může být zase bez ní. Program při startu vypíše, který profil běží. Podrobnosti:
+Aplikace spouští kariéry Gen II s rychlým výkonnostním profilem. Referenční režim bez něj zapne
+
+```bat
+Spustit_Squash_Engine_Gen2.bat --profile off
+```
+
+nebo proměnná prostředí `SQUASH_GEN2_PROFILE=off`, volba má před proměnnou přednost. Platí to pro jeden start.
+Profil nemění výsledky ani uložená data a stejnou kariéru lze střídavě otevírat oběma způsoby.
+Program při startu vypíše, který profil běží. Na dohrané FAX sezoně trvalo ve Windows otevření
+21,5 s s profilem a 183 s bez něj, paměť je s profilem nižší při hře i při otevření.
+
+S profilem program odmítne neznámou nebo chybně zapsanou proměnnou `SQUASH_GEN2_*` a napíše kterou.
+V referenčním režimu ji jen ohlásí do `launcher.log`. Podrobnosti a měření:
 [GEN2_PERFORMANCE_PROFILE.md](GEN2_PERFORMANCE_PROFILE.md).
 
 ### Nativní modul
 
 Balíček obsahuje nativní C++ modul Gen II. Zrychluje jen práci, kterou umí i Python, a pracuje
-pouze se zapnutými výkonnostními přepínači. Program soubor modulu před načtením porovná
+pouze s výkonnostním profilem. Program soubor modulu před načtením porovná
 se záznamem z jeho sestavení a potom ověří na několika známých výsledcích. Když modul chybí,
 je poškozený nebo nesouhlasí, počítá místo něj Python a kariéra vyjde stejně, jen pomaleji.
 V okně programu i v `launcher.log` je po startu řádek `Gen II: native module in use` nebo důvod,
@@ -155,9 +165,10 @@ ukončí proces s neuloženým krokem, ověří obnovu pracovní verze, řádný
 stránku přihlášek. Pak obnoví starší revizi, z původní založí novou větev, po dalším restartu
 otevře obě a na obnovené pokračuje. Po každém zavření kontroluje, že neběží žádný pomocný
 proces, vedle databáze nezůstal soubor `-wal` a kořeny uložených revizí se nezměnily.
-Měří také paměť všech procesů aplikace dohromady, limit je 8 GiB. Celou sezonu přehraje
-jen ruční spuštění workflow s volbou `gen2_full_season`, volba `gen2_fast_profile` k tomu
-zapne výkonnostní profil a na konci otevře kariéru i bez něj.
+Měří také paměť všech procesů aplikace dohromady, limit je 8 GiB. Aplikace přitom běží se svým
+výchozím profilem. Na konci tatáž kariéra pokračuje do dalšího uložení v referenčním režimu
+a potom znovu s výchozím profilem, ale bez nativního modulu. Celou sezonu přehraje
+jen ruční spuštění workflow s volbou `gen2_full_season`, volba `gen2_profile` vybere jiný profil.
 
 Po `STOPPED / UKONCENO` už je všechno uložené a zavřené. Program potom končí hned a paměť
 nechá uvolnit systému. Python by jinak velkou kariéru uvolňoval po jednotlivých objektech,

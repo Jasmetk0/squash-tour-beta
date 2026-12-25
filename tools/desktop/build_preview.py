@@ -56,6 +56,26 @@ def tracked_copy(root: Path, destination: Path, prefix: str) -> None:
         shutil.copyfile(source, target)
 
 
+def verify_native_module(package: Path) -> dict:
+    """The packaged module is the recorded one and finds every library it needs on another computer."""
+    import pefile
+
+    from beta_engine.experiment_gen2.native_target import RECORD, file_objection
+
+    folder = package / "_internal/beta_engine/experiment_gen2"
+    record = json.loads((folder / RECORD).read_text(encoding="utf-8"))
+    if objection := file_objection(folder / record["module"]):
+        raise ValueError("Native module in the package: " + objection)
+    with pefile.PE(folder / record["module"]) as image:
+        needed = {entry.dll.decode("ascii").lower() for entry in image.DIRECTORY_ENTRY_IMPORT}
+    shipped = {path.name.lower() for path in (package / "_internal").glob("*.dll")}
+    missing = sorted(name for name in needed - shipped
+                     if name != "kernel32.dll" and not name.startswith("api-ms-win-"))
+    if missing:
+        raise ValueError("The native module needs libraries that the package lacks: " + ", ".join(missing))
+    return record
+
+
 def main():
     root = Path(__file__).resolve().parents[2]
     if sys.platform != "win32":
@@ -65,9 +85,11 @@ def main():
     if subprocess.run(["git", "diff", "--quiet", "HEAD"], cwd=root, check=False).returncode:
         raise SystemExit("Commit source changes before building an identified package.")
     verify_build_dependencies()
+    subprocess.run([sys.executable, "-I", str(root / "tools/build_gen2_canonical.py"), "--check"], check=True)
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
                     str(root / "tools/desktop/preview.spec")], cwd=root, check=True)
     package = root / "dist/SquashEnginePreview"
+    native = verify_native_module(package)
     config_count = stage_preview_config(root, package)
     # Existing engine provenance inspects source bytes. Preserve the exact
     # tracked source alongside the frozen runtime rather than inventing a hash.
@@ -88,7 +110,7 @@ def main():
     metadata = {
         "format": "squash-desktop-preview.v1", "source_commit": commit,
         "label": "Internal FAX-only preview", "config_files": config_count,
-        "python": sys.version, "platform": sys.platform,
+        "python": sys.version, "platform": sys.platform, "native_module": native,
         "dependency_fingerprint": hashlib.sha256(dependencies.encode()).hexdigest(),
         "dependency_lock_fingerprint": hashlib.sha256(lock_bytes).hexdigest(),
     }

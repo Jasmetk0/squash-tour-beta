@@ -58,8 +58,9 @@ def configured_guard(current=None):
     if current is not None and current.verify == (mode == "verify"):
         return current
     try:
-        from beta_engine.experiment_gen2 import _g2_canonical
+        from beta_engine.experiment_gen2.native_module import native_module
 
+        _g2_canonical = native_module()
         _g2_canonical.content_bytes, _g2_canonical.graph_table
     except (ImportError, AttributeError) as error:
         if mode == "verify":

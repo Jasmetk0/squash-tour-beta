@@ -73,8 +73,9 @@ def configured_match_rng(*, replay=False):
     if mode not in {"1", "verify"} or (replay and mode != "verify"):
         return None
     try:
-        from beta_engine.experiment_gen2 import _g2_canonical
+        from beta_engine.experiment_gen2.native_module import native_module
 
+        _g2_canonical = native_module()
         native = _g2_canonical.match_rng
     except (ImportError, AttributeError, OSError) as error:
         if mode == "verify":

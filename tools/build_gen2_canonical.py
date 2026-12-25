@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import os
+import json
 from pathlib import Path
 import runpy
 import shutil
@@ -76,29 +77,42 @@ if writer.encode(record) != expected or writer.encode(2**63) is not None:
 """
 
 
+def build(native, target, *, replace):
+    """Compile, probe and install the extension, then its record."""
+    with TemporaryDirectory(dir=PACKAGE, prefix=".gen2-build-") as directory:
+        output = Path(directory) / target.name
+        sources = native["source_digest"](PACKAGE)
+        compile_writer(output)
+        subprocess.run([sys.executable, "-I", "-c", PROBE, str(output)], check=True)
+        record = Path(directory) / native["RECORD"]
+        record.write_text(json.dumps(native["build_record"](output, sources), indent=2) + "\n", encoding="utf-8")
+        if replace:
+            os.replace(output, target)
+        else:
+            os.link(output, target)
+        # The extension is not used until its record is there as well.
+        os.replace(record, PACKAGE / native["RECORD"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replace", action="store_true", help="Replace a previous build for this ABI")
     parser.add_argument("--check", action="store_true", help="Check an installed build without compiling")
     args = parser.parse_args()
-    if not runpy.run_path(str(PACKAGE / "native_target.py"))["supported_target"]():
+    native = runpy.run_path(str(PACKAGE / "native_target.py"))
+    if not native["supported_target"]():
         parser.error("Use a supported 64-bit release build of CPython 3.11 or 3.12")
     target = PACKAGE / ("_g2_canonical" + sysconfig.get_config_var("EXT_SUFFIX"))
     if target.is_symlink():
         parser.error("Refusing a symbolic link as the build target")
     if args.check:
+        if objection := native["file_objection"](target):
+            parser.error(objection)
         subprocess.run([sys.executable, "-I", "-c", PROBE, str(target)], check=True)
+    elif target.exists() and not args.replace:
+        parser.error("Build already exists. Use --check or --replace")
     else:
-        if target.exists() and not args.replace:
-            parser.error("Build already exists. Use --check or --replace")
-        with TemporaryDirectory(dir=PACKAGE, prefix=".gen2-build-") as directory:
-            output = Path(directory) / target.name
-            compile_writer(output)
-            subprocess.run([sys.executable, "-I", "-c", PROBE, str(output)], check=True)
-            if args.replace:
-                os.replace(output, target)
-            else:
-                os.link(output, target)
+        build(native, target, replace=args.replace)
     print("Local build", target.name, hashlib.sha256(target.read_bytes()).hexdigest())
 
 

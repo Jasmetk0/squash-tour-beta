@@ -122,3 +122,36 @@ def test_short_q_is_a_real_qualification_and_never_uses_direct_only_admission(en
     assert sorted(b.bracket_size-len(b.bye_slot_indexes) for b in draw.qualification_brackets) == sections
     schedule = KnockoutRunSchedule.on_one_week(week=week(5), main=(3, 4), qualification=(1, 2))
     assert play(draw, schedule, field, retire_first=True) == (entrants+1, 8-entrants)
+
+def _four_sections(ranking, applications):
+    capacity = TournamentEntryFieldCapacity(main_draw_size=32, qualification_draw_size=32, qualifier_spots=4)
+    field = TournamentEntryFieldResolver.build_initial(
+        authority=ranking, applications=applications, capacity=capacity,
+    )
+    inputs = TournamentDrawInputAuthorityBuilder.build(
+        authority=ranking, field=field, field_sequence=1, command_id="four-sections",
+        draw_seed=1729, main_seed_count=None, qualification_seed_count=None,
+        schema_version="tournament_draw_input_authority.v2",
+    )
+    return field, TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id="qualifying")
+
+
+@pytest.mark.parametrize("entrants", range(16, 33))
+def test_four_full_or_balanced_short_sections_feed_main_32(entrants):
+    # Four eight-slot sections. Use the existing balanced rule, without
+    # assigning an observed historical distribution to a sporting template.
+    args = example(58)
+    submissions = args["submissions"][:28 + entrants]
+    apps = tuple(row.to_entry_field_application() for row in submissions)
+    field, draw = _four_sections(args["ranking"], apps)
+    assert len(field.direct_main_player_ids) == 28
+    assert len(field.qualification_player_ids) == entrants
+    assert not draw.main.bye_slot_indexes
+    sections = draw.qualification_brackets
+    assert len(sections) == 4 and all(b.bracket_size == 8 for b in sections)
+    size, extra = divmod(entrants, 4)
+    actual = sorted(8 - len(b.bye_slot_indexes) for b in sections)
+    assert actual == [size] * (4 - extra) + [size + 1] * extra
+    assert _four_sections(args["ranking"], apps[::-1]) == (field, draw)
+    schedule = KnockoutRunSchedule.on_one_week(week=week(5), main=(4, 5, 6, 7, 8), qualification=(1, 2, 3))
+    assert play(draw, schedule, field, retire_first=True) == (entrants - 4 + 31, 32 - entrants)

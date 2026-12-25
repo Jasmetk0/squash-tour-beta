@@ -90,7 +90,8 @@ SCHEMA = "native_entry_portfolio_slot.v1"
 POLICY = "native-reviewed-portfolio.v1"
 FORECAST_SCHEMA = "native_entry_portfolio_slot.v2"
 FORECAST_POLICY = "native-reviewed-portfolio-public-forecast.v1"
-COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA, native_entry_lock.SCHEMA)
+SEAT_COMMAND = "native_template_seats.v1"
+COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA, native_entry_lock.SCHEMA, SEAT_COMMAND)
 
 
 @dataclass(frozen=True, slots=True)
@@ -907,6 +908,12 @@ class PortfolioEntryService(CalendarTourService):
         rt = self.runtime
         pilot = rt.native_qmain
         due = pending(rt)
+        if command.data.get("schema_version") == SEAT_COMMAND:
+            from beta_engine.experiment_gen2.template_seat_command import apply_seats
+
+            if not isinstance(pilot, EntryPortfolio) or due or authority is not None:
+                raise ValueError("LL_REQUIRES_SAVED_PORTFOLIO")
+            return apply_seats(rt, state, command)
         if command.data.get("schema_version") == native_entry_lock.SCHEMA:
             if not isinstance(pilot, EntryPortfolio):
                 raise ValueError("Manual Entry lock requires the exact owned Portfolio")
@@ -1526,6 +1533,10 @@ def archived_authorities(rt, pilot, active):
 
 def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None, portfolio_fingerprint=None):
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
+    if binding.main_repair is not None:
+        from beta_engine.experiment_gen2.template_seat_command import verify_receipt
+
+        verify_receipt(binding, receipt_row, receipt(rt, binding.main_repair.command_id))
     # The caller already authenticated this exact receipt. Don't inflate and
     # parse the same archive segment again merely to read its entry field.
     row = _entry_from_receipt(receipt_row, pilot, portfolio_fingerprint=portfolio_fingerprint)

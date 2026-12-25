@@ -27,6 +27,18 @@ def accepted_positions(authority, slots, *, current=None):
     return _accepted_positions(authority, slots, expected, current=current)
 
 
+def _authority_at_slot(authority, slot):
+    binding = authority.canonical_binding
+    repair = binding.main_repair
+    if repair is None or slot.week.ordinal >= binding.schedule.main[0].week.ordinal:
+        return authority
+    # Q records must still match the exact pre-withdrawal authority.
+    return authority.model_copy(update={
+        "canonical_binding": binding.model_copy(update={"main_repair": None}),
+        "draw": repair.original(authority.draw), "draw_command_id": repair.previous_command,
+    })
+
+
 def _accepted_positions(authority, slots, expected, *, current):
     # The exact expected map was derived by the same caller in this operation.
     # This never accepts a caller-supplied map at the public validation boundary.
@@ -41,7 +53,7 @@ def _accepted_positions(authority, slots, expected, *, current):
         if not scheduled:
             continue
         selected = next((a for a in slot.authorities if a.edition.edition_id == eid), None)
-        if selected is None or selected.execution_fingerprint != authority.execution_fingerprint:
+        if selected is None or selected.execution_fingerprint != _authority_at_slot(authority, slot).execution_fingerprint:
             raise ValueError("Cross-week slot has a foreign frozen Edition authority")
         if any(match.match_id in scheduled for match in slot.walkovers) or set(slot.inherited_match_ids) & scheduled:
             raise ValueError("Cross-week Qualification requires its real owned accepted matches")

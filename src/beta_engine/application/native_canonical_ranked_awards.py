@@ -110,7 +110,7 @@ def _native_ranked_rows(plan, matches, *, configured):
             "Native canonical points cannot reinterpret the Saved source date"
         )
 
-    draw = plan.source.draw
+    draw = plan.effective_draw
     rows = _native_result_rows(draw, accepted, progress)
     return draw, rows, progress.source_plan_fingerprint, terminal.week, table
 

@@ -1,0 +1,135 @@
+"""Two frozen Main withdrawals through real L5 Save, play, publication and Replay."""
+from contextlib import closing
+import json
+import subprocess
+import sys
+
+import pytest
+
+from tests.api.test_gen2_bound_main_seeds import _four_dates, _request_with_tiers, _resolve_draw
+from tests.api.test_gen2_ordinary_template_full_fields import FULL128
+from tests.api.test_gen2_ordinary_template_package import EVENT, _check_lineages, _create, _entry, _inspect, _play
+
+SMALL = (16, 12, 2, 2, 8, 4, 4, 16, 8)
+
+
+def _selection(shape):
+    if shape == FULL128:
+        return _request_with_tiers(shape, 16)
+    return _four_dates(_request_with_tiers(SMALL, 2), SMALL)
+
+
+def _read(path, run, owner, size):
+    from beta_engine.experiment_gen2.internal import configure_internal_runtime
+
+    configure_internal_runtime()
+    from beta_engine.domain.rankings.official import OfficialRankingPolicy
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.experiment_gen2.ordinary_template_lucky_losers import saved_lucky_loser_order
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+    from beta_engine.experiment_gen2.template_seat_preview import preview_template_seats
+    from tests.support.template_seats import _window
+
+    request = _selection(FULL128 if size == "128" else SMALL)
+    with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, owner, pointer=owner)) as rt:
+        target = rt.history_edition(EVENT)
+        binding = target.canonical_binding
+        policy = OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15)
+        digest = canonical_hash(policy.model_dump(mode="json"))
+        order = saved_lucky_loser_order(rt, request, binding, ranking_policy_sha256=digest)
+        first = order.qualification_terminal_match_ids[0]
+        winner = rt.match_detail(first).result.winner_player_id
+        window = _window(rt.head_id, target.draw, binding.draw_input, order, winner)
+        preview = preview_template_seats(rt, request, binding, ranking_policy_sha256=digest, window=window)
+        return dict(schema_version="native_template_seats.v1", window=window.model_dump(mode="json"),
+                    ranking_policy_sha256=digest, selection=request.model_dump(mode="json"),
+                    preview_fingerprint=preview.fingerprint)
+
+
+def _at_boundary(career, schedule, shape):
+    with career.serve() as tour:
+        _entry(tour)
+        _resolve_draw(tour, shape, shape[2])
+        tour.step("transition", "open-q")
+        tour.save()
+        _play(tour, schedule.qualification)
+        return tour.view()
+
+
+def _commit(career, data):
+    with career.serve() as tour:
+        wrong = dict(data, preview_fingerprint="e"*64)
+        tour.review("resolve-live-entry", "wrong-ll", data=wrong, expected=409)
+        response = tour.step("resolve-live-entry", "repair-main", data=data)
+        assert not tour.view()["saved"]
+        saved = tour.save()
+        row, = saved["state"]["editions"]
+        repair = row["canonical_binding"]["main_repair"]
+        assert response["template_seats"] == repair
+        assert [s["previous"]["slot_index"] for s in repair["seats"]] == [
+            slot["slot_index"] for slot in sorted(
+                (slot for slot in row["draw"]["main"]["slots"] if slot.get("entry_status") == "lucky_loser"),
+                key=lambda slot: slot["lucky_loser_placeholder_id"],
+            )
+        ]
+        tour.review("resolve-live-entry", "repeat-ll", data=data, expected=409)
+        return saved, repair
+
+
+def _finish(career, schedule, saved):
+    with career.serve() as tour:
+        assert tour.view()["tour_fingerprint"] == saved["tour_fingerprint"]
+        tour.step("transition", "open-main")
+        tour.save()
+        main = _play(tour, schedule.main)
+        tour.step("confirm-result", "confirm", edition_id=EVENT)
+        tour.save()
+        tour.step("transition", "publish")
+        published = tour.save()
+    return main, published
+
+
+def _check_played(main, published, repair, shape):
+    evidence = published["edition_evidence"][EVENT]
+    ids = {mid for group in main for mid in group}
+    players = {m[key] for m in evidence["matches"] if m["match_id"] in ids for key in ("player_a_id", "player_b_id")}
+    assert len(players) == shape[0]
+    points = {r["player_id"]: r for r in evidence["results"]}
+    for seat in repair["seats"]:
+        assert seat["replacement"] in players and seat["withdrawn"] not in players
+        award = points[seat["replacement"]]
+        assert award["qualification_points"] == 3 and award["main_points"] > 0
+    direct, qualified = repair["seats"]
+    assert direct["withdrawn"] not in points
+    assert points[qualified["withdrawn"]]["main_points"] == 0
+    assert points[qualified["withdrawn"]]["qualification_points"] == 20
+    count = shape[0] + shape[3] * (shape[4] - 1) - 1
+    assert len(evidence["matches"]) == len(points) == len(evidence["results"]) == count
+    ranking = published["state"]["rankings"][-1]["rows"]
+    assert {r["player_id"]: r["points"] for r in ranking if r["points"]} == {
+        pid: r["qualification_points"] + r["main_points"] for pid, r in points.items()
+    }
+    print("LL played", len(evidence["matches"]), sum(m["rally_count"] for m in evidence["matches"]), flush=True)
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize("shape,players", [pytest.param(SMALL, 80, id="small"), pytest.param(FULL128, 480, id="large")])
+def test_saved_main_replacements(tmp_path, shape, players):
+    request = _selection(shape)
+    schedule = request.editions[0].source.schedule
+    career = _create(tmp_path, request, players=players)
+    before = _at_boundary(career, schedule, shape)
+    data = json.loads(subprocess.check_output(
+        [sys.executable, "-m", "tests.api.test_gen2_saved_template_seats", str(career.database),
+         career.run, career.source, str(shape[0])], text=True, timeout=90,
+    ))
+    saved, repair = _commit(career, data)
+    assert repair["revision_id"] == before["saved_head_revision_id"]
+    main, published = _finish(career, schedule, saved)
+    _check_played(main, published, repair, shape)
+    _inspect(career, career.source, request, published, saved["state"]["editions"][0]["canonical_binding"])
+    _check_lineages(career, before, published, request)
+
+
+if __name__ == "__main__":
+    print(json.dumps(_read(*sys.argv[1:])))

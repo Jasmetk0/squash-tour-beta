@@ -179,6 +179,11 @@ def _verify_publication(runtime, pilot, spec, binding, timing, publication, open
     portfolio.verify_draw(runtime, pilot, spec, binding, row, verified_rankings=rankings)
     # Rebuild the signed feeder plan from the real Draw, including nested inputs.
     draw = TournamentDrawAuthority.model_validate_json(u_text(row.result["draw"]))
+    if binding.main_repair is not None:
+        draw = binding.main_repair.apply(draw, binding.draw_input)
+        active = runtime.history_edition(spec.edition_id)
+        if active is None or active.canonical_binding != binding or active.draw != draw:
+            raise ValueError("LL_SAVED_DRAW_MISMATCH")
     binding.plan(draw)
     snapshot = portfolio._snapshot(runtime, spec, verified_rankings=rankings)
     _require_entry_publication(runtime, pilot, spec, snapshot.fingerprint)

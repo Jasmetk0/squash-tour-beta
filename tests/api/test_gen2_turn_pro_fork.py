@@ -1,5 +1,7 @@
 """Exercise an actual positive Turn Pro decision after a native L5 Fork."""
 
+import json
+
 import pytest
 
 from beta_engine.domain.players.turn_pro import PlayerTurnProDecision
@@ -19,7 +21,7 @@ def _preview(tour, name):
 
 
 def _new_professionals(impact, career):
-    model = TurnProModelPolicy.model_validate(impact["turn_pro_model"])
+    model = TurnProModelPolicy.model_validate_json(json.dumps(impact["turn_pro_model"]))
     rows = {
         row["player_id"]: row["tie_break_token"]
         for row in impact["lifecycle"]["players"]
@@ -29,7 +31,7 @@ def _new_professionals(impact, career):
     assert rows and len(rows) == len(decisions)
     assert set(rows) == {item["player_id"] for item in decisions}
     for item in decisions:
-        decision = PlayerTurnProDecision.model_validate(item)
+        decision = PlayerTurnProDecision.model_validate_json(json.dumps(item))
         assert decision.run_id == career.run
         assert decision.branch_id == career.source
         assert decision.evidence is not None

@@ -12,33 +12,64 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: a8a2490099536a3e74f534b7651b118b1e593eec
+          ref: c0c8f81d0c70864a85dbc8ee7719653609d57f67
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "a8a2490099536a3e74f534b7651b118b1e593eec"
+          test "$(git rev-parse HEAD)" = "c0c8f81d0c70864a85dbc8ee7719653609d57f67"
           export PYTHONPATH=src
           set -eu
-          file=tests/domain/test_main_only_entry.py
-          python -m pytest -o addopts= -q --collect-only -m smoke "$file" > "$RUNNER_TEMP/smoke"
-          python -m pytest -o addopts= -q --collect-only -m pr_critical "$file" > "$RUNNER_TEMP/critical"
-          cat "$RUNNER_TEMP/smoke" "$RUNNER_TEMP/critical"
-          python - <<'PY'
-          import os,re
+          export PYTHONPATH=.:src
+          python -u - <<'PY'
+          from contextlib import closing
           from pathlib import Path
-          p=Path(os.environ["RUNNER_TEMP"])
-          critical=(p/"critical").read_text()
-          smoke=(p/"smoke").read_text()
-          ids=re.findall(r"test_main_only_entry.py::(\S+)",critical)
-          assert len(ids)==7,ids
-          assert sorted(name.split("[")[0] for name in ids if not name.startswith("test_four_"))==sorted(["test_ranked_single_window_draw_plays_only_real_matches","test_ranked_single_window_draw_plays_only_real_matches","test_ranked_single_window_draw_plays_only_real_matches","test_reject_wrong_window_clock_or_short_field","test_short_q_is_a_real_qualification_and_never_uses_direct_only_admission","test_short_q_is_a_real_qualification_and_never_uses_direct_only_admission"])
-          def matrix(s):
-              return {int(i) for i in re.findall(r"test_four_full_or_balanced_short_sections_feed_main_32\[(\d+)\]",s)}
-          assert matrix(critical)=={29}
-          assert matrix(smoke)==set(range(16,33))-{29},smoke
-          print("6 original critical plus 1 new, 16 smoke, no overlap")
+          import tempfile, os, json
+          from tests.api.test_gen2_ordinary_tier_transition import _selection_for_two_seasons, _create, _play_segment, _replay_from_root, _read_edition_document, compile_native_template_package, HORIZON
+          from tests.api.test_gen2_ordinary_template_large_campaign import _expected_points, _check_ranked_points, CalendarOfficialRankingSnapshot
+          request = _selection_for_two_seasons()
+          from tests.api.test_gen2_ordinary_tier_transition import _selection, FULL128
+          def switch_early(item, revision):
+              changed=_selection(item.source,FULL128,format_template=revision,award_template=item.components.award_template)
+              return changed.model_copy(update={"nominations":item.nominations})
+          first,*others=request.editions
+          later=others[-1].components.format_template
+          request=request.model_copy(update={"editions":(first,*(switch_early(i,later) for i in others))})
+          original = _selection_for_two_seasons()
+          assert original.editions[0]==request.editions[0]
+          from beta_engine.experiment_gen2.internal import configure_internal_runtime
+          configure_internal_runtime()
+          from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+          def observe(selection):
+              career = _create(Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"])),selection,players=480)
+              start = _play_segment(career,selection,1,9,career.root)
+              assert not start["matches"]
+              event=selection.editions[0].source.edition_id
+              with closing(L5Store(career.database,run_id=career.run)) as store, closing(L5Runtime.open(store,career.run,career.source,pointer=career.source)) as rt:
+                  assert rt.head_id==start["saved_head_revision_id"]
+                  authority=rt.history_edition(event)
+                  draw=authority.draw
+                  binding=authority.canonical_binding
+                  plan=binding.plan(draw)
+                  source=binding.draw_input
+                  pub=rt.rankings_at((4,))[4]
+                  assert pub.fingerprint==start["draw_rankings"][event]
+                  slots=lambda b:tuple((s.slot_index,s.entrant_kind,s.player_id,s.seed_number,s.placeholder_id) for s in b.slots)
+                  return dict(run=career.run,publication=pub.fingerprint,ordered_points=tuple((row.player_id,row.points) for row in pub.rows),
+                              main_seeds=source.main_seed_player_ids,q_seeds=source.qualification_seed_player_ids,
+                              q_entrants=source.qualification_player_ids,main_slots=slots(draw.main),
+                              q_slots=tuple(slots(b) for b in draw.qualification_brackets),
+                              draw_seed=source.draw_seed,match_seeds={m.match_id:plan.match_seed(m.match_id) for m in plan.topology.plans})
+          a=observe(original)
+          b=observe(request)
+          print("Same first signed edition; W9, zero matches. Package variants A/B")
+          for k in a:
+              print(k,"SAME" if a[k]==b[k] else "DIFFERENT")
+          print("Changed match seeds",sum(a["match_seeds"][k]!=v for k,v in b["match_seeds"].items()),"of",len(a["match_seeds"]))
+          assert a["run"]!=b["run"]
+          assert a==observe(original)
+          print("A / B / A repeat identical for A")
           PY
           git diff --exit-code

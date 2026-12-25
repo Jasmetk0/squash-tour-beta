@@ -575,13 +575,22 @@ function summarizePilot(editions, evidence) {
     played_shape:measure(exercised.size), historical_edition_credit:measure(0)};
 }
 
-function phaseSeedEvidence(editions) {
+function pilotBySeason(editions, evidence) {
+  const years = [...new Set(editions.map(row=>row.year))].sort((a,b)=>a-b);
+  return years.map(year=>({
+    year, ...summarizePilot(editions.filter(row=>row.year===year),evidence),
+  }));
+}
 
+function phaseSeedEvidence(editions) {
+  const remaining = {tested_commit:"d8cde8f3d226278978972fb5d23d1a6a3f63e52a", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51776441656/job/160065582572"};
   const baseline = {tested_commit:"ff928efa220b9722196231d573cec132b1846857", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51772203563/job/160052002665"};
   const large = {tested_commit:"54e0079d249de47ab0bf9ef09ef363f97cdc6db0", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51774890364/job/160060651192"};
   const played = new Map([
     ["q16-main28-seed-layers",baseline],["q16-main32-seed-layers",baseline],
     ["q48-main96-seed-layers",large],
+    ["q24-main32-seed-layers",remaining], ["q16-main48-seed-layers",remaining],
+    ["q24-main48-seed-layers",remaining], ["q28-main56-seed-layers",remaining],
   ]);
   const compiled = new Set([
     "q16-main28-seed-layers",
@@ -602,6 +611,7 @@ function phaseSeedEvidence(editions) {
   return {
     source:"native_entry_portfolio_edition.v13", scope:"synthetic-direct-only", ...baseline,
     components:evidence, ...shapes, final_walkover_preview_shape:largeOnly.played_shape,
+    by_season:pilotBySeason(editions,evidence),
   };
 }
 
@@ -676,6 +686,13 @@ function runSelfTests(sha256) {
   check("compiled shape need not have been played",()=>{
     const report=summarizePilot([geometry],[{...proof,exercised:false}]);
     return report.compiled_shape.percent===100 && report.played_shape.count===0;
+  });
+  check("annual shape coverage uses each year's denominator, including zero coverage",()=>{
+    const report=pilotBySeason([{id:"b",year:2001,qualification:null},{...geometry,year:2000},
+      {id:"c",year:2000,qualification:null}],[proof]);
+    return report.length===2 && report[0].year===2000 && report[0].denominator===2 &&
+      report[0].played_shape.percent===50 && report[1].played_shape.count===0 &&
+      report.every(row=>row.historical_edition_credit.count===0);
   });
   reject("wrong seed revision",()=>summarizePilot([geometry],[{...proof,revision:2}]),"Coverage evidence");
   reject("duplicate pilot evidence",()=>summarizePilot([geometry],[proof,proof]),"Coverage evidence");

@@ -20,6 +20,10 @@ def _check_role_snapshots(runtime, item, result, draw_input):
     offsets = (timing.main_ranking_publication_before_play_weeks,
                timing.qualification_ranking_publication_before_play_weeks,
                policy.main_seed_before_play_weeks, policy.qualification_seed_before_play_weeks)
+    if policy.requires_reviewed_places:
+        assert [runtime.ranking_at(play - n).policy.best_n for n in offsets] == [15, 4, 1, 2]
+        assert draw_input.wild_card_authority_fingerprint and draw_input.qualification_wild_card_authority_fingerprint
+        print("Saved nominations verified with Main 15, Qualification 4, Main seeds 1, Q seeds 2", flush=True)
     main, qualification, main_seed, q_seed = (runtime.ranking_at(play - n).fingerprint for n in offsets)
     assert result.ranking_snapshot_fingerprint == main
     admission = canonical_hash(dict(main=main, qualification=qualification))
@@ -104,7 +108,7 @@ def _qualification_seed_review(runtime, selection, raw, expected):
           f"proposed_seeds={proof.proposed.seed_count} pointer={runtime.pointer_id}", flush=True)
 
 
-def _check_alternative_draw(runtime, selection, binding, proposed, digest):
+def _check_alternative_draw(runtime, selection, binding, proposed, digest, witness):
     from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
     from beta_engine.experiment_gen2.phase_draw_review import review_saved_phase_draw
 
@@ -114,8 +118,16 @@ def _check_alternative_draw(runtime, selection, binding, proposed, digest):
         qualification_seed_before_play_weeks=1, promotion_order="qualification-list.v1",
     )
     before = runtime.head_id, runtime.head_root, binding.model_dump_json()
+    if witness is not None:
+        import pytest
+
+        with pytest.raises(ValueError, match="SAVED_ENTRY_QUALIFICATION_POLICY_CHANGED"):
+            review_saved_phase_draw(
+                runtime, selection, binding, proposed=proposed, policy=policy, ranking_policy_sha256=digest,
+            )
     proof = review_saved_phase_draw(
         runtime, selection, binding, proposed=proposed, policy=policy, ranking_policy_sha256=digest,
+        qualification_witness=witness,
     )
     original = binding.draw_input
     assert proof.original_field == original.entry_field_fingerprint
@@ -149,8 +161,24 @@ def _qualification_ranking_review(runtime, selection, expected):
             )
         print("W52 future Draw receipt refused after Restore", flush=True)
         return
+    witness = None
+    if "q_witness" in expected:
+        from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
+
+        witness = EntryRankingTemplate.model_validate_json(expected["q_witness"])
+        with pytest.raises(ValueError, match="SAVED_ENTRY_QUALIFICATION_POLICY_CHANGED"):
+            compare_saved_qualification_ranking_reference(
+                runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+            )
+        wrong = witness.periods[0].model_copy(update={"policy": ranking_policy})
+        with pytest.raises(ValueError, match="ENTRY_RANKING_PUBLICATION_MISMATCH"):
+            compare_saved_qualification_ranking_reference(
+                runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+                qualification_witness=witness.model_copy(update={"periods": (wrong,)}),
+            )
     proof = compare_saved_qualification_ranking_reference(
         runtime, selection, binding, proposed=proposed, ranking_policy_sha256=digest,
+        qualification_witness=witness,
     )
     main = runtime.ranking_at(expected["main_ordinal"])
     qualification = runtime.ranking_at(expected["qualification_ordinal"])
@@ -168,7 +196,7 @@ def _qualification_ranking_review(runtime, selection, expected):
     new_positions = {(row.player_id, row.rank) for row in qualification.rows if row.player_id in field}
     changed = {pid for pid, _ in old_positions ^ new_positions}
     assert proof.ranked_position_changes_in_saved_qualification == len(changed)
-    _check_alternative_draw(runtime, selection, binding, proposed, digest)
+    _check_alternative_draw(runtime, selection, binding, proposed, digest, witness)
     if expected.get("check_rejections"):
         for changes, error in (
             ({"revision": 1}, "SAVED_ENTRY_NEW_TIMING_REVISION_REQUIRED"),

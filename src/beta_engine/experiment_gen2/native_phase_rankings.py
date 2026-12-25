@@ -52,9 +52,8 @@ def entry_publications(runtime, spec, command):
 
 def draw_publications(runtime, spec, projection, policy, command):
     dates = projection.nominal_ordinals
-    play = projection.first_play.ordinal
-    ordinals = (dates.main_ranking_publication, dates.qualification_ranking_publication,
-                play - policy.main_seed_before_play_weeks, play - policy.qualification_seed_before_play_weeks)
+    roles = policy.publication_roles(projection)
+    ordinals = tuple(roles[key] for key in ("main_entry", "qualification_entry", "main_seed", "qualification_seed"))
     if any(not 0 <= ordinal <= dates.draw for ordinal in ordinals):
         raise ValueError("PHASE_RANKING_UNAVAILABLE")
     tables = runtime.rankings_at(tuple(sorted(set(ordinals))))

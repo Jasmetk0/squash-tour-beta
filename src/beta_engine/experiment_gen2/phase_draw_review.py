@@ -57,11 +57,13 @@ def _rebuild(spec, inputs, publications, apps):
     return original, proposed, candidate, draw
 
 
-def review_saved_phase_draw(runtime, request, binding, *, proposed, policy, ranking_policy_sha256):
+def review_saved_phase_draw(runtime, request, binding, *, proposed, policy, ranking_policy_sha256,
+                            qualification_witness=None):
     """Prove the old cut first. Never return an adoptable command or write a receipt."""
     before = runtime.head_id, runtime.head_root
     proof = compare_saved_qualification_ranking_reference(
         runtime, request, binding, proposed=proposed, ranking_policy_sha256=ranking_policy_sha256,
+        qualification_witness=qualification_witness,
     )
     policy = PhaseRankingTemplate.model_validate_json(policy.model_dump_json())
     inputs = binding.draw_input

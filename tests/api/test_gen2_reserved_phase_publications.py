@@ -79,3 +79,24 @@ def test_two_frozen_wc_allocations_and_four_publications_play_to_completion(tmp_
     assert not (main | set(frozen["direct_main_player_ids"])) & set(frozen["qualification_player_ids"])
     assert qualification <= set(frozen["qualification_player_ids"])
     assert frozen["wild_card_authority_fingerprint"] != frozen["qualification_wild_card_authority_fingerprint"]
+
+
+@pytest.mark.smoke
+def test_promotions_survive_four_dated_policies(tmp_path):
+    from tests.api.test_gen2_publication_timeline import INITIAL, change, plan, period, timeline
+
+    request = reserved(OPEN28, 2)
+    item, = request.editions
+    first = item.source.schedule.qualification[0].week.ordinal - 4
+    rules = plan(*(change(CLOCK, first+n, best) for n, best in enumerate((4, 1, 2), 1)))
+    periods = [period(CLOCK, 0, first, INITIAL)] + [
+        period(CLOCK, i, i, rule.ranking) for i, rule in enumerate(rules.changes, start=first+1)
+    ]
+    request = request.model_copy(update=dict(entry_ranking=timeline(*periods), ranking_timeline=rules))
+    compile_native_template_package(request)
+    for index in (1, 2, 3):
+        wrong = periods.copy()
+        wrong[index] = wrong[index].model_copy(update={"policy": INITIAL})
+        with pytest.raises(ValueError, match="ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED"):
+            compile_native_template_package(request.model_copy(update={"entry_ranking": timeline(*wrong)}))
+    _exercise_seeded(tmp_path, OPEN28, 2, request, 96, _entry)

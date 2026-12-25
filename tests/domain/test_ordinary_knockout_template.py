@@ -342,6 +342,7 @@ def assert_schedule_plan(draw, row):
     assert len(planned["matches"]) == expected_plans
     assert {m["match_id"] for m in planned["matches"]} == {p.match_id for p in topology.plans}
     assert set(planned["bye_match_ids"]) == set(topology.bye_match_ids)
+    return schedule
 
 
 @pytest.mark.parametrize(

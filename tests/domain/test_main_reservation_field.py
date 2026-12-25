@@ -98,7 +98,18 @@ def test_main_and_q_withdrawals_backfill_without_displacing_reservations_and_ent
     assert set(inputs.direct_main_player_ids) == set(revised.direct_main_player_ids)
     assert set(inputs.wild_card_player_ids) == set(WC)
     draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id="draw")
-    assert_schedule_plan(draw, VECTORS[0])
+    schedule = assert_schedule_plan(draw, VECTORS[0])
+    from tests.domain.test_main_only_entry import play
+
+    trace = []
+    assert play(draw, schedule, revised, wild_cards=WC, trace=trace) == (39, 4)
+    seen = {pid for _, a, b, _ in trace for pid in (a, b)}
+    assert seen == set(revised.direct_main_player_ids + revised.qualification_player_ids + WC)
+    assert set(IDS[30:32]).issubset(seen)
+    assert seen.isdisjoint(revised.withdrawn_player_ids)
+    assert len({key for key, *_ in trace}) == 39
+    print(f"Reserved M28 Q16 matches={len(trace)} participants={len(seen)} "
+          f"WC={len(WC)} assigned=2 released=1 withdrawals=2 BYE=4")
 
 
 def test_repair_rejects_stripped_or_displaced_reservation_proof():

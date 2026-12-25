@@ -7,11 +7,12 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 3
           ref: afdb5f89006e94bec86af582cd3ab457d62a7f39
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -21,5 +22,76 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "afdb5f89006e94bec86af582cd3ab457d62a7f39"
           export PYTHONPATH=src
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_saved_template_seats.py -k large
+          set -eu
+          export PYTHONDONTWRITEBYTECODE=1
+          old=813f54fc9e9186e19939abb4f3d1b7ac2d4820c2
+          test "$(git rev-parse HEAD~2)" = "$old"
+          git diff --check "$old" HEAD
+          git diff --stat "$old" HEAD
+          python - <<'PY'
+          import ast, pathlib, re
+          from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
+          from beta_engine.experiment_gen2 import native_portfolio_editions as editions
+          for name, cls in vars(editions).items():
+              if isinstance(cls, type) and cls.__module__ == editions.__name__:
+                  assert getattr(portfolio, name) is cls
+          seen = set()
+          for root in ('src','tests','tools'):
+              for path in pathlib.Path(root).rglob('*.py'):
+                  raw = path.read_bytes()
+                  if b'native_entry_portfolio' not in raw:
+                      continue
+                  tree = ast.parse(raw)
+                  for node in ast.walk(tree):
+                      if isinstance(node, ast.ImportFrom) and (node.module or '').split('.')[-1] == 'native_entry_portfolio':
+                          seen.update(item.name for item in node.names if item.name != '*')
+          missing = sorted(name for name in seen if not hasattr(portfolio,name))
+          print('Named imports',len(seen),'Missing',missing)
+          assert seen and not missing
+          PY
+          mkdir -p "$RUNNER_TEMP/before" "$RUNNER_TEMP/probe"
+          git worktree add --quiet --detach "$RUNNER_TEMP/before" "$old"
+          cat > "$RUNNER_TEMP/compare.py" <<'PY'
+          import os, json, hashlib
+          from pathlib import Path
+          from tests.support.gen2_native import NativeCareer
+          from tests.api.test_gen2_phase_publications import phase_request, CLOCK, _play_segment, _create, _replay_from_root
+          from tests.api.test_gen2_bound_main_seeds import _request_with_tiers, FULL128
+          from tests.api.test_gen2_ordinary_main_offer import _offered, _live
+          from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+          base=Path(os.environ["RUNNER_TEMP"])/"probe"
+          request=phase_request()
+          packages = [request, phase_request(52,1,4), _live(_offered()), _request_with_tiers(FULL128,16), _request_with_tiers(FULL128,32,explicit=False)]
+          hashes=[hashlib.sha256(compile_native_template_package(p).model_dump_json().encode()).hexdigest() for p in packages]
+          print('PACKAGE DIGESTS',hashes,flush=True)
+          play=CLOCK.ordinal(0,13)+1
+          snapshot=base/"snapshot.json"
+          if os.environ["MODE"]=="write":
+              career=_create(base,request)
+              drawn=_play_segment(career,request,1,play,career.root)
+              assert len(drawn["matches"])==11
+              with career.serve() as tour:
+                  view=tour.view()
+              assert view["tour_fingerprint"]==drawn["tour_fingerprint"]
+              snapshot.write_text(json.dumps([hashes,career.opening,drawn,view["state"]["editions"]]))
+              print('OLD SAVE OK',drawn["tour_fingerprint"])
+          else:
+              old,opening,drawn,editions=json.loads(snapshot.read_text())
+              assert hashes==old
+              career=NativeCareer(base/"career.sqlite",opening)
+              with career.serve() as tour:
+                  view=tour.view()
+                  assert view["state"]["editions"]==editions
+                  assert view["tour_fingerprint"]==drawn["tour_fingerprint"]
+                  assert view["saved_head_revision_id"]==drawn["saved_head_revision_id"]
+              print('NEW REOPEN OK',view["tour_fingerprint"],flush=True)
+              end=_play_segment(career,request,play,play+1,drawn["saved_head_revision_id"])
+              assert len(end["matches"])==11 and not set(drawn["matches"]) & set(end["matches"])
+              _replay_from_root(career,end)
+              print('REPLAY OK 11+11',end["tour_fingerprint"])
+          PY
+          (cd "$RUNNER_TEMP/before" && MODE=write PYTHONPATH=.:src python "$RUNNER_TEMP/compare.py")
+          MODE=read PYTHONPATH=.:src python "$RUNNER_TEMP/compare.py"
+          
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_managed_split_template.py tests/api/test_gen2_ordinary_lucky_losers.py tests/api/test_gen2_bound_main_seeds.py tests/domain/test_phase_lucky_loser_reference.py -k 'not large'
           git diff --exit-code

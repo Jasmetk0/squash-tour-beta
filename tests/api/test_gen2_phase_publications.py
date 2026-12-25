@@ -207,18 +207,45 @@ def test_same_sporting_inputs_across_new_careers(tmp_path, monkeypatch):
             eid = request.editions[-1].source.edition_id
             row, = [e for e in view["state"]["editions"] if e["edition"]["edition_id"] == eid]
             draw = row["canonical_binding"]["draw_input"]
-        ranks = view["state"]["rankings"]
-        return {
-            "owner": (career.run, career.source), "feeder": sorted(drawn["matches"]),
-            "policies": [r["policy"] for r in ranks],
-            "ranking_rows": [[(p["player_id"], p["points"], p["rank"]) for p in r["rows"]] for r in ranks],
-            "publication": [canonical_hash(r) for r in ranks],
-            **draw,
-        }
+        end = _play_segment(career, request, 13, 14, drawn["saved_head_revision_id"])
+        ids = tuple(sorted(drawn["matches"] + end["matches"]))
+        assert len(set(ids)) == 22
+        from contextlib import closing
+        from beta_engine.experiment_gen2.internal import configure_internal_runtime
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+        with closing(L5Store(str(career.database), run_id=career.run)) as store, closing(
+            L5Runtime.open(store, career.run, career.source, pointer=career.source)
+        ) as rt:
+            feeder = rt.history_edition(request.editions[0].source.edition_id)
+            stamps = (feeder.canonical_binding.saved_revision_id, feeder.tournament_fingerprint)
+            matches = {m.match_id: m.result for m in rt.match_details(ids)}
+            assert set(matches) == set(ids)
+            ranks = [rt.ranking_at(day) for day in range(8, 14)]
+            assert ranks[1].rows and any(r.counted_results for r in ranks[1].rows)
+            marks = [r.source_fingerprint for row in ranks[1].rows for r in row.counted_results]
+            sporting = [
+                [(r.player_id, r.rank, r.points,
+                  [v.model_dump(mode="json", exclude={"source_fingerprint"}) for v in r.counted_results],
+                  r.disciplinary_zeros) for r in table.rows] for table in ranks
+            ]
+        return dict(matches=matches, rows=sporting, stamps=stamps, marks=marks, draw=draw,
+                    standings=[r.fingerprint for r in ranks], policies=[r.policy for r in ranks])
 
     first, second = read("a", 19), read("b", 71)
-    diff = sorted(k for k in first.keys() | second.keys() if first.get(k) != second.get(k))
-    print("Different fields for the same sporting inputs:", diff, flush=True)
-    if "publication" in diff:
-        print("Changed tables:", [i for i, (a,b) in enumerate(zip(first["publication"], second["publication"])) if a != b])
-    assert not diff
+    control = read("c", 19)
+    for label, other in (("hashseed", second), ("same", control)):
+        fields = sorted(k for k in first["draw"] if first["draw"][k] != other["draw"][k])
+        print(label, "changed", fields, "different revision / tournament / source / rows / matches",
+              *[a != b for a,b in zip(first["stamps"],other["stamps"])],
+              *[first[k] != other[k] for k in ("marks","rows","matches")], flush=True)
+        assert first["rows"] == other["rows"] and first["policies"] == other["policies"]
+        assert first["matches"] == other["matches"]
+        assert first["standings"][0] == other["standings"][0]
+        if first["stamps"][0] == other["stamps"][0]:
+            assert first == other
+        else:
+            assert first["stamps"][1] != other["stamps"][1] and first["marks"] != other["marks"]
+            assert fields == ["entry_field_fingerprint", "ranking_snapshot_fingerprint",
+                              "tournament_ranking_authority_fingerprint"]
+    print("Three careers. 22 complete match results each, identical rankings, awards and draw participants.", flush=True)

@@ -66,6 +66,15 @@ def test_entry_is_a_witness_not_a_live_policy_source():
         compile_native_template_package(checked.model_copy(update={"ranking_timeline": None}))
 
 
+def saved_segment(career, request, start, end, head):
+    run = _play_segment(career, request, start, end, head)
+    with career.serve() as tour:
+        view = tour.view()
+    assert view["saved_head_revision_id"] == run["saved_head_revision_id"]
+    assert view["tour_fingerprint"] == run["tour_fingerprint"]
+    return {**view, "matches": run["matches"]}
+
+
 def publication(view, n):
     snapshot = view["state"]["rankings"][-1]
     assert snapshot["policy"]["best_n"] == n
@@ -85,18 +94,18 @@ def test_real_ordinary_expiry_and_immutable_publications(tmp_path):
     first, second = [x.source.edition_id for x in request.editions]
     assert review["nonannual_results"] == [{"edition_id": first, "weeks": 3, "default_weeks": 52}]
     assert [r["mid_season"] for r in review["official_changes"]] == [True, True, True, False]
-    a = _play_segment(career, request, 1, 10, career.root)
+    a = saved_segment(career, request, 1, 10, career.root)
     assert counted(publication(a, 4)) == {(first, 3)}
-    b = _play_segment(career, request, 10, 11, a["saved_head_revision_id"])
+    b = saved_segment(career, request, 10, 11, a["saved_head_revision_id"])
     prior = publication(b, 1)
     assert len(set(a["matches"] + b["matches"])) == 22
-    c = _play_segment(career, request, 11, 12, b["saved_head_revision_id"])
+    c = saved_segment(career, request, 11, 12, b["saved_head_revision_id"])
     expanded = publication(c, 2)
     assert any(len(row["counted_results"]) == 2 for row in expanded["rows"])
     assert counted(expanded) == {(first, 3), (second, 52)}
-    expiry = _play_segment(career, request, 12, 13, c["saved_head_revision_id"])
+    expiry = saved_segment(career, request, 12, 13, c["saved_head_revision_id"])
     assert counted(publication(expiry, 2)) == {(second, 52)}
-    end = _play_segment(career, request, 13, 53, expiry["saved_head_revision_id"])
+    end = saved_segment(career, request, 13, 53, expiry["saved_head_revision_id"])
     assert counted(publication(end, 3)) == {(second, 52)}
     assert len(end["edition_evidence"][first]["matches"]) == 11
     _check_history(career, b, prior, end)

@@ -43,7 +43,7 @@ jobs:
                       continue
                   tree = ast.parse(raw)
                   for node in ast.walk(tree):
-                      if isinstance(node, ast.ImportFrom) and (node.module or '').endswith('native_entry_portfolio'):
+                      if isinstance(node, ast.ImportFrom) and (node.module or '').split('.')[-1] == 'native_entry_portfolio':
                           seen.update(item.name for item in node.names if item.name != '*')
           missing = sorted(name for name in seen if not hasattr(portfolio,name))
           print('Named imports',len(seen),'Missing',missing)

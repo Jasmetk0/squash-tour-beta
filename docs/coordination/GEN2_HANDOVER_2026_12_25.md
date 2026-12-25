@@ -1,4 +1,4 @@
-# Předávací dokument Gen II, stav k 25. 12. 2026, 13:40 Prahy
+# Předávací dokument Gen II, stav k 25. 12. 2026, 14:15 Prahy
 
 > **Nejnovější stav, má přednost před částmi 1 a 2.**
 >
@@ -8,7 +8,9 @@
 >   Obsahuje #2414, #2417, #2418, #2419 a rychlé zavírání aplikace pro Windows. Výsledky, limity a rizika jsou v popisu PR.
 >   Radim: po akceptaci předložit výsledky a doporučení, **nemergovat**. Výchozí profil neměnit, #2416 nechat stranou.
 > - Hotovo: Fast CI Final, režimy, celé sezony FAX, dva seedy, dva úplné Replaye, celá sezona v aplikaci pro Windows.
-> - Společná regrese 51775914119 prošla (11 469 prošlo, 25 přeskočeno, 0 selhalo). **Akceptace je hotová, čeká se na kontrolu a na Radimovo rozhodnutí o merge.**
+> - Společná regrese 51775914119 prošla (11 469 prošlo, 25 přeskočeno, 0 selhalo). **Akceptace je hotová.**
+> - Nezávislá kontrola proběhla kladně. Dodatečně ověřeno: CodeQL na konečném headu bez nového nálezu (51787034711), konec aplikace `leave_at_once` bez chyby
+>   (51788143334), nálezy CodeScene jsou v #2441. **Čeká se jen na Radimovo rozhodnutí o merge, bez jeho výslovného pokynu nic nezačleňovat.**
 > - Radim 25. 12. v poledne: jen středně dlouhé testy, extrémně dlouhé zatím vynechat. `test_fax_native_seven` se proto nespouští, v repozitáři zůstává.
 > - Past: Fast CI porovnává základ PR s živým `buuk`. Když se `buuk` posune, GitHub základ otevřeného PR sám neobnoví ani po dalším pushi, pomůže až začlenění `buuk` do větve.
 > - Další krok podle mě: začlenit #2421 s vypnutým profilem, potom zvlášť rozhodnout, zda aplikace pro Windows začne používat profil `fast` sama.

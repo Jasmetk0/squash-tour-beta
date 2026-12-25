@@ -361,11 +361,16 @@ def _extract_branch_info(
     )
 
 
-def _collect_reachable_blobs(store: L5Store, headers: list[dict[str, Any]]) -> tuple[str, ...]:
-    """Walk the exact authenticated Merkle DAG reachable from ``headers``."""
+def _collect_reachable_blobs(store: L5Store, headers: list[dict[str, Any]]) -> tuple[tuple[str, ...], set[str]]:
+    """Walk the exact authenticated Merkle DAG reachable from ``headers``.
+
+    Returns ``(sorted_reachable_digests, already_authenticated_digests)`` where every digest in
+    ``already_authenticated_digests`` was inflated and SHA-256 verified via ``store.get_json``.
+    """
     direct: set[str] = set()
     summaries: set[str] = set()
     manifests: set[str] = set()
+    authenticated: set[str] = set()
     for header in headers:
         summary = header.get("summary")
         if isinstance(summary, str):
@@ -396,7 +401,9 @@ def _collect_reachable_blobs(store: L5Store, headers: list[dict[str, Any]]) -> t
     for header in headers:
         components = header.get("components")
         if isinstance(components, dict) and isinstance(components.get("manual_standalone"), str):
-            manual_state = store.get_json(components["manual_standalone"])
+            ms_digest = components["manual_standalone"]
+            manual_state = store.get_json(ms_digest)
+            authenticated.add(ms_digest)
             if isinstance(manual_state, dict) and isinstance(manual_state.get("match_refs"), list):
                 for item in manual_state["match_refs"]:
                     if isinstance(item, dict) and isinstance(item.get("digest"), str):
@@ -404,6 +411,7 @@ def _collect_reachable_blobs(store: L5Store, headers: list[dict[str, Any]]) -> t
 
     for manifest_digest in sorted(manifests):
         manifest = store.get_json(manifest_digest)
+        authenticated.add(manifest_digest)
         for key in ("root_tour", "root_cp"):
             val = manifest.get(key)
             if isinstance(val, str):
@@ -418,6 +426,7 @@ def _collect_reachable_blobs(store: L5Store, headers: list[dict[str, Any]]) -> t
 
     for summary_digest in sorted(summaries):
         summary = store.get_json(summary_digest)
+        authenticated.add(summary_digest)
         # Manual runs store their initial empty state digest in summary["state"].
         state_digest = summary.get("state")
         if isinstance(state_digest, str) and _HEX64.fullmatch(state_digest) and store.has_blob(state_digest):
@@ -436,6 +445,7 @@ def _collect_reachable_blobs(store: L5Store, headers: list[dict[str, Any]]) -> t
                 page = parsed_pages.get(page_digest)
                 if page is None:
                     page = store.get_json(page_digest)
+                    authenticated.add(page_digest)
                     if (page.get("kind"), page.get("seq")) != ("g2.l5.page.v1", seq_name):
                         _fail("invalid_closed_sequence", f"Closed page {page_digest[:12]} has foreign kind/seq")
                     parsed_pages[page_digest] = page
@@ -453,6 +463,7 @@ def _collect_reachable_blobs(store: L5Store, headers: list[dict[str, Any]]) -> t
                 seg = parsed_segments.get(seg_digest)
                 if seg is None:
                     seg = store.get_json(seg_digest)
+                    authenticated.add(seg_digest)
                     if (seg.get("kind"), seg.get("seq")) != ("g2.l5.segment.v1", seq_name):
                         _fail("invalid_closed_sequence", f"Closed segment {seg_digest[:12]} has foreign kind/seq")
                     parsed_segments[seg_digest] = seg
@@ -460,7 +471,28 @@ def _collect_reachable_blobs(store: L5Store, headers: list[dict[str, Any]]) -> t
                     if isinstance(elem_digest, str):
                         referenced.add(elem_digest)
 
-    return tuple(sorted(referenced))
+    return tuple(sorted(referenced)), authenticated
+
+
+def _verify_source_blobs(store: L5Store, blob_digests: tuple[str, ...], already_authenticated: set[str]) -> None:
+    """Batch-verify every reachable source blob not already authenticated during DAG walk."""
+    pending = [d for d in blob_digests if d not in already_authenticated]
+    for i in range(0, len(pending), 256):
+        chunk = pending[i : i + 256]
+        marks = ",".join("?" * len(chunk))
+        rows = dict(
+            store.db.execute(
+                f"SELECT digest, body FROM l5_blobs WHERE digest IN ({marks})",
+                chunk,
+            ).fetchall()
+        )
+        for digest in chunk:
+            body = rows.get(digest)
+            if body is None:
+                _fail("missing_dependency", f"Reachable blob {digest[:12]} is missing from source store")
+            _, _, err = inflate_blob(digest, body)
+            if err is not None:
+                _fail("corrupt_source_blob", f"Source blob {digest[:12]} failed verification: {err}")
 
 
 def _extract_provenance_and_rng(
@@ -642,16 +674,8 @@ def _collect_full_snapshot(
                     all_headers.append(header)
 
             ordered_revs = tuple(sorted(unique_revs.values(), key=lambda row: (row[1], row[2], row[0])))
-            blob_digests = _collect_reachable_blobs(store, all_headers)
-
-            # Verify every reachable blob exists & authenticates before exporting.
-            for digest in blob_digests:
-                row = store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
-                if row is None:
-                    _fail("missing_dependency", f"Reachable blob {digest[:12]} is missing from source store")
-                _, _, err = inflate_blob(digest, row[0])
-                if err is not None:
-                    _fail("corrupt_source_blob", f"Source blob {digest[:12]} failed verification: {err}")
+            blob_digests, authenticated_blobs = _collect_reachable_blobs(store, all_headers)
+            _verify_source_blobs(store, blob_digests, authenticated_blobs)
 
             primary_head = chains[primary_branch][0][2]
             inferred_name, viewer_branch, run_calendar, pkg_prov, rng_contract = _extract_provenance_and_rng(
@@ -868,14 +892,8 @@ def _collect_custom_snapshot(
                     all_headers.append(header)
 
             ordered_revs = tuple(sorted(unique_revs.values(), key=lambda row: (row[1], row[2], row[0])))
-            blob_digests = _collect_reachable_blobs(store, all_headers)
-            for digest in blob_digests:
-                row = store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
-                if row is None:
-                    _fail("missing_dependency", f"Reachable blob {digest[:12]} is missing from source store")
-                _, _, err = inflate_blob(digest, row[0])
-                if err is not None:
-                    _fail("corrupt_source_blob", f"Source blob {digest[:12]} failed verification: {err}")
+            blob_digests, authenticated_blobs = _collect_reachable_blobs(store, all_headers)
+            _verify_source_blobs(store, blob_digests, authenticated_blobs)
 
             rep_head = included_chains[primary_branch][0][2]
             inferred_name, viewer_branch, run_calendar, pkg_prov, rng_contract = _extract_provenance_and_rng(
@@ -995,14 +1013,8 @@ def _collect_compact_snapshot(
             compact_header_text = u_text(compact_header)
             compact_root = digest_text(compact_header_text)
 
-            blob_digests = _collect_reachable_blobs(store, [compact_header])
-            for digest in blob_digests:
-                row = store.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
-                if row is None:
-                    _fail("missing_dependency", f"Reachable blob {digest[:12]} is missing from source store")
-                _, _, err = inflate_blob(digest, row[0])
-                if err is not None:
-                    _fail("corrupt_source_blob", f"Source blob {digest[:12]} failed verification: {err}")
+            blob_digests, authenticated_blobs = _collect_reachable_blobs(store, [compact_header])
+            _verify_source_blobs(store, blob_digests, authenticated_blobs)
 
             inferred_name, _viewer, run_calendar, pkg_prov, rng_contract = _extract_provenance_and_rng(
                 store, root_header, head_header
@@ -1576,6 +1588,7 @@ def _verify_and_stage_l5(
             _fail("invalid_manifest", "Archive branches.json contents differ from manifest")
 
         rev_rows: list[tuple[str, str, int, str, bytes]] = []
+        rev_headers: list[dict[str, Any]] = []
         seen_rids: set[str] = set()
         for line in revisions_raw.splitlines():
             if not line.strip():
@@ -1611,6 +1624,7 @@ def _verify_and_stage_l5(
             if is_native_fork_header(header_obj) or header_obj.get("payload_schema_version") == FAX_SETUP_SCHEMA:
                 _fail("unsupported_archive_version", "Archive contains unsupported internal pilot schema")
             rev_rows.append((rid, bid, seq, root, header_text.encode("utf-8")))
+            rev_headers.append(header_obj)
 
         if len(rev_rows) != manifest.revision_count:
             _fail("invalid_manifest", "Archive revision count differs from manifest")
@@ -1639,12 +1653,14 @@ def _verify_and_stage_l5(
                     [(b.branch_id, b.head_revision_id, b.head_root) for b in manifest.branches],
                 )
 
-                # Stream blobs in batches, verifying packed hash + uncompressed SHA-256 digest!
+                # Stream blobs in batches, verifying packed hash once + uncompressed SHA-256 digest & codec!
                 batch: list[tuple[str, bytes]] = []
                 for blob_spec in manifest.blobs:
-                    body = read_verified(f"blobs/{blob_spec.digest}", _MAX_SINGLE_BLOB_BYTES)
-                    if len(body) != blob_spec.packed_size or _sha256_bytes(body) != blob_spec.packed_sha256:
+                    member_path = f"blobs/{blob_spec.digest}"
+                    entry = entries_by_path[member_path]
+                    if entry.size != blob_spec.packed_size or entry.sha256 != blob_spec.packed_sha256:
                         _fail("hash_mismatch", f"Blob {blob_spec.digest[:12]} packed hash mismatch")
+                    body = read_verified(member_path, _MAX_SINGLE_BLOB_BYTES)
                     codec, _, err = inflate_blob(blob_spec.digest, body)
                     if err is not None:
                         _fail("hash_mismatch", f"Blob {blob_spec.digest[:12]} failed integrity verification: {err}")
@@ -1666,32 +1682,16 @@ def _verify_and_stage_l5(
     finally:
         zf.close()
 
-    # Deep verification on the staged SQLite database (graph + blobs + real runtime open + checkpoint audit).
-    health = inspect_l5_storage(staging_sqlite, integrity="full", verify_blobs=True, run_id=manifest.run_id)
+    # Full SQLite integrity + schema/branch/revision DAG health check.
+    # Every blob body was already inflated and SHA-256 verified during exclusive staging above;
+    # exact 1-to-1 DAG reachability (missing refs + orphan blobs + closed pages/segments) is proven below.
+    health = inspect_l5_storage(staging_sqlite, integrity="full", verify_blobs=False, run_id=manifest.run_id)
     if health["status"] == "critical" or not (health.get("integrity") or {}).get("ok"):
         reasons = ", ".join(r["code"] for r in health.get("reasons", []))
         _fail("corrupt_archive", f"Staged L5 store failed health verification: {reasons}")
     revs_health = health["revisions"]
-    blobs_health = health["blobs"]
     if revs_health["verified_reachable"] != revs_health["total_rows"]:
         _fail("orphan_content", "Archive contains unreachable orphan revisions")
-    if manifest.payload_schema_version == EMPTY_SCHEMA:
-        with closing(L5Store(staging_sqlite, run_id=manifest.run_id)) as store:
-            allowed_manual_refs: set[str] = set()
-            for _, _, _, _, raw_hdr in rev_rows:
-                hdr_obj = json.loads(raw_hdr.decode("utf-8"))
-                ms_digest = (hdr_obj.get("components") or {}).get("manual_standalone")
-                if isinstance(ms_digest, str):
-                    ms_obj = store.get_json(ms_digest)
-                    for item in ms_obj.get("match_refs") or []:
-                        if isinstance(item, dict) and isinstance(item.get("digest"), str):
-                            allowed_manual_refs.add(item["digest"])
-            if blobs_health["unreferenced_blobs"] != len(allowed_manual_refs):
-                _fail("orphan_content", "Archive contains unreferenced orphan blobs")
-    elif blobs_health["unreferenced_blobs"] != 0:
-        _fail("orphan_content", "Archive contains unreferenced orphan blobs")
-    if blobs_health["missing_ref_count"] != 0 or blobs_health["corrupt_count"] != 0 or blobs_health["closed_sequence_errors"]:
-        _fail("missing_dependency", "Staged L5 store has missing or corrupt blob dependencies")
 
     # Open EVERY imported branch through the real Gen II runtime and run checkpoint audit.
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
@@ -1699,6 +1699,14 @@ def _verify_and_stage_l5(
     configure_internal_runtime()
     try:
         with closing(L5Store(staging_sqlite, run_id=manifest.run_id)) as store:
+            reachable_digests, _ = _collect_reachable_blobs(store, rev_headers)
+            reachable_set = set(reachable_digests)
+            present_set = set(blobs_by_digest)
+            if reachable_set - present_set:
+                _fail("missing_dependency", "Staged L5 store has missing blob dependencies")
+            if present_set - reachable_set:
+                _fail("orphan_content", "Archive contains unreferenced orphan blobs")
+
             for branch in manifest.branches:
                 chain = store.authenticated_lineage(
                     manifest.run_id, branch.branch_id, expected_head=(branch.head_revision_id, branch.head_root)

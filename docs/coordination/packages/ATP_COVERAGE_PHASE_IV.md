@@ -60,3 +60,20 @@ Across these three jobs, the seven synthetic fields played 462 matches. A single
 | 48 / 24 | 12 | 65 |
 | 56 / 28 | 14 | 76 |
 | 96 / 48 | 24 | 131 |
+
+## Reviewed nominations and split publication evidence
+
+The additional `nomination_pilot` counts the union of matching **seed geometries** separately for reviewed Main and Q nominations, a dated Best N change, and LL order reconstruction from an explicit ranking role. A candidate may appear in several subsets. Do not add them. The 27 annual denominators and underlying pinned component membership are unchanged. Trial WC capacities, ranking policy sequences and selected LL roles apply only to the synthetic test. They do not populate historical Entry rules. Follow the exact job links in `trials` for the tested commits, including isolated verification trees. A reconstructed order confers no right to alter Saved history.
+
+## Optional research metadata
+
+To include the previous two-season research inventory, add the following input to the private generation procedure after loading the seed scopes.
+
+```sh
+git show 53814bb3d563da2810004f0cb7cf44eaca27f28e:docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md > "$d/modern"
+node "$p" coverage-atp "$d/atp" "$d/slams" "$d/q16" "$d/extension" --crosswalk "$d/modern" > "$d/coverage.json"
+```
+
+With a review packet, put its path immediately before `--crosswalk`. The CLI checks the normalized input digest and exact 127 IDs, years and categories, then exposes the nine original gate labels in source order I/T/H/E/D/R/B/P/Z. A qualified gate needs review. A reported profile, profile equivalence or covered gate never sets `inputs_verified`. No source dates, entrant lists or source text are copied into the repository. The coverage output stays private.
+
+The source identifies two rows with an explicitly missing gate and eleven with a conflict flag. Four earlier-calendar-year Q observations are review candidates. The Run boundary is unknown until dates map to the chosen Run calendar. Four Finals observations have no onsite Q. These flags confer no season exception and do not imply approval of any Finals eligibility rule. Other seasons retain their existing evidence level.

@@ -615,6 +615,107 @@ function phaseSeedEvidence(editions) {
   };
 }
 
+// Count the union of matching *seed geometries* once per question. Multiple careers
+// can exercise one component. Their nominations and publication roles stay synthetic.
+function nominationEvidence(editions, trials, seeds=PINS.seeds) {
+  const sources = new Map(seeds.map(pin=>[pin.id,pin.sha256]));
+  const cases = new Set(), geometry = new Map();
+  for (const trial of trials) {
+    const {id,main,q,seeds:count,main_wc,q_wc,job,tested_commit,role,best_n} = trial;
+    requirePin(sources.has(id) && id==="q"+q+"-main"+main+"-seed-layers" && q===2*count);
+    requirePin(Number.isSafeInteger(main_wc) && main_wc>0 && main_wc<main-q/4);
+    requirePin(Number.isSafeInteger(q_wc) && q_wc>0 && q_wc<q);
+    requirePin(/^[0-9a-f]{40}$/.test(tested_commit) && /^https:\/\/github\.com\/Jasmetk0\/squash-tour-beta\/actions\/runs\/\d+\/job\/\d+$/.test(job));
+    requirePin(role===null || ["main_entry","qualification_entry","main_seed","qualification_seed"].includes(role));
+    requirePin(best_n===null || JSON.stringify(best_n)==="[15,4,1,2]");
+    const key = job+"#"+id;
+    requirePin(!cases.has(key));
+    cases.add(key);
+    const members = editions.filter(row=>row.qualification?.component===id);
+    requirePin(members.length>0 && members.every(({qualification:c})=>
+      c.main===main && c.seeds===count && c.sections.length*4===q && c.sections.every(width=>width===4)));
+    geometry.set(id,{id,sha256:sources.get(id),revision:1,policy:"template-count.v2",exercised:true});
+  }
+  function scope(filter) {
+    const evidence = [...new Set(trials.filter(filter).map(t=>t.id))].map(id=>geometry.get(id));
+    return {...summarizePilot(editions,evidence), by_season:pilotBySeason(editions,evidence)};
+  }
+  return {source:"native_entry_portfolio_edition.v14",scope:"synthetic-nominations-seed-geometry-only",
+    trials,components:[...geometry.values()],any_nominations:scope(()=>true),
+    dated_best_n:scope(t=>t.best_n!==null),lucky_loser_order:scope(t=>t.role!==null)};
+}
+
+function nominationTrials() {
+  function run(sha,job) {
+    return (main,q,main_wc,q_wc,dated=false,role=null)=>({
+      id:"q"+q+"-main"+main+"-seed-layers",main,q,seeds:q/2,main_wc,q_wc,
+      best_n:dated?[15,4,1,2]:null,role,tested_commit:sha,
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/"+job,
+    });
+  }
+  const small=run("455379cc2e2078631086c57865304f703484a336","51780230990/job/160077741064");
+  const padded=run("aae0e66e3c44880ac698affdab30eb3acfe942de","51780831112/job/160079655571");
+  const dated=run("2e5ec78f7f0a32f0384965e325730a78aefa947d","51780923326/job/160079950241");
+  const entryQ=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781553611/job/160081979589");
+  const wide=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781856616/job/160082902191");
+  const middle=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781862161/job/160082920305");
+  return [small(28,16,3,2),small(32,16,3,3),padded(48,24,4,2),dated(28,16,3,2,true),
+    entryQ(32,24,3,3,true,"qualification_entry"),
+    wide(96,48,8,4,true,"main_seed"),
+    middle(56,28,4,4,true,"qualification_seed"),
+    middle(48,16,4,2,true,"main_entry")];
+}
+
+// Optional offline #2258 projection. Keep review metadata separate from authored inputs.
+const MODERN_SOURCE = {
+  source_commit:"53814bb3d563da2810004f0cb7cf44eaca27f28e",
+  sha256:"799bbb4ac7d4af46adf2f10f56041d52535adfa81b9f39ab35316854f10e7688",
+  scope:"research-metadata-only",
+};
+
+function parseCrosswalkRow(line) {
+  const cells = line.split("|").slice(1,-1).map(cell=>cell.trim());
+  requirePin(cells.length===8);
+  const [link,category,, ,q,quality,shape,labels] = cells;
+  const match = link.match(/^\[`(atp_(2024|2025)_[a-z0-9_]+)`\]\(/);
+  requirePin(match);
+  const [summary,vector] = quality.split(" · ");
+  const gates = vector?.split(" ");
+  const values = {"✓":"covered","*":"qualified","?":"missing"};
+  requirePin(gates?.length===9 && gates.every(token=>Object.hasOwn(values,token)));
+  const fields = Object.fromEntries([..."ITHEDRBPZ"].map((key,i)=>[key,values[gates[i]]]));
+  const missing = Object.keys(fields).filter(key=>fields[key]==="missing");
+  requirePin(summary===(missing.length ? "OPEN "+missing.join(",") : "N*"));
+  const flags = labels==="—" ? [] : labels.split(", ");
+  const prior = flags.includes("prior-year Q");
+  return {id:match[1],year:Number(match[2]),category,evidence:{
+    gates:fields,missing,profile_equivalence:shape==="—"?null:shape,flags,
+    qualification_evidence:q==="no onsite Q"?"no_onsite":prior?"prior_calendar_year":"reported",
+    run_boundary:null,
+  }};
+}
+
+function attachCrosswalk(report, text, sha256) {
+  requirePin(sha256(text)===MODERN_SOURCE.sha256);
+  const rows = text.split("\n").filter(line=>line.startsWith("| [`atp_")).map(parseCrosswalkRow);
+  const exact = new Map(rows.map(row=>[row.id,row]));
+  const current = report.editions.filter(row=>row.year===2024 || row.year===2025);
+  requirePin(rows.length===127 && exact.size===127 && current.length===127 &&
+    new Set(current.map(row=>row.id)).size===127);
+  for (const row of current) {
+    const source = exact.get(row.id);
+    requirePin(source && source.year===row.year && source.category===row.category &&
+      row.profile==="reported_present" && !Object.hasOwn(row,"crosswalk"));
+  }
+  for (const row of current) row.crosswalk = exact.get(row.id).evidence;
+  const count = test=>rows.filter(({evidence})=>test(evidence)).length;
+  report.modern_review = {...MODERN_SOURCE, matched:rows.length,
+    explicitly_missing:count(e=>e.missing.length>0), conflict:count(e=>e.flags.includes("conflict")),
+    prior_year_q:count(e=>e.qualification_evidence==="prior_calendar_year"),
+    no_onsite_q:count(e=>e.qualification_evidence==="no_onsite"),
+    with_seed_proposal:current.filter(row=>row.qualification).length};
+}
+
 function coverageReport(audit, atp, packets, fingerprint, review) {
   requirePin(audit.roster_sha256===PINS.roster &&
     PINS.inputs.every((v,i)=>v===audit.source_text_sha256[i]));
@@ -634,6 +735,7 @@ function coverageReport(audit, atp, packets, fingerprint, review) {
   }
   result.components.sort((a,b)=>b.count-a.count);
   result.seeded_phase_pilot = phaseSeedEvidence(editions);
+  result.nomination_pilot = nominationEvidence(editions, nominationTrials());
   if (review) attachReview(result,review);
   return result;
 }
@@ -697,6 +799,33 @@ function runSelfTests(sha256) {
   reject("wrong seed revision",()=>summarizePilot([geometry],[{...proof,revision:2}]),"Coverage evidence");
   reject("duplicate pilot evidence",()=>summarizePilot([geometry],[proof,proof]),"Coverage evidence");
   reject("duplicate pilot members",()=>summarizePilot([geometry,geometry],[proof]),"Coverage evidence");
+  const trial=nominationTrials()[0];
+  const sample={id:"synthetic:w",year:2001,qualification:{component:trial.id,revision:1,policy:"template-count.v2",
+    main:28,sections:[4,4,4,4],seeds:8}};
+  const other={id:"synthetic:none",year:2000,qualification:null};
+  check("repeated nomination trials cannot multiply historical keys",()=>{
+    const r=nominationEvidence([sample,other],[trial,nominationTrials()[3]]);
+    return r.components.length===1 && r.any_nominations.played_shape.percent===50 &&
+      r.dated_best_n.played_shape.count===1 && r.lucky_loser_order.played_shape.count===0 &&
+      r.any_nominations.by_season[0].played_shape.count===0 && r.any_nominations.historical_edition_credit.count===0 &&
+      !sample.entry_template && !sample.runtime;
+  });
+  for (const [label,change] of [
+    ["role",{role:"latest"}],["seed count",{seeds:4}],["reviewed capacity",{main_wc:28}],
+    ["unknown version",{id:"unknown"}],["job",{job:"unsourced"}],["timeline",{best_n:[1,2]}],
+  ]) reject("invalid nomination "+label,()=>nominationEvidence([sample],[{...trial,...change}]),"Coverage evidence");
+  reject("altered Q section in nomination coverage",()=>nominationEvidence([
+    {...sample,qualification:{...sample.qualification,sections:[2,6,4,4]}}],[trial]),"Coverage evidence");
+  reject("duplicate trial",()=>nominationEvidence([sample],[trial,trial]),"Coverage evidence");
+  const sourceLine="| [`atp_2024_synthetic`](local) | synthetic | — | — | — | OPEN E · ✓ ✓ * ? ✓ * ✓ ✓ * | — | prior-year Q |";
+  check("calendar year does not imply Run crossing",()=>{
+    const row=parseCrosswalkRow(sourceLine);
+    return row.evidence.run_boundary===null && row.evidence.qualification_evidence==="prior_calendar_year" &&
+      row.evidence.missing.join("")==="E" && row.evidence.gates.Z==="qualified";
+  });
+  reject("incomplete research labels",()=>parseCrosswalkRow(sourceLine.replace(" * ?"," ?")),"Coverage evidence");
+  reject("masked missing input",()=>parseCrosswalkRow(sourceLine.replace("OPEN E","N*")),"Coverage evidence");
+  reject("unreviewed crosswalk text",()=>attachCrosswalk({editions:[]},sourceLine,sha256),"Coverage evidence");
   const h=x=>sha256("synthetic:"+x);
   function fixture() {
     const t=(id,version)=>({id,version,template_sha256:h(id+version),components:Object.fromEntries(COMPONENTS.map(k=>[k,h(k+version)]))});
@@ -822,17 +951,20 @@ try {
     const plan=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
     result=compareReviewReferences(plan,parseReviewJson(read(args[1])));
     if(result.missing.length||result.stale_or_unknown.length)process.exitCode=1;
-  } else if(mode==="coverage-atp" && [4,5].includes(args.length)) {
+  } else if(mode==="coverage-atp" && ([4,5].includes(args.length) ||
+      ([6,7].includes(args.length) && args.at(-2)==="--crosswalk"))) {
+    const crosswalk = args.length>5 ? args.splice(-2)[1] : null;
     const [a,s,q,x,review] = args.map(path=>read(path).replaceAll("\r\n","\n"));
     requirePin(sha256(q)==="4e6a44133bd523985acb575ad319d60ceb452dfbb74f6a8119eb9544f796c0b7" &&
       sha256(x)==="02a4b0e2fb207c8b176e7fb8315ac65cf49060bba347d37ffcf83a7b1952bd34");
     result=coverageReport(auditAtpRoster(a,s,sha256,true), parseReviewJson(a),
       [parseReviewJson(q),parseReviewJson(x)],value=>fingerprint(value,sha256),
       review===undefined ? null : buildReviewPlan(parseReviewJson(review),sha256));
+    if (crosswalk!==null) attachCrosswalk(result,read(crosswalk).replaceAll("\r\n","\n"),sha256);
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW]");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

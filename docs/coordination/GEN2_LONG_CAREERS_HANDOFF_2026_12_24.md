@@ -1,6 +1,6 @@
 # Předání: dlouhé kariéry, paměť a disk (24. 12. 2026 večer)
 
-Průběžný stav práce tohoto vlákna, aby na ni šlo navázat jen s přístupem na GitHub. Poslední úprava 24. 12. 23:55 (Praha).
+Průběžný stav práce tohoto vlákna, aby na ni šlo navázat jen s přístupem na GitHub. Poslední úprava 25. 12. 1:55 (Praha).
 Nic z toho není mergnuté ani zapnuté jako výchozí. O každém merge rozhoduje Radim.
 
 ## Stav
@@ -8,10 +8,10 @@ Nic z toho není mergnuté ani zapnuté jako výchozí. O každém merge rozhodu
 | Práce | Kde | Stav |
 |---|---|---|
 | Kariéry 25 a 20 sezón, první běh | [běh 51655264650](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51655264650), [výsledky](../testing/GEN2_LONG_CAREERS_RESULTS_20261224.md) | neúplný: 13 sezón shodných, ve 14. sezóně chyba enginu u Finals |
-| Oprava té chyby: hráč po konci kariéry dostal místo ve Finals | [Draft PR #2420](https://github.com/Jasmetk0/squash-tour-beta/pull/2420) | hotovo, kontroly na GitHubu běží |
+| Oprava té chyby: hráč po konci kariéry dostal místo ve Finals | [Draft PR #2420](https://github.com/Jasmetk0/squash-tour-beta/pull/2420) | hotovo, kontroly na GitHubu prošly |
 | Kariéry 25 a 20 sezón, druhý běh s opravou `9883eee24` | [běh 51681204020](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020), tato větev | běží od 23:49, konec odhadem kolem 5:00 |
-| Poloviční databáze (`SQUASH_GEN2_COLUMN_BODIES`, vypnuto) | [Draft PR #2416](https://github.com/Jasmetk0/squash-tour-beta/pull/2416) | kód, testy a nezávislá revize hotové, chybí měření celých sezón |
-| Měření celých sezón k #2416 | [běh 51666044433](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51666044433), větev `claude/project-thread-4d5cx1-columns-bench` (jen měření, nemergovat) | běží, konec odhadem kolem 23:15 |
+| Poloviční databáze (`SQUASH_GEN2_COLUMN_BODIES`, vypnuto) | [Draft PR #2416](https://github.com/Jasmetk0/squash-tour-beta/pull/2416) | hotovo včetně měření celých sezón, doporučuji nechat vypnuté jako samostatnou volbu |
+| Měření celých sezón k #2416 | [běh 51666044433](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51666044433), větev `claude/project-thread-4d5cx1-columns-bench` (jen měření, nemergovat) | hotovo, prošlo |
 | Rozbor paměti hlavního procesu | oddíl níže | zjištění, bez opravy |
 | Deset sezón společného enginu | [dokument](https://github.com/Jasmetk0/squash-tour-beta/blob/3c46cba6e3a759bb70c4c8d4672eb610c933ca3e/docs/testing/GEN2_JOINT_TEN_SEASONS_20261224.md) | hotovo |
 | Nezávislost náhody na Pythonu a systému | [dokument](https://github.com/Jasmetk0/squash-tour-beta/blob/b04e4c1fe5a16639bd440af65d93ba5197d5f430/docs/testing/GEN2_SPORT_RNG_INDEPENDENCE_20261224.md) | jen návrh, kód se nemění |
@@ -47,19 +47,14 @@ protože oprava mění jen Finals, ve kterých byl vybrán hráč po konci kari�
 
 Význam polí a meze testu: [plán](../testing/GEN2_LONG_CAREERS_PLAN_20261224.md).
 
-## Jak vyhodnotit měření k #2416
+## Výsledek měření k #2416
 
-Dvě úlohy hrají dvě celé sezóny se zlib a se sloupci v opačném pořadí na stejném stroji. První úloha pak dělá úplný Replay bez přepínačů.
-Úloha skončí červeně, když se liší kořeny nebo žebříčky, nebo když databáze se sloupci není aspoň o 40 % menší. Z logu:
+Obě úlohy běhu 51666044433 prošly: stejné kořeny, databáze 769 místo 1 562 MiB, úplný Replay bez přepínačů a anchoru prošel (1 201 revizí, 6 486 MiB).
+Sezóny vyšly o −1,3 až +4,1 % jinak (dohromady +1,6 %), Save o 17 až 18 s za sezónu pomalejší. Moje předem dané kritérium pro profil #2414
+(každá sezóna do 4 %) těsně nevyšlo, proto přepínač do profilu nenavrhuji. Tabulka je v `docs/testing/GEN2_COLUMN_BODIES_20261224.md` ve větvi #2416.
 
-`gh api repos/Jasmetk0/squash-tour-beta/actions/jobs/159706692962/logs > a.log` (pořadí zlib, sloupce) a `…/jobs/159706692446/logs > b.log`,
-potom `python tools/diagnostics/print_gen2_aggregates.py a.log b.log`.
-
-- Rozdíl mezi stejnými běhy je do 4 %. Naměřil ho první pokus [51659367271](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51659367271),
-  kde se přepínač omylem nezapnul: sezóna 1 491 a 492 s, sezóna 2 532 a 513 s. **Jako měření sloupců ten běh neplatí.** Nástroj teď neznámý přepínač odmítne.
-- Moje kritérium pro návrh do výkonnostního profilu (#2414): celé sezóny do 4 % v obou pořadích, stejné kořeny a dokončený úplný Replay.
-  Výsledek patří do `docs/testing/GEN2_COLUMN_BODIES_20261224.md` ve větvi #2416.
-- I potom to bude rozhodnutí Radima: převod je jednosměrný, starší engine takovou kariéru neotevře.
+Rozdíl mezi stejnými běhy je do 4 %, naměřil ho první pokus [51659367271](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51659367271),
+kde se přepínač omylem nezapnul. **Jako měření sloupců ten běh neplatí.**
 
 ## Paměť hlavního procesu při hraní
 
@@ -85,10 +80,11 @@ Měření zopakují `tools/diagnostics/gen2_play_memory.py` a `gen2_model_census
 
 ## Co bych dělal dál
 
-1. Vyhodnotit oba běhy výše a doplnit výsledky do dokumentů.
+1. Vyhodnotit druhý dlouhý běh a doplnit výsledky do dokumentů.
 2. Zrychlit první otevření dlouhých kariér. Po deseti sezónách trvá asi 10 minut a zhruba 80 % je opakované ověřování minulých Finals.
    Pracuje na tom samostatné vlákno, bez oslabení kontrol.
-3. Po schválení Radimem zařadit #2416 a teprve pak zvážit jeho místo v profilu #2414. Po spojení obou PR přidat řádek do `SWITCHES` v `performance_profile.py`.
+3. Po schválení Radimem zařadit #2416 vypnuté, jako samostatnou volbu mimo profil #2414. Po spojení obou PR ho přesto zapsat do `SWITCHES`
+   v `performance_profile.py`, aby ho profil znal. Cena je v Save; zrychlit by šlo rozklad a zpětnou kontrolu, ne je vynechat.
 4. Sdílet množiny názvů polí i u žebříčků (asi 120 MB, malá změna).
 5. Držet zápasy otevřeného okna jako úsporný text a rozbalovat je až při čtení. Je to největší zbývající úspora paměti (až 2 GB), ale větší zásah,
    proto až po dohodě.

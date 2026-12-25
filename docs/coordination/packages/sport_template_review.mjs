@@ -194,7 +194,7 @@ function parseReviewJson(text) {
 
 // Read-only adapter for the existing reference inventories. This deliberately
 // produces no historical edition payloads or candidate approvals, only aggregate counts.
-function auditAtpRoster(atpText, slamText, sha256) {
+function auditAtpRoster(atpText, slamText, sha256, detail=false) {
   const atp=parseReviewJson(atpText), slam=parseReviewJson(slamText);
   const scope={id:"diagnostic:atp-2000-2026-pinned-roster",first_year:2000,last_year:2026};
   const hashes=[digest(sha256(atpText),"ATP source text"),digest(sha256(slamText),"GS source text")];
@@ -257,10 +257,310 @@ function auditAtpRoster(atpText, slamText, sha256) {
     for(const key of ["expected","review_candidate","blocked","not_held"])acc[key]+=row[key];
     return acc;
   },{expected:0,review_candidate:0,blocked:0,not_held:0});
-  return {status:"PINNED_ROSTER_DIAGNOSTIC_ONLY",source_text_sha256:hashes,scope,counts:count,gs_statuses:states,
+  return {...(detail ? {unresolved:plan.unresolved} : {}),status:"PINNED_ROSTER_DIAGNOSTIC_ONLY",source_text_sha256:hashes,scope,counts:count,gs_statuses:states,
     roster_sha256:plan.roster_sha256,totals,coverage:plan.coverage,template_packet_count:plan.template_packets.length,
     exception_packet_count:plan.exception_packets.length};
 }
+// Offline, source-pinned diagnostic. Never writes a package or grants approval.
+const PINS = {
+  "roster": "6b00f37c9669516341504d1897de40dc33cc89bd89e182d89bf277abd2f024b1",
+  "inputs": [
+    "c4783a2196a9c63a7ccf071cfe09c7d8c04b85baef3f34a168a86cdff2fc2fe5",
+    "712c161ef34c335c4a2b58fafed2491b2e24ba7042610305f689c6efa25a2707"
+  ],
+  "seeds": [
+    {
+      "id": "q16-main28-seed-layers",
+      "sha256": "ae47fcf9e8116b288417b26e60691a3bef79945669265fe650be0782c60c4c81"
+    },
+    {
+      "id": "q16-main32-seed-layers",
+      "sha256": "98ace3b7d186eff1477d01d09ccf7a365cfbb9a7e93b530672ac7130ecbd5ea5"
+    },
+    {
+      "id": "q24-main32-seed-layers",
+      "sha256": "0922aa7d9bdb7c384a3d203a831a9444b73d70db4845ccf2ec5fab450678ae0d"
+    },
+    {
+      "id": "q16-main48-seed-layers",
+      "sha256": "9e372a34b35297761d7883c7f6e07b20d47cf14980242dbda49c5d54b4801018"
+    },
+    {
+      "id": "q24-main48-seed-layers",
+      "sha256": "ec45884e5e81b0ac75cd8969b326d906f66c7b653441d2d4d7857cd21456b057"
+    },
+    {
+      "id": "q28-main56-seed-layers",
+      "sha256": "327990e1e952748fce0f822d523cda21094fdfb010171c20f79bd099e2f43556"
+    },
+    {
+      "id": "q48-main96-seed-layers",
+      "sha256": "34829193e2eabd6c960c680fd105fbac9870ac702c966479d7c5a1b738186976"
+    }
+  ]
+};
+const HISTORY = [
+  {
+    "year": 2000,
+    "rule_records": 6,
+    "evidence": "contemporary Race and Finals; Entry candidate",
+    "open": "reform from earlier scale, exact transition and ranking initialization; no manufactured 1999 season"
+  },
+  {
+    "year": 2001,
+    "rule_records": 7,
+    "evidence": "contemporary Race cases; common secondary Entry reconstruction",
+    "open": "Grand Slam seeding changes within season, not January blanket; Q discrepancy"
+  },
+  {
+    "year": 2002,
+    "rule_records": 7,
+    "evidence": "contemporary Race newsletter/results; Entry secondary",
+    "open": "Wimbledon-specific surface seeding, exact Q/Entry rules"
+  },
+  {
+    "year": 2003,
+    "rule_records": 7,
+    "evidence": "candidate reconstruction plus Finals evidence",
+    "open": "no complete rulebook or proven invariant from 2002"
+  },
+  {
+    "year": 2004,
+    "rule_records": 8,
+    "evidence": "candidate tables and event-specific evidence",
+    "open": "ad hoc shortened final vs rule change; Olympics out of package"
+  },
+  {
+    "year": 2005,
+    "rule_records": 8,
+    "evidence": "Finals and secondary period reconstruction",
+    "open": "distinct compensation/bonus points; exact WC/LL/qualification requirements unknown"
+  },
+  {
+    "year": 2006,
+    "rule_records": 12,
+    "evidence": "normative text mirror; some table columns reconstructed",
+    "open": "authentic visual matrix/column ambiguity; later evidence cannot authorize 2000–05"
+  },
+  {
+    "year": 2007,
+    "rule_records": 12,
+    "evidence": "comparative normative text; RR/KO table extraction not fully visual",
+    "open": "dated partial round-robin trial, separate geometry and conditional awards; return to KO"
+  },
+  {
+    "year": 2008,
+    "rule_records": 12,
+    "evidence": "original PDF point tables visually checked",
+    "open": "no blanket rule inheritance; next season transition and match-format scope"
+  },
+  {
+    "year": 2009,
+    "rule_records": 11,
+    "evidence": "secondary candidates with contemporary draw forms",
+    "open": "new category system; older score conversion and exact normative Q timing still unresolved"
+  },
+  {
+    "year": 2010,
+    "rule_records": 11,
+    "evidence": "candidate + conflicting contemporary forms",
+    "open": "differing Q awards by event/form and disputed effective changes"
+  },
+  {
+    "year": 2011,
+    "rule_records": 12,
+    "evidence": "candidate + contemporary forms",
+    "open": "partial-year ranking change hypothesis and Q conflicts"
+  },
+  {
+    "year": 2012,
+    "rule_records": 11,
+    "evidence": "normative end-of-year fragments, other cells candidate or form-specific",
+    "open": "end-year text is not proof of entire year; transition dates"
+  },
+  {
+    "year": 2013,
+    "rule_records": 0,
+    "evidence": "missing season shard; edition evidence separately",
+    "open": "do not extend 2012 or backdate 2015"
+  },
+  {
+    "year": 2014,
+    "rule_records": 0,
+    "evidence": "same",
+    "open": "transition comparison against 2015 needs evidence"
+  },
+  {
+    "year": 2015,
+    "rule_records": 15,
+    "evidence": "normative point table, draw-size normalization partly secondary",
+    "open": "April/May entry and LL amendments; September revision not blanket date"
+  },
+  {
+    "year": 2016,
+    "rule_records": 16,
+    "evidence": "normative table incl. visual confirmation",
+    "open": "changed Q geometry, timed alternate sign-in; larger-main Q award conflict"
+  },
+  {
+    "year": 2017,
+    "rule_records": 17,
+    "evidence": "normative point table + contradictory event forms",
+    "open": "Next Gen unranked, partial-year PR/alternate changes, Q conflict"
+  },
+  {
+    "year": 2018,
+    "rule_records": 18,
+    "evidence": "rulebook/text mirror/media guide",
+    "open": "continued Q conflict; PR, SE/medical conditions and date scope"
+  },
+  {
+    "year": 2019,
+    "rule_records": 21,
+    "evidence": "early media guide + later rulebook",
+    "open": "separate dates for Finals tiebreak and ordinary Q entry; lower-tour and team changes context only"
+  },
+  {
+    "year": 2020,
+    "rule_records": 9,
+    "evidence": "original and July rulebook point tables",
+    "open": "exceptional ranking freeze, replacement, restart and amendments; cancellation vs Draft; entry/format evidence partial"
+  },
+  {
+    "year": 2021,
+    "rule_records": 0,
+    "evidence": "no season shard",
+    "open": "COVID successor regime requires existing evidence review rather than projected 2020"
+  },
+  {
+    "year": 2022,
+    "rule_records": 0,
+    "evidence": "no season shard",
+    "open": "return-to-normal ranking and edition-specific exceptions"
+  },
+  {
+    "year": 2023,
+    "rule_records": 0,
+    "evidence": "no season shard",
+    "open": "year-wide applicability not established"
+  },
+  {
+    "year": 2024,
+    "rule_records": 0,
+    "evidence": "modern edition data and method/rules notes",
+    "open": "distinct source versions, separate cutoffs and per-event LE/SE evidence; see §2"
+  },
+  {
+    "year": 2025,
+    "rule_records": 0,
+    "evidence": "modern edition data and method/rules notes",
+    "open": "dated category/geometry revisions; conditional award notes still open"
+  },
+  {
+    "year": 2026,
+    "rule_records": 1,
+    "evidence": "special entry research only",
+    "open": "March rulebook revision vs exact effective date; cross-week accelerator allocation and specific event override"
+  }
+];
+
+function requirePin(ok) {
+  if (!ok) throw new Error("Coverage evidence changed. Review the inventory and create a new revision.");
+}
+
+function seedIndex(rows, packets, fingerprint) {
+  const groups = new Map(), index = new Map();
+  for (const packet of packets) {
+    requirePin(packet.approval===false && packet.distribution===false && packet.status==="draft-evidence-only");
+    for (const component of packet.components) {
+      requirePin(!groups.has(component.id));
+      groups.set(component.id, {component, members:[]});
+    }
+    for (const source of packet.sources) {
+      const profiles = rows.filter(r=>r.year===source.year && r.profile==="reported_present");
+      requirePin(profiles.length===source.profiles);
+      const indices = source.indices ?? {
+        "q16-main28-seed-layers":source.main28, "q16-main32-seed-layers":source.main32,
+      };
+      for (const [id, positions] of Object.entries(indices)) {
+        const group = groups.get(id);
+        requirePin(group && Array.isArray(positions));
+        for (const pos of positions) {
+          const row = profiles[pos-1];
+          requirePin(Number.isSafeInteger(pos) && row && !index.has(row.id));
+          group.members.push([row.year+"/"+row.id.slice(9), source.commit]);
+          index.set(row.id, group.component);
+        }
+      }
+    }
+  }
+  requirePin(groups.size===PINS.seeds.length && index.size===202);
+  for (const pin of PINS.seeds) {
+    const group = groups.get(pin.id);
+    group.members.sort(([a],[b])=>a<b?-1:a>b?1:0);
+    requirePin(fingerprint(group)===pin.sha256);
+  }
+  return index;
+}
+
+function route(row, category, seed) {
+  const exceptions = ["check-ordinary-policy"];
+  if (row.year===2026) exceptions.push("reconcile-provisional-source");
+  if (row.year===2020 || row.year===2021) exceptions.push("review-emergency-ranking");
+  if (category==="atp_finals") exceptions.push("review-finals-format-and-race");
+  if (category==="next_gen_finals") exceptions.push("review-age-cutoff-and-unranked-status");
+  if (category==="grand_slam" && row.year===2026) exceptions.push("reconcile-slam-status");
+  return {...row,category,inputs_verified:false,format_template:null,
+    qualification:seed ? {component:seed.id,revision:seed.revision,policy:seed.policy,
+      main:seed.main_entrants,sections:seed.qualification_sections,seeds:seed.qualification_seed_count,
+      status:"component_proposal_only"} : null,
+    entry_template:null,award_template:null,ranking_policy:null,calendar:"unvalidated",
+    exception_review:exceptions,runtime:"no_edition_proof",approval:"unconfirmed",rights:"uncleared"};
+}
+
+function coverageReport(audit, atp, packets, fingerprint, review) {
+  requirePin(audit.roster_sha256===PINS.roster &&
+    PINS.inputs.every((v,i)=>v===audit.source_text_sha256[i]));
+  const candidates = audit.unresolved.filter(r=>r.state==="blocked").map(({id,year})=>({
+    id,year,profile:id==="atp_2026_next_gen_atp_finals"?"missing":"reported_present",
+  }));
+  requirePin(candidates.length===1743 && candidates.filter(r=>r.profile==="missing").length===1);
+  const index = seedIndex(candidates, packets, fingerprint);
+  const categories = new Map(atp.entities.map(e=>[e.source_entity_id,e.payload.category_id]));
+  const editions = candidates.map(row=>route(row,categories.get(row.id)??"grand_slam",index.get(row.id)));
+  const result = {schema:"atp-coverage.v1",status:"REVIEW_ONLY",pins:PINS,
+    not_held:audit.unresolved.filter(r=>r.state==="not_held").map(r=>r.id),
+    history:HISTORY,editions,components:[]};
+  for (const {id} of PINS.seeds) {
+    const n = editions.filter(r=>r.qualification?.component===id).length;
+    result.components.push({id,count:n,percent:Math.round(n*10000/editions.length)/100});
+  }
+  result.components.sort((a,b)=>b.count-a.count);
+  if (review) attachReview(result,review);
+  return result;
+}
+
+function attachReview(result, plan, expectedRoster=PINS.roster) {
+  requirePin(plan.roster_sha256===expectedRoster);
+  const rows = new Map(result.editions.map(r=>[r.id,r]));
+  const excluded = plan.unresolved.filter(r=>r.state==="not_held").map(r=>r.id);
+  requirePin(JSON.stringify(excluded)===JSON.stringify(result.not_held));
+  for (const packet of plan.template_packets) {
+    const template = packet.payload.template;
+    for (const member of packet.payload.editions) {
+      const row = rows.get(member.id);
+      requirePin(row && row.year===member.year);
+      row.format_template = {id:template.id,version:template.version,format_sha256:template.components.format};
+      row.entry_template = template.components.entry;
+      row.award_template = template.components.award;
+      row.ranking_policy = template.components.ranking;
+      row.review = {template,packet_sha256:packet.digest,binding_sha256:member.binding_sha256,
+        evidence_sha256:member.evidence_sha256,
+        exceptions:plan.exception_packets.filter(e=>e.payload.edition_id===row.id).map(e=>e.digest)};
+    }
+  }
+}
+
 // END portable core
 // BEGIN portable tests
 function runSelfTests(sha256) {
@@ -351,6 +651,21 @@ function runSelfTests(sha256) {
   reject("roster ATP coverage conflict",()=>audit(a=>a.entities[1].payload.roster_series_count=3),"coverage count mismatch");
   reject("roster ATP wrong stable identity",()=>audit(a=>a.entities[0].source_entity_id="wrong"),"occurrence identity mismatch");
   reject("roster unknown Slam status",()=>audit((a,g)=>g.inventory[0].status="future"),"unknown status");
+  function joined() {
+    const report={editions:[{id:"synthetic:a",year:2090},{id:"synthetic:b",year:2090},
+      {id:"synthetic:c",year:2091},{id:"synthetic:d",year:2091}],not_held:["synthetic:e"]};
+    return report;
+  }
+  check("review overlay keeps exceptions separate",()=>{
+    const report=joined();
+    attachReview(report,base,base.roster_sha256);
+    const [a,b,c,d]=report.editions;
+    return a.review.packet_sha256===b.review.packet_sha256 &&
+      a.review.exceptions.length===0 && b.review.exceptions[0]===base.exception_packets[0].digest &&
+      c.review.packet_sha256!==a.review.packet_sha256 && !d.review && !b.approval;
+  });
+  reject("wrong roster cannot overlay",()=>attachReview(joined(),base),"Coverage evidence");
+  reject("changed cancellation cannot overlay",()=>attachReview({...joined(),not_held:[]},base,base.roster_sha256),"Coverage evidence");
   // Scale test verifies grouping/partition only, not a real ATP census.
   check("27-year 1728 synthetic editions",()=>{
     const f=fixture();f.scope={id:"synthetic:27-season",first_year:2090,last_year:2116};f.expected_editions=[];f.bindings=[];
@@ -379,10 +694,17 @@ try {
     const plan=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
     result=compareReviewReferences(plan,parseReviewJson(read(args[1])));
     if(result.missing.length||result.stale_or_unknown.length)process.exitCode=1;
+  } else if(mode==="coverage-atp" && [4,5].includes(args.length)) {
+    const [a,s,q,x,review] = args.map(path=>read(path).replaceAll("\r\n","\n"));
+    requirePin(sha256(q)==="4e6a44133bd523985acb575ad319d60ceb452dfbb74f6a8119eb9544f796c0b7" &&
+      sha256(x)==="02a4b0e2fb207c8b176e7fb8315ac65cf49060bba347d37ffcf83a7b1952bd34");
+    result=coverageReport(auditAtpRoster(a,s,sha256,true), parseReviewJson(a),
+      [parseReviewJson(q),parseReviewJson(x)],value=>fingerprint(value,sha256),
+      review===undefined ? null : buildReviewPlan(parseReviewJson(review),sha256));
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

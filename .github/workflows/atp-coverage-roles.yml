@@ -1,7 +1,7 @@
 name: ATP component coverage
 on:
   push:
-    branches: ['verification/atp-joint-role-map-20261225']
+    branches: ['verification/atp-admission-evidence-20261225']
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 2f50dfc16552d3fab55895376ca934fb37639d12
+          ref: 72be1331e0184670824238e67ca96915ec17afb9
           path: cli
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -50,15 +50,34 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md
+            docs/coordination/packages/atp_admission_evidence_routing.json
       - run: |
-          test "$(git -C cli rev-parse HEAD)" = "2f50dfc16552d3fab55895376ca934fb37639d12"
+          test "$(git -C cli rev-parse HEAD)" = "72be1331e0184670824238e67ca96915ec17afb9"
           node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
-          node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md > "$RUNNER_TEMP/coverage.json"
+          node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md --admission research/docs/coordination/packages/atp_admission_evidence_routing.json > "$RUNNER_TEMP/coverage.json"
           cd "$RUNNER_TEMP"
           node <<'JS'
           const r=require('./coverage.json'), checks=require('./checks.json'), m=r.seeded_phase_pilot;
           const assert=require('node:assert/strict');
           assert.equal(checks.passed,checks.total);
+          const adm=r.admission_review;
+          assert.equal(adm.boundaries.length,18);
+          assert(adm.boundaries.every(b=>b.effective_from===null && b.status==='open'));
+          assert(r.history.every(h=>Object.keys(h.admission_research.topics).length===10));
+          assert.equal(adm.scopes.separate_grand_slam,107);
+          assert.equal(Object.values(adm.scopes).reduce((a,b)=>a+b),1743);
+          assert(r.editions.every(e=>e.admission_research.season_ref===(
+            ['grand_slam','atp_finals','next_gen_finals'].includes(e.category) ? null : e.year)));
+          assert(r.editions.every(e=>e.entry_template===null && e.inputs_verified===false));
+          console.log("admission routing",adm.scopes);
+          for(const k of ["ll","se","wc","pr"]) {
+            let counts={};
+            for(const h of r.history) {
+              const status=h.admission_research.topics[k];
+              counts[status]=(counts[status]??0)+1;
+            }
+            console.log("admission status "+k,JSON.stringify(counts));
+          }
           assert.deepEqual([r.history.length,r.editions.length,r.not_held.length,m.components.length],[27,1743,25,7]);
           assert.equal(r.editions.filter(x=>x.profile==='reported_present').length,1742);
           assert(r.editions.every(x=>x.runtime==='no_edition_proof'&&x.approval==='unconfirmed'&&x.rights==='uncleared'));

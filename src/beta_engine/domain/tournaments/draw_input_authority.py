@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
+    from beta_engine.domain.tournaments.phase_rankings import DrawPublications
 
 from pydantic import Field, model_validator
 
@@ -20,7 +24,9 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 )
 
 
-from beta_engine.domain.tournaments.qualification_wild_card_authority import QualificationWildCardAuthority
+from beta_engine.domain.tournaments.qualification_wild_card_authority import (
+    QualificationWildCardAuthority, require_resolved_main,
+)
 
 
 DrawInputSchemaVersion = Literal[
@@ -593,6 +599,7 @@ class TournamentDrawInputAuthority(FrozenInput):
                 + len(self.qualifier_placeholder_ids)
                 - len(self.released_qualifier_placeholder_ids)
                 + len(self.lucky_loser_placeholder_ids)
+                + self.capacity.bye_slots
                 + self.late_bye_count
             )
             if expected_main_occupants != self.capacity.main_draw_size:
@@ -1075,6 +1082,7 @@ class TournamentDrawInputAuthorityBuilder:
     def build_lucky_loser_vacancy(
         *,
         previous: TournamentDrawInputAuthority,
+        predecessor_draw: TournamentDrawAuthority | None = None,
         command_id: str,
         withdrawn_player_id: str,
         placeholder_id: str,
@@ -1219,8 +1227,8 @@ class TournamentDrawInputAuthorityBuilder:
             replacement_source_authority_fingerprints=tuple(source_lineage),
             late_bye_count=previous.late_bye_count,
             released_wild_card_slot_ordinals=released_ordinals,
-            released_qualifier_placeholder_ids=(
-                previous.released_qualifier_placeholder_ids
+            released_qualifier_placeholder_ids=_released_qualifiers_for_ll(
+                previous, predecessor_draw, vacated_qualifier_placeholder_id, bool(released_ordinals),
             ),
             withdrawn_player_ids=(
                 previous.withdrawn_player_ids
@@ -1806,7 +1814,7 @@ class TournamentDrawInputAuthorityBuilder:
     @staticmethod
     def build(
         *,
-        authority: TournamentRankingSnapshotAuthority,
+        authority: TournamentRankingSnapshotAuthority | DrawPublications,
         field: TournamentEntryField,
         field_sequence: int,
         command_id: str,
@@ -1818,6 +1826,22 @@ class TournamentDrawInputAuthorityBuilder:
         qualification_wild_card_authority: QualificationWildCardAuthority | None = None,
         qualification_seed_rule: QualificationSeedRule | None = None,
     ) -> TournamentDrawInputAuthority:
+        from beta_engine.domain.tournaments.phase_rankings import DrawPublications
+
+        publications = None
+        if isinstance(authority, DrawPublications):
+            publications = DrawPublications.model_validate_json(authority.model_dump_json())
+            reservations = (wild_card_authority, qualification_wild_card_authority)
+            reserved = any(row is not None for row in reservations)
+            if (reserved != publications.entry.policy.requires_reviewed_places
+                    or (reserved and schema_version != TEMPLATE_DRAW)
+                    or any(row is not None and row.resolved_by_command_id != command_id for row in reservations)
+                    or schema_version == "tournament_draw_input_authority.v1"):
+                raise ValueError("PHASE_RANKING_DRAW_SCOPE")
+            if wild_card_authority is not None and qualification_wild_card_authority is None:
+                # The Q authority replays Main itself when both are supplied.
+                require_resolved_main(field, field_sequence, wild_card_authority)
+            authority = publications.entry
         if (field.run_id, field.branch_id, field.event_id) != (
             authority.run_id,
             authority.branch_id,
@@ -1930,11 +1954,13 @@ class TournamentDrawInputAuthorityBuilder:
                 "Qualification seed count exceeds canonical Qualification field"
             )
 
-        # TournamentEntryFieldResolver already orders each partition from the frozen
-        # Tournament Ranking Snapshot (with its canonical NR fallback). Reusing that
-        # order avoids consulting any newer/current ranking during draw commitment.
+        # The later seed lists can only reorder already admitted players.
+        if publications is not None:
+            qualification_players = publications.ordered_qualification(qualification_players)
+        seed_source = publications.main_seed if publications is not None else authority
+        commitment = publications if publications is not None else authority
         rank_by_player = {
-            row.player_id: row.rank for row in authority.ranking_snapshot.rows
+            row.player_id: row.rank for row in seed_source.ranking_snapshot.rows
         }
         main_players = tuple(
             sorted(
@@ -1966,8 +1992,8 @@ class TournamentDrawInputAuthorityBuilder:
             qualification_seed_count=qualification_seed_count,
             field_sequence=field_sequence,
             capacity=field.capacity,
-            tournament_ranking_authority_fingerprint=authority.fingerprint,
-            ranking_snapshot_fingerprint=authority.ranking_snapshot_fingerprint,
+            tournament_ranking_authority_fingerprint=commitment.fingerprint,
+            ranking_snapshot_fingerprint=commitment.ranking_snapshot_fingerprint,
             entry_field_fingerprint=field.fingerprint,
             wild_card_authority_fingerprint=(
                 wild_card_authority.fingerprint
@@ -1985,3 +2011,19 @@ class TournamentDrawInputAuthorityBuilder:
             main_seed_player_ids=main_seed_player_ids,
             qualification_seed_player_ids=qualification_seed_player_ids,
         )
+
+def _released_qualifiers_for_ll(previous, draw, vacated, has_released_wc):
+    """v6/v7 store a Q vacancy in the physical Draw only. v8/v9 require explicit links."""
+    if not has_released_wc and previous.schema_version != "tournament_draw_input_authority.v8":
+        return previous.released_qualifier_placeholder_ids
+    released = previous.released_qualifier_placeholder_ids
+    if draw is not None:
+        if draw.draw_input_fingerprint != previous.fingerprint:
+            raise ValueError("LL predecessor Draw/Input binding mismatch")
+        active = {slot.placeholder_id for slot in draw.main.slots if slot.entrant_kind == "qualifier_placeholder"}
+        missing = tuple(q for q in previous.qualifier_placeholder_ids if q not in active)
+        if previous.schema_version in {"tournament_draw_input_authority.v6", "tournament_draw_input_authority.v7"}:
+            released = missing
+        elif set(released) != set(missing):
+            raise ValueError("LL predecessor released Q links differ from physical Draw")
+    return (*released, vacated) if vacated is not None else released

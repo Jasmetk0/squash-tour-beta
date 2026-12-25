@@ -73,12 +73,19 @@ def _reviews(source, state, lifecycle):
     return reviews
 
 
+def _conflicts_with_history(index, key, record, *, saved):
+    # A cold read must find exactly the original fact. Import requires a fresh key.
+    if saved:
+        return index.get(key) != record
+    return key in index
+
+
 def _professionals(source, state, *, saved):
     pros = historical_professionals(state)
     incoming = set()
     for record in source.professionals:
         pid = record.decision.player_id
-        if pid in incoming or (not saved and pid in pros) or (saved and pros.get(pid) != record):
+        if pid in incoming or _conflicts_with_history(pros, pid, record, saved=saved):
             raise ValueError("PRESTART_PROFESSIONAL_CONFLICT")
         incoming.add(pid)
         pros[pid] = record
@@ -93,7 +100,7 @@ def check_history_actions(source, state, lifecycle, reviews, *, saved):
     keys = set()
     for row in source.actions:
         key = row.event_id, row.player_id, row.action
-        if key in keys or (not saved and key in existing) or (saved and existing.get(key) != row):
+        if key in keys or _conflicts_with_history(existing, key, row, saved=saved):
             raise ValueError("PRESTART_APPLICATION_CONFLICT")
         keys.add(key)
         reviews[row.event_id].verify(row, pros.get(row.player_id))

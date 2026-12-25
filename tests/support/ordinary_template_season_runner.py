@@ -1,6 +1,7 @@
 """Play a generated ordinary-template season segment through the native L5 commands."""
 from collections import defaultdict
 from contextlib import closing
+from functools import partial
 from itertools import chain
 import json
 import sys
@@ -67,6 +68,11 @@ class _SegmentEvidence:
     """Collect signed Entry and Finals proofs for one contiguous stretch of the career."""
 
     def __init__(self, specs, finals):
+        assert all(f.cutoff_week == f.week for f in finals)  # This fixture plays Finals in their admission week.
+        self.closing_weeks = defaultdict(list)
+        for item in (*specs, *finals):
+            self.closing_weeks[item.week.ordinal + 1].append(item.edition_id)
+        self.populations = {item.edition_id: item.shape.population for item in specs}
         self.seasons = {item.edition_id: item.week.season_index for item in specs}
         self.finals_ids = {item.edition_id for item in finals}
         self.finals_at_cutoff = {item.cutoff_week.ordinal + 1: item.edition_id for item in finals}
@@ -121,6 +127,20 @@ class _SegmentEvidence:
             assert proof["admission_fingerprint"] == entry["admission_fingerprint"]
             proof["drawn_head"] = runtime.head_id
 
+    def confirm_week(self, step, week, ids, terminal, total, started):
+        closing = self.closing_weeks.get(week, ())
+        for eid in closing:
+            is_finals = eid in self.finals_ids
+            if is_finals:
+                proof = self.finals[eid]
+                assert len(closing) == 1
+                proof["match_ids"] = ids
+                proof["awards"] = terminal["completed_editions"][eid]["prepared_awards"]
+            confirmed = step("confirm-result", f"confirm-{eid}", edition_id=eid)
+            assert len(confirmed["results"]) == (8 if is_finals else self.populations[eid])
+            print(f"Native template confirmed W{week} cumulative_segment_matches={total} "
+                  f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
+
     def summary(self):
         return {
             "prior_season_refs": self.prior_refs,
@@ -131,55 +151,50 @@ class _SegmentEvidence:
         }
 
 
-def _advance(runtime, start, end):
-    from beta_engine.experiment_gen2.native_entry_portfolio import pending
+def _save_step(runtime, timers, action, command, **payload):
     from tools.bench_fax_v03_full_season import _exec_and_save
 
-    timers, matches = {}, []
+    before = runtime.head_id
+    # Revisions are globally unique across branches and accept HTTP Restore.
+    revision = f"template-save-{uuid4().hex}"
+    result = _exec_and_save(runtime, action, command, save_id=revision, timers=timers, **payload)
+    assert runtime.head_id == revision
+    assert runtime.header["parent_revision_id"] == before
+    return result
+
+
+def _resolve_due_entries(runtime, step, week, evidence, started):
+    from beta_engine.experiment_gen2.native_entry_portfolio import pending
+
+    while due := pending(runtime):
+        result = step("resolve-live-entry", due["command_id"], data=due["data"])
+        evidence.record(runtime, week, due, result["entry"], started)
+
+
+def _transition(runtime, step, week):
+    rollover = runtime.state.week.week == runtime.clock.weeks_per_year
+    step("season-transition" if rollover else "transition", f"open-w{week+1}")
+    if rollover:
+        pos = runtime.state.week
+        print(f"W{runtime.clock.weeks_per_year} official season transition to S{pos.season_index+1}W{pos.week}",
+              file=sys.stderr, flush=True)
+
+
+def _advance(runtime, start, end):
     specs = runtime.native_qmain.editions
     finals = runtime.native_qmain.all_finals
-    assert all(f.cutoff_week == f.week for f in finals)  # This fixture plays Finals in their admission week.
-    closing_weeks = defaultdict(list)
-    for item in (*specs, *finals):
-        closing_weeks[item.week.ordinal + 1].append(item.edition_id)
     planned_slots = _planned_slot_counts(specs, finals)
-    ordinary_populations = {item.edition_id: item.shape.population for item in specs}
     evidence = _SegmentEvidence(specs, finals)
+    matches = []
+    step = partial(_save_step, runtime, {})
     started = perf_counter()
-
-    def step(action, command, **payload):
-        before = runtime.head_id
-        # Revisions are globally unique across branches and accept HTTP Restore.
-        revision = f"template-save-{uuid4().hex}"
-        result = _exec_and_save(runtime, action, command, save_id=revision, timers=timers, **payload)
-        assert runtime.head_id == revision
-        assert runtime.header["parent_revision_id"] == before
-        return result
-
     for week in range(start, end):
         assert runtime.state.week.ordinal + 1 == week
-        while due := pending(runtime):
-            result = step("resolve-live-entry", due["command_id"], data=due["data"])
-            evidence.record(runtime, week, due, result["entry"], started)
+        _resolve_due_entries(runtime, step, week, evidence, started)
         ids, terminal = _play_slots(runtime, step, planned_slots.get(week, ()))
         matches.extend(ids)
-        for eid in closing_weeks.get(week, ()):
-            is_finals = eid in evidence.finals_ids
-            if is_finals:
-                proof = evidence.finals[eid]
-                assert len(closing_weeks[week]) == 1
-                proof["match_ids"] = ids
-                proof["awards"] = terminal["completed_editions"][eid]["prepared_awards"]
-            confirmed = step("confirm-result", f"confirm-{eid}", edition_id=eid)
-            assert len(confirmed["results"]) == (8 if is_finals else ordinary_populations[eid])
-            print(f"Native template confirmed W{week} cumulative_segment_matches={len(matches)} "
-                  f"elapsed={perf_counter()-started:.3f}s", file=sys.stderr, flush=True)
-        action = "season-transition" if runtime.state.week.week == runtime.clock.weeks_per_year else "transition"
-        step(action, f"open-w{week+1}")
-        if action == "season-transition":
-            pos = runtime.state.week
-            print(f"W52 official season transition to S{pos.season_index+1}W{pos.week}",
-                  file=sys.stderr, flush=True)
+        evidence.confirm_week(step, week, ids, terminal, len(matches), started)
+        _transition(runtime, step, week)
     assert runtime.state.week.ordinal + 1 == end
     assert len(set(matches)) == len(matches)
     assert set(evidence.draw_rankings) == {

@@ -241,6 +241,26 @@ def project_entry_timing_template(
     )
 
 
+def _boundary_draw(dates, play):
+    cut = (dates.qualification_close, dates.final_commitment, dates.draw)
+    return cut == (-1, -1, 0) or (cut == (-2, -2, -1) and play.ordinal == 0)
+
+
+def _historical_publication(projection, opening):
+    from beta_engine.domain.tournaments.prestart_template import project_prestart_timing
+
+    expected = project_prestart_timing(
+        template=projection.template, edition=projection.edition,
+        schedule_fingerprint=projection.edition.schedule_fingerprint, first_play=projection.first_play,
+    )
+    dates = projection.nominal_ordinals
+    if expected != opening or dates.main_close >= 0 or dates.first_operation != dates.main_open:
+        raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+    if dates.qualification_close < 0 and not _boundary_draw(dates, projection.first_play):
+        raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+    return expected, resolve_entry_timing(expected, projection.first_play)["ranking_publication_week"]
+
+
 def resolve_announced_live_entry(projection, opening, *, archived_main=False):
     """Resolve the live suffix. Historical dates stay on the original notice."""
     from beta_engine.domain.tournaments.opening_template_package import project_opening_timing
@@ -249,18 +269,7 @@ def resolve_announced_live_entry(projection, opening, *, archived_main=False):
     if (dates.main_open < 0) != archived_main:
         raise ValueError("OPENING_LIVE_MAIN_REQUIRED")
     if isinstance(opening, PrestartEntryTiming):
-        from beta_engine.domain.tournaments.prestart_template import project_prestart_timing
-
-        expected = project_prestart_timing(
-            template=projection.template, edition=projection.edition,
-            schedule_fingerprint=projection.edition.schedule_fingerprint, first_play=projection.first_play,
-        )
-        cut = (dates.qualification_close, dates.final_commitment, dates.draw)
-        boundary_draw = cut == (-1, -1, 0) or (cut == (-2, -2, -1) and projection.first_play.ordinal == 0)
-        if (expected != opening or dates.main_close >= 0 or (dates.qualification_close < 0 and not boundary_draw)
-                or dates.first_operation != dates.main_open):
-            raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
-        return expected, resolve_entry_timing(expected, projection.first_play)["ranking_publication_week"]
+        return _historical_publication(projection, opening)
     expected = project_opening_timing(
         template=projection.template, edition=projection.edition,
         schedule_fingerprint=projection.edition.schedule_fingerprint, first_play=projection.first_play,

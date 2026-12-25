@@ -82,6 +82,24 @@ def archived_specs(pilot):
     return tuple(spec for spec in pilot.editions if has_archived_main(spec))
 
 
+def _dated_record(world, life, source, player, active_player, before):
+    evidence = world.initial_turn_pro
+    decisions = preseason_decisions(
+        source, players=(player,), model=evidence.model, bootstrap=evidence.sporting_bootstrap_policy,
+    )
+    if not decisions or decisions[0].effective_week.ordinal >= before:
+        return None
+    decision, = decisions
+    return PrestartTurnPro(
+        schema_version=TURN_PRO, run_id=world.run_id, branch_id=world.branch_id,
+        record_id="pro-" + player.player_id, effective=decision.effective_week,
+        provenance="Synthetic dated v87 decision on the original Run clock",
+        source_fingerprint=decision.fingerprint, decision=decision,
+        generation_fingerprint=active_player.source_generation_fingerprint,
+        lifecycle_policy=life.policy, model=evidence.model, seed=evidence.seed,
+    )
+
+
 def _dated_professionals(world, life, before, count, *, ranked=()):
     evidence = world.initial_turn_pro
     if not evidence or not evidence.sporting_bootstrap_policy:
@@ -97,20 +115,10 @@ def _dated_professionals(world, life, before, count, *, ranked=()):
         pid = player.player_id
         if pid not in active or (len(records) >= count and pid not in remaining):
             continue
-        decisions = preseason_decisions(
-            source, players=(player,), model=evidence.model, bootstrap=evidence.sporting_bootstrap_policy,
-        )
-        if not decisions or decisions[0].effective_week.ordinal >= before:
+        record = _dated_record(world, life, source, player, active[pid], before)
+        if record is None:
             continue
-        decision, = decisions
-        records[pid] = PrestartTurnPro(
-            schema_version=TURN_PRO, run_id=world.run_id, branch_id=world.branch_id,
-            record_id="pro-" + pid, effective=decision.effective_week,
-            provenance="Synthetic dated v87 decision on the original Run clock",
-            source_fingerprint=decision.fingerprint, decision=decision,
-            generation_fingerprint=active[pid].source_generation_fingerprint,
-            lifecycle_policy=life.policy, model=evidence.model, seed=evidence.seed,
-        )
+        records[pid] = record
         remaining.discard(pid)
         if len(records) >= count and not remaining:
             return records

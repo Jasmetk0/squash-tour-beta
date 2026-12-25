@@ -51,3 +51,17 @@ The follow-up smoke tests are on the coordinator's verification branch. They mak
 - The current opening roster identity test cannot be reused for later-born prospects unchanged. `native_calendar_cohort_service.build_native_calendar_cohort` feeds the technical run_id into variation, volume, prospect identity and five seeds. The cohort sporting key and its volume/profile source must be redesigned together for new careers, with explicit storage ownership preserved. Existing later-born personality omissions are neutral in Turn Pro; adding traits requires separate versioned treatment and a real birth-to-Turn-Pro regression.
 
 Next: coordinate the frozen Saved fixtures prepared by Codex before changing the version fields or dispatch; use both follow-up tests in the next RNG integration candidate. The verification workflows stay diagnostic-only.
+
+
+### Cross-runtime opening witness
+
+[Exact test checkout `1575f31ae1546ff0efb180275463ec1faae2e73b`](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51822221205): 24/24 cases in all three jobs, Linux x64 Python 3.11.18 (5.62 s) and 3.12.16 (5.62 s), Windows x64 Python 3.12.10 (6.12 s). Compared the actual emitted JSON witness objects across all three jobs, including complete roster digests, candidate stream digests and every per-player digest, two calendars and two generation seeds. All identical. Only the two technical bootstrap receipt fields are excluded from the player projection; separate assertions require distinct owners/receipts under renaming and horizon extension. The projection is generated using an independent JSON encoder, without masking arbitrary hashes.
+
+| Calendar | Generation seed | Roster SHA-256 | Candidate streams SHA-256 |
+| --- | ---: | --- | --- |
+| W52/O1 | 802 | `c43d934ec42767973e95a062b05ea0bfe3a027d3ea2edd87f767b64c96041650` | `cc7a1847b96b1ea755205b02046fe57dfa0f7e0c2d118a01a98b3482625168b3` |
+| W52/O1 | 803 | `56b41fb01473d349f1dc91015f2115acf6e8802cc32875301bcfff8d878cf625` | `eebfdc769c013481883f4d684fee98239352db4c452b57086798b2e2e409dccf` |
+| W61/O37 | 802 | `c7f6c5ef827110cc669aabb3c156ceafa2f24c7c7a7af1a8cfbab3aee27de1a6` | `6be33e1396fadff017b686106fd41c1b834b581a6e83f1694df46e48012c21e0` |
+| W61/O37 | 803 | `96467a5e21c247fc0ae53f3735dc042b5cf708375540f809e31097407e27ce84` | `5bfef1fc62c9cf363968bbe70868b5cee9a814beeda8a4851f13ae597fe6651d` |
+
+Literal observed hashes are now pinned in the smoke test as compatibility witnesses. This is a tiny sample of actual legacy opening generation plus candidate v3 draws, not a fully dispatched v3 career or proof of OS parity for all sport. No change to lifecycle, Saved format, native match RNG or defaults.

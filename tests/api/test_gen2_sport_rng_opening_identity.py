@@ -12,6 +12,32 @@ import sys
 import pytest
 
 
+# Frozen from the same exact checkout on Linux 3.11/3.12 and Windows 3.12.
+# These witnesses cover the current legacy opening generation + v3 candidate streams.
+EXPECTED_WITNESSES = {
+    52: {
+        "802": (
+            "c43d934ec42767973e95a062b05ea0bfe3a027d3ea2edd87f767b64c96041650",
+            "cc7a1847b96b1ea755205b02046fe57dfa0f7e0c2d118a01a98b3482625168b3",
+        ),
+        "803": (
+            "56b41fb01473d349f1dc91015f2115acf6e8802cc32875301bcfff8d878cf625",
+            "eebfdc769c013481883f4d684fee98239352db4c452b57086798b2e2e409dccf",
+        ),
+    },
+    61: {
+        "802": (
+            "c7f6c5ef827110cc669aabb3c156ceafa2f24c7c7a7af1a8cfbab3aee27de1a6",
+            "6be33e1396fadff017b686106fd41c1b834b581a6e83f1694df46e48012c21e0",
+        ),
+        "803": (
+            "96467a5e21c247fc0ae53f3735dc042b5cf708375540f809e31097407e27ce84",
+            "5bfef1fc62c9cf363968bbe70868b5cee9a814beeda8a4851f13ae597fe6651d",
+        ),
+    },
+}
+
+
 @pytest.mark.smoke
 @pytest.mark.parametrize("width, offset", [(52, 1), (61, 37)])
 def test_v3_opening_identity_survives_run_rename_and_horizon_extension(width, offset):
@@ -128,11 +154,17 @@ def _check(width, offset):
             "players": {pid: digest(player_value(p)) for pid, p in players.items()},
         }
 
-    print("RNG_OPENING_WITNESS " + json.dumps({
+    proof = {
         "width": width, "offset": offset,
         "802": witness(first, expected_draws),
         "803": witness(other, changed_draws),
-    }, sort_keys=True, separators=(",", ":")), flush=True)
+    }
+    print("RNG_OPENING_WITNESS " + json.dumps(
+        proof, sort_keys=True, separators=(",", ":"),
+    ), flush=True)
+    for seed, expected in EXPECTED_WITNESSES[width].items():
+        result = proof[seed]
+        assert (result["roster"], result["streams"]) == expected, (width, seed)
 
 
 if __name__ == "__main__":

@@ -50,13 +50,39 @@ def _msvc(source, target):
     ], env
 
 
+def _trusted_directory(directory):
+    path = Path(directory)
+    return path.is_absolute() and path.resolve() != Path.cwd()
+
+
+def _tool(name):
+    # Exclude cwd (including empty PATH components) and Windows shell scripts.
+    for directory in filter(_trusted_directory, os.get_exec_path()):
+        path = Path(directory) / (name + ".exe" if os.name == "nt" else name)
+        if path.is_file() and os.access(path, os.X_OK):
+            return str(path)
+    raise FileNotFoundError(name)
+
+
+def _compiler(zig):
+    if zig:
+        return [_tool("zig"), "c++"]
+    if os.environ.get("CXX") == "clang++":
+        return [_tool("clang++")]
+    if os.environ.get("CXX") == "g++":
+        return [_tool("g++")]
+    if os.environ.get("CXX", "c++") != "c++":
+        raise ValueError("CXX must be c++, g++ or clang++")
+    return [_tool("c++")]
+
+
 def _compile(args, source, target):
     if sys.platform == "win32" and not args.zig:
         return _msvc(source, target)
-    cmd = [str(args.zig.resolve(strict=True)), "c++"] if args.zig else [os.environ.get("CXX", "c++")]
+    cmd = _compiler(args.zig)
     cmd += [
         "-std=c++17",
-        "-O" + args.opt,
+        "-O2" if args.opt == "2" else "-O3",
         "-fno-fast-math",
         "-ffp-contract=off",
         "-shared",
@@ -88,7 +114,7 @@ def _record(target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--zig", type=Path, help="Optional Zig executable for Windows without MSVC")
+    parser.add_argument("--zig", action="store_true", help="Use zig from a trusted PATH")
     parser.add_argument("--loader", action="store_true", help="Build a disposable combined writer")
     parser.add_argument(
         "--opt", choices=["2", "3"], default="3", help="GCC/Clang optimization (MSVC always O2)"

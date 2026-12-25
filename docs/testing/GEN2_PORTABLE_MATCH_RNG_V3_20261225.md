@@ -2,6 +2,8 @@
 
 **Draft / HOLD** on `buuk` `c0adda32e6f395b9d2a374657316fba438ca16db`. Companion to [#2453](https://github.com/Jasmetk0/squash-tour-beta/pull/2453). No engine dispatch, build hooks, changes to the production extension, Saved fields or default selection. The Python class is imported explicitly. The C++ file builds a separate test module outside the package. Only tests and measurements inject a factory into the existing match context.
 
+The [numerical kernel trial](GEN2_SPORT_MATH_V3_20261225.md) extends the boundary diagnostics below. Its arithmetic stays independent of RNG and Saved policy selection.
+
 ## Proposed contract
 
 * Use an exact unsigned 128-bit `Seed`, including zero. Reject negative, oversized, boolean and coerced seeds. This covers all 16-byte child seeds. A native generation request can still have its narrower range.
@@ -19,7 +21,7 @@ Rechecked [#2457](https://github.com/Jasmetk0/squash-tour-beta/pull/2457) at `ce
 
 ## Reproduce
 
-From the repository root with backend dev dependencies installed, use the following PowerShell commands. For Linux set `PYTHONPATH=src:.:build/rng-v3` and export `TEST_RNG_V3_NATIVE=1` for the native tests. Build separately per ABI. The default builder expects MSVC on Windows or C++17 on Linux. For a local Zig installation append `--zig path/to/zig.exe` to the build command.
+From the repository root with backend dev dependencies installed, use the following PowerShell commands. For Linux set `PYTHONPATH=src:.:build/rng-v3` and export `TEST_RNG_V3_NATIVE=1` for the native tests. Build separately per ABI. The default builder expects MSVC on Windows or C++17 on Linux. For a local Zig installation put Zig on a trusted PATH and append `--zig` to the build command.
 
 ```powershell
 $env:PYTHONPATH = "src;.;build/rng-v3"
@@ -98,7 +100,7 @@ A final CodeScene pass unified the Python word interface and split the hazard pr
 
 ### Independent reproduction
 
-Use a fresh checkout per interpreter/target and the same backend dependencies. Supported native targets remain release CPython 3.11/3.12 on Windows x64 and Linux x64/aarch64. Use MSVC /O2 /fp:strict on Windows or append `--zig path/to/zig.exe` to both builds for the local variant. Repeat with GCC and Clang on Linux, also swapping O2 and O3. Keep fast math disabled, FMA contraction off and the default binary64 rounding environment. Record compiler, flags, CPU and interpreter. Never reuse build records across targets.
+Use a fresh checkout per interpreter/target and the same backend dependencies. Supported native targets remain release CPython 3.11/3.12 on Windows x64 and Linux x64/aarch64. Use MSVC /O2 /fp:strict on Windows or put Zig on a trusted PATH and append `--zig` to both builds for the local variant. Repeat with GCC and Clang on Linux, also swapping O2 and O3. Keep fast math disabled, FMA contraction off and the default binary64 rounding environment. Record compiler, flags, CPU and interpreter. Never reuse build records across targets.
 
 ```powershell
 $env:PYTHONPATH = "src;.;build/rng-v3"

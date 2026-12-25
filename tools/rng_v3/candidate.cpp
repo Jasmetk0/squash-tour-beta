@@ -3,6 +3,9 @@
 #include <cmath>
 #include <limits>
 #include <stdexcept>
+#ifndef V3_WRITER_TEST
+#include "math_fast.hpp"
+#endif
 
 namespace v3 {
 namespace base = gen2_rng;
@@ -377,6 +380,9 @@ static bool prepare() {
 static bool register_api(PyObject* module) {
     static PyMethodDef api[] = {{"match_rng_v3", factory, METH_O, nullptr}, {nullptr, nullptr, 0, nullptr}};
     if (!prepare()) return false;
+#ifndef V3_WRITER_TEST
+    if (!sport_math::install(module)) return false;
+#endif
     if (PyModule_AddFunctions(module, api) < 0) return false;
     return PyModule_AddIntConstant(module, "MATCH_RNG_V3_API", 1) == 0;
 }

@@ -52,3 +52,22 @@ def stamina_power(fill, exponent):
 def exact_sum(values):
     """One final binary64 rounding for the small perception groups."""
     return float(sum(map(Fraction, values), Fraction()))
+
+
+pi = float.fromhex("0x1.921fb54442d18p+1")
+
+
+def sqrt(x):
+    return float(_context().sqrt(Decimal.from_float(x)))
+
+
+def cos(angle):
+    """Independent unreduced Decimal series on [0,2π] for perception checks."""
+    ctx = _context()
+    x = Decimal.from_float(angle)
+    negative_square = ctx.minus(ctx.multiply(x, x))
+    term = result = Decimal(1)
+    for i in range(2, 162, 2):
+        term = ctx.divide(ctx.multiply(term, negative_square), Decimal(i * (i - 1)))
+        result = ctx.add(result, term)
+    return float(result)

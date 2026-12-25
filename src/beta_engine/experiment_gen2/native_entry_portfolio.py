@@ -26,13 +26,14 @@ from beta_engine.domain.tournaments.configured_qmain import (
     SYNTHETIC_WC_OVERRIDE, PADDED_BINDING_SCHEMA, PADDED_SOURCE_SCHEMA, PADDED_TEMPLATE,
     CROSS_BINDING_SCHEMA, CROSS_SOURCE_SCHEMA, CROSS_TEMPLATE, PaddedConfiguredQMainGeometry,
     EXPLICIT_SCHEDULE_KEY, EXPLICIT_SCHEDULE_VERSION,
-    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY,
+    GENERAL_GEOMETRY_KEY, GENERAL_GEOMETRY_VERSION, GeneralConfiguredQMainGeometry, SEED_RULE_KEY, VALIDITY_KEY,
     REVIEWED_MAIN_WC_OVERRIDE, REVIEWED_QUALIFICATION_WC_OVERRIDE,
 )
 from beta_engine.domain.tournaments.edition_entry_timing import (
     EditionEntryTiming, PrestartEntryTiming, entry_window_at, resolve_entry_timing,
 )
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
+from beta_engine.domain.tournaments.main_reservation_release import MainReservationRelease
 from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
 from beta_engine.domain.tournaments.entry_portfolio import (
     ClosedEntryList,
@@ -240,10 +241,27 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
 
     schema_version: Literal["native_entry_portfolio_edition.v5"]
     geometry: GeneralConfiguredQMainGeometry
+    result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
+    main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
     permits_same_week: ClassVar[bool] = True
     portfolio_order_policy: Literal["terminal_week_then_edition_id.v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+
+    @model_validator(mode="after")
+    def check_main_release(self):
+        if self.main_release is None:
+            return self
+        template = self.main_release.template
+        if (self.schema_version != GENERAL_KIND or self.availability_policy != CONCRETE_AVAILABILITY
+                or self.edition_id != self.main_release.edition.edition_id
+                or self.synthetic_initial_wild_cards is not None or template.main_wild_cards
+                or self.geometry.main_entrants != template.main_entrants
+                or self.geometry.main_seed_count != template.main_seeds
+                or self.geometry.qualification_entrants != sum(template.qualification_sections)
+                or self.geometry.qualifier_spots != len(template.qualification_sections)):
+            raise ValueError("NATIVE_MAIN_RELEASE_GEOMETRY")
+        return self
 
     def source_event(self):
         from beta_engine.domain.rankings.points import (
@@ -254,6 +272,7 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
         return base.model_copy(update={"event_level_overrides": {
             **base.event_level_overrides, GENERAL_GEOMETRY_KEY: GENERAL_GEOMETRY_VERSION,
             POINTS_GEOMETRY_OVERRIDE_KEY: CLASSIC_SECTION_POINTS_GEOMETRY_V1,
+            **({VALIDITY_KEY: self.result_validity_weeks} if self.result_validity_weeks is not None else {}),
         }})
 
 
@@ -449,6 +468,7 @@ class ReviewedFaxV03PortfolioEdition(ReviewedQualificationWildCardPortfolioEditi
     schema_version: Literal["native_entry_portfolio_edition.v8"]
     edition_id: str = Field(pattern=r"^FAX-V03-[A-Z0-9]{2,16}$")
     category: FAX_V03_WORLD_TOUR_CATEGORIES
+    result_validity_weeks: None = Field(default=None, exclude_if=lambda v: v is None)
 
     def source_event(self):
         base = super().source_event()
@@ -1521,7 +1541,7 @@ def _build_field(rt, pilot, spec, state, life, previous_apps, command_id, *, por
     ranking = _ranking_authority(spec, state, snapshot, command_id)
     field = resolve_calendar_entry_field(
         _entry_schedule(spec), ranking=ranking, submissions=rows,
-        capacity=native_qmain.entry_capacity(spec), stage="draw",
+        capacity=native_qmain.entry_capacity(spec), stage="draw", main_release=getattr(spec, "main_release", None),
         as_of=spec.draw_week if isinstance(spec.draw_week, PrestartWeek) else life.week,
         archived_main=(spec.bound_notice(rt), origins) if archived else None,
     )
@@ -1618,11 +1638,17 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
             field = resolve_calendar_entry_field(
                 _entry_schedule(spec), ranking=ranking, submissions=rows,
                 capacity=native_qmain.entry_capacity(spec), as_of=life.week,
+                main_release=getattr(spec, "main_release", None),
                 stage="final_commitment" if final else "main_close", decision_slot=position[1],
                 archived_main=(spec.bound_notice(rt), origins) if has_archived_main(spec) else None,
             )
             evidence = {"selected_main": list(field.direct_main_player_ids),
                         "ranking": snapshot.fingerprint, "position": list(position)}
+            if release := getattr(spec, "main_release", None):
+                evidence["main_release"] = release.fingerprint
+                evidence["main_release_cut"] = (
+                    field.main_reservation.projection_fingerprint if field.main_reservation else None
+                )
             if final:
                 new_final[eid] = _final_evidence(spec, field, evidence)
             else:
@@ -1882,6 +1908,14 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
+    if release := getattr(spec, "main_release", None):
+        try:
+            field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+            if field.fingerprint != binding.draw_input.entry_field_fingerprint:
+                raise ValueError("Main release field differs from the signed Draw")
+            release.verify_draw_field(field)
+        except (ValueError, KeyError) as exc:
+            raise G2IntegrityError("Portfolio Draw differs from its explicit Main release") from exc
     if _closed_at_root(spec):
         owner = portfolio_fingerprint or pilot.fingerprint
         verify_opening_notices(rt, pilot, owner)

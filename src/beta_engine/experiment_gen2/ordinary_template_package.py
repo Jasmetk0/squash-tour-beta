@@ -14,7 +14,8 @@ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.entries import EntryTuningConfig
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.turn_pro_perception import SelfPerceptionPolicy
-from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
+from beta_engine.domain.rankings.official import FrozenInput
+from beta_engine.domain.rankings.publication_timeline import INITIAL, RankingTimeline
 from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity, RunPackageState, canonical_hash
 from beta_engine.domain.tournaments.award_template_period import (
     AwardTemplatePeriod, resolve_award_period, validate_award_periods,
@@ -23,6 +24,7 @@ from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMa
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.entry_timing_template import resolve_announced_live_entry
+from beta_engine.domain.tournaments.main_reservation_release import MainReservationRelease
 from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
 from beta_engine.domain.tournaments.ordinary_edition_template import (
     OrdinaryEditionTemplateBinding,
@@ -32,7 +34,7 @@ from beta_engine.domain.tournaments.ordinary_edition_template import (
     project_scheduled_ordinary_edition,
 )
 from beta_engine.experiment_gen2.native_entry_portfolio import (
-    GENERAL_KIND, OPENING_KIND, OpeningPortfolioEdition, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
+    CONCRETE_AVAILABILITY, GENERAL_KIND, OPENING_KIND, OpeningPortfolioEdition, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
     ReviewedQualificationWildCardPortfolioEdition, SEEDED_KIND, TemplateSeedPortfolioEdition,
     SEEDED_OPENING_KIND, SeededOpeningPortfolioEdition,
@@ -50,6 +52,7 @@ class NativeEditionProfile(FrozenInput):
     """Explicit additional native policy, never inferred from an ATP category."""
 
     name: str = Field(min_length=1, max_length=160)
+    result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
     seed: int = Field(ge=0, le=2**63 - 1)
     host_country: str = Field(pattern=r"^[A-Z]{3}$")
     region: str = Field(min_length=1, max_length=80)
@@ -72,6 +75,7 @@ class NativeTemplateInput(FrozenInput):
     source: ScheduledEditionInput
     profile: NativeEditionProfile
     award_category_id: str | None = Field(default=None, min_length=1, exclude_if=lambda v: v is None)
+    main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
     nominations: NativeNominationReview | None = Field(default=None, exclude_if=lambda v: v is None)
     reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
     opening_notice: OpeningNoticeSource | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -98,6 +102,7 @@ class NativeTemplatePackage(FrozenInput):
     revision: int = Field(ge=1)
     calendar: RunCalendar
     editions: tuple[NativeTemplateInput, ...] = Field(min_length=1)
+    ranking_timeline: RankingTimeline | None = Field(default=None, exclude_if=lambda v: v is None)
     entry_ranking: EntryRankingTemplate | None = Field(default=None, exclude_if=lambda v: v is None)
     award_periods: tuple[AwardTemplatePeriod, ...] = Field(default=(), exclude_if=lambda v: not v)
     finals: tuple[NativeFinalsReservation, ...] = Field(default=(), exclude_if=lambda v: not v)
@@ -107,6 +112,8 @@ class NativeTemplatePackage(FrozenInput):
 
     @model_validator(mode="after")
     def check_award_scope(self):
+        if self.ranking_timeline:
+            self.ranking_timeline.require_clock(self.calendar)
         validate_award_periods(self.award_periods, self.calendar)
         for item in self.editions:
             if bool(self.award_periods) != (item.award_category_id is not None):
@@ -181,6 +188,11 @@ def _reviewed_nomination_blockers(fmt, review, opening):
     # Only the existing v7 authority can satisfy this single projection blocker.
     # It independently validates binary sections. Preserve every other refusal.
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
+    if release is not None:
+        if (release.shape != projection.format_projection or review is not None or opening
+                or fmt.qualification_seed_policy != "master-classic.v1"):
+            raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+        covered.add("format:OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED")
     if fmt.qualification_seed_policy == "template-count.v2":
         covered.add("format:Q_SEED_POLICY_RUNTIME_REQUIRED")
     if opening:
@@ -189,7 +201,7 @@ def _reviewed_nomination_blockers(fmt, review, opening):
 
 
 def _check_nominations(
-    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False,
+    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False, release=None,
 ) -> None:
     covered = _reviewed_nomination_blockers(projection.format_projection.template, review, opening)
     remaining = [code for code in projection.component_blockers if code not in covered]
@@ -266,14 +278,14 @@ def _native_spec(review: NativeNominationReview | None, fmt, *, opening=None, **
     )
 
 
-def _check_entry_ranking(template, publication):
+def _check_entry_ranking(template, publication, timeline):
     # Capability guard for the configured native creation path. This does
     # not install a policy. The signed publication is checked again on read.
     try:
         selected = template.at_publication(publication)
     except ValueError as exc:
         raise NativeTemplateUnsupported(str(exc)) from exc
-    if selected.policy != OfficialRankingPolicy(policy_id="native-tour.initial.v1", best_n=15):
+    if selected.policy != (timeline.at(publication) if timeline else INITIAL):
         raise NativeTemplateUnsupported("ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED")
 
 
@@ -290,7 +302,9 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     )
     opening = item.opening_notice
     initial, publication = item.resolve_live_dates(projection.timing_projection)
-    _check_nominations(projection, item.nominations, opening=opening is not None)
+    _check_nominations(projection, item.nominations, opening=opening is not None, release=item.main_release)
+    if item.main_release is not None and request.availability_policy != CONCRETE_AVAILABILITY:
+        raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_CUTOFF_POLICY")
     _require_supported(projection)
     timing = projection.timing_projection
     points = projection.award_projection.canonical_point_distribution
@@ -302,13 +316,13 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
             raise NativeTemplateUnsupported("ENTRY_HISTORICAL_POLICY_REQUIRED")
         request.entry_ranking.require_publication(publication, opening.prior.policy)
     elif request.entry_ranking is not None:
-        _check_entry_ranking(request.entry_ranking, publication)
+        _check_entry_ranking(request.entry_ranking, publication, request.ranking_timeline)
     return _native_spec(
         item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
         **item.profile.model_dump(mode="python", round_trip=True, exclude={"tuning", "perception"}),
         tuning=item.profile.tuning, perception=item.profile.perception,
-        geometry=_geometry(projection), round_schedule=plan,
+        geometry=_geometry(projection), round_schedule=plan, main_release=item.main_release,
         portfolio_order_policy=(
             CHRONOLOGICAL_ORDER if request.schema_version == "synthetic_ordinary_chronological_package.v1" else None
         ),
@@ -338,7 +352,8 @@ def _check_component_revisions(editions: tuple[NativeTemplateInput, ...]) -> Non
     pinned = {}
     for edition in editions:
         parts = edition.components
-        for component in (parts.format_template, parts.award_template, parts.timing_template):
+        extra = (edition.main_release.policy,) if edition.main_release else ()
+        for component in (parts.format_template, parts.award_template, parts.timing_template, *extra):
             key = (component.schema_version, component.template_id, component.revision)
             fingerprint = component.fingerprint
             if pinned.setdefault(key, fingerprint) != fingerprint:
@@ -364,6 +379,7 @@ def inspect_native_ordinary_editions(request: NativeTemplatePackage) -> tuple[Na
             "edition_id": item.source.edition_id,
             "selection_fingerprint": canonical_hash({
                 "selection": item.model_dump(mode="json"), "availability_policy": checked.availability_policy,
+                **({"ranking_timeline": checked.ranking_timeline.model_dump(mode="json")} if checked.ranking_timeline else {}),
                 **({"entry_ranking": checked.entry_ranking.model_dump(mode="json")} if checked.entry_ranking else {}),
                 **({"award_period": checked.period_for(item).model_dump(mode="json")} if checked.award_periods else {}),
             }),

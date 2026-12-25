@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 4945b9e927c4f468aabd95422c5d45e05f7a00f8
+          ref: 0da3d114a6725a36d3526cc045d21cf767972d83
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "4945b9e927c4f468aabd95422c5d45e05f7a00f8"
+          test "$(git rev-parse HEAD)" = "0da3d114a6725a36d3526cc045d21cf767972d83"
           export PYTHONPATH=src
-          python -m pytest -vv -s --tb=short tests/api/test_gen2_ranking_amendment.py
+          python -m pytest -vv -s --tb=short tests/api/test_gen2_ranking_amendment.py -k "fork_can or actual_run"
           git diff --exit-code

@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 5fd02668e5853306c32d55b653aef5ec11c41df1
+          ref: 85661ae56932a6a88e1b755827b5b54d0b0b069a
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "5fd02668e5853306c32d55b653aef5ec11c41df1"
+          test "$(git rev-parse HEAD)" = "85661ae56932a6a88e1b755827b5b54d0b0b069a"
           export PYTHONPATH=src
-          python -m pytest -q -s --tb=short tests/api/test_gen2_ranking_change_review.py::test_split_entry_impact_covers_later_roles_without_moving_an_earlier_cut tests/api/test_gen2_ranking_change_review.py::test_prospective_ranking_review_is_scoped_and_read_only tests/api/test_gen2_seeded_phase_publications.py::test_split_publications_compose_with_all_review_geometries tests/domain/test_phase_rankings.py
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_phase_publications.py::test_split_publications_across_dated_best_n_and_expiry tests/api/test_gen2_ordinary_template_seasons.py::test_independent_qualification_policy_witness_across_a_best_n_change tests/api/test_gen2_publication_timeline.py::test_entry_is_a_witness_not_a_live_policy_source tests/api/test_gen2_phase_publications.py::test_opt_in_and_reviewed_clock_required
           git diff --exit-code

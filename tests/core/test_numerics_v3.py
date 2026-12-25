@@ -129,8 +129,12 @@ def test_native_exact_agreement():
         standard = getattr(kernel, name)
         for args in samples:
             assert function(*args).hex() == standard(*args).hex(), (name, args)
+    _check_exp_cells(ops.exp)
+
+
+def _check_exp_cells(exp):
     # Probe table boundaries and both adjacent binary64 inputs.
     for i in range(-256, 257):
         center = (i + 0.5) * float.fromhex("0x1.62e42fefa39efp-1") / 32
         for x in (math.nextafter(center, -math.inf), center, math.nextafter(center, math.inf)):
-            assert ops.exp(x) == kernel.exp(x)
+            assert exp(x) == kernel.exp(x)

@@ -226,9 +226,9 @@ static bool component(PyObject* value, double& x, bool& integers) {
     if (!PyLong_CheckExact(value)) return false;
     int overflow = 0;
     const long long i = PyLong_AsLongLongAndOverflow(value, &overflow);
-    if (overflow || i < -1048576 || i > 1048576) return false;
+    if (overflow) return false;
     x = static_cast<double>(i);
-    return true;
+    return std::abs(x) <= 0x1p20;
 }
 
 static PyObject* fast_total(PyObject*, PyObject* args) {

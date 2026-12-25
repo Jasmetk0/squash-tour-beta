@@ -12,6 +12,10 @@ def _samples(count):
     grid = [i / count for i in range(count + 1)]
     yield "log", math.log, [(p,) for p in grid[1:]] + [(5e-324,), (1e300,), (math.nextafter(1.0, 0.0),)]
     yield "exp", math.exp, [(2 * p * 18 - 18,) for p in grid] + [(-745.0,), (709.0,)]
+    yield from _player_samples(grid)
+
+
+def _player_samples(grid):
     yield "log1p", math.log1p, [(-p,) for p in grid[:-1]]
     yield "expm1", math.expm1, [(-p / width,) for width in (52, 61) for p in grid]
     yield "stamina_power", operator.pow, [(p, e) for p in grid for e in (0.7, 2.2)]

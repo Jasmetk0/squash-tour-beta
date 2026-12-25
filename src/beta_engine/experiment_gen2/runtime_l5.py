@@ -716,6 +716,10 @@ class L5Runtime(L2Runtime):
             for authority in self.state.editions
         ):
             raise G2IntegrityError("Synthetic Q/Main requires its parentless native Package")
+        if self.state.ranking_amendments:
+            from beta_engine.experiment_gen2.native_ranking_amendment import verify_saved_amendments
+
+            verify_saved_amendments(self)
         if "native_edition_drafts" in self.comp_texts:
             from beta_engine.experiment_gen2.edition_drafts import validate_saved_component
 
@@ -1313,6 +1317,10 @@ class L5Runtime(L2Runtime):
             return ReferencePublisher(self)
         from beta_engine.experiment_gen2 import edition_promotion, native_auto_entry, native_entry_portfolio, native_qmain, saved_draw
 
+        if command.action == "policy" and command.data.get("schema_version") == "native_best_n_change.v1":
+            from beta_engine.experiment_gen2.native_ranking_amendment import RankingAmendmentService
+
+            return RankingAmendmentService(self)
         if native_entry_portfolio.is_portfolio(command):
             return native_entry_portfolio.PortfolioEntryService(self)
         if native_auto_entry.is_auto(command):
@@ -1447,7 +1455,14 @@ class L5Runtime(L2Runtime):
                     None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
                     _validate_planned=self._validate_tour,
                 )
+        if command.action == "policy" and command.data.get("schema_version") == "native_best_n_change.v1":
+            return self._general_service(command).prepare(command)
         prepared = super()._preview_general(command)
+        if self.state.ranking_amendments and command.action in {"transition", "season-transition"}:
+            event = self.state.ranking_amendments[-1]
+            if (event.decided_week == self.state.week
+                    and prepared[0]["impact"]["ranking_fingerprint"] != event.proposed_fingerprint):
+                raise ValueError("RANKING_AMENDMENT_PUBLICATION_MISMATCH")
         if (
             command.action == "transition" and self.state.week.ordinal == 58
             and not getattr(self.native_qmain, "configured", False)

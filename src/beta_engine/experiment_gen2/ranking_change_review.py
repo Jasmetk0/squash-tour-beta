@@ -1,4 +1,5 @@
 """Admin-only impact of a prospective Best N. Reads an exact Saved position."""
+from contextlib import nullcontext
 import json
 
 from pydantic import Field
@@ -61,7 +62,7 @@ def _entry_impacts(portfolio, first, stop):
     return sorted(impacts, key=lambda row: (row["publication"], row["edition_id"]))
 
 
-def review_change(runtime, request):
+def review_change(runtime, request, *, in_step=False):
     if runtime.pending or runtime.sink.pending or request.expected_revision != runtime.head_id:
         raise ValueError("RANKING_REVIEW_REQUIRES_CURRENT_CLEAN_SAVE")
     portfolio = runtime.native_qmain
@@ -70,11 +71,11 @@ def review_change(runtime, request):
     target = RunWeekPosition(calendar=runtime.clock, season_index=request.season_index, week=request.week)
     if target.ordinal <= runtime.state.week.ordinal:
         raise ValueError("RANKING_REVIEW_ALREADY_PUBLISHED")
-    changes = runtime.state.policies
+    changes = (*runtime.state.policies, *getattr(runtime.state, "ranking_amendments", ()))
     if any(p.effective_week.ordinal == target.ordinal for p in changes):
         raise ValueError("RANKING_REVIEW_EXPLICIT_VERSION_AT_TARGET")
     horizon = runtime.clock.season_count * runtime.clock.weeks_per_year
-    stop = next((p.effective_week.ordinal for p in changes if p.effective_week.ordinal > target.ordinal), horizon)
+    stop = min((p.effective_week.ordinal for p in changes if p.effective_week.ordinal > target.ordinal), default=horizon)
     previous = effective_policy(runtime.state, target).ranking
     if request.best_n == previous.best_n:
         raise ValueError("RANKING_REVIEW_NO_CHANGE")
@@ -85,7 +86,7 @@ def review_change(runtime, request):
         warnings.append("OUTSIDE_RECOMMENDED_BEST_N")
     details = {
         "schema": "ordinary-ranking-impact.v1", "run_id": runtime.run_id,
-        "branch_id": runtime.pointer_id, "saved_root": runtime.head_root,
+        "branch_id": runtime.header["branch_id"] if getattr(runtime, "_replay", False) else runtime.pointer_id, "saved_root": runtime.head_root,
         "request": request.model_dump(mode="json"), "effective_ordinal": target.ordinal,
         "previous": previous.model_dump(mode="json"), "exclusive_stop_ordinal": stop,
         "publications_in_scope": stop-target.ordinal, "warnings": warnings,
@@ -94,11 +95,11 @@ def review_change(runtime, request):
     }
     if request.transition is not None:
         details.update(schema="ordinary-ranking-impact.v2", player_positions_projected=True,
-                       projection=_next_publication(runtime, request, target))
+                       projection=_next_publication(runtime, request, target, in_step))
     return {**details, "review_fingerprint": canonical_hash(details)}
 
 
-def _transition(runtime, request, target):
+def _transition(runtime, request, target, in_step):
     witness = request.transition
     cmd = witness.command
     if target.ordinal != runtime.state.week.ordinal + 1:
@@ -108,7 +109,9 @@ def _transition(runtime, request, target):
             or cmd.expected_tour_fingerprint != runtime.tour_fingerprint
             or cmd.expected_checkpoint_fingerprint != runtime.cp_fp):
         raise ValueError("RANKING_PROJECTION_TRANSITION_MISMATCH")
-    preview = runtime.preview(cmd)[0]
+    # A policy confirmation is already inside the L5 step. Never install
+    # the history adapters twice over the same transition.
+    preview = (runtime._preview_general(cmd) if in_step else runtime.preview(cmd))[0]
     if preview["preview_fingerprint"] != witness.expected_preview_fingerprint:
         raise ValueError("RANKING_PROJECTION_STALE_PREVIEW")
     impact = preview["impact"]
@@ -134,11 +137,29 @@ def _change_rows(original, proposed):
     return sorted(changes, key=lambda row: row["player_id"])
 
 
-def _next_publication(runtime, request, target):
+def proposed_policy(previous, request):
+    from beta_engine.domain.rankings.official import propose_next_season_policy
+
+    # Operator names, preview IDs and branch pointers belong to the receipt.
+    # Only sporting inputs determine the identity of the projected policy.
+    key = dict(season_index=request.season_index, week=request.week, best_n=request.best_n,
+               tie_break_version=previous.tie_break_version)
+    return propose_next_season_policy(policy_id="best-n-" + canonical_hash(key),
+                                      previous_effective=previous, best_n_override=request.best_n)
+
+
+def _next_publication(runtime, request, target, in_step):
     """Reuse the reviewed transition's exact roster. Never execute it or edit a Saved root."""
+    impact = _transition(runtime, request, target, in_step)
+    # Include expired, archived results in both input fingerprints just
+    # like the actual transition, even when called by the read-only API.
+    with nullcontext() if in_step else runtime._step_scope():
+        return _compare(runtime, request, target, impact)
+
+
+def _compare(runtime, request, target, impact):
     from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
 
-    impact = _transition(runtime, request, target)
     kwargs = dict(target=target, retired=tuple(impact["retired_player_ids"]),
                   lifecycle=_parse_lifecycle_json(json.dumps(impact["lifecycle"])))
     state = runtime.state
@@ -146,9 +167,7 @@ def _next_publication(runtime, request, target):
     if baseline.fingerprint != impact["ranking_fingerprint"] or baseline.model_dump(mode="json") != impact["ranking"]:
         raise ValueError("RANKING_PROJECTION_BASELINE_MISMATCH")
     base = effective_policy(state, target)
-    policy = base.ranking.model_copy(update=dict(
-        policy_id="review-only-" + canonical_hash(request.model_dump(mode="json")), best_n=request.best_n,
-    ))
+    policy = proposed_policy(base.ranking, request)
     amendment = base.model_copy(update=dict(effective_week=target, ranking=policy))
     changes = tuple(sorted((*state.policies, amendment), key=lambda row: row.effective_week.ordinal))
     proposed = runtime.calculate_tour_ranking(state.model_copy(update=dict(policies=changes)), runtime.cp, **kwargs)

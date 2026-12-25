@@ -59,6 +59,7 @@ import os
 import sqlite3
 import time
 from threading import RLock
+from types import SimpleNamespace
 from typing import NamedTuple
 from unittest import mock
 
@@ -66,7 +67,7 @@ from beta_engine.domain.canonical_records import model_bytes
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
 from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, TerminalDigests, inspection_inputs
 from beta_engine.experiment_gen2 import (
-    closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
+    archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
 )
 from beta_engine.experiment_gen2.compact_history import configured_history
 from beta_engine.experiment_gen2.content_guard import configured_guard
@@ -2388,38 +2389,55 @@ class L5Runtime(L2Runtime):
         """Official ranking published for a week ordinal (window or closed segments)."""
         return self.rankings_at((ordinal,)).get(ordinal)
 
-    def rankings_at(self, ordinals, *, keep=None):
+    def rankings_at(self, ordinals, *, identity_only=False):
         """Authenticate a single archive prefix for a bounded set of exact publications.
 
         Consume the same closed blobs and owner checks as individual ordered
         lookups up to the latest requested match. Keep only the requested
         snapshots, and no cache across calls, Saved roots or Working Drafts.
-        ``keep`` reduces each requested snapshot, after its complete checks, to
-        what the caller needs: one season of publications takes about 300 MiB.
+        ``identity_only`` reduces each requested snapshot, after its complete
+        checks, to its ``week`` and ``fingerprint``: one season of publications
+        takes about 300 MiB. A text that this open store has validated before
+        (see archive_facts.py) is then not decoded again, and never where it is
+        not one of the requested publications.
         """
         from beta_engine.domain.rankings.calendar_official import (
             CalendarOfficialRankingSnapshot,
+            CalendarRankingWeek,
         )
 
+        model, facts = CalendarOfficialRankingSnapshot, archive_facts.archive_facts(self)
         pending = set(ordinals)
         resolved = {}
 
-        def publish(snapshot):
-            ordinal = self.clock.ordinal(snapshot.week.season_index, snapshot.week.week)
+        def publish(ordinal, snapshot):
             if ordinal in pending:
-                resolved[ordinal] = snapshot if keep is None else keep(snapshot)
+                resolved[ordinal] = (SimpleNamespace(week=snapshot.week, fingerprint=snapshot.fingerprint)
+                                     if identity_only else snapshot)
                 pending.remove(ordinal)
+
+        def ordinal_of(snapshot):
+            return self.clock.ordinal(snapshot.week.season_index, snapshot.week.week)
 
         if not pending:
             return resolved
         for snapshot in self.state.rankings:
-            publish(snapshot)
+            publish(ordinal_of(snapshot), snapshot)
             if not pending:
                 return resolved
         for digest in self.closed["tour.rankings"].element_digests(self.sink):
-            snapshot = CalendarOfficialRankingSnapshot.model_validate_json(history_lookup.read(self.sink, digest))
-            history_lookup.owned(self, snapshot)
-            publish(snapshot)
+            known = facts.ranking(self, model, digest) if facts is not None else None
+            if known is not None and (identity_only or known.ordinal not in pending):
+                facts.prove_row(self.store, digest)
+                publish(known.ordinal, SimpleNamespace(
+                    week=CalendarRankingWeek(season_index=known.week[0], week=known.week[1]),
+                    fingerprint=known.fingerprint))
+            else:
+                snapshot = model.model_validate_json(history_lookup.read(self.sink, digest))
+                history_lookup.owned(self, snapshot)
+                if facts is not None:
+                    facts.learn_ranking(self, model, digest, ordinal_of(snapshot), snapshot)
+                publish(ordinal_of(snapshot), snapshot)
             if not pending:
                 break
         return resolved

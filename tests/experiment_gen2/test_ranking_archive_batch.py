@@ -11,7 +11,7 @@ from beta_engine.domain.rankings.calendar_official import (
     CalendarRankingWeek,
 )
 from beta_engine.domain.rankings.official import OfficialRankingPolicy
-from beta_engine.experiment_gen2 import history_lookup
+from beta_engine.experiment_gen2 import archive_facts, history_lookup
 from beta_engine.experiment_gen2.l5store import ClosedSeq, L5Store
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _Sink
@@ -47,6 +47,7 @@ def archive(tmp_path):
 
 
 def test_batch_reads_closed_records_once_and_prefers_current_window(archive, monkeypatch):
+    monkeypatch.delenv("SQUASH_GEN2_ARCHIVE_FACTS", raising=False)
     rt, snapshot, close = archive
     def ordinal(week):
         return rt.clock.ordinal(0, week)
@@ -85,7 +86,7 @@ def test_batch_rejects_foreign_archived_ranking_even_between_targets(archive):
         rt.rankings_at((first, last))
     # What the caller keeps of a snapshot changes neither the scan nor its checks.
     with pytest.raises(G2IntegrityError, match="another Run or Branch"):
-        rt.rankings_at((first, last), keep=lambda row: row.fingerprint)
+        rt.rankings_at((first, last), identity_only=True)
 
 
 def test_batch_can_keep_a_part_of_closed_and_current_snapshots(archive):
@@ -94,5 +95,53 @@ def test_batch_can_keep_a_part_of_closed_and_current_snapshots(archive):
     close(closed)
     rt.state = SimpleNamespace(rankings=(live,))
     first, second = rt.clock.ordinal(0, 1), rt.clock.ordinal(0, 2)
-    kept = rt.rankings_at((first, second), keep=lambda row: row.fingerprint)
-    assert kept == {first: closed.fingerprint, second: live.fingerprint}
+    kept = rt.rankings_at((first, second), identity_only=True)
+    assert {ordinal: vars(part) for ordinal, part in kept.items()} == {
+        first: {"week": closed.week, "fingerprint": closed.fingerprint},
+        second: {"week": live.week, "fingerprint": live.fingerprint}}
+
+
+@pytest.fixture
+def known(archive, monkeypatch):
+    """Three closed publications this open store has already validated once."""
+    monkeypatch.setenv(archive_facts.FLAG, "1")
+    rt, snapshot, close = archive
+    rt.state = SimpleNamespace(rankings=())
+    published = {rt.clock.ordinal(0, week): snapshot(week) for week in (1, 2, 3)}
+    close(*published.values())
+    assert rt.rankings_at(published) == published
+    monkeypatch.setattr(history_lookup, "read", lambda *_: pytest.fail("A known publication was decoded again"))
+    yield rt, published
+
+def _digests(rt):
+    return tuple(rt.closed["tour.rankings"].element_digests(rt.sink))
+
+
+def test_known_rankings_are_not_decoded_again_but_every_row_is_proven(known):
+    rt, published = known
+    rt.store.read_trace = {}
+    kept = rt.rankings_at(published, identity_only=True)
+    assert {ordinal: vars(part) for ordinal, part in kept.items()} == {
+        ordinal: {"week": value.week, "fingerprint": value.fingerprint} for ordinal, value in published.items()}
+    # A proof of the verified head (verified_heads.py) covers exactly what was read.
+    assert set(_digests(rt)) <= rt.store.read_trace.keys()
+
+
+@pytest.mark.parametrize("damage", ["UPDATE l5_blobs SET body=x'00' WHERE digest=?",
+                                    "DELETE FROM l5_blobs WHERE digest=?"])
+def test_a_known_ranking_whose_row_is_damaged_still_fails(known, damage):
+    rt, published = known
+    rt.store.db.execute(damage, (_digests(rt)[1],))
+    with pytest.raises(G2IntegrityError):
+        rt.rankings_at(published, identity_only=True)
+
+
+def test_a_requested_ranking_is_always_decoded_and_facts_belong_to_one_owner(known, monkeypatch):
+    rt, published = known
+    monkeypatch.undo()
+    monkeypatch.setenv(archive_facts.FLAG, "1")
+    last = max(published)
+    assert rt.rankings_at((last,)) == {last: published[last]}
+    rt.branch_id = "other"
+    with pytest.raises(G2IntegrityError, match="another Run or Branch"):
+        rt.rankings_at((last,), identity_only=True)

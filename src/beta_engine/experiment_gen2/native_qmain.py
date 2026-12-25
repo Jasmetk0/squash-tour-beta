@@ -1,7 +1,6 @@
 """Reviewed synthetic Q/Main sources in deliberately bounded parentless L5 Runs."""
 
 from dataclasses import dataclass
-from types import SimpleNamespace
 from typing import ClassVar, Literal
 
 from pydantic import Field, StrictInt, model_validator
@@ -728,7 +727,7 @@ def verify_live_sources(runtime, pilot, chain):
                 portfolio_rankings = runtime.rankings_at(
                     (entry.dates()["ranking_publication_week"].ordinal
                      for entry in pilot.editions if entry.edition_id in drawn),
-                    keep=lambda snapshot: SimpleNamespace(week=snapshot.week, fingerprint=snapshot.fingerprint),
+                    identity_only=True,
                 )
             native_entry_portfolio.verify_draw(
                 runtime, pilot, spec, binding, receipt, verified_rankings=portfolio_rankings,

@@ -38,14 +38,20 @@ def _ids(rt, *ids):
 
 def test_second_lookup_decodes_only_the_wanted_events_again(archive, decoded):  # noqa: F811
     rt, append = archive
-    append([(f"m{n}", "branch") for n in range(8)])
+    digests = set(append([(f"m{n}", "branch") for n in range(8)])[:6])
     assert _ids(rt, "m5", "m2") == ["m5", "m2"]
     assert decoded == [f"m{n}" for n in range(6)]
     decoded.clear()
-    reads = rt.counters.blobs_read
+    counters = rt.store.counters
+    reads = counters.blobs_read + counters.blob_exact_reuses
     assert _ids(rt, "m5", "m2") == ["m5", "m2"]
     assert decoded == ["m2", "m5"]
-    assert rt.counters.blobs_read - reads >= 6  # every row is still read and authenticated
+    # Every row is still read, and is equal to the bytes that were authenticated.
+    rt.store.read_trace = {}
+    decoded.clear()
+    assert _ids(rt, "m5", "m2") == ["m5", "m2"] and digests <= rt.store.read_trace.keys()
+    rt.store.read_trace = None
+    assert counters.blobs_read + counters.blob_exact_reuses - reads >= 6
     decoded.clear()
     # A wanted match behind the known events is found by the same decoder.
     assert _ids(rt, "m7") == ["m7"] and decoded == ["m6", "m7"]

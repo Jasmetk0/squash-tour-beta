@@ -32,6 +32,7 @@ on:
       - 'src/beta_engine/experiment_gen2/native_target.py'
       - 'src/beta_engine/experiment_gen2/l5hash.py'
       - 'src/beta_engine/experiment_gen2/archive_workers.py'
+      - 'src/beta_engine/experiment_gen2/load_readers.py'
       - 'src/beta_engine/experiment_gen2/finals_ahead.py'
       - 'src/beta_engine/experiment_gen2/closed_seasons.py'
       - 'src/beta_engine/experiment_gen2/history_lookup.py'
@@ -201,6 +202,7 @@ jobs:
           python -m pytest -v -rs -o addopts= --durations=10
           tests/api/test_gen2_inspection_workers.py
           tests/experiment_gen2/test_archive_workers.py
+          tests/experiment_gen2/test_load_readers.py
           tests/experiment_gen2/test_gen2_finals_ahead.py
       - if: ${{ !cancelled() }}
         name: Kept reader, foreign writes, closed seasons and sealed matches

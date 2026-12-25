@@ -177,6 +177,7 @@ class L5Store:
     read_trace = None  # see verified_heads.py: digest -> packed digest of each authenticated body
     writable = False  # a read-only inspection never writes next to the career either
     finals_ahead = None  # see finals_ahead.py
+    load_readers = None  # see load_readers.py, only while a load verifies past Finals
     dense = None  # see dense_archive.py, only an opened writable store has one
 
     def __init__(self, path, *, create=False, run_id="run", compression_level=6):
@@ -292,13 +293,23 @@ class L5Store:
     def has_blob(self, digest):
         return self.db.execute("SELECT 1 FROM l5_blobs WHERE digest=?", (digest,)).fetchone() is not None
 
+    def _notes_proofs(self):
+        return self.read_trace is not None or self.archive_facts is not None
+
+    def _note_proof(self, digest, packed):
+        """These stored bytes were just inflated and proven to hold the text of ``digest``."""
+        if self.read_trace is not None:
+            self.read_trace[digest] = packed
+        if self.archive_facts is not None:
+            self.archive_facts.learn_packed(digest, packed)
+
     def _inflate(self, digest, body):
         return self._inflate_bytes(digest, body).decode()
 
     def _inflate_bytes(self, digest, body):
         raw = _authenticated_bytes(digest, body)
-        if self.read_trace is not None:
-            self.read_trace[digest] = packed_digest(body)
+        if self._notes_proofs():
+            self._note_proof(digest, packed_digest(body))
         self.counters.blobs_read += 1
         self.counters.bytes_read += len(raw)
         return raw
@@ -328,7 +339,7 @@ class L5Store:
                             waiting.append((None, None, None, failure))
                             source = iter(())
                             break
-                        packed = None if self.read_trace is None else pool.submit(packed_digest, body)
+                        packed = pool.submit(packed_digest, body) if self._notes_proofs() else None
                         waiting.append((digest, pool.submit(_authenticated_bytes, digest, body), packed, None))
                     if not waiting:
                         return
@@ -336,8 +347,8 @@ class L5Store:
                     if error is not None:
                         raise error
                     raw = future.result()
-                    if packed is not None and self.read_trace is not None:
-                        self.read_trace[digest] = packed.result()
+                    if packed is not None:
+                        self._note_proof(digest, packed.result())
                     del future
                     self.counters.blobs_read += 1
                     self.counters.bytes_read += len(raw)

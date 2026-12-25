@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import atexit
 from datetime import datetime, timezone
 import zipfile
 import tempfile
@@ -727,6 +728,35 @@ def main(argv=None) -> int:
         return 1
 
 
-if __name__ == "__main__":
+def leave_at_once(codes: list[int]) -> None:
+    """End the process as soon as everything is closed.
+
+    Python would first free a whole career from memory, object by object. After
+    a season that takes longer on Windows than the rest of the shutdown, while
+    the window looks stuck. The system takes the memory back at once.
+    """
+    if not codes:
+        return  # main() did not finish, so nothing is known to be closed
+    for child in multiprocessing.active_children():
+        if child.daemon:
+            child.terminate()
+        child.join()
+    logging.shutdown()
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None:
+            stream.flush()
+    os._exit(codes[-1])
+
+
+def run() -> None:
     multiprocessing.freeze_support()
-    sys.exit(main())
+    codes: list[int] = []
+    # The first handler runs last: after Python has waited for all ordinary
+    # threads and after the engine has ended its helper processes.
+    atexit.register(leave_at_once, codes)
+    codes.append(main())
+    sys.exit(codes[-1])
+
+
+if __name__ == "__main__":
+    run()

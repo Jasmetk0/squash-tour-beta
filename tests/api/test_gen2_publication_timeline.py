@@ -10,7 +10,7 @@ from tests.api.test_gen2_ordinary_template_best_n import _entry_for_week, _play_
 from tests.api.test_gen2_ordinary_template_package import _create, _request
 from tests.api.test_gen2_ordinary_template_ranking_periods import period, timeline
 
-CLOCK = RunCalendar(12, 1, 2030, 3)
+CLOCK = RunCalendar(52, 1, 2030, 3)
 
 
 def change(clock, ordinal, n):
@@ -51,7 +51,7 @@ def selection():
     first = _entry_for_week(CLOCK, 1, 0, 9)
     first = first.model_copy(update={"profile": first.profile.model_copy(update={"result_validity_weeks": 3})})
     second = _entry_for_week(CLOCK, 2, 0, 10)
-    rules = plan(change(CLOCK, 4, 4), change(CLOCK, 10, 1), change(CLOCK, 11, 2), change(CLOCK, 12, 3))
+    rules = plan(change(CLOCK, 4, 4), change(CLOCK, 10, 1), change(CLOCK, 11, 2), change(CLOCK, 52, 3))
     return _request(first, second, clock=CLOCK).model_copy(update={"ranking_timeline": rules})
 
 
@@ -83,7 +83,7 @@ def test_real_ordinary_expiry_and_immutable_publications(tmp_path):
     career = _create(tmp_path, request)
     review = career.opening["ranking_review"]
     first, second = [x.source.edition_id for x in request.editions]
-    assert review["nonannual_results"] == [{"edition_id": first, "weeks": 3, "default_weeks": 12}]
+    assert review["nonannual_results"] == [{"edition_id": first, "weeks": 3, "default_weeks": 52}]
     assert [r["mid_season"] for r in review["official_changes"]] == [True, True, True, False]
     a = _play_segment(career, request, 1, 10, career.root)
     assert counted(publication(a, 4)) == {(first, 3)}
@@ -93,9 +93,11 @@ def test_real_ordinary_expiry_and_immutable_publications(tmp_path):
     c = _play_segment(career, request, 11, 12, b["saved_head_revision_id"])
     expanded = publication(c, 2)
     assert any(len(row["counted_results"]) == 2 for row in expanded["rows"])
-    assert counted(expanded) == {(first, 3), (second, 12)}
-    end = _play_segment(career, request, 12, 13, c["saved_head_revision_id"])
-    assert counted(publication(end, 3)) == {(second, 12)}
+    assert counted(expanded) == {(first, 3), (second, 52)}
+    expiry = _play_segment(career, request, 12, 13, c["saved_head_revision_id"])
+    assert counted(publication(expiry, 2)) == {(second, 52)}
+    end = _play_segment(career, request, 13, 53, expiry["saved_head_revision_id"])
+    assert counted(publication(end, 3)) == {(second, 52)}
     assert len(end["edition_evidence"][first]["matches"]) == 11
     _check_history(career, b, prior, end)
 

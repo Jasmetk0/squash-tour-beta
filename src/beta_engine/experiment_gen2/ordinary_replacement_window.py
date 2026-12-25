@@ -51,6 +51,7 @@ class CandidateResponse(FrozenInput):
 
 
 class _WindowFacts(FrozenInput):
+    schema_version: str
     revision_id: str = Field(min_length=1)
     process: TournamentDrawProcessAuthority
     main_window: int = Field(ge=1)

@@ -255,14 +255,16 @@ def _check_reserves(rt, binding, digest, order, draw, window):
     exhausted = project(unavailable)
     _assert_placements(draw, exhausted, order)
     assert exhausted.revisions[1].replacement_source_authority.unavailable_player_ids == tuple(sorted((first, second)))
-    assert project((active[0].model_copy(update={"status": "withdrawn"}), unavailable[1])).fingerprint != exhausted.fingerprint
+    withdrawn = active[0].model_copy(update={"status": "withdrawn"})
+    assert project((withdrawn, unavailable[1])).fingerprint != exhausted.fingerprint
     _play_repaired(rt, exhausted, order)
     _check_reserve_guards(project, active, window, first)
     return preview
 
 
 def _check_reserve_guards(project, active, window, first):
-    for invalid in (active[:1], (active[0], active[0]), (active[0], active[1].model_copy(update={"player_id": "foreign"}))):
+    foreign = active[1].model_copy(update={"player_id": "foreign"})
+    for invalid in (active[:1], (active[0], active[0]), (active[0], foreign)):
         with pytest.raises(ValueError, match="LL_WC_RESERVE_SET"):
             project(invalid)
     with pytest.raises(ValueError, match="STALE_NOMINATIONS"):
@@ -362,7 +364,8 @@ def _play_repaired(rt, preview, order):
     assert len(played) == 6 and len(winners) == 7 and plan.terminal_group_id in winners
     fills = sum(r.lucky_loser_fill_authority is not None for r in preview.revisions)
     expected = order.ordered_player_ids[2:2+fills]
-    assert expected == last.successor_draw_input.lucky_loser_player_ids and set(expected) <= played
+    assert expected == last.successor_draw_input.lucky_loser_player_ids
+    assert set(expected) <= played
     assert set(last.successor_draw_input.wild_card_player_ids) <= played
     assert played.isdisjoint(w.player_id for w in preview.request.withdrawals)
 

@@ -21,6 +21,10 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "729868b473a87925f2779b20f88b7ab00cc718f4"
           export PYTHONPATH=src
-          python -m compileall -q src/beta_engine tests/api tests/support
-          python -m pytest -vv -x --tb=short tests/api/test_gen2_startup.py tests/api/test_gen2_ordinary_template_package.py tests/api/test_gen2_phase_publications.py tests/api/test_gen2_reserved_phase_publications.py tests/api/test_gen2_bound_main_seeds.py tests/api/test_gen2_ordinary_template_seed_execution.py tests/domain/test_ordinary_knockout_template.py tests/domain/test_ordinary_edition_template.py -m 'pr_critical' -k 'not test_live and not test_full_qualification and not test_additional_seed and not test_opening_seeded and not test_seeded_opening_career and not test_template_w52'
+          node --version
+          npm --prefix web ci --ignore-scripts --no-fund
+          npm --prefix web run build
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          export SQUASH_BEST_N_BROWSER=1
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_best_n_browser.py
           git diff --exit-code

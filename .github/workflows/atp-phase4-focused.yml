@@ -27,7 +27,7 @@ jobs:
           old=1b440fb1333759529e2c9e3d99a479da6bcf362a
           test "$(git rev-parse HEAD^)" = "$old"
           mkdir -p "$RUNNER_TEMP/before" "$RUNNER_TEMP/probe"
-          git archive "$old" src tests | tar -x -C "$RUNNER_TEMP/before"
+          git worktree add --quiet --detach "$RUNNER_TEMP/before" "$old"
           cat > "$RUNNER_TEMP/compare.py" <<'PY'
           import os, json, hashlib
           from pathlib import Path

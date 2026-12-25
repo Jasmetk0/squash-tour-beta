@@ -12,41 +12,27 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: dd39324c0bd5b5ff420fa19a3136a99ed06824c7
+          ref: 434390a00526df454b06a92239e1955e0e6beeca
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "dd39324c0bd5b5ff420fa19a3136a99ed06824c7"
+          test "$(git rev-parse HEAD)" = "434390a00526df454b06a92239e1955e0e6beeca"
           export PYTHONPATH=src
-          python -m pytest -q -x --tb=short tests/api/test_gen2_ordinary_campaign_stage.py -m pr_critical
-          timeout -k 10s 625s python -u - <<'PY'
+          python - <<'PY'
+          import builtins, symtable
           from pathlib import Path
-          from tempfile import TemporaryDirectory
-          import json
-          from tests.support.ordinary_campaign_stage import advance
-          with TemporaryDirectory() as working:
-              prior = None
-              for week, matches in ((2,0),(9,0),(10,112),(11,239),(26,487)):
-                  directory = Path(working) / str(week)
-                  original = (prior / "checkpoint.json").read_bytes() if prior else None
-                  report = advance(directory, previous=prior)
-                  print("CHECKPOINT", report, flush=True)
-                  assert report["week"] == week and report["matches"] == matches and not report["root_replay"]
-                  if prior:
-                      assert (prior / "checkpoint.json").read_bytes() == original
-                  if week in (11,26):
-                      proof = report["publication"]
-                      assert proof["result_rows"] == (240 if week == 11 else 490)
-                      assert proof["matches"] == matches and proof["rallies"] > matches
-                      if week == 11:
-                          previous = proof
-                      else:
-                          record = json.loads((directory / "checkpoint.json").read_bytes())
-                          assert record["publications"] == {"11":previous,"26":proof}
-                          assert proof["ranking"] != previous["ranking"]
-                  prior = directory
+          def check(tbl, known):
+              for child in tbl.get_children():
+                  unknown = [x.get_name() for x in child.get_symbols() if x.is_global() and x.is_referenced() and x.get_name() not in known]
+                  assert not unknown, (child.get_name(), unknown)
+                  check(child, known)
+          for path in ["tests/api/test_gen2_ordinary_template_w1_play.py","tests/api/test_gen2_ordinary_template_volume.py","tests/api/test_gen2_ordinary_template_archived_qualification.py","tests/api/test_gen2_ordinary_template_seasons.py","tests/api/test_gen2_ordinary_template_full_fields.py","tests/api/test_gen2_ordinary_template_notice_boundary.py","tests/api/test_gen2_ordinary_template_joint_carry.py"]:
+              t = symtable.symtable(Path(path).read_text(), path, "exec")
+              check(t, set(t.get_identifiers()) | set(dir(builtins)) | {"__file__"})
           PY
+          python -m pytest -o addopts= -q --collect-only -m pr_critical tests/api/test_gen2_ordinary_template_archived_qualification.py tests/api/test_gen2_ordinary_template_carry.py tests/api/test_gen2_ordinary_template_entry_receipts.py tests/api/test_gen2_ordinary_template_finals.py tests/api/test_gen2_ordinary_template_finals_review.py tests/api/test_gen2_ordinary_template_initial_publication.py tests/api/test_gen2_ordinary_template_joint_carry.py tests/api/test_gen2_ordinary_template_l5_bulletin.py tests/api/test_gen2_ordinary_template_notice_boundary.py tests/api/test_gen2_ordinary_template_opening.py tests/api/test_gen2_ordinary_template_opening_parallel_draws.py tests/api/test_gen2_ordinary_template_package.py tests/api/test_gen2_ordinary_template_periods.py tests/api/test_gen2_ordinary_template_prestart.py tests/api/test_gen2_ordinary_template_prestart_package.py tests/api/test_gen2_ordinary_template_prior_publication.py tests/api/test_gen2_ordinary_template_ranking_periods.py tests/api/test_gen2_ordinary_template_review.py tests/api/test_gen2_ordinary_template_seasons.py tests/api/test_gen2_ordinary_template_seed_execution.py tests/api/test_gen2_ordinary_template_shared_week.py tests/api/test_gen2_ordinary_template_w1_draw.py tests/api/test_gen2_ordinary_template_w1_play.py tests/api/test_gen2_ordinary_template_wild_cards.py tests/domain/test_entry_timing_template.py tests/domain/test_knockout_award_template.py tests/domain/test_ordinary_edition_template.py tests/domain/test_ordinary_knockout_template.py tests/domain/test_ordinary_template_review_scope.py
+          python -m pytest -o addopts= -vv -s -x --tb=short 'tests/api/test_gen2_ordinary_template_w1_play.py::test_same_site_preserves_two_distinct_sources_and_existing_slot_review' 'tests/api/test_gen2_ordinary_template_archived_qualification.py::test_original_and_live_q_play_in_one_ranked_field' 'tests/api/test_gen2_ordinary_template_joint_carry.py::test_two_archived_main_lists_through_both_native_tournaments' 'tests/api/test_gen2_ordinary_template_full_fields.py::test_reviewed_full_field_real_matches_and_publication[M32-Q16]' 'tests/api/test_gen2_ordinary_template_seasons.py::test_two_actual_editions_entry_in_prior_season_and_padded_q[default-W51]' 'tests/api/test_gen2_ordinary_template_notice_boundary.py::test_w52_prior_season_draw_and_opening_world_event'
           git diff --exit-code

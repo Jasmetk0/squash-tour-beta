@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 85661ae56932a6a88e1b755827b5b54d0b0b069a
+          ref: 3b441fe3fff06fa48d104c26fa22ac14b6b90142
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.12'
+          python-version: '3.11'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "85661ae56932a6a88e1b755827b5b54d0b0b069a"
+          test "$(git rev-parse HEAD)" = "3b441fe3fff06fa48d104c26fa22ac14b6b90142"
           export PYTHONPATH=src
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_phase_publications.py::test_split_publications_across_dated_best_n_and_expiry tests/api/test_gen2_ordinary_template_seasons.py::test_independent_qualification_policy_witness_across_a_best_n_change tests/api/test_gen2_publication_timeline.py::test_entry_is_a_witness_not_a_live_policy_source tests/api/test_gen2_phase_publications.py::test_opt_in_and_reviewed_clock_required
+          python -m pytest -vv -s -x --tb=short tests/application/test_full_simulation_boundary_targets.py::test_corrupt_owned_source_cannot_become_success_and_recovery_revalidates_it
           git diff --exit-code

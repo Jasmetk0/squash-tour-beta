@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sqlite3
 from contextlib import closing
@@ -60,8 +61,10 @@ def audit_native_saved(
 
 
 def _query_only_audit(path, run_id, branch_id, expected_head, replay):
+    from beta_engine.experiment_gen2 import performance_profile
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
+    performance_profile.leave_out(os.environ)
     configure_internal_runtime()
     from beta_engine.experiment_gen2 import l5audit
     from beta_engine.experiment_gen2.l5store import L5Store, NATIVE_SCHEMA

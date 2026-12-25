@@ -32,6 +32,8 @@ Set `SQUASH_GEN2_CPP_CANONICAL` before using the internal migrate, serve or audi
 | `on` | Use a compatible local module. Import or ABI failure falls back to Python. |
 | `verify` | Require the module and compare every native answer against Python before accepting it. Mismatch aborts the operation. |
 
+The [performance profile](GEN2_PERFORMANCE_PROFILE.md) `fast` selects `on` unless this variable is set. With a profile an unrecognized value is refused. The `audit` command ignores the profile, so set this variable itself for a native audit.
+
 In all modes unsupported values follow the existing Python serializer and its errors. The context ends on success and on exception. The writer holds no stored history. A new process can recover a Python draft in native mode and save it, or do the reverse. To roll back, stop the process, unset the variable and restart on the same database. No migration is required. `SQUASH_GEN2_SERIAL_RESULT_BYTES=0` independently disables serial result reuse. Low-level benchmark drivers configure `G2_CPP_CANONICAL` directly after setting the runtime profile.
 
 For an explicit verification run in PowerShell, use the following commands in the repository virtual environment.

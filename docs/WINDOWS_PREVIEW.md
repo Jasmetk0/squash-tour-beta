@@ -121,8 +121,12 @@ Data jsou v oddělené složce, běžné Runy ani jejich databáze se nemění:
 ```
 
 Zalohovat_Squash_Engine.bat kariéry Gen II nezahrnuje. Ukonči program přes Enter,
-počkej na `STOPPED / UKONCENO` a zkopíruj celou datovou složku. Výkonnostní přepínače
-Gen II jsou vypnuté.
+počkej na `STOPPED / UKONCENO` a zkopíruj celou datovou složku. 
+
+Výkonnostní profil Gen II je vypnutý. Zapne ho volba
+`Spustit_Squash_Engine_Gen2.bat --profile fast`, uložená data se tím nemění a další
+start může být zase bez ní. Program při startu vypíše, který profil běží. Podrobnosti:
+[GEN2_PERFORMANCE_PROFILE.md](GEN2_PERFORMANCE_PROFILE.md).
 
 ## Co ověřuje sestavení
 

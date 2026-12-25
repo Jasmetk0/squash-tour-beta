@@ -272,6 +272,7 @@ def wait_until_started(server, thread: threading.Thread, failures: list, stop: t
 
 
 GEN2_CAREERS = "gen2-careers"
+GEN2_PROFILES = ("off", "fast", "fast-verify")  # performance_profile.PROFILES, known before the engine loads
 GEN2_PAGE = "http://127.0.0.1:8000/admin/runs/new"
 
 
@@ -292,10 +293,17 @@ def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bo
         logging.basicConfig(filename=data / "launcher.log", encoding="utf-8",
                             level=logging.INFO, force=True)
         os.chdir(data)
+        from beta_engine.experiment_gen2 import performance_profile
         from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
         # The runtime format is chosen before the first import of the ledger.
-        configure_internal_runtime()
+        try:
+            configure_internal_runtime()
+        except ValueError as exc:
+            raise LaunchError("Wrong Gen II settings: " + str(exc)) from exc
+        settings = performance_profile.summary(os.environ)
+        logging.getLogger("desktop.gen2").info("%s", settings)
+        print(settings, flush=True)
         from beta_engine.api.gen2_managed_admin import create_managed_admin_app
         from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
 
@@ -668,6 +676,8 @@ def main(argv=None) -> int:
     parser.add_argument("--no-browser", action="store_true", help="Do not open a browser automatically")
     parser.add_argument("--gen2", action="store_true",
                         help="Open the experimental Gen II careers; they keep a separate data folder")
+    parser.add_argument("--profile", choices=GEN2_PROFILES,
+                        help="Performance profile of the Gen II careers, instead of SQUASH_GEN2_PROFILE")
     parser.add_argument("--data-dir", type=Path, help="Advanced: empty or same-build test data folder")
     parser.add_argument("--version", action="store_true")
     parser.add_argument("--backup", action="store_true", help="Create a safe offline ZIP backup")
@@ -675,6 +685,10 @@ def main(argv=None) -> int:
     parser.add_argument("--verify-backup", type=Path, help="Verify a backup without extracting it")
     args = parser.parse_args(argv)
     try:
+        if args.profile and not args.gen2:
+            raise LaunchError("--profile requires --gen2.")
+        if args.profile:
+            os.environ["SQUASH_GEN2_PROFILE"] = args.profile
         root = resource_root()
         build = read_build(root)
         if args.version:

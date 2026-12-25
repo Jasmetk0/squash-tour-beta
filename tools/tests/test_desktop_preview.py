@@ -446,3 +446,34 @@ def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
     with pytest.raises(launcher.LaunchError, match="copy the whole folder"):
         launcher.offline_backup(root, data, tmp_path / "gen2.zip")
     assert not (tmp_path / "gen2.zip").exists()
+
+
+@pytest.mark.parametrize("profile, hosted", [("fast", True), (None, True), ("fast", False)])
+def test_a_profile_belongs_to_gen2_careers_only(bundle, monkeypatch, tmp_path, capsys, profile, hosted):
+    root, _ = bundle
+    environ, seen = {"SQUASH_GEN2_PROFILE": "off"}, []
+    monkeypatch.setattr(launcher.os, "environ", environ)
+    monkeypatch.setattr(launcher, "resource_root", lambda: root)
+    monkeypatch.setattr(launcher, "stop_on_enter", lambda stop: None)
+    monkeypatch.setattr(launcher.signal, "signal", lambda *_: None)
+    monkeypatch.setattr(launcher, "host_gen2", lambda *_, **__: seen.append(environ["SQUASH_GEN2_PROFILE"]))
+    arguments = ["--data-dir", str(tmp_path / "data"), *(["--gen2"] if hosted else []),
+                 *(["--profile", profile] if profile else [])]
+    assert launcher.main(arguments) == (0 if hosted else 1)
+    assert seen == ([profile or "off"] if hosted else [])
+    assert ("--profile requires --gen2" in capsys.readouterr().err) == (not hosted)
+
+
+def test_a_wrong_gen2_setting_stops_the_start_with_an_explanation(bundle, tmp_path):
+    root, _ = bundle
+    code = ("import pathlib, sys, threading\n"
+            "from tools.desktop import launcher\n"
+            "try:\n"
+            "    launcher.host_gen2(*map(pathlib.Path, sys.argv[1:]), threading.Event(), open_browser=False)\n"
+            "except launcher.LaunchError as error:\n"
+            "    print(error)\n")
+    result = subprocess.run([sys.executable, "-c", code, str(root), str(tmp_path / "data")], cwd=REPO, check=True,
+                            capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "SQUASH_GEN2_PROFILE": "quick",
+                                 "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO)])})
+    assert "Wrong Gen II settings: SQUASH_GEN2_PROFILE must be one of" in result.stdout

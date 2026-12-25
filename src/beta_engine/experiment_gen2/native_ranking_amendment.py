@@ -67,7 +67,7 @@ class RankingAmendmentService:
         rt = self.runtime
         data = _check_position(rt, command)
         source = _source(rt)
-        report = review_change(rt, data.review)
+        report = review_change(rt, data.review, in_step=True)
         if data.review_fingerprint != report["review_fingerprint"]:
             raise ValueError("RANKING_AMENDMENT_STALE_IMPACT")
         if source.get("entry_ranking") and report["entry_references"]:

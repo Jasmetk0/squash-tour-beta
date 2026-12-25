@@ -72,3 +72,45 @@ def test_saved_best_n_change_matches_preview_and_stops_at_next_root_version(tmp_
     assert career.audit(branch=branch)["head"] == restored["saved_head_revision_id"]
     with career.serve() as tour:
         assert publication(tour.view(), 2) == publication(end, 2)
+
+
+def _proposal(tour, week, n):
+    transition = tour.review("transition", f"to-{week}")
+    review = dict(expected_revision=tour.view()["saved_head_revision_id"], season_index=0, week=week, best_n=n,
+                  transition={k: v for k, v in transition.items() if k != "explicit_confirmation"})
+    report = call("POST", tour.url + "/ranking-policy/impact", 200, review)
+    return dict(schema_version="native_best_n_change.v1", review=review, review_fingerprint=report["review_fingerprint"])
+
+
+@pytest.mark.smoke
+def test_fork_can_own_two_amendments_and_recover_an_unsaved_one(tmp_path):
+    from tests.api.test_gen2_publication_timeline import publication
+
+    career = _create(tmp_path, selection())
+    branch = "two-changes"
+    career.fork(branch=branch, revision="own-plan")
+    with career.serve(branch=branch) as tour:
+        body = _proposal(tour, 2, 6)
+        commit = tour.review("policy", "best-six", data=body)
+        wrong = dict(commit["command"], audit_reason="Changed after review")
+        tour.execute(dict(commit, command=wrong), expected=409)
+        receipt = tour.execute(commit)
+        assert not tour.view()["saved"]
+    with career.serve(branch=branch) as tour:
+        assert not tour.view()["saved"]
+        assert tour.execute(commit) == receipt
+        first = tour.save()
+        duplicate = dict(body["review"], expected_revision=first["saved_head_revision_id"])
+        call("POST", tour.url + "/ranking-policy/impact", 409, duplicate)
+        tour.step("transition", "to-2")
+        publication(tour.save(), 6)
+        second = _proposal(tour, 3, 5)
+        tour.step("policy", "best-five", data=second)
+        tour.save()
+        tour.step("transition", "to-3")
+        publication(tour.save(), 5)
+        tour.step("transition", "to-4")
+        end = tour.save()
+        publication(end, 5)
+    assert career.audit(branch=branch)["head"] == end["saved_head_revision_id"]
+    assert career.audit()["head"] == career.root

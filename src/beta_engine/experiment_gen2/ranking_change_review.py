@@ -61,7 +61,7 @@ def _entry_impacts(portfolio, first, stop):
     return sorted(impacts, key=lambda row: (row["publication"], row["edition_id"]))
 
 
-def review_change(runtime, request):
+def review_change(runtime, request, *, in_step=False):
     if runtime.pending or runtime.sink.pending or request.expected_revision != runtime.head_id:
         raise ValueError("RANKING_REVIEW_REQUIRES_CURRENT_CLEAN_SAVE")
     portfolio = runtime.native_qmain
@@ -94,11 +94,11 @@ def review_change(runtime, request):
     }
     if request.transition is not None:
         details.update(schema="ordinary-ranking-impact.v2", player_positions_projected=True,
-                       projection=_next_publication(runtime, request, target))
+                       projection=_next_publication(runtime, request, target, in_step))
     return {**details, "review_fingerprint": canonical_hash(details)}
 
 
-def _transition(runtime, request, target):
+def _transition(runtime, request, target, in_step):
     witness = request.transition
     cmd = witness.command
     if target.ordinal != runtime.state.week.ordinal + 1:
@@ -108,7 +108,9 @@ def _transition(runtime, request, target):
             or cmd.expected_tour_fingerprint != runtime.tour_fingerprint
             or cmd.expected_checkpoint_fingerprint != runtime.cp_fp):
         raise ValueError("RANKING_PROJECTION_TRANSITION_MISMATCH")
-    preview = runtime.preview(cmd)[0]
+    # A policy confirmation is already inside the L5 step. Never install
+    # the history adapters twice over the same transition.
+    preview = (runtime._preview_general(cmd) if in_step else runtime.preview(cmd))[0]
     if preview["preview_fingerprint"] != witness.expected_preview_fingerprint:
         raise ValueError("RANKING_PROJECTION_STALE_PREVIEW")
     impact = preview["impact"]
@@ -142,11 +144,11 @@ def proposed_policy(previous, request):
     return OfficialRankingPolicy.model_validate(values)
 
 
-def _next_publication(runtime, request, target):
+def _next_publication(runtime, request, target, in_step):
     """Reuse the reviewed transition's exact roster. Never execute it or edit a Saved root."""
     from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
 
-    impact = _transition(runtime, request, target)
+    impact = _transition(runtime, request, target, in_step)
     kwargs = dict(target=target, retired=tuple(impact["retired_player_ids"]),
                   lifecycle=_parse_lifecycle_json(json.dumps(impact["lifecycle"])))
     state = runtime.state

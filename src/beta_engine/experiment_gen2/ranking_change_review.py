@@ -157,19 +157,48 @@ def _next_publication(runtime, request, target, in_step):
         return _compare(runtime, request, target, impact)
 
 
+def _projection_calculator(runtime, target, impact, lifecycle):
+    state = runtime.state
+    if impact.get("native_transition"):
+        # The verified transition already owns the successor lifecycle. Keep
+        # its entire native roster and L5 result history for both projections.
+        from beta_engine.domain.players.calendar_native_ranking_bridge import native_ranking_players
+        from beta_engine.domain.rankings import calendar_official
+        from beta_engine.domain.tournaments.calendar_tour import ranking_week
+
+        players = native_ranking_players(lifecycle)
+        results = runtime.ranking_results(state, runtime.cp, target, target.calendar)
+
+        def calculate(candidate):
+            return calendar_official.calculate_calendar_official_ranking(
+                run_id=state.run_id, branch_id=state.branch_id, run_calendar=target.calendar,
+                week=ranking_week(target), policy=effective_policy(candidate, target).ranking,
+                players=players, results=results, previous=state.rankings[-1],
+            )
+
+        return calculate
+
+    def ordinary(candidate):
+        return runtime.calculate_tour_ranking(
+            candidate, runtime.cp, target=target, retired=tuple(impact["retired_player_ids"]), lifecycle=lifecycle,
+        )
+
+    return ordinary
+
+
 def _compare(runtime, request, target, impact):
     from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
 
-    kwargs = dict(target=target, retired=tuple(impact["retired_player_ids"]),
-                  lifecycle=_parse_lifecycle_json(json.dumps(impact["lifecycle"])))
+    lifecycle = _parse_lifecycle_json(json.dumps(impact["lifecycle"]))
+    calculate = _projection_calculator(runtime, target, impact, lifecycle)
     state = runtime.state
-    baseline = runtime.calculate_tour_ranking(state, runtime.cp, **kwargs)
+    baseline = calculate(state)
     if baseline.fingerprint != impact["ranking_fingerprint"] or baseline.model_dump(mode="json") != impact["ranking"]:
         raise ValueError("RANKING_PROJECTION_BASELINE_MISMATCH")
     base = effective_policy(state, target)
     policy = proposed_policy(base.ranking, request)
     amendment = base.model_copy(update=dict(effective_week=target, ranking=policy))
     changes = tuple(sorted((*state.policies, amendment), key=lambda row: row.effective_week.ordinal))
-    proposed = runtime.calculate_tour_ranking(state.model_copy(update=dict(policies=changes)), runtime.cp, **kwargs)
+    proposed = calculate(state.model_copy(update=dict(policies=changes)))
     return dict(baseline_fingerprint=baseline.fingerprint, proposed_fingerprint=proposed.fingerprint,
                 roster_size=len(baseline.rows), changes=_change_rows(baseline, proposed))

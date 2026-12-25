@@ -21,5 +21,5 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "729868b473a87925f2779b20f88b7ab00cc718f4"
           export PYTHONPATH=src
-          python -m pytest -vv -s --tb=short -x tests/api/test_gen2_ordinary_main_offer.py tests/api/test_gen2_ordinary_main_release.py tests/api/test_joint_main_offer.py tests/api/test_gen2_ordinary_walkover.py
+          python -m pytest -vv -s --tb=short -x tests/api/test_gen2_bound_main_seeds.py -k 'not large' tests/api/test_joint_main_offer_rollover.py tests/api/test_gen2_ordinary_template_seasons.py::test_independent_qualification_policy_witness_across_a_best_n_change 'tests/api/test_gen2_phase_publications.py::test_live_phase_draw_and_recovery[ll-reference]'
           git diff --exit-code

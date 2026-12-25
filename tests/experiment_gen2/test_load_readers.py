@@ -40,6 +40,7 @@ def career(archive, monkeypatch):  # noqa: F811
     """Two closed segments with one direct-entry Edition each, and what the load itself decodes."""
     rt, append = archive
     monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_READERS", "load")
+    monkeypatch.setenv("SQUASH_GEN2_FINALS_DIRECT_EVENTS", "0")  # with it the readers stay idle on purpose
     monkeypatch.setenv(archive_facts.FLAG, "1")
     monkeypatch.setattr(runtime_l5, "_event_model", select_model)
     monkeypatch.setattr(load_readers, "_children", lambda: 1)

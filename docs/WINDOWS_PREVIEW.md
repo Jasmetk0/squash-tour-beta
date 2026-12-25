@@ -132,7 +132,7 @@ Spustit_Squash_Engine_Gen2.bat --profile off
 nebo proměnná prostředí `SQUASH_GEN2_PROFILE=off`, volba má před proměnnou přednost. Platí to pro jeden start.
 Profil nemění výsledky ani uložená data a stejnou kariéru lze střídavě otevírat oběma způsoby.
 Program při startu vypíše, který profil běží. Na dohrané FAX sezoně trvalo ve Windows otevření
-21,5 s s profilem a 183 s bez něj, paměť je s profilem nižší při hře i při otevření.
+ve dvou bězích 21 a 35 s s profilem, 183 a 299 s bez něj. Paměť je s profilem nižší při hře i při otevření.
 
 S profilem program odmítne neznámou nebo chybně zapsanou proměnnou `SQUASH_GEN2_*` a napíše kterou.
 V referenčním režimu ji jen ohlásí do `launcher.log`. Podrobnosti a měření:

@@ -82,7 +82,8 @@ Všech šest běhů má stejnou identitu kariéry i stejný kořen po Restore.
 `fast-verify` na téže kariéře do S1 W3: 278 s proti 83 s s `fast`, stejná identita, žádný rozdíl. Otevření
 57 proti 9 s.
 
-Měření předchází zařazení `ARCHIVE_READERS=load`. Celou sezonu a aplikaci pro Windows měří až společný kandidát.
+Měření předchází zařazení `ARCHIVE_READERS=load`. Celá sezona je změřená v #2421, aplikace pro Windows a paměť při
+otevření delší kariéry v `docs/testing/GEN2_WINDOWS_FAST_DEFAULT_20261225.md`.
 
 ## Nová optimalizace
 

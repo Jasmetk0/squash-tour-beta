@@ -118,13 +118,13 @@ def for_draw(rt, pilot, spec, command, portfolio_fingerprint):
     return pubs
 
 
-def verify_phase_draw(rt, pilot, spec, binding, receipt, portfolio_fingerprint):
+def verify_phase_draw(rt, pilot, spec, binding, receipt, portfolio_fingerprint, *, main=None, qualification=None):
     from beta_engine.experiment_gen2.native_qmain import build_draw_inputs
 
     try:
         pubs = for_draw(rt, pilot, spec, receipt.command_id, portfolio_fingerprint)
         field = TournamentEntryField.model_validate_json(u_text(receipt.result["approved_field"]))
-        expected = build_draw_inputs(spec, receipt.command_id, pubs, field)
+        expected = build_draw_inputs(spec, receipt.command_id, pubs, field, main, qualification)
         if field.mode != "initial" or expected != binding.draw_input:
             raise ValueError("Phase Draw differs from its frozen field")
     except G2IntegrityError:

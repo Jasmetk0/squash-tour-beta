@@ -1826,7 +1826,9 @@ class TournamentDrawInputAuthorityBuilder:
         publications = None
         if isinstance(authority, DrawPublications):
             publications = DrawPublications.model_validate_json(authority.model_dump_json())
-            if (wild_card_authority is not None or qualification_wild_card_authority is not None
+            reserved = wild_card_authority is not None or qualification_wild_card_authority is not None
+            if (reserved != publications.entry.policy.requires_reviewed_places
+                    or (reserved and schema_version != TEMPLATE_DRAW)
                     or schema_version == "tournament_draw_input_authority.v1"):
                 raise ValueError("PHASE_RANKING_DRAW_SCOPE")
             authority = publications.entry

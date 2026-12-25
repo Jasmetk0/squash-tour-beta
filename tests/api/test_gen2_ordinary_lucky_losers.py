@@ -161,6 +161,13 @@ def _check_window(rt, binding, digest, order, case):
         assert changed.released_qualifier_placeholder_ids == ("Q2",)
         assert changed.released_wild_card_slot_ordinals == (1,)
         assert changed.lucky_loser_player_ids == order.ordered_player_ids[2:4]
+        assert changed.late_bye_count == 0 and changed.capacity.bye_slots == 2
+        assert earlier.revisions[-1].successor_draw.main.bye_slot_indexes == draw.main.bye_slot_indexes
+        for wrong in (1, 3):
+            capacity = changed.capacity.model_copy(update={"bye_slots": wrong})
+            altered = changed.model_copy(update={"capacity": capacity})
+            with pytest.raises(ValueError, match="physical occupancy"):
+                type(changed).model_validate_json(altered.model_dump_json())
         assert earlier.fingerprint != preview.fingerprint
         _play_repaired(rt, earlier, order)
     for changes, error in (

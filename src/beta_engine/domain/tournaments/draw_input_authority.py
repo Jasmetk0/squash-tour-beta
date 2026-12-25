@@ -596,6 +596,7 @@ class TournamentDrawInputAuthority(FrozenInput):
                 + len(self.qualifier_placeholder_ids)
                 - len(self.released_qualifier_placeholder_ids)
                 + len(self.lucky_loser_placeholder_ids)
+                + self.capacity.bye_slots
                 + self.late_bye_count
             )
             if expected_main_occupants != self.capacity.main_draw_size:
@@ -1989,6 +1990,7 @@ class TournamentDrawInputAuthorityBuilder:
             main_seed_player_ids=main_seed_player_ids,
             qualification_seed_player_ids=qualification_seed_player_ids,
         )
+
 
 def _released_qualifiers_for_ll(previous, draw, vacated, has_released_wc):
     """v6/v7 store a Q vacancy in the physical Draw only. v8/v9 require explicit links."""

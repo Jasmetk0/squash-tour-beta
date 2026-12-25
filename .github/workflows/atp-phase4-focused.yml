@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 5728380e0c0e8689bd1e148ebf31d13e7e449753
+          ref: fcfdb48f8c6811433321aece308cba8507753494
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "5728380e0c0e8689bd1e148ebf31d13e7e449753"
+          test "$(git rev-parse HEAD)" = "fcfdb48f8c6811433321aece308cba8507753494"
           export PYTHONPATH=src
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_ordinary_lucky_losers.py
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_ordinary_walkover.py
           git diff --exit-code

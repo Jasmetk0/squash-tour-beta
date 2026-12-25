@@ -28,7 +28,7 @@ from beta_engine.domain.tournaments.calendar_tour import (
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
 from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.fax_finals_race import championship_reference, checked_champions
-from beta_engine.experiment_gen2.history_lookup import check_history_head, read_all
+from beta_engine.experiment_gen2.history_lookup import check_history_head, read_all, read_unknown
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 STAGE = "finals-admission"
@@ -74,8 +74,9 @@ def _records(rt, sequence, active, model):
 def _completing_receipts(rt, required, facts):
     """Every receipt, except archived ones already validated to complete no required Edition."""
     digests = rt.closed["tour.receipts"].element_digests(rt.sink)
-    for digest, text in zip(digests, read_all(rt.sink, digests), strict=True):
-        if facts.receipt_without(CalendarTourReceipt, digest, required):
+    for digest, text in read_unknown(
+            rt, digests, lambda digest: facts.receipt_without(CalendarTourReceipt, digest, required), facts):
+        if text is None:
             continue
         record = CalendarTourReceipt.model_validate_json(text)
         facts.learn_receipt(CalendarTourReceipt, digest, record)

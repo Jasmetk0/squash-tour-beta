@@ -7,9 +7,10 @@ once a transition closed them, so one child process can do the same work earlier
 
 * After a Save, the events of newly closed segments with a direct-entry Edition
   go to one read-only child (see archive_workers.py). It authenticates the text,
-  builds the same strict model and checks its owner. It returns only match IDs.
+  builds the same strict model and checks its owner. It returns only match IDs
+  and the digest of the stored bytes.
 * Admission learns these answers as archive facts (see archive_facts.py). It
-  still reads every row, proves every digest again and decodes each event with
+  still reads every row, proves again that it holds this text and decodes each event with
   a wanted match itself. Whatever has no answer is validated as before.
 * A failed or invalid event gives no answer, so admission meets it itself and
   fails at the same place. Admission never waits for the child. A Replay never
@@ -58,9 +59,9 @@ def _validate(source, answers):
     """The child. It ends after its last event, or when nobody reads its answers any more."""
     with closing(answers):
         for digest in answers.recv():
-            match_ids = archive_workers._match_ids(source, digest)
+            row = archive_workers.validated_row(source, digest)
             try:
-                answers.send((digest, match_ids))
+                answers.send((digest, row))
             except OSError:
                 return
 
@@ -99,7 +100,7 @@ class FinalsAhead:
         self._known = set()  # segments that were handed over
         self._waiting = {}  # digest -> owner, without a child yet
         self._asked = {}  # digest -> owner, of the running child
-        self._answers = {}  # digest -> (owner, match IDs)
+        self._answers = {}  # digest -> (owner, match IDs and digest of the stored bytes)
         self._child = self._reader = self._sender = None
 
     def saved(self, rt):
@@ -148,8 +149,8 @@ class FinalsAhead:
             return
         try:
             while self._reader.poll():
-                digest, match_ids = self._reader.recv()
-                self._answers[digest] = self._asked.pop(digest), match_ids
+                digest, row = self._reader.recv()
+                self._answers[digest] = self._asked.pop(digest), row
         except (EOFError, OSError):
             if self._asked:
                 logging.getLogger(__name__).warning("Gen II Finals advance work ended early")
@@ -182,9 +183,11 @@ class FinalsAhead:
             self.pause()  # the caller does this work now, the rest may go on later
         for digest in digests:
             self._waiting.pop(digest, None)
-            asked, match_ids = self._answers.pop(digest, (None, None))
-            if asked == owner and type(match_ids) is tuple:
+            asked, row = self._answers.pop(digest, (None, None))
+            if asked == owner and type(row) is tuple:
+                match_ids, packed = row
                 facts.learn_event(rt, select_model, digest, match_ids)
+                facts.learn_packed(digest, packed)
 
     def close(self):
         """Leave no child behind that still reads the file."""

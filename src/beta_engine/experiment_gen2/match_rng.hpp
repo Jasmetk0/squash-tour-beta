@@ -147,19 +147,19 @@ inline double as_double(uint32_t first, uint32_t second) {
     return (a * 67108864.0 + b) * (1.0 / 9007199254740992.0);  // exact: fewer than 53 bits
 }
 
+// The reference twists all words before it gives the first of them. Each word
+// depends only on itself, the next one and one that lies ahead or, further on,
+// was twisted before. Twisting a word when it is drawn gives the same sequence.
 struct Generator {
     uint32_t mt[kWords];
     int index;
 
-    explicit Generator(const Seed128& seed) : index(kWords) { seed_state(mt, seed); }
+    explicit Generator(const Seed128& seed) : index(0) { seed_state(mt, seed); }
 
     uint32_t next() {
-        if (index >= kWords) {
-            for (int k = 0; k < kWords; ++k)
-                mt[k] = twist(mt[k], mt[(k + 1) % kWords], mt[(k + 397) % kWords]);
-            index = 0;
-        }
-        return temper(mt[index++]);
+        const int k = index;
+        index = k + 1 < kWords ? k + 1 : 0;
+        return temper(mt[k] = twist(mt[k], mt[index], mt[k < kWords - 397 ? k + 397 : k + 397 - kWords]));
     }
     double random() {
         const uint32_t first = next();
@@ -172,6 +172,81 @@ inline double first_random(const Seed128& seed) {
     uint32_t mt[kWords];
     seed_state(mt, seed);
     return as_double(temper(twist(mt[0], mt[1], mt[397])), temper(twist(mt[1], mt[2], mt[398])));
+}
+
+// The same for several generators. Every step of a seeding waits for the one
+// before, so one seeding leaves most of the processor idle and up to eight side
+// by side take little more time than one. They are kept as ordinary integers:
+// without a cheap vector multiplication SIMD code is slower here.
+constexpr int kLanes = 8;
+
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC push_options
+#pragma GCC optimize("no-tree-vectorize", "no-tree-slp-vectorize")
+#endif
+template <int Lanes>
+using Row = uint32_t[Lanes];
+
+// One step of every seeding: ``old`` and ``added`` give the two other terms of a lane.
+template <int Lanes, class Old, class Added>
+inline void mix_row(Row<Lanes>& row, Row<Lanes>& previous, uint32_t factor, Old old, Added added) {
+    for (int lane = 0; lane < Lanes; ++lane)
+        row[lane] = previous[lane] =
+            (old(lane) ^ ((previous[lane] ^ (previous[lane] >> 30)) * factor)) + added(lane);
+}
+
+template <int Lanes>
+inline void seed_rows(const Seed128* seeds, Row<Lanes>* mt, Row<Lanes>& previous) {
+    static const BaseState base;
+    for (int lane = 0; lane < Lanes; ++lane) previous[lane] = base.word[0];
+    const auto key = [seeds](int lane, uint32_t j) { return seeds[lane].word[j] + j; };
+    for (int i = 1; i < kWords; ++i) {
+        const uint32_t word = base.word[i], j = static_cast<uint32_t>(i - 1) % 4;
+        mix_row<Lanes>(mt[i], previous, 1664525U, [word](int) { return word; },
+                       [&key, j](int lane) { return key(lane, j); });
+    }
+    // The last of 624 steps comes back to the second word.
+    mix_row<Lanes>(mt[1], previous, 1664525U, [mt](int lane) { return mt[1][lane]; },
+                   [&key](int lane) { return key(lane, 3); });
+    for (uint32_t i = 2; i < kWords; ++i)
+        mix_row<Lanes>(mt[i], previous, 1566083941U, [mt, i](int lane) { return mt[i][lane]; },
+                       [i](int) { return 0U - i; });
+}
+
+template <int Lanes>
+inline void first_randoms_of(const Seed128* seeds, double* values) {
+    Row<Lanes> mt[kWords], previous, second;
+    seed_rows<Lanes>(seeds, mt, previous);
+    mix_row<Lanes>(second, previous, 1566083941U, [&mt](int lane) { return mt[1][lane]; },
+                   [](int) { return 0U - 1U; });
+    for (int lane = 0; lane < Lanes; ++lane)
+        values[lane] = as_double(temper(twist(0x80000000U, second[lane], mt[397][lane])),
+                                 temper(twist(second[lane], mt[2][lane], mt[398][lane])));
+}
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC pop_options
+#endif
+
+inline void draw_first(const Seed128* seeds, int count, double* values) {
+    bool full = true;  // a key of four words, as nearly every seed has
+    for (int i = 0; i < count; ++i) full = full && seeds[i].word[3] != 0;
+    if (!full) {
+        for (int i = 0; i < count; ++i) values[i] = first_random(seeds[i]);
+        return;
+    }
+    switch (count) {
+        case 0: return;
+        case 1: values[0] = first_random(seeds[0]); return;
+        case 2: first_randoms_of<2>(seeds, values); return;
+        case 3: first_randoms_of<3>(seeds, values); return;
+        case 4: first_randoms_of<4>(seeds, values); return;
+        case 5: first_randoms_of<5>(seeds, values); return;
+        case 6: first_randoms_of<6>(seeds, values); return;
+        case 7: first_randoms_of<7>(seeds, values); return;
+        default:
+            first_randoms_of<kLanes>(seeds, values);
+            draw_first(seeds + kLanes, count - kLanes, values + kLanes);
+    }
 }
 
 // ---------------------------------------------------------------- Python type
@@ -273,30 +348,46 @@ inline bool append_part(std::string& out, PyObject* part) {
     return done;
 }
 
-// The seed of DeterministicRng.derive(scope, *parts). SeedScope is a str whose
-// own text is its value.
-inline bool derive_seed(MatchRng* self, PyObject* const* args, Py_ssize_t count, Seed128* seed) {
+// The text before the parts of DeterministicRng.derive(scope, *parts). SeedScope
+// is a str whose own text is its value.
+inline bool append_prefix(std::string& text, MatchRng* self, PyObject* const* args, Py_ssize_t count) {
     if (count < 1 || !PyUnicode_Check(args[0])) {
         PyErr_SetString(PyExc_TypeError, "a seed scope is required");
         return false;
     }
-    try {
-        std::string text = "v1|";
-        text.reserve(160);
-        if (!append_utf8(text, args[0])) return false;
+    text = "v1|";
+    text.reserve(160);
+    if (!append_utf8(text, args[0])) return false;
+    text += '|';
+    append_decimal(text, self->seed);
+    return true;
+}
+
+inline Seed128 text_seed(const std::string& text) {
+    uint8_t digest[16];
+    blake2b_16(text, digest);
+    Seed128 seed;
+    for (int word = 0; word < 4; ++word) {  // the digest is a big-endian integer
+        const uint8_t* bytes = digest + 12 - 4 * word;
+        seed.word[word] = (uint32_t{bytes[0]} << 24) | (uint32_t{bytes[1]} << 16) |
+                          (uint32_t{bytes[2]} << 8) | bytes[3];
+    }
+    return seed;
+}
+
+inline bool append_parts(std::string& text, PyObject* const* parts, Py_ssize_t count) {
+    for (Py_ssize_t i = 0; i < count; ++i) {
         text += '|';
-        append_decimal(text, self->seed);
-        for (Py_ssize_t i = 1; i < count; ++i) {
-            text += '|';
-            if (!append_part(text, args[i])) return false;
-        }
-        uint8_t digest[16];
-        blake2b_16(text, digest);
-        for (int word = 0; word < 4; ++word) {  // the digest is a big-endian integer
-            const uint8_t* bytes = digest + 12 - 4 * word;
-            seed->word[word] = (uint32_t{bytes[0]} << 24) | (uint32_t{bytes[1]} << 16) |
-                               (uint32_t{bytes[2]} << 8) | bytes[3];
-        }
+        if (!append_part(text, parts[i])) return false;
+    }
+    return true;
+}
+
+inline bool derive_seed(MatchRng* self, PyObject* const* args, Py_ssize_t count, Seed128* seed) {
+    try {
+        std::string text;
+        if (!append_prefix(text, self, args, count) || !append_parts(text, args + 1, count - 1)) return false;
+        *seed = text_seed(text);
         return true;
     } catch (const std::bad_alloc&) {
         PyErr_NoMemory();
@@ -331,6 +422,57 @@ inline PyObject* derive(PyObject* object, PyObject* const* args, Py_ssize_t coun
 inline PyObject* random(PyObject* object, PyObject*) {
     double value;
     return draw(reinterpret_cast<MatchRng*>(object), &value) ? PyFloat_FromDouble(value) : nullptr;
+}
+
+// The seed of one child, given as the tuple of its parts, behind ``prefix`` bytes of ``text``.
+inline bool child_seed(std::string& text, size_t prefix, PyObject* child, Seed128* seed) {
+    if (!PyTuple_CheckExact(child)) {
+        PyErr_SetString(PyExc_TypeError, "a child is the tuple of its parts");
+        return false;
+    }
+    text.resize(prefix);
+    // A part may run Python code, but nothing can change this tuple.
+    if (!append_parts(text, &PyTuple_GET_ITEM(child, 0), PyTuple_GET_SIZE(child))) return false;
+    *seed = text_seed(text);
+    return true;
+}
+
+inline bool child_seeds(MatchRng* self, PyObject* const* args, Py_ssize_t count, Seed128* seeds) {
+    try {
+        std::string text;
+        if (!append_prefix(text, self, args, count)) return false;
+        const size_t prefix = text.size();
+        for (Py_ssize_t i = 1; i < count; ++i)
+            if (!child_seed(text, prefix, args[i], &seeds[i - 1])) return false;
+        return true;
+    } catch (const std::bad_alloc&) {
+        PyErr_NoMemory();
+        return false;
+    }
+}
+
+inline PyObject* float_tuple(const double* values, Py_ssize_t count) {
+    PyObject* result = PyTuple_New(count);
+    for (Py_ssize_t i = 0; result && i < count; ++i) {
+        PyObject* value = PyFloat_FromDouble(values[i]);
+        if (value) PyTuple_SET_ITEM(result, i, value);
+        else Py_CLEAR(result);
+    }
+    return result;
+}
+
+// first_randoms(scope, *children): branch(scope, *child).random() for every child.
+inline PyObject* first_randoms(PyObject* object, PyObject* const* args, Py_ssize_t count) {
+    constexpr Py_ssize_t kMost = 32;
+    if (count > kMost + 1) {
+        PyErr_SetString(PyExc_ValueError, "too many children for first_randoms()");
+        return nullptr;
+    }
+    Seed128 seeds[kMost];
+    double values[kMost];
+    if (!child_seeds(reinterpret_cast<MatchRng*>(object), args, count, seeds)) return nullptr;
+    draw_first(seeds, static_cast<int>(count - 1), values);
+    return float_tuple(values, count - 1);
 }
 
 // A float or an integer that a double holds exactly together with its differences.
@@ -455,6 +597,7 @@ inline bool prepare_type() {
     static PyMethodDef methods[] = {
         {"branch", method(branch), METH_FASTCALL, "branch(scope, *parts) -> child generator"},
         {"derive", method(derive), METH_FASTCALL, "derive(scope, *parts) -> child seed"},
+        {"first_randoms", method(first_randoms), METH_FASTCALL, "first_randoms(scope, *children) -> first random() of each"},
         {"random", random, METH_NOARGS, "random() -> float in [0.0, 1.0)"},
         {"uniform", method(uniform), METH_FASTCALL, "uniform(a, b) -> float"},
         {"choice", choice, METH_O, "choice(sequence) -> element"},

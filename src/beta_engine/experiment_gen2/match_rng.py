@@ -50,6 +50,10 @@ class CheckedRng:
     def derive(self, scope, *parts):
         return self._same(self._native.derive(scope, *parts), self._reference.derive(scope, *parts))
 
+    def first_randoms(self, scope, *children):
+        return self._same(self._native.first_randoms(scope, *children),
+                          self._reference.first_randoms(scope, *children))
+
     def random(self):
         return self._same(self._native.random(), self._reference.random())
 
@@ -69,8 +73,9 @@ def configured_match_rng(*, replay=False):
     if mode not in {"1", "verify"} or (replay and mode != "verify"):
         return None
     try:
-        from beta_engine.experiment_gen2 import _g2_canonical
+        from beta_engine.experiment_gen2.native_module import native_module
 
+        _g2_canonical = native_module()
         native = _g2_canonical.match_rng
     except (ImportError, AttributeError, OSError) as error:
         if mode == "verify":

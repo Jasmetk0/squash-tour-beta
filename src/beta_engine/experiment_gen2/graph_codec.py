@@ -100,8 +100,9 @@ class GraphCodec:
 
 def graph_codec(root, history=None):
     try:
-        from beta_engine.experiment_gen2 import _g2_canonical
+        from beta_engine.experiment_gen2.native_module import native_module
 
+        _g2_canonical = native_module()
         _g2_canonical.graph_table, _g2_canonical.encode_graph, _g2_canonical.decode_graph
     except (ImportError, AttributeError):
         return None

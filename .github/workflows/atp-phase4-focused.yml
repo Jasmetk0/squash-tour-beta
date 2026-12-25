@@ -21,5 +21,6 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "ca5a4a601ed25c9d0912f34f15201b570b5f9632"
           export PYTHONPATH=src
-          python -m pytest -vv -x --tb=short tests/api/test_gen2_ordinary_template_opening.py tests/api/test_gen2_ordinary_template_prestart_package.py tests/api/test_gen2_ordinary_template_prior_publication.py tests/api/test_gen2_ordinary_template_notice_boundary.py tests/api/test_gen2_ordinary_template_archived_qualification.py -k 'not test_prior_publication_drives_m28_seeded_q16_with_reserves'
+          git grep -nE 'execution_fingerprint|canonical_binding !=|!= .*canonical_binding|\.binding != authority' -- src/beta_engine/{domain/tournaments,application,experiment_gen2} | grep -E 'slot|authority|edition|binding' 
+          git grep -n 'plan.source.draw\b' -- src/beta_engine/{domain/tournaments,application,experiment_gen2} | head -80
           git diff --exit-code

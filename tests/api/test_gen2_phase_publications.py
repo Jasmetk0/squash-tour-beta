@@ -60,6 +60,19 @@ def check_saved_phase(runtime, selection, raw):
     policy_hash = canonical_hash(tables[0].policy.model_dump(mode="json"))
     proof = verify_saved_template_draw(runtime, selection, binding, ranking_policy_sha256=policy_hash)
     assert proof.publication.ranking_snapshot == tables[0]
+    from beta_engine.experiment_gen2.saved_lucky_loser_ranking import verify_saved_lucky_loser_ranking
+
+    def resolve_ll():
+        return verify_saved_lucky_loser_ranking(runtime, selection, binding, ranking_policy_sha256=policy_hash)
+
+    if spec.phase_policy.lucky_loser_reference is None:
+        with pytest.raises(ValueError, match="LL_EXPLICIT_RANKING_ROLE_REQUIRED"):
+            resolve_ll()
+    else:
+        checked, chosen = resolve_ll()
+        assert checked == proof and chosen.ranking_snapshot == tables[1]
+        assert chosen.ranking_snapshot_fingerprint != proof.publication.ranking_snapshot_fingerprint
+        print(f"LL frozen at ordinal {chosen.ranking_week.ordinal} before and after Q", flush=True)
     cmd = source.committed_by_command_id
     pubs = draw_publications(runtime, spec, spec.phase_timing, spec.phase_policy, cmd)
     assert [row.ranking_snapshot for row in (pubs.entry.main, pubs.entry.qualification,
@@ -84,13 +97,21 @@ def check_saved_phase(runtime, selection, raw):
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("feeder,season,week", [(9, 0, 13), (52, 1, 4), (61, 1, 4)],
-                         ids=["same", "rollover", "fax-rollover"])
-def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week):
+@pytest.mark.parametrize("feeder,season,week,role", [
+    pytest.param(9, 0, 13, None, id="same"),
+    pytest.param(52, 1, 4, None, id="rollover"),
+    pytest.param(61, 1, 4, None, id="fax-rollover"),
+    pytest.param(9, 0, 13, "qualification_entry", id="ll-reference"),
+])
+def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week, role):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
 
     clock = RunCalendar.fax_default(start_year=CLOCK.start_year, season_count=2) if feeder == 61 else CLOCK
     request = phase_request(feeder, season, week, clock)
+    if role:
+        first, item = request.editions
+        policy = item.phase_policy.model_copy(update={"revision": 2, "lucky_loser_reference": role})
+        request = request.model_copy(update={"editions": (first, item.model_copy(update={"phase_policy": policy}))})
     career = _create(tmp_path, request)
     play = clock.ordinal(season, week)+1
     drawn = _play_segment(career, request, 1, play, career.root)

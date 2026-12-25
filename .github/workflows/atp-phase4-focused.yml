@@ -7,19 +7,50 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: 97024af80e78ee6b6fd9ca5c6df2a24555f62ee9
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+          ref: 54b0b1acdc7d505c61489061051a6f0acdb35865
+          path: cli
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/coordination/packages/sport_template_review.mjs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          python-version: '3.12'
+          persist-credentials: false
+          ref: fa4cd02dc5227768f75b3d12d3501a40ded30a68
+          path: a
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            config/reference_packages/atp_tour_1990_2026/calendar.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 4174cc9993f155c5f30178fb9b1e6f4de219004c
+          path: g
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: 8867f7303f5b7ad2abf49546eaa7e79e40bf4828
+          path: scope
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json
+            scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json
       - run: |
-          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-      - run: |
-          test "$(git rev-parse HEAD)" = "97024af80e78ee6b6fd9ca5c6df2a24555f62ee9"
-          export PYTHONPATH=src
-          python -m pytest -vv -s --tb=short tests/domain/test_phase_rankings.py tests/domain/test_entry_timing_template.py
-          git diff --exit-code
+          node --version
+          node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json"
+          node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp a/config/reference_packages/atp_tour_1990_2026/calendar.json g/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json > "$RUNNER_TEMP/coverage.json"
+          cd "$RUNNER_TEMP"
+          node <<'JS'
+          const r=require('./coverage.json'), checks=require('./checks.json');
+          const total=r.components.reduce((n,x)=>n+x.count,0);
+          const counts=[checks.passed,checks.total,r.history.length,r.editions.length,r.not_held.length,r.components.length,total];
+          require('node:assert/strict').deepEqual(counts,[71,71,27,1743,25,7,202]);
+          console.log('passed',counts, r.components.map(x=>x.count));
+          JS

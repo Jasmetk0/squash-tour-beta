@@ -25,9 +25,9 @@ def test_best_n_in_active_admin(tmp_path):
         assert sum(map(len, matches)) == 11
         tour.step("confirm-result", "confirm-second", edition_id=edition.edition_id)
         publication(tour.save(), 4)
-    env = dict(os.environ, SQUASH_GEN2_READ_V2="1")
+    env = dict(os.environ, SQUASH_GEN2_READ_V2="0")
     script = Path(__file__).resolve().parents[2] / "web/scripts/gen2-best-n-browser.mjs"
-    with serve_process(career.database, *career.owner(), "--web", env=env) as (base, _, _):
+    with serve_process(career.database, *career.owner(), "--ranking-web", env=env) as (base, _, _):
         subprocess.run(["node", str(script), base, career.run, career.source], check=True, timeout=160)
     with career.serve() as tour:
         after = tour.view()

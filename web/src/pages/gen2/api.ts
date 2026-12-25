@@ -1,6 +1,6 @@
 import type { TourCommand, TourPreview, TourSaveReceipt, TourView, TourWeek } from '../../api/calendarTour'
 
-export type Scope = { runId: string; branchId: string }
+export type Scope = { runId: string; branchId: string; rankingOnly?: boolean }
 export type Identity = {
   run_id: string
   branch_id: string
@@ -117,7 +117,8 @@ export function checkRead<T>(view: Envelope<T>, scope: Scope, verification: stri
   return view.data
 }
 export async function active(scope: Scope, signal: AbortSignal): Promise<Active> {
-  const view: Active = await request(branchPath(scope) + '/calendar-tour/v2/active', signal)
+  const path = scope.rankingOnly ? '/calendar-tour/ranking-policy/window' : '/calendar-tour/v2/active'
+  const view: Active = await request(branchPath(scope) + path, signal)
   const data = checkRead(view, scope, 'active_window_only')
   if (!['serial','parallel'].includes(data.history_mode) || typeof data.saved !== 'boolean' ||
     !data.week || !Number.isInteger(data.closed_edition_count) || data.closed_edition_count < 0 ||

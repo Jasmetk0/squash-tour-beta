@@ -198,7 +198,7 @@ def _inspection_response(view):
     return view if b'"_sa' in response.body else response
 
 
-def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
+def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ranking_web=False):
     from beta_engine.experiment_gen2 import closed_seasons
     from beta_engine.experiment_gen2.edition_inspection import EditionInspection
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
@@ -207,6 +207,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
         raise ValueError("Gen II Admin needs an explicit Run and Branch identity")
     experimental = os.environ.get('SQUASH_GEN2_READ_V2') == '1'
     on_demand = closed_seasons.enabled()
+    if ranking_web and (experimental or fax_w3_review is not None):
+        raise ValueError("The ranking panel requires normal native Admin inspection")
     if on_demand and experimental:
         raise ValueError(f"{closed_seasons.FLAG} belongs to normal Admin reads; disable SQUASH_GEN2_READ_V2")
     edition_history = closed_seasons.ClosedSeasons if on_demand else EditionInspection
@@ -257,6 +259,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
                 app.state.gen2 = runtime
                 app.state.edition_history = edition_history()
+                if ranking_web:
+                    from beta_engine.experiment_gen2.ranking_window import open_window
+
+                    app.state.ranking_version = open_window(runtime)
                 if experimental:
                     if getattr(getattr(runtime, "native_qmain", None), "cross_week", False):
                         raise ValueError("Cross-week Q/Main requires normal Admin reads; disable SQUASH_GEN2_READ_V2")
@@ -359,11 +365,12 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
         token = request.headers.get("X-Gen2-Snapshot")
         if token is None:
             return  # Legacy clients retain their original command/receipt checks.
-        if not experimental:
+        if not experimental and not ranking_web:
             raise ValueError("Active Admin reads are disabled")
         from beta_engine.experiment_gen2.active_read import _require_same
 
-        _require_same(app.state.gen2, app.state.active_read.version, token)
+        version = app.state.ranking_version if ranking_web else app.state.active_read.version
+        _require_same(app.state.gen2, version, token)
 
     if experimental:
         from beta_engine.experiment_gen2.active_read import mount
@@ -399,6 +406,17 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None):
     mount_entry_lists(app, prefix, run_id, branch_id, _inspection_version, inspection_lock)
 
     from beta_engine.experiment_gen2.ranking_change_review import RankingChangeReview, review_change
+
+    if ranking_web:
+        from beta_engine.experiment_gen2.ranking_window import ranking_window
+
+        @app.get(prefix + "/ranking-policy/window")
+        async def ranking_position():
+            try:
+                return ranking_window(app.state.gen2, app.state.ranking_version,
+                                      lambda rt: _consistent_inspection(rt, app.state.edition_history, inspection))
+            except (KeyError, ValueError, TypeError) as exc:
+                raise conflict(exc) from exc
 
     @app.post(prefix + "/ranking-policy/impact")
     async def ranking_impact(request: Request, payload: RankingChangeReview):

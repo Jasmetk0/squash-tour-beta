@@ -30,7 +30,8 @@ async function commit() {
   return after.week
 }
 try {
-  await page.navigate(base+'/admin/runs/'+run+'/tour/editions?gen2=active&branch='+branch)
+  await page.navigate(base+'/admin/runs/'+run+'/tour/editions?gen2=ranking&branch='+branch)
+  await page.until('initial load',()=>page.get('active'),20000)
   await transition()
   await page.click('consent')
   await page.click('best-n')

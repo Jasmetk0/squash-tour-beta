@@ -109,7 +109,7 @@ export function TourActions({ scope, current, locked, submit }: Props) {
       {Object.entries(entry.operations ?? {}).map(([kind, ids]) =>
         <p key={kind}>{kind} · {Array.isArray(ids) ? ids.join(', ') : String(ids)}</p>)}
     </details>}
-    {slot && <section>
+    {!scope.rankingOnly && slot && <section>
       <h3>Slot {slot.number} · {slot.completed} / {slot.completed + slot.remaining}</h3>
       {slot.blockers?.map(item => <p key={item}>{item}</p>)}
       {slot.conflicts?.map(item => <p key={item.player_id}>{item.player_id} · {item.match_ids.join(', ')}</p>)}
@@ -121,6 +121,7 @@ export function TourActions({ scope, current, locked, submit }: Props) {
       </select>
     </section>}
     <div className="actions">
+      {!scope.rankingOnly && <>
       {saved && entry?.supported && entry.command_id && entry.command_data &&
         button('resolve-live-entry', cs ? 'Přihlášky a výběr' : 'Entries and selection')}
       {saved && !entry && draws.map(id => button('adopt-saved-draw', cs ? 'Převzít los' : 'Adopt Saved Draw', id))}
@@ -130,6 +131,7 @@ export function TourActions({ scope, current, locked, submit }: Props) {
       </>}
       {saved && live_editions.filter(row => row.has_result && !row.confirmed).map(row =>
         button('confirm-result', cs ? 'Potvrdit výsledek' : 'Confirm result', row.edition_id))}
+      </>}
       {saved && !week.length && button('transition', cs ? 'Další týden' : 'Week transition')}
       {saved && !season.length && button('season-transition', cs ? 'Další sezona' : 'Season transition')}
     </div>

@@ -21,7 +21,5 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "91f97697227a546c7393b5a7f287bd622721dc96"
           export PYTHONPATH=src
-          mapfile -t lltests < <(git ls-files 'tests/domain/*lucky_loser*.py')
-          printf '%s\n' "${lltests[@]}"
-          python -m pytest -vv -s -x --tb=short "${lltests[@]}" tests/api/test_gen2_ordinary_lucky_losers.py
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_bound_main_seeds.py -k 'large'
           git diff --exit-code

@@ -81,7 +81,19 @@ def check_saved_phase(runtime, selection, raw):
     field = native_qmain.build_field(spec, pubs.entry, apps)
     assert native_qmain.build_draw_inputs(spec, cmd, pubs, field) == source
     assert source.ranking_snapshot_fingerprint == pubs.ranking_snapshot_fingerprint
-    assert not any(row.points for row in tables[0].rows) and any(row.points for row in tables[1].rows)
+    if selection.ranking_timeline:
+        from tests.api.test_gen2_publication_timeline import counted
+        a, b, _ = [e.source.edition_id for e in selection.editions]
+        assert [x.policy.best_n for x in tables] == [4, 1, 2, 2]
+        saved = [x.model_dump(mode="json") for x in tables]
+        assert counted(saved[0]) == {(a, 3)}
+        assert all(len(row.counted_results) <= 1 for row in tables[1].rows)
+        assert any(len(row.counted_results) == 2 for row in tables[2].rows)
+        assert counted(saved[2]) == {(a, 3), (b, 52)}
+        assert counted(saved[3]) == {(b, 52)}
+        print("W10 Main Best 4, W11 Q and LL Best 1, W12 Main seeds Best 2, W13 Q seeds expired first result", flush=True)
+    else:
+        assert not any(row.points for row in tables[0].rows) and any(row.points for row in tables[1].rows)
     wrong = source.model_copy(update={"ranking_snapshot_fingerprint": tables[0].fingerprint})
     with pytest.raises(G2IntegrityError, match="signed owned plan"):
         verify_saved_template_draw(runtime, selection, binding.model_copy(update={"draw_input": wrong}),
@@ -102,6 +114,7 @@ def check_saved_phase(runtime, selection, raw):
     pytest.param(52, 1, 4, None, id="rollover"),
     pytest.param(61, 1, 4, None, id="fax-rollover"),
     pytest.param(9, 0, 13, "qualification_entry", id="ll-reference"),
+    pytest.param(9, 0, 14, "qualification_entry", id="dated-ll"),
 ])
 def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week, role):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -112,10 +125,24 @@ def test_live_phase_draw_and_recovery(tmp_path, feeder, season, week, role):
         first, item = request.editions
         policy = item.phase_policy.model_copy(update={"revision": 2, "lucky_loser_reference": role})
         request = request.model_copy(update={"editions": (first, item.model_copy(update={"phase_policy": policy}))})
+    if week == 14:
+        from tests.api.test_gen2_publication_timeline import selection
+        template = request.editions[1]
+        item = _entry_for_week(clock, 3, 0, 14, timing_template=template.components.timing_template)
+        initial = selection()
+        request = initial.model_copy(update={"editions": (*initial.editions,
+            item.model_copy(update={"phase_policy":template.phase_policy}))})
     career = _create(tmp_path, request)
+    if week == 14:
+        from tests.support.gen2_http import call
+        with career.serve() as tour:
+            payload = {"expected_revision": career.root, "season_index": 0, "week": 10, "best_n": 12}
+            report = call("POST", tour.url + "/ranking-policy/impact", 200, payload)
+            assert report["exclusive_stop_ordinal"] == 10
+            assert [(r["publication"], r["role"]) for r in report["entry_references"]] == [(9, "main_entry")]
     play = clock.ordinal(season, week)+1
     drawn = _play_segment(career, request, 1, play, career.root)
-    assert len(drawn["matches"]) == 11
+    assert len(drawn["matches"]) == (22 if week == 14 else 11)
     with career.serve() as tour:
         view = tour.view()
         eid = request.editions[-1].source.edition_id

@@ -151,8 +151,16 @@ To nedokazuje celé sportovní průchody ani 50sezonovou akceptaci.
 `tools/desktop/acceptance_gen2.py` potom ve stejné zabalené aplikaci založí přes stránku
 referenční FAX kariéru se 76 turnaji, dohraje ji k prvnímu potvrzenému výsledku, násilně
 ukončí proces s neuloženým krokem, ověří obnovu pracovní verze, řádný restart a veřejnou
-stránku přihlášek. Celou sezonu přehraje jen ruční spuštění workflow s volbou
-`gen2_full_season`; trvá hodiny.
+stránku přihlášek. Pak obnoví starší revizi, z původní založí novou větev, po dalším restartu
+otevře obě a na obnovené pokračuje. Po každém zavření kontroluje, že neběží žádný pomocný
+proces, vedle databáze nezůstal soubor `-wal` a kořeny uložených revizí se nezměnily.
+Měří také paměť všech procesů aplikace dohromady, limit je 8 GiB. Celou sezonu přehraje
+jen ruční spuštění workflow s volbou `gen2_full_season`, volba `gen2_fast_profile` k tomu
+zapne výkonnostní profil a na konci otevře kariéru i bez něj.
+
+Po `STOPPED / UKONCENO` už je všechno uložené a zavřené. Program potom končí hned a paměť
+nechá uvolnit systému. Python by jinak velkou kariéru uvolňoval po jednotlivých objektech,
+na Windows po celé sezoně, obnově a nové větvi 64 sekund.
 
 Sestavení skončí chybou, když v balíčku modul chybí, nesouhlasí se záznamem nebo potřebuje
 knihovnu, která v balíčku není. Volba `gen2_compare_native` navíc pokračuje v kopiích téže

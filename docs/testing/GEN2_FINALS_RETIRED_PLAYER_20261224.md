@@ -44,5 +44,8 @@ Retirement věk je uložené pravidlo kariéry. Testy používají 25 let, aby s
 ## Omezení
 
 - Hráč, který místo dostane, ho v Gen II vždy přijme. Master náhradníkovi dovoluje odmítnout, to engine zatím u žádného výběru Finals neumí.
-- Neuložený rozpracovaný výběr ze staršího enginu se po otevření zahodí a provede znovu.
+- Neuložený výběr potvrzený starším enginem (proces skončil mezi výběrem a Save) se po otevření obnoví tak, jak byl potvrzený, protože
+  jeho otisk jiný výsledek nepřipouští. Dál platí totéž co pro uloženou kariéru se starším výběrem: po Save pomůže Restore. Na tento případ
+  upozornila nezávislá revize, předtím taková kariéra po otevření odmítala další práci.
+- Důvod `retired` popisuje stav v týdnu Finals. Je-li uzávěrka dřív, může hráč v den výběru ještě hrát.
 - Starší samostatná cesta `fax_finals_race.py` pro historickou referenční sezónu se nemění.

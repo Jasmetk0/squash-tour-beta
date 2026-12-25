@@ -210,7 +210,13 @@ def build(rt, pilot, *, command_id, source_saved_head, historical=False, spec=No
     """Derive exact selection from authenticated native Saved data, without writes."""
     return _build(rt, pilot, command_id=command_id, source_saved_head=source_saved_head,
                   historical=historical, spec=spec, archive=None,
-                  recorded=getattr(rt, "replayed_admission", None))
+                  recorded=getattr(rt, "replayed_admission", None),
+                  earlier_rule=getattr(rt, "earlier_finals_rule", False))
+
+
+def is_admission(request):
+    command = request.get("command", {})
+    return command.get("action") == "resolve-live-entry" and (command.get("data") or {}).get("stage") == STAGE
 
 
 def replayed(store, header, request):
@@ -221,9 +227,9 @@ def replayed(store, header, request):
     """
     from beta_engine.experiment_gen2.runtime_l5 import TOUR_KEY
 
-    command = request.get("command", {})
-    if command.get("action") != "resolve-live-entry" or (command.get("data") or {}).get("stage") != STAGE:
+    if not is_admission(request):
         return None
+    command = request["command"]
     window = store.get_json(header["components"][TOUR_KEY])["seqs"]["tour.receipts"]["window"]
     for row in map(store.get_json, reversed(window)):
         if row["command_id"] == command["command_id"]:
@@ -231,7 +237,8 @@ def replayed(store, header, request):
     raise G2IntegrityError("The Saved revision lacks the Finals admission of its own step")
 
 
-def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archive, recorded=None):
+def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archive, recorded=None,
+           earlier_rule=False):
     spec = spec if spec is not None else pilot.finals
     if spec is None or pilot.finals_for(spec.edition_id) != spec or not rt.k27_enabled:
         raise ValueError("Finals admission requires an owned reservation and K-27 history")
@@ -295,8 +302,10 @@ def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archiv
         **common, race_snapshot_fingerprint=race.fingerprint, participant_capacity=spec.participant_capacity,
         direct_entry_event_ids=spec.direct_entry_event_ids,
     )
-    if recorded is not None and unavailable.intersection(p.player_id for p in recorded.selection.participants):
-        # Saved before retired players were passed over. Such Finals cannot be played, but
+    if earlier_rule or (
+            recorded is not None
+            and unavailable.intersection(p.player_id for p in recorded.selection.participants)):
+        # Confirmed before retired players were passed over. Such Finals cannot be played, but
         # the career must still open and replay, so that an earlier revision can be restored.
         unavailable = frozenset()
     selection = select_world_tour_finals_participants(

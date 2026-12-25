@@ -1,6 +1,7 @@
 """A player who retired before the Finals gives the place to the next one of the Race (Master 12.2, 26.1)."""
 import pytest
 
+from tests.api import test_gen2_finals_group_tie
 from tests.api.test_gen2_finals_group_tie import FINALS, drawn_finals
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.support.gen2_early_retirement import create, earlier_engine
@@ -66,3 +67,27 @@ def test_a_career_stopped_by_the_earlier_rule_opens_and_continues_after_restore(
         assert tour.view()["saved_head_revision_id"] == played["saved_head_revision_id"]
     # Replay repeats both decisions, each by the rule under which it was Saved.
     assert career.audit()["head"] == played["saved_head_revision_id"]
+
+
+def test_an_unsaved_admission_of_the_earlier_engine_is_recovered(tmp_path, monkeypatch):
+    def leave_unsaved(tour, week):
+        if week != 10:
+            return finish_due(tour, week)
+        due = tour.view()["pending_auto_entry"]
+        assert due["data"]["stage"] == "finals-admission"
+        tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+
+    with earlier_engine(monkeypatch):
+        with monkeypatch.context() as patch:
+            patch.setattr(test_gen2_finals_group_tie, "finish_due", leave_unsaved)
+            career = drawn_finals(tmp_path, seed=SEED, create=create)
+    with career.serve() as tour:
+        before_admission = tour.view()["saved_head_revision_id"]
+        # The confirmation belongs to the earlier selection, so exactly that one comes back.
+        finals, participants = finals_of(tour.save())
+        assert set(RETIRED) <= set(participants) and "passed_over" not in finals
+        tour.restore(before_admission)
+        finish_due(tour, 10)
+        assert not set(RETIRED) & set(finals_of(tour.view())[1])
+        saved = tour.view()["saved_head_revision_id"]
+    assert career.audit()["head"] == saved

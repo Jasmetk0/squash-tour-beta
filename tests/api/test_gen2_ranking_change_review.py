@@ -48,6 +48,10 @@ def test_next_publication_uses_exact_reviewed_transition_without_mutating_the_sa
         tour.step("confirm-result", "confirm-second", edition_id=edition.edition_id)
         before = tour.save()
     with career.serve() as tour:
+        # Restart resets the session draft counter. Compare the entire cold view
+        # on both sides of the review and the Saved authority across restart.
+        cold = tour.view()
+        assert cold == dict(before, draft_version=0)
         reviewed = tour.review("transition", "next-week")
         witness = {k:v for k, v in reviewed.items() if k != "explicit_confirmation"}
         path = tour.url + "/ranking-policy/impact"
@@ -66,7 +70,7 @@ def test_next_publication_uses_exact_reviewed_transition_without_mutating_the_sa
         call("POST", path, 409, {**data, "transition": {**witness, "expected_preview_fingerprint": "a"*64}})
         wrong = {**witness, "command": {**witness["command"], "action": "next-match"}}
         call("POST", path, 409, {**data, "transition": wrong})
-        assert tour.view() == before
+        assert tour.view() == cold
         tour.execute(reviewed)
         after = tour.save()
         call("POST", path, 409, data)

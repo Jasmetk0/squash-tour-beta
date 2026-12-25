@@ -74,6 +74,10 @@ def test_only_exact_explicit_release_enters_live_compiler(change):
 
 def test_native_release_reaches_both_cuts_draw_and_restart(tmp_path):
     item = _released()
+    from tests.api.test_gen2_publication_timeline import change, plan, publication
+    from tests.api.test_gen2_ranking_amendment import _proposal
+
+    request = _live(item).model_copy(update={"ranking_timeline": plan(change(CLOCK, 6, 2))})
     evidence = {}
 
     def enter(tour):
@@ -86,8 +90,20 @@ def test_native_release_reaches_both_cuts_draw_and_restart(tmp_path):
                         assert len(cut["selected_main"]) == 4
                         assert len(cut["main_release_cut"]) == 64
                         evidence[key] = cut
+            if week == 4:
+                before = tour.view()["state"]["rankings"][-1]
+                body = _proposal(tour, 5, 1)
+                result = tour.execute(tour.review("policy", "reviewed-best-one", data=body))
+                amended = tour.save()
+                assert amended["state"]["rankings"][-1] == before
+                assert result["amendment"]["ranking"]["best_n"] == 1
             tour.step("transition", f"open-w{week+1}")
-            tour.save()
+            saved = tour.save()
+            if week in (4, 5):
+                publication(saved, 1)
+            if week in (6, 7):
+                publication(saved, 2)
+        print("W52 Admin amendment W5 Best 1, W7 authored Best 2, both explicit release receipts")
         assert len(evidence) == 2
         assert evidence["main_cutoff"]["main_release_cut"] != evidence["final_commitment_fields"]["main_release_cut"]
 
@@ -95,7 +111,7 @@ def test_native_release_reaches_both_cuts_draw_and_restart(tmp_path):
         assert len(draw["entry_field_fingerprint"]) == 64
         assert set(draw["direct_main_player_ids"]) == set(evidence["final_commitment_fields"]["selected_main"])
 
-    _play_template_career(tmp_path, _live(item), entry=enter, check_draw=check)
+    _play_template_career(tmp_path, request, entry=enter, check_draw=check)
 
 
 def test_released_draw_verifies_exact_scope_and_evidence():

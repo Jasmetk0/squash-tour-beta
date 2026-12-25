@@ -274,7 +274,7 @@ def validate_calendar_entry_submissions(schedule, *, submissions, as_of, stage, 
 
 
 def resolve_calendar_entry_field(schedule, *, ranking, submissions, capacity, as_of, stage, decision_slot=None,
-                                 archived_main=None, main_release=None):
+                                 archived_main=None, main_release=None, main_offer=None):
     """One canonical Main/Q admission cut over original validated applications.
 
     The caller must obtain the historical snapshot from authenticated Saved
@@ -304,6 +304,7 @@ def resolve_calendar_entry_field(schedule, *, ranking, submissions, capacity, as
     field = TournamentEntryFieldResolver.build_initial(
         authority=ranking, applications=applications, capacity=capacity,
     )
-    if main_release is None:
-        return field
-    return main_release.resolve(authority=ranking, applications=applications, ordinary=field)
+    from beta_engine.domain.tournaments.main_reservation_offer import reservation_plan
+
+    plan = reservation_plan(main_offer, main_release)
+    return plan.resolve(authority=ranking, applications=applications, ordinary=field) if plan else field

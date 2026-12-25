@@ -6,6 +6,7 @@ import functools
 import importlib.util
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -470,6 +471,7 @@ def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
     result = subprocess.run([sys.executable, "-c", code, str(root), str(data)], cwd=REPO, check=True,
                             capture_output=True, text=True, timeout=120,
                             env={**os.environ, "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO)])})
+    assert re.search("^Gen II: (native module in use|Python only)", result.stdout, re.MULTILINE), result.stdout
     seen = json.loads(result.stdout.splitlines()[-1])
     assert "compiled UI" in seen["admin/runs/new"]
     fax = json.loads(seen["admin/gen2/capabilities"])["profiles"][-1]

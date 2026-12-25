@@ -307,11 +307,14 @@ def host_gen2(root: Path, data: Path, stop: threading.Event, *, open_browser: bo
         print(settings, flush=True)
         from beta_engine.api.gen2_managed_admin import create_managed_admin_app
         from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
+        from beta_engine.experiment_gen2.native_module import native_status
 
         try:
             app = create_managed_admin_app(data / GEN2_CAREERS, port=8000, dist=root / "web/dist")
         except (ValueError, ManagedRegistryError) as exc:
             raise LaunchError("Gen II careers cannot be opened: " + str(exc)) from exc
+        # Without the module everything works, only slower. The user should know why.
+        print("Gen II: " + native_status(), flush=True)
         server = uvicorn.Server(uvicorn.Config(
             app, host="127.0.0.1", port=8000, loop="asyncio", http="h11",
             ws="none", log_config=None, access_log=False, proxy_headers=False,

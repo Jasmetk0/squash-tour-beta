@@ -134,7 +134,8 @@ Balíček obsahuje nativní C++ modul Gen II. Zrychluje jen práci, kterou umí 
 pouze se zapnutými výkonnostními přepínači. Program soubor modulu před načtením porovná
 se záznamem z jeho sestavení a potom ověří na několika známých výsledcích. Když modul chybí,
 je poškozený nebo nesouhlasí, počítá místo něj Python a kariéra vyjde stejně, jen pomaleji.
-Do `launcher.log` se při startu zapíše `Gen II: native module in use` nebo důvod, proč běží jen Python.
+V okně programu i v `launcher.log` je po startu řádek `Gen II: native module in use` nebo důvod,
+proč běží jen Python.
 
 Proměnná prostředí `SQUASH_GEN2_NATIVE=0` modul vypne. Režimy `verify` porovnávají modul s Pythonem,
 takže bez modulu skončí chybou.

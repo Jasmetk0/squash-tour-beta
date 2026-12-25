@@ -107,3 +107,11 @@ node "$p" coverage-atp "$d/atp" "$d/slams" "$d/q16" "$d/extension" --crosswalk "
 The planner pins normalized UTF-8 input, checks 41 existing reference IDs and groups ten topics once each for all 27 years. Look up `history[].admission_research` by year. The source IDs point into the pinned file. The 18 boundary records are open research questions with no assumed effective dates. Even an observed Grand Slam case in the annual index cannot establish a general admission rule.
 
 An edition's `admission_research.season_ref` points to a year of research only. Grand Slams, Finals and Next Gen Finals keep separate scopes and a null pointer. The planner preserves unknowns, conflicting sources and gaps. No entry policy, field slot, runtime evidence, rights clearance or approval follows from a research reference. The information stays in the private diagnostic.
+
+## Main reservations and withdrawals
+
+With `--admission`, each edition now carries a `reservation_review`. For ordinary events it points to the pinned annual SE and LE research statuses and only those open boundaries whose year and topic both match. A match flags a question for the reviewer. Applicability to the edition, quota, allocation and release remain unknown. Grand Slams, Finals and Next Gen require separate evidence and inherit no ordinary statuses.
+
+The summary ranks the largest review queues first. All percentages use the entire 1,743-candidate roster. Boundary and topic totals overlap. Use `any_boundary_review` for their union by edition ID. A year without a boundary still needs independent evidence.
+
+The [M28/Q16 field and Draw](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51795447263/job/160126280180) uses four Q seeds, two assigned places and one release. The [live M6/Q8 trial](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51795796508/job/160127407141) tests one explicit release with no assignments. Neither grants historical runtime coverage. Keep the existing Q seed-layer denominator separate, even where nominal bracket sizes match.

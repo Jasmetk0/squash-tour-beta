@@ -770,6 +770,54 @@ function admissionIndex(input) {
   return index;
 }
 
+// These are review queues. No topic status or boundary can grant an edition a seat.
+const RESERVATION_TOPICS = ["se","le"];
+
+function reservationQueue(row,index,boundaries) {
+  const scope = entryResearchScope(row);
+  const review = {scope,edition_rule:null,quota:null,allocation:null,release:null,topics:{}};
+  if (scope!=="season_research_only") return review;
+  const season = index.get(row.year);
+  for (const kind of RESERVATION_TOPICS) {
+    const status = season?.topics[kind];
+    requirePin(typeof status==="string" && status.length>0);
+    const relevant = boundaries.filter(b=>b.years.includes(row.year) && b.topics.includes(kind));
+    review.topics[kind] = {season_status:status,open_boundaries:relevant.map(b=>b.id)};
+  }
+  return review;
+}
+
+function reservationSummary(editions) {
+  const ids = new Set(editions.map(row=>row.id));
+  requirePin(editions.length>0 && ids.size===editions.length);
+  const measure = count=>({count,percent:Math.round(count*10000/editions.length)/100});
+  const ordinary = editions.filter(row=>row.reservation_review.scope==="season_research_only");
+  const groups = {};
+  const flagged = new Set();
+  for (const kind of RESERVATION_TOPICS) {
+    const byStatus = new Map(), byBoundary = new Map();
+    for (const row of ordinary) {
+      const {season_status,open_boundaries} = row.reservation_review.topics[kind];
+      byStatus.set(season_status,(byStatus.get(season_status)??0)+1);
+      for (const id of new Set(open_boundaries)) {
+        flagged.add(row.id);
+        byBoundary.set(id,(byBoundary.get(id)??0)+1);
+      }
+    }
+    const ordered = counts=>Array.from(counts,([id,n])=>({id,...measure(n)}))
+      .sort((a,b)=>b.count-a.count || (a.id<b.id ? -1 : a.id>b.id ? 1 : 0));
+    groups[kind] = {season_status:ordered(byStatus),boundary_review:ordered(byBoundary)};
+  }
+  return {denominator:editions.length,ordinary:measure(ordinary.length),
+    separate:measure(editions.length-ordinary.length),any_boundary_review:measure(flagged.size),
+    by_topic:groups,historical_edition_credit:measure(0),synthetic_checks:[
+      {pr:2445,commit:"f0f01df859234567754992d7068081ee09fcca49",job:"160126280180",
+       main:28,q:16,q_seeds:4,assigned:2,released:1,scope:"field_repair_draw_schedule"},
+      {pr:2446,commit:"da39e6fe56048aa73e5da68b5f21b60a18f07155",job:"160127407141",
+       main:6,q:8,q_seeds:2,assigned:0,released:1,scope:"synthetic_career_both_lineages"},
+    ]};
+}
+
 function attachAdmission(report,text,sha256) {
   requirePin(sha256(text)===ADMISSION_SOURCE.sha256 && !report.admission_review);
   const input = parseReviewJson(text);
@@ -780,9 +828,11 @@ function attachAdmission(report,text,sha256) {
     requirePin(index.has(row.year));
     const scope = entryResearchScope(row);
     scopes.set(scope,(scopes.get(scope)??0)+1);
+    row.reservation_review = reservationQueue(row,index,input.boundaries);
     row.admission_research = {scope,season_ref:scope==="season_research_only" ? row.year : null};
   }
   for (const row of report.history) row.admission_research=index.get(row.year);
+  report.reservation_review = reservationSummary(report.editions);
   report.admission_review = {...ADMISSION_SOURCE,status:"draft",publication:input.rights,
     topic_count:input.topics.length,scopes:Object.fromEntries(scopes),
     boundaries:input.boundaries.map(({id,years,topics,classification,clock,evidence})=>
@@ -930,6 +980,27 @@ function runSelfTests(sha256) {
   reject("masked missing input",()=>parseCrosswalkRow(sourceLine.replace("OPEN E","N*")),"Coverage evidence");
   const paths=["a","s","q","x"], ll={status:"observed_only",topics:["ll"]};
   check("old coverage invocation",()=>coverageInputs([...paths,"review"]).paths.length===5);
+  const topicsIndex=new Map([[2024,{topics:{se:"conflict",le:"gap"}}]]);
+  const notices=[{years:[2024],topics:["se","le"],id:"shared"},
+    {years:[2024],topics:["le"],id:"other"},{years:[2025],topics:["se"],id:"later"}];
+  const queued=(category,id)=>({id,reservation_review:reservationQueue({category,year:2024},topicsIndex,notices)});
+  const regular=queued("ordinary","a");
+  check("reservation boundary applies to season and topic only",()=>
+    regular.reservation_review.topics.se.open_boundaries.join()==="shared" &&
+    regular.reservation_review.topics.le.open_boundaries.join()==="shared,other");
+  check("conflicting SE and gap in LE do not imply zero places",()=>
+    regular.reservation_review.topics.se.season_status==="conflict" &&
+    regular.reservation_review.topics.le.season_status==="gap" && regular.reservation_review.quota===null);
+  check("separate competitions do not inherit ordinary reservations",()=>
+    ["grand_slam","atp_finals","next_gen_finals"].every(c=>
+      Object.keys(queued(c,c).reservation_review.topics).length===0));
+  check("reservation review counts each edition once across topics",()=>{
+    const r=reservationSummary([regular,queued("grand_slam","b")]);
+    return r.any_boundary_review.count===1 && r.any_boundary_review.percent===50 &&
+      r.by_topic.le.boundary_review.length===2 && r.historical_edition_credit.count===0;
+  });
+  reject("no incomplete topic route",()=>reservationQueue({year:2001},topicsIndex,notices),"Coverage evidence");
+  reject("no duplicate review key",()=>reservationSummary([regular,regular]),"Coverage evidence");
   check("both research files",()=>coverageInputs([...paths,"--admission","r","--crosswalk","m"]).options.size===2);
   reject("duplicate routing file",()=>coverageInputs([...paths,"--admission","r","--admission","s"]),"Coverage evidence");
   reject("missing metadata path",()=>coverageInputs([...paths,"--admission"]),"Coverage evidence");

@@ -726,9 +726,16 @@ def verify_live_sources(runtime, pilot, chain):
                 drawn = {a.edition.edition_id for a in authorities if a.canonical_binding is not None}
                 # A Draw is only compared with the week and the fingerprint of its
                 # ranking. Do not hold the player lists of every past season for that.
+                # Archived publications are checked against the opening notice.
+                # Never ask the live history reader for a negative week.
+                drawn.difference_update(
+                    entry.edition_id for entry in pilot.editions
+                    if isinstance(entry, native_entry_portfolio.OpeningPortfolioEdition)
+                    and entry.dates()["ranking_publication_week"].ordinal < 0
+                )
                 portfolio_rankings = runtime.rankings_at(
-                    (ordinal for entry in pilot.editions if entry.edition_id in drawn
-                     and (ordinal := entry.dates()["ranking_publication_week"].ordinal) >= 0),
+                    (entry.dates()["ranking_publication_week"].ordinal
+                     for entry in pilot.editions if entry.edition_id in drawn),
                     identity_only=True,
                 )
             native_entry_portfolio.verify_draw(

@@ -1,4 +1,4 @@
-# Předávací dokument Gen II, stav k 25. 12. 2026, 14:50 Prahy
+# Předávací dokument Gen II, stav k 25. 12. 2026, 16:00 Prahy
 
 > **Nejnovější stav, má přednost před částmi 1 a 2.**
 >
@@ -9,6 +9,12 @@
 > - **Souhlas platil jen pro tento merge.** Každý další potřebuje nový Radimův pokyn.
 > - Otevřené: nálezy CodeScene (#2441), rozhodnutí o profilu `fast` jako výchozím v aplikaci pro Windows (doporučuji, dnešní výchozí stav je asi čtyřikrát
 >   pomalejší a ve hře bere víc paměti), generační obměna, seed nezávislý na verzi Pythonu.
+> - Radim 25. 12. v 15:56 Prahy souhlasil s přípravou samostatného PR, který v aplikaci pro Windows nastaví rychlý profil jako výchozí. Podmínky: zachovat
+>   možnost vypnutí a referenční režim, ověřit existující i nové kariéry, Replay, Restore, Fork, záložní cestu bez nativního modulu a paměť při otevírání dlouhých
+>   kariér, využít hotové výsledky, nemergovat. Souhlasil i se zavřením #2395 a #2379, u #2379 po ověření, že je zachovaná veškerá unikátní práce (větve zůstávají).
+>   Na obojím pracují samostatná vlákna.
+> - Další pořadí podle Radima: samostatný verzovaný RNG kontrakt, potom generační obměna hráčů.
+> - Automatické kontroly na `buuk` `c0adda32e` (sestavení pro Windows a CodeQL) prošly.
 > - Radim 25. 12. v poledne: jen středně dlouhé testy, extrémně dlouhé zatím vynechat. Dlouhé testy 20 a 25 sezon neopakovat před generační obměnou.
 >   Nezačínat nový zápasový engine, formát historie ani kalibraci populace.
 > - Past: Fast CI porovnává základ PR s živým `buuk`. Když se `buuk` posune, GitHub základ otevřeného PR sám neobnoví ani po dalším pushi, pomůže až začlenění `buuk` do větve.

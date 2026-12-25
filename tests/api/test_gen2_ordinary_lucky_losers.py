@@ -17,7 +17,7 @@ def _selection_for_order(case="ordinary"):
 
         # Owned by this 48-player synthetic world only. Both are below the original Q cut.
         nominee = ("P-2030-GER-0012",)
-        reserve = ("P-2030-GER-0016",) if case == "reserve" else ()
+        reserve = ("P-2030-GER-0016", "P-2030-GER-0024") if case == "reserve" else ()
         main = ReviewedInitialMainWildCards(
             nominees=nominee, reserve_order=reserve, explicitly_available=nominee+reserve,
             operator_label="Synthetic", audit_reason="Frozen vacancy exercise",
@@ -83,7 +83,7 @@ def test_wild_card_fallback_requires_the_reviewed_reserve_queue_to_be_exhausted(
         _play(tour, request.editions[0].source.schedule.qualification)
         complete = tour.view()
     proof = _probe(career, complete, case=case)
-    assert (proof["preview"] == "held") == (case == "reserve")
+    assert len(proof["preview"]) == 64
     assert career.audit()["head"] == complete["saved_head_revision_id"]
 
 
@@ -148,7 +148,7 @@ def _check_window(rt, binding, digest, order, case):
     if case == "reserve":
         with pytest.raises(ValueError, match="LL_WC_RESERVE_DECISION_REQUIRED"):
             project()
-        return None
+        return _check_reserves(rt, binding, digest, order, draw, window)
     preview = project()
     assert project(withdrawals=queue[::-1], responses=replies[::-1]) == preview
     _assert_placements(draw, preview, order)
@@ -182,6 +182,78 @@ def _check_window(rt, binding, digest, order, case):
             project(**changes)
     _play_repaired(rt, preview, order)
     return preview
+
+
+def _check_reserves(rt, binding, digest, order, draw, window):
+    from beta_engine.experiment_gen2.ordinary_replacement_window import (
+        FrozenReserveWindow, ReserveAvailability, preview_saved_replacements,
+    )
+
+    first, second = "P-2030-GER-0016", "P-2030-GER-0024"
+    active = tuple(ReserveAvailability(player_id=pid, status="available") for pid in (first, second))
+    unavailable = (active[0].model_copy(update={"status": "ineligible"}),
+                   active[1].model_copy(update={"status": "withdrawn"}))
+
+    def project(reserves, **changes):
+        data = window.model_dump(mode="json", exclude={"schema_version"})
+        data.update(schema_version="frozen-main-ll.v2", reserves=reserves,
+                    nomination_fingerprint=binding.draw_input.wild_card_authority_fingerprint)
+        data.update(changes)
+        return preview_saved_replacements(rt, _selection_for_order("reserve"), binding, ranking_policy_sha256=digest,
+                                          window=FrozenReserveWindow.model_validate(data))
+
+    preview = project(active)
+    assert project(active[::-1], withdrawals=window.withdrawals[::-1], responses=window.responses[::-1]) == preview
+    _assert_reserve_fill(preview, draw, order, first, 1)
+    _play_repaired(rt, preview, order)
+    alternate = project((unavailable[0], active[1]))
+    _assert_reserve_fill(alternate, draw, order, second, 2)
+    assert alternate.revisions[0].wild_card_repair_authority.unavailable_player_ids == (first,)
+    assert alternate.fingerprint != preview.fingerprint
+    exhausted = project(unavailable)
+    _assert_placements(draw, exhausted, order)
+    assert exhausted.revisions[1].replacement_source_authority.unavailable_player_ids == tuple(sorted((first, second)))
+    assert project((active[0].model_copy(update={"status": "withdrawn"}), unavailable[1])).fingerprint != exhausted.fingerprint
+    _play_repaired(rt, exhausted, order)
+    _check_reserve_guards(project, active, window, first)
+    return preview
+
+
+def _check_reserve_guards(project, active, window, first):
+    for invalid in (active[:1], (active[0], active[0]), (active[0], active[1].model_copy(update={"player_id": "foreign"}))):
+        with pytest.raises(ValueError, match="LL_WC_RESERVE_SET"):
+            project(invalid)
+    with pytest.raises(ValueError, match="STALE_NOMINATIONS"):
+        project(active, nomination_fingerprint="e"*64)
+    with pytest.raises(ValueError, match="WC_WITHDRAWAL_REQUIRED"):
+        project(active, withdrawals=window.withdrawals[:1])
+    with pytest.raises(ValueError, match="STALE_REVISION"):
+        project(active, revision_id="old")
+    with pytest.raises(ValueError, match="declined"):
+        project([dict(player_id=first, status="declined"), active[1]])
+    wc = window.withdrawals[1].model_copy(update={"vacancy_ordinal": 1})
+    nobody = tuple(r.model_copy(update={"status": "unavailable"}) for r in window.responses)
+    only = project(active, withdrawals=(wc,), responses=nobody)
+    repair, = only.revisions
+    assert repair.wild_card_repair_authority.replacement_player_id == first
+    assert not repair.successor_draw_input.lucky_loser_player_ids
+
+
+def _assert_reserve_fill(preview, draw, order, expected, ordinal):
+    repair, vacancy, fill = preview.revisions
+    proof = repair.wild_card_repair_authority
+    assert proof.reserve_ordinal == ordinal and proof.replacement_player_id == expected
+    assert repair.successor_draw_input.post_draw_wild_card_repair_fingerprints == (proof.fingerprint,)
+    assert vacancy.lucky_loser_vacancy_authority.placeholder_id == "LL1"
+    assert fill.successor_draw_input.lucky_loser_player_ids == order.ordered_player_ids[2:3]
+    assert fill.successor_draw_input.wild_card_player_ids == (expected,)
+    assert not fill.successor_draw_input.released_wild_card_slot_ordinals
+    final = fill.successor_draw
+    assert final.qualification_brackets == draw.qualification_brackets
+    assert final.main.bye_slot_indexes == draw.main.bye_slot_indexes
+    slot = final.main.slots[proof.physical_slot_index - 1]
+    assert slot.player_id == expected and slot.entry_status == "wild_card"
+    assert slot.seed_number is None
 
 
 def _assert_placements(draw, preview, order):
@@ -246,7 +318,9 @@ def _play_repaired(rt, preview, order):
         winners[match.match_id] = result.winner_player_id
         played.update(ids)
     assert len(played) == 6 and len(winners) == 7 and plan.terminal_group_id in winners
-    assert set(order.ordered_player_ids[2:4]) <= played
+    expected = order.ordered_player_ids[2:3] if last.successor_draw_input.wild_card_player_ids else order.ordered_player_ids[2:4]
+    assert expected == last.successor_draw_input.lucky_loser_player_ids and set(expected) <= played
+    assert set(last.successor_draw_input.wild_card_player_ids) <= played
     assert played.isdisjoint(w.player_id for w in preview.request.withdrawals)
 
 

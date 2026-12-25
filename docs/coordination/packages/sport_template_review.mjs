@@ -930,6 +930,49 @@ function slamTierStudy(editions) {
     historical_edition_credit:measure(0)};
 }
 
+// Join each run independently. A smaller stress test must never enlarge the
+// evidence carried by a matching 128-player bracket.
+function savedSeatStudy(study, trials) {
+  const {main,sections,section_size,qualification_seeds}=study.common;
+  const seen=new Set(), matched=new Set();
+  const measure=n=>({count:n,percent:Math.round(n*10000/study.denominator)/100});
+  const rows=trials.map(t=>{
+    requirePin(/^[0-9a-f]{40}$/.test(t.tested_commit) &&
+      /^https:\/\/github\.com\/Jasmetk0\/squash-tour-beta\/actions\/runs\/\d+\/job\/\d+$/.test(t.job));
+    requirePin(!seen.has(t.job));
+    seen.add(t.job);
+    const ints=[t.main,t.sections,t.section_size,t.main_seeds,t.qualification_seeds,t.rallies];
+    requirePin(ints.every(v=>Number.isSafeInteger(v) && v>0) && t.main_seeds<=t.main &&
+      t.qualification_seeds<=t.sections*t.section_size && t.sections<=t.main);
+    requirePin(t.matches===t.main-1+t.sections*(t.section_size-1));
+    requirePin([t.direct,t.qualified].every(n=>Number.isSafeInteger(n) && n>=0) &&
+      t.qualified<=t.sections && t.direct<=t.main-t.sections &&
+      t.direct+t.qualified>0 && t.direct+t.qualified<=t.sections*(t.section_size-1));
+    const same=t.main===main && t.sections===sections && t.section_size===section_size &&
+      t.qualification_seeds===qualification_seeds;
+    const group=same && study.groups.find(g=>g.main_seeds===t.main_seeds);
+    const keys=group ? group.profiles.map(p=>p.id) : [];
+    for (const id of keys) matched.add(id);
+    return {...t,profile_keys:keys,geometry:measure(keys.length)};
+  });
+  return {schema:"saved-seat-study.v1",scope:"synthetic-full-bracket-geometry-only",
+    denominator:study.denominator,trials:rows,union:measure(matched.size),historical_edition_credit:measure(0)};
+}
+
+function seatTrials() {
+  return [
+    {main:16,sections:2,section_size:8,main_seeds:2,qualification_seeds:4,direct:1,qualified:1,
+      matches:29,rallies:1643,tested_commit:"afdb5f89006e94bec86af582cd3ab457d62a7f39",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51835976260/job/160255435861"},
+    {main:32,sections:8,section_size:8,main_seeds:4,qualification_seeds:16,direct:6,qualified:0,
+      matches:87,rallies:4689,tested_commit:"0b3b41a00d7fccdd469a6327d9616735d523a6e5",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51836838016/job/160258214310"},
+    {main:128,sections:16,section_size:8,main_seeds:16,qualification_seeds:32,direct:1,qualified:1,
+      matches:239,rallies:12828,tested_commit:"afdb5f89006e94bec86af582cd3ab457d62a7f39",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51836253878/job/160256336172"}
+  ];
+}
+
 function coverageReport(audit, atp, packets, fingerprint, review) {
   requirePin(audit.roster_sha256===PINS.roster &&
     PINS.inputs.every((v,i)=>v===audit.source_text_sha256[i]));
@@ -949,6 +992,7 @@ function coverageReport(audit, atp, packets, fingerprint, review) {
   }
   result.components.sort((a,b)=>b.count-a.count);
   result.slam_tier_study = slamTierStudy(editions);
+  result.saved_seat_study = savedSeatStudy(result.slam_tier_study,seatTrials());
   result.seeded_phase_pilot = phaseSeedEvidence(editions);
   result.nomination_pilot = nominationEvidence(editions, nominationTrials());
   if (review) attachReview(result,review);
@@ -1006,6 +1050,33 @@ function runSelfTests(sha256) {
       slamTierStudy(rows);
     },"Coverage evidence");
   }
+  check("saved seats stay attached to each complete bracket and seed geometry",()=>{
+    const study=slamTierStudy(slamRows());
+    const trials=seatTrials();
+    const [small,multiple,large]=trials;
+    const r=savedSeatStudy(study,trials);
+    const [a,b,c]=r.trials;
+    return a.geometry.count===0 && b.geometry.count===0 && c.geometry.count===6 &&
+      c.profile_keys.filter(id=>id.startsWith("atp_2000_")).length===4 &&
+      c.profile_keys.every(id=>!id.endsWith("2001_grand_slam_us_open") && !id.endsWith("2001_grand_slam_wimbledon")) &&
+      small.direct+small.qualified===2 && multiple.direct===6 && multiple.qualified===0 &&
+      large.direct===1 && large.qualified===1 && r.union.count===6 && r.historical_edition_credit.count===0;
+  });
+  check("separate executions cannot double-count or transfer a smaller field",()=>{
+    const study=slamTierStudy(slamRows());
+    const [a,b,t]=seatTrials();
+    const r=savedSeatStudy(study,[t,{...t,job:a.job},{...t,job:b.job,qualification_seeds:16}]);
+    return r.union.count===6 && r.trials[2].geometry.count===0;
+  });
+  for (const change of [{matches:1},{rallies:0},{qualified:17},{direct:-1},{tested_commit:"x"},{job:"x"}]) {
+    reject("invalid saved seat evidence "+Object.keys(change)[0],()=>{
+      savedSeatStudy(slamTierStudy(slamRows()),[{...seatTrials()[2],...change}]);
+    },"Coverage evidence");
+  }
+  reject("one job cannot be reused for two fields",()=>{
+    const [a,b]=seatTrials();
+    savedSeatStudy(slamTierStudy(slamRows()),[a,{...b,job:a.job}]);
+  },"Coverage evidence");
   check("chronology covers every year once",()=>historyReview().length===27 &&
     historyReview().every((r,i)=>r.year===2000+i));
   check("source dates are not applicability",()=>historyReview().every(r=>r.boundaries.every(b=>

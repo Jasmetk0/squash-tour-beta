@@ -136,3 +136,9 @@ Only the eight named editions are in scope. Use the profile links for evidence q
 * Six keys match the reduced Main tiers exercised by [the synthetic large field](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51822377674/job/160212085300). Four are in 2000, two in early 2001. This is 6/1,743 (0.34%).
 * Two later 2001 keys belong to a separate comparison group starting at Wimbledon. No synthetic evidence is attached to that group by this study.
 * All 99 other Slam candidates remain outside this comparison. Membership grants no calendar, admission, scoring, ranking, Draw procedure, exception, approval, rights or historical runtime credit. Preserve any separate review packets. The comparison never populates them.
+
+## Saved replacements by complete geometry
+
+Inspect `saved_seat_study` alongside `slam_tier_study`. The inputs are synthetic runs on full brackets. Each includes the exact tested code, job, number of direct and qualified withdrawals, matches and rallies. Compare Main size, number and width of sections and both seed counts within the same trial. Count profile keys once across trials.
+
+The 128-player test exercises one direct and one qualified withdrawal. The smaller six-place batch exercises six direct withdrawals while preserving all eight qualifiers. Do not combine these into a six-place 128-player claim. A zero match for a smaller trial means it matched no geometry in the eight-profile Slam study. The study makes no assertion about other events, historical allocations, actual withdrawal order, WC priority or a production LL procedure. The 202-key phase pilot has a different scope and must stay separate. Historical credit remains zero.

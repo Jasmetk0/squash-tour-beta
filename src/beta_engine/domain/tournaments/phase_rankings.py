@@ -26,6 +26,9 @@ class PhaseRankingTemplate(FrozenInput):
     main_seed_before_play_weeks: int = Field(ge=0)
     qualification_seed_before_play_weeks: int = Field(ge=0)
     promotion_order: Literal["qualification-list.v1"]
+    lucky_loser_reference: Literal["main_entry", "qualification_entry", "main_seed", "qualification_seed"] | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
 
     def publication_roles(self, timing):
         """Positions in the Run calendar, independent of the order of the four dates."""
@@ -140,6 +143,13 @@ class DrawPublications(FrozenInput):
             (*entry.references(), (self.main_seed, main), (self.qualification_seed, qualification)),
         )
         return self
+
+    def lucky_loser_publication(self):
+        role = self.entry.policy.lucky_loser_reference
+        if role is None:
+            raise ValueError("LL_EXPLICIT_RANKING_ROLE_REQUIRED")
+        return {"main_entry": self.entry.main, "qualification_entry": self.entry.qualification,
+                "main_seed": self.main_seed, "qualification_seed": self.qualification_seed}[role]
 
     def ordered_qualification(self, players):
         ranks = {row.player_id: row.rank for row in self.qualification_seed.ranking_snapshot.rows}

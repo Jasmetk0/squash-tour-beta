@@ -33,6 +33,26 @@ def _check_role_snapshots(runtime, item, result, draw_input):
     assert draw_input.ranking_snapshot_fingerprint != main
 
 
+def _verify_phase_ll(runtime, selection, binding, digest, item):
+    from beta_engine.experiment_gen2.ordinary_template_lucky_losers import saved_lucky_loser_order
+    from beta_engine.experiment_gen2.native_phase_rankings import draw_publications
+    from beta_engine.experiment_gen2.native_qmain import owned_edition
+
+    inputs = binding.draw_input
+    spec = owned_edition(runtime.native_qmain, inputs.event_id)
+    publications = draw_publications(runtime, spec, spec.phase_timing, spec.phase_policy, inputs.committed_by_command_id)
+    order = saved_lucky_loser_order(runtime, selection, binding, ranking_policy_sha256=digest)
+    chosen = item.phase_policy.lucky_loser_reference
+    options = dict(main_entry=publications.entry.main, qualification_entry=publications.entry.qualification,
+                   main_seed=publications.main_seed, qualification_seed=publications.qualification_seed)
+    assert len({table.fingerprint for table in options.values()}) == 4
+    assert order.tournament_ranking_authority_fingerprint == options[chosen].fingerprint
+    assert len(order.candidates) == len(inputs.qualification_player_ids) - len(inputs.qualifier_placeholder_ids)
+    ranks = {row.player_id: row.rank for row in options[chosen].ranking_snapshot.rows}
+    assert all(ranks[c.player_id] == c.tournament_ranking for c in order.candidates)
+    print(f"LL from {chosen} Best {options[chosen].ranking_snapshot.policy.best_n} candidates={len(order.candidates)}")
+
+
 def _publication(runtime, selection, raw):
     from beta_engine.domain.rankings.official import OfficialRankingPolicy
     from beta_engine.domain.run_packages import canonical_hash
@@ -59,6 +79,8 @@ def _publication(runtime, selection, raw):
         assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
     else:
         _check_role_snapshots(runtime, item, result, binding.draw_input)
+    if item.phase_policy and item.phase_policy.lucky_loser_reference:
+        _verify_phase_ll(runtime, selection, binding, digest, item)
     # Deliberately compare with a real later publication, never an invented ranking.
     if prior:
         assert result.ranking_week == prior.effective

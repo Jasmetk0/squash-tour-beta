@@ -102,3 +102,16 @@ def test_qualification_only_uses_the_pool_left_by_direct_main_admissions():
     draw = TournamentDrawInputAuthorityBuilder.build(**args)
     assert draw.qualification_wild_card_player_ids == ("B",)
     assert draw.qualification_player_ids == ("F", "B", "E", "G")
+
+
+def test_ll_never_defaults_to_one_of_four_ambiguous_publications():
+    pubs = _case()["authority"]
+    with pytest.raises(ValueError, match="LL_EXPLICIT_RANKING_ROLE_REQUIRED"):
+        pubs.lucky_loser_publication()
+    for role, expected in (("main_entry", pubs.entry.main), ("qualification_entry", pubs.entry.qualification),
+                           ("main_seed", pubs.main_seed), ("qualification_seed", pubs.qualification_seed)):
+        policy = pubs.entry.policy.model_copy(update={"lucky_loser_reference": role})
+        selected = pubs.model_copy(update={"entry": pubs.entry.model_copy(update={"policy": policy})})
+        assert selected.lucky_loser_publication() == expected
+        assert selected.fingerprint != pubs.fingerprint
+        assert selected.ranking_snapshot_fingerprint == pubs.ranking_snapshot_fingerprint

@@ -84,6 +84,31 @@ def _qualification_seed_review(runtime, selection, raw, expected):
           f"proposed_seeds={proof.proposed.seed_count} pointer={runtime.pointer_id}", flush=True)
 
 
+def _check_alternative_draw(runtime, selection, binding, proposed, digest):
+    from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
+    from beta_engine.experiment_gen2.phase_draw_review import review_saved_phase_draw
+
+    policy = PhaseRankingTemplate(
+        schema_version="phase_rankings.v1", template_id="synthetic:alternate-draw", revision=1,
+        timing_template_fingerprint=proposed.fingerprint, main_seed_before_play_weeks=2,
+        qualification_seed_before_play_weeks=1, promotion_order="qualification-list.v1",
+    )
+    before = runtime.head_id, runtime.head_root, binding.model_dump_json()
+    proof = review_saved_phase_draw(
+        runtime, selection, binding, proposed=proposed, policy=policy, ranking_policy_sha256=digest,
+    )
+    original = binding.draw_input
+    assert proof.original_field == original.entry_field_fingerprint
+    assert proof.proposed_field != proof.original_field
+    assert proof.main == original.direct_main_player_ids
+    assert set(proof.main_seeds) <= set(proof.main)
+    assert set(proof.qualification_seeds) <= set(proof.qualification)
+    assert len(proof.qualification) == len(original.qualification_player_ids)
+    assert before == (runtime.head_id, runtime.head_root, binding.model_dump_json())
+    changes = len(set(proof.qualification) - set(original.qualification_player_ids))
+    print(f"alternate-draw={proof.proposed_draw} changed-admissions={changes}", flush=True)
+
+
 def _qualification_ranking_review(runtime, selection, expected):
     import pytest
 
@@ -123,6 +148,7 @@ def _qualification_ranking_review(runtime, selection, expected):
     new_positions = {(row.player_id, row.rank) for row in qualification.rows if row.player_id in field}
     changed = {pid for pid, _ in old_positions ^ new_positions}
     assert proof.ranked_position_changes_in_saved_qualification == len(changed)
+    _check_alternative_draw(runtime, selection, binding, proposed, digest)
     if expected.get("check_rejections"):
         for changes, error in (
             ({"revision": 1}, "SAVED_ENTRY_NEW_TIMING_REVISION_REQUIRED"),

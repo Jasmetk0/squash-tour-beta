@@ -1127,7 +1127,7 @@ function runSelfTests(sha256) {
   check("same candidate counted once across topics and sources",()=>{
     const report=admissionQueue([{...firstQuestion,qualification:{status:"component_proposal_only"}},
       secondQuestion,questionRow("c","grand_slam")],inputs);
-    return report.union.year_topic.count===2 && report.union.year_topic.percent===66.67 &&
+    return report.union.year_topic.count===2 && Math.abs(report.union.year_topic.percent - 66.67) < 1e-10 &&
       report.union.source_key.count===1 && report.union.seed_proposal.count===1 &&
       report.by_topic[2].year_topic.count===0 && report.historical_edition_credit.count===0 &&
       report.unmatched_source_keys.join()==="atp_unknown";

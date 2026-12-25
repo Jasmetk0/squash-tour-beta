@@ -2,38 +2,17 @@
 import pytest
 
 from tests.api.test_gen2_publication_timeline import _create, selection
+from tests.api.test_gen2_ranking_change_review import reviewed_amendment, saved_before_amendment
 from tests.support.gen2_http import call
 
 
 @pytest.mark.smoke
 def test_saved_best_n_change_matches_preview_and_stops_at_next_root_version(tmp_path):
-    from tests.api.test_gen2_ordinary_template_best_n import _play_segment
-    from tests.api.test_gen2_ordinary_template_package import _play
-    from tests.api.test_gen2_publication_timeline import plan, publication
+    from tests.api.test_gen2_publication_timeline import publication
 
-    request = selection()
-    first, _, third, fourth = request.ranking_timeline.changes
-    request = request.model_copy(update={"ranking_timeline": plan(first, third, fourth)})
-    career = _create(tmp_path, request)
-    segment = _play_segment(career, request, 1, 10, career.root)
-    assert len(segment["matches"]) == 11
-    edition = request.editions[-1].source
+    career, before = saved_before_amendment(tmp_path)
     with career.serve() as tour:
-        matches = _play(tour, (*edition.schedule.qualification, *edition.schedule.main))
-        assert sum(map(len, matches)) == 11
-        tour.step("confirm-result", "confirm-second", edition_id=edition.edition_id)
-        before = tour.save()
-    with career.serve() as tour:
-        # Restart resets the session draft counter. Compare the entire cold view
-        # on both sides of the review and the Saved authority across restart.
-        cold = tour.view()
-        assert cold == dict(before, draft_version=0)
-        reviewed = tour.review("transition", "next-week")
-        witness = {k:v for k, v in reviewed.items() if k != "explicit_confirmation"}
-        path = tour.url + "/ranking-policy/impact"
-        data = dict(expected_revision=before["saved_head_revision_id"], season_index=0, week=11, best_n=1,
-                    transition=witness)
-        report = call("POST", path, 200, data)
+        cold, reviewed, _, path, data, report = reviewed_amendment(tour, before)
         other = tour.review("transition", "different-administrative-id")
         other_witness = {k: v for k, v in other.items() if k != "explicit_confirmation"}
         same = call("POST", path, 200, dict(data, transition=other_witness))

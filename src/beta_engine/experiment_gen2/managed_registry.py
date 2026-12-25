@@ -629,3 +629,147 @@ class ManagedRegistry:
                 "UPDATE managed_run SET state = 'cancelled' WHERE command_id = ?",
                 (command_id,),
             )
+
+    def register_imported(
+        self,
+        *,
+        command_id: str,
+        name: str,
+        package_key: str | None,
+        staged_path: Path,
+    ) -> ManagedRun:
+        """Atomically publish a pre-validated staged L5 database as a new ready Run."""
+        command_id = _key(command_id)
+        name = normalize_run_display_name(name)
+        if package_key is not None:
+            _key(package_key)
+        staged = Path(staged_path).absolute()
+        if _file(staged, require_main=True) is None or any(
+            _stat(staged.with_name(staged.name + suffix)) is not None for suffix in _SUFFIXES[1:]
+        ):
+            raise ManagedStorageError("Imported Run staging file must be a closed single file")
+
+        try:
+            verified = self._inspect(staged, name, package_key)
+            if not isinstance(verified, ManagedIdentity):
+                raise TypeError("Registry inspector returned no verified identity")
+            _key(verified.run_id)
+            _key(verified.branch_id)
+            _review_sha(verified.review_fingerprint)
+        except Exception as exc:
+            raise ManagedStorageError("Imported Run did not pass native identity verification") from exc
+
+        with self._transaction() as db:
+            existing = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
+            if existing is not None:
+                if existing["state"] == "ready" and existing["run_id"] == verified.run_id:
+                    return self._run(existing)
+                raise ManagedConflictError("Import command_id conflicts with an existing catalogue entry")
+
+            storage_id = uuid4().hex
+            home = self._runs / storage_id
+            if _stat(home) is not None:
+                raise ManagedStorageError("Fresh managed storage unexpectedly already exists")
+            try:
+                db.execute(
+                    "INSERT INTO managed_run(command_id, display_name, package_key, review_fingerprint, "
+                    "storage_id, state, run_id, branch_id) VALUES (?, ?, ?, ?, ?, 'ready', ?, ?)",
+                    (
+                        command_id,
+                        name,
+                        package_key,
+                        verified.review_fingerprint,
+                        storage_id,
+                        verified.run_id,
+                        verified.branch_id,
+                    ),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ManagedConflictError("Imported Run identity or display name conflicts with catalogue") from exc
+
+            _mkdir_private(home)
+            dest = home / "career.sqlite"
+            try:
+                _sync(staged)
+                os.replace(staged, dest)
+                _sync(home, directory=True)
+                _sync(self._runs, directory=True)
+                row = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
+                self._verified(dest, row)
+            except BaseException:
+                if dest.exists():
+                    dest.unlink(missing_ok=True)
+                if home.exists():
+                    try:
+                        home.rmdir()
+                    except OSError:
+                        pass
+                raise
+            return ManagedRun(verified.run_id, verified.branch_id, name, package_key)
+
+    def replace_imported(
+        self,
+        *,
+        run_id: str,
+        name: str,
+        package_key: str | None,
+        staged_path: Path,
+        before_swap: Callable[[Path, str], None],
+    ) -> ManagedRun:
+        """Atomically replace an existing ready Run after caller safety-backup callback."""
+        run_id = _key(run_id)
+        name = normalize_run_display_name(name)
+        if package_key is not None:
+            _key(package_key)
+        staged = Path(staged_path).absolute()
+        if _file(staged, require_main=True) is None or any(
+            _stat(staged.with_name(staged.name + suffix)) is not None for suffix in _SUFFIXES[1:]
+        ):
+            raise ManagedStorageError("Imported replacement staging file must be a closed single file")
+
+        try:
+            verified = self._inspect(staged, name, package_key)
+            if not isinstance(verified, ManagedIdentity) or verified.run_id != run_id:
+                raise ValueError("Replacement Run identity differs from target run_id")
+            _key(verified.branch_id)
+            _review_sha(verified.review_fingerprint)
+        except Exception as exc:
+            raise ManagedStorageError("Imported replacement did not pass native identity verification") from exc
+
+        with self._transaction() as db:
+            row = db.execute(
+                "SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'",
+                (run_id,),
+            ).fetchone()
+            if row is None:
+                raise ManagedNotFoundError("Target Run for replacement was not found")
+            home = self._home(row)
+            _directory(home)
+            dest = home / "career.sqlite"
+            _file(dest, require_main=True)
+
+            # Update catalogue metadata first inside transaction so name conflicts roll back before touching disk.
+            try:
+                db.execute(
+                    "UPDATE managed_run SET display_name = ?, package_key = ?, review_fingerprint = ?, branch_id = ? "
+                    "WHERE run_id = ? AND state = 'ready'",
+                    (name, package_key, verified.review_fingerprint, verified.branch_id, run_id),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ManagedConflictError("Replacement display name conflicts with another local Run") from exc
+
+            # Caller verifies live HEADs and writes durable pre-replace safety backup before swap.
+            before_swap(dest, row["display_name"])
+
+            _sync(staged)
+            # Clear closed WAL/SHM sidecars of the old database before atomic replace.
+            for suffix in _SUFFIXES[1:]:
+                sidecar = dest.with_name(dest.name + suffix)
+                if sidecar.exists():
+                    sidecar.unlink()
+            os.replace(staged, dest)
+            _sync(home, directory=True)
+            updated = db.execute("SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'", (run_id,)).fetchone()
+            self._verified(dest, updated)
+            return ManagedRun(verified.run_id, verified.branch_id, name, package_key)
+

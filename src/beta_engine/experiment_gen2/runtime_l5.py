@@ -77,6 +77,7 @@ from beta_engine.experiment_gen2.match_rng import active_match_rng
 from beta_engine.experiment_gen2.match_workers import active_match_workers
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
+    COMPACT_SNAPSHOT_BASE,
     FAX_SETUP_OPENING_FRAME,
     FAX_SETUP_SCHEMA,
     HEADER_L5,
@@ -2267,6 +2268,8 @@ class L5Runtime(L2Runtime):
                 ):
                     if branch != self.branch_id:
                         origin = store.read_header(self.run_id, rid, revision_root)
+                        if origin["kind"] == COMPACT_SNAPSHOT_BASE:
+                            continue
                         avail_name = normalize_branch_display_name(origin["change_summary"]["display_name"])
                         names.add(avail_name)
                 if change["display_name"] in names:

@@ -5,8 +5,8 @@ import re
 import sqlite3
 from asyncio import Lock
 from contextlib import AsyncExitStack, asynccontextmanager
-from dataclasses import replace
 from contextvars import ContextVar
+from dataclasses import replace
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
@@ -59,11 +59,20 @@ from beta_engine.experiment_gen2.managed_registry import (
     ManagedRegistryError,
 )
 from beta_engine.experiment_gen2.native_module import native_status
+from beta_engine.experiment_gen2.portable_archive import (
+    ARCHIVE_FILENAME,
+    ARCHIVE_MEDIA_TYPE,
+    COMPACT_SNAPSHOT_FILENAME,
+    CUSTOM_ARCHIVE_FILENAME,
+    ManagedPortableArchiveService,
+    PortableArchiveError,
+)
 from beta_engine.experiment_gen2.reviewed_fax_managed import PROFILE as _REVIEWED_FAX
 
 ID = r"[A-Za-z0-9_-]{1,128}"
 BRANCH_PREFIX = "/admin/gen2/runs/{run_id}/branches/{branch_id}"
 BASE = "/admin/gen2"
+ARCHIVE_BASE = BASE + "/archives"
 SNAPSHOT = "X-Gen2-Managed-Snapshot"
 CSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
 READ_TOUR = re.compile(rf"/calendar-tour(?:/opening-status|/closed-history|/edition-drafts|/post-draw-withdrawal-review|/entry-lists(?:/{ID})?|/saved-revisions(?:/{ID}(?:/restore-preflight|/ranking|/sport-history|/match-details)?)?)?")
@@ -79,6 +88,10 @@ _REVIEWED_FAX_ROUTES = re.compile(
     rf"/calendar-tour(?:/(?:opening-status|preview|execute|save|saved-revisions"
     rf"(?:/{ID}(?:/(?:restore-preflight|restore))?)?))?"
 )
+_ARCHIVE_UPLOAD_ROUTES = frozenset({ARCHIVE_BASE + "/import/preview", ARCHIVE_BASE + "/import/confirm"})
+_ARCHIVE_UPLOAD_TYPES = frozenset({ARCHIVE_MEDIA_TYPE, "application/octet-stream"})
+_MAX_ARCHIVE_UPLOAD_BYTES = 512 * 1024 * 1024
+_EXPORT_MODES = frozenset({"full_run", "custom_branches", "compact_snapshot"})
 
 
 _REVIEWED_FAX_DRAFT_PENDING = "Save the current reviewed FAX draft before switching careers"
@@ -99,6 +112,19 @@ class CreateConfirmation(CreatePreview):
     command_id: str = Field(strict=True, pattern=rf"^{ID}$")
 
 
+class ArchiveExportPreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    run_id: str = Field(strict=True, pattern=rf"^{ID}$")
+    mode: str = Field(default="full_run", strict=True)
+    selected_branch_ids: list[str] | None = None
+    branch_id: str | None = Field(default=None, strict=True, pattern=rf"^{ID}$")
+
+
+class ArchiveExportRequest(ArchiveExportPreviewRequest):
+    expected_branch_heads: dict[str, list[str]]
+    expected_archive_digest: str = Field(strict=True, pattern=r"^[a-f0-9]{64}$")
+
+
 def allowed(request: Request, host: str, origin: str):
     headers = request.headers
     if headers.getlist("host") != [host]:
@@ -109,10 +135,16 @@ def allowed(request: Request, host: str, origin: str):
         return False
     if request.method in ("GET", "HEAD"):
         return True
+    content_types = headers.getlist("content-type")
+    valid_type = (
+        len(content_types) == 1 and content_types[0] in _ARCHIVE_UPLOAD_TYPES
+        if request.url.path in _ARCHIVE_UPLOAD_ROUTES
+        else content_types == ["application/json"]
+    )
     return (
         request.method == "POST"
         and headers.getlist("origin") == [origin]
-        and headers.getlist("content-type") == ["application/json"]
+        and valid_type
         and headers.getlist("x-squash-gen2-intent") == ["managed-v1"]
     )
 
@@ -217,7 +249,136 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     @app.get(BASE + "/capabilities")
     async def capabilities():
         return {"enabled": True, "profiles": profiles.listed_profiles(), "manual_history": True,
-                "calendar_authoring": True, "tour_opening_status": True}
+                "calendar_authoring": True, "tour_opening_status": True,
+                "portable_archives": {
+                    "full_run": True,
+                    "custom_branches": True,
+                    "compact_snapshot": True,
+                }}
+
+    archive_service = ManagedPortableArchiveService(registry, root)
+
+    def _archive_error(exc: Exception):
+        if isinstance(exc, PortableArchiveError):
+            status = 404 if exc.code == "run_not_found" else (413 if exc.code == "archive_too_large" else 409)
+            raise HTTPException(status, {"code": exc.code, "message": str(exc)}) from exc
+        if isinstance(exc, ManagedNotFoundError):
+            raise HTTPException(404, {"code": "run_not_found", "message": str(exc)}) from exc
+        if isinstance(exc, ManagedConflictError):
+            raise HTTPException(409, {"code": "managed_conflict", "message": str(exc)}) from exc
+        raise HTTPException(409, {"code": "archive_failed", "message": str(exc)}) from exc
+
+    def _has_live_draft(run_id: str) -> bool:
+        active = app.state.active
+        if active is None or active[0][0] != run_id:
+            return False
+        child = active[1]
+        if hasattr(child.state, "gen2"):
+            return bool(child.state.gen2.pending)
+        if hasattr(child.state, "manual"):
+            return bool(getattr(child.state.manual, "pending", False))
+        return False
+
+    async def _read_archive_body(request: Request) -> bytes:
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > _MAX_ARCHIVE_UPLOAD_BYTES:
+                raise HTTPException(
+                    413,
+                    {"code": "archive_too_large", "message": "Archive exceeds supported upload budget"},
+                )
+            data.extend(chunk)
+        return bytes(data)
+
+    @app.post(ARCHIVE_BASE + "/export/preview")
+    async def archive_export_preview(body: ArchiveExportPreviewRequest):
+        if body.mode not in _EXPORT_MODES:
+            raise HTTPException(422, {"code": "unsupported_export_mode", "message": f"Unsupported mode: {body.mode}"})
+        async with app.state.lock:
+            try:
+                _open_primary(body.run_id)
+                return archive_service.export_preview(
+                    body.run_id,
+                    mode=body.mode,  # type: ignore[arg-type]
+                    selected_branch_ids=body.selected_branch_ids,
+                    branch_id=body.branch_id,
+                    has_live_unsaved_draft=_has_live_draft(body.run_id),
+                )
+            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
+                _archive_error(exc)
+
+    @app.post(ARCHIVE_BASE + "/export")
+    async def archive_export(body: ArchiveExportRequest):
+        if body.mode not in _EXPORT_MODES:
+            raise HTTPException(422, {"code": "unsupported_export_mode", "message": f"Unsupported mode: {body.mode}"})
+        async with app.state.lock:
+            try:
+                _open_primary(body.run_id)
+                _, raw = archive_service.export_bytes(
+                    body.run_id,
+                    expected_branch_heads=body.expected_branch_heads,
+                    expected_archive_digest=body.expected_archive_digest,
+                    mode=body.mode,  # type: ignore[arg-type]
+                    selected_branch_ids=body.selected_branch_ids,
+                    branch_id=body.branch_id,
+                    has_live_unsaved_draft=_has_live_draft(body.run_id),
+                )
+                filename = (
+                    CUSTOM_ARCHIVE_FILENAME
+                    if body.mode == "custom_branches"
+                    else (COMPACT_SNAPSHOT_FILENAME if body.mode == "compact_snapshot" else ARCHIVE_FILENAME)
+                )
+                return Response(
+                    raw,
+                    media_type=ARCHIVE_MEDIA_TYPE,
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+                )
+            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
+                _archive_error(exc)
+
+    @app.post(ARCHIVE_BASE + "/import/preview")
+    async def archive_import_preview(
+        request: Request,
+        mode: str = "new",
+        target_display_name: str | None = None,
+    ):
+        if mode not in ("new", "replace_existing", "independent_copy"):
+            raise HTTPException(422, {"code": "invalid_import_mode", "message": f"Invalid import mode: {mode}"})
+        raw = await _read_archive_body(request)
+        async with app.state.lock:
+            try:
+                return archive_service.import_preview(raw, mode=mode, target_display_name=target_display_name)
+            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
+                _archive_error(exc)
+
+    @app.post(ARCHIVE_BASE + "/import/confirm", status_code=201)
+    async def archive_import_confirm(
+        request: Request,
+        command_id: str,
+        expected_preview_fingerprint: str,
+        explicit_confirmation: bool = False,
+        mode: str = "new",
+        target_display_name: str | None = None,
+    ):
+        if mode not in ("new", "replace_existing", "independent_copy"):
+            raise HTTPException(422, {"code": "invalid_import_mode", "message": f"Invalid import mode: {mode}"})
+        raw = await _read_archive_body(request)
+        async with app.state.lock:
+            try:
+                # Close any active runtime handle before replacing an existing Run on disk.
+                if mode == "replace_existing" and app.state.active is not None:
+                    app.state.active = None
+                    await app.state.lifespan.aclose()
+                return archive_service.import_confirm(
+                    raw,
+                    command_id=command_id,
+                    expected_preview_fingerprint=expected_preview_fingerprint,
+                    explicit_confirmation=explicit_confirmation,
+                    mode=mode,
+                    target_display_name=target_display_name,
+                )
+            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
+                _archive_error(exc)
 
     @app.get(BASE + "/profiles/{profile_id}")
     async def exact_profile(profile_id: str):
@@ -341,8 +502,10 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         async with app.state.lock:
             try:
                 opened = _open_primary(run_id)
-                if (not opened.run.package_key or opened.run.package_key == _REVIEWED_FAX
-                        or not profiles.resolve_profile(opened.run.package_key).entry_portfolio):
+                pkg_key = opened.run.package_key
+                if not profiles.is_tour_package_key(pkg_key) or pkg_key == _REVIEWED_FAX:
+                    raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
+                if not profiles.is_imported_key(pkg_key) and not profiles.resolve_profile(pkg_key).entry_portfolio:
                     raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
                 active = app.state.active
                 if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
@@ -366,7 +529,11 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 opened = _open_primary(run_id)
                 if opened.run.package_key == _REVIEWED_FAX:
                     return reviewed_fax.directory(opened)
-                return managed_fork.directory(opened) if opened.run.package_key is not None else manual_directory(opened)
+                return (
+                    managed_fork.directory(opened)
+                    if profiles.is_tour_package_key(opened.run.package_key)
+                    else manual_directory(opened)
+                )
             except ManagedNotFoundError as exc:
                 raise HTTPException(404) from exc
             except (OSError, ValueError, ManagedRegistryError) as exc:
@@ -377,7 +544,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             return registry.open(run_id, branch_id, exposed=exposed)
         except ManagedNotFoundError:
             opened = _open_primary(run_id)
-            if opened.run.package_key == _REVIEWED_FAX or bool(opened.run.package_key) != bool(tour):
+            if opened.run.package_key == _REVIEWED_FAX or profiles.is_tour_package_key(opened.run.package_key) != bool(tour):
                 raise ManagedNotFoundError("Managed Branch is unavailable")
             verified = managed_fork.branch_verified if tour else manual_branch_verified
             if not verified(opened, branch_id):
@@ -436,7 +603,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         async with app.state.lock:
             try:
                 opened = _open_branch(run_id, branch_id, tour)
-                if bool(opened.run.package_key) != bool(tour):
+                if profiles.is_tour_package_key(opened.run.package_key) != bool(tour):
                     return await Response(status_code=404)(scope, receive, send)
                 is_reviewed_fax = opened.run.package_key == _REVIEWED_FAX
                 if is_reviewed_fax and (reviewed_fax is None or not _REVIEWED_FAX_ROUTES.fullmatch(suffix)):

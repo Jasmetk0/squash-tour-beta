@@ -12,7 +12,11 @@ from beta_engine.domain.run_branches import (
 from beta_engine.domain.run_containers import INITIAL_BRANCH_DISPLAY_NAME
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
-from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, L5Store
+from beta_engine.experiment_gen2.l5store import (
+    COMPACT_SNAPSHOT_BASE,
+    NATIVE_CREATION,
+    L5Store,
+)
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 ID = r"^[A-Za-z0-9_-]{1,128}$"
@@ -34,7 +38,7 @@ class ForkCommit(BaseModel):
 
 def _owned_lineage(store, run_id, primary_branch, branch_id):
     values = store.authenticated_lineage(run_id, branch_id)
-    if values[-1][2]["kind"] != NATIVE_CREATION or values[-1][2]["branch_id"] != primary_branch:
+    if values[-1][2]["kind"] not in (NATIVE_CREATION, COMPACT_SNAPSHOT_BASE) or values[-1][2]["branch_id"] != primary_branch:
         raise G2IntegrityError("Branch is not rooted in the registered native opening")
     return values
 

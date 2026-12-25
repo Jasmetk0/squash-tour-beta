@@ -1,19 +1,167 @@
-name: Review ATP code annotations
+name: ATP component coverage
 on:
   push:
     branches: ['verification/atp-admission-evidence-20261225']
 permissions:
-  checks: read
+  contents: read
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
     steps:
-      - name: Compare Sonar annotations on pinned coverage and candidate checks
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for id in 160157908190 160223283724 160214919752; do
-            echo "Review $id"
-            gh api "repos/$GITHUB_REPOSITORY/check-runs/$id/annotations" --jq '.[] | [.path,.start_line,.title,.message[:270]] | @json'
-          done
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7a38253bef0ee35b0d081ac57c706a6754306de0
+          path: cli
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/coordination/packages/sport_template_review.mjs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fa4cd02dc5227768f75b3d12d3501a40ded30a68
+          path: atp
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            config/reference_packages/atp_tour_1990_2026/calendar.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 4174cc9993f155c5f30178fb9b1e6f4de219004c
+          path: slam
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8867f7303f5b7ad2abf49546eaa7e79e40bf4828
+          path: scope
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json
+            scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 53814bb3d563da2810004f0cb7cf44eaca27f28e
+          path: research
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md
+            docs/coordination/packages/atp_admission_evidence_routing.json
+      - run: |
+          test "$(git -C cli rev-parse HEAD)" = "7a38253bef0ee35b0d081ac57c706a6754306de0"
+          node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
+          node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md --admission research/docs/coordination/packages/atp_admission_evidence_routing.json > "$RUNNER_TEMP/coverage.json"
+          cd "$RUNNER_TEMP"
+          node <<'JS'
+          const r=require('./coverage.json'), checks=require('./checks.json'), m=r.seeded_phase_pilot;
+          const assert=require('node:assert/strict');
+          assert.equal(checks.passed,checks.total);
+          const study=r.slam_tier_study;
+          assert.equal(study.denominator,1743);
+          assert.equal(study.unchecked_slam_profiles,99);
+          assert.equal(study.historical_edition_credit.count,0);
+          assert.deepEqual(study.groups.map(g=>[g.main_seeds,g.geometry.count,g.geometry.percent]),[[16,6,0.34],[32,2,0.11]]);
+          const keys=study.groups.flatMap(g=>g.profiles.map(p=>p.id));
+          assert.equal(new Set(keys).size,8);
+          const studyMatches=r.editions.filter(e=>keys.includes(e.id));
+          assert.equal(studyMatches.length,8);
+          assert.equal(studyMatches.filter(e=>e.year===2000).length,4);
+          assert.equal(r.editions.filter(e=>e.year===2000).length,69);
+          assert(studyMatches.every(e=>e.category==='grand_slam' && e.runtime==='no_edition_proof' && e.approval==='unconfirmed' && e.rights==='uncleared' && e.format_template===null && e.qualification===null));
+          console.log("Slam groups",study.groups.map(g=>g.geometry),study.unchecked_slam_profiles,"outside scope");
+          const queue=r.reservation_review;
+          assert.equal(queue.denominator,1743);
+          assert.equal(queue.ordinary.count,1600);
+          assert.equal(queue.separate.count,143);
+          assert.equal(queue.historical_edition_credit.count,0);
+          for (const [k,v] of Object.entries(queue.by_topic)) {
+            assert.equal(v.season_status.reduce((n,x)=>n+x.count,0),1600);
+            console.log("reservation-topic",k,JSON.stringify(v));
+          }
+          assert(r.editions.every(e=>e.reservation_review.quota===null && e.reservation_review.edition_rule===null));
+          assert.equal(queue.any_boundary_review.count,r.editions.filter(e=>Object.values(e.reservation_review.topics)
+            .some(t=>t.open_boundaries.length)).length);
+          console.log("reservation-union",JSON.stringify(queue.any_boundary_review));
+          const adm=r.admission_review;
+          const admission=adm.research_queue;
+          assert.equal(admission.denominator,1743);
+          assert.equal(admission.by_topic.length,10);
+          assert.equal(admission.historical_edition_credit.count,0);
+          const ordinary=r.editions.filter(e=>e.admission_research.scope==="season_research_only");
+          assert(r.editions.filter(e=>!ordinary.includes(e)).every(e=>!e.admission_research.questions.length));
+          const matches=(e,b)=>b.years.includes(e.year) && b.classification!=="observed_gs_case_not_general_atp_rule";
+          for (const e of ordinary) {
+            assert.deepEqual(e.admission_research.questions,adm.boundaries.filter(b=>matches(e,b))
+              .map(b=>({boundary:b.id,source_key_match:b.evidence.includes(e.id)})));
+          }
+          for (const {topic,year_topic,source_key,seed_proposal} of admission.by_topic) {
+            const rows=ordinary.filter(e=>adm.boundaries.some(b=>matches(e,b)&&b.topics.includes(topic)));
+            assert.equal(rows.length,year_topic.count);
+            assert.equal(rows.filter(e=>e.qualification).length,seed_proposal.count);
+            assert.equal(rows.filter(e=>adm.boundaries.some(b=>matches(e,b)&&b.topics.includes(topic)&&
+              b.evidence.includes(e.id))).length,source_key.count);
+          }
+          assert.equal(admission.union.year_topic.count,ordinary.filter(e=>e.admission_research.questions.length).length);
+          assert.equal(admission.union.source_key.count,ordinary.filter(e=>e.admission_research.questions.some(q=>q.source_key_match)).length);
+          console.log("admission-summary",JSON.stringify({...admission,unmatched_source_keys:admission.unmatched_source_keys.length}));
+          assert.equal(adm.boundaries.length,18);
+          assert(adm.boundaries.every(b=>b.effective_from===null && b.status==='open'));
+          assert(r.history.every(h=>Object.keys(h.admission_research.topics).length===10));
+          assert.equal(adm.scopes.separate_grand_slam,107);
+          assert.equal(Object.values(adm.scopes).reduce((a,b)=>a+b),1743);
+          assert(r.editions.every(e=>e.admission_research.season_ref===(
+            ['grand_slam','atp_finals','next_gen_finals'].includes(e.category) ? null : e.year)));
+          assert(r.editions.every(e=>e.entry_template===null && e.inputs_verified===false));
+          console.log("admission routing",adm.scopes);
+          for(const k of ["ll","se","wc","pr"]) {
+            let counts={};
+            for(const h of r.history) {
+              const status=h.admission_research.topics[k];
+              counts[status]=(counts[status]??0)+1;
+            }
+            console.log("admission status "+k,JSON.stringify(counts));
+          }
+          assert.deepEqual([r.history.length,r.editions.length,r.not_held.length,m.components.length],[27,1743,25,7]);
+          assert.equal(r.editions.filter(x=>x.profile==='reported_present').length,1742);
+          assert(r.editions.every(x=>x.runtime==='no_edition_proof'&&x.approval==='unconfirmed'&&x.rights==='uncleared'));
+          assert.deepEqual(m.compiled_shape,{count:202,percent:11.59});
+          assert.deepEqual(m.played_shape,{count:202,percent:11.59});
+          assert.deepEqual(m.final_walkover_preview_shape,{count:18,percent:1.03});
+          assert.equal(m.components.filter(x=>x.played_evidence).length,7);
+          assert(m.components.every(x=>x.exercised===!!x.played_evidence));
+          assert.equal(m.historical_edition_credit.count,0);
+          assert.equal(m.by_season.length,27);
+          assert.equal(m.by_season.reduce((sum,x)=>sum+x.denominator,0),1743);
+          assert.equal(m.by_season.reduce((sum,x)=>sum+x.played_shape.count,0),202);
+          assert(m.by_season.every((x,i)=>x.year===2000+i && x.historical_edition_credit.count===0));
+          const c=r.modern_review;
+          assert.deepEqual([c.matched,c.explicitly_missing,c.conflict,c.prior_year_q,c.no_onsite_q,c.with_seed_proposal],[127,2,11,4,4,54]);
+          assert.equal(r.editions.filter(row=>row.crosswalk).length,127);
+          assert(r.editions.filter(row=>row.crosswalk).every(row=>row.crosswalk.run_boundary===null && row.inputs_verified===false && row.calendar==="unvalidated"));
+          console.log("offline metadata",JSON.stringify(c));
+          const pilot = r.nomination_pilot;
+          for (const [dimension,expected] of Object.entries({any_nominations:202,dated_best_n:202,lucky_loser_order:202,dated_lucky_loser_order:202})) {
+            const out=pilot[dimension];
+            assert.equal(out.played_shape.count,expected);
+            assert.equal(out.historical_edition_credit.count,0);
+            assert.equal(out.by_season.length,27);
+            assert.equal(out.by_season.reduce((sum,row)=>sum+row.played_shape.count,0),expected);
+            assert(out.by_season.every(row=>row.historical_edition_credit.count===0));
+            console.log(dimension,expected,out.played_shape.percent);
+          }
+          const roles=pilot.dated_lucky_loser_by_role;
+          assert.equal(pilot.trials.filter(t=>t.best_n && t.role).length,7);
+          for (const [role,data] of Object.entries(roles)) {
+            assert(data.played_shape.count>0);
+            assert.equal(data.historical_edition_credit.count,0);
+            assert.equal(data.by_season.length,27);
+            assert.equal(data.by_season.reduce((n,row)=>n+row.played_shape.count,0),data.played_shape.count);
+            console.log("LL reference",role,data.played_shape.count,data.played_shape.percent);
+          }
+          console.log("annual counts",JSON.stringify(m.by_season.map(x=>[x.year,x.denominator,x.played_shape.count])));
+          console.log(checks.passed,'checks passed',m.tested_commit,m.compiled_shape,m.played_shape,m.historical_edition_credit);
+          JS

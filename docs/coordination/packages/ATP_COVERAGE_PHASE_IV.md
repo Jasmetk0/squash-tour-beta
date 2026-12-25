@@ -35,3 +35,15 @@ Compare positions in the chosen Run calendar after explicit date mapping. An ISO
 Each annual record now has a reference to the pinned #2258 chronology and a list of component-specific observations. The `observed_date` is interpreted together with `kind`. A tournament week, a statement and a published table are separate observations. An absent date remains null. All `effective_from` fields stay null and all observations stay open. An empty list means no boundary encoded from this crosswalk. It gives no evidence that rules remained unchanged. The four special counting fields are deliberately unknown unless a future separate review establishes them.
 
 In particular, the four events recorded for 2020 do not implement a freeze, an award extension or an alternate result rule. 2021 requires its own evidence. The ordinary #2423 publication timeline cannot derive any of these exceptions from a Best N change.
+
+## Dated Entry and Q seeding together
+
+The optional pilot report `seeded_phase_pilot` uses each edition key once and keeps two nested measures. The denominator is all candidates, including the missing profile. The 25 exclusions remain separate. The CLI associates a proposed geometry with a test through its pinned component and revision. It never uses the category to infer a draw. The association describes the reviewed seed layers only.
+
+| Synthetic evidence | Candidate keys sharing that geometry | Share |
+|---|---:|---:|
+| Direct-only native v13 compilation, seven seed components | 202 | 11.59% |
+| Played and reopened with four publication roles, Main 28 and 32 / Q16 | 170 | 9.75% |
+| Historical editions verified through this pilot | 0 | 0% |
+
+The second row is a subset of the first. [Tested revision](https://github.com/Jasmetk0/squash-tour-beta/commit/ff928efa220b9722196231d573cec132b1846857) and [job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51772203563/job/160052002665). Both synthetic fields used eight qualification seeds. No historical wild-card count, reference date, publication, ranking rule or award is implied. Actual historical runtime, approval and distribution fields stay unchanged by this evidence. A new component or changed digest needs a fresh test and review.

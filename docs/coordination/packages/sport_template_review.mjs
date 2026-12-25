@@ -555,6 +555,48 @@ function route(row, category, seed) {
     exception_review:exceptions,runtime:"no_edition_proof",approval:"unconfirmed",rights:"uncleared"};
 }
 
+// Geometry correspondence only. Never assign a date, field policy or approval from shape.
+function summarizePilot(editions, evidence) {
+  const keys = new Map(evidence.map(x=>[x.id,x]));
+  requirePin(keys.size === evidence.length && editions.length>0);
+  const compiled = new Set(), exercised = new Set();
+  for (const row of editions) {
+    const proposal = row.qualification;
+    if (!proposal) continue;
+    const source = keys.get(proposal.component);
+    if (!source) continue;
+    requirePin(proposal.revision===source.revision && proposal.policy===source.policy);
+    requirePin(!compiled.has(row.id));
+    compiled.add(row.id);
+    if (source.exercised) exercised.add(row.id);
+  }
+  const measure = count=>({count, percent:Math.round(count*10000/editions.length)/100});
+  return {denominator:editions.length, compiled_shape:measure(compiled.size),
+    played_shape:measure(exercised.size), historical_edition_credit:measure(0)};
+}
+
+function phaseSeedEvidence(editions) {
+  const played = new Set(["q16-main28-seed-layers","q16-main32-seed-layers"]);
+  const compiled = new Set([
+    "q16-main28-seed-layers",
+    "q16-main32-seed-layers",
+    "q24-main32-seed-layers",
+    "q16-main48-seed-layers",
+    "q24-main48-seed-layers",
+    "q28-main56-seed-layers",
+    "q48-main96-seed-layers",
+  ]);
+  const evidence = PINS.seeds.filter(pin=>compiled.has(pin.id)).map(({id,sha256})=>({
+    id,sha256,revision:1,policy:"template-count.v2",exercised:played.has(id),
+  }));
+  requirePin(evidence.length===compiled.size && [...played].every(id=>compiled.has(id)));
+  return {
+    source:"native_entry_portfolio_edition.v13", scope:"synthetic-direct-only",
+    tested_commit:"ff928efa220b9722196231d573cec132b1846857", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51772203563/job/160052002665",
+    components:evidence, ...summarizePilot(editions,evidence),
+  };
+}
+
 function coverageReport(audit, atp, packets, fingerprint, review) {
   requirePin(audit.roster_sha256===PINS.roster &&
     PINS.inputs.every((v,i)=>v===audit.source_text_sha256[i]));
@@ -573,6 +615,7 @@ function coverageReport(audit, atp, packets, fingerprint, review) {
     result.components.push({id,count:n,percent:Math.round(n*10000/editions.length)/100});
   }
   result.components.sort((a,b)=>b.count-a.count);
+  result.seeded_phase_pilot = phaseSeedEvidence(editions);
   if (review) attachReview(result,review);
   return result;
 }
@@ -615,6 +658,20 @@ function runSelfTests(sha256) {
     return freeze.boundaries.map(x=>x.kind).join(",")==="suspension,frozen-table,announcement,resumption"
       && next.boundaries[0].observed_date===null && next.special_counting.freeze===null;
   });
+  const proof={id:"synthetic",revision:1,policy:"template-count.v2",exercised:true};
+  const geometry={id:"synthetic:a",qualification:{component:proof.id,revision:1,policy:proof.policy}};
+  check("shape counts never imply historical credit",()=>{
+    const report=summarizePilot([geometry,{id:"synthetic:b",qualification:null}],[proof]);
+    return report.compiled_shape.count===1 && report.played_shape.percent===50 &&
+      report.historical_edition_credit.count===0 && !geometry.runtime;
+  });
+  check("compiled shape need not have been played",()=>{
+    const report=summarizePilot([geometry],[{...proof,exercised:false}]);
+    return report.compiled_shape.percent===100 && report.played_shape.count===0;
+  });
+  reject("wrong seed revision",()=>summarizePilot([geometry],[{...proof,revision:2}]),"Coverage evidence");
+  reject("duplicate pilot evidence",()=>summarizePilot([geometry],[proof,proof]),"Coverage evidence");
+  reject("duplicate pilot members",()=>summarizePilot([geometry,geometry],[proof]),"Coverage evidence");
   const h=x=>sha256("synthetic:"+x);
   function fixture() {
     const t=(id,version)=>({id,version,template_sha256:h(id+version),components:Object.fromEntries(COMPONENTS.map(k=>[k,h(k+version)]))});

@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 1498e66ba9b9dd91ef3d56c26af3057566c2d17e
+          ref: 35d5c9934b51e3c6c976bf9b162b041cfb3ef9bd
           path: cli
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -42,10 +42,18 @@ jobs:
           sparse-checkout: |
             scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json
             scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 53814bb3d563da2810004f0cb7cf44eaca27f28e
+          path: research
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md
       - run: |
-          test "$(git -C cli rev-parse HEAD)" = "1498e66ba9b9dd91ef3d56c26af3057566c2d17e"
+          test "$(git -C cli rev-parse HEAD)" = "35d5c9934b51e3c6c976bf9b162b041cfb3ef9bd"
           node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
-          node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json > "$RUNNER_TEMP/coverage.json"
+          node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md > "$RUNNER_TEMP/coverage.json"
           cd "$RUNNER_TEMP"
           node <<'JS'
           const r=require('./coverage.json'), checks=require('./checks.json'), m=r.seeded_phase_pilot;
@@ -64,6 +72,21 @@ jobs:
           assert.equal(m.by_season.reduce((sum,x)=>sum+x.denominator,0),1743);
           assert.equal(m.by_season.reduce((sum,x)=>sum+x.played_shape.count,0),202);
           assert(m.by_season.every((x,i)=>x.year===2000+i && x.historical_edition_credit.count===0));
+          const c=r.modern_review;
+          assert.deepEqual([c.matched,c.explicitly_missing,c.conflict,c.prior_year_q,c.no_onsite_q,c.with_seed_proposal],[127,2,11,4,4,54]);
+          assert.equal(r.editions.filter(row=>row.crosswalk).length,127);
+          assert(r.editions.filter(row=>row.crosswalk).every(row=>row.crosswalk.run_boundary===null && row.inputs_verified===false && row.calendar==="unvalidated"));
+          console.log("offline metadata",JSON.stringify(c));
+          const pilot = r.nomination_pilot;
+          for (const [dimension,expected] of Object.entries({any_nominations:202,dated_best_n:133,lucky_loser_order:30})) {
+            const out=pilot[dimension];
+            assert.equal(out.played_shape.count,expected);
+            assert.equal(out.historical_edition_credit.count,0);
+            assert.equal(out.by_season.length,27);
+            assert.equal(out.by_season.reduce((sum,row)=>sum+row.played_shape.count,0),expected);
+            assert(out.by_season.every(row=>row.historical_edition_credit.count===0));
+            console.log(dimension,expected,out.played_shape.percent);
+          }
           console.log("annual counts",JSON.stringify(m.by_season.map(x=>[x.year,x.denominator,x.played_shape.count])));
           console.log(checks.passed,'checks passed',m.tested_commit,m.compiled_shape,m.played_shape,m.historical_edition_credit);
           JS

@@ -108,6 +108,8 @@ inline void quoted(Out& out, View text) {
     size_t start = 0;
     for (size_t i = 0; i < text.size(); ++i) {
         while (text.size() - i > 8 && !needs_escape(text.data() + i)) i += 8;
+        // The last eight bytes may overlap what was already checked.
+        if (text.size() >= 8 && text.size() - i <= 8 && !needs_escape(text.data() + text.size() - 8)) break;
         const unsigned char c = text[i];
         const char code = escapes[c];
         if (c >= 32 && !code) continue;

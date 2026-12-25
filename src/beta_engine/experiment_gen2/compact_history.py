@@ -154,8 +154,9 @@ def configured_history(current=None):
             and (current.verify, current._field_sets.verify) == (verify, verify_names)):
         return current
     try:
-        from beta_engine.experiment_gen2 import _g2_canonical
+        from beta_engine.experiment_gen2.native_module import native_module
 
+        _g2_canonical = native_module()
         compact, share = _g2_canonical.compact_values, _g2_canonical.share_field_sets
     except (ImportError, AttributeError) as error:
         if verify:

@@ -107,8 +107,9 @@ def configured_field_sets(current=None):
     if current is not None and current.verify == (mode == "verify"):
         return current
     try:
-        from beta_engine.experiment_gen2 import _g2_canonical
+        from beta_engine.experiment_gen2.native_module import native_module
 
+        _g2_canonical = native_module()
         share = _g2_canonical.share_field_sets
     except (ImportError, AttributeError) as error:
         if mode == "verify":

@@ -3,16 +3,18 @@
 Opening a career and every Restore strictly validate the same archived slots and
 receipts again, although only a few of them hold what the check looks for. This
 memo keeps the small answer of a completed strict validation: which matches an
-event holds and which Editions a receipt completes. It never keeps a model, a
-result or an award.
+event holds, which Editions a receipt completes, and the week and fingerprint of
+a published ranking. It never keeps a model, a result or an award.
 
 * The key is the model that decoded the text and the SHA-256 digest of the text.
   Every use still reads the row and proves its digest again, so a fact only ever
-  describes exactly these bytes.
+  describes exactly these bytes. A row whose stored, compressed bytes are equal
+  to those that were inflated and compared before needs no second inflation.
 * A fact is learned only after the ordinary strict decoder accepted the text.
   A failure is never remembered, so a damaged text fails every time.
 * A fact can only show that a text does not hold what is wanted. Whatever is
-  wanted is always decoded, validated and compared again.
+  wanted is always decoded, validated and compared again. When a Saved Finals
+  decision is repeated, only the *other* matches of its event are left out.
 * Facts live as long as the open store object, never on disk. A new process
   validates everything itself. A Replay neither uses nor creates them.
 
@@ -27,9 +29,11 @@ without the memo and fails if an answer differs from the remembered one.
 import os
 from typing import NamedTuple
 
+from beta_engine.experiment_gen2.l5store import _authenticated_bytes, packed_digest
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_ARCHIVE_FACTS"
+_PACKED_LIMIT = 50_000  # rows whose encoding one open store remembers
 
 
 class _Event(NamedTuple):
@@ -42,10 +46,18 @@ class _Receipt(NamedTuple):
     completed: frozenset
 
 
+class _Ranking(NamedTuple):
+    owner: tuple
+    ordinal: int
+    week: tuple
+    fingerprint: str
+
+
 class ArchiveFacts:
     def __init__(self):
         self.verify = False
         self._facts = {}
+        self._packed = {}  # digest -> digest of the stored bytes that were inflated and proven
 
     def _learn(self, model, digest, fact):
         if self._facts.setdefault((model, digest), fact) != fact:
@@ -58,6 +70,22 @@ class ArchiveFacts:
         """Record an event that was decoded and checked to belong to this Run and Branch."""
         self._learn(model, digest, _Event((rt.run_id, rt.branch_id), frozenset(match_ids)))
 
+    def learn_packed(self, digest, packed):
+        if len(self._packed) >= _PACKED_LIMIT:
+            self._packed.clear()
+        self._packed[digest] = packed
+
+    def prove_row(self, store, digest):
+        """Read the row again and prove that it still holds exactly this text."""
+        body = store._read_blob_body(digest)
+        packed = packed_digest(body)
+        if self._packed.get(digest) != packed:
+            _authenticated_bytes(digest, body)
+            store.counters.blobs_read += 1
+        else:
+            store.counters.blob_exact_reuses += 1
+        store._note_proof(digest, packed)
+
     def _match_ids(self, rt, model, digest):
         fact = self._known(model, digest)
         return fact.match_ids if fact is not None and fact.owner == (rt.run_id, rt.branch_id) else None
@@ -66,6 +94,11 @@ class ArchiveFacts:
         """True when this exact text is a valid event of this owner without a wanted match."""
         match_ids = self._match_ids(rt, model, digest)
         return match_ids is not None and match_ids.isdisjoint(wanted)
+
+    def wanted_in_event(self, rt, model, digest, wanted):
+        """Which wanted matches this exact text holds, None while that is unknown."""
+        match_ids = self._match_ids(rt, model, digest)
+        return None if match_ids is None else match_ids.intersection(wanted)
 
     def unproven_events(self, rt, model, digests, wanted):
         """The events still worth validating ahead: none once known events hold everything wanted."""
@@ -83,6 +116,16 @@ class ArchiveFacts:
         """The command of a receipt with exactly this text, or None while it is unknown."""
         fact = self._known(model, digest)
         return None if fact is None else fact.command_id
+
+    def learn_ranking(self, rt, model, digest, ordinal, snapshot):
+        """Record a publication that was validated and checked to belong to this Run and Branch."""
+        self._learn(model, digest, _Ranking(
+            (rt.run_id, rt.branch_id), ordinal, (snapshot.week.season_index, snapshot.week.week), snapshot.fingerprint))
+
+    def ranking(self, rt, model, digest):
+        """The fact about the publication with exactly this text, or None while unknown."""
+        fact = self._known(model, digest)
+        return fact if fact is not None and fact.owner == (rt.run_id, rt.branch_id) else None
 
     def receipt_without(self, model, digest, editions):
         """True when this exact text is a valid receipt that completes none of the Editions."""

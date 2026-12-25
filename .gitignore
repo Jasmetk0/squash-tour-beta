@@ -9,6 +9,7 @@ dist/
 *.egg-info/
 /src/beta_engine/experiment_gen2/_g2_canonical.*.so
 /src/beta_engine/experiment_gen2/_g2_canonical.*.pyd
+/src/beta_engine/experiment_gen2/_g2_canonical.build.json
 
 # Virtual environments
 .venv/

@@ -246,18 +246,18 @@ def test_pre_alpha_control_calibration_hits_shot_corridor_and_local_inertia() ->
 def test_equal_players_receive_no_structural_server_control_bonus() -> None:
     context = _context(equal=True)
     for seed in range(80):
-        rng = DeterministicRng(seed).branch(SeedScope.MATCH, "opening")
+        roll = DeterministicRng(seed).branch(SeedScope.MATCH, "opening").random()
         serving_a = MatchEngine._opening_control_state(
             context=context,
             server_player_id="A",
             base_probability_player_a=0.5,
-            rng=rng,
+            roll=roll,
         )
         serving_b = MatchEngine._opening_control_state(
             context=context,
             server_player_id="B",
             base_probability_player_a=0.5,
-            rng=DeterministicRng(seed).branch(SeedScope.MATCH, "opening"),
+            roll=roll,
         )
 
         assert serving_a == serving_b
@@ -294,7 +294,7 @@ def test_within_rally_effort_responds_to_pressure_but_low_reserve_conserves() ->
         current_level=RallyEffortLevel.NORMAL,
         perceived_reserve=0.8,
         calibration=pressure_profile,
-        rng=DeterministicRng(10),
+        decision_roll=DeterministicRng(10).random(),
     )
     conserve_profile = RallyCalibrationProfile(
         low_reserve_effort_change_probability=1.0,
@@ -307,7 +307,7 @@ def test_within_rally_effort_responds_to_pressure_but_low_reserve_conserves() ->
         current_level=RallyEffortLevel.MAXIMUM,
         perceived_reserve=0.1,
         calibration=conserve_profile,
-        rng=DeterministicRng(10),
+        decision_roll=DeterministicRng(10).random(),
     )
 
     assert pressured_level == RallyEffortLevel.INCREASED

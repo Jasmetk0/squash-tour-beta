@@ -52,7 +52,13 @@ private:
 
 class Content {
 public:
-    explicit Content(const Table& table) : table_(table) { out_.resize(1 << 16); }
+    // ``buffer`` keeps its pages between calls, up to a limit. Its content is never read back.
+    Content(const Table& table, std::vector<char>& buffer) : table_(table), out_(buffer) {
+        if (out_.size() < (1 << 16)) out_.resize(1 << 16);
+    }
+    ~Content() {
+        if (out_.size() > kRetained) std::vector<char>().swap(out_);
+    }
 
     PyObject* take(PyObject* root) {
         visit(root, 0);
@@ -185,7 +191,8 @@ private:
 
     const Table& table_;
     std::pair<PyTypeObject*, std::uint32_t> recent_[64] = {};
-    std::vector<char> out_;
+    static constexpr size_t kRetained = 4 * 1024 * 1024;
+    std::vector<char>& out_;
     size_t size_ = 0;
     Written written_;
 };
@@ -197,7 +204,14 @@ inline PyObject* content_bytes(PyObject*, PyObject* args) {
     const Table* table = gen2_graph::table_of(capsule);
     if (!table) return nullptr;
     try {
-        return Content(*table).take(root);
+        // Protected by the GIL. A call from inside another one, which a finalizer
+        // could make, takes a buffer of its own.
+        static std::vector<char> kept;
+        std::vector<char> buffer;
+        buffer.swap(kept);
+        PyObject* const bytes = Content(*table, buffer).take(root);
+        kept.swap(buffer);
+        return bytes;
     } catch (const Declined&) {
         Py_RETURN_NONE;
     } catch (const Failed&) {

@@ -57,19 +57,29 @@ COMBINATION = ALL_SWITCHES[:11]
 # The proposed common profile. Also left out: DENSE_ARCHIVE and SEALED_MATCHES.
 PROFILE = (*COMBINATION, *("SQUASH_GEN2_" + name for name in (
     "FINALS_AHEAD", "MATCH_WORKERS", "THREADED_DEFLATE", "CONTENT_GUARD", "DRAW_PLAN_REUSE",
-    "SAVED_READER", "HISTORY_ON_DEMAND", "VERIFIED_HEADS")))
-VALUES = {"SQUASH_GEN2_VERIFIED_HEADS": "process"}  # never "stored", that would change the trust model
+    "SAVED_READER", "HISTORY_ON_DEMAND", "VERIFIED_HEADS", "ARCHIVE_READERS")))
+VALUES = {"SQUASH_GEN2_ARCHIVE_READERS": "load", "SQUASH_GEN2_VERIFIED_HEADS": "process"}  # never "stored", that would change the trust model
 # leg: (tree, switches, weekly development, Entry result, pinned identity)
 LEGS = {
     "A": ("baseline", (), "v1", None, False),
     "B": ("candidate", (), "v1", None, False),
     "C": ("candidate", COMBINATION, "v1", None, False),
     "N": ("candidate", PROFILE, "v1", None, False),
+    # The same switches on the older engine. A name or value it does not know has no effect there.
+    "O": ("baseline", PROFILE, "v1", None, False),
     "E1": ("candidate", COMBINATION, "v2", None, True),
     "E2": ("candidate", COMBINATION, "v2", V2, True),
     "L1": ("candidate", COMBINATION, "v2", None, False),
     "L2": ("candidate", COMBINATION, "v2", V2, False),
     "L3": ("candidate", (*COMBINATION, "SQUASH_GEN2_FINALS_AHEAD"), "v2", V2, False),
+    # A dictionary is the complete environment, as an operator would start the
+    # application: U without any setting, P with the profile, V with the same
+    # profile verified, W with the profile but without the compiled writer. The writer is named because the benchmark
+    # would otherwise turn it on.
+    "U": ("candidate", {"SQUASH_GEN2_CPP_CANONICAL": "off"}, "v1", None, False),
+    "P": ("candidate", {"SQUASH_GEN2_PROFILE": "fast"}, "v1", None, False),
+    "W": ("candidate", {"SQUASH_GEN2_PROFILE": "fast", "SQUASH_GEN2_CPP_CANONICAL": "off"}, "v1", None, False),
+    "V": ("candidate", {"SQUASH_GEN2_PROFILE": "fast-verify"}, "v1", None, False),
 }
 
 
@@ -103,7 +113,7 @@ def _pin_identity():
 
 
 # ---------------------------------------------------------------- children, run inside one measured tree
-def play(out, db, target, seasons, weekly_rng, entry_format, pinned):
+def play(out, db, target, seasons, weekly_rng, entry_format, pinned, seed):
     from tools import bench_fax_v03_full_season as bench
 
     bench.configure_benchmark_runtime()
@@ -141,9 +151,10 @@ def play(out, db, target, seasons, weekly_rng, entry_format, pinned):
     if pinned:
         _pin_identity()
     options = {"entry_result_format": entry_format} if entry_format else {}
-    report = bench.run_benchmark(players=PLAYERS, seed=SEED, planned_seasons=seasons, target_ordinal=target,
+    report = bench.run_benchmark(players=PLAYERS, seed=seed, planned_seasons=seasons, target_ordinal=target,
                                  db_path=Path(db), verbose=False, verify_reopen_restore=False, **options)
-    if not report["serialization"].get("calls") or report["serialization"].get("fallback", 0):
+    if (os.environ["SQUASH_GEN2_CPP_CANONICAL"] != "off"
+            and (not report["serialization"].get("calls") or report["serialization"].get("fallback", 0))):
         raise RuntimeError("The compiled writer was not used for every value")
     admissions = report.get("finals_reservations") or [report.get("finals") or {}]
     sources = [row["source_saved_head"] for row in admissions if row.get("source_saved_head")]
@@ -252,17 +263,24 @@ def _stop(proc):
         proc.wait()
 
 
-def run_child(checkout, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
-    """Run one phase of a measured tree and return its sampled peaks."""
-    env = {name: value for name, value in os.environ.items() if not name.startswith("SQUASH_GEN2_")}
-    env.update(PYTHONPATH=os.pathsep.join((str(checkout / "src"), str(checkout))), PYTHONHASHSEED="0",
-               PYTHONUTF8="1", SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
-               SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1", BETA_ENGINE_MATCH_WORKERS="0")
-    env.update({name: VALUES.get(name, "1") if name in switches else "0" for name in ALL_SWITCHES})
+def _switch_environment(switches, writer):
+    if isinstance(switches, dict):
+        return switches
+    env = {name: VALUES.get(name, "1") if name in switches else "0" for name in ALL_SWITCHES}
+    env.update(SQUASH_GEN2_CPP_CANONICAL=writer, SQUASH_GEN2_SERIAL_RESULT_BYTES="1",
+               SQUASH_GEN2_SLOT_WORKERS="1", SQUASH_GEN2_MAX_READERS="1")
     if "SQUASH_GEN2_FINALS_AHEAD" in switches:
         env["SQUASH_GEN2_MAX_READERS"] = "2"  # the parent and its one child
     if "SQUASH_GEN2_MATCH_WORKERS" in switches:
         del env["SQUASH_GEN2_MAX_READERS"]  # as many helpers as the engine chooses by itself
+    return env
+
+
+def run_child(checkout, switches, args, *, writer="on", limit=LIMIT_MIB, wal=None):
+    """Run one phase of a measured tree and return its sampled peaks."""
+    env = {name: value for name, value in os.environ.items() if not name.startswith("SQUASH_GEN2_")}
+    env.update(PYTHONPATH=os.pathsep.join((str(checkout / "src"), str(checkout))), PYTHONHASHSEED="0",
+               PYTHONUTF8="1", BETA_ENGINE_MATCH_WORKERS="0", **_switch_environment(switches, writer))
     start, peak, most, wal_peak, cpu = time.monotonic(), 0, 0, 0, _children_cpu_s()
     with subprocess.Popen([sys.executable, *map(str, args)], cwd=checkout, env=env, start_new_session=True) as proc:
         try:
@@ -298,8 +316,9 @@ def measure_leg(label, trees, options, folder):
     limit = LIMIT_MIB if kind == "candidate" else 10240
     db, partial = folder / f"{label}.sqlite", folder / "phase.json"
     row = {"leg": label, "sha": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip(),
-           "switches": switches, "values": {name: VALUES.get(name, "1") for name in switches},
-           "weekly_rng": weekly_rng, "entry_result": entry_format or "v1"}
+           "switches": list(switches),
+           "values": switches if isinstance(switches, dict) else {name: VALUES.get(name, "1") for name in switches},
+           "seed": options.seed, "weekly_rng": weekly_rng, "entry_result": entry_format or "v1"}
 
     def phase(name, *args, active=switches, wal=None):
         print("START", label, name, flush=True)
@@ -308,7 +327,7 @@ def measure_leg(label, trees, options, folder):
         partial.unlink()
         _write(options.output / f"{label}.json", row)
 
-    phase("play", "play", db, options.target, options.seasons, weekly_rng, entry_format or "", int(pinned),
+    phase("play", "play", db, options.target, options.seasons, weekly_rng, entry_format or "", int(pinned), options.seed,
           wal=db.with_name(db.name + "-wal"))
     phase("reopen", "reopen", db, int(pinned))
     variants = {"restore": switches}
@@ -350,8 +369,8 @@ def main():
     if sys.argv[1:2] == ["child"]:
         name, out, *args = sys.argv[2:]
         if name == "play":
-            db, target, seasons, weekly_rng, entry_format, pinned = args
-            play(out, db, int(target), int(seasons), weekly_rng, entry_format or None, pinned == "1")
+            db, target, seasons, weekly_rng, entry_format, pinned, seed = args
+            play(out, db, int(target), int(seasons), weekly_rng, entry_format or None, pinned == "1", int(seed))
         else:
             db, pinned, *rest = args
             {"reopen": reopen, "restore": restore}[name](out, db, pinned == "1", *rest)
@@ -361,6 +380,7 @@ def main():
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--target", type=int, default=122, help="Weeks to play; 122 is S0 and the complete S1.")
     parser.add_argument("--seasons", type=int, default=2, help="Planned sporting seasons of the career.")
+    parser.add_argument("--seed", type=int, default=SEED, help="Seed of the career.")
     parser.add_argument("--replay", default="", help="Comma-separated legs to replay completely.")
     parser.add_argument("--replay-writer", choices=("off", "on"), default="off")
     parser.add_argument("--output", type=Path, required=True)

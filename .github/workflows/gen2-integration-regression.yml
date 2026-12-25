@@ -2,7 +2,7 @@ name: Gen II integration candidate regression
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-8526wd-joint']
+    branches: ['claude/project-thread-8526wd-joint2']
     paths: ['.github/workflows/gen2-integration-regression.yml', 'src/beta_engine/experiment_gen2/**']
 permissions:
   contents: read
@@ -37,11 +37,11 @@ jobs:
         # A test whose subject is one switch, or the plain path without it, sets that
         # switch itself. It must pass in every mode, never be left out of one.
         mode:
-          - {id: 'off-compiled', name: 'switches off, compiled verified', native: 'verify', value: '0', plain: '0', heads: '0', extra: '0'}
-          - {id: 'off-python', name: 'switches off, Python fallback', native: 'off', value: '0', plain: '0', heads: '0', extra: '0'}
-          - {id: 'verify', name: 'profile verified', native: 'verify', value: 'verify', plain: '1', heads: 'verify', extra: '0'}
-          - {id: 'on', name: 'profile on', native: 'on', value: '1', plain: '1', heads: 'process', extra: '0'}
-          - {id: 'extra', name: 'profile and every opt-in switch on', native: 'on', value: '1', plain: '1', heads: 'stored', extra: '1'}
+          - {id: 'off-compiled', name: 'switches off, compiled verified', native: 'verify', value: '0', plain: '0', heads: '0', extra: '0', readers: '0'}
+          - {id: 'off-python', name: 'switches off, Python fallback', native: 'off', value: '0', plain: '0', heads: '0', extra: '0', readers: '0'}
+          - {id: 'verify', name: 'profile verified', native: 'verify', value: 'verify', plain: '1', heads: 'verify', extra: '0', readers: 'load'}
+          - {id: 'on', name: 'profile on', native: 'on', value: '1', plain: '1', heads: 'process', extra: '0', readers: 'load'}
+          - {id: 'extra', name: 'profile and every opt-in switch on', native: 'on', value: '1', plain: '1', heads: 'stored', extra: '1', readers: 'load'}
     env:
       PYTHONPATH: 'src:.'
       BETA_ENGINE_MATCH_WORKERS: '0'
@@ -53,6 +53,7 @@ jobs:
       SQUASH_GEN2_COMPACT_HISTORY: ${{ matrix.mode.value }}
       SQUASH_GEN2_NATIVE_MATCH_RNG: ${{ matrix.mode.value }}
       SQUASH_GEN2_ARCHIVE_FACTS: ${{ matrix.mode.value }}
+      SQUASH_GEN2_ARCHIVE_READERS: ${{ matrix.mode.readers }}
       SQUASH_GEN2_WEEK_TEXT_REUSE: ${{ matrix.mode.plain }}
       SQUASH_GEN2_STEP_GC_PAUSE: ${{ matrix.mode.plain }}
       SQUASH_GEN2_COMPLETED_RESULT_REUSE: ${{ matrix.mode.plain }}

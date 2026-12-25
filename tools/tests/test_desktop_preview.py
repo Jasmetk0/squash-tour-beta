@@ -6,6 +6,7 @@ import functools
 import importlib.util
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -162,6 +163,39 @@ def test_helper_process_starts_while_the_launcher_waits_for_enter(source):
         finally:
             watchdog.cancel()
             process.kill()
+
+
+@pytest.mark.parametrize("ending, code, shown", [
+    ("return 3", 3, ["thread ended", "handler ran"]),
+    ("raise SystemExit(4)", 4, ["thread ended", "handler ran", "career freed"]),
+])
+def test_a_finished_launcher_ends_without_freeing_the_career(ending, code, shown):
+    """Threads, exit handlers and logs still finish. Only the memory is left to the system."""
+    program = f"""
+import atexit, runpy, sys, threading, time
+
+class Career:
+    def __del__(self):
+        print("career freed", flush=True)
+
+def work():
+    time.sleep(0.3)
+    print("thread ended")
+
+def main():
+    global career
+    career = Career()
+    atexit.register(print, "handler ran")
+    threading.Thread(target=work).start()
+    {ending}
+
+run = runpy.run_path(sys.argv[1])["run"]
+run.__globals__["main"] = main
+run()
+"""
+    done = subprocess.run([sys.executable, "-c", program, str(REPO / "tools/desktop/launcher.py")],
+                          capture_output=True, text=True, timeout=60, check=False)
+    assert (done.returncode, done.stdout.split("\n")[:-1]) == (code, shown), done.stderr
 
 
 def test_frontend_queues_all_connections_of_a_page():
@@ -437,6 +471,7 @@ def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
     result = subprocess.run([sys.executable, "-c", code, str(root), str(data)], cwd=REPO, check=True,
                             capture_output=True, text=True, timeout=120,
                             env={**os.environ, "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO)])})
+    assert re.search("^Gen II: (native module in use|Python only)", result.stdout, re.MULTILINE), result.stdout
     seen = json.loads(result.stdout.splitlines()[-1])
     assert "compiled UI" in seen["admin/runs/new"]
     fax = json.loads(seen["admin/gen2/capabilities"])["profiles"][-1]
@@ -446,3 +481,34 @@ def test_gen2_host_serves_the_fax_season_and_page_on_one_port(bundle, tmp_path):
     with pytest.raises(launcher.LaunchError, match="copy the whole folder"):
         launcher.offline_backup(root, data, tmp_path / "gen2.zip")
     assert not (tmp_path / "gen2.zip").exists()
+
+
+@pytest.mark.parametrize("profile, hosted", [("fast", True), (None, True), ("fast", False)])
+def test_a_profile_belongs_to_gen2_careers_only(bundle, monkeypatch, tmp_path, capsys, profile, hosted):
+    root, _ = bundle
+    environ, seen = {"SQUASH_GEN2_PROFILE": "off"}, []
+    monkeypatch.setattr(launcher.os, "environ", environ)
+    monkeypatch.setattr(launcher, "resource_root", lambda: root)
+    monkeypatch.setattr(launcher, "stop_on_enter", lambda stop: None)
+    monkeypatch.setattr(launcher.signal, "signal", lambda *_: None)
+    monkeypatch.setattr(launcher, "host_gen2", lambda *_, **__: seen.append(environ["SQUASH_GEN2_PROFILE"]))
+    arguments = ["--data-dir", str(tmp_path / "data"), *(["--gen2"] if hosted else []),
+                 *(["--profile", profile] if profile else [])]
+    assert launcher.main(arguments) == (0 if hosted else 1)
+    assert seen == ([profile or "off"] if hosted else [])
+    assert ("--profile requires --gen2" in capsys.readouterr().err) == (not hosted)
+
+
+def test_a_wrong_gen2_setting_stops_the_start_with_an_explanation(bundle, tmp_path):
+    root, _ = bundle
+    code = ("import pathlib, sys, threading\n"
+            "from tools.desktop import launcher\n"
+            "try:\n"
+            "    launcher.host_gen2(*map(pathlib.Path, sys.argv[1:]), threading.Event(), open_browser=False)\n"
+            "except launcher.LaunchError as error:\n"
+            "    print(error)\n")
+    result = subprocess.run([sys.executable, "-c", code, str(root), str(tmp_path / "data")], cwd=REPO, check=True,
+                            capture_output=True, text=True, timeout=120,
+                            env={**os.environ, "SQUASH_GEN2_PROFILE": "quick",
+                                 "PYTHONPATH": os.pathsep.join([str(REPO / "src"), str(REPO)])})
+    assert "Wrong Gen II settings: SQUASH_GEN2_PROFILE must be one of" in result.stdout

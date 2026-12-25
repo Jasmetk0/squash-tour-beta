@@ -58,6 +58,7 @@ from beta_engine.experiment_gen2.managed_registry import (
     ManagedRegistry,
     ManagedRegistryError,
 )
+from beta_engine.experiment_gen2.native_module import native_status
 from beta_engine.experiment_gen2.reviewed_fax_managed import PROFILE as _REVIEWED_FAX
 
 ID = r"[A-Za-z0-9_-]{1,128}"
@@ -127,6 +128,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     host = f"127.0.0.1:{port}"
     origin = f"http://{host}"
     ranking_scans = RankingHistoryScans()
+    logging.getLogger(__name__).info("Gen II: %s", native_status())
     if reviewed_fax is not None:
         from beta_engine.experiment_gen2.reviewed_fax_managed import ManagedReviewedFax
 

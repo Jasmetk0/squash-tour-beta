@@ -133,10 +133,11 @@ def test_admission_decodes_only_the_finals_and_still_reads_every_row(career):
     finals_ahead.after_save(rt)
     ahead, = Child.made
     assert len(ahead.digests) == 10  # D1 and D2, not D10
-    reads = rt.counters.blobs_read
+    counters = rt.counters
+    reads = counters.blobs_read + counters.blob_exact_reuses
     assert _ids(rt, "D2:m4", "D1:m4") == ["D2:m4", "D1:m4"]
     assert sorted(decoded) == ["D1:m4", "D2:m4"]
-    assert rt.counters.blobs_read - reads >= 10
+    assert counters.blobs_read + counters.blob_exact_reuses - reads >= 10
     assert not rt.store.finals_ahead._answers and rt.store.finals_ahead._child is None
 
 
@@ -222,11 +223,11 @@ def test_an_invalid_or_foreign_event_gives_no_answer_and_fails_admission(career,
     rt.store.index_put([("match", "D1:m0", rt.closed["cp.events"].tail[-1], 0)])
     judged = []
 
-    def match_ids(source, digest, original=archive_workers._match_ids):
+    def match_ids(source, digest, original=archive_workers.validated_row):
         judged.append(original(source, digest))
         return judged[-1]
 
-    monkeypatch.setattr(archive_workers, "_match_ids", match_ids)
+    monkeypatch.setattr(archive_workers, "validated_row", match_ids)
 
     def model(doc):
         def decode(raw):
@@ -237,7 +238,7 @@ def test_an_invalid_or_foreign_event_gives_no_answer_and_fails_admission(career,
 
     monkeypatch.setattr(runtime_l5, "_event_model", model)
     finals_ahead.after_save(rt)
-    assert judged == [("D1:m0",), None, ("D1:m2",)]
+    assert [row and row[0] for row in judged] == [("D1:m0",), None, ("D1:m2",)]
     with pytest.raises(G2IntegrityError, match="another Run or Branch"):
         _ids(rt, "D1:m2")
 
@@ -258,7 +259,7 @@ def test_verify_validates_everything_and_rejects_another_answer(career, monkeypa
     _segment(rt, append, "D1")
     finals_ahead.after_save(rt)
     assert _ids(rt, "D1:m4") == ["D1:m4"] and len(decoded) == 5
-    monkeypatch.setattr(archive_workers, "_match_ids", lambda *_: ("wrong",))
+    monkeypatch.setattr(archive_workers, "validated_row", lambda *_: (("wrong",), b""))
     _segment(rt, append, "D2")
     finals_ahead.after_save(rt)
     with pytest.raises(G2IntegrityError, match="another answer"):
@@ -303,7 +304,7 @@ def test_short_memory_postpones_the_work_and_a_problem_never_fails_a_save(career
 
 def _named(source, digest):
     """A picklable stand-in for the strict validation of a real child."""
-    return (digest,)
+    return (digest,), b""
 
 
 def _slow(source, digest):
@@ -344,12 +345,12 @@ def _validate_with(work):
 
 
 def _answer(source, answers):
-    archive_workers._match_ids = _named
+    archive_workers.validated_row = _named
     finals_ahead._validate(source, answers)
 
 
 def _hang(source, answers):
-    archive_workers._match_ids = _slow
+    archive_workers.validated_row = _slow
     finals_ahead._validate(source, answers)
 
 
@@ -358,7 +359,7 @@ def test_answers_of_a_real_child_arrive(career, monkeypatch):
     digests, ahead, child = _validate_with(_answer)(rt, append, monkeypatch)
     child.join(60)
     ahead._receive()
-    assert ahead._answers == {digest: (("run", "branch"), (digest,)) for digest in digests}
+    assert ahead._answers == {digest: (("run", "branch"), ((digest,), b"")) for digest in digests}
     assert ahead._child is None
 
 

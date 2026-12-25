@@ -1,18 +1,22 @@
 """Play the 76-Edition FAX reference career in the actual portable Windows build.
 
 Everything happens through the real page: creation, reviewed commands, Save,
-restart after a killed process and the public Viewer page. The default length
-ends with the first confirmed tournament result; ``--full-season`` continues
-until the career has nothing left to play. Run it as a module from the
-repository root: ``python -m tools.desktop.acceptance_gen2``.
+restart after a killed process, Restore, Fork and the public Viewer page. The
+default length ends with the first confirmed tournament result; ``--full-season``
+continues until the career has nothing left to play. The memory of the whole
+process tree is measured and nothing may keep running after the application
+ends. Run it as a module from the repository root:
+``python -m tools.desktop.acceptance_gen2``.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -21,23 +25,16 @@ from pathlib import Path
 
 from tools.desktop.acceptance import explain_page, launch, stop
 from tools.desktop.acceptance_http import read_json
+from tools.desktop.process_tree import ProcessTree
 
 PROFILE = "fax-reference-v03-season-v1"
 EDITIONS = 76
 CATALOGUE = "http://127.0.0.1:8000/admin/runs/new"
 NAME = "Referenční sezona FAX"
+MEMORY_LIMIT_MIB = 8 * 1024
 # The first enabled one is taken; Save follows whenever none of them is possible.
 ACTIONS = ("Zpracovat|Naplánovat|Vyhodnotit|Sestavit|Určit|Rozlosovat", "Potvrdit výsledek",
            "Odehrát slot", "Převést sezónu", "Posunout týden")
-# The proposed fast profile of docs/coordination/GEN2_JOINT_CANDIDATE_2026_12_24.md.
-# Every switch is off in the application unless its environment names it.
-FAST_PROFILE = {"SQUASH_GEN2_VERIFIED_HEADS": "process"} | dict.fromkeys((
-    "SQUASH_GEN2_COMPLETED_RESULT_REUSE", "SQUASH_GEN2_CPP_WEEK_COMPOSITION", "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE",
-    "SQUASH_GEN2_PREPARED_APPLICATION_REUSE", "SQUASH_GEN2_SHARED_FIELD_SETS", "SQUASH_GEN2_TERMINAL_DIGEST_REUSE",
-    "SQUASH_GEN2_WEEK_TEXT_REUSE", "SQUASH_GEN2_COMPACT_HISTORY", "SQUASH_GEN2_NATIVE_MATCH_RNG",
-    "SQUASH_GEN2_STEP_GC_PAUSE", "SQUASH_GEN2_ARCHIVE_FACTS", "SQUASH_GEN2_MATCH_WORKERS",
-    "SQUASH_GEN2_THREADED_DEFLATE", "SQUASH_GEN2_CONTENT_GUARD", "SQUASH_GEN2_DRAW_PLAN_REUSE",
-    "SQUASH_GEN2_FINALS_AHEAD", "SQUASH_GEN2_HISTORY_ON_DEMAND", "SQUASH_GEN2_SAVED_READER"), "1")
 POSITION = r"^S\d+ · W\d+ · (Saved|Working Draft)$"
 
 
@@ -142,12 +139,80 @@ def reopen(page):
     return career
 
 
+def open_revision(page, choose):
+    """Select one of the newest Saved revisions; return its name and week."""
+    page.get_by_role("button", name="Načíst uložené revize").click()
+    revisions = page.get_by_role("button", name=re.compile("^gen2-"))
+    revisions.first.wait_for()
+    names = revisions.all_inner_texts()
+    revision = choose(names)
+    revisions.nth(names.index(revision)).click()
+    status = page.get_by_role("status").filter(has_text=revision)
+    status.wait_for()
+    return revision, " · ".join(status.inner_text().split(" · ")[1:3])
+
+
+def restore_and_fork(career):
+    """Restore an earlier revision, then Fork the state from before the Restore.
+
+    Returns what both Branches must show, also after a restart.
+    """
+    page, before = career.page, career.revision()
+    ended = career.position()
+    target, week = open_revision(page, lambda names: names[0])
+    assert target != before
+    page.get_by_role("button", name="Zkontrolovat obnovu").click()
+    page.get_by_role("button", name="Potvrdit obnovu této větve").click()
+    page.get_by_text("Obnova vytvořila novou uloženou revizi").wait_for()
+    career.settle()
+    restored = (career.position(), career.revision())
+    assert restored[0] == week + " · Saved", restored
+    assert restored[1] not in (before, target)
+
+    assert open_revision(page, lambda names: names[names.index(before)])[0] == before
+    page.get_by_role("button", name="Připravit novou větev odsud").click()
+    page.get_by_role("button", name="Zkontrolovat novou větev").click()
+    page.get_by_role("button", name="Potvrdit vytvoření větve").click()
+    created = page.get_by_role("link", name="Otevřít novou větev")
+    created.wait_for()
+    address = created.evaluate("link => link.href")
+    page.goto(address)
+    career.settle()
+    assert career.position() == ended
+    return {"target": target, "restored": restored, "fork": address, "forked": (ended, career.revision())}
+
+
 def peak_memory(process):
     """Largest working set of the application process so far, in MiB."""
     query = f"(Get-Process -Id {process.pid}).PeakWorkingSet64"
     answer = subprocess.run(["powershell", "-NoProfile", "-Command", query],
                             check=True, capture_output=True, text=True, timeout=60)
     return round(int(answer.stdout) / 2**20)
+
+
+def closed_career(data, known):
+    """Check the files of an ordinarily closed application and return its Saved heads.
+
+    SQLite removes the write-ahead log when the last connection closes. A log
+    that is still there means a connection was left open. `known` holds the
+    root of every earlier head and must not change.
+    """
+    files = [path for path in (data / "gen2-careers").rglob("*") if path.is_file()]
+    left = [path.name for path in files if path.name.endswith(("-wal", "-shm", "-journal"))]
+    assert not left, f"The closed application left {left}"
+    [career] = [path for path in files if path.name == "career.sqlite"]
+    with contextlib.closing(sqlite3.connect(f"{career.as_uri()}?immutable=1", uri=True)) as database:
+        roots = dict(database.execute("SELECT revision_id, root FROM l5_revisions"))
+        heads = dict(database.execute("SELECT head_revision_id, head_root FROM l5_branches"))
+    assert all(roots.get(revision) == root for revision, root in [*known.items(), *heads.items()])
+    known.update(heads)
+    return heads
+
+
+def native_line(data):
+    """What the engine wrote about its native module at its last start."""
+    lines = [line for line in (data / "launcher.log").read_text(encoding="utf-8").splitlines() if "Gen II: " in line]
+    return lines[-1].split("Gen II: ", 1)[1]
 
 
 def confirm_and_save():
@@ -185,13 +250,31 @@ def main():
     if args.fast_profile:
         native = [path.name for path in package.rglob("_g2_canonical*.pyd")]
         assert native, "This package was built without the native module"
-        os.environ.update(FAST_PROFILE)
+        # A switch named by the workflow would win over the profile.
+        for name in [name for name in os.environ if name.startswith("SQUASH_GEN2_")]:
+            del os.environ[name]
+    chosen, trees = "fast" if args.fast_profile else None, {}
+    report["process_tree"], report["closed"], known = {}, {}, {}
 
-    def start(label, **options):
-        process = launch(package, data, evidence, label, work, gen2=True, **options)
+    def start(label, *, profile=chosen, **options):
+        process = launch(package, data, evidence, label, work, gen2=True, profile=profile, **options)
         processes.append(process)
+        trees[process] = label, ProcessTree(process)
         wait_ready(process)
         return process
+
+    def ended(process):
+        """Record the memory of the ended application and check that no helper is left."""
+        label, tree = trees.pop(process)
+        report["process_tree"][label] = tree.finish()
+
+    def close(process):
+        label = trees[process][0]
+        started = time.monotonic()
+        stop(process)
+        seconds = round(time.monotonic() - started, 1)
+        ended(process)
+        report["closed"][label] = {"seconds": seconds, "heads": closed_career(data, known)}
 
     try:
         process = start("gen2-first-start", batch=True)
@@ -207,6 +290,8 @@ def main():
                 editions = page.get_by_label("Vybraný turnaj").locator("option")
                 assert editions.count() == EDITIONS, f"The page offers {editions.count()} Editions"
                 assert career.position() == "S1 · W1 · Saved"
+                report["native"] = native_line(data)
+                assert "native module in use" in report["native"], report["native"]
                 report["first_result"] = career.play(confirm_and_save())
                 assert career.position().startswith("S2 · "), report
 
@@ -216,6 +301,7 @@ def main():
                 assert draft.endswith("Working Draft")
                 subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], check=True, capture_output=True)
                 process.wait(timeout=60)
+                ended(process)
                 process = start("gen2-after-kill")
                 career = reopen(page)
                 assert (career.position(), career.revision()) == (draft, saved)
@@ -231,31 +317,48 @@ def main():
                 report["peak_memory_mib"] = {"play": peak_memory(process)}
 
                 # An ordinary stop and start opens the same Saved revision.
-                stop(process)
+                close(process)
                 process = start("gen2-restart")
                 started = time.monotonic()
                 career = reopen(page)
                 report["reopen_seconds"] = round(time.monotonic() - started, 1)
                 report["peak_memory_mib"]["reopen"] = peak_memory(process)
                 assert (career.position(), career.revision()) == (position, saved)
+                page.screenshot(path=str(evidence / "gen2-fax-career.png"))
+                # The restored week may lie before the first published entries.
+                page.goto(CATALOGUE)
+                page.get_by_role("link", name=re.compile("Zveřejněné přihlášky")).click()
+                page.get_by_text("FAX World Tour").first.wait_for()
+                assert not page.get_by_role("alert").count()
+                career = reopen(page)
+
+                # Both Branches survive another restart and the restored one goes on.
+                started = time.monotonic()
+                branches = report["restore_and_fork"] = restore_and_fork(career)
+                branches["seconds"] = round(time.monotonic() - started, 1)
+                close(process)
+                process = start("gen2-after-restore")
+                page.goto(branches["fork"])
+                career.settle()
+                assert (career.position(), career.revision()) == branches["forked"]
+                career = reopen(page)
+                assert (career.position(), career.revision()) == branches["restored"]
+                report["restored_continues"] = career.play(lambda label: label == "Save")
+                assert career.revision() != branches["restored"][1]
+                position, saved = career.position(), career.revision()
                 if args.fast_profile:
-                    # Without the switches the first page reads the whole history in helper processes.
-                    stop(process)
-                    for name in FAST_PROFILE:
-                        del os.environ[name]
-                    process = start("gen2-restart-default")
+                    # Without the profile the first page reads the whole history in helper processes.
+                    close(process)
+                    process = start("gen2-restart-default", profile=None)
                     started = time.monotonic()
                     career = reopen(page)
                     report["reopen_default_seconds"] = round(time.monotonic() - started, 1)
                     report["peak_memory_mib"]["reopen_default"] = peak_memory(process)
                     assert (career.position(), career.revision()) == (position, saved)
-                page.screenshot(path=str(evidence / "gen2-fax-career.png"))
-                page.goto(CATALOGUE)
-                page.get_by_role("link", name=re.compile("Zveřejněné přihlášky")).click()
-                page.get_by_text("FAX World Tour").first.wait_for()
-                assert not page.get_by_role("alert").count()
             browser.close()
-        stop(process)
+        close(process)
+        for label, peak in report["process_tree"].items():
+            assert peak["working_sets_mib"] < MEMORY_LIMIT_MIB, (label, peak)
         databases = [path.stat().st_size for path in (data / "gen2-careers").rglob("*.sqlite")]
         report.update(status="passed", position=position, database_mib=round(max(databases) / 2**20))
         (evidence / "gen2-result.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")

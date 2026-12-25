@@ -278,30 +278,43 @@ class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):
         timing = self.opening_notice.timing
         expected = self.opening_notice.resolved_dates(self.first_play)
         live = self.dates()
-        commitment = self.opening_notice.commitment
-        if commitment and commitment.slot != self.decision_slots_per_week:
-            raise ValueError("OPENING_COMMITMENT_POSITION")
-        if self.opening_notice.prior is not None:
-            if (self.entry_timing != timing
-                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_slots)):
-                raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
-        elif isinstance(self.entry_timing, PrestartEntryTiming):
-            raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
-        elif self.opening_notice.archived_main:
-            if (live["main_open"].ordinal != 0
-                    or any(s.slot > self.decision_slots_per_week for s in self.opening_notice.archived_main)):
-                raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
-            expected["main_open"] = live["main_open"]
+        self._check_opening_history(timing, expected, live)
         if (self.opening_notice.event_id != self.edition_id
                 or self.announcement_week != timing.announcement or self.draw_week != timing.draw
-                or any(live[k] != v for k, v in expected.items() if k not in ("draw", "announcement"))
-                or self.forecast_policy
-                # v11 uses the ordinary signed transfer checks in check_entry_timing
-                # and EntryPortfolio. Keep the original v10 scope unchanged.
-                or (self.schema_version == OPENING_KIND and (self.availability_policy or self.reviewed_transfers))
-                or self.portfolio_order_policy):
+                or not self._live_dates_match(live, expected)
+                or self._has_unsupported_opening_policy()):
             raise ValueError("Opening notice requires its exact ordinary live Entry window")
         return self
+
+    def _check_opening_history(self, timing, expected, live):
+        notice = self.opening_notice
+        if notice.commitment and notice.commitment.slot != self.decision_slots_per_week:
+            raise ValueError("OPENING_COMMITMENT_POSITION")
+        if notice.prior is not None:
+            self._check_prior_slots(timing, notice.archived_slots)
+            return
+        if isinstance(self.entry_timing, PrestartEntryTiming):
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
+        if notice.archived_main:
+            self._check_archived_main(live["main_open"], notice.archived_main)
+            expected["main_open"] = live["main_open"]
+
+    def _check_prior_slots(self, timing, slots):
+        if self.entry_timing != timing or any(s.slot > self.decision_slots_per_week for s in slots):
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+
+    def _check_archived_main(self, main_open, slots):
+        if main_open.ordinal != 0 or any(s.slot > self.decision_slots_per_week for s in slots):
+            raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
+
+    @staticmethod
+    def _live_dates_match(live, expected):
+        return all(live[k] == v for k, v in expected.items() if k not in ("draw", "announcement"))
+
+    def _has_unsupported_opening_policy(self):
+        # v11 uses the ordinary signed transfer checks. Preserve the v10 restriction.
+        legacy_transfer = self.schema_version == OPENING_KIND and (self.availability_policy or self.reviewed_transfers)
+        return bool(self.forecast_policy or legacy_transfer or self.portfolio_order_policy)
 
     def bound_notice(self, owner):
         return self.opening_notice.bind(

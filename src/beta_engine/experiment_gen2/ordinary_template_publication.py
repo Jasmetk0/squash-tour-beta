@@ -128,9 +128,7 @@ def verify_saved_template_draw(
     )
     opening = None
     if item.opening_notice is not None:
-        portfolio.verify_opening_notices(runtime, pilot, pilot.fingerprint)
-        if binding.source_event != spec.source_event():
-            raise ValueError("SAVED_TEMPLATE_OPENING_SOURCE_MISMATCH")
+        _verify_opening_source(runtime, pilot, spec, binding)
         opening = item.opening_notice.timing
     _, expected = item.resolve_live_dates(candidate.timing_projection)
     evidence = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection, expected, opening)
@@ -146,6 +144,12 @@ def verify_saved_template_draw(
     if canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256:
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
     return evidence
+
+
+def _verify_opening_source(runtime, pilot, spec, binding):
+    portfolio.verify_opening_notices(runtime, pilot, pilot.fingerprint)
+    if binding.source_event != spec.source_event():
+        raise ValueError("SAVED_TEMPLATE_OPENING_SOURCE_MISMATCH")
 
 
 def _verify_publication(runtime, pilot, spec, binding, timing, publication, opening):

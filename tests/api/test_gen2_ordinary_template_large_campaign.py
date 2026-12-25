@@ -79,12 +79,32 @@ def _verify_awards(item, evidence):
         assert match["rally_count"] > 0
         by_round[_at(match)].append(match)
     assert set(by_round) == {_planned(pos) for pos in (*plan.qualification, *plan.main)}
-    main, qualification = {}, {}
+    main = _main_points(plan, award, by_round)
+    qualification, qualifiers, qualifier_points = _qualification_points(plan, award, by_round)
+    assert main.keys() & qualification.keys() == set()
+    assert qualifiers <= main.keys()
+    assert len(qualifiers) == len(fmt.qualification_sections)
+    qualification.update(dict.fromkeys(qualifiers, qualifier_points))
+    expected = {pid: (main.get(pid, 0), qualification.get(pid, 0)) for pid in main.keys() | qualification.keys()}
+    rows = evidence["results"]
+    assert len(rows) == len(expected) == fmt.main_entrants + sum(fmt.qualification_sections) - len(qualifiers)
+    assert len(evidence["matches"]) == len(expected) - 1
+    assert {row["player_id"]: (row["main_points"], row["qualification_points"]) for row in rows} == expected
+    return expected
+
+
+def _main_points(plan, award, by_round):
+    main = {}
     points = tuple(reversed(award.main_awards))
     for n, pos in enumerate(plan.main, 1):
         matches = by_round[_planned(pos)]
         main.update((pid, main.get(pid, points[0].points)) for pid in _players(matches))
         main.update((match["winner_player_id"], points[n].points) for match in matches)
+    return main
+
+
+def _qualification_points(plan, award, by_round):
+    qualification = {}
     q_points = {row.stage: row.points for row in award.qualification_awards}
     for n, pos in enumerate(plan.qualification, 1):
         for match in by_round[_planned(pos)]:
@@ -93,16 +113,7 @@ def _verify_awards(item, evidence):
             assert loser not in qualification
             qualification[loser] = q_points[f"round_{n}_loss"]
     qualifiers = {match["winner_player_id"] for match in by_round[_planned(plan.qualification[-1])]}
-    assert main.keys() & qualification.keys() == set()
-    assert qualifiers <= main.keys()
-    assert len(qualifiers) == len(fmt.qualification_sections)
-    qualification.update(dict.fromkeys(qualifiers, q_points["qualifier"]))
-    expected = {pid: (main.get(pid, 0), qualification.get(pid, 0)) for pid in main.keys() | qualification.keys()}
-    rows = evidence["results"]
-    assert len(rows) == len(expected) == fmt.main_entrants + sum(fmt.qualification_sections) - len(qualifiers)
-    assert len(evidence["matches"]) == len(expected) - 1
-    assert {row["player_id"]: (row["main_points"], row["qualification_points"]) for row in rows} == expected
-    return expected
+    return qualification, qualifiers, q_points["qualifier"]
 
 
 def _expected_points(items, evidence, position, matches):

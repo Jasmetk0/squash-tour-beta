@@ -189,21 +189,25 @@ def test_native_w52_reuses_two_round_specific_award_revisions_within_one_season(
         assert view["saved_head_revision_id"] == final["saved_head_revision_id"]
         _assert_best_fifteen(view, editions_by_week, matches, target=11)
         for item in editions_by_week.values():
-            evidence = view["edition_evidence"][item.source.edition_id]
-            points = {row.stage: row.points for row in item.components.award_template.qualification_awards}
-            q_awarded = {}
-            for round_number, position in enumerate(item.source.schedule.qualification, 1):
-                q_matches = [row for row in evidence["matches"] if row["slot"] == position.slot]
-                assert len(q_matches) == (4 if round_number == 1 else 2)
-                for match in q_matches:
-                    winner = match["winner_player_id"]
-                    loser, = {match["player_a_id"], match["player_b_id"]} - {winner}
-                    q_awarded[loser] = points[f"round_{round_number}_loss"]
-                    if round_number == 2:
-                        q_awarded[winner] = points["qualifier"]
-            actual = {row["player_id"]: row["qualification_points"]
-                      for row in evidence["results"] if row["qualification_points"]}
-            assert actual == q_awarded
+            _check_qualification_awards(item, view)
     _replay_from_root(career, final)
     print("W52 award_revisions=1,2,1 played_editions=3 matches=33 "
           "separate_early_Q_awards=1 additive_qualifiers=1 replay=1", flush=True)
+
+
+def _check_qualification_awards(item, view):
+    evidence = view["edition_evidence"][item.source.edition_id]
+    points = {row.stage: row.points for row in item.components.award_template.qualification_awards}
+    q_awarded = {}
+    for round_number, position in enumerate(item.source.schedule.qualification, 1):
+        q_matches = [row for row in evidence["matches"] if row["slot"] == position.slot]
+        assert len(q_matches) == (4 if round_number == 1 else 2)
+        for match in q_matches:
+            winner = match["winner_player_id"]
+            loser, = {match["player_a_id"], match["player_b_id"]} - {winner}
+            q_awarded[loser] = points[f"round_{round_number}_loss"]
+            if round_number == 2:
+                q_awarded[winner] = points["qualifier"]
+    actual = {row["player_id"]: row["qualification_points"]
+              for row in evidence["results"] if row["qualification_points"]}
+    assert actual == q_awarded

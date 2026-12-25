@@ -6,7 +6,8 @@ No new ranking, Entry decision, Draw or command is produced.
 """
 from dataclasses import dataclass
 
-from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.calendar.prestart_week import PrestartWeek, entry_position
+from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.prestart_entry import PrestartBinding
 from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
 from beta_engine.domain.run_packages import canonical_hash
@@ -200,9 +201,27 @@ def _check_entry_reference_revision(current: EntryTimingTemplate, proposed: Entr
         raise ValueError("SAVED_ENTRY_SEPARATE_REFERENCES_REQUIRED")
 
 
+def _qualification_publication(runtime, ordinal, original, witness):
+    candidate = runtime.rankings_at((ordinal,)).get(ordinal)
+    if candidate is None:
+        raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISSING")
+    week = entry_position(runtime.clock, ordinal)
+    if ((candidate.run_id, candidate.branch_id) != (runtime.run_id, runtime.branch_id)
+            or (candidate.week.season_index, candidate.week.week) != (week.season_index, week.week)
+            or candidate.policy != effective_policy(runtime.state, week).ranking):
+        raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISMATCH")
+    if witness is not None:
+        checked = EntryRankingTemplate.model_validate_json(witness.model_dump_json())
+        checked.require_publication(week, candidate.policy)
+    elif candidate.policy != original.ranking_snapshot.policy:
+        raise ValueError("SAVED_ENTRY_QUALIFICATION_POLICY_CHANGED")
+    return candidate
+
+
 def compare_saved_qualification_ranking_reference(
     runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
     proposed: EntryTimingTemplate, ranking_policy_sha256: str,
+    qualification_witness: EntryRankingTemplate | None = None,
 ) -> SavedEntryRankingComparison:
     """Evaluate an in-Run Q ranking alternative without deriving admission or a Draw."""
     if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
@@ -234,12 +253,9 @@ def compare_saved_qualification_ranking_reference(
         raise ValueError("SAVED_ENTRY_MAIN_REFERENCE_CHANGED")
     if dates.qualification_ranking_publication == dates.main_ranking_publication:
         raise ValueError("SAVED_ENTRY_QUALIFICATION_REFERENCE_UNCHANGED")
-    ordinal = dates.qualification_ranking_publication
-    candidate = runtime.rankings_at((ordinal,)).get(ordinal)
-    if candidate is None:
-        raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISSING")
-    if candidate.policy != original.ranking_snapshot.policy:
-        raise ValueError("SAVED_ENTRY_QUALIFICATION_POLICY_CHANGED")
+    candidate = _qualification_publication(
+        runtime, dates.qualification_ranking_publication, original, qualification_witness,
+    )
     main_ranks = {row.player_id: row.rank for row in original.ranking_snapshot.rows}
     qualification_ranks = {row.player_id: row.rank for row in candidate.rows}
     changes = sum(main_ranks.get(pid) != qualification_ranks.get(pid)

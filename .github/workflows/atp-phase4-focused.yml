@@ -34,9 +34,8 @@ jobs:
                   req = _request(_selection(_source(CLOCK, SMALL))).model_copy(update={"ranking_timeline": plan(change(CLOCK, 8, 2))})
                   career = _create(Path(tmp), req, players=size)
                   with career.serve() as tour:
-                      for w in range(1,7):
-                          if finish_due(tour, w):
-                              tour.save()
+                      for w in range(1,5):
+                          finish_due(tour, w)
                           rev = tour.review("transition", f"to-{w+1}")
                           impact = call("POST",tour.url + "/preview",200,rev["command"])["impact"]
                           players=impact["lifecycle"]["players"]

@@ -23,6 +23,8 @@ from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMa
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.entry_timing_template import resolve_announced_live_entry
+from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
+from beta_engine.experiment_gen2.native_phase_rankings import resolve_phase_dates
 from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
 from beta_engine.domain.tournaments.ordinary_edition_template import (
     OrdinaryEditionTemplateBinding,
@@ -35,7 +37,7 @@ from beta_engine.experiment_gen2.native_entry_portfolio import (
     GENERAL_KIND, OPENING_KIND, OpeningPortfolioEdition, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
     ReviewedQualificationWildCardPortfolioEdition, SEEDED_KIND, TemplateSeedPortfolioEdition,
-    SEEDED_OPENING_KIND, SeededOpeningPortfolioEdition,
+    SEEDED_OPENING_KIND, SeededOpeningPortfolioEdition, PHASE_KIND, PhasePortfolioEdition,
 )
 from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
 from beta_engine.experiment_gen2.native_finals_reservation import CHRONOLOGICAL_ORDER, KIND as FINALS_KIND
@@ -74,6 +76,7 @@ class NativeTemplateInput(FrozenInput):
     award_category_id: str | None = Field(default=None, min_length=1, exclude_if=lambda v: v is None)
     nominations: NativeNominationReview | None = Field(default=None, exclude_if=lambda v: v is None)
     reviewed_transfers: tuple[ReviewedTransfer, ...] = Field(default=(), exclude_if=lambda value: not value)
+    phase_policy: PhaseRankingTemplate | None = Field(default=None, exclude_if=lambda v: v is None)
     opening_notice: OpeningNoticeSource | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @property
@@ -82,6 +85,10 @@ class NativeTemplateInput(FrozenInput):
 
     def resolve_live_dates(self, projection):
         source = self.opening_notice
+        if self.phase_policy is not None:
+            if source or self.nominations or self.components.format_template.qualification_seed_policy != "master-classic.v1":
+                raise NativeTemplateUnsupported("PHASE_RANKING_DIRECT_ONLY")
+            return resolve_phase_dates(self.phase_policy, projection)
         if source is None:
             return projection.initial_timing, projection.ranking_publication_week
         if source.event_id != self.source.edition_id or source.selection_fingerprint != self.notice_target:
@@ -167,7 +174,7 @@ def _position(clock: RunCalendar, ordinal: int) -> RunWeekPosition:
 
 
 def _check_nominations(
-    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False,
+    projection: OrdinaryEditionTemplateProjection, review: NativeNominationReview | None, *, opening=False, phase=False,
 ) -> None:
     fmt = projection.format_projection.template
     if not fmt.qualification_sections:
@@ -185,6 +192,8 @@ def _check_nominations(
         covered.add("format:Q_SEED_POLICY_RUNTIME_REQUIRED")
     if opening:
         covered.add("timing:PRESTART_BINDING_REQUIRED")
+    if phase:
+        covered.add("timing:SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY")
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:
         ordinals = projection.timing_projection.nominal_ordinals.model_dump()
@@ -237,6 +246,8 @@ def _seeded_spec(review, fmt, opening, fields):
 
 
 def _native_spec(review: NativeNominationReview | None, fmt, *, opening=None, **fields) -> GeneralSchedulePortfolioEdition:
+    if "phase_policy" in fields:
+        return PhasePortfolioEdition(schema_version=PHASE_KIND, **fields)
     if fmt.qualification_seed_policy == "template-count.v2":
         return _seeded_spec(review, fmt, opening, fields)
     if opening is not None:
@@ -283,7 +294,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
     )
     opening = item.opening_notice
     initial, publication = item.resolve_live_dates(projection.timing_projection)
-    _check_nominations(projection, item.nominations, opening=opening is not None)
+    _check_nominations(projection, item.nominations, opening=opening is not None, phase=item.phase_policy is not None)
     _require_supported(projection)
     timing = projection.timing_projection
     points = projection.award_projection.canonical_point_distribution
@@ -296,6 +307,15 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         request.entry_ranking.require_publication(publication, opening.prior.policy)
     elif request.entry_ranking is not None:
         _check_entry_ranking(request.entry_ranking, publication)
+    phase_fields = {}
+    if item.phase_policy is not None:
+        phase_fields = {"phase_policy": item.phase_policy, "phase_timing": timing}
+        if request.entry_ranking is not None:
+            dates = timing.nominal_ordinals
+            for day in (dates.qualification_ranking_publication,
+                        timing.first_play.ordinal - item.phase_policy.main_seed_before_play_weeks,
+                        timing.first_play.ordinal - item.phase_policy.qualification_seed_before_play_weeks):
+                _check_entry_ranking(request.entry_ranking, _position(clock, day))
     return _native_spec(
         item.nominations, projection.format_projection.template, edition_id=item.source.edition_id,
         availability_policy=request.availability_policy, reviewed_transfers=item.reviewed_transfers,
@@ -308,7 +328,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         qualification_slots=tuple(p.slot for p in plan.qualification),
         main_slots=tuple(p.slot for p in plan.main),
         week=plan.main[-1].week,
-        opening=opening,
+        opening=opening, **phase_fields,
         announcement_week=opening.timing.announcement if opening else _position(clock, timing.nominal_ordinals.announcement),
         draw_week=opening.timing.draw if opening else _position(clock, timing.nominal_ordinals.draw),
         entry_timing=initial,
@@ -318,7 +338,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
 
 def _entity(spec: GeneralSchedulePortfolioEdition | NativeFinalsReservation) -> PackageEntity:
     versions = {GENERAL_KIND: 5, REVIEWED_WC_KIND: 6, REVIEWED_Q_WC_KIND: 7, SEEDED_KIND: 9,
-                OPENING_KIND: 10, SEEDED_OPENING_KIND: 11, FINALS_KIND: 1}
+                OPENING_KIND: 10, SEEDED_OPENING_KIND: 11, PHASE_KIND: 12, FINALS_KIND: 1}
     return PackageEntity(
         source_entity_id=spec.edition_id, entity_kind=spec.schema_version,
         entity_schema_version=versions[spec.schema_version], scope=SCOPE,
@@ -331,7 +351,10 @@ def _check_component_revisions(editions: tuple[NativeTemplateInput, ...]) -> Non
     pinned = {}
     for edition in editions:
         parts = edition.components
-        for component in (parts.format_template, parts.award_template, parts.timing_template):
+        components = (parts.format_template, parts.award_template, parts.timing_template)
+        if edition.phase_policy is not None:
+            components += (edition.phase_policy,)
+        for component in components:
             key = (component.schema_version, component.template_id, component.revision)
             fingerprint = component.fingerprint
             if pinned.setdefault(key, fingerprint) != fingerprint:

@@ -86,10 +86,13 @@ def _proposal(tour, week, n):
 def test_fork_can_own_two_amendments_and_recover_an_unsaved_one(tmp_path):
     from tests.api.test_gen2_publication_timeline import publication
 
+    from tests.api.test_gen2_ordinary_template_package import finish_due
+
     career = _create(tmp_path, selection())
     branch = "two-changes"
     career.fork(branch=branch, revision="own-plan")
     with career.serve(branch=branch) as tour:
+        finish_due(tour, 1)
         body = _proposal(tour, 2, 6)
         commit = tour.review("policy", "best-six", data=body)
         wrong = dict(commit["command"], audit_reason="Changed after review")
@@ -104,13 +107,49 @@ def test_fork_can_own_two_amendments_and_recover_an_unsaved_one(tmp_path):
         call("POST", tour.url + "/ranking-policy/impact", 409, duplicate)
         tour.step("transition", "to-2")
         publication(tour.save(), 6)
+        finish_due(tour, 2)
         second = _proposal(tour, 3, 5)
         tour.step("policy", "best-five", data=second)
         tour.save()
         tour.step("transition", "to-3")
         publication(tour.save(), 5)
+        finish_due(tour, 3)
         tour.step("transition", "to-4")
         end = tour.save()
         publication(end, 5)
     assert career.audit(branch=branch)["head"] == end["saved_head_revision_id"]
     assert career.audit()["head"] == career.root
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize(("weeks", "offset"), [(52, 1), (61, 37)])
+def test_effective_at_actual_run_boundary(tmp_path, weeks, offset):
+    from tests.api.test_gen2_publication_timeline import (
+        RunCalendar, _entry_for_week, _request, change, plan, publication, saved_segment,
+    )
+
+    clock = RunCalendar(weeks, offset, 2030, 3)
+    rules = plan(change(clock, 4, 4), change(clock, weeks + 1, 2))
+    request = _request(_entry_for_week(clock, 1, 0, 9), clock=clock).model_copy(update={"ranking_timeline": rules})
+    career = _create(tmp_path, request)
+    final = saved_segment(career, request, 1, weeks, career.root)
+    assert len(final["matches"]) == 11
+    with career.serve() as tour:
+        command = tour.review("season-transition", "year-two")
+        witness = {k: v for k, v in command.items() if k != "explicit_confirmation"}
+        review = dict(expected_revision=final["saved_head_revision_id"], season_index=1, week=1,
+                      best_n=12, transition=witness)
+        report = call("POST", tour.url + "/ranking-policy/impact", 200, review)
+        assert not report["warnings"] and report["publications_in_scope"] == 1
+        data = dict(schema_version="native_best_n_change.v1", review=review,
+                    review_fingerprint=report["review_fingerprint"])
+        tour.step("policy", "as-of-season-two", data=data)
+        assert publication(tour.save(), 4) == publication(final, 4)
+    with career.serve() as tour:
+        tour.step("season-transition", "year-two")
+        first = publication(tour.save(), 12)
+        assert first["week"] == {"season_index": 1, "week": 1}
+        tour.step("transition", "year-two-second")
+        end = tour.save()
+        publication(end, 2)
+    assert career.audit()["head"] == end["saved_head_revision_id"]

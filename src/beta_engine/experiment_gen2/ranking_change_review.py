@@ -1,4 +1,5 @@
 """Admin-only impact of a prospective Best N. Reads an exact Saved position."""
+from contextlib import nullcontext
 import json
 
 from pydantic import Field
@@ -137,11 +138,14 @@ def _change_rows(original, proposed):
 
 
 def proposed_policy(previous, request):
-    from beta_engine.domain.rankings.official import OfficialRankingPolicy
+    from beta_engine.domain.rankings.official import propose_next_season_policy
 
-    values = previous.model_dump(mode="json")
-    values.update(policy_id="best-n-" + canonical_hash(request.model_dump(mode="json")), best_n=request.best_n)
-    return OfficialRankingPolicy.model_validate(values)
+    # Operator names, preview IDs and branch pointers belong to the receipt.
+    # Only sporting inputs determine the identity of the projected policy.
+    key = dict(season_index=request.season_index, week=request.week, best_n=request.best_n,
+               tie_break_version=previous.tie_break_version)
+    return propose_next_season_policy(policy_id="best-n-" + canonical_hash(key),
+                                      previous_effective=previous, best_n_override=request.best_n)
 
 
 def _next_publication(runtime, request, target, in_step):
@@ -149,8 +153,15 @@ def _next_publication(runtime, request, target, in_step):
     from beta_engine.infrastructure.db.player_lifecycle_state import _parse_lifecycle_json
 
     impact = _transition(runtime, request, target, in_step)
+    # Include expired, archived results in both input fingerprints just
+    # like the actual transition, even when called by the read-only API.
+    with nullcontext() if in_step else runtime._step_scope():
+        return _compare(runtime, request, target, impact, _parse_lifecycle_json)
+
+
+def _compare(runtime, request, target, impact, parse):
     kwargs = dict(target=target, retired=tuple(impact["retired_player_ids"]),
-                  lifecycle=_parse_lifecycle_json(json.dumps(impact["lifecycle"])))
+                  lifecycle=parse(json.dumps(impact["lifecycle"])))
     state = runtime.state
     baseline = runtime.calculate_tour_ranking(state, runtime.cp, **kwargs)
     if baseline.fingerprint != impact["ranking_fingerprint"] or baseline.model_dump(mode="json") != impact["ranking"]:

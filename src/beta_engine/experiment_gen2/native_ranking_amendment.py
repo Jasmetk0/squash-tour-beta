@@ -74,9 +74,10 @@ class RankingAmendmentService:
             raise ValueError("RANKING_AMENDMENT_PINNED_ENTRY_REFERENCE")
         event = _event(rt.state, command.command_id, data, report["projection"]["proposed_fingerprint"], rt.state.week)
         impact = {"review": report, "amendment": event.model_dump(mode="json")}
-        preview = {"run_id": rt.run_id, "branch_id": rt.branch_id, "action": command.action,
-                   "command_id": command.command_id, "impact": impact}
-        preview["preview_fingerprint"] = canonical_hash({"command": command.model_dump(mode="json"), "preview": preview})
+        preview = {"schema_version": "calendar_tour_command_preview.v1", "run_id": rt.run_id,
+                   "branch_id": rt.branch_id, "command": command.model_dump(mode="json"),
+                   "week": rt.state.week.model_dump(mode="json"), "edition": None, "impact": impact}
+        preview["preview_fingerprint"] = canonical_hash(preview)
         return preview, None, rt.state, event, None
 
     def _apply(self, session, ctx, state, authority, command, *, transition_candidate):

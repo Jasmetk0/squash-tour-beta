@@ -7,7 +7,7 @@ from beta_engine.domain.tournaments.lucky_loser_authority import (
     TournamentLuckyLoserQualificationMatchEvidence,
 )
 from beta_engine.domain.tournaments.native_canonical_knockout import native_progress
-from beta_engine.experiment_gen2.ordinary_template_publication import verify_saved_template_draw
+from beta_engine.experiment_gen2.saved_lucky_loser_ranking import verify_saved_lucky_loser_ranking
 
 
 def _qualification_records(runtime, plan, draw):
@@ -75,7 +75,7 @@ def _saved_qualification(runtime, request, observed, *, ranking_policy_sha256):
         raise ValueError("LL_REQUIRES_CLEAN_HEAD")
     runtime._check_head()
     before = runtime.head_id, runtime.head_root
-    verified = verify_saved_template_draw(
+    verified, ranking = verify_saved_lucky_loser_ranking(
         runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256,
     )
     authority = runtime.history_edition(verified.draw.event_id)
@@ -83,9 +83,7 @@ def _saved_qualification(runtime, request, observed, *, ranking_policy_sha256):
         raise ValueError("LL_SAVED_DRAW_MISMATCH")
     plan = authority.canonical_binding.plan(verified.draw)
     records = _qualification_records(runtime, plan, verified.draw)
-    if observed.draw_input.tournament_ranking_authority_fingerprint != verified.publication.fingerprint:
-        raise ValueError("LL_EXPLICIT_RANKING_ROLE_REQUIRED")
-    order = _played_order(verified.draw, verified.publication, plan.topology, records)
+    order = _played_order(verified.draw, ranking, plan.topology, records)
     runtime._check_head()
     if before != (runtime.head_id, runtime.head_root):
         raise ValueError("LL_SAVED_HEAD_CHANGED")
@@ -93,6 +91,6 @@ def _saved_qualification(runtime, request, observed, *, ranking_policy_sha256):
 
 
 def saved_lucky_loser_order(runtime, request, observed, *, ranking_policy_sha256):
-    """Rank eligible losers against the original signed tournament publication."""
+    """Rank eligible losers using the publication pinned to this Draw's LL role."""
     _, order, _ = _saved_qualification(runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256)
     return order

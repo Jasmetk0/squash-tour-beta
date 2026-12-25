@@ -65,13 +65,36 @@ def check_saved_phase(runtime, selection, raw):
     def resolve_ll():
         return verify_saved_lucky_loser_ranking(runtime, selection, binding, ranking_policy_sha256=policy_hash)
 
+    from beta_engine.experiment_gen2.ordinary_template_lucky_losers import saved_lucky_loser_order
+
+    def order():
+        return saved_lucky_loser_order(runtime, selection, binding, ranking_policy_sha256=policy_hash)
+
     if spec.phase_policy.lucky_loser_reference is None:
+        with pytest.raises(ValueError, match="LL_EXPLICIT_RANKING_ROLE_REQUIRED"):
+            order()
         with pytest.raises(ValueError, match="LL_EXPLICIT_RANKING_ROLE_REQUIRED"):
             resolve_ll()
     else:
         checked, chosen = resolve_ll()
         assert checked == proof and chosen.ranking_snapshot == tables[1]
         assert chosen.ranking_snapshot_fingerprint != proof.publication.ranking_snapshot_fingerprint
+        if runtime.history_edition(source.event_id).result_confirmed:
+            before = runtime.head_id, runtime.head_root
+            proof_order = order()
+            assert proof_order.tournament_ranking_authority_fingerprint == chosen.fingerprint
+            assert chosen.fingerprint != proof.publication.fingerprint
+            ranks = {row.player_id: row.rank for row in tables[1].rows}
+            assert proof_order.candidates
+            for row in proof_order.candidates:
+                match = runtime.match_detail(row.elimination_match_id).result
+                assert row.player_id in {match.player_a_id, match.player_b_id} - {match.winner_player_id}
+                assert row.tournament_ranking == ranks[row.player_id]
+            assert before == (runtime.head_id, runtime.head_root)
+            print("LL order verified against Q admission", len(proof_order.candidates), flush=True)
+        else:
+            with pytest.raises(ValueError, match="LL_REQUIRES_ALL_PLAYED_QUALIFICATION_MATCHES"):
+                order()
         print(f"LL frozen at ordinal {chosen.ranking_week.ordinal} before and after Q", flush=True)
     cmd = source.committed_by_command_id
     pubs = draw_publications(runtime, spec, spec.phase_timing, spec.phase_policy, cmd)

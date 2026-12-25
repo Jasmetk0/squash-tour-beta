@@ -54,3 +54,27 @@ def test_live_split_publications_with_two_q_seed_layers(tmp_path, main):
     frozen = _exercise_seeded(tmp_path, shape, 0, request, 96, _entry)
     assert frozen["qualification_seed_count"] == 8
     assert len(frozen["direct_main_player_ids"]) == main-4
+
+
+def _remaining():
+    from scripts.atp_q16_review_scope import EXTENSION
+
+    for row in json.loads(EXTENSION.read_text(encoding="utf-8"))["components"]:
+        main = row["main_entrants"]
+        if main == 96:
+            continue  # exercised separately with a W/O review
+        count = len(row["qualification_sections"])
+        assert row["qualification_sections"] == [4] * count
+        shape = (main, main-count, 0, count, 4, row["main_seed_count"], count, row["main_physical_capacity"], 4)
+        yield pytest.param(shape, row["qualification_seed_count"], id=row["id"])
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize("shape,seeds", list(_remaining()))
+def test_other_phase_geometry(tmp_path, shape, seeds):
+    request = _layered(shape)
+    frozen = _exercise_seeded(tmp_path, shape, 0, request, 3 * shape[0], _entry)
+    assert frozen["schema_version"] == "tournament_draw_input_authority.v14"
+    assert frozen["qualification_seed_count"] == seeds
+    assert frozen["main_seed_count"] == shape[5]
+    assert len(frozen["direct_main_player_ids"]) == shape[1]

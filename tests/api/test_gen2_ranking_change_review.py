@@ -27,3 +27,82 @@ def test_prospective_ranking_review_is_scoped_and_read_only(tmp_path):
             call("POST", path, 422, {**change, **invalid})
         assert tour.view() == before
     assert career.audit()["head"] == career.root
+
+
+@pytest.mark.smoke
+def test_next_publication_uses_exact_reviewed_transition_without_mutating_the_save(tmp_path):
+    from tests.api.test_gen2_ordinary_template_best_n import _play_segment
+    from tests.api.test_gen2_ordinary_template_package import _play
+    from tests.api.test_gen2_publication_timeline import plan, publication
+
+    request = selection()
+    first, _, third, fourth = request.ranking_timeline.changes
+    request = request.model_copy(update={"ranking_timeline": plan(first, third, fourth)})
+    career = _create(tmp_path, request)
+    segment = _play_segment(career, request, 1, 10, career.root)
+    assert len(segment["matches"]) == 11
+    edition = request.editions[-1].source
+    with career.serve() as tour:
+        matches = _play(tour, (*edition.schedule.qualification, *edition.schedule.main))
+        assert sum(map(len, matches)) == 11
+        tour.step("confirm-result", "confirm-second", edition_id=edition.edition_id)
+        before = tour.save()
+    with career.serve() as tour:
+        # Restart resets the session draft counter. Compare the entire cold view
+        # on both sides of the review and the Saved authority across restart.
+        cold = tour.view()
+        assert cold == dict(before, draft_version=0)
+        reviewed = tour.review("transition", "next-week")
+        witness = {k:v for k, v in reviewed.items() if k != "explicit_confirmation"}
+        path = tour.url + "/ranking-policy/impact"
+        data = dict(expected_revision=before["saved_head_revision_id"], season_index=0, week=11, best_n=1,
+                    transition=witness)
+        report = call("POST", path, 200, data)
+        assert report["player_positions_projected"] and report["review_only"]
+        assert report["publications_in_scope"] == 1
+        assert report["schema"] == "ordinary-ranking-impact.v2"
+        proposal = report["projection"]
+        changes = proposal["changes"]
+        assert any(row["no_longer_counted"] and row["proposed_points"] < row["prior_points"] for row in changes)
+        assert proposal["baseline_fingerprint"] != proposal["proposed_fingerprint"]
+        assert call("POST", path, 200, data) == report
+        call("POST", path, 409, {**data, "week": 13})
+        call("POST", path, 409, {**data, "transition": {**witness, "expected_preview_fingerprint": "a"*64}})
+        wrong = {**witness, "command": {**witness["command"], "action": "next-match"}}
+        call("POST", path, 409, {**data, "transition": wrong})
+        assert tour.view() == cold
+        tour.execute(reviewed)
+        after = tour.save()
+        call("POST", path, 409, data)
+        current = publication(after, 4)
+        by_id = {r["player_id"]: r for r in current["rows"]}
+        assert len(by_id) == proposal["roster_size"]
+        for row in changes:
+            original = by_id[row["player_id"]]
+            assert (original["rank"], original["points"]) == (row["prior_rank"], row["prior_points"])
+        print(f"reviewed changes={len(changes)} roster={len(by_id)}", flush=True)
+    assert career.audit()["head"] == after["saved_head_revision_id"]
+
+
+@pytest.mark.pr_critical
+def test_shared_publication_preserves_both_seed_roles_but_only_one_ll_reference():
+    from types import SimpleNamespace
+    from beta_engine.experiment_gen2.ranking_change_review import _entry_impacts
+
+    # Exercise the report adapter independently of the optional phase package.
+    timing = SimpleNamespace(first_play=SimpleNamespace(ordinal=54), nominal_ordinals=SimpleNamespace(
+        main_ranking_publication=50, qualification_ranking_publication=51,
+    ))
+    policy = SimpleNamespace(main_seed_before_play_weeks=2, qualification_seed_before_play_weeks=2,
+                             fingerprint="e"*64, lucky_loser_reference="qualification_seed")
+    dates = {"main_close": SimpleNamespace(ordinal=50), "qualification_close": SimpleNamespace(ordinal=51)}
+    item = SimpleNamespace(edition_id="rollover", phase_timing=timing, phase_policy=policy, dates=lambda: dates)
+    portfolio = SimpleNamespace(editions=(item,))
+    before = _entry_impacts(portfolio, 51, 52)
+    assert [row["role"] for row in before] == ["qualification_entry"]
+    seeds = _entry_impacts(portfolio, 52, 53)
+    assert [row["role"] for row in seeds] == ["main_seed", "qualification_seed"]
+    assert all(row["publication"] == 52 and row["phase_policy"] == policy.fingerprint for row in seeds)
+    assert "also_used_for_lucky_losers" not in seeds[0]
+    assert seeds[1]["also_used_for_lucky_losers"] is True
+    assert _entry_impacts(portfolio, 53, 54) == []

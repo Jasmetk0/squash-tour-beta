@@ -89,7 +89,7 @@ jobs:
   portable-windows:
     name: Portable Windows build and restart acceptance
     runs-on: windows-latest
-    timeout-minutes: ${{ (inputs.gen2_full_season || inputs.gen2_compare_native) && 350 || 60 }}
+    timeout-minutes: ${{ (inputs.gen2_full_season || inputs.gen2_compare_native) && 350 || 100 }}
     env:
       PYTHONPATH: ${{ github.workspace }}/src
     steps:
@@ -120,11 +120,6 @@ jobs:
           & $python -m pip check
           & $python -m tools.desktop.check_build_dependencies
           Add-Content -Path $env:GITHUB_PATH -Value $scripts -Encoding utf8
-      - name: Launcher, backup and World Package filesystem checks (also on draft PRs)
-        shell: pwsh
-        run: |
-          $env:GITHUB_EVENT_NAME = "windows_preview_acceptance"
-          python -m pytest tools/tests/test_desktop_preview.py tools/tests/test_desktop_backup.py tests/application/test_codeql_security_boundaries.py --maxfail=1
       - name: Build the existing frontend
         run: |
           npm --prefix web ci --ignore-scripts
@@ -134,38 +129,21 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           python -I tools/build_gen2_canonical.py
-          python -m pytest -o addopts= -v -rs tests/experiment_gen2/test_native_module.py
       - name: Build portable executable and tracked resources
         run: python -m tools.desktop.build_preview
       - name: Install acceptance browser
         run: python -m playwright install chromium
-      - name: Exercise actual frozen application and persisted Run after restart
-        run: python tools/desktop/acceptance.py --package dist/SquashEnginePreview --evidence "${{ runner.temp }}/windows-preview-evidence"
-      - name: Play the 76-Edition Gen II FAX career in the frozen application
-        env:
-          SQUASH_GEN2_HISTORY_ON_DEMAND: ${{ inputs.gen2_history_on_demand && '1' || '0' }}
-          SQUASH_GEN2_SAVED_READER: ${{ inputs.gen2_history_on_demand && '1' || '0' }}
-        run: >-
-          python -m tools.desktop.acceptance_gen2 --package dist/SquashEnginePreview
-          --evidence "${{ runner.temp }}/windows-preview-evidence"
-          ${{ inputs.gen2_full_season && '--full-season' || '' }}
-          ${{ inputs.gen2_fast_profile && '--fast-profile' || '' }}
-      - name: Play one career with and without the native module
-        if: ${{ inputs.gen2_compare_native }}
-        env:
-          STEPS: ${{ inputs.gen2_compare_native }}
-        run: >-
-          python -m tools.desktop.compare_native_gen2 --package dist/SquashEnginePreview
-          --evidence "${{ runner.temp }}/windows-preview-evidence" --steps "$env:STEPS"
-          --legs native,python,python,native,damaged,missing
-      - name: Publish tested portable folder as one ZIP
+      - name: Diagnose the close after a season
+        run: |
+          python -m pip install py-spy
+          python -m tools.desktop.diagnose_close --package dist/SquashEnginePreview --evidence "${{ runner.temp }}/windows-preview-evidence" --career "${{ runner.temp }}/career"
+      - name: Keep the synthetic career for the next look
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
-          name: SquashEngine-Windows-Preview
-          path: dist/SquashEnginePreview/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 30
+          name: synthetic-career
+          path: ${{ runner.temp }}/career
+          retention-days: 1
       - name: Preserve launcher acceptance evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

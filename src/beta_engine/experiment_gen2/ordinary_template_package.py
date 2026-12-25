@@ -183,15 +183,15 @@ def _check_nominations(
     # Only the existing v7 authority can satisfy this single projection blocker.
     # It independently validates binary sections. Preserve every other refusal.
     covered = {"format:Q_WILD_CARD_AUTHORITY_REQUIRED"} if qualification else set()
-    if release is not None:
-        if (release.shape != projection.format_projection or review is not None or opening
-                or fmt.qualification_seed_policy != "master-classic.v1"):
-            raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
-        covered.add("format:OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED")
     if fmt.qualification_seed_policy == "template-count.v2":
         covered.add("format:Q_SEED_POLICY_RUNTIME_REQUIRED")
     if opening:
         covered.add("timing:PRESTART_BINDING_REQUIRED")
+    if release is not None:
+        if (release.shape != projection.format_projection or review is not None or opening
+                or release.template.qualification_seed_policy != "master-classic.v1"):
+            raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+        covered.add("format:OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED")
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:
         ordinals = projection.timing_projection.nominal_ordinals.model_dump()

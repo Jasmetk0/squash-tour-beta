@@ -16,7 +16,9 @@ def _edition_position(edition, completed):
     candidates = []
     for window in ("main", "qualification"):
         upper = min(week, dates[f"{window}_close"].ordinal)
-        if upper >= dates[f"{window}_open"].ordinal:
+        # A pre-Run cut is authenticated by the opening package. It has no
+        # live decision command or position on the Run calendar.
+        if upper >= max(0, dates[f"{window}_open"].ordinal):
             candidates.append((upper, min(slot, local_slot) if upper == week else local_slot))
     return max(candidates, default=None)
 
@@ -119,7 +121,8 @@ class ShownEditions:
         self.editions = [
             spec for spec in probe.native_qmain.editions
             if isinstance(spec, native_entry_portfolio.PortfolioEdition)
-            and native_entry_portfolio.is_public(probe, spec) and _edition_position(spec, self.saved_slot) is not None
+            and native_entry_portfolio.is_public(probe, spec, opening_ids=first.opening_ids)
+            and _edition_position(spec, self.saved_slot) is not None
         ] if self.saved_slot is not None else []
 
     def __len__(self):

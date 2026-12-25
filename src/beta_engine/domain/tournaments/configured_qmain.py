@@ -34,6 +34,23 @@ EXPLICIT_SCHEDULE_KEY = "native_explicit_round_schedule"
 EXPLICIT_SCHEDULE_VERSION = "native_explicit_round_schedule.v1"
 GENERAL_GEOMETRY_KEY = "native_general_knockout_geometry"
 GENERAL_GEOMETRY_VERSION = "native_general_knockout_geometry.v1"
+SEED_RULE_KEY = "native_qualification_seed_rule"
+
+
+def qualification_seed_rule_from_event(event):
+    from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
+
+    overrides = event.event_level_overrides
+    if SEED_RULE_KEY not in overrides:
+        return None
+    if overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION:
+        raise ValueError("Q_SEED_GENERAL_SOURCE_REQUIRED")
+    rule = QualificationSeedRule.model_validate_json(overrides[SEED_RULE_KEY])
+    rule.check_geometry(
+        event_id=event.event_id, sections=event.qualifier_spots, players=event.qualification_draw_size,
+        wild_cards=reviewed_qualification_wild_card_slots(event),
+    )
+    return rule
 
 
 # Explicit generated proof only. No configured Q/Main package gains WC slots by default.

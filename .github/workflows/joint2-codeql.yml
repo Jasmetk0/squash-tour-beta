@@ -1,0 +1,61 @@
+name: CodeQL on the exact head of the second joint candidate
+# GitHub's own CodeQL run on 37b648e6 failed before the analysis and cannot be
+# repeated. The same action and queries run here on that exact commit and on
+# its base. Results stay in the job log, nothing is uploaded to code scanning.
+on:
+  push:
+    branches: ['claude/project-thread-8526wd-codeql']
+    paths: ['.github/workflows/joint2-codeql.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  analyze:
+    name: ${{ matrix.tree.id }} / ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, c-cpp, javascript-typescript, python]
+        tree:
+          - {id: head, sha: 37b648e6965d2ea0be9164c0350ee0f8db17482c}
+          - {id: base, sha: 67a572879b337738d3f87b2e8d21bd46a47ce755}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.tree.sha }}
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          config: |
+            threat-models: []
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          category: /language:${{ matrix.language }}
+          upload: never
+          output: ${{ runner.temp }}/sarif
+      - name: Print every result
+        env:
+          TREE: ${{ matrix.tree.id }}
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ matrix.tree.sha }}"
+          python3 - "$RUNNER_TEMP/sarif" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          files = sorted(Path(sys.argv[1]).glob("*.sarif"))
+          assert files, "CodeQL wrote no result file"
+          total = 0
+          for file in files:
+              for run in json.loads(file.read_text())["runs"]:
+                  for result in run["results"]:
+                      total += 1
+                      place = result["locations"][0]["physicalLocation"]
+                      print("RESULT", os.environ["TREE"], result["ruleId"], place["artifactLocation"]["uri"],
+                            place.get("region", {}).get("startLine"),
+                            json.dumps(result.get("partialFingerprints", {}).get("primaryLocationLineHash")))
+          print("TOTAL", os.environ["TREE"], os.environ["LANGUAGE"], total)
+          PY

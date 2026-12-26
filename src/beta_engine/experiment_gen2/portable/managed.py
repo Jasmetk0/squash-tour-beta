@@ -1,4 +1,4 @@
-"""Managed Admin export/import coordinator supporting Full, Custom, Compact, replace & independent_copy."""
+"""Managed Admin export/import coordinator with crash-safe transaction journal & commit boundary."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from typing import Any
 
 from beta_engine.domain.run_containers import normalize_run_display_name
 from beta_engine.domain.run_packages import canonical_hash
+from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
 from beta_engine.experiment_gen2.portable.backups import (
     ImportReceiptStore,
     create_verified_safety_backup,
@@ -49,6 +50,10 @@ from beta_engine.experiment_gen2.portable.standalone import (
     preview_custom_export,
     preview_full_export,
 )
+from beta_engine.experiment_gen2.portable.tx_journal import (
+    ImportTransactionJournal,
+    recover_portable_storage,
+)
 
 
 def _normalize_target_name(target_display_name: str | None, fallback: str) -> str:
@@ -64,6 +69,45 @@ def _fast_archive_digest(archive_source: Path | bytes) -> str:
     return sha256_bytes(archive_source)
 
 
+def _build_receipt(
+    *,
+    command_id: str,
+    mode: ImportMode,
+    preview: dict[str, Any],
+    expected_preview_fingerprint: str,
+    run_id: str,
+    sporting_run_id: str,
+    branch_id: str,
+    display_name: str,
+    profile_key: str | None,
+    manifest: PortableArchiveManifest,
+    safety_backup: dict[str, Any] | None,
+    copy_prov: dict[str, Any] | None,
+) -> dict[str, Any]:
+    return {
+        "schema_version": "gen2_portable_import_receipt.v1",
+        "command_id": command_id,
+        "mode": mode,
+        "archive_digest": preview["archive_digest"],
+        "archive_size_bytes": preview["archive_size_bytes"],
+        "preview_fingerprint": expected_preview_fingerprint,
+        "run_id": run_id,
+        "sporting_run_id": sporting_run_id,
+        "branch_id": branch_id,
+        "display_name": display_name,
+        "profile_key": profile_key,
+        "restored_branch_ids": [b.branch_id for b in manifest.branches],
+        "revision_count": manifest.revision_count,
+        "safety_backup": safety_backup,
+        "independent_copy_provenance": copy_prov,
+    }
+
+
+def _invoke_fault(fault_hook: Callable[[str], None] | None, point: str) -> None:
+    if fault_hook is not None:
+        fault_hook(point)
+
+
 class ManagedPortableArchiveService:
     """Export/import coordinator bound to one ManagedRegistry installation."""
 
@@ -71,7 +115,21 @@ class ManagedPortableArchiveService:
         self._registry = registry
         self._root = Path(root).absolute()
         self._receipts = ImportReceiptStore(self._root)
+        self._journal = ImportTransactionJournal(self._receipts)
         self._backups = self._root / "backups"
+
+    @property
+    def journal(self) -> ImportTransactionJournal:
+        return self._journal
+
+    def recover_startup(self, *, active_job_dirs: frozenset[Path] = frozenset()) -> dict[str, Any]:
+        """Reconcile any crashed import transactions and clean stale ephemeral staging directories."""
+        return recover_portable_storage(
+            self._root,
+            self._registry,
+            self._journal,
+            active_job_dirs=active_job_dirs,
+        )
 
     def _open_run(self, run_id: str):
         found = next((r for r in self._registry.list_runs() if r.run_id == run_id), None)
@@ -196,6 +254,64 @@ class ManagedPortableArchiveService:
             return export_compact_snapshot(opened.path, destination, branch_id=branch_id, **common)
         fail("unsupported_export_mode", f"Unsupported export mode: {mode!r}")
 
+    def _check_same_run_conflicts(
+        self,
+        existing_same_id: Any | None,
+        manifest: PortableArchiveManifest,
+        staging_sqlite: Path,
+        mode: ImportMode,
+    ) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
+        if existing_same_id is None:
+            if mode == "replace_existing":
+                return (
+                    [{"code": "replace_target_not_found", "message": "No existing local career with this run_id was found to replace"}],
+                    None,
+                )
+            return [], None
+
+        opened_existing = self._registry.open(existing_same_id.run_id, existing_same_id.branch_id)
+        existing_summary = read_existing_run_summary(opened_existing.path, opened_existing.sporting_run_id)
+        same_run_diff = compare_same_run(existing_same_id.display_name, existing_summary, manifest, staging_sqlite)
+        conflicts: list[dict[str, Any]] = []
+        if mode == "new":
+            conflicts.append(
+                {
+                    "code": "same_run_id",
+                    "message": "A local career with this run_id already exists; choose Independent Copy or explicit Replace Existing",
+                }
+            )
+        elif mode == "replace_existing" and existing_summary["has_unsaved_draft"]:
+            conflicts.append(
+                {
+                    "code": "target_has_unsaved_changes",
+                    "message": "Save or discard unsaved Working Draft changes on the existing local career before replacing it",
+                }
+            )
+        return conflicts, same_run_diff
+
+    def _check_name_conflict(
+        self,
+        existing_runs: Sequence[Any],
+        manifest: PortableArchiveManifest,
+        mode: ImportMode,
+        chosen_name: str,
+    ) -> tuple[dict[str, Any] | None, str | None]:
+        existing_names = (
+            {r.display_name for r in existing_runs}
+            if mode == "independent_copy"
+            else {r.display_name for r in existing_runs if r.run_id != manifest.run_id}
+        )
+        if chosen_name not in existing_names:
+            return None, None
+        label = "Copy" if mode == "independent_copy" else "Imported"
+        suggested = suggest_unique_name(manifest.display_name, existing_names | {chosen_name}, label=label)
+        conflict = {
+            "code": "display_name_conflict",
+            "message": f"Display name {chosen_name!r} is already used by another local career",
+            "suggested_display_name": suggested,
+        }
+        return conflict, suggested
+
     def _evaluate_conflicts(
         self,
         manifest: PortableArchiveManifest,
@@ -207,54 +323,10 @@ class ManagedPortableArchiveService:
         existing_runs = self._registry.list_runs()
         existing_ids = {r.run_id for r in existing_runs}
         existing_same_id = next((r for r in existing_runs if r.run_id == manifest.run_id), None)
-
-        conflicts: list[dict[str, Any]] = []
-        same_run_diff: dict[str, Any] | None = None
-        if existing_same_id is not None:
-            opened_existing = self._registry.open(existing_same_id.run_id, existing_same_id.branch_id)
-            existing_summary = read_existing_run_summary(opened_existing.path, opened_existing.sporting_run_id)
-            same_run_diff = compare_same_run(
-                existing_same_id.display_name, existing_summary, manifest, staging_sqlite
-            )
-            if mode == "new":
-                conflicts.append(
-                    {
-                        "code": "same_run_id",
-                        "message": "A local career with this run_id already exists; choose Independent Copy or explicit Replace Existing",
-                    }
-                )
-            elif mode == "replace_existing" and existing_summary["has_unsaved_draft"]:
-                conflicts.append(
-                    {
-                        "code": "target_has_unsaved_changes",
-                        "message": "Save or discard unsaved Working Draft changes on the existing local career before replacing it",
-                    }
-                )
-        elif mode == "replace_existing":
-            conflicts.append(
-                {
-                    "code": "replace_target_not_found",
-                    "message": "No existing local career with this run_id was found to replace",
-                }
-            )
-
-        # For independent_copy, ALL existing local display names are forbidden (including the original's name!).
-        existing_names = (
-            {r.display_name for r in existing_runs}
-            if mode == "independent_copy"
-            else {r.display_name for r in existing_runs if r.run_id != manifest.run_id}
-        )
-        suggested_name: str | None = None
-        if chosen_name in existing_names:
-            label = "Copy" if mode == "independent_copy" else "Imported"
-            suggested_name = suggest_unique_name(manifest.display_name, existing_names | {chosen_name}, label=label)
-            conflicts.append(
-                {
-                    "code": "display_name_conflict",
-                    "message": f"Display name {chosen_name!r} is already used by another local career",
-                    "suggested_display_name": suggested_name,
-                }
-            )
+        conflicts, same_run_diff = self._check_same_run_conflicts(existing_same_id, manifest, staging_sqlite, mode)
+        name_conflict, suggested_name = self._check_name_conflict(existing_runs, manifest, mode, chosen_name)
+        if name_conflict is not None:
+            conflicts.append(name_conflict)
         return conflicts, same_run_diff, suggested_name, existing_ids
 
     def _evaluate_import(
@@ -325,7 +397,7 @@ class ManagedPortableArchiveService:
             )
         return preview
 
-    def _publish_staged(
+    def _commit_new_or_copy(
         self,
         manifest: PortableArchiveManifest,
         preview: dict[str, Any],
@@ -335,65 +407,192 @@ class ManagedPortableArchiveService:
         expected_preview_fingerprint: str,
         mode: ImportMode,
         chosen_name: str,
-        existing_ids: set[str],
-        before_replace: Callable[[str], None] | None,
-    ) -> tuple[Any, dict[str, Any] | None, dict[str, Any] | None]:
-        profile_key = resolve_import_profile_key(manifest, chosen_name, is_independent_copy=mode == "independent_copy")
-        if mode == "new":
-            registered = self._registry.register_imported(
-                command_id=f"import-{command_id}", name=chosen_name, package_key=profile_key, staged_path=staging
-            )
-            prov = manifest.independent_copy_provenance
-            return registered, None, (prov.model_dump(mode="json") if prov else None)
-
-        if mode == "independent_copy":
-            new_local_id = allocate_independent_copy_run_id(
-                command_id=command_id,
-                archive_digest=preview["archive_digest"],
-                preview_fingerprint=expected_preview_fingerprint,
-                existing_ids=existing_ids | {manifest.run_id, manifest.effective_sporting_run_id},
-            )
-            provenance = build_independent_copy_provenance(
-                manifest, archive_digest=preview["archive_digest"], local_run_id=new_local_id
-            )
-            attach_independent_copy_to_staged_db(staging, provenance)
-            registered = self._registry.register_imported(
-                command_id=f"import-{command_id}", name=chosen_name, package_key=profile_key, staged_path=staging
-            )
-            return registered, None, provenance.model_dump(mode="json")
-
-        if before_replace is not None:
-            before_replace(manifest.run_id)
-        expected_local_heads = preview["same_run_diff"]["local_branch_heads"]
-        safety_backup: dict[str, Any] | None = None
-
-        def create_backup(existing_path: Path, existing_name: str) -> None:
-            nonlocal safety_backup
-            live_summary = read_existing_run_summary(existing_path, manifest.effective_sporting_run_id)
-            if live_summary["has_unsaved_draft"]:
-                fail("target_has_unsaved_changes", "Existing local career acquired unsaved changes; aborting replace")
-            live_heads = {
-                bid: [row["head_revision_id"], row["head_root"]] for bid, row in live_summary["branches"].items()
-            }
-            if live_heads != expected_local_heads:
-                fail("stale_import_preview", "Existing local career HEAD changed before replace; review again")
-            safety_backup = create_verified_safety_backup(
-                self._backups,
-                existing_path,
-                run_id=manifest.run_id,
-                display_name=existing_name,
-                branch_heads=live_heads,
-                command_id=command_id,
-            )
-
-        registered = self._registry.replace_imported(
-            run_id=manifest.run_id,
+        profile_key: str | None,
+        copy_prov: dict[str, Any] | None,
+        fault_hook: Callable[[str], None] | None,
+    ) -> dict[str, Any]:
+        _clean_name, staged_abs, verified = self._registry._prepare_staged_import(
+            name=chosen_name, package_key=profile_key, staged_path=staging
+        )
+        staged_sha = sha256_file(staged_abs)[1]
+        reg_cmd = f"import-{command_id}"
+        _invoke_fault(fault_hook, "before_journal")
+        storage_id, home, already = self._registry.reserve_imported_storage(
+            command_id=reg_cmd,
             name=chosen_name,
             package_key=profile_key,
-            staged_path=staging,
-            before_swap=create_backup,
+            review_fingerprint=verified.review_fingerprint,
         )
-        return registered, safety_backup, None
+        planned = _build_receipt(
+            command_id=command_id,
+            mode=mode,
+            preview=preview,
+            expected_preview_fingerprint=expected_preview_fingerprint,
+            run_id=verified.run_id,
+            sporting_run_id=manifest.effective_sporting_run_id,
+            branch_id=verified.branch_id,
+            display_name=chosen_name,
+            profile_key=profile_key,
+            manifest=manifest,
+            safety_backup=None,
+            copy_prov=copy_prov,
+        )
+        self._journal.begin_commit(
+            command_id=command_id,
+            mode=mode,
+            archive_digest=preview["archive_digest"],
+            preview_fingerprint=expected_preview_fingerprint,
+            target_run_id=verified.run_id,
+            sporting_run_id=manifest.effective_sporting_run_id,
+            target_branch_id=verified.branch_id,
+            target_display_name=chosen_name,
+            package_key=profile_key,
+            staged_dir=staging.parent,
+            staged_sha256=staged_sha,
+            registry_command_id=reg_cmd,
+            target_storage_id=storage_id,
+            planned_receipt=planned,
+        )
+        _invoke_fault(fault_hook, "after_journal_before_swap")
+        swap_hook = (lambda: _invoke_fault(fault_hook, "after_swap_before_catalogue_commit")) if fault_hook else None
+        try:
+            if already is None:
+                self._registry.publish_reserved_import(
+                    command_id=reg_cmd, staged_path=staged_abs, after_file_swap=swap_hook
+                )
+        except BaseException:
+            # Roll back unpublished reservation ONLY if career.sqlite was never swapped to disk.
+            if not (home / "career.sqlite").is_file():
+                try:
+                    self._registry.cancel(reg_cmd)
+                except ManagedRegistryError:
+                    pass
+                self._journal.mark_terminal(command_id, "rolled_back", note="aborted_before_swap")
+            raise
+        _invoke_fault(fault_hook, "after_catalogue_before_receipt")
+        self._journal.finalize_committed(
+            command_id=command_id,
+            archive_digest=preview["archive_digest"],
+            preview_fingerprint=expected_preview_fingerprint,
+            mode=mode,
+            target_display_name=chosen_name,
+            receipt=planned,
+        )
+        return planned
+
+    def _commit_replace_existing(
+        self,
+        manifest: PortableArchiveManifest,
+        preview: dict[str, Any],
+        staging: Path,
+        *,
+        command_id: str,
+        expected_preview_fingerprint: str,
+        chosen_name: str,
+        profile_key: str | None,
+        before_replace: Callable[[str], None] | None,
+        fault_hook: Callable[[str], None] | None,
+    ) -> dict[str, Any]:
+        if before_replace is not None:
+            before_replace(manifest.run_id)
+        _clean_name, staged_abs, verified = self._registry._prepare_staged_import(
+            name=chosen_name, package_key=profile_key, staged_path=staging, expected_run_id=manifest.run_id
+        )
+        staged_sha = sha256_file(staged_abs)[1]
+        storage_info = self._registry.get_ready_storage_info(manifest.run_id)
+        existing_path = Path(str(storage_info["path"]))
+        expected_local_heads = preview["same_run_diff"]["local_branch_heads"]
+
+        live_summary = read_existing_run_summary(existing_path, manifest.effective_sporting_run_id)
+        if live_summary["has_unsaved_draft"]:
+            fail("target_has_unsaved_changes", "Existing local career acquired unsaved changes; aborting replace")
+        live_heads = {
+            bid: [row["head_revision_id"], row["head_root"]] for bid, row in live_summary["branches"].items()
+        }
+        if live_heads != expected_local_heads:
+            fail("stale_import_preview", "Existing local career HEAD changed before replace; review again")
+
+        _invoke_fault(fault_hook, "before_journal")
+        previous_sha = sha256_file(existing_path)[1]
+        safety_backup = create_verified_safety_backup(
+            self._backups,
+            existing_path,
+            run_id=manifest.run_id,
+            display_name=str(storage_info["display_name"]),
+            branch_heads=live_heads,
+            command_id=command_id,
+        )
+        planned = _build_receipt(
+            command_id=command_id,
+            mode="replace_existing",
+            preview=preview,
+            expected_preview_fingerprint=expected_preview_fingerprint,
+            run_id=verified.run_id,
+            sporting_run_id=manifest.effective_sporting_run_id,
+            branch_id=verified.branch_id,
+            display_name=chosen_name,
+            profile_key=profile_key,
+            manifest=manifest,
+            safety_backup=safety_backup,
+            copy_prov=None,
+        )
+        self._journal.begin_commit(
+            command_id=command_id,
+            mode="replace_existing",
+            archive_digest=preview["archive_digest"],
+            preview_fingerprint=expected_preview_fingerprint,
+            target_run_id=verified.run_id,
+            sporting_run_id=manifest.effective_sporting_run_id,
+            target_branch_id=verified.branch_id,
+            target_display_name=chosen_name,
+            package_key=profile_key,
+            staged_dir=staging.parent,
+            staged_sha256=staged_sha,
+            registry_command_id=None,
+            target_storage_id=str(storage_info["storage_id"]),
+            previous_sha256=previous_sha,
+            previous_display_name=str(storage_info["display_name"]),
+            previous_package_key=(
+                str(storage_info["package_key"]) if storage_info["package_key"] is not None else None
+            ),
+            safety_backup=safety_backup,
+            planned_receipt=planned,
+        )
+        _invoke_fault(fault_hook, "after_journal_before_swap")
+
+        def verify_unchanged_before_swap(dest_path: Path, _existing_name: str) -> None:
+            if sha256_file(dest_path)[1] != previous_sha:
+                fail("stale_import_preview", "Existing local career changed after safety backup; aborting replace")
+
+        swap_hook = (lambda: _invoke_fault(fault_hook, "after_swap_before_catalogue_commit")) if fault_hook else None
+        try:
+            self._registry.replace_imported(
+                run_id=manifest.run_id,
+                name=chosen_name,
+                package_key=profile_key,
+                staged_path=staged_abs,
+                before_swap=verify_unchanged_before_swap,
+                after_file_swap=swap_hook,
+            )
+        except BaseException:
+            if existing_path.is_file() and sha256_file(existing_path)[1] == previous_sha:
+                self._journal.mark_terminal(command_id, "rolled_back", note="replace_aborted_before_swap")
+            raise
+        _invoke_fault(fault_hook, "after_catalogue_before_receipt")
+        self._journal.finalize_committed(
+            command_id=command_id,
+            archive_digest=preview["archive_digest"],
+            preview_fingerprint=expected_preview_fingerprint,
+            mode="replace_existing",
+            target_display_name=chosen_name,
+            receipt=planned,
+        )
+        return planned
+
+    def _reconcile_if_pending(self, command_id: str) -> None:
+        tx = self._journal.get_by_command(command_id)
+        if tx is not None and tx["state"] in ("staged", "committing"):
+            self.recover_startup()
 
     def import_confirm(
         self,
@@ -405,6 +604,8 @@ class ManagedPortableArchiveService:
         mode: ImportMode = "new",
         target_display_name: str | None = None,
         before_replace: Callable[[str], None] | None = None,
+        enter_commit: Callable[[], bool] | None = None,
+        fault_hook: Callable[[str], None] | None = None,
         max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES,
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
@@ -416,6 +617,7 @@ class ManagedPortableArchiveService:
         if HEX64_RE.fullmatch(expected_preview_fingerprint) is None:
             fail("invalid_preview_fingerprint", "Invalid expected_preview_fingerprint")
 
+        self._reconcile_if_pending(command_id)
         fast_digest = _fast_archive_digest(archive_source)
         norm_target = _normalize_target_name(target_display_name, "") if target_display_name is not None else None
         if prior := self._receipts.lookup(
@@ -453,44 +655,56 @@ class ManagedPortableArchiveService:
                 first = preview["conflicts"][0]
                 fail(first["code"], first["message"])
 
-            check_cancelled(cancel_check)
-            report_progress(progress, "committing", 0, 1)
-            registered, safety_backup, copy_prov = self._publish_staged(
-                manifest,
-                preview,
-                staging,
-                command_id=command_id,
-                expected_preview_fingerprint=expected_preview_fingerprint,
-                mode=mode,
-                chosen_name=chosen_name,
-                existing_ids=existing_ids,
-                before_replace=before_replace,
+            copy_prov_dict: dict[str, Any] | None = (
+                manifest.independent_copy_provenance.model_dump(mode="json")
+                if manifest.independent_copy_provenance is not None
+                else None
             )
-            report_progress(progress, "committing", 1, 1)
+            if mode == "independent_copy":
+                new_local_id = allocate_independent_copy_run_id(
+                    command_id=command_id,
+                    archive_digest=preview["archive_digest"],
+                    preview_fingerprint=expected_preview_fingerprint,
+                    existing_ids=existing_ids | {manifest.run_id, manifest.effective_sporting_run_id},
+                )
+                provenance = build_independent_copy_provenance(
+                    manifest, archive_digest=preview["archive_digest"], local_run_id=new_local_id
+                )
+                attach_independent_copy_to_staged_db(staging, provenance)
+                copy_prov_dict = provenance.model_dump(mode="json")
 
-            receipt = {
-                "schema_version": "gen2_portable_import_receipt.v1",
-                "command_id": command_id,
-                "mode": mode,
-                "archive_digest": preview["archive_digest"],
-                "archive_size_bytes": preview["archive_size_bytes"],
-                "preview_fingerprint": expected_preview_fingerprint,
-                "run_id": registered.run_id,
-                "sporting_run_id": manifest.effective_sporting_run_id,
-                "branch_id": registered.branch_id,
-                "display_name": registered.display_name,
-                "profile_key": registered.package_key,
-                "restored_branch_ids": [b.branch_id for b in manifest.branches],
-                "revision_count": manifest.revision_count,
-                "safety_backup": safety_backup,
-                "independent_copy_provenance": copy_prov,
-            }
-            self._receipts.record(
-                command_id=command_id,
-                archive_digest=preview["archive_digest"],
-                preview_fingerprint=expected_preview_fingerprint,
-                mode=mode,
-                target_display_name=chosen_name,
-                receipt=receipt,
+            check_cancelled(cancel_check)
+            if enter_commit is not None and not enter_commit():
+                fail("operation_cancelled", "Archive operation was cancelled before commit boundary")
+
+            report_progress(progress, "committing", 0, 1)
+            profile_key = resolve_import_profile_key(
+                manifest, chosen_name, is_independent_copy=mode == "independent_copy"
             )
+            if mode == "replace_existing":
+                receipt = self._commit_replace_existing(
+                    manifest,
+                    preview,
+                    staging,
+                    command_id=command_id,
+                    expected_preview_fingerprint=expected_preview_fingerprint,
+                    chosen_name=chosen_name,
+                    profile_key=profile_key,
+                    before_replace=before_replace,
+                    fault_hook=fault_hook,
+                )
+            else:
+                receipt = self._commit_new_or_copy(
+                    manifest,
+                    preview,
+                    staging,
+                    command_id=command_id,
+                    expected_preview_fingerprint=expected_preview_fingerprint,
+                    mode=mode,
+                    chosen_name=chosen_name,
+                    profile_key=profile_key,
+                    copy_prov=copy_prov_dict,
+                    fault_hook=fault_hook,
+                )
+            report_progress(progress, "committing", 1, 1)
             return receipt

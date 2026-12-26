@@ -100,11 +100,26 @@ export type ArchiveJobSnapshot = {
   kind: 'export' | 'import_preview' | 'import_confirm'
   status: 'queued' | 'running' | 'completed' | 'cancelled' | 'failed'
   stage: string
+  cancellable?: boolean
+  commit_entered?: boolean
+  cancel_requested?: boolean
   progress: { current: number; total: number; percent: number }
   result: Record<string, unknown> | null
   error: { code: string; message: string } | null
   download_ready: boolean
   download_filename: string | null
+}
+
+export class ArchiveApiError extends Error {
+  readonly status: number
+  readonly code?: string
+
+  constructor(message: string, status: number, code?: string) {
+    super(message)
+    this.name = 'ArchiveApiError'
+    this.status = status
+    this.code = code
+  }
 }
 
 export function formatArchiveBytes(bytes: number): string {
@@ -113,16 +128,19 @@ export function formatArchiveBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`
 }
 
-async function parseErrorMessage(response: Response): Promise<string> {
+async function parseArchiveError(response: Response): Promise<ArchiveApiError> {
   try {
     const parsed: unknown = await response.json()
     const detail = record(parsed) ? parsed.detail : undefined
-    if (typeof detail === 'string' && detail) return detail
-    if (record(detail) && typeof detail.message === 'string' && detail.message) return detail.message
+    if (typeof detail === 'string' && detail) return new ArchiveApiError(detail, response.status)
+    if (record(detail) && typeof detail.message === 'string' && detail.message) {
+      const code = typeof detail.code === 'string' ? detail.code : undefined
+      return new ArchiveApiError(detail.message, response.status, code)
+    }
   } catch {
     /* ignore non-JSON error body */
   }
-  return `Archive request failed (${response.status})`
+  return new ArchiveApiError(`Archive request failed (${response.status})`, response.status)
 }
 
 function filenameFromDisposition(header: string | null, fallback: string): string {
@@ -162,7 +180,7 @@ export async function downloadManagedArchiveExport(
     redirect: 'error',
     signal,
   })
-  if (!response.ok) throw new Error(await parseErrorMessage(response))
+  if (!response.ok) throw await parseArchiveError(response)
   return {
     blob: await response.blob(),
     filename: filenameFromDisposition(response.headers.get('Content-Disposition'), 'gen2-career.sqg2'),
@@ -196,7 +214,7 @@ export async function downloadArchiveJobFile(
     redirect: 'error',
     signal,
   })
-  if (!response.ok) throw new Error(await parseErrorMessage(response))
+  if (!response.ok) throw await parseArchiveError(response)
   return {
     blob: await response.blob(),
     filename: filenameFromDisposition(response.headers.get('Content-Disposition'), fallbackFilename),
@@ -221,8 +239,26 @@ async function uploadArchivePost(
     redirect: 'error',
     signal,
   })
-  if (!response.ok) throw new Error(await parseErrorMessage(response))
+  if (!response.ok) throw await parseArchiveError(response)
   return response.json()
+}
+
+type ImportConfirmOptions = {
+  commandId: string
+  expectedPreviewFingerprint: string
+  mode: ImportMode
+  targetDisplayName?: string
+}
+
+function buildImportConfirmParams(options: ImportConfirmOptions): string {
+  const params = new URLSearchParams({
+    command_id: options.commandId,
+    expected_preview_fingerprint: options.expectedPreviewFingerprint,
+    explicit_confirmation: 'true',
+    mode: options.mode,
+  })
+  if (options.targetDisplayName?.trim()) params.set('target_display_name', options.targetDisplayName.trim())
+  return params.toString()
 }
 
 export async function previewManagedArchiveImport(
@@ -238,22 +274,14 @@ export async function previewManagedArchiveImport(
 
 export async function confirmManagedArchiveImport(
   file: Blob,
-  options: {
-    commandId: string
-    expectedPreviewFingerprint: string
-    mode: ImportMode
-    targetDisplayName?: string
-  },
+  options: ImportConfirmOptions,
   signal?: AbortSignal,
 ): Promise<ArchiveImportReceipt> {
-  const params = new URLSearchParams({
-    command_id: options.commandId,
-    expected_preview_fingerprint: options.expectedPreviewFingerprint,
-    explicit_confirmation: 'true',
-    mode: options.mode,
-  })
-  if (options.targetDisplayName?.trim()) params.set('target_display_name', options.targetDisplayName.trim())
-  const value = await uploadArchivePost(`${ARCHIVE_ROOT}/import/confirm?${params.toString()}`, file, signal)
+  const value = await uploadArchivePost(
+    `${ARCHIVE_ROOT}/import/confirm?${buildImportConfirmParams(options)}`,
+    file,
+    signal,
+  )
   return value as ArchiveImportReceipt
 }
 
@@ -263,27 +291,32 @@ export async function pollArchiveJob(jobId: string, signal?: AbortSignal): Promi
 }
 
 export async function cancelArchiveJob(jobId: string, signal?: AbortSignal): Promise<ArchiveJobSnapshot> {
-  const value = await managedRequest(`${ARCHIVE_ROOT}/jobs/${encodeURIComponent(jobId)}/cancel`, {}, signal)
-  return value as unknown as ArchiveJobSnapshot
+  const response = await fetch(`${ARCHIVE_ROOT}/jobs/${encodeURIComponent(jobId)}/cancel`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'X-Squash-Gen2-Intent': 'managed-v1',
+    },
+    body: '{}',
+    cache: 'no-store',
+    credentials: 'same-origin',
+    redirect: 'error',
+    signal,
+  })
+  if (!response.ok) throw await parseArchiveError(response)
+  return response.json() as Promise<ArchiveJobSnapshot>
 }
 
 export async function startManagedImportConfirmJob(
   file: Blob,
-  options: {
-    commandId: string
-    expectedPreviewFingerprint: string
-    mode: ImportMode
-    targetDisplayName?: string
-  },
+  options: ImportConfirmOptions,
   signal?: AbortSignal,
 ): Promise<ArchiveJobSnapshot> {
-  const params = new URLSearchParams({
-    command_id: options.commandId,
-    expected_preview_fingerprint: options.expectedPreviewFingerprint,
-    explicit_confirmation: 'true',
-    mode: options.mode,
-  })
-  if (options.targetDisplayName?.trim()) params.set('target_display_name', options.targetDisplayName.trim())
-  const value = await uploadArchivePost(`${ARCHIVE_ROOT}/jobs/import/confirm?${params.toString()}`, file, signal)
+  const value = await uploadArchivePost(
+    `${ARCHIVE_ROOT}/jobs/import/confirm?${buildImportConfirmParams(options)}`,
+    file,
+    signal,
+  )
   return value as ArchiveJobSnapshot
 }

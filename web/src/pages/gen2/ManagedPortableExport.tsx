@@ -300,7 +300,11 @@ export function ManagedPortableExport({
           </button>
         )}{' '}
         {busy && (
-          <button type="button" onClick={() => { void handleCancel() }}>
+          <button
+            type="button"
+            disabled={Boolean(job && (job.commit_entered || job.cancellable === false))}
+            onClick={() => { void handleCancel() }}
+          >
             {cs ? 'Zrušit operaci' : 'Cancel operation'}
           </button>
         )}

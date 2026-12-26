@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { newCommandId } from '../../admin/branchSimulation'
 import { managedBranchPage, type PortableArchivesCapability } from '../../api/gen2Managed'
 import {
+  ArchiveApiError,
   cancelArchiveJob,
   confirmManagedArchiveImport,
   formatArchiveBytes,
@@ -16,6 +17,10 @@ import {
   type ImportMode,
 } from '../../api/gen2ManagedArchives'
 import { SectionCard } from '../../components/RunScopedUi'
+
+function isCommitLocked(job?: ArchiveJobSnapshot): boolean {
+  return Boolean(job && (job.commit_entered || job.cancellable === false))
+}
 
 async function waitForImportJob(
   initial: ArchiveJobSnapshot,
@@ -52,11 +57,19 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
   const [error, setError] = useState<string>()
   const abortRef = useRef<AbortController | null>(null)
   const activeJobIdRef = useRef<string | null>(null)
+  const commitLockedRef = useRef(false)
 
   useEffect(() => () => {
     abortRef.current?.abort()
-    if (activeJobIdRef.current) void cancelArchiveJob(activeJobIdRef.current).catch(() => {})
+    if (activeJobIdRef.current && !commitLockedRef.current) {
+      void cancelArchiveJob(activeJobIdRef.current).catch(() => {})
+    }
   }, [])
+
+  function updateJob(next: ArchiveJobSnapshot | undefined) {
+    commitLockedRef.current = isCommitLocked(next)
+    setJob(next)
+  }
 
   function handleFileChange(next: File | null) {
     setFile(next)
@@ -65,22 +78,36 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setPreview(undefined)
     setReplaceConfirmed(false)
     setReceipt(undefined)
+    updateJob(undefined)
     setNotice(undefined)
     setError(undefined)
   }
 
   async function handleCancel() {
-    abortRef.current?.abort()
-    abortRef.current = null
+    if (commitLockedRef.current) return
     if (activeJobIdRef.current) {
       const id = activeJobIdRef.current
-      activeJobIdRef.current = null
       try {
-        setJob(await cancelArchiveJob(id))
-      } catch {
-        /* best-effort cancel */
+        const cancelled = await cancelArchiveJob(id)
+        updateJob(cancelled)
+      } catch (reason) {
+        if (
+          reason instanceof ArchiveApiError
+          && (reason.code === 'cancel_past_commit_point' || reason.code === 'cancel_already_completed')
+        ) {
+          commitLockedRef.current = true
+          setNotice(
+            cs
+              ? 'Operace překročila hranici commitu — nelze ji zrušit, dokončuje se bezpečná publikace.'
+              : 'Operation has passed the commit boundary and can no longer be cancelled; waiting for completion.',
+          )
+          return
+        }
       }
+      activeJobIdRef.current = null
     }
+    abortRef.current?.abort()
+    abortRef.current = null
     setBusy(false)
     setNotice(cs ? 'Importní operace byla bezpečně zrušena.' : 'Import operation was safely cancelled.')
   }
@@ -93,6 +120,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setError(undefined)
     setNotice(undefined)
     setReplaceConfirmed(false)
+    updateJob(undefined)
     try {
       const result = await previewManagedArchiveImport(
         file,
@@ -125,6 +153,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setBusy(true)
     setError(undefined)
     setNotice(undefined)
+    updateJob(undefined)
     const options = {
       commandId: newCommandId(),
       expectedPreviewFingerprint: preview.preview_fingerprint,
@@ -136,7 +165,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       if (capability.jobs) {
         const started = await startManagedImportConfirmJob(file, options, controller.signal)
         activeJobIdRef.current = started.job_id
-        const finalJob = await waitForImportJob(started, controller.signal, setJob)
+        const finalJob = await waitForImportJob(started, controller.signal, updateJob)
         activeJobIdRef.current = null
         if (finalJob.status === 'cancelled') {
           setNotice(cs ? 'Import byl bezpečně zrušen.' : 'Import was safely cancelled.')
@@ -158,6 +187,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       }
     } finally {
       activeJobIdRef.current = null
+      commitLockedRef.current = false
       if (abortRef.current === controller) {
         abortRef.current = null
         setBusy(false)
@@ -166,6 +196,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
   }
 
   const sameRun = preview?.same_run_diff
+  const commitLocked = isCommitLocked(job)
   const canConfirm = Boolean(
     preview?.can_import && !busy && (mode !== 'replace_existing' || replaceConfirmed),
   )
@@ -204,8 +235,10 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
           {cs ? 'Validovat archiv' : 'Validate archive'}
         </button>{' '}
         {busy && (
-          <button type="button" onClick={() => { void handleCancel() }}>
-            {cs ? 'Zrušit operaci' : 'Cancel operation'}
+          <button type="button" disabled={commitLocked} onClick={() => { void handleCancel() }}>
+            {commitLocked
+              ? cs ? 'Commit nelze zrušit' : 'Committing (cannot cancel)'
+              : cs ? 'Zrušit operaci' : 'Cancel operation'}
           </button>
         )}
       </div>
@@ -215,6 +248,13 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
           <p>
             {cs ? 'Probíhá import' : 'Import in progress'}: {job ? `${job.stage} (${job.progress.percent} %)` : '…'}
           </p>
+          {commitLocked && (
+            <p role="note">
+              {cs
+                ? 'Hranice commitu dosažena — operaci již nelze zrušit, aby byla zachována transakční integrita.'
+                : 'Commit boundary reached — cancellation is locked while durable publication completes.'}
+            </p>
+          )}
           {job && <progress value={job.progress.percent} max={100} />}
         </div>
       )}

@@ -53,6 +53,9 @@ def test_managed_admin_http_custom_and_compact_export_import_and_post_compact_fo
             "independent_copy": True,
             "streaming": True,
             "jobs": True,
+            "commit_boundary_cancel": True,
+            "startup_recovery": True,
+            "bounded_jobs": True,
         }
 
         run = create(client, "Managed Multi Branch", profiles.TOUR, "cmd-create-cc")

@@ -372,4 +372,141 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       expect(screen.getByText(/Archive saved \(gen2-custom-career-v1\.sqg2/)).toBeInTheDocument(),
     )
   })
+
+  it('locks cancel past the commit boundary and still shows receipt if cancel races with 409', async () => {
+    let pollCount = 0
+    const mockFetch = vi.fn((url: string) => {
+      if (url.endsWith('/capabilities')) return json(portableCap)
+      if (url.endsWith('/runs')) return json({ runs: [] })
+      if (url.endsWith('/runs/pending')) return json({ pending: [] })
+      if (url.includes('/archives/import/preview')) {
+        return json({
+          format: 'gen2_l5_full_archive.v1',
+          scope: 'full_run',
+          archive_digest: HASH_A,
+          archive_size_bytes: 51200,
+          run_id: 'run-tx',
+          primary_branch_id: 'branch-main',
+          display_name: 'Committed Tour',
+          payload_schema_version: 'gen2_l5.v1',
+          branches: [
+            {
+              branch_id: 'branch-main',
+              display_name: 'Timeline 1',
+              status: 'active',
+              head_revision_id: 'rev-1',
+              head_root: HASH_B,
+              parent_branch_id: null,
+              from_revision_id: null,
+              role: 'included',
+              revision_count: 2,
+            },
+          ],
+          expected_branch_heads: { 'branch-main': ['rev-1', HASH_B] },
+          omitted_branch_ids: [],
+          omitted_areas: ['working_drafts'],
+          revision_count: 2,
+          blob_count: 10,
+          compact_source: null,
+          mode: 'new',
+          target_display_name: 'Committed Tour',
+          suggested_display_name: null,
+          conflicts: [],
+          same_run_diff: null,
+          can_import: true,
+          preview_fingerprint: HASH_P,
+        })
+      }
+      if (url.includes('/archives/jobs/import/confirm')) {
+        return json(
+          {
+            job_id: 'archjob-tx1',
+            kind: 'import_confirm',
+            status: 'running',
+            stage: 'validating',
+            cancellable: true,
+            commit_entered: false,
+            progress: { current: 1, total: 2, percent: 50 },
+            result: null,
+            error: null,
+            download_ready: false,
+            download_filename: null,
+          },
+          202,
+        )
+      }
+      if (url.endsWith('/archives/jobs/archjob-tx1/cancel')) {
+        return json(
+          {
+            detail: {
+              code: 'cancel_past_commit_point',
+              message: 'Operation has passed the commit boundary and can no longer be cancelled',
+            },
+          },
+          409,
+        )
+      }
+      if (url.endsWith('/archives/jobs/archjob-tx1')) {
+        pollCount += 1
+        if (pollCount === 1) {
+          return json({
+            job_id: 'archjob-tx1',
+            kind: 'import_confirm',
+            status: 'running',
+            stage: 'committing',
+            cancellable: false,
+            commit_entered: true,
+            progress: { current: 1, total: 1, percent: 99 },
+            result: null,
+            error: null,
+            download_ready: false,
+            download_filename: null,
+          })
+        }
+        return json({
+          job_id: 'archjob-tx1',
+          kind: 'import_confirm',
+          status: 'completed',
+          stage: 'completed',
+          cancellable: false,
+          commit_entered: true,
+          progress: { current: 1, total: 1, percent: 100 },
+          result: {
+            command_id: 'cmd-tx1',
+            mode: 'new',
+            archive_digest: HASH_A,
+            run_id: 'run-tx',
+            branch_id: 'branch-main',
+            display_name: 'Committed Tour',
+            restored_branch_ids: ['branch-main'],
+            revision_count: 2,
+            safety_backup: null,
+          },
+          error: null,
+          download_ready: false,
+          download_filename: null,
+        })
+      }
+      throw new Error('Unexpected URL ' + url)
+    })
+    vi.stubGlobal('fetch', mockFetch)
+
+    renderRoute(<ManagedGen2CatalogPage />)
+    const user = userEvent.setup()
+    const fileInput = await screen.findByLabelText('Archive file (.sqg2)')
+    await user.upload(fileInput, new File([new Uint8Array([80, 75, 5, 6])], 'tx.sqg2'))
+    await user.click(screen.getByRole('button', { name: 'Validate archive' }))
+    await user.click(await screen.findByRole('button', { name: 'Confirm career import' }))
+
+    // Click Cancel while UI still shows validating, racing into 409 cancel_past_commit_point:
+    const cancelBtn = await screen.findByRole('button', { name: 'Cancel operation' })
+    await user.click(cancelBtn)
+
+    // Must NOT mark the import cancelled; must continue polling and surface the committed career!
+    expect(await screen.findByRole('link', { name: 'Open imported career' })).toHaveAttribute(
+      'href',
+      '/admin/gen2/run-tx/branch-main',
+    )
+    expect(screen.queryByText(/safely cancelled/i)).not.toBeInTheDocument()
+  })
 })

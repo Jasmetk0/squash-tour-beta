@@ -17,6 +17,10 @@ from beta_engine.experiment_gen2.native_empty import (
 )
 
 
+def _sporting_run_id(opened) -> str:
+    return getattr(opened, "sporting_run_id", None) or opened.run.run_id
+
+
 def _registered_scope(store, opened, chain):
     from beta_engine.experiment_gen2.managed_profiles import is_imported_key
 
@@ -27,14 +31,14 @@ def _registered_scope(store, opened, chain):
         else opened.run.display_name
     )
     expected = _opening(origin_name)
-    if ((opened.sporting_run_id, opened.run.branch_id) != (expected["run_id"], expected["branch_id"])
+    if ((_sporting_run_id(opened), opened.run.branch_id) != (expected["run_id"], expected["branch_id"])
             or initial["top"] != {"native_manual_origin": history.digest(expected)}
             or store.get_blob(history.digest(expected)) != u_text(expected)):
         raise G2IntegrityError("Native manual lineage does not bind the registered Run opening")
 
 
 def manual_branch_verified(opened, branch_id):
-    run, primary = opened.sporting_run_id, opened.run.branch_id
+    run, primary = _sporting_run_id(opened), opened.run.branch_id
     with closing(L5Store.inspection_reader(opened.path, run, opened.file_identity)) as store:
         store.db.execute("BEGIN")
         if not store.db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (branch_id,)).fetchone():
@@ -49,7 +53,7 @@ def manual_branch_verified(opened, branch_id):
 
 
 def manual_directory(opened):
-    run, primary = opened.sporting_run_id, opened.run.branch_id
+    run, primary = _sporting_run_id(opened), opened.run.branch_id
     with closing(L5Store.inspection_reader(opened.path, run, opened.file_identity)) as store:
         store.db.execute("BEGIN")
         chain = history.manual_lineage(store, run, primary, primary)

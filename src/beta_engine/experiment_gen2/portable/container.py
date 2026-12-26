@@ -341,3 +341,13 @@ def open_and_parse_manifest(
     except BaseException:
         zf.close()
         raise
+
+
+def peek_archive_run_id(archive_source: Path | bytes, *, max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES) -> str:
+    """Safely inspect manifest.json to resolve the archive's run_id before acquiring exclusive leases."""
+    zf, manifest, _digest, _size, _infos = open_and_parse_manifest(
+        archive_source, max_archive_bytes=max_archive_bytes
+    )
+    zf.close()
+    return manifest.run_id
+

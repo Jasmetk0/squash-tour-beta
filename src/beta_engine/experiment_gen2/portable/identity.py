@@ -74,6 +74,14 @@ def parse_independent_copy_provenance(
     return prov
 
 
+def _validate_explicit_local_run_id(local_run_id: str, existing_ids: set[str]) -> str:
+    if SAFE_ID_RE.fullmatch(local_run_id) is None:
+        fail("invalid_local_run_id", "Requested local_run_id has invalid syntax")
+    if local_run_id in existing_ids:
+        fail("local_run_id_conflict", f"Requested local_run_id {local_run_id!r} already exists")
+    return local_run_id
+
+
 def allocate_independent_copy_run_id(
     *,
     command_id: str,
@@ -84,12 +92,7 @@ def allocate_independent_copy_run_id(
 ) -> str:
     """Allocate a deterministic, collision-free local_run_id for independent_copy."""
     if explicit_local_run_id is not None:
-        if SAFE_ID_RE.fullmatch(explicit_local_run_id) is None:
-            fail("invalid_local_run_id", "Requested local_run_id has invalid syntax")
-        if explicit_local_run_id in existing_ids:
-            fail("local_run_id_conflict", f"Requested local_run_id {explicit_local_run_id!r} already exists")
-        return explicit_local_run_id
-
+        return _validate_explicit_local_run_id(explicit_local_run_id, existing_ids)
     for attempt in range(1000):
         seed = [INDEPENDENT_COPY_SCHEMA, command_id, archive_digest, preview_fingerprint, attempt]
         candidate = f"run-copy-{canonical_hash(seed)[:24]}"

@@ -120,6 +120,35 @@ def _walk_manual_and_manifests(
                     referenced.update(d for d in part["window"] if isinstance(d, str))
 
 
+def _load_cached_closed_blob(
+    store: L5Store,
+    digest: str,
+    expected_kind: str,
+    seq_name: str,
+    authenticated: set[str],
+    cache: dict[str, dict[str, Any]],
+    label: str,
+) -> dict[str, Any]:
+    blob = cache.get(digest)
+    if blob is not None:
+        return blob
+    blob = store.get_json(digest)
+    authenticated.add(digest)
+    if (blob.get("kind"), blob.get("seq")) != (expected_kind, seq_name):
+        fail("invalid_closed_sequence", f"Closed {label} {digest[:12]} has foreign kind/seq")
+    cache[digest] = blob
+    return blob
+
+
+def _extract_string_digests(values: Any, error_msg: str) -> list[str]:
+    result: list[str] = []
+    for item in values:
+        if not isinstance(item, str):
+            fail("invalid_closed_sequence", error_msg)
+        result.append(item)
+    return result
+
+
 def _walk_closed_sequence(
     store: L5Store,
     seq_name: str,
@@ -132,37 +161,29 @@ def _walk_closed_sequence(
     if not isinstance(seq_data, dict):
         fail("invalid_closed_sequence", f"Closed sequence {seq_name} is malformed")
     seg_digests: list[str] = []
-    for page_digest in seq_data.get("pages", []):
-        if not isinstance(page_digest, str):
-            fail("invalid_closed_sequence", f"Closed sequence {seq_name} has invalid page digest")
+    for page_digest in _extract_string_digests(
+        seq_data.get("pages", []), f"Closed sequence {seq_name} has invalid page digest"
+    ):
         referenced.add(page_digest)
-        page = parsed_pages.get(page_digest)
-        if page is None:
-            page = store.get_json(page_digest)
-            authenticated.add(page_digest)
-            if (page.get("kind"), page.get("seq")) != ("g2.l5.page.v1", seq_name):
-                fail("invalid_closed_sequence", f"Closed page {page_digest[:12]} has foreign kind/seq")
-            parsed_pages[page_digest] = page
-        for seg_digest in page.get("segments", []):
-            if not isinstance(seg_digest, str):
-                fail("invalid_closed_sequence", f"Closed page {page_digest[:12]} has invalid segment digest")
-            referenced.add(seg_digest)
-            seg_digests.append(seg_digest)
+        page = _load_cached_closed_blob(
+            store, page_digest, "g2.l5.page.v1", seq_name, authenticated, parsed_pages, "page"
+        )
+        page_segs = _extract_string_digests(
+            page.get("segments", []), f"Closed page {page_digest[:12]} has invalid segment digest"
+        )
+        referenced.update(page_segs)
+        seg_digests.extend(page_segs)
 
-    for seg_digest in seq_data.get("tail", []):
-        if not isinstance(seg_digest, str):
-            fail("invalid_closed_sequence", f"Closed tail for {seq_name} has invalid segment digest")
-        referenced.add(seg_digest)
-        seg_digests.append(seg_digest)
+    tail_segs = _extract_string_digests(
+        seq_data.get("tail", []), f"Closed tail for {seq_name} has invalid segment digest"
+    )
+    referenced.update(tail_segs)
+    seg_digests.extend(tail_segs)
 
     for seg_digest in seg_digests:
-        seg = parsed_segments.get(seg_digest)
-        if seg is None:
-            seg = store.get_json(seg_digest)
-            authenticated.add(seg_digest)
-            if (seg.get("kind"), seg.get("seq")) != ("g2.l5.segment.v1", seq_name):
-                fail("invalid_closed_sequence", f"Closed segment {seg_digest[:12]} has foreign kind/seq")
-            parsed_segments[seg_digest] = seg
+        seg = _load_cached_closed_blob(
+            store, seg_digest, "g2.l5.segment.v1", seq_name, authenticated, parsed_segments, "segment"
+        )
         referenced.update(d for d in seg.get("elements", []) if isinstance(d, str))
 
 

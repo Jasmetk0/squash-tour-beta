@@ -192,6 +192,36 @@ def _collect_fork_dependencies(
     return deps
 
 
+def _resolve_required_index(
+    chains: dict[str, list[tuple[str, str, dict[str, Any]]]],
+    bid: str,
+    target_rid: str | None,
+) -> int:
+    if bid not in chains:
+        fail("missing_dependency", f"Required dependency branch {bid!r} is missing from source store")
+    chain = chains[bid]
+    if target_rid is None:
+        return next((i for i, (_, _, h) in enumerate(chain) if h["branch_id"] == bid and h["sequence"] == 1), 0)
+    idx = next((i for i, (rid, _, _) in enumerate(chain) if rid == target_rid), None)
+    if idx is None:
+        fail("missing_dependency", f"Dependency revision {target_rid!r} not found on branch {bid!r}")
+    return idx
+
+
+def _header_dependencies(
+    cur_bid: str,
+    rid: str,
+    header: dict[str, Any],
+    chains: dict[str, list[tuple[str, str, dict[str, Any]]]],
+) -> list[tuple[str, str | None]]:
+    deps: list[tuple[str, str | None]] = []
+    if header["branch_id"] != cur_bid:
+        deps.append((header["branch_id"], rid))
+    if header["kind"] == "g2_ledger_fork":
+        deps.extend(_collect_fork_dependencies(header, chains))
+    return deps
+
+
 def _compute_dependency_closure(
     chains: dict[str, list[tuple[str, str, dict[str, Any]]]],
     primary_branch: str,
@@ -201,15 +231,7 @@ def _compute_dependency_closure(
     queue = list(selected_set)
 
     def require(bid: str, target_rid: str | None) -> None:
-        if bid not in chains:
-            fail("missing_dependency", f"Required dependency branch {bid!r} is missing from source store")
-        chain = chains[bid]
-        if target_rid is None:
-            idx = next((i for i, (_, _, h) in enumerate(chain) if h["branch_id"] == bid and h["sequence"] == 1), 0)
-        else:
-            idx = next((i for i, (rid, _, _) in enumerate(chain) if rid == target_rid), None)
-            if idx is None:
-                fail("missing_dependency", f"Dependency revision {target_rid!r} not found on branch {bid!r}")
+        idx = _resolve_required_index(chains, bid, target_rid)
         if bid not in required_index or idx < required_index[bid]:
             required_index[bid] = idx
             queue.append(bid)
@@ -217,11 +239,8 @@ def _compute_dependency_closure(
     while queue:
         cur_bid = queue.pop()
         for rid, _root, header in chains[cur_bid][required_index[cur_bid] :]:
-            if header["branch_id"] != cur_bid:
-                require(header["branch_id"], rid)
-            if header["kind"] == "g2_ledger_fork":
-                for dep_bid, dep_rid in _collect_fork_dependencies(header, chains):
-                    require(dep_bid, dep_rid)
+            for dep_bid, dep_rid in _header_dependencies(cur_bid, rid, header, chains):
+                require(dep_bid, dep_rid)
 
     if primary_branch not in required_index:
         require(primary_branch, chains[primary_branch][-1][0])

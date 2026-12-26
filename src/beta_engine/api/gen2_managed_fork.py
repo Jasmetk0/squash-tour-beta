@@ -43,11 +43,15 @@ def _owned_lineage(store, run_id, primary_branch, branch_id):
     return values
 
 
+def _sporting_run_id(opened) -> str:
+    return getattr(opened, "sporting_run_id", None) or opened.run.run_id
+
+
 def branch_verified(opened, branch_id):
     primary = opened.run.branch_id
     if branch_id == primary:
         return True
-    sporting_run_id = opened.sporting_run_id
+    sporting_run_id = _sporting_run_id(opened)
     with closing(L5Store.inspection_reader(opened.path, sporting_run_id, opened.file_identity)) as store:
         store.db.execute("BEGIN")
         if not store.db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (branch_id,)).fetchone():
@@ -58,7 +62,7 @@ def branch_verified(opened, branch_id):
 
 
 def directory(opened):
-    local_run_id, sporting_run_id, primary = opened.run.run_id, opened.sporting_run_id, opened.run.branch_id
+    local_run_id, sporting_run_id, primary = opened.run.run_id, _sporting_run_id(opened), opened.run.branch_id
     with closing(L5Store.inspection_reader(opened.path, sporting_run_id, opened.file_identity)) as store:
         store.db.execute("BEGIN")  # one read snapshot, not mutable catalogue branch metadata
         authorized = []

@@ -996,6 +996,52 @@ function openingFiles(rows, load, digest, pin) {
   return files;
 }
 
+// Narrow wording screen for the pinned 2000 structure fields. A seed position
+// can be occupied by an unseeded replacement. Never infer status from a slot.
+function openingSeedSignal(text) {
+  if (nominal32(text)!=="reported_full") return null;
+  const section=text.split(/^### /m).find(s=>/^D\s/.test(s)).replaceAll("*","");
+  const main=section.match(/^- Main:?\s*([^\n.;]+)/m)?.[1]??"";
+  const q=section.match(/(?:^- |[.] )Q:?\s*([^\n.;]+)/m)?.[1]??"";
+  const pair=[main,q];
+  const full=/^32(?:\/32\b|(?: (?:pozic|míst))?(?:,| a) 32 (?:skutečných )?(?:hráčů|obsazených))/u;
+  const eight=/(?:^|[\s,(])(?:osm|8) (?:nasazených|seedů)(?=$|[\s,.)])/u;
+  const noBye=/(?:^|[\s,(])(?:bez|0) BYE\b/i;
+  const sections=/(?:^|[\s,(])(?:4|čtyři) sekce po (?:8|osmi)(?=$|[\s,.)])/u;
+  if (pair.some(s=>/(?:seedových|nasazovacích|nasazených pozic)/iu.test(s))) return "position_wording";
+  if (pair.some(s=>/[?]|nedolož|nejas|nejist|nepotvr|rekonstr|odhad|pravděpodob/iu.test(s))) return "review";
+  if (full.test(main) && sections.test(q) && pair.every(s=>eight.test(s) && noBye.test(s))) {
+    return "paired_counts";
+  }
+  return "review";
+}
+
+function openingSeedScreen(report, files, fullKeys) {
+  const groups={paired_counts:[],position_wording:[],review:[]};
+  const peak={};
+  for (const [file,text] of files) {
+    const signal=openingSeedSignal(text);
+    if (!signal) continue;
+    const id="atp_2000_"+file.slice(0,-3);
+    const depth=report.calendar_pressure.peak_by_edition[id];
+    requirePin(Number.isSafeInteger(depth) && depth>0);
+    groups[signal].push(id);
+    if (signal==="paired_counts") peak[depth]=(peak[depth]??0)+1;
+  }
+  const ids=new Set(Object.values(groups).flat());
+  requirePin(ids.size===fullKeys.length && fullKeys.every(id=>ids.has(id)));
+  const count=groups.paired_counts.length;
+  const share=n=>({denominator:n,count,percent:Math.round(count*10000/n)/100});
+  return {schema:"opening-seed-screen.v1",status:"REVIEW_ONLY",groups,
+    paired_counts_peak:peak,season:share(report.editions.filter(r=>r.year===2000).length),
+    all_seasons:share(report.editions.length),historical_edition_credit:0,
+    comparator:{main:32,qualification:32,main_seeds:8,qualification_seeds:8,
+      sections:4,width:8,scope:"synthetic-field-comparison-only",
+      tested_commit:"bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f",
+      runner:"cb0cd77e1857afc608cc6aa9c2950d4bb7aa5626",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51983799402/job/160726119254"}};
+}
+
 function openingReview(report, load, digest) {
   const season=report.editions.filter(r=>r.year===2000);
   const ordinary=season.filter(r=>!["grand_slam","atp_finals","next_gen_finals"].includes(r.category));
@@ -1021,6 +1067,7 @@ function openingReview(report, load, digest) {
     groups.other_or_unresolved.length===28);
   return {schema:"opening-qualification-review.v1",status:"REVIEW_ONLY",source:OPENING_PROFILES,
     season:2000,season_denominator:season.length,ordinary_denominator:ordinary.length,groups,
+    seed_screen:openingSeedScreen(report,files,groups.reported_full),
     comparator:{scope:"synthetic-balanced-draw-and-play-only",main:32,sections:4,width:8,
       min_entrants:16,max_entrants:32,tested_commit:"d299a0989ca25108a767b4540dcf1bba16ca1bef",
       job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51839603607/job/160267063399"},
@@ -1434,6 +1481,22 @@ function runSelfTests(sha256) {
     nominal32(syntheticProfile("32/32"))==="reported_full" &&
     nominal32(syntheticProfile("320 míst, 32 hráčů"))===null &&
     nominal32(syntheticProfile("32 míst, 32 hráčů","?"))===null);
+  const paired=syntheticProfile("32/32, osm seedů, čtyři sekce po osmi, bez BYE")
+    .replace("Main 32 míst","Main 32 míst, 32 hráčů, 8 nasazených, 0 BYE");
+  check("independent Main and Q count signals",()=>openingSeedSignal(paired)==="paired_counts");
+  check("seed positions alone are separate",()=>openingSeedSignal(
+    paired.replace("8 nasazených","osm seedových pozic"))==="position_wording");
+  check("a role missing its own count stays open",()=>openingSeedSignal(
+    paired.replace("osm seedů","osm hráčů")+". 8 seedů")==="review");
+  check("a longer number cannot stand for eight",()=>openingSeedSignal(
+    paired.replace("8 nasazených","18 nasazených"))==="review");
+  check("ambiguous section or BYE stays open",()=>openingSeedSignal(
+    paired.replace("po osmi","po 80"))==="review" && openingSeedSignal(
+    paired.replace("0 BYE","10 BYE"))==="review");
+  check("no occupancy extrapolation from Q size",()=>openingSeedSignal(
+    paired.replace("32/32","32 míst"))===null);
+  check("partial gate and uncertainty are not affirmative",()=>openingSeedSignal(
+    paired.replace("✓","?"))===null && openingSeedSignal(paired+"?")==="review");
   const localRow={id:"atp_2000_synthetic",year:2000,profile:"reported_present"};
   const filePin=sha256(JSON.stringify([["synthetic.md",sha256("abc\n")]]));
   check("profile pin permits only line-ending normalization",()=>

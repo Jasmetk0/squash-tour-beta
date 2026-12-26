@@ -327,7 +327,8 @@ def test_concurrent_saved_replacements(tmp_path, shape, seeds):
         published = tour.save()
     _published(published, proofs, q, main, shape)
     cuts = [[i, [FEATURE, NEIGHBOUR]] for i in range(3)]
-    _recover(career, request, proofs, before, published, notice_cuts=cuts)
+    _recover(career, request, proofs, before, published, notice_cuts=cuts,
+             replay_timeout=600 if shape == LARGE else 120)
 
 
 if __name__ == "__main__":

@@ -7,12 +7,11 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 1
           ref: bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -23,243 +22,199 @@ jobs:
           test "$(git rev-parse HEAD)" = "bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f"
           export PYTHONPATH=.:src
           set -eu
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: c0adda32e6f395b9d2a374657316fba438ca16db
-          persist-credentials: false
-          path: .checks/base
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: a007b4c03c4daaf64f691358aa8c6b353df3647d
-          persist-credentials: false
-          path: .checks/rng
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 567225ca4e888eef874b7b93eb01964f60c2cdd8
-          persist-credentials: false
-          path: .checks/port
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-            /tests/support/gen2_portable_support.py
-            /tests/api/test_gen2_managed_portable_9step_e2e_api.py
-      - name: Save the first Q128 Draw on the unchanged ATP head
-        env:
-          PYTHONPATH: .:src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          python -u - <<'PY'
-          from pathlib import Path
-          import os,json
-          from tests.api.test_gen2_managed_w52 import _review, invoke, serve_managed, call, route, run_cli
-          root = Path(os.environ["RUNNER_TEMP"]) / "synthetic_w52"
-          src,dst = root/"before",root/"after"
-          record = root/"expected.json"
-          def audit(path,run,head):
-              db, = path.rglob("career.sqlite")
-              result = run_cli("audit",db,"--run",run["run_id"],"--branch",run["branch_id"])
-              assert result["anchor"] == "not-used" and result["head"] == head
-              print("Verified root Replay",path.name,head)
-          def fetch(c,url):
-              value = call(c,"GET",url,200).json()
-              assert value["saved"]
-              return [value["saved_head_revision_id"],value["tour_fingerprint"],value["state"]["editions"]]
-          root.mkdir(mode=0o700)
-          with serve_managed(src) as (c,base_url,_):
-              run = _review(c)
-              url = route(run,"calendar-tour")
-              first = invoke(base_url,run,call(c,"GET",url,200).json()["saved_head_revision_id"],budget=64,target=8,flags=("--execute-reviewed","--confirm-results"))
-              saved = fetch(c,url)
-              assert first["reason"] == "target_reached" and saved[0] == first["saved_head"]
-              assert len(saved[2]) == 10
-              binding, = [e["canonical_binding"] for e in saved[2] if e.get("canonical_binding")]
-              assert len(binding["draw_input"]["qualification_player_ids"]) == 128
-              record.write_text(json.dumps([run,url,saved]))
-              print("Verified pre-overlay Save at Q128",saved[0])
+          cat > tests/api/test_gen2_rolling_w52_publications.py <<'PY'
+          """Mixed W52 opening followed by live draws across official policy changes."""
+          from collections import defaultdict
+          
+          import pytest
+          
+          from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+          from tests.api.test_gen2_concurrent_template_seats import (
+              CLOCK, FEATURE, NEIGHBOUR, SHORT, _adopt, _create, _editions, _pair, _play, _published, _repair, _step,
+          )
+          from tests.api.test_gen2_native_entry_portfolio import finish_due
+          from tests.api.test_gen2_ordinary_template_best_n import _replay_from_root
+          from tests.api.test_gen2_ordinary_template_concurrent_opening import SHAPE
+          from tests.api.test_gen2_ordinary_template_full_fields import _check_awards
+          from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
+          from tests.api.test_gen2_ordinary_template_package import _inspect, _selection, _source
+          from tests.api.test_gen2_ordinary_template_ranking_periods import LIVE, PROPOSAL, period, timeline
+          from tests.api.test_gen2_phase_publications import phase_request
+          from tests.api.test_gen2_publication_timeline import change, plan, publication
+          
+          BRIDGE = "synthetic-wave-1"
+          PADDED = "synthetic-wave-2"
+          FULL = "synthetic-wave-3"
+          FIRST = {FEATURE: 40, NEIGHBOUR: 60}
+          ROUNDS = {BRIDGE: [16, 8, 4], PADDED: [8, 4], FULL: [16, 8, 4]}
+          
+          
+          def _live(source, base):
+              example = phase_request().editions[-1]
+              policy = example.phase_policy.model_copy(update={"revision": 3, "lucky_loser_reference": "qualification_entry"})
+              item = _selection(source, SHORT if source.edition_id == PADDED else SHAPE,
+                                timing_template=example.components.timing_template,
+                                format_template=base.components.format_template, award_template=base.components.award_template)
+              return item.model_copy(update={"phase_policy": policy})
+          
+          
+          def _campaign():
+              early, players = _pair(SHORT, 8)
+              short, full = early.editions
+              bridge = _selection(_source(CLOCK, SHAPE, event=BRIDGE, week=6), SHAPE,
+                                  format_template=full.components.format_template)
+              profile = bridge.profile.model_copy(update={"result_validity_weeks": 7})
+              announced = _with_notice(bridge.model_copy(update={"profile": profile}))
+              padded = _live(_source(CLOCK, SHORT, event=PADDED, week=11), short)
+              following = _live(_source(CLOCK, SHAPE, event=FULL, week=16), full)
+              cut, expand, later = (change(CLOCK, start, n) for start, n in ((7, 1), (9, 2), (12, 3)))
+              periods = timeline(period(CLOCK, -4, -1, PROPOSAL), period(CLOCK, 0, 6, LIVE),
+                                 period(CLOCK, 7, 8, cut.ranking), period(CLOCK, 9, 11, expand.ranking),
+                                 period(CLOCK, 12, 17, later.ranking))
+              request = early.model_copy(update={
+                  "editions": (*early.editions, announced, padded, following),
+                  "ranking_timeline": plan(cut, expand, later), "entry_ranking": periods,
+              })
+              return early, request, players
+          
+          
+          @pytest.mark.pr_critical
+          def test_live_references_require_the_policy_at_each_publication():
+              _, request, _ = _campaign()
+              compile_native_template_package(request)
+              # W8 supplies Q admission while W7 still supplies Main.
+              for index in (2, 3, 4):
+                  periods = list(request.entry_ranking.periods)
+                  periods[index] = periods[index].model_copy(update={"policy": LIVE})
+                  changed = request.entry_ranking.model_copy(update={"periods": tuple(periods)})
+                  with pytest.raises(ValueError, match="ENTRY_RANKING_NATIVE_POLICY_UNSUPPORTED"):
+                      compile_native_template_package(request.model_copy(update={"entry_ranking": changed}))
+          
+          
+          def _opening(career, early, request):
+              schedule = early.editions[0].source.schedule
+              with career.serve() as tour:
+                  _adopt(tour, early, career.opening["prestart_draws"], 8)
+                  for _ in range(2):
+                      apps = _step(tour, "decide")["portfolio_result"]["applications"]
+                      for eid, size in FIRST.items():
+                          assert sum(a["edition_id"] == eid and a["status"] == "confirmed" for a in apps) == size
+                      assert any(a["edition_id"] == BRIDGE for a in apps)
+                  q = _play(tour, schedule.qualification)
+                  assert [len(r) for r in q] == [24, 12]
+                  prior = tour.view()
+              saved, repair = _repair(career, request, prior)
+              assert len(repair["seats"]) == 2
+              proofs = [_editions(saved)[eid]["canonical_binding"] for eid in FIRST]
+              with career.serve() as tour:
+                  assert tour.view()["tour_fingerprint"] == saved["tour_fingerprint"]
+                  q.extend(_play(tour, early.editions[1].source.schedule.qualification[2:]))
+                  assert len(q[-1]) == 4
+                  _next(tour, 2)
+                  cut, second = finish_due(tour, 2)
+                  assert {r["edition_id"]: r["applications"] for r in cut["portfolio_result"]["closed"]} == FIRST
+                  assert {a["edition_id"] for a in second["portfolio_result"]["applications"]} == {BRIDGE}
+                  main = _play(tour, schedule.main)
+                  assert [len(r) for r in main] == [28, 16, 8, 4, 2]
+                  for eid in reversed(FIRST):
+                      _confirm(tour, eid)
+                  opened = _next(tour, 3)
+              _published(opened, proofs, q, main, SHORT)
+              return opened, proofs
+          
+          
+          def _next(tour, week):
+              tour.step("transition", f"enter-w{week}")
+              return tour.save()
+          
+          
+          def _confirm(tour, eid):
+              tour.step("confirm-result", f"confirm-{eid}", edition_id=eid)
+              tour.save()
+          
+          
+          def _advance(career, start, item, prior, snapshots):
+              eid = item.source.edition_id
+              schedule = item.source.schedule
+              play = schedule.qualification[0].week.week
+              with career.serve() as tour:
+                  assert tour.view()["tour_fingerprint"] == prior["tour_fingerprint"]
+                  for week in range(start, play + 1):
+                      receipts = finish_due(tour, week)
+                      if week == play-3 and item.phase_policy:
+                          assert any(eid in r.get("phase_entry_cutoffs", {}) for r in receipts)
+                      if week == play-1:
+                          proof = _editions(tour.view())[eid]["canonical_binding"]
+                          assert proof["draw_input"]["event_id"] == eid
+                      if week == play:
+                          q = _play(tour, schedule.qualification)
+                          assert [len(r) for r in q] == ROUNDS[eid]
+                      mid = _next(tour, week + 1)
+                      snapshots[week+1] = _ranking(mid, week+1)
+              with career.serve() as tour:
+                  assert tour.view()["tour_fingerprint"] == mid["tour_fingerprint"]
+                  finish_due(tour, play+1)
+                  main = _play(tour, schedule.main)
+                  assert [len(r) for r in main] == [12 if eid == PADDED else 16, 8, 4, 2, 1]
+                  _confirm(tour, eid)
+                  final = _next(tour, play+2)
+              snapshots[play+2] = _ranking(final, play+2)
+              current = final["edition_evidence"][eid]
+              assert {m["match_id"] for m in current["matches"]} == {mid for group in q + main for mid in group}
+              _check_awards(proof, q, main, current["matches"], current["results"])
+              for previous, evidence in prior["edition_evidence"].items():
+                  assert final["edition_evidence"][previous] == evidence
+              print("Published", eid, play+2, len(current["matches"]), flush=True)
+              return final, proof
+          
+          
+          def _ranking(view, week):
+              limit = 15 if week < 8 else 1 if week < 10 else 2 if week < 13 else 3
+              table = publication(view, limit)
+              assert table["week"]["week"] == week
+              by_player = defaultdict(list)
+              for eid, at in ((FEATURE, 3), (NEIGHBOUR, 3), (BRIDGE, 8), (PADDED, 13), (FULL, 18)):
+                  validity = 7 if eid == BRIDGE else 52
+                  if at <= week < at + validity:
+                      for r in view["edition_evidence"][eid]["results"]:
+                          points = r["main_points"] + r["qualification_points"]
+                          by_player[r["player_id"]].append((points, at, eid, validity))
+              retired = {p["player_id"] for p in view["players"] if p["status"] == "retired"}
+              assert {r["player_id"] for r in table["rows"] if r["points"]} == by_player.keys()-retired
+              for row in table["rows"]:
+                  expected = sorted(by_player[row["player_id"]], key=lambda v: (-v[0], -v[1], v[2]))[:limit]
+                  assert row["points"] == sum(x[0] for x in expected)
+                  assert [(r["main_points"] + r["qualification_points"], r["first_publication_week"]["week"],
+                           r["edition_id"], r["validity_weeks"]) for r in row["counted_results"]] == expected
+              return table
+          
+          
+          def _counts(table):
+              return {r["player_id"]: {x["edition_id"] for x in r["counted_results"]} for r in table["rows"]}
+          
+          
+          @pytest.mark.smoke
+          def test_rolling_w52_rankings(tmp_path):
+              early, request, players = _campaign()
+              career = _create(tmp_path, request, players=players, entry_result="entry_portfolio_result.v2")
+              current, proofs = _opening(career, early, request)
+              snapshots = {3: _ranking(current, 3)}
+              for start, item in zip((3, 8, 13), request.editions[2:], strict=True):
+                  current, binding = _advance(career, start, item, current, snapshots)
+                  proofs.append(binding)
+              small, large = _counts(snapshots[8]), _counts(snapshots[10])
+              recovered = [pid for pid, ids in large.items() if len(ids) == 2 and len(small[pid]) == 1]
+              assert recovered
+              assert any(BRIDGE in ids for ids in _counts(snapshots[14]).values())
+              assert all(BRIDGE not in ids for ids in _counts(snapshots[15]).values())
+              evidence = current["edition_evidence"]
+              matches = [m for event in evidence.values() for m in event["matches"]]
+              assert len(matches) == len({m["match_id"] for m in matches}) == 255
+              print("W18", len(matches), "matches", sum(m["rally_count"] for m in matches),
+                    "rallies, recovered", len(recovered), flush=True)
+              _replay_from_root(career, current)
+              policies = [PROPOSAL, PROPOSAL, LIVE, LIVE, change(CLOCK, 9, 2).ranking]
+              expected = {b["draw_input"]["event_id"]: p.model_dump(mode="json") for b, p in zip(proofs, policies, strict=True)}
+              _inspect(career, career.source, request, current, *proofs, expected_entry_policies=expected)
           PY
-      - name: Compose disposable backend sources only and reject ambiguous edits
-        env:
-          PYTHONPATH: .:src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          python -u - <<'PY'
-          from pathlib import Path
-          import subprocess
-          checks=Path(".checks")
-          def entries(root):
-              return {f.relative_to(root) for f in (root/"src").rglob("*") if f.is_file()}
-          base=checks/"base"
-          paths=entries(base)
-          assert len(paths)>100
-          for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"a007b4c03c4daaf64f691358aa8c6b353df3647d","port":"567225ca4e888eef874b7b93eb01964f60c2cdd8"}.items():
-              assert subprocess.check_output(["git","-C",str(checks/name),"rev-parse","HEAD"],text=True).strip()==expected
-          for name,count in [("rng",45),("port",29)]:
-              other=checks/name
-              assert paths.issubset(entries(other))
-              changed=0
-              for target in sorted(entries(other)):
-                  candidate=(other/target).read_bytes()
-                  original=(base/target).read_bytes() if target in paths else None
-                  if original==candidate:
-                      continue
-                  changed+=1
-                  data=target.read_bytes() if target.is_file() else None
-                  if data not in (original,candidate):
-                      assert original is not None and data is not None
-                      incoming=other/target
-                      if name=="port" and target.name=="native_creation.py":
-                          anchor=b"def _check_entry_result_format("
-                          start=candidate.index(b"def _check_root_origin(")
-                          end=candidate.index(b"def validate_origin(",start)
-                          before=candidate.index(anchor)
-                          assert before<start<end
-                          moved=candidate[:before]+candidate[start:end]+candidate[before:start]+candidate[end:]
-                          assert sorted(candidate.splitlines())==sorted(moved.splitlines())
-                          incoming=checks/"port_ordered.py"
-                          incoming.write_bytes(moved)
-                          print("Temporary ordering of both validation helpers")
-                      candidate=subprocess.check_output(["diff3","-m",target,base/target,incoming])
-                      if name=="port" and target.name=="native_creation.py":
-                          for helper in (b"_check_root_origin(",b"_check_rng_history("):
-                              assert candidate.count(b"def "+helper)==1 and candidate.count(helper)==2
-                      print("Non-overlapping edits",name,target)
-                  target.parent.mkdir(exist_ok=True,parents=True)
-                  target.write_bytes(candidate)
-              print("Applied backend paths",name,changed)
-              assert changed==count
-          for t in (checks/"port"/"tests").rglob("*.py"):
-              target=t.relative_to(checks/"port")
-              assert not target.exists()
-              target.write_bytes(t.read_bytes())
-          PY
-      - name: Reopen ATP on combined backend then transfer cold start play save and replay
-        env:
-          PYTHONPATH: .:src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          python -u - <<'PY'
-          from pathlib import Path
-          import os,json
-          from tests.api.test_gen2_managed_w52 import _review, invoke, serve_managed, call, route, run_cli
-          root = Path(os.environ["RUNNER_TEMP"]) / "synthetic_w52"
-          src,dst = root/"before",root/"after"
-          record = root/"expected.json"
-          def audit(path,run,head):
-              db, = path.rglob("career.sqlite")
-              result = run_cli("audit",db,"--run",run["run_id"],"--branch",run["branch_id"])
-              assert result["anchor"] == "not-used" and result["head"] == head
-              print("Verified root Replay",path.name,head)
-          def fetch(c,url):
-              value = call(c,"GET",url,200).json()
-              assert value["saved"]
-              return [value["saved_head_revision_id"],value["tour_fingerprint"],value["state"]["editions"]]
-          from tests.api.test_gen2_managed_portable_9step_e2e_api import _export_via_job_and_download, _import_via_job, _advance_and_save_http
-          from tools.gen2_managed_auto_runner import command_for, position, select
-          from tests.support.gen2_http import save_request
-          def advance(client, branch_url: str, *, seed: int = 231) :
-              inspected = call(client, "GET", branch_url, 200)
-              snap = inspected.headers["X-Gen2-Managed-Snapshot"]
-              view = inspected.json()
-              ordinal, last_week, _ = position(view)
-              choice = select(view, ordinal=ordinal, last_week=last_week, confirm_results=True)
-              cmd = command_for(view, choice, seed, ordinal)
-              preview = call(client, "POST", branch_url + "/preview", 200, data=cmd, snapshot=snap)
-              execution = call(
-                  client,
-                  "POST",
-                  branch_url + "/execute",
-                  201,
-                  data={
-                      "command": cmd,
-                      "expected_preview_fingerprint": preview.json()["preview_fingerprint"],
-                      "explicit_confirmation": True,
-                  },
-                  snapshot=preview.headers["X-Gen2-Managed-Snapshot"],
-              )
-              after_exec = call(client, "GET", branch_url, 200)
-              return execution.json(),call(
-                  client,
-                  "POST",
-                  branch_url + "/save",
-                  201,
-                  data=save_request(after_exec.json()),
-                  snapshot=after_exec.headers["X-Gen2-Managed-Snapshot"],
-              ).json()
-          run,url,saved=json.loads(record.read_text())
-          with serve_managed(src) as (c,_,__):
-              assert fetch(c,url)==saved
-              print("Unchanged Draw and fingerprint after backend change")
-              preview,raw = _export_via_job_and_download(c,run["run_id"])
-              print("Exported full_run bytes",len(raw))
-          audit(src,run,saved[0])
-          with serve_managed(dst) as (c,_,__):
-              assert call(c,"GET","/admin/gen2/runs",200).json()["runs"]==[]
-              receipt=_import_via_job(c,raw,mode="new",command_id="synthetic-w52-import",target_display_name="Transferred synthetic W52")
-              assert receipt["run_id"]==run["run_id"]
-              assert fetch(c,url)==saved
-              print("Restored Q128 into clean managed root")
-          with serve_managed(dst) as (c,_,__):
-              assert fetch(c,url)==saved
-              print("Imported ATP head, fingerprint and all editions preserved after cold start")
-              previous=saved
-              rounds=[]
-              ids=[]
-              for _ in range(12):
-                  result,after=advance(c,url)
-                  current=fetch(c,url)
-                  assert current[0]==after["saved_revision"]["revision_id"] and current[0]!=previous[0]
-                  previous=current
-                  mids=result.get("match_ids",[])
-                  print("Saved step",result.get("schema_version"),len(mids))
-                  if mids:
-                      rounds.append(len(mids))
-                      ids.extend(mids)
-                  if len(ids)>=112:
-                      break
-              assert rounds==[64,32,16],rounds
-              assert len(set(ids))==112
-              preview2,raw2=_export_via_job_and_download(c,run["run_id"])
-              print("Exported played qualification bytes",len(raw2))
-          third=root/"reimport"
-          with serve_managed(third) as (c,_,__):
-              assert call(c,"GET","/admin/gen2/runs",200).json()["runs"]==[]
-              _import_via_job(c,raw2,mode="new",command_id="synthetic-w52-roundtrip",target_display_name="Reopened synthetic W52")
-          with serve_managed(third) as (c,_,__):
-              assert fetch(c,url)==current
-              print("Verified ten editions and Saved head after second cold transfer")
-          audit(third,run,current[0])
-          audit(dst,run,current[0])
-          with serve_managed(src) as (c,_,__):
-              assert fetch(c,url)==saved
-              print("Verified independent source unchanged")
-          from contextlib import closing
-          from beta_engine.experiment_gen2.internal import configure_internal_runtime
-          configure_internal_runtime()
-          from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
-          from tests.support.ordinary_template_audit import _match_details
-          def records(path):
-              db, = path.rglob("career.sqlite")
-              owner=run["branch_id"]
-              with closing(L5Store(str(db),run_id=run["run_id"])) as store, closing(L5Runtime.open(store,run["run_id"],owner,pointer=owner)) as rt:
-                  assert rt.head_id==current[0]
-                  for match,_ in _match_details(rt,dict.fromkeys(ids)):
-                      result=match.result
-                      assert result.timeline_log and result.stamina_log and result.rally_log.events
-                      assert result.winner_player_id in (result.player_a_id,result.player_b_id)
-                      yield match
-          total=0
-          count=0
-          for left,right in zip(records(dst),records(third),strict=True):
-              assert left.match_id==right.match_id and left.input_context==right.input_context
-              assert left.result==right.result
-              count+=1
-              total+=len(left.result.rally_log.events)
-          assert count==112
-          print("Verified 112 Q match inputs and results including logs across transfer. Rallies",total)
-          PY
+          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_rolling_w52_publications.py

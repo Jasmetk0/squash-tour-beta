@@ -32,21 +32,22 @@ jobs:
           from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY
           from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
           
-          def draft(eid,base):
+          def draft(eid,base,separate):
               item=_live(_source(CLOCK,SHAPE,event=eid,week=9),base)
-              return item.model_copy(update={"profile":item.profile.model_copy(update={"site_id":eid})})
+              return item.model_copy(update={"profile":item.profile.model_copy(update={"site_id":eid if separate else "shared-site"})})
           
-          def evaluate(folder):
+          def evaluate(folder,separate):
+              print("Cut separate venues",separate,flush=True)
               base=_pair(SHORT,8)[0].editions[1]
               ids=["synthetic-cluster-"+c for c in "abc"]
-              request=_request(*(draft(eid,base) for eid in ids)).model_copy(update={"availability_policy":CONCRETE_AVAILABILITY})
+              request=_request(*(draft(eid,base,separate) for eid in ids)).model_copy(update={"availability_policy":CONCRETE_AVAILABILITY})
               compile_native_template_package(request)
               career=_create(folder,request,players=256,entry_result="entry_portfolio_result.v2")
               attention=[]
               main={}
               final={}
               with career.serve() as tour:
-                  for week in range(1,9):
+                  for week in range(1,8):
                       receipts=finish_due(tour,week)
                       for entry in receipts:
                           attention.extend((week,row) for row in entry.get("cutoff_attention",[]))
@@ -64,19 +65,36 @@ jobs:
                       print("Cut",timing,"W",expected_week,"field sizes",list(map(len,fields.values())),"overlap pairs",len(pairs),"notices",len(notices),"distinct players",len({pid for a,b,pid in pairs}),flush=True)
                       assert len(notices)==len(pairs)>0 and all(w==expected_week for w,n in notices)
                       assert {(*n["editions"],n["player_id"]) for w,n in notices}==pairs
-                  assert all(r["draw_outcome"]=="drawn" for r in before["entry_portfolio"]["edition_lists"])
-                  block=before["next_slot"]["conflicts"]
-                  print("Cut W9 conflicts",len(block),flush=True)
-                  assert block and "collides in" in str(tour.review("next-slot","check-collision",expected=409))
-                  for mid in block[0]["match_ids"]:
-                      assert "collides in" in str(tour.review("next-match","check-"+mid,data={"match_id":mid},expected=409))
-                  assert tour.view()["saved_head_revision_id"]==before["saved_head_revision_id"]
+                  if separate:
+                      due=before["pending_auto_entry"]
+                      print("Cut blocked stage",due["stage"],flush=True)
+                      assert due["stage"]=="draw"
+                      rejection=tour.review("resolve-live-entry",due["command_id"],data=due["data"],expected=409)
+                      assert "share potential match slots" in str(rejection)
+                      assert tour.view()["saved_head_revision_id"]==before["saved_head_revision_id"]
+                  else:
+                      finish_due(tour,8)
+                      before=_next(tour,9)
+                      assert all(r["draw_outcome"]=="drawn" for r in before["entry_portfolio"]["edition_lists"])
+                      block=before["next_slot"]["conflicts"]
+                      print("Cut W9 conflicts",len(block),flush=True)
+                      assert block and "collides in" in str(tour.review("next-slot","check-collision",expected=409))
+                      for mid in block[0]["match_ids"]:
+                          assert "collides in" in str(tour.review("next-match","check-"+mid,data={"match_id":mid},expected=409))
+                      assert tour.view()["saved_head_revision_id"]==before["saved_head_revision_id"]
               with career.serve() as tour:
                   reopened=tour.view()
                   assert reopened["tour_fingerprint"]==before["tour_fingerprint"]
-                  assert reopened["next_slot"]["conflicts"]==block and reopened["saved"]
+                  assert reopened["saved"]
+                  if separate:
+                      assert reopened["pending_auto_entry"]==due
+                  else:
+                      assert reopened["next_slot"]["conflicts"]==block
               _replay_from_root(career,reopened)
-              print("Verified blocked state saved all three Draws, unchanged on restart and root Replay")
+              print("Verified refusal did not mutate the last Save. Restart and root Replay passed")
           with TemporaryDirectory() as d:
-              evaluate(Path(d))
+              for separate in (True,False):
+                  root=Path(d)/str(separate)
+                  root.mkdir()
+                  evaluate(root,separate)
           PY

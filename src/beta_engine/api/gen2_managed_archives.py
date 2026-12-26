@@ -231,21 +231,34 @@ def _rewrite_json_envelope(
     return encoded, updated
 
 
+@dataclass(frozen=True)
+class ChildForwardOptions:
+    """Identity projection and optional snapshot header settings for forwarded child requests."""
+
+    local_run_id: str
+    sporting_run_id: str
+    snapshot_header_fn: Callable[[], tuple[bytes, bytes]] | None = None
+
+
+def _should_attach_snapshot(event: dict[str, Any], options: ChildForwardOptions) -> bool:
+    if options.snapshot_header_fn is None or event.get("type") != "http.response.start":
+        return False
+    return 200 <= int(event.get("status", 0)) < 300
+
+
 async def forward_child_app(
     child: FastAPI,
     child_scope: dict[str, Any],
     receive: Any,
     send: Any,
     *,
-    local_run_id: str,
-    sporting_run_id: str,
-    snapshot_header_fn: Callable[[], tuple[bytes, bytes]] | None,
+    options: ChildForwardOptions,
 ) -> None:
     """Forward ASGI request to child app, projecting envelope run_id only for independent copies."""
-    if local_run_id == sporting_run_id:
+    if options.local_run_id == options.sporting_run_id:
         async def passthrough_send(event):
-            if event["type"] == "http.response.start" and snapshot_header_fn is not None and 200 <= event["status"] < 300:
-                event["headers"] = [*event.get("headers", ()), snapshot_header_fn()]
+            if _should_attach_snapshot(event, options) and options.snapshot_header_fn is not None:
+                event["headers"] = [*event.get("headers", ()), options.snapshot_header_fn()]
             await send(event)
 
         await child(child_scope, receive, passthrough_send)
@@ -267,14 +280,12 @@ async def forward_child_app(
     raw_body, headers = _rewrite_json_envelope(
         b"".join(body_chunks),
         list(start_event.get("headers", ())),
-        local_run_id=local_run_id,
-        sporting_run_id=sporting_run_id,
+        local_run_id=options.local_run_id,
+        sporting_run_id=options.sporting_run_id,
     )
-    status_code = int(start_event["status"])
-    if snapshot_header_fn is not None and 200 <= status_code < 300:
-        headers.append(snapshot_header_fn())
-    response_start = {**start_event, "headers": headers}
-    await send(response_start)
+    if _should_attach_snapshot(start_event, options) and options.snapshot_header_fn is not None:
+        headers.append(options.snapshot_header_fn())
+    await send({**start_event, "headers": headers})
     await send({"type": "http.response.body", "body": raw_body, "more_body": False})
 
 

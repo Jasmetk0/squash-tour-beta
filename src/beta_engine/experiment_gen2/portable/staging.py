@@ -120,6 +120,64 @@ def _validate_meta_copy_provenance(
     return prov
 
 
+def _validate_revision_header(
+    header_obj: Any,
+    *,
+    rid: str,
+    bid: str,
+    seq: int,
+    header_text: str,
+    sporting_run_id: str,
+) -> dict[str, Any]:
+    if not isinstance(header_obj, dict) or u_text(header_obj) != header_text:
+        fail("corrupt_archive", f"Revision {rid} header is not canonical JSON")
+    identity = (
+        header_obj.get("format"),
+        header_obj.get("run_id"),
+        header_obj.get("revision_id"),
+        header_obj.get("branch_id"),
+        header_obj.get("sequence"),
+    )
+    if identity != (HEADER_L5, sporting_run_id, rid, bid, seq):
+        fail("corrupt_archive", f"Revision {rid} header identity mismatch")
+    if is_native_fork_header(header_obj) or header_obj.get("payload_schema_version") == FAX_SETUP_SCHEMA:
+        fail("unsupported_archive_version", "Archive contains unsupported internal pilot schema")
+    return header_obj
+
+
+def _parse_one_revision_line(
+    line: bytes,
+    sporting_run_id: str,
+    seen_rids: set[str],
+) -> tuple[tuple[str, str, int, str, bytes], dict[str, Any]]:
+    item = loads_strict(line)
+    if not isinstance(item, dict) or set(item) != {"revision_id", "branch_id", "sequence", "root", "header"}:
+        fail("corrupt_archive", "Malformed revision line in revisions.jsonl")
+    rid, bid, seq, root, header_text = (
+        item["revision_id"],
+        item["branch_id"],
+        item["sequence"],
+        item["root"],
+        item["header"],
+    )
+    if not all(isinstance(v, str) for v in (rid, bid, root, header_text)) or type(seq) is not int:
+        fail("corrupt_archive", "Invalid field types in revisions.jsonl")
+    if rid in seen_rids:
+        fail("corrupt_archive", f"Duplicate revision_id in archive: {rid}")
+    seen_rids.add(rid)
+    if digest_text(header_text) != root:
+        fail("hash_mismatch", f"Revision {rid} header SHA-256 differs from declared root")
+    header_obj = _validate_revision_header(
+        loads_strict(header_text),
+        rid=rid,
+        bid=bid,
+        seq=seq,
+        header_text=header_text,
+        sporting_run_id=sporting_run_id,
+    )
+    return (rid, bid, seq, root, header_text.encode("utf-8")), header_obj
+
+
 def _parse_revisions(
     revisions_raw: bytes,
     manifest: PortableArchiveManifest,
@@ -131,43 +189,8 @@ def _parse_revisions(
     for line in revisions_raw.splitlines():
         if not line.strip():
             continue
-        item = loads_strict(line)
-        if not isinstance(item, dict) or set(item) != {"revision_id", "branch_id", "sequence", "root", "header"}:
-            fail("corrupt_archive", "Malformed revision line in revisions.jsonl")
-        rid, bid, seq, root, header_text = (
-            item["revision_id"],
-            item["branch_id"],
-            item["sequence"],
-            item["root"],
-            item["header"],
-        )
-        if (
-            not isinstance(rid, str)
-            or not isinstance(bid, str)
-            or type(seq) is not int
-            or not isinstance(root, str)
-            or not isinstance(header_text, str)
-        ):
-            fail("corrupt_archive", "Invalid field types in revisions.jsonl")
-        if rid in seen_rids:
-            fail("corrupt_archive", f"Duplicate revision_id in archive: {rid}")
-        seen_rids.add(rid)
-        if digest_text(header_text) != root:
-            fail("hash_mismatch", f"Revision {rid} header SHA-256 differs from declared root")
-        header_obj = loads_strict(header_text)
-        if not isinstance(header_obj, dict) or u_text(header_obj) != header_text:
-            fail("corrupt_archive", f"Revision {rid} header is not canonical JSON")
-        if (
-            header_obj.get("format") != HEADER_L5
-            or header_obj.get("run_id") != sporting_run_id
-            or header_obj.get("revision_id") != rid
-            or header_obj.get("branch_id") != bid
-            or header_obj.get("sequence") != seq
-        ):
-            fail("corrupt_archive", f"Revision {rid} header identity mismatch")
-        if is_native_fork_header(header_obj) or header_obj.get("payload_schema_version") == FAX_SETUP_SCHEMA:
-            fail("unsupported_archive_version", "Archive contains unsupported internal pilot schema")
-        rev_rows.append((rid, bid, seq, root, header_text.encode("utf-8")))
+        row, header_obj = _parse_one_revision_line(line, sporting_run_id, seen_rids)
+        rev_rows.append(row)
         rev_headers.append(header_obj)
     if len(rev_rows) != manifest.revision_count:
         fail("invalid_manifest", "Archive revision count differs from manifest")

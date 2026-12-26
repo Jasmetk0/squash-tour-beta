@@ -11,7 +11,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,19 +26,15 @@ from beta_engine.api.gen2_managed_archives import (
 from beta_engine.api.gen2_managed_archives import (
     PORTABLE_ARCHIVE_CAPABILITIES,
     attach_portable_archives,
-    forward_child_app,
     project_local_run_envelope,
+)
+from beta_engine.api.gen2_managed_career_proxy import (
+    CareerProxyConfig,
+    create_managed_career_asgi,
 )
 from beta_engine.api.gen2_managed_entry_history import (
     parse_entry_history_options,
     viewer_entry_history,
-)
-from beta_engine.api.gen2_managed_history import (
-    read_match_options,
-    read_options,
-    saved_match_details,
-    saved_ranking,
-    saved_sport_history,
 )
 from beta_engine.api.gen2_managed_viewer import (
     RankingHistoryScans,
@@ -58,11 +54,10 @@ from beta_engine.api.gen2_managed_viewer_results import (
     viewer_edition_scores,
 )
 from beta_engine.api.gen2_manual_admin import manual_branch_verified, manual_directory
-from beta_engine.application.calendar_tour_service import CalendarTourCommit
 from beta_engine.domain.run_containers import RUN_DISPLAY_NAME_MAX_LENGTH
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.experiment_gen2 import closed_seasons, saved_reader
 from beta_engine.experiment_gen2 import managed_profiles as profiles
+from beta_engine.experiment_gen2 import saved_reader
 from beta_engine.experiment_gen2.ledger import G2ConflictError
 from beta_engine.experiment_gen2.managed_registry import (
     ManagedConflictError,
@@ -481,195 +476,29 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             app.state.active = (key, child, opened_version)
         return app.state.active[1]
 
-    async def _handle_managed_fork(scope, receive, send, *, child, opened, run_id, suffix, position):
-        fresh = Request(scope).headers.getlist(SNAPSHOT) == [position]
-        try:
-            payload = await Request(scope, receive=receive).json()
-            runtime = child.state.gen2
-            if suffix.endswith("/preview"):
-                if not fresh:
-                    raise G2ConflictError("Refresh the current Saved/Draft position")
-                value, _ = managed_fork.review(
-                    runtime, opened.run.branch_id, managed_fork.ForkCommand.model_validate(payload)
-                )
-                status = 200
-            else:
-                commit = managed_fork.ForkCommit.model_validate(payload)
-                value = (
-                    managed_fork.execute(runtime, opened.run.branch_id, commit)
-                    if fresh
-                    else managed_fork.previous_receipt(runtime, commit)
-                )
-                if value is None:
-                    raise G2ConflictError("Refresh the current Saved/Draft position")
-                status = 201
-            value = project_local_run_envelope(
-                value, local_run_id=run_id, sporting_run_id=opened.sporting_run_id
-            )
-            return await JSONResponse(value, status_code=status, headers={SNAPSHOT: position})(scope, receive, send)
-        except (ValueError, KeyError, TypeError):
-            return await JSONResponse(
-                {"detail": "Fork is not bound to a clean reviewed Saved revision"}, status_code=409
-            )(scope, receive, send)
-
-    async def _dispatch_career(scope, receive, send, *, run_id, branch_id, suffix, method, tour, manual):
-        try:
-            opened = _open_branch(run_id, branch_id, tour)
-            if profiles.is_tour_package_key(opened.run.package_key) != bool(tour):
-                return await Response(status_code=404)(scope, receive, send)
-            is_reviewed_fax = opened.run.package_key == _REVIEWED_FAX
-            if is_reviewed_fax and (reviewed_fax is None or not _REVIEWED_FAX_ROUTES.fullmatch(suffix)):
-                return await Response(status_code=404)(scope, receive, send)
-            child = await _activate(opened, run_id, branch_id, tour=bool(tour))
-            if manual:
-                child.state.manual._check()
-            if tour:
-                from beta_engine.experiment_gen2.native_draft_recovery_status import (
-                    REQUIRES_REVIEW,
-                    native_draft_recovery_rejected,
-                )
-
-                if native_draft_recovery_rejected(child.state.gen2):
-                    child.state.gen2._check_head()
-                    return await JSONResponse({"detail": REQUIRES_REVIEW}, status_code=409)(scope, receive, send)
-                if method == "GET" and suffix == "/calendar-tour/opening-status":
-                    if scope["query_string"]:
-                        return await Response(status_code=422)(scope, receive, send)
-                    from beta_engine.api.gen2_admin import _inspection_version
-
-                    runtime = child.state.gen2
-                    version = _inspection_version(runtime)
-                    if version != app.state.active[2]:
-                        # Even an external update preserving HEAD and the journal tail
-                        # cannot make a cached in-memory week a freshly verified read.
-                        raise G2ConflictError("Reopen the managed Tour after an external write")
-                    runtime.store.read_header(runtime.run_id, runtime.head_id, runtime.head_root)
-                    week = runtime.state.week
-                    value = project_local_run_envelope(
-                        {
-                            "schema_version": "gen2_managed_tour_opening.v1",
-                            "run_id": runtime.run_id,
-                            "branch_id": runtime.pointer_id,
-                            "saved_head_revision_id": runtime.head_id,
-                            "season_index": week.season_index,
-                            "week": week.week,
-                            "pending_draft_entries": len(runtime.pending),
-                        },
-                        local_run_id=run_id,
-                        sporting_run_id=opened.sporting_run_id,
-                    )
-                    if _inspection_version(runtime) != version:
-                        raise G2ConflictError("Managed Tour changed during opening read")
-                    # Intentionally no authority token, controls, or closed-history projection.
-                    return await JSONResponse(value)(scope, receive, send)
-                position = tour_position(child)
-                historical = re.fullmatch(rf"/calendar-tour/saved-revisions/({ID})/(ranking|sport-history|match-details)", suffix)
-                if method == "GET" and historical:
-                    kind = historical[2]
-                    params = Request(scope).query_params
-                    try:
-                        options = (read_match_options(params) if kind == "match-details"
-                                   else read_options(params, view=kind == "sport-history"))
-                    except ValueError:
-                        return await JSONResponse({"detail": "Invalid Saved history page"}, status_code=422)(
-                            scope, receive, send)
-                    project = {"sport-history": saved_sport_history, "ranking": saved_ranking,
-                               "match-details": saved_match_details}[kind]
-                    value = project_local_run_envelope(
-                        project(child.state.gen2, historical[1], **options),
-                        local_run_id=run_id,
-                        sporting_run_id=opened.sporting_run_id,
-                    )
-                    return await JSONResponse(value, headers={SNAPSHOT: position})(scope, receive, send)
-                if method == "POST":
-                    saved_reader.drop(child.state.gen2)  # its memory belongs to the command now
-                if suffix in MANAGED_FORK_ROUTES:
-                    return await _handle_managed_fork(
-                        scope, receive, send, child=child, opened=opened, run_id=run_id, suffix=suffix, position=position
-                    )
-                if method == "POST" and Request(scope).headers.getlist(SNAPSHOT) != [position]:
-                    # A response may be lost after a journal/Save commits.
-                    # Only an already-authenticated, byte-equivalent command
-                    # can bypass freshness, and the bypass has no write path.
-                    if suffix == "/calendar-tour/execute" and not scope["query_string"]:
-                        try:
-                            committed = CalendarTourCommit.model_validate(
-                                await Request(scope, receive=receive).json()
-                            )
-                            prior = child.state.gen2.receipt_ids.get(committed.command.command_id)
-                            if prior is not None and prior.request == committed.model_dump(mode="json"):
-                                result = closed_seasons.brief_command(prior.result)
-                                return await JSONResponse(result, status_code=201, headers={SNAPSHOT: position})(
-                                    scope, receive, send)
-                        except (ValueError, KeyError, TypeError):
-                            pass
-                    return await JSONResponse({"detail": "Refresh the current Saved/Draft position"}, status_code=409)(
-                        scope, receive, send)
-        except ManagedNotFoundError:
-            return await Response(status_code=404)(scope, receive, send)
-        except _ReviewedFaxDraftPending:
-            return await JSONResponse({"detail": _REVIEWED_FAX_DRAFT_PENDING}, status_code=409)(
-                scope, receive, send)
-        except G2ConflictError:
-            # The existing runtime CAS detects a changed external position.
-            # Retire the cached connection, never replay a write here.
-            app.state.active = None
-            await app.state.lifespan.aclose()
-            return await JSONResponse({"detail": "Refresh the current Saved/Draft position"}, status_code=409)(
-                scope, receive, send)
-        except (OSError, ValueError, ManagedRegistryError):
-            return await JSONResponse({"detail": "The verified career could not be opened"}, status_code=409)(
-                scope, receive, send)
-
-        child_path = f"/admin/runs/{opened.sporting_run_id}/branches/{branch_id}{suffix}"
-        child_scope = {**scope, "path": child_path, "raw_path": child_path.encode("ascii"), "root_path": "",
-                       "path_params": {}, "app": child}
-        snap_hdr_fn = (lambda: (SNAPSHOT.lower().encode(), tour_position(child).encode())) if tour else None
-        await forward_child_app(
-            child,
-            child_scope,
-            receive,
-            send,
-            local_run_id=run_id,
-            sporting_run_id=opened.sporting_run_id,
-            snapshot_header_fn=snap_hdr_fn,
+    career = create_managed_career_asgi(
+        CareerProxyConfig(
+            app=app,
+            coordinator=coordinator,
+            open_branch=_open_branch,
+            activate=_activate,
+            tour_position=tour_position,
+            base_prefix=BASE,
+            snapshot_header=SNAPSHOT,
+            id_pattern=ID,
+            read_tour=READ_TOUR,
+            write_tour=WRITE_TOUR,
+            read_manual=READ_MANUAL,
+            write_manual=WRITE_MANUAL,
+            closed_history_path=CLOSED_HISTORY,
+            managed_fork_routes=MANAGED_FORK_ROUTES,
+            reviewed_fax_profile=_REVIEWED_FAX,
+            reviewed_fax_routes=_REVIEWED_FAX_ROUTES,
+            reviewed_fax=reviewed_fax,
+            reviewed_fax_draft_pending_exc=_ReviewedFaxDraftPending,
+            reviewed_fax_draft_pending_msg=_REVIEWED_FAX_DRAFT_PENDING,
         )
-
-    async def career(scope, receive, send):
-        # Starlette's mount has selected only the managed branch namespace.
-        run_id = scope["path_params"]["run_id"]
-        branch_id = scope["path_params"]["branch_id"]
-        prefix = f"{BASE}/runs/{run_id}/branches/{branch_id}"
-        suffix = scope["path"][len(prefix):]
-        method = scope["method"]
-        if method not in ("GET", "POST") or not (re.fullmatch(ID, run_id) and re.fullmatch(ID, branch_id)):
-            return await Response(status_code=404)(scope, receive, send)
-        tour = (READ_TOUR if method == "GET" else WRITE_TOUR).fullmatch(suffix)
-        manual = (READ_MANUAL if method == "GET" else WRITE_MANUAL).fullmatch(suffix)
-        if not (tour or manual) or (suffix == CLOSED_HISTORY and not closed_seasons.enabled()):
-            return await Response(status_code=404)(scope, receive, send)
-
-        mutating = method == "POST" and not suffix.endswith("/preview")
-        lease_owner = f"admin-{uuid4().hex[:12]}"
-        async with app.state.lock:
-            try:
-                with coordinator.career_request_lease(run_id, lease_owner, mutating=mutating):
-                    return await _dispatch_career(
-                        scope,
-                        receive,
-                        send,
-                        run_id=run_id,
-                        branch_id=branch_id,
-                        suffix=suffix,
-                        method=method,
-                        tour=tour,
-                        manual=manual,
-                    )
-            except CareerBusyError as exc:
-                return await JSONResponse(
-                    {"detail": CAREER_BUSY_PUBLIC_MESSAGE, "code": exc.code}, status_code=409
-                )(scope, receive, send)
-
+    )
     app.mount(BRANCH_PREFIX, career, name="managed-gen2-branch")
 
     if dist is not None:

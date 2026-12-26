@@ -7,7 +7,7 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 19
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,172 +23,68 @@ jobs:
           test "$(git rev-parse HEAD)" = "1d05f29032216240937cfacac26bd86d647f516c"
           export PYTHONPATH=.:src
           set -eu
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: c0adda32e6f395b9d2a374657316fba438ca16db
-          persist-credentials: false
-          path: .checks/base
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: a007b4c03c4daaf64f691358aa8c6b353df3647d
-          persist-credentials: false
-          path: .checks/rng
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 6392255dce98df0253a33aac64770eef6419a1e2
-          persist-credentials: false
-          path: .checks/port
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-            /tests/support/gen2_portable_support.py
-            /tests/api/test_gen2_managed_portable_9step_e2e_api.py
-      - name: Save a short Q Draw at W9 before backend integration
-        env:
-          PYTHONPATH: .:src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
           python -u - <<'PY'
-          import json, os
           from pathlib import Path
-          from tests.api.test_gen2_live_entry_declines import *
-          from tests.api.test_gen2_live_entry_declines import _create, _cut, _draw, _next, _confirm, _published, _play, _replay_from_root, _request_with_choices
-          from tests.support.gen2_native import NativeCareer
-          root = Path(os.environ["RUNNER_TEMP"])/"mixed-entry"
-          state = root/"expected.json"
-          root.mkdir()
+          from tempfile import TemporaryDirectory
           from tests.api.test_gen2_initial_qualification_byes import (
-              _cluster, _enable, _source, _selection, _request, SHAPE, CLOCK, _generation, _prepare, _plan,
-              _create, _next, finish_due, _editions, _check_input, CONCRETE_AVAILABILITY,
+              _short_lists, _plan, _cluster, _partial, _cut, _next, _create, _editions, _check_input,
+              _play, _confirm, _check_partial_publication, _check_awards, _replay_from_root, finish_due, EVENTS,
           )
-          base = _cluster({}).editions[0]
-          item = _selection(_source(CLOCK, SHAPE), SHAPE, format_template=base.components.format_template)
-          players = 256
-          world = _prepare("Synthetic native W52", CLOCK, _generation(players), None)[0].world
-          mature = sorted(p.player_id for p in world.players if p.age_weeks_at_season_start >= 25*52)
-          assert len(mature)>=59
-          declines = _plan(tuple(sorted({p.player_id for p in world.players}-set(mature[:59]))))
-          item = _enable(item)
-          item = item.model_copy(update={"profile":item.profile.model_copy(update={"main_close_declines":declines})})
-          request = _request(item).model_copy(update={"availability_policy":CONCRETE_AVAILABILITY})
-          career=_create(root,request,players=players,entry_result="entry_portfolio_result.v2")
-          eid = item.source.edition_id
-          with career.serve() as tour:
-              for w in range(1,8):
-                  rows=finish_due(tour,w)
-                  if w==6:
-                      field=rows[-1]["final_commitment_fields"][eid]
-                      seats=set(field["selected_main"]+field["selected_qualification"])
-                      print("Actual commitments",len(seats),flush=True)
-                      assert 44<len(seats)<=59
-                  _next(tour,w+1)
-              draws=finish_due(tour,8)
-              assert draws[0]["outcome"]=="drawn"
-              proof=_editions(tour.view())[eid]["canonical_binding"]
-              _check_input(proof,seats)
-              saved=_next(tour,9)
-              state.write_text(json.dumps([career.opening,saved["tour_fingerprint"],request.model_dump_json(),proof]))
-              print("Verified short initial Draw",career.run,len(seats)-28,flush=True)
-          PY
-      - name: Compose disposable backend sources only and reject ambiguous edits
-        env:
-          PYTHONPATH: .:src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          python -u - <<'PY'
-          from pathlib import Path
-          import subprocess
-          checks=Path(".checks")
-          def entries(root):
-              return {f.relative_to(root) for f in (root/"src").rglob("*") if f.is_file()}
-          base=checks/"base"
-          paths=entries(base)
-          assert len(paths)>100
-          for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"a007b4c03c4daaf64f691358aa8c6b353df3647d","port":"6392255dce98df0253a33aac64770eef6419a1e2"}.items():
-              assert subprocess.check_output(["git","-C",str(checks/name),"rev-parse","HEAD"],text=True).strip()==expected
-          for name,count in [("rng",45),("port",30)]:
-              other=checks/name
-              assert paths.issubset(entries(other))
-              changed=0
-              for target in sorted(entries(other)):
-                  candidate=(other/target).read_bytes()
-                  original=(base/target).read_bytes() if target in paths else None
-                  if original==candidate:
-                      continue
-                  changed+=1
-                  data=target.read_bytes() if target.is_file() else None
-                  if data not in (original,candidate):
-                      assert original is not None and data is not None
-                      incoming=other/target
-                      if name=="port" and target.name=="native_creation.py":
-                          anchor=b"def _check_entry_result_format("
-                          start=candidate.index(b"def _check_root_origin(")
-                          end=candidate.index(b"def validate_origin(",start)
-                          before=candidate.index(anchor)
-                          assert before<start<end
-                          moved=candidate[:before]+candidate[start:end]+candidate[before:start]+candidate[end:]
-                          assert sorted(candidate.splitlines())==sorted(moved.splitlines())
-                          incoming=checks/"port_ordered.py"
-                          incoming.write_bytes(moved)
-                          print("Temporary ordering of both validation helpers")
-                      candidate=subprocess.check_output(["diff3","-m",target,base/target,incoming])
-                      if name=="port" and target.name=="native_creation.py":
-                          for helper in (b"_check_root_origin(",b"_check_rng_history("):
-                              assert candidate.count(b"def "+helper)==1 and candidate.count(helper)==2
-                      print("Non-overlapping edits",name,target)
-                  target.parent.mkdir(exist_ok=True,parents=True)
-                  target.write_bytes(candidate)
-              print("Applied backend paths",name,changed)
-              assert changed==count
-          for t in (checks/"port"/"tests").rglob("*.py"):
-              target=t.relative_to(checks/"port")
-              assert not target.exists()
-              target.write_bytes(t.read_bytes())
-          PY
-      - name: Cold resume with both current development backends and audit from the ATP root
-        env:
-          PYTHONPATH: .:src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          python -u - <<'PY'
-          import json, os
-          from pathlib import Path
-          from tests.api.test_gen2_live_entry_declines import *
-          from tests.api.test_gen2_live_entry_declines import _create, _cut, _draw, _next, _confirm, _published, _play, _replay_from_root, _request_with_choices
-          from tests.support.gen2_native import NativeCareer
-          root = Path(os.environ["RUNNER_TEMP"])/"mixed-entry"
-          state = root/"expected.json"
-          from tests.api.test_gen2_initial_qualification_byes import _check_awards, _check_partial_publication, _editions
-          from beta_engine.experiment_gen2.ordinary_template_package import NativeTemplatePackage
-          opening,fp,source,proof=json.loads(state.read_text())
-          career=NativeCareer(root/"career.sqlite",opening)
-          request=NativeTemplatePackage.model_validate_json(source)
-          item=request.editions[0]
-          eid=item.source.edition_id
-          schedule=item.source.schedule
-          with career.serve() as tour:
-              assert tour.view()["tour_fingerprint"]==fp
-              assert _editions(tour.view())[eid]["canonical_binding"]==proof
-              finish_due(tour,9)
-              q=_play(tour,schedule.qualification)
-              between=_next(tour,10)
-          with career.serve() as tour:
-              assert tour.view()["tour_fingerprint"]==between["tour_fingerprint"]
-              finish_due(tour,10)
-              main=_play(tour,schedule.main)
-              _confirm(tour,eid)
-              view=_next(tour,11)
-          ev=view["edition_evidence"][eid]
-          ids={m["match_id"] for m in ev["matches"]}
-          assert len(ids)==len(proof["draw_input"]["qualification_player_ids"])+27
-          _check_awards(proof,q,main,ev["matches"],ev["results"])
-          _check_partial_publication(view,{eid:proof},ids)
-          _replay_from_root(career,view)
-          print("Verified combined short-field v9 W11 and root Replay",len(ids),sum(m["rally_count"] for m in ev["matches"]),flush=True)
+          def pilot(folder):
+              base,retained,population=_short_lists()
+              roster=set(base.editions[0].profile.main_close_declines.player_ids)|retained[EVENTS[0]]
+              assert len(roster)==population
+              sizes=(53,54,59)
+              lists={eid:set(sorted(retained[eid])[:n]) for eid,n in zip(EVENTS,sizes,strict=True)}
+              choices={eid:_plan(tuple(sorted(roster-keep))) for eid,keep in lists.items()}
+              request=_partial(_cluster(choices))
+              schedule=request.editions[0].source.schedule
+              career=_create(folder,request,players=population,entry_result="entry_portfolio_result.v2")
+              with career.serve() as tour:
+                  cut=_cut(tour,lists)
+              with career.serve() as tour:
+                  assert tour.view()["tour_fingerprint"]==cut["tour_fingerprint"]
+                  final=finish_due(tour,6)[-1]
+                  assert not final["cutoff_attention"]
+                  fields=final["final_commitment_fields"]
+                  seats={eid:set(row["selected_main"]+row["selected_qualification"]) for eid,row in fields.items()}
+                  print("W6 commitments",[len(seats[e]) for e in EVENTS],flush=True)
+                  assert lists==seats
+                  _next(tour,7)
+                  finish_due(tour,7)
+                  _next(tour,8)
+                  draws=finish_due(tour,8)
+                  outcomes={d["edition_id"]:d["outcome"] for d in draws}
+                  assert outcomes==dict(zip(EVENTS,["drawn","drawn","insufficient_applications"],strict=True))
+                  editions=_editions(tour.view())
+                  bindings={eid:editions[eid]["canonical_binding"] for eid in EVENTS[:2]}
+                  for eid,proof in bindings.items():
+                      _check_input(proof,seats[eid])
+                  _next(tour,9)
+                  finish_due(tour,9)
+                  q=_play(tour,schedule.qualification)
+                  between=_next(tour,10)
+              with career.serve() as tour:
+                  assert tour.view()["tour_fingerprint"]==between["tour_fingerprint"]
+                  finish_due(tour,10)
+                  main=_play(tour,schedule.main)
+                  for eid in reversed(EVENTS[:2]):
+                      _confirm(tour,eid)
+                  view=_next(tour,11)
+              all_ids={mid for group in q+main for mid in group}
+              assert len(all_ids)==105
+              rallies=0
+              for eid,n in zip(EVENTS[:2],(25,26),strict=True):
+                  ev=view["edition_evidence"][eid]
+                  ids={m["match_id"] for m in ev["matches"]}
+                  rounds=[ids.intersection(group) for group in q+main]
+                  assert list(map(len,rounds))==[n-16,8,4,16,8,4,2,1]
+                  print("Played Q",n,list(map(len,rounds)),flush=True)
+                  _check_awards(bindings[eid],rounds[:3],rounds[3:],ev["matches"],ev["results"])
+                  rallies+=sum(m["rally_count"] for m in ev["matches"])
+              _check_partial_publication(view,bindings,all_ids)
+              _replay_from_root(career,view)
+              print("Verified W11",len(all_ids),"matches",rallies,"rallies and root Replay",flush=True)
+          with TemporaryDirectory() as folder:
+              pilot(Path(folder))
           PY

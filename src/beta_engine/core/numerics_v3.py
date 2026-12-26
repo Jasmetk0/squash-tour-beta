@@ -128,6 +128,10 @@ def weight_power(x, exponent):
     if not isfinite(exponent):
         raise ValueError("Expected finite allocation exponent")
     power = (_ln(*x.as_integer_ratio()) * _fixed(exponent)) >> _BITS
+    return _allocation_exp(power)
+
+
+def _allocation_exp(power):
     # Avoid an unbounded shift for finite but extreme allocation inputs.
     # exp(-750) already rounds to zero, exp(710) exceeds binary64.
     if power < -750 * _ONE:

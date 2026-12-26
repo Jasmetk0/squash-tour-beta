@@ -1,12 +1,18 @@
 # Generation II RNG v3 review handoff · 26 December 2026
 
-**Draft #2462 · HOLD.** Code revision `d4bb272cf95c3e6b05604147b27122becad6ee0d` on `codex/gen2-rng-v3-integration`, following `408e7899d8486c588d7a79331fc9db7600297138`. The next commit contains evidence only. Resolve the current PR tip and verify the checks on that exact SHA before a decision.
+**Draft #2462 · HOLD.** Code revision `d4bb272cf95c3e6b05604147b27122becad6ee0d` on `codex/gen2-rng-v3-integration`, following `408e7899d8486c588d7a79331fc9db7600297138`. Evidence commit `033b6ee79827e0b8ca058efb4aa9cfa66171142a` precedes the quality follow-up below. Resolve the current PR tip and verify the checks on that exact SHA before a decision.
 
 ```sh
 gh pr view 2462 --json headRefOid,baseRefName,isDraft,mergeable
 gh pr checks 2462
 git diff --exit-code cec2b2b3cf9fe2481915d3ed1e2c9a9d220fad2d -- tests/fixtures/gen2_legacy_rng
 ```
+
+## Quality follow-up after 033b6ee79
+
+On `033b6ee79827e0b8ca058efb4aa9cfa66171142a`, [changes](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51940606631/job/160590050637) reported 97 paths with both paths_complete and paths_classified true. [Fast CI Final](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51940606631/job/160597639865) passed. This resolves the original classification failure. CodeQL passed. [CodeScene](https://codescene.io/projects/88726/delta/results/9064265) flagged weight_power complexity and the argument count of the FAX completion check. SonarCloud passed with a warning about interrupted trial timing.
+
+The follow-up separates the existing fixed-point allocation bounds from the input checks, validates ranking and calendar position separately from tournament results, and records timing in a finally block. No thresholds, gates or suppressions changed. Local Windows CPython 3.12.10 passed 57 focused tests with the existing Clang build, including the interrupted phase, synthetic rollover, and numerical cases. An additional comparison of 22,070 allocation inputs reproduced values and exceptions from 033b6ee79. The paired W61 Cup reproduced both stored digests and 68 Replay steps. The FAX prefix again failed full rollover acceptance as required. Check the subsequent GitHub results on the actual tip before review.
 
 ## Scope and evidence
 

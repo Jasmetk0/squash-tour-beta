@@ -29,10 +29,13 @@ def _check_profile(rt, rollover):
     _require(command.get("cohort_target") is None, "Use the reference opening without optional additional cohorts")
 
 
-def _complete(week, counts, finals, ranking, *, rollover=False):
+def _check_publication(week, ranking, *, rollover=False):
     expected = (2, 1) if rollover else (1, 61)
     _require(week == expected, f"Expected season and week {expected}")
     _require(ranking is not None, "Missing published ranking")
+
+
+def _check_results(counts, finals):
     drawn, confirmed, matches = counts
     _require((drawn, confirmed) == (75, 75), "Incomplete ordinary FAX portfolio")
     _require(matches > 0, "No ordinary matches")
@@ -59,7 +62,8 @@ def _inspect(rt, prefix, rollover):
     finals = fax._saved_finals_summary(rt)
     counts = fax._saved_ordinary_counts(rt, finals)
     if not prefix:
-        _complete(position, counts, finals, ranking, rollover=rollover)
+        _check_publication(position, ranking, rollover=rollover)
+        _check_results(counts, finals)
         if rollover:
             _require(rt.ranking_at(week.ordinal - 1) is not None, "Missing S1 closing ranking")
     scope = "one-reference-season-and-rollover" if rollover else "one-reference-season"

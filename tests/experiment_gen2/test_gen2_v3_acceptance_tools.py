@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import pytest
 
-from tools.rng_v3.accept_fax import _complete
-from tools.rng_v3.career_trial import _validate_request
+from tools.rng_v3.accept_fax import _check_publication, _check_results
+from tools.rng_v3.career_trial import _validate_request, measured
 
 
 def _finals():
@@ -13,30 +13,48 @@ def _finals():
                 group_match_count=12, knockout_match_count=3)
 
 
-def test_season_gate_rejects_partials():
-    finals = _finals()
-    counts = (75, 75, 5250)
-    end = (1, 61)
-    _complete(end, counts, finals, "ranking")
-    _complete((2, 1), counts, finals, "ranking", rollover=True)
-    with pytest.raises(ValueError):
-        _complete(end, counts, finals, "ranking", rollover=True)
-    for args in (
-        ((2, 1), counts, finals, "ranking"),
-        (end, counts, dict(finals, participant_count=7), "ranking"),
-        ((0, 3), counts, finals, "ranking"),
-        (end, counts, finals, None),
-        (end, (75, 74, 5250), finals, "ranking"),
-        (end, (75, 75, 0), finals, "ranking"),
-        (end, counts, None, "ranking"),
-        (end, counts, dict(finals, confirmed=False), "ranking"),
-        (end, counts, dict(finals, champion_player_id=None), "ranking"),
-        (end, counts, dict(finals, played_match_ids=list(range(14))), "ranking"),
-        (end, counts, dict(finals, played_match_ids=[1] * 15), "ranking"),
-        (end, counts, dict(finals, group_match_count=13), "ranking"),
+def test_publication_requires_the_requested_week_and_ranking():
+    _check_publication((1, 61), "ranking")
+    _check_publication((2, 1), "ranking", rollover=True)
+    for week, ranking, rollover in (
+        ((1, 61), "ranking", True),
+        ((2, 1), "ranking", False),
+        ((0, 3), "ranking", False),
+        ((1, 61), None, False),
+        ((2, 1), None, True),
     ):
         with pytest.raises(ValueError):
-            _complete(*args)
+            _check_publication(week, ranking, rollover=rollover)
+
+
+def test_season_gate_rejects_partial_results():
+    finals = _finals()
+    counts = (75, 75, 5250)
+    _check_results(counts, finals)
+    for args in (
+        (counts, dict(finals, participant_count=7)),
+        ((75, 74, 5250), finals),
+        ((75, 75, 0), finals),
+        (counts, None),
+        (counts, dict(finals, confirmed=False)),
+        (counts, dict(finals, champion_player_id=None)),
+        (counts, dict(finals, played_match_ids=list(range(14)))),
+        (counts, dict(finals, played_match_ids=[1] * 15)),
+        (counts, dict(finals, group_match_count=13)),
+    ):
+        with pytest.raises(ValueError):
+            _check_results(*args)
+
+
+def test_trial_records_interrupted_phase_and_propagates_error():
+    report = {}
+    with patch("tools.rng_v3.career_trial.peak_rss_kib", return_value=123):
+        with pytest.raises(RuntimeError, match="interrupted"):
+            with measured(report, "play"):
+                raise RuntimeError("interrupted")
+    count, wall, cpu, peak = report["play"]
+    assert (count, peak) == (1, 123)
+    assert wall >= 0 and cpu >= 0
 
 
 def test_trial_has_fixed_child_arguments(tmp_path):

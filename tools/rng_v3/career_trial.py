@@ -16,12 +16,14 @@ from tools.gen2_benchmark_memory import peak_rss_kib
 @contextmanager
 def measured(report, name):
     wall, cpu = time.perf_counter(), time.process_time()
-    yield
-    row = report.setdefault(name, [0, 0.0, 0.0, 0])
-    row[0] += 1
-    row[1] += time.perf_counter() - wall
-    row[2] += time.process_time() - cpu
-    row[3] = peak_rss_kib()
+    try:
+        yield
+    finally:
+        row = report.setdefault(name, [0, 0.0, 0.0, 0])
+        row[0] += 1
+        row[1] += time.perf_counter() - wall
+        row[2] += time.process_time() - cpu
+        row[3] = peak_rss_kib()
 
 
 def _play(rt, report, season):

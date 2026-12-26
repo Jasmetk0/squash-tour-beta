@@ -1,8 +1,8 @@
 # FAX Master — pracovní návrh
 
-> DRAFT: neautoritativní migrační návrh. Původní Master v90 ve větvi `buuk` zůstává závazný až do schválení celé migrace. Pracovní Engine Master v tomto PR na již přesunuté pasáže odkazuje. Zdrojový blob: `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Statusy a původní číslování jsou zatím zachovány. Pracovní FAX specifikace je předána k nezávislému review; dosud otevřený obsah zůstává otevřený, nikoliv automaticky schválený canon.
+> DRAFT: neautoritativní migrační návrh. Původní Master v90 ve větvi `buuk` spolu s novějšími výslovnými rozhodnutími zůstává závazný až do schválení vlastníkem a integrace celé migrace. Pracovní Engine Master v tomto PR na již přesunuté pasáže odkazuje. Zdrojový blob: `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Statusy a původní číslování jsou zatím zachovány. HOLD: architektura rozdělení byla schválena koordinátorem, nikoliv samotný merge. Pracovní FAX specifikace je kandidát k závěrečnému review; dosud otevřený obsah zůstává otevřený, nikoliv automaticky schválený canon.
 
-**Rozsah a přednost:** FAX Master vymezuje konkrétní fiktivní svět, oficiální FAX balíčky a reference. Definice statusů, pravidel jejich výkladu, univerzální mechanismy a release brána jsou v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md). FAX default není automaticky globální konstanta; nemůže přepsat `ENGINE INVARIANT`. V původních citacích znamená „Official Run“ rozsah podle původního kontextu, nikoliv každý Run. Původní čísla § zůstávají stabilní.
+**Rozsah a přednost:** FAX Master vymezuje konkrétní fiktivní svět, oficiální FAX balíčky a reference. Definice statusů, pravidel jejich výkladu, univerzální mechanismy a release brána jsou v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md). Po schválení migrace je tento Master autoritou výhradně pro FAX; jiné sportovní balíčky mu nepodléhají. FAX default není automaticky globální konstanta; nemůže přepsat `ENGINE INVARIANT`. V původních citacích znamená „Official Run“ rozsah podle původního kontextu, nikoliv každý Run. Původní čísla § zůstávají stabilní.
 
 # 3. Kalendář a rozsah referenčního Runu
 
@@ -75,6 +75,8 @@ Původní §28 bod 23 používal formulaci „Počáteční aktivní hráči maj
 # 10. Sportovní identita a Tour
 
 ## 10.3 Sporting Representation a MSA Tour
+
+**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI][OFFICIAL RUN DEFAULT]** Konkrétní FAX zobrazení obecných typů z Engine §10.3: `World` používá kód `WRL` a symbol zeměkoule, `FAX Neutral` kód `NTL` a neutrální znak FAX. Nejde o Country entity. Původ: v90 §10.3.
 
 **Hranice první pre-alphy:** platí omezení `PAQ-143` v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md), §31.25. Níže zachované plánované zásady samy neumožňují pozdější přestup země v první pre-alphě. Obecné identity a historické snapshoty zůstávají v Engine Masteru §10.3.
 
@@ -162,7 +164,7 @@ Tyto hodnoty jsou kalibračním prvním odhadem, nikoliv definitivní distribuc�
 
 **[ROZHODNUTO PRO PRVNÍ VERZI][OFFICIAL RUN DEFAULT]** Maximální délka zdravotní přestávky je ve výchozím Official Runu tři minuty a jde o konfigurovatelnou hodnotu pravidel soutěže, nikoliv globální konstantu enginu.
 
-**[ROZHODNUTO PRO PRVNÍ VERZI][OFFICIAL RUN DEFAULT]** Nominální přestávka mezi gamy/sety je ve výchozím Official Runu dvě minuty a je konfigurovatelným pravidlem zápasu.
+**[ROZHODNUTO PRO PRVNÍ VERZI][OFFICIAL RUN DEFAULT]** Nominální přestávka mezi gamy/sety je ve výchozím Official Runu dvě minuty a je konfigurovatelným pravidlem zápasu. Obecný recovery kontrakt (skutečně uplynulý čas, bez resetu nebo bonusu za ošetření) zůstává jediným autoritativním pravidlem Engine Masteru §11.5; výjimky a skutečné mezihrové tempo mají tam zachované statusy.
 
 # 12. Věk a retirement
 
@@ -289,6 +291,10 @@ Výchozí tie-break se použije postupně v tomto pořadí:
 3. pokud shoda trvá, přednost má lepší pozice v bezprostředně předchozím Official MSA Ranking snapshotu,
 4. pokud neexistuje ani předchozí rozhodující pořadí nebo je stále shoda, rozhodne stabilní uložený reprodukovatelný tie-break token; nejde o nový náhodný hod při každém zobrazení.
 
+**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI]** U hráčů s nulou bodů se třetí vrstva vykládá doslovně: dříve klasifikovaný nulový hráč stojí před prvním novým Tour Playerem bez předchozí pozice. Pokud žádný ze shodných nových hráčů předchozí pozici nemá, rozhodne jejich již uložený stabilní rankingový tie-break token. Samotné technické pořadí vložení do databáze pořadí nikdy neurčuje.
+
+Původ: v90 §18.2; výklad výchozí FAX tie-break policy výše, nikoliv předepsaná třetí vrstva všech jiných Ranking Policies.
+
 ## 18.4 Protected Ranking — FAX policy
 
 ### 18.4.1 Nárok
@@ -367,6 +373,8 @@ Možné sekce z předchozího návrhu:
 - globální Search.
 
 ## 23.5 Veřejné weby a značky
+
+**[ROZHODNUTO]** Pro FAX je hlavní oficiální web MSA; jako poslední Viewer fallback se použije jeho hlavní stránka, pokud je v cílovém Runu dostupná. Obecný fallback bez vazby na značku viz Engine §3.9/27 (původ v90 §3.9).
 
 **[ROZHODNUTO]** MSA je oficiální sportovní web a současný hlavní předmět návrhu. Obsah, který by v reálném světě nepatřil světové sportovní organizaci, se nemá bezdůvodně schovávat do MSA. Budoucí samostatné weby mohou zahrnout například sázkový web, `FAX Game`, sportovní média nebo analytický web; jejich přesný seznam, názvy a funkce zatím nejsou rozhodnuté a budou se přidávat postupně.
 

@@ -260,4 +260,16 @@ def test_v3_one_portfolio_restarts_and_saves_next_season(tmp_path, monkeypatch):
             target = after["finals"]["source_saved_head"]
             bound = _expected_restore(rt, (rt.head_id, rt.head_root), target, dict(rt.ancestors())[target])
             assert {key: recovery[key] for key in bound} == bound
+        from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+        from tools.rng_v3.fax_logs import inspect_logs
+
+        checkpoint = audit_checkpoint(store, run, integrity["final_head_id"], integrity["final_head_root"])
+        counts = after["sporting_counts"]
+        logs = inspect_logs(store, run, dict(
+            head=integrity["final_head_id"], root=integrity["final_head_root"],
+            checkpoint=checkpoint, finals=after["finals"],
+            ordinary=(2, 2, counts["ordinary_matches_played"]),
+        ))
+        assert logs["matches"] == counts["persisted_matches_played"]
+        assert logs["timeline_events"] == logs["stamina_transitions"] >= logs["rallies"] > 0
         assert replay_audit(store, run, branch, from_anchor=False)["head"] == integrity["final_head_id"]

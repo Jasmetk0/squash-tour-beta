@@ -33,9 +33,10 @@ describe('server-owned synthetic W52 package', () => {
 describe('optional W52 discovery', () => {
   afterEach(() => { vi.unstubAllGlobals() })
 
-  function serve(profile: Response) {
+  function serve(profile: Response | (() => Response)) {
     const catalogue = {enabled: true, profiles: [{kind: 'manual', label: 'Empty', id: 'manual-v1'}]}
-    const get = vi.fn().mockResolvedValueOnce(Response.json(catalogue)).mockResolvedValueOnce(profile)
+    const get = vi.fn().mockResolvedValueOnce(Response.json(catalogue))
+      .mockImplementationOnce(async () => typeof profile === 'function' ? profile() : profile)
     vi.stubGlobal('fetch', get)
     return get
   }
@@ -45,6 +46,23 @@ describe('optional W52 discovery', () => {
     expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1'])
     expect(get).toHaveBeenLastCalledWith('/admin/gen2/profiles/' + atpSeasonId,
       expect.objectContaining({method: 'GET', credentials: 'same-origin'}))
+  })
+
+  it.each([() => new Response(null, {status: 503}),
+    () => Response.json({...fixture, source_fingerprint: '0'.repeat(64)}),
+    () => Response.json({...fixture, edition_portfolio: []}),
+  ])('isolates an unavailable or stale W52 recipe from unrelated careers', async response => {
+    serve(response())
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1'])
+  })
+
+  it('propagates cancellation instead of reporting an absent season', async () => {
+    const controller = new AbortController()
+    serve(() => {
+      controller.abort()
+      throw new DOMException('Aborted', 'AbortError')
+    })
+    await expect(managedCapability(controller.signal)).rejects.toMatchObject({name: 'AbortError'})
   })
 
   it('appends the pinned synthetic trial after the original options', async () => {

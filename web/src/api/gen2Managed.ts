@@ -99,9 +99,10 @@ async function optionalW52Season(signal?: AbortSignal): Promise<TourProfile | un
   try {
     return readW52Season(await managedRequest(root + '/profiles/' + atpSeasonId, undefined, signal))
   } catch (error) {
-    // Older servers only expose the original creation catalogue.
-    if (error instanceof ManagedResponseError && error.status === 404) return undefined
-    throw error
+    // A missing or unverified optional recipe must not lock users out of
+    // unrelated careers. Preserve request cancellation for the caller.
+    if (signal?.aborted) throw error
+    return undefined
   }
 }
 

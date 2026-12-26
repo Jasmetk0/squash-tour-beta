@@ -158,3 +158,16 @@ Append `--profiles-2000 DIRECTORY` to the coverage command for a private diagnos
 | Other or unresolved ordinary | 28 | 40.58% | Review separately, including other draw sizes |
 
 The first four groups reproduce the earlier [36/69 screen](https://github.com/Jasmetk0/squash-tour-beta/pull/2415#issuecomment-8070115852). The [synthetic 17-case comparison](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51839603607/job/160267063399) exercises balanced four-section Draws and squash matches. It does not show how any historical bracket was filled or how absences were handled. No admission, season initialization, Saved historical run, rights or approval follows from a structural match. Never add these keys to the separate 202-key seed-policy comparison.
+
+## Published dates and simultaneous fields
+
+The private `coverage-atp` command also returns `calendar_pressure`. Join its `peak_by_edition` to existing keys, including optional opening groups, inside the private report only. Count each ATP published event interval and each reviewed Slam Main interval once per inclusive UTC date. Group by season label. Each dated edition contributes once to the highest daily count it encounters, including itself. Two tournaments meeting on the same end/start date overlap. Successive dates do not. This measures potential workload. It gives no evidence about actual slots, travel, qualification timing, eligibility or Run week assignments.
+
+| Scope | Candidates | Peak 1 | Peak 2 | Peak 3 | Peak 4 | Peak 5 | Unknown |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 69 | 19 | 26 | 24 | 0 | 0 | 0 |
+| 2000–2026 | 1,743 | 290 | 499 | 788 | 152 | 10 | 4 |
+
+The 25 known exclusions remain outside the denominator. The 56 provisional ATP intervals in 2026 count toward observed peaks. Four unreviewed Slams remain unknown, so some observed peaks could be lower than the eventual counts. The 22 intervals outside their season label year require calendar review. No Run boundary crossing is inferred. No dates, original profiles or rosters are included here.
+
+The three simultaneous synthetic qualification draws in [#2467](https://github.com/Jasmetk0/squash-tour-beta/pull/2467) exercise one relevant workload. They do not establish coverage of the 24 historical candidates. Keep calendar compatibility and historical edition credit unchanged until reviewed independently.

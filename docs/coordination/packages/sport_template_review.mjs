@@ -917,6 +917,73 @@ function nominal32(text) {
     ? "reported_full" : "needs_occupancy_review";
 }
 
+// Count inclusive published date intervals within a labelled season.
+// A shared date is neither a Run slot collision nor proof of a player's availability.
+function publishedDay(value) {
+  requirePin(typeof value==="string" && /^\d{4}-\d{2}-\d{2}$/.test(value));
+  const time=Date.parse(value+"T00:00:00Z");
+  requirePin(Number.isFinite(time) && new Date(time).toISOString().slice(0,10)===value);
+  return time/86400000;
+}
+
+function publishedIntervals(editions, atp, slams) {
+  const sources=new Map();
+  for (const e of atp.entities) {
+    if (e.entity_kind!=="tennis.calendar.occurrence.reference.v1") continue;
+    const p=e.payload;
+    sources.set(e.source_entity_id,{year:p.atp_season_year,start:p.start_date,end:p.end_date,
+      provisional:p.year_source_state==="provisional_published_schedule"});
+  }
+  for (const e of slams.inventory) {
+    if (e.status==="cancelled") continue;
+    sources.set(e.occurrence_id,{year:e.year,start:e.main?.start,end:e.main?.end,unknown:e.status==="unreviewed"});
+  }
+  return editions.map(({id,year})=>{
+    const row=sources.get(id);
+    requirePin(row?.year===year);
+    if (row.unknown) return {id,year,peak:null};
+    const first=publishedDay(row.start), last=publishedDay(row.end);
+    requirePin(first<=last && last-first<366);
+    const outside=[row.start,row.end].some(value=>Number(value.slice(0,4))!==year);
+    return {id,year,first,last,outside,provisional:row.provisional===true};
+  });
+}
+
+function concurrentDates(rows) {
+  const days=new Map();
+  for (const row of rows) {
+    if (row.peak===null) continue;
+    for (let d=row.first;d<=row.last;d++) days.set(d,(days.get(d)??0)+1);
+  }
+  return rows.map(row=>{
+    if (row.peak===null) return row;
+    let peak=0;
+    for (let d=row.first;d<=row.last;d++) peak=Math.max(peak,days.get(d));
+    return {...row,peak};
+  });
+}
+
+function overlapSummary(rows) {
+  const peaks={};
+  for (const {peak} of rows) {
+    if (peak!==null) peaks[peak]=(peaks[peak]??0)+1;
+  }
+  return {candidates:rows.length,unresolved:rows.filter(r=>r.peak===null).length,
+    provisional:rows.filter(r=>r.provisional).length,outside_label_year:rows.filter(r=>r.outside).length,
+    editions_by_peak:peaks};
+}
+
+function calendarPressure(editions, atp, slams) {
+  const intervals=publishedIntervals(editions,atp,slams);
+  const years=[...new Set(intervals.map(r=>r.year))].sort((a,b)=>a-b);
+  const observed=years.map(year=>concurrentDates(intervals.filter(r=>r.year===year)));
+  const all=observed.flat();
+  return {schema:"published-date-pressure.v1",scope:"within-season-inclusive-atp-dates-and-slam-main",
+    status:"REVIEW_ONLY",historical_edition_credit:0,totals:overlapSummary(all),
+    seasons:observed.map(rows=>({year:rows[0].year,...overlapSummary(rows)})),
+    peak_by_edition:Object.fromEntries(all.map(r=>[r.id,r.peak]))};
+}
+
 function openingFiles(rows, load, digest, pin) {
   const names = rows.map(r=>{
     const key=/^atp_2000_([a-z0-9_]+)$/.exec(r.id);
@@ -1097,6 +1164,38 @@ function runSelfTests(sha256) {
   const reject=(name,fn,pattern)=>check(name,()=>{try{fn();}catch(e){return String(e).includes(pattern);}return false;});
   const copy=JSON.parse.bind(JSON);
   const clone=x=>copy(JSON.stringify(x));
+  const occurrence=(id,year,start,end)=>({entity_kind:"tennis.calendar.occurrence.reference.v1",
+    source_entity_id:id,payload:{atp_season_year:year,start_date:start,end_date:end}});
+  const pressureAtp={entities:[occurrence("A",2000,"1999-12-31","2000-01-03"),
+    occurrence("B",2000,"2000-01-03","2000-01-03"),occurrence("C",2000,"2000-01-04","2000-01-05"),
+    occurrence("D",1999,"1999-12-31","1999-12-31")]};
+  const pressureGs={inventory:[
+    {occurrence_id:"G",year:2000,status:"played",main:{start:"2000-01-02",end:"2000-01-03"}},
+    {occurrence_id:"U",year:2000,status:"unreviewed"},{occurrence_id:"X",year:2000,status:"cancelled"}]};
+  const scopeRows=["A","B","C","D","G","U"].map(id=>({id,year:id==="D"?1999:2000}));
+  const pressure=()=>calendarPressure(scopeRows,pressureAtp,pressureGs);
+  check("shared last day counts, adjacent day does not",()=>{
+    const p=pressure().peak_by_edition;
+    return p.A===3 && p.B===3 && p.G===3 && p.C===1;
+  });
+  check("labels isolate years and flag dates outside the label",()=>{
+    const p=pressure();
+    return p.peak_by_edition.D===1 && p.seasons[1].outside_label_year===1 && p.seasons[0].year===1999;
+  });
+  check("undated and cancelled retain distinct meanings",()=>{
+    const p=pressure();
+    return p.totals.unresolved===1 && p.peak_by_edition.U===null && !("X" in p.peak_by_edition)
+      && p.totals.candidates===6 && p.historical_edition_credit===0;
+  });
+  check("peak counts partition the dated roster",()=>{
+    const p=pressure().totals.editions_by_peak;
+    return p[1]===2 && p[3]===3 && !(2 in p);
+  });
+  reject("invalid date cannot roll forward",()=>publishedDay("2001-02-29"),"Coverage evidence");
+  reject("reversed span",()=>publishedIntervals([{id:"a",year:2000}],
+    {entities:[occurrence("a",2000,"2000-02-29","2000-02-28")]},{inventory:[]}),"Coverage evidence");
+  reject("cancelled cannot stand in for dated data",()=>publishedIntervals([{id:"X",year:2000}],
+    pressureAtp,pressureGs),"Coverage evidence");
   function slamRows() {
     return [2000,2001].flatMap(year=>["wimbledon","us_open","australian_open","roland_garros"].map(name=>
       ({id:"atp_"+year+"_grand_slam_"+name,year,category:"grand_slam",profile:"reported_present"})));
@@ -1441,9 +1540,11 @@ try {
     const [a,s,q,x,review] = paths.map(path=>read(path).replaceAll("\r\n","\n"));
     requirePin(sha256(q)==="4e6a44133bd523985acb575ad319d60ceb452dfbb74f6a8119eb9544f796c0b7" &&
       sha256(x)==="02a4b0e2fb207c8b176e7fb8315ac65cf49060bba347d37ffcf83a7b1952bd34");
-    result=coverageReport(auditAtpRoster(a,s,sha256,true), parseReviewJson(a),
+    const atp=parseReviewJson(a);
+    result=coverageReport(auditAtpRoster(a,s,sha256,true), atp,
       [parseReviewJson(q),parseReviewJson(x)],value=>fingerprint(value,sha256),
       review===undefined ? null : buildReviewPlan(parseReviewJson(review),sha256));
+    result.calendar_pressure=calendarPressure(result.editions,atp,parseReviewJson(s));
     for (const [option,attach] of [["--crosswalk",attachCrosswalk],["--admission",attachAdmission]]) {
       if (options.has(option)) attach(result,read(options.get(option)).replaceAll("\r\n","\n"),sha256);
     }

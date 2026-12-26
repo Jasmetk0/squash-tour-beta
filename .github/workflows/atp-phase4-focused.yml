@@ -12,107 +12,71 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: a967230f364b9abef9c7a3dba3106a8a4ea6eda4
+          ref: 33716bc2bc68900db99e8a34b7ee1e2f1e418398
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          python-version: '3.11.16'
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: c0adda32e6f395b9d2a374657316fba438ca16db
-          persist-credentials: false
-          path: .checks/base
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-            /web/src/
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: a007b4c03c4daaf64f691358aa8c6b353df3647d
-          persist-credentials: false
-          path: .checks/rng
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-            /web/src/
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: 567225ca4e888eef874b7b93eb01964f60c2cdd8
-          persist-credentials: false
-          path: .checks/port
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /src/
-            /web/src/
-      - name: Compose disposable backend and Admin sources and reject ambiguous edits
-        env:
-          PYTHONPATH: .:src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          python -u - <<'PY'
-          from pathlib import Path
-          import subprocess
-          checks=Path(".checks")
-          def entries(root):
-              return {f.relative_to(root) for sub in ("src","web/src") for f in (root/sub).rglob("*") if f.is_file()}
-          base=checks/"base"
-          paths=entries(base)
-          assert len(paths)>100
-          for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"a007b4c03c4daaf64f691358aa8c6b353df3647d","port":"567225ca4e888eef874b7b93eb01964f60c2cdd8"}.items():
-              assert subprocess.check_output(["git","-C",str(checks/name),"rev-parse","HEAD"],text=True).strip()==expected
-          for name,count in [("rng",45),("port",35)]:
-              other=checks/name
-              assert paths.issubset(entries(other))
-              changed=0
-              for target in sorted(entries(other)):
-                  candidate=(other/target).read_bytes()
-                  original=(base/target).read_bytes() if target in paths else None
-                  if original==candidate:
-                      continue
-                  changed+=1
-                  data=target.read_bytes() if target.is_file() else None
-                  if data not in (original,candidate):
-                      assert original is not None and data is not None
-                      incoming=other/target
-                      if name=="port" and target.name=="native_creation.py":
-                          anchor=b"def _check_entry_result_format("
-                          start=candidate.index(b"def _check_root_origin(")
-                          end=candidate.index(b"def validate_origin(",start)
-                          before=candidate.index(anchor)
-                          assert before<start<end
-                          moved=candidate[:before]+candidate[start:end]+candidate[before:start]+candidate[end:]
-                          assert sorted(candidate.splitlines())==sorted(moved.splitlines())
-                          incoming=checks/"port_ordered.py"
-                          incoming.write_bytes(moved)
-                          print("Temporary ordering of both validation helpers")
-                      candidate=subprocess.check_output(["diff3","-m",target,base/target,incoming])
-                      if name=="port" and target.name=="native_creation.py":
-                          for helper in (b"_check_root_origin(",b"_check_rng_history("):
-                              assert candidate.count(b"def "+helper)==1 and candidate.count(helper)==2
-                      print("Non-overlapping edits",name,target)
-                  target.parent.mkdir(exist_ok=True,parents=True)
-                  target.write_bytes(candidate)
-              print("Applied paths",name,changed)
-              assert changed==count
-          PY
-      - name: Install locked dependencies and build the real Admin
-        run: |
+          python-version: '3.12'
+      - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
-          python -m pip check
-          npm --prefix web ci --ignore-scripts
-          npm --prefix web run test -- src/api/gen2ManagedW52.test.ts src/pages/gen2/ManagedGen2Pages.test.tsx src/pages/gen2/ManagedPortableArchives.test.tsx
-          npm --prefix web run build
-          chrome="$(command -v google-chrome || command -v chromium)"
-          "$chrome" --version
-          echo "CHROME_BIN=$chrome" >> "$GITHUB_ENV"
-      - name: Exercise actual managed W52 creation and restart
-        env:
-          PYTHONPATH: .:src
-          SQUASH_MANAGED_BROWSER: '1'
-        run: |
-          test "$(git rev-parse HEAD)" = "a967230f364b9abef9c7a3dba3106a8a4ea6eda4"
-          python -m pytest -o addopts= -vv -s -x --tb=short tests/api/test_gen2_managed_w52.py
+      - run: |
+          test "$(git rev-parse HEAD)" = "33716bc2bc68900db99e8a34b7ee1e2f1e418398"
+          export PYTHONPATH=.:src
+          set -eu
+          python -u - <<'PY'
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+          from itertools import combinations
+          from tests.api.test_gen2_rolling_w52_publications import _live, _advance, _next, SHAPE, CLOCK, _source, _pair, SHORT, _create, finish_due
+          from tests.api.test_gen2_ordinary_template_package import _request
+          from tests.api.test_gen2_ordinary_template_best_n import _replay_from_root
+          from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY
+          from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+          
+          def draft(eid,base):
+              item=_live(_source(CLOCK,SHAPE,event=eid,week=9),base)
+              return item.model_copy(update={"profile":item.profile.model_copy(update={"site_id":eid})})
+          
+          def evaluate(folder):
+              base=_pair(SHORT,8)[0].editions[1]
+              ids=["synthetic-cluster-"+c for c in "abc"]
+              request=_request(*(draft(eid,base) for eid in ids)).model_copy(update={"availability_policy":CONCRETE_AVAILABILITY})
+              compile_native_template_package(request)
+              career=_create(folder,request,players=256,entry_result="entry_portfolio_result.v2")
+              attention=[]
+              main={}
+              final={}
+              with career.serve() as tour:
+                  for week in range(1,9):
+                      receipts=finish_due(tour,week)
+                      for entry in receipts:
+                          attention.extend((week,row) for row in entry.get("cutoff_attention",[]))
+                          main.update(entry.get("main_cutoff",{}))
+                          final.update(entry.get("final_commitment_fields",{}))
+                      _next(tour,week+1)
+                  before=tour.view()
+                  assert set(main)==set(final)==set(ids)
+                  for timing,rows,expected_week in (("main_close",main,5),("final_commitment",final,6)):
+                      fields={eid:set(row["selected_main"]+row.get("selected_qualification",[])) for eid,row in rows.items()}
+                      if timing=="main_close":
+                          fields={eid:set(row["selected_main"]) for eid,row in rows.items()}
+                      pairs={(a,b,pid) for a,b in combinations(ids,2) for pid in fields[a]&fields[b]}
+                      notices=[(w,n) for w,n in attention if n["timing"]==timing]
+                      print("Cut",timing,"W",expected_week,"field sizes",list(map(len,fields.values())),"overlap pairs",len(pairs),"notices",len(notices),"distinct players",len({pid for a,b,pid in pairs}),flush=True)
+                      assert len(notices)==len(pairs)>0 and all(w==expected_week for w,n in notices)
+                      assert {(*n["editions"],n["player_id"]) for w,n in notices}==pairs
+                  assert all(r["draw_outcome"]=="drawn" for r in before["entry_portfolio"]["edition_lists"])
+                  block=before["next_slot"]["conflicts"]
+                  print("Cut W9 conflicts",len(block),flush=True)
+                  assert block and "collides in" in str(tour.review("next-slot","check-collision",expected=409))
+                  for mid in block[0]["match_ids"]:
+                      assert "collides in" in str(tour.review("next-match","check-"+mid,data={"match_id":mid},expected=409))
+                  assert tour.view()["saved_head_revision_id"]==before["saved_head_revision_id"]
+              with career.serve() as tour:
+                  reopened=tour.view()
+                  assert reopened["tour_fingerprint"]==before["tour_fingerprint"]
+                  assert reopened["next_slot"]["conflicts"]==block and reopened["saved"]
+              _replay_from_root(career,reopened)
+              print("Verified blocked state saved all three Draws, unchanged on restart and root Replay")
+          with TemporaryDirectory() as d:
+              evaluate(Path(d))
+          PY

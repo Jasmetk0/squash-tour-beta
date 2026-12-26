@@ -7,7 +7,7 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -24,67 +24,195 @@ jobs:
           export PYTHONPATH=.:src
           set -eu
           python -u - <<'PY'
-          from pathlib import Path
           from tempfile import TemporaryDirectory
-          from tests.api.test_gen2_initial_qualification_byes import (
-              _short_lists, _plan, _cluster, _partial, _cut, _next, _create, _editions, _check_input,
-              _play, _confirm, _check_partial_publication, _check_awards, _replay_from_root, finish_due, EVENTS,
+          from pathlib import Path
+          from collections import defaultdict
+          from contextlib import closing, contextmanager
+          from time import monotonic
+          
+          @contextmanager
+          def reopen(career):
+              started=monotonic()
+              with career.serve(startup_timeout=300) as tour:
+                  print("HTTP ready in",round(monotonic()-started,2),"seconds",flush=True)
+                  yield tour
+          from tests.api.test_gen2_live_entry_declines import (
+              CLOCK, SHAPE, SHORT, _generation, _prepare, _plan, _request, CONCRETE_AVAILABILITY, _selection,
+              _source, _create, _next, _editions, _play, _confirm, finish_due, _replay_from_root,
           )
-          def pilot(folder):
-              base,retained,population=_short_lists()
-              roster=set(base.editions[0].profile.main_close_declines.player_ids)|retained[EVENTS[0]]
-              assert len(roster)==population
-              sizes=(53,54,59)
-              lists={eid:set(sorted(retained[eid])[:n]) for eid,n in zip(EVENTS,sizes,strict=True)}
-              choices={eid:_plan(tuple(sorted(roster-keep))) for eid,keep in lists.items()}
-              request=_partial(_cluster(choices))
-              schedule=request.editions[0].source.schedule
+          from tests.api.test_gen2_concurrent_template_seats import LARGE, format_template, award_template, _check_points
+          from tests.api.test_gen2_ordinary_template_best_n import _check_counted_results
+          from tests.api.test_gen2_phase_publications import phase_request
+          
+          sizes = [LARGE, SHAPE, SHORT]
+          seeds = [16,8,8]
+          names = ["synthetic-a", "synthetic-b", "synthetic-c"]
+          play = [9,9,9]
+          population = 720
+          
+          def source():
+              from beta_engine.experiment_gen2.native_joint_entry import JointEntryChoice
+              group=JointEntryChoice(schema_version="synthetic_joint_entry.v1",group_id="all-three")
+              sample = phase_request().editions[-1]
+              policy = sample.phase_policy.model_copy(update={"revision":3,"lucky_loser_reference":"qualification_entry"})
+              items = []
+              for i,(eid,shape,n,w) in enumerate(zip(names,sizes,seeds,play,strict=True)):
+                  start = _source(CLOCK,shape,event=eid,season=(w-1)//52,week=(w-1)%52+1)
+                  fmt = format_template(shape,revision=shape[0]+shape[4]+n,qualification_seed_policy="template-count.v2",
+                                        main_seeds=n,main_seed_policy="template-count.v1" if n==16 else None)
+                  award = award_template(shape).model_copy(update={"revision":shape[0]})
+                  item = _selection(start,shape,format_template=fmt,award_template=award,
+                                    timing_template=sample.components.timing_template)
+                  profile = item.profile.model_copy(update={"site_id":eid,"joint_entry":group,"qualification_fill_policy":"initial-byes.v1"})
+                  items.append(item.model_copy(update={"profile":profile,"phase_policy":policy}))
+              request = _request(*items).model_copy(update={"availability_policy":CONCRETE_AVAILABILITY})
+              return request
+          
+          def preview(path, run, owner, selection):
+              from beta_engine.experiment_gen2.internal import configure_internal_runtime
+          
+              configure_internal_runtime()
+              from beta_engine.domain.run_packages import canonical_hash
+              from beta_engine.experiment_gen2.ordinary_template_lucky_losers import saved_lucky_loser_order
+              from beta_engine.experiment_gen2.ordinary_template_package import NativeTemplatePackage
+              from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+              from beta_engine.experiment_gen2.template_seat_preview import preview_template_seats
+              from tests.support.template_seats import _check_seats, _window
+          
+              from beta_engine.domain.rankings.official import OfficialRankingPolicy
+              request = NativeTemplatePackage.model_validate_json(selection)
+              policy = OfficialRankingPolicy(policy_id="native-tour.initial.v1",best_n=15)
+              digest = canonical_hash(policy.model_dump(mode="json"))
+              with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, owner, pointer=owner)) as rt:
+                  target = rt.history_edition(names[0])
+                  binding = target.canonical_binding
+                  order = saved_lucky_loser_order(rt, request, binding, ranking_policy_sha256=digest)
+                  first = order.qualification_terminal_match_ids[0]
+                  winner = rt.match_detail(first).result.winner_player_id
+                  window = _window(rt.head_id, target.draw, binding.draw_input, order, winner)
+                  preview = preview_template_seats(rt, request, binding, ranking_policy_sha256=digest, window=window)
+                  _check_seats(preview, target.draw, binding.draw_input, order)
+                  return dict(schema_version="native_template_seats.v1", window=window.model_dump(mode="json"),
+                              ranking_policy_sha256=digest, selection=request.model_dump(mode="json"),
+                              preview_fingerprint=preview.fingerprint)
+          
+          
+          def repair(career,request,prior):
+              from tests.api.test_gen2_saved_template_seats import _check_repaired_edition
+              from tests.api.test_gen2_concurrent_template_seats import _check_fixed_slots
+              data=preview(str(career.database),career.run,career.source,request.model_dump_json())
+              with reopen(career) as tour:
+                  assert tour.view()["tour_fingerprint"]==prior["tour_fingerprint"]
+                  tour.review("resolve-live-entry","bad-ll",data=dict(data,preview_fingerprint="e"*64),expected=409)
+                  receipt=tour.step("resolve-live-entry","ll",data=data)
+                  saved=tour.save()
+                  tour.review("resolve-live-entry","repeat-ll",data=data,expected=409)
+              a,b=_editions(prior),_editions(saved)
+              for eid in names[1:3]:
+                  assert a[eid]==b[eid]
+              old,new=a[names[0]],b[names[0]]
+              _check_repaired_edition(old,new)
+              binding=new["canonical_binding"]
+              delta=binding["main_repair"]
+              assert len(delta["seats"])==2 and delta==receipt["template_seats"]
+              _check_fixed_slots(old,new,delta)
+              print("Verified two LL replacements on large live field plus both unaffected neighbours",flush=True)
+              return saved,binding
+          
+          from tests.api.test_gen2_concurrent_template_seats import _active_field, _main_points
+          
+          def verify(view,eid,proof,q,main,shape):
+              ev=view["edition_evidence"][eid]
+              matches,results=ev["matches"],ev["results"]
+              raw=proof["draw_input"]
+              players=set(raw["qualification_player_ids"])
+              byes=raw["qualification_initial_byes"]
+              sections,width=shape[3:5]
+              assert byes==sections*width-len(players)
+              winners={m["match_id"]:m["winner_player_id"] for m in matches}
+              rounds=[set(r)&winners.keys() for r in q]
+              counts=[sections*(width>>i) for i in range(1,len(q)+1)]
+              counts[0]-=byes
+              assert list(map(len,rounds))==counts
+              qualified={winners[mid] for mid in rounds[width.bit_length()-2]}
+              assert len(qualified)==sections and qualified<=players
+              active=_active_field(proof,qualified,shape[0])
+              main_points=_main_points(matches,main,active,winners)
+              q_points=dict.fromkeys(players,3)
+              q_points.update(dict.fromkeys(qualified,20))
+              expected={p:(main_points.get(p,0),q_points.get(p,0)) for p in active|players}
+              assert len(results)==len(expected)
+              assert {r["player_id"]:(r["main_points"],r["qualification_points"]) for r in results}==expected
+              print("Verified",eid,"Q rounds",counts,"all matches",len(matches),"points for",len(results),flush=True)
+              return {p:sum(pair) for p,pair in expected.items()}
+          
+          def run(folder):
+              request=source()
+              assert "main_close_declines" not in request.model_dump_json()
               career=_create(folder,request,players=population,entry_result="entry_portfolio_result.v2")
-              with career.serve() as tour:
-                  cut=_cut(tour,lists)
-              with career.serve() as tour:
-                  assert tour.view()["tour_fingerprint"]==cut["tour_fingerprint"]
+              schedule=request.editions[0].source.schedule
+              with reopen(career) as tour:
+                  for w in range(1,6):
+                      receipts=finish_due(tour,w)
+                      saved=_next(tour,w+1)
+                  assert not receipts[-1]["cutoff_attention"]
+                  print("W5 common decision",receipts[-1]["joint_entry_review"],flush=True)
+              with reopen(career) as tour:
+                  assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
                   final=finish_due(tour,6)[-1]
                   assert not final["cutoff_attention"]
                   fields=final["final_commitment_fields"]
                   seats={eid:set(row["selected_main"]+row["selected_qualification"]) for eid,row in fields.items()}
-                  print("W6 commitments",[len(seats[e]) for e in EVENTS],flush=True)
-                  assert lists==seats
+                  print("W6 commitments",[len(seats[e]) for e in names],flush=True)
+                  assert len(set.union(*seats.values()))==sum(map(len,seats.values()))
                   _next(tour,7)
                   finish_due(tour,7)
                   _next(tour,8)
                   draws=finish_due(tour,8)
-                  outcomes={d["edition_id"]:d["outcome"] for d in draws}
-                  assert outcomes==dict(zip(EVENTS,["drawn","drawn","insufficient_applications"],strict=True))
+                  print("W8 outcomes",[(d["edition_id"],d["outcome"]) for d in draws],flush=True)
+                  assert len(draws)==3 and all(d["outcome"]=="drawn" for d in draws)
                   editions=_editions(tour.view())
-                  bindings={eid:editions[eid]["canonical_binding"] for eid in EVENTS[:2]}
-                  for eid,proof in bindings.items():
-                      _check_input(proof,seats[eid])
+                  proofs={eid:editions[eid]["canonical_binding"] for eid in names}
+                  for eid,shape,seed in zip(names,sizes,seeds,strict=True):
+                      raw=proofs[eid]["draw_input"]
+                      assert set(raw["direct_main_player_ids"]+raw["qualification_player_ids"])==seats[eid]
+                      assert len(raw["main_seed_player_ids"])==seed and len(raw["qualification_seed_player_ids"])==shape[6]
+                      byes=raw["qualification_initial_byes"]
+                      sections=editions[eid]["draw"]["qualification_sections"]
+                      full,extra=divmod(byes,shape[3])
+                      assert sorted(len(s["bye_slot_indexes"]) for s in sections)==[full]*(shape[3]-extra)+[full+1]*extra
+                      print("Verified Draw",eid,"Q",len(raw["qualification_player_ids"]),"byes",byes,"Main seeds",seed,flush=True)
                   _next(tour,9)
                   finish_due(tour,9)
                   q=_play(tour,schedule.qualification)
-                  between=_next(tour,10)
-              with career.serve() as tour:
-                  assert tour.view()["tour_fingerprint"]==between["tour_fingerprint"]
+                  prior=tour.view()
+              saved,proofs[names[0]]=repair(career,request,prior)
+              with reopen(career) as tour:
+                  assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
+                  _next(tour,10)
                   finish_due(tour,10)
                   main=_play(tour,schedule.main)
-                  for eid in reversed(EVENTS[:2]):
+                  for eid in reversed(names):
                       _confirm(tour,eid)
                   view=_next(tour,11)
               all_ids={mid for group in q+main for mid in group}
-              assert len(all_ids)==105
-              rallies=0
-              for eid,n in zip(EVENTS[:2],(25,26),strict=True):
-                  ev=view["edition_evidence"][eid]
-                  ids={m["match_id"] for m in ev["matches"]}
-                  rounds=[ids.intersection(group) for group in q+main]
-                  assert list(map(len,rounds))==[n-16,8,4,16,8,4,2,1]
-                  print("Played Q",n,list(map(len,rounds)),flush=True)
-                  _check_awards(bindings[eid],rounds[:3],rounds[3:],ev["matches"],ev["results"])
-                  rallies+=sum(m["rally_count"] for m in ev["matches"])
-              _check_partial_publication(view,bindings,all_ids)
-              _replay_from_root(career,view)
-              print("Verified W11",len(all_ids),"matches",rallies,"rallies and root Replay",flush=True)
+              assert len(all_ids)==sum(map(len,seats.values()))-3
+              earned=defaultdict(list)
+              for eid,shape in zip(names,sizes,strict=True):
+                  totals=verify(view,eid,proofs[eid],q,main,shape)
+                  for pid,points in totals.items():
+                      earned[pid].append((points,10,eid))
+              record=[m for e in view["edition_evidence"].values() for m in e["matches"]]
+              assert len(all_ids)==len(record) and all_ids=={m["match_id"] for m in record}
+              ranking=view["state"]["rankings"][-1]
+              assert ranking["week"]=={"season_index":0,"week":11} and ranking["policy"]["best_n"]==15
+              retired={row["player_id"] for row in view["players"] if row["status"]=="retired"}
+              assert {row["player_id"] for row in ranking["rows"] if row["points"]}==earned.keys()-retired
+              _,counted=_check_counted_results(ranking,earned,CLOCK)
+              assert counted==set(names)
+              print("W11 matches",len(all_ids),"rallies",sum(m["rally_count"] for m in record),flush=True)
+              _replay_from_root(career,view,timeout=1400)
+              print("Verified full root Replay",flush=True)
           with TemporaryDirectory() as folder:
-              pilot(Path(folder))
+              run(Path(folder))
           PY

@@ -7,7 +7,7 @@ import json
 import sqlite3
 import subprocess
 import sys
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -343,4 +343,50 @@ def run_replay_audit(store: Any, run_id: str, branch_id: str, *, from_anchor: bo
 
     with configured_l5_verification_env():
         return replay_audit(store, run_id, branch_id, from_anchor=from_anchor)
+
+
+@contextmanager
+def serve_app_inprocess(root: Path):
+    """Serve a Managed Admin FastAPI app in-process on loopback without requiring httpx/TestClient."""
+    import socket
+    import threading
+    import time
+    from urllib.error import URLError
+
+    import uvicorn
+
+    from beta_engine.api.gen2_managed_admin import create_managed_admin_app
+    from tests.support.gen2_managed import LoopbackClient
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+
+    app = create_managed_admin_app(root, port=port)
+    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error")
+    server = uvicorn.Server(config)
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}"
+    client = LoopbackClient(base)
+    hdrs = {
+        "Origin": base,
+        "X-Squash-Gen2-Intent": "managed-v1",
+        "Accept": "application/json",
+    }
+    try:
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline and thread.is_alive():
+            try:
+                if client.get("/health").status_code == 200:
+                    break
+            except URLError:
+                time.sleep(0.05)
+        else:
+            raise RuntimeError("In-process managed uvicorn server failed to start")
+        yield app, client, hdrs
+    finally:
+        server.should_exit = True
+        thread.join(timeout=10)
+
 

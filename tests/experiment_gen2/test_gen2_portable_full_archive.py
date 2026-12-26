@@ -62,16 +62,16 @@ def _resign_manifest_entry(members: dict[str, tuple[bytes, int]], path: str) -> 
     manifest = json.loads(members["manifest.json"][0])
     data = members[path][0]
     sha = hashlib.sha256(data).hexdigest()
-    for entry in manifest["entries"]:
-        if entry["path"] == path:
-            entry["size"] = len(data)
-            entry["sha256"] = sha
+    entry = next((item for item in manifest["entries"] if item["path"] == path), None)
+    if entry is not None:
+        entry["size"] = len(data)
+        entry["sha256"] = sha
     if path.startswith("blobs/"):
         digest = path.removeprefix("blobs/")
-        for blob in manifest["blobs"]:
-            if blob["digest"] == digest:
-                blob["packed_size"] = len(data)
-                blob["packed_sha256"] = sha
+        blob = next((item for item in manifest["blobs"] if item["digest"] == digest), None)
+        if blob is not None:
+            blob["packed_size"] = len(data)
+            blob["packed_sha256"] = sha
     members["manifest.json"] = (
         json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8"),
         zipfile.ZIP_DEFLATED,

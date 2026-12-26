@@ -203,6 +203,50 @@ class ImportTransactionJournal:
         return dict(row) if row is not None else None
 
 
+def _reconcile_new_committed(
+    tx: dict[str, Any],
+    dest: Path,
+    planned: dict[str, Any],
+    *,
+    root: Path,
+    registry: Any,
+    journal: ImportTransactionJournal,
+    report: dict[str, Any],
+) -> None:
+    ready_runs = {r.run_id for r in registry.list_runs()}
+    if tx["target_run_id"] not in ready_runs:
+        registry.publish_reserved_import(command_id=tx["registry_command_id"], staged_path=dest)
+    journal.finalize_committed(
+        command_id=tx["command_id"],
+        archive_digest=tx["archive_digest"],
+        preview_fingerprint=tx["preview_fingerprint"],
+        mode=tx["mode"],
+        target_display_name=tx["target_display_name"],
+        receipt=planned,
+        note="reconciled_forward_on_startup",
+    )
+    _cleanup_ephemeral_path(tx["staged_dir"], root=root)
+    report["reconciled_commits"].append(tx["command_id"])
+
+
+def _rollback_unpublished_tx(
+    tx: dict[str, Any],
+    *,
+    root: Path,
+    registry: Any,
+    journal: ImportTransactionJournal,
+    report: dict[str, Any],
+) -> None:
+    if tx["registry_command_id"]:
+        try:
+            registry.cancel(tx["registry_command_id"])
+        except ManagedRegistryError:
+            pass
+    _cleanup_ephemeral_path(tx["staged_dir"], root=root)
+    journal.mark_terminal(tx["command_id"], "rolled_back", note="rolled_back_unpublished_tx_on_startup")
+    report["rolled_back"].append(tx["command_id"])
+
+
 def _reconcile_new_or_copy_tx(
     tx: dict[str, Any],
     *,
@@ -211,42 +255,15 @@ def _reconcile_new_or_copy_tx(
     journal: ImportTransactionJournal,
     report: dict[str, Any],
 ) -> None:
-    storage_id = tx["target_storage_id"]
-    reg_cmd = tx["registry_command_id"]
-    dest = root / "runs" / storage_id / "career.sqlite"
+    dest = root / "runs" / tx["target_storage_id"] / "career.sqlite"
     disk_sha = _safe_sha256(dest)
-    planned = json.loads(tx["planned_receipt_json"])
-
     if disk_sha == tx["staged_sha256"]:
-        # File swap succeeded before crash: finish catalogue promotion and record receipt forward.
-        ready_runs = {r.run_id for r in registry.list_runs()}
-        if tx["target_run_id"] not in ready_runs:
-            registry.publish_reserved_import(command_id=reg_cmd, staged_path=dest)
-        journal.finalize_committed(
-            command_id=tx["command_id"],
-            archive_digest=tx["archive_digest"],
-            preview_fingerprint=tx["preview_fingerprint"],
-            mode=tx["mode"],
-            target_display_name=tx["target_display_name"],
-            receipt=planned,
-            note="reconciled_forward_on_startup",
-        )
-        _cleanup_ephemeral_path(tx["staged_dir"], root=root)
-        report["reconciled_commits"].append(tx["command_id"])
+        planned = json.loads(tx["planned_receipt_json"])
+        _reconcile_new_committed(tx, dest, planned, root=root, registry=registry, journal=journal, report=report)
         return
-
     if disk_sha is None:
-        # Process crashed before file swap: cancel unpublished reservation safely; never delete real careers.
-        if reg_cmd:
-            try:
-                registry.cancel(reg_cmd)
-            except ManagedRegistryError:
-                pass
-        _cleanup_ephemeral_path(tx["staged_dir"], root=root)
-        journal.mark_terminal(tx["command_id"], "rolled_back", note="rolled_back_unpublished_tx_on_startup")
-        report["rolled_back"].append(tx["command_id"])
+        _rollback_unpublished_tx(tx, root=root, registry=registry, journal=journal, report=report)
         return
-
     journal.mark_terminal(tx["command_id"], "needs_attention", note="unexpected_disk_digest_preserved")
     report["needs_attention"].append({"command_id": tx["command_id"], "reason": "unexpected_disk_digest"})
 

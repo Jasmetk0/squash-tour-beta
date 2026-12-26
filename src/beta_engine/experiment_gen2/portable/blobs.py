@@ -66,6 +66,41 @@ def _resolve_branch_lineage_meta(
     return display_name, parent_branch, origin.get("parent_revision_id")
 
 
+def _collect_header_components(
+    components: Any,
+    direct: set[str],
+    manifests: set[str],
+    manual_states: set[str],
+) -> None:
+    if not isinstance(components, dict):
+        return
+    for key, digest in components.items():
+        if not isinstance(digest, str):
+            continue
+        direct.add(digest)
+        if key in MANIFEST_KEYS:
+            manifests.add(digest)
+        elif key == "manual_standalone":
+            manual_states.add(digest)
+
+
+def _collect_one_header_digests(
+    header: dict[str, Any],
+    direct: set[str],
+    summaries: set[str],
+    manifests: set[str],
+    manual_states: set[str],
+) -> None:
+    if isinstance(summary := header.get("summary"), str):
+        direct.add(summary)
+        summaries.add(summary)
+    _collect_header_components(header.get("components"), direct, manifests, manual_states)
+    if isinstance(top := header.get("top"), dict):
+        direct.update(d for d in top.values() if isinstance(d, str))
+    if isinstance(steps := header.get("steps"), list):
+        direct.update(d for d in steps if isinstance(d, str))
+
+
 def _collect_header_direct_digests(
     headers: list[dict[str, Any]],
 ) -> tuple[set[str], set[str], set[str], set[str]]:
@@ -74,22 +109,7 @@ def _collect_header_direct_digests(
     manifests: set[str] = set()
     manual_states: set[str] = set()
     for header in headers:
-        if isinstance(summary := header.get("summary"), str):
-            direct.add(summary)
-            summaries.add(summary)
-        if isinstance(components := header.get("components"), dict):
-            for key, digest in components.items():
-                if not isinstance(digest, str):
-                    continue
-                direct.add(digest)
-                if key in MANIFEST_KEYS:
-                    manifests.add(digest)
-                elif key == "manual_standalone":
-                    manual_states.add(digest)
-        if isinstance(top := header.get("top"), dict):
-            direct.update(d for d in top.values() if isinstance(d, str))
-        if isinstance(steps := header.get("steps"), list):
-            direct.update(d for d in steps if isinstance(d, str))
+        _collect_one_header_digests(header, direct, summaries, manifests, manual_states)
     return direct, summaries, manifests, manual_states
 
 
@@ -208,6 +228,34 @@ def _walk_closed_sequence(
         referenced.update(d for d in seg.get("elements", []) if isinstance(d, str))
 
 
+def _is_existing_digest(store: L5Store, value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    return bool(HEX64_RE.fullmatch(value)) and store.has_blob(value)
+
+
+def _walk_one_summary(
+    store: L5Store,
+    summary_digest: str,
+    referenced: set[str],
+    authenticated: set[str],
+    parsed_pages: dict[str, dict[str, Any]],
+    parsed_segments: dict[str, dict[str, Any]],
+) -> None:
+    summary = store.get_json(summary_digest)
+    authenticated.add(summary_digest)
+    state_digest = summary.get("state")
+    if _is_existing_digest(store, state_digest):
+        referenced.add(state_digest)
+    closed = summary.get("closed")
+    if not isinstance(closed, dict):
+        return
+    for seq_name, seq_data in closed.items():
+        _walk_closed_sequence(
+            store, seq_name, seq_data, referenced, authenticated, parsed_pages, parsed_segments
+        )
+
+
 def collect_reachable_blobs(
     store: L5Store,
     headers: list[dict[str, Any]],
@@ -224,16 +272,7 @@ def collect_reachable_blobs(
     parsed_segments: dict[str, dict[str, Any]] = {}
     for summary_digest in sorted(summaries):
         check_cancelled(cancel_check)
-        summary = store.get_json(summary_digest)
-        authenticated.add(summary_digest)
-        state_digest = summary.get("state")
-        if isinstance(state_digest, str) and HEX64_RE.fullmatch(state_digest) and store.has_blob(state_digest):
-            referenced.add(state_digest)
-        if isinstance(closed := summary.get("closed"), dict):
-            for seq_name, seq_data in closed.items():
-                _walk_closed_sequence(
-                    store, seq_name, seq_data, referenced, authenticated, parsed_pages, parsed_segments
-                )
+        _walk_one_summary(store, summary_digest, referenced, authenticated, parsed_pages, parsed_segments)
     return tuple(sorted(referenced)), authenticated
 
 

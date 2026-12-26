@@ -133,3 +133,13 @@ class CareerOperationCoordinator:
             yield
         finally:
             self.release_admin_write(run_id, owner)
+
+    @contextmanager
+    def career_request_lease(self, run_id: str, owner: str, *, mutating: bool) -> Iterator[None]:
+        if mutating:
+            with self.admin_write_lease(run_id, owner):
+                yield
+        else:
+            with self.read_lease(run_id, owner):
+                yield
+

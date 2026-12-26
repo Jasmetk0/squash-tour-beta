@@ -543,36 +543,29 @@ def test_http_concurrent_leases_and_real_subprocess_sigkill_crash_recovery(tmp_p
         call(client, "POST", f"{base}/save", 201, data=save_request(draft_view), snapshot=snap)
 
     # 4. Verify live HTTP lease enforcement (replace blocks reopen/viewer/export; export blocks save/replace):
-    from fastapi.testclient import TestClient
+    from tests.support.gen2_portable_support import serve_app_inprocess
 
-    from beta_engine.api.gen2_managed_admin import create_managed_admin_app
-
-    app = create_managed_admin_app(root, port=59124)
-    hdrs = {
-        "host": "127.0.0.1:59124",
-        "origin": "http://127.0.0.1:59124",
-        "x-squash-gen2-intent": "managed-v1",
-    }
-    with TestClient(app, base_url="http://127.0.0.1:59124") as tc:
+    with serve_app_inprocess(root) as (app, tc, hdrs):
         assert app.state.recovery_report["reconciled_commits"] == []
         coord = app.state.coordinator
 
         # Hold exclusive replace lease on orig_run_id:
         coord.acquire_exclusive(orig_run_id, "test-replace-owner")
         try:
-            r_tour = tc.get(f"/admin/gen2/runs/{orig_run_id}/branches/{primary}/calendar-tour", headers=hdrs)
+            r_tour = tc.request("GET", f"/admin/gen2/runs/{orig_run_id}/branches/{primary}/calendar-tour", headers=hdrs)
             assert r_tour.status_code == 409 and r_tour.json()["code"] == "career_busy"
 
-            r_br = tc.get(f"/admin/gen2/runs/{orig_run_id}/branches", headers=hdrs)
+            r_br = tc.request("GET", f"/admin/gen2/runs/{orig_run_id}/branches", headers=hdrs)
             assert r_br.status_code == 409
 
-            r_view = tc.get(f"/viewer/gen2/runs/{orig_run_id}/players", headers=hdrs)
+            r_view = tc.request("GET", f"/viewer/gen2/runs/{orig_run_id}/players", headers=hdrs)
             assert r_view.status_code == 409
 
-            r_exp = tc.post(
+            r_exp = tc.request(
+                "POST",
                 "/admin/gen2/archives/export/preview",
-                headers={**hdrs, "content-type": "application/json"},
-                json={"run_id": orig_run_id, "mode": "full_run"},
+                headers=hdrs,
+                json_data={"run_id": orig_run_id, "mode": "full_run"},
             )
             assert r_exp.status_code == 409 and r_exp.json()["detail"]["code"] == "career_busy"
         finally:
@@ -582,13 +575,14 @@ def test_http_concurrent_leases_and_real_subprocess_sigkill_crash_recovery(tmp_p
         # while read-only Viewer STILL succeeds (200)!
         coord.acquire_shared(orig_run_id, "test-export-owner")
         try:
-            r_view_ok = tc.get(f"/viewer/gen2/runs/{orig_run_id}/players", headers=hdrs)
+            r_view_ok = tc.request("GET", f"/viewer/gen2/runs/{orig_run_id}/players", headers=hdrs)
             assert r_view_ok.status_code == 200
 
-            r_save_blk = tc.post(
+            r_save_blk = tc.request(
+                "POST",
                 f"/admin/gen2/runs/{orig_run_id}/branches/{primary}/calendar-tour/save",
-                headers={**hdrs, "content-type": "application/json"},
-                json={"expected_draft_version": 0, "expected_calendar_tour_fingerprint": "0" * 64},
+                headers=hdrs,
+                json_data={"expected_draft_version": 0, "expected_calendar_tour_fingerprint": "0" * 64},
             )
             assert r_save_blk.status_code == 409 and r_save_blk.json()["code"] == "career_busy"
 

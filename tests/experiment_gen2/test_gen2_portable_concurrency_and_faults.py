@@ -11,9 +11,7 @@ from contextlib import closing
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
 
-from beta_engine.api.gen2_managed_admin import create_managed_admin_app
 from beta_engine.api.gen2_managed_archives import _iter_file_and_cleanup
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.portable import (
@@ -33,6 +31,7 @@ from tests.support.gen2_portable_support import (
     file_sha256,
     make_managed_registry,
     run_replay_audit,
+    serve_app_inprocess,
 )
 from tools.bench_gen2_portable_archive import build_benchmark_career
 
@@ -112,8 +111,6 @@ def test_read_lease_blocks_replace_existing_during_active_reads_and_sanitizes_er
 
     # 2. Pause INSIDE Viewer read -> exclusive lease MUST be blocked across full read lifetime!
     #    Also verify HTTP CareerBusyError never leaks raw exception text (CodeQL #85 regression).
-    app = create_managed_admin_app(root, port=59131)
-    hdrs = {"host": "127.0.0.1:59131", "origin": "http://127.0.0.1:59131", "x-squash-gen2-intent": "managed-v1"}
     import beta_engine.api.gen2_managed_admin as admin_mod
 
     viewer_entered = threading.Event()
@@ -126,11 +123,11 @@ def test_read_lease_blocks_replace_existing_during_active_reads_and_sanitizes_er
         return orig_viewer_players(opened, **kwargs)
 
     monkeypatch.setattr(admin_mod, "viewer_players", paused_viewer_players)
-    with TestClient(app, base_url="http://127.0.0.1:59131") as tc:
+    with serve_app_inprocess(root) as (app, tc, hdrs):
         viewer_resp: dict = {}
 
         def do_viewer() -> None:
-            viewer_resp["r"] = tc.get(f"/viewer/gen2/runs/{run_id}/players", headers=hdrs)
+            viewer_resp["r"] = tc.request("GET", f"/viewer/gen2/runs/{run_id}/players", headers=hdrs)
 
         tv = threading.Thread(target=do_viewer)
         tv.start()
@@ -144,7 +141,7 @@ def test_read_lease_blocks_replace_existing_during_active_reads_and_sanitizes_er
         # Holding exclusive lease with an internal detail string must still return ONLY the static public message!
         app.state.coordinator.acquire_exclusive(run_id, "internal-secret-path-/var/private")
         try:
-            r_busy = tc.get(f"/admin/gen2/runs/{run_id}/branches/{primary}/calendar-tour", headers=hdrs)
+            r_busy = tc.request("GET", f"/admin/gen2/runs/{run_id}/branches/{primary}/calendar-tour", headers=hdrs)
             assert r_busy.status_code == 409
             assert r_busy.json() == {"detail": CAREER_BUSY_PUBLIC_MESSAGE, "code": "career_busy"}
             assert "internal-secret-path" not in r_busy.text

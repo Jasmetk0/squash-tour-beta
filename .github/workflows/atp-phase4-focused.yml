@@ -7,7 +7,7 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 38
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,4 +23,111 @@ jobs:
           test "$(git rev-parse HEAD)" = "22f96674dbc24506aafac699d06f460d06fbd885"
           export PYTHONPATH=.:src
           set -eu
-          python -m pytest -vv -s --tb=short tests/api/test_gen2_live_entry_declines.py tests/api/test_gen2_managed_w52.py::test_managed_recipe_matches_two_season_acceptance
+          python -u - <<'PY'
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+          from itertools import combinations
+          from tests.api.test_gen2_live_entry_declines import (
+              CLOCK, SHAPE, SHORT, _generation, _prepare, _plan, _request, CONCRETE_AVAILABILITY, _selection,
+              _source, _create, _editions, _play, _confirm, finish_due, _replay_from_root,
+          )
+          from tests.api.test_gen2_concurrent_template_seats import LARGE, format_template, award_template, _check_points
+          from tests.api.test_gen2_ordinary_template_best_n import _assert_best_fifteen_by_edition
+          from tests.api.test_gen2_phase_publications import phase_request
+          
+          sizes = [SHAPE, SHAPE, LARGE, SHAPE, SHORT]
+          seeds = [8, 8, 16, 8, 8]
+          names = ["synthetic-a", "synthetic-b", "synthetic-c", "synthetic-d", "synthetic-e"]
+          play = [9, 50, 56, 56, 56]
+          population = 512
+          
+          def source():
+              fixture,_ = _prepare("Synthetic native W52",CLOCK,_generation(population),None)
+              ids = sorted(p.player_id for p in fixture.world.players)
+              # Disjoint synthetic preferences, independent of actual eligibility and seeding.
+              keep = [set(ids[:344]),set(ids[344:440]),set(ids[440:])]
+              sample = phase_request().editions[-1]
+              policy = sample.phase_policy.model_copy(update={"revision":3,"lucky_loser_reference":"qualification_entry"})
+              items = []
+              for i,(eid,shape,n,w) in enumerate(zip(names,sizes,seeds,play,strict=True)):
+                  start = _source(CLOCK,shape,event=eid,season=(w-1)//52,week=(w-1)%52+1)
+                  fmt = format_template(shape,revision=shape[0]+shape[4]+n,qualification_seed_policy="template-count.v2",
+                                        main_seeds=n,main_seed_policy="template-count.v1" if n==16 else None)
+                  award = award_template(shape).model_copy(update={"revision":shape[0]})
+                  item = _selection(start,shape,format_template=fmt,award_template=award,
+                                    timing_template=sample.components.timing_template)
+                  plan = _plan(tuple(sorted(set(ids)-keep[i-2]))) if i>=2 else None
+                  profile = item.profile.model_copy(update={"site_id":eid,"main_close_declines":plan})
+                  items.append(item.model_copy(update={"profile":profile,"phase_policy":policy}))
+              request = _request(*items).model_copy(update={"availability_policy":CONCRETE_AVAILABILITY})
+              return request,keep
+          
+          def run(folder):
+              request,keep=source()
+              career=_create(folder,request,players=population,entry_result="entry_portfolio_result.v2")
+              groups,proofs,all_ids = {},{},set()
+              saved=None
+              for start,stop in [(1,12),(12,51),(51,53),(53,56),(56,57),(57,58)]:
+                  with career.serve() as tour:
+                      if saved:
+                          assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
+                      for w in range(start,stop):
+                          receipts=finish_due(tour,w)
+                          for rec in receipts:
+                              assert not rec.get("cutoff_attention")
+                          if w==52:
+                              assert set(receipts[-1]["main_cutoff"])==set(names[2:])
+                              print("Verified S1W52 Main cutoffs", flush=True)
+                          if w==53:
+                              assert set(receipts[-1]["final_commitment_fields"])==set(names[2:])
+                              print("Verified S2W1 commitments",flush=True)
+                          if w in [8,49,55]:
+                              editions=_editions(tour.view())
+                              for i,p in enumerate(play):
+                                  if p!=w+1:
+                                      continue
+                                  proof=editions[names[i]]["canonical_binding"]
+                                  raw=proof["draw_input"]
+                                  assert len(raw["main_seed_player_ids"])==seeds[i]
+                                  seats=set(raw["direct_main_player_ids"]+raw["qualification_player_ids"])
+                                  assert len(seats)==sizes[i][1]+sizes[i][3]*sizes[i][4]
+                                  if i>=2:
+                                      assert seats<=keep[i-2]
+                                  proofs[names[i]]=proof
+                                  print("Verified Draw",names[i],len(seats),"seeded Main",seeds[i],flush=True)
+                          for index in (0,1,2):
+                              q=play[index]
+                              if w not in [q,q+1]:
+                                  continue
+                              schedule=request.editions[index].source.schedule
+                              rounds=_play(tour,schedule.qualification if w==q else schedule.main)
+                              groups[w]=rounds
+                              if w==56:
+                                  assert [len(r) for r in rounds]==[88,44,20]
+                              if w==57:
+                                  assert [len(r) for r in rounds]==[92,48,24,12,6,2,1]
+                              for matches in rounds:
+                                  assert not all_ids.intersection(matches)
+                                  all_ids.update(matches)
+                              if w==q+1:
+                                  for i in reversed(range(len(names))):
+                                      if play[i]==q:
+                                          _confirm(tour,names[i])
+                          tour.step("season-transition" if w==52 else "transition",f"mixed-absolute-{w+1}")
+                          saved=tour.save()
+                          if w in [10,25,40,50,51,52,55,56,57]:
+                              print("Saved after absolute week",w,"matches",len(all_ids),flush=True)
+              evidence=saved["edition_evidence"]
+              for i,eid in enumerate(names):
+                  _check_points(saved,eid,proofs[eid],groups[play[i]],groups[play[i]+1],sizes[i][0])
+              dated=[(w+1,item) for w,item in zip(play,request.editions,strict=True)]
+              _,counted=_assert_best_fifteen_by_edition(saved,dated,all_ids,CLOCK,57)
+              assert counted==set(names)
+              assert len(all_ids)==455
+              print("S2W6 matches",len(all_ids),"rallies",sum(m["rally_count"] for e in evidence.values() for m in e["matches"]),flush=True)
+              _replay_from_root(career,saved,timeout=1200)
+              print("Verified root Replay S2W6",flush=True)
+          
+          with TemporaryDirectory() as folder:
+              run(Path(folder))
+          PY

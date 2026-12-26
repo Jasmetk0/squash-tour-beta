@@ -1,10 +1,10 @@
 # FAX Master — pracovní návrh
 
-> DRAFT: neautoritativní migrační návrh. Původní Master v90 zůstává závazný až do schválení celé migrace. Zdrojový blob: `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Statusy a původní číslování jsou zatím zachovány. Tento dokument není úplný.
+> DRAFT: neautoritativní migrační návrh. Původní Master v90 ve větvi `buuk` zůstává závazný až do schválení celé migrace. Pracovní Engine Master v tomto PR na již přesunuté pasáže odkazuje. Zdrojový blob: `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Statusy a původní číslování jsou zatím zachovány. Tento dokument není úplný.
 
-# FAX World
+# 4. FAX World
 
-Původ: Master v90 §4.4. Převzato beze změny; původní autoritativní znění zatím zůstává v Engine Masteru.
+Původ: Master v90 §4.4. Převzato beze změny; původní znění je zachováno v [archivu v90](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md).
 
 ## 4.4 Official FAX World
 
@@ -22,7 +22,7 @@ Starší známé populační návrhy pro rok 2020, které je nutné před canoni
 | Polandia | 31 584 129 | 296 910 |
 
 
-# Kalendář a rozsah referenčního Runu
+# 3. Kalendář a rozsah referenčního Runu
 
 Původ: v90 §3.2; výhradně FAX část, obecný kontrakt zůstává v §3.2.
 
@@ -30,7 +30,7 @@ Původ: v90 §3.2; výhradně FAX část, obecný kontrakt zůstává v §3.2.
 
 Dosavadní rámec FAX 2000/01–2049/50 a 50 sezon může zůstat výchozí předvolbou, není univerzální limit.
 
-# Turnajový katalog
+# 14. Turnajový katalog
 
 Původ: v90 §14.2; převzato doslovně včetně omezení statusu.
 

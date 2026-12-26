@@ -55,16 +55,16 @@ def _automatic_choices(runtime, source, life, active, frozen):
     from beta_engine.domain.entries.engine import EntryEngine
     from beta_engine.domain.entries.models import EntryTarget, EntryTuningConfig
     from beta_engine.domain.players.turn_pro_perception import SelfPerceptionPolicy
-    from beta_engine.experiment_gen2.native_auto_entry import _projection
+    from beta_engine.experiment_gen2.native_auto_entry import _projection, _profiles, world_stream
 
     policy = source.document.entities[0].payload["automatic_entry_policy"]
     policy_fp = canonical_hash(policy)
     engine = EntryEngine(DeterministicRng(runtime.world.bootstrap_seed),
-                         EntryTuningConfig.model_validate(policy["tuning"]))
+                         EntryTuningConfig.model_validate(policy["tuning"]), world_stream(runtime.world))
     perception = SelfPerceptionPolicy.model_validate_json(u_text(policy["perception"]))
     if runtime.saved.week != life.week:
         raise G2IntegrityError("Automatic Main needs its own Saved sporting checkpoint")
-    profiles = {p.player_id: p for p in runtime.world.players}
+    profiles = _profiles(runtime, life)
     records = {p.player_id: p for p in runtime.saved.players}
     identities = {p.player_id: p for p in life.players}
     date = life.week.calendar_position

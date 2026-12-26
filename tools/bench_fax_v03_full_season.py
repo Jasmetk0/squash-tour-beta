@@ -32,9 +32,7 @@ from contextlib import closing
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT / "src") not in sys.path:
-    sys.path.append(str(ROOT / "src"))
+sys.path.extend(p for p in (str(Path(__file__).resolve().parents[1] / "src"),) if p not in sys.path)
 
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -58,6 +56,8 @@ from beta_engine.experiment_gen2.native_fax_v03_season import (
     build_fax_v03_portfolio_document,
     load_fax_v03_design,
 )
+ROOT = Path(__file__).resolve().parents[1]
+
 if TYPE_CHECKING:
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
@@ -458,10 +458,13 @@ def _season_session_metrics(weeks):
 def run_benchmark(
     *,
     players: int = 1040,
+    sport_rng_v3: bool = False,
+    cohort_target: int | None = None,
     seed: int = 2030001,
     start_year: int = 2030,
     target_ordinal: int | None = None,
     planned_seasons: int = 1,
+    open_next_season: bool = False,
     chronological_closure: bool = False,
     db_path: Path | None = None,
     run_finals: bool = True,
@@ -473,12 +476,20 @@ def run_benchmark(
     cpu_start = time.process_time()
     if type(planned_seasons) is not int or not 1 <= planned_seasons <= 49:
         raise ValueError("Benchmark planned seasons must be in 1..49")
+    options = dict(weekly_rng="sport-rng.v3", numerics="sport-math.v3.candidate.1") if sport_rng_v3 else {}
+    if cohort_target is not None:
+        if not sport_rng_v3:
+            raise ValueError("A benchmark cohort requires --sport-rng-v3")
+        options["cohort_target"] = cohort_target
     multi = planned_seasons > 1
     if not run_finals and (multi or chronological_closure):
         raise ValueError("Multi-season or chronological benchmark requires native Finals")
     design = load_fax_v03_design()
-    clock = RunCalendar.fax_default(start_year=start_year, season_count=planned_seasons + 1)
-    horizon = clock.weeks_per_year * clock.season_count
+    if open_next_season and (multi or not run_finals or not sport_rng_v3):
+        raise ValueError("Opening S2 requires one v3 season with Finals")
+    # Reserve S2 on the original clock without adding another 76 editions.
+    clock = RunCalendar.fax_default(start_year=start_year, season_count=planned_seasons + 1 + int(open_next_season))
+    horizon = clock.weeks_per_year * (planned_seasons + 1)
     if target_ordinal is None:
         target_ordinal = horizon
     if type(target_ordinal) is not int or not 0 <= target_ordinal <= horizon:
@@ -525,11 +536,11 @@ def run_benchmark(
                 seed=seed,
             )
             preview = native_creation.create(
-                db, name="FAX v0.3 Full Season Benchmark", clock=clock, generation=gen, edition_package=doc,
+                db, **options, name="FAX v0.3 Full Season Benchmark", clock=clock, generation=gen, edition_package=doc,
                 entry_result_format=entry_result_format,
             )
             created = native_creation.create(
-                db, name="FAX v0.3 Full Season Benchmark", clock=clock, generation=gen, edition_package=doc,
+                db, **options, name="FAX v0.3 Full Season Benchmark", clock=clock, generation=gen, edition_package=doc,
                 confirmation=preview["preview_fingerprint"], entry_result_format=entry_result_format,
             )
             # A competing or unrelated sidecar must not be overwritten either.
@@ -556,6 +567,11 @@ def run_benchmark(
 
         with closing(L5Store(db, run_id=run_id)) as store:
             with closing(L5Runtime.open(store, run_id, branch_id)) as rt:
+                if ((getattr(rt.world, "weekly_rng", None) == "sport-rng.v3") != sport_rng_v3
+                        or getattr(rt.world, "numerics", None) != options.get("numerics")):
+                    raise ValueError("Benchmark resume RNG or arithmetic differs from frozen career")
+                if sport_rng_v3 and rt.summary["facts"]["native_creation"]["command"].get("cohort_target") != cohort_target:
+                    raise ValueError("Benchmark cohort differs from frozen career")
                 _check_frozen_configuration(rt, pilot=pilot, clock=clock, players=players, seed=seed,
                                             entry_result_format=entry_result_format)
                 if rt.state.week.ordinal > target_ordinal:
@@ -796,6 +812,8 @@ def run_benchmark(
                    else {"chronological_closure": True} if chronological_closure else {}),
                 "portfolio_fingerprint": pilot.fingerprint,
                 "owned_editions": len(doc.entities),
+                **options,
+                **({"open_next_season": True} if open_next_season else {}),
                 "target_ordinal": target_ordinal,
                 "cpp_canonical": os.environ.get("SQUASH_GEN2_CPP_CANONICAL"),
                 "slot_workers_requested": os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "1"),
@@ -861,11 +879,15 @@ def run_benchmark(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cohort-target", type=int, help="Base annual target for reviewed future cohorts.")
+    parser.add_argument("--sport-rng-v3", action="store_true", help="Opt into v3 and candidate arithmetic.")
     parser.add_argument("--players", type=int, default=1040)
     parser.add_argument("--seed", type=int, default=2030001)
     parser.add_argument("--start-year", type=int, default=2030)
     parser.add_argument("--target-ordinal", type=int, default=None,
-                        help="Exclusive Run ordinal; defaults to the full configured horizon.")
+                        help="Exclusive ordinal, defaulting to the end of the requested sporting seasons.")
+    parser.add_argument("--open-next-season", action="store_true",
+                        help="Reserve S2 and Save its first week after the single v3 season.")
     parser.add_argument("--planned-seasons", type=int, default=1,
                         help="Sporting seasons after the real preceding preseason, 1..49.")
     parser.add_argument("--chronological-closure", action="store_true",
@@ -885,10 +907,13 @@ def main() -> None:
 
     report = run_benchmark(
         players=args.players,
+        sport_rng_v3=args.sport_rng_v3,
+        cohort_target=args.cohort_target,
         seed=args.seed,
         start_year=args.start_year,
         target_ordinal=args.target_ordinal,
         planned_seasons=args.planned_seasons,
+        open_next_season=args.open_next_season,
         chronological_closure=args.chronological_closure,
         db_path=args.db,
         run_finals=not args.no_finals,

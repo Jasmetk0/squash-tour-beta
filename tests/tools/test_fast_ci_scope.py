@@ -122,6 +122,12 @@ def filters_for(*paths):
     "pyproject.toml", ".github/requirements/fast-ci-linux.lock.txt", "tools/check_fast_ci_python_lock.py",
     "tools/saved_v2_impact.py", "tools/critical_costs.py", "tools/verify_critical_matrix.py",
     "tools/fast_ci_critical_witness.json",
+    "docs/testing/GEN2_PORTABLE_MATCH_RNG_V3_20261225.json",
+    "docs/testing/GEN2_PORTABLE_MATCH_RNG_V3_EDGES_20261225.json",
+    "docs/testing/GEN2_PORTABLE_MATCH_RNG_V3_PAIRED_20261225.json",
+    "docs/testing/GEN2_RNG_V3_LOCAL_20261225.json",
+    "docs/testing/GEN2_SPORT_MATH_V3_20261225.json",
+    "docs/testing/results/gen2_rng_v3_2462.json",
     "tools/pytest_telemetry.py", "tools/tests/test_audit_earth_packages.py", "tools/audit_earth_packages.py",
     ".github/workflows/ci.yml", "tests/conftest.py", "tests/api/support.py", "tests/api/test_changed.py",
     ".gitignore",
@@ -168,6 +174,7 @@ def test_docs_only_requires_every_reported_file_to_be_documentation(tmp_path, pa
 @pytest.mark.parametrize("path", [
     "docs/diagnostics/test_suite22_overnight/fifa_fixtures/checks.py",
     "docs/diagnostics/input.json",
+    "docs/testing/GEN2_RNG_V3_UNREVIEWED.json",
 ])
 def test_unowned_docs_executable_and_data_trigger_broad_coverage(tmp_path, path):
     scope = resolve(tmp_path, filters_for(path), "1")

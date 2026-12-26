@@ -7,6 +7,8 @@
 #include "canonical_text.hpp"
 #include "encoded_objects.hpp"
 #include "match_rng.hpp"
+#include "match_rng_v3.hpp"
+#include "math_fast.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstring>
@@ -369,7 +371,15 @@ PyObject* encode_model(PyObject*, PyObject* const* args, Py_ssize_t count) {
     }
 }
 
+// The isolated -I build probe has no application imports. Load coefficient
+// tables only after the verified writer has been admitted by native_module.
+PyObject* enable_math(PyObject* self, PyObject*) {
+    if (!PyObject_HasAttrString(self, "fast_total") && !sport_math::install(self)) return nullptr;
+    return PyBool_FromLong(PyObject_HasAttrString(self, "fast_total"));
+}
+
 PyMethodDef methods[] = {
+    {"enable_sport_math", enable_math, METH_NOARGS, "Bind optional sport-math.v3 tables."},
     {"match_rng", gen2_rng::match_rng, METH_O, "Compiled equivalent of DeterministicRng(seed), or None."},
     {"model_plan", gen2_json::compile_model_plans, METH_VARARGS, "Compile a class plan for encode_model."},
     {"encode_model", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(encode_model)), METH_FASTCALL,
@@ -389,11 +399,12 @@ PyModuleDef module = {PyModuleDef_HEAD_INIT, "_g2_canonical", nullptr, -1, metho
 PyMODINIT_FUNC PyInit__g2_canonical() {
     PyObject* result = PyModule_Create(&module);
     if (!result) return nullptr;
-    if (!gen2_rng::prepare_type()) {
+    if (!gen2_rng::prepare_type() || !v3::register_api(result)) {
         Py_DECREF(result);
         return nullptr;
     }
-    if (PyModule_AddIntConstant(result, "WRITER_API", 1) < 0 ||
+    if (PyModule_AddIntConstant(result, "SPORT_MATH_API", 1) < 0 ||
+        PyModule_AddIntConstant(result, "WRITER_API", 1) < 0 ||
         PyModule_AddIntConstant(result, "MODEL_API", 1) < 0 ||
         PyModule_AddIntConstant(result, "PY_MINOR", PY_MINOR_VERSION) < 0) {
         Py_DECREF(result);

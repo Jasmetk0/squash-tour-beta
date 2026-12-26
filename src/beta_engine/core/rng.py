@@ -12,6 +12,7 @@ from collections.abc import Callable, MutableSequence, Sequence
 from contextvars import ContextVar
 from typing import Any, TypeVar
 
+from beta_engine.core.sport_arithmetic import portable_draws
 from beta_engine.core.types import Seed, SeedPath, SeedScope
 
 T = TypeVar("T")
@@ -39,7 +40,15 @@ class DeterministicRng:
     def _random(self) -> random.Random:
         generator = self._generator
         if generator is None:
-            generator = self._generator = random.Random(self._seed.value)
+            if portable_draws.get():
+                from beta_engine.core.portable_rng_v3 import PortableRngV3
+
+                # Existing non-match consumers keep their sporting seed paths.
+                # MT input is the magnitude for signed legacy command seeds.
+                generator = PortableRngV3(Seed(abs(self._seed.value)))
+            else:
+                generator = random.Random(self._seed.value)
+            self._generator = generator
         return generator
 
     @property

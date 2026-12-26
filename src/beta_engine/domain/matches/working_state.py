@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from beta_engine.domain.players.sport_rng_v3 import SportStream
 from beta_engine.domain.matches.control import RallyCalibrationProfile
 from beta_engine.domain.matches.gameplans import (
     EffectiveMatchGameplanSnapshot,
@@ -31,6 +32,7 @@ class MatchWorkingInput(BaseModel):
 
     schema_version: Literal["match_working_input.v1"] = "match_working_input.v1"
     context: MatchContext
+    sport_rng: SportStream | None = Field(default=None, exclude_if=lambda v: v is None)
     simulation_seed: int
     input_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     timing: EffectiveMatchTimingSnapshot

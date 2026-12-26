@@ -1,3 +1,23 @@
+# Generation II RNG v3 independent review · 26 December 2026 (Draft / HOLD)
+
+[Review handoff for #2462](docs/testing/GEN2_RNG_V3_REVIEW_2462.md) records
+the previous Fast CI scope failure, narrow classification fix, 154 focused
+local passes, paired Python measurements and the private S2 W1 acceptance
+procedure. The Run-wide cohort review is read-only. Publishing an extended
+L5 clock and full reference FAX acceptance remain open. Check the exact
+current tip. No change to logical-week.v2 creation or historical careers.
+
+# Gen II RNG v3 integration candidate — 26 December 2026 (Draft / HOLD)
+
+The [integration contract and local evidence](docs/testing/GEN2_RNG_V3_INTEGRATION.md)
+cover explicit native v3 and separately selected arithmetic, authenticated future
+cohorts, W52/W61 ranked Cups through Season Transition, automatic Qualification,
+two-worker play, root Replay, both frozen histories and a two-week FAX sample.
+The follow-up covers retirement, explicit transition seeds, synthetic Finals
+and review of a future cohort epoch. Run-wide L5 extension publication and a
+full reference season remain open. Check the hybrid matrix on the exact PR
+revision. Default creation remains logical-week.v2.
+
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 
 The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from beta_engine.core.sport_arithmetic import total as sum
 from typing import Callable
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field

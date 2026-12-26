@@ -1,0 +1,659 @@
+{
+  "platform": "Windows x64, CPython 3.12.10, Zig 0.13 Clang O2",
+  "scope": "One local sample per mode. Parent process CPU and peak RSS. Excludes worker children. See GEN2_RNG_V3_INTEGRATION.md.",
+  "columns": [
+    "count",
+    "total_wall_s",
+    "total_cpu_s",
+    "process_peak_KiB"
+  ],
+  "cup": [
+    {
+      "width": 52,
+      "opening_through_birth": [
+        1,
+        1.4674891999457031,
+        1.40625,
+        208100
+      ],
+      "cold": [
+        1,
+        0.5560591999674216,
+        0.546875,
+        199908
+      ],
+      "native_rng": false,
+      "native_math": false,
+      "draw_week": [
+        1,
+        0.1682143999496475,
+        0.15625,
+        202336
+      ],
+      "slots": [
+        2,
+        0.7585282999789342,
+        0.75,
+        233436
+      ],
+      "save": [
+        52,
+        0.536993199842982,
+        0.46875,
+        251252
+      ],
+      "sport": "e40ca881f7bb952a61cd7b5cc473d692cc25bca685affbcf7578fb5d9159339b",
+      "worker_matches": 0,
+      "weekly": [
+        49,
+        4.801466000149958,
+        4.75,
+        251252
+      ],
+      "players": 39,
+      "end": "6cee94834fd2e3c6b11bacf4aa9abe0655c0e901745a84fca2006e9b949cf20f",
+      "root_replay": [
+        1,
+        4.60967590007931,
+        4.578125,
+        233852
+      ],
+      "steps": 59,
+      "bytes": 4759552
+    },
+    {
+      "width": 52,
+      "opening_through_birth": [
+        1,
+        1.4324254000093788,
+        1.390625,
+        208592
+      ],
+      "cold": [
+        1,
+        0.5315565000055358,
+        0.5,
+        200316
+      ],
+      "native_rng": true,
+      "native_math": true,
+      "draw_week": [
+        1,
+        0.17058190004900098,
+        0.171875,
+        202312
+      ],
+      "slots": [
+        2,
+        0.4551538999658078,
+        0.4375,
+        235700
+      ],
+      "save": [
+        52,
+        0.5336859001545236,
+        0.578125,
+        253976
+      ],
+      "sport": "e40ca881f7bb952a61cd7b5cc473d692cc25bca685affbcf7578fb5d9159339b",
+      "worker_matches": 0,
+      "weekly": [
+        49,
+        3.6515144001459703,
+        3.578125,
+        253976
+      ],
+      "players": 39,
+      "end": "6cee94834fd2e3c6b11bacf4aa9abe0655c0e901745a84fca2006e9b949cf20f",
+      "root_replay": [
+        1,
+        3.6863573000300676,
+        3.640625,
+        237144
+      ],
+      "steps": 59,
+      "bytes": 4759552
+    },
+    {
+      "width": 61,
+      "opening_through_birth": [
+        1,
+        1.401146600022912,
+        1.359375,
+        208156
+      ],
+      "cold": [
+        1,
+        0.5505015000235289,
+        0.53125,
+        200208
+      ],
+      "native_rng": false,
+      "native_math": false,
+      "draw_week": [
+        1,
+        0.16590149991679937,
+        0.15625,
+        202800
+      ],
+      "slots": [
+        2,
+        0.6096455999650061,
+        0.609375,
+        228388
+      ],
+      "save": [
+        61,
+        0.6768578998744488,
+        0.734375,
+        242252
+      ],
+      "sport": "aacbed46a8cb92d1844630c1f1028d6cb0c6da8a7c6317d0cf306baf00be68ad",
+      "worker_matches": 0,
+      "weekly": [
+        58,
+        6.213201199891046,
+        6.09375,
+        242252
+      ],
+      "players": 39,
+      "end": "e2d81686cbb15d00faee6b9bc60f8a35cd3ec117c4b92794db40f3733d62609f",
+      "root_replay": [
+        1,
+        8.442615200066939,
+        7.859375,
+        227256
+      ],
+      "steps": 68,
+      "bytes": 5718016
+    },
+    {
+      "width": 61,
+      "opening_through_birth": [
+        1,
+        1.7109651999780908,
+        1.40625,
+        208644
+      ],
+      "cold": [
+        1,
+        0.531737899989821,
+        0.515625,
+        200808
+      ],
+      "native_rng": true,
+      "native_math": true,
+      "draw_week": [
+        1,
+        0.16395979991648346,
+        0.171875,
+        202368
+      ],
+      "slots": [
+        2,
+        0.3692236999049783,
+        0.359375,
+        228420
+      ],
+      "save": [
+        61,
+        0.6387846997240558,
+        0.5625,
+        243876
+      ],
+      "sport": "aacbed46a8cb92d1844630c1f1028d6cb0c6da8a7c6317d0cf306baf00be68ad",
+      "worker_matches": 0,
+      "weekly": [
+        58,
+        4.488643400021829,
+        4.53125,
+        243876
+      ],
+      "players": 39,
+      "end": "e2d81686cbb15d00faee6b9bc60f8a35cd3ec117c4b92794db40f3733d62609f",
+      "root_replay": [
+        1,
+        4.526512699900195,
+        4.5,
+        229168
+      ],
+      "steps": 68,
+      "bytes": 5718016
+    },
+    {
+      "width": 61,
+      "opening_through_birth": [
+        1,
+        1.6160880000097677,
+        1.578125,
+        208880
+      ],
+      "cold": [
+        1,
+        0.8179836999624968,
+        0.8125,
+        200896
+      ],
+      "native_rng": true,
+      "native_math": true,
+      "draw_week": [
+        1,
+        0.27931230003014207,
+        0.25,
+        202824
+      ],
+      "slots": [
+        2,
+        0.6213599999900907,
+        0.421875,
+        229184
+      ],
+      "save": [
+        61,
+        0.6803422996308655,
+        0.640625,
+        244084
+      ],
+      "sport": "aacbed46a8cb92d1844630c1f1028d6cb0c6da8a7c6317d0cf306baf00be68ad",
+      "worker_matches": 2,
+      "weekly": [
+        58,
+        4.787795000476763,
+        4.71875,
+        244084
+      ],
+      "players": 39,
+      "end": "e2d81686cbb15d00faee6b9bc60f8a35cd3ec117c4b92794db40f3733d62609f",
+      "root_replay": [
+        1,
+        5.167922800057568,
+        5.171875,
+        229720
+      ],
+      "steps": 68,
+      "bytes": 5718016
+    }
+  ],
+  "fax": [
+    {
+      "config": {
+        "players": 1040,
+        "seed": 2030001,
+        "start_year": 2030,
+        "weeks_per_season": 61,
+        "offset": 37,
+        "native_finals": true,
+        "portfolio_fingerprint": "0aa372eb04ff8cbdff5107910660248ff6f82989f044baeb310329e60e6f9651",
+        "owned_editions": 76,
+        "weekly_rng": "sport-rng.v3",
+        "numerics": "sport-math.v3.candidate.1",
+        "target_ordinal": 2,
+        "cpp_canonical": "off",
+        "slot_workers_requested": "1"
+      },
+      "totals": {
+        "total_wall_s": 13.6056,
+        "total_cpu_s": 13.5312,
+        "create_s": 8.1018,
+        "season0_preseason_wall_s": 2.2841,
+        "season1_wall_s": 0,
+        "finals_wall_s": 0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "saved_summary_s": 0.0021,
+        "cold_reopen_s": 1.6023,
+        "audit_checkpoint_s": 0.1055,
+        "wal_checkpoint_s": 0.0113,
+        "peak_rss_kb": 357588,
+        "peak_rss_mb": 349.21,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded"
+      },
+      "sqlite": {
+        "db_bytes_before_checkpoint": 638976,
+        "wal_bytes_before_checkpoint": 3007632,
+        "db_bytes_after_checkpoint": 3522560,
+        "wal_bytes_after_checkpoint": 0,
+        "db_mb_after_checkpoint": 3.36
+      },
+      "saved_state_digest": "7477cbac09cb6d256c673159c6d2df836ab1388c0e25df77ed785a2586d543ed",
+      "combined_digest": "f1e83b1c6ed2f63f5459604aca0a9d2dcd46cef8c332af448ef946d45d40c2bc",
+      "integrity": {
+        "final_head_id": "rev-000002",
+        "final_head_root": "5027d52739d865a58632043a0f57a0e2d3436e5268157474483e11401cafb572",
+        "final_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 37,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 3
+        },
+        "final_ranking_fingerprint": "fc915494aa0f1094fa9cfa64c038f145c2fea98fe28896a1d36050ec4e550eb3",
+        "restore_check": null
+      }
+    },
+    {
+      "config": {
+        "players": 1040,
+        "seed": 2030001,
+        "start_year": 2030,
+        "weeks_per_season": 61,
+        "offset": 37,
+        "native_finals": true,
+        "portfolio_fingerprint": "0aa372eb04ff8cbdff5107910660248ff6f82989f044baeb310329e60e6f9651",
+        "owned_editions": 76,
+        "weekly_rng": "sport-rng.v3",
+        "numerics": "sport-math.v3.candidate.1",
+        "target_ordinal": 2,
+        "cpp_canonical": "on",
+        "slot_workers_requested": "1"
+      },
+      "totals": {
+        "total_wall_s": 12.1981,
+        "total_cpu_s": 12.0938,
+        "create_s": 7.9343,
+        "season0_preseason_wall_s": 1.6058,
+        "season1_wall_s": 0,
+        "finals_wall_s": 0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "saved_summary_s": 0.0024,
+        "cold_reopen_s": 1.2136,
+        "audit_checkpoint_s": 0.1061,
+        "wal_checkpoint_s": 0.0107,
+        "peak_rss_kb": 374412,
+        "peak_rss_mb": 365.64,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded"
+      },
+      "sqlite": {
+        "db_bytes_before_checkpoint": 638976,
+        "wal_bytes_before_checkpoint": 3007632,
+        "db_bytes_after_checkpoint": 3522560,
+        "wal_bytes_after_checkpoint": 0,
+        "db_mb_after_checkpoint": 3.36
+      },
+      "saved_state_digest": "7477cbac09cb6d256c673159c6d2df836ab1388c0e25df77ed785a2586d543ed",
+      "combined_digest": "f1e83b1c6ed2f63f5459604aca0a9d2dcd46cef8c332af448ef946d45d40c2bc",
+      "integrity": {
+        "final_head_id": "rev-000002",
+        "final_head_root": "5027d52739d865a58632043a0f57a0e2d3436e5268157474483e11401cafb572",
+        "final_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 37,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 3
+        },
+        "final_ranking_fingerprint": "fc915494aa0f1094fa9cfa64c038f145c2fea98fe28896a1d36050ec4e550eb3",
+        "restore_check": null
+      }
+    },
+    {
+      "config": {
+        "players": 1040,
+        "seed": 2030001,
+        "start_year": 2030,
+        "weeks_per_season": 61,
+        "offset": 37,
+        "native_finals": true,
+        "portfolio_fingerprint": "0aa372eb04ff8cbdff5107910660248ff6f82989f044baeb310329e60e6f9651",
+        "owned_editions": 76,
+        "weekly_rng": "sport-rng.v3",
+        "numerics": "sport-math.v3.candidate.1",
+        "cohort_target": 80,
+        "target_ordinal": 2,
+        "cpp_canonical": "off",
+        "slot_workers_requested": "1"
+      },
+      "totals": {
+        "total_wall_s": 14.6525,
+        "total_cpu_s": 14.5781,
+        "create_s": 8.5173,
+        "season0_preseason_wall_s": 2.4801,
+        "season1_wall_s": 0,
+        "finals_wall_s": 0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "saved_summary_s": 0.0022,
+        "cold_reopen_s": 1.6922,
+        "audit_checkpoint_s": 0.1132,
+        "wal_checkpoint_s": 0.0111,
+        "peak_rss_kb": 367224,
+        "peak_rss_mb": 358.62,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded"
+      },
+      "sqlite": {
+        "db_bytes_before_checkpoint": 757760,
+        "wal_bytes_before_checkpoint": 3024112,
+        "db_bytes_after_checkpoint": 3665920,
+        "wal_bytes_after_checkpoint": 0,
+        "db_mb_after_checkpoint": 3.5
+      },
+      "saved_state_digest": "51692ebf118ccd1e05cf1f3e6e69c910027af92e677b21d57444990a93719d20",
+      "combined_digest": "93c6a6a7eebd1eb384e4504ec9a7c0d99b0b0b1ac3a5fb252b70b5f54506af3f",
+      "integrity": {
+        "final_head_id": "rev-000002",
+        "final_head_root": "c5c55f536b40a9f6907422c40ddd6e04027864b008c3c39ea0d43e0431c7d53f",
+        "final_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 37,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 3
+        },
+        "final_ranking_fingerprint": "696dbe17270a959e55276d3f2db5305997388020d2387886a1cc0e2077de492a",
+        "restore_check": null
+      }
+    },
+    {
+      "config": {
+        "players": 1040,
+        "seed": 2030001,
+        "start_year": 2030,
+        "weeks_per_season": 61,
+        "offset": 37,
+        "native_finals": true,
+        "portfolio_fingerprint": "0aa372eb04ff8cbdff5107910660248ff6f82989f044baeb310329e60e6f9651",
+        "owned_editions": 76,
+        "weekly_rng": "sport-rng.v3",
+        "numerics": "sport-math.v3.candidate.1",
+        "cohort_target": 80,
+        "target_ordinal": 2,
+        "cpp_canonical": "on",
+        "slot_workers_requested": "1"
+      },
+      "totals": {
+        "total_wall_s": 12.9918,
+        "total_cpu_s": 12.9375,
+        "create_s": 8.3894,
+        "season0_preseason_wall_s": 1.6414,
+        "season1_wall_s": 0,
+        "finals_wall_s": 0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "saved_summary_s": 0.0023,
+        "cold_reopen_s": 1.3542,
+        "audit_checkpoint_s": 0.1069,
+        "wal_checkpoint_s": 0.012,
+        "peak_rss_kb": 384228,
+        "peak_rss_mb": 375.22,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded"
+      },
+      "sqlite": {
+        "db_bytes_before_checkpoint": 757760,
+        "wal_bytes_before_checkpoint": 3024112,
+        "db_bytes_after_checkpoint": 3665920,
+        "wal_bytes_after_checkpoint": 0,
+        "db_mb_after_checkpoint": 3.5
+      },
+      "saved_state_digest": "51692ebf118ccd1e05cf1f3e6e69c910027af92e677b21d57444990a93719d20",
+      "combined_digest": "93c6a6a7eebd1eb384e4504ec9a7c0d99b0b0b1ac3a5fb252b70b5f54506af3f",
+      "integrity": {
+        "final_head_id": "rev-000002",
+        "final_head_root": "c5c55f536b40a9f6907422c40ddd6e04027864b008c3c39ea0d43e0431c7d53f",
+        "final_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 37,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 3
+        },
+        "final_ranking_fingerprint": "696dbe17270a959e55276d3f2db5305997388020d2387886a1cc0e2077de492a",
+        "restore_check": null
+      }
+    }
+  ],
+  "arithmetic": {
+    "accelerated": {
+      "matches": {
+        "host_ns": [
+          584538100,
+          515075000,
+          512264900,
+          587509900,
+          551980100,
+          533490100
+        ],
+        "candidate_ns": [
+          566738900,
+          545788400,
+          535209400,
+          542935900,
+          553810900,
+          552272300
+        ],
+        "median_change_pct": 1.926
+      },
+      "players": {
+        "host_ns": [
+          22036900,
+          20056800,
+          21098200,
+          57887200,
+          20372200,
+          20756700
+        ],
+        "candidate_ns": [
+          23015200,
+          23306300,
+          23200000,
+          22696900,
+          30382000,
+          25960200
+        ],
+        "median_change_pct": 13.082
+      },
+      "operations": {
+        "total": {
+          "calls": 3661,
+          "distinct": 1448,
+          "host_us": 437,
+          "candidate_us": 1131.7,
+          "uncached_us": 1147.4
+        },
+        "exp": {
+          "calls": 8415,
+          "distinct": 4543,
+          "host_us": 714.1,
+          "candidate_us": 4593.6,
+          "uncached_us": 4268.1
+        },
+        "stamina_power": {
+          "calls": 4398,
+          "distinct": 2467,
+          "host_us": 597.7,
+          "candidate_us": 3636.2,
+          "uncached_us": 3629.7
+        },
+        "log": {
+          "calls": 2124,
+          "distinct": 314,
+          "host_us": 180.6,
+          "candidate_us": 1046.7,
+          "uncached_us": 990
+        }
+      }
+    },
+    "python": {
+      "matches": {
+        "host_ns": [
+          519424100,
+          573862300,
+          588547300,
+          486313800,
+          517761800,
+          500071300
+        ],
+        "candidate_ns": [
+          563828000,
+          575395900,
+          593279000,
+          598440000,
+          571539900,
+          567942700
+        ],
+        "median_change_pct": 9.468
+      },
+      "players": {
+        "host_ns": [
+          19038500,
+          19060500,
+          18758100,
+          19078300,
+          18782000,
+          18859400
+        ],
+        "candidate_ns": [
+          36808000,
+          36383900,
+          36582700,
+          67769600,
+          36573300,
+          37373400
+        ],
+        "median_change_pct": 94.874
+      },
+      "operations": {
+        "total": {
+          "calls": 3661,
+          "distinct": 1448,
+          "host_us": 420.9,
+          "candidate_us": 5621.6,
+          "uncached_us": 5465.7
+        },
+        "exp": {
+          "calls": 8415,
+          "distinct": 4543,
+          "host_us": 668.5,
+          "candidate_us": 26043,
+          "uncached_us": 41524.7
+        },
+        "stamina_power": {
+          "calls": 4398,
+          "distinct": 2467,
+          "host_us": 602.3,
+          "candidate_us": 22899.8,
+          "uncached_us": 39882.4
+        },
+        "log": {
+          "calls": 2124,
+          "distinct": 314,
+          "host_us": 200,
+          "candidate_us": 1527.7,
+          "uncached_us": 8476.9
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "platform": "Windows x64, CPython 3.12.10, i7-9750H, Zig 0.13.0 Clang C++17 -O3 -fno-fast-math -ffp-contract=off",
+  "rng": "standalone _rng_v3.make in both timed arms",
+  "rounds": "Six alternating pairs per backend against host math. Independent Python RNG for oracle.",
+  "python": {
+    "matches": {
+      "host_ns": [
+        623756700,
+        502509700,
+        506474400,
+        503354700,
+        527616900,
+        532064100
+      ],
+      "candidate_ns": [
+        608349000,
+        581516800,
+        600679700,
+        641065000,
+        596118700,
+        618222100
+      ],
+      "median_change_pct": 15.958
+    },
+    "players": {
+      "host_ns": [
+        23749100,
+        23810300,
+        25672200,
+        21781100,
+        21855300,
+        23146400
+      ],
+      "candidate_ns": [
+        50846900,
+        49055500,
+        52633600,
+        86107200,
+        44897700,
+        48589500
+      ],
+      "median_change_pct": 107.974
+    },
+    "operations": {
+      "total": {
+        "calls": 3661,
+        "distinct": 1448,
+        "host_us": 546,
+        "candidate_us": 6946.8,
+        "uncached_us": 6659.6
+      },
+      "exp": {
+        "calls": 8415,
+        "distinct": 4543,
+        "host_us": 910.2,
+        "candidate_us": 30488.1,
+        "uncached_us": 47202.9
+      },
+      "stamina_power": {
+        "calls": 4398,
+        "distinct": 2467,
+        "host_us": 776.7,
+        "candidate_us": 26419.7,
+        "uncached_us": 42999
+      },
+      "log": {
+        "calls": 2124,
+        "distinct": 314,
+        "host_us": 187.9,
+        "candidate_us": 1662.1,
+        "uncached_us": 9359.9
+      }
+    }
+  },
+  "shared": {
+    "version": "sport-math.v3.candidate.1",
+    "host": {
+      "results": "93532bb903dea2b806dc443b0ef74c915b48de5d9c71e6467a745d79c5359584",
+      "logs": "27617afd03d6a5effbfd4a4bfef8b220821fdd1301c20e548ff4341692461498",
+      "rallies": 315
+    },
+    "candidate": {
+      "results": "93532bb903dea2b806dc443b0ef74c915b48de5d9c71e6467a745d79c5359584",
+      "logs": "27617afd03d6a5effbfd4a4bfef8b220821fdd1301c20e548ff4341692461498",
+      "rallies": 315
+    },
+    "players": [
+      {
+        "all": "68db837e42576cc3b347189c7b011ee21f616eb955cec2da343228d33a1f0f94",
+        "opening": [
+          "p02",
+          "p03",
+          "p04",
+          "p05",
+          "p06",
+          "p07",
+          "p08",
+          "p09",
+          "p10",
+          "p11",
+          "p12",
+          "p13",
+          "p14",
+          "p15"
+        ],
+        "weekly": [
+          "p08"
+        ],
+        "lifecycle": "37d0824656ba7ea1280889a0b0b95a59900b4921bc8cf82a73327c35e5479d5b"
+      },
+      {
+        "all": "70aae3bf1bffc6d687be000aeff168fc47bd2ece93568c52bff708a6e32ea79a",
+        "opening": [
+          "p02",
+          "p03",
+          "p04",
+          "p05",
+          "p06",
+          "p07",
+          "p08",
+          "p09",
+          "p10",
+          "p11",
+          "p12",
+          "p13",
+          "p14",
+          "p15"
+        ],
+        "weekly": [
+          "p08"
+        ],
+        "lifecycle": "7b8a73837d6c11a8f4c28c9f768538acd8531afcff65c6769e51a0ffae8f2254"
+      }
+    ],
+    "edges": {
+      "match": {
+        "control": [
+          -2,
+          -2,
+          -1
+        ],
+        "terminal": [
+          0.02,
+          0.20012,
+          0.20012,
+          0.20012001,
+          0.98
+        ],
+        "game": [
+          0.56340679,
+          0.51379865
+        ],
+        "penalty": 0.03917478,
+        "recovery": [
+          0.0001,
+          0.0002
+        ]
+      },
+      "W52": {
+        "chance": "0x1.1f194885ab780p-6",
+        "draws": [
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      "W61": {
+        "chance": "0x1.ea1dec2898da2p-7",
+        "draws": [
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    "readiness": 0.363739937138,
+    "host_hazard_differences": [
+      5,
+      6
+    ]
+  },
+  "native": {
+    "matches": {
+      "host_ns": [
+        523337200,
+        499819200,
+        515158000,
+        515647900,
+        486371800,
+        484114200
+      ],
+      "candidate_ns": [
+        503222500,
+        528625300,
+        508297200,
+        511572200,
+        506855900,
+        499918500
+      ],
+      "median_change_pct": 1.237
+    },
+    "players": {
+      "host_ns": [
+        21083800,
+        20912200,
+        20691700,
+        25415300,
+        27331700,
+        24444400
+      ],
+      "candidate_ns": [
+        25228100,
+        26717500,
+        31053000,
+        60897000,
+        28997200,
+        29117700
+      ],
+      "median_change_pct": 23.708
+    },
+    "operations": {
+      "total": {
+        "calls": 3661,
+        "distinct": 1448,
+        "host_us": 419.1,
+        "candidate_us": 1044.4,
+        "uncached_us": 1041.3
+      },
+      "exp": {
+        "calls": 8415,
+        "distinct": 4543,
+        "host_us": 658.8,
+        "candidate_us": 4259.4,
+        "uncached_us": 4222.4
+      },
+      "stamina_power": {
+        "calls": 4398,
+        "distinct": 2467,
+        "host_us": 615.3,
+        "candidate_us": 3675.9,
+        "uncached_us": 3679.3
+      },
+      "log": {
+        "calls": 2124,
+        "distinct": 314,
+        "host_us": 187.6,
+        "candidate_us": 1004.9,
+        "uncached_us": 1004.6
+      }
+    }
+  }
+}

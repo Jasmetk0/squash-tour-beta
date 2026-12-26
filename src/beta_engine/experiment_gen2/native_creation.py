@@ -2,11 +2,12 @@
 
 import os
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from pydantic import Field
+from pydantic import Field, model_validator
 
+from beta_engine.core.sport_arithmetic import Numerics, selected
 from beta_engine.application.calendar_initial_world import (
     CalendarInitialWorldState,
     build_calendar_initial_population,
@@ -23,6 +24,7 @@ from beta_engine.application.world_package_run_adapter import WorldPackageRunAda
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.calendar_sporting_week import LogicalWeeklyRng
+from beta_engine.domain.players.sport_rng_v3 import selected_stream
 from beta_engine.domain.tournaments.entry_portfolio import EntryResultFormat
 from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
@@ -80,6 +82,8 @@ class NativeSetup(FrozenInput):
     """One initialization command shared by population and Health, before any Save."""
 
     generation: RunCalendarInitialPoolPreviewRequest
+    numerics: Numerics | None = Field(default=None, exclude_if=lambda v: v is None)
+    cohort_target: int | None = Field(default=None, ge=1, le=2000, exclude_if=lambda v: v is None)
     weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
     entry_result_format: EntryResultFormat | None = Field(default=None, exclude_if=lambda v: v is None)
     lifecycle_policy: PlayerLifecyclePolicy = PlayerLifecyclePolicy(
@@ -92,6 +96,12 @@ class NativeSetup(FrozenInput):
     audit_label: str = "Admin"
     audit_reason: str = "Create a configured native Gen II Tour"
     initialization_policy: str = "fresh_without_history.v1"
+
+    @model_validator(mode="after")
+    def check_contract(self):
+        if self.weekly_rng != "sport-rng.v3" and (self.cohort_target is not None or self.numerics is not None):
+            raise ValueError("Explicit sport-rng.v3 required for cohort or candidate numerics")
+        return self
 
     def fingerprint(self, run_id, branch_id):
         return canonical_hash(
@@ -110,7 +120,7 @@ class Opening:
     cp: GlobalCompetitionCheckpoint
     state: GlobalTourState
     evidence = None
-    source = None
+    source: object = None
 
 
 def _snapshot(documents, run_id, branch_id):
@@ -361,11 +371,19 @@ def _identities(name, clock, setup, source, edition_source):
     return tuple(f"{kind}-{key[:32]}" for kind in ("run", "branch", "saved-revision"))
 
 
-def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry_result_format=None):
+def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry_result_format=None,
+             cohort_target=None, numerics=None):
+    setup = NativeSetup(generation=generation, weekly_rng=weekly_rng, entry_result_format=entry_result_format,
+                        cohort_target=cohort_target, numerics=numerics)
+    with selected(selected_stream(weekly_rng, generation.seed, numerics)):
+        return _opening(name, clock, setup, edition_package)
+
+
+def _opening(name, clock, setup, edition_package):
     name = normalize_run_display_name(name)
     adapter = WorldPackageRunAdapter(WorldPackageRegistryService())
+    generation, cohort_target = setup.generation, setup.cohort_target
     document = adapter.build_document(generation.world_package_id)
-    setup = NativeSetup(generation=generation, weekly_rng=weekly_rng, entry_result_format=entry_result_format)
     documents = [document]
     edition_source = None
     if edition_package is not None:
@@ -447,12 +465,32 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
     }
     if edition_source is not None:
         origin["edition_package"] = edition_source
-    return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
+    opening = Opening(head, clock, payload, world, {0: life}, health, cp, state)
+    if cohort_target is not None:
+        from beta_engine.experiment_gen2 import native_cohorts
+
+        opening = replace(opening, source=native_cohorts.install(opening, packages, origin, cohort_target))
+    return opening, origin
 
 
 def _check_entry_result_format(setup, edition):
     if setup.entry_result_format is not None and not isinstance(edition, native_entry_portfolio.EntryPortfolio):
         raise ValueError("The v2 Entry result requires an owned native Entry Portfolio")
+
+
+def _check_rng_history(setup, lifecycles, events):
+    """Check the live window against the immutable creation command.
+
+    The root audit reconstructs the closed prefix, including every archived week.
+    """
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+
+    stream = selected_stream(setup.weekly_rng, setup.generation.seed, setup.numerics)
+    if any(life.sport_rng != stream for life in lifecycles):
+        raise G2IntegrityError("Native lifecycle RNG differs from its authenticated origin")
+    for event in events:
+        if isinstance(event, CalendarNativeSportingWeek) and event.advance.weekly_rng != setup.weekly_rng:
+            raise G2IntegrityError("Native weekly RNG differs from its authenticated origin")
 
 
 def validate_origin(rt, *, expected_head):
@@ -519,6 +557,10 @@ def validate_origin(rt, *, expected_head):
             edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
             edition_source = _edition_evidence(version, edition)
     setup = NativeSetup.model_validate(origin["command"])
+    from beta_engine.experiment_gen2 import native_cohorts
+
+    native_cohorts.verify(rt, packages, origin, setup.cohort_target)
+    _check_rng_history(setup, rt.lifecycle.values(), rt.cp.events)
     _check_entry_result_format(setup, edition)
     ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)
     if (
@@ -549,6 +591,7 @@ def validate_origin(rt, *, expected_head):
         or setup.generation.seed != rt.world.bootstrap_seed
         or setup.lifecycle_policy != rt.world.lifecycle_policy
         or setup.weekly_rng != rt.world.weekly_rng
+        or setup.numerics != rt.world.numerics
         or setup.entry_result_format != rt.world.entry_result_format
         or setup.fingerprint(rt.run_id, rt.branch_id) != rt.world.adoption_request_fingerprint
         or setup.generation.target_pool_size != len(rt.world.players)
@@ -601,8 +644,11 @@ def create(
     generation: RunCalendarInitialPoolPreviewRequest,
     confirmation: str | None = None,
     edition_package: CanonicalPackageDocument | None = None,
-    # Creation policy only. Missing fields on stored roots must continue to mean v1.
+    # Sole persisted selector. Missing = checkpoint.v1. Only an explicit
+    # sport-rng.v3 request opts into player streams and portable match RNG.
     weekly_rng: LogicalWeeklyRng | None = "logical-week.v2",
+    cohort_target: int | None = None,
+    numerics: Numerics | None = None,
     # Experimental and off: "entry_portfolio_result.v2" stops repeating the
     # Entry lists of drawn Editions. It cannot be changed after creation.
     entry_result_format: EntryResultFormat | None = None,
@@ -617,7 +663,7 @@ def create(
     target = target.absolute()
     _require_unused_destination(target)
     opening, origin = _prepare(name, clock, generation, edition_package, weekly_rng=weekly_rng,
-                               entry_result_format=entry_result_format)
+                               entry_result_format=entry_result_format, cohort_target=cohort_target, numerics=numerics)
     review = canonical_hash(origin)
     if confirmation is None:
         return {**origin, "preview_fingerprint": review, "preview_only": True}

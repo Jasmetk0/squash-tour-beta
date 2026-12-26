@@ -44,6 +44,8 @@ class PrestartTurnPro(HistoricalRecord):
             raise ValueError(error)
         if (self.run_id, self.branch_id) != (lifecycle.run_id, lifecycle.branch_id):
             raise ValueError(error)
+        if self.decision.sport_rng != getattr(lifecycle, "sport_rng", None):
+            raise ValueError(error)
         self._require_player_source(player)
 
     def _require_player_source(self, player):

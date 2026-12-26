@@ -12,6 +12,7 @@ from functools import lru_cache
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.players.prestart_turn_pro import HistoricalDecision
+from beta_engine.domain.players.sport_rng_v3 import SportStream
 from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
 from beta_engine.domain.players.sporting_bootstrap import derive_bootstrap_record
 from beta_engine.domain.players.turn_pro import TurnProDecisionEvidence
@@ -19,7 +20,7 @@ from beta_engine.domain.players.turn_pro_model import (
     TurnProCandidate,
     TurnProModelPolicy,
     _decision_provenance,
-    turn_pro_draw,
+    _decision_draw,
     weekly_turn_pro_chance,
 )
 from beta_engine.domain.players.turn_pro_perception import perceive_self
@@ -34,10 +35,22 @@ class PreseasonSource:
     branch_id: str
     calendar: RunCalendar
     seed: int
+    sport_rng: SportStream | None = None
 
 
 def preseason_decisions(source: PreseasonSource, *, players, model, bootstrap):
     """Cache only the pure per-player simulation with all inputs in the key."""
+    if source.sport_rng is None:
+        return _simulate(source, players, model, bootstrap)
+    from beta_engine.core.sport_arithmetic import selected
+
+    if source.sport_rng.seed != source.seed:
+        raise ValueError("Preseason stream differs from the generation seed")
+    with selected(source.sport_rng):
+        return _simulate(source, players, model, bootstrap)
+
+
+def _simulate(source, players, model, bootstrap):
     policy = model.model_dump_json()
     sport = PlayerSportingBootstrapPolicy.model_validate(bootstrap).model_dump_json()
     decisions = []
@@ -70,6 +83,7 @@ def _first_success(source, policy, sport, profile):
         attributes=derive_bootstrap_record(player, bootstrap).attributes,
         seed=seed,
         week_ordinal=start,
+        stream=source.sport_rng.player(pid) if source.sport_rng else None,
         ambition=traits.ambition,
         professionalism=traits.professionalism,
     )
@@ -84,8 +98,8 @@ def _first_success(source, policy, sport, profile):
                 weeks_per_year=width,
             )
         at = entry_position(clock, ordinal)
-        draw = turn_pro_draw(
-            seed=seed, run_id=run_id, branch_id=branch_id, player_id=pid, target=at
+        draw = _decision_draw(
+            source.sport_rng, seed=seed, run_id=run_id, branch_id=branch_id, player_id=pid, target=at
         )
         if draw < chance:
             return HistoricalDecision(
@@ -93,7 +107,7 @@ def _first_success(source, policy, sport, profile):
                 branch_id=branch_id,
                 player_id=pid,
                 effective_week=at,
-                decision_source="player_ai",
+                decision_source="player_ai", sport_rng=source.sport_rng,
                 source_state_fingerprint=canonical_hash(
                     {
                         "algorithm": "fax_weekly_v87.v1",

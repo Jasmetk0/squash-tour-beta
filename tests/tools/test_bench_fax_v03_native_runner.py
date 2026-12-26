@@ -225,3 +225,33 @@ def test_runner_two_finals_season_resume_and_exact_saved_totals(tmp_path, monkey
                                     target_ordinal=67, verify_reopen_restore=False)
     assert continuous["saved_state_digest"] == result["saved_state_digest"]
     assert continuous["integrity"]["final_head_root"] == result["integrity"]["final_head_root"]
+
+
+def test_v3_one_portfolio_restarts_and_saves_next_season(tmp_path, monkeypatch):
+    # Synthetic clock and portfolio only. Exercise the real two transitions.
+    clock = RunCalendar(52, 1, 2030, 3)
+    document = synthetic_document(clock)
+    monkeypatch.setattr(bench.RunCalendar, "fax_default", lambda **kw: clock)
+    monkeypatch.setattr(bench, "load_fax_v03_design", lambda: {})
+    monkeypatch.setattr(bench, "build_fax_v03_portfolio_document", lambda *a, **kw: document)
+    db = tmp_path / "rollover.sqlite"
+    config = dict(players=72, seed=802, db_path=db, verbose=False, sport_rng_v3=True, open_next_season=True)
+    with pytest.raises(ValueError, match="outside"):
+        bench.run_benchmark(**config, target_ordinal=105)
+    before = bench.run_benchmark(**config, target_ordinal=103, verify_reopen_restore=False)
+    assert before["integrity"]["final_week"]["week"] == 52
+    after = bench.run_benchmark(**config)
+    integrity = after["integrity"]
+    assert integrity["final_week"]["season_index"] == 2 and integrity["final_week"]["week"] == 1
+    assert integrity["restore_check"]["scope"] == "isolated_sqlite_backup"
+    assert after["finals"] == before["finals"]
+    assert after["config"]["owned_editions"] == 3
+    assert after["sporting_counts"]["finals_matches_played"] == 15
+    owners = json.loads(db.with_suffix(".meta.json").read_text())
+    run, branch = owners["run_id"], owners["branch_id"]
+    from beta_engine.experiment_gen2.l5audit import replay_audit
+
+    with closing(bench.L5Store(db, run_id=run)) as store:
+        with closing(bench.L5Runtime.open(store, run, branch)) as rt:
+            assert rt.ranking_at(103) and rt.ranking_at(104)
+        assert replay_audit(store, run, branch, from_anchor=False)["head"] == integrity["final_head_id"]

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import math
+from beta_engine.core import sport_arithmetic as math
 
 from beta_engine.domain.countries.models import Country
 
@@ -47,7 +47,7 @@ class CountryTalentModel:
         base_population = max(0.0, float(country.population if population is None else population))
         if base_population <= 0.0:
             return 0.0
-        population_weight = (base_population / 1_000_000.0) ** self.POPULATION_DIMINISHING_EXPONENT
+        population_weight = math.weight_power(base_population / 1_000_000.0, self.POPULATION_DIMINISHING_EXPONENT)
         return population_weight * self.participation_factor(country)
 
     def development_environment(self, country: Country) -> float:

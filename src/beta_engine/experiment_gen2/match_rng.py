@@ -1,4 +1,10 @@
-"""Opt-in: the random draws of one match come from the compiled extension.
+"""Choose the implementation of a career's recorded match contract.
+
+Only native sport-rng.v3 uses NativeSportMatches. PortableRngV3 is its Python
+reference and always runs the Replay audit. The same performance switch selects
+the optional compiled v3 implementation, never the career's RNG version.
+
+Legacy careers retain the following behavior.
 
 One match derives about 3,300 child seeds and creates about 2,500 generators
 that mostly give a single number. ``match_rng.hpp`` computes the same seeds
@@ -37,7 +43,7 @@ class CheckedRng:
     def _same(native, reference):
         # repr also separates -0.0 from 0.0, whose saved texts differ.
         if type(native) is not type(reference) or repr(native) != repr(reference):
-            raise G2IntegrityError("Compiled match generator differs from DeterministicRng")
+            raise G2IntegrityError("Compiled match generator differs from the Python reference")
         return reference
 
     @property
@@ -67,8 +73,37 @@ class CheckedRng:
         return self._same(self._native.choice(sequence), self._reference.choice(sequence))
 
 
-def configured_match_rng(*, replay=False):
+class NativeSportMatches:
+    """Bind the saved career seed to the existing sporting fixture seed."""
+
+    def __init__(self, stream, *, replay):
+        from beta_engine.core.portable_rng_v3 import PortableRngV3
+        from beta_engine.experiment_gen2.match_rng_v3 import candidate_factory
+
+        self.sport_rng = stream
+        mode = os.environ.get(FLAG)
+        self.verify = not replay and mode == "verify"
+        self.reference = PortableRngV3
+        self.make = candidate_factory(replay=replay or mode not in {"1", "verify"})
+        if self.verify and self.make is self.reference:
+            raise RuntimeError("Requested verification requires the compiled v3 extension")
+
+    def __call__(self, seed):
+        from beta_engine.core.types import Seed, SeedScope
+
+        # The canonical decimal coordinate accommodates each existing seed width.
+        args = (SeedScope.MATCH, "fixture", str(seed.value))
+        parent = Seed(self.sport_rng.seed)
+        actual = self.make(parent).branch(*args)
+        if self.verify:
+            return CheckedRng(actual, self.reference(parent).branch(*args))
+        return actual
+
+
+def configured_match_rng(*, replay=False, stream=None):
     """The generator source of the current switch, or None for the ordinary class."""
+    if stream is not None:
+        return NativeSportMatches(stream, replay=replay)
     mode = os.environ.get(FLAG)
     if mode not in {"1", "verify"} or (replay and mode != "verify"):
         return None
@@ -92,10 +127,15 @@ def configured_match_rng(*, replay=False):
 
 
 @contextmanager
-def active_match_rng(*, replay=False):
+def active_match_rng(*, replay=False, stream=None):
     """Use the configured source for the matches of one step of this thread."""
-    token = match_rng_source.set(configured_match_rng(replay=replay))
+    from beta_engine.core.sport_arithmetic import selected
+    from beta_engine.experiment_gen2.native_math import accelerator
+
+    backend = accelerator(stream, replay=replay)
+    token = match_rng_source.set(configured_match_rng(replay=replay, stream=stream))
     try:
-        yield
+        with selected(stream, backend):
+            yield
     finally:
         match_rng_source.reset(token)

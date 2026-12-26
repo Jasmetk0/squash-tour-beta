@@ -468,7 +468,7 @@ inline PyObject* first_randoms(PyObject* object, PyObject* const* args, Py_ssize
         PyErr_SetString(PyExc_ValueError, "too many children for first_randoms()");
         return nullptr;
     }
-    Seed128 seeds[kMost];
+    Seed128 seeds[kMost]{};
     double values[kMost];
     if (!child_seeds(reinterpret_cast<MatchRng*>(object), args, count, seeds)) return nullptr;
     draw_first(seeds, static_cast<int>(count - 1), values);

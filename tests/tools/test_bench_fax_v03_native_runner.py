@@ -254,4 +254,10 @@ def test_v3_one_portfolio_restarts_and_saves_next_season(tmp_path, monkeypatch):
     with closing(bench.L5Store(db, run_id=run)) as store:
         with closing(bench.L5Runtime.open(store, run, branch)) as rt:
             assert rt.ranking_at(103) and rt.ranking_at(104)
+            from tools.rng_v3.fax_reports import _expected_restore
+
+            recovery = integrity["restore_check"]
+            target = after["finals"]["source_saved_head"]
+            bound = _expected_restore(rt, (rt.head_id, rt.head_root), target, dict(rt.ancestors())[target])
+            assert {key: recovery[key] for key in bound} == bound
         assert replay_audit(store, run, branch, from_anchor=False)["head"] == integrity["final_head_id"]

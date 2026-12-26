@@ -15,7 +15,7 @@ Do not start Actions. No changes to #2471 or other agents' refs.
 | #2472 | a0e3a8deecc2ba62b44f85ac36e0601bc693529b | This work starts here. Includes #2468 changes with edits |
 | #2462 | a007b4c03c4daaf64f691358aa8c6b353df3647d | Already ancestor of #2472, do not apply again |
 | #2458 | 64f58bd3a3ab205f8a97c34877bb52f730b37eab | ATP base, keep original queue |
-| #2467 | 1d05f29032216240937cfacac26bd86d647f516c | 13 commits above #2458. Do not duplicate 0592b836 via b870ac62 |
+| #2467 | 5b7fb4d82db28aafc4ba898e6080d438546f2d7f | 14 commits above #2458. Latest delta is test-only. Do not duplicate 0592b836 via b870ac62 |
 | #2465 | 6392255dce98df0253a33aac64770eef6419a1e2 | Separate Portable v1 review |
 | #2463 | 47e9f4e531eea4e920cbe0e4a645de98ba04e638 | Internal research notes only |
 
@@ -267,3 +267,12 @@ This small probe checks the harness. A peak claim also requires representative h
 The benchmark's lifetime process peak includes its own profiling. For a clean validation
 peak measure the isolated validate_archive_file call in a fresh process on identical bytes.
 Do not promote this change without useful end-to-end evidence.
+
+## ATP source update · 26 December 2026, 23:55 Prague
+
+GitHub compare confirmed [one commit from 1d05f290 to 5b7fb4d8](https://github.com/Jasmetk0/squash-tour-beta/compare/1d05f29032216240937cfacac26bd86d647f516c...5b7fb4d82db28aafc4ba898e6080d438546f2d7f).
+It changes `tests/api/test_gen2_ordinary_template_package.py` only. The slot helper now keys requests by absolute Run week, so repeated S1 and S2 week numbers do not collide. The new targeted regression passed for ordinals 50, 51, 102 and 103 in [job 160831702366](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52016822394/job/160831702366).
+
+The preceding ATP attempt reported S2 W6 ranking, 572 matches and 30,918 rallies before the duplicate test command stopped play at S2 W50. The 484 original ATP test IDs and six successful workflows are evidence for 1d05f290. At the newer SHA, five automatically returned workflows succeeded, while [Fast CI](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52016910358) and the separate [same-Run verification](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52016901478/job/160831951790) were pending when checked. Use the actual conclusion of those jobs before claiming S3 W1 or full Replay. See [the upstream report](https://github.com/Jasmetk0/squash-tour-beta/pull/2467#issuecomment-8104629996).
+
+Use the latest #2467 on top of #2458 when composing the isolated verification tree. Apply only the two-file delta from `1d05f290...0af254be` for the archived ATP stream fix. The incoming helper file does not overlap those two files, and it does not change the helpers exercised by the current archived-main transfer probe. The previous integration comparison remains applicable to the shared production code. No new local Python, C++ or FAX run. The available tools still have no attached execution environment.

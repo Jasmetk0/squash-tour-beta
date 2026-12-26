@@ -1,6 +1,6 @@
 # FAX Master — pracovní návrh
 
-> DRAFT: neautoritativní migrační návrh. Původní Master v90 ve větvi `buuk` zůstává závazný až do schválení celé migrace. Pracovní Engine Master v tomto PR na již přesunuté pasáže odkazuje. Zdrojový blob: `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Statusy a původní číslování jsou zatím zachovány. Tento dokument není úplný.
+> DRAFT: neautoritativní migrační návrh. Původní Master v90 ve větvi `buuk` zůstává závazný až do schválení celé migrace. Pracovní Engine Master v tomto PR na již přesunuté pasáže odkazuje. Zdrojový blob: `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Statusy a původní číslování jsou zatím zachovány. Pracovní FAX specifikace je předána k nezávislému review; dosud otevřený obsah zůstává otevřený, nikoliv automaticky schválený canon.
 
 **Rozsah a přednost:** FAX Master vymezuje konkrétní fiktivní svět, oficiální FAX balíčky a reference. Definice statusů, pravidel jejich výkladu, univerzální mechanismy a release brána jsou v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md). FAX default není automaticky globální konstanta; nemůže přepsat `ENGINE INVARIANT`. V původních citacích znamená „Official Run“ rozsah podle původního kontextu, nikoliv každý Run. Původní čísla § zůstávají stabilní.
 
@@ -381,6 +381,8 @@ Možné sekce z předchozího návrhu:
 **[ODLOŽENO]** Přesná skladba, pořadí, velikost a vizuální provedení bloků MSA homepage.
 
 **[ROZHODNUTO]** MSA homepage obsahuje automaticky vytvářené veřejné zprávy; obecný kontrakt World Event Logu a redakčního podání viz Engine Master §23.6.
+
+**[OTEVŘENO — PŮVODNÍ OQ-50]** Konečné kategorie a podstránky MSA, které uživatel navrhne později; seznam, značky a funkce dalších veřejných webů; detailní MSA homepage včetně výslovně přeskočeného návrhu hlavního bloku `Current Week`, umístění automatických zpráv a hráčské profily; zda vznikne samostatná MSA stránka `News` a na kterých dalších Viewer stránkách či webech se zprávy použijí. Jde o konkrétní návrh FAX webů; obecný aplikační UX zůstává v Engine Masteru §30, OQ-50.
 
 ## 23.9 Scores
 

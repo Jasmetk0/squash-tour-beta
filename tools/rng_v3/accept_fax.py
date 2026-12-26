@@ -104,7 +104,7 @@ def _configure_inspection():
     fax.configure_internal_runtime()
 
 
-def accept(database, prefix=False, *, rollover=False, reports=None):
+def accept(database, prefix=False, *, rollover=False, reports=None, logs=False):
     if reports is not None and (prefix or not rollover):
         raise ValueError("Paired reports require full rollover acceptance")
     database = database.absolute()
@@ -127,8 +127,12 @@ def accept(database, prefix=False, *, rollover=False, reports=None):
                 report["paired"] = check_reports(rt, report, *reports)
         del rt
         gc.collect()
-        if not prefix:
+        if not prefix or logs:
             report["checkpoint"] = audit_checkpoint(store, run, report["head"], report["root"])
+        if logs or reports is not None:
+            from tools.rng_v3.fax_logs import inspect_logs
+
+            report["logs"] = inspect_logs(store, run, report)
         audit = _replay(store, run, branch, report["head"])
         _check_unchanged(store, version, (run, branch), report)
     return dict(**report, audit=audit)
@@ -139,8 +143,10 @@ if __name__ == "__main__":
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--prefix", action="store_true", help="Diagnostic only. Cannot attest a season.")
     parser.add_argument("--rollover", action="store_true", help="Require the S2 clock and S2 W1 at completion.")
+    parser.add_argument("--logs", action="store_true", help="Count actual Saved logs. Implied by --reports.")
     parser.add_argument("--reports", type=Path, nargs=2, metavar=("CLOSING", "ROLLOVER"),
                         help="Bind both benchmark JSON reports to this S2 W1 database before Replay.")
     args = parser.parse_args()
     pair = [json.loads(path.read_text(encoding="utf-8")) for path in args.reports] if args.reports else None
-    print(json.dumps(accept(args.db, args.prefix, rollover=args.rollover, reports=pair), sort_keys=True))
+    result = accept(args.db, args.prefix, rollover=args.rollover, reports=pair, logs=args.logs)
+    print(json.dumps(result, sort_keys=True))

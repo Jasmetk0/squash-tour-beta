@@ -14,6 +14,13 @@ career was essentially unchanged. One generated career reached W14 and
 stopped at the RAM guard. Late S1, S2, long-run and release acceptance
 remain open. The original databases and buuk are unchanged.
 
+# ATP Earth · 26 December 2026 (Draft / HOLD)
+
+The [W52 operator guide](docs/coordination/packages/ATP_NATIVE_PHASE_VI.md)
+identifies a server-owned synthetic two-season profile, the staged native
+campaign and their separate verification boundaries. Use [#2458](https://github.com/Jasmetk0/squash-tour-beta/pull/2458)
+for per-revision evidence. Historical acceptance and distribution rights remain open.
+
 # Gen II Admin opening — 21 December 2026 (Draft / HOLD)
 
 The [#2350 Admin projection measurements](docs/testing/GEN2_ADMIN_2350.md)

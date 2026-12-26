@@ -34,6 +34,23 @@ EXPLICIT_SCHEDULE_KEY = "native_explicit_round_schedule"
 EXPLICIT_SCHEDULE_VERSION = "native_explicit_round_schedule.v1"
 GENERAL_GEOMETRY_KEY = "native_general_knockout_geometry"
 GENERAL_GEOMETRY_VERSION = "native_general_knockout_geometry.v1"
+SEED_RULE_KEY = "native_qualification_seed_rule"
+
+
+def qualification_seed_rule_from_event(event):
+    from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
+
+    overrides = event.event_level_overrides
+    if SEED_RULE_KEY not in overrides:
+        return None
+    if overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION:
+        raise ValueError("Q_SEED_GENERAL_SOURCE_REQUIRED")
+    rule = QualificationSeedRule.model_validate_json(overrides[SEED_RULE_KEY])
+    rule.check_geometry(
+        event_id=event.event_id, sections=event.qualifier_spots, players=event.qualification_draw_size,
+        wild_cards=reviewed_qualification_wild_card_slots(event),
+    )
+    return rule
 
 
 # Explicit generated proof only. No configured Q/Main package gains WC slots by default.
@@ -261,3 +278,24 @@ def cross_week_source_schedule(event):
         raise ValueError("Cross-week Q/Main supports one consecutive same-season W52 pilot")
     configured_ranked_publication_week(last)
     return schedule
+
+
+VALIDITY_KEY = "ordinary_result_validity_weeks.v1"
+
+
+def require_validity_override(event):
+    weeks = event.event_level_overrides[VALIDITY_KEY]
+    if type(weeks) is not int or weeks < 1:
+        raise ValueError("INVALID_SAVED_RESULT_VALIDITY")
+    return weeks
+
+
+def saved_result_validity(binding):
+    """Only a configured general Draw may replace W in its signed source."""
+    overrides = binding.source_event.event_level_overrides
+    if VALIDITY_KEY not in overrides:
+        return binding.calendar.weeks_per_year
+    if (binding.schema_version not in CONFIGURED_BINDINGS
+            or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION):
+        raise ValueError("INVALID_SAVED_RESULT_VALIDITY")
+    return require_validity_override(binding.source_event)

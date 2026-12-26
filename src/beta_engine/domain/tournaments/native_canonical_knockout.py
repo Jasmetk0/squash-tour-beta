@@ -6,6 +6,8 @@ import json
 from functools import cached_property
 from typing import Literal
 
+from beta_engine.domain.tournaments.frozen_main_seats import FrozenMainSeats
+
 from pydantic import Field, model_validator
 from beta_engine.domain.tournaments.fax_live_qualification import LiveFaxQualification
 
@@ -92,11 +94,14 @@ class NativeCanonicalDrawBinding(FrozenInput):
     draw_input: TournamentDrawInputAuthority
     calendar: RunCalendar
     schedule: NativeCanonicalRoundSchedule | KnockoutRunSchedule
+    main_repair: FrozenMainSeats | None = Field(default=None, exclude_if=lambda value: value is None)
     live_qualification: LiveFaxQualification | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def validate_schedule_source(self):
         cross = self.schema_version == CROSS_BINDING_SCHEMA
+        if self.main_repair is not None and not cross:
+            raise ValueError("LL_REQUIRES_CROSS_WEEK_BINDING")
         if cross != isinstance(self.schedule, KnockoutRunSchedule):
             raise ValueError("Only a versioned cross-week binding may carry Run round positions")
         if cross and (
@@ -125,6 +130,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
                 if plan.source.schema_version == "native_synthetic_qmain_player_draw.v1"
                 else "native_canonical_draw_binding.v1",
             ),
+            main_repair=getattr(plan, "main_repair", None),
             saved_revision_id=plan.source_saved_revision_id,
             saved_content_hash=plan.source_saved_content_hash,
             source_plan_fingerprint=plan.fingerprint,
@@ -143,6 +149,19 @@ class NativeCanonicalDrawBinding(FrozenInput):
         return verified_plan(self, draw, self._build_plan)
 
     def _build_plan(self, draw):
+        if self.main_repair is None:
+            return self._original_plan(draw)
+        from beta_engine.domain.tournaments.canonical_knockout_topology import project_canonical_draw_nodes
+
+        original = self.main_repair.original(draw)
+        plan = self._original_plan(original)
+        if self.main_repair.apply(original, self.draw_input) != draw:
+            raise ValueError("LL_MAIN_REPAIR_MISMATCH")
+        return plan.model_copy(update={
+            "main_repair": self.main_repair, "topology": project_canonical_draw_nodes(draw=draw),
+        }).validate_frozen_draw()
+
+    def _original_plan(self, draw):
         finals = self.draw_input.schema_version in FINALS_DRAW_INPUT_VERSIONS
         source = FaxReferencePlayerDraw(
             schema_version=CONFIGURED_SOURCES_BY_BINDING.get(

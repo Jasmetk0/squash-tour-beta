@@ -133,6 +133,12 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.CrossWeekPortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.EXPLICIT_KIND, 4):
             model = native_entry_portfolio.ExplicitSchedulePortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.PHASE_KIND, 12):
+            model = native_entry_portfolio.PhasePortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_PHASE_KIND, 13):
+            model = native_entry_portfolio.SeededPhasePortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.RESERVED_PHASE_KIND, 14):
+            model = native_entry_portfolio.ReservedPhasePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.GENERAL_KIND, 5):
             model = native_entry_portfolio.GeneralSchedulePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.REVIEWED_WC_KIND, 6):
@@ -141,6 +147,12 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.ReviewedQualificationWildCardPortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.FAX_V03_PORTFOLIO_KIND, 8):
             model = native_entry_portfolio.ReviewedFaxV03PortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_KIND, 9):
+            model = native_entry_portfolio.TemplateSeedPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.OPENING_KIND, 10):
+            model = native_entry_portfolio.OpeningPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_OPENING_KIND, 11):
+            model = native_entry_portfolio.SeededOpeningPortfolioEdition
         else:
             raise ValueError("Entry Portfolio needs exact versioned owned Editions")
         edition = model.model_validate_json(u_text(entity.payload))
@@ -346,6 +358,23 @@ def _edition_evidence(package, edition):
     }
 
 
+def _archived_opening_facts(edition, world, life, cp):
+    if not isinstance(edition, native_entry_portfolio.EntryPortfolio):
+        return {}
+    from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, reconstruct_main
+
+    specs = archived_specs(edition)
+    if not specs:
+        return {}
+    archive = reconstruct_main(world, specs)
+    return {
+        "archived_main_fingerprint": archive.fingerprint,
+        **native_entry_portfolio.prepare_opening_draw_facts(
+            life, specs, archive, cp.competition_root.package_fingerprint,
+        ),
+    }
+
+
 def _identities(name, clock, setup, source, edition_source):
     # Identical requests reproduce the same Run, independently of destination path.
     key = canonical_hash(
@@ -368,6 +397,7 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
     setup = NativeSetup(generation=generation, weekly_rng=weekly_rng, entry_result_format=entry_result_format)
     documents = [document]
     edition_source = None
+    timeline, ranking_review = None, {}
     if edition_package is not None:
         if edition_package.explicit_scope == (native_fax_v03_reference.SCOPE,):
             if generation.world_package_id != OFFICIAL_FAX_WORLD_ID:
@@ -381,6 +411,10 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
             ):
                 raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
             edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
+            if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+                from beta_engine.experiment_gen2.native_ranking_plan import preview_plan
+
+                timeline, ranking_review = preview_plan(edition_package, edition, clock)
         if isinstance(edition, native_qmain.QMAIN_PACKAGES):
             composed = isinstance(edition, native_qmain.QMAIN_COMPOSITIONS)
             pilots = edition.editions if composed else (edition,)
@@ -413,7 +447,7 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
         bootstrap_policy=bootstrap,
         players=tuple(derive_bootstrap_record(p, bootstrap) for p in world.players),
     )
-    state, cp = upgrade(initial_tour(clock, root, life, life.week), root, head)
+    state, cp = upgrade(initial_tour(clock, root, life, life.week, timeline=timeline), root, head)
     payload = initial_saved_revision_payload(
         run_id=run,
         display_name=name,
@@ -445,6 +479,10 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
         "checkpoint_fingerprint": cp.fingerprint,
         "opening_state_fingerprint": canonical_hash(state.model_dump(mode="json")),
     }
+    if ranking_review:
+        origin["ranking_review"] = ranking_review
+    if edition_source:
+        origin.update(_archived_opening_facts(edition, world, life, cp))
     if edition_source is not None:
         origin["edition_package"] = edition_source
     return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
@@ -518,6 +556,10 @@ def validate_origin(rt, *, expected_head):
                 raise G2IntegrityError("Native Edition Package has foreign provenance")
             edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
             edition_source = _edition_evidence(version, edition)
+            if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+                from beta_engine.experiment_gen2.native_ranking_plan import verify_plan
+
+                verify_plan(version, edition, rt.state.competition_root_tour, origin)
     setup = NativeSetup.model_validate(origin["command"])
     _check_entry_result_format(setup, edition)
     ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)

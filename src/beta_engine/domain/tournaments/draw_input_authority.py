@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from beta_engine.domain.tournaments.phase_rankings import DrawPublications
+    from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
 
 from pydantic import Field, model_validator
 
@@ -20,7 +24,9 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 )
 
 
-from beta_engine.domain.tournaments.qualification_wild_card_authority import QualificationWildCardAuthority
+from beta_engine.domain.tournaments.qualification_wild_card_authority import (
+    QualificationWildCardAuthority, require_resolved_main,
+)
 
 
 DrawInputSchemaVersion = Literal[
@@ -37,6 +43,7 @@ DrawInputSchemaVersion = Literal[
     "tournament_draw_input_authority.v11",
     "tournament_draw_input_authority.v12",
     "tournament_draw_input_authority.v13",
+    "tournament_draw_input_authority.v14",
 ]
 
 
@@ -102,6 +109,65 @@ def canonical_qualification_seed_count(
     return min(actual_player_count, maximum_seed_pool)
 
 
+TEMPLATE_DRAW = "tournament_draw_input_authority.v14"
+
+
+class MainSeedBinding(FrozenInput):
+    """Edition-scoped witness for an opt-in reduction of the Main seed tiers."""
+
+    policy: Literal["template-count.v1"]
+    edition_id: str = Field(min_length=1, max_length=160)
+    format_json: str = Field(min_length=1, max_length=16384)
+
+    def checked_count(self, rule, *, entrants, wild_cards):
+        from beta_engine.domain.tournaments.ordinary_knockout_template import OrdinaryKnockoutTemplate
+
+        fmt = OrdinaryKnockoutTemplate.model_validate_json(self.format_json)
+        if (self.policy != "template-count.v1" or fmt.main_seed_policy != self.policy
+                or self.edition_id != rule.edition_id or fmt.fingerprint != rule.format_fingerprint
+                or (fmt.template_id, fmt.revision) != (rule.template_id, rule.revision)):
+            raise ValueError("MAIN_SEED_SELECTION_MISMATCH")
+        if (fmt.main_entrants != entrants or fmt.main_wild_cards != wild_cards
+                or fmt.qualification_seed_policy != rule.policy
+                or fmt.qualification_seeds != rule.seed_count or fmt.qualification_wild_cards != rule.wild_cards):
+            raise ValueError("MAIN_SEED_GEOMETRY_MISMATCH")
+        return fmt.main_seeds
+
+
+class QualificationSeedRule(FrozenInput):
+    """Exact format selection for full, equal, binary qualification sections."""
+
+    policy: Literal["template-count.v2"]
+    edition_id: str = Field(min_length=1, max_length=160)
+    template_id: str = Field(min_length=1, max_length=160)
+    revision: int = Field(ge=1, strict=True)
+    format_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    seed_count: int = Field(ge=1, strict=True)
+    wild_cards: int = Field(ge=0, strict=True)
+
+    main_binding: MainSeedBinding | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    def main_count(self, default, *, entrants, wild_cards):
+        if self.main_binding is None:
+            return default
+        return self.main_binding.checked_count(self, entrants=entrants, wild_cards=wild_cards)
+
+    def check_geometry(self, *, event_id, sections, players, wild_cards):
+        if self.edition_id != event_id or self.wild_cards != wild_cards:
+            raise ValueError("Q_SEED_SOURCE_MISMATCH")
+        if not 2 <= sections <= 128 or players % sections or self.seed_count % sections:
+            raise ValueError("Q_SEED_COMPLETE_LAYERS_REQUIRED")
+        size = players // sections
+        if self.main_binding is not None:
+            from beta_engine.domain.tournaments.ordinary_knockout_template import OrdinaryKnockoutTemplate
+
+            fmt = OrdinaryKnockoutTemplate.model_validate_json(self.main_binding.format_json)
+            if fmt.qualification_sections != (size,) * sections:
+                raise ValueError("MAIN_SEED_SECTIONS_MISMATCH")
+        if not 2 <= size <= 128 or size & (size - 1) or self.seed_count > players // 2:
+            raise ValueError("Q_SEED_BINARY_PROTECTED_LAYERS_REQUIRED")
+
+
 class TournamentDrawInputAuthority(FrozenInput):
     """Frozen canonical field/source inputs at the pre-draw commitment boundary.
 
@@ -121,6 +187,9 @@ class TournamentDrawInputAuthority(FrozenInput):
     draw_seed: int
     main_seed_count: int = Field(ge=0)
     qualification_seed_count: int = Field(ge=0)
+    qualification_seed_rule: QualificationSeedRule | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     field_sequence: int = Field(ge=1)
     capacity: TournamentEntryFieldCapacity
     source_kind: Literal[
@@ -230,9 +299,37 @@ class TournamentDrawInputAuthority(FrozenInput):
         exclude_if=lambda value: not value,
     )
 
+    def expected_main_seeds(self, default: int) -> int:
+        rule = self.qualification_seed_rule
+        if rule is None:
+            return default
+        return rule.main_count(default, entrants=self.capacity.main_draw_size - self.capacity.bye_slots,
+                               wild_cards=len(self.wild_card_player_ids))
+
+    def check_qualification_seed_rule(self) -> None:
+        rule = self.qualification_seed_rule
+        if self.schema_version != TEMPLATE_DRAW:
+            if rule is not None:
+                raise ValueError("Historical Draw Input cannot carry a template seed rule")
+            return
+        if rule is None:
+            raise ValueError("Q_SEED_RULE_REQUIRED")
+        rule.check_geometry(
+            event_id=self.event_id, sections=self.capacity.qualifier_spots,
+            players=self.capacity.qualification_draw_size, wild_cards=self.qualification_wild_card_slot_count,
+        )
+        if (self.source_kind != "ranking_snapshot"
+                or len(self.qualification_player_ids) != self.capacity.qualification_draw_size
+                or self.qualification_seed_count != rule.seed_count
+                or self.qualification_seed_player_ids != self.qualification_player_ids[:rule.seed_count]):
+            raise ValueError("Q_SEED_FULL_RANKED_FIELD_REQUIRED")
+
     @model_validator(mode="after")
     def validate_structure(self) -> "TournamentDrawInputAuthority":
-        if self.schema_version == "tournament_draw_input_authority.v13":
+        self.check_qualification_seed_rule()
+        if self.schema_version == "tournament_draw_input_authority.v13" or (
+            self.schema_version == TEMPLATE_DRAW and self.qualification_wild_card_slot_count
+        ):
             qualification_section_capacity(self.capacity)
             q_wc = self.qualification_wild_card_player_ids
             if (
@@ -544,6 +641,7 @@ class TournamentDrawInputAuthority(FrozenInput):
                 + len(self.qualifier_placeholder_ids)
                 - len(self.released_qualifier_placeholder_ids)
                 + len(self.lucky_loser_placeholder_ids)
+                + self.capacity.bye_slots
                 + self.late_bye_count
             )
             if expected_main_occupants != self.capacity.main_draw_size:
@@ -571,6 +669,7 @@ class TournamentDrawInputAuthority(FrozenInput):
             "tournament_draw_input_authority.v10",
             "tournament_draw_input_authority.v12",
             "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
         }:
             expected_main_seeds = canonical_classic_seed_count(
                 bracket_capacity=self.capacity.main_draw_size,
@@ -581,7 +680,7 @@ class TournamentDrawInputAuthority(FrozenInput):
                     + self.late_bye_count
                 ),
             )
-            if self.main_seed_count != expected_main_seeds:
+            if self.main_seed_count != self.expected_main_seeds(expected_main_seeds):
                 raise ValueError(
                     "Canonical v2 Main seed count differs from Master §15.2"
                 )
@@ -590,6 +689,8 @@ class TournamentDrawInputAuthority(FrozenInput):
                 actual_player_count=len(self.qualification_player_ids),
                 pad_sections=self.schema_version == "tournament_draw_input_authority.v12",
             )
+            if self.qualification_seed_rule is not None:
+                expected_q_seeds = self.qualification_seed_rule.seed_count
             if self.qualification_seed_count != expected_q_seeds:
                 raise ValueError(
                     "Canonical v2/v3 Qualification seed count differs from Master §15.2/15.6"
@@ -598,6 +699,7 @@ class TournamentDrawInputAuthority(FrozenInput):
             "tournament_draw_input_authority.v3",
             "tournament_draw_input_authority.v12",
             "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
             "tournament_draw_input_authority.v4",
             "tournament_draw_input_authority.v5",
             "tournament_draw_input_authority.v6",
@@ -633,6 +735,7 @@ class TournamentDrawInputAuthority(FrozenInput):
                     "tournament_draw_input_authority.v3",
                     "tournament_draw_input_authority.v12",
                     "tournament_draw_input_authority.v13",
+                    "tournament_draw_input_authority.v14",
                 }
                 and self.post_draw_wild_card_repair_fingerprints
             ):
@@ -1021,6 +1124,7 @@ class TournamentDrawInputAuthorityBuilder:
     def build_lucky_loser_vacancy(
         *,
         previous: TournamentDrawInputAuthority,
+        predecessor_draw: TournamentDrawAuthority | None = None,
         command_id: str,
         withdrawn_player_id: str,
         placeholder_id: str,
@@ -1165,8 +1269,8 @@ class TournamentDrawInputAuthorityBuilder:
             replacement_source_authority_fingerprints=tuple(source_lineage),
             late_bye_count=previous.late_bye_count,
             released_wild_card_slot_ordinals=released_ordinals,
-            released_qualifier_placeholder_ids=(
-                previous.released_qualifier_placeholder_ids
+            released_qualifier_placeholder_ids=_released_qualifiers_for_ll(
+                previous, predecessor_draw, vacated_qualifier_placeholder_id, bool(released_ordinals),
             ),
             withdrawn_player_ids=(
                 previous.withdrawn_player_ids
@@ -1752,7 +1856,7 @@ class TournamentDrawInputAuthorityBuilder:
     @staticmethod
     def build(
         *,
-        authority: TournamentRankingSnapshotAuthority,
+        authority: TournamentRankingSnapshotAuthority | DrawPublications,
         field: TournamentEntryField,
         field_sequence: int,
         command_id: str,
@@ -1762,7 +1866,24 @@ class TournamentDrawInputAuthorityBuilder:
         schema_version: DrawInputSchemaVersion = "tournament_draw_input_authority.v1",
         wild_card_authority: TournamentWildCardAuthority | None = None,
         qualification_wild_card_authority: QualificationWildCardAuthority | None = None,
+        qualification_seed_rule: QualificationSeedRule | None = None,
     ) -> TournamentDrawInputAuthority:
+        from beta_engine.domain.tournaments.phase_rankings import DrawPublications
+
+        publications = None
+        if isinstance(authority, DrawPublications):
+            publications = DrawPublications.model_validate_json(authority.model_dump_json())
+            reservations = (wild_card_authority, qualification_wild_card_authority)
+            reserved = any(row is not None for row in reservations)
+            if (reserved != publications.entry.policy.requires_reviewed_places
+                    or (reserved and schema_version != TEMPLATE_DRAW)
+                    or any(row is not None and row.resolved_by_command_id != command_id for row in reservations)
+                    or schema_version == "tournament_draw_input_authority.v1"):
+                raise ValueError("PHASE_RANKING_DRAW_SCOPE")
+            if wild_card_authority is not None and qualification_wild_card_authority is None:
+                # The Q authority replays Main itself when both are supplied.
+                require_resolved_main(field, field_sequence, wild_card_authority)
+            authority = publications.entry
         if (field.run_id, field.branch_id, field.event_id) != (
             authority.run_id,
             authority.branch_id,
@@ -1779,59 +1900,21 @@ class TournamentDrawInputAuthorityBuilder:
             raise ValueError(
                 "Tournament Entry Field is not bound to the supplied ranking authority"
             )
-        if field.capacity.wild_card_slots:
-            if wild_card_authority is None:
-                raise ValueError(
-                    "Canonical draw input commitment requires resolved Wild Card authority"
-                )
-            if (
-                wild_card_authority.run_id,
-                wild_card_authority.branch_id,
-                wild_card_authority.event_id,
-                wild_card_authority.entry_field_fingerprint,
-                wild_card_authority.field_sequence,
-            ) != (
-                field.run_id,
-                field.branch_id,
-                field.event_id,
-                field.fingerprint,
-                field_sequence,
-            ):
-                raise ValueError("Wild Card authority is stale for committed Entry Field")
-            if len(wild_card_authority.active_wild_card_player_ids) != field.capacity.wild_card_slots:
-                raise ValueError("All reserved Wild Card slots must be resolved before Draw Input")
-        elif wild_card_authority is not None:
-            raise ValueError("Wild Card authority supplied for event without WC capacity")
-
-        wc_players = (
-            wild_card_authority.active_wild_card_player_ids
-            if wild_card_authority is not None
-            else ()
-        )
-        qualification_players = (
-            wild_card_authority.adjusted_qualification_player_ids
-            if wild_card_authority is not None
-            else field.qualification_player_ids
-        )
+        wc_players, qualification_players = _committed_players(field, field_sequence, wild_card_authority)
 
         q_wc = qualification_wild_card_authority
-        if schema_version == "tournament_draw_input_authority.v13":
-            if q_wc is None:
-                raise ValueError("Draw Input v13 requires Qualification WC authority")
-            q_wc.verify_sources(
-                field=field, main_wild_cards=wild_card_authority, field_sequence=field_sequence,
-            )
-            if len(q_wc.active_player_ids) != q_wc.slot_count:
-                raise ValueError("All reserved Qualification WC slots must be resolved before Draw Input")
-            qualification_players = q_wc.qualification_player_ids
-        elif q_wc is not None:
-            raise ValueError("Qualification WC requires Draw Input v13")
+        if (schema_version == TEMPLATE_DRAW) != (qualification_seed_rule is not None):
+            raise ValueError("Q_SEED_RULE_SCHEMA_MISMATCH")
+        qualification_players = _qualification_players(
+            schema_version, field, field_sequence, wild_card_authority, q_wc, qualification_players,
+        )
 
         if schema_version in {
             "tournament_draw_input_authority.v2",
             "tournament_draw_input_authority.v3",
             "tournament_draw_input_authority.v12",
             "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
         }:
             canonical_main = canonical_classic_seed_count(
                 bracket_capacity=field.capacity.main_draw_size,
@@ -1842,6 +1925,12 @@ class TournamentDrawInputAuthorityBuilder:
                 actual_player_count=len(qualification_players),
                 pad_sections=schema_version == "tournament_draw_input_authority.v12",
             )
+            if qualification_seed_rule is not None:
+                canonical_qualification = qualification_seed_rule.seed_count
+                canonical_main = qualification_seed_rule.main_count(
+                    canonical_main, entrants=field.capacity.main_draw_size - field.capacity.bye_slots,
+                    wild_cards=len(wc_players),
+                )
             if main_seed_count is not None and main_seed_count != canonical_main:
                 raise ValueError(
                     "Requested Main seed count differs from Master §15.2"
@@ -1868,11 +1957,13 @@ class TournamentDrawInputAuthorityBuilder:
                 "Qualification seed count exceeds canonical Qualification field"
             )
 
-        # TournamentEntryFieldResolver already orders each partition from the frozen
-        # Tournament Ranking Snapshot (with its canonical NR fallback). Reusing that
-        # order avoids consulting any newer/current ranking during draw commitment.
+        # The later seed lists can only reorder already admitted players.
+        if publications is not None:
+            qualification_players = publications.ordered_qualification(qualification_players)
+        seed_source = publications.main_seed if publications is not None else authority
+        commitment = publications if publications is not None else authority
         rank_by_player = {
-            row.player_id: row.rank for row in authority.ranking_snapshot.rows
+            row.player_id: row.rank for row in seed_source.ranking_snapshot.rows
         }
         main_players = tuple(
             sorted(
@@ -1894,6 +1985,7 @@ class TournamentDrawInputAuthorityBuilder:
         )
         return TournamentDrawInputAuthority(
             schema_version=schema_version,
+            qualification_seed_rule=qualification_seed_rule,
             run_id=authority.run_id,
             branch_id=authority.branch_id,
             event_id=authority.event_id,
@@ -1903,8 +1995,8 @@ class TournamentDrawInputAuthorityBuilder:
             qualification_seed_count=qualification_seed_count,
             field_sequence=field_sequence,
             capacity=field.capacity,
-            tournament_ranking_authority_fingerprint=authority.fingerprint,
-            ranking_snapshot_fingerprint=authority.ranking_snapshot_fingerprint,
+            tournament_ranking_authority_fingerprint=commitment.fingerprint,
+            ranking_snapshot_fingerprint=commitment.ranking_snapshot_fingerprint,
             entry_field_fingerprint=field.fingerprint,
             wild_card_authority_fingerprint=(
                 wild_card_authority.fingerprint
@@ -1922,3 +2014,61 @@ class TournamentDrawInputAuthorityBuilder:
             main_seed_player_ids=main_seed_player_ids,
             qualification_seed_player_ids=qualification_seed_player_ids,
         )
+
+
+def _released_qualifiers_for_ll(previous, draw, vacated, has_released_wc):
+    """v6/v7 store a Q vacancy in the physical Draw only. v8/v9 require explicit links."""
+    if not has_released_wc and previous.schema_version != "tournament_draw_input_authority.v8":
+        return previous.released_qualifier_placeholder_ids
+    released = previous.released_qualifier_placeholder_ids
+    if draw is not None:
+        if draw.draw_input_fingerprint != previous.fingerprint:
+            raise ValueError("LL predecessor Draw/Input binding mismatch")
+        active = {slot.placeholder_id for slot in draw.main.slots if slot.entrant_kind == "qualifier_placeholder"}
+        missing = tuple(q for q in previous.qualifier_placeholder_ids if q not in active)
+        if previous.schema_version in {"tournament_draw_input_authority.v6", "tournament_draw_input_authority.v7"}:
+            released = missing
+        elif set(released) != set(missing):
+            raise ValueError("LL predecessor released Q links differ from physical Draw")
+    return (*released, vacated) if vacated is not None else released
+
+
+def _committed_players(field, field_sequence, wild_card_authority):
+    if not field.capacity.wild_card_slots:
+        if wild_card_authority is not None:
+            raise ValueError("Wild Card authority supplied for event without WC capacity")
+        return (), field.qualification_player_ids
+    if wild_card_authority is None:
+        raise ValueError(
+            "Canonical draw input commitment requires resolved Wild Card authority"
+        )
+    if (
+        wild_card_authority.run_id,
+        wild_card_authority.branch_id,
+        wild_card_authority.event_id,
+        wild_card_authority.entry_field_fingerprint,
+        wild_card_authority.field_sequence,
+    ) != (
+        field.run_id,
+        field.branch_id,
+        field.event_id,
+        field.fingerprint,
+        field_sequence,
+    ):
+        raise ValueError("Wild Card authority is stale for committed Entry Field")
+    if len(wild_card_authority.active_wild_card_player_ids) != field.capacity.wild_card_slots:
+        raise ValueError("All reserved Wild Card slots must be resolved before Draw Input")
+    return wild_card_authority.active_wild_card_player_ids, wild_card_authority.adjusted_qualification_player_ids
+
+
+def _qualification_players(schema_version, field, field_sequence, main, q_wc, players):
+    if q_wc is None:
+        if schema_version == "tournament_draw_input_authority.v13":
+            raise ValueError("Draw Input v13 requires Qualification WC authority")
+        return players
+    if schema_version not in {"tournament_draw_input_authority.v13", TEMPLATE_DRAW}:
+        raise ValueError("Qualification WC requires Draw Input v13")
+    q_wc.verify_sources(field=field, main_wild_cards=main, field_sequence=field_sequence)
+    if len(q_wc.active_player_ids) != q_wc.slot_count:
+        raise ValueError("All reserved Qualification WC slots must be resolved before Draw Input")
+    return q_wc.qualification_player_ids

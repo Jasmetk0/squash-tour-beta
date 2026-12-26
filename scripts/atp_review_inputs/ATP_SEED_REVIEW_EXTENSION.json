@@ -1,0 +1,101 @@
+{
+  "schema": "qualification-seeding-review-scope.v2",
+  "status": "draft-evidence-only",
+  "approval": false,
+  "distribution": false,
+  "components": [
+    {
+      "id": "q24-main32-seed-layers",
+      "revision": 1,
+      "policy": "template-count.v2",
+      "qualification_seed_count": 12,
+      "qualification_sections": [4, 4, 4, 4, 4, 4],
+      "main_entrants": 32,
+      "main_physical_capacity": 32,
+      "main_seed_count": 8
+    },
+    {
+      "id": "q16-main48-seed-layers",
+      "revision": 1,
+      "policy": "template-count.v2",
+      "qualification_seed_count": 8,
+      "qualification_sections": [4, 4, 4, 4],
+      "main_entrants": 48,
+      "main_physical_capacity": 64,
+      "main_seed_count": 16
+    },
+    {
+      "id": "q24-main48-seed-layers",
+      "revision": 1,
+      "policy": "template-count.v2",
+      "qualification_seed_count": 12,
+      "qualification_sections": [4, 4, 4, 4, 4, 4],
+      "main_entrants": 48,
+      "main_physical_capacity": 64,
+      "main_seed_count": 16
+    },
+    {
+      "id": "q28-main56-seed-layers",
+      "revision": 1,
+      "policy": "template-count.v2",
+      "qualification_seed_count": 14,
+      "qualification_sections": [4, 4, 4, 4, 4, 4, 4],
+      "main_entrants": 56,
+      "main_physical_capacity": 64,
+      "main_seed_count": 16
+    },
+    {
+      "id": "q48-main96-seed-layers",
+      "revision": 1,
+      "policy": "template-count.v2",
+      "qualification_seed_count": 24,
+      "qualification_sections": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+      "main_entrants": 96,
+      "main_physical_capacity": 128,
+      "main_seed_count": 32
+    }
+  ],
+  "sources": [
+    {
+      "year": 2022,
+      "profiles": 69,
+      "commit": "9597949e303f6de6448af0fc6164411bc193e5b5",
+      "indices": {
+        "q24-main48-seed-layers": [8],
+        "q48-main96-seed-layers": [34, 44],
+        "q28-main56-seed-layers": [39, 45, 54],
+        "q16-main48-seed-layers": [69]
+      }
+    },
+    {
+      "year": 2023,
+      "profiles": 66,
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "indices": {
+        "q24-main48-seed-layers": [9],
+        "q48-main96-seed-layers": [36, 41, 45, 54],
+        "q28-main56-seed-layers": [46]
+      }
+    },
+    {
+      "year": 2025,
+      "profiles": 61,
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "indices": {
+        "q24-main32-seed-layers": [6],
+        "q48-main96-seed-layers": [17, 34, 38, 42, 50, 54],
+        "q28-main56-seed-layers": [43, 47]
+      }
+    },
+    {
+      "year": 2026,
+      "profiles": 59,
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "indices": {
+        "q24-main32-seed-layers": [6, 10],
+        "q48-main96-seed-layers": [16, 34, 38, 41, 48, 52],
+        "q28-main56-seed-layers": [42, 45]
+      }
+    }
+  ]
+}

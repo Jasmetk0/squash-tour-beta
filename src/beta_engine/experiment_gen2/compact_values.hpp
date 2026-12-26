@@ -160,29 +160,7 @@ public:
             throw Failed{};
         }
         keep(value);
-        PyObject* result = value;
-        if (model) {
-            result = visit_model(value, root);
-        } else if (type == &PyTuple_Type) {
-            for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(value); ++i) {
-                PyObject* item = PyTuple_GET_ITEM(value, i);
-                PyObject* canonical = visit(item);
-                if (canonical != item) {
-                    // An equal immutable value takes the place of its copy.
-                    Py_INCREF(canonical);
-                    PyTuple_SET_ITEM(value, i, canonical);
-                    owned_.push_back(item);
-                }
-            }
-            if (!root && PyTuple_GET_SIZE(value)) result = *tuples_.insert(value).first;
-        } else if (type == &PyList_Type) {
-            // Containers that can change are never merged or rewritten.
-            for (Py_ssize_t i = 0; i < PyList_GET_SIZE(value); ++i) descend(PyList_GET_ITEM(value, i));
-        } else {
-            PyObject *key, *item;
-            Py_ssize_t at = 0;
-            while (PyDict_Next(value, &at, &key, &item)) descend(item);
-        }
+        PyObject* result = model ? visit_model(value, root) : visit_container(value, root);
         if (result != value) ++merged_;
         if (shared) seen_.emplace(value, result);
         --depth_;
@@ -193,6 +171,33 @@ public:
     Py_ssize_t compacted() const { return compacted_; }
 
 private:
+    PyObject* visit_tuple(PyObject* value, bool root) {
+        for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(value); ++i) {
+            PyObject* item = PyTuple_GET_ITEM(value, i);
+            PyObject* canonical = visit(item);
+            if (canonical == item) continue;
+            // Transfer the tuple's old reference to the pass before replacement.
+            owned_.push_back(item);
+            Py_INCREF(canonical);
+            PyTuple_SET_ITEM(value, i, canonical);
+        }
+        if (root || !PyTuple_GET_SIZE(value)) return value;
+        return *tuples_.insert(value).first;
+    }
+
+    PyObject* visit_container(PyObject* value, bool root) {
+        if (PyTuple_CheckExact(value)) return visit_tuple(value, root);
+        // Containers that can change are never merged or rewritten.
+        if (PyList_CheckExact(value)) {
+            for (Py_ssize_t i = 0; i < PyList_GET_SIZE(value); ++i) descend(PyList_GET_ITEM(value, i));
+        } else {
+            PyObject *key, *item;
+            Py_ssize_t at = 0;
+            while (PyDict_Next(value, &at, &key, &item)) descend(item);
+        }
+        return value;
+    }
+
     void keep(PyObject* value) {
         owned_.push_back(value);
         Py_INCREF(value);

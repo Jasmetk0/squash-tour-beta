@@ -182,40 +182,48 @@ def build_ranked_wc_field(
     )
 
 
-def wc_position_payload(
-    nominees: tuple[int, ...],
-    reserves: tuple[int, ...],
-    *,
-    version: str = "v1",
-    max_reserve_count: int | None = None,
-    unavailable: tuple[int, ...] = (),
-    label: str = "WC reserve authority review",
-    reason: str = "Explicit ordinal positions on frozen field",
-) -> dict[str, Any]:
+@dataclass(frozen=True, slots=True)
+class WcPayloadSpec:
+    nominees: tuple[int, ...]
+    reserves: tuple[int, ...]
+    version: str = "v1"
+    max_reserve_count: int | None = None
+    unavailable: tuple[int, ...] = ()
+    label: str = "WC reserve authority review"
+    reason: str = "Explicit ordinal positions on frozen field"
+
+
+def wc_position_payload(cfg: WcPayloadSpec) -> dict[str, Any]:
     """Construct a canonical v1 or v2 ordinal WC review payload."""
     payload: dict[str, Any] = {
-        "schema_version": f"reviewed_initial_wc_field_positions.{version}",
-        "nominees": list(nominees),
-        "reserve_order": list(reserves),
-        "explicitly_unavailable": list(unavailable),
-        "operator_label": label,
-        "audit_reason": reason,
+        "schema_version": f"reviewed_initial_wc_field_positions.{cfg.version}",
+        "nominees": list(cfg.nominees),
+        "reserve_order": list(cfg.reserves),
+        "explicitly_unavailable": list(cfg.unavailable),
+        "operator_label": cfg.label,
+        "audit_reason": cfg.reason,
     }
-    if version == "v2":
-        payload["max_reserve_count"] = len(reserves) if max_reserve_count is None else max_reserve_count
+    if cfg.version == "v2":
+        payload["max_reserve_count"] = (
+            len(cfg.reserves) if cfg.max_reserve_count is None else cfg.max_reserve_count
+        )
     return payload
+
+
+@dataclass(frozen=True, slots=True)
+class Q16DocumentOptions:
+    q_reserve_order: tuple[int, ...]
+    main_reserve_order: tuple[int, ...] = (21, 22)
+    version: str = "v1"
+    max_q_reserves: int | None = None
+    max_main_reserves: int | None = None
+    q_nominees: tuple[int, ...] = (13, 14, 15, 16)
+    q_unavailable: tuple[int, ...] = ()
 
 
 def build_analogous_q16_document(
     clock: RunCalendar,
-    *,
-    q_reserve_order: tuple[int, ...],
-    main_reserve_order: tuple[int, ...] = (21, 22),
-    version: str = "v1",
-    max_q_reserves: int | None = None,
-    max_main_reserves: int | None = None,
-    q_nominees: tuple[int, ...] = (13, 14, 15, 16),
-    q_unavailable: tuple[int, ...] = (),
+    options: Q16DocumentOptions,
 ) -> CanonicalPackageDocument:
     """Smaller analogous Q16 (24/16/4) portfolio package for real SQLite/HTTP E2E tests."""
     shape = GeneralConfiguredQMainGeometry(
@@ -230,13 +238,25 @@ def build_analogous_q16_document(
         schema_version=REVIEWED_Q_WC_KIND,
         availability_policy="concrete-same-venue-slots.v1",
         reviewed_initial_main_wild_cards=wc_position_payload(
-            (19, 20), main_reserve_order, version=version, max_reserve_count=max_main_reserves,
-            label="Analogous Q16 Main WC review", reason="Two Main WC positions promoted from Q",
+            WcPayloadSpec(
+                nominees=(19, 20),
+                reserves=options.main_reserve_order,
+                version=options.version,
+                max_reserve_count=options.max_main_reserves,
+                label="Analogous Q16 Main WC review",
+                reason="Two Main WC positions promoted from Q",
+            )
         ),
         reviewed_initial_qualification_wild_cards=wc_position_payload(
-            q_nominees, q_reserve_order, version=version, max_reserve_count=max_q_reserves,
-            unavailable=q_unavailable,
-            label="Analogous Q16 Q WC review", reason="Explicit Q WC positions and reserves",
+            WcPayloadSpec(
+                nominees=options.q_nominees,
+                reserves=options.q_reserve_order,
+                version=options.version,
+                max_reserve_count=options.max_q_reserves,
+                unavailable=options.q_unavailable,
+                label="Analogous Q16 Q WC review",
+                reason="Explicit Q WC positions and reserves",
+            )
         ),
     )
     return CanonicalPackageDocument.model_validate(raw)
@@ -244,18 +264,11 @@ def build_analogous_q16_document(
 
 def build_concurrent_q16_pair_document(
     clock: RunCalendar,
-    *,
-    q_reserve_order: tuple[int, ...],
-    version: str = "v2",
-    max_q_reserves: int | None = None,
+    options: Q16DocumentOptions,
 ) -> CanonicalPackageDocument:
     """Two concurrent same-week Q16 (24/16/4) editions sharing one population."""
-    first = build_analogous_q16_document(
-        clock, q_reserve_order=q_reserve_order, version=version, max_q_reserves=max_q_reserves,
-    ).model_dump(mode="json")
-    second = build_analogous_q16_document(
-        clock, q_reserve_order=q_reserve_order, version=version, max_q_reserves=max_q_reserves,
-    ).model_dump(mode="json")
+    first = build_analogous_q16_document(clock, options).model_dump(mode="json")
+    second = build_analogous_q16_document(clock, options).model_dump(mode="json")
     entity_a = first["entities"][0]
     entity_b = second["entities"][0]
     entity_a["source_entity_id"] = "synthetic-concurrent-a"

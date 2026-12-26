@@ -10,6 +10,7 @@ from beta_engine.experiment_gen2.native_initial_wild_cards import (
 )
 from tests.support.gen2_http import call
 from tests.support.wc_reserve_authority_support import (
+    Q16DocumentOptions,
     advance_to_draw_week,
     build_analogous_q16_document,
     build_concurrent_q16_pair_document,
@@ -58,11 +59,13 @@ def test_v2_short_reserves_preview_execute_save_reopen_fork_restore_replay_audit
     clock = RunCalendar.fax_default(start_year=2030, season_count=2)
     doc = build_analogous_q16_document(
         clock,
-        q_reserve_order=tuple(range(17, 65)),  # 48 candidate reserves > 64-player adjusted Q pool
-        main_reserve_order=tuple(range(21, 53)),
-        version="v2",
-        max_q_reserves=48,
-        max_main_reserves=32,
+        Q16DocumentOptions(
+            q_reserve_order=tuple(range(17, 65)),  # 48 candidate reserves > 64-player adjusted Q pool
+            main_reserve_order=tuple(range(21, 53)),
+            version="v2",
+            max_q_reserves=48,
+            max_main_reserves=32,
+        ),
     )
     career = create_native_career(tmp_path, doc, "v2-short-e2e", players=64, seed=802)
 
@@ -130,7 +133,7 @@ def test_v1_strict_rejection_preserves_sqlite_blobs_and_v2_zero_reserves_reopens
 
     # Part A: Historical v1 rejects tail reserve positions without mutating SQLite or blobs.
     v1_doc = build_analogous_q16_document(
-        clock, q_reserve_order=tuple(range(17, 81)), version="v1",
+        clock, Q16DocumentOptions(q_reserve_order=tuple(range(17, 81)), version="v1"),
     )
     v1_career = create_native_career(tmp_path, v1_doc, "v1-strict-e2e", players=64, seed=802)
     with v1_career.serve() as tour:
@@ -163,11 +166,13 @@ def test_v1_strict_rejection_preserves_sqlite_blobs_and_v2_zero_reserves_reopens
     # Part B: Opt-in v2 explicit zero reserves draws, saves, reopens, and passes anchor-free audit.
     v2_zero_doc = build_analogous_q16_document(
         clock,
-        q_reserve_order=(),
-        main_reserve_order=(),
-        version="v2",
-        max_q_reserves=0,
-        max_main_reserves=0,
+        Q16DocumentOptions(
+            q_reserve_order=(),
+            main_reserve_order=(),
+            version="v2",
+            max_q_reserves=0,
+            max_main_reserves=0,
+        ),
     )
     v2_career = create_native_career(tmp_path, v2_zero_doc, "v2-zero-e2e", players=64, seed=802)
     with v2_career.serve() as tour:
@@ -186,7 +191,8 @@ def test_v1_strict_rejection_preserves_sqlite_blobs_and_v2_zero_reserves_reopens
 def test_v2_concurrent_same_week_tournaments_real_http_sqlite(tmp_path):
     clock = RunCalendar.fax_default(start_year=2030, season_count=2)
     pair_doc = build_concurrent_q16_pair_document(
-        clock, q_reserve_order=tuple(range(17, 81)), version="v2", max_q_reserves=64,
+        clock,
+        Q16DocumentOptions(q_reserve_order=tuple(range(17, 81)), version="v2", max_q_reserves=64),
     )
     career = create_native_career(tmp_path, pair_doc, "v2-concurrent-e2e", players=96, seed=802)
 

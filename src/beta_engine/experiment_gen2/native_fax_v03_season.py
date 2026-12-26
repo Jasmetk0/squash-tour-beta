@@ -156,12 +156,16 @@ def _reviewed_wc_positions(
 ) -> dict[str, Any]:
     if version not in ("v1", "v2"):
         raise ValueError("FAX v0.3 WC field position version must be 'v1' or 'v2'")
+    if type(start) is not int or not 1 <= start <= 1024:
+        raise ValueError("FAX v0.3 WC start position must be an integer in 1..1024")
+    if type(count) is not int or not 1 <= count <= 128:
+        raise ValueError("FAX v0.3 WC nominee count must be an integer in 1..128")
     if type(reserve_depth) is not int or not 0 <= reserve_depth <= 128:
         raise ValueError("FAX v0.3 WC reserve_depth must be an integer in 0..128")
     payload: dict[str, Any] = {
         "schema_version": f"reviewed_initial_wc_field_positions.{version}",
-        "nominees": list(range(start, start + count)),
-        "reserve_order": list(range(start + count, start + count + reserve_depth)),
+        "nominees": [start + offset for offset in range(count)],
+        "reserve_order": [start + count + offset for offset in range(reserve_depth)],
         "explicitly_unavailable": [],
         "operator_label": label,
         "audit_reason": reason,

@@ -46,6 +46,7 @@ from beta_engine.experiment_gen2.native_initial_wild_cards import (
     initial_wild_cards,
 )
 from tests.support.wc_reserve_authority_support import (
+    Q16DocumentOptions,
     build_analogous_q16_document,
     build_ranked_field_for_total,
     build_ranked_wc_field,
@@ -106,9 +107,11 @@ def _build_q16_v2_draw(*, adjusted_q_pool: int, main_reserves: tuple[int, ...], 
     clock = RunCalendar.fax_default(start_year=2030, season_count=2)
     doc = build_analogous_q16_document(
         clock,
-        q_reserve_order=q_reserves,
-        main_reserve_order=main_reserves,
-        version="v2",
+        Q16DocumentOptions(
+            q_reserve_order=q_reserves,
+            main_reserve_order=main_reserves,
+            version="v2",
+        ),
     )
     spec, = _read_edition_document(doc.entities, clock, doc.explicit_scope).editions
     ranking, field, players = build_ranked_wc_field(spec, adjusted_q_pool_size=adjusted_q_pool)
@@ -334,7 +337,7 @@ def test_multi_season_population_decline_under_v2_tracks_reserves_cleanly():
         assert q_wc.reserve_player_ids == players[296 : 296 + expected_reserves]
 
 
-def test_long_career_audit_reproductions_concurrent_overlap_complete_cliff_and_horizon_cap():
+def test_long_career_audit_w47_overlap_and_bronze_main_wc_symmetry():
     design = load_fax_v03_design()
     clock = RunCalendar.fax_default(start_year=2030, season_count=3)
 
@@ -346,8 +349,7 @@ def test_long_career_audit_reproductions_concurrent_overlap_complete_cliff_and_h
         sched = rounds_by_id[f"FAX-V03-{row['id']}"].schedule
         for week_no in {r.week.week for r in (*sched.qualification, *sched.main)}:
             by_week[week_no].append(row)
-    w47_ids = {row["id"] for row in by_week[47]}
-    assert w47_ids == {"P06", "WC"}
+    assert {row["id"] for row in by_week[47]} == {"P06", "WC"}
     w47_draw_demand = sum(
         row["main_direct_slots"] + row["main_wild_cards"] + row["qualification_draw_size"]
         for row in by_week[47]
@@ -372,6 +374,10 @@ def test_long_career_audit_reproductions_concurrent_overlap_complete_cliff_and_h
     b_q_v2 = initial_qualification_wild_cards(bronze_v2, bronze_field_36, "cmd-b-v2", b_main_v2)
     assert len(b_main_v2.reserve_wild_card_player_ids) == 16
     assert len(b_q_v2.reserve_player_ids) == 0
+
+
+def test_long_career_audit_complete_cliff_and_season_50_cap():
+    design = load_fax_v03_design()
 
     # Audit Finding 3: _complete(spec, field) vs Main WC promotion cliff (288..295 on FAX WC).
     _, _, _, wc_v2 = load_fax_wc_spec(wc_field_position_version="v2")

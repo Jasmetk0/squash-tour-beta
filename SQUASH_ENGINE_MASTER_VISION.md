@@ -8,7 +8,7 @@
 
 **Kanonické dokumenty po schválení migrace:** [Squash Engine Master](SQUASH_ENGINE_MASTER_VISION.md) pro univerzální aplikaci, engine a projektové požadavky; [FAX Master](FAX_MASTER_VISION.md) pro konkrétní fiktivní svět, oficiální balíčky a referenční Runy. Závazné FAX nastavení využívá schopnosti enginu a nesmí měnit jeho invarianty. Kde engine výslovně umožňuje konfiguraci, konkrétní Run má vlastní účinnou policy. ATP Earth ani jiné ne-FAX balíčky nejsou součástí FAX Masteru.
 
-**Jak dokument používat:** číst příslušnou tematickou kapitolu a platná rozhodnutí §31; registry §28–30 zatím zůstávají beze změny včetně statusů a unikátních produktových bodů; slouží také jako kontrolní seznam migrace. Pro stav implementace číst [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md) a ověřit konkrétní Git strom/PR a testy. Statusem rozhodnutí se neprokazuje implementace.
+**Jak dokument používat:** číst příslušnou tematickou kapitolu a platná rozhodnutí §31; registry §28–30 zachovávají stabilní čísla, statusy a unikátní produktové body; ověřené duplicity a přesunuté pasáže postupně nahrazují odkazy na autoritativní kapitoly. Slouží také jako kontrolní seznam migrace. Pro stav implementace číst [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md) a ověřit konkrétní Git strom/PR a testy. Statusem rozhodnutí se neprokazuje implementace.
 
 **Historie a provenance:** všechny datované aktualizace včetně původních zdrojů, auditů, historických souhrnů a výslovných vlastnických potvrzení jsou beze změny v [původním úvodu v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L5-L165) a v [neměnné archivní kopii](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md). Odkaz na historii nezvyšuje její status. Při kontrole úplnosti musí být každé dosud platné unikátní pravidlo z historických souhrnů dohledatelné v příslušném normativním ustanovení; závěrečný audit tohoto kroku ještě není dokončen.
 
@@ -56,8 +56,8 @@ Stav `[ROZHODNUTO]`, `[PROZATÍMNÍ]`, `[OTEVŘENO]` atd. říká, **jak jisté 
 Rozhodnutí tedy může být současně například:
 
 - **pevně rozhodnuté jako schopnost enginu**, že každá sezona má upravitelnou Ranking Policy;
-- **pevně rozhodnuté jako Official Run default**, že první sezona používá Best 15 a každá další výchozím způsobem převezme efektivní Best N předchozí sezony;
-- **prozatímní jako Official Run default**, že hodnota PR používá průměr prvních 15 snapshotů.
+- **pevně rozhodnuté jako Official Run default**, že první FAX sezona má konkrétní hodnotu Best N (FAX Master §18.2);
+- **prozatímní jako Official Run default**, že FAX Protected Ranking má pracovní výpočet (FAX Master §18.4.3).
 
 **[ROZHODNUTO][ENGINE INVARIANT]** Konfigurovatelná sportovní pravidla se historicky ukládají společně se stavem, ve kterém platila. Změna budoucí sezony nesmí přepsat pravidla starých sezon, turnajů, zápasů, rankingových snapshotů ani již uzamčených policy cases.
 
@@ -101,16 +101,16 @@ Slova jako „asi“, „zatím“, „možná“ a „ještě upřesníme“ se
 
 ## 1.1 Co má Squash Engine být
 
-**[CÍLOVÁ FUNKCE]** Squash Engine je dlouhodobý simulátor a správce profesionálního squashového světa FAX. Má spojovat:
+**[CÍLOVÁ FUNKCE]** Squash Engine je dlouhodobý simulátor a správce profesionálních squashových světů. Původní fiktivní svět FAX je jedním z podporovaných světů; jiné sportovní balíčky mění strukturu, pravidla a obsah, nikoliv skutečnost, že se simuluje squash. Viz §3.10, §4.12 a [FAX Master](FAX_MASTER_VISION.md), §34. Engine má spojovat:
 
 - generování zemí, populace a hráčských generací,
 - vývoj celých hráčských kariér,
 - turnajové kalendáře, přihlášky, losy a kvalifikace,
-- simulaci zápasů, kol, turnajů, týdnů, sezon i celé padesátileté historie,
+- simulaci zápasů, kol, turnajů, týdnů, sezon i dlouhodobé historie v nastaveném rozsahu Runu (§3.2; v82),
 - rankingy, statistiky, rekordy, H2H a ocenění,
 - alternativní časové linie přes Runy, branche a checkpointy,
 - administrační pracovní prostředí,
-- historicky věrný read-only Viewer jako prostředí více fiktivních veřejných webů nad stejnými daty, jehož hlavním oficiálním webem je MSA.
+- historicky věrný read-only Viewer jako prostředí více fiktivních veřejných webů nad stejnými daty; konkrétní weby FAX viz FAX Master §23.5.
 
 Nejde jen o generátor jednoho výsledku. Match engine je jedna část celého simulačního světa.
 
@@ -124,13 +124,7 @@ Nejde jen o generátor jednoho výsledku. Match engine je jedna část celého s
 
 **[ROZHODNUTO]** Jednotlivé zápasy jsou pouze dvouhra. Čtyřhra se dělat nebude.
 
-**[ROZHODNUTO]** Official Run obsahuje také mužské týmové soutěže složené ze samostatných dvouher: Team World Championship a týmová mistrovství jednotlivých kontinentů.
-
-**[ROZHODNUTO PRO TEAM WORLD CHAMPIONSHIP]** Jeden mezistátní duel se skládá přesně ze šesti individuálních dvouher. Každá z nich se hraje standardním formátem BO5 do 11 bodů o dva body.
-
-**[ROZHODNUTO PRO TEAM WORLD CHAMPIONSHIP]** Při stavu individuálních zápasů `3:3` rozhodne nejprve souhrnný rozdíl setů ze všech šesti dvouher, potom souhrnný rozdíl míčů a při úplné shodě vítěz dvouhry hráčů na pozici číslo 1. Podrobnosti soupisek a sestav jsou v kapitole 26.3.
-
-**[OTEVŘENO]** Formát celého týmového turnaje, field, kvalifikace, kalendář a přesné pořadí šesti dvouher se dořeší zvlášť.
+**[ROZHODNUTO]** Týmové soutěže se skládají ze samostatných dvouher; členění, soupiska a konkrétní formát jsou konfigurované podle příslušné soutěže (§26.3). FAX soutěže, šestizápasový duel, BO5/11, tie-break a otevřené parametry jsou v [FAX Masteru](FAX_MASTER_VISION.md), §26.3–26.4. Týmové soutěže nejsou povinnou součástí první pre-alphy (§31).
 
 ## 1.3 Produkt pro jednoho uživatele
 
@@ -168,7 +162,7 @@ Některé ostatní vyjmenované funkce mohou přijít ve velmi vzdálené verzi,
 
 **[ROZHODNUTO]** Engine má dvě jasně oddělené části nad stejnými daty:
 
-1. **Viewer mód** – veřejně působící read-only prostředí několika samostatných fiktivních webů; hlavním současným webem je oficiální MSA Squash.
+1. **Viewer mód** – veřejně působící read-only prostředí několika samostatných fiktivních webů; konkrétní značky FAX viz FAX Master §23.5.
 2. **Admin mód** – generování, simulace, editace a správa celého světa.
 
 Mohou mít oddělené route prostory, například `/viewer/...` a `/admin/...`. Nemá jít jen o jednu stránku, na které se schovají editační tlačítka.
@@ -874,7 +868,7 @@ Nejde o jednu společnou vlastnost a vysoká hodnota nemá zaručit bezchybnou r
 
 **[ROZHODNUTO]** Stav týdne se zobrazuje po jeho dokončení a před začátkem dalšího týdne. Zahrnuje všechny výsledky, rankingy, statistiky a záznamy vzniklé do konce tohoto týdne včetně.
 
-**[ROZHODNUTO]** I week bez jediného naplánovaného turnaje nebo zápasu se musí normálně zpracovat a dokončit. Proběhne zejména stárnutí podle `birth_year_week`, příchod nových patnáctiletých prospectů, vývoj hráčů a vytvoření dalšího oficiálního rankingového snapshotu, i když se jeho pořadí a body nezmění.
+**[ROZHODNUTO]** I week bez jediného naplánovaného turnaje nebo zápasu se musí normálně zpracovat a dokončit. Proběhne zejména stárnutí podle `birth_year_week`, příchod nových prospectů při dosažení generačního věku (§9.2), vývoj hráčů a vytvoření dalšího oficiálního rankingového snapshotu, i když se jeho pořadí a body nezmění.
 
 ## 6.3 Viewer time machine
 
@@ -932,7 +926,7 @@ Při přechodu například `Week 20 → Week 21` platí toto úplné hlavní po�
 2. `Weekly Player Development Update` zpracuje celý dokončený Week 20 podle policy platné pro Week 20. Použije jeho konečnou Form ještě před týdenním návratem k normálu.
 3. `Between-Week State Update` podle policy dokončeného Weeku provede zejména návrat Form, případný decay Match Sharpness, recovery Fatigue a průběžné hojení zdravotních stavů; nic z toho se neresetuje.
 4. Aktivují se konfigurace a policy účinné od Weeku 21.
-5. Proběhnou narozeniny, vznik nových patnáctiletých prospectů a ostatní podporované lifecycle změny při otevření Weeku 21.
+5. Proběhnou narozeniny, vznik nových prospectů při dosažení generačního věku (§9.2) a ostatní podporované lifecycle změny při otevření Weeku 21.
 6. Atomicky se vyhodnotí expirace starých výsledků, aktivace nově splatných výsledků, účinné disciplinární zásahy a pozdější korekční události.
 7. Z autoritativních vstupů se právě jednou přepočítá `Official MSA Ranking – Week 21` podle rankingové policy účinné ve Weeku 21.
 8. Vzniknou veřejné události a počáteční veřejný stav Weeku 21.
@@ -1333,7 +1327,7 @@ Výběr a regenerace těchto variant patří před start prvního Weeku 1. Po za
 
 ## 9.2 Pravidelný příchod nových hráčů
 
-**[ROZHODNUTO]** Každý nový hráč se objeví přesně v týdnu svých 15. narozenin.
+**[ROZHODNUTO]** Každý nový hráč se objeví přesně v týdnu narozenin při dosažení generačního věku dle účinné `Player Generation/Lifecycle Policy`; výchozí FAX věk je v [FAX Masteru](FAX_MASTER_VISION.md), §9.2.
 
 **[ROZHODNUTO]** Nejprve existuje jako junior/prospect.
 
@@ -1365,7 +1359,7 @@ Výběr a regenerace těchto variant patří před start prvního Weeku 1. Po za
 
 **[ROZHODNUTO v87 – POTVRZENO VLASTNÍKEM 12. 11. 2026; UPŘESNĚNÍ PRAVIDLA BUDOUCÍHO VSTUPU]** Pravidlo „každý automaticky vygenerovaný prospect se nakonec stane profesionálem“ je pro přechod cílem, který model splní prakticky vždy, nikoliv matematickou zárukou. Engine přechod nevynucuje žádným věkem ani dobou odkládání. Extrémně vzácně se může stát, že hráč odejde do důchodu (nebo jinak ukončí kariéru), aniž by se profesionálem kdy stal; taková kariéra se v historii a auditu zaznamená a zobrazí jako výslovná výjimka, nikoliv jako chyba ani tichý případ. Zdravotní výjimka v72 platí dál.
 
-**[ROZHODNUTO v87 PRO PRE-ALPHA]** Pro přechod neexistuje další pevná věková podmínka ani věk, kdy by hráč musel přejít povinně. Hráči se do aktivního světa objevují od 15. narozenin podle úvodu 9.2. Týdenní šance vytváří rostoucí kumulativní pravděpodobnost přechodu, nikdy povinný přechod po dosažení věku nebo délky odkládání.
+**[ROZHODNUTO v87 PRO PRE-ALPHA]** Pro přechod neexistuje další pevná věková podmínka ani věk, kdy by hráč musel přejít povinně. Hráči se do aktivního světa objevují při dosažení generačního věku podle úvodu 9.2. Týdenní šance vytváří rostoucí kumulativní pravděpodobnost přechodu, nikdy povinný přechod po dosažení věku nebo délky odkládání.
 
 **[ROZHODNUTO v87 PRO PRE-ALPHA – PRINCIP]** První model hráčské AI je **týdenní šance** přechodu. Zvyšuje ji zejména věk (a s ním délka odkládání), vlastní nepřesně vnímaná připravenost a příležitost, například blízký menší turnaj asociace v jeho zemi. Hráč přitom nečte skrytou skutečnou sílu ostatních. Další proměnné lze přidat později. Výpočet je deterministický z hierarchie seedů a pro stejný stav dává stejný výsledek; roční základ se na týden převádí podle počtu týdnů Runu `W`, aby Runy s různým `W` nepřecházely různě rychle. Realističnost se bude zlepšovat v dalších verzích; podklady jsou ve výzkumu „Přechod mezi profesionály ve sportu“ (11. 11. 2026).
 
@@ -1383,21 +1377,21 @@ Dokončený Ranked turnajový výsledek se stane autoritativním vstupem pro dal
 
 Pokud Tournament Ranking Snapshot předchází jeho vstupu na Tour, je pro danou přihlášku `NR` a stojí pod všemi hráči, kteří v tomto snapshotu pozici mají. Více takových `NR` uchazečů se seřadí nejprve podle dřívějšího entry decision slotu a při vstupu ve stejném slotu stabilním reprodukovatelným tie-break tokenem uloženým pro daný turnaj; technické pořadí zpracování nesmí rozhodnout. Neúspěch pod cutem status Tour Playera neruší.
 
-**[ROZHODNUTO]** Vstup může nastat v kterémkoliv weeku od 15 let. Kariérní status `Tour Player` nevylučuje, že je hráč podle věku současně stále juniorem.
+**[ROZHODNUTO]** Vstup může nastat v kterémkoliv weeku od dosažení generačního věku. Kariérní status `Tour Player` nevylučuje, že je hráč podle věku současně stále juniorem.
 
 **[ROZHODNUTO][OFFICIAL RUN DEFAULT; ZDRAVOTNÍ VÝJIMKA v72; UPŘESNĚNO v87]** Každý automaticky vygenerovaný prospect je zamýšlený budoucí hráč MSA Tour. Od v87 je vstup prakticky jistý, ale nevynucený: extrémně vzácná kariéra bez přechodu je výslovně zaznamenaná výjimka podle výše uvedeného rozhodnutí, nikoliv matematicky vyloučený případ. Výjimečně však závažné zdravotní následky mohou zabránit soutěžení a ukončit kariéru ještě před vstupem na Tour; engine kvůli tomu nevytvoří falešnou přihlášku, WC ani formální vstup. Profil, identita a zdravotní/kariérní historie zůstanou zachované. Četnost a zdravotní prahy se kalibrují testováním. Toto pravidlo se vztahuje na automaticky generované prospecty; zvláštní ručně vytvořený hráč může mít Adminem zadanou odlišnou historii nebo stav. Počáteční minimum ne-retired hráčů v 9.1 se nemění.
 
-**[ROZHODNUTO]** Pro první vstup na Tour neexistuje další pevná maximální věková hranice typu 25 let. Od 15. narozenin může nastat v kterémkoliv weeku; konkrétní okamžik určí hráčské rozhodování a okolnosti.
+**[ROZHODNUTO]** Pro první vstup na Tour neexistuje další pevná maximální věková hranice typu 25 let. Od dosažení generačního věku může nastat v kterémkoliv weeku; konkrétní okamžik určí hráčské rozhodování a okolnosti.
 
 **[PROZATÍMNÍ SMĚR; OD v87 PRO PŘECHOD MEZI PROFESIONÁLY]** Hráčská AI má okamžik první přihlášky nebo získání wild card (od v87 week Přechodu mezi profesionály) odvozovat zejména z aktuálních schopností, věku, osobnosti, ambicí, dostupných příležitostí, očekávané šance na přidělení a předchozího odkládání. S postupem času se má kumulativně zvyšovat tlak na vstup, aby vznikaly přirozené rozdíly mezi hráči, ale nikdo neodkládal vstup absurdně dlouho. První verze může použít jednoduchý model; pravděpodobnosti a inteligence se budou po rozběhnutí aplikace postupně zpřesňovat.
 
 **[OTEVŘENO]** Přesný vzorec hráčské AI, váhy faktorů, minimální a typické věky, způsob kalibrace a volba prvního konkrétního turnaje. Od v87 je formálním vstupem Přechod mezi profesionály (viz výše). Formální trigger vstupu i pravidlo prakticky jistého, nevynuceného přechodu s evidencí vzácné výjimky podle v87 a zdravotní výjimkou v72 jsou již rozhodnuté a samostatná hráčská licence se nezavádí.
 
-**[PROZATÍMNÍ]** Na začátku sezony se mohou technicky předgenerovat všichni hráči, kteří v ní dosáhnou 15 let, ale do aktivního světa vstoupí až ve svém `birth_year_week`. Definitivní implementace se ještě dohodne.
+**[PROZATÍMNÍ]** Na začátku sezony se mohou technicky předgenerovat všichni hráči, kteří v ní dosáhnou generačního věku, ale do aktivního světa vstoupí až ve svém `birth_year_week`. Definitivní implementace se ještě dohodne.
 
 **[ROZHODNUTO PRO PRVNÍ VERZI]** Samotné zpřístupnění hráče v jeho `birth_year_week` proběhne při otevření tohoto weeku v samostatném Week Transitionu podle kapitoly 6.5, ještě před jeho prvním Simulation Slotem. Případné technické předgenerování nesmí hráče prozradit ve starším Viewer čase.
 
-**[ROZHODNUTO; UPŘESNĚNO v77]** V běžném seznamu Adminu je prospect výchozí viditelný od týdne svých 15. narozenin. Výslovný přepínač budoucích připravených profilů podle 9.5 dovolí dřívější Admin náhled; nejde o aktivaci hráče ani veřejnou/AI znalost.
+**[ROZHODNUTO; UPŘESNĚNO v77]** V běžném seznamu Adminu je prospect výchozí viditelný od týdne dosažení generačního věku. Výslovný přepínač budoucích připravených profilů podle 9.5 dovolí dřívější Admin náhled; nejde o aktivaci hráče ani veřejnou/AI znalost.
 
 **[ROZHODNUTO]** Ve Vieweru je před vstupem na Tour viditelný v samostatné juniorské/prospect sekci, má vlastní omezený profil a lze ho najít globálním vyhledáváním.
 
@@ -1457,9 +1451,9 @@ Pokud Tournament Ranking Snapshot předchází jeho vstupu na Tour, je pro danou
 
 ## 9.5 Budoucí profily — výslovná opt-in vrstva Adminu v77
 
-**[ROZHODNUTO PRO PRE-ALPHA; NOVĚJŠÍ VÝJIMKA Z v70]** Běžný seznam Players nadále výchozí zobrazuje pouze časově zpřístupněné hráče. Admin může zapnout `Zobrazit budoucí hráče` a uvidí všechny již skutečně vygenerované budoucí profily v dané branchi, i před 15. narozeninami nebo před narozením. Není tím povinné předgenerování všech sezon Runu ani generování dosud neexistujících dat při pouhém čtení.
+**[ROZHODNUTO PRO PRE-ALPHA; NOVĚJŠÍ VÝJIMKA Z v70]** Běžný seznam Players nadále výchozí zobrazuje pouze časově zpřístupněné hráče. Admin může zapnout `Zobrazit budoucí hráče` a uvidí všechny již skutečně vygenerované budoucí profily v dané branchi, i před dosažením generačního věku nebo před narozením. Není tím povinné předgenerování všech sezon Runu ani generování dosud neexistujících dat při pouhém čtení.
 
-**[ROZHODNUTO PRO PRE-ALPHA]** Rozlišují se `Budoucí profil — ještě nenarozen`, `Budoucí prospect — ještě nezpřístupněn` a běžný Prospect/Tour stav po zpřístupnění. Profil ukáže datum/rok-week narození, plánované zpřístupnění, původ a skutečně dostupná generační data. Nenarozený hráč nedostane smyšlený současný OVR, únavu, výsledky ani jistou budoucí kariéru. Předpřipravené hodnoty pro 15 let jsou výslovně označené svým budoucím časem. Aktivace do světa zůstává na otevření týdne 15. narozenin před prvními sloty; opt-in viditelnost toto datum neposouvá.
+**[ROZHODNUTO PRO PRE-ALPHA]** Rozlišují se `Budoucí profil — ještě nenarozen`, `Budoucí prospect — ještě nezpřístupněn` a běžný Prospect/Tour stav po zpřístupnění. Profil ukáže datum/rok-week narození, plánované zpřístupnění, původ a skutečně dostupná generační data. Nenarozený hráč nedostane smyšlený současný OVR, únavu, výsledky ani jistou budoucí kariéru. Předpřipravené hodnoty pro generační věk jsou výslovně označené svým budoucím časem. Aktivace do světa zůstává na otevření týdne dosažení generačního věku před prvními sloty; opt-in viditelnost toto datum neposouvá.
 
 **[ROZHODNUTO PRO PRE-ALPHA]** Viewer, hráčská AI a veřejné projekce nesmí před zpřístupněním znát budoucí profily. Připravená budoucí vrstva nesmí být započítaná jako skutečný průběžný intake, dnešní populace hráčů nebo historie. Změna světa či generační konfigurace označí dotčené předpřipravené profily a nabídne explicitní regeneraci; neproběhne tichá retroaktivní změna existujících hráčů ani skryté vynucení nekompatibilní budoucnosti.
 
@@ -1492,11 +1486,11 @@ Pokud Tournament Ranking Snapshot předchází jeho vstupu na Tour, je pro danou
 
 ## 9.8 Počáteční svět ze stejných generací jako Run — rozhodnutí v83
 
-**[ROZHODNUTO PRO PRE-ALPHA]** Výchozí počáteční populace používá stejný generační model patnáctiletých hráčů jako běžný intake v 9.2. Engine připraví potřebné předchozí generační ročníky a zjednodušeně dopočítá jejich individuální vývoj do přesného okamžiku startu Runu. Nejde o nezávislé náhodné přiřazení věku a atributů ani o plnou simulaci všech minulých sezon. Roční stáří a vývoj respektují skutečné W Runu podle v82.
+**[ROZHODNUTO PRO PRE-ALPHA]** Výchozí počáteční populace používá stejný generační model hráčů při dosažení generačního věku jako běžný intake v 9.2. Engine připraví potřebné předchozí generační ročníky a zjednodušeně dopočítá jejich individuální vývoj do přesného okamžiku startu Runu. Nejde o nezávislé náhodné přiřazení věku a atributů ani o plnou simulaci všech minulých sezon. Roční stáří a vývoj respektují skutečné W Runu podle v82.
 
 **[ROZHODNUTO]** Model používá historicky odpovídající populace a Country atributy, včetně dosavadního pravidla populace roku narození a podmínek vývoje v příslušných letech. Stejný model pro počáteční a nové generace neznamená použití dnešních podmínek pro všechny staré ročníky. Šest Country ratingů nadále ovlivňuje příležitosti/objevení/vývoj podle 5.3 a Country Model V1; nezavádí národní vrozený potenciál ani národní technickou či osobnostní DNA. Chybějící roky se řeší dosavadním interpolovaným modelem s provenance, ne vymyšlenou historií.
 
-**[ROZHODNUTO]** Generační příprava zohlední, kdo již do startu ukončil kariéru. Takoví hráči se do výchozího počátečního světa neuloží; lze ukázat agregované počty vyřazených. U současných hráčů zůstane jejich výchozí stav, identita a reprodukovatelné vstupy/seed/verze modelu. Detailní minulá data a profily vyřazených není nutné uchovávat. Hráči, kteří skončí až během Runu, z jeho historie nezmizí. Někteří počáteční ne-retired hráči ještě nemuseli vstoupit na Tour. Platí hranice dovršení 15 let před prvním týdnem v 9.1; intake prvního týdne se započítá zvlášť.
+**[ROZHODNUTO]** Generační příprava zohlední, kdo již do startu ukončil kariéru. Takoví hráči se do výchozího počátečního světa neuloží; lze ukázat agregované počty vyřazených. U současných hráčů zůstane jejich výchozí stav, identita a reprodukovatelné vstupy/seed/verze modelu. Detailní minulá data a profily vyřazených není nutné uchovávat. Hráči, kteří skončí až během Runu, z jeho historie nezmizí. Někteří počáteční ne-retired hráči ještě nemuseli vstoupit na Tour. Platí hranice dovršení generačního věku před prvním týdnem v 9.1 (FAX §9.1); intake prvního týdne se započítá zvlášť.
 
 **[ROZHODNUTO]** Engine z populací a historických Country podmínek doporučí očekávaný počet současných hráčů. Ve výchozí přirozené variantě konkrétní počet vyplyne z generací, variability a kariér do startu. Přesný počet lze výslovně zadat jako ruční podmínku dle 9.4; nesmí být vydáván za přirozený statistický výsledek. Minimum 1 000 v 9.1 zůstává požadavkem referenční FAX testovací šablony, není univerzálním počtem ani minimem každého Runu. Nedostatek vůči testovacímu cíli se přizná a řeší konfigurací/kalibrací; nejde o souhlas s tichým doplněním umělých hráčů.
 
@@ -1506,7 +1500,7 @@ Pokud Tournament Ranking Snapshot předchází jeho vstupu na Tour, je pro danou
 
 **[OTEVŘENO / NEJDŘÍV ZMĚŘIT]** Doba odhadu i přípravy konkrétní populace, paměť, správnost předgeneračního odhadu, přirozené kolísání, shoda historických ročníků a cena případného předgenerování. Automatický výpočet odhadu, jeho interval a technické spouštění/cache se nerozhodují před měřením; nevzniká druhý odlišný World/Custom generátor. Detailní kalibrace vývoje a retirementu zůstává k testování. Schválení společného modelu není důkaz, že výpočet už existuje nebo je realistický.
 
-**[ODLOŽENO NA VÝSLOVNOU ŽÁDOST UŽIVATELE]** Zda a jak se ručně upravená pravidla při počáteční přípravě použijí pro budoucí patnáctileté během Runu. Není schválený automatický přenos ani výchozí oddělení. Návrh balit konkrétní hráče nebo generační recept jako alternativní výchozí volby nebyl v této debatě potvrzen; obecná versionovaná konfigurace/Package provenance zůstává.
+**[ODLOŽENO NA VÝSLOVNOU ŽÁDOST UŽIVATELE]** Zda a jak se ručně upravená pravidla při počáteční přípravě použijí pro budoucí intake během Runu. Není schválený automatický přenos ani výchozí oddělení. Návrh balit konkrétní hráče nebo generační recept jako alternativní výchozí volby nebyl v této debatě potvrzen; obecná versionovaná konfigurace/Package provenance zůstává.
 
 ## 9.9 Přesné kvóty, odchylky a místní regenerace — rozhodnutí v84
 
@@ -2341,7 +2335,7 @@ Měnit se mohou zejména:
 
 **[ROZHODNUTO]** Při vytvoření nové sezony se sezonní bodová tabulka každé pokračující kategorie předvyplní efektivní tabulkou bezprostředně předchozí sezony. Admin ji může pro novou sezonu samostatně změnit; změna nesmí zpětně přepsat tabulku, výsledky ani rankingové snapshoty starší sezony.
 
-**[ROZHODNUTO]** Jsou-li prize money v daném Runu nakonfigurované, jejich tabulky se mohou a v Official Runu budou během let měnit.
+**[ROZHODNUTO]** Jsou-li prize money v daném Runu nakonfigurované, jejich tabulky se mohou během let měnit. FAX koncepce viz FAX Master §19.1.
 
 **[ROZHODNUTO]** Velikost hlavního pavouku nebo kvalifikace se může mezi sezonami výjimečně změnit.
 
@@ -2363,7 +2357,7 @@ Měnit se mohou zejména:
 
 **[ENGINE INVARIANT]** Souhrnný výsledek je označený svým původem. Nevytváří smyšlené jednotlivé zápasy, rally, skóre ani H2H soupeřů. V rámci jedné Edition se sportovní, bodové a finanční následky nezapočtou dvakrát. Rozsah plné/souhrnné simulace je konfigurovaný; FAX pre-alpha volba není univerzální zákaz jiným Runům.
 
-**[ROZHODNUTO]** Tournament Test Lab umí plně zkoušet i Elite či nižší turnaj, vymyšlenou soutěž a nestandardní formát. Tato schopnost Labu není závazkem plně simulovat celou Elite sezonu v FAX Runu. Individuální MS a Finals jsou v pre-alpha; olympiáda, týmové soutěže a juniorské MS první akceptaci neblokují.
+**[ROZHODNUTO]** Tournament Test Lab umí plně zkoušet i soutěž z nižší Tour, vymyšlenou soutěž a nestandardní formát. Tato schopnost Labu není závazkem plně simulovat celou nižší Tour v FAX Runu. Konkrétní rozsah FAX akceptačního průchodu viz §31.1 a FAX Master §14.3/26.
 
 ---
 
@@ -4720,7 +4714,7 @@ Akce zahrnují použití v Runu, vytvoření kopie a export v podporovaném rozs
 
 **[ROZHODNUTO PRO PRE-ALPHA]** Generátor je jediný postup podle 9.4, nikoliv dvě World/Custom stránky. Obsahuje společné podmínky, volitelné skupiny, vyhledatelné další podmínky, viditelné výjimky, shrnutí a upravitelný náhled s Ponechat/regenerací. Schválené možnosti jsou produktovým cílem; placeholder nebo legacy pool není jejich implementací.
 
-**[ROZHODNUTO PRO PRE-ALPHA]** `World → Talent Preview & Intake` má hlavní tabulku všech zemí včetně nulových skutečných výstupů, hledání a filtry. Časový ročník je sezona dosažení 15 let, ročník narození je také uveden. Sloupce: země, nezávislý očekávaný počet, skutečně zpřístupněný počet k zvolenému weeku, očekávané/skutečné zastoupení potenciálu, průběžný/uzavřený stav. Klik otevře zemi a její skutečně zpřístupněné hráče. Průběžný intake je výslovně neúplný. Volitelná budoucí vrstva podle 9.5 je odlišena od realizace, nikdy není vydávána za již vzniklý intake.
+**[ROZHODNUTO PRO PRE-ALPHA]** `World → Talent Preview & Intake` má hlavní tabulku všech zemí včetně nulových skutečných výstupů, hledání a filtry. Časový ročník je sezona dosažení generačního věku, ročník narození je také uveden. Sloupce: země, nezávislý očekávaný počet, skutečně zpřístupněný počet k zvolenému weeku, očekávané/skutečné zastoupení potenciálu, průběžný/uzavřený stav. Klik otevře zemi a její skutečně zpřístupněné hráče. Průběžný intake je výslovně neúplný. Volitelná budoucí vrstva podle 9.5 je odlišena od realizace, nikdy není vydávána za již vzniklý intake.
 
 **[ROZHODNUTO PRO PRE-ALPHA]** `World → Countries` je tabulka a samostatný profil. Sloupce: vlajka/název, region, populace ve zvoleném roce, zpřístupnění hráči podle země původu a odděleně podle současné sportovní reprezentace. Šest ratingů lze přidat jako volitelné sloupce. Hledání/filtry, Přidat zemi a Import. Profil má `Přehled`, `Populace`, `Sportovní prostředí`, `Talenty a hráči`. Trvalý ručně zadaný country-strength rating nevzniká.
 
@@ -4869,9 +4863,9 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 17. Viewer ukáže probíhající week, ale pouze jeho dokončené a uložené části. Budoucí week neukáže.
 18. Historický Viewer stav počítá data pouze do konce zvoleného weeku včetně.
 19. Neuložené změny z Adminu se ve Vieweru nikdy neprojeví.
-20. Nový hráč se objeví přesně ve weeku svých 15. narozenin jako prospect.
+20. Vznik prospecta v weeku dosažení generačního věku — §9.2; FAX Master §9.2.
 21. Prospect je od té chvíle viditelný v Adminu a v samostatné juniorské Viewer sekci, má profil a je globálně vyhledatelný.
-22. **Od v87:** prospect se stane profesionálem samostatným Přechodem mezi profesionály ve weeku určeném hráčskou AI a teprve od něj se smí přihlásit nebo dostat WC (9.2). Historie podle dřívější policy: prospect vstoupí na MSA Tour prvním platným podáním přihlášky do turnaje MSA Tour, i když se nedostane přes cut; u wild card až jejím definitivním přidělením do fieldu, které se považuje za implicitně přijaté bez samostatné accept akce. Pokračuje tentýž profil i trvalá URL. Od v87 je přechod prakticky jistý, ale nevynucený; vzácná kariéra bez přechodu se výslovně zaznamená (9.2). Zdravotní výjimka v72 trvá a od 15 let není další pevný maximální vstupní věk. Juniorské mistrovství světa samo vstup nespouští a běžná juniorská zápasová historie se nesimuluje.
+22. **Od v87:** prospect se stane profesionálem samostatným Přechodem mezi profesionály ve weeku určeném hráčskou AI a teprve od něj se smí přihlásit nebo dostat WC (9.2). Historie podle dřívější policy: prospect vstoupí na MSA Tour prvním platným podáním přihlášky do turnaje MSA Tour, i když se nedostane přes cut; u wild card až jejím definitivním přidělením do fieldu, které se považuje za implicitně přijaté bez samostatné accept akce. Pokračuje tentýž profil i trvalá URL. Od v87 je přechod prakticky jistý, ale nevynucený; vzácná kariéra bez přechodu se výslovně zaznamená (9.2). Zdravotní výjimka v72 trvá a od dosažení generačního věku není další pevný maximální vstupní věk. Juniorské mistrovství světa samo vstup nespouští a běžná juniorská zápasová historie se nesimuluje.
 23. Počáteční FAX hráči a předhistorie — FAX Master §9.1.
 24. Ruční tvorba hráče kdykoliv během Runu — §9.3; výchozí FAX věkové rozpětí viz FAX Master §9.3.
 25. Hráč stárne ve svém birth weeku; FAX hranice automatického retirementu a zákaz návratu — FAX Master §12.2–12.3.
@@ -5051,7 +5045,7 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 199. Viewer i Admin budou na různých kontextových stránkách zobrazovat velké množství historicky správných rekordů; jejich zdrojem zůstávají autoritativní data příslušné branche a weeku.
 200. Každý hráč používá vlastní individuální AI a může se ve stejné vnější situaci rozhodovat jinak; první verze může být jednoduchá a přesné chování se bude kalibrovat až nad fungující simulací.
 201. Automatické veřejné zprávy MSA — FAX Master §23.6; výhradně z veřejné strukturované části World Event Logu platné v daném čase. Zpráva není samostatným zdrojem pravdy a nesmí vytvářet future leak.
-202. Přechod do nového weeku provádí samostatný automatický `Week Transition`, který se nepočítá mezi Simulation Slots. Aktivuje nové turnajové body, vytvoří Official Ranking nového weeku, provede narozeniny a příchod patnáctiletých prospectů a připraví jeho počáteční stav.
+202. Přechod do nového weeku provádí samostatný automatický `Week Transition`, který se nepočítá mezi Simulation Slots. Aktivuje nové turnajové body, vytvoří Official Ranking nového weeku, provede narozeniny a příchod prospectů při dosažení generačního věku a připraví jeho počáteční stav.
 203. Součástí každého Week Transitionu první verze je `Weekly Player Development Update`. Používá hráčův stav a historii známé nejpozději do konce právě skončeného weeku, nikdy však informace z nově otevíraného nebo budoucího weeku. Může atributy zlepšit, zhoršit nebo ponechat stejné a nové hodnoty platí od prvního slotu následujícího weeku. Únava, zdraví ani jiné kontinuální stavy se přechodem automaticky neresetují.
 204. Každý week první verze má jednu globální chronologickou osu s proměnlivým počtem Simulation Slots. Události stejného slotu jsou současné, používají společný vstupní snapshot a jejich technické pořadí nesmí změnit jejich vstupy; další slot začne až po platném vyřešení všech událostí současného slotu.
 205. `Simulate Next Slot` dokončí všechny zbývající události nejbližšího neuzavřeného globálního slotu. Dělené `Simulate Next Match` dovolí vybrat pouze jiný nevyřešený současný zápas bez nesplněné schedule dependency; pozdější zápas téhož Match Day Slotu nelze přeskočit, pokud musí číst následky dřívějšího.
@@ -5433,7 +5427,7 @@ Každý očíslovaný bod této kapitoly je od verze 48a stabilní **široký ok
 ## Technika a UX
 
 49. Determinismus a seed contract celého enginu; otázka byla 5. 8. 2026 výslovně přeskočena. Determinismus samotného losu je rozhodnutý, reprodukovatelnost konkrétních Forecast vzorků je užší silný směr a nově je rozhodnutý úzký retry contract neúspěšného batch procesu. Ani tyto tři užší kontrakty samy neuzavírají obecnou otázku.
-50. Úplná tabulka konkrétních Admin/Viewer route protějšků a celý strom jednotlivých stránek; obecný přenos Runu, času, objektu a podstránky, mapování do současné `Viewer Branch` i vysvětlený fallback už jsou rozhodnuté. Od v50 je rovněž rozhodnuto, že nové označení Viewer Branch začne působit až potvrzeným Save. Dále zůstávají otevřené přesný layout a případné budoucí další vstupy `Squash Engine Home`; úplný obsah Run `Home`, přesná vizualizace a případná klikatelnost jeho 50/61 segmentů a jejich vztah k prohlíženému versus nejnovějšímu času; detailní podstránky schváleného Run Admin stromu, zejména `World` a `Rankings & Analytics`; hlavní navigace a obsahové bloky obou Home jsou od v75 potvrzené podle 27.17; přesný obsah řádků, filtry, řazení a rozložení tří akcí na `Všechny Runy`; jemný layout kategoriálních Packages seznamů a detailu; jejich rozcestník, hybridní dohledatelnost, tři záložky a samostatné selektivní použití jsou rozhodnuté ve v76 podle 27.18; navigace při neuložené práci a jemné chování hover/pin sidebaru; vztah globální lišty k navbaru jednotlivého Viewer webu; konečné kategorie a podstránky MSA, které uživatel navrhne později; seznam, značky a funkce dalších veřejných webů; detailní MSA homepage včetně výslovně přeskočeného návrhu hlavního bloku `Current Week`, umístění automatických zpráv a hráčské profily; zda vznikne samostatná MSA stránka `News` a na kterých dalších Viewer stránkách či webech se zprávy použijí; detailní layout, zoom, seskupování, filtry, barvy a výkon rozhodnuté mapy branchí s časovou osou Historie Runu; případná budoucí synchronizace samostatného Viewer okna. U Forecastu navíc přesný Visualizer pro jednotlivé typy otázek, Match Outcome Landscape, živé a agregované kuličky, Highlight/Focus, Conditional Forecast, Scenario Inspector, `Why This Scenario?`, Saved Scenarios, výběr bodu pro materializaci branche a side-by-side counterfactual UX. Dále editor Future Locks, strom jejich závislostí, jednotlivá a společná pravděpodobnost, feasibility/bottleneck report, vykřičníky a návrhy řešení, compare Candidate Branches pro případný Conflict Fork a Admin-only provenance bez future leaku do Vieweru.
+50. Úplná tabulka konkrétních Admin/Viewer route protějšků a celý strom jednotlivých stránek; obecný přenos Runu, času, objektu a podstránky, mapování do současné `Viewer Branch` i vysvětlený fallback už jsou rozhodnuté. Od v50 je rovněž rozhodnuto, že nové označení Viewer Branch začne působit až potvrzeným Save. Dále zůstávají otevřené přesný layout a případné budoucí další vstupy `Squash Engine Home`; úplný obsah Run `Home`, přesná vizualizace a případná klikatelnost jeho segmentů podle skutečného počtu sezon a W (§27.17; v82) a jejich vztah k prohlíženému versus nejnovějšímu času; detailní podstránky schváleného Run Admin stromu, zejména `World` a `Rankings & Analytics`; hlavní navigace a obsahové bloky obou Home jsou od v75 potvrzené podle 27.17; přesný obsah řádků, filtry, řazení a rozložení tří akcí na `Všechny Runy`; jemný layout kategoriálních Packages seznamů a detailu; jejich rozcestník, hybridní dohledatelnost, tři záložky a samostatné selektivní použití jsou rozhodnuté ve v76 podle 27.18; navigace při neuložené práci a jemné chování hover/pin sidebaru; vztah globální lišty k navbaru jednotlivého Viewer webu; konečné kategorie a podstránky MSA, které uživatel navrhne později; seznam, značky a funkce dalších veřejných webů; detailní MSA homepage včetně výslovně přeskočeného návrhu hlavního bloku `Current Week`, umístění automatických zpráv a hráčské profily; zda vznikne samostatná MSA stránka `News` a na kterých dalších Viewer stránkách či webech se zprávy použijí; detailní layout, zoom, seskupování, filtry, barvy a výkon rozhodnuté mapy branchí s časovou osou Historie Runu; případná budoucí synchronizace samostatného Viewer okna. U Forecastu navíc přesný Visualizer pro jednotlivé typy otázek, Match Outcome Landscape, živé a agregované kuličky, Highlight/Focus, Conditional Forecast, Scenario Inspector, `Why This Scenario?`, Saved Scenarios, výběr bodu pro materializaci branche a side-by-side counterfactual UX. Dále editor Future Locks, strom jejich závislostí, jednotlivá a společná pravděpodobnost, feasibility/bottleneck report, vykřičníky a návrhy řešení, compare Candidate Branches pro případný Conflict Fork a Admin-only provenance bez future leaku do Vieweru.
 51. Přesné Viewer reveal režimy; otázka byla 5. 8. 2026 výslovně přeskočena a pracovní názvy `Public / Ratings / Full Reveal` nejsou rozhodnuté. Pro zdraví je již rozhodnuto, že Admin zná pravdu a Viewer pouze tehdy veřejnou nebo odhadovanou informaci; otevřený zůstává konkrétní vizuální a pravděpodobnostní model odhadu.
 52. Přesný vzhled BYE compact/full pohledu, draw badge a přepínače individuální/skupinové podrobnosti.
 53. Přesné formáty exportů, přípony, komprese, schema migration, rozpoznání společného předka a nejjemnější granularita. Tři rozsahy exportu Runu, přenos pěti současných Package typů, zachování `package_id + version`, nové Package-scoped ID entity vyexportované z Runu, přesně uživatelsky vybraný Package payload a bezpečný kontrakt kompatibility jsou rozhodnuté; workflow stejného `run_id` má od v73 rozhodnuté dvě pre-alpha volby (kopie nebo potvrzená obnova se zálohou/diffem); interní ID remapping a technické provedení zůstávají k implementaci.
@@ -5789,9 +5783,9 @@ Tato část zachycuje potvrzená rozhodnutí po v69 a opravuje související kap
 ### FAX šablona, pool a sezonní rozsah
 
 - Chráněná verzovaná FAX testovací šablona se vždy kopíruje do editovatelného Runu. Official Run může existovat, jeho rozpracování není priorita ani release gate.
-- Nejméně 1 000 ne-retired hráčů dovršilo 15 let před prvním Weekem 1; část může být pre-Tour. Intake v prvním Weeku 1 je navíc. Věkové/country rozdělení se kalibruje nad modelem populace roku narození a šesti ratingů.
-- Referenčních 80 turnajových Editions nejvyšší World Tour za sezonu; World Tour se simuluje celá. Elite, Challenger a Development mají souhrnné výsledky a dopady podle 14.3. Plná Elite sezona může být pozdější Alpha rozsah.
-- Individuální MS: pavouk s kvalifikací, Main default 128, kvalifikace může být v každém ročníku jiná, bez národních kvót. Finals jsou součástí pre-alpha; olympiáda, týmové a juniorské MS akceptaci neblokují.
+- FAX testovací pool, konkrétní minimální rozsah a intake prvního týdne: FAX Master §9.1/31.19. Věkové/country rozdělení se kalibruje nad modelem populace roku narození a šesti ratingů.
+- Rozhodnutý referenční rozsah v70, plná World Tour a souhrnné nižší Tours: FAX Master §14.3. Formální release gate zůstává v §31.28/31.41; kandidát 76 Editions ji sám nemění.
+- Individuální MS a Finals: FAX Master §26.1–26.2. Olympiáda, týmové a juniorské MS první akceptaci neblokují (§31.1).
 - Baseline ranking má tři testovací varianty podle 9.1. Volba před spuštěním prvního Weeku 1, poté branch z předstartovního bodu. Finální FAX varianta není vybraná.
 
 ### Lab, přenos scénářů a reálné Runy
@@ -5804,7 +5798,7 @@ Tato část zachycuje potvrzená rozhodnutí po v69 a opravuje související kap
 
 **[ROZHODNUTO]** World/country balíček dodá kopii zemí a parametrů do Runu, kde lze data volně upravovat a země přidávat při zachování validace a historie. Bez živého zdrojového spojení a bez závislosti na Woorld FAX aplikaci; detail 4.1–4.3 a 4.11. Výběr názvu/schématu samostatného Countries Package zůstává otevřený. Poslední návrh konkrétního kolizního UI v chatu nebyl uživatelem zodpovězen a tato aktualizace ho neschvaluje.
 
-**[ROZHODNUTO]** Talent Preview ukazuje očekávání, pravděpodobnosti a variabilitu country/ročníku; skutečný výstup se může lišit a po dokončení ročníku se porovná. Technická materializace, veřejný/Runový vznik v 15 letech a formální Tour entry jsou oddělené události. Nový Tour Player je do dalšího Official snapshotu NR, potom se zařadí i s nulou bodů.
+**[ROZHODNUTO]** Talent Preview ukazuje očekávání, pravděpodobnosti a variabilitu country/ročníku; skutečný výstup se může lišit a po dokončení ročníku se porovná. Technická materializace, veřejný/Runový vznik při dosažení generačního věku a formální Tour entry jsou oddělené události. Nový Tour Player je do dalšího Official snapshotu NR, potom se zařadí i s nulou bodů.
 
 **[ODLOŽENÁ KALIBRACE]** Počty, potenciálové distribuce, vývojové křivky, věky vstupu, číselné tresty a fairness se dolaďují při testování funkčního enginu. Politiky se mohou lišit po Runech/sezonách a mít explicitní výjimky bez retroaktivního přepočtu. Existující diagnostický Talent Calibration Lab je implementační nástroj; pět technických pásem ani současný interval Potential OVR se nestávají finálním produktovým pravidlem pouze tím, že byly mergnuté.
 

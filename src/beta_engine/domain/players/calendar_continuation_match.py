@@ -4,6 +4,9 @@ No implicit recovery, development, ranking award or Week Transition. Each event
 reads one frozen population checkpoint, then applies existing match effects.
 """
 import hashlib
+from contextlib import contextmanager
+from contextvars import ContextVar
+from threading import get_ident
 from types import SimpleNamespace
 from typing import ClassVar, Literal
 
@@ -28,6 +31,29 @@ from beta_engine.domain.simulation_slots import (
     CanonicalPlayerMatchProjection,
     project_player,
 )
+
+
+_result_observer = ContextVar("continuation_result_observer", default=None)
+
+
+@contextmanager
+def observe_validated_results(observer):
+    """Offer each validated result to the owning slot before the next match.
+
+    A copied context must not keep an old slot or its observer alive.
+    """
+    owner = get_ident()
+
+    def current(result):
+        if observer is not None and get_ident() == owner:
+            observer(result)
+
+    token = _result_observer.set(current)
+    try:
+        yield
+    finally:
+        observer = None
+        _result_observer.reset(token)
 
 
 class CalendarContinuationMatch(FrozenInput):
@@ -92,6 +118,9 @@ class CalendarContinuationMatch(FrozenInput):
             operator_label=self.operator_label, audit_reason=self.audit_reason)
         if self.request_fingerprint != canonical_hash({'run_id': self.run_id, 'branch_id': self.branch_id, 'command': command}):
             raise ValueError('Continuation command fingerprint mismatch')
+        observer = _result_observer.get()
+        if observer is not None:
+            observer(result)
         return self
 
     @property

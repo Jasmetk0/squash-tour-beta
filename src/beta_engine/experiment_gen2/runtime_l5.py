@@ -69,7 +69,7 @@ from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, Terminal
 from beta_engine.experiment_gen2 import (
     archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
 )
-from beta_engine.experiment_gen2.compact_history import configured_history
+from beta_engine.experiment_gen2.compact_history import configured_history, share_result_names
 from beta_engine.experiment_gen2.content_guard import configured_guard
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
 from beta_engine.experiment_gen2.l5hash import CheckpointHash
@@ -755,16 +755,18 @@ class L5Runtime(L2Runtime):
         events = []
         for digest, raw in self.store.iter_utf8_bytes(part["window"]):
             event = decoded.get(digest)
-            text = raw.decode() if event is None else None
-            del raw
             # Most of this graph stays live until the next closing. Avoid
             # repeatedly scanning it as the window grows. Re-enter the shared
             # pause at each event so long loads service its collection budget.
             with paused_cyclic_gc():
                 if event is None:
-                    event = history_lookup.decode_checkpoint_event(text, _event_model)
+                    with share_result_names(field_sets):
+                        event = history_lookup.decode_checkpoint_event(raw, _event_model)
+                    del raw  # release before compaction and independent re-encoding
                     if field_sets is not None:
                         field_sets.share(event)
+                else:
+                    del raw
             self._remember(event, digest)
             events.append(event)
             # A later budgeted collection need not walk this event again.
@@ -1642,7 +1644,8 @@ class L5Runtime(L2Runtime):
             reuse = False
         with active_match_workers(self) as playing:  # their results arrive finished
             observer = self._slot_encoding.capture if reuse and not playing else None
-            return super()._apply_slot(command, preview, slot, observe_match=observer)
+            with share_result_names(self._field_sets):
+                return super()._apply_slot(command, preview, slot, observe_match=observer)
 
     def _preview_slot(self, command):
         self._require_executable_reference()

@@ -2567,21 +2567,7 @@ Novější ranking vydaný během procesu tento snapshot automaticky nenahrazuje
 
 **[ROZHODNUTO]** Výchozím Tournament Ranking Snapshotem je oficiální ranking po dokončení weeku bezprostředně před weekem, ve kterém končí Main Entry Window, tedy `Main Entry Closing Week − 1`. V Adminu lze pro konkrétní turnaj nastavit jiný existující rankingový snapshot.
 
-**[ROZHODNUTÝ VÝCHOZÍ TIMING PRO PRE-ALPHA v70]**
-
-- Main Entry Window trvá dva weeky,
-- bezprostředně následuje jeden week dlouhý Qualification Entry Window,
-- potom zbývá několik weeků na stabilizaci seznamů, odhlášení, WC a přípravu losu,
-- konkrétní weeky a délky obou oken lze změnit u jednotlivého turnaje.
-
-Příklad při první kvalifikaci ve weeku 20:
-
-- weeky `13–14`: Main Entry Window,
-- konec weeku 14: hlavní uzávěrka; výchozí snapshot je ranking po weeku 13,
-- week 15: Qualification Entry Window,
-- weeky `16–18`: stabilizace seznamů,
-- začátek weeku 19: vytvoření losů,
-- week 20: první kvalifikační zápasy.
+**[ROZHODNUTÝ VÝCHOZÍ TIMING PRO PRE-ALPHA v70]** Konkrétní weeky a délky Main a Qualification Entry Window lze změnit u jednotlivého turnaje. Výchozí hodnoty a příklad Official FAX viz [FAX Master](FAX_MASTER_VISION.md), §15.1. Navazující stabilizace, odhlášení, WC a příprava losu zůstávají součástí tohoto workflow.
 
 **[ROZHODNUTO PRO NÁHRADNÍKY]** Po vyčerpání všech lucky loserů se oslovují dostupní hráči, kteří byli do turnaje přihlášení, ale nevešli se ani do kvalifikace. Jejich pořadí určuje stejný rankingový snapshot jako vstup a nasazení turnaje. Nedostupný hráč nebo hráč odmítající účast se přeskočí.
 
@@ -4254,32 +4240,13 @@ Výsledky musí respektovat aktivní Run, jeho `Viewer Branch` a vybraný week. 
 
 ## 23.4 MSA navbar
 
-**[ROZHODNUTO V PRINCIPU]** Oficiální MSA web používá klasický stálý vodorovný navbar, nikoliv Admin sidebar. Po najetí myší na hlavní kategorii se rozbalí nabídka jejích dalších stránek; stejná nabídka musí být dostupná také kliknutím a klávesnicí.
-
-**[ODLOŽENO]** Přesné hlavní kategorie, jejich názvy, pořadí a strom podstránek MSA navbaru uživatel navrhne později. V současném bloku byly výslovně přeskočeny a žádný asistentský seznam se proto nepovažuje za rozhodnutý.
-
-**[STARŠÍ SILNĚ ROZPRACOVANÝ NÁVRH]** Dřívější navigace používala:
-
-`MSA | Rankings | Tour | Players | Countries | H2H | Stats | Predictions | Search | Season/Week selector`
-
-Tato struktura je vhodný základ, ale nebyla v aktuálním dialogu kompletně znovu potvrzena.
-
-Možné sekce z předchozího návrhu:
-
-- Rankings a Race,
-- Season Hub, Calendar, Current Week a Match Center,
-- Players, Prospects a Retired Players,
-- Countries a Country Ranking,
-- H2H Explorer a Player Comparison,
-- Records, Streaks, Awards a Era Rankings,
-- Predictions,
-- globální Search.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §23.4.
 
 ## 23.5 Viewer jako prostředí více veřejných webů
 
 **[ROZHODNUTO]** Viewer není pouze jeden web MSA ani jedna společná stránka s kategorií `Others`. Je to společné read-only prostředí, ve kterém mohou existovat samostatné fiktivní veřejné weby se svou vlastní rolí, značkou, homepage a navigací nad stejným Runem a prohlíženým časem.
 
-**[ROZHODNUTO]** MSA je oficiální sportovní web a současný hlavní předmět návrhu. Obsah, který by v reálném světě nepatřil světové sportovní organizaci, se nemá bezdůvodně schovávat do MSA. Budoucí samostatné weby mohou zahrnout například sázkový web, `FAX Game`, sportovní média nebo analytický web; jejich přesný seznam, názvy a funkce zatím nejsou rozhodnuté a budou se přidávat postupně.
+**[ROZHODNUTO]** Veřejné weby mají oddělené role; obsah mimo roli sportovní organizace se nemá bezdůvodně schovávat do jejího webu. Konkrétní FAX značky, role a návrhy viz [FAX Master](FAX_MASTER_VISION.md), §23.5.
 
 **[ROZHODNUTO]** V levé horní části Vieweru je společné `Viewer` logo. Otevírá rozcestník/seznam všech právě dostupných fiktivních webů vybraného Runu; nejde o domovskou stránku samotného MSA. Vedle něj je logo právě otevřeného webu, například MSA, které vede na homepage tohoto webu a zachovává Run i season/week.
 
@@ -4287,17 +4254,13 @@ Možné sekce z předchozího návrhu:
 
 ## 23.6 Historická MSA homepage
 
-**[ROZHODNUTO]** Úvodní stránka MSA je živá titulní stránka oficiální sportovní organizace, ne statický rozcestník. Její obsah se vždy skládá podle globálně vybraného season/weeku.
+**[ROZHODNUTO]** Historický homepage obsah veřejného sportovního webu se skládá podle globálně vybraného season/weeku a může používat pouze tehdy oprávněně známé turnaje, výsledky, rankingy a souhrny, nikdy budoucí informace. Konkrétní MSA homepage viz [FAX Master](FAX_MASTER_VISION.md), §23.6.
 
-**[ROZHODNUTO]** Při otevření historického weeku MSA homepage ukazuje svět tak, jak byl v daném okamžiku oprávněně známý: tehdejší probíhající či nejbližší turnaje, již dostupné čerstvé výsledky, tehdejší lídry žebříčků a další veřejné souhrny. Nesmí prozradit pozdější výsledky ani budoucí změny.
-
-**[ROZHODNUTO]** MSA homepage obsahuje automaticky vytvářené veřejné zprávy. Každá zpráva musí být odvozena z jedné nebo více konkrétních strukturovaných událostí veřejné části World Event Logu platné ve zvoleném historickém čase. Text zprávy není novým zdrojem pravdy a nesmí si vymyslet výsledek, důvod, stav ani budoucí informaci, kterou autoritativní data neobsahují.
+**[ROZHODNUTO]** Automaticky vytvářené veřejné zprávy (pro MSA homepage viz FAX Master §23.6) jsou součástí Vieweru. Každá zpráva musí být odvozena z jedné nebo více konkrétních strukturovaných událostí veřejné části World Event Logu platné ve zvoleném historickém čase. Text zprávy není novým zdrojem pravdy a nesmí si vymyslet výsledek, důvod, stav ani budoucí informaci, kterou autoritativní data neobsahují.
 
 **[ROZHODNUTO V PRINCIPU]** Veřejné zprávy mohou pokrývat například výsledky, změny žebříčku, rekordy, překvapení, odstoupení nebo rivalry příběhy. Admin může v podporovaném rozsahu upravit jejich veřejné podání, skrýt je nebo ovlivnit jejich redakční prioritu, aniž by tím přepsal zdrojovou World Event.
 
-**[ODLOŽENO]** Zda MSA dostane také samostatnou stránku `News`, na kterých dalších Viewer stránkách či veřejných webech se zprávy použijí, úplný archiv, filtry, layout, textové šablony, styl a přesné redakční workflow.
-
-**[ODLOŽENO]** Přesná skladba, pořadí, velikost a vizuální provedení bloků MSA homepage.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §23.6.
 
 ## 23.7 Run switcher a výchozí kontext
 
@@ -4610,9 +4573,9 @@ Tato kapitola rozlišuje současná rozhodnutí od starších nebo odložených 
 
 ## 26.1 World Tour Finals
 
-**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA]** World Tour Finals jsou individuální sezonní turnaj v pre-alpha Official Runu. Admin pro každý ročník sestaví běžnou Tournament Edition s vlastní konfigurovanou kapacitou, kalendářem, přihlašovacími týdny/uzávěrkami a formátem. Engine nevnucuje pevnou osmičku ani konkrétní skupiny či pavouk. Rozhodnutá sezonní kvalifikace přes Race a přímé vstupy ústí rovnou do vlastního turnaje Finals; samostatný kvalifikační pavouk před Finals se nehraje. Volba soutěžního formátu se řídí podporovanými pravidly turnajů, nesmí se domýšlet nerozhodnutá mechanika.
+**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA]** Admin pro každý ročník sestaví běžnou Tournament Edition s vlastní konfigurovanou kapacitou, kalendářem, přihlašovacími týdny/uzávěrkami a formátem. Engine nevnucuje pevnou osmičku ani konkrétní skupiny či pavouk. Rozhodnutá sezonní kvalifikace přes Race a přímé vstupy ústí rovnou do vlastního turnaje Finals; samostatný kvalifikační pavouk před Finals se nehraje. Volba soutěžního formátu se řídí podporovanými pravidly turnajů, nesmí se domýšlet nerozhodnutá mechanika.
 
-**[ROZHODNUTO]** Každá sezonní konfigurace Finals určí počet nejlepších bodovaných výsledků započítávaných do `World Tour Finals Race` a výběr způsobilých turnajových kategorií. Výchozí Official FAX konfigurace zahrnuje jen individuální bodované soutěže nejvyšší **World Tour**, včetně World Championship zařazeného do této Tour; body z Elite, Challenger, Development a týmových soutěží se do této Race nezahrnují. Výsledky patří do dané sezony a zachovávají skutečně přidělené rankingové body. Finals samotné nemohou zpětně měnit pořadí, podle něhož byl sestaven jejich ročník. Jiný Run nebo jiná sezona mohou mít vlastní konfigurovaný rozsah; změny nepřepisují starší sezonní snapshoty.
+**[ROZHODNUTO]** Každá sezonní konfigurace Finals určí počet nejlepších bodovaných výsledků započítávaných do `World Tour Finals Race` a výběr způsobilých turnajových kategorií. Výsledky patří do dané sezony a zachovávají skutečně přidělené rankingové body. Finals samotné nemohou zpětně měnit pořadí, podle něhož byl sestaven jejich ročník. Jiný Run nebo jiná sezona mohou mít vlastní konfigurovaný rozsah; změny nepřepisují starší sezonní snapshoty.
 
 **[ROZHODNUTO]** Admin v nastavení sezony určí **poslední publikovaný World Tour ranking před Finals** jako časovou hranici Race pro daný ročník. Po jeho publikaci vznikne pevný dohledatelný snapshot World Tour Finals Race z do té doby způsobilých dokončených a bodovaných výsledků; tento snapshot určuje účast, pořadí náhradníků i nasazení. Zvolený World Tour ranking vymezuje rozhodný okamžik, ale nenahrazuje samostatné sezonní pořadí Race běžným Official Ranking pořadím. Další týdenní ranking ani pozdější výsledky už automaticky nemění potvrzenou účast či los tohoto ročníku. Přihlášky, turnajové locky a jejich korekce zůstávají v běžném Tournament Edition workflow; nevzniká paralelní autorita.
 
@@ -4628,9 +4591,7 @@ Tato kapitola rozlišuje současná rozhodnutí od starších nebo odložených 
 
 **[ROZHODNUTO v68]** Finals přidělují body do Official Rankingu podle vlastní nakonfigurované bodové tabulky. U hybridního turnaje mohou mít jednotlivé fáze vlastní bodové tabulky, například odměny za skupinové výhry a následně odměnu za výsledek v pavouku. Výsledkem je jeden turnajový rankingový výsledek složený podle explicitních pravidel Edition, ne několik samostatných turnajů v Best N. Skupinové tabulkové body z 15.14 se nesmějí automaticky vydávat za Official Ranking body. Konkrétní částky/hodnoty tabulek a detailní kombinace mimořádných výsledků nejsou tím stanovené; nesmí dojít k nechtěnému dvojímu započtení téže odměny. Body z Finals zpětně nemění uzavřený Race snapshot použitý pro účast a nasazení daného ročníku.
 
-**[STARŠÍ NÁVRH, NAHRAZEN]** Pevná osmička, jméno `The Eight / Final Eight`, ladder se zvýhodněním pozic Race nebo dvě skupiny po čtyřech byly dřívější návrhy. Zde nejsou výchozím závazným formátem.
-
-**[ODLOŽENO]** Konkrétní výchozí počet účastníků a počet započítaných výsledků Official FAX sezony, definitivní značka Finals, konkrétní číselné rankingové tabulky jednotlivých fází Finals a zbývající otevřené formátové detaily dle 15.14, sankční důsledky neodůvodněného odstoupení a detailní předběžný rezervační workflow.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §26.1. Parametry konkrétního FAX ročníku nejsou univerzálním limitem enginu. Dosud otevřené obecné formátové detaily §15.14, sankční důsledky a předběžný rezervační workflow zůstávají odložené.
 
 ## 26.2 Individual World Championship
 
@@ -4638,69 +4599,25 @@ Tato kapitola rozlišuje současná rozhodnutí od starších nebo odložených 
 
 ## 26.3 Team World Championship
 
-**[CÍLOVÝ OBSAH OFFICIAL RUNU, MIMO PRVNÍ PRE-ALPHA]** Official Run má obsahovat mužský Team World Championship.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §26.3.
 
-**[ROZHODNUTO]** Team World Championship se koná každý lichý kalendářní rok, tedy jednou za dva roky.
-
-**[ROZHODNUTO]** Každý mezistátní duel obsahuje přesně šest individuálních zápasů. Každý zápas se hraje BO5 do 11 bodů o dva body.
-
-### Rankingový snapshot, soupiska a sestava
-
-**[ROZHODNUTO]** Celé mistrovství používá jediný pevný `Team Championship Ranking Snapshot`. Stejně jako u běžného turnaje jde o poslední dokončený Official MSA Ranking snapshot před rozhodným roster lockem. Pozdější rankingové změny během šampionátu už nominace ani pořadí pozic nemění.
-
-**[ROZHODNUTO]** Hráč, který v tomto rozhodném snapshotu vůbec není klasifikován, nesmí být na turnajovou soupisku nominován ani později použit jako náhrada. Nestačí, že se do rankingu dostane až po roster locku.
-
-**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI]** K národnímu týmu je způsobilý pouze hráč s typem Sporting Representation `Country` platným k rozhodnému roster locku a reprezentující právě danou zemi. `World` ani `FAX Neutral` nelze nominovat. Team World Championship neobsahuje tým World či Neutral; případný budoucí `World Select` může existovat jen jako oddělená exhibice mimo stav a statistiky tohoto šampionátu.
-
-**[ROZHODNUTO][ENGINE INVARIANT]** Každá týmová Tournament Edition má konfigurovatelný atribut `roster_capacity`, který lze zdědit z vyšší úrovně nebo pro danou Edition přepsat. Engine neurčuje jednu univerzální kapacitu pro všechny týmové soutěže; konkrétní validace se musí řídit formátem dané soutěže. U Team World Championship je rozhodnuto šest pozic v duelu a možnost neúplné sestavy s technickými W/O, nikoliv univerzální minimum atributu pro každou týmovou Edition.
+**[ROZHODNUTO][ENGINE INVARIANT]** Každá týmová Tournament Edition má konfigurovatelný atribut `roster_capacity`, který lze zdědit z vyšší úrovně nebo pro danou Edition přepsat. Engine neurčuje jednu univerzální kapacitu pro všechny týmové soutěže; konkrétní validace se musí řídit formátem dané soutěže.
 
 **[ROZHODNUTO][ENGINE INVARIANT]** Každá týmová Tournament Edition má také `roster_lock_week`. Výchozí hodnotou je poslední dokončený week před začátkem šampionátu, ale konkrétní Edition ji může změnit. Rankingový snapshot je navázán právě na tento lock a musí být v Adminu dohledatelný.
 
-**[ROZHODNUTO]** Pro každý mezistátní duel země vybere ze své uzamčené turnajové soupisky až šest dostupných hráčů. Mezi jednotlivými duely lze sestavu měnit.
-
-**[ROZHODNUTO]** Vybranou šestici engine automaticky seřadí podle pevného rankingového snapshotu celého mistrovství. Kapitán nebo výběrová AI smí rozhodnout, kdo nastoupí, ale nesmí hráče takticky přeházet mezi pozicemi. Hraje tedy národní `#1` proti `#1` až `#6` proti `#6`.
-
-### Mimořádné náhrady po roster locku
-
-**[ROZHODNUTO]** Po uzamčení soupisky je náhrada možná pouze kvůli doloženému zranění, nemoci nebo jiné skutečně závažné mimořádné události. Taktická výměna, reakce na formu či ranking nebo snaha zlepšit matchup nejsou povoleným důvodem.
-
-**[ROZHODNUTO]** Každou náhradu jednotlivě schvaluje FAX. Nový hráč musí splnit běžnou reprezentační eligibility a musí být klasifikován už v původním rankingovém snapshotu mistrovství.
-
-**[ROZHODNUTO]** Náhrada je pro danou Tournament Edition trvalá a probíhá jedna za jednoho. Nahrazený hráč je ze soupisky definitivně vyřazen, v pozdější fázi stejného mistrovství se nemůže vrátit a počet hráčů nikdy nesmí překročit `roster_capacity`.
-
-**[ROZHODNUTO]** Počet mimořádných náhrad nemá pevný číselný strop. Každá jednotlivá výměna je však samostatně posuzovaná a má být extrémně vzácná; neomezenost nesmí vytvořit zadní cestu k průběžnému přestavování soupisky.
-
-### Neúplná sestava a technické W/O
-
-**[ROZHODNUTO]** Pokud země pro konkrétní duel nemá šest dostupných oprávněných hráčů, nastoupí všichni dostupní hráči v pořadí podle pevného rankingového snapshotu na nejvyšších obsazených pozicích. Chybějí nejnižší pozice sestavy; například s pěti hráči vznikne W/O na pozici `#6`.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §26.3.
 
 **[ROZHODNUTO]** Technické W/O na chybějící týmové pozici zůstává pro individuální statistiky neodehraným zápasem: nevytváří hráčskou výhru, prohru, H2H ani délku zápasu.
 
-**[ROZHODNUTO PRO TEAM TIE-BREAK]** Pouze pro výpočet výsledku mezistátního duelu, souhrnného rozdílu setů a případně míčů se toto technické W/O započítá ve prospěch soupeřovy země jako `3:0` na sety a `33:0` na míče, tedy ekvivalent tří setů `11:0`. Ve výsledku musí zůstat viditelně označeno jako `W/O`, nikoliv jako skutečně odehraný zápas.
-
-**[POZDĚJI]** Ve fiktivním světě FAX by neschopnost země postavit plnou sestavu vedla také k vysoké pokutě. Výše, workflow ani ekonomický dopad této pokuty se nyní nesimulují a nejsou součástí současného pravidlového modelu.
-
-**[ROZHODNUTO]** Pokud šest dvouher skončí `3:3`, vítěze země určí v tomto pořadí:
-
-1. lepší souhrnný rozdíl vyhraných a prohraných setů ve všech šesti dvouhrách,
-2. při shodě lepší souhrnný rozdíl získaných a ztracených míčů ve všech šesti dvouhrách,
-3. při úplné shodě vítěz dvouhry hráčů na pozici číslo 1.
-
-**[STARŠÍ NÁVRH]** Dříve se uvažoval dvouletý cyklus, W23–W24 a field 32 nebo 48 zemí.
-
-**[ODLOŽENO]** Počet zemí, kvalifikace, skupinová a vyřazovací struktura, přesný turnajový formát, kalendářní weeky, konkrétní výchozí `roster_capacity` jednotlivých Editions, úplný seznam uznávaných důkazů a Admin workflow náhrad a přesné pořadí odehrání šesti dvouher. Otázka skupin a play-off byla výslovně přeskočena. Dříve navržené automatické pořadí od pozice `#6` k `#1` bylo odmítnuto; pořadí rozhodně nemá být mechanicky od nejhorších hráčů k nejlepším.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §26.3.
 
 ## 26.4 Kontinentální mistrovství
 
-**[ROZHODNUTO]** Official Run obsahuje individuální mistrovství pro každý kontinent.
-
-**[ROZHODNUTO]** Official Run obsahuje také týmové mistrovství pro každý kontinent.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §26.4.
 
 **[ROZHODNUTO][ENGINE INVARIANT]** Engine těmto soutěžím nevynucuje jeden globální roční či víceletý cyklus. Periodicita, konkrétní sezony a weeky jsou konfigurací Tournament Series/Editions daného Runu a mohou se v historii změnit stejně jako u ostatních turnajů.
 
-**[ROZHODNUTO][RUN CONFIG]** Konkrétní periodicita zde není stanovena: zda budou individuální nebo týmová kontinentální mistrovství v Official Runu každoročně, ob rok nebo jinak, určí uživatel při tvorbě obsahu Runu. Není to nevyřešená otázka funkčnosti enginu a nemá se znovu pokládat jako engine rozhodnutí.
-
-**[ODLOŽENO]** Přesné formáty, kvalifikace, počet účastníků, soupisky, bodování, umístění v kalendáři a řešení nerozhodného týmového skóre.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §26.4.
 
 ## 26.5 Národní mistrovství
 
@@ -4708,9 +4625,7 @@ Tato kapitola rozlišuje současná rozhodnutí od starších nebo odložených 
 
 ## 26.6 IFSL a ligový squash
 
-**[POZDĚJI]** Ligový/klubový squash může patřit do stejného fiktivního univerza, ale není současnou prioritou Squash Enginu.
-
-Starší ligový návrh připouštěl remízy v týmovém výsledku. To není v rozporu s pravidlem, že jednotlivá dvouhra nikdy remízou skončit nesmí.
+> FAX pravidla a obsah viz [FAX Master](FAX_MASTER_VISION.md), §26.6.
 
 ## 26.7 Olympijské hry
 

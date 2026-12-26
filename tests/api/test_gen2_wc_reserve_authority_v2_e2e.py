@@ -10,6 +10,7 @@ from beta_engine.experiment_gen2.native_initial_wild_cards import (
 )
 from tests.support.gen2_http import call
 from tests.support.wc_reserve_authority_support import (
+    NativeCareerConfig,
     Q16DocumentOptions,
     advance_to_draw_week,
     build_analogous_q16_document,
@@ -67,7 +68,7 @@ def test_v2_short_reserves_preview_execute_save_reopen_fork_restore_replay_audit
             max_main_reserves=32,
         ),
     )
-    career = create_native_career(tmp_path, doc, "v2-short-e2e", players=64, seed=802)
+    career = create_native_career(tmp_path, doc, "v2-short-e2e")
 
     with career.serve() as tour:
         advance_to_draw_week(tour, draw_week=8)
@@ -135,7 +136,7 @@ def test_v1_strict_rejection_preserves_sqlite_blobs_and_v2_zero_reserves_reopens
     v1_doc = build_analogous_q16_document(
         clock, Q16DocumentOptions(q_reserve_order=tuple(range(17, 81)), version="v1"),
     )
-    v1_career = create_native_career(tmp_path, v1_doc, "v1-strict-e2e", players=64, seed=802)
+    v1_career = create_native_career(tmp_path, v1_doc, "v1-strict-e2e")
     with v1_career.serve() as tour:
         advance_to_draw_week(tour, draw_week=8)
         before_view = tour.view()
@@ -174,7 +175,7 @@ def test_v1_strict_rejection_preserves_sqlite_blobs_and_v2_zero_reserves_reopens
             max_main_reserves=0,
         ),
     )
-    v2_career = create_native_career(tmp_path, v2_zero_doc, "v2-zero-e2e", players=64, seed=802)
+    v2_career = create_native_career(tmp_path, v2_zero_doc, "v2-zero-e2e")
     with v2_career.serve() as tour:
         advance_to_draw_week(tour, draw_week=8)
         _, _, executed = _preview_and_execute_draw(tour)
@@ -194,7 +195,9 @@ def test_v2_concurrent_same_week_tournaments_real_http_sqlite(tmp_path):
         clock,
         Q16DocumentOptions(q_reserve_order=tuple(range(17, 81)), version="v2", max_q_reserves=64),
     )
-    career = create_native_career(tmp_path, pair_doc, "v2-concurrent-e2e", players=96, seed=802)
+    career = create_native_career(
+        tmp_path, pair_doc, "v2-concurrent-e2e", config=NativeCareerConfig(players=96),
+    )
 
     with career.serve() as tour:
         advance_to_draw_week(tour, draw_week=8)
@@ -219,7 +222,7 @@ def test_v1_historical_successful_career_replay_and_audit_unchanged(tmp_path):
     v1_ok_doc = build_analogous_q16_document(
         clock, Q16DocumentOptions(q_reserve_order=(17, 18, 19, 20), version="v1"),
     )
-    career = create_native_career(tmp_path, v1_ok_doc, "v1-ok-replay", players=64, seed=802)
+    career = create_native_career(tmp_path, v1_ok_doc, "v1-ok-replay")
 
     with career.serve() as tour:
         advance_to_draw_week(tour, draw_week=8)

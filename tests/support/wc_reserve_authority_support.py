@@ -316,14 +316,19 @@ def snapshot_sqlite_state(career: NativeCareer) -> SqliteStoreSnapshot:
     return SqliteStoreSnapshot(branches=branches, revisions=revisions, drafts=drafts, blobs=blobs)
 
 
+@dataclass(frozen=True, slots=True)
+class NativeCareerConfig:
+    players: int = 64
+    seed: int = 802
+    seasons: int = 2
+
+
 def create_native_career(
     tmp_path: Path,
     document: CanonicalPackageDocument,
     label: str,
     *,
-    players: int = 64,
-    seed: int = 802,
-    seasons: int = 2,
+    config: NativeCareerConfig = NativeCareerConfig(),
 ) -> NativeCareer:
     """Create a real Gen II L5 SQLite career from a CanonicalPackageDocument."""
     source = tmp_path / f"{label}.json"
@@ -331,8 +336,9 @@ def create_native_career(
     source.write_text(document.model_dump_json(), encoding="utf-8")
     args = (
         "create", db, "--edition-package", source, "--name", f"WC Reserve {label}",
-        "--world", "official_fax_world", "--players", str(players), "--seed", str(seed),
-        "--year", "2030", "--weeks", "61", "--offset", "37", "--seasons", str(seasons),
+        "--world", "official_fax_world", "--players", str(config.players),
+        "--seed", str(config.seed), "--year", "2030", "--weeks", "61",
+        "--offset", "37", "--seasons", str(config.seasons),
     )
     preview = run_cli(*args)
     created = run_cli(*args, "--confirm", preview["preview_fingerprint"])

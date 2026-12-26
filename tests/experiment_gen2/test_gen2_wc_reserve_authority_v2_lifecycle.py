@@ -185,9 +185,9 @@ def test_pre_draw_withdrawal_repair_across_v2_reserve_boundary():
         initial_wild_cards(spec_v2, remaining_191, "cmd-pre-w2")
 
 
-def test_v2_reserve_exhaustion_withdrawal_replacement_and_lucky_losers():
+def test_v2_pre_q_withdrawal_rwc_then_q_promotion_on_exhaustion():
     # Adjusted Q pool = 16 -> total 36 entrants (0 below-cut players), 1 Main RWC inside Q (pos 21).
-    spec, ranking, field, main_wc, q_wc, draw_input, draw = _build_q16_v2_draw(
+    _, _, _, main_wc, q_wc, draw_input, draw = _build_q16_v2_draw(
         adjusted_q_pool=16,
         main_reserves=(21, 50),  # only pos 21 materializes; pos 50 exceeds pool 36
         q_reserves=(17, 18, 19, 20),  # 0 Q reserves materialize on pool 16
@@ -229,6 +229,17 @@ def test_v2_reserve_exhaustion_withdrawal_replacement_and_lucky_losers():
     )
     assert src_q_promo.source == "qualification_promotion"
     assert src_q_promo.selected_player_id in draw_input.qualification_player_ids
+
+
+def test_v2_post_q_lucky_loser_and_bye_fallback_on_exhaustion():
+    _, ranking, _, main_wc, _, draw_input, draw = _build_q16_v2_draw(
+        adjusted_q_pool=16,
+        main_reserves=(21, 50),
+        q_reserves=(17, 18, 19, 20),
+    )
+    wc_holder = main_wc.active_wild_card_player_ids[0]
+    only_rwc = main_wc.reserve_wild_card_player_ids[0]
+    cutoff = _open_main_cutoff(draw, wc_holder)
 
     # 3) Post-Q withdrawal with real completed Q matches & Lucky Loser order when RWC is exhausted.
     q_matches = _complete_qualification_matches(draw)
@@ -273,6 +284,16 @@ def test_v2_reserve_exhaustion_withdrawal_replacement_and_lucky_losers():
         unavailable_player_ids=(only_rwc, *all_ll_ids),
     )
     assert src_bye.source == "bye"
+
+
+def test_v2_post_draw_rwc_repair_v13_and_zero_backfill_audit_boundaries():
+    spec, ranking, field, main_wc, _, draw_input, draw = _build_q16_v2_draw(
+        adjusted_q_pool=16,
+        main_reserves=(21, 50),
+        q_reserves=(17, 18, 19, 20),
+    )
+    wc_holder = main_wc.active_wild_card_player_ids[0]
+    cutoff = _open_main_cutoff(draw, wc_holder)
 
     # 5a) Section 3 audit finding: post-draw RWC repair builder currently accepts only draw_input v3..v9 (not v13).
     with pytest.raises(ValueError, match="requires canonical WC Draw Input"):

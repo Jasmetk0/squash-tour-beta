@@ -23,4 +23,94 @@ jobs:
           test "$(git rev-parse HEAD)" = "7c58ef4199b48bff151b06bed2f194d9486017bd"
           export PYTHONPATH=.:src
           set -eu
-          python -m pytest -vv -s --tb=short tests/api/test_gen2_initial_qualification_byes.py tests/api/test_gen2_managed_w52.py::test_managed_recipe_matches_two_season_acceptance
+          python -u - <<'PY'
+          from collections import Counter
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+          from tests.support.world_packages import load_fax_reference_countries
+          from tests.api.test_gen2_joint_entry import (
+              _joint, _create, _next, _active, _play, _confirm, _replay_from_root, finish_due, EVENTS,
+          )
+          from tests.api.test_gen2_ordinary_template_full_fields import _check_awards
+          from tests.api.test_gen2_ordinary_template_best_n import _assert_best_fifteen_by_edition
+          from tests.api.test_gen2_live_entry_declines import CLOCK, _editions
+          
+          def pilot(folder):
+              countries=sorted(load_fax_reference_countries().countries,key=lambda c:c.code)
+              hosts=[c for c in countries if c.code in {"BOG","GER","POL"}]
+              regions=[(c.code,c.region) for c in hosts]
+              request=_joint()
+              members=[]
+              for item,country in zip(request.editions,hosts,strict=True):
+                  profile=item.profile.model_copy(update={"qualification_fill_policy":"initial-byes.v1","region":country.region,"host_country":country.code})
+                  members.append(item.model_copy(update={"profile":profile}))
+              request=request.model_copy(update={"editions":tuple(members)})
+              career=_create(folder,request,players=300,entry_result="entry_portfolio_result.v2")
+              schedule=members[0].source.schedule
+              print("Host pilot",regions,flush=True)
+              with career.serve() as tour:
+                  for w in range(1,5):
+                      finish_due(tour,w)
+                      _next(tour,w+1)
+                  early,late=finish_due(tour,5)
+                  common=set.intersection(*_active(early["portfolio_result"]["applications"]).values())
+                  groups=_active(late["portfolio_result"]["applications"])
+                  review=late["joint_entry_review"]["live"]
+                  assert not late["cutoff_attention"] and not review.get("unresolved")
+                  assert sum(map(len,groups.values()))==len(set.union(*groups.values()))
+                  print("W5 common",len(common),"host choices",list(map(len,groups.values())),review,flush=True)
+                  saved=_next(tour,6)
+              with career.serve() as tour:
+                  assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
+                  final=finish_due(tour,6)[-1]
+                  assert not final["cutoff_attention"]
+                  fields=final["final_commitment_fields"]
+                  seats={eid:set(field["selected_main"]+field["selected_qualification"]) for eid,field in fields.items()}
+                  assert len(set.union(*seats.values()))==sum(map(len,seats.values()))
+                  print("W6 seating",list(map(len,seats.values())),final["joint_entry_review"],flush=True)
+                  _next(tour,7)
+                  finish_due(tour,7)
+                  _next(tour,8)
+                  draws=finish_due(tour,8)
+                  outcomes={d["edition_id"]:d["outcome"] for d in draws}
+                  print("W8 outcomes",outcomes,flush=True)
+                  assert outcomes=={eid:("drawn" if len(ids)>44 else "insufficient_applications") for eid,ids in seats.items()}
+                  assert any(44 < len(ids) < 60 for ids in seats.values()), "probe did not reach a partial field"
+                  active=[e for e in EVENTS if outcomes[e]=="drawn"]
+                  editions=_editions(tour.view())
+                  for eid in active:
+                      raw=editions[eid]["canonical_binding"]["draw_input"]
+                      assert set(raw["direct_main_player_ids"]+raw["qualification_player_ids"])==seats[eid]
+                  _next(tour,9)
+                  finish_due(tour,9)
+                  q=_play(tour,schedule.qualification) if active else []
+                  between=_next(tour,10)
+              with career.serve() as tour:
+                  assert tour.view()["tour_fingerprint"]==between["tour_fingerprint"]
+                  finish_due(tour,10)
+                  main=_play(tour,schedule.main) if active else []
+                  for eid in reversed(active):
+                      _confirm(tour,eid)
+                  view=_next(tour,11)
+              all_ids={mid for group in q+main for mid in group}
+              assert len(all_ids)==sum(len(seats[eid])-1 for eid in active)
+              dated=[]
+              for item in members:
+                  eid=item.source.edition_id
+                  if eid not in active:
+                      continue
+                  ev=view["edition_evidence"][eid]
+                  ids={m["match_id"] for m in ev["matches"]}
+                  rounds=[ids.intersection(group) for group in q+main]
+                  print("Played rounds",eid,list(map(len,rounds)),flush=True)
+                  assert list(map(len,rounds))==[len(seats[eid])-44,8,4,16,8,4,2,1]
+                  _check_awards(editions[eid]["canonical_binding"],rounds[:3],rounds[3:],ev["matches"],ev["results"])
+                  dated.append((10,item))
+              _,counted=_assert_best_fifteen_by_edition(view,dated,all_ids,CLOCK,10)
+              assert counted==set(active)
+              _replay_from_root(career,view)
+              print("Verified host W11",len(active),"events",len(all_ids),"matches and root Replay",flush=True)
+          
+          with TemporaryDirectory() as folder:
+              pilot(Path(folder))
+          PY

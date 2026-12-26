@@ -194,7 +194,7 @@ function parseReviewJson(text) {
 
 // Read-only adapter for the existing reference inventories. This deliberately
 // produces no historical edition payloads or candidate approvals, only aggregate counts.
-function auditAtpRoster(atpText, slamText, sha256) {
+function auditAtpRoster(atpText, slamText, sha256, detail=false) {
   const atp=parseReviewJson(atpText), slam=parseReviewJson(slamText);
   const scope={id:"diagnostic:atp-2000-2026-pinned-roster",first_year:2000,last_year:2026};
   const hashes=[digest(sha256(atpText),"ATP source text"),digest(sha256(slamText),"GS source text")];
@@ -257,10 +257,905 @@ function auditAtpRoster(atpText, slamText, sha256) {
     for(const key of ["expected","review_candidate","blocked","not_held"])acc[key]+=row[key];
     return acc;
   },{expected:0,review_candidate:0,blocked:0,not_held:0});
-  return {status:"PINNED_ROSTER_DIAGNOSTIC_ONLY",source_text_sha256:hashes,scope,counts:count,gs_statuses:states,
+  return {...(detail ? {unresolved:plan.unresolved} : {}),status:"PINNED_ROSTER_DIAGNOSTIC_ONLY",source_text_sha256:hashes,scope,counts:count,gs_statuses:states,
     roster_sha256:plan.roster_sha256,totals,coverage:plan.coverage,template_packet_count:plan.template_packets.length,
     exception_packet_count:plan.exception_packets.length};
 }
+// Offline, source-pinned diagnostic. Never writes a package or grants approval.
+const PINS = {
+  "roster": "6b00f37c9669516341504d1897de40dc33cc89bd89e182d89bf277abd2f024b1",
+  "inputs": [
+    "c4783a2196a9c63a7ccf071cfe09c7d8c04b85baef3f34a168a86cdff2fc2fe5",
+    "712c161ef34c335c4a2b58fafed2491b2e24ba7042610305f689c6efa25a2707"
+  ],
+  "seeds": [
+    {
+      "id": "q16-main28-seed-layers",
+      "sha256": "ae47fcf9e8116b288417b26e60691a3bef79945669265fe650be0782c60c4c81"
+    },
+    {
+      "id": "q16-main32-seed-layers",
+      "sha256": "98ace3b7d186eff1477d01d09ccf7a365cfbb9a7e93b530672ac7130ecbd5ea5"
+    },
+    {
+      "id": "q24-main32-seed-layers",
+      "sha256": "0922aa7d9bdb7c384a3d203a831a9444b73d70db4845ccf2ec5fab450678ae0d"
+    },
+    {
+      "id": "q16-main48-seed-layers",
+      "sha256": "9e372a34b35297761d7883c7f6e07b20d47cf14980242dbda49c5d54b4801018"
+    },
+    {
+      "id": "q24-main48-seed-layers",
+      "sha256": "ec45884e5e81b0ac75cd8969b326d906f66c7b653441d2d4d7857cd21456b057"
+    },
+    {
+      "id": "q28-main56-seed-layers",
+      "sha256": "327990e1e952748fce0f822d523cda21094fdfb010171c20f79bd099e2f43556"
+    },
+    {
+      "id": "q48-main96-seed-layers",
+      "sha256": "34829193e2eabd6c960c680fd105fbac9870ac702c966479d7c5a1b738186976"
+    }
+  ]
+};
+const HISTORY = [
+  {
+    "year": 2000,
+    "rule_records": 6,
+    "evidence": "contemporary Race and Finals; Entry candidate",
+    "open": "reform from earlier scale, exact transition and ranking initialization; no manufactured 1999 season"
+  },
+  {
+    "year": 2001,
+    "rule_records": 7,
+    "evidence": "contemporary Race cases; common secondary Entry reconstruction",
+    "open": "Grand Slam seeding changes within season, not January blanket; Q discrepancy"
+  },
+  {
+    "year": 2002,
+    "rule_records": 7,
+    "evidence": "contemporary Race newsletter/results; Entry secondary",
+    "open": "Wimbledon-specific surface seeding, exact Q/Entry rules"
+  },
+  {
+    "year": 2003,
+    "rule_records": 7,
+    "evidence": "candidate reconstruction plus Finals evidence",
+    "open": "no complete rulebook or proven invariant from 2002"
+  },
+  {
+    "year": 2004,
+    "rule_records": 8,
+    "evidence": "candidate tables and event-specific evidence",
+    "open": "ad hoc shortened final vs rule change; Olympics out of package"
+  },
+  {
+    "year": 2005,
+    "rule_records": 8,
+    "evidence": "Finals and secondary period reconstruction",
+    "open": "distinct compensation/bonus points; exact WC/LL/qualification requirements unknown"
+  },
+  {
+    "year": 2006,
+    "rule_records": 12,
+    "evidence": "normative text mirror; some table columns reconstructed",
+    "open": "authentic visual matrix/column ambiguity; later evidence cannot authorize 2000–05"
+  },
+  {
+    "year": 2007,
+    "rule_records": 12,
+    "evidence": "comparative normative text; RR/KO table extraction not fully visual",
+    "open": "dated partial round-robin trial, separate geometry and conditional awards; return to KO"
+  },
+  {
+    "year": 2008,
+    "rule_records": 12,
+    "evidence": "original PDF point tables visually checked",
+    "open": "no blanket rule inheritance; next season transition and match-format scope"
+  },
+  {
+    "year": 2009,
+    "rule_records": 11,
+    "evidence": "secondary candidates with contemporary draw forms",
+    "open": "new category system; older score conversion and exact normative Q timing still unresolved"
+  },
+  {
+    "year": 2010,
+    "rule_records": 11,
+    "evidence": "candidate + conflicting contemporary forms",
+    "open": "differing Q awards by event/form and disputed effective changes"
+  },
+  {
+    "year": 2011,
+    "rule_records": 12,
+    "evidence": "candidate + contemporary forms",
+    "open": "partial-year ranking change hypothesis and Q conflicts"
+  },
+  {
+    "year": 2012,
+    "rule_records": 11,
+    "evidence": "normative end-of-year fragments, other cells candidate or form-specific",
+    "open": "end-year text is not proof of entire year; transition dates"
+  },
+  {
+    "year": 2013,
+    "rule_records": 0,
+    "evidence": "missing season shard; edition evidence separately",
+    "open": "do not extend 2012 or backdate 2015"
+  },
+  {
+    "year": 2014,
+    "rule_records": 0,
+    "evidence": "same",
+    "open": "transition comparison against 2015 needs evidence"
+  },
+  {
+    "year": 2015,
+    "rule_records": 15,
+    "evidence": "normative point table, draw-size normalization partly secondary",
+    "open": "April/May entry and LL amendments; September revision not blanket date"
+  },
+  {
+    "year": 2016,
+    "rule_records": 16,
+    "evidence": "normative table incl. visual confirmation",
+    "open": "changed Q geometry, timed alternate sign-in; larger-main Q award conflict"
+  },
+  {
+    "year": 2017,
+    "rule_records": 17,
+    "evidence": "normative point table + contradictory event forms",
+    "open": "Next Gen unranked, partial-year PR/alternate changes, Q conflict"
+  },
+  {
+    "year": 2018,
+    "rule_records": 18,
+    "evidence": "rulebook/text mirror/media guide",
+    "open": "continued Q conflict; PR, SE/medical conditions and date scope"
+  },
+  {
+    "year": 2019,
+    "rule_records": 21,
+    "evidence": "early media guide + later rulebook",
+    "open": "separate dates for Finals tiebreak and ordinary Q entry; lower-tour and team changes context only"
+  },
+  {
+    "year": 2020,
+    "rule_records": 9,
+    "evidence": "original and July rulebook point tables",
+    "open": "exceptional ranking freeze, replacement, restart and amendments; cancellation vs Draft; entry/format evidence partial"
+  },
+  {
+    "year": 2021,
+    "rule_records": 0,
+    "evidence": "no season shard",
+    "open": "COVID successor regime requires existing evidence review rather than projected 2020"
+  },
+  {
+    "year": 2022,
+    "rule_records": 0,
+    "evidence": "no season shard",
+    "open": "return-to-normal ranking and edition-specific exceptions"
+  },
+  {
+    "year": 2023,
+    "rule_records": 0,
+    "evidence": "no season shard",
+    "open": "year-wide applicability not established"
+  },
+  {
+    "year": 2024,
+    "rule_records": 0,
+    "evidence": "modern edition data and method/rules notes",
+    "open": "distinct source versions, separate cutoffs and per-event LE/SE evidence; see §2"
+  },
+  {
+    "year": 2025,
+    "rule_records": 0,
+    "evidence": "modern edition data and method/rules notes",
+    "open": "dated category/geometry revisions; conditional award notes still open"
+  },
+  {
+    "year": 2026,
+    "rule_records": 1,
+    "evidence": "special entry research only",
+    "open": "March rulebook revision vs exact effective date; cross-week accelerator allocation and specific event override"
+  }
+];
+
+// Discovery dates and review routing only. No inferred effective intervals.
+const BOUNDARIES = [
+  [2000,"ranking","transition",null,"Race vs Entry and historical initialization"],
+  [2001,"seeding","edition",null,"Early Slams vs Wimbledon onward"],
+  [2007,"format","trial",null,"RR24, RR48 and staged knockout into groups. Check each graph"],
+  [2009,"category","season",null,"Map the 2008 category transition separately from point conversion"],
+  [2009,"points","conversion",null,"Existing results need independent conversion evidence"],
+  ...[2010,2011,2012].map(year=>[year,"qualification","conflict",null,"Resolve conflicting point forms by draw structure"]),
+  [2015,"entry","source-date","2015-04-26","Check applicability of entry and LL amendments"],
+  [2015,"entry","tournament-week","2015-05-04","Separate the affected tournament week from publication"],
+  [2016,"entry","sign-in","2016-07-04","Alternate sign-in needs the local clock"],
+  [2017,"entry","trial","2017-07-03","Protected ranking and alternate rules require separate evidence"],
+  [2017,"qualification","revision-window",null,"July 26/27 chronology unresolved"],
+  [2017,"format","edition",null,"Review Next Gen eligibility separately from unranked status"],
+  [2019,"finals","rule-change","2019-03-08","Review Finals tie-break scope"],
+  [2019,"qualification","clarification","2019-07-01","Check which qualifying lists this affects"],
+  [2020,"ranking","suspension","2020-03-12","Interruption of play"],
+  [2020,"ranking","frozen-table","2020-03-16","Publication held as a separate historical reference"],
+  [2020,"ranking","announcement","2020-07-06","Policy notice only"],
+  [2020,"ranking","resumption","2020-08-24","Check replacement rules and September addendum separately"],
+  [2021,"ranking","evidence-gap",null,"Do not project the 2020 terms forward"],
+  [2022,"ranking","evidence-gap",null,"Exact restoration of ordinary counting remains open"],
+  [2024,"entry","source-revision","2024-01-22","Earlier lists cannot establish zero LE or SE reservations"],
+  [2025,"category","edition",null,"Compare category, draw size and earlier-season deadlines by occurrence"],
+  [2026,"entry","partial-revision",null,"March source revision and shared-week reservations need exact scope"],
+];
+
+function historyReview() {
+  const reference="https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/UNIVERSAL_HISTORICAL_RULE_TIMELINE.md";
+  return HISTORY.map(row=>({...row,reference,
+    boundaries:BOUNDARIES.filter(([year])=>year===row.year).map(([,component,kind,date,scope])=>({
+      component,kind,observed_date:date,scope,effective_from:null,status:"open",
+    })),
+    special_counting:{mandatory:null,mandatory_zero:null,bonus:null,freeze:null},
+  }));
+}
+
+function requirePin(ok) {
+  if (!ok) throw new Error("Coverage evidence changed. Review the inventory and create a new revision.");
+}
+
+function seedIndex(rows, packets, fingerprint) {
+  const groups = new Map(), index = new Map();
+  for (const packet of packets) {
+    requirePin(packet.approval===false && packet.distribution===false && packet.status==="draft-evidence-only");
+    for (const component of packet.components) {
+      requirePin(!groups.has(component.id));
+      groups.set(component.id, {component, members:[]});
+    }
+    for (const source of packet.sources) {
+      const profiles = rows.filter(r=>r.year===source.year && r.profile==="reported_present");
+      requirePin(profiles.length===source.profiles);
+      const indices = source.indices ?? {
+        "q16-main28-seed-layers":source.main28, "q16-main32-seed-layers":source.main32,
+      };
+      for (const [id, positions] of Object.entries(indices)) {
+        const group = groups.get(id);
+        requirePin(group && Array.isArray(positions));
+        for (const pos of positions) {
+          const row = profiles[pos-1];
+          requirePin(Number.isSafeInteger(pos) && row && !index.has(row.id));
+          group.members.push([row.year+"/"+row.id.slice(9), source.commit]);
+          index.set(row.id, group.component);
+        }
+      }
+    }
+  }
+  requirePin(groups.size===PINS.seeds.length && index.size===202);
+  for (const pin of PINS.seeds) {
+    const group = groups.get(pin.id);
+    group.members.sort(([a],[b])=>a<b?-1:a>b?1:0);
+    requirePin(fingerprint(group)===pin.sha256);
+  }
+  return index;
+}
+
+function route(row, category, seed) {
+  const exceptions = ["check-ordinary-policy"];
+  if (row.year===2026) exceptions.push("reconcile-provisional-source");
+  if (row.year===2020 || row.year===2021) exceptions.push("review-emergency-ranking");
+  if (category==="atp_finals") exceptions.push("review-finals-format-and-race");
+  if (category==="next_gen_finals") exceptions.push("review-age-cutoff-and-unranked-status");
+  if (category==="grand_slam" && row.year===2026) exceptions.push("reconcile-slam-status");
+  return {...row,category,inputs_verified:false,format_template:null,
+    qualification:seed ? {component:seed.id,revision:seed.revision,policy:seed.policy,
+      main:seed.main_entrants,sections:seed.qualification_sections,seeds:seed.qualification_seed_count,
+      status:"component_proposal_only"} : null,
+    entry_template:null,award_template:null,ranking_policy:null,calendar:"unvalidated",
+    exception_review:exceptions,runtime:"no_edition_proof",approval:"unconfirmed",rights:"uncleared"};
+}
+
+// Geometry correspondence only. Never assign a date, field policy or approval from shape.
+function summarizePilot(editions, evidence) {
+  const keys = new Map(evidence.map(x=>[x.id,x]));
+  requirePin(keys.size === evidence.length && editions.length>0);
+  const compiled = new Set(), exercised = new Set();
+  for (const row of editions) {
+    const proposal = row.qualification;
+    if (!proposal) continue;
+    const source = keys.get(proposal.component);
+    if (!source) continue;
+    requirePin(proposal.revision===source.revision && proposal.policy===source.policy);
+    requirePin(!compiled.has(row.id));
+    compiled.add(row.id);
+    if (source.exercised) exercised.add(row.id);
+  }
+  const measure = count=>({count, percent:Math.round(count*10000/editions.length)/100});
+  return {denominator:editions.length, compiled_shape:measure(compiled.size),
+    played_shape:measure(exercised.size), historical_edition_credit:measure(0)};
+}
+
+function pilotBySeason(editions, evidence) {
+  const years = [...new Set(editions.map(row=>row.year))].sort((a,b)=>a-b);
+  return years.map(year=>({
+    year, ...summarizePilot(editions.filter(row=>row.year===year),evidence),
+  }));
+}
+
+function phaseSeedEvidence(editions) {
+  const remaining = {tested_commit:"d8cde8f3d226278978972fb5d23d1a6a3f63e52a", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51776441656/job/160065582572"};
+  const baseline = {tested_commit:"ff928efa220b9722196231d573cec132b1846857", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51772203563/job/160052002665"};
+  const large = {tested_commit:"54e0079d249de47ab0bf9ef09ef363f97cdc6db0", job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51774890364/job/160060651192"};
+  const played = new Map([
+    ["q16-main28-seed-layers",baseline],["q16-main32-seed-layers",baseline],
+    ["q48-main96-seed-layers",large],
+    ["q24-main32-seed-layers",remaining], ["q16-main48-seed-layers",remaining],
+    ["q24-main48-seed-layers",remaining], ["q28-main56-seed-layers",remaining],
+  ]);
+  const compiled = new Set([
+    "q16-main28-seed-layers",
+    "q16-main32-seed-layers",
+    "q24-main32-seed-layers",
+    "q16-main48-seed-layers",
+    "q24-main48-seed-layers",
+    "q28-main56-seed-layers",
+    "q48-main96-seed-layers",
+  ]);
+  const evidence = PINS.seeds.filter(pin=>compiled.has(pin.id)).map(({id,sha256})=>({
+    id,sha256,revision:1,policy:"template-count.v2",exercised:played.has(id),
+    played_evidence:played.get(id)??null,
+  }));
+  requirePin(evidence.length===compiled.size && [...played.keys()].every(id=>compiled.has(id)));
+  const shapes = summarizePilot(editions,evidence);
+  const largeOnly = summarizePilot(editions,evidence.filter(row=>row.played_evidence===large));
+  return {
+    source:"native_entry_portfolio_edition.v13", scope:"synthetic-direct-only", ...baseline,
+    components:evidence, ...shapes, final_walkover_preview_shape:largeOnly.played_shape,
+    by_season:pilotBySeason(editions,evidence),
+  };
+}
+
+// Count the union of matching *seed geometries* once per question. Multiple careers
+// can exercise one component. Their nominations and publication roles stay synthetic.
+const LL_ROLES = ["main_entry","qualification_entry","main_seed","qualification_seed"];
+function nominationEvidence(editions, trials, seeds=PINS.seeds) {
+  const sources = new Map(seeds.map(pin=>[pin.id,pin.sha256]));
+  const cases = new Set(), geometry = new Map();
+  for (const trial of trials) {
+    const {id,main,q,seeds:count,main_wc,q_wc,job,tested_commit,role,best_n} = trial;
+    requirePin(sources.has(id) && id==="q"+q+"-main"+main+"-seed-layers" && q===2*count);
+    requirePin(Number.isSafeInteger(main_wc) && main_wc>0 && main_wc<main-q/4);
+    requirePin(Number.isSafeInteger(q_wc) && q_wc>0 && q_wc<q);
+    requirePin(/^[0-9a-f]{40}$/.test(tested_commit) && /^https:\/\/github\.com\/Jasmetk0\/squash-tour-beta\/actions\/runs\/\d+\/job\/\d+$/.test(job));
+    requirePin(role===null || LL_ROLES.includes(role));
+    requirePin(best_n===null || JSON.stringify(best_n)==="[15,4,1,2]");
+    const key = job+"#"+id;
+    requirePin(!cases.has(key));
+    cases.add(key);
+    const members = editions.filter(row=>row.qualification?.component===id);
+    requirePin(members.length>0 && members.every(({qualification:c})=>
+      c.main===main && c.seeds===count && c.sections.length*4===q && c.sections.every(width=>width===4)));
+    geometry.set(id,{id,sha256:sources.get(id),revision:1,policy:"template-count.v2",exercised:true});
+  }
+  function scope(filter) {
+    const evidence = [...new Set(trials.filter(filter).map(t=>t.id))].map(id=>geometry.get(id));
+    return {...summarizePilot(editions,evidence), by_season:pilotBySeason(editions,evidence)};
+  }
+  // Filter trials before grouping by component. Two unrelated single-feature
+  // careers can never establish that their rules worked together.
+  const combined = t => t.best_n!==null && t.role!==null;
+  const byRole = LL_ROLES.map(role=>[role,scope(t=>combined(t) && t.role===role)]);
+  return {source:"native_entry_portfolio_edition.v14",scope:"synthetic-nominations-seed-geometry-only",
+    trials,components:[...geometry.values()],any_nominations:scope(()=>true),
+    dated_best_n:scope(t=>t.best_n!==null),lucky_loser_order:scope(t=>t.role!==null),
+    dated_lucky_loser_order:scope(combined),dated_lucky_loser_by_role:Object.fromEntries(byRole)};
+}
+
+function nominationTrials() {
+  function run(sha,job) {
+    return (main,q,main_wc,q_wc,dated=false,role=null)=>({
+      id:"q"+q+"-main"+main+"-seed-layers",main,q,seeds:q/2,main_wc,q_wc,
+      best_n:dated?[15,4,1,2]:null,role,tested_commit:sha,
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/"+job,
+    });
+  }
+  const small=run("455379cc2e2078631086c57865304f703484a336","51780230990/job/160077741064");
+  const padded=run("aae0e66e3c44880ac698affdab30eb3acfe942de","51780831112/job/160079655571");
+  const dated=run("2e5ec78f7f0a32f0384965e325730a78aefa947d","51780923326/job/160079950241");
+  const entryQ=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781553611/job/160081979589");
+  const wide=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781856616/job/160082902191");
+  const middle=run("d1de551af78e9c85fdf5a65c114324949d5dc05c","51781862161/job/160082920305");
+  const finalGroup=run("16c6cecf57cc38c0b98a61e8d238f1e154b83eb2","51787085842/job/160099614384");
+  return [small(28,16,3,2),small(32,16,3,3),padded(48,24,4,2),dated(28,16,3,2,true),
+    entryQ(32,24,3,3,true,"qualification_entry"),
+    wide(96,48,8,4,true,"main_seed"),
+    middle(56,28,4,4,true,"qualification_seed"),
+    middle(48,16,4,2,true,"main_entry"),
+    finalGroup(28,16,3,2,true,"qualification_entry"),
+    finalGroup(32,16,3,3,true,"main_seed"),
+    finalGroup(48,24,4,2,true,"qualification_seed")];
+}
+
+// Optional offline #2258 projection. Keep review metadata separate from authored inputs.
+const MODERN_SOURCE = {
+  source_commit:"53814bb3d563da2810004f0cb7cf44eaca27f28e",
+  sha256:"799bbb4ac7d4af46adf2f10f56041d52535adfa81b9f39ab35316854f10e7688",
+  scope:"research-metadata-only",
+};
+
+function parseCrosswalkRow(line) {
+  const cells = line.split("|").slice(1,-1).map(cell=>cell.trim());
+  requirePin(cells.length===8);
+  const [link,category,, ,q,quality,shape,labels] = cells;
+  const match = link.match(/^\[`(atp_(2024|2025)_[a-z0-9_]+)`\]\(/);
+  requirePin(match);
+  const [summary,vector] = quality.split(" · ");
+  const gates = vector?.split(" ");
+  const values = {"✓":"covered","*":"qualified","?":"missing"};
+  requirePin(gates?.length===9 && gates.every(token=>Object.hasOwn(values,token)));
+  const fields = Object.fromEntries([..."ITHEDRBPZ"].map((key,i)=>[key,values[gates[i]]]));
+  const missing = Object.keys(fields).filter(key=>fields[key]==="missing");
+  requirePin(summary===(missing.length ? "OPEN "+missing.join(",") : "N*"));
+  const flags = labels==="—" ? [] : labels.split(", ");
+  const prior = flags.includes("prior-year Q");
+  return {id:match[1],year:Number(match[2]),category,evidence:{
+    gates:fields,missing,profile_equivalence:shape==="—"?null:shape,flags,
+    qualification_evidence:q==="no onsite Q"?"no_onsite":prior?"prior_calendar_year":"reported",
+    run_boundary:null,
+  }};
+}
+
+function attachCrosswalk(report, text, sha256) {
+  requirePin(sha256(text)===MODERN_SOURCE.sha256);
+  const rows = text.split("\n").filter(line=>line.startsWith("| [`atp_")).map(parseCrosswalkRow);
+  const exact = new Map(rows.map(row=>[row.id,row]));
+  const current = report.editions.filter(row=>row.year===2024 || row.year===2025);
+  requirePin(rows.length===127 && exact.size===127 && current.length===127 &&
+    new Set(current.map(row=>row.id)).size===127);
+  for (const row of current) {
+    const source = exact.get(row.id);
+    requirePin(source && source.year===row.year && source.category===row.category &&
+      row.profile==="reported_present" && !Object.hasOwn(row,"crosswalk"));
+  }
+  for (const row of current) row.crosswalk = exact.get(row.id).evidence;
+  const count = test=>rows.filter(({evidence})=>test(evidence)).length;
+  report.modern_review = {...MODERN_SOURCE, matched:rows.length,
+    explicitly_missing:count(e=>e.missing.length>0), conflict:count(e=>e.flags.includes("conflict")),
+    prior_year_q:count(e=>e.qualification_evidence==="prior_calendar_year"),
+    no_onsite_q:count(e=>e.qualification_evidence==="no_onsite"),
+    with_seed_proposal:current.filter(row=>row.qualification).length};
+}
+
+const ADMISSION_SOURCE = {
+  commit:"53814bb3d563da2810004f0cb7cf44eaca27f28e",
+  path:"docs/coordination/packages/atp_admission_evidence_routing.json",
+  sha256:"86a5f9c0c47760c441c1ea8f50af74ebf5baca00c54458a39c98fe020b12b4db",
+};
+
+function topicRoutes(topics, groups) {
+  const statuses = new Map();
+  for (const {status,topics:members} of groups) {
+    for (const topic of members) {
+      requirePin(topics.includes(topic) && !statuses.has(topic));
+      statuses.set(topic,status);
+    }
+  }
+  requirePin(statuses.size===topics.length);
+  return Object.fromEntries(topics.map(topic=>[topic,statuses.get(topic)]));
+}
+
+function entryResearchScope(row) {
+  if (row.category==="grand_slam") return "separate_grand_slam";
+  if (["atp_finals","next_gen_finals"].includes(row.category)) return "separate_finals";
+  return "season_research_only";
+}
+
+function admissionIndex(input) {
+  const {sources,topics,years,boundaries} = input;
+  requirePin(input.schema==="research_admission_routing_review.v1" && input.state==="draft" &&
+    input.rights==="blocked_ip02" && years.length===27 && sources.length===41 && boundaries.length===18);
+  const known = new Set(sources.map(x=>x.id));
+  const index = new Map();
+  for (const year of years) {
+    requirePin(year.year===2000+index.size && year.state==="draft" && year.publication==="blocked_ip02" &&
+      year.sources.every(key=>known.has(key)));
+    index.set(year.year,{coverage:year.sourceCoverage,sources:year.sources,
+      topics:topicRoutes(topics,year.routing),boundaries:[]});
+  }
+  for (const item of boundaries) {
+    requirePin(item.state==="draft" && item.evidence.every(key=>known.has(key)) &&
+      item.years.every(y=>index.has(y)) && item.topics.every(t=>topics.includes(t)));
+    for (const year of item.years) index.get(year).boundaries.push(item.id);
+  }
+  return index;
+}
+
+// These are review queues. No topic status or boundary can grant an edition a seat.
+const RESERVATION_TOPICS = ["se","le"];
+
+function reservationQueue(row,index,boundaries) {
+  const scope = entryResearchScope(row);
+  const review = {scope,edition_rule:null,quota:null,allocation:null,release:null,topics:{}};
+  if (scope!=="season_research_only") return review;
+  const season = index.get(row.year);
+  for (const kind of RESERVATION_TOPICS) {
+    const status = season?.topics[kind];
+    requirePin(typeof status==="string" && status.length>0);
+    const relevant = boundaries.filter(b=>b.years.includes(row.year) && b.topics.includes(kind));
+    review.topics[kind] = {season_status:status,open_boundaries:relevant.map(b=>b.id)};
+  }
+  return review;
+}
+
+function reservationSummary(editions) {
+  const ids = new Set(editions.map(row=>row.id));
+  requirePin(editions.length>0 && ids.size===editions.length);
+  const measure = count=>({count,percent:Math.round(count*10000/editions.length)/100});
+  const ordinary = editions.filter(row=>row.reservation_review.scope==="season_research_only");
+  const groups = {};
+  const flagged = new Set();
+  for (const kind of RESERVATION_TOPICS) {
+    const byStatus = new Map(), byBoundary = new Map();
+    for (const row of ordinary) {
+      const {season_status,open_boundaries} = row.reservation_review.topics[kind];
+      byStatus.set(season_status,(byStatus.get(season_status)??0)+1);
+      for (const id of new Set(open_boundaries)) {
+        flagged.add(row.id);
+        byBoundary.set(id,(byBoundary.get(id)??0)+1);
+      }
+    }
+    const ordered = counts=>Array.from(counts,([id,n])=>({id,...measure(n)}))
+      .sort((a,b)=>b.count-a.count || (a.id<b.id ? -1 : a.id>b.id ? 1 : 0));
+    groups[kind] = {season_status:ordered(byStatus),boundary_review:ordered(byBoundary)};
+  }
+  return {denominator:editions.length,ordinary:measure(ordinary.length),
+    separate:measure(editions.length-ordinary.length),any_boundary_review:measure(flagged.size),
+    by_topic:groups,historical_edition_credit:measure(0),synthetic_checks:[
+      {pr:2445,commit:"f0f01df859234567754992d7068081ee09fcca49",job:"160126280180",
+       main:28,q:16,q_seeds:4,assigned:2,released:1,scope:"field_repair_draw_schedule"},
+      {pr:2446,commit:"da39e6fe56048aa73e5da68b5f21b60a18f07155",job:"160127407141",
+       main:6,q:8,q_seeds:2,assigned:0,released:1,scope:"synthetic_career_both_lineages"},
+      {pr:2449,commit:"688e87d05eb07cc67b7b9d10c3b89e18a978eb67",job:"160152332721",
+       main:6,q:8,q_seeds:2,assigned:1,released:0,scope:"conditional_nomination_both_lineages"},
+      {pr:2449,commit:"c2d05c57b1f8716cdcdcc9a555aa0dec2d26ec78",job:"160154903610",
+       main:6,q:8,q_seeds:2,assigned:1,released:0,scope:"conditional_nomination_admin_best_n_both_lineages"},
+    ]};
+}
+
+// A year-topic match is a research question, not an edition rule. Only
+// a literal candidate ID in the cited source set identifies an exact witness.
+function admissionQuestions(row,season,boundaries) {
+  const scope=entryResearchScope(row);
+  const review={scope,season_ref:null,source_listed:false,questions:[]};
+  if (scope!=="season_research_only") return review;
+  review.season_ref=row.year;
+  review.source_listed=season.sources.includes(row.id);
+  for (const b of boundaries) {
+    if (!b.years.includes(row.year) || b.classification==="observed_gs_case_not_general_atp_rule") continue;
+    const cited=b.evidence.includes(row.id);
+    requirePin(!cited || review.source_listed);
+    review.questions.push({boundary:b.id,source_key_match:cited});
+  }
+  return review;
+}
+
+function admissionQueue(editions,input) {
+  const total=editions.length;
+  const keys=new Set(editions.map(row=>row.id));
+  const boundaries=new Map(input.boundaries.map(b=>[b.id,b]));
+  requirePin(total>0 && keys.size===total && boundaries.size===input.boundaries.length);
+  const measure=n=>({count:n,percent:Math.round(n*10000/total)/100});
+  function summarize(rows,include=()=>true) {
+    const linked=rows.filter(r=>r.admission_research.questions.some(include));
+    const exact=linked.filter(r=>r.admission_research.questions.some(q=>q.source_key_match && include(q)));
+    return {year_topic:measure(linked.length),source_key:measure(exact.length),
+      seed_proposal:measure(linked.filter(r=>r.qualification?.status==="component_proposal_only").length)};
+  }
+  const ordinary=editions.filter(row=>row.admission_research.scope==="season_research_only");
+  const groups=input.topics.map(topic=>({topic,
+    ...summarize(ordinary,q=>boundaries.get(q.boundary).topics.includes(topic))}));
+  const by_topic=groups.sort((a,b)=>b.year_topic.count-a.year_topic.count ||
+    (a.topic<b.topic ? -1 : a.topic>b.topic ? 1 : 0));
+  const sources=input.sources.filter(r=>r.id.startsWith("atp_")).map(r=>r.id);
+  const listed=ordinary.filter(r=>r.admission_research.source_listed).length;
+  return {denominator:total,union:summarize(ordinary),by_topic,source_keys:sources.length,
+    listed:measure(listed),unmatched_source_keys:sources.filter(id=>!keys.has(id)),
+    historical_edition_credit:measure(0)};
+}
+
+function attachAdmission(report,text,sha256) {
+  requirePin(sha256(text)===ADMISSION_SOURCE.sha256 && !report.admission_review);
+  const input = parseReviewJson(text);
+  const index = admissionIndex(input);
+  const scopes = new Map();
+  requirePin(report.history.length===27 && report.history.every((r,i)=>r.year===2000+i));
+  for (const row of report.editions) {
+    requirePin(index.has(row.year));
+    const scope = entryResearchScope(row);
+    scopes.set(scope,(scopes.get(scope)??0)+1);
+    row.reservation_review = reservationQueue(row,index,input.boundaries);
+    row.admission_research = admissionQuestions(row,index.get(row.year),input.boundaries);
+  }
+  for (const row of report.history) row.admission_research=index.get(row.year);
+  report.reservation_review = reservationSummary(report.editions);
+  report.admission_review = {...ADMISSION_SOURCE,status:"draft",publication:input.rights,
+    topic_count:input.topics.length,scopes:Object.fromEntries(scopes),
+    research_queue:admissionQueue(report.editions,input),
+    boundaries:input.boundaries.map(({id,years,topics,classification,clock,evidence})=>
+      ({id,years,topics,classification,clock,evidence,effective_from:null,status:"open"}))};
+}
+
+function coverageInputs(args) {
+  const paths = [...args], options = new Map();
+  while (paths.length>=6 && paths.at(-2).startsWith("--")) {
+    const [option,path]=paths.splice(-2);
+    requirePin(["--crosswalk","--admission","--profiles-2000"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
+    options.set(option,path);
+  }
+  requirePin([4,5].includes(paths.length) && paths.every(p=>!p.startsWith("--")));
+  return {paths,options};
+}
+
+// Optional, private review of the existing 2000 research snapshot. This is
+// deliberately restricted to that collection and its exact internal IDs.
+const OPENING_PROFILES = {
+  commit:"f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3",
+  sha256:"07291a0575e04c05f84bcdfc954e532677bf5bf7794ee11f63b3a994f0542ee0",
+};
+
+function nominal32(text) {
+  const marker = text.split("\n",1)[0].match(/^<!-- tennis-profile (.+) -->$/);
+  if (!marker || JSON.parse(marker[1]).coverage.split("|")[7]?.trim()!=="✓") return null;
+  const section = text.split(/^### /m).filter(s=>/^D\s/.test(s));
+  if (section.length!==1) return null;
+  const body = section[0].replaceAll("*","");
+  if (!/^- Main:?\s*32(?!\d)/m.test(body)) return null;
+  const q = body.match(/(?:^- |[.] )Q:?\s*(?:nominální (?:kapacita (?:pavouku )?)?)?(32(?!\d).*)/m);
+  if (!q) return null;
+  // A nominal bracket, round plan or seed count does not establish entrants.
+  return /^32(?:\/32\b|(?: (?:pozic|míst))?(?:,| a) 32 (?:skutečných )?(?:hráčů|obsazených))/u.test(q[1])
+    ? "reported_full" : "needs_occupancy_review";
+}
+
+// Count inclusive published date intervals within a labelled season.
+// A shared date is neither a Run slot collision nor proof of a player's availability.
+function publishedDay(value) {
+  requirePin(typeof value==="string" && /^\d{4}-\d{2}-\d{2}$/.test(value));
+  const time=Date.parse(value+"T00:00:00Z");
+  requirePin(Number.isFinite(time) && new Date(time).toISOString().slice(0,10)===value);
+  return time/86400000;
+}
+
+function publishedIntervals(editions, atp, slams) {
+  const sources=new Map();
+  for (const e of atp.entities) {
+    if (e.entity_kind!=="tennis.calendar.occurrence.reference.v1") continue;
+    const p=e.payload;
+    sources.set(e.source_entity_id,{year:p.atp_season_year,start:p.start_date,end:p.end_date,
+      provisional:p.year_source_state==="provisional_published_schedule"});
+  }
+  for (const e of slams.inventory) {
+    if (e.status==="cancelled") continue;
+    sources.set(e.occurrence_id,{year:e.year,start:e.main?.start,end:e.main?.end,unknown:e.status==="unreviewed"});
+  }
+  return editions.map(({id,year})=>{
+    const row=sources.get(id);
+    requirePin(row?.year===year);
+    if (row.unknown) return {id,year,peak:null};
+    const first=publishedDay(row.start), last=publishedDay(row.end);
+    requirePin(first<=last && last-first<366);
+    const outside=[row.start,row.end].some(value=>Number(value.slice(0,4))!==year);
+    return {id,year,first,last,outside,provisional:row.provisional===true};
+  });
+}
+
+function concurrentDates(rows) {
+  const days=new Map();
+  for (const row of rows) {
+    if (row.peak===null) continue;
+    for (let d=row.first;d<=row.last;d++) days.set(d,(days.get(d)??0)+1);
+  }
+  return rows.map(row=>{
+    if (row.peak===null) return row;
+    let peak=0;
+    for (let d=row.first;d<=row.last;d++) peak=Math.max(peak,days.get(d));
+    return {...row,peak};
+  });
+}
+
+function overlapSummary(rows) {
+  const peaks={};
+  for (const {peak} of rows) {
+    if (peak!==null) peaks[peak]=(peaks[peak]??0)+1;
+  }
+  return {candidates:rows.length,unresolved:rows.filter(r=>r.peak===null).length,
+    provisional:rows.filter(r=>r.provisional).length,outside_label_year:rows.filter(r=>r.outside).length,
+    editions_by_peak:peaks};
+}
+
+function calendarPressure(editions, atp, slams) {
+  const intervals=publishedIntervals(editions,atp,slams);
+  const years=[...new Set(intervals.map(r=>r.year))].sort((a,b)=>a-b);
+  const observed=years.map(year=>concurrentDates(intervals.filter(r=>r.year===year)));
+  const all=observed.flat();
+  return {schema:"published-date-pressure.v1",scope:"within-season-inclusive-atp-dates-and-slam-main",
+    status:"REVIEW_ONLY",historical_edition_credit:0,totals:overlapSummary(all),
+    seasons:observed.map(rows=>({year:rows[0].year,...overlapSummary(rows)})),
+    peak_by_edition:Object.fromEntries(all.map(r=>[r.id,r.peak]))};
+}
+
+function openingFiles(rows, load, digest, pin) {
+  const names = rows.map(r=>{
+    const key=/^atp_2000_([a-z0-9_]+)$/.exec(r.id);
+    requirePin(key && r.year===2000 && r.profile==="reported_present");
+    return key[1]+".md";
+  }).sort();
+  requirePin(new Set(names).size===names.length);
+  const files=names.map(name=>[name,load(name).replaceAll("\r\n","\n")]);
+  requirePin(digest(JSON.stringify(files.map(([name,data])=>[name,digest(data)])))===pin);
+  return files;
+}
+
+function openingReview(report, load, digest) {
+  const season=report.editions.filter(r=>r.year===2000);
+  const ordinary=season.filter(r=>!["grand_slam","atp_finals","next_gen_finals"].includes(r.category));
+  requirePin(season.length===69 && ordinary.length===64);
+  const files=openingFiles(ordinary,load,digest,OPENING_PROFILES.sha256);
+  const groups={reported_full:[],short_review:[],irregular_review:[],occupancy_open:[],other_or_unresolved:[]};
+  // Secondary triage only for the pinned non-full records. Never infer a
+  // default occupancy, a seed count or a rule from observed bye positions.
+  const irregular=new Set(["brighton_2000","s_hertogenbosch"]);
+  const short=new Set(["bogota_colombia_2001","belgrade_clay_2021","brussels","doha",
+    "gstaad","newport","san_marino_2000"]);
+  for (const [name,text] of files) {
+    const key=name.slice(0,-3);
+    const signal=nominal32(text);
+    let group=signal??"other_or_unresolved";
+    if (signal==="needs_occupancy_review") {
+      group=irregular.has(key) ? "irregular_review" : short.has(key) ? "short_review" : "occupancy_open";
+    }
+    groups[group].push("atp_2000_"+key);
+  }
+  requirePin(groups.reported_full.length===23 && groups.irregular_review.length===irregular.size &&
+    groups.short_review.length===short.size && groups.occupancy_open.length===4 &&
+    groups.other_or_unresolved.length===28);
+  return {schema:"opening-qualification-review.v1",status:"REVIEW_ONLY",source:OPENING_PROFILES,
+    season:2000,season_denominator:season.length,ordinary_denominator:ordinary.length,groups,
+    comparator:{scope:"synthetic-balanced-draw-and-play-only",main:32,sections:4,width:8,
+      min_entrants:16,max_entrants:32,tested_commit:"d299a0989ca25108a767b4540dcf1bba16ca1bef",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51839603607/job/160267063399"},
+    historical_edition_credit:0};
+}
+
+// Offline comparison only. Keep the two 2001 groups distinct even if a year
+// has one ranking policy. Do not extrapolate to later profiles or to Entry.
+function slamTierStudy(editions) {
+  const sources = new Map([
+    [2000,"f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3"],
+    [2001,"a3451f35f7435c7a8166ef2416a33bd9d57bf327"],
+  ]);
+  const series = ["australian_open","roland_garros","wimbledon","us_open"];
+  const rows = new Map(editions.map(r=>[r.id,r]));
+  requirePin(rows.size===editions.length);
+  const reduced=[], standard=[];
+  for (const [year,commit] of sources) {
+    for (const name of series) {
+      const id = "atp_"+year+"_grand_slam_"+name;
+      const row = rows.get(id);
+      requirePin(row?.category==="grand_slam" && row.year===year && row.profile==="reported_present");
+      const later = year===2001 && ["wimbledon","us_open"].includes(name);
+      const group = later ? standard : reduced;
+      group.push({id,profile_commit:commit,profile_path:"docs/data/tennis_research/seasons/"+year+
+        "/profiles/grand_slam_"+name+".md"});
+    }
+  }
+  const measure = count=>({count,percent:Math.round(count*10000/editions.length)/100});
+  return {schema:"slam-tier-study.v1",status:"REVIEW_ONLY",denominator:editions.length,
+    common:{main:128,sections:16,section_size:8,qualification_seeds:32},
+    groups:[
+      {main_seeds:16,profiles:reduced,geometry:measure(reduced.length),
+        synthetic:{tested_commit:"ffd15649a892d8858f37ea1a7e48251dad74e69c",
+          job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51822377674/job/160212085300"}},
+      {main_seeds:32,profiles:standard,geometry:measure(standard.length),
+        synthetic:{tested_commit:"c0c8f81d0c70864a85dbc8ee7719653609d57f67",edition:"synthetic-large-0-2",
+          job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51838966160/job/160265035329"}}],
+    unchecked_slam_profiles:editions.filter(r=>r.category==="grand_slam").length-reduced.length-standard.length,
+    historical_edition_credit:measure(0)};
+}
+
+// Join each run independently. A smaller stress test must never enlarge the
+// evidence carried by a matching 128-player bracket.
+function savedSeatStudy(study, trials) {
+  const {main,sections,section_size,qualification_seeds}=study.common;
+  const seen=new Set(), matched=new Set();
+  const measure=n=>({count:n,percent:Math.round(n*10000/study.denominator)/100});
+  const rows=trials.map(t=>{
+    requirePin(/^[0-9a-f]{40}$/.test(t.tested_commit) &&
+      /^https:\/\/github\.com\/Jasmetk0\/squash-tour-beta\/actions\/runs\/\d+\/job\/\d+$/.test(t.job));
+    requirePin(!seen.has(t.job));
+    seen.add(t.job);
+    const ints=[t.main,t.sections,t.section_size,t.main_seeds,t.qualification_seeds,t.rallies];
+    requirePin(ints.every(v=>Number.isSafeInteger(v) && v>0) && t.main_seeds<=t.main &&
+      t.qualification_seeds<=t.sections*t.section_size && t.sections<=t.main);
+    requirePin(t.matches===t.main-1+t.sections*(t.section_size-1));
+    requirePin([t.direct,t.qualified].every(n=>Number.isSafeInteger(n) && n>=0) &&
+      t.qualified<=t.sections && t.direct<=t.main-t.sections &&
+      t.direct+t.qualified>0 && t.direct+t.qualified<=t.sections*(t.section_size-1));
+    const same=t.main===main && t.sections===sections && t.section_size===section_size &&
+      t.qualification_seeds===qualification_seeds;
+    const group=same && study.groups.find(g=>g.main_seeds===t.main_seeds);
+    const keys=group ? group.profiles.map(p=>p.id) : [];
+    for (const id of keys) matched.add(id);
+    return {...t,profile_keys:keys,geometry:measure(keys.length)};
+  });
+  return {schema:"saved-seat-study.v1",scope:"synthetic-full-bracket-geometry-only",
+    denominator:study.denominator,trials:rows,union:measure(matched.size),historical_edition_credit:measure(0)};
+}
+
+function seatTrials() {
+  return [
+    {main:16,sections:2,section_size:8,main_seeds:2,qualification_seeds:4,direct:1,qualified:1,
+      matches:29,rallies:1643,tested_commit:"afdb5f89006e94bec86af582cd3ab457d62a7f39",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51835976260/job/160255435861"},
+    {main:32,sections:8,section_size:8,main_seeds:4,qualification_seeds:16,direct:6,qualified:0,
+      matches:87,rallies:4689,tested_commit:"0b3b41a00d7fccdd469a6327d9616735d523a6e5",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51836838016/job/160258214310"},
+    {main:128,sections:16,section_size:8,main_seeds:16,qualification_seeds:32,direct:1,qualified:1,
+      matches:239,rallies:12828,tested_commit:"afdb5f89006e94bec86af582cd3ab457d62a7f39",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51836253878/job/160256336172"},
+    {main:128,sections:16,section_size:8,main_seeds:32,qualification_seeds:32,direct:1,qualified:1,
+      matches:239,rallies:12896,tested_commit:"512d5cdc1527ac303ea7879fa146984a615629fb",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51934260741/job/160570088803"}
+  ];
+}
+
+function coverageReport(audit, atp, packets, fingerprint, review) {
+  requirePin(audit.roster_sha256===PINS.roster &&
+    PINS.inputs.every((v,i)=>v===audit.source_text_sha256[i]));
+  const candidates = audit.unresolved.filter(r=>r.state==="blocked").map(({id,year})=>({
+    id,year,profile:id==="atp_2026_next_gen_atp_finals"?"missing":"reported_present",
+  }));
+  requirePin(candidates.length===1743 && candidates.filter(r=>r.profile==="missing").length===1);
+  const index = seedIndex(candidates, packets, fingerprint);
+  const categories = new Map(atp.entities.map(e=>[e.source_entity_id,e.payload.category_id]));
+  const editions = candidates.map(row=>route(row,categories.get(row.id)??"grand_slam",index.get(row.id)));
+  const result = {schema:"atp-coverage.v1",status:"REVIEW_ONLY",pins:PINS,
+    not_held:audit.unresolved.filter(r=>r.state==="not_held").map(r=>r.id),
+    history:historyReview(),editions,components:[]};
+  for (const {id} of PINS.seeds) {
+    const n = editions.filter(r=>r.qualification?.component===id).length;
+    result.components.push({id,count:n,percent:Math.round(n*10000/editions.length)/100});
+  }
+  result.components.sort((a,b)=>b.count-a.count);
+  result.slam_tier_study = slamTierStudy(editions);
+  result.saved_seat_study = savedSeatStudy(result.slam_tier_study,seatTrials());
+  result.seeded_phase_pilot = phaseSeedEvidence(editions);
+  result.nomination_pilot = nominationEvidence(editions, nominationTrials());
+  if (review) attachReview(result,review);
+  return result;
+}
+
+function attachReview(result, plan, expectedRoster=PINS.roster) {
+  requirePin(plan.roster_sha256===expectedRoster);
+  const rows = new Map(result.editions.map(r=>[r.id,r]));
+  const excluded = plan.unresolved.filter(r=>r.state==="not_held").map(r=>r.id);
+  requirePin(JSON.stringify(excluded)===JSON.stringify(result.not_held));
+  for (const packet of plan.template_packets) {
+    const template = packet.payload.template;
+    for (const member of packet.payload.editions) {
+      const row = rows.get(member.id);
+      requirePin(row && row.year===member.year);
+      row.format_template = {id:template.id,version:template.version,format_sha256:template.components.format};
+      row.entry_template = template.components.entry;
+      row.award_template = template.components.award;
+      row.ranking_policy = template.components.ranking;
+      row.review = {template,packet_sha256:packet.digest,binding_sha256:member.binding_sha256,
+        evidence_sha256:member.evidence_sha256,
+        exceptions:plan.exception_packets.filter(e=>e.payload.edition_id===row.id).map(e=>e.digest)};
+    }
+  }
+}
+
 // END portable core
 // BEGIN portable tests
 function runSelfTests(sha256) {
@@ -269,6 +1164,252 @@ function runSelfTests(sha256) {
   const reject=(name,fn,pattern)=>check(name,()=>{try{fn();}catch(e){return String(e).includes(pattern);}return false;});
   const copy=JSON.parse.bind(JSON);
   const clone=x=>copy(JSON.stringify(x));
+  const occurrence=(id,year,start,end)=>({entity_kind:"tennis.calendar.occurrence.reference.v1",
+    source_entity_id:id,payload:{atp_season_year:year,start_date:start,end_date:end}});
+  const pressureAtp={entities:[occurrence("A",2000,"1999-12-31","2000-01-03"),
+    occurrence("B",2000,"2000-01-03","2000-01-03"),occurrence("C",2000,"2000-01-04","2000-01-05"),
+    occurrence("D",1999,"1999-12-31","1999-12-31")]};
+  const pressureGs={inventory:[
+    {occurrence_id:"G",year:2000,status:"played",main:{start:"2000-01-02",end:"2000-01-03"}},
+    {occurrence_id:"U",year:2000,status:"unreviewed"},{occurrence_id:"X",year:2000,status:"cancelled"}]};
+  const scopeRows=["A","B","C","D","G","U"].map(id=>({id,year:id==="D"?1999:2000}));
+  const pressure=()=>calendarPressure(scopeRows,pressureAtp,pressureGs);
+  check("shared last day counts, adjacent day does not",()=>{
+    const p=pressure().peak_by_edition;
+    return p.A===3 && p.B===3 && p.G===3 && p.C===1;
+  });
+  check("labels isolate years and flag dates outside the label",()=>{
+    const p=pressure();
+    return p.peak_by_edition.D===1 && p.seasons[1].outside_label_year===1 && p.seasons[0].year===1999;
+  });
+  check("undated and cancelled retain distinct meanings",()=>{
+    const p=pressure();
+    return p.totals.unresolved===1 && p.peak_by_edition.U===null && !("X" in p.peak_by_edition)
+      && p.totals.candidates===6 && p.historical_edition_credit===0;
+  });
+  check("peak counts partition the dated roster",()=>{
+    const p=pressure().totals.editions_by_peak;
+    return p[1]===2 && p[3]===3 && !(2 in p);
+  });
+  reject("invalid date cannot roll forward",()=>publishedDay("2001-02-29"),"Coverage evidence");
+  reject("reversed span",()=>publishedIntervals([{id:"a",year:2000}],
+    {entities:[occurrence("a",2000,"2000-02-29","2000-02-28")]},{inventory:[]}),"Coverage evidence");
+  reject("cancelled cannot stand in for dated data",()=>publishedIntervals([{id:"X",year:2000}],
+    pressureAtp,pressureGs),"Coverage evidence");
+  function slamRows() {
+    return [2000,2001].flatMap(year=>["wimbledon","us_open","australian_open","roland_garros"].map(name=>
+      ({id:"atp_"+year+"_grand_slam_"+name,year,category:"grand_slam",profile:"reported_present"})));
+  }
+  check("within-season change is keyed by edition, no inference beyond the sample",()=>{
+    const rows=slamRows().reverse(), before=JSON.stringify(rows);
+    const study=slamTierStudy([...rows,{id:"later",year:2002,category:"grand_slam"}]);
+    const [early,late]=study.groups;
+    return early.main_seeds===16 && early.profiles.length===6 && late.main_seeds===32 &&
+      late.synthetic.edition==="synthetic-large-0-2" && early.synthetic.job!==late.synthetic.job &&
+      late.profiles.map(r=>r.id).join(",")==="atp_2001_grand_slam_wimbledon,atp_2001_grand_slam_us_open" &&
+      study.unchecked_slam_profiles===1 && study.historical_edition_credit.count===0 &&
+      JSON.stringify(rows)===before;
+  });
+  reject("missing slam cannot silently shrink a group",()=>slamTierStudy(slamRows().slice(1)),"Coverage evidence");
+  reject("duplicate slam identity",()=>slamTierStudy([...slamRows(),slamRows()[0]]),"Coverage evidence");
+  for (const field of ["category","year","profile"]) {
+    reject("wrong slam "+field,()=>{
+      const rows=slamRows();
+      rows[3][field]="unknown";
+      slamTierStudy(rows);
+    },"Coverage evidence");
+  }
+  check("saved seats stay attached to each complete bracket and seed geometry",()=>{
+    const study=slamTierStudy(slamRows());
+    const trials=seatTrials();
+    const [small,multiple,large]=trials;
+    const r=savedSeatStudy(study,trials);
+    const [a,b,c,d]=r.trials;
+    return a.geometry.count===0 && b.geometry.count===0 && c.geometry.count===6 &&
+      c.profile_keys.filter(id=>id.startsWith("atp_2000_")).length===4 &&
+      c.profile_keys.every(id=>!id.endsWith("2001_grand_slam_us_open") && !id.endsWith("2001_grand_slam_wimbledon")) &&
+      small.direct+small.qualified===2 && multiple.direct===6 && multiple.qualified===0 &&
+      d.geometry.count===2 && d.profile_keys.every(id=>!c.profile_keys.includes(id)) &&
+      large.direct===1 && large.qualified===1 && r.union.count===8 && r.historical_edition_credit.count===0;
+  });
+  check("separate executions cannot double-count or transfer a smaller field",()=>{
+    const study=slamTierStudy(slamRows());
+    const [a,b,t]=seatTrials();
+    const r=savedSeatStudy(study,[t,{...t,job:a.job},{...t,job:b.job,qualification_seeds:16}]);
+    return r.union.count===6 && r.trials[2].geometry.count===0;
+  });
+  for (const change of [{matches:1},{rallies:0},{qualified:17},{direct:-1},{tested_commit:"x"},{job:"x"}]) {
+    reject("invalid saved seat evidence "+Object.keys(change)[0],()=>{
+      savedSeatStudy(slamTierStudy(slamRows()),[{...seatTrials()[2],...change}]);
+    },"Coverage evidence");
+  }
+  reject("one job cannot be reused for two fields",()=>{
+    const [a,b]=seatTrials();
+    savedSeatStudy(slamTierStudy(slamRows()),[a,{...b,job:a.job}]);
+  },"Coverage evidence");
+  check("chronology covers every year once",()=>historyReview().length===27 &&
+    historyReview().every((r,i)=>r.year===2000+i));
+  check("source dates are not applicability",()=>historyReview().every(r=>r.boundaries.every(b=>
+    b.effective_from===null && b.status==="open" && (!b.observed_date || b.observed_date.startsWith(r.year+"-")))));
+  check("freeze has four distinct observations and no successor default",()=>{
+    const [freeze,next]=historyReview().slice(20,22);
+    return freeze.boundaries.map(x=>x.kind).join(",")==="suspension,frozen-table,announcement,resumption"
+      && next.boundaries[0].observed_date===null && next.special_counting.freeze===null;
+  });
+  const proof={id:"synthetic",revision:1,policy:"template-count.v2",exercised:true};
+  const geometry={id:"synthetic:a",qualification:{component:proof.id,revision:1,policy:proof.policy}};
+  check("shape counts never imply historical credit",()=>{
+    const report=summarizePilot([geometry,{id:"synthetic:b",qualification:null}],[proof]);
+    return report.compiled_shape.count===1 && report.played_shape.percent===50 &&
+      report.historical_edition_credit.count===0 && !geometry.runtime;
+  });
+  check("compiled shape need not have been played",()=>{
+    const report=summarizePilot([geometry],[{...proof,exercised:false}]);
+    return report.compiled_shape.percent===100 && report.played_shape.count===0;
+  });
+  check("annual shape coverage uses each year's denominator, including zero coverage",()=>{
+    const report=pilotBySeason([{id:"b",year:2001,qualification:null},{...geometry,year:2000},
+      {id:"c",year:2000,qualification:null}],[proof]);
+    return report.length===2 && report[0].year===2000 && report[0].denominator===2 &&
+      report[0].played_shape.percent===50 && report[1].played_shape.count===0 &&
+      report.every(row=>row.historical_edition_credit.count===0);
+  });
+  reject("wrong seed revision",()=>summarizePilot([geometry],[{...proof,revision:2}]),"Coverage evidence");
+  reject("duplicate pilot evidence",()=>summarizePilot([geometry],[proof,proof]),"Coverage evidence");
+  reject("duplicate pilot members",()=>summarizePilot([geometry,geometry],[proof]),"Coverage evidence");
+  const trial=nominationTrials()[0];
+  const sample={id:"synthetic:w",year:2001,qualification:{component:trial.id,revision:1,policy:"template-count.v2",
+    main:28,sections:[4,4,4,4],seeds:8}};
+  const other={id:"synthetic:none",year:2000,qualification:null};
+  check("repeated nomination trials cannot multiply historical keys",()=>{
+    const r=nominationEvidence([sample,other],[trial,nominationTrials()[3]]);
+    return r.components.length===1 && r.any_nominations.played_shape.percent===50 &&
+      r.dated_best_n.played_shape.count===1 && r.lucky_loser_order.played_shape.count===0 &&
+      r.any_nominations.by_season[0].played_shape.count===0 && r.any_nominations.historical_edition_credit.count===0 &&
+      !sample.entry_template && !sample.runtime;
+  });
+  check("separate dated and LL trials cannot earn joint evidence",()=>{
+    const orderOnly={...trial,role:"main_seed"};
+    const r=nominationEvidence([sample,other],[orderOnly,nominationTrials()[3]]);
+    return r.dated_best_n.played_shape.count===1 && r.lucky_loser_order.played_shape.count===1 &&
+      r.dated_lucky_loser_order.played_shape.count===0 &&
+      r.dated_lucky_loser_by_role.main_seed.played_shape.count===0;
+  });
+  check("two combined LL roles still cover a single seed shape once",()=>{
+    const dated=nominationTrials()[3];
+    const a={...trial,best_n:dated.best_n,role:"qualification_seed"};
+    const b={...dated,role:"main_entry"};
+    const r=nominationEvidence([sample,other],[a,b]);
+    const roles=r.dated_lucky_loser_by_role;
+    return r.dated_lucky_loser_order.played_shape.percent===50 &&
+      r.dated_lucky_loser_order.by_season[1].played_shape.count===1 &&
+      roles.main_entry.played_shape.count===1 && roles.qualification_seed.played_shape.count===1 &&
+      roles.qualification_entry.played_shape.count===0 && roles.main_seed.played_shape.count===0 &&
+      Object.values(roles).every(x=>x.historical_edition_credit.count===0);
+  });
+  for (const [label,change] of [
+    ["role",{role:"latest"}],["seed count",{seeds:4}],["reviewed capacity",{main_wc:28}],
+    ["unknown version",{id:"unknown"}],["job",{job:"unsourced"}],["timeline",{best_n:[1,2]}],
+  ]) reject("invalid nomination "+label,()=>nominationEvidence([sample],[{...trial,...change}]),"Coverage evidence");
+  reject("altered Q section in nomination coverage",()=>nominationEvidence([
+    {...sample,qualification:{...sample.qualification,sections:[2,6,4,4]}}],[trial]),"Coverage evidence");
+  reject("duplicate trial",()=>nominationEvidence([sample],[trial,trial]),"Coverage evidence");
+  const sourceLine="| [`atp_2024_synthetic`](local) | synthetic | — | — | — | OPEN E · ✓ ✓ * ? ✓ * ✓ ✓ * | — | prior-year Q |";
+  check("calendar year does not imply Run crossing",()=>{
+    const row=parseCrosswalkRow(sourceLine);
+    return row.evidence.run_boundary===null && row.evidence.qualification_evidence==="prior_calendar_year" &&
+      row.evidence.missing.join("")==="E" && row.evidence.gates.Z==="qualified";
+  });
+  reject("incomplete research labels",()=>parseCrosswalkRow(sourceLine.replace(" * ?"," ?")),"Coverage evidence");
+  reject("masked missing input",()=>parseCrosswalkRow(sourceLine.replace("OPEN E","N*")),"Coverage evidence");
+  const paths=["a","s","q","x"], ll={status:"observed_only",topics:["ll"]};
+  function syntheticProfile(q, mark="✓") {
+    return '<!-- tennis-profile {"coverage":"|||||||'+mark+'|"} -->\n### D structure\n- Main 32 míst\n- Q '+q;
+  }
+  check("nominal capacity alone never establishes 32 actual entrants",()=>
+    nominal32(syntheticProfile("32 míst, 16/8/4"))==="needs_occupancy_review" &&
+    nominal32(syntheticProfile("32 míst, 32 hráčů"))==="reported_full" &&
+    nominal32(syntheticProfile("32/32"))==="reported_full" &&
+    nominal32(syntheticProfile("320 míst, 32 hráčů"))===null &&
+    nominal32(syntheticProfile("32 míst, 32 hráčů","?"))===null);
+  const localRow={id:"atp_2000_synthetic",year:2000,profile:"reported_present"};
+  const filePin=sha256(JSON.stringify([["synthetic.md",sha256("abc\n")]]));
+  check("profile pin permits only line-ending normalization",()=>
+    openingFiles([localRow],()=>"abc\r\n",sha256,filePin)[0][1]==="abc\n");
+  reject("altered private profile",()=>openingFiles([localRow],()=>"ABC\n",sha256,filePin),"Coverage evidence");
+  reject("duplicate internal key",()=>openingFiles([localRow,localRow],()=>"abc\n",sha256,filePin),"Coverage evidence");
+  reject("path traversal never reaches a reader",()=>openingFiles([{...localRow,id:"atp_2000_../x"}],
+    ()=>{throw Error("path read");},sha256,filePin),"Coverage evidence");
+  check("coexistence of optional pinned inputs",()=>{
+    const args=[...paths,"review","--profiles-2000","source","--admission","r","--crosswalk","m"];
+    const cli=coverageInputs(args);
+    return cli.paths.length===5 && cli.options.size===3 && cli.options.get("--profiles-2000")==="source";
+  });
+  check("old coverage invocation",()=>coverageInputs([...paths,"review"]).paths.length===5);
+  const topicsIndex=new Map([[2024,{topics:{se:"conflict",le:"gap"}}]]);
+  const notices=[{years:[2024],topics:["se","le"],id:"shared"},
+    {years:[2024],topics:["le"],id:"other"},{years:[2025],topics:["se"],id:"later"}];
+  const queued=(category,id)=>({id,reservation_review:reservationQueue({category,year:2024},topicsIndex,notices)});
+  const regular=queued("ordinary","a");
+  check("reservation boundary applies to season and topic only",()=>
+    regular.reservation_review.topics.se.open_boundaries.join()==="shared" &&
+    regular.reservation_review.topics.le.open_boundaries.join()==="shared,other");
+  check("conflicting SE and gap in LE do not imply zero places",()=>
+    regular.reservation_review.topics.se.season_status==="conflict" &&
+    regular.reservation_review.topics.le.season_status==="gap" && regular.reservation_review.quota===null);
+  check("separate competitions do not inherit ordinary reservations",()=>
+    ["grand_slam","atp_finals","next_gen_finals"].every(c=>
+      Object.keys(queued(c,c).reservation_review.topics).length===0));
+  check("reservation review counts each edition once across topics",()=>{
+    const r=reservationSummary([regular,queued("grand_slam","b")]);
+    return r.any_boundary_review.count===1 && r.any_boundary_review.percent===50 &&
+      r.by_topic.le.boundary_review.length===2 && r.historical_edition_credit.count===0;
+  });
+  reject("no incomplete topic route",()=>reservationQueue({year:2001},topicsIndex,notices),"Coverage evidence");
+  reject("no duplicate review key",()=>reservationSummary([regular,regular]),"Coverage evidence");
+  const sourceYear={sources:["a","b"]};
+  const admissionBoundaries=[
+    {id:"one",years:[2024],topics:["ll","ordinary"],evidence:["a"]},
+    {id:"two",years:[2024],topics:["ordinary"],evidence:["annual"]},
+    {id:"gs",years:[2024],topics:["ll"],evidence:["annual"],classification:"observed_gs_case_not_general_atp_rule"},
+    {id:"past",years:[2023],topics:["ll"],evidence:["annual"]},
+  ];
+  const questionRow=(id,category="ordinary")=>({id,admission_research:
+    admissionQuestions({id,year:2024,category},sourceYear,admissionBoundaries)});
+  const firstQuestion=questionRow("a"),secondQuestion=questionRow("b");
+  check("annual status is broader than an exact source",()=>
+    firstQuestion.admission_research.questions[0].source_key_match &&
+    secondQuestion.admission_research.source_listed &&
+    secondQuestion.admission_research.questions.every(q=>!q.source_key_match));
+  check("no Slam observation or other year in ordinary questions",()=>
+    firstQuestion.admission_research.questions.map(q=>q.boundary).join()==="one,two");
+  check("no annual questions inherited by separate events",()=>
+    ["grand_slam","atp_finals","next_gen_finals"].every(c=>
+      !questionRow("a",c).admission_research.questions.length));
+  const inputs={topics:["ll","ordinary","pr"],sources:[{id:"atp_unknown"}],boundaries:admissionBoundaries};
+  check("same candidate counted once across topics and sources",()=>{
+    const report=admissionQueue([{...firstQuestion,qualification:{status:"component_proposal_only"}},
+      secondQuestion,questionRow("c","grand_slam")],inputs);
+    return report.union.year_topic.count===2 && Math.abs(report.union.year_topic.percent - 66.67) < 1e-10 &&
+      report.union.source_key.count===1 && report.union.seed_proposal.count===1 &&
+      report.by_topic[2].year_topic.count===0 && report.historical_edition_credit.count===0 &&
+      report.unmatched_source_keys.join()==="atp_unknown";
+  });
+  reject("cited key missing from the annual index",()=>admissionQuestions(
+    {year:2024,id:"a"},{sources:[]},admissionBoundaries),"Coverage evidence");
+  reject("ambiguous admission queue key",()=>admissionQueue([firstQuestion,firstQuestion],inputs),"Coverage evidence");
+  reject("ambiguous admission boundary",()=>admissionQueue([firstQuestion],
+    {...inputs,boundaries:[...admissionBoundaries,admissionBoundaries[0]]}),"Coverage evidence");
+  check("both research files",()=>coverageInputs([...paths,"--admission","r","--crosswalk","m"]).options.size===2);
+  reject("duplicate routing file",()=>coverageInputs([...paths,"--admission","r","--admission","s"]),"Coverage evidence");
+  reject("missing metadata path",()=>coverageInputs([...paths,"--admission"]),"Coverage evidence");
+  reject("routing digest mismatch",()=>attachAdmission({},"{}",sha256),"Coverage evidence");
+  reject("unclassified topic omitted",()=>topicRoutes(["se","ll"],[ll]),"Coverage evidence");
+  reject("topic counted twice",()=>topicRoutes(["ll"],[ll,ll]),"Coverage evidence");
+  check("observation stays observation",()=>topicRoutes(["ll"],[ll]).ll==="observed_only");
+  check("no annual policy assigned to slams or finals",()=>["grand_slam","atp_finals","next_gen_finals"]
+    .every(category=>entryResearchScope({category}).startsWith("separate_")));
+  reject("unreviewed crosswalk text",()=>attachCrosswalk({editions:[]},sourceLine,sha256),"Coverage evidence");
   const h=x=>sha256("synthetic:"+x);
   function fixture() {
     const t=(id,version)=>({id,version,template_sha256:h(id+version),components:Object.fromEntries(COMPONENTS.map(k=>[k,h(k+version)]))});
@@ -351,6 +1492,21 @@ function runSelfTests(sha256) {
   reject("roster ATP coverage conflict",()=>audit(a=>a.entities[1].payload.roster_series_count=3),"coverage count mismatch");
   reject("roster ATP wrong stable identity",()=>audit(a=>a.entities[0].source_entity_id="wrong"),"occurrence identity mismatch");
   reject("roster unknown Slam status",()=>audit((a,g)=>g.inventory[0].status="future"),"unknown status");
+  function joined() {
+    const report={editions:[{id:"synthetic:a",year:2090},{id:"synthetic:b",year:2090},
+      {id:"synthetic:c",year:2091},{id:"synthetic:d",year:2091}],not_held:["synthetic:e"]};
+    return report;
+  }
+  check("review overlay keeps exceptions separate",()=>{
+    const report=joined();
+    attachReview(report,base,base.roster_sha256);
+    const [a,b,c,d]=report.editions;
+    return a.review.packet_sha256===b.review.packet_sha256 &&
+      a.review.exceptions.length===0 && b.review.exceptions[0]===base.exception_packets[0].digest &&
+      c.review.packet_sha256!==a.review.packet_sha256 && !d.review && !b.approval;
+  });
+  reject("wrong roster cannot overlay",()=>attachReview(joined(),base),"Coverage evidence");
+  reject("changed cancellation cannot overlay",()=>attachReview({...joined(),not_held:[]},base,base.roster_sha256),"Coverage evidence");
   // Scale test verifies grouping/partition only, not a real ATP census.
   check("27-year 1728 synthetic editions",()=>{
     const f=fixture();f.scope={id:"synthetic:27-season",first_year:2090,last_year:2116};f.expected_editions=[];f.bindings=[];
@@ -379,10 +1535,27 @@ try {
     const plan=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
     result=compareReviewReferences(plan,parseReviewJson(read(args[1])));
     if(result.missing.length||result.stale_or_unknown.length)process.exitCode=1;
+  } else if(mode==="coverage-atp") {
+    const {paths,options} = coverageInputs(args);
+    const [a,s,q,x,review] = paths.map(path=>read(path).replaceAll("\r\n","\n"));
+    requirePin(sha256(q)==="4e6a44133bd523985acb575ad319d60ceb452dfbb74f6a8119eb9544f796c0b7" &&
+      sha256(x)==="02a4b0e2fb207c8b176e7fb8315ac65cf49060bba347d37ffcf83a7b1952bd34");
+    const atp=parseReviewJson(a);
+    result=coverageReport(auditAtpRoster(a,s,sha256,true), atp,
+      [parseReviewJson(q),parseReviewJson(x)],value=>fingerprint(value,sha256),
+      review===undefined ? null : buildReviewPlan(parseReviewJson(review),sha256));
+    result.calendar_pressure=calendarPressure(result.editions,atp,parseReviewJson(s));
+    for (const [option,attach] of [["--crosswalk",attachCrosswalk],["--admission",attachAdmission]]) {
+      if (options.has(option)) attach(result,read(options.get(option)).replaceAll("\r\n","\n"),sha256);
+    }
+    if (options.has("--profiles-2000")) {
+      const directory=options.get("--profiles-2000");
+      result.opening_qualification_review=openingReview(result,name=>read(directory+"/"+name),sha256);
+    }
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

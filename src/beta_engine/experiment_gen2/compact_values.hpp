@@ -188,14 +188,19 @@ private:
     PyObject* visit_container(PyObject* value, bool root) {
         if (PyTuple_CheckExact(value)) return visit_tuple(value, root);
         // Containers that can change are never merged or rewritten.
-        if (PyList_CheckExact(value)) {
-            for (Py_ssize_t i = 0; i < PyList_GET_SIZE(value); ++i) descend(PyList_GET_ITEM(value, i));
-        } else {
-            PyObject *key, *item;
-            Py_ssize_t at = 0;
-            while (PyDict_Next(value, &at, &key, &item)) descend(item);
-        }
+        if (PyList_CheckExact(value)) descend_list(value);
+        else descend_dict(value);
         return value;
+    }
+
+    void descend_list(PyObject* value) {
+        for (Py_ssize_t i = 0; i < PyList_GET_SIZE(value); ++i) descend(PyList_GET_ITEM(value, i));
+    }
+
+    void descend_dict(PyObject* value) {
+        PyObject *key, *item;
+        Py_ssize_t at = 0;
+        while (PyDict_Next(value, &at, &key, &item)) descend(item);
     }
 
     void keep(PyObject* value) {
@@ -245,7 +250,7 @@ private:
     // not smaller. The model class itself cannot serve: pydantic-core creates
     // instances without attributes, and CPython shrinks a table left unused.
     // Only public operations of an ordinary instance are used.
-    PyObject* narrow(PyObject* model, PyObject* fields, PyObject* shape) {
+    PyObject* narrow(PyObject* model, PyObject* fields, PyObject* shape, size_t held) {
         const Py_ssize_t count = PyDict_GET_SIZE(fields);
         PyTypeObject* type = reinterpret_cast<PyTypeObject*>(shape);
         if (count < 1 || count > kMaxSharedNames) return fields;
@@ -268,8 +273,17 @@ private:
             same = PyDict_Next(made, &made_at, &made_key, &made_item) && made_item == item &&
                    (made_key == key || TextValue{}(made_key, key));
         }
-        if (!same || size_of(made) >= size_of(fields)) return fields;
+        if (!same || size_of(made) >= size_of(fields)) {
+            owned_.pop_back();
+            Py_DECREF(made);
+            return fields;
+        }
         if (PyObject_GenericSetDict(model, made, nullptr) < 0) throw Failed{};
+        // Identical values remain owned by made. Keep exactly the dictionary
+        // used for later model comparisons, before publishing a ModelRecord.
+        owned_[held] = made;
+        owned_.pop_back();
+        Py_DECREF(fields);
         ++compacted_;
         return made;
     }
@@ -277,6 +291,7 @@ private:
     PyObject* visit_model(PyObject* model, bool root) {
         PyObject* fields = PyObject_GenericGetDict(model, nullptr);
         if (!fields) throw Failed{};
+        const size_t held = owned_.size();
         owned_.push_back(fields);
         if (!PyDict_CheckExact(fields)) return model;
         PyObject* known = described(Py_TYPE(model));
@@ -308,11 +323,11 @@ private:
             const ModelRecord record{model, fields, names, mix(hash, std::hash<void*>{}(names))};
             const auto entry = models_.find(record);
             if (entry != models_.end()) return entry->model;
-            PyObject* small = narrow(model, fields, shape);
+            PyObject* small = narrow(model, fields, shape, held);
             models_.insert(ModelRecord{model, small, names, record.hash});
             return model;
         }
-        narrow(model, fields, shape);
+        narrow(model, fields, shape, held);
         return model;
     }
 

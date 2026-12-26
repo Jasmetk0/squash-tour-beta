@@ -227,6 +227,37 @@ def test_copies_of_a_compact_model_are_ordinary_models(history, again):
         first.x = 2.0
 
 
+def test_narrowed_dictionary_is_released_before_visiting_the_next_model():
+    first = Point(x=7.5)
+    previous = first.__dict__
+    held = sys.getrefcount(previous)
+    observed = []
+
+    def describe(model):
+        if model is Bar:
+            observed.append(sys.getrefcount(previous))
+        return compacting._describe(model)
+
+    value = (first, Bar(), first)
+    native.compact_values(value, {}, describe, BaseModel, *compacting._SLOTS)
+    assert first.__dict__ is not previous and first.__dict__ == previous
+    assert observed == [held - 1]
+    assert value[0] is value[2]
+    previous["x"] = 10.0
+    assert first.x == 7.5
+
+
+def test_two_models_with_a_shared_dictionary_keep_all_values(history):
+    first, second = Bar(now=0.25), Bar(now=0.25)
+    second.__dict__ = first.__dict__
+    alias = first.__dict__
+    root = [first, second, alias, first]
+    history.share(root)
+    assert first.__dict__ == second.__dict__ == alias
+    assert root[0] is root[3] and root[1] is not first
+    assert root[2] is alias
+
+
 def test_a_second_pass_changes_nothing_and_replaced_values_are_released(history):
     value = tree()
     first, copy_ = value.points[0], value.points[6]

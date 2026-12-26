@@ -22,7 +22,9 @@ from tests.support.ordinary_template_season_runner import _planned_slot_counts
 # Half-open linear weeks. W1 only freezes the calendar for the short probe.
 # Stop after the first Draw, Q and Main separately. Previously completed
 # W26 and later checkpoints still have the same cumulative match counts.
-STOPS = (1, 2, 9, 10, 11, 26, 53, 78, 105)
+# Split the later legs at S2 W13, W39 and W51. Keep both existing
+# season boundaries and the original S2 W26 checkpoint readable.
+STOPS = (1, 2, 9, 10, 11, 26, 53, 65, 78, 91, 103, 105)
 
 
 def preflight(request):
@@ -40,7 +42,7 @@ def preflight(request):
     assert dates["main_open"].ordinal == 50 and dates["ranking_publication_week"].ordinal == 51
     counts = [sum(n for w in slots if a <= w < b for _, n in slots[w])
               for a, b in zip(STOPS, STOPS[1:])]
-    assert counts == [0, 0, 112, 127, 248, 478, 487, 534]
+    assert counts == [0, 0, 112, 127, 248, 478, 239, 248, 239, 168, 127]
     assert sum(counts) == sum(s.shape.population - 1 for s in specs) == 1986
     first, = [s for s in fields if s.first_play.ordinal == 8]
     assert first.draw_week.ordinal == 7
@@ -188,9 +190,35 @@ def _finish(dest, started, career, request, result, record):
             "database_bytes": record["database_bytes"], "replay_seconds": record.get("replay_seconds")}
 
 
-def advance(dest, previous=None, *, retry_replay=None):
+def _managed_opening(dest, request, plan):
+    """Take a private W1 backup after the managed server has stopped."""
+    from tests.support.gen2_managed import call, create, route, serve_managed
+
+    root = dest / "managed"
+    key = "synthetic-w52-atp-two-seasons-v1"
+    with serve_managed(root) as (client, _, __):
+        profile = call(client, "GET", f"/admin/gen2/profiles/{key}", 200).json()
+        assert profile["source_fingerprint"] == plan["source"]
+        run = create(client, "Synthetic native W52", key, "campaign-start")
+        birth = call(client, "GET", route(run, "calendar-tour"), 200).json()
+        assert run["profile_id"] == key and birth["saved"]
+    database, = root.rglob("career.sqlite")
+    opening = dict(run_id=run["run_id"], branch_id=run["branch_id"], profile_id=key,
+                   revision_id=birth["saved_head_revision_id"], calendar=request.calendar.to_metadata())
+    source = NativeCareer(database, opening)
+    copied = NativeCareer(dest / "career.sqlite", opening)
+    with closing(source.sqlite()) as db, closing(sqlite3.connect(copied.database)) as target:
+        db.backup(target)
+    _saved_root(copied, dict(head=copied.root, week=1, opening=opening,
+                             tour_fingerprint=birth["tour_fingerprint"]))
+    return copied
+
+
+def advance(dest, previous=None, *, retry_replay=None, managed=False):
     if not __debug__:
         raise RuntimeError("The campaign needs active verification assertions")
+    if managed and (previous is not None or retry_replay is not None):
+        raise ValueError("Managed creation requires a fresh campaign")
     started = perf_counter()
     request = _campaign()
     plan = preflight(request)
@@ -203,7 +231,7 @@ def advance(dest, previous=None, *, retry_replay=None):
         result = dict(saved_head_revision_id=record["head"], tour_fingerprint=record["tour_fingerprint"])
         return _finish(dest, started, career, request, result, record)
     if previous is None:
-        career = _create(dest, request, players=592)
+        career = _managed_opening(dest, request, plan) if managed else _create(dest, request, players=592)
         record = {"source": plan["source"], "opening": career.opening, "head": career.root,
                   "week": 1, "matches": []}
         index = 0
@@ -218,7 +246,7 @@ def advance(dest, previous=None, *, retry_replay=None):
         assert set(result["draw_rankings"]) == {plan["first"]} and not ids
     if end == 53:
         record["prior_entry"] = _before_rollover(result, plan["early"])
-    if end == 78:
+    if end == 65:
         assert result["draw_rankings"][plan["early"]] == record["prior_entry"]
     # _copy_checkpoint already authenticated the parent revision and root.
     # A new segment has a new head. Only a Replay retry must keep its old root.
@@ -231,7 +259,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     source = parser.add_mutually_exclusive_group()
+    source.add_argument("--managed", action="store_true", help="start from an isolated managed W1 backup")
     source.add_argument("--previous", type=Path)
     source.add_argument("--retry-replay", type=Path, help="copy an interrupted final stage and rerun checks only")
     args = parser.parse_args()
-    print(json.dumps(advance(args.destination, args.previous, retry_replay=args.retry_replay)))
+    print(json.dumps(advance(args.destination, args.previous, retry_replay=args.retry_replay, managed=args.managed)))

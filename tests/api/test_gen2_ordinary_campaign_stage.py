@@ -10,6 +10,7 @@ from tests.support.ordinary_campaign_stage import advance, preflight, _campaign,
 def test_eight_big_fields_and_prior_season_entry_compile_together():
     counts = preflight(_campaign())["matches"]
     assert counts[:5] == [0, 0, 112, 127, 248]
+    assert counts[6:] == [239, 248, 239, 168, 127]
     assert sum(counts[:5]) == 487 and sum(counts) == 1986
 
 
@@ -158,3 +159,23 @@ def test_eight_big_fields_stop_at_first_cold_draw_before_any_match(tmp_path):
     assert copied["first_draw"] == record["first_draw"] and plan["matches"][index] == 112
     print(f"W52 S1W9 saved and reopened players=592 drawn=240 Q=128 Main=128 matches=0 "
           f"bytes={result['database_bytes']} seconds={result['seconds']:.3f}")
+
+
+@pytest.mark.smoke
+def test_managed_checkpoint_keeps_the_original_admin_career_at_birth(tmp_path):
+    from tests.support.gen2_managed import call, route, serve_managed
+
+    target = tmp_path / "initial"
+    with pytest.raises(ValueError, match="fresh campaign"):
+        advance(target, previous=target, managed=True)
+    assert not target.exists()
+    result = advance(target, managed=True)
+    record = json.loads((target / "checkpoint.json").read_text(encoding="utf-8"))
+    opening = record["opening"]
+    assert result["week"] == 2 and result["matches"] == 0
+    assert result["head"] != opening["revision_id"]
+    with serve_managed(target / "managed") as (client, _, __):
+        run, = call(client, "GET", "/admin/gen2/runs", 200).json()["runs"]
+        original = call(client, "GET", route(run, "calendar-tour"), 200).json()
+        assert run["profile_id"] == opening["profile_id"] == "synthetic-w52-atp-two-seasons-v1"
+        assert original["saved_head_revision_id"] == opening["revision_id"]

@@ -215,3 +215,26 @@ def test_native_mixed_origins_seeded_main_and_q_reserves(tmp_path):
     players = set(inputs["direct_main_player_ids"] + inputs["qualification_player_ids"] + inputs["wild_card_player_ids"])
     assert len(players) == 40 and players - original and players & original
     print(f"W52 M28 archived_in_draw={len(players & original)} live_in_draw={len(players - original)}", flush=True)
+
+
+@pytest.mark.parametrize("recorded", [False, True])
+def test_archived_preseason_uses_the_lifecycle_stream_when_present(monkeypatch, recorded):
+    """Boundary contract only. The combined v3 driver checks real Turn Pro history."""
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from beta_engine.experiment_gen2 import ordinary_template_carry as carry
+
+    life = SimpleNamespace(week="w1", players=[])
+    stream = object()
+    if recorded:
+        life.sport_rng = stream
+    world = SimpleNamespace(run_id="r", branch_id="b", run_calendar=CLOCK, players=[],
+                            initial_turn_pro=SimpleNamespace(seed=802, sporting_bootstrap_policy=True))
+    factory = Mock()
+    monkeypatch.setattr(carry, "PreseasonSource", factory)
+    with pytest.raises(ValueError, match="OPENING_DATED_PROFESSIONALS_INSUFFICIENT"):
+        carry._dated_professionals(world, life, -2, 1)
+    assert factory.call_count == 1
+    assert factory.call_args.args == ("r", "b", CLOCK, 802)
+    assert factory.call_args.kwargs == ({"sport_rng": stream} if recorded else {})

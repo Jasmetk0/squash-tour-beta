@@ -145,6 +145,32 @@ def _native_edition_id(template_id: str, season_index: int, *, qualified: bool) 
     return f"{prefix}S{season_index:02d}X{suffix}"
 
 
+def _reviewed_wc_positions(
+    start: int,
+    count: int,
+    reserve_depth: int,
+    *,
+    label: str,
+    reason: str,
+    version: str,
+) -> dict[str, Any]:
+    if version not in ("v1", "v2"):
+        raise ValueError("FAX v0.3 WC field position version must be 'v1' or 'v2'")
+    if type(reserve_depth) is not int or not 0 <= reserve_depth <= 128:
+        raise ValueError("FAX v0.3 WC reserve_depth must be an integer in 0..128")
+    payload: dict[str, Any] = {
+        "schema_version": f"reviewed_initial_wc_field_positions.{version}",
+        "nominees": list(range(start, start + count)),
+        "reserve_order": list(range(start + count, start + count + reserve_depth)),
+        "explicitly_unavailable": [],
+        "operator_label": label,
+        "audit_reason": reason,
+    }
+    if version == "v2":
+        payload["max_reserve_count"] = reserve_depth
+    return payload
+
+
 def build_fax_v03_ordinary_portfolio_document(
     design: dict[str, Any],
     clock: RunCalendar,
@@ -153,11 +179,13 @@ def build_fax_v03_ordinary_portfolio_document(
     reserve_depth: int = 32,
     decision_slots_per_week: int = 1,
     season_qualified_ids: bool = False,
+    wc_field_position_version: str = "v1",
 ) -> CanonicalPackageDocument:
     """Build all 75 ordinary FAX v0.3 editions as a native v8 EntryPortfolio document.
 
     The default retains the original single-season package byte-for-byte.
-    Season-qualified IDs are opt-in for new multi-season source construction.
+    Season-qualified IDs and ``wc_field_position_version="v2"`` are opt-in for
+    new source construction.
     """
     if canonical_hash(design) != FAX_V03_DESIGN_FINGERPRINT:
         raise ValueError("FAX v0.3 design differs from reviewed reference fingerprint")
@@ -227,22 +255,18 @@ def build_fax_v03_ordinary_portfolio_document(
             point_table=point_table,
             tuning=tuning,
             decision_slots_per_week=decision_slots_per_week,
-            reviewed_initial_main_wild_cards={
-                "schema_version": "reviewed_initial_wc_field_positions.v1",
-                "nominees": list(range(dm + 1, dm + 1 + mw)),
-                "reserve_order": list(range(dm + 1 + mw, dm + 1 + mw + reserve_depth)),
-                "explicitly_unavailable": [],
-                "operator_label": "FAX v0.3 provisional ordinal review",
-                "audit_reason": f"Deterministic initial Main WC ordinal positions for {eid}",
-            },
-            reviewed_initial_qualification_wild_cards={
-                "schema_version": "reviewed_initial_wc_field_positions.v1",
-                "nominees": list(range(qd + 1, qd + 1 + qw)),
-                "reserve_order": list(range(qd + 1 + qw, qd + 1 + qw + reserve_depth)),
-                "explicitly_unavailable": [],
-                "operator_label": "FAX v0.3 provisional ordinal review",
-                "audit_reason": f"Deterministic initial Qualification WC ordinal positions for {eid}",
-            },
+            reviewed_initial_main_wild_cards=_reviewed_wc_positions(
+                dm + 1, mw, reserve_depth,
+                label="FAX v0.3 provisional ordinal review",
+                reason=f"Deterministic initial Main WC ordinal positions for {eid}",
+                version=wc_field_position_version,
+            ),
+            reviewed_initial_qualification_wild_cards=_reviewed_wc_positions(
+                qd + 1, qw, reserve_depth,
+                label="FAX v0.3 provisional ordinal review",
+                reason=f"Deterministic initial Qualification WC ordinal positions for {eid}",
+                version=wc_field_position_version,
+            ),
         )
         entities.append(
             PackageEntity(
@@ -266,6 +290,8 @@ def build_fax_v03_ordinary_portfolio_document(
             "target_season_index": target_season_index,
             "calibration": "provisional_champion_points_relative_prestige_and_ordinal_wc",
             **({"edition_identity_policy": SEASON_EDITION_IDENTITY_POLICY} if season_qualified_ids else {}),
+            **({"wc_field_position_policy": "reviewed_initial_wc_field_positions.v2"}
+               if wc_field_position_version == "v2" else {}),
         },
         entities=tuple(entities),
     )
@@ -279,6 +305,7 @@ def build_fax_v03_portfolio_document(
     chronological_closure: bool = False,
     season_qualified_ids: bool = False,
     seed_placements: tuple[TournamentGroupSeedPlacement, ...] = DEFAULT_FINALS_SEED_PLACEMENTS,
+    wc_field_position_version: str = "v1",
 ) -> CanonicalPackageDocument:
     """All 76 owned reservations; Finals remain inert until authenticated admission.
 
@@ -289,6 +316,7 @@ def build_fax_v03_portfolio_document(
         design, clock, target_season_index=target_season_index,
         reserve_depth=reserve_depth, decision_slots_per_week=decision_slots_per_week,
         season_qualified_ids=season_qualified_ids,
+        wc_field_position_version=wc_field_position_version,
     )
     preseason = build_fax_v03_preseason_plan(
         design=design, calendar=clock, target_season_index=target_season_index,
@@ -343,6 +371,7 @@ def build_fax_v03_multi_season_portfolio_document(
     reserve_depth: int = 32, decision_slots_per_week: int = 1,
     simulation_seed: int = 203055, topology_seed: int = 180,
     seed_placements: tuple[TournamentGroupSeedPlacement, ...] = DEFAULT_FINALS_SEED_PLACEMENTS,
+    wc_field_position_version: str = "v1",
 ) -> CanonicalPackageDocument:
     """Compose the reviewed recurring template into one immutable native source.
 
@@ -361,6 +390,7 @@ def build_fax_v03_multi_season_portfolio_document(
         decision_slots_per_week=decision_slots_per_week,
         simulation_seed=simulation_seed, topology_seed=topology_seed,
         chronological_closure=True, season_qualified_ids=True, seed_placements=seed_placements,
+        wc_field_position_version=wc_field_position_version,
     ) for index in indices)
     return CanonicalPackageDocument(
         package_type=PackageType.CATEGORY, package_id="fax-reference-v03-multi-season-portfolio",
@@ -377,6 +407,8 @@ def build_fax_v03_multi_season_portfolio_document(
             ],
             "calibration": documents[0].provenance["calibration"],
             "finals_seed_placement": documents[0].provenance["finals_seed_placement"],
+            **({"wc_field_position_policy": "reviewed_initial_wc_field_positions.v2"}
+               if wc_field_position_version == "v2" else {}),
         },
         entities=tuple(sorted(
             (entity for document in documents for entity in document.entities),

@@ -59,9 +59,9 @@ from beta_engine.experiment_gen2.native_commitment_review import (
 )
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
     SyntheticInitialWildCards, ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
-    ReviewedInitialWildCardFieldPositions,
-    initial_wild_cards, initial_qualification_wild_cards,
-    remaining_reviewed_reserves,
+    ReviewedInitialWildCardFieldPositions, ReviewedInitialWildCardFieldPositionsV2,
+    attach_wc_reserve_evidence, initial_wild_cards, initial_qualification_wild_cards,
+    remaining_reviewed_reserves, verify_wc_reserve_evidence,
 )
 
 SCOPE = "native_entry_portfolio_edition.v1"
@@ -284,10 +284,19 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
     """General binary Q sections with explicit Q WC and optional Main WC."""
 
     schema_version: Literal["native_entry_portfolio_edition.v7"]
-    reviewed_initial_main_wild_cards: ReviewedInitialMainWildCards | ReviewedInitialWildCardFieldPositions | None = Field(
+    reviewed_initial_main_wild_cards: (
+        ReviewedInitialMainWildCards
+        | ReviewedInitialWildCardFieldPositions
+        | ReviewedInitialWildCardFieldPositionsV2
+        | None
+    ) = Field(
         default=None, exclude_if=lambda value: value is None,
     )
-    reviewed_initial_qualification_wild_cards: ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions
+    reviewed_initial_qualification_wild_cards: (
+        ReviewedInitialQualificationWildCards
+        | ReviewedInitialWildCardFieldPositions
+        | ReviewedInitialWildCardFieldPositionsV2
+    )
 
     @property
     def initial_qualification_wild_cards(self):
@@ -296,7 +305,10 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
     @model_validator(mode="after")
     def check_reviewed_qualification_wild_cards(self):
         main = self.initial_main_wild_cards
-        if isinstance(main, ReviewedInitialWildCardFieldPositions) and main.explicitly_unavailable:
+        if (
+            isinstance(main, (ReviewedInitialWildCardFieldPositions, ReviewedInitialWildCardFieldPositionsV2))
+            and main.explicitly_unavailable
+        ):
             raise ValueError("Main WC ordinal review cannot imply a withdrawal")
         if (len(self.initial_qualification_wild_cards.nominees) > self.shape.qualification_entrants
                 or self.shape.draw_input_schema != "tournament_draw_input_authority.v3"):
@@ -1081,6 +1093,7 @@ class PortfolioEntryService(CalendarTourService):
             detail["initial_rwc_available_player_ids"] = remaining_reviewed_reserves(field, wild_cards)
         if q_wc is not None:
             detail["initial_qualification_wild_card_authority"] = q_wc.model_dump(mode="json")
+        attach_wc_reserve_evidence(detail, spec, field, wild_cards, q_wc)
         next_editions = (
             tuple(adopted if row.edition.edition_id == spec.edition_id else row for row in state.editions)
             if pilot.chronological_closure or isinstance(spec, ReviewedFaxV03PortfolioEdition)
@@ -1482,7 +1495,9 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
+    field = None
     wild_cards = None
+    q_wc = None
     if spec.initial_main_wild_cards is not None:
         try:
             field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
@@ -1501,7 +1516,8 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
 
     if spec.initial_qualification_wild_cards is not None:
         try:
-            field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+            if field is None:
+                field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
             q_wc = initial_qualification_wild_cards(spec, field, command_id, wild_cards)
             if (
                 field.fingerprint != binding.draw_input.entry_field_fingerprint
@@ -1517,6 +1533,11 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     elif (binding.draw_input.qualification_wild_card_authority_fingerprint is not None
           or "initial_qualification_wild_card_authority" in receipt_row.result):
         raise G2IntegrityError("Portfolio Draw has no reviewed Qualification WC configuration")
+
+    try:
+        verify_wc_reserve_evidence(receipt_row.result, spec, field, wild_cards, q_wc)
+    except ValueError as exc:
+        raise G2IntegrityError("Portfolio Draw differs from its signed WC v2 reserve evidence") from exc
 
 
 

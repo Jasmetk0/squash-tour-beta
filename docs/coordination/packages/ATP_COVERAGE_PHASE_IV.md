@@ -171,3 +171,19 @@ The private `coverage-atp` command also returns `calendar_pressure`. Join its `p
 The 25 known exclusions remain outside the denominator. The 56 provisional ATP intervals in 2026 count toward observed peaks. Four unreviewed Slams remain unknown, so some observed peaks could be lower than the eventual counts. The 22 intervals outside their season label year require calendar review. No Run boundary crossing is inferred. No dates, original profiles or rosters are included here.
 
 The three simultaneous synthetic qualification draws in [#2467](https://github.com/Jasmetk0/squash-tour-beta/pull/2467) exercise one relevant workload. They do not establish coverage of the 24 historical candidates. Keep calendar compatibility and historical edition credit unchanged until reviewed independently.
+
+## Concurrent Saved replacements
+
+The private `mixed_seat_study` compares the featured Draw of each synthetic career with the two pinned Q16 seed groups and the reviewed 2000–01 Slam sample. A seed and a qualifier withdraw after the featured Q. Two LL candidates enter the original physical slots. Every trial includes a separate simultaneous M32/Q32 event with 59 matches. The totals below count each featured match once and omit the neighbour. The machine-readable job counts and rallies cover **both** events. Keep those denominators separate.
+
+| Featured Main / Q | Main / Q seeds | Featured matches | Matching keys | Share of 1,743 |
+| --- | --- | ---: | ---: | ---: |
+| 28 / 16 | 8 / 8 | 39 | 103 | 5.91% |
+| 32 / 16 | 8 / 8 | 43 | 67 | 3.84% |
+| 128 / 128 | 16 / 32 | 239 | 6 | 0.34% |
+| 128 / 128 | 32 / 32 | 239 | 2 | 0.11% |
+| Distinct primary geometries by edition key | | | 178 | 10.21% |
+
+Read `trials[].profile_keys` and `by_season` only in the private report. The 170 ordinary keys overlap the seed pilot. The eight Slam keys overlap the earlier full-bracket seat study. Do not add these studies together. The separate [M28/Q32 control](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51972777309/job/160691255500) produced 114 matches including its neighbour. There is no matching pinned group for that comparison. The adjacent event is never used to assign an additional historical key.
+
+Four of 69 candidates in the opening season share the featured geometry, all in the reduced Slam tier sample. No particular pair of historical tournaments, joint dates, withdrawals, availability or match results is claimed. The runtime flag, policy review, approval and rights remain independent. Historical edition credit is zero.

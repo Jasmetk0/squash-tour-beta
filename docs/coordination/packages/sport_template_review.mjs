@@ -1109,6 +1109,76 @@ function seatTrials() {
   ];
 }
 
+// Primary field only. The concurrent M32/Q32 neighbour is a workload control.
+// Matching an earlier profile never grants its admission, calendar or rights.
+function mixedSeatKeys(trial, editions, study, components) {
+  const {main,capacity,sections,width,main_seeds,q_seeds,component}=trial;
+  if (component===null) {
+    const common=study.common;
+    requirePin(main===common.main && capacity===main && sections===common.sections &&
+      width===common.section_size && q_seeds===common.qualification_seeds);
+    const group=study.groups.find(g=>g.main_seeds===main_seeds);
+    requirePin(group);
+    return group.profiles.map(p=>p.id);
+  }
+  const format=components.find(c=>c.id===component);
+  requirePin(format && format.revision===1 && format.policy==="template-count.v2" &&
+    format.main_entrants===main && format.main_physical_capacity===capacity &&
+    format.main_seed_count===main_seeds && format.qualification_seed_count===q_seeds &&
+    format.qualification_sections.length===sections && format.qualification_sections.every(n=>n===width));
+  const rows=editions.filter(row=>row.qualification?.component===component);
+  requirePin(rows.length>0 && rows.every(({qualification:q})=>q.revision===format.revision &&
+    q.policy===format.policy && q.main===main && q.seeds===q_seeds &&
+    q.sections.length===sections && q.sections.every(n=>n===width)));
+  return rows.map(row=>row.id);
+}
+
+function mixedSeatEvidence(editions, study, components, trials) {
+  const registered=new Set(editions.map(r=>r.id)), matched=new Set(), jobs=new Set();
+  requirePin(editions.length>0 && registered.size===editions.length);
+  const measure=(count,total=editions.length)=>({count,percent:Math.round(count*10000/total)/100});
+  const evidence=trials.map(trial=>{
+    const {main,sections,width,job,tested_commit,pair_matches,pair_rallies}=trial;
+    requirePin(/^[0-9a-f]{40}$/.test(tested_commit) && !jobs.has(job) &&
+      /^https:\/\/github\.com\/Jasmetk0\/squash-tour-beta\/actions\/runs\/\d+\/job\/\d+$/.test(job));
+    jobs.add(job);
+    // Two withdrawals after Q preserve the match count, including existing BYEs.
+    const primary=main-1+sections*(width-1);
+    requirePin(pair_matches===primary+59 && Number.isSafeInteger(pair_rallies) && pair_rallies>pair_matches);
+    const keys=mixedSeatKeys(trial,editions,study,components);
+    for(const id of keys) {
+      requirePin(registered.has(id) && !matched.has(id));
+      matched.add(id);
+    }
+    return {...trial,primary_matches:primary,profile_keys:keys,geometry:measure(keys.length)};
+  });
+  const by_season=[...new Set(editions.map(r=>r.year))].sort((a,b)=>a-b).map(year=>{
+    const rows=editions.filter(r=>r.year===year);
+    return {year,denominator:rows.length,geometry:measure(rows.filter(r=>matched.has(r.id)).length,rows.length)};
+  });
+  return {schema:"mixed-seat-study.v1",scope:"synthetic-frozen-replacements-geometry-only",status:"REVIEW_ONLY",
+    denominator:editions.length,neighbour:{main:32,sections:4,width:8,matches:59},
+    withdrawn:{direct_seed:1,qualified:1},trials:evidence,union:measure(matched.size),by_season,
+    historical_edition_credit:measure(0)};
+}
+
+function mixedSeatTrials() {
+  return [
+    {component:"q16-main28-seed-layers",main:28,capacity:32,sections:4,width:4,main_seeds:8,q_seeds:8,
+      pair_matches:98,pair_rallies:5161,tested_commit:"624d626e3f22f602ba804569801fb7c3705a0368",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51972517855/job/160690436089"},
+    {component:"q16-main32-seed-layers",main:32,capacity:32,sections:4,width:4,main_seeds:8,q_seeds:8,
+      pair_matches:102,pair_rallies:5354,tested_commit:"bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51974220594/job/160695796117"},
+    {component:null,main:128,capacity:128,sections:16,width:8,main_seeds:16,q_seeds:32,
+      pair_matches:298,pair_rallies:15914,tested_commit:"bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51973802361/job/160694474194"},
+    {component:null,main:128,capacity:128,sections:16,width:8,main_seeds:32,q_seeds:32,
+      pair_matches:298,pair_rallies:16041,tested_commit:"98d1c711d9b5f19526331c8a19d85c95013e6540",
+      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51972677660/job/160690936935"}
+  ];
+}
+
 function coverageReport(audit, atp, packets, fingerprint, review) {
   requirePin(audit.roster_sha256===PINS.roster &&
     PINS.inputs.every((v,i)=>v===audit.source_text_sha256[i]));
@@ -1129,6 +1199,8 @@ function coverageReport(audit, atp, packets, fingerprint, review) {
   result.components.sort((a,b)=>b.count-a.count);
   result.slam_tier_study = slamTierStudy(editions);
   result.saved_seat_study = savedSeatStudy(result.slam_tier_study,seatTrials());
+  result.mixed_seat_study = mixedSeatEvidence(editions,result.slam_tier_study,
+    packets.flatMap(packet=>packet.components),mixedSeatTrials());
   result.seeded_phase_pilot = phaseSeedEvidence(editions);
   result.nomination_pilot = nominationEvidence(editions, nominationTrials());
   if (review) attachReview(result,review);
@@ -1219,6 +1291,36 @@ function runSelfTests(sha256) {
       slamTierStudy(rows);
     },"Coverage evidence");
   }
+  const cohort=[{id:"synthetic:early",year:2001,qualification:{component:"q16-main28-seed-layers",
+    revision:1,policy:"template-count.v2",main:28,sections:[4,4,4,4],seeds:8}},
+    {id:"synthetic:outside",year:2000,qualification:null}];
+  const mixedGeometry={id:"q16-main28-seed-layers",revision:1,policy:"template-count.v2",
+    main_entrants:28,main_physical_capacity:32,main_seed_count:8,qualification_seed_count:8,
+    qualification_sections:[4,4,4,4]};
+  const mixed=mixedSeatTrials()[0];
+  const runMixed=(cases,rows=cohort)=>mixedSeatEvidence(rows,slamTierStudy(slamRows()),[mixedGeometry],cases);
+  check("mixed seat workload counts only the featured geometry",()=>{
+    const r=runMixed([mixed]);
+    return r.trials[0].primary_matches===39 && r.trials[0].pair_matches===98 &&
+      r.by_season[0].geometry.count===0 && r.by_season[1].geometry.count===1 &&
+      r.union.count===1 && r.union.percent===50 && r.historical_edition_credit.count===0;
+  });
+  for (const change of [{capacity:28},{width:8,pair_matches:114},{main_seeds:4},{q_seeds:4},
+                        {pair_matches:39},{pair_rallies:0},{tested_commit:"unknown"},{job:"not a job"}]) {
+    reject("mixed seat mismatch "+Object.keys(change)[0],()=>runMixed([{...mixed,...change}]),"Coverage evidence");
+  }
+  reject("mixed seats cannot reuse a run",()=>runMixed([mixed,mixed]),"Coverage evidence");
+  reject("mixed seats cannot duplicate a key",()=>runMixed([mixed,{...mixed,job:seatTrials()[0].job}]),"Coverage evidence");
+  reject("mixed seats cannot borrow another revision",()=>{
+    const changed=clone(cohort);
+    changed[0].qualification.revision=2;
+    runMixed([mixed],changed);
+  },"Coverage evidence");
+  check("two mixed Slam tiers stay disjoint",()=>{
+    const r=runMixed(mixedSeatTrials().filter(t=>t.component===null),slamRows());
+    return r.trials.map(t=>t.geometry.count).join(",")==="6,2" && r.union.count===8 &&
+      r.by_season.every(year=>year.geometry.count===4) && r.historical_edition_credit.count===0;
+  });
   check("saved seats stay attached to each complete bracket and seed geometry",()=>{
     const study=slamTierStudy(slamRows());
     const trials=seatTrials();

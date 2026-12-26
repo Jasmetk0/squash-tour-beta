@@ -55,13 +55,16 @@ def _horizon(rt):
     from beta_engine.domain.saved_run_prospect_source import (
         RUN_PROSPECT_SOURCE_COMPONENT_KEY, load_saved_run_prospect_source,
     )
-    from beta_engine.experiment_gen2.native_cohorts import review_extension
+    from beta_engine.experiment_gen2.native_cohorts import review_extension, review_run_extension
 
     before = deepcopy(rt.source)
     with pytest.raises(ValueError):
         review_extension(rt, rt.clock.season_count)
     proposed = review_extension(rt, rt.clock.season_count + 1)
     assert proposed == review_extension(rt, rt.clock.season_count + 1)
+    review = review_run_extension(rt.store, 3)
+    assert review["proposal"] == proposed
+    assert {row[0] for row in review["heads"]} == {rt.branch_id, "alternate"}
     parsed = load_saved_run_prospect_source(proposed, run_id=rt.run_id)
     boundary = rt.clock.season_count * rt.clock.weeks_per_year
     assert parsed.for_week(boundary - 1) == before
@@ -74,6 +77,7 @@ def _horizon(rt):
     with pytest.raises(ValueError):
         load_saved_run_prospect_source(proposed, run_id=rt.run_id)
     assert rt.source == before and not rt.pending
+    return review["preview_fingerprint"]
 
 
 def _check_seed(rt, name, seed):
@@ -110,7 +114,7 @@ def _retirement(path):
             rt.save("common")
             rt.fork("alternate", "fork-head")
             original = _advance(rt, 231, "original")
-            _horizon(rt)
+            initial_review = _horizon(rt)
         head = store.branch_head(run, branch)
         with closing(L5Runtime.open(store, run, branch, pointer="alternate")) as rt:
             changed = _advance(rt, 232, "alternative")
@@ -119,8 +123,31 @@ def _retirement(path):
         with closing(L5Runtime.open(store, run, branch, pointer="alternate")) as rt:
             assert _advance(rt, 231, "restored") == original
         assert store.branch_head(run, branch) == head
+    _review_reopened(path, run, branch, initial_review)
     audit(path, run, branch, 7)
     audit(path, run, "alternate", 13)
+
+
+def _review_reopened(path, run, branch, initial_review):
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.native_cohorts import review_run_extension
+    from tests.support.gen2_legacy_rng import L5Runtime, L5Store, audit, step
+
+    with closing(L5Store(path, run_id=run)) as store:
+        review = review_run_extension(store, 3)
+        assert review["preview_fingerprint"] != initial_review
+        assert review == review_run_extension(store, 3)
+        with closing(L5Runtime.open(store, run, branch)) as rt:
+            rt.fork("third", "third-fork")
+        assert len(review_run_extension(store, 4)["heads"]) == 3
+        with closing(L5Runtime.open(store, run, branch, pointer="third")) as rt:
+            rt.restore("common", "before-extension")
+        with closing(L5Runtime.open(store, run, branch, pointer="third")) as rt:
+            step(rt, "transition", "unsaved")
+            with pytest.raises(G2ConflictError, match="clean Saved"):
+                review_run_extension(store, 3)
+            rt.save("third-save")
+    audit(path, run, "third", 8)
 
 
 def _finals(directory):

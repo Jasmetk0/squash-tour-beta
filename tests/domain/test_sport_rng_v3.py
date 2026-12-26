@@ -94,3 +94,21 @@ def test_no_implicit_coercion_of_logical_inputs():
         stream.weekly_draw(False)
     with pytest.raises(ValueError):
         stream.attribute_digest("")
+
+
+def test_warm_perception_keeps_week_types_and_backend_separate():
+    from beta_engine.core import numerics_v3, sport_arithmetic
+    from beta_engine.domain.players import turn_pro_perception as perception
+    from beta_engine.domain.players.sport_rng_v3 import selected_stream
+
+    player = PlayerRandomV3(seed=10, player_key="warm")
+    stream = selected_stream("sport-rng.v3", 10, numerics_v3.VERSION)
+    with sport_arithmetic.selected(stream):
+        noise = perception._errors(player, (), 10, 1)
+        for invalid in (True, 1.0):
+            with pytest.raises(ValueError):
+                perception._errors(player, (), 10, invalid)
+    with sport_arithmetic.selected(None):
+        assert perception._errors(player, (), 10, 1)[2] is not noise[2]
+    with sport_arithmetic.selected(stream):
+        assert perception._errors(player, (), 10, 1) == noise

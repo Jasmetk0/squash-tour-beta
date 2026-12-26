@@ -14,11 +14,11 @@ def _require(condition, message):
         raise ValueError(message)
 
 
-def _check_profile(rt):
+def _check_profile(rt, rollover):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.experiment_gen2 import native_creation
 
-    clock = RunCalendar.fax_default(start_year=2030, season_count=2)
+    clock = RunCalendar.fax_default(start_year=2030, season_count=3 if rollover else 2)
     document = fax.build_fax_v03_portfolio_document(
         fax.load_fax_v03_design(), clock, target_season_index=1, chronological_closure=False)
     pilot = native_creation._read_edition_document(document.entities, clock, document.explicit_scope)
@@ -29,8 +29,9 @@ def _check_profile(rt):
     _require(command.get("cohort_target") is None, "Use the reference opening without optional additional cohorts")
 
 
-def _complete(week, counts, finals, ranking):
-    _require(week == (1, 61), "Expected season 1 W61")
+def _complete(week, counts, finals, ranking, *, rollover=False):
+    expected = (2, 1) if rollover else (1, 61)
+    _require(week == expected, f"Expected season and week {expected}")
     _require(ranking is not None, "Missing published ranking")
     drawn, confirmed, matches = counts
     _require((drawn, confirmed) == (75, 75), "Incomplete ordinary FAX portfolio")
@@ -40,6 +41,7 @@ def _complete(week, counts, finals, ranking):
 
 def _check_finals(finals):
     _require(finals, "Finals missing")
+    _require(finals["participant_count"] == 8, "Unexpected Finals field")
     _require(finals["confirmed"], "Finals not confirmed")
     _require(finals["champion_player_id"], "Finals champion missing")
     ids = finals["played_match_ids"]
@@ -49,16 +51,19 @@ def _check_finals(finals):
     _require(len(set(ids)) == 15, "Duplicate Finals match IDs")
 
 
-def _inspect(rt, prefix):
-    _check_profile(rt)
+def _inspect(rt, prefix, rollover):
+    _check_profile(rt, rollover)
     week = rt.state.week
     position = (week.season_index, week.week)
     ranking = rt.ranking_at(week.ordinal)
     finals = fax._saved_finals_summary(rt)
     counts = fax._saved_ordinary_counts(rt, finals)
     if not prefix:
-        _complete(position, counts, finals, ranking)
-    return dict(scope="prefix-only" if prefix else "one-reference-season",
+        _complete(position, counts, finals, ranking, rollover=rollover)
+        if rollover:
+            _require(rt.ranking_at(week.ordinal - 1) is not None, "Missing S1 closing ranking")
+    scope = "one-reference-season-and-rollover" if rollover else "one-reference-season"
+    return dict(scope="prefix-only" if prefix else scope,
                 week=position, head=rt.head_id, root=rt.head_root,
                 ordinary=counts, finals=finals, ranking=ranking.fingerprint if ranking else None)
 
@@ -80,7 +85,7 @@ def _check_unchanged(store, version, owner, report):
     _require(store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "SQLite integrity check failed")
 
 
-def accept(database, prefix=False):
+def accept(database, prefix=False, *, rollover=False):
     database = database.absolute()
     owners = fax._resume_metadata(database)
     if not owners:
@@ -93,7 +98,7 @@ def accept(database, prefix=False):
     with closing(L5Store.inspection_reader(str(database), run, (stat.st_dev, stat.st_ino))) as store:
         version = store.db.execute("PRAGMA data_version").fetchone()
         with closing(L5Runtime.open(store, run, branch)) as rt:
-            report = _inspect(rt, prefix)
+            report = _inspect(rt, prefix, rollover)
         del rt
         gc.collect()
         audit = _replay(store, run, branch, report["head"])
@@ -105,5 +110,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--prefix", action="store_true", help="Diagnostic only. Cannot attest a season.")
+    parser.add_argument("--rollover", action="store_true", help="Require the S2 clock and S2 W1 at completion.")
     args = parser.parse_args()
-    print(json.dumps(accept(args.db, args.prefix), sort_keys=True))
+    print(json.dumps(accept(args.db, args.prefix, rollover=args.rollover), sort_keys=True))

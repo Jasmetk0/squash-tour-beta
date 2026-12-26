@@ -1,5 +1,6 @@
 """One reviewed, immutable future birthday catalog for native sport-rng.v3."""
 
+from contextlib import closing
 from copy import deepcopy
 from dataclasses import asdict
 from functools import partial
@@ -20,7 +21,7 @@ from beta_engine.domain.saved_run_prospect_source import (
     _fingerprint,
     _snapshot_component,
 )
-from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 
 def _row(record):
@@ -122,3 +123,62 @@ def review_extension(rt, season_count):
     parsed = load_saved_run_prospect_source(payload, run_id=rt.run_id)
     validate_run_prospect_source_extension(rt.source, parsed)
     return payload
+
+
+def _inventory(reader):
+    if reader.db.execute("SELECT 1 FROM l5_drafts LIMIT 1").fetchone():
+        raise G2ConflictError("Review requires clean Saved heads on every Branch")
+    heads = reader.db.execute(
+        "SELECT branch_id, head_revision_id, head_root FROM l5_branches ORDER BY branch_id"
+    ).fetchall()
+    missing = reader.db.execute(
+        "SELECT branch_id FROM l5_revisions EXCEPT SELECT branch_id FROM l5_branches LIMIT 1"
+    ).fetchone()
+    if not heads or missing:
+        raise G2IntegrityError("Missing Branch inventory")
+    return heads
+
+
+def _review_heads(reader, heads, season_count):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    proposal = None
+    for pointer, rid, root in heads:
+        header = reader.read_header(reader.run_id, rid, root)
+        owner = header.get("sporting_branch_id", pointer)
+        with closing(L5Runtime.open(reader, reader.run_id, owner, pointer=pointer, recover=False)) as rt:
+            if (rt.head_id, rt.head_root) != (rid, root):
+                raise G2ConflictError("Branch moved during cohort review")
+            if proposal is None:
+                proposal = review_extension(rt, season_count)
+                opening = rt.summary["facts"]["native_creation"]
+                original = rt.source
+            elif rt.summary["facts"]["native_creation"] != opening or rt.source != original:
+                raise G2IntegrityError("Branches differ in native cohort origin or source")
+        del rt
+    return proposal
+
+
+def review_run_extension(store, season_count):
+    """Read one consistent Run snapshot. No calendar or sporting writes.
+
+    A future publication must recheck the complete inventory and drafts under
+    its own writer transaction. The review fingerprint is not write authority.
+    """
+    from beta_engine.domain.run_packages import canonical_hash
+
+    with closing(store.fresh_reader()) as reader:
+        reader.assert_same_file()
+        version = reader.db.execute("PRAGMA data_version").fetchone()
+        reader.db.execute("BEGIN")
+        heads = _inventory(reader)
+        proposal = _review_heads(reader, heads, season_count)
+        reader.db.rollback()
+        reader.assert_same_file()
+        if reader.db.execute("PRAGMA data_version").fetchone() != version:
+            raise G2ConflictError("Run changed during cohort review")
+    # The strict epoch parser already authenticated every row. Do not
+    # serialize both catalogs into another large temporary JSON string.
+    component = proposal["content"][RUN_PROSPECT_SOURCE_COMPONENT_KEY]
+    fingerprint = canonical_hash([store.run_id, heads, proposal["run"], component["fingerprint"]])
+    return {"run_id": store.run_id, "heads": heads, "proposal": proposal, "preview_fingerprint": fingerprint}

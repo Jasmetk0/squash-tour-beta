@@ -9,7 +9,7 @@ from tools.rng_v3.career_trial import _validate_request
 
 
 def _finals():
-    return dict(confirmed=True, champion_player_id="winner", played_match_ids=list(range(15)),
+    return dict(confirmed=True, participant_count=8, champion_player_id="winner", played_match_ids=list(range(15)),
                 group_match_count=12, knockout_match_count=3)
 
 
@@ -18,7 +18,12 @@ def test_season_gate_rejects_partials():
     counts = (75, 75, 5250)
     end = (1, 61)
     _complete(end, counts, finals, "ranking")
+    _complete((2, 1), counts, finals, "ranking", rollover=True)
+    with pytest.raises(ValueError):
+        _complete(end, counts, finals, "ranking", rollover=True)
     for args in (
+        ((2, 1), counts, finals, "ranking"),
+        (end, counts, dict(finals, participant_count=7), "ranking"),
         ((0, 3), counts, finals, "ranking"),
         (end, counts, finals, None),
         (end, (75, 74, 5250), finals, "ranking"),

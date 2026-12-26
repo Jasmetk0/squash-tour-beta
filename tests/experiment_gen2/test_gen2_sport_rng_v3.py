@@ -213,6 +213,11 @@ def _reject_mixed_history(rt):
     assert setup.weekly_rng == VERSION and setup.model_dump(mode="json") == raw
     with pytest.raises(ValueError):
         NativeSetup.model_validate({**raw, "weekly_rng": "sport-rng.v4"})
+    with pytest.raises(ValueError):
+        NativeSetup.model_validate({**raw, "numerics": "sport-math.v3.unknown"})
+    other = setup.model_copy(update={"numerics": None if setup.numerics else MATH})
+    with pytest.raises(G2IntegrityError, match="lifecycle RNG"):
+        _check_rng_history(other, rt.lifecycle.values(), rt.cp.events)
     last = rt.cp.events[-1]
     changed = last.advance.model_copy(update={"weekly_rng": "logical-week.v2"})
     with pytest.raises(G2IntegrityError, match="weekly RNG"):

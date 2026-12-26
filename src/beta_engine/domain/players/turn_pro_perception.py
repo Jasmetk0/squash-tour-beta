@@ -148,19 +148,35 @@ def _normal_from_digest(digest: str) -> float:
     return math.sqrt(-2.0 * math.log(u1)) * math.cos(2.0 * math.pi * u2)
 
 
-@lru_cache(maxsize=262_144)
-def _stream_error(stream: PlayerRandomV3, backend_key, purpose: str, coordinate=None) -> float:
-    if purpose == "level":
-        digest = stream.level_digest()
-    elif purpose == "week":
-        digest = stream.weekly_digest(coordinate)
-    elif purpose == "group":
-        digest = stream.group_digest(coordinate)
-    elif purpose == "attribute":
-        digest = stream.attribute_digest(coordinate)
-    else:
-        raise ValueError("Unknown self-perception stream")
-    return _normal_from_digest(digest)
+# Retain a whole player's persistent errors as one unit. Changing weekly
+# coordinates must not evict the persistent components of a long-lived player.
+@lru_cache(maxsize=4096)
+def _persistent_errors(stream: PlayerRandomV3, backend_key):
+    level = _normal_from_digest(stream.level_digest())
+    groups = {g: _normal_from_digest(stream.group_digest(g)) for g in ATTRIBUTE_GROUPS}
+    attributes = {a: _normal_from_digest(stream.attribute_digest(a)) for a in CANONICAL_PLAYER_ATTRIBUTES}
+    return level, groups, attributes
+
+
+@lru_cache(maxsize=16384, typed=True)
+def _weekly_error(stream: PlayerRandomV3, backend_key, ordinal: int):
+    return _normal_from_digest(stream.weekly_digest(ordinal))
+
+
+def _errors(stream, persistent, seed, ordinal):
+    if stream is None:
+        return (
+            _normal(*persistent, "level"),
+            _normal(*persistent, "week", seed, ordinal),
+            {g: _normal(*persistent, "group", g) for g in ATTRIBUTE_GROUPS},
+            {a: _normal(*persistent, "attribute", a) for a in CANONICAL_PLAYER_ATTRIBUTES},
+        )
+    # Keep the actual callable alive. Object IDs may be reused after a
+    # native module is dropped or the verifier is reconfigured.
+    ops = _ops.get()
+    key = ops.log if ops is not None else None
+    level, groups, attributes = _persistent_errors(stream, key)
+    return level, _weekly_error(stream, key, ordinal), groups, attributes
 
 
 def perceive_self(
@@ -190,15 +206,7 @@ def perceive_self(
         raise ValueError("Perception stream belongs to another player")
     fingerprint = policy.fingerprint
     persistent = (fingerprint, run_id, player_id)
-    backend_key = id(_ops.get())
-
-    def error(kind, *coordinates):
-        if stream is not None:
-            return _stream_error(stream, backend_key, kind, *coordinates)
-        if kind == "week":
-            return _normal(*persistent, kind, seed, week_ordinal)
-        return _normal(*persistent, kind, *coordinates)
-
+    level_noise, week_noise, group_noise, attr_noise = _errors(stream, persistent, seed, week_ordinal)
     group_true = {
         group: sum(true[a] for a in GROUP_MEMBERS[group]) / len(GROUP_MEMBERS[group])
         for group in ATTRIBUTE_GROUPS
@@ -206,22 +214,22 @@ def perceive_self(
     strongest = max(ATTRIBUTE_GROUPS, key=lambda g: (group_true[g], g))
     level = (
         policy.confidence_bias_per_point * (true[CONFIDENCE_ATTRIBUTE] - 100)
-        + factor * policy.level_error_sd * error("level")
-        + factor * policy.weekly_error_sd * error("week", week_ordinal)
+        + factor * policy.level_error_sd * level_noise
+        + factor * policy.weekly_error_sd * week_noise
     )
     group_sd = dict(policy.group_error_sd)
     group_error = {
         group: factor
         * group_sd[group]
         * (policy.strongest_group_factor if group == strongest else 1.0)
-        * error("group", group)
+        * group_noise[group]
         for group in ATTRIBUTE_GROUPS
     }
     perceived = {
         name: true[name]
         + level
         + group_error[ATTRIBUTE_TO_GROUP[name]]
-        + factor * policy.attribute_error_sd * error("attribute", name)
+        + factor * policy.attribute_error_sd * attr_noise[name]
         for name in CANONICAL_PLAYER_ATTRIBUTES
     }
     overall = sum(perceived.values()) / len(perceived)

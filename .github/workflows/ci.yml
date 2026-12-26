@@ -129,6 +129,12 @@ jobs:
               - 'docs/testing/results/gen2_recovery_2348.json'
               - 'docs/testing/results/gen2_admin_2350.json'
               - 'docs/testing/results/gen2_windows_2352.json'
+              - 'docs/testing/GEN2_PORTABLE_MATCH_RNG_V3_20261225.json'
+              - 'docs/testing/GEN2_PORTABLE_MATCH_RNG_V3_EDGES_20261225.json'
+              - 'docs/testing/GEN2_PORTABLE_MATCH_RNG_V3_PAIRED_20261225.json'
+              - 'docs/testing/GEN2_RNG_V3_LOCAL_20261225.json'
+              - 'docs/testing/GEN2_SPORT_MATH_V3_20261225.json'
+              - 'docs/testing/results/gen2_rng_v3_2462.json'
               # Exact historical #2257 evidence inputs. Never a docs-only exemption.
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/SHA256SUMS'
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/deletion-cli.json'

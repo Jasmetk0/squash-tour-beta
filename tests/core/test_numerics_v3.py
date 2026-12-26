@@ -143,3 +143,55 @@ def _check_exp_cells(exp):
         center = (i + 0.5) * float.fromhex("0x1.62e42fefa39efp-1") / 32
         for x in (math.nextafter(center, -math.inf), center, math.nextafter(center, math.inf)):
             assert exp(x) == kernel.exp(x)
+
+
+@pytest.mark.parametrize("value", (math.nan, math.inf, -math.inf))
+@pytest.mark.parametrize("mode", MODES)
+def test_nonfinite_transforms(value, mode):
+    ops = _backend(mode)
+    functions = kernel if mode == "python" else ops.math
+    for func in (ops.exp, ops.log, functions.cos, functions.sqrt, functions.log1p, functions.expm1):
+        with pytest.raises(ValueError):
+            func(value)
+    with pytest.raises(ValueError):
+        kernel.weight_power(1.015, value)
+
+
+def test_weight_extremes():
+    for value in (0.5, 2.0):
+        with pytest.raises(OverflowError):
+            kernel.weight_power(value, math.copysign(1e300, value - 1))
+        assert kernel.weight_power(value, math.copysign(1e300, 1 - value)) == 0.0
+    assert kernel.weight_power(1.0, 1e300) == 1.0
+    assert kernel.weight_power(2.0, -1074) == 5e-324
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_exact_reduction_across_grid_and_fallback(mode):
+    from fractions import Fraction
+
+    total = _backend(mode).total
+    largest = sys.float_info.max
+    for terms in (
+        [1.0, 2**-53, 5e-324],
+        [2**-128, -2**-129, 1, -1],
+        [2**80, 1.0, largest, -largest, -(2**80)],
+        [1, 0.25, 2**-129, 2, -3],
+        [largest, -largest, 5e-324],
+    ):
+        expected = float(sum(map(Fraction, terms)))
+        for sequence in (iter(terms), reversed(terms)):
+            assert total(sequence).hex() == expected.hex()
+    with pytest.raises(OverflowError):
+        total([largest, largest])
+
+
+def test_python_reduction_across_binary64_exponents():
+    from fractions import Fraction
+
+    for exponent in range(-1074, 1024):
+        x = math.ldexp(1.0, exponent)
+        for y in (x, math.nextafter(x, 0.0), math.nextafter(x, math.inf)):
+            terms = [2**55, 1.0, 2**-53, y, -(2**55), -x]
+            expected = float(sum(map(Fraction, terms)))
+            assert kernel.total(iter(terms)).hex() == expected.hex()

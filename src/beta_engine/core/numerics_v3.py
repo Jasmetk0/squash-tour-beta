@@ -125,7 +125,16 @@ def stamina_power(fill, exponent):
 def weight_power(x, exponent):
     if x <= 0 or not isfinite(x):
         raise ValueError("Expected positive finite allocation weight")
-    return _exponential((_ln(*x.as_integer_ratio()) * _fixed(exponent)) >> _BITS)
+    if not isfinite(exponent):
+        raise ValueError("Expected finite allocation exponent")
+    power = (_ln(*x.as_integer_ratio()) * _fixed(exponent)) >> _BITS
+    # Avoid an unbounded shift for finite but extreme allocation inputs.
+    # exp(-750) already rounds to zero, exp(710) exceeds binary64.
+    if power < -750 * _ONE:
+        return 0.0
+    if power > 710 * _ONE:
+        raise OverflowError("Allocation weight exceeds binary64")
+    return _exponential(power)
 
 
 def _trig_coefficients(odd):
@@ -158,16 +167,36 @@ def sqrt(x):
     return isqrt(_fixed(x) << _BITS) / _ONE
 
 
-def total(values):
-    """Exact dyadic reduction, one binary64 division. Integer-only counts stay integers."""
-    numerator = 0
-    denominator = 1
-    all_integral = True
-    for value in values:
-        all_integral = all_integral and isinstance(value, int)
+_UNIT = 1 << 128
+_SCALE = float(_UNIT)
+
+
+def _extend_ratio(numerator, denominator, first, rest):
+    """Continue exactly when a term is outside the common dyadic grid."""
+    from itertools import chain
+
+    for value in chain((first,), rest):
         n, d = value.as_integer_ratio()
         if d > denominator:
             numerator *= d // denominator
             denominator = d
         numerator += n * (denominator // d)
-    return numerator if all_integral else numerator / denominator
+    return numerator / denominator
+
+
+def total(values):
+    """Exact dyadic reduction. Integer-only counts stay integers."""
+    whole = scaled = 0
+    integral = True
+    items = iter(values)
+    for value in items:
+        if isinstance(value, int):
+            whole += value
+            continue
+        integral = False
+        # Power-of-two scaling is exact for finite binary64 results. Reject
+        # any fractional remainder or overflow before converting to an int.
+        if type(value) is not float or not (term := value * _SCALE).is_integer():
+            return _extend_ratio(whole * _UNIT + scaled, _UNIT, value, items)
+        scaled += int(term)
+    return whole if integral else (whole * _UNIT + scaled) / _UNIT

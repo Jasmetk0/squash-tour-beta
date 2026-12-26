@@ -464,6 +464,7 @@ def run_benchmark(
     start_year: int = 2030,
     target_ordinal: int | None = None,
     planned_seasons: int = 1,
+    open_next_season: bool = False,
     chronological_closure: bool = False,
     db_path: Path | None = None,
     run_finals: bool = True,
@@ -484,8 +485,11 @@ def run_benchmark(
     if not run_finals and (multi or chronological_closure):
         raise ValueError("Multi-season or chronological benchmark requires native Finals")
     design = load_fax_v03_design()
-    clock = RunCalendar.fax_default(start_year=start_year, season_count=planned_seasons + 1)
-    horizon = clock.weeks_per_year * clock.season_count
+    if open_next_season and (multi or not run_finals or not sport_rng_v3):
+        raise ValueError("Opening S2 requires one v3 season with Finals")
+    # Reserve S2 on the original clock without adding another 76 editions.
+    clock = RunCalendar.fax_default(start_year=start_year, season_count=planned_seasons + 1 + int(open_next_season))
+    horizon = clock.weeks_per_year * (planned_seasons + 1)
     if target_ordinal is None:
         target_ordinal = horizon
     if type(target_ordinal) is not int or not 0 <= target_ordinal <= horizon:
@@ -809,6 +813,7 @@ def run_benchmark(
                 "portfolio_fingerprint": pilot.fingerprint,
                 "owned_editions": len(doc.entities),
                 **options,
+                **({"open_next_season": True} if open_next_season else {}),
                 "target_ordinal": target_ordinal,
                 "cpp_canonical": os.environ.get("SQUASH_GEN2_CPP_CANONICAL"),
                 "slot_workers_requested": os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "1"),
@@ -880,7 +885,9 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=2030001)
     parser.add_argument("--start-year", type=int, default=2030)
     parser.add_argument("--target-ordinal", type=int, default=None,
-                        help="Exclusive Run ordinal; defaults to the full configured horizon.")
+                        help="Exclusive ordinal, defaulting to the end of the requested sporting seasons.")
+    parser.add_argument("--open-next-season", action="store_true",
+                        help="Reserve S2 and Save its first week after the single v3 season.")
     parser.add_argument("--planned-seasons", type=int, default=1,
                         help="Sporting seasons after the real preceding preseason, 1..49.")
     parser.add_argument("--chronological-closure", action="store_true",
@@ -906,6 +913,7 @@ def main() -> None:
         start_year=args.start_year,
         target_ordinal=args.target_ordinal,
         planned_seasons=args.planned_seasons,
+        open_next_season=args.open_next_season,
         chronological_closure=args.chronological_closure,
         db_path=args.db,
         run_finals=not args.no_finals,

@@ -563,18 +563,22 @@ class L5Runtime(L2Runtime):
         # once per distinct complete content, within this load only.
         # Archived Finals sources are strict event reads too, so the encoder is
         # scoped to the complete cold verification.
+        with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(),
+              active_writer(self._native_writer)):
+            self._decode_head(rid, root, header, expected_head=expected_head,
+                              fax_frame_inspection=fax_frame_inspection)
+
+    def _decode_head(self, rid, root, header, *, expected_head, fax_frame_inspection):
         summary = self.store.get_json(header["summary"])
         origin = summary.get("facts", {}).get("native_creation", {})
         command = origin.get("command", {})
         stream = selected_stream(command.get("weekly_rng"), command.get("generation", {}).get("seed"),
                                  command.get("numerics"))
-        with (_loading_heap(borrowed=self.borrows_heap), saved_load_inputs(),
-              active_match_rng(replay=self._replay, stream=stream),
-              active_writer(self._native_writer)):
-            self._decode_head(rid, root, header, summary, expected_head=expected_head,
-                              fax_frame_inspection=fax_frame_inspection)
+        with active_match_rng(replay=self._replay, stream=stream):
+            self._decode_components(rid, root, header, summary, expected_head=expected_head,
+                                    fax_frame_inspection=fax_frame_inspection)
 
-    def _decode_head(self, rid, root, header, summary, *, expected_head, fax_frame_inspection):
+    def _decode_components(self, rid, root, header, summary, *, expected_head, fax_frame_inspection):
         if fax_frame_inspection and (
             header.get("payload_schema_version") != FAX_SETUP_SCHEMA
             or header.get("kind") != FAX_SETUP_OPENING_FRAME

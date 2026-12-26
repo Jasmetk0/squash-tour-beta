@@ -9,6 +9,30 @@ This is one internal candidate on `buuk` at `c0adda32e6f395b9d2a374657316fba438c
 | #2457 | `cec2b2b3cf9fe2481915d3ed1e2c9a9d220fad2d` | [Frozen v1 and v2 histories](GEN2_LEGACY_SAVED_RNG_20261225.md), manifests and driver |
 | #2459 | `5ad088f1050c612af9f4baab021c1fc115be7fed` | [Portable draws](GEN2_PORTABLE_MATCH_RNG_V3_20261225.md), verified native API and separate [numerical trials](GEN2_SPORT_MATH_V3_20261225.md) |
 
+## Integration closure · 26 December
+
+Follow-up to `5b2549367be2a30e17a3f42692aac26447f0b030`. The earlier measurements below refer to that revision. This follow-up retains the same numerical policy, fixture bytes and explicit opt-in.
+
+* Both native batch functions value-initialize all 32 seed slots before the checked derivation. This covers the zero-child call flagged by GCC on x64 and Arm. The batch limit, rejection paths, output count and strict build flags remain unchanged. The L5 load scope is again established before reading the summary. Only the inner decoder reads the store and selects the recorded stream. The original success and exception tests pass unchanged.
+* The trial process uses a fixed executable and argument list. A validated JSON request on stdin carries the stage, width, season flag, database and owners. A regression uses option-like owner text. The cohort service separates annual planning, weekly allocation and individual evidence. Arithmetic API checks and the test readers have smaller responsibilities.
+* [Boundary tests](../../tests/experiment_gen2/test_gen2_v3_closure.py) exercise a W4 calendar with real 40–45-year-olds and the original age-46 retirement policy. At season end the historical roster retains retirees excluded from the current ranking. After a W2 Fork, the existing explicit command seed 232 changes development relative to 231. Both the receipt and advance record that choice. Restore to the common state and repeat seed 231 to recover identical player records. The untouched parent and child pass separate root audits. The generation seed, perception and match streams stay bound to the original opening. No general reseed command is added.
+* The same test prepares a third season from a clean Saved terminal head using `native_cohorts.review_extension`. Regenerate and check the original catalog, append new records only, then pass the epoch component through the existing strict Saved parser and prefix checks. The old source stays effective through the original last week. The domain lifecycle admits every added player on the extended clock. The test rejects shortening and damaged rows. This is a read-only proposal. Publishing it would require the joint calendar transaction for all L5 Branches, which this PR does not provide.
+* The separate W52 managed HTTP test uses the synthetic two-edition portfolio, actual applications and qualification, Finals admission, eight participants, three group rounds and knockout, 15 Finals matches, publication, restart and independent audit. This does not cover every specialized format or an entire FAX schedule.
+* The existing hybrid matrix now runs short explicit v3 careers with compiled match verification, fallback, frozen histories, retirement, recovery and arithmetic checks on Ubuntu x64/Arm64 CPython 3.11.16 and Windows x64 CPython 3.12.10. Standard GCC/MSVC builds exercise portable arithmetic. The standalone Clang-only case requires the optional separate build. A configured job is not evidence of success. Inspect its actual step and SHA.
+
+Windows x64, CPython 3.12.10, Zig 0.13 Clang. A local compiled batch of 170 passed including recovery. The focused matrix rehearsal passed 53 with the optional standalone Clang case skipped in that group. The two boundary scenarios passed individually. The 25-test group covered cohort preview, opening identity, historical births and acceptance guards. Counts overlap. Existing SQLAlchemy warnings remain. Local short W52 pairs agreed at 15 audited commands. The exact immutable reference directory still matches #2457.
+
+## Single-season acceptance
+
+Use a private isolated checkout with enough free memory for simulation, recovery and full root Replay. The [measured baseline](GEN2_FAX_FULL_SEASON_BASELINE_20261220.md) reached 9,617 MiB in the parent alone. This workstation had about 4.4 GiB free, so the complete season was not launched. No external upload or expensive remote job is needed. Use the environment and loader steps below. Run the following in a fresh private directory for outputs, using the repository root as the working directory. Retain the SQLite file and its adjacent metadata together.
+
+```sh
+python -m tools.bench_fax_v03_full_season --db fax-one.sqlite --json-out fax-one.json --sport-rng-v3 --players 1040 --seed 2030001 --start-year 2030 --planned-seasons 1 --target-ordinal 122
+python -m tools.rng_v3.accept_fax --db fax-one.sqlite
+```
+
+The benchmark performs cold reopen, checkpoint verification and an isolated-backup Restore. Require the report's restore scope to be `isolated_sqlite_backup`. The independent process opens a read-only inspection reader, checks the frozen portfolio and exact profile, requires S1 W61, a published ranking, 75 confirmed ordinary editions, 12 group and 3 knockout Finals matches and a champion. It checks full root Replay, SQLite integrity and unchanged head. Match totals are reported without importing a legacy winner or match count into the v3 contract. Compare final head, root, ranking and counts with the benchmark. For a short rehearsal use a separate path with target 2 and `--prefix` only on the verifier. That output is labeled `prefix-only`. The local two-command audit reached `rev-000002`, root `5027d52739d865a58632043a0f57a0e2d3436e5268157474483e11401cafb572`. The full acceptance command rejected that same unfinished database.
+
 ## Stored choice
 
 | Signed `weekly_rng` | Meaning |

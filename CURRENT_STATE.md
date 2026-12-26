@@ -1,11 +1,13 @@
-# Gen II RNG v3 integration candidate — 25 December 2026 (Draft / HOLD)
+# Gen II RNG v3 integration candidate — 26 December 2026 (Draft / HOLD)
 
 The [integration contract and local evidence](docs/testing/GEN2_RNG_V3_INTEGRATION.md)
 cover explicit native v3 and separately selected arithmetic, authenticated future
 cohorts, W52/W61 ranked Cups through Season Transition, automatic Qualification,
 two-worker play, root Replay, both frozen histories and a two-week FAX sample.
-Default creation remains logical-week.v2. Linux, ARM, a full reference FAX
-season and activation require independent review.
+The follow-up covers retirement, explicit transition seeds, synthetic Finals
+and review of a future cohort epoch. Run-wide L5 extension publication and a
+full reference season remain open. Check the hybrid matrix on the exact PR
+revision. Default creation remains logical-week.v2.
 
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 

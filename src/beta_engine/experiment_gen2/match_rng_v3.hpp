@@ -169,7 +169,7 @@ static PyObject* first_randoms(PyObject* obj, PyObject* const* args, Py_ssize_t 
         PyErr_SetString(PyExc_ValueError, "at most 32 children");
         return nullptr;
     }
-    Seed128 seeds[32];
+    Seed128 seeds[32]{};
     double values[32];
     if (!derive_seeds<true>(obj, args, n, seeds)) return nullptr;
     base::draw_first(seeds, static_cast<int>(n - 1), values);

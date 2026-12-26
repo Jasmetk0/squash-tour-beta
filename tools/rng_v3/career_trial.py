@@ -65,7 +65,18 @@ def _play(rt, report, season):
     report["end"] = digest([p.model_dump(mode="json") for p in rt.cp.players])
 
 
-def _child(stage, path, width, season, owners):
+def _validate_request(request):
+    stage, width, season = request["stage"], request["width"], request["season"]
+    if stage not in ("create", "play", "audit") or width not in (52, 61) or type(season) is not bool:
+        raise ValueError("Invalid trial request")
+    owners = request["owners"]
+    if len(owners) != (0 if stage == "create" else 2):
+        raise ValueError("Invalid trial owners")
+    return stage, width, season, Path(request["path"]), owners
+
+
+def _child(request):
+    stage, width, season, path, owners = _validate_request(request)
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -107,9 +118,12 @@ def sample(width, season, native, workers):
     with tempfile.TemporaryDirectory() as directory:
         path = str(Path(directory) / "cup.sqlite")
         for stage in ("create", "play", "audit"):
-            command = [sys.executable, "-m", "tools.rng_v3.career_trial", "--child",
-                       stage, path, str(width), str(int(season)), *report.get("owners", [])]
-            report.update(json.loads(subprocess.check_output(command, env=env)))
+            payload = dict(stage=stage, path=path, width=width, season=season, owners=report.get("owners", []))
+            result = subprocess.check_output(
+                [sys.executable, "-m", "tools.rng_v3.career_trial", "--child"],
+                input=json.dumps(payload).encode("ascii"), env=env,
+            )
+            report.update(json.loads(result))
     del report["owners"]
     assert report["native_rng"] == report["native_math"] == native, report
     assert (report["worker_matches"] > 0) == workers, report
@@ -117,9 +131,8 @@ def sample(width, season, native, workers):
 
 
 def main():
-    if sys.argv[1:2] == ["--child"]:
-        stage, path, width, season, *owners = sys.argv[2:]
-        print(json.dumps(_child(stage, Path(path), int(width), bool(int(season)), owners)))
+    if sys.argv[1:] == ["--child"]:
+        print(json.dumps(_child(json.load(sys.stdin))))
         return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--width", type=int, choices=(52, 61), required=True)

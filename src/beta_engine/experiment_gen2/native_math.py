@@ -63,7 +63,9 @@ def _known(native):
 @lru_cache(maxsize=2)
 def _checked(native, verify):
     api = getattr(native, "SPORT_MATH_API", None)
-    if type(api) is not int or api != 1 or _tables() != TABLE_DIGEST:
+    if type(api) is not int or api != 1:
+        return None
+    if _tables() != TABLE_DIGEST:
         return None
     if native.enable_sport_math() and _known(native):
         return operations(native, verify)

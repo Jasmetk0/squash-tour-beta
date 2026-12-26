@@ -26,15 +26,24 @@ COHORT_SPORT = {
 }
 
 
-def _phase(path, operation, label, owners=()):
-    native = (operation in {"play", "resume"} and label != "other"
-              and os.getenv("TEST_RNG_V3_INTEGRATION") == "1" and (label != "fork" or operation == "resume"))
+def _use_native(operation, label):
+    if os.getenv("TEST_RNG_V3_INTEGRATION") != "1":
+        return False
+    return (operation, label) in {("play", "source"), ("resume", "fork")}
+
+
+def _environment(native, label):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("G2_", "SQUASH_GEN2_"))}
     env.update(PYTHONPATH=str(ROOT / "src"), BETA_ENGINE_MATCH_WORKERS="0",
                PYTHONHASHSEED="13" if label == "other" else "0",
                SQUASH_GEN2_NATIVE="1" if native else "0",
                SQUASH_GEN2_CPP_CANONICAL="verify" if native else "off",
                SQUASH_GEN2_NATIVE_MATCH_RNG="verify" if native else "1")
+    return env
+
+
+def _phase(path, operation, label, owners=()):
+    env = _environment(_use_native(operation, label), label)
     return json.loads(subprocess.check_output(
         [sys.executable, "-m", MODULE, operation, str(path), label, *owners],
         cwd=ROOT, env=env, timeout=160,
@@ -135,13 +144,17 @@ def _create(path, label, width, cohort=False):
     return run, source, root
 
 
+def _check_birth(rt):
+    newborn = next(p for p in rt.lifecycle[1].players if p.player_id == BIRTHS[rt.clock.weeks_per_year])
+    assert newborn.age == 15 and newborn.tour_entry_week is None
+
+
 def _draw(rt, label):
     from tests.support.gen2_legacy_rng import CUP, step
 
     assert rt.cp.week.week == 2
     if rt.source is not None:
-        newborn = next(p for p in rt.lifecycle[1].players if p.player_id == BIRTHS[rt.clock.weeks_per_year])
-        assert newborn.age == 15 and newborn.tour_entry_week is None
+        _check_birth(rt)
     step(rt, "transition", label + "-open3")
     rt.save(label + "-w3")
     players = [p.player_id for p in rt.lifecycle[2].players if p.tour_entry_week][:4]
@@ -259,13 +272,29 @@ def _finish(rt, prefix):
     return _snapshot(rt, ids, evidence)
 
 
+def _development(rt):
+    from tests.support.gen2_legacy_rng import digest
+
+    return {
+        event.advance.target_week.ordinal: digest([
+            p.model_dump(mode="json") for p in event.advance.developed_players
+        ])
+        for event in rt.cp.events if hasattr(event, "advance")
+    }
+
+
+def _ranking(rt):
+    ranking = [[row.player_id, row.points] for row in rt.state.rankings[-1].rows]
+    assert [points for _, points in ranking if points] == [100, 60, 30, 30]
+    return ranking
+
+
 def _snapshot(rt, ids, evidence):
     from tests.support.gen2_legacy_rng import digest
 
     results = {mid: rt.match_detail(mid).model_dump(mode="json")["result"] for mid in ids}
     anchors = [r["rally_log"]["input_snapshot_hash"] for r in results.values()]
-    ranking = [[row.player_id, row.points] for row in rt.state.rankings[-1].rows]
-    assert [points for _, points in ranking if points] == [100, 60, 30, 30]
+    ranking = _ranking(rt)
     sport = dict(
         evidence=evidence, opening=rt.world.initial_turn_pro.professional_player_ids,
         matches={mid: _match(result) for mid, result in results.items()},
@@ -273,12 +302,7 @@ def _snapshot(rt, ids, evidence):
         players={p.player_id: digest(p.model_dump(mode="json")) for p in rt.cp.players},
         ranking=ranking,
     )
-    sport["development"] = {
-        event.advance.target_week.ordinal: digest([
-            p.model_dump(mode="json") for p in event.advance.developed_players
-        ])
-        for event in rt.cp.events if hasattr(event, "advance")
-    }
+    sport["development"] = _development(rt)
     assert sport["development"]
     if rt.source is not None:
         assert digest(sport) == COHORT_SPORT[rt.clock.weeks_per_year]
@@ -308,6 +332,19 @@ def _observe():
     return calls
 
 
+def _play_branch(rt, label, resume, calls):
+    _check_choice(rt)
+    if resume:
+        assert rt.head_id == "child-restore"
+    else:
+        _draw(rt, label)
+    calls.clear()
+    sport, anchors = _finish(rt, "again-" if resume else label + "-")
+    expected = "native" if os.environ["SQUASH_GEN2_NATIVE_MATCH_RNG"] == "verify" else "python"
+    assert len(calls) >= 3 and set(calls) == {expected}, calls
+    return sport, anchors
+
+
 def _continue(path, operation, label, identity):
     from tests.support.gen2_legacy_rng import L5Runtime, L5Store, audit
 
@@ -319,15 +356,7 @@ def _continue(path, operation, label, identity):
         parent = store.branch_head(run, source)
         with closing(L5Runtime.open(store, run, source, pointer=pointer)) as rt:
             assert rt.header["branch_id"] == pointer and rt.header["sporting_branch_id"] == source
-            _check_choice(rt)
-            if resume:
-                assert rt.head_id == "child-restore"
-            else:
-                _draw(rt, label)
-            calls.clear()
-            sport, anchors = _finish(rt, "again-" if resume else label + "-")
-            expected = "native" if os.environ["SQUASH_GEN2_NATIVE_MATCH_RNG"] == "verify" else "python"
-            assert len(calls) >= 3 and set(calls) == {expected}, calls
+            sport, anchors = _play_branch(rt, label, resume, calls)
             head = rt.head_id
             if pointer == CHILD and not resume:
                 rt.restore("fork-draw", "child-restore")

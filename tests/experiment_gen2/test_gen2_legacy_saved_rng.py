@@ -40,13 +40,15 @@ def _compare_mapping(expected, actual, path):
 
 def _compare(expected, actual, path):
     """Report a specific sporting field before cascading hash/root changes."""
-    if isinstance(expected, dict) and isinstance(actual, dict):
+    if type(expected) is not type(actual):
+        raise AssertionError(f"{path}: expected {expected!r}, got {actual!r}")
+    if isinstance(expected, dict):
         _compare_mapping(expected, actual, path)
-    elif isinstance(expected, list) and isinstance(actual, list):
+    elif isinstance(expected, list):
         assert len(expected) == len(actual), path
         for i, (a, b) in enumerate(zip(expected, actual, strict=True)):
             _compare(a, b, f"{path}[{i}]")
-    elif type(expected) is not type(actual) or expected != actual:
+    elif expected != actual:
         raise AssertionError(f"{path}: expected {expected!r}, got {actual!r}")
 
 

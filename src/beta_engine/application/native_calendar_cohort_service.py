@@ -128,6 +128,179 @@ class NativeCalendarCohort:
     content_fingerprint: str
 
 
+@dataclass(frozen=True)
+class _CohortPlan:
+    run_id: str
+    world_id: str
+    identity: str
+    label: str
+    names: dict[str, str]
+    source_policy: dict
+    quality_policy: object
+    sport_rng: object
+
+    def allocate(self, position, countries, volume):
+        allocations = WeeklyIntakePlanner()._allocate_countries(
+            countries=countries, population_year=position.calendar_year - 15, target_intake_count=volume,
+            population_resolver=resolve_population_for_calendar_year,
+            country_rating_resolver=_calendar_rated_country,
+        )
+        if sum(a.allocated_count for a in allocations) != volume:
+            raise ValueError("Country allocation does not conserve native weekly cohort")
+        for allocation in allocations:
+            for sequence in range(1, allocation.allocated_count + 1):
+                yield self.record(position, allocation, sequence)
+
+    def record(self, position, allocation, sequence):
+        week = position.season_week
+        birth_year = position.calendar_year - 15
+        annual_position = self.source_policy["run_calendar"]["start_year"] + position.season_index
+        cohort_version = self.source_policy["schema_version"]
+        sport_rng = self.sport_rng
+        prospect_id = deterministic_prospect_id(
+            run_id=self.identity, world_id=self.world_id,
+            season_start_year=annual_position, season_week=week,
+            country_code=allocation.country_code, local_sequence=sequence,
+            profile_version=PROFILE_VERSION, cohort_policy_version=cohort_version,
+        )
+        seeds = {
+            kind: _stable_seed(prospect_id, self.identity, self.world_id, PROFILE_VERSION, kind)
+            for kind in ("identity", "profile", "development", "potential", "trait")
+        }
+        traits = {"reserved_for_future_traits": True}
+        if sport_rng is not None:
+            from beta_engine.domain.players.sport_rng_v3 import cohort_personality
+
+            seeds["trait"] = sport_rng.player(prospect_id).trait_seed()
+            traits = {"personality": cohort_personality(sport_rng, prospect_id).model_dump(mode="json")}
+        sporting = materialize_prospect_sporting_profile(
+            player_id=prospect_id, profile_seed=seeds["profile"],
+            development_seed=seeds["development"], potential_seed=seeds["potential"],
+        )
+        fingerprint = sporting.fingerprint
+        display = f"{allocation.country_code} Prospect {week:02d}-{sequence:04d}"
+        return RunProspectRecord(
+            prospect_id=prospect_id, run_id=self.run_id, world_id=self.world_id,
+            season_start_year=annual_position, season_label=self.label,
+            season_week=week, calendar_year=position.calendar_year,
+            year_week=position.year_week, birth_year=birth_year,
+            birth_year_week=position.year_week, age=15,
+            country_code=allocation.country_code,
+            country_name=self.names[allocation.country_code], status="prospect",
+            source_type=NATIVE_COHORT_SOURCE,
+            cohort_policy_version=cohort_version, profile_version=PROFILE_VERSION,
+            first_name=None, last_name=None, display_name=display, short_name=display,
+            identity_seed=seeds["identity"], profile_seed=seeds["profile"],
+            development_seed=seeds["development"], potential_seed=seeds["potential"],
+            trait_seed=seeds["trait"],
+            profile_json={
+                "schema_version": PROFILE_VERSION,
+                "profile_version": PROFILE_VERSION,
+                "generated_by": NATIVE_COHORT_SOURCE,
+                "canonical_sporting_profile": sporting.model_dump(mode="json"),
+                "canonical_sporting_profile_fingerprint": fingerprint,
+                "materialization_policy": self.source_policy,
+                "country_population_evidence": {
+                    "requested_year": birth_year,
+                    "source_type": allocation.population_source_type,
+                    "source_year": allocation.population_source_year,
+                    "is_estimated": allocation.is_population_estimated,
+                },
+                "country_rating_evidence": {
+                    "requested_year": birth_year,
+                    "effective_year": min(2050, max(1954, birth_year)),
+                    "is_estimated": birth_year < 1954 or birth_year > 2050,
+                },
+            },
+            **self._sporting_fields(sporting, seeds, traits),
+        )
+
+    def _sporting_fields(self, sporting, seeds, traits):
+        fingerprint = sporting.fingerprint
+        return dict(
+            development_json={
+                "schema_version": PROFILE_VERSION,
+                "profile_version": PROFILE_VERSION,
+                "development_timing": sporting.development_timing,
+                "source_development_seed_digest": sporting.source_development_seed_digest,
+                "sporting_profile_fingerprint": fingerprint,
+            },
+            potential_json={
+                "schema_version": PROFILE_VERSION,
+                "profile_version": PROFILE_VERSION,
+                "talent_quality": talent_quality_result_evidence(seeds["potential"], self.quality_policy),
+                "potential_ovr": sporting.potential_ovr,
+                "rolled_potential_ovr": sporting.rolled_potential_ovr,
+                "effective_potential_floor_ovr": sporting.effective_potential_floor_ovr,
+                "potential_floor_applied": sporting.potential_floor_applied,
+                "potential_identity": sporting.potential_identity,
+                "potential_provenance": sporting.potential_provenance,
+                "source_potential_seed_digest": sporting.source_potential_seed_digest,
+                "sporting_profile_fingerprint": fingerprint,
+            },
+            trait_json={
+                "schema_version": PROFILE_VERSION,
+                "profile_version": PROFILE_VERSION,
+                **traits,
+            },
+        )
+
+
+def _validated_countries(countries, base_annual_intake_target):
+    if not countries or len({c.code for c in countries}) != len(countries):
+        raise ValueError("Native cohort requires distinct authored World countries")
+    if type(base_annual_intake_target) is not int or not 1 <= base_annual_intake_target <= MAX_NATIVE_ANNUAL_TARGET:
+        raise ValueError("Native cohort base annual intake target is outside supported bounds")
+    return sorted(countries, key=lambda c: c.code)
+
+
+def _identity(run_id, clock, sport_rng):
+    cohort_version = NATIVE_COHORT_POLICY
+    identity = run_id
+    if sport_rng is not None:
+        from beta_engine.domain.players.calendar_prospect_birth import V3_POLICY_VERSION
+
+        cohort_version = V3_POLICY_VERSION
+        identity = canonical_hash([sport_rng.version, "cohort", sport_rng.seed,
+                                   clock.start_year, clock.weeks_per_year, clock.season_start_year_week])
+    return cohort_version, identity
+
+
+def _volume(key, clock, season_index, base_annual_intake_target):
+    policy = IntakeVolumePolicy()
+    variation = policy._mapped_float(key + "|season-variation", 0.9, 1.1)
+    annual_target = round(base_annual_intake_target * weight_power(1.015, season_index) * variation)
+    if annual_target > MAX_NATIVE_ANNUAL_TARGET:
+        raise ValueError("Derived native annual intake exceeds the reviewed limit")
+    weights = [
+        policy._mapped_float(f"{key}|week|{w}", 0.55, 1.55)
+        for w in range(1, clock.weeks_per_year + 1)
+    ]
+    week_counts = tuple(policy._allocate_weighted(annual_target=annual_target, weights=weights))
+    return annual_target, week_counts
+
+
+def _materialize(plan, clock, ordered, week_counts):
+    season_index = plan.source_policy["season_index"]
+    annual_target = plan.source_policy["annual_target"]
+    records: list[RunProspectRecord] = []
+    country_counts = {c.code: 0 for c in ordered}
+    for week, volume in enumerate(week_counts, start=1):
+        position = clock.season_to_calendar(season_index, week)
+        for record in plan.allocate(position, ordered, volume):
+            records.append(record)
+            country_counts[record.country_code] += 1
+    if len(records) != annual_target or len({r.prospect_id for r in records}) != len(records):
+        raise ValueError("Native calendar cohort has duplicate or incomplete identities")
+    ordered_records = tuple(sorted(records, key=lambda r: r.prospect_id))
+    return NativeCalendarCohort(
+        records=ordered_records, season_index=season_index,
+        season_start_year=clock.start_year + season_index, annual_target=annual_target,
+        week_counts=week_counts, country_counts=country_counts,
+        content_fingerprint=canonical_hash([asdict(row) for row in ordered_records]),
+    )
+
+
 def build_native_calendar_cohort(
     *, clock: RunCalendar, run_id: str, world_id: str,
     season_index: int, countries: list[Country],
@@ -144,35 +317,11 @@ def build_native_calendar_cohort(
     if not isinstance(run_id, str) or not run_id or not world_id:
         raise ValueError("Cohort requires Run and World identities")
     clock.season_to_calendar(season_index, 1)
-    if not countries or len({c.code for c in countries}) != len(countries):
-        raise ValueError("Native cohort requires distinct authored World countries")
-    if type(base_annual_intake_target) is not int or not 1 <= base_annual_intake_target <= MAX_NATIVE_ANNUAL_TARGET:
-        raise ValueError("Native cohort base annual intake target is outside supported bounds")
-    ordered = sorted(countries, key=lambda c: c.code)
-    annual_position = clock.start_year + season_index
-    policy = IntakeVolumePolicy()
-    cohort_version = NATIVE_COHORT_POLICY
-    identity = run_id
-    if sport_rng is not None:
-        from beta_engine.domain.players.calendar_prospect_birth import V3_POLICY_VERSION
-
-        cohort_version = V3_POLICY_VERSION
-        identity = canonical_hash([sport_rng.version, "cohort", sport_rng.seed,
-                                   clock.start_year, clock.weeks_per_year, clock.season_start_year_week])
+    ordered = _validated_countries(countries, base_annual_intake_target)
+    cohort_version, identity = _identity(run_id, clock, sport_rng)
     key = f"{cohort_version}|{identity}|{world_id}|W{clock.weeks_per_year}|O{clock.season_start_year_week}|start{clock.start_year}|{season_index}"
-    variation = policy._mapped_float(key + "|season-variation", 0.9, 1.1)
-    annual_target = round(base_annual_intake_target * weight_power(1.015, season_index) * variation)
-    if annual_target > MAX_NATIVE_ANNUAL_TARGET:
-        raise ValueError("Derived native annual intake exceeds the reviewed limit")
-    weights = [
-        policy._mapped_float(f"{key}|week|{w}", 0.55, 1.55)
-        for w in range(1, clock.weeks_per_year + 1)
-    ]
-    week_counts = tuple(policy._allocate_weighted(annual_target=annual_target, weights=weights))
-    planner = WeeklyIntakePlanner()
+    annual_target, week_counts = _volume(key, clock, season_index, base_annual_intake_target)
     quality_policy = current_talent_quality_policy_snapshot()
-    records: list[RunProspectRecord] = []
-    country_counts = {c.code: 0 for c in ordered}
     names = {c.code: c.name for c in ordered}
     source_policy = {
         "schema_version": cohort_version,
@@ -187,109 +336,9 @@ def build_native_calendar_cohort(
     if sport_rng is not None:
         source_policy["sport_rng"] = sport_rng.model_dump(mode="json")
     source_policy["fingerprint"] = canonical_hash(source_policy)
-    for week, volume in enumerate(week_counts, start=1):
-        position = clock.season_to_calendar(season_index, week)
-        birth_year = position.calendar_year - 15
-        allocations = planner._allocate_countries(
-            countries=ordered, population_year=birth_year, target_intake_count=volume,
-            population_resolver=resolve_population_for_calendar_year,
-            country_rating_resolver=_calendar_rated_country,
-        )
-        if sum(a.allocated_count for a in allocations) != volume:
-            raise ValueError("Country allocation does not conserve native weekly cohort")
-        for allocation in allocations:
-            country_counts[allocation.country_code] += allocation.allocated_count
-            for sequence in range(1, allocation.allocated_count + 1):
-                prospect_id = deterministic_prospect_id(
-                    run_id=identity, world_id=world_id,
-                    season_start_year=annual_position, season_week=week,
-                    country_code=allocation.country_code, local_sequence=sequence,
-                    profile_version=PROFILE_VERSION, cohort_policy_version=cohort_version,
-                )
-                seeds = {
-                    kind: _stable_seed(prospect_id, identity, world_id, PROFILE_VERSION, kind)
-                    for kind in ("identity", "profile", "development", "potential", "trait")
-                }
-                traits = {"reserved_for_future_traits": True}
-                if sport_rng is not None:
-                    from beta_engine.domain.players.sport_rng_v3 import cohort_personality
-
-                    seeds["trait"] = sport_rng.player(prospect_id).trait_seed()
-                    traits = {"personality": cohort_personality(sport_rng, prospect_id).model_dump(mode="json")}
-                sporting = materialize_prospect_sporting_profile(
-                    player_id=prospect_id, profile_seed=seeds["profile"],
-                    development_seed=seeds["development"], potential_seed=seeds["potential"],
-                )
-                fingerprint = sporting.fingerprint
-                display = f"{allocation.country_code} Prospect {week:02d}-{sequence:04d}"
-                records.append(RunProspectRecord(
-                    prospect_id=prospect_id, run_id=run_id, world_id=world_id,
-                    season_start_year=annual_position, season_label=clock.label(season_index),
-                    season_week=week, calendar_year=position.calendar_year,
-                    year_week=position.year_week, birth_year=birth_year,
-                    birth_year_week=position.year_week, age=15,
-                    country_code=allocation.country_code,
-                    country_name=names[allocation.country_code], status="prospect",
-                    source_type=NATIVE_COHORT_SOURCE,
-                    cohort_policy_version=cohort_version, profile_version=PROFILE_VERSION,
-                    first_name=None, last_name=None, display_name=display, short_name=display,
-                    identity_seed=seeds["identity"], profile_seed=seeds["profile"],
-                    development_seed=seeds["development"], potential_seed=seeds["potential"],
-                    trait_seed=seeds["trait"],
-                    profile_json={
-                        "schema_version": PROFILE_VERSION,
-                        "profile_version": PROFILE_VERSION,
-                        "generated_by": NATIVE_COHORT_SOURCE,
-                        "canonical_sporting_profile": sporting.model_dump(mode="json"),
-                        "canonical_sporting_profile_fingerprint": fingerprint,
-                        "materialization_policy": source_policy,
-                        "country_population_evidence": {
-                            "requested_year": birth_year,
-                            "source_type": allocation.population_source_type,
-                            "source_year": allocation.population_source_year,
-                            "is_estimated": allocation.is_population_estimated,
-                        },
-                        "country_rating_evidence": {
-                            "requested_year": birth_year,
-                            "effective_year": min(2050, max(1954, birth_year)),
-                            "is_estimated": birth_year < 1954 or birth_year > 2050,
-                        },
-                    },
-                    development_json={
-                        "schema_version": PROFILE_VERSION,
-                        "profile_version": PROFILE_VERSION,
-                        "development_timing": sporting.development_timing,
-                        "source_development_seed_digest": sporting.source_development_seed_digest,
-                        "sporting_profile_fingerprint": fingerprint,
-                    },
-                    potential_json={
-                        "schema_version": PROFILE_VERSION,
-                        "profile_version": PROFILE_VERSION,
-                        "talent_quality": talent_quality_result_evidence(seeds["potential"], quality_policy),
-                        "potential_ovr": sporting.potential_ovr,
-                        "rolled_potential_ovr": sporting.rolled_potential_ovr,
-                        "effective_potential_floor_ovr": sporting.effective_potential_floor_ovr,
-                        "potential_floor_applied": sporting.potential_floor_applied,
-                        "potential_identity": sporting.potential_identity,
-                        "potential_provenance": sporting.potential_provenance,
-                        "source_potential_seed_digest": sporting.source_potential_seed_digest,
-                        "sporting_profile_fingerprint": fingerprint,
-                    },
-                    trait_json={
-                        "schema_version": PROFILE_VERSION,
-                        "profile_version": PROFILE_VERSION,
-                        **traits,
-                    },
-                ))
-    if len(records) != annual_target or len({r.prospect_id for r in records}) != len(records):
-        raise ValueError("Native calendar cohort has duplicate or incomplete identities")
-    ordered_records = tuple(sorted(records, key=lambda r: r.prospect_id))
-    return NativeCalendarCohort(
-        records=ordered_records, season_index=season_index,
-        season_start_year=annual_position, annual_target=annual_target,
-        week_counts=week_counts, country_counts=country_counts,
-        content_fingerprint=canonical_hash([asdict(row) for row in ordered_records]),
-    )
+    plan = _CohortPlan(run_id, world_id, identity, clock.label(season_index), names, source_policy,
+                       quality_policy, sport_rng)
+    return _materialize(plan, clock, ordered, week_counts)
 
 
 @dataclass(slots=True)

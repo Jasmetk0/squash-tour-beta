@@ -4,6 +4,7 @@ import argparse
 from contextlib import closing
 import gc
 import json
+import os
 from pathlib import Path
 
 from tools import bench_fax_v03_full_season as fax
@@ -58,17 +59,23 @@ def _inspect(rt, prefix, rollover):
     _check_profile(rt, rollover)
     week = rt.state.week
     position = (week.season_index, week.week)
-    ranking = rt.ranking_at(week.ordinal)
+    both = rollover and not prefix
+    ordinals = (week.ordinal - 1, week.ordinal) if both else (week.ordinal,)
+    rankings = rt.rankings_at(ordinals)
+    ranking = rankings.get(week.ordinal)
+    closing_rank = rankings.get(week.ordinal - 1) if both else None
     finals = fax._saved_finals_summary(rt)
     counts = fax._saved_ordinary_counts(rt, finals)
     if not prefix:
         _check_publication(position, ranking, rollover=rollover)
         _check_results(counts, finals)
         if rollover:
-            _require(rt.ranking_at(week.ordinal - 1) is not None, "Missing S1 closing ranking")
+            _require(closing_rank is not None, "Missing S1 closing ranking")
     scope = "one-reference-season-and-rollover" if rollover else "one-reference-season"
     return dict(scope="prefix-only" if prefix else scope,
                 week=position, head=rt.head_id, root=rt.head_root,
+                portfolio_fingerprint=rt.native_qmain.fingerprint,
+                closing_ranking=closing_rank.fingerprint if closing_rank else None,
                 ordinary=counts, finals=finals, ranking=ranking.fingerprint if ranking else None)
 
 
@@ -89,13 +96,24 @@ def _check_unchanged(store, version, owner, report):
     _require(store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "SQLite integrity check failed")
 
 
-def accept(database, prefix=False, *, rollover=False):
+def _configure_inspection():
+    from beta_engine.experiment_gen2 import performance_profile
+
+    # As in the internal audit command, discard inherited profile defaults only.
+    performance_profile.leave_out(os.environ)
+    fax.configure_internal_runtime()
+
+
+def accept(database, prefix=False, *, rollover=False, reports=None):
+    if reports is not None and (prefix or not rollover):
+        raise ValueError("Paired reports require full rollover acceptance")
     database = database.absolute()
     owners = fax._resume_metadata(database)
     if not owners:
         raise ValueError("Expected the retained benchmark database and metadata")
     run, branch = owners["run_id"], owners["branch_id"]
-    fax.configure_benchmark_runtime()
+    _configure_inspection()
+    from beta_engine.experiment_gen2.l5audit import audit_checkpoint
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
     stat = database.stat()
@@ -103,8 +121,14 @@ def accept(database, prefix=False, *, rollover=False):
         version = store.db.execute("PRAGMA data_version").fetchone()
         with closing(L5Runtime.open(store, run, branch)) as rt:
             report = _inspect(rt, prefix, rollover)
+            if reports is not None:
+                from tools.rng_v3.fax_reports import check_reports
+
+                report["paired"] = check_reports(rt, report, *reports)
         del rt
         gc.collect()
+        if not prefix:
+            report["checkpoint"] = audit_checkpoint(store, run, report["head"], report["root"])
         audit = _replay(store, run, branch, report["head"])
         _check_unchanged(store, version, (run, branch), report)
     return dict(**report, audit=audit)
@@ -115,5 +139,8 @@ if __name__ == "__main__":
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--prefix", action="store_true", help="Diagnostic only. Cannot attest a season.")
     parser.add_argument("--rollover", action="store_true", help="Require the S2 clock and S2 W1 at completion.")
+    parser.add_argument("--reports", type=Path, nargs=2, metavar=("CLOSING", "ROLLOVER"),
+                        help="Bind both benchmark JSON reports to this S2 W1 database before Replay.")
     args = parser.parse_args()
-    print(json.dumps(accept(args.db, args.prefix, rollover=args.rollover), sort_keys=True))
+    pair = [json.loads(path.read_text(encoding="utf-8")) for path in args.reports] if args.reports else None
+    print(json.dumps(accept(args.db, args.prefix, rollover=args.rollover, reports=pair), sort_keys=True))

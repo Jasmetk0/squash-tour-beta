@@ -29,11 +29,11 @@ jobs:
           from pathlib import Path
           from tests.support.world_packages import load_fax_reference_countries
           from tests.api.test_gen2_joint_entry import (
-              _joint, _create, _next, _active, _play, _confirm, _editions, _replay_from_root, finish_due, EVENTS,
+              _joint, _create, _next, _active, _play, _confirm, _replay_from_root, finish_due, EVENTS,
           )
           from tests.api.test_gen2_ordinary_template_full_fields import _check_awards
           from tests.api.test_gen2_ordinary_template_best_n import _assert_best_fifteen_by_edition
-          from tests.api.test_gen2_live_entry_declines import CLOCK
+          from tests.api.test_gen2_live_entry_declines import CLOCK, _editions
           
           def pilot(folder):
               countries=sorted(load_fax_reference_countries().countries,key=lambda c:c.code)

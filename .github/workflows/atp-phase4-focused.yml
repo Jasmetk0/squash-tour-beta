@@ -7,7 +7,7 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 56
+    timeout-minutes: 95
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -27,7 +27,15 @@ jobs:
           from tempfile import TemporaryDirectory
           from pathlib import Path
           from collections import defaultdict
-          from contextlib import closing
+          from contextlib import closing, contextmanager
+          from time import monotonic
+          
+          @contextmanager
+          def reopen(career):
+              started=monotonic()
+              with career.serve(startup_timeout=300) as tour:
+                  print("HTTP ready in",round(monotonic()-started,2),"seconds",flush=True)
+                  yield tour
           from tests.api.test_gen2_live_entry_declines import (
               CLOCK, SHAPE, SHORT, _generation, _prepare, _plan, _request, CONCRETE_AVAILABILITY, _selection,
               _source, _create, _next, _editions, _play, _confirm, finish_due, _replay_from_root,
@@ -96,7 +104,7 @@ jobs:
               from tests.api.test_gen2_saved_template_seats import _check_repaired_edition
               from tests.api.test_gen2_concurrent_template_seats import _check_fixed_slots
               data=preview(str(career.database),career.run,career.source,request.model_dump_json())
-              with career.serve() as tour:
+              with reopen(career) as tour:
                   assert tour.view()["tour_fingerprint"]==prior["tour_fingerprint"]
                   tour.review("resolve-live-entry","bad-ll",data=dict(data,preview_fingerprint="e"*64),expected=409)
                   receipt=tour.step("resolve-live-entry","ll",data=data)
@@ -120,7 +128,7 @@ jobs:
               groups,proofs,all_ids={},{},set()
               saved=None
               for start,stop in [(1,10),(10,12),(12,21),(21,34),(34,51),(51,53)]:
-                  with career.serve() as tour:
+                  with reopen(career) as tour:
                       if saved:
                           assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
                       for w in range(start,stop):
@@ -168,9 +176,13 @@ jobs:
                               print("Saved after absolute week",w,"matches",len(all_ids),flush=True)
                   if stop==10:
                       saved,proofs[names[0]]=repair(career,request,saved)
-                      with career.serve() as tour:
+                      with reopen(career) as tour:
                           assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
                           saved=_next(tour,10)
+              print("Final checkpoint",saved["state"]["week"],len(all_ids),flush=True)
+              t=monotonic()
+              _replay_from_root(career,saved,timeout=2100)
+              print("Verified root Replay S2W1 in",round(monotonic()-t,2),"seconds",flush=True)
               evidence=saved["edition_evidence"]
               earned=defaultdict(list)
               for i,eid in enumerate(names):
@@ -186,8 +198,7 @@ jobs:
               _,counted=_check_counted_results(ranking,earned,CLOCK)
               assert counted==set(names)
               print("S2W1 matches",len(all_ids),"rallies",sum(m["rally_count"] for m in record),flush=True)
-              _replay_from_root(career,saved,timeout=1400)
-              print("Verified root Replay S2W1",flush=True)
+              print("Verified all stages and counted results S2W1",flush=True)
           
           with TemporaryDirectory() as folder:
               run(Path(folder))

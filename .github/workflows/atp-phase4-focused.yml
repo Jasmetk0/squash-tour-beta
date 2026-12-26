@@ -112,7 +112,22 @@ jobs:
                   data=target.read_bytes() if target.is_file() else None
                   if data not in (original,candidate):
                       assert original is not None and data is not None
-                      candidate=subprocess.check_output(["diff3","-m",target,base/target,other/target])
+                      incoming=other/target
+                      if name=="port" and target.name=="native_creation.py":
+                          anchor=b"def _check_entry_result_format("
+                          start=candidate.index(b"def _check_root_origin(")
+                          end=candidate.index(b"def validate_origin(",start)
+                          before=candidate.index(anchor)
+                          assert before<start<end
+                          moved=candidate[:before]+candidate[start:end]+candidate[before:start]+candidate[end:]
+                          assert sorted(candidate.splitlines())==sorted(moved.splitlines())
+                          incoming=checks/"port_ordered.py"
+                          incoming.write_bytes(moved)
+                          print("Temporary ordering of both validation helpers")
+                      candidate=subprocess.check_output(["diff3","-m",target,base/target,incoming])
+                      if name=="port" and target.name=="native_creation.py":
+                          for helper in (b"_check_root_origin(",b"_check_rng_history("):
+                              assert candidate.count(b"def "+helper)==1 and candidate.count(helper)==2
                       print("Non-overlapping edits",name,target)
                   target.parent.mkdir(exist_ok=True,parents=True)
                   target.write_bytes(candidate)

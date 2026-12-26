@@ -163,10 +163,21 @@ def _check_saved_points(view, items, matches, position):
     _check_ranked_points(ranking, expected)
 
 
+def _cold_campaign_view(tour):
+    """Bound only the isolated full-history GET. Keep the shared client defaults."""
+    from tests.api.test_saved_revision_history_api import _request
+
+    started = perf_counter()
+    status, view = _request("GET", tour.url, timeout=600)
+    print(f"W52 cold GET status={status} elapsed={perf_counter()-started:.3f}s", flush=True)
+    assert status == 200
+    return view
+
+
 def _check_publication(career, items, played, matches, position):
     started = perf_counter()
     with career.serve(startup_timeout=120) as tour:
-        view = tour.view()
+        view = _cold_campaign_view(tour)
     assert view["saved_head_revision_id"] == played["saved_head_revision_id"]
     assert view["tour_fingerprint"] == played["tour_fingerprint"]
     _check_saved_points(view, items, matches, position)

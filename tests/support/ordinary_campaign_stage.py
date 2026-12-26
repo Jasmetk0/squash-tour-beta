@@ -14,7 +14,7 @@ from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
 from tests.api.test_gen2_ordinary_template_best_n import _play_segment, _replay_from_root
 from tests.api.test_gen2_ordinary_template_large_campaign import (
-    _before_rollover, _campaign, _check_publication, _create,
+    _before_rollover, _campaign, _check_publication, _cold_campaign_view, _create,
 )
 from tests.support.gen2_native import NativeCareer
 from tests.support.ordinary_template_season_runner import _planned_slot_counts
@@ -166,7 +166,7 @@ def _check_boundary(career, request, receipt, record):
         _check_publication(career, items, receipt, set(record["matches"]), week-1)
     else:
         with career.serve(startup_timeout=120) as tour:
-            cold = tour.view()
+            cold = _cold_campaign_view(tour) if week >= 53 else tour.view()
         assert cold["saved_head_revision_id"] == record["head"]
         assert cold["tour_fingerprint"] == receipt["tour_fingerprint"]
         if week == 9:

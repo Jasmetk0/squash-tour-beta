@@ -179,3 +179,27 @@ def test_managed_checkpoint_keeps_the_original_admin_career_at_birth(tmp_path):
         original = call(client, "GET", route(run, "calendar-tour"), 200).json()
         assert run["profile_id"] == opening["profile_id"] == "synthetic-w52-atp-two-seasons-v1"
         assert original["saved_head_revision_id"] == opening["revision_id"]
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("status", [200, 409])
+def test_large_cold_view_scopes_the_longer_read_to_one_get(monkeypatch, status):
+    from types import SimpleNamespace
+    from tests.api import test_saved_revision_history_api
+    from tests.api.test_gen2_ordinary_template_large_campaign import _cold_campaign_view
+
+    calls = []
+    response = {"saved": True}
+
+    def request(method, url, *, timeout):
+        calls.append((method, url, timeout))
+        return status, response
+
+    monkeypatch.setattr(test_saved_revision_history_api, "_request", request)
+    tour = SimpleNamespace(url="http://127.0.0.1/calendar-tour")
+    if status == 200:
+        assert _cold_campaign_view(tour) is response
+    else:
+        with pytest.raises(AssertionError):
+            _cold_campaign_view(tour)
+    assert calls == [("GET", tour.url, 600)]

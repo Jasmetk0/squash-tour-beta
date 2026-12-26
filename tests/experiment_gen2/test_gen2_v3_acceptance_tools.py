@@ -22,7 +22,11 @@ def test_season_gate_rejects_partials():
         ((0, 3), counts, finals, "ranking"),
         (end, counts, finals, None),
         (end, (75, 74, 5250), finals, "ranking"),
+        (end, (75, 75, 0), finals, "ranking"),
+        (end, counts, None, "ranking"),
         (end, counts, dict(finals, confirmed=False), "ranking"),
+        (end, counts, dict(finals, champion_player_id=None), "ranking"),
+        (end, counts, dict(finals, played_match_ids=list(range(14))), "ranking"),
         (end, counts, dict(finals, played_match_ids=[1] * 15), "ranking"),
         (end, counts, dict(finals, group_match_count=13), "ranking"),
     ):

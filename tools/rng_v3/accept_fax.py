@@ -9,6 +9,11 @@ from pathlib import Path
 from tools import bench_fax_v03_full_season as fax
 
 
+def _require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 def _check_profile(rt):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.experiment_gen2 import native_creation
@@ -18,30 +23,30 @@ def _check_profile(rt):
         fax.load_fax_v03_design(), clock, target_season_index=1, chronological_closure=False)
     pilot = native_creation._read_edition_document(document.entities, clock, document.explicit_scope)
     fax._check_frozen_configuration(rt, pilot=pilot, clock=clock, players=1040, seed=2030001)
-    if rt.world.weekly_rng != "sport-rng.v3" or rt.world.numerics != "sport-math.v3.candidate.1":
-        raise ValueError("Wrong sporting contract for FAX acceptance")
-    if rt.summary["facts"]["native_creation"]["command"].get("cohort_target") is not None:
-        raise ValueError("Use the reference opening without optional additional cohorts")
+    policy = (rt.world.weekly_rng, rt.world.numerics)
+    _require(policy == ("sport-rng.v3", "sport-math.v3.candidate.1"), "Wrong sporting contract for FAX acceptance")
+    command = rt.summary["facts"]["native_creation"]["command"]
+    _require(command.get("cohort_target") is None, "Use the reference opening without optional additional cohorts")
 
 
 def _complete(week, counts, finals, ranking):
-    if week != (1, 61) or ranking is None:
-        raise ValueError("Expected season 1 W61 with published ranking")
+    _require(week == (1, 61), "Expected season 1 W61")
+    _require(ranking is not None, "Missing published ranking")
     drawn, confirmed, matches = counts
-    if (drawn, confirmed) != (75, 75) or matches <= 0:
-        raise ValueError("Incomplete ordinary FAX portfolio")
+    _require((drawn, confirmed) == (75, 75), "Incomplete ordinary FAX portfolio")
+    _require(matches > 0, "No ordinary matches")
     _check_finals(finals)
 
 
 def _check_finals(finals):
-    if not finals or not finals["confirmed"]:
-        raise ValueError("Finals not confirmed")
-    if not finals["champion_player_id"]:
-        raise ValueError("Finals champion missing")
+    _require(finals, "Finals missing")
+    _require(finals["confirmed"], "Finals not confirmed")
+    _require(finals["champion_player_id"], "Finals champion missing")
     ids = finals["played_match_ids"]
     topology = (finals["group_match_count"], finals["knockout_match_count"])
-    if (len(ids), len(set(ids)), topology) != (15, 15, (12, 3)):
-        raise ValueError("Incomplete Finals matches")
+    _require(topology == (12, 3), "Unexpected Finals format")
+    _require(len(ids) == 15, "Incomplete Finals matches")
+    _require(len(set(ids)) == 15, "Duplicate Finals match IDs")
 
 
 def _inspect(rt, prefix):
@@ -62,19 +67,17 @@ def _replay(store, run, branch, expected_head):
     from beta_engine.experiment_gen2.l5audit import replay_audit
 
     audit = replay_audit(store, run, branch, from_anchor=False)
-    if audit["anchor"] != "not-used" or audit["head"] != expected_head:
-        raise ValueError("Full root Replay did not reach the inspected head")
+    _require(audit["anchor"] == "not-used", "Replay used an anchor")
+    _require(audit["head"] == expected_head, "Full root Replay did not reach the inspected head")
     return audit
 
 
 def _check_unchanged(store, version, owner, report):
     store.assert_same_file()
-    if store.db.execute("PRAGMA data_version").fetchone() != version:
-        raise ValueError("Database changed during acceptance")
-    if tuple(store.branch_head(*owner)) != (report["head"], report["root"]):
-        raise ValueError("Saved head changed during acceptance")
-    if store.db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
-        raise ValueError("SQLite integrity check failed")
+    current = store.db.execute("PRAGMA data_version").fetchone()
+    _require(current == version, "Database changed during acceptance")
+    _require(tuple(store.branch_head(*owner)) == (report["head"], report["root"]), "Saved head changed during acceptance")
+    _require(store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "SQLite integrity check failed")
 
 
 def accept(database, prefix=False):

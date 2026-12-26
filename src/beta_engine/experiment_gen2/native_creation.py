@@ -275,6 +275,8 @@ def _edition_members(pair):
         row = {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
         if plan := getattr(source, "main_close_declines", None):
             row["main_close_declines"] = {"schema_version": plan.schema_version, "count": len(plan.player_ids)}
+        if joint := getattr(source, "joint_entry", None):
+            row["joint_entry"] = joint.model_dump(mode="json")
         members.append(row)
     return members
 

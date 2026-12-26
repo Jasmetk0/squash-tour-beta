@@ -22,15 +22,17 @@ class MainCloseDeclines(FrozenInput):
         return self
 
 
-def declares_declines(document):
-    """Also check a source that declares declines but lost them during compilation."""
+def declares_entry_choices(document):
+    """Also check a source that declares choices but lost them during compilation."""
     selection = document.provenance.get("synthetic_ordinary_input")
     editions = selection.get("editions") if isinstance(selection, dict) else None
     if not isinstance(editions, (list, tuple)):
         return False
     for row in editions:
         profile = row.get("profile") if isinstance(row, dict) else None
-        if isinstance(profile, dict) and profile.get("main_close_declines") is not None:
+        if isinstance(profile, dict) and any(
+            profile.get(key) is not None for key in ("main_close_declines", "joint_entry")
+        ):
             return True
     return False
 

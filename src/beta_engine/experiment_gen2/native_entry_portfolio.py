@@ -47,6 +47,7 @@ from beta_engine.experiment_gen2.native_finals_reservation import (
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_commitment_review import reviewed_transfer
+from beta_engine.experiment_gen2.native_joint_entry import choose_joint_entries, joint_menus, validate_joint_groups
 from beta_engine.experiment_gen2.native_entry_declines import apply_declines, validate_decline_roster
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
     initial_wild_cards, initial_qualification_wild_cards,
@@ -112,6 +113,7 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
             or len({edition.availability_policy for edition in self.editions}) != 1
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
             raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
+        validate_joint_groups(self.editions)
         notices = [e.opening_notice.record_id for e in self.editions if isinstance(e, OpeningPortfolioEdition)]
         publications = {}
         for spec in archived_specs(self):
@@ -860,7 +862,7 @@ def _snapshot(rt, spec, *, verified_rankings=None):
     return snapshot
 
 
-def _preferences(rt, life, openings, ordinal):
+def _preferences(rt, life, openings, ordinal, *, menus, samples):
     from beta_engine.core import DeterministicRng, SeedScope
 
     choices = []
@@ -890,8 +892,12 @@ def _preferences(rt, life, openings, ordinal):
                 )
                 projection_cache[pkey] = cached
             player, observation = cached
-            decision = engine.decide_entry(player=player, player_country=countries[player.nationality],
-                                           event=event, template=templates, event_rng=rng)
+            decision, sample = engine.sample_entry(
+                player=player, player_country=countries[player.nationality],
+                event=event, template=templates, event_rng=rng,
+            )
+            if spec.edition_id in menus:
+                samples[identity.player_id, spec.edition_id] = sample
             choices.append(EntryPreference(
                 player_id=identity.player_id, edition_id=spec.edition_id,
                 interested=decision.target != EntryTarget.NONE, score=decision.entry_score,
@@ -1012,7 +1018,9 @@ class PortfolioEntryService(CalendarTourService):
                            if intent.ordinal <= edition.decision_slots_per_week)
             if not _entry_notices(rt, pilot, state, (spec for spec, _ in active), fingerprint):
                 raise ValueError("Entry Portfolio requires actual Saved public announcements")
-            choices = _preferences(rt, life, active, intent.ordinal)
+            menus = joint_menus(active, position)
+            samples = {}
+            choices = _preferences(rt, life, active, intent.ordinal, menus=menus, samples=samples)
             forecast = None
             if intent.schema_version == FORECAST_SCHEMA:
                 from beta_engine.experiment_gen2.entry_forecast_context import (
@@ -1030,6 +1038,9 @@ class PortfolioEntryService(CalendarTourService):
                 prior=prior, closed_history=closed_history,
             )
             choices = apply_declines(active, frozen, choices)
+            choices, review = choose_joint_entries(frozen, menus, choices, samples)
+            if review:
+                info["joint_entry_review"] = review
             policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
             resolved = resolve_native_portfolio_slot(
                 life, frozen, choices,

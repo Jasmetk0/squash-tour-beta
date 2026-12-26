@@ -22,7 +22,7 @@ def validity_exceptions(portfolio, clock):
 
 
 def preview_plan(document, portfolio, clock):
-    from beta_engine.experiment_gen2.native_entry_declines import declares_declines
+    from beta_engine.experiment_gen2.native_entry_declines import declares_entry_choices
     from beta_engine.experiment_gen2.native_entry_portfolio import OpeningPortfolioEdition, PhasePortfolioEdition
     from beta_engine.experiment_gen2.ordinary_template_package import check_opening_document
 
@@ -31,10 +31,11 @@ def preview_plan(document, portfolio, clock):
     needs_selection = any(
         isinstance(row, (OpeningPortfolioEdition, PhasePortfolioEdition))
         or getattr(row, "main_close_declines", None) is not None
+        or getattr(row, "joint_entry", None) is not None
         or getattr(getattr(row, "qualification_seed_rule", None), "main_binding", None) is not None
         for row in portfolio.editions
     )
-    if timeline or overrides or needs_selection or declares_declines(document):
+    if timeline or overrides or needs_selection or declares_entry_choices(document):
         check_opening_document(document)
     review = {}
     if timeline:

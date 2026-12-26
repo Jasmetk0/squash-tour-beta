@@ -59,6 +59,18 @@ Run `python -m pytest -vv -s tests/api/test_gen2_live_entry_declines.py` with th
 
 The feature supplies explicit synthetic choices for reproducible careers. It provides no default player strategy, late withdrawal command, sanction or ATP policy. No new managed import or editor is exposed.
 
+## Player-selected entries without named lists (synthetic pilot)
+
+Run `python -m pytest -vv -s tests/api/test_gen2_joint_entry.py` with the repository and `src` on PYTHONPATH. This exercises the same three W9 qualification events at different sites. No player IDs are provided. The scenario keeps the existing high interest settings and identical event scores to exercise the tie path.
+
+A live ordinary profile may explicitly opt into `joint_entry` with `schema_version` set to `synthetic_joint_entry.v1` and a shared `group_id`. Creation binds this input to the frozen package and shows each group membership. The profile cannot also supply explicit declines, nominated places, reservation decisions or public forecasting. A group requires two or more distinct sites, the same opening, cutoffs and decision cadence and coincident first Q and first Main positions. Unrelated tournaments in the same week remain independent.
+
+At the last Main decision, every player considers their own eligible, interesting options from the frozen slot. The highest existing Entry score wins. On a score tie, this experimental version prefers the lower of the **already sampled** interest rolls, without generating a second draw. If those values also tie, all tied options stay visible to the normal commitment process. Neither record order nor a venue identifier breaks ties. The resolver still owns locks, confirmed commitments and frozen fields. In Q, an active Main application prevents this comparison from switching venues. The usual player interest and eligibility rules still apply. New Q applicants can choose independently.
+
+The Saved receipt aggregates player decisions per group under `joint_entry_review`. Reasons are `none`, `single`, `score`, `sample`, `protected` and `unresolved`. Counts describe player choices before field allocation. The raw samples are excluded from the summary. Choice evidence binds the compared options. The ordinary application and ranking authorities still determine actual acceptance.
+
+This is an experimental participation strategy under Master §§13.6 and 15.1. It is absent from the managed catalogue and existing recipes. It makes no promise of filling every field. Different deadlines, sequential rounds at a common venue, promotions, late withdrawals, travel certificates and sanctions are outside this strategy. It is not a historical ATP assignment or an approved preference calibration.
+
 ## Historical boundary
 
 The [private ATP 2000 review](https://github.com/Jasmetk0/squash-tour-beta/pull/2422#issuecomment-8090902494) identifies 23 full Q fields among 36 M32/Q32 candidates. This test assumes invented dates, awards and disjoint entry lists. It establishes no calendar correspondence or historical edition credit. Remaining work includes the initial rankings, entry quotas, wild cards, actual dates, unresolved Q occupancy, historical rights and individual exceptions. Irregular sections are still separate. This does not reinterpret pre-Run applications as a tournament played across a season boundary.

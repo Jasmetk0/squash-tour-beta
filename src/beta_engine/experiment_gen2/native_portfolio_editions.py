@@ -27,6 +27,7 @@ from beta_engine.domain.tournaments.public_entry_forecast import (
 )
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
 from beta_engine.experiment_gen2.native_entry_declines import MainCloseDeclines
+from beta_engine.experiment_gen2.native_joint_entry import JointEntryChoice
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import native_phase_rankings, native_qmain
 from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
@@ -219,6 +220,7 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
 
     schema_version: Literal["native_entry_portfolio_edition.v5"]
     geometry: GeneralConfiguredQMainGeometry
+    joint_entry: JointEntryChoice | None = Field(default=None, exclude_if=lambda value: value is None)
     main_close_declines: MainCloseDeclines | None = Field(default=None, exclude_if=lambda value: value is None)
     result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
     main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -230,13 +232,16 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
 
     @model_validator(mode="after")
     def check_decline_scope(self):
-        if self.main_close_declines is not None and (
+        if self.main_close_declines is not None and self.joint_entry is not None:
+            raise ValueError("JOINT_ENTRY_CONFLICTING_CHOICES")
+        if (self.main_close_declines or self.joint_entry) and (
             self.schema_version not in (GENERAL_KIND, SEEDED_KIND, PHASE_KIND, SEEDED_PHASE_KIND)
             or self.availability_policy != CONCRETE_AVAILABILITY
             or self.main_release or self.main_offer or self.forecast_policy
             or self.initial_main_wild_cards or self.initial_qualification_wild_cards
         ):
-            raise ValueError("MAIN_DECLINES_REQUIRE_LIVE_ORDINARY_FIELD")
+            prefix = "JOINT_ENTRY" if self.joint_entry else "MAIN_DECLINES"
+            raise ValueError(f"{prefix}_REQUIRE_LIVE_ORDINARY_FIELD")
         return self
 
     @model_validator(mode="after")

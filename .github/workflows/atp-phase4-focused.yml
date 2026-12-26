@@ -30,7 +30,7 @@ jobs:
           from contextlib import closing
           from tests.api.test_gen2_live_entry_declines import (
               CLOCK, SHAPE, SHORT, _generation, _prepare, _plan, _request, CONCRETE_AVAILABILITY, _selection,
-              _source, _create, _editions, _play, _confirm, finish_due, _replay_from_root,
+              _source, _create, _next, _editions, _play, _confirm, finish_due, _replay_from_root,
           )
           from tests.api.test_gen2_concurrent_template_seats import LARGE, format_template, award_template, _check_points
           from tests.api.test_gen2_ordinary_template_best_n import _check_counted_results

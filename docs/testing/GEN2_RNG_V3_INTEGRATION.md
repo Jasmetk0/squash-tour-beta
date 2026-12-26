@@ -1,5 +1,9 @@
 # Native Generation II RNG v3 integration · Draft / HOLD
 
+**Latest evidence and independent review** · See the [#2462 handoff](GEN2_RNG_V3_REVIEW_2462.md)
+for exact code revision, CI scope repair, multi-Branch review, faster exact
+reductions, activation gates and private FAX procedure through S2 W1.
+
 This is one internal candidate on `buuk` at `c0adda32e6f395b9d2a374657316fba438ca16db`. It includes the following reviewed inputs. Use this branch alone for integration review.
 
 | Source | Revision | Contribution |
@@ -23,6 +27,8 @@ Follow-up to `5b2549367be2a30e17a3f42692aac26447f0b030`. The earlier measurement
 Windows x64, CPython 3.12.10, Zig 0.13 Clang. A local compiled batch of 170 passed including recovery. The focused matrix rehearsal passed 53 with the optional standalone Clang case skipped in that group. The two boundary scenarios passed individually. The 25-test group covered cohort preview, opening identity, historical births and acceptance guards. Counts overlap. Existing SQLAlchemy warnings remain. Local short W52 pairs agreed at 15 audited commands. The exact immutable reference directory still matches #2457.
 
 ## Single-season acceptance
+
+For acceptance **including Season Transition**, use the [three-season clock procedure](GEN2_RNG_V3_REVIEW_2462.md#private-reference-acceptance). The historical two-season clock below stops at S1 W61 and cannot open S2.
 
 Use a private isolated checkout with enough free memory for simulation, recovery and full root Replay. The [measured baseline](GEN2_FAX_FULL_SEASON_BASELINE_20261220.md) reached 9,617 MiB in the parent alone. This workstation had about 4.4 GiB free, so the complete season was not launched. No external upload or expensive remote job is needed. Use the environment and loader steps below. Run the following in a fresh private directory for outputs, using the repository root as the working directory. Retain the SQLite file and its adjacent metadata together.
 

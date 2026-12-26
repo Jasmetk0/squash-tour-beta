@@ -1,3 +1,12 @@
+# Generation II RNG v3 independent review · 26 December 2026 (Draft / HOLD)
+
+[Review handoff for #2462](docs/testing/GEN2_RNG_V3_REVIEW_2462.md) records
+the previous Fast CI scope failure, narrow classification fix, 154 focused
+local passes, paired Python measurements and the private S2 W1 acceptance
+procedure. The Run-wide cohort review is read-only. Publishing an extended
+L5 clock and full reference FAX acceptance remain open. Check the exact
+current tip. No change to logical-week.v2 creation or historical careers.
+
 # Gen II RNG v3 integration candidate — 26 December 2026 (Draft / HOLD)
 
 The [integration contract and local evidence](docs/testing/GEN2_RNG_V3_INTEGRATION.md)

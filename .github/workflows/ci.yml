@@ -135,6 +135,7 @@ jobs:
               - 'docs/testing/GEN2_RNG_V3_LOCAL_20261225.json'
               - 'docs/testing/GEN2_SPORT_MATH_V3_20261225.json'
               - 'docs/testing/results/gen2_rng_v3_2462.json'
+              - 'docs/testing/results/gen2_history_cost_20261226.json'
               # Exact historical #2257 evidence inputs. Never a docs-only exemption.
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/SHA256SUMS'
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/deletion-cli.json'

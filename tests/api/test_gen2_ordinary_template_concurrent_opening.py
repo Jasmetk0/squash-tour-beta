@@ -237,3 +237,61 @@ def test_three_simultaneous_fields_survive_reopen_publication_and_replay(tmp_pat
     rallies = _published(final, request, proofs, q, main)
     _recover(career, request, proofs, between, final, notice_cuts=[[i, list(EVENTS)] for i in range(3)])
     print(f"Three joint draws, 177 matches, {rallies} rallies, W3 ranking, two root audits")
+
+
+def _opening_pages(view):
+    lists = view["entry_portfolio"]["edition_lists"]
+    return {row["edition_id"]: row["applications"] for row in lists if row["edition_id"] in EVENTS}
+
+
+def _verify_live_slots(tour, before, later):
+    for _ in range(2):
+        result = _step(tour, "decide")["portfolio_result"]
+        assert not result["closed"]
+        apps = result["applications"]
+        for event in EVENTS:
+            assert sum(a["edition_id"] == event and a["status"] == "confirmed" for a in apps) == 60
+        assert any(a["edition_id"] == later for a in apps)
+        assert _opening_pages(tour.view()) == before
+
+
+@pytest.mark.smoke
+def test_three_archived_draws_close_independently_of_live_applications(tmp_path):
+    from tests.api.test_gen2_native_entry_portfolio import finish_due
+    from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
+    from tests.api.test_gen2_ordinary_template_package import _selection, _source
+    from tests.api.test_gen2_ordinary_template_w1_play import _cold_pages
+
+    early = _slate()
+    first = early.editions[0]
+    later = "synthetic-z"
+    source = _source(CLOCK, SHAPE, event=later, week=6)
+    item = _with_notice(_selection(source, SHAPE, format_template=first.components.format_template))
+    request = early.model_copy(update={"editions": (*early.editions, item)})
+    career = _create(tmp_path, request, players=POPULATION, entry_result="entry_portfolio_result.v2")
+    with career.serve() as tour:
+        before = _opening_pages(tour.view())
+        assert set(before) == set(EVENTS)
+        proofs = _adopt(tour, early, career.opening["prestart_draws"])
+        _verify_live_slots(tour, before, later)
+        q = _play(tour, first.source.schedule.qualification)
+        assert [len(r) for r in q] == [48, 24, 12]
+        tour.step("transition", "enter-w2")
+        tour.save()
+        cut, second = finish_due(tour, 2)
+        closed = cut["portfolio_result"]["closed"]
+        assert len(closed) == len(EVENTS)
+        assert {r["edition_id"]: r["applications"] for r in closed} == dict.fromkeys(EVENTS, 60)
+        assert not second["portfolio_result"]["closed"]
+        apps = second["portfolio_result"]["applications"]
+        assert {a["edition_id"] for a in apps} == {later}
+        final = tour.view()
+    with career.serve() as tour:
+        view = tour.view()
+        assert view["tour_fingerprint"] == final["tour_fingerprint"]
+        assert _opening_pages(view) == before
+        saved = {r["edition"]["edition_id"]: r["canonical_binding"] for r in view["state"]["editions"]}
+        assert saved == dict(zip(EVENTS, proofs, strict=True))
+    assert career.audit()["head"] == view["saved_head_revision_id"]
+    _cold_pages(career, request, view, live=(later,))
+    print(f"W2 closed three lists of 60 after 84 matches, {len(apps)} live applications preserved")

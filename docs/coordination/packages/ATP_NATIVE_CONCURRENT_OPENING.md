@@ -32,6 +32,22 @@ Run one case with `PYTHONPATH=.:src python -m pytest -vv -s 'tests/api/test_gen2
 
 For this pilot Q completes in W1, Main starts in W2 and official results publish together in W3. It tests a single frozen replacement window before Main begins, without in-progress Main edits, a second repair on the same Draw, new BYEs, W/O or a fallback after the LL list is exhausted. Separate [live W6 evidence through W8](https://github.com/Jasmetk0/squash-tour-beta/pull/2467#issuecomment-8095812184) belongs to the earlier head.
 
+## Five editions through W18
+
+The separate synthetic career in `tests/api/test_gen2_rolling_w52_publications.py` combines the repaired M28/Q16 and its M32/Q32 neighbour with three live events. Use `PYTHONPATH=.:src python -m pytest -vv -s tests/api/test_gen2_rolling_w52_publications.py`. The real match case is marked smoke. The smaller PR check refuses an incorrect policy in each of the three changed Entry periods.
+
+| Qualification | Main | Field | Main and Q admission publications | Main and Q seed publications |
+| --- | --- | --- | --- | --- |
+| W6 | W7 | M32/Q32 | Shared W2 | Shared W2 |
+| W11 | W12 | M28/Q16 | W7 and W8 | W9 and W10 |
+| W16 | W17 | M32/Q32 | W12 and W13 | W14 and W15 |
+
+Entry for each following live field starts during the previous qualification. The phased fields use an explicit opt-in policy. The two W1 fields keep their archived references. Only the opening M28 has two post-Q replacements. This is separate from the managed ten-event profile.
+
+The live limit is Best 15 through W7, Best 1 at W8, Best 2 at W10 and Best 3 at W13. The W7 result activates in W8 and lasts seven publications, so W14 counts it and W15 excludes it. The other results have 52-week validity. These synthetic limits deliberately make exclusions and reinstatement observable within a short career.
+
+The test derives counted results from each player's earned points, validity and completion order. It retains earlier event records, restarts between Q and Main, replays the original root and reads all match logs and five Saved entries. It also checks the four role-specific publication fingerprints against their corresponding Saved weeks. No part of this fixture changes an existing career.
+
 ## Historical boundary
 
 The [private ATP 2000 review](https://github.com/Jasmetk0/squash-tour-beta/pull/2422#issuecomment-8090902494) identifies 23 full Q fields among 36 M32/Q32 candidates. This test assumes invented dates, awards and disjoint entry lists. It establishes no calendar correspondence or historical edition credit. Remaining work includes the initial rankings, entry quotas, wild cards, actual dates, unresolved Q occupancy, historical rights and individual exceptions. Irregular sections are still separate. This does not reinterpret pre-Run applications as a tournament played across a season boundary.

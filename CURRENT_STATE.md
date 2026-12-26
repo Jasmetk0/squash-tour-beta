@@ -26,7 +26,10 @@ adds explicit synthetic lists to the pre-Run Draw. It depends on #2458 and
 preserves the count-based inputs used by earlier careers. Treat simultaneous
 W1 fields as a separate exercise from the two-season campaign. The same
 shared replacement path preserves existing Main BYEs when a player or a
-qualifier is replaced after Q. The guide lists the mixed-field checks.
+qualifier is replaced after Q. The [W18 regression](docs/coordination/packages/ATP_NATIVE_CONCURRENT_OPENING.md#five-editions-through-w18)
+adds three live fields, dated admission and seed lists, changes in Best N
+and a seven-week result. The managed W52 creation review separately shows
+Entry and ranking dates and Main round spans from the compiled portfolio.
 
 # Gen II Admin opening — 21 December 2026 (Draft / HOLD)
 

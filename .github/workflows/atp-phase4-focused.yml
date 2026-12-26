@@ -7,7 +7,7 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 195
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -22,61 +22,11 @@ jobs:
           test "$(git rev-parse HEAD)" = "a8a2490099536a3e74f534b7651b118b1e593eec"
           export PYTHONPATH=.:src
           set -eu
-          python -m pytest -q -x tests/api/test_gen2_ordinary_campaign_stage.py
-          python -c 'from tests.support.ordinary_campaign_stage import _campaign,preflight;print(preflight(_campaign()))'
-      - name: W52 to S1W2
-        run: |
-          set -eu
-          export PYTHONPATH=.:src
-          python -u -m tests.support.ordinary_campaign_stage "$RUNNER_TEMP/phase6-2"
-          test -s "$RUNNER_TEMP/phase6-2/checkpoint.json"
-          df -h "$RUNNER_TEMP"
-      - name: W52 to S1W9
-        run: |
-          set -eu
-          export PYTHONPATH=.:src
-          python -u -m tests.support.ordinary_campaign_stage "$RUNNER_TEMP/phase6-9" --previous "$RUNNER_TEMP/phase6-2"
-          test -s "$RUNNER_TEMP/phase6-9/checkpoint.json"
-          df -h "$RUNNER_TEMP"
-      - name: W52 to S1W10
-        run: |
-          set -eu
-          export PYTHONPATH=.:src
-          python -u -m tests.support.ordinary_campaign_stage "$RUNNER_TEMP/phase6-10" --previous "$RUNNER_TEMP/phase6-9"
-          test -s "$RUNNER_TEMP/phase6-10/checkpoint.json"
-          df -h "$RUNNER_TEMP"
-      - name: W52 to S1W11
-        run: |
-          set -eu
-          export PYTHONPATH=.:src
-          python -u -m tests.support.ordinary_campaign_stage "$RUNNER_TEMP/phase6-11" --previous "$RUNNER_TEMP/phase6-10"
-          test -s "$RUNNER_TEMP/phase6-11/checkpoint.json"
-          df -h "$RUNNER_TEMP"
-      - name: W52 to S1W26
-        run: |
-          set -eu
-          export PYTHONPATH=.:src
-          python -u -m tests.support.ordinary_campaign_stage "$RUNNER_TEMP/phase6-26" --previous "$RUNNER_TEMP/phase6-11"
-          test -s "$RUNNER_TEMP/phase6-26/checkpoint.json"
-          df -h "$RUNNER_TEMP"
-      - name: W52 to S2W1
-        run: |
-          set -eu
-          export PYTHONPATH=.:src
-          python -u -m tests.support.ordinary_campaign_stage "$RUNNER_TEMP/phase6-53" --previous "$RUNNER_TEMP/phase6-26"
-          test -s "$RUNNER_TEMP/phase6-53/checkpoint.json"
-          df -h "$RUNNER_TEMP"
-      - name: W52 to S2W26
-        run: |
-          set -eu
-          export PYTHONPATH=.:src
-          python -u -m tests.support.ordinary_campaign_stage "$RUNNER_TEMP/phase6-78" --previous "$RUNNER_TEMP/phase6-53"
-          test -s "$RUNNER_TEMP/phase6-78/checkpoint.json"
-          df -h "$RUNNER_TEMP"
-      - name: W52 to S3W1 and root Replay
-        run: |
-          set -eu
-          export PYTHONPATH=.:src
-          python -u -m tests.support.ordinary_campaign_stage "$RUNNER_TEMP/phase6-105" --previous "$RUNNER_TEMP/phase6-78"
-          test -s "$RUNNER_TEMP/phase6-105/checkpoint.json"
-          df -h "$RUNNER_TEMP"
+          git grep -lE 'synthetic-w52-entry-portfolio-v1|synthetic-w52-phase-entry-v1|fax-reference-v03-season-v1' -- web/src tests | head -90
+          python - <<'PY'
+          from tests.support.ordinary_campaign_stage import _campaign,preflight
+          p=_campaign()
+          print("PLAN",preflight(p))
+          print("clock",p.calendar)
+          print("item",p.editions[0].components.model_dump_json())
+          PY

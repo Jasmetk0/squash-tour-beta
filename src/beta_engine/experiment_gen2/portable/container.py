@@ -26,6 +26,7 @@ from beta_engine.experiment_gen2.portable.models import (
     DEFAULT_MAX_ARCHIVE_BYTES,
     FORMAT_TO_SCOPE,
     MAX_METADATA_MEMBER_BYTES,
+    MAX_SINGLE_BLOB_BYTES,
     MINIMUM_ENGINE,
     STREAM_CHUNK_BYTES,
     SUPPORTED_FORMATS,
@@ -98,6 +99,9 @@ class _MemberWindowHashStream(io.RawIOBase):
     def commit_window(self) -> None:
         if not self._buf:
             return
+        # Include the central directory committed by finalize(), not just payloads.
+        if self._base_offset + len(self._buf) > DEFAULT_MAX_ARCHIVE_BYTES:
+            fail("archive_too_large", "Archive exceeds supported size budget")
         self._hasher.update(self._buf)
         if self._sink is not None:
             self._sink.write(self._buf)
@@ -119,6 +123,11 @@ def write_zip_member(
     compress_type: int,
     window: _MemberWindowHashStream | None = None,
 ) -> ManifestEntry:
+    # The reader enforces uncompressed ZIP member sizes. A compressible
+    # manifest can otherwise pass preview but be impossible to import.
+    limit = MAX_SINGLE_BLOB_BYTES if path.startswith("blobs/") else MAX_METADATA_MEMBER_BYTES
+    if len(data) > limit:
+        fail("archive_too_large", f"Archive member {path!r} exceeds size limit")
     info = zipfile.ZipInfo(filename=path, date_time=ZIP_DATE)
     info.compress_type = compress_type
     info.external_attr = 0o100644 << 16
@@ -144,6 +153,8 @@ def _serialize_revisions(snapshot: SourceSnapshot) -> bytes:
         line = dumps_canonical(
             {"revision_id": rid, "branch_id": bid, "sequence": seq, "root": root, "header": header_text}
         )
+        if buf.tell() + len(line) + 1 > MAX_METADATA_MEMBER_BYTES:
+            fail("archive_too_large", "Archive member 'revisions.jsonl' exceeds size limit")
         buf.write(line)
         buf.write(b"\n")
     return buf.getvalue()

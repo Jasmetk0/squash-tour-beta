@@ -226,7 +226,7 @@ Původ: v90 §14.2; převzato doslovně včetně omezení statusu.
 
 Původní rozhodnutí v70; počty referenčních Editions se při závěrečné migraci musí porovnat s novější schválenou FAX šablonou. Zde se žádný nový počet nekanonizuje.
 
-**[ROZHODNUTO PRO FAX PRE-ALPHA v70]** Nejvyšší **World Tour se simuluje celá**, včetně jednotlivých zápasů. **Elite Tour, Challenger Tour a Development Tour se v sezonním FAX průchodu nesimulují plně zápas po zápase.** Plná Elite Tour může přijít například v alphě; není podmínkou první pre-alpha. Referenční sezona obsahuje 80 skutečných World Tour Editions, nikoliv 80 turnajů souhrnně ve všech Tours. Počet nižších soutěží se doplní podle potřeb testovacího světa.
+**[ROZHODNUTO PRO FAX PRE-ALPHA v70]** Nejvyšší **World Tour se simuluje celá**, včetně jednotlivých zápasů. **Elite Tour, Challenger Tour a Development Tour se v sezonním FAX průchodu nesimulují plně zápas po zápase.** Plná Elite Tour může přijít například v alphě; není podmínkou první pre-alpha. Referenční sezona obsahuje 80 skutečných World Tour Editions, nikoliv 80 turnajů souhrnně ve všech Tours. Počet nižších soutěží se doplní podle potřeb testovacího světa. Elite, Challenger a Development Tour mají souhrnné výsledky a důsledky (původní §28 bod 52).
 
 ## 14.4 Referenční sezona 76 Editions — v0.3 (18. 12. 2026)
 
@@ -467,6 +467,20 @@ Starší ligový návrh připouštěl remízy v týmovém výsledku. To není v 
 **[CÍLOVÝ ROZSAH PO PRE-ALPHĚ][OFFICIAL RUN DEFAULT]** Olympijské hry jsou vedle MSA Tour a juniorského mistrovství světa součástí veřejně simulovaného rozsahu Official Runu. Jejich zápasy se simulují stejným Match Enginem a ukládají se do Scores, statistik a Match Replay.
 
 **[ODLOŽENO]** Periodicita, sezonní a weekové umístění, eligibility, kvalifikace, počet hráčů, formát, bodování, veřejná značka a ostatní olympijská pravidla. Jde o obsah Official Runu, nikoliv o další univerzální soutěž vnucenou všem Runům.
+
+# 31. Obsahová akceptační šablona FAX
+
+## 31.19 Minimální FAX testovací šablona pro akceptační průchod
+
+Původ: Engine Master v90 §31.19. Jde o obsahové otázky konkrétní FAX testovací šablony, nikoliv další globální pravidla enginu. Statusy a identifikátory PAQ jsou převzaty beze změny. Obecná release brána, kopírování verzované šablony do editovatelného Runu a PAQ-142 zůstávají v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md), §31.19. Odkaz na §9.1 u PAQ-136 zahrnuje FAX pool v tomto dokumentu a tři předstartovní varianty v Engine Masteru §9.1; §14.4 nemění formální 80-edition gate bez schválení vlastníka.
+
+135. **PAQ-135 [PA0][CONTENT] – Jaký World dataset zemí, regionů, časových pásem a populační historie je minimálně úplný?** Příklad: každá země použitá hráčem či turnajem má platnou identitu a potřebná data pro příslušný week.
+136. **PAQ-136 [ČÁSTEČNĚ ROZHODNUTO v70][PA0][CONTENT] – Počáteční hráči a ranking?** Minimum a tři testovací předstartovní varianty určuje 9.1; Race začíná od nuly. Finální roster, matematika a FAX canon nejsou vybrané.
+137. **PAQ-137 [PA0][CONTENT] – Jaká první hierarchie Competition Systems, Tours a Categories je pro akceptační sezonu autoritativní?** Příklad: tierové kategorie mají lokální pořadí a speciální soutěž může mít `tier_rank = null`.
+138. **PAQ-138 [ČÁSTEČNĚ ROZHODNUTO v70][PA0][CONTENT] – Testovací kalendář?** Referenčních 80 skutečných World Tour Editions za sezonu, další nižší soutěže souhrnně podle potřeby. Konkrétní názvy, místa, týdny a rozdělení kategorií zůstávají obsahem šablony.
+139. **PAQ-139 [PA0][CONTENT] – Jaké šablony formátů, entry, qualification, draw a lifecycle policy budou přiřazené jednotlivým kategoriím?** Příklad: Ranked turnaj má úplnou Q/Main Draw strukturu a všechny deadlines.
+140. **PAQ-140 [PA0][CONTENT] – Jaké bodové tabulky, Best N, PR a disciplinární defaulty platí v první testovací sezoně?** Příklad: každý dosažitelný výsledek Ranked Edition má právě jednu konečnou hodnotu.
+141. **PAQ-141 [RESOLVED v70][PA1][CONTENT] – Speciální soutěže první pre-alpha?** Individuální MS s pavoukem/kvalifikací (default Main 128, kvalifikace konfigurovatelná po Edition) a World Tour Finals. Bez národních kvót pro MS. Olympiáda, týmové soutěže a juniorské MS jsou mimo první akceptaci.
 
 # 34. Historická definice světa FAX
 

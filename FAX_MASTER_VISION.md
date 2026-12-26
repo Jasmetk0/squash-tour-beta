@@ -62,6 +62,12 @@ Pro start roku 2000 jde přibližně o ročníky 1955–1985.
 
 Původní §28 bod 23 používal formulaci „Počáteční aktivní hráči mají 15–45 let a již retired předhistorické hráče nepotřebujeme.“ Podrobnější §9.1 výslovně připouští i dosud pre-Tour prospects v ne-retired poolu; tato poznámka zachovává původní formulaci, nikoliv nový požadavek na jejich aktivní status.
 
+## 9.2 Pravidelný příchod nových hráčů
+
+**[ROZHODNUTO]** Každý nový hráč se objeví přesně v týdnu svých 15. narozenin. Původ: v90 §9.2; v FAX je to rozhodnutý generační věk. Dříve než v tomto věku se hráč nestává aktivním prospectem; předpřipravené profily jsou pouze opt-in Admin náhledem (§9.5 Engine Masteru).
+
+**[ROZHODNUTO]** Vstup může nastat v kterémkoliv weeku od 15 let. Pro první vstup na Tour neexistuje další pevná maximální věková hranice typu 25 let. Novější obecná policy v87 určuje samostatný Turn Pro; toto není obnovení historického triggeru vstupu přihláškou nebo WC.
+
 ## 9.3 Ruční hráči
 
 **[ROZHODNUTO V PRINCIPU]** Admin může kdykoliv během Runu ručně vytvořit hráče ve věku 15–45 let. Jeho minulost, ranking a přesný okamžik vstupu na Tour se dořeší později. Původ: v90 §9.3; konkrétní věkové rozpětí navazuje na FAX lifecycle §12, obecná schopnost ruční tvorby je v Engine Masteru §9.3.
@@ -325,6 +331,10 @@ Tyto hranice a počty jsou součástí sezonní Protected Ranking Policy a lze j
 
 # 19. Finance FAX
 
+## 19.1 Prize money
+
+**[ROZHODNUTO]** Jsou-li v Official Runu prize money nakonfigurované, jejich tabulky se budou během let měnit. Původ: v90 §14.1; nejde o povinnost konfigurovat prize money v každém Runu ani o podmínku pre-alphy.
+
 ## 19.2 Financial Level
 
 **[ROZHODNUTO PRO OFFICIAL FAX DEFAULT]** Protože je squash ve světě FAX globálním sportem s obecně širší možností profesionálního zajištění, výchozí distribuce Financial Levelu má být štědřejší než přímá kopie reálného tenisu. Hráč v TOP 1000 má mít vysokou pravděpodobnost prostředků na běžný profesionální Tour kalendář, nikoliv automatickou garanci libovolné cesty, každého turnaje nebo elitního zázemí.
@@ -388,7 +398,7 @@ Převzato v původním rozsahu §26: jde o obsah Official Runu, nikoliv povinný
 
 **[ROZHODNUTO PRO PRVNÍ PRE-ALPHA]** World Tour Finals jsou individuální sezonní turnaj v pre-alpha Official Runu.
 
-**[STARŠÍ NÁVRH, NAHRAZEN]** Pevná osmička, jméno `The Eight / Final Eight`, ladder se zvýhodněním pozic Race nebo dvě skupiny po čtyřech byly dřívější návrhy. Zde nejsou výchozím závazným formátem.
+**[STARŠÍ NÁVRH, NAHRAZEN]** Pevná osmička, jméno `The Eight / Final Eight`, ladder se zvýhodněním pozic Race nebo dvě skupiny po čtyřech byly dřívější návrhy. Zde nejsou univerzálním ani definitivním FAX canon formátem. Novější výslovná volba vlastníka pro konkrétní referenční šablonu v0.3 (8 hráčů, dvě skupiny po čtyřech) je zaznamenána v §14.4; nejde o rozpor ani automatickou volbu všech ročníků.
 
 **[ODLOŽENO]** Konkrétní výchozí počet účastníků a počet započítaných výsledků Official FAX sezony, definitivní značka Finals, konkrétní číselné rankingové tabulky jednotlivých fází Finals a zbývající otevřené formátové detaily dle 15.14, sankční důsledky neodůvodněného odstoupení a detailní předběžný rezervační workflow.
 

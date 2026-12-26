@@ -226,6 +226,36 @@ Původní rozhodnutí v70; počty referenčních Editions se při závěrečné 
 
 **[ROZHODNUTO PRO FAX PRE-ALPHA v70]** Nejvyšší **World Tour se simuluje celá**, včetně jednotlivých zápasů. **Elite Tour, Challenger Tour a Development Tour se v sezonním FAX průchodu nesimulují plně zápas po zápase.** Plná Elite Tour může přijít například v alphě; není podmínkou první pre-alpha. Referenční sezona obsahuje 80 skutečných World Tour Editions, nikoliv 80 turnajů souhrnně ve všech Tours. Počet nižších soutěží se doplní podle potřeb testovacího světa.
 
+## 14.4 Referenční sezona 76 Editions — v0.3 (18. 12. 2026)
+
+**[ROZHODNUTO PRO KANDIDÁTNÍ REFERENCI, NIKOLIV GLOBÁLNÍ CANON]** Samostatná verze W61/O37 s 76 World Tour Editions: WC 1, Finals 1, Diamond 3, Emerald 5, Platinum 7, Gold 11, Silver 17, Bronze 31. Původní v0.1 je návrh; opravy v komentářích mají přednost pro kandidáta v0.3. Detailní kalendář, tabulky a jednotlivé edice mají autoritativní návrhový zdroj [#2271](https://github.com/Jasmetk0/squash-tour-beta/issues/2271) a verzovaný testovací vstup v [#2272](https://github.com/Jasmetk0/squash-tour-beta/pull/2272); zde zůstává pouze scope a přehled.
+
+- [Výslovná volba vlastníka](https://github.com/Jasmetk0/squash-tour-beta/issues/2271#issuecomment-7853121527): Finals 8 účastníků, dvě skupiny po čtyřech, z každé dva do semifinále; nikoliv univerzální geometrie. Tím se nahrazuje v0.1 návrh 16 hráčů pouze pro tuto referenci.
+- [Delegované bodování Finals a harmonogram Entry v0.2](https://github.com/Jasmetk0/squash-tour-beta/issues/2271#issuecomment-7853221959): konkrétní testovací politika, nikoliv globální pravidlo.
+- [Oprava v0.3 od vlastníka](https://github.com/Jasmetk0/squash-tour-beta/issues/2271#issuecomment-7853281355): Qualified nesmí převýšit první prohru MD; v tomto profilu 0,8 % hodnoty titulu proti 1 % za první prohru MD. Oznámení všech 76 edic společně před první přihláškou (v konkrétním profilu předchozí SW56), nikoliv univerzální deadline pro všechny Runy. Samostatná Entry okna.
+- 5 258 plánovaných zápasů při plném obsazení (aritmetika návrhu, nikoliv tvrzení o aktuálním runtime).
+- Formální akceptační scénář v70/v88 (80 Editions, 25 sezon) se tímto automaticky nemění; #2271 explicitně vyžaduje souhlas vlastníka. Starý vstup a uložené historie se nepřepisují.
+
+# 15. Přihlášky a kvalifikace FAX
+
+## 15.1 Výchozí entry timing
+
+**[ROZHODNUTÝ VÝCHOZÍ TIMING PRO PRE-ALPHA v70]**
+
+- Main Entry Window trvá dva weeky,
+- bezprostředně následuje jeden week dlouhý Qualification Entry Window,
+- potom zbývá několik weeků na stabilizaci seznamů, odhlášení, WC a přípravu losu,
+- konkrétní weeky a délky obou oken lze změnit u jednotlivého turnaje.
+
+Příklad při první kvalifikaci ve weeku 20:
+
+- weeky `13–14`: Main Entry Window,
+- konec weeku 14: hlavní uzávěrka; výchozí snapshot je ranking po weeku 13,
+- week 15: Qualification Entry Window,
+- weeky `16–18`: stabilizace seznamů,
+- začátek weeku 19: vytvoření losů,
+- week 20: první kvalifikační zápasy.
+
 # 18. Rankingová politika FAX
 
 Obecné rankingové kontrakty, historie, verzování a správa PR Case zůstávají v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md), §18. Následující hodnoty jsou Official Run defaulty, nikoli nově stanovené globální konstanty.
@@ -291,9 +321,60 @@ Tyto hranice a počty jsou součástí sezonní Protected Ranking Policy a lze j
 
 Ligový squash je pouze světové vysvětlení této obecnější ekonomické situace.
 
+# 23. Veřejné weby FAX
+
+## 23.4 MSA navbar
+
+**[ROZHODNUTO V PRINCIPU]** Oficiální MSA web používá klasický stálý vodorovný navbar, nikoliv Admin sidebar. Po najetí myší na hlavní kategorii se rozbalí nabídka jejích dalších stránek; stejná nabídka musí být dostupná také kliknutím a klávesnicí.
+
+**[ODLOŽENO]** Přesné hlavní kategorie, jejich názvy, pořadí a strom podstránek MSA navbaru uživatel navrhne později. V současném bloku byly výslovně přeskočeny a žádný asistentský seznam se proto nepovažuje za rozhodnutý.
+
+**[STARŠÍ SILNĚ ROZPRACOVANÝ NÁVRH]** Dřívější navigace používala:
+
+`MSA | Rankings | Tour | Players | Countries | H2H | Stats | Predictions | Search | Season/Week selector`
+
+Tato struktura je vhodný základ, ale nebyla v aktuálním dialogu kompletně znovu potvrzena.
+
+Možné sekce z předchozího návrhu:
+
+- Rankings a Race,
+- Season Hub, Calendar, Current Week a Match Center,
+- Players, Prospects a Retired Players,
+- Countries a Country Ranking,
+- H2H Explorer a Player Comparison,
+- Records, Streaks, Awards a Era Rankings,
+- Predictions,
+- globální Search.
+
+## 23.5 Veřejné weby a značky
+
+**[ROZHODNUTO]** MSA je oficiální sportovní web a současný hlavní předmět návrhu. Obsah, který by v reálném světě nepatřil světové sportovní organizaci, se nemá bezdůvodně schovávat do MSA. Budoucí samostatné weby mohou zahrnout například sázkový web, `FAX Game`, sportovní média nebo analytický web; jejich přesný seznam, názvy a funkce zatím nejsou rozhodnuté a budou se přidávat postupně.
+
+## 23.6 Historická MSA homepage
+
+**[ROZHODNUTO]** Úvodní stránka MSA je živá titulní stránka oficiální sportovní organizace, ne statický rozcestník. Její obsah se vždy skládá podle globálně vybraného season/weeku.
+
+**[ROZHODNUTO]** Při otevření historického weeku MSA homepage ukazuje svět tak, jak byl v daném okamžiku oprávněně známý: tehdejší probíhající či nejbližší turnaje, již dostupné čerstvé výsledky, tehdejší lídry žebříčků a další veřejné souhrny. Nesmí prozradit pozdější výsledky ani budoucí změny.
+
+**[ODLOŽENO]** Zda MSA dostane také samostatnou stránku `News`, na kterých dalších Viewer stránkách či veřejných webech se zprávy použijí, úplný archiv, filtry, layout, textové šablony, styl a přesné redakční workflow.
+
+**[ODLOŽENO]** Přesná skladba, pořadí, velikost a vizuální provedení bloků MSA homepage.
+
+**[ROZHODNUTO]** MSA homepage obsahuje automaticky vytvářené veřejné zprávy; obecný kontrakt World Event Logu a redakčního podání viz Engine Master §23.6.
+
 # 26. Vybrané soutěže FAX
 
 Převzato v původním rozsahu §26: jde o obsah Official Runu, nikoliv povinný obsah každého Runu. Obecné formáty a požadavky na engine zůstávají v Engine Masteru.
+
+## 26.1 World Tour Finals
+
+**[ROZHODNUTO]** Výchozí Official FAX konfigurace zahrnuje jen individuální bodované soutěže nejvyšší **World Tour**, včetně World Championship zařazeného do této Tour; body z Elite, Challenger, Development a týmových soutěží se do této Race nezahrnují.
+
+**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA]** World Tour Finals jsou individuální sezonní turnaj v pre-alpha Official Runu.
+
+**[STARŠÍ NÁVRH, NAHRAZEN]** Pevná osmička, jméno `The Eight / Final Eight`, ladder se zvýhodněním pozic Race nebo dvě skupiny po čtyřech byly dřívější návrhy. Zde nejsou výchozím závazným formátem.
+
+**[ODLOŽENO]** Konkrétní výchozí počet účastníků a počet započítaných výsledků Official FAX sezony, definitivní značka Finals, konkrétní číselné rankingové tabulky jednotlivých fází Finals a zbývající otevřené formátové detaily dle 15.14, sankční důsledky neodůvodněného odstoupení a detailní předběžný rezervační workflow.
 
 ## 26.2 Individual World Championship
 
@@ -303,6 +384,68 @@ Převzato v původním rozsahu §26: jde o obsah Official Runu, nikoliv povinný
 
 **[STARŠÍ NÁVRH]** Umístění přibližně kolem W48–W50 a velmi vysoká bodová tabulka. Konkrétní dřívější čísla nejsou canonem.
 
+## 26.3 Team World Championship
+
+**[CÍLOVÝ OBSAH OFFICIAL RUNU, MIMO PRVNÍ PRE-ALPHA]** Official Run má obsahovat mužský Team World Championship.
+
+**[ROZHODNUTO]** Team World Championship se koná každý lichý kalendářní rok, tedy jednou za dva roky.
+
+**[ROZHODNUTO]** Každý mezistátní duel obsahuje přesně šest individuálních zápasů. Každý zápas se hraje BO5 do 11 bodů o dva body.
+
+### Rankingový snapshot, soupiska a sestava
+
+**[ROZHODNUTO]** Celé mistrovství používá jediný pevný `Team Championship Ranking Snapshot`. Stejně jako u běžného turnaje jde o poslední dokončený Official MSA Ranking snapshot před rozhodným roster lockem. Pozdější rankingové změny během šampionátu už nominace ani pořadí pozic nemění.
+
+**[ROZHODNUTO]** Hráč, který v tomto rozhodném snapshotu vůbec není klasifikován, nesmí být na turnajovou soupisku nominován ani později použit jako náhrada. Nestačí, že se do rankingu dostane až po roster locku.
+
+**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI]** K národnímu týmu je způsobilý pouze hráč s typem Sporting Representation `Country` platným k rozhodnému roster locku a reprezentující právě danou zemi. `World` ani `FAX Neutral` nelze nominovat. Team World Championship neobsahuje tým World či Neutral; případný budoucí `World Select` může existovat jen jako oddělená exhibice mimo stav a statistiky tohoto šampionátu.
+
+U Team World Championship je rozhodnuto šest pozic v duelu a možnost neúplné sestavy s technickými W/O, nikoliv univerzální minimum atributu pro každou týmovou Edition.
+
+**[ROZHODNUTO]** Pro každý mezistátní duel země vybere ze své uzamčené turnajové soupisky až šest dostupných hráčů. Mezi jednotlivými duely lze sestavu měnit.
+
+**[ROZHODNUTO]** Vybranou šestici engine automaticky seřadí podle pevného rankingového snapshotu celého mistrovství. Kapitán nebo výběrová AI smí rozhodnout, kdo nastoupí, ale nesmí hráče takticky přeházet mezi pozicemi. Hraje tedy národní `#1` proti `#1` až `#6` proti `#6`.
+
+### Mimořádné náhrady po roster locku
+
+**[ROZHODNUTO]** Po uzamčení soupisky je náhrada možná pouze kvůli doloženému zranění, nemoci nebo jiné skutečně závažné mimořádné události. Taktická výměna, reakce na formu či ranking nebo snaha zlepšit matchup nejsou povoleným důvodem.
+
+**[ROZHODNUTO]** Každou náhradu jednotlivě schvaluje FAX. Nový hráč musí splnit běžnou reprezentační eligibility a musí být klasifikován už v původním rankingovém snapshotu mistrovství.
+
+**[ROZHODNUTO]** Náhrada je pro danou Tournament Edition trvalá a probíhá jedna za jednoho. Nahrazený hráč je ze soupisky definitivně vyřazen, v pozdější fázi stejného mistrovství se nemůže vrátit a počet hráčů nikdy nesmí překročit `roster_capacity`.
+
+**[ROZHODNUTO]** Počet mimořádných náhrad nemá pevný číselný strop. Každá jednotlivá výměna je však samostatně posuzovaná a má být extrémně vzácná; neomezenost nesmí vytvořit zadní cestu k průběžnému přestavování soupisky.
+
+### Neúplná sestava a technické W/O
+
+**[ROZHODNUTO]** Pokud země pro konkrétní duel nemá šest dostupných oprávněných hráčů, nastoupí všichni dostupní hráči v pořadí podle pevného rankingového snapshotu na nejvyšších obsazených pozicích. Chybějí nejnižší pozice sestavy; například s pěti hráči vznikne W/O na pozici `#6`.
+
+**[ROZHODNUTO PRO TEAM TIE-BREAK]** Pouze pro výpočet výsledku mezistátního duelu, souhrnného rozdílu setů a případně míčů se toto technické W/O započítá ve prospěch soupeřovy země jako `3:0` na sety a `33:0` na míče, tedy ekvivalent tří setů `11:0`. Ve výsledku musí zůstat viditelně označeno jako `W/O`, nikoliv jako skutečně odehraný zápas.
+
+**[POZDĚJI]** Ve fiktivním světě FAX by neschopnost země postavit plnou sestavu vedla také k vysoké pokutě. Výše, workflow ani ekonomický dopad této pokuty se nyní nesimulují a nejsou součástí současného pravidlového modelu.
+
+**[ROZHODNUTO]** Pokud šest dvouher skončí `3:3`, vítěze země určí v tomto pořadí:
+
+1. lepší souhrnný rozdíl vyhraných a prohraných setů ve všech šesti dvouhrách,
+2. při shodě lepší souhrnný rozdíl získaných a ztracených míčů ve všech šesti dvouhrách,
+3. při úplné shodě vítěz dvouhry hráčů na pozici číslo 1.
+
+**[STARŠÍ NÁVRH]** Dříve se uvažoval dvouletý cyklus, W23–W24 a field 32 nebo 48 zemí.
+
+**[ODLOŽENO]** Počet zemí, kvalifikace, skupinová a vyřazovací struktura, přesný turnajový formát, kalendářní weeky, konkrétní výchozí `roster_capacity` jednotlivých Editions, úplný seznam uznávaných důkazů a Admin workflow náhrad a přesné pořadí odehrání šesti dvouher. Otázka skupin a play-off byla výslovně přeskočena. Dříve navržené automatické pořadí od pozice `#6` k `#1` bylo odmítnuto; pořadí rozhodně nemá být mechanicky od nejhorších hráčů k nejlepším.
+
+Obecné roster_capacity / roster_lock_week a technické W/O bez falešné individuální historie: [Engine Master](SQUASH_ENGINE_MASTER_VISION.md), §26.3.
+
+## 26.4 Kontinentální mistrovství
+
+**[ROZHODNUTO]** Official Run obsahuje individuální mistrovství pro každý kontinent.
+
+**[ROZHODNUTO]** Official Run obsahuje také týmové mistrovství pro každý kontinent.
+
+**[ROZHODNUTO][RUN CONFIG]** Konkrétní periodicita zde není stanovena: zda budou individuální nebo týmová kontinentální mistrovství v Official Runu každoročně, ob rok nebo jinak, určí uživatel při tvorbě obsahu Runu. Není to nevyřešená otázka funkčnosti enginu a nemá se znovu pokládat jako engine rozhodnutí.
+
+**[ODLOŽENO]** Přesné formáty, kvalifikace, počet účastníků, soupisky, bodování, umístění v kalendáři a řešení nerozhodného týmového skóre.
+
 ## 26.5 Národní mistrovství
 
 **[ROZHODNUTO V PRINCIPU][OFFICIAL RUN DEFAULT]** Official Run bude obsahovat národní mistrovství jednotlivých zemí. Nebudou vznikat automaticky ve všech zemích najednou; budou se přidávat postupně spolu s rozšiřováním světa, počtu hráčů a simulovaného squashového prostředí.
@@ -310,6 +453,12 @@ Převzato v původním rozsahu §26: jde o obsah Official Runu, nikoliv povinný
 **[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** V první fázi budou národní mistrovství pouze u největších squashových zemí. Později se budou postupně přidávat také u menších zemí.
 
 **[OTEVŘENO]** Přesný počáteční seznam zemí, termíny zavedení dalších mistrovství, eligibility, formáty, kapacity, bodování, prize money a umístění v kalendáři.
+
+## 26.6 IFSL a ligový squash
+
+**[POZDĚJI]** Ligový/klubový squash může patřit do stejného fiktivního univerza, ale není současnou prioritou Squash Enginu.
+
+Starší ligový návrh připouštěl remízy v týmovém výsledku. To není v rozporu s pravidlem, že jednotlivá dvouhra nikdy remízou skončit nesmí.
 
 ## 26.7 Olympijské hry
 

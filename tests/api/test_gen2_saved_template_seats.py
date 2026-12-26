@@ -15,12 +15,10 @@ SMALL = (16, 12, 2, 2, 8, 4, 4, 16, 8)
 MULTIPLE = (32, 20, 4, 8, 8, 8, 16, 32, 8)
 
 
-def _selection(shape):
-    if shape == MULTIPLE:
-        return _request_with_tiers(shape, 4)
-    if shape == FULL128:
-        return _request_with_tiers(shape, 16)
-    return _four_dates(_request_with_tiers(SMALL, 2), SMALL)
+def _selection(shape, main_seeds):
+    if shape in (MULTIPLE, FULL128):
+        return _request_with_tiers(shape, main_seeds)
+    return _four_dates(_request_with_tiers(SMALL, main_seeds), SMALL)
 
 
 def _direct_windows(rt, draw, order, base, inputs):
@@ -42,7 +40,7 @@ def _direct_windows(rt, draw, order, base, inputs):
         yield base.model_copy(update={"withdrawals": withdrawals[:count][::-1], "responses": replies}), available[:count]
 
 
-def _read(path, run, owner, size):
+def _read(path, run, owner, size, main_seeds):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -54,7 +52,7 @@ def _read(path, run, owner, size):
     from tests.support.template_seats import _window
 
     shape = {"16": SMALL, "32": MULTIPLE, "128": FULL128}[size]
-    request = _selection(shape)
+    request = _selection(shape, int(main_seeds))
     with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, owner, pointer=owner)) as rt:
         target = rt.history_edition(EVENT)
         binding = target.canonical_binding
@@ -82,10 +80,12 @@ def _read(path, run, owner, size):
                     preview_fingerprint=preview.fingerprint)
 
 
-def _at_boundary(career, schedule, shape):
+def _at_boundary(career, schedule, shape, main_seeds):
     with career.serve() as tour:
         _entry(tour)
-        _resolve_draw(tour, shape, shape[2])
+        _, draw, _ = _resolve_draw(tour, shape, shape[2])
+        seeds = [s["seed_number"] for s in draw["main"]["slots"] if s.get("seed_number")]
+        assert sorted(seeds) == list(range(1, main_seeds + 1))
         tour.step("transition", "open-q")
         tour.save()
         _play(tour, schedule.qualification)
@@ -191,19 +191,20 @@ def _check_played(main, published, repair, shape):
 
 
 @pytest.mark.smoke
-@pytest.mark.parametrize("shape,players", [
-    pytest.param(SMALL, 80, id="small"),
-    pytest.param(MULTIPLE, 192, id="multiple"),
-    pytest.param(FULL128, 480, id="large"),
+@pytest.mark.parametrize("shape,players,main_seeds", [
+    pytest.param(SMALL, 80, 2, id="small"),
+    pytest.param(MULTIPLE, 192, 4, id="multiple"),
+    pytest.param(FULL128, 480, 16, id="large"),
+    pytest.param(FULL128, 480, 32, id="large-32-seeds"),
 ])
-def test_saved_main_replacements(tmp_path, shape, players):
-    request = _selection(shape)
+def test_saved_main_replacements(tmp_path, shape, players, main_seeds):
+    request = _selection(shape, main_seeds)
     schedule = request.editions[0].source.schedule
     career = _create(tmp_path, request, players=players)
-    before = _at_boundary(career, schedule, shape)
+    before = _at_boundary(career, schedule, shape, main_seeds)
     data = json.loads(subprocess.check_output(
         [sys.executable, "-m", "tests.api.test_gen2_saved_template_seats", str(career.database),
-         career.run, career.source, str(shape[0])], text=True, timeout=90,
+         career.run, career.source, str(shape[0]), str(main_seeds)], text=True, timeout=90,
     ))
     saved, repair = _commit(career, data)
     assert repair["revision_id"] == before["saved_head_revision_id"]

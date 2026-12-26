@@ -60,6 +60,12 @@ Předvolby §3.2 použité v tomto konkrétním příkladu; univerzální převo
 
 Pro start roku 2000 jde přibližně o ročníky 1955–1985.
 
+Původní §28 bod 23 používal formulaci „Počáteční aktivní hráči mají 15–45 let a již retired předhistorické hráče nepotřebujeme.“ Podrobnější §9.1 výslovně připouští i dosud pre-Tour prospects v ne-retired poolu; tato poznámka zachovává původní formulaci, nikoliv nový požadavek na jejich aktivní status.
+
+## 9.3 Ruční hráči
+
+**[ROZHODNUTO V PRINCIPU]** Admin může kdykoliv během Runu ručně vytvořit hráče ve věku 15–45 let. Jeho minulost, ranking a přesný okamžik vstupu na Tour se dořeší později. Původ: v90 §9.3; konkrétní věkové rozpětí navazuje na FAX lifecycle §12, obecná schopnost ruční tvorby je v Engine Masteru §9.3.
+
 # 10. Sportovní identita a Tour
 
 ## 10.3 Sporting Representation a MSA Tour
@@ -173,6 +179,8 @@ Pravidlo lze někdy později změnit, ale nyní je platné.
 Původ: v90 §14.2; převzato doslovně včetně omezení statusu.
 
 ## 14.2 Současný oficiální testovací katalog tour a kategorií
+
+**[ROZHODNUTO]** Nabízeným Official Run defaultem je vestavěný `Official FAX Category Package`; Run jej však nemusí při založení ani později použít. (Původ: v90 §4.6.)
 
 **[ROZHODNUTO PRO SOUČASNOU PRACOVNÍ VERZI]** Official Run a jeho výchozí Official FAX Category Package nyní používají tuto strukturu:
 
@@ -363,6 +371,12 @@ Možné sekce z předchozího návrhu:
 **[ODLOŽENO]** Přesná skladba, pořadí, velikost a vizuální provedení bloků MSA homepage.
 
 **[ROZHODNUTO]** MSA homepage obsahuje automaticky vytvářené veřejné zprávy; obecný kontrakt World Event Logu a redakčního podání viz Engine Master §23.6.
+
+## 23.9 Scores
+
+**[CÍLOVÝ ROZSAH VIEWERU, MIMO PRVNÍ PRE-ALPHU]** `Scores` pokrývá celý skutečně simulovaný veřejný rozsah: detailně simulovanou část MSA Tour, juniorské mistrovství světa, olympijské hry a případné později přidané veřejné soutěže. Běžné juniorské turnaje se tím nezačínají simulovat.
+
+Původ: v90 §23.9; obecná funkcionalita Scores a Match Replay zůstává v Engine Masteru §23.9.
 
 # 26. Vybrané soutěže FAX
 

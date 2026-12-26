@@ -635,3 +635,19 @@ def test_full_export_budget_includes_directory_and_leaves_no_published_file(tmp_
     assert destination.stat().st_size == budget
     assert _file_sha(destination) == preview["archive_digest"]
     assert _file_sha(source) == before
+
+
+def test_revision_budget_includes_the_last_newline(monkeypatch):
+    from types import SimpleNamespace
+    from beta_engine.experiment_gen2.portable import container
+
+    snapshot = SimpleNamespace(revisions=[("one", "branch", 1, "a" * 64, "{}"),
+                                         ("two", "branch", 2, "b" * 64, "{}")])
+    data = container._serialize_revisions(snapshot)
+    assert data.endswith(b"\n") and data.count(b"\n") == 2
+    monkeypatch.setattr(container, "MAX_METADATA_MEMBER_BYTES", len(data))
+    assert container._serialize_revisions(snapshot) == data
+    monkeypatch.setattr(container, "MAX_METADATA_MEMBER_BYTES", len(data) - 1)
+    with pytest.raises(PortableArchiveError) as error:
+        container._serialize_revisions(snapshot)
+    assert error.value.code == "archive_too_large"

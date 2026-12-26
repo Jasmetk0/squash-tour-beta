@@ -47,6 +47,7 @@ from beta_engine.experiment_gen2.native_finals_reservation import (
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_commitment_review import reviewed_transfer
+from beta_engine.experiment_gen2.native_entry_declines import apply_declines, validate_decline_roster
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
     initial_wild_cards, initial_qualification_wild_cards,
     remaining_reviewed_reserves,
@@ -100,6 +101,9 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
 
     finals: NativeFinalsReservation | None = None
     finals_reservations: tuple[NativeFinalsReservation, ...] = ()
+
+    def check_decline_roster(self, world):
+        validate_decline_roster(self.editions, world)
 
     def __post_init__(self):
         if (not self.editions
@@ -1025,6 +1029,7 @@ class PortfolioEntryService(CalendarTourService):
                 life, schedules, slot=intent.ordinal, public_ids=(spec.edition_id for spec, _ in active),
                 prior=prior, closed_history=closed_history,
             )
+            choices = apply_declines(active, frozen, choices)
             policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
             resolved = resolve_native_portfolio_slot(
                 life, frozen, choices,

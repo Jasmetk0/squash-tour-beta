@@ -36,6 +36,7 @@ from beta_engine.domain.tournaments.ordinary_edition_template import (
     ScheduledEditionInput,
     project_scheduled_ordinary_edition,
 )
+from beta_engine.experiment_gen2.native_entry_declines import MainCloseDeclines
 from beta_engine.experiment_gen2.native_entry_portfolio import (
     CONCRETE_AVAILABILITY, GENERAL_KIND, OPENING_KIND, OpeningPortfolioEdition, REVIEWED_Q_WC_KIND, REVIEWED_WC_KIND, SCOPE,
     EntryPortfolio, GeneralSchedulePortfolioEdition, ReviewedMainWildCardPortfolioEdition,
@@ -56,6 +57,7 @@ class NativeEditionProfile(FrozenInput):
     """Explicit additional native policy, never inferred from an ATP category."""
 
     name: str = Field(min_length=1, max_length=160)
+    main_close_declines: MainCloseDeclines | None = Field(default=None, exclude_if=lambda value: value is None)
     result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
     seed: int = Field(ge=0, le=2**63 - 1)
     host_country: str = Field(pattern=r"^[A-Z]{3}$")

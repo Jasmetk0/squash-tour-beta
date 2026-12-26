@@ -26,6 +26,7 @@ from beta_engine.domain.tournaments.public_entry_forecast import (
     PublicEntryForecastPolicy,
 )
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
+from beta_engine.experiment_gen2.native_entry_declines import MainCloseDeclines
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import native_phase_rankings, native_qmain
 from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
@@ -218,6 +219,7 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
 
     schema_version: Literal["native_entry_portfolio_edition.v5"]
     geometry: GeneralConfiguredQMainGeometry
+    main_close_declines: MainCloseDeclines | None = Field(default=None, exclude_if=lambda value: value is None)
     result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
     main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
     main_offer: MainReservationOffer | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -225,6 +227,17 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
     portfolio_order_policy: Literal["terminal_week_then_edition_id.v1"] | None = Field(
         default=None, exclude_if=lambda value: value is None,
     )
+
+    @model_validator(mode="after")
+    def check_decline_scope(self):
+        if self.main_close_declines is not None and (
+            self.schema_version not in (GENERAL_KIND, SEEDED_KIND, PHASE_KIND, SEEDED_PHASE_KIND)
+            or self.availability_policy != CONCRETE_AVAILABILITY
+            or self.main_release or self.main_offer or self.forecast_policy
+            or self.initial_main_wild_cards or self.initial_qualification_wild_cards
+        ):
+            raise ValueError("MAIN_DECLINES_REQUIRE_LIVE_ORDINARY_FIELD")
+        return self
 
     @model_validator(mode="after")
     def check_main_release(self):

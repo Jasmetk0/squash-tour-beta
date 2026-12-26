@@ -195,7 +195,7 @@ def _adopt(tour, request, sources):
     return tuple(proofs[event] for event in EVENTS)
 
 
-def _published(final, request, proofs, q, main):
+def _published(final, request, proofs, q, main, *, publication_ordinal=2):
     all_ids = {mid for group in q + main for mid in group}
     assert len(all_ids) == 177
     rallies = 0
@@ -208,7 +208,8 @@ def _published(final, request, proofs, q, main):
         assert [len(r) for r in rounds] == [16, 8, 4, 16, 8, 4, 2, 1]
         _check_awards(proof, rounds[:3], rounds[3:], matches, evidence["results"])
         rallies += sum(m["rally_count"] for m in matches)
-    _, counted = _assert_best_fifteen_by_edition(final, [(2, e) for e in request.editions], all_ids, CLOCK, 2)
+    dated = [(publication_ordinal, e) for e in request.editions]
+    _, counted = _assert_best_fifteen_by_edition(final, dated, all_ids, CLOCK, publication_ordinal)
     assert counted == set(EVENTS)
     return rallies
 

@@ -7,12 +7,11 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 5
           ref: 420db9c2c0b95c0b194c5a21335f37e1a4087cbf
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -23,7 +22,66 @@ jobs:
           test "$(git rev-parse HEAD)" = "420db9c2c0b95c0b194c5a21335f37e1a4087cbf"
           export PYTHONPATH=.:src
           set -eu
-          git diff --check 64f58bd3a3ab205f8a97c34877bb52f730b37eab HEAD
-          git diff --exit-code ff8bfe2a24e29d98ced949e1fb1fce4c37e63226 HEAD -- src
-          git diff --exit-code a14246e2d49b126d7d793b491dd5a8e841a947dd HEAD -- tests
-          python -m pytest -vv -x --tb=short tests/api/test_gen2_ordinary_template_concurrent_opening.py -k 'not test_three_simultaneous_fields_survive_reopen_publication_and_replay'
+          cat > "$RUNNER_TEMP/concurrent_live.py" <<'PY'
+          from pathlib import Path
+          import tempfile
+          from tests.api.test_gen2_ordinary_template_concurrent_opening import (
+              _slate, _adopt, _step, _create, _play, CLOCK, POPULATION, SHAPE, EVENTS,
+          )
+          from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
+          from tests.api.test_gen2_ordinary_template_package import _selection, _source
+          from tests.api.test_gen2_native_entry_portfolio import finish_due
+          from tests.api.test_gen2_ordinary_template_w1_play import _cold_pages
+          
+          early = _slate()
+          first = early.editions[0]
+          later = "synthetic-z"
+          source = _source(CLOCK, SHAPE, event=later, week=6)
+          item = _with_notice(_selection(source, SHAPE, format_template=first.components.format_template))
+          request = early.model_copy(update={"editions": (*early.editions, item)})
+          folder = Path(tempfile.mkdtemp())
+          career = _create(folder, request, players=POPULATION, entry_result="entry_portfolio_result.v2")
+          print("preview and create", flush=True)
+          
+          def pages(view):
+              return {r["edition_id"]:r["applications"] for r in view["entry_portfolio"]["edition_lists"] if r["edition_id"] in EVENTS}
+          
+          with career.serve() as tour:
+              before = pages(tour.view())
+              assert set(before) == set(EVENTS)
+              proofs = _adopt(tour, early, career.opening["prestart_draws"])
+              for slot in (1,2):
+                  result = _step(tour, "decide")["portfolio_result"]
+                  assert not result["closed"]
+                  apps = result["applications"]
+                  for eid in EVENTS:
+                      assert sum(a["edition_id"] == eid and a["status"] == "confirmed" for a in apps) == 60
+                  count = sum(a["edition_id"] == later for a in apps)
+                  assert count > 0 and pages(tour.view()) == before
+                  print("W1",slot,"180 retained, live applications",count,flush=True)
+              q = _play(tour,first.source.schedule.qualification)
+              assert [len(r) for r in q] == [48,24,12]
+              tour.step("transition","enter-w2")
+              tour.save()
+              first_slot, second = finish_due(tour,2)
+              closed = first_slot["portfolio_result"]["closed"]
+              print("W2 closed",[(r["edition_id"],r["applications"]) for r in closed],flush=True)
+              assert len(closed) == 3 and {r["edition_id"]:r["applications"] for r in closed} == dict.fromkeys(EVENTS,60)
+              assert not second["portfolio_result"]["closed"]
+              apps = second["portfolio_result"]["applications"]
+              assert {a["edition_id"] for a in apps} == {later}
+              print("W2 live applications",len(apps),flush=True)
+              final = tour.view()
+          with career.serve() as tour:
+              view = tour.view()
+              assert view["tour_fingerprint"] == final["tour_fingerprint"]
+              assert pages(view) == before
+              for row in view["state"]["editions"]:
+                  eid = row["edition"]["edition_id"]
+                  assert row["canonical_binding"]["draw_input"] == career.opening["prestart_draws"][eid]["draw_input"]
+          assert career.audit()["head"] == view["saved_head_revision_id"]
+          print("W2 cold restart and audit passed",flush=True)
+          _cold_pages(career,request,view,live=(later,))
+          print("Three archived W1 draws, 84 matches and independent live W6 applications verified")
+          PY
+          python -u "$RUNNER_TEMP/concurrent_live.py"

@@ -270,10 +270,18 @@ def _read_edition_document(entities, clock, scope):
 
 
 def _edition_members(pair):
-    return [
-        {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
-        for source in pair.editions
-    ]
+    members = []
+    for source in pair.editions:
+        row = {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
+        if plan := getattr(source, "main_close_declines", None):
+            row["main_close_declines"] = {"schema_version": plan.schema_version, "count": len(plan.player_ids)}
+        rule = getattr(source, "qualification_seed_rule", None)
+        if rule and rule.qualification_fill_policy:
+            row["qualification_fill_policy"] = rule.qualification_fill_policy
+        if joint := getattr(source, "joint_entry", None):
+            row["joint_entry"] = joint.model_dump(mode="json")
+        members.append(row)
+    return members
 
 
 def _edition_evidence(package, edition):
@@ -482,6 +490,8 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
     if ranking_review:
         origin["ranking_review"] = ranking_review
     if edition_source:
+        if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+            edition.check_decline_roster(world)
         origin.update(_archived_opening_facts(edition, world, life, cp))
     if edition_source is not None:
         origin["edition_package"] = edition_source

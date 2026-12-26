@@ -359,10 +359,25 @@ def _play(tour, rounds):
     played = []
     for pos in rounds:
         assert tour.view()["next_slot"]["number"] == pos.slot
-        receipt = tour.step("next-slot", f"w{pos.week.week}-slot-{pos.slot}")
+        receipt = tour.step("next-slot", f"w{pos.week.ordinal + 1}-slot-{pos.slot}")
         played.append(receipt["match_ids"])
         tour.save()
     return played
+
+
+def test_repeated_season_week_has_distinct_saved_slot_commands():
+    from unittest.mock import Mock, call
+
+    tour = Mock()
+    tour.view.return_value = {"next_slot": {"number": 1}}
+    tour.step.return_value = {"match_ids": []}
+    for season in (0, 1):
+        schedule = _source(CLOCK, SMALL, season=season, week=50).schedule
+        _play(tour, [schedule.qualification[0], schedule.main[0]])
+    assert tour.step.call_args_list == [
+        call("next-slot", f"w{week}-slot-1") for week in (50, 51, 102, 103)
+    ]
+    assert tour.save.call_count == 4
 
 
 def _main_points_from_played_matches(matches, rounds, results):

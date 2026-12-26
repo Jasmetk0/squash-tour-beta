@@ -5,11 +5,20 @@ Internal synthetic pilot, HOLD. See [Phase V provenance](ATP_NATIVE_PHASE_V.md) 
 ## Use in Admin
 
 1. Open the managed Admin and start a new Gen II career. Select **ATP Earth · W52 · 2 seasons (synthetic)** or **ATP Earth · W52 · 2 syntetické sezóny** in Czech.
-2. Enter a name, preview the request and expand the qualification weeks and Main sizes. There should be ten events across two seasons. Confirm the reviewed creation once. The existing managed recovery path retains the command if confirmation is interrupted.
+2. Enter a name, preview the request and expand the qualification weeks and Main sizes. Check the ten events, the Entry windows and ranking publication weeks. Confirm the reviewed creation once. The existing managed recovery path retains the command if confirmation is interrupted.
 3. Review the portfolio schedule, execute it and explicitly Save. Advance and Save each week, reviewing due applications, Draws, playable slots and results. The selected event controls the detail view. Changing that selection must not write a sporting result.
 4. Reopen the same managed career to continue. The calendar has a third season for rollover verification, with no scheduled events after S2. There is no automatic repeating schedule.
 
 Only the exact server profile `synthetic-w52-atp-two-seasons-v1` is used. It is discovered through the existing same-origin profile endpoint. The original server catalogue stays unchanged. A missing, unavailable or rejected optional profile leaves the other careers accessible. The client verifies the revision digest and ten ordered edition IDs. The server compiles a code-owned selection and verifies its fingerprint before admission. No caller path, custom rule, roster, seed or arbitrary package upload. The creation preview and confirmation still use the normal server-owned identity and stale-review check.
+
+### Reading the dates before Confirm
+
+The edition selector keeps its original short label. The week in that label is the start of qualification. The review also shows Main entry, Q close, ranking publication, Draw, Q size, qualifying places and the actual Main weeks. Dates come from the compiled portfolio and use the Run calendar.
+
+* The first large S2 event opens Main applications in **S1 W51**. Main closes and the ranking is published in **S1 W52**. Qualification applications close in S2 W01 and the Draw falls in S2 W03. Play starts with Q in S2 W04, followed by Main in S2 W05. Only administrative work crosses the boundary.
+* The final S2 event has 192 Q places and 24 advance. Main runs from S2 W51 through S2 W52. No Main round is played in S3.
+
+The optional `w52_review` metadata uses zero-based Run ordinals. Older profiles without that field keep the original label-only view. A partial set or inconsistent dates or sizes prevent optional profile discovery. The catalogue for other profiles stays available. This display does not supply command inputs or alter the pinned package fingerprint.
 
 ## Exact synthetic scope
 

@@ -6,7 +6,7 @@ from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfe
 from beta_engine.experiment_gen2.native_entry_portfolio import CONCRETE_AVAILABILITY
 from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
 from tests.api.test_gen2_native_entry_portfolio import finish_due
-from tests.api.test_gen2_ordinary_template_best_n import _assert_best_fifteen_by_edition
+from tests.api.test_gen2_ordinary_template_best_n import _assert_best_fifteen_by_edition, _replay_from_root
 from tests.api.test_gen2_ordinary_template_full_fields import _check_awards
 from tests.api.test_gen2_ordinary_template_l5_bulletin import _with_notice
 from tests.api.test_gen2_ordinary_template_notice_boundary import _public
@@ -156,7 +156,7 @@ def _check_publication(view, request, proofs, rounds, *, publication=7):
     return rallies
 
 
-def _recover(career, request, proofs, between, final, *, notice_cuts):
+def _recover(career, request, proofs, between, final, *, notice_cuts, replay_timeout=120):
     branch = "parallel-fork"
     career.fork(branch=branch, revision="parallel-root")
     with career.serve(branch=branch) as tour:
@@ -169,7 +169,8 @@ def _recover(career, request, proofs, between, final, *, notice_cuts):
         assert restored["tour_fingerprint"] == final["tour_fingerprint"]
         assert restored["edition_evidence"] == final["edition_evidence"]
     for pointer, view in ((career.source, final), (branch, restored)):
-        assert career.audit(branch=pointer)["head"] == view["saved_head_revision_id"]
+        _replay_from_root(career, view, branch=pointer, timeout=replay_timeout)
+        print(f"W52 root Replay verified for {pointer}", flush=True)
         _inspect(career, pointer, request, view, *proofs, notice_cuts=notice_cuts)
 
 

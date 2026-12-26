@@ -47,6 +47,8 @@ from beta_engine.experiment_gen2.native_finals_reservation import (
 from beta_engine.experiment_gen2.edition_promotion import _announced, _planned_edition
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
 from beta_engine.experiment_gen2.native_commitment_review import reviewed_transfer
+from beta_engine.experiment_gen2.native_joint_entry import choose_joint_entries, joint_menus, validate_joint_groups
+from beta_engine.experiment_gen2.native_entry_declines import apply_declines, validate_decline_roster
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
     initial_wild_cards, initial_qualification_wild_cards,
     remaining_reviewed_reserves,
@@ -101,6 +103,9 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
     finals: NativeFinalsReservation | None = None
     finals_reservations: tuple[NativeFinalsReservation, ...] = ()
 
+    def check_decline_roster(self, world):
+        validate_decline_roster(self.editions, world)
+
     def __post_init__(self):
         if (not self.editions
                 or any(not isinstance(edition, PortfolioEdition) for edition in self.editions)
@@ -108,6 +113,7 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
             or len({edition.availability_policy for edition in self.editions}) != 1
                 or tuple(e.edition_id for e in self.editions) != tuple(sorted({e.edition_id for e in self.editions}))):
             raise ValueError("Native Entry Portfolio needs nonempty, distinct owned Editions on one Run calendar")
+        validate_joint_groups(self.editions)
         notices = [e.opening_notice.record_id for e in self.editions if isinstance(e, OpeningPortfolioEdition)]
         publications = {}
         for spec in archived_specs(self):
@@ -856,7 +862,7 @@ def _snapshot(rt, spec, *, verified_rankings=None):
     return snapshot
 
 
-def _preferences(rt, life, openings, ordinal):
+def _preferences(rt, life, openings, ordinal, *, menus, samples):
     from beta_engine.core import DeterministicRng, SeedScope
 
     choices = []
@@ -886,8 +892,12 @@ def _preferences(rt, life, openings, ordinal):
                 )
                 projection_cache[pkey] = cached
             player, observation = cached
-            decision = engine.decide_entry(player=player, player_country=countries[player.nationality],
-                                           event=event, template=templates, event_rng=rng)
+            decision, sample = engine.sample_entry(
+                player=player, player_country=countries[player.nationality],
+                event=event, template=templates, event_rng=rng,
+            )
+            if spec.edition_id in menus:
+                samples[identity.player_id, spec.edition_id] = sample
             choices.append(EntryPreference(
                 player_id=identity.player_id, edition_id=spec.edition_id,
                 interested=decision.target != EntryTarget.NONE, score=decision.entry_score,
@@ -1008,7 +1018,9 @@ class PortfolioEntryService(CalendarTourService):
                            if intent.ordinal <= edition.decision_slots_per_week)
             if not _entry_notices(rt, pilot, state, (spec for spec, _ in active), fingerprint):
                 raise ValueError("Entry Portfolio requires actual Saved public announcements")
-            choices = _preferences(rt, life, active, intent.ordinal)
+            menus = joint_menus(active, position)
+            samples = {}
+            choices = _preferences(rt, life, active, intent.ordinal, menus=menus, samples=samples)
             forecast = None
             if intent.schema_version == FORECAST_SCHEMA:
                 from beta_engine.experiment_gen2.entry_forecast_context import (
@@ -1025,6 +1037,10 @@ class PortfolioEntryService(CalendarTourService):
                 life, schedules, slot=intent.ordinal, public_ids=(spec.edition_id for spec, _ in active),
                 prior=prior, closed_history=closed_history,
             )
+            choices = apply_declines(active, frozen, choices)
+            choices, review = choose_joint_entries(frozen, menus, choices, samples)
+            if review:
+                info["joint_entry_review"] = review
             policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
             resolved = resolve_native_portfolio_slot(
                 life, frozen, choices,
@@ -1317,8 +1333,12 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
 
 
 def _complete(spec, field):
-    return (len(field.direct_main_player_ids) == field.capacity.direct_main_slots
-            and len(field.qualification_player_ids) == spec.shape.qualification_entrants)
+    if len(field.direct_main_player_ids) != field.capacity.direct_main_slots:
+        return False
+    count = len(field.qualification_player_ids)
+    capacity = spec.shape.qualification_entrants
+    rule = getattr(spec, "qualification_seed_rule", None)
+    return rule.accepts_field(count, capacity) if rule else count == capacity
 
 
 def _resolve_reviewed_wc(rt, life, spec, field, command_id):
@@ -1531,6 +1551,20 @@ def archived_authorities(rt, pilot, active):
     return (*active, *archived)
 
 
+def _verify_initial_field(spec, inputs, receipt_row):
+    rule = getattr(spec, "qualification_seed_rule", None)
+    if not getattr(rule, "qualification_fill_policy", None) and inputs.qualification_initial_byes is None:
+        return
+    try:
+        field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+        if (field.mode != "initial" or field.fingerprint != inputs.entry_field_fingerprint
+                or rule != inputs.qualification_seed_rule or field.direct_main_player_ids != inputs.direct_main_player_ids
+                or field.qualification_player_ids != inputs.qualification_player_ids):
+            raise ValueError("Initial Qualification field changed")
+    except (ValueError, KeyError) as error:
+        raise G2IntegrityError("Qualification BYEs differ from the signed field") from error
+
+
 def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None, portfolio_fingerprint=None):
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
     if binding.main_repair is not None:
@@ -1583,6 +1617,8 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
             rt, pilot, spec, binding, receipt_row, portfolio_fingerprint or pilot.fingerprint,
             main=main, qualification=qualification,
         )
+    else:
+        _verify_initial_field(spec, binding.draw_input, receipt_row)
 
 
 def _verify_draw_nominations(spec, binding, receipt_row, command_id):

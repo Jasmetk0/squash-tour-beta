@@ -26,6 +26,25 @@ def test_managed_recipe_matches_two_season_acceptance():
         managed_profiles.resolve_profile(KEY+"-other")
 
 
+@pytest.mark.pr_critical
+def test_managed_w52_entry_review_uses_the_run_calendar():
+    from beta_engine.experiment_gen2 import managed_profiles
+
+    profile = managed_profiles.resolve_profile(KEY).capability()
+    events = {item["edition_id"]: item["w52_review"] for item in profile["edition_portfolio"]}
+    assert len(events) == 10
+    assert events["synthetic-large-1-1"] == {
+        "main_open": 50, "main_close": 51, "ranking": 51, "qualification_close": 52,
+        "draw": 54, "qualification": 55, "main_start": 56, "main_end": 56,
+        "qualification_size": 128, "qualifier_spots": 16, "main_size": 128,
+    }
+    assert events["synthetic-padded-0"]["qualification_size"] == 6
+    last = events["synthetic-large-1-4"]
+    assert (last["qualification_size"], last["qualifier_spots"]) == (192, 24)
+    assert (last["qualification"], last["main_start"], last["main_end"]) == (101, 102, 103)
+    assert managed_profiles.resolve_profile(KEY).capability() == profile
+
+
 def _review(client):
     capability = call(client, "GET", "/admin/gen2/capabilities", 200).json()
     profile = call(client, "GET", f"/admin/gen2/profiles/{KEY}", 200).json()

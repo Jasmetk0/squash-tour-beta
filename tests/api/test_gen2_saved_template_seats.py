@@ -135,11 +135,15 @@ def _finish(career, schedule, saved):
 
 
 def _check_successor(before, saved):
+    old, = before["state"]["editions"]
+    current, = saved["state"]["editions"]
+    _check_repaired_edition(old, current)
+
+
+def _check_repaired_edition(old, current):
     from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
 
-    old, = before["state"]["editions"]
-    current, = saved["state"]["editions"]
     binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(current["canonical_binding"]))
     prior = TournamentDrawAuthority.model_validate_json(json.dumps(old["draw"]))
     revised = TournamentDrawAuthority.model_validate_json(json.dumps(current["draw"]))

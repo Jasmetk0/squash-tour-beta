@@ -26,6 +26,8 @@ from beta_engine.domain.tournaments.public_entry_forecast import (
     PublicEntryForecastPolicy,
 )
 from beta_engine.domain.tournaments.draw_input_authority import QualificationSeedRule
+from beta_engine.experiment_gen2.native_entry_declines import MainCloseDeclines
+from beta_engine.experiment_gen2.native_joint_entry import JointEntryChoice
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
 from beta_engine.experiment_gen2 import native_phase_rankings, native_qmain
 from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfer
@@ -182,17 +184,23 @@ class ExplicitSchedulePortfolioEdition(PortfolioEdition):
     def first_play(self):
         return self.qualification_week
 
+    def _owns_round_dates(self, schedule):
+        if schedule.calendar != self.week.calendar or not schedule.qualification:
+            return False
+        if schedule.main[-1].week != self.week:
+            return False
+        first = schedule.qualification[0].week.ordinal
+        if not self.permits_same_week and first >= self.week.ordinal:
+            return False
+        return self.announcement_week.ordinal < first
+
+    def _owns_round_slots(self, schedule):
+        return (tuple(row.slot for row in schedule.qualification) == self.qualification_slots
+                and tuple(row.slot for row in schedule.main) == self.main_slots)
+
     def schedule(self):
         schedule = self.round_schedule
-        if (
-            schedule.calendar != self.week.calendar
-            or not schedule.qualification
-            or schedule.main[-1].week != self.week
-            or (not self.permits_same_week and schedule.qualification[0].week.ordinal >= self.week.ordinal)
-            or self.announcement_week.ordinal >= schedule.qualification[0].week.ordinal
-            or tuple(row.slot for row in schedule.qualification) != self.qualification_slots
-            or tuple(row.slot for row in schedule.main) != self.main_slots
-        ):
+        if not self._owns_round_dates(schedule) or not self._owns_round_slots(schedule):
             raise ValueError("Explicit multi-week schedule must match its owned first/last dates and exact slots")
         schedule.validate_capacities(
             main_capacity=self.shape.main_capacity,
@@ -212,6 +220,8 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
 
     schema_version: Literal["native_entry_portfolio_edition.v5"]
     geometry: GeneralConfiguredQMainGeometry
+    joint_entry: JointEntryChoice | None = Field(default=None, exclude_if=lambda value: value is None)
+    main_close_declines: MainCloseDeclines | None = Field(default=None, exclude_if=lambda value: value is None)
     result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
     main_release: MainReservationRelease | None = Field(default=None, exclude_if=lambda v: v is None)
     main_offer: MainReservationOffer | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -221,20 +231,45 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
     )
 
     @model_validator(mode="after")
+    def check_decline_scope(self):
+        if self.main_close_declines is not None and self.joint_entry is not None:
+            raise ValueError("JOINT_ENTRY_CONFLICTING_CHOICES")
+        if (self.main_close_declines or self.joint_entry) and (
+            self.schema_version not in (GENERAL_KIND, SEEDED_KIND, PHASE_KIND, SEEDED_PHASE_KIND)
+            or self.availability_policy != CONCRETE_AVAILABILITY
+            or self.main_release or self.main_offer or self.forecast_policy
+            or self.initial_main_wild_cards or self.initial_qualification_wild_cards
+        ):
+            prefix = "JOINT_ENTRY" if self.joint_entry else "MAIN_DECLINES"
+            raise ValueError(f"{prefix}_REQUIRE_LIVE_ORDINARY_FIELD")
+        return self
+
+    @model_validator(mode="after")
     def check_main_release(self):
         scope = reservation_scope(self)
         if scope is None:
             return self
-        template = scope.template
-        if (self.schema_version != GENERAL_KIND or self.availability_policy != CONCRETE_AVAILABILITY
-                or self.edition_id != scope.edition.edition_id
-                or self.synthetic_initial_wild_cards is not None or template.main_wild_cards
-                or self.geometry.main_entrants != template.main_entrants
-                or self.geometry.main_seed_count != template.main_seeds
-                or self.geometry.qualification_entrants != sum(template.qualification_sections)
-                or self.geometry.qualifier_spots != len(template.qualification_sections)):
+        if not self._allows_reservation(scope) or not self._matches_reserved_field(scope.template):
             raise ValueError("NATIVE_MAIN_RELEASE_GEOMETRY")
         return self
+
+    def _allows_reservation(self, scope):
+        return (
+            self.schema_version == GENERAL_KIND
+            and self.availability_policy == CONCRETE_AVAILABILITY
+            and self.edition_id == scope.edition.edition_id
+            and self.synthetic_initial_wild_cards is None
+            and not scope.template.main_wild_cards
+        )
+
+    def _matches_reserved_field(self, template):
+        geometry = self.geometry
+        return (
+            geometry.main_entrants == template.main_entrants
+            and geometry.main_seed_count == template.main_seeds
+            and geometry.qualification_entrants == sum(template.qualification_sections)
+            and geometry.qualifier_spots == len(template.qualification_sections)
+        )
 
     def source_event(self):
         from beta_engine.domain.rankings.points import (
@@ -441,6 +476,12 @@ class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition
             raise ValueError("Main-only WC requires identity review")
         if self.forecast_policy is not None:
             raise ValueError("Template seeding requires a reviewed non-forecast field")
+        if self.qualification_seed_rule.qualification_fill_policy and (
+            self.schema_version not in (SEEDED_KIND, SEEDED_PHASE_KIND)
+            or self.availability_policy != CONCRETE_AVAILABILITY
+            or self.wild_card_slots or q or self.main_release or self.main_offer
+        ):
+            raise ValueError("Q_BYES_REQUIRE_LIVE_DIRECT_FIELD")
         if self.qualification_seed_rule.main_binding is not None:
             if self.geometry.main_seed_count is not None:
                 raise ValueError("MAIN_SEED_DUPLICATE_SOURCE")

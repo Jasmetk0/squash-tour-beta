@@ -326,6 +326,24 @@ SEASON_PROFILE = ReviewedTourProfile(
 )
 
 
+def _season_dates(spec):
+    """Zero-based Run weeks for the pinned W52 review. No live Draw is created."""
+    dates = spec.dates()
+    return {
+        "main_open": dates["main_open"].ordinal,
+        "main_close": dates["main_close"].ordinal,
+        "qualification_close": dates["qualification_close"].ordinal,
+        "ranking": dates["ranking_publication_week"].ordinal,
+        "draw": spec.draw_week.ordinal,
+        "qualification": spec.first_play.ordinal,
+        "main_start": spec.round_schedule.main[0].week.ordinal,
+        "main_end": spec.round_schedule.main[-1].week.ordinal,
+        "qualification_size": spec.shape.qualification_entrants,
+        "qualifier_spots": spec.shape.qualifier_spots,
+        "main_size": spec.shape.main_entrants,
+    }
+
+
 def _season_capability(profile):
     document = package(profile)
     graph = _read_edition_document(document.entities, profile.clock, document.explicit_scope)
@@ -333,7 +351,7 @@ def _season_capability(profile):
     for spec in sorted(graph.editions, key=lambda e: e.first_play.ordinal):
         start = spec.first_play
         label = f"S{start.season_index+1} W{start.week:02d} · Main {spec.shape.main_entrants}"
-        members.append({"edition_id": spec.edition_id, "label": label})
+        members.append({"edition_id": spec.edition_id, "label": label, "w52_review": _season_dates(spec)})
     return {"id": profile.key, "kind": "tour", "label": profile.label, "edition_id": profile.edition_id,
             "auto_entry": True, "entry_portfolio": True, "source_fingerprint": document.source_fingerprint,
             "edition_portfolio": members}

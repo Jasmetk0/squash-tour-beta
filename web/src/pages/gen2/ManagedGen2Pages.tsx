@@ -1,3 +1,4 @@
+import { ManagedW52Review } from './ManagedW52Review'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -165,7 +166,13 @@ function CreateCareer({profiles, authoring, created}: {profiles: ManagedProfile[
           : '592 players, 8 large draws and 2 smaller events. The final large qualifier has 192 places. Season 3 opens with no further events scheduled.'}</p>
         <details>
           <summary>{cs ? 'Termíny kvalifikací a velikosti hlavních pavouků' : 'Qualification weeks and Main draw sizes'}</summary>
-          <ol>{reviewedProfile.entryPortfolio?.map(item => <li key={item.edition_id}>{item.label}</li>)}</ol>
+          <ol>{reviewedProfile.entryPortfolio?.map((item, index) => {
+            const row = reviewedProfile.w52Review?.[index]
+            return <li key={item.edition_id}>
+              <strong>{item.label}</strong>
+              {row && <ManagedW52Review row={row} cs={cs} />}
+            </li>
+          })}</ol>
         </details>
       </section>}
       {reviewedProfile?.kind === 'tour' && reviewedProfile.campaign && <ul>

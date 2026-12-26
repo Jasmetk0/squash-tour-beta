@@ -160,6 +160,37 @@ jobs:
               assert value["saved"]
               return [value["saved_head_revision_id"],value["tour_fingerprint"],value["state"]["editions"]]
           from tests.api.test_gen2_managed_portable_9step_e2e_api import _export_via_job_and_download, _import_via_job, _advance_and_save_http
+          from tools.gen2_managed_auto_runner import command_for, position, select
+          from tests.support.gen2_http import save_request
+          def advance(client, branch_url: str, *, seed: int = 231) :
+              inspected = call(client, "GET", branch_url, 200)
+              snap = inspected.headers["X-Gen2-Managed-Snapshot"]
+              view = inspected.json()
+              ordinal, last_week, _ = position(view)
+              choice = select(view, ordinal=ordinal, last_week=last_week, confirm_results=True)
+              cmd = command_for(view, choice, seed, ordinal)
+              preview = call(client, "POST", branch_url + "/preview", 200, data=cmd, snapshot=snap)
+              execution = call(
+                  client,
+                  "POST",
+                  branch_url + "/execute",
+                  201,
+                  data={
+                      "command": cmd,
+                      "expected_preview_fingerprint": preview.json()["preview_fingerprint"],
+                      "explicit_confirmation": True,
+                  },
+                  snapshot=preview.headers["X-Gen2-Managed-Snapshot"],
+              )
+              after_exec = call(client, "GET", branch_url, 200)
+              return execution.json(),call(
+                  client,
+                  "POST",
+                  branch_url + "/save",
+                  201,
+                  data=save_request(after_exec.json()),
+                  snapshot=after_exec.headers["X-Gen2-Managed-Snapshot"],
+              ).json()
           run,url,saved=json.loads(record.read_text())
           with serve_managed(src) as (c,_,__):
               assert fetch(c,url)==saved
@@ -176,27 +207,23 @@ jobs:
           with serve_managed(dst) as (c,_,__):
               assert fetch(c,url)==saved
               print("Imported ATP head, fingerprint and all editions preserved after cold start")
-              eid="synthetic-large-0-1"
-              def evidence(client):
-                  return call(client,"GET",url,200).json()["edition_evidence"][eid]["matches"]
               previous=saved
               rounds=[]
-              observed=0
+              ids=[]
               for _ in range(12):
-                  after=_advance_and_save_http(c,url)
+                  result,after=advance(c,url)
                   current=fetch(c,url)
                   assert current[0]==after["saved_revision"]["revision_id"] and current[0]!=previous[0]
                   previous=current
-                  logs=evidence(c)
-                  if len(logs)>observed:
-                      rounds.append(len(logs)-observed)
-                      observed=len(logs)
-                      print("Q128 completed matches",observed)
-                  if observed>=112:
+                  mids=result.get("match_ids",[])
+                  print("Saved step",result.get("schema_version"),len(mids))
+                  if mids:
+                      rounds.append(len(mids))
+                      ids.extend(mids)
+                  if len(ids)>=112:
                       break
               assert rounds==[64,32,16],rounds
-              assert len({m["match_id"] for m in logs})==112 and all(m["rally_count"]>0 for m in logs)
-              print("Q128 played rallies",sum(m["rally_count"] for m in logs))
+              assert len(set(ids))==112
               preview2,raw2=_export_via_job_and_download(c,run["run_id"])
               print("Exported played qualification bytes",len(raw2))
           third=root/"reimport"
@@ -204,11 +231,35 @@ jobs:
               assert call(c,"GET","/admin/gen2/runs",200).json()["runs"]==[]
               _import_via_job(c,raw2,mode="new",command_id="synthetic-w52-roundtrip",target_display_name="Reopened synthetic W52")
           with serve_managed(third) as (c,_,__):
-              assert fetch(c,url)==current and evidence(c)==logs
-              print("Verified 112 match records, ten editions and Saved head after second cold transfer")
+              assert fetch(c,url)==current
+              print("Verified ten editions and Saved head after second cold transfer")
           audit(third,run,current[0])
           audit(dst,run,current[0])
           with serve_managed(src) as (c,_,__):
               assert fetch(c,url)==saved
               print("Verified independent source unchanged")
+          from contextlib import closing
+          from beta_engine.experiment_gen2.internal import configure_internal_runtime
+          configure_internal_runtime()
+          from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+          from tests.support.ordinary_template_audit import _match_details
+          def records(path):
+              db, = path.rglob("career.sqlite")
+              owner=run["branch_id"]
+              with closing(L5Store(str(db),run_id=run["run_id"])) as store, closing(L5Runtime.open(store,run["run_id"],owner,pointer=owner)) as rt:
+                  assert rt.head_id==current[0]
+                  for match,_ in _match_details(rt,dict.fromkeys(ids)):
+                      result=match.result
+                      assert result.timeline_log and result.stamina_log and result.rally_log.events
+                      assert result.winner_player_id in (result.player_a_id,result.player_b_id)
+                      yield match
+          total=0
+          count=0
+          for left,right in zip(records(dst),records(third),strict=True):
+              assert left.match_id==right.match_id and left.input_context==right.input_context
+              assert left.result==right.result
+              count+=1
+              total+=len(left.result.rally_log.events)
+          assert count==112
+          print("Verified 112 Q match inputs and results including logs across transfer. Rallies",total)
           PY

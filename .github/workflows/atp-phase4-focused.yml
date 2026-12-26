@@ -37,9 +37,8 @@ jobs:
           
           def pilot(folder):
               countries=sorted(load_fax_reference_countries().countries,key=lambda c:c.code)
-              by_region=Counter(c.region for c in countries)
-              regions=sorted(by_region,key=lambda r:(-by_region[r],r))[:3]
-              hosts=[next(c for c in countries if c.region==r) for r in regions]
+              hosts=[c for c in countries if c.code in {"BOG","GER","POL"}]
+              regions=[(c.code,c.region) for c in hosts]
               request=_joint()
               members=[]
               for item,country in zip(request.editions,hosts,strict=True):
@@ -48,7 +47,7 @@ jobs:
               request=request.model_copy(update={"editions":tuple(members)})
               career=_create(folder,request,players=320,entry_result="entry_portfolio_result.v2")
               schedule=members[0].source.schedule
-              print("Regional pilot",regions,flush=True)
+              print("Host pilot",regions,flush=True)
               with career.serve() as tour:
                   for w in range(1,5):
                       finish_due(tour,w)

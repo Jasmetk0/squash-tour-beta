@@ -2,6 +2,8 @@
 
 > DRAFT: neautoritativní migrační návrh. Původní Master v90 ve větvi `buuk` zůstává závazný až do schválení celé migrace. Pracovní Engine Master v tomto PR na již přesunuté pasáže odkazuje. Zdrojový blob: `d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c`. Statusy a původní číslování jsou zatím zachovány. Tento dokument není úplný.
 
+**Rozsah a přednost:** FAX Master vymezuje konkrétní fiktivní svět, oficiální FAX balíčky a reference. Definice statusů, pravidel jejich výkladu, univerzální mechanismy a release brána jsou v [Engine Masteru](SQUASH_ENGINE_MASTER_VISION.md). FAX default není automaticky globální konstanta; nemůže přepsat `ENGINE INVARIANT`. V původních citacích znamená „Official Run“ rozsah podle původního kontextu, nikoliv každý Run. Původní čísla § zůstávají stabilní.
+
 # 3. Kalendář a rozsah referenčního Runu
 
 Původ: v90 §3.2; výhradně FAX část, obecný kontrakt zůstává v §3.2.
@@ -465,3 +467,9 @@ Starší ligový návrh připouštěl remízy v týmovém výsledku. To není v 
 **[CÍLOVÝ ROZSAH PO PRE-ALPHĚ][OFFICIAL RUN DEFAULT]** Olympijské hry jsou vedle MSA Tour a juniorského mistrovství světa součástí veřejně simulovaného rozsahu Official Runu. Jejich zápasy se simulují stejným Match Enginem a ukládají se do Scores, statistik a Match Replay.
 
 **[ODLOŽENO]** Periodicita, sezonní a weekové umístění, eligibility, kvalifikace, počet hráčů, formát, bodování, veřejná značka a ostatní olympijská pravidla. Jde o obsah Official Runu, nikoliv o další univerzální soutěž vnucenou všem Runům.
+
+# 34. Historická definice světa FAX
+
+[Historické znění v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6611-L6615). Původní formulace; univerzální rozsah a kalendářní omezení již byly zpřesněny v82. Padesát sezon není globální limit.
+
+**Squash Engine má být dlouhodobý správce a simulátor mužského profesionálního squashového světa FAX, ve kterém lze od zemí, populace a narození talentů projít celými kariérami, turnaji, rankingy a padesáti sezonami, pravděpodobnostně analyzovat budoucnost, bezpečně vytvářet alternativní i podmíněné časové linie a celý výsledek prohlížet jako historicky přesné read-only prostředí několika fiktivních veřejných webů v čele s oficiálním webem MSA.**

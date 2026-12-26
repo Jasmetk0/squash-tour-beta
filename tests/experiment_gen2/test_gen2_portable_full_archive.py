@@ -135,7 +135,41 @@ def _build_played_multi_branch_career(directory: Path, name: str = "Gen2 Portabl
     return career, fork_id
 
 
-def test_full_archive_roundtrip_multi_branch_matches_and_continuation_parity(tmp_path):
+def _validate_with_lifetime_check(archive_path, monkeypatch):
+    """Observe only the semantic opens owned by the real staged verifier."""
+    import sys
+    import weakref
+
+    from beta_engine.experiment_gen2.portable import staging
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    opened = {}
+    audited = []
+    original_open = L5Runtime.open
+    original_audit = staging.audit_checkpoint
+
+    def track_open(cls, *args, **kwargs):
+        owned = sys._getframe(1).f_code is staging._verify_one_branch.__code__
+        runtime = original_open(*args, **kwargs)
+        if owned:
+            opened[runtime.head_id] = weakref.ref(runtime)
+        return runtime
+
+    def track_audit(store, run_id, revision_id, root):
+        assert opened.pop(revision_id)() is None
+        audited.append(revision_id)
+        return original_audit(store, run_id, revision_id, root)
+
+    with monkeypatch.context() as checks:
+        checks.setattr(L5Runtime, "open", classmethod(track_open))
+        checks.setattr(staging, "audit_checkpoint", track_audit)
+        result = validate_archive_file(archive_path)
+    assert not opened
+    assert sorted(audited) == sorted(head[0] for head in result["expected_branch_heads"].values())
+    return result
+
+
+def test_full_archive_roundtrip_multi_branch_matches_and_continuation_parity(tmp_path, monkeypatch):
     """Full export -> destroy source -> cold import -> audit -> continuation parity vs reference."""
     src_dir = tmp_path / "source-env"
     src_dir.mkdir()
@@ -198,7 +232,7 @@ def test_full_archive_roundtrip_multi_branch_matches_and_continuation_parity(tmp
     assert not career.database.exists()
 
     # Standalone validation + atomic import into separate empty installation.
-    validated = validate_archive_file(archive_path)
+    validated = _validate_with_lifetime_check(archive_path, monkeypatch)
     assert validated == preview
 
     target_dir = tmp_path / "isolated-target"

@@ -17,6 +17,10 @@ class FrozenSeat(FrozenInput):
     vacancy_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
 
     def check_entrants(self, qualification):
+        # A frozen BYE belongs to the bracket. Only an occupied position
+        # can become vacant, even when its first opponent is a BYE.
+        if self.previous.entrant_kind not in {"player", "qualifier_placeholder"}:
+            raise ValueError("LL_REQUIRES_OCCUPIED_MAIN_SLOT")
         if self.replacement not in qualification:
             raise ValueError("LL_NOT_QUALIFICATION_PLAYER")
         qualifier = self.previous.entrant_kind == "qualifier_placeholder"
@@ -96,7 +100,7 @@ class FrozenMainSeats(FrozenInput):
 
     def apply(self, draw, inputs):
         if (inputs.schema_version != TEMPLATE_DRAW or draw.fingerprint != self.previous_draw
-                or draw.generated_by_command_id != self.previous_command or draw.main.bye_slot_indexes):
+                or draw.generated_by_command_id != self.previous_command):
             raise ValueError("LL_WRONG_PREDECESSOR")
         for item in self.seats:
             item.check_entrants(inputs.qualification_player_ids)

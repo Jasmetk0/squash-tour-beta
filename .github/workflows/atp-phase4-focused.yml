@@ -7,12 +7,12 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 1
           ref: bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -23,46 +23,149 @@ jobs:
           test "$(git rev-parse HEAD)" = "bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f"
           export PYTHONPATH=.:src
           set -eu
-          git diff --check HEAD^ HEAD
-          cat > "$RUNNER_TEMP/q16_full.py" <<'PY'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c0adda32e6f395b9d2a374657316fba438ca16db
+          persist-credentials: false
+          path: .checks/base
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a007b4c03c4daaf64f691358aa8c6b353df3647d
+          persist-credentials: false
+          path: .checks/rng
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 425fa52a4651e128c2fa4fcb3243be6507c135fc
+          persist-credentials: false
+          path: .checks/port
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tests/support/gen2_portable_support.py
+            /tests/api/test_gen2_managed_portable_9step_e2e_api.py
+      - name: Save the first Q128 Draw on the unchanged ATP head
+        env:
+          PYTHONPATH: .:src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -u - <<'PY'
           from pathlib import Path
-          import tempfile
-          from tests.api.test_gen2_concurrent_template_seats import (
-              _adopt, _pair, _create, _repair, _play, _published, _editions, FEATURE, NEIGHBOUR,
-          )
-          from tests.api.test_gen2_ordinary_template_opening_parallel_draws import _recover
-          shape = (32,28,0,4,4,8,8,32,4)
-          request, count = _pair(shape,8)
-          target, neighbour = request.editions
-          schedule = target.source.schedule
-          career = _create(Path(tempfile.mkdtemp()),request,players=count)
-          with career.serve() as tour:
-              _adopt(tour,request,career.opening["prestart_draws"],8)
-              q = _play(tour,schedule.qualification)
-              assert [len(r) for r in q] == [24,12]
-              before = tour.view()
-          saved, repair = _repair(career,request,before)
-          assert len(repair["seats"]) == 2
-          proofs = tuple(_editions(saved)[eid]["canonical_binding"] for eid in (FEATURE,NEIGHBOUR))
-          with career.serve() as tour:
-              assert tour.view()["tour_fingerprint"] == saved["tour_fingerprint"]
-              tail = _play(tour,neighbour.source.schedule.qualification[2:])
-              assert [len(r) for r in tail] == [4]
-              q.extend(tail)
-              tour.step("transition","enter-main")
-              tour.save()
-              main = _play(tour,schedule.main)
-              assert [len(r) for r in main] == [32,16,8,4,2]
-              for event in (NEIGHBOUR,FEATURE):
-                  tour.step("confirm-result","confirm-"+event,edition_id=event)
-                  tour.save()
-              tour.step("transition","publish")
-              published = tour.save()
-          _published(published,proofs,q,main,shape)
-          assert len(published["edition_evidence"][FEATURE]["matches"])==43
-          assert len(published["edition_evidence"][NEIGHBOUR]["matches"])==59
-          cuts = [[i,[FEATURE,NEIGHBOUR]] for i in range(3)]
-          _recover(career,request,proofs,before,published,notice_cuts=cuts)
-          print("Verified M32/Q16 + M32/Q32, two frozen replacements and 102 matches")
+          import os,json
+          from tests.api.test_gen2_managed_w52 import _review, invoke, serve_managed, call, route, run_cli
+          root = Path(os.environ["RUNNER_TEMP"]) / "synthetic_w52"
+          src,dst = root/"before",root/"after"
+          record = root/"expected.json"
+          def audit(path,run,head):
+              db, = path.rglob("career.sqlite")
+              result = run_cli("audit",db,"--run",run["run_id"],"--branch",run["branch_id"])
+              assert result["anchor"] == "not-used" and result["head"] == head
+              print("Verified root Replay",path.name,head)
+          def fetch(c,url):
+              value = call(c,"GET",url,200).json()
+              assert value["saved"]
+              return [value["saved_head_revision_id"],value["tour_fingerprint"],value["state"]["editions"]]
+          with serve_managed(src) as (c,base_url,_):
+              run = _review(c)
+              url = route(run,"calendar-tour")
+              first = invoke(base_url,run,call(c,"GET",url,200).json()["saved_head_revision_id"],budget=64,target=8,flags=("--execute-reviewed","--confirm-results"))
+              saved = fetch(c,url)
+              assert first["reason"] == "target_reached" and saved[0] == first["saved_head"]
+              assert len(saved[2]) == 10
+              binding, = [e["canonical_binding"] for e in saved[2] if e.get("canonical_binding")]
+              assert len(binding["draw_input"]["qualification_player_ids"]) == 128
+              record.write_text(json.dumps([run,url,saved]))
+              print("Verified pre-overlay Save at Q128",saved[0])
           PY
-          python -u "$RUNNER_TEMP/q16_full.py"
+      - name: Compose disposable backend sources only and reject ambiguous edits
+        env:
+          PYTHONPATH: .:src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -u - <<'PY'
+          from pathlib import Path
+          import subprocess
+          checks=Path(".checks")
+          def entries(root):
+              return {f.relative_to(root) for f in (root/"src").rglob("*") if f.is_file()}
+          base=checks/"base"
+          paths=entries(base)
+          assert len(paths)>100
+          for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"a007b4c03c4daaf64f691358aa8c6b353df3647d","port":"425fa52a4651e128c2fa4fcb3243be6507c135fc"}.items():
+              assert subprocess.check_output(["git","-C",str(checks/name),"rev-parse","HEAD"],text=True).strip()==expected
+          for name,count in [("rng",45),("port",29)]:
+              other=checks/name
+              assert paths.issubset(entries(other))
+              changed=0
+              for target in sorted(entries(other)):
+                  candidate=(other/target).read_bytes()
+                  original=(base/target).read_bytes() if target in paths else None
+                  if original==candidate:
+                      continue
+                  changed+=1
+                  data=target.read_bytes() if target.is_file() else None
+                  if data not in (original,candidate):
+                      assert original is not None and data is not None
+                      candidate=subprocess.check_output(["diff3","-m",target,base/target,other/target])
+                      print("Non-overlapping edits",name,target)
+                  target.parent.mkdir(exist_ok=True,parents=True)
+                  target.write_bytes(candidate)
+              print("Applied backend paths",name,changed)
+              assert changed==count
+          for t in (checks/"port"/"tests").rglob("*.py"):
+              target=t.relative_to(checks/"port")
+              assert not target.exists()
+              target.write_bytes(t.read_bytes())
+          PY
+      - name: Reopen ATP on combined backend then transfer cold start play save and replay
+        env:
+          PYTHONPATH: .:src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -u - <<'PY'
+          from pathlib import Path
+          import os,json
+          from tests.api.test_gen2_managed_w52 import _review, invoke, serve_managed, call, route, run_cli
+          root = Path(os.environ["RUNNER_TEMP"]) / "synthetic_w52"
+          src,dst = root/"before",root/"after"
+          record = root/"expected.json"
+          def audit(path,run,head):
+              db, = path.rglob("career.sqlite")
+              result = run_cli("audit",db,"--run",run["run_id"],"--branch",run["branch_id"])
+              assert result["anchor"] == "not-used" and result["head"] == head
+              print("Verified root Replay",path.name,head)
+          def fetch(c,url):
+              value = call(c,"GET",url,200).json()
+              assert value["saved"]
+              return [value["saved_head_revision_id"],value["tour_fingerprint"],value["state"]["editions"]]
+          from tests.api.test_gen2_managed_portable_9step_e2e_api import _export_via_job_and_download, _import_via_job, _advance_and_save_http
+          run,url,saved=json.loads(record.read_text())
+          with serve_managed(src) as (c,_,__):
+              assert fetch(c,url)==saved
+              print("Unchanged Draw and fingerprint after backend change")
+              preview,raw = _export_via_job_and_download(c,run["run_id"])
+              print("Exported full_run bytes",len(raw))
+          audit(src,run,saved[0])
+          with serve_managed(dst) as (c,_,__):
+              assert call(c,"GET","/admin/gen2/runs",200).json()["runs"]==[]
+              receipt=_import_via_job(c,raw,mode="new",command_id="synthetic-w52-import",target_display_name="Transferred synthetic W52")
+              assert receipt["run_id"]==run["run_id"]
+              assert fetch(c,url)==saved
+              print("Restored Q128 into clean managed root")
+          with serve_managed(dst) as (c,_,__):
+              assert fetch(c,url)==saved
+              print("Imported ATP head, fingerprint and all editions preserved after cold start")
+              after=_advance_and_save_http(c,url)
+              current=fetch(c,url)
+              assert current[0]==after["saved_revision"]["revision_id"] and current[0]!=saved[0]
+              print("New revision after transfer",current[0])
+          audit(dst,run,current[0])
+          with serve_managed(src) as (c,_,__):
+              assert fetch(c,url)==saved
+              print("Verified independent source unchanged")
+          PY

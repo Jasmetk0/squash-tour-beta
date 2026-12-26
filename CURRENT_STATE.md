@@ -1,3 +1,13 @@
+# Gen II slot memory and history costs — 26 December 2026 (Draft / HOLD)
+
+The [Windows comparison against #2421](docs/testing/GEN2_HISTORY_COST_20261226.md)
+covers isolated 1,040-player FAX copies and a later synthetic W52 control.
+Across two pairs, W08–W10 with 502 new matches averaged 84.88 → 82.30 s.
+Opening W12 with 1,222 matches including the benchmark summary averaged
+38.06 → 35.39 s and 1,462 → 1,290 MiB peak process RSS. All six L5 tables
+matched row for row. No storage reduction or full-season acceptance is claimed.
+The baseline, slot-level results, limits and remaining checks are in the report.
+
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 
 The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares

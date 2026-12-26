@@ -217,12 +217,28 @@ def _fault_early(path):
     """The compaction fails while a career is opened, and then before a step is journaled."""
     from unittest.mock import patch
 
+    from beta_engine.domain.matches.models import MatchResult
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
     from beta_engine.experiment_gen2.compact_history import CompactHistory
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from beta_engine.experiment_gen2.shared_field_sets import FieldSets
+
+    original = FieldSets.share
+
+    def fail_result(names, value):
+        original(names, value)
+        if isinstance(value, MatchResult):
+            raise MemoryError("injected during result sharing")
 
     with closing(L5Store(path, run_id="run")) as store:
         with closing(L5Runtime.open(store, "run", "branch")) as rt:
+            before = list(store.db.iterdump())
+            with patch.object(FieldSets, "share", fail_result):
+                with pytest.raises(MemoryError, match="during result sharing"):
+                    _execute(rt, "step-0")
+            assert _result_observer.get() is None
+            assert list(store.db.iterdump()) == before and not rt.pending
             _execute(rt, "step-0")
             before = list(store.db.iterdump())
             with patch.object(CompactHistory, "require_unchanged", side_effect=MemoryError("injected early")):
@@ -245,6 +261,11 @@ def _fault_early(path):
             rt.save("switch-save")
             proof = {"root": rt.head_root, "cp": rt.cp_fp, "tour": rt.tour_fingerprint}
         before = list(store.db.iterdump())
+        with patch.object(FieldSets, "share", fail_result):
+            with pytest.raises(MemoryError, match="during result sharing"):
+                L5Runtime.open(store, "run", "branch")
+        assert _result_observer.get() is None
+        assert list(store.db.iterdump()) == before
         with patch.object(CompactHistory, "share", side_effect=MemoryError("injected on load")):
             try:
                 L5Runtime.open(store, "run", "branch")

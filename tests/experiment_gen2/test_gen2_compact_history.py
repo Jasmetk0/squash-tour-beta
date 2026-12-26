@@ -82,6 +82,46 @@ def test_equal_immutable_values_become_one_object_and_the_content_stays(history)
     assert history.merged and history.compacted
 
 
+def test_float_growth_and_repeated_container_aliases(history):
+    # Exercise multiple table doublings, including distinct objects whose
+    # numbers compare equal but have different binary representations.
+    values = [i / 4096 for i in range(4096)] + [-0.0, math.inf, -math.inf]
+    first = tuple(float.fromhex(v.hex()) for v in values)
+    second = tuple(float.fromhex(v.hex()) for v in values)
+    shared = [first, second]
+    history.share((shared, shared))
+    assert shared[0] is first and shared[1] is second
+    assert all(x is y for x, y in zip(first, second, strict=True))
+    assert [v.hex() for v in first] == [v.hex() for v in values]
+
+
+def test_early_names_preserve_content_and_leave_copied_context_inactive(history):
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import copy_context
+
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    first, second = tree(), tree()
+    assert _result_observer.get() is None
+    with pytest.raises(RuntimeError, match="abort"):
+        with compacting.share_result_names(history):
+            _result_observer.get()(first)
+            _result_observer.get()(second)
+            assert first.points[0].model_fields_set is second.points[0].model_fields_set
+            assert first.points[0] is not second.points[0]
+            assert first.model_dump_json() == tree().model_dump_json()
+            saved = copy_context()
+            other = tree()
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(saved.run, _result_observer.get(), other).result()
+            assert other.points[0].model_fields_set is not first.points[0].model_fields_set
+            raise RuntimeError("abort")
+    assert _result_observer.get() is None
+    third = tree()
+    saved.run(_result_observer.get)(third)
+    assert third.points[0].model_fields_set is not first.points[0].model_fields_set
+
+
 def test_models_that_can_change_stay_separate_and_independent(history):
     value = history.share(tree())
     assert len({id(bar) for bar in value.bars}) == len(value.bars)

@@ -26,6 +26,7 @@ name sets it builds on, where the compiled extension offers both. ``verify``
 also compares the complete typed content of every event before and after.
 """
 
+from contextlib import nullcontext
 import hashlib
 import os
 import threading
@@ -140,6 +141,19 @@ class CompactHistory:
         if before is not None and _content(root) != before:
             raise G2IntegrityError("Compacting changed the content of an event")
         return root
+
+
+def share_result_names(history):
+    """Release duplicate sets as each match completes or decodes.
+
+    Only names are shared early. Keep the complete event pass, including
+    verification and value compaction, at the usual acceptance boundary.
+    """
+    if not isinstance(history, CompactHistory):
+        return nullcontext()
+    from beta_engine.domain.players.calendar_continuation_match import observe_validated_results
+
+    return observe_validated_results(history._field_sets.share)
 
 
 def configured_history(current=None):

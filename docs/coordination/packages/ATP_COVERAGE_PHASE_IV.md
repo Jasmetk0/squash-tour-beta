@@ -159,6 +159,20 @@ Append `--profiles-2000 DIRECTORY` to the coverage command for a private diagnos
 
 The first four groups reproduce the earlier [36/69 screen](https://github.com/Jasmetk0/squash-tour-beta/pull/2415#issuecomment-8070115852). The [synthetic 17-case comparison](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51839603607/job/160267063399) exercises balanced four-section Draws and squash matches. It does not show how any historical bracket was filled or how absences were handled. No admission, season initialization, Saved historical run, rights or approval follows from a structural match. Never add these keys to the separate 202-key seed-policy comparison.
 
+### Seed wording inside the 23 reported full fields
+
+The optional `opening_qualification_review.seed_screen` partitions the 23 existing `reported_full` IDs. It reads only the pinned structure field and keeps exact keys in the private report. A checked field and an affirmative occupancy statement are prerequisites.
+
+| Review route | Keys | Meaning |
+| --- | ---: | --- |
+| `paired_counts` | 14 | Both leading field descriptions indicate 32 entrants, eight seeds and no BYEs. Q also mentions four sections of eight. |
+| `position_wording` | 4 | Distinguish designated positions from actual seeded players before proposing a rule. |
+| `review` | 5 | Reconcile incomplete or qualified wording manually. Do not copy the other field's seed count. |
+
+The first group is **14/69 (20.29%)** of 2000 and 14/1,743 (0.80%) of the full inventory. It is a subset of the 23, with no additional runtime credit. It is a conservative wording screen, not proof of actual seed status, promotion procedure, entry quotas, historical eligibility, timing, rights or approval. Later notes, substitutions and source conflicts still require review.
+
+The [five-event W18 comparison](https://github.com/Jasmetk0/squash-tour-beta/pull/2467#issuecomment-8099508063) uses an M32/Q32 field with eight seeds in each part, including a live four-publication example. Its dates and policy changes are synthetic. Five matching keys encounter a peak of two published intervals, nine encounter three. The private join uses the maximum including the candidate itself. It cannot identify collisions or confirm any pair of actual draws. Do not infer the other event's geometry from these counts.
+
 ## Published dates and simultaneous fields
 
 The private `coverage-atp` command also returns `calendar_pressure`. Join its `peak_by_edition` to existing keys, including optional opening groups, inside the private report only. Count each ATP published event interval and each reviewed Slam Main interval once per inclusive UTC date. Group by season label. Each dated edition contributes once to the highest daily count it encounters, including itself. Two tournaments meeting on the same end/start date overlap. Successive dates do not. This measures potential workload. It gives no evidence about actual slots, travel, qualification timing, eligibility or Run week assignments.

@@ -7,7 +7,7 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 102
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -23,4 +23,166 @@ jobs:
           test "$(git rev-parse HEAD)" = "5b7fb4d82db28aafc4ba898e6080d438546f2d7f"
           export PYTHONPATH=.:src
           set -eu
-          python -m pytest -vv -s --tb=short tests/api/test_gen2_ordinary_template_package.py::test_repeated_season_week_has_distinct_saved_slot_commands
+          python -u - <<'PY'
+          from tempfile import TemporaryDirectory
+          from pathlib import Path
+          from collections import defaultdict
+          from contextlib import closing, contextmanager
+          from time import monotonic
+          
+          @contextmanager
+          def reopen(career):
+              started=monotonic()
+              with career.serve(startup_timeout=300) as tour:
+                  print("HTTP ready in",round(monotonic()-started,2),"seconds",flush=True)
+                  yield tour
+          from tests.api.test_gen2_live_entry_declines import (
+              CLOCK, SHAPE, SHORT, _generation, _prepare, _plan, _request, CONCRETE_AVAILABILITY, _selection,
+              _source, _create, _next, _editions, _play, _confirm, finish_due, _replay_from_root,
+          )
+          from tests.api.test_gen2_concurrent_template_seats import LARGE, format_template, award_template, _check_points
+          from tests.api.test_gen2_ordinary_template_best_n import _check_counted_results
+          from tests.api.test_gen2_phase_publications import phase_request
+          
+          CLOCK = type(CLOCK).earth_default(start_year=2030,season_count=3)
+          sizes = [LARGE,SHAPE,LARGE,SHAPE,SHORT]
+          seeds = [16,8,16,8,8]
+          names = ["synthetic-a","synthetic-b","synthetic-c","synthetic-d","synthetic-e"]
+          play = [9,50,56,56,102]
+          population = 480
+          
+          def source():
+              from beta_engine.experiment_gen2.native_joint_entry import JointEntryChoice
+              group=JointEntryChoice(schema_version="synthetic_joint_entry.v1",group_id="bridge")
+              sample = phase_request().editions[-1]
+              policy = sample.phase_policy.model_copy(update={"revision":3,"lucky_loser_reference":"qualification_entry"})
+              items = []
+              for i,(eid,shape,n,w) in enumerate(zip(names,sizes,seeds,play,strict=True)):
+                  start = _source(CLOCK,shape,event=eid,season=(w-1)//52,week=(w-1)%52+1)
+                  fmt = format_template(shape,revision=shape[0]+shape[4]+n,qualification_seed_policy="template-count.v2",
+                                        main_seeds=n,main_seed_policy="template-count.v1" if n==16 else None)
+                  award = award_template(shape).model_copy(update={"revision":shape[0]})
+                  item = _selection(start,shape,format_template=fmt,award_template=award,
+                                    timing_template=sample.components.timing_template)
+                  profile = item.profile.model_copy(update={"site_id":eid,"joint_entry":group if w==56 else None,"qualification_fill_policy":"initial-byes.v1"})
+                  items.append(item.model_copy(update={"profile":profile,"phase_policy":policy}))
+              request = _request(*items,clock=CLOCK).model_copy(update={"availability_policy":CONCRETE_AVAILABILITY})
+              return request
+          
+          from tests.api.test_gen2_concurrent_template_seats import _active_field, _main_points
+          
+          def verify(view,eid,proof,q,main,shape):
+              ev=view["edition_evidence"][eid]
+              matches,results=ev["matches"],ev["results"]
+              raw=proof["draw_input"]
+              players=set(raw["qualification_player_ids"])
+              byes=raw["qualification_initial_byes"]
+              sections,width=shape[3:5]
+              assert byes==sections*width-len(players)
+              winners={m["match_id"]:m["winner_player_id"] for m in matches}
+              rounds=[set(r)&winners.keys() for r in q]
+              counts=[sections*(width>>i) for i in range(1,len(q)+1)]
+              counts[0]-=byes
+              assert list(map(len,rounds))==counts
+              qualified={winners[mid] for mid in rounds[width.bit_length()-2]}
+              assert len(qualified)==sections and qualified<=players
+              active=_active_field(proof,qualified,shape[0])
+              main_points=_main_points(matches,main,active,winners)
+              q_points=dict.fromkeys(players,3)
+              q_points.update(dict.fromkeys(qualified,20))
+              expected={p:(main_points.get(p,0),q_points.get(p,0)) for p in active|players}
+              assert len(results)==len(expected)
+              assert {r["player_id"]:(r["main_points"],r["qualification_points"]) for r in results}==expected
+              print("Verified",eid,"Q rounds",counts,"all matches",len(matches),"points for",len(results),flush=True)
+              return {p:sum(pair) for p,pair in expected.items()}
+          
+          def check(view,proofs,groups,all_ids,ordinal):
+              earned=defaultdict(list)
+              evidence=view["edition_evidence"]
+              requested=set()
+              for eid,w,shape in zip(names,play,sizes,strict=True):
+                  if w+1>ordinal:
+                      continue
+                  totals=verify(view,eid,proofs[eid],groups[w],groups[w+1],shape)
+                  if ordinal-(w+1)>=52:
+                      continue
+                  requested.add(eid)
+                  for pid,points in totals.items():
+                      earned[pid].append((points,w+1,eid))
+              record=[m for e in evidence.values() for m in e["matches"]]
+              assert len(record)==len(all_ids) and all_ids=={m["match_id"] for m in record}
+              ranking=view["state"]["rankings"][-1]
+              assert ranking["week"]=={"season_index":ordinal//52,"week":ordinal%52+1} and ranking["policy"]["best_n"]==15
+              retired={row["player_id"] for row in view["players"] if row["status"]=="retired"}
+              assert {row["player_id"] for row in ranking["rows"] if row["points"]}==earned.keys()-retired
+              _,counted=_check_counted_results(ranking,earned,CLOCK)
+              assert counted==requested
+              print("Verified publication",ranking["week"],"counted",sorted(counted),"matches",len(all_ids),"rallies",sum(m["rally_count"] for m in record),flush=True)
+          
+          def run(folder):
+              request=source()
+              assert "main_close_declines" not in request.model_dump_json()
+              career=_create(folder,request,players=population,entry_result="entry_portfolio_result.v2")
+              assert career.run=="run-6128da6f00c0d2623812f67d3272ddc6"
+              print("Verified original Run identity",career.run,flush=True)
+              saved=None
+              all_ids=set()
+              groups,proofs,seats={},{},{}
+              for start,stop in [(1,12),(12,52),(52,53),(53,57),(57,58),(58,102),(102,105)]:
+                  with reopen(career) as tour:
+                      if saved:
+                          assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
+                      for w in range(start,stop):
+                          rows=finish_due(tour,w)
+                          assert all(not row.get("cutoff_attention") for row in rows)
+                          if w==52:
+                              cut=rows[-1]
+                              assert set(cut["main_cutoff"])==set(names[2:4])
+                              print("Verified S1W52 Main decision",cut["joint_entry_review"],flush=True)
+                          if w==53:
+                              end=rows[-1]
+                              fields=end["final_commitment_fields"]
+                              assert set(fields)==set(names[2:4])
+                              seats={eid:set(f["selected_main"]+f["selected_qualification"]) for eid,f in fields.items()}
+                              assert seats[names[2]].isdisjoint(seats[names[3]])
+                              print("Verified S2W1 commitments",list(map(len,seats.values())),end["joint_entry_review"],flush=True)
+                          if w+1 in play:
+                              editions=_editions(tour.view())
+                              for i,p in enumerate(play):
+                                  if p!=w+1:
+                                      continue
+                                  eid=names[i]
+                                  proof=editions[eid]["canonical_binding"]
+                                  raw=proof["draw_input"]
+                                  assert len(raw["main_seed_player_ids"])==seeds[i]
+                                  assert len(raw["qualification_seed_player_ids"])==sizes[i][6]
+                                  if p==56:
+                                      assert set(raw["direct_main_player_ids"]+raw["qualification_player_ids"])==seats[eid]
+                                  proofs[eid]=proof
+                                  print("Verified Draw",eid,"Q",len(raw["qualification_player_ids"]),"byes",raw["qualification_initial_byes"],"Main seeds",seeds[i],flush=True)
+                          if w in play or w-1 in play:
+                              first=w if w in play else w-1
+                              plan=request.editions[play.index(first)].source.schedule
+                              groups[w]=_play(tour,plan.qualification if w==first else plan.main)
+                              for matches in groups[w]:
+                                  assert not all_ids.intersection(matches)
+                                  all_ids.update(matches)
+                              if w==first+1:
+                                  for i in reversed(range(len(names))):
+                                      if play[i]==first:
+                                          _confirm(tour,names[i])
+                          tour.step("season-transition" if w%52==0 else "transition",f"mixed-absolute-{w+1}")
+                          saved=tour.save()
+                          if w in [10,30,51,52,55,56,57,79,102,103,104]:
+                              print("Saved after absolute week",w,"matches",len(all_ids),flush=True)
+                          if w in [52,57,104]:
+                              check(saved,proofs,groups,all_ids,w)
+              with reopen(career) as tour:
+                  assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
+              replay=monotonic()
+              _replay_from_root(career,saved,timeout=3300)
+              print("Verified exact replay duration",round(monotonic()-replay,2),flush=True)
+              print("Verified S3W1 root Replay and cold restart",flush=True)
+          with TemporaryDirectory() as folder:
+              run(Path(folder))
+          PY

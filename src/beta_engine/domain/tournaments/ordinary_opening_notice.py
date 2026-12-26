@@ -36,11 +36,22 @@ class PriorPublicationSource(FrozenInput):
 
 
 class SyntheticEntrySlot(FrozenInput):
-    """Fixture allocation in sorted eligible identity order, never an ATP rule."""
+    """Synthetic applications. Only opening v8 names the players in each slot."""
 
     week_ordinal: int = Field(strict=True, lt=0)
     slot: int = Field(strict=True, ge=1)
     count: int = Field(strict=True, ge=1)
+    player_ids: tuple[str, ...] | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def check_reviewed_players(self):
+        ids = self.player_ids
+        if ids is not None:
+            if len(ids) != self.count or any(not pid.strip() for pid in ids):
+                raise ValueError("OPENING_SLOT_ROSTER_COUNT")
+            if tuple(sorted(set(ids))) != ids:
+                raise ValueError("OPENING_SLOT_ROSTER_ORDER")
+        return self
 
 
 # Retain the original Main-only fixture constructor.
@@ -57,11 +68,11 @@ class SyntheticCommitmentSlot(FrozenInput):
 
 
 class OpeningNoticeSource(FrozenInput):
-    """The owner is only known at creation. v6 closes Q and v7 also draws before W1."""
+    """The owner is only known at creation. v8 adds explicit rosters to the v7 prior Draw."""
 
     schema_version: Literal["synthetic_opening_notice.v1", "synthetic_opening_notice.v2", "synthetic_opening_notice.v3",
                             "synthetic_opening_notice.v4", "synthetic_opening_notice.v5", "synthetic_opening_notice.v6",
-                            "synthetic_opening_notice.v7"]
+                            "synthetic_opening_notice.v7", "synthetic_opening_notice.v8"]
     record_id: str = Field(min_length=1)
     provenance: str = Field(pattern=r"\S")
     source_fingerprint: Digest
@@ -80,17 +91,29 @@ class OpeningNoticeSource(FrozenInput):
 
     @model_validator(mode="after")
     def check_timing_version(self):
-        if self.schema_version.endswith((".v6", ".v7")) != (self.commitment is not None):
+        if self.schema_version.endswith((".v6", ".v7", ".v8")) != (self.commitment is not None):
             raise ValueError("OPENING_COMMITMENT_REQUIRED")
-        if self.schema_version.endswith((".v5", ".v6", ".v7")) != bool(self.archived_qualification):
+        if self.schema_version.endswith((".v5", ".v6", ".v7", ".v8")) != bool(self.archived_qualification):
             raise ValueError("OPENING_HISTORICAL_Q_SLOTS_REQUIRED")
-        prior = self.schema_version.endswith((".v4", ".v5", ".v6", ".v7"))
+        prior = self.schema_version.endswith((".v4", ".v5", ".v6", ".v7", ".v8"))
         if prior != isinstance(self.timing, PrestartEntryTiming) or prior != (self.prior is not None):
             raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
         if (prior or self.schema_version.endswith(".v3")) != bool(self.archived_main):
             raise ValueError("OPENING_HISTORICAL_SLOTS_REQUIRED")
         self._check_archived_positions()
+        self._check_applicants()
         return self
+
+    def _check_applicants(self):
+        explicit = self.schema_version.endswith(".v8")
+        seen = set()
+        for group in self.archived_slots:
+            if explicit != (group.player_ids is not None):
+                raise ValueError("OPENING_SLOT_ROSTER_VERSION")
+            ids = group.player_ids or ()
+            if seen.intersection(ids):
+                raise ValueError("OPENING_SLOT_ROSTER_DUPLICATE")
+            seen.update(ids)
 
     def _check_archived_positions(self):
         if not self.archived_main:
@@ -128,7 +151,7 @@ class OpeningNoticeSource(FrozenInput):
             raise ValueError("OPENING_HISTORICAL_ENTRY_WINDOW")
 
     def _check_commitment_position(self, close, deadline, play):
-        prior_draw = self.schema_version.endswith(".v7")
+        prior_draw = self.schema_version.endswith((".v7", ".v8"))
         if prior_draw and play.ordinal != 0:
             raise ValueError("OPENING_COMMITMENT_POSITION")
         expected_draw = -1 if prior_draw else 0

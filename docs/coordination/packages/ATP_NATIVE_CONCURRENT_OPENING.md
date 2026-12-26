@@ -1,0 +1,20 @@
+# W52 simultaneous opening · synthetic pilot
+
+This follow-up depends on [#2458 at 64f58bd3](https://github.com/Jasmetk0/squash-tour-beta/pull/2458#issuecomment-8093501084). It addresses simultaneous opening draws at distinct venues. No production ATP input, decision about admission priority or historical approval is included.
+
+## Input and ownership
+
+* A `synthetic_opening_notice.v8` retains the v7 prior publication, original commitment and prior Draw timing. Each archived Main and Qualification slot must supply `player_ids` exactly matching its count, in ascending identity order. The order binds the existing commitment decisions. No repeated player within one edition. A player may appear on more than one list. Existing commitment, travel and global match rules still decide whether the resulting fields can play.
+* The supplied IDs describe applications. The ordinary engine still checks dated professional status, approved timing, application origin, final commitment, publication, admission and seeding. An unavailable or foreign identity stops creation. No fallback to the first eligible identity. The separate prior publication can rank non-applicants and needs its own dated evidence.
+* Slots are part of the reviewed package. Changing a player changes the package fingerprint. A new review is required. The v1–v7 inputs keep their original count-based selection and omit the extra field. They cannot silently consume explicit rosters.
+* The shared lifecycle and player generator are unchanged. The test samples mature generated identities for its fixture only. Age does not grant sporting eligibility. This is a private synthetic input mechanism, with no arbitrary roster upload in Admin.
+
+## Executable scope
+
+Run with `PYTHONPATH=.:src python -m pytest -vv -s tests/api/test_gen2_ordinary_template_concurrent_opening.py`. Use a disposable working directory for career data. The slow case exercises three W52 events in a 512-player synthetic world, each with 28 direct entrants and 32 qualification players. Four eight-player sections feed the Main draw. Eight seeds in each phase. A single prior publication ranks 180 participants, with lists chosen independently of ranking. All fields are disjoint by construction. One control deliberately puts a player into overlapping commitments at two sites and must fail before play. Another supplies 33 Q applications for one 32-player field. A top-ranked applicant is also confirmed at another venue. Retaining both commitments fails. Withdrawing that single extra application before the Draw preserves all three full fields. This is a pre-Draw decision, separate from a Lucky Loser replacement after qualification.
+
+The expected eight shared slots contain 48, 24 and 12 Q matches in W1, then 48, 24, 12, 6 and 3 Main matches in W2. W3 publishes all three together. The test checks the original Draw, actual slot counts, points, counted results, Save, restart, Restore, Fork and root audits. See the PR for measured results and exact commits.
+
+## Historical boundary
+
+The [private ATP 2000 review](https://github.com/Jasmetk0/squash-tour-beta/pull/2422#issuecomment-8090902494) identifies 23 full Q fields among 36 M32/Q32 candidates. This test assumes invented dates, awards and disjoint entry lists. It establishes no calendar correspondence or historical edition credit. Remaining work includes the initial rankings, entry quotas, wild cards, actual dates, unresolved Q occupancy, historical rights and individual exceptions. Irregular sections are still separate. This does not reinterpret pre-Run applications as a tournament played across a season boundary.

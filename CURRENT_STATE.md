@@ -21,6 +21,11 @@ identifies a server-owned synthetic two-season profile, the staged native
 campaign and their separate verification boundaries. Use [#2458](https://github.com/Jasmetk0/squash-tour-beta/pull/2458)
 for per-revision evidence. Historical acceptance and distribution rights remain open.
 
+The [concurrent opening pilot](docs/coordination/packages/ATP_NATIVE_CONCURRENT_OPENING.md)
+adds explicit synthetic lists to the pre-Run Draw. It depends on #2458 and
+preserves the count-based inputs used by earlier careers. Treat simultaneous
+W1 fields as a separate exercise from the two-season campaign.
+
 # Gen II Admin opening — 21 December 2026 (Draft / HOLD)
 
 The [#2350 Admin projection measurements](docs/testing/GEN2_ADMIN_2350.md)

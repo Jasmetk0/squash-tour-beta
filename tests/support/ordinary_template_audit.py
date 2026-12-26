@@ -258,8 +258,9 @@ def _check_entry_pages(runtime, expected, live):
     from beta_engine.experiment_gen2.native_entry_portfolio import inspect_saved_entries, is_public
 
     specs = runtime.native_qmain.editions
-    assert len(specs) == len(expected) == 2
-    for index in (1, 0):
+    assert len(specs) == len(expected) >= 2
+    assert len({spec.edition_id for spec in specs}) == len(specs)
+    for index in reversed(range(len(specs))):
         spec = specs[index]
         assert spec.edition_id == expected[index]["edition_id"]
         assert is_public(runtime, spec)
@@ -271,7 +272,9 @@ def _check_entry_pages(runtime, expected, live):
     shown = ShownEditions(runtime)
     assert [row["edition_id"] for row in shown[:]] == live
     assert shown[:] == published_entries(runtime)[0]
-    assert published_entries(runtime, specs[0].edition_id) == ([], None)
+    for spec in specs:
+        if spec.edition_id not in live:
+            assert published_entries(runtime, spec.edition_id) == ([], None)
 
 
 def inspect(path, run, owner, pointer, request):

@@ -21,12 +21,90 @@ jobs:
           node-version: '20'
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: c0adda32e6f395b9d2a374657316fba438ca16db
+          persist-credentials: false
+          path: .checks/base
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /web/src/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a007b4c03c4daaf64f691358aa8c6b353df3647d
+          persist-credentials: false
+          path: .checks/rng
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /web/src/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 567225ca4e888eef874b7b93eb01964f60c2cdd8
+          persist-credentials: false
+          path: .checks/port
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /web/src/
+      - name: Compose disposable backend and Admin sources and reject ambiguous edits
+        env:
+          PYTHONPATH: .:src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -u - <<'PY'
+          from pathlib import Path
+          import subprocess
+          checks=Path(".checks")
+          def entries(root):
+              return {f.relative_to(root) for sub in ("src","web/src") for f in (root/sub).rglob("*") if f.is_file()}
+          base=checks/"base"
+          paths=entries(base)
+          assert len(paths)>100
+          for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"a007b4c03c4daaf64f691358aa8c6b353df3647d","port":"567225ca4e888eef874b7b93eb01964f60c2cdd8"}.items():
+              assert subprocess.check_output(["git","-C",str(checks/name),"rev-parse","HEAD"],text=True).strip()==expected
+          for name,count in [("rng",45),("port",35)]:
+              other=checks/name
+              assert paths.issubset(entries(other))
+              changed=0
+              for target in sorted(entries(other)):
+                  candidate=(other/target).read_bytes()
+                  original=(base/target).read_bytes() if target in paths else None
+                  if original==candidate:
+                      continue
+                  changed+=1
+                  data=target.read_bytes() if target.is_file() else None
+                  if data not in (original,candidate):
+                      assert original is not None and data is not None
+                      incoming=other/target
+                      if name=="port" and target.name=="native_creation.py":
+                          anchor=b"def _check_entry_result_format("
+                          start=candidate.index(b"def _check_root_origin(")
+                          end=candidate.index(b"def validate_origin(",start)
+                          before=candidate.index(anchor)
+                          assert before<start<end
+                          moved=candidate[:before]+candidate[start:end]+candidate[before:start]+candidate[end:]
+                          assert sorted(candidate.splitlines())==sorted(moved.splitlines())
+                          incoming=checks/"port_ordered.py"
+                          incoming.write_bytes(moved)
+                          print("Temporary ordering of both validation helpers")
+                      candidate=subprocess.check_output(["diff3","-m",target,base/target,incoming])
+                      if name=="port" and target.name=="native_creation.py":
+                          for helper in (b"_check_root_origin(",b"_check_rng_history("):
+                              assert candidate.count(b"def "+helper)==1 and candidate.count(helper)==2
+                      print("Non-overlapping edits",name,target)
+                  target.parent.mkdir(exist_ok=True,parents=True)
+                  target.write_bytes(candidate)
+              print("Applied paths",name,changed)
+              assert changed==count
+          PY
       - name: Install locked dependencies and build the real Admin
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
           python -m pip check
           npm --prefix web ci --ignore-scripts
-          npm --prefix web run test -- src/api/gen2ManagedW52.test.ts src/pages/gen2/ManagedGen2Pages.test.tsx
+          npm --prefix web run test -- src/api/gen2ManagedW52.test.ts src/pages/gen2/ManagedGen2Pages.test.tsx src/pages/gen2/ManagedPortableArchives.test.tsx
           npm --prefix web run build
           chrome="$(command -v google-chrome || command -v chromium)"
           "$chrome" --version

@@ -359,7 +359,9 @@ def _verify_one_branch(
         if rt.pending or rt.head_id != branch.head_revision_id or rt.head_root != branch.head_root:
             fail("corrupt_archive", f"Branch {branch.branch_id} opened at unexpected HEAD")
         verified_head_id, verified_head_root = rt.head_id, rt.head_root
-    # Release L5Runtime memory before auditing checkpoint blobs so their peaks do not stack.
+    # closing() releases handles. The local name would still retain the decoded
+    # state through audit_checkpoint, even across a cyclic garbage collection.
+    del rt, chain
     gc.collect()
     audit_checkpoint(store, sporting_run_id, verified_head_id, verified_head_root)
 

@@ -12,21 +12,22 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: a8a2490099536a3e74f534b7651b118b1e593eec
+          ref: 072beaac7f7683e41d3109d7fcd531b863f6a813
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "a8a2490099536a3e74f534b7651b118b1e593eec"
+          test "$(git rev-parse HEAD)" = "072beaac7f7683e41d3109d7fcd531b863f6a813"
           export PYTHONPATH=.:src
-          set -eu
-          git grep -lE 'synthetic-w52-entry-portfolio-v1|synthetic-w52-phase-entry-v1|fax-reference-v03-season-v1' -- web/src tests | head -90
           python - <<'PY'
-          from tests.support.ordinary_campaign_stage import _campaign,preflight
-          p=_campaign()
-          print("PLAN",preflight(p))
-          print("clock",p.calendar)
-          print("item",p.editions[0].components.model_dump_json())
+          from tests.support.ordinary_campaign_stage import _campaign
+          from beta_engine.experiment_gen2 import managed_profiles as p, managed_w52_campaign as w
+          expected=_campaign()
+          actual=w.selection(p.SEASON_PROFILE.clock)
+          assert actual==expected
+          print('exact selection')
+          assert p.resolve_profile(p.W52_CAMPAIGN) is p.SEASON_PROFILE
+          print(p.SEASON_PROFILE.capability())
           PY

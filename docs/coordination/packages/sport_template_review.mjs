@@ -1042,6 +1042,49 @@ function openingSeedScreen(report, files, fullKeys) {
       job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51983799402/job/160726119254"}};
 }
 
+// Restricted to the digest-checked short-field queue. This is a comparison
+// of field sizes only. A hole in a bracket says nothing about when it arose.
+function openingShortSignal(text) {
+  if (nominal32(text)!=="needs_occupancy_review") return null;
+  const section=text.split(/^### /m).find(s=>/^D\s/.test(s)).replaceAll("*","");
+  const q=section.split(/^- Q:?\s/m);
+  if (q.length!==2) return null;
+  const body=q[1].split(/^- (?!Skutečnost)/m,1)[0];
+  const signals=[];
+  for (const [source,pattern] of [
+    ["reported",/(?:^|[.]\s+)Skutečně (\d+) hráčů/gu],
+    ["transcription",/(?:^|[.]\s+)Skutečnost dle [^:\n]+:\s*(\d+) hráčů/gu],
+    ["reconstruction",/(?:^|[.]\s+)Rekonstrukce (\d+) obsazených míst/gu],
+  ]) {
+    for (const match of body.matchAll(pattern)) signals.push({source,players:Number(match[1])});
+  }
+  if (signals.length!==1 || /[?]/.test(body)) return null;
+  const {source,players}=signals[0];
+  if (players<=16 || players>=32) return null;
+  return {source,players};
+}
+
+function openingShortScreen(files, keys) {
+  const tests=[
+    {players:[27,31],mode:"explicit",job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52009580609/job/160808554492"},
+    {players:[25,26],mode:"explicit",job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52010192073/job/160810517406"},
+    {players:[28,29],mode:"joint",job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52009582846/job/160808561239"},
+  ];
+  const by_id={};
+  for (const [file,text] of files) {
+    const id="atp_2000_"+file.slice(0,-3);
+    if (!keys.includes(id)) continue;
+    const signal=openingShortSignal(text);
+    const trial=tests.find(t=>t.players.includes(signal?.players));
+    by_id[id]={source:signal?.source??"open",reported_or_reconstructed:signal?.players??null,
+      same_size_synthetic_job:trial?.job??null,initial_bye_authority:null,assignment:null};
+  }
+  requirePin(new Set(keys).size===keys.length && Object.keys(by_id).length===keys.length);
+  return {schema:"opening-short-screen.v1",scope:"occupancy-only",status:"REVIEW_ONLY",
+    tested_commit:"1d05f29032216240937cfacac26bd86d647f516c",synthetic_policy:"initial-byes.v1",tests,by_id,
+    historical_edition_credit:0};
+}
+
 function openingReview(report, load, digest) {
   const season=report.editions.filter(r=>r.year===2000);
   const ordinary=season.filter(r=>!["grand_slam","atp_finals","next_gen_finals"].includes(r.category));
@@ -1068,6 +1111,7 @@ function openingReview(report, load, digest) {
   return {schema:"opening-qualification-review.v1",status:"REVIEW_ONLY",source:OPENING_PROFILES,
     season:2000,season_denominator:season.length,ordinary_denominator:ordinary.length,groups,
     seed_screen:openingSeedScreen(report,files,groups.reported_full),
+    short_screen:openingShortScreen(files,groups.short_review),
     comparator:{scope:"synthetic-balanced-draw-and-play-only",main:32,sections:4,width:8,
       min_entrants:16,max_entrants:32,tested_commit:"d299a0989ca25108a767b4540dcf1bba16ca1bef",
       job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51839603607/job/160267063399"},
@@ -1497,6 +1541,29 @@ function runSelfTests(sha256) {
     paired.replace("32/32","32 míst"))===null);
   check("partial gate and uncertainty are not affirmative",()=>openingSeedSignal(
     paired.replace("✓","?"))===null && openingSeedSignal(paired+"?")==="review");
+  const shortProfile=syntheticProfile("32 pozic. Skutečně 26 hráčů.");
+  check("actual Q attendance separated from nominal capacity",()=>
+    openingShortSignal(shortProfile)?.players===26 && openingShortSignal(paired)===null &&
+    openingShortSignal(syntheticProfile("32 míst, 16/8/4"))===null);
+  check("short Q source strength remains distinct",()=>
+    openingShortSignal(syntheticProfile("32. Rekonstrukce 27 obsazených míst."))?.source==="reconstruction" &&
+    openingShortSignal(syntheticProfile("32. Skutečnost dle přepisu: 31 hráčů."))?.source==="transcription");
+  check("short Q evidence outside the selected field is ignored",()=>
+    openingShortSignal(syntheticProfile("32. Skutečně 25 hráčů.","?"))===null &&
+    openingShortSignal(syntheticProfile("32.\n- Other. Skutečně 25 hráčů."))===null &&
+    openingShortSignal(syntheticProfile("32.\n### E extra\nSkutečně 25 hráčů."))===null);
+  check("ambiguous and out-of-scope short fields stay open",()=>
+    openingShortSignal(shortProfile+" Skutečně 25 hráčů.")===null &&
+    [8,16,32,125].every(n=>openingShortSignal(shortProfile.replace("26",String(n)))===null));
+  const shortFiles=[["a.md",shortProfile],["b.md",shortProfile.replace("26","30")],["c.md",paired]];
+  const shortCut=openingShortScreen(shortFiles,["atp_2000_a","atp_2000_b"]);
+  check("an untested short count has no matching job",()=>
+    shortCut.by_id.atp_2000_b.same_size_synthetic_job===null &&
+    shortCut.by_id.atp_2000_b.reported_or_reconstructed===30);
+  check("short-field comparison never assigns a template",()=>shortCut.historical_edition_credit===0 &&
+    Object.keys(shortCut.by_id).length===2 && Object.values(shortCut.by_id).every(
+      row=>row.initial_bye_authority===null && row.assignment===null));
+  reject("missing short profile",()=>openingShortScreen(shortFiles,["atp_2000_missing"]),"Coverage evidence");
   const localRow={id:"atp_2000_synthetic",year:2000,profile:"reported_present"};
   const filePin=sha256(JSON.stringify([["synthetic.md",sha256("abc\n")]]));
   check("profile pin permits only line-ending normalization",()=>

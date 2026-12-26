@@ -159,6 +159,14 @@ Append `--profiles-2000 DIRECTORY` to the coverage command for a private diagnos
 
 The first four groups reproduce the earlier [36/69 screen](https://github.com/Jasmetk0/squash-tour-beta/pull/2415#issuecomment-8070115852). The [synthetic 17-case comparison](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51839603607/job/160267063399) exercises balanced four-section Draws and squash matches. It does not show how any historical bracket was filled or how absences were handled. No admission, season initialization, Saved historical run, rights or approval follows from a structural match. Never add these keys to the separate 202-key seed-policy comparison.
 
+### Short-field attendance and the live career pilot
+
+The optional `opening_qualification_review.short_screen` reads only the seven pinned `short_review` records. Its private `by_id` entries distinguish a stated count, a transcription, a reconstruction and an unresolved count. A match links to a synthetic job by real entrant count alone. Nominal capacity stays 32. The link assigns no field, initial BYE policy or specific seed position. The cause and timing of any vacancies must be established separately. Keep the two irregular cases and four occupancy gaps outside this comparison.
+
+The pinned queue contains five direct count statements, one transcription and one reconstruction. All seven have a same-size synthetic run. This group represents 10.14% of 69 candidates in 2000 and 0.40% of 1,743 across the inventory. It is an existing subgroup of the 36 nominal M32/Q32 candidates in 2000. It adds zero historical editions.
+
+The independent live career checks in [#2467](https://github.com/Jasmetk0/squash-tour-beta/pull/2467#issuecomment-8103493720) used synthetic M32 draws with four Q sections of eight, eight seeds per phase and no nominations. On `1d05f29032216240937cfacac26bd86d647f516c`, [Q25 and Q26](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52010192073/job/160810517406) and [Q27 and Q31](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52009580609/job/160808554492) used explicit decisions. [Q28 and Q29](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52009582846/job/160808561239) used joint decisions alongside a full Q32. Each job includes real squash matches, Save, reopening, awards and full root Replay. Earlier offline bracket comparisons remain separate. This does not cover every allowed live attendance or establish the historical distribution of slots. Keep the report private and every historical credit unchanged.
+
 ### Seed wording inside the 23 reported full fields
 
 The optional `opening_qualification_review.seed_screen` partitions the 23 existing `reported_full` IDs. It reads only the pinned structure field and keeps exact keys in the private report. A checked field and an affirmative occupancy statement are prerequisites.

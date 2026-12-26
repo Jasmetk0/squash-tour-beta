@@ -158,9 +158,12 @@ class Encoder {
     }
 
     // ---- exact frozen model graphs, admitted by a plan built from their classes
-    // An object with one reference has no second place in this graph.
+    // Members, the array item holder or the dict snapshot owns a reference
+    // in addition to the parent. With just these two, encoding directly
+    // avoids a table entry for every single-use model of a large slot.
+    // A missed reuse only writes the value again.
     void shared_model(PyObject* object, const ModelPlan& plan, const ModelPlans& plans, unsigned depth) {
-        if (Py_REFCNT(object) == 1) return planned_model(object, plan, plans, depth);
+        if (Py_REFCNT(object) <= 2) return planned_model(object, plan, plans, depth);
         if (const auto* const known = objects.known(object, &plan)) {
             const size_t at = known->at, size = known->size;
             char* const target = out.room(size);  // may move the text

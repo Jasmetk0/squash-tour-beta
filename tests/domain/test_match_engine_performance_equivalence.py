@@ -137,6 +137,22 @@ def test_every_created_event_hash_equals_the_full_original_computation():
         assert type(item).model_validate(item.model_dump()) == item
 
 
+def test_private_event_hashes_fill_explicit_fields_without_touching_inputs():
+    _, result = _match()
+    for event, field in (
+        (result.rally_log.events[0], "event_hash"),
+        (result.timeline_log.events[0], "event_hash"),
+        (result.stamina_log.transitions[0], "transition_hash"),
+    ):
+        before = event.model_dump_json()
+        values = dict(event)
+        del values[field]
+        made = type(event)._create_from_engine(**values)
+        assert field not in values and field in made.model_fields_set
+        assert event.model_dump_json() == made.model_dump_json() == before
+        assert made is not event and made.model_fields_set is not event.model_fields_set
+
+
 def test_tampered_stored_events_are_still_rejected():
     a = bench._player("TM-A", 84)
     b = bench._player("TM-B", 83, style="retrieving")

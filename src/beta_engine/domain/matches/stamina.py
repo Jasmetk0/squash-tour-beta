@@ -315,6 +315,7 @@ class PlayerStaminaWorkload(BaseModel):
 
 
 _HASH_FIELDS = ("transition_hash", "transition_hash_algorithm")
+_V1_HASH_FIELDS = (*_HASH_FIELDS, "player_workloads")
 
 
 class StaminaTransition(BaseModel):
@@ -350,11 +351,12 @@ class StaminaTransition(BaseModel):
 
     @classmethod
     def _transition_hash(cls, transition: StaminaTransition) -> str:
-        if transition.schema_version == "stamina_transition.v2":
-            # Version 1 removes a member from the dumped transition.
-            known = model_sha256(transition, _HASH_FIELDS)
-            if known is not None:
-                return known
+        # Recovery events still use v1. Its historical payload omits
+        # player_workloads, which the same model plan can exclude directly.
+        exclude = _V1_HASH_FIELDS if transition.schema_version == "stamina_transition.v1" else _HASH_FIELDS
+        known = model_sha256(transition, exclude)
+        if known is not None:
+            return known
         return cls._content_hash(cls._hash_payload(transition))
 
     def _validate_participants(self) -> None:

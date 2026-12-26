@@ -359,6 +359,20 @@ def test_text_without_utf8_is_left_to_the_ordinary_serializer(encode):
     assert encode(sample()) == reference(sample())
 
 
+def test_recovery_and_rally_transitions_use_exact_historical_hash_payloads(encode):
+    from tests.domain.test_match_stamina import _result
+
+    logs = _result().stamina_log.transitions
+    events = {item.schema_version: item for item in logs}
+    assert set(events) == {"stamina_transition.v1", "stamina_transition.v2"}
+    stats = {}
+    with active_writer(LocalWriter(lambda _: None, True, stats, encode)):
+        for transition in events.values():
+            assert transition._transition_hash(transition) == transition.transition_hash
+            assert transition._content_hash(transition._hash_payload(transition)) == transition.transition_hash
+    assert stats["models"] == stats["verified"] == 2
+
+
 def test_production_classes_keep_their_reviewed_encoding_route():
     """A new custom serializer or dataclass below these roots needs a review here."""
     from beta_engine.domain.matches.rallies import RallyEvent

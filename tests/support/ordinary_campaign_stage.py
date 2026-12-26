@@ -56,13 +56,17 @@ def _checked_index(record, plan, *, replay_only=False):
         raise ValueError("Replay requires the final boundary")
     if record["source"] != plan["source"] or not index or (index == len(STOPS)-1 and not replay_only):
         raise ValueError("Wrong campaign or no further segment")
+    _validate_results(record, sum(plan["matches"][:index]))
+    return index
+
+
+def _validate_results(record, expected):
     matches = record["matches"]
     if (not isinstance(matches, list) or not all(isinstance(mid, str) and mid for mid in matches)
-            or len(matches) != len(set(matches)) or len(matches) != sum(plan["matches"][:index])):
+            or len(matches) != len(set(matches)) or len(matches) != expected):
         raise ValueError("Checkpoint match history differs from the plan")
     if record["week"] >= 53 and not record.get("prior_entry"):
         raise ValueError("Missing prior-season Entry evidence")
-    return index
 
 
 def _saved_root(career, record):

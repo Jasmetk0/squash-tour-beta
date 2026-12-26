@@ -43,6 +43,7 @@ CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
 AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 ENTRY_PORTFOLIO = "synthetic-w52-entry-portfolio-v1"
 ORDINARY_TEMPLATE = "synthetic-w52-phase-entry-v1"
+W52_CAMPAIGN = "synthetic-w52-atp-two-seasons-v1"
 FAX_CLOCK = "synthetic-fax-clock-w61-v1"
 FAX_REFERENCE = "fax-reference-v03-season-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
@@ -104,6 +105,8 @@ class ReviewedTourProfile:
             edition.payload["week"]["season_index"], edition.payload["week"]["week"], edition.source_entity_id))
 
     def capability(self):
+        if self.key == W52_CAMPAIGN:
+            return _season_capability(self)
         if self.entry_portfolio:
             document = package(self)
             return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
@@ -230,6 +233,10 @@ def _fax_reference_evidence():
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
+    if profile.key == W52_CAMPAIGN:
+        from beta_engine.experiment_gen2 import managed_w52_campaign
+
+        return managed_w52_campaign.package(profile.clock)
     if profile.key == ORDINARY_TEMPLATE:
         from beta_engine.experiment_gen2 import managed_ordinary_template
 
@@ -311,6 +318,27 @@ def _fax_reference_capability():
     return FAX_REFERENCE_PROFILE.capability()
 
 
+SEASON_PROFILE = ReviewedTourProfile(
+    W52_CAMPAIGN, "ATP Earth · W52 · 2 seasons (synthetic)", "entry-portfolio",
+    RunCalendar.earth_default(start_year=2030, season_count=3), 592, 802,
+    (1, 2, 3), (1, 2, 3, 4, 5, 6, 7), (128, 128, 16), (),
+    main_seed_count=32, auto_entry=True, entry_portfolio=True, play_week=9,
+)
+
+
+def _season_capability(profile):
+    document = package(profile)
+    graph = _read_edition_document(document.entities, profile.clock, document.explicit_scope)
+    members = []
+    for spec in sorted(graph.editions, key=lambda e: e.first_play.ordinal):
+        start = spec.first_play
+        label = f"S{start.season_index+1} W{start.week:02d} · Main {spec.shape.main_entrants}"
+        members.append({"edition_id": spec.edition_id, "label": label})
+    return {"id": profile.key, "kind": "tour", "label": profile.label, "edition_id": profile.edition_id,
+            "auto_entry": True, "entry_portfolio": True, "source_fingerprint": document.source_fingerprint,
+            "edition_portfolio": members}
+
+
 def listed_profiles():
     """The creation catalogue. The FAX season is built on the first request, not on import."""
     return (*PROFILES, _fax_reference_capability())
@@ -318,6 +346,8 @@ def listed_profiles():
 
 def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
+    if key == W52_CAMPAIGN:
+        return SEASON_PROFILE
     if key == ORDINARY_TEMPLATE:
         return ORDINARY_PROFILE
     if key == ENTRY_PORTFOLIO:

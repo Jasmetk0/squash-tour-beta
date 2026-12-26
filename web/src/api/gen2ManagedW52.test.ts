@@ -1,0 +1,54 @@
+import {afterEach, describe, expect, it, vi} from 'vitest'
+
+import {atpSeasonId, managedCapability, readW52Season} from './gen2Managed'
+
+const ids = [
+  'synthetic-large-0-1', 'synthetic-padded-0', 'synthetic-large-0-2', 'synthetic-large-0-3', 'synthetic-large-0-4',
+  'synthetic-large-1-1', 'synthetic-padded-1', 'synthetic-large-1-2', 'synthetic-large-1-3', 'synthetic-large-1-4',
+]
+const fixture = {
+  id: atpSeasonId, label: 'Synthetic W52', kind: 'tour', edition_id: 'entry-portfolio',
+  source_fingerprint: '6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77',
+  auto_entry: true, entry_portfolio: true,
+  edition_portfolio: ids.map(edition_id => ({edition_id, label: edition_id})),
+}
+
+describe('server-owned synthetic W52 package', () => {
+  it('only enables automatic Entry for the exact portfolio', () => {
+    const profile = readW52Season(fixture)
+    expect(profile.auto_entry).toBe(true)
+    expect(profile.entry_count).toBe(0)
+    expect(profile.entryPortfolio?.map(row => row.edition_id)).toEqual(ids)
+  })
+  it.each([
+    {id: 'foreign'}, {source_fingerprint: '1'.repeat(64)}, {auto_entry: false},
+    {edition_portfolio: fixture.edition_portfolio.slice(1)},
+    {edition_portfolio: [...fixture.edition_portfolio].reverse()},
+    {edition_portfolio: Array(10).fill(fixture.edition_portfolio[0])},
+  ])('rejects a changed profile', patch => {
+    expect(() => readW52Season({...fixture, ...patch})).toThrow()
+  })
+})
+
+describe('optional W52 discovery', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  function serve(profile: Response) {
+    const catalogue = {enabled: true, profiles: [{kind: 'manual', label: 'Empty', id: 'manual-v1'}]}
+    const get = vi.fn().mockResolvedValueOnce(Response.json(catalogue)).mockResolvedValueOnce(profile)
+    vi.stubGlobal('fetch', get)
+    return get
+  }
+
+  it('preserves the default on a server without the opt-in recipe', async () => {
+    const get = serve(new Response(null, {status: 404}))
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1'])
+    expect(get).toHaveBeenLastCalledWith('/admin/gen2/profiles/' + atpSeasonId,
+      expect.objectContaining({method: 'GET', credentials: 'same-origin'}))
+  })
+
+  it('appends the pinned synthetic trial after the original options', async () => {
+    serve(Response.json(fixture))
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', atpSeasonId])
+  })
+})

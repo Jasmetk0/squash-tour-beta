@@ -99,6 +99,14 @@ class PortfolioEdition(legacy.AutoQMainSpec):
 
     @model_validator(mode="after")
     def check_entry_timing(self):
+        self._check_initial_allocation()
+        dates = self.dates()
+        self._check_transfer_sources()
+        if not self._notice_in_time(dates) or not self._draw_in_time(dates):
+            raise ValueError("Portfolio requires reviewed notice, entry, commitment, draw and play chronology")
+        return self
+
+    def _check_initial_allocation(self):
         if self.synthetic_initial_wild_cards is not None and (
                 self.cross_week or self.shape.main_entrants != 4 or not self.edition_id.startswith("synthetic-")
         ):
@@ -107,22 +115,24 @@ class PortfolioEdition(legacy.AutoQMainSpec):
             # Neither signed experimental forecast establishes how a reviewed
             # initial WC availability list becomes public to players.
             raise ValueError("Synthetic initial WC/RWC and Entry forecasting require separate package proofs")
-        dates = self.dates()
+
+    def _check_transfer_sources(self):
         ids = tuple(row.from_edition_id for row in self.reviewed_transfers)
         if (ids != tuple(sorted(set(ids))) or (ids and self.availability_policy != CONCRETE_AVAILABILITY)):
             raise ValueError("Reviewed transfers require exact unique sources and the explicit availability policy")
-        if (
-            (not self.requires_opening_notice and self.announcement_week.ordinal < 1)
-            or self.announcement_week.ordinal + 1 > dates["main_open"].ordinal
-            or self.draw_week.calendar != self.week.calendar
-            or dates["qualification_close"].ordinal >= self.draw_week.ordinal
-            or dates["final_commitment"] != dates["qualification_close"]
-            or self.draw_week.ordinal >= self.first_play.ordinal
-            or (self.entry_timing.ranking_publication_override is not None
-                and self.entry_timing.ranking_publication_override.ordinal > dates["main_close"].ordinal)
-        ):
-            raise ValueError("Portfolio requires reviewed notice, entry, commitment, draw and play chronology")
-        return self
+
+    def _notice_in_time(self, dates):
+        announced = self.announcement_week.ordinal
+        return (self.requires_opening_notice or announced >= 1) and announced < dates["main_open"].ordinal
+
+    def _draw_in_time(self, dates):
+        override = self.entry_timing.ranking_publication_override
+        return (
+            self.draw_week.calendar == self.week.calendar
+            and dates["qualification_close"].ordinal < self.draw_week.ordinal < self.first_play.ordinal
+            and dates["final_commitment"] == dates["qualification_close"]
+            and (override is None or override.ordinal <= dates["main_close"].ordinal)
+        )
 
 
 class PaddedPortfolioEdition(PortfolioEdition):
@@ -250,17 +260,30 @@ class PhasePortfolioEdition(GeneralSchedulePortfolioEdition):
     @model_validator(mode="after")
     def check_phase_source(self):
         timing, _ = native_phase_rankings.resolve_phase_dates(self.phase_policy, self.phase_timing)
-        dates = self.phase_timing.nominal_ordinals
-        if (self.phase_timing.edition.edition_id != self.edition_id
-                or self.phase_timing.first_play != self.first_play or timing != self.entry_timing
-                or self.round_schedule.fingerprint != self.phase_timing.edition.schedule_fingerprint
-                or self.announcement_week.ordinal != dates.announcement or self.draw_week.ordinal != dates.draw
-                or dates.final_commitment != dates.qualification_close
-                or self.phase_policy.requires_reviewed_places != self.reviewed_places
-                or (self.wild_card_slots and not self.reviewed_places)
-                or self.forecast_policy is not None):
+        if not self._matches_phase_edition(timing) or not self._matches_phase_places():
             raise ValueError("PHASE_RANKING_SOURCE_MISMATCH")
         return self
+
+    def _matches_phase_edition(self, timing):
+        source = self.phase_timing
+        return (
+            source.edition.edition_id == self.edition_id and source.first_play == self.first_play
+            and timing == self.entry_timing and self.round_schedule.fingerprint == source.edition.schedule_fingerprint
+            and self._matches_phase_dates(source.nominal_ordinals)
+        )
+
+    def _matches_phase_dates(self, dates):
+        return (
+            self.announcement_week.ordinal == dates.announcement and self.draw_week.ordinal == dates.draw
+            and dates.final_commitment == dates.qualification_close
+        )
+
+    def _matches_phase_places(self):
+        return (
+            self.phase_policy.requires_reviewed_places == self.reviewed_places
+            and (not self.wild_card_slots or self.reviewed_places)
+            and self.forecast_policy is None
+        )
 
 
 class OpeningPortfolioEdition(GeneralSchedulePortfolioEdition):

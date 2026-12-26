@@ -77,6 +77,41 @@ export const managedCapabilityKey = ['managed-gen2-capability'] as const
 export const managedRunsKey = ['managed-gen2-runs'] as const
 export const managedPendingKey = ['managed-gen2-pending-creation'] as const
 
+export const atpSeasonId = 'synthetic-w52-atp-two-seasons-v1'
+const atpSource = '6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77'
+
+export function readW52Season(value: unknown): TourProfile {
+  if (!record(value) || value.id !== atpSeasonId || value.source_fingerprint !== atpSource) {
+    throw new Error('Unrecognized synthetic W52 revision')
+  }
+  const profile = readManagedProfile(value)
+  const expected = [0, 1].flatMap(s => [
+    `synthetic-large-${s}-1`, `synthetic-padded-${s}`, ...[2, 3, 4].map(n => `synthetic-large-${s}-${n}`),
+  ])
+  if (profile.kind !== 'tour' || profile.entryPortfolio?.length !== expected.length
+    || profile.entryPortfolio.some((item, index) => item.edition_id !== expected[index])) {
+    throw new Error('Inconsistent synthetic W52 calendar')
+  }
+  return profile
+}
+
+async function optionalW52Season(signal?: AbortSignal): Promise<TourProfile | undefined> {
+  try {
+    return readW52Season(await managedRequest(root + '/profiles/' + atpSeasonId, undefined, signal))
+  } catch (error) {
+    // Older servers only expose the original creation catalogue.
+    if (error instanceof ManagedResponseError && error.status === 404) return undefined
+    throw error
+  }
+}
+
+async function creationProfiles(catalogue: unknown[], signal?: AbortSignal): Promise<ManagedProfile[]> {
+  const profiles = catalogue.map(readManagedProfile)
+  if (!profiles.length || profiles.some(item => item.id === atpSeasonId)) return []
+  const season = await optionalW52Season(signal)
+  return season ? [...profiles, season] : profiles
+}
+
 function readManagedProfile(profile: unknown): ManagedProfile {
   if (!record(profile) || !identity(profile.id) || !text(profile.label)
     || (profile.kind !== 'manual' && profile.kind !== 'tour')) throw new Error('Invalid Gen II configuration')
@@ -141,7 +176,7 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
   try {
     const value = await managedRequest(root + '/capabilities', undefined, signal)
     if (!record(value) || value.enabled !== true || !Array.isArray(value.profiles)) return null
-    const profiles: ManagedProfile[] = value.profiles.map(readManagedProfile)
+    const profiles = await creationProfiles(value.profiles, signal)
     if (!profiles.length || new Set(profiles.map(item => item.id)).size !== profiles.length) return null
     return { enabled: true, profiles, ...(value.manual_history === true ? {manual_history:true} : {}),
       ...(value.calendar_authoring === true ? {calendar_authoring:true} : {}),

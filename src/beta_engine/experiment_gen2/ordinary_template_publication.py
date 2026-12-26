@@ -185,7 +185,7 @@ def _verified_draw(runtime, edition_id, binding, row):
     return draw
 
 
-def _verify_publication(runtime, pilot, spec, binding, timing, publication, opening):
+def _publication_evidence(runtime, pilot, spec, binding, publication):
     if publication is None or spec.dates()["ranking_publication_week"] != publication:
         raise ValueError("SAVED_TEMPLATE_RANKING_DATE_MISMATCH")
     rankings = {} if isinstance(publication, PrestartWeek) else runtime.rankings_at((publication.ordinal,))
@@ -198,6 +198,11 @@ def _verify_publication(runtime, pilot, spec, binding, timing, publication, open
     snapshot = portfolio._snapshot(runtime, spec, verified_rankings=rankings)
     _require_entry_publication(runtime, pilot, spec, snapshot.fingerprint)
     authority = portfolio._ranking_authority(spec, runtime.state, snapshot, command)
+    return command, draw, authority
+
+
+def _verify_publication(runtime, pilot, spec, binding, timing, publication, opening):
+    command, draw, authority = _publication_evidence(runtime, pilot, spec, binding, publication)
     if isinstance(spec, portfolio.PhasePortfolioEdition):
         if (timing != spec.phase_timing or opening is not None or authority.ranking_week != publication
                 or binding.draw_input.committed_by_command_id != command):

@@ -358,6 +358,23 @@ def _edition_evidence(package, edition):
     }
 
 
+def _archived_opening_facts(edition, world, life, cp):
+    if not isinstance(edition, native_entry_portfolio.EntryPortfolio):
+        return {}
+    from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, reconstruct_main
+
+    specs = archived_specs(edition)
+    if not specs:
+        return {}
+    archive = reconstruct_main(world, specs)
+    return {
+        "archived_main_fingerprint": archive.fingerprint,
+        **native_entry_portfolio.prepare_opening_draw_facts(
+            life, specs, archive, cp.competition_root.package_fingerprint,
+        ),
+    }
+
+
 def _identities(name, clock, setup, source, edition_source):
     # Identical requests reproduce the same Run, independently of destination path.
     key = canonical_hash(
@@ -464,17 +481,10 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
     }
     if ranking_review:
         origin["ranking_review"] = ranking_review
+    if edition_source:
+        origin.update(_archived_opening_facts(edition, world, life, cp))
     if edition_source is not None:
         origin["edition_package"] = edition_source
-    if edition_source and isinstance(edition, native_entry_portfolio.EntryPortfolio):
-        from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, reconstruct_main
-
-        if specs := archived_specs(edition):
-            archive = reconstruct_main(world, specs)
-            origin["archived_main_fingerprint"] = archive.fingerprint
-            origin.update(native_entry_portfolio.prepare_opening_draw_facts(
-                life, specs, archive, cp.competition_root.package_fingerprint,
-            ))
     return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
 
 

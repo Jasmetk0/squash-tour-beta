@@ -42,7 +42,7 @@ original and metadata together, run only one heavy process at a time. Stop large
 All changes are **HOLD**. File contents were read back from GitHub after writes. No change has
 a local Python or platform pass here. Do not equate static checks with executed tests.
 
-1. Verification branch, code checkpoint `e2985ab3b6aa0cf14aadda62b3dd64a0b9908645` over #2472. Optional
+1. Verification branch, code checkpoint `ca1601d0f38fc966c6fc448118b62ac86a93ff06` over #2472. Optional
    `--reports CLOSING ROLLOVER` in `tools/rng_v3/accept_fax.py` checks both benchmark
    outputs against the same read-only S2 W1 inspection. It rejects prefix mode, verifies
    both rankings, ordinary totals, persisted Finals, Saved digests, the actual parent of
@@ -98,8 +98,13 @@ command (do not duplicate the full Replay). Use a new interpreter and a fresh ou
 python -m tools.rng_v3.accept_fax --db "$db" --rollover --reports ../private-fax/closing.json ../private-fax/rollover.json
 ```
 
-Also independently count and verify stored match/rally logs. A checkpoint event count is
-not a rally count. A passed W52 synthetic runner is not a FAX season or approved historical ATP.
+The paired path now requires a physical log inventory. For a smaller diagnostic use
+`--prefix --rollover --logs` on a real three-season-clock prefix. This additional read
+visits authenticated closed and window events, retaining match IDs and counts, projecting
+one event at a time. It checks match/log ownership, unique IDs, rally and timeline counts,
+stamina transitions and Finals coverage. It does not replace full Replay or prove that a
+historically valid zero-rally retirement is corrupt. A zero-rally result blocks this narrow
+reference acceptance for review. Measure the extra scan separately from simulation. A passed W52 synthetic runner is not a FAX season or approved historical ATP.
 
 ## Static integration rehearsal
 
@@ -132,3 +137,74 @@ reviewed fixture fix, #2458 then its #2467 delta, #2465 plus v1 guards, #2452 fo
 packaged Windows path. #2452 can be prepared independently. #2467 Fast CI was still
 in progress when sampled. Re-check actual HEADs and all gates. No authorization to merge.
 For v1 independent_copy, owner must confirm separate local and immutable sporting run IDs.
+
+## Independent design reviews · proposals only
+
+### #2469 horizon extension
+
+* Preserve historical epochs through expiration. #2472
+  `closed_ranking.py:100–119` and `runtime_l5.py:1102–1119,1195–1214`
+  check the stored calendar and include old results in ranking inputs. Verify the
+  original calendar of each result, publish the next ranking after two extensions,
+  then Restore before each extension. Never regenerate old bytes with the new horizon.
+* `k27.py:191–205,385–396` binds source identity before weekly selection.
+  `native_cohorts.py:84–97` compares with the creation catalogue. Distinguish the
+  original source, authenticated prefix and effective epoch. Require both bounds on every
+  increment. On W52, a birth at ordinal 156 cannot enter E1 [104,156) after E2.
+  Cold open and Restore must cause neither duplicate nor missing intake.
+* Master v90 lines 1206–1218 govern Completed. Prove steps 1–3 and 9 occurred,
+  run only 4–8 and 9 once on explicit continuation. Reject ambiguous closure.
+* Bind the sorted pre-operation branch inventory, owners, Viewer and command to the
+  epoch before computing new heads. A detached post-operation receipt alone cannot
+  prove complete publication to a partial archive. Compare 25 and 50 incremental
+  extensions with a single extension. Repeating cumulative cohort snapshots can cost
+  quadratic retained rows. No horizon writer authorized.
+
+### #2470 Portable v2 and #2465 compatibility
+
+* Replace sequence-based pruning in §§1.2 and 3. #2465 `l5store.py:716–740` resets
+  sequence to 1 on Fork. A base at 153 can have a valid descendant at 1.
+  Use authenticated (revision_id, root) reachability, separate restorable and
+  replayable sets and require the original root summary as well as the header spine.
+  Test nested forks, a pre-base ancestor with a higher sequence and a Restore between
+  isolated pins. Do not treat imported anchors as local proof.
+* Compact of B with historical owner A conflicts with #2465
+  `managed_profiles.py:388–450` and `portable/snapshots.py:98–117` when no pointer to
+  A is exported. Separate historical identity from live routing. Rehearse E1(A,B),
+  E2, Fork C from A0, Compact C. Require a verifiable epoch proof without adding
+  unauthorized later data or exposing a historical dependency as a live branch.
+* #2465 `portable/container.py:325–349` and `portable/staging.py:372–425` need an explicit
+  comparison of displayed calendar, package, blob count and RNG metadata to verified
+  L5. Include v3 numerics and cohort provenance in the review. The current projection
+  in `portable/blobs.py:348–381` does not expose both. Reopen W52 Full with the same
+  profile key but a changed or removed local package. Preserve historical versions,
+  sporting identities and Viewer isolation. Do not confuse an import preview
+  discrepancy with a demonstrated change to Saved bytes.
+* §2.2 proposes 128 MiB for about 400k blobs. With today's two indexes, minimal
+  compact JSON entries are 166 + 189 bytes plus separators. Even before other fields,
+  (357 × 400000 − 2) / 1048576 ≈ 136.18 MiB. Partition the index before increasing limits.
+  A 256-row staging batch at 256 MiB per packed blob has a 64 GiB theoretical ceiling
+  without an aggregate cap. Enforce byte and row budgets, bounded inner decompression,
+  and staging plus backup reservations. These are size calculations, not measured RSS.
+
+## Existing measurements reanalyzed here
+
+From [raw history data](results/gen2_history_cost_20261226.json), historical input
+`c0adda32` and code identified in the JSON as `31ed4fa3d5675ecf76cad084ffa538815845007b`.
+Same published pairs as #2468. No new runtime or v3 speedup claimed. Times in seconds.
+The phase fraction divides the phase on B by wall on B. Save is a nested timer, not additive.
+
+| Existing pair | A → B wall | Reduction | B phase / wall | Save / wall | Peak MiB A → B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| W05-W06 a4/b3 | 42.78 → 41.01 | 4.1% | slots 71.6% | 4.3% | 1011 → 938 |
+| W08-W10 a9/b9 | 84.79 → 80.90 | 4.6% | slots 67.3% | 4.1% | 1315 → 1272 |
+| W12 aopen2/bopen2 | 37.99 → 34.17 | 10.1% | open 96.7% | — | 1464 → 1291 |
+
+Prioritize the seven-slot W05 path and the cold history reader separately. The older
+W08–W10 b9 sample serialized 2,926 MiB, including repeated representations. That is
+not disk traffic. #2472's J0 profiler attributed 30.86 s to slots out of 38.05 s for
+the week (35.89 s in command intervals per the corrected PR). Measure materialization
+and canonical encoding across the same frozen inputs before touching compression.
+#2463 FH-01, FH-02 and FH-06 suggest investigating scoped lookup, aggregation and
+serialization. No external code or content used. No candidate speed claim without
+new end-to-end pairs, equal roots and log inventories, memory and I/O evidence.

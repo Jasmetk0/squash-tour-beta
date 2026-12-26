@@ -1,8 +1,6 @@
-# First pre-alpha release scope — 21 November 2026
+# First pre-alpha release scope — 21 November 2026, owner scope update 16 December 2026
 
-Master v89 §31.41 sets the current scope. Prioritize a playable Admin path
-from ATP package selection through two complete W52 seasons, including
-explicit Save, restart and opening Season 3. Preserve the FAX single-season
+Engine Master §31.41 sets the product scope (original v90 plus newer explicit owner decisions until the split is approved and integrated). After migration, FAX Master owns FAX-specific rules/defaults only; other packages are not governed by FAX. The owner requires playable ATP 2000–2026. Preserve the intermediate Admin path from ATP package selection through two complete adjacent W52 seasons, including explicit Save, restart and opening Season 3. Preserve the FAX single-season
 Admin flow, 25-season endurance gate and standalone match. Verify portable
 full, custom and compact branch data exports, historical career and season
 views, and performance on a modest Windows PC. Selective Save and the advanced
@@ -212,7 +210,7 @@ This candidate is not merged or release-certified. Parallel PRs #1652–#1656 an
 The active state, full pre-alpha evidence map and next dependency are maintained
 in [the current integration checkpoint](docs/PRE_ALPHA_INTEGRATION_2026_10_30.md).
 Earlier dated candidate notes in this file are historical evidence, not the
-current open-PR inventory. Product authority remains the complete Master.
+current open-PR inventory. Product authority remains the applicable canonical Master under the authority rule above.
 
 ---
 
@@ -1317,7 +1315,7 @@ Checked buuk `f200d9898b41431439501a9b559529900135adf7` after #1532. All #1521�
 | 5 | Canonical calendar sporting/Health state and full attribute projection | Merged #1527 form/load, #1528 Saved Health, #1529 frozen 57-attribute match inputs and actual 57→engine projection. Merged #1530 persists full-population native 57-attribute ownership and terminal played state. Merged #1531 uses that Saved state for repeatable actual sequential exhibitions, per-match effects and separate immutable Save/replay/restore. Weekly transitions, cohort development and numeric Health effects remain incomplete |
 | 6 | Tour entry + configured Edition points + Official publication + Week/Season Transition | Incomplete; do not mistake hypothetical W2 point eligibility for an advanced simulation |
 | 7 | Durable Full Simulation, populated multi-season and extended Completed continuation | Incomplete; preserve frozen targets, terminal tasks, explicit recovery and W-aware annual units |
-| 8 | Remaining first pre-alpha release gates | Current Master §31.41 scope, basic historical views, data export, performance measurement, full regression, playable ATP W52 across two seasons, FAX reference season and 25-season endurance, and W80 calendar compatibility |
+| 8 | Remaining first pre-alpha release gates | Current Master §31.41 scope, basic historical views, data export, performance measurement, full regression, playable ATP W52 2000–2026 (two adjacent seasons are an intermediate acceptance path), FAX reference season and 25-season endurance, and W80 calendar compatibility |
 
 Current task should deliver usable authority integration, not more isolated
 provenance wrappers. Version migration must retain historical FAX bytes and

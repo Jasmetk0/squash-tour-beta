@@ -24,7 +24,9 @@ for per-revision evidence. Historical acceptance and distribution rights remain 
 The [concurrent opening pilot](docs/coordination/packages/ATP_NATIVE_CONCURRENT_OPENING.md)
 adds explicit synthetic lists to the pre-Run Draw. It depends on #2458 and
 preserves the count-based inputs used by earlier careers. Treat simultaneous
-W1 fields as a separate exercise from the two-season campaign.
+W1 fields as a separate exercise from the two-season campaign. The same
+shared replacement path preserves existing Main BYEs when a player or a
+qualifier is replaced after Q. The guide lists the mixed-field checks.
 
 # Gen II Admin opening — 21 December 2026 (Draft / HOLD)
 

@@ -15,6 +15,23 @@ Run with `PYTHONPATH=.:src python -m pytest -vv -s tests/api/test_gen2_ordinary_
 
 The expected eight shared slots contain 48, 24 and 12 Q matches in W1, then 48, 24, 12, 6 and 3 Main matches in W2. W3 publishes all three together. The test checks the original Draw, actual slot counts, points, counted results, Save, restart, Restore, Fork and root audits. See the PR for measured results and exact commits.
 
+## Mixed draws and replacements after qualification
+
+Master §§15.8–15.10 preserve each physical slot after Draw Freeze. A player with a first-round BYE has not played a match. A replacement for that player takes the same position, without the former seed status. An existing BYE is never itself a vacancy. The regular Draw still owns its slots, feeder nodes and BYE indexes. The original Draw must be recoverable from the signed repair.
+
+The additional cases use the same synthetic opening and Saved seat command. Two applications are withdrawn from the featured Main after its entire qualification has finished. The first is seed one and the second is the Q1 winner. The first two candidates in the LL order decline or are unavailable, so candidates three and four fill LL1 and LL2. These are explicit synthetic responses. Neither AI preferences nor historical availability are inferred. All cases retain the other tournament's original field. Each field uses independent identities.
+
+| Case | Featured Main / Q | Main seeds | Adjacent Main / Q | Total matches expected |
+| --- | --- | ---: | --- | ---: |
+| short | 28 / 16 | 8 | 32 / 32 | 98 |
+| padded | 28 / 32 | 8 | 32 / 32 | 114 |
+| large16 | 128 / 128 | 16 | 32 / 32 | 298 |
+| large32 | 128 / 128 | 32 | 32 / 32 | 298 |
+
+Run one case with `PYTHONPATH=.:src python -m pytest -vv -s 'tests/api/test_gen2_concurrent_template_seats.py::test_concurrent_saved_replacements[short]'`. The short case saves a repair while the other event has one Q round left. The padded case also tries the same window against the wrong event with the same Q size. Both 28-player cases preserve four physical BYEs. A bye alone earns no higher Main award. The withdrawn qualifier retains the qualification award. The Lucky Losers retain their own qualification points.
+
+For this pilot Q completes in W1, Main starts in W2 and official results publish together in W3. It tests a single frozen replacement window before Main begins, without in-progress Main edits, a second repair on the same Draw, new BYEs, W/O or a fallback after the LL list is exhausted. Separate [live W6 evidence through W8](https://github.com/Jasmetk0/squash-tour-beta/pull/2467#issuecomment-8095812184) belongs to the earlier head.
+
 ## Historical boundary
 
 The [private ATP 2000 review](https://github.com/Jasmetk0/squash-tour-beta/pull/2422#issuecomment-8090902494) identifies 23 full Q fields among 36 M32/Q32 candidates. This test assumes invented dates, awards and disjoint entry lists. It establishes no calendar correspondence or historical edition credit. Remaining work includes the initial rankings, entry quotas, wild cards, actual dates, unresolved Q occupancy, historical rights and individual exceptions. Irregular sections are still separate. This does not reinterpret pre-Run applications as a tournament played across a season boundary.

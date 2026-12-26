@@ -538,7 +538,7 @@ Tento bod se v aktuálním dialogu znovu nepotvrzoval, proto se jeho přesný ro
 
 **[ROZHODNUTO]** Zdrojový lokální Category Package lze upravovat. Vestavěný GitHub Category Package je jako zdrojová šablona zamčený a v enginu read-only. Jeho snapshot uvnitř editovatelného lokálního Runu však lze upravovat pouze pro tento Run podle obecného snapshotového pravidla z kapitoly 4.1.
 
-**[ROZHODNUTO]** Nabízeným Official Run defaultem je vestavěný `Official FAX Category Package`; Run jej však nemusí při založení ani později použít.
+> Vestavěný FAX Category Package a jeho volitelnost viz [FAX Master](FAX_MASTER_VISION.md), §14.2.
 
 **[ROZHODNUTO]** Vestavěný balíček lze zkopírovat nebo duplikovat do nové nezávislé lokální editovatelné kopie.
 
@@ -1432,7 +1432,7 @@ Pokud Tournament Ranking Snapshot předchází jeho vstupu na Tour, je pro danou
 
 **[CÍLOVÁ FUNKCE]** Před regenerací má existovat bezpečný preview/edit/lock workflow. Přesné UX se dořeší.
 
-**[ROZHODNUTO V PRINCIPU]** Admin může kdykoliv během Runu ručně vytvořit hráče ve věku 15–45 let. Jeho minulost, ranking a přesný okamžik vstupu na Tour se dořeší později.
+**[ROZHODNUTO V PRINCIPU]** Admin může kdykoliv během Runu ručně vytvořit hráče v povoleném věkovém rozsahu. Jeho minulost, ranking a přesný okamžik vstupu na Tour se dořeší později. FAX věkové rozpětí viz [FAX Master](FAX_MASTER_VISION.md), §9.3.
 
 ---
 ## 9.4 Jednotné generování a podmínky — schválený pre-alpha kontrakt v77
@@ -4133,7 +4133,7 @@ Výsledky musí respektovat aktivní Run, jeho `Viewer Branch` a vybraný week. 
 
 **[ROZHODNUTO PRO PRVNÍ VERZI]** Dokončený uložený zápas lze v read-only `Match Replay` postupně přehrát rally po rally z jeho autoritativního logu a uložených Post-Rally State Snapshotů. Replay nic znovu nesimuluje, nelosuje, nevolá současný RNG/model ani nemění; pouze časově přehrává původní skóre, sportovní příčiny, délky, veřejně přípustné stavy a zdravotní či časové události. Stejný uložený zápas proto zůstává totožný i po pozdější změně Match Enginu. Viewer ukazuje pouze veřejné sportovní informace, zatímco Admin může zobrazit interní průběh a skryté detaily, které už autoritativní zápas skutečně obsahuje; integritu ověřuje uložený `match_log_hash`.
 
-**[CÍLOVÝ ROZSAH VIEWERU, MIMO PRVNÍ PRE-ALPHU]** `Scores` pokrývá celý skutečně simulovaný veřejný rozsah: detailně simulovanou část MSA Tour, juniorské mistrovství světa, olympijské hry a případné později přidané veřejné soutěže. Běžné juniorské turnaje se tím nezačínají simulovat.
+**[CÍLOVÝ ROZSAH VIEWERU, MIMO PRVNÍ PRE-ALPHU]** `Scores` pokrývá celý skutečně simulovaný veřejný rozsah. Tím se nezavádí další simulované soutěže. FAX konkrétní rozsah viz [FAX Master](FAX_MASTER_VISION.md), §23.9.
 
 **[ODLOŽENO]** Přesný layout Scores, chronologické řazení, filtry, štítky soutěží, úplný katalog veřejných statistik, pokročilé replay ovládání, URL struktura, vizuální styl a případný pozdější live režim. Základní pre-alpha Replay však již musí zpřístupnit uloženou časovou osu, krokování dopředu/dozadu, skóre, události a zaznamenané fyzické i mentální stavy. Kurtové a úderové animace patří do velmi vzdálené budoucnosti. Detailní návrh stránky byl výslovně zastaven, aby se nejprve řešila důležitější funkčnost první verze.
 
@@ -4853,10 +4853,10 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 1. Engine dělá pouze mužský squash a jednotlivé zápasy jsou pouze dvouhry.
 2. Viewer je vždy read-only; změny patří pouze do Adminu.
 3. Produkt je pro jednoho uživatele bez účtů, rolí a přihlašování.
-4. Každý Run má vlastní pevný počet týdnů roku/sezony W a posun, počáteční rok a nastavený rozsah. Earth výchozí 52, FAX 61; po spuštění kalendář nelze měnit a konec lze pouze výslovně prodlužovat. Prodloužení platí pro všechny branche bez automatického startu či změny již potvrzených simulačních cílů. Detail 3.2/6.9–6.12.
+4. Každý Run má vlastní pevný počet týdnů roku/sezony W a posun, počáteční rok a nastavený rozsah. Earth výchozí 52; FAX předvolba viz FAX Master §3/6.1. Po spuštění kalendář nelze měnit a konec lze pouze výslovně prodlužovat. Prodloužení platí pro všechny branche bez automatického startu či změny již potvrzených simulačních cílů. Detail 3.2/6.9–6.12.
 5. Mohou existovat prázdné weeky i neomezený počet souběžných turnajů.
 6. Run lze vytvořit úplně prázdný bez Package nebo Setup Package. Obsah může vzniknout ručně nebo jednorázovým importem volitelných balíčků kdykoliv později; absence blokuje pouze operaci, která daná data skutečně potřebuje.
-7. `Official FAX World` a `Official FAX Category Package` jsou nabízené Official Run defaulty, nikoliv povinné součásti Runu.
+7. Volitelné vestavěné Official FAX balíčky — FAX Master §4.4/14.2.
 8. Vestavěné GitHub Runy a zdrojové balíčky jsou read-only; obsah zkopírovaný do editovatelného lokálního Runu lze měnit pouze pro tento Run. Změna zdroje existující Run sama nezmění.
 9. Každý Run má neustále jednu `Viewer Branch`; pouze ona určuje, kterou uloženou časovou linii zobrazuje Viewer, ale ostatní branche tím nejsou méně důležité.
 10. Branch lze vytvořit z uloženého bodu včetně poloviny turnaje po konkrétním zápase.
@@ -4872,8 +4872,8 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 20. Nový hráč se objeví přesně ve weeku svých 15. narozenin jako prospect.
 21. Prospect je od té chvíle viditelný v Adminu a v samostatné juniorské Viewer sekci, má profil a je globálně vyhledatelný.
 22. **Od v87:** prospect se stane profesionálem samostatným Přechodem mezi profesionály ve weeku určeném hráčskou AI a teprve od něj se smí přihlásit nebo dostat WC (9.2). Historie podle dřívější policy: prospect vstoupí na MSA Tour prvním platným podáním přihlášky do turnaje MSA Tour, i když se nedostane přes cut; u wild card až jejím definitivním přidělením do fieldu, které se považuje za implicitně přijaté bez samostatné accept akce. Pokračuje tentýž profil i trvalá URL. Od v87 je přechod prakticky jistý, ale nevynucený; vzácná kariéra bez přechodu se výslovně zaznamená (9.2). Zdravotní výjimka v72 trvá a od 15 let není další pevný maximální vstupní věk. Juniorské mistrovství světa samo vstup nespouští a běžná juniorská zápasová historie se nesimuluje.
-23. Počáteční aktivní hráči mají 15–45 let a již retired předhistorické hráče nepotřebujeme.
-24. Admin může v principu ručně vytvořit hráče ve věku 15–45 let kdykoliv během Runu.
+23. Počáteční FAX hráči a předhistorie — FAX Master §9.1.
+24. Ruční tvorba hráče kdykoliv během Runu — §9.3; výchozí FAX věkové rozpětí viz FAX Master §9.3.
 25. Hráč stárne ve svém birth weeku; FAX hranice automatického retirementu a zákaz návratu — FAX Master §12.2–12.3.
 26. Inactive a retired jsou odlišné stavy; dobrovolný retirement je možný v kterémkoliv weeku. Výjimečný automatický návrat simulací nebo ruční návrat v Adminu podléhá lifecycle policy; FAX věková hranice — FAX Master §12.3.
 27. Engine nepoužívá hráčské licence. Hráči po vstupu na Tour zůstávají v MSA rankingu, dokud nejsou retired, i jako inactive a s 0 body.
@@ -4937,7 +4937,7 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 85. RET, W/O, DQ i ABN mají povinnou kategorii důvodu, volitelnou poznámku a kontextovou nabídku v Adminu včetně možnosti `Jiné`.
 86. Všechny nenormální výsledkové statusy může vytvářet simulace i Admin; automatické DQ a ABN jsou extrémně vzácné a pravděpodobnosti jsou nastavitelné.
 87. Při comebacku z dobrovolného retirementu se znovu započítají stále platné výsledky; během retirementu normálně stárnou a propadlé výsledky se neobnovují.
-88. Protected Ranking vzniká pouze při uznané nedobrovolné překážce. Official Run default vyžaduje nejméně 30 započitatelných weeků a výjimečný neúspěšný návrat nemusí dříve nasbíranou absenci vynulovat.
+88. Protected Ranking vzniká pouze při uznané nedobrovolné překážce; výjimečný neúspěšný návrat nemusí dříve nasbíranou absenci vynulovat. Výchozí minimum FAX — FAX Master §18.4.1.
 89. Každá sezona má upravitelnou Protected Ranking Policy. Na začátku uznané absence vznikne `PR Case`, který si uloží neměnný snapshot tehdy platné politiky; to je funkčnost enginu.
 90. Oficiální FAX počty použití PR podle délky absence — FAX Master §18.4.4; jiná sezona či Run může mít jiné hodnoty.
 91. PR nepřepisuje skutečný ranking ani nepřidává body. Ve Vieweru lze vedle skutečného pořadí zobrazit například `(PR 14)` a hráče bez turnaje alespoň 30 weeků vizuálně odlišit.
@@ -4968,17 +4968,17 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 116. Viewer umožňuje zobrazit současný čas ročně, sezoně nebo oběma způsoby; výchozí je roční zobrazení.
 117. Věk lze zobrazit jako celé roky, roky a weeky nebo desetinně; výchozí jsou celé roky.
 118. Desetinný věk používá podle potřeby nejvýše tři desetinná místa a vychází z počtu týdnů roku daného Runu.
-119. Engine umožňuje historickou změnu reprezentované země a v Official Runu jde o velmi výjimečnou událost. Konkrétní eligibility, 122weeková lhůta, počet změn, schvalování a abstraktní simulace zůstávají prozatímním modelem kapitol 10.3 a 29, nikoliv součástí tohoto pevného bodu.
+119. Engine umožňuje historickou změnu reprezentované země (omezení první pre-alpha viz PAQ-143). Konkrétní FAX četnost a prozatímní model eligibility, lhůty, limitu, schvalování a abstraktní simulace — FAX Master §10.3.
 120. Výška i hmotnost jsou časově proměnlivé a historický Viewer vždy ukazuje hodnoty platné ve zvoleném weeku.
 121. Historický profil ukazuje věk i status hráče platný ve zvoleném weeku a neprozrazuje budoucí změny.
 122. Současný rozsah juniorského rankingu a filtrování prospectů — §18.3.
 123. MSA Tour a nevýlučnost jejích dílčích Tours — FAX Master §10.3.
-124. Official Run bude postupně přidávat národní mistrovství. Přesný počáteční rozsah zůstává odděleným prozatímním pravidlem kapitoly 29.
+124. Postupné zavádění národních mistrovství a prozatímní počáteční rozsah — FAX Master §26.5.
 125. Main Draw nemá pevnou maximální délku, ale při délce nad dva weeky vznikne neblokující varování s oranžovým vykřičníkem.
 126. Vhodné Admin seznamy umožňují hromadný výběr pomocí checkboxů, společné preview a jeden krok Undo.
 127. Viewer i Admin mají globální vyhledávání v navbaru a `Ctrl+K` aktivuje tentýž vyhledávač.
 128. Aktuální schopnosti, forma, únava a zdraví jsou oddělené vrstvy. Časově proměnlivý hráčský stav se ukládá historicky a starý week používá tehdejší hodnoty i tehdejší verzi modelu.
-129. Potenciálová škála Official Runu je `L, S, A, B, C, D, E, F`, vždy ve variantách `+`, bez znaménka a `−`, od `L+` po `F−`; skutečný potenciál zůstává ve výchozím Vieweru skrytý.
+129. Skutečný potenciál zůstává ve výchozím Vieweru skrytý (§11.2); FAX potenciálová škála — FAX Master §11.2.
 130. OVR je odvozený souhrnný přepočet, jehož váhy se mohou mezi hráči lišit podle predispozic a stylu. Není samostatnou schopností ani přímým rozhodnutím výsledku zápasu.
 131. Kariéra nemá jeden povinný pevný `peak_week`; může mít více vrcholů, plateau, poklesů a návratů.
 132. Match Engine používá skutečný stav hráčů, zatímco hráčská AI soupeře pouze odhaduje ze scoutingu, výsledků, H2H a pozorování. Může se mýlit, měnit styl i gameplan a pokus o adaptaci nemusí uspět.
@@ -5015,17 +5015,17 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 163. V jednom Runu je právě jedna `Viewer Branch`, která pouze určuje zobrazenou uloženou časovou linii. Není důležitější než ostatní branche a neexistuje žádná `Official Branch`; technický ukazatel je `viewer_branch_id`.
 164. Simulaci lze `Pozastavit okamžitě` i uprostřed interního výpočtu zápasu se zachováním přesného stavu pro pokračování, `Bezpečně zastavit` po dokončení právě zpracovávaného zápasu nebo jí přes `Naplánovat zastavení` zvolit budoucí zápas, kolo, turnaj, week, sezonu či jiný podporovaný konzistentní bod. Naplánovaný cíl lze změnit či zrušit a bez něj simulace doběhne do původně zvoleného konce.
 165. Při zavírání okna během dlouhé simulace jsou možnosti `Pokračovat na pozadí`, `Bezpečně zastavit a zavřít` a `Nezavírat`.
-166. Při pokračování na pozadí zůstane lokální engine v oznamovací oblasti Windows, ukazuje průběh, dovolí znovu otevřít Task Center a oznámí dokončení. `Ukončit engine` je samostatná bezpečná akce.
-167. Konfliktní změna nesmí změnit vstupy běžící simulace. Admin nabídne nejméně vytvoření nové branche z vhodného bodu, bezpečné zastavení původní simulace nebo zrušení změny.
-168. Po znovuotevření se Task Center napojí na stále běžící úlohu nebo ukáže bezpečně zastavený výsledek. Po pádu či vypnutí počítače se použije poslední bezpečně zachovaný stav a Recovery Draft, nikdy předstírané pokračování z neuloženého mezistavu.
+166. Běh na pozadí, stav v oznamovací oblasti a bezpečné ukončení — §17.5.
+167. Konfliktní změny při běžící simulaci a bezpečné alternativy — §17.5.
+168. Opětovné připojení Task Center a bezpečná obnova po pádu — §17.5.
 169. Současná verze používá jedno hlavní okno aplikace. Nemá samostatný rozcestník Viewer/Admin; běžnou úvodní stránkou je neutrální `Squash Engine Home` s globálními vstupy `Runs` a `Packages` a automaticky se neotevírá žádný Run.
 170. Na Run-scoped stránkách obsahuje globální kontextová skupina ve Vieweru `Run → Čas → Viewer/Admin` a v Adminu `Run → Branch → Čas → Viewer/Admin`. Viewer volič branchí nemá a vždy zobrazuje `Viewer Branch`; globální stránky bez Runu tuto skupinu nemají.
 171. Jeden společný ovladač sezony/weeku mění pouze prohlížený časový kontext, nikdy stav simulace. Viewer dovolí jen skutečně zobrazitelné body, zatímco Admin může otevřít také podporovaný budoucí week pro plánování.
 172. Rychlé voliče Runu a branche ukazují nejvýše pět položek včetně aktuální, upřednostní oblíbené a doplní nedávné. `Všechny Runy` a `Všechny branche` vedou na samostatné úplné stránky; Branch switcher existuje pouze v Adminu.
 173. Úplná stránka `Všechny Runy` používá široké řádky pod sebou. Kliknutí na Run nabídne otevření jeho `Viewer Branch` na běžné hlavní stránce Adminu, otevření úplné stránky branchí nebo otevření ve Vieweru.
-174. Admin má skrývací levý sidebar: rozbalený ukazuje ikony a názvy, sbalený zůstává jako úzký pruh ikon a v malém okně se může skrýt úplně.
+174. Skrývací levý Admin sidebar — §27.9.
 175. Viewer Admin sidebar nepoužívá. Každý právě otevřený veřejný web má vlastní stálý vodorovný navbar s rozbalením podstránek po najetí i s dostupnou obsluhou kliknutím a klávesnicí.
-176. Viewer je read-only prostředím více samostatných fiktivních webů nad stejným Runem a časem. MSA je hlavní právě navrhovaný oficiální web; ostatní weby se mohou přidávat postupně a nemusejí předstírat, že jsou částí MSA.
+176. Viewer je read-only prostředím více samostatných fiktivních webů nad stejným Runem a časem (§23.5); FAX weby a jejich značky — FAX Master §23.5.
 177. Společné Viewer logo vlevo nahoře otevírá rozcestník dostupných veřejných webů současného Runu; vedlejší logo právě otevřeného webu vede na jeho homepage. Obě akce zachovají Run i season/week.
 178. Historická MSA homepage — FAX Master §23.6; obecný zákaz future leaku viz §23.6.
 179. Přepnutí Viewer/Admin se pokusí zachovat Run, sezonu/week, objekt a odpovídající podstránku. Viewer vždy použije současnou `Viewer Branch`; při chybějícím protějšku otevře nejbližší smysluplnou stránku s vysvětlením a teprve poté hlavní stránku cílového módu.
@@ -5036,7 +5036,7 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 184. Zdrojové World, Category, Series, Calendar a Setup Packages mají vlastní globální Admin správu. Jejich editace musí být jednoznačně oddělená od editace nezávislého obsahu uvnitř Runu.
 185. V Adminu vede logo Squash Engine na globální kořen. V Runovém scope je vedle něj obecná Run ikona s názvem současného Runu, která vede na jeho `Home`; na globálních stránkách druhý prvek chybí.
 186. Všechny Runy mohou používat stejné obecné Run logo/ikonu; samostatné vlastní logo pro každý testovací nebo běžný Run není vyžadované.
-187. Admin sidebar je kontextový: globální scope ukazuje globální správu, Runový scope Runové sekce, a obě sady nemíchá v jednom menu.
+187. Kontextový Admin sidebar a oddělení scope — §27.9.
 188. Run Admin sidebar se při najetí dočasně vysune jako vrstva nad stránkou, při najetí na kategorii rozbalí její stránky svisle dolů, drží otevřenou nejvýše jednu kategorii a zvýrazňuje aktivní cestu.
 189. Sidebar lze připnout natrvalo; volba se na zařízení zapamatuje. Dočasné otevření má ochranné zpoždění proti nechtěnému zavření a automaticky ukáže kategorii současné stránky.
 190. Run Home má dva segmentované ukazatele: nastavený počet sezon celého Runu a W týdnů současné sezony, vždy s jasně označenou aktuální pozicí.
@@ -5045,7 +5045,7 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 193. Notification Center přijímá automatická systémová upozornění a uživatelské watchlisty hráčů, zemí, turnajů, branchí a dalších podporovaných objektů s volitelnými triggery.
 194. Opakující se informace a varování se seskupují do rozbalitelných položek; kritické problémy zůstávají jednotlivě viditelné.
 195. V celém Adminu platí stejný systém: modré `i` pouze informuje, oranžový vykřičník neblokujícím způsobem varuje a červený vykřičník zablokuje nebo bezpečně zastaví pouze dotčenou operaci či branch. Každý stav současně obsahuje text příčiny, dopadu a možností opravy.
-196. Notification Center se otevírá zvonkem vpravo nahoře na každé Admin stránce a filtruje alespoň aktuální branch, celý Run nebo všechny Runy a Packages.
+196. Přístup a scope filtry Notification Center — §25.6.
 197. Viewer nezobrazuje technická upozornění, interní validaci ani Audit Log. Jeho veřejné zprávy vycházejí pouze z tehdy veřejné části World Event Logu bez future leaku.
 198. Trenéři, podpůrné týmy, agenti a tréninková centra se nesimulují jako samostatné entity, bonusy ani vztahy. Abstraktní development nebo příprava hráče tím nejsou zakázané.
 199. Viewer i Admin budou na různých kontextových stránkách zobrazovat velké množství historicky správných rekordů; jejich zdrojem zůstávají autoritativní data příslušné branche a weeku.
@@ -5079,26 +5079,26 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 227. Squash Engine bude obsahovat hráčské rivality. Automatická detekce, vícečlenné a překrývající se vztahy, skóre, životní cyklus, ruční doplnění a přesné Viewer umístění zůstávají směry o síle uvedené v kapitole 21.2.1.
 228. Best N je samostatně konfigurovatelné pro každou sezonu; default další sezony převezme efektivní Best N předchozí sezony (§18.2). První sezona FAX — FAX Master §18.2.
 229. Každý hráč má jednu společnou aktuální Form. Aktualizuje se po každém skutečně odehraném zápase, ovlivní už další zápas stejného turnaje a vychází z kvality výkonu vzhledem k soupeři a očekávání, nikoliv pouze z výhry či prohry.
-230. Forma se při Week Transitionu postupně vrací k individuálnímu dlouhodobému normálu a nikdy se neresetuje; její přesný normál, výpočet a rychlost návratu zůstávají otevřené.
-231. Forma krátkodobě ovlivňuje provedení existujících schopností, ale nepřepisuje dlouhodobé atributy ani z nich odvozenou fyzickou kapacitu. První verze nemá samostatný atribut ani bonus Match Momentum.
+230. Kontinuita Form a návrat k normálu při Week Transitionu; kalibrace otevřená — §11.5.
+231. Krátkodobý účinek Form bez přepisu atributů; bez samostatného Match Momentum — §11.5.
 232. W/O a DQ před startem formu nemění; RET a DQ po startu započítají pouze skutečně odehraný výkon s vahou podle množství dat. `Suspended` odloží přepočet do obnovení nebo definitivního ukončení a po dohrání či terminálním ABN se odehraný výkon započítá právě jednou; disciplinární důvod se do sportovní formy nemíchá.
-233. Match Engine zná skutečnou Form, ale hráčská AI svou vlastní pouze odhaduje z posledních výkonů a soupeřovu ještě méně přesně z dostupných výsledků a pozorování.
-234. První verze podporuje během zápasu zdravotní výsledky `pokračovat / zdravotní přestávka / RET`; po přestávce se znovu vyhodnotí zdravotní stav a teprve potom AI rozhodne mezi pokračováním a RET.
-235. Zdravotní přestávka je konfigurovatelným pravidlem soutěže s Official Run defaultem tři minuty. Oba hráči během skutečně uplynulého času používají vlastní běžnou stamina recovery, ošetřovaný nedostává automatický stamina bonus a ošetření působí na samostatný Injury State.
-236. Nominální přestávka mezi gamy/sety je konfigurovatelným pravidlem zápasu s Official Run defaultem dvě minuty. Stamina se během skutečně uplynulého času pouze obnovuje a žádná stamina, zranění ani dlouhodobá fatigue se na hranici gamu neresetuje.
+233. Engine truth Form a omezený odhad hráčské AI — §11.5.
+234. Zdravotní rozhodnutí během zápasu a po přestávce — §11.5.
+235. Zdravotní přestávka je konfigurovatelným pravidlem soutěže. Oba hráči během skutečně uplynulého času používají vlastní běžnou stamina recovery, ošetřovaný nedostává automatický stamina bonus a ošetření působí na samostatný Injury State. Výchozí délka FAX — FAX Master §11.5.
+236. Nominální přestávka mezi gamy/sety je konfigurovatelným pravidlem zápasu. Stamina se během skutečně uplynulého času pouze obnovuje a žádná stamina, zranění ani dlouhodobá fatigue se na hranici gamu neresetuje. Výchozí délka FAX — FAX Master §11.5.
 237. Autoritativní zápasová časová osa ukládá skutečnou mezeru před každou další rally, každou přestávku mezi gamy samostatně a zdravotní událost včetně délky přestávky a následného `pokračovat / RET`; celková délka zápasu vzniká ze všech těchto událostí a rally.
 238. První verze obsahuje Match Reconstruction: ručně zadaná fakta jsou závazné constraints, Builder podporuje kombinace přesných hodnot, rozsahů, minim a maxim a odděluje Pre-match Form, Match Performance a odvozenou Post-match Form. Validace používá globální oranžovou/červenou závažnost; přesný katalog a prahy zůstávají otevřené nebo pouze směrem.
 239. Admin si pro každou Match Reconstruction nastaví počet kandidátů. Všechny se nejprve ukážou v kompaktním přehledu, každý lze otevřít v úplném read-only Admin detailu a pouze výslovně vybraný kandidát se stane autoritativní historií a zdrojem následků.
 240. Country Model V1 používá šest ručně authorovaných ratingů `1–10` s nejvýše jedním desetinným místem: Squash Popularity, Squash Access, Development Quality, Competition Quality, Elite Support a Squash Tradition, každý s významem vymezeným v kapitole 5.3.
 241. Population Timeline, Area, Region, Travel Region, Timezone Area a případný Court Count jsou faktická data oddělená od ratingů. Effective Squash Pool, Competitive Depth, Talent Discovery Rate, Professional Conversion Rate a Current Country Strength jsou naopak časově a branchově odvozené hodnoty, nikoliv další ruční ratingy.
-242. Země nesmí přímo měnit vrozenou distribuci talentu, potenciálový strop ani vytvářet národní technický, mentální či stylový bias. Ovlivňuje sampling a conversion pipeline; i systémově slabá země má nenulovou šanci na generační L+ talent.
+242. Země ovlivňuje sampling a conversion, nikoliv vrozený talent nebo národní bias — §5.3.
 243. Kategorie hráčských atributů jsou pouze organizační a samy nejsou simulačním souhrnným atributem. Historický zápas uchovává použitou verzi atributového a simulačního modelu; konkrétní pracovní katalog první verze zůstává prozatímní.
 244. Každá rally podle svého Rally Setupu a situace používá vlastní váženou podmnožinu relevantních jednotlivých atributů, nikoliv stejný průměr všech schopností; tím nevzniká shot-by-shot simulace.
 245. První verze používá dynamické mentální bary Current Focus a Current Confidence aktualizované po každé rally. Focus reaguje rychleji, Confidence pomaleji a oba se na začátku zápasu nově odvodí z aktuálního hráčova stavu místo přímého převzetí konečných čísel z minulého zápasu.
 246. Admin v běžném Runu i Match Test Labu podporuje `Simulate Next Rally`, `Simulate Game` a `Simulate Rest of Match`; všechny pokračují z přesného současného stavu a po každé rally lze zobrazit rozhodnutý interní detail bez simulace jednotlivých úderů.
 247. Před `Simulate Game` a `Simulate Rest of Match` vzniká automatický dočasný návratový bod. Pracovní zápas uchovává jejich časovou osu a po návratu a nové simulaci ponechá původní cestu dočasně dostupnou pro porovnání.
 248. Auto Play postupuje jednu rally za druhou, má nastavitelnou rychlost, lze jej pozastavit a sám se zastaví na konci gamu nebo při mimořádné události. Uložený dokončený zápas lze stejným principem pouze přehrát v read-only Match Replay bez nové simulace; Viewer vidí veřejné a Admin interní informace.
-249. První verze Vieweru (mimo první pre-alpha akceptaci) obsahuje základní samostatný web Scores se zápasy, výsledky, veřejnými statistikami a Replayem. Pokrývá detailně simulovanou část MSA Tour, juniorské mistrovství světa a olympijské hry; běžná juniorská historie se tím nezavádí.
+249. První verze Vieweru (mimo první pre-alpha akceptaci) obsahuje základní samostatný web Scores se zápasy, výsledky, veřejnými statistikami a Replayem (§23.9). FAX soutěže v cílovém veřejném rozsahu — FAX Master §23.9.
 250. Match Reconstruction řadí kandidáty výchozím způsobem podle nalezení; významová editace vytváří novou constraint a kandidáta až po tlačítku a do potvrzení zachovává původní preview. Autoritativní zůstane jen potvrzený validní kandidát. Dříve popsané vynucení/nejbližší kandidáti/změna podmínek nejsou schváleným povinným pre-alpha katalogem řešení; od v71 se potřeba a chování rozhodnou testováním podle PAQ-104/106. `p`, směrové `δ` a bezsměrové `α` nejsou tatáž veličina; přesná matematika zůstává otevřená.
 251. V každém nakonfigurovaném entry decision slotu hráčská AI společně přehodnotí všechny tehdy známé turnajové možnosti, může změnit přihlášky i priority a nesmí rozhodovat izolovaně podle technického pořadí turnajů. Po dokončení slotu se aktuální předběžný entry list zveřejní AI i Vieweru; rozhodnutí uvnitř běžícího slotu zůstávají do společného commitu skrytá.
 252. Počet souběžných přihlášek nemá pevný strop. Po relevantní uzávěrce engine varuje a podle závažnosti vyhodnotí konflikt. Dva turnaje téhož weeku nejsou plošně zakázány; rozhoduje skutečná dostupnost a travel, přičemž proveditelnost neruší disciplinární následky.
@@ -5116,7 +5116,7 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 264. Běžné odhlášení nenasazeného hráče prostřední seed-cascade fázi samo nespouští. Po Draw Freeze náhradník vždy vstupuje do konkrétního fyzického slotu bez převzetí seed čísla nebo entry statusu původního hráče a Freeze sama náhradu před hráčovým prvním skutečným zápasem nezakazuje.
 265. Uvolněnou WC alokaci dostane před běžným náhradním zdrojem dostupná Reserve Wild Card. Její `Available` status trvá až do skutečného využití, odstoupení nebo ztráty eligibility; po vyčerpání WC rezerv se použije normální replacement workflow dané fáze.
 266. Vstoupí-li držitel WC přímo podle Tournament Ranking Snapshotu, WC se mu automaticky odebere a může přejít na další rezervu, ale historický entry objekt jeho původní WC trvale pamatuje. Definitivní přidělení WC je implicitně přijaté a samostatná accept akce neexistuje.
-267. Lucky loser vložený do slotu odhlášeného seedu zůstává `[LLx]`, nepřebírá jeho seed číslo ani status a historie pouze zaznamená, který původní seed slot nahradil.
+267. Lucky loser v původním seed slotu — §15.8.
 268. BYE ani přímé pozdní vložení náhradníka do vyššího kola samy neodemknou vyšší rankingovou hodnotu. Prohra nebo RET v prvním skutečném zápase znamená v dané draw složce body prvního kola; první skutečná výhra odemkne další hodnoty. Prize money se naproti tomu řídí skutečným finishing stage a W/O je výslovná postupová výjimka z tohoto unlocku.
 269. Ranked výsledek Qualification + Main Draw zabírá jedno místo v Best N. Každá draw složka přidělí jednu hodnotu za konečný dosažený stage, tyto dvě hodnoty se sečtou a Q složka úspěšného kvalifikanta musí být vyšší než Q složka LL; body se nesčítají po jednotlivých výhrách.
 270. Každá Tournament Edition první verze je `Ranked` nebo `Unranked`. Běžná Edition vzniká jako Ranked, bodová kategorie status neurčuje a Admin ji může výslovně označit Unranked; Package může konkrétní typ přednastavit jako `Unranked Only`, který v žádné Edition nelze změnit na Ranked.
@@ -5126,7 +5126,7 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 274. Chybějící prize money znamenají `Not configured / Unknown`, nikoliv nulu. Částečná tabulka neblokuje simulaci: známé výplaty se spočítají, neznámé zůstanou Unknown, celkový prize pool je `Incomplete / Unknown` a hráčská AI neznámou částku ignoruje.
 275. Každé vyplněné stage pole udává částku pro jednoho hráče a každá známá pozdější Qualification/Main Draw hodnota musí být přísně vyšší než každá známá dřívější; jsou-li obě hodnoty zadané, Main Draw R1 je proto vyšší než nejvyšší Q výplata. Celkový prize pool je součet částky stage násobené počtem hráčů, kteří v něm skončili, napříč Q i Main Draw.
 276. Hráč vyřazený v kvalifikaci dostane Q výplatu svého konečného stage. Kvalifikant nebo LL postupující do Main Draw dostane pouze jednu výplatu podle konečného Main Draw stage a Q prize money se nepřičítají; nahrazený hráč před prvním zápasem a hráč s DQ před startem dostanou nulu, zatímco DQ po startu může mít samostatný disciplinární forfeit.
-277. U běžné neveřejné Draft Edition lze Ranked/Unranked status opravit oběma směry. Veřejně oznámenou Unranked Edition už nelze změnit na Ranked; oznámená Ranked Edition smí být před startem downgradována pouze veřejným Tournament Update či rozhodnutím FAX/Admina s impact preview a přepočtem.
+277. Ranked/Unranked status před prvním zápasem — §13.8.
 278. Od prvního skutečného zápasu je běžná změna statusu uzamčená. Jen mimořádné rozhodnutí FAX smí odebrat `Ranked → Unranked` s důvodem, veřejným updatem, Audit Logem a přepočtem; opačný směr je zakázaný. Po dokončení se body odstraní až od účinného bodu rozhodnutí a historické snapshoty, losy ani tehdy známé události se nepřepisují.
 279. Unranked Edition nemá MSA body ani Best N výsledek, ale její zápasy plně ovlivní stamina, fatigue, health/injuries, formu a development a vedou se v titulech, historii, statistikách, rekordech a H2H.
 280. Hráčská AI při volbě Unranked turnaje počítá s nulovým bodovým přínosem, ale může jej zvolit kvůli prestiži, prize money, titulu, reprezentaci nebo jiné motivaci; přesné váhy jsou otevřené.
@@ -5136,9 +5136,9 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 284. Režim odkladu `Preserve Field & Draw` — §13.2 (Postponed).
 285. Režim odkladu `Reopen Entry Process` zruší budoucí los, nastaví nové deadlines, vytvoří nový Tournament Ranking Snapshot a turnaj znovu vylosuje bez změny identity Edition. Mezi režimy není pevný počet weeků; FAX/Admin jej výslovně zvolí s impact preview.
 286. Již zahájený turnaj s reálnou možností pokračování může být dočasně `Suspended`: výsledky a přesný rozpracovaný stav se zachovají a další turnajová simulace se zastaví do obnovení.
-287. Obnovený zápas pokračuje ze stejného skóre a zachovaného logu; stamina, focus, fatigue a health se znovu odvodí podle skutečné délky přerušení a mezilehlých událostí, nikdy se automaticky neresetují.
+287. Obnovení rozpracovaného zápasu a zachování historie i kontinuity stavů — §13.2 (Suspended).
 288. Dlouhé Suspended období nezamyká všechny mezilehlé weeky. Při obnovení se dostupnost hráčů a travel vyhodnotí podle skutečného schedule.
-289. Nemůže-li při obnovení pokračovat konkrétní hráč kvůli zdraví, použije se RET; neodůvodněné odmítnutí či no-show je Default. ABN je vyhrazeno pro vnější příčinu bez zavinění hráčů.
+289. RET, Default a ABN při obnově zápasu — §13.2 (Suspended).
 290. U formálně Abandoned Edition zůstávají dokončené zápasy oficiální ve statistikách a H2H. Bez platného finále nevzniká automatický šampion ani titul, ale FAX může výslovně přiznat mimořádný výsledek či titul.
 291. U Abandoned Edition získá hráč jen nejvyšší body skutečně odemčené běžným win/BYE/W/O kontraktem a bez platného finále nikdo nezíská champion points. Nakonfigurované prize money dají aktivním hráčům loser payout nejvyššího dosaženého fyzického stage, ne winner payout. Terminální zahájený zápas je ABN se zachovaným částečným stavem bez W/L/H2H; nezahájené sloty nejsou ABN výsledky.
 292. Nezaviněné vnější přerušení živé rally v první verzi znamená `Yes Let`, žádný bod a replay ze stejného skóre s uloženým důvodem. Po již skončené rally bod zůstává a hráčem způsobená událost se řeší příslušnými player/interference/conduct pravidly; přesný přechod od krátkého přerušení do Suspended zůstává otevřený.
@@ -5163,20 +5163,20 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 311. Sezonní příslušnost Category a historická identita při přesunu — §4.6.
 312. Tournament Series nemá vlastní přímou vazbu na Tour. Edition používá kategorii své sezony a z ní odvozenou tehdejší Tour a Competition System; reorganizace hierarchie nemění identitu Series ani staré Editions.
 313. Jedna Tournament Series může mít v jedné sezoně více Editions, každou s vlastním `edition_plan_id` a `edition_id`.
-314. `display_order` i `tier_rank` jsou sezonní historické hodnoty: standardně se dědí a reorganizace je může změnit bez přepsání minulosti.
+314. Sezonní `display_order` a `tier_rank` — §14.1.
 315. Jedinečnost názvu mezi sourozenci a přejmenování bez ztráty identity — §4.6.
 316. Engine rozlišuje srovnatelné tierové entity a speciální nesrovnatelné entity s `tier_rank = null`; tier se porovnává pouze mezi sourozenci pod stejným rodičem, zatímco význam speciálních soutěží určují jiné vlastnosti. Shodný tier sourozenců je odložený.
 317. Series Package nese identity Tournament Series a jejich dlouhodobé děděné defaulty; Calendar Package nese Edition Plans, sezony, weeky a konkrétní overrides.
 318. Entita vyexportovaná z Runu dostane vlastní stabilní Package ID a Run ID zůstane jen v provenance. Exportní soubor obsahuje přesně výslovně vybraný rozsah a nic dalšího se automaticky nepřibalí.
 319. Běžné uložení editovatelného Package vytváří novou verzi stejného `package_id`; `Duplikovat` vytváří nový Package s novým ID a verzí 1. Vestavěný read-only Package lze v enginu měnit jen takovou nezávislou duplikací.
-320. Všechny předchozí Package verze zůstávají read-only dostupné k prohlížení, porovnání a importu. Obnovení staršího obsahu vytvoří novou nejnovější verzi stejného Package a mezilehlou historii nemaže.
+320. Read-only historie Package verzí a obnovení jako nová verze — §4.11.
 321. Archivace, obnova a potvrzené trvalé smazání lokálního Package — §4.11.
 322. Zachování identity a verze při exportu/importu; duplikace — §4.11.
 323. Každá Setup Package verze je přesný reprodukovatelný snapshot konkrétních verzí vložených Packages. Zdrojové aktualizace ji automaticky nemění a vědomě nové složení vytvoří novou verzi stejného Setupu.
 324. Pouhá dostupnost novější Package verze je modrá informace, skutečný problém kompatibility či závislosti oranžové varování a neproveditelná operace červený blokující stav.
 325. Přesně odpovídající `source_package_id + source_entity_id` po potvrzeném preview automaticky vyřeší čekající `Unresolved` vazbu; pouhá shoda názvu nikdy ne.
 326. Opakovaný import stejného Package a verze nevytváří duplicity: nezměněný obsah je `Already imported` no-op a Runově upravený obsah se nejprve zobrazí v diffu.
-327. Z novější Package verze lze přijmout pouze vybranou bezpečnou část změn a engine znovu validuje její vazby.
+327. Výběrové převzetí Package změn a kontrola závislostí — §4.11.
 328. Potřebuje-li vybraná Package změna další nevybraná data, engine ukáže závislost a všechny proveditelné možnosti; nic skrytě nepřidá ani nezmění.
 329. Package konflikt se nikdy neřeší tichým výběrem. Admin dostane všechny právě proveditelné logické a datově bezpečné možnosti; jejich konkrétní sada závisí na situaci a přesné UI zůstává otevřené.
 330. Virtuální Inherited Plan získá stabilní `edition_plan_id` až prvním skutečným zhmotněním při editaci, potvrzení, importu, announcement/publication nebo první trvalé provozní potřebě; pouhé prohlížení, filtrování, hledání či preview vzdálené budoucnosti žádný objekt nevytváří.
@@ -5191,7 +5191,7 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 339. Skutečný potenciál se přidělí při vytvoření hráče a běžná simulace jej nemění. První verze používá jeden skrytý celkový měkký `Potential OVR`, nikoliv samostatné pevné potenciálové stropy každého atributu.
 340. `Potential OVR` není zaručený ani očekávaný vrchol a lze jej extrémně vzácně překročit. Nevzniká další tvrdý limit typu `potential + 2`; absolutním stropem současné OVR škály je `200`.
 341. Každý hráč má od vytvoření pevný a na potenciálu nezávislý typ načasování vývoje `Early Bloomer / Standard / Late Bloomer`. Zjednodušená první verze posouvá jednu společnou základní věkovou křivku přibližně o `−3 / 0 / +3` roky.
-342. Věkový vývoj nepůsobí jednotně na všechny atributy: fyzické schopnosti mohou klesat dříve, zatímco technické, taktické a mentální schopnosti se mohou držet nebo zlepšovat později. Přesné křivky zůstávají kalibrací.
+342. Rozdílné věkové křivky atributů; přesné křivky jako kalibrace — §11.4.
 343. Experience je z kariérní historie odvozený profil `General Experience + High-Pressure Experience`, nikoliv atribut, OVR ani omezený bar. Běžnou simulací neklesá, nemá pevné maximum a její přínos používá klesající mezní efekt.
 344. Match Sharpness je samostatný bar `0–100 %`. Po soutěžním zápase roste podle délky a intenzity, za week bez soutěžního zápasu klesá a nikdy se automaticky neresetuje.
 345. Monotónní přínos Match Sharpness a oddělení negativních vlivů přetížení — §11.5.
@@ -5227,11 +5227,11 @@ Následující seznam je rychlá kontrola nejdůležitějších pravidel potvrze
 375. Financial Level se vyhodnocuje každý Week Transition, běžně se mění pomalu oběma směry a velká změna zázemí může působit rychleji. Elite Support posouvá pouze výchozí distribuci. FAX výchozí distribuce a očekávané finanční zázemí — FAX Master §19.2.
 376. Financial Level je převážně měkký AI faktor a jen v krajním nesouladu může vytvořit hard limit. Jeho malé verzované účinky v řádu jednotek procent působí přes prevenci/detekci, healing, recovery a přístup k přípravě, cestování a péči, nikoliv biologickým přepsáním predispozic.
 377. V zápase smí Financial Level přímo ovlivnit jen delší recovery mezi gamy a během zdravotní přestávky jedním slabým Resource Recovery Modifierem. Nepůsobí po každé rally ani jako obecný skrytý výkonový bonus a nesmí být dvojitě započítán.
-378. Ligový squash se v první verzi úplně ignoruje: nemá entitu, data, příjem, událost, faktor ani log. Slouží jen jako světové vysvětlení, proč je výchozí FAX ekonomické zázemí obecně štědřejší.
+378. Ligový squash se v první verzi úplně ignoruje: nemá entitu, data, příjem, událost, faktor ani log. FAX světové vysvětlení ekonomického zázemí — FAX Master §19.2.
 379. Minimální Rally Setup obsahuje skóre/pravidla/server/service box, elapsed time a recovery, relevantní atributy, Form a Sharpness, Fatigue a zdraví, tři fyzické a dva mentální bary, styl/matchup/gameplan/úsilí/serve-return, tlak stavu zápasu a model/random state pro Replay.
 380. OVR, ranking, Travel Load ani Financial Level se do rally znovu nepřidávají jako obecný bonus, pokud se jejich účinek už materializoval v konkrétních atributech a stavech; výslovný slabý finanční modifier patří pouze do delšího recovery procesu.
 381. Úspěšné založení Runu je současně jeho první uloženou verzí: atomicky vznikne Run, jeho počáteční Viewer Branch, neměnná Saved Revision bez rodičovské revize a čistý Working Draft založený na této revizi. Selhání kterékoliv části nezanechá částečný stav a všechna pozdější ukládání zůstávají ruční.
-382. Počáteční branch se automaticky jmenuje `Timeline 1`; každá další běžná branch nabídne první nepoužitý název `Timeline N` v daném Runu a uživatel jej může před vytvořením nahradit vlastním jedinečným názvem.
+382. Výchozí názvy branchí a uživatelské přejmenování návrhu — §7.1.
 383. Všech pět současných Package typů podporuje nedestruktivní partial scope: neuvedené entity zůstávají beze změny a úplné nahrazení či odstranění vyžaduje samostatnou scopeovanou operaci s preview a potvrzením.
 384. Chybějící bezpečně uložitelná Package závislost se zachová jako `Unresolved` s oranžovým upozorněním; přesná kompatibilní source identita se propojí až po viditelném návrhu, nevalidní balíček nelze vynutit a červeně se blokuje pouze operace, která závislost potřebuje.
 385. Divergentní historie stejného `package_id` se v pre-alpha neslučují ani nepřepisují. Příchozí větev lze zachovat pouze výslovným importem jako nový samostatný Package s novou identitou, odlišeným názvem a provenance divergence; kanonický merge je odložený.
@@ -5389,19 +5389,19 @@ Každý očíslovaný bod této kapitoly je od verze 48a stabilní **široký ok
 
 ## Hráči
 
-15. Kalibrace počátečního poolu a baseline rankingu: minimum FAX testu je 1 000 ne-retired hráčů, kteří dovršili 15 let před prvním Weekem 1; tři předstartovní rankingové varianty a jejich hranice určuje 9.1. Finální FAX canon, rozložení a číselné policy nejsou vybrané.
+15. Kalibrace počátečního poolu a baseline rankingu; tři předstartovní rankingové varianty a jejich hranice určuje §9.1. FAX testovací minimum a otevřený canon viz FAX Master §9.1 a §31.19. Finální rozložení a číselné policy nejsou vybrané.
 16. Přesný model hráčské AI pro week Přechodu mezi profesionály (v87) a volbu první platné turnajové přihlášky nebo získání wild card: váhy schopností, věku, osobnosti, příležitostí a kumulativního tlaku. Formální trigger, implicitní přijetí definitivně přidělené WC, trvalost statusu po neúspěchu pod cutem, počáteční `NR`, zařazení až v následujícím Official Ranking snapshotu i prakticky jistý, nevynucený přechod s evidencí vzácné výjimky dle 9.2/v87 a zdravotní výjimkou v72 jsou rozhodnuté.
 17. Přesný název juniorského statusu, grafické rozložení profilu, podoba souhrnných statistik juniorského mistrovství světa a vzhled prázdné juniorské sekce.
 18. Přesná matematika developmentu, růstu, plateau, decline a návratů; hráčská inteligence, scouting, odhad soupeře, paměť, tvorba gameplanu a kariérní i zápasová adaptace stylu. Pevný jediný `peak_week` je vyloučený. Rozhodnuté jsou typy `Early Bloomer / Standard / Late Bloomer`, jejich celoživotní stálost, nezávislost na potenciálu, jednoduchý posun společné křivky o `−3 / 0 / +3` roky a princip dřívějšího poklesu fyzických schopností oproti možnému pozdějšímu růstu technických, taktických a mentálních schopností. Distribuce `16/68/16` a středy `26/29/32` jsou pouze prozatímní; otevřené zůstávají přesné atributové křivky, development matematika, rozhodovací váhy, chyby odhadu a kalibrace.
 19. Přesné kontextové váhy 57 aktivních pre-alpha atributů, konkrétní první OVR váhy a normalizace, pozdější individuální váhové profily, pravděpodobnostní křivka vývoje v okolí a nad Potential OVR, distribuce potenciálových labelů a pokročilá granularita potenciálu. Rozhodnuté jsou atributová škála `0–200`, samostatné uložení všech 57 hodnot, jejich kontextové používání, organizační role kategorií, OVR `0–200` jako normalizovaný vážený průměr, oddělená letter škála potenciálu `L+–F−`, jeden celoživotně pevný měkký Potential OVR bez per-attribute stropů, možnost extrémně vzácného překročení a absolutní OVR cap `200`. Číselná mapa Potential OVR zůstává prozatímní.
 20. Přesná matematika Form, Experience, Match Sharpness, Match Preparation, výšky, hmotnosti, zdraví, dlouhodobé únavy, recovery, travel a nového Financial Levelu. Rozhodnuté hráčské základy zahrnují Experience `General + High-Pressure`, Match Sharpness `0–100 %`, Match Preparation `0–100 %`, tři dynamické fyzické a dva mentální bary a kontinuitu Fatigue bez resetů. Zdravotní minimum od v50 rozlišuje Injury/Illness, více souběžných záznamů, Severity `0–100`, typové profily, lifecycle `At Risk / Active / Recovering / Recovered`, nejisté rozmezí zotavení, individuální predispozice, nesčítavé skládání, jednotný kontextový Health Check a oddělení engine truth od hráčova nedokonalého odhadu. Financial Level `0–10` je experimentální dynamický odhad zázemí bez účetnictví, s malými oddělenými účinky a bez obecného přímého match bonusu; ligový squash se nemodeluje. Otevřené zůstávají všechny číselné křivky, pravděpodobnosti, skládání, detekce, léčba, výchozí distribuce a update Financial Levelu, AI prahy, rozhodnutí nastoupit a RET/W/O či lékařský zákaz. U travel jsou rozhodnuté Travel Regions, kruhové Timezone Areas a `Low / Medium / High Travel Load`; otevřené zůstávají jeho prahy, síla, topologie, odeznívání a hlubší vazba na výkon.
-21. Doklady a ověřování Country eligibility, číselné pravděpodobnosti a jejich kalibrace včetně extrémně vzácné AI žádosti o World, juniorské a přesně vymezené mimořádné nesportovní případy, podmínky případné druhé dobrovolné změny, úplný workflow schvalování FAX a detailní Admin UX. U `Country ↔ Country` není rozhodnuto, zda a kdy smí FAX zkrátit 122weekovou lhůtu. Pevné už je oddělení `origin_country_id` od časově verzované Sporting Representation, její typy `Country / World / FAX Neutral`, jejich účinky na individuální Tour a týmovou eligibility i nepřepisování historických výsledků.
+21. Úplný workflow, doklady, kalibrace a detailní Admin UX Sporting Representation zůstávají otevřené; konkrétní otevřená pravidla a výjimky FAX viz [FAX Master §10.3](FAX_MASTER_VISION.md). Pevné už je oddělení `origin_country_id` od časově verzované Sporting Representation, její typy `Country / World / FAX Neutral`, jejich účinky na individuální Tour a týmovou eligibility i nepřepisování historických výsledků.
 22. Přesné AI důvody a pravděpodobnosti vstupu do `Inactive`, dobrovolného retirementu a comebacku, Viewer/Admin workflow ruční změny a jejich načasování uvnitř weeku. Pro retirement už existuje běžný faktorový směr a pouze slabý směr třícestného porovnání `Active / Inactive / retired`; konkrétní algoritmus se má kalibrovat až nad funkční první verzí. Je rozhodnuté, že pouhá dlouhá absence status nezmění a první platná Tour přihláška nebo přijatá WC obnoví `Active` i bez průchodu cutem.
 23. Přesná vizuální stylizace, responzivní zkracování a lokalizace již rozhodnutého rozlišení shodných jmen. Funkční fallback `Sporting Representation + birth year → birth_year_week → stabilní veřejný diskriminátor`, povinný kontext vyhledávání a technická identita `player_id` jsou od v57 pevné.
 
 ## Turnaje a zápasy
 
-24. Zda se současný testovací katalog Competition Systems, Tours a kategorií stane konečným, nebo jej simulace částečně či úplně překopou. Funkční hierarchie `Competition System → volitelný Tour → Category`, sezonní přesuny při zachování identity a oddělení tierových od speciálních kategorií jsou již rozhodnuté; otevřený je konkrétní Official FAX obsah.
+24. Konkrétní otevřený Official FAX katalog viz [FAX Master §14.2](FAX_MASTER_VISION.md). Funkční hierarchie `Competition System → volitelný Tour → Category`, sezonní přesuny při zachování identity a oddělení tierových od speciálních kategorií jsou již rozhodnuté.
 25. Přesné číselné bodové tabulky, případné prize-money částky, konkrétní kapacity pavouků a kvalifikací a další sezonní hodnoty jednotlivých kategorií. Rozhodnuté jsou Ranked default, možnost typu `Unranked Only`, povolené statusové přechody a mimořádné odebrání statusu, úplnost bodů pro zveřejněnou Ranked Edition, sezonní dědění bodové tabulky, její Q + Main Draw struktura a nepovinné prize money první verze.
 26. Zbývající další entry cut-offy, konec dostupnosti jednotlivých náhradních zdrojů a jejich vztah k Draw Weeku. `Redraw Cutoff` na začátku předposledního a `Draw Freeze` na začátku posledního procesního okna jsou už samostatně rozhodnuté pro Qualification i Main Draw; Final Commitment má od v73 default na konci Qualification Entry Window s Edition override. Plošný week lock už není současné pravidlo; dostupnost a disciplinární důsledky určuje 13.6/15.1.
 27. Přesná sankční tabulka konfliktů, pozdních odhlášení a no-show: velikost odečtu bodů, délky `X` weeků a okamžik účinnosti či expiry Disciplinary Zero, kombinace více provinění, důkazní standard a další omluvitelné důvody. Základ stavově závislých uzávěrek, rostoucí závažnost, skládání nul, zdravotní výjimka a skutečná časová/travel dostupnost jsou rozhodnuté. Dva turnaje téhož weeku nejsou plošně zakázány; neodehratelné konflikty se posuzují podle skutečného průběhu. Pro pokročilejší verzi zůstávají přesná hrací období, případné dva krátké turnaje v jednom weeku, clash lift, detailní doprava a víza.
@@ -5415,7 +5415,7 @@ Každý očíslovaný bod této kapitoly je od verze 48a stabilní **široký ok
 35. Přesné váhy turnajové AI pro WC/RWC a detailní historie. Pořadí RWC od v73 navrhuje AI s vysvětlením, Admin je může výslovně upravit; použije se uložené pořadí a skutečná dostupnost. Široká Admin možnost s vysvětlením pro/proti je potvrzená; hráčské žádosti o WC jsou pozdější směr. Dosavadní RWC priority a provenance zůstávají.
 36. Přesný celkový počet, názvy, délka a výchozí rozložení časných procesních oken uvnitř weeku, optimalizace souběžných turnajů, vztah samostatných Qualification a Main Draw plánů a mimořádné edge cases přesunu hráče z hotového Q losu. Pevné už je, že existuje jediná globální osa Simulation Slots, procesní okna začínají na jejích hranicích, Match Day Slots se na ni mapují a dependency scheduler dovolí současnost jen nezávislým událostem.
 37. Jemný draw UX a retence porovnání. Neměnná Draw Version po každém potvrzeném losu či opravě už je rozhodnutá ve v69; preview ji nevytváří.
-38. Team World Championship: field, kvalifikace, kalendářní weeky, skupinová/play-off struktura, úplný turnajový formát, konkrétní výchozí hodnoty a minimální validace `roster_capacity`, seznam uznávaných důkazů a detailní Admin workflow mimořádných náhrad a přesné pořadí odehrání šesti dvouher. Atribut kapacity, default roster locku, pevný rankingový snapshot, zákaz neklasifikovaných hráčů, Country-only týmová eligibility, vyloučení World/FAX Neutral a automatického World týmu, pravidla náhrad, neúplná sestava, technické W/O a řešení stavu 3:3 jsou rozhodnuté. Pořadí od `#6` k `#1` bylo odmítnuto.
+38. Team World Championship: konkrétní otevřená pravidla i rozhodnutá FAX policy viz [FAX Master §26.3](FAX_MASTER_VISION.md). Obecná minimální validace `roster_capacity` a detailní Admin workflow mimořádných náhrad zůstávají otevřené; konfigurovatelný atribut kapacity, default roster locku a technické W/O bez falešné individuální historie jsou rozhodnuté (§26.3).
 39. Kontinentální a národní soutěže a olympijské hry zůstávají cílovým obsahem, nikoliv podmínkou první pre-alpha. Individuální MS je pro pre-alpha rozhodnuté v 26.2; olympijské kvóty, formát a periodicita jsou pozdější téma.
 40. Kalibrace a přesný datový kontrakt souhrnné Elite, Challenger a Development Tour; základ umístění, bodů, titulů, prize money a přiměřených důsledků bez smyšlených match/H2H logů už určuje 14.3.
 

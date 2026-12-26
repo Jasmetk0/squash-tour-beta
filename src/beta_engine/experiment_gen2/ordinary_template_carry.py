@@ -106,7 +106,11 @@ def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()
         raise ValueError("OPENING_DATED_TURN_PRO_REQUIRED")
     active = {p.player_id: p for p in life.players
               if p.status == "active" and getattr(p, "tour_entry_week", None) == life.week}
-    source = PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed)
+    # Reconstruct Turn Pro with the same signed stream as the original life.
+    # An unversioned lifecycle keeps the historical four-argument source.
+    stream = getattr(life, "sport_rng", None)
+    options = {} if stream is None else {"sport_rng": stream}
+    source = PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed, **options)
     remaining = set(ranked)
     if not remaining.issubset(active):
         raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")

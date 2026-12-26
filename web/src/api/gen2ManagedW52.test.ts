@@ -33,8 +33,18 @@ describe('server-owned synthetic W52 package', () => {
 describe('optional W52 discovery', () => {
   afterEach(() => { vi.unstubAllGlobals() })
 
+  const portfolio = {...fixture, id: 'existing-portfolio', edition_portfolio: fixture.edition_portfolio.slice(0, 2)}
+  const manual = {kind: 'manual', label: 'Empty', id: 'manual-v1'}
+
+  it('does not probe an unrelated manual-only catalogue', async () => {
+    const get = vi.fn().mockResolvedValueOnce(Response.json({enabled: true, profiles: [manual]}))
+    vi.stubGlobal('fetch', get)
+    expect(await managedCapability()).toMatchObject({profiles: [manual]})
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+
   function serve(profile: Response | (() => Response)) {
-    const catalogue = {enabled: true, profiles: [{kind: 'manual', label: 'Empty', id: 'manual-v1'}]}
+    const catalogue = {enabled: true, profiles: [manual, portfolio]}
     const get = vi.fn().mockResolvedValueOnce(Response.json(catalogue))
       .mockImplementationOnce(async () => typeof profile === 'function' ? profile() : profile)
     vi.stubGlobal('fetch', get)
@@ -43,7 +53,7 @@ describe('optional W52 discovery', () => {
 
   it('preserves the default on a server without the opt-in recipe', async () => {
     const get = serve(new Response(null, {status: 404}))
-    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1'])
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id])
     expect(get).toHaveBeenLastCalledWith('/admin/gen2/profiles/' + atpSeasonId,
       expect.objectContaining({method: 'GET', credentials: 'same-origin'}))
   })
@@ -53,7 +63,7 @@ describe('optional W52 discovery', () => {
     () => Response.json({...fixture, edition_portfolio: []}),
   ])('isolates an unavailable or stale W52 recipe from unrelated careers', async response => {
     serve(response())
-    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1'])
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id])
   })
 
   it('propagates cancellation instead of reporting an absent season', async () => {
@@ -67,6 +77,6 @@ describe('optional W52 discovery', () => {
 
   it('appends the pinned synthetic trial after the original options', async () => {
     serve(Response.json(fixture))
-    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', atpSeasonId])
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id, atpSeasonId])
   })
 })

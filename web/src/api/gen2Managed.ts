@@ -109,6 +109,8 @@ async function optionalW52Season(signal?: AbortSignal): Promise<TourProfile | un
 async function creationProfiles(catalogue: unknown[], signal?: AbortSignal): Promise<ManagedProfile[]> {
   const profiles = catalogue.map(readManagedProfile)
   if (!profiles.length || profiles.some(item => item.id === atpSeasonId)) return []
+  // Probe only servers that already expose automatic multi-edition Entry.
+  if (!profiles.some(item => item.kind === 'tour' && item.entryPortfolio)) return profiles
   const season = await optionalW52Season(signal)
   return season ? [...profiles, season] : profiles
 }

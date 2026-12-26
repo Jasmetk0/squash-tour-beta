@@ -13,14 +13,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-          ref: 0f450b6cfd5562ee677a701427b0b22678fca0f3
+          ref: a9a5b4830b4719950136ac97b4cad454edaaa820
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "0f450b6cfd5562ee677a701427b0b22678fca0f3"
+          test "$(git rev-parse HEAD)" = "a9a5b4830b4719950136ac97b4cad454edaaa820"
           export PYTHONPATH=.:src
           set -eu
-          python -m pytest -vv -s --tb=short tests/api/test_gen2_joint_entry.py tests/domain/test_entries_engine.py
+          python -m pytest -vv -s --tb=short tests/api/test_gen2_joint_entry.py tests/domain/test_entries_engine.py tests/api/test_gen2_managed_w52.py::test_managed_recipe_matches_two_season_acceptance tests/api/test_gen2_live_entry_declines.py -k 'not test_three_live_fields_through_ranking_and_root_replay'

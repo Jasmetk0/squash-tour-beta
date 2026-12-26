@@ -1,7 +1,7 @@
 """Synthetic L5 opening, derived only from this immutable world and its dated template.
 
-An explicit test allocation takes the first N eligible IDs per historical
-slot, without replacement within an Edition. No player or ranking is imported from
+Legacy allocations take the first eligible IDs without replacement. A v8
+notice supplies the exact synthetic applicants per archived slot. No player or ranking is imported from
 another career. The v87 simulation must independently prove an earlier date.
 """
 from collections import defaultdict
@@ -100,7 +100,7 @@ def _dated_record(world, life, source, player, active_player, before):
     )
 
 
-def _dated_professionals(world, life, before, count, *, ranked=()):
+def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()):
     evidence = world.initial_turn_pro
     if not evidence or not evidence.sporting_bootstrap_policy:
         raise ValueError("OPENING_DATED_TURN_PRO_REQUIRED")
@@ -110,6 +110,9 @@ def _dated_professionals(world, life, before, count, *, ranked=()):
     remaining = set(ranked)
     if not remaining.issubset(active):
         raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
+    remaining.update(applicants)
+    if not remaining.issubset(active):
+        raise ValueError("OPENING_SLOT_ROSTER_INELIGIBLE")
     records = {}
     for player in sorted(world.players, key=lambda p: p.player_id):
         pid = player.player_id
@@ -122,6 +125,8 @@ def _dated_professionals(world, life, before, count, *, ranked=()):
         remaining.discard(pid)
         if len(records) >= count and not remaining:
             return records
+    if remaining.intersection(applicants):
+        raise ValueError("OPENING_SLOT_ROSTER_INELIGIBLE")
     if remaining:
         raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
     raise ValueError("OPENING_DATED_PROFESSIONALS_INSUFFICIENT")
@@ -147,6 +152,12 @@ def _application(review, pro, group, *, joint, window):
     )
 
 
+def _slot_players(group, roster, pros):
+    if group.player_ids is None:
+        return (next(roster) for _ in range(group.count))
+    return (pros[pid] for pid in group.player_ids)
+
+
 def _joint_actions(specs, reviews, pros):
     slots = defaultdict(list)
     for spec in specs:
@@ -157,8 +168,8 @@ def _joint_actions(specs, reviews, pros):
         for window, groups in (("main", notice.archived_main), ("qualification", notice.archived_qualification)):
             for group in groups:
                 batch = slots[group.week_ordinal, group.slot]
-                batch.extend(_application(review, next(roster), group, joint=len(specs) > 1, window=window)
-                             for _ in range(group.count))
+                batch.extend(_application(review, player, group, joint=len(specs) > 1, window=window)
+                             for player in _slot_players(group, roster, pros))
     return slots
 
 
@@ -192,7 +203,8 @@ def reconstruct_main(world, specs):
     # The publication may also rank players who never applied to Main.
     # Appending additional professionals leaves the allocation prefix unchanged.
     ranked = {r.player_id for s in specs if s.opening_notice.prior for r in s.opening_notice.prior.rows}
-    pros = _dated_professionals(world, life, before, count, ranked=ranked)
+    applicants = {pid for rows in groups for slot in rows for pid in slot.player_ids or ()}
+    pros = _dated_professionals(world, life, before, count, ranked=ranked, applicants=applicants)
     _require_ranked_professionals(specs, pros)
     slots = _joint_actions(specs, reviews, pros)
     archive = _resolve_archived_slots(slots, reviews, pros)

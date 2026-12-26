@@ -1,3 +1,12 @@
+# Generation II native performance and RNG · 26 December 2026 (Draft / HOLD)
+
+The [joint measurements and compatibility review](docs/testing/GEN2_NATIVE_RNG_PERF_20261226.md)
+compare buuk, #2462, #2468 and their combination on matched histories.
+The v3 FAX prefix reached S1 W18 with 1,857 matches. The independent root
+audit through S1 W08 covers 585. Full Finals, S2 W1, rollover Restore and
+root Replay remain open on a larger host. Keep logical-week.v2 as default
+and v3 opt-in. Check CI and CodeScene on the proposed commit before review.
+
 # Generation II RNG v3 independent review · 26 December 2026 (Draft / HOLD)
 
 [Review handoff for #2462](docs/testing/GEN2_RNG_V3_REVIEW_2462.md) records

@@ -34,15 +34,19 @@ def _check_entry_slot(row, pilot, position, *, portfolio_fingerprint):
     schema = portfolio.FORECAST_SCHEMA if pilot.forecast_policy else portfolio.SCHEMA
     intent = portfolio.PortfolioCommand(schema_version=schema, stage="decide", ordinal=slot)
     entry = portfolio._entry_from_receipt(row, pilot, portfolio_fingerprint=portfolio_fingerprint)
+    _check_slot_confirmation(row, command, intent)
+    observed = entry.get("stage"), entry.get("week"), entry.get("ordinal")
+    if observed != ("decide", week, slot) or not isinstance(entry.get("rankings"), dict):
+        raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
+    return entry["rankings"]
+
+
+def _check_slot_confirmation(row, command, intent):
     if row.request.get("explicit_confirmation") is not True:
         raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
     identity = command.get("command_id"), command.get("action"), command.get("edition_id")
     if identity != (row.command_id, "resolve-live-entry", None) or command.get("data") != intent.model_dump(mode="json"):
         raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
-    observed = entry.get("stage"), entry.get("week"), entry.get("ordinal")
-    if observed != ("decide", week, slot) or not isinstance(entry.get("rankings"), dict):
-        raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
-    return entry["rankings"]
 
 
 def _check_publication_reference(rankings, edition_id, week, cut, fingerprint):
@@ -132,6 +136,13 @@ def verify_saved_template_draw(
     return evidence
 
 
+def _reviewed_edition(request, event_id):
+    for item in request.editions:
+        if item.source.edition_id == event_id:
+            return item
+    raise ValueError("SAVED_TEMPLATE_DRAW_SOURCE_MISMATCH")
+
+
 def _saved_draw_source(runtime, request, observed):
     saved = load_saved_run_package_state(
         runtime.payload, run_id=runtime.run_id, branch_id=runtime.branch_id,
@@ -141,8 +152,8 @@ def _saved_draw_source(runtime, request, observed):
     inputs = binding.draw_input
     pilot = runtime.native_qmain
     spec = native_qmain.owned_edition(pilot, inputs.event_id)
-    item = next((e for e in request.editions if e.source.edition_id == inputs.event_id), None)
-    if item is None or spec is None or spec.fingerprint != binding.calendar_projection_fingerprint:
+    item = _reviewed_edition(request, inputs.event_id)
+    if spec is None or spec.fingerprint != binding.calendar_projection_fingerprint:
         raise ValueError("SAVED_TEMPLATE_DRAW_SOURCE_MISMATCH")
     if binding.schedule != item.source.schedule:
         raise ValueError("SAVED_TEMPLATE_DRAW_SCHEDULE_MISMATCH")
@@ -154,12 +165,16 @@ def _check_publication_policy(runtime, spec, entry_ranking, expected, publicatio
     if entry_ranking is not None:
         entry_ranking.require_publication(expected, policy)
     if isinstance(publication, PrestartBinding):
-        if entry_ranking is None or publication != spec.bound_notice(runtime):
-            raise ValueError("SAVED_TEMPLATE_HISTORICAL_PUBLICATION_MISMATCH")
+        _require_historical_binding(runtime, spec, entry_ranking, publication)
     elif policy != effective_policy(runtime.state, publication.ranking_week).ranking:
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
     if canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256:
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
+
+
+def _require_historical_binding(runtime, spec, entry_ranking, publication):
+    if entry_ranking is None or publication != spec.bound_notice(runtime):
+        raise ValueError("SAVED_TEMPLATE_HISTORICAL_PUBLICATION_MISMATCH")
 
 
 def _verify_opening_source(runtime, pilot, spec, binding):
@@ -250,10 +265,7 @@ def _qualification_publication(runtime, ordinal, original, witness):
     if candidate is None:
         raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISSING")
     week = entry_position(runtime.clock, ordinal)
-    if ((candidate.run_id, candidate.branch_id) != (runtime.run_id, runtime.branch_id)
-            or (candidate.week.season_index, candidate.week.week) != (week.season_index, week.week)
-            or candidate.policy != effective_policy(runtime.state, week).ranking):
-        raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISMATCH")
+    _require_qualification_snapshot(runtime, candidate, week)
     if witness is not None:
         checked = EntryRankingTemplate.model_validate_json(witness.model_dump_json())
         checked.require_publication(week, candidate.policy)
@@ -262,21 +274,16 @@ def _qualification_publication(runtime, ordinal, original, witness):
     return candidate
 
 
-def compare_saved_qualification_ranking_reference(
-    runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
-    proposed: EntryTimingTemplate, ranking_policy_sha256: str,
-    qualification_witness: EntryRankingTemplate | None = None,
-) -> SavedEntryRankingComparison:
-    """Evaluate an in-Run Q ranking alternative without deriving admission or a Draw."""
-    if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
-        raise ValueError("SAVED_ENTRY_REQUIRES_CLEAN_HEAD")
-    runtime._check_head()
-    before = runtime.head_id, runtime.head_root
-    binding = NativeCanonicalDrawBinding.model_validate_json(observed.model_dump_json())
-    item = next((edition for edition in request.editions
-                 if edition.source.edition_id == binding.draw_input.event_id), None)
-    if item is None:
-        raise ValueError("SAVED_TEMPLATE_DRAW_SOURCE_MISMATCH")
+def _require_qualification_snapshot(runtime, candidate, week):
+    owner = candidate.run_id, candidate.branch_id
+    position = candidate.week.season_index, candidate.week.week
+    if owner != (runtime.run_id, runtime.branch_id) or position != (week.season_index, week.week):
+        raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISMATCH")
+    if candidate.policy != effective_policy(runtime.state, week).ranking:
+        raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISMATCH")
+
+
+def _project_reference_revision(item, proposed):
     proposed = EntryTimingTemplate.model_validate_json(proposed.model_dump_json())
     _check_entry_reference_revision(item.components.timing_template, proposed)
     original_ref = item.binding.timing_ref
@@ -289,6 +296,32 @@ def compare_saved_qualification_ranking_reference(
     )
     if projection.blockers != ("SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY",):
         raise ValueError("SAVED_ENTRY_REFERENCE_CUTOFF_UNAVAILABLE")
+    return projection
+
+
+def _count_qualification_rank_changes(original, candidate, players):
+    main_ranks = {row.player_id: row.rank for row in original.ranking_snapshot.rows}
+    qualification_ranks = {row.player_id: row.rank for row in candidate.rows}
+    return sum(main_ranks.get(pid) != qualification_ranks.get(pid) for pid in players)
+
+
+def _require_clean_head(runtime):
+    if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
+        raise ValueError("SAVED_ENTRY_REQUIRES_CLEAN_HEAD")
+    runtime._check_head()
+    return runtime.head_id, runtime.head_root
+
+
+def compare_saved_qualification_ranking_reference(
+    runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,
+    proposed: EntryTimingTemplate, ranking_policy_sha256: str,
+    qualification_witness: EntryRankingTemplate | None = None,
+) -> SavedEntryRankingComparison:
+    """Evaluate an in-Run Q ranking alternative without deriving admission or a Draw."""
+    before = _require_clean_head(runtime)
+    binding = NativeCanonicalDrawBinding.model_validate_json(observed.model_dump_json())
+    item = _reviewed_edition(request, binding.draw_input.event_id)
+    projection = _project_reference_revision(item, proposed)
     dates = projection.nominal_ordinals
     original = verify_saved_template_draw(
         runtime, request, binding, ranking_policy_sha256=ranking_policy_sha256,
@@ -300,10 +333,7 @@ def compare_saved_qualification_ranking_reference(
     candidate = _qualification_publication(
         runtime, dates.qualification_ranking_publication, original, qualification_witness,
     )
-    main_ranks = {row.player_id: row.rank for row in original.ranking_snapshot.rows}
-    qualification_ranks = {row.player_id: row.rank for row in candidate.rows}
-    changes = sum(main_ranks.get(pid) != qualification_ranks.get(pid)
-                  for pid in binding.draw_input.qualification_player_ids)
+    changes = _count_qualification_rank_changes(original, candidate, binding.draw_input.qualification_player_ids)
     runtime._check_head()
     if before != (runtime.head_id, runtime.head_root):
         raise ValueError("SAVED_ENTRY_HEAD_CHANGED")

@@ -182,17 +182,23 @@ class ExplicitSchedulePortfolioEdition(PortfolioEdition):
     def first_play(self):
         return self.qualification_week
 
+    def _owns_round_dates(self, schedule):
+        if schedule.calendar != self.week.calendar or not schedule.qualification:
+            return False
+        if schedule.main[-1].week != self.week:
+            return False
+        first = schedule.qualification[0].week.ordinal
+        if not self.permits_same_week and first >= self.week.ordinal:
+            return False
+        return self.announcement_week.ordinal < first
+
+    def _owns_round_slots(self, schedule):
+        return (tuple(row.slot for row in schedule.qualification) == self.qualification_slots
+                and tuple(row.slot for row in schedule.main) == self.main_slots)
+
     def schedule(self):
         schedule = self.round_schedule
-        if (
-            schedule.calendar != self.week.calendar
-            or not schedule.qualification
-            or schedule.main[-1].week != self.week
-            or (not self.permits_same_week and schedule.qualification[0].week.ordinal >= self.week.ordinal)
-            or self.announcement_week.ordinal >= schedule.qualification[0].week.ordinal
-            or tuple(row.slot for row in schedule.qualification) != self.qualification_slots
-            or tuple(row.slot for row in schedule.main) != self.main_slots
-        ):
+        if not self._owns_round_dates(schedule) or not self._owns_round_slots(schedule):
             raise ValueError("Explicit multi-week schedule must match its owned first/last dates and exact slots")
         schedule.validate_capacities(
             main_capacity=self.shape.main_capacity,
@@ -225,16 +231,27 @@ class GeneralSchedulePortfolioEdition(ExplicitSchedulePortfolioEdition):
         scope = reservation_scope(self)
         if scope is None:
             return self
-        template = scope.template
-        if (self.schema_version != GENERAL_KIND or self.availability_policy != CONCRETE_AVAILABILITY
-                or self.edition_id != scope.edition.edition_id
-                or self.synthetic_initial_wild_cards is not None or template.main_wild_cards
-                or self.geometry.main_entrants != template.main_entrants
-                or self.geometry.main_seed_count != template.main_seeds
-                or self.geometry.qualification_entrants != sum(template.qualification_sections)
-                or self.geometry.qualifier_spots != len(template.qualification_sections)):
+        if not self._allows_reservation(scope) or not self._matches_reserved_field(scope.template):
             raise ValueError("NATIVE_MAIN_RELEASE_GEOMETRY")
         return self
+
+    def _allows_reservation(self, scope):
+        return (
+            self.schema_version == GENERAL_KIND
+            and self.availability_policy == CONCRETE_AVAILABILITY
+            and self.edition_id == scope.edition.edition_id
+            and self.synthetic_initial_wild_cards is None
+            and not scope.template.main_wild_cards
+        )
+
+    def _matches_reserved_field(self, template):
+        geometry = self.geometry
+        return (
+            geometry.main_entrants == template.main_entrants
+            and geometry.main_seed_count == template.main_seeds
+            and geometry.qualification_entrants == sum(template.qualification_sections)
+            and geometry.qualifier_spots == len(template.qualification_sections)
+        )
 
     def source_event(self):
         from beta_engine.domain.rankings.points import (

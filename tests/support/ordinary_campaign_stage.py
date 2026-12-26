@@ -89,25 +89,43 @@ def _saved_root(career, record):
         return root
 
 
-def _copy_checkpoint(previous, dest, plan, *, replay_only=False):
-    name = "replay-ready.json" if replay_only else "checkpoint.json"
-    manifest, database = previous / name, previous / "career.sqlite"
-    if (previous.resolve() != previous.absolute() or not manifest.is_file() or not database.is_file()
-            or any(p.is_symlink() for p in (manifest, database, *(previous / ("career.sqlite"+s)
-                                                                for s in ("-wal", "-shm", "-journal"))))):
-        raise ValueError("Use a private checkpoint directory with regular files")
+def _checkpoint_files(previous, replay_only):
+    manifest = previous / ("replay-ready.json" if replay_only else "checkpoint.json")
+    database = previous / "career.sqlite"
+    message = "Use a private checkpoint directory with regular files"
+    if previous.resolve() != previous.absolute():
+        raise ValueError(message)
+    if not all(path.is_file() for path in (manifest, database)):
+        raise ValueError(message)
+    sidecars = [previous / ("career.sqlite"+suffix) for suffix in ("-wal", "-shm", "-journal")]
+    if any(path.is_symlink() for path in (manifest, database, *sidecars)):
+        raise ValueError(message)
+    return manifest, database
+
+
+def _read_manifest(manifest, replay_only):
     record = json.loads(manifest.read_text(encoding="utf-8"))
     checksum = record.pop("manifest_sha256", None)
     if replay_only or "saved_root" in record or checksum is not None:
         if not record.get("saved_root") or canonical_hash(record) != checksum:
             raise ValueError("Checkpoint manifest changed")
+    return record
+
+
+def _backup(source, dest):
+    copied = NativeCareer(dest / "career.sqlite", source.opening)
+    with closing(source.sqlite()) as db, closing(sqlite3.connect(copied.database)) as target:
+        db.backup(target)
+    return copied
+
+
+def _copy_checkpoint(previous, dest, plan, *, replay_only=False):
+    manifest, database = _checkpoint_files(previous, replay_only)
+    record = _read_manifest(manifest, replay_only)
     index = _checked_index(record, plan, replay_only=replay_only)
     if replay_only and (record.get("root_replay") is not False or not record.get("tour_fingerprint")):
         raise ValueError("Missing pre-Replay Tour evidence")
-    source = NativeCareer(database, record["opening"])
-    with closing(source.sqlite()) as db, closing(sqlite3.connect(dest / "career.sqlite")) as target:
-        db.backup(target)
-    copied = NativeCareer(dest / "career.sqlite", source.opening)
+    copied = _backup(NativeCareer(database, record["opening"]), dest)
     _saved_root(copied, record)
     if record["week"] == 9:
         _verify_first_draw_copy(copied, record, plan["first"])
@@ -205,13 +223,29 @@ def _managed_opening(dest, request, plan):
     database, = root.rglob("career.sqlite")
     opening = dict(run_id=run["run_id"], branch_id=run["branch_id"], profile_id=key,
                    revision_id=birth["saved_head_revision_id"], calendar=request.calendar.to_metadata())
-    source = NativeCareer(database, opening)
-    copied = NativeCareer(dest / "career.sqlite", opening)
-    with closing(source.sqlite()) as db, closing(sqlite3.connect(copied.database)) as target:
-        db.backup(target)
+    copied = _backup(NativeCareer(database, opening), dest)
     _saved_root(copied, dict(head=copied.root, week=1, opening=opening,
                              tour_fingerprint=birth["tour_fingerprint"]))
     return copied
+
+
+def _play_checkpoint(career, request, record, plan, index):
+    end = STOPS[index+1]
+    result = _play_segment(career, request, record["week"], end, record["head"])
+    ids = result["matches"]
+    assert len(ids) == len(set(ids)) == plan["matches"][index]
+    assert set(ids).isdisjoint(record["matches"])
+    if end == 9:
+        assert set(result["draw_rankings"]) == {plan["first"]} and not ids
+    if end == 53:
+        record["prior_entry"] = _before_rollover(result, plan["early"])
+    if end == 65:
+        assert result["draw_rankings"][plan["early"]] == record["prior_entry"]
+    # _copy_checkpoint already authenticated the parent revision and root.
+    # A new segment has a new head. Only a Replay retry must keep its old root.
+    record.pop("saved_root", None)
+    record.update(week=end, head=result["saved_head_revision_id"], matches=record["matches"] + ids)
+    return result
 
 
 def advance(dest, previous=None, *, retry_replay=None, managed=False):
@@ -237,21 +271,7 @@ def advance(dest, previous=None, *, retry_replay=None, managed=False):
         index = 0
     else:
         career, record, index = _copy_checkpoint(previous.absolute(), dest, plan)
-    end = STOPS[index+1]
-    result = _play_segment(career, request, record["week"], end, record["head"])
-    ids = result["matches"]
-    assert len(ids) == len(set(ids)) == plan["matches"][index]
-    assert set(ids).isdisjoint(record["matches"])
-    if end == 9:
-        assert set(result["draw_rankings"]) == {plan["first"]} and not ids
-    if end == 53:
-        record["prior_entry"] = _before_rollover(result, plan["early"])
-    if end == 65:
-        assert result["draw_rankings"][plan["early"]] == record["prior_entry"]
-    # _copy_checkpoint already authenticated the parent revision and root.
-    # A new segment has a new head. Only a Replay retry must keep its old root.
-    record.pop("saved_root", None)
-    record.update(week=end, head=result["saved_head_revision_id"], matches=record["matches"] + ids)
+    result = _play_checkpoint(career, request, record, plan, index)
     return _finish(dest, started, career, request, result, record)
 
 

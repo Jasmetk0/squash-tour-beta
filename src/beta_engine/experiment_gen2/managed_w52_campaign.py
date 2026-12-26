@@ -25,14 +25,18 @@ _STAGES = ("champion", "finalist", "semifinal", "quarterfinal",
 
 
 def _geometry(sections):
-    large = sections != 2
+    if sections == 2:
+        return OrdinaryKnockoutTemplate(
+            template_id="synthetic:geometry", revision=1,
+            main_entrants=6, direct_main_entrants=4, main_wild_cards=0, other_main_reserved=0, main_byes=2,
+            qualification_sections=(3, 3), qualification_wild_cards=0, main_seeds=2,
+            qualification_seed_policy="master-classic.v1", qualification_seeds=2,
+        )
     return OrdinaryKnockoutTemplate(
-        template_id=f"synthetic:large-{sections}" if large else "synthetic:geometry", revision=1,
-        main_entrants=128 if large else 6, direct_main_entrants=120-sections if large else 4,
-        main_wild_cards=8 if large else 0, other_main_reserved=0, main_byes=0 if large else 2,
-        qualification_sections=((8,) if large else (3,))*sections,
-        qualification_wild_cards=8 if large else 0, main_seeds=32 if large else 2,
-        qualification_seed_policy="master-classic.v1", qualification_seeds=2*sections if large else 2,
+        template_id=f"synthetic:large-{sections}", revision=1,
+        main_entrants=128, direct_main_entrants=120-sections, main_wild_cards=8, other_main_reserved=0,
+        main_byes=0, qualification_sections=(8,)*sections, qualification_wild_cards=8, main_seeds=32,
+        qualification_seed_policy="master-classic.v1", qualification_seeds=2*sections,
     )
 
 

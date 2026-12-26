@@ -42,7 +42,7 @@ original and metadata together, run only one heavy process at a time. Stop large
 All changes are **HOLD**. File contents were read back from GitHub after writes. No change has
 a local Python or platform pass here. Do not equate static checks with executed tests.
 
-1. Verification branch, code checkpoint `ca1601d0f38fc966c6fc448118b62ac86a93ff06` over #2472. Optional
+1. Verification branch, code checkpoint `8498b833d26ce85de44b57bbe1cefd5536819f66` over #2472. Optional
    `--reports CLOSING ROLLOVER` in `tools/rng_v3/accept_fax.py` checks both benchmark
    outputs against the same read-only S2 W1 inspection. It rejects prefix mode, verifies
    both rankings, ordinary totals, persisted Finals, Saved digests, the actual parent of
@@ -76,6 +76,14 @@ a local Python or platform pass here. Do not equate static checks with executed 
    Public staged export must leave no destination on refusal. Low-level direct
    write_archive_stream(path) is not atomic, use the staged API. No v2 implementation.
 
+4. [Archived ATP](https://github.com/Jasmetk0/squash-tour-beta/compare/1d05f29032216240937cfacac26bd86d647f516c...0af254be0999ef4a8e1a0cfc96a36d7b94978a51)
+   on `work/night-gen2-atp-stream-20261226`, head `0af254be0999ef4a8e1a0cfc96a36d7b94978a51`, base #2467 only.
+   Static cross-PR blocker: ordinary_template_carry._dated_professionals built a
+   PreseasonSource without the stream, but #2472 prestart_turn_pro._require_owner checks
+   decision.sport_rng against lifecycle.sport_rng. Pass the original stream when recorded.
+   No stream on legacy means the original call is preserved. Isolated test checks only the
+   boundary with a mock. Confirmation needs the combined W52 test below.
+
 ### First commands in independent clean worktrees with backend dependencies installed
 
 ```sh
@@ -88,6 +96,10 @@ python -m pytest -q tests/experiment_gen2/test_gen2_v3_contracts.py tests/experi
 TEST_RNG_V3_NATIVE=1 python -m pytest -q tests/experiment_gen2/test_gen2_v3_contracts.py -k used_parent
 # Portable v1 branch
 python -m pytest -q tests/experiment_gen2/test_gen2_portable_full_archive.py
+# ATP stream branch
+python -m pytest -q tests/api/test_gen2_ordinary_template_carry.py
+# Only in the composed verification checkout, in its own interpreter
+python -m pytest -q tools/rng_v3/accept_transfer.py
 ```
 
 For #2472 reference use the pinned simulation code and the evidence branch for inspection.
@@ -113,7 +125,10 @@ combined ATP diff is 187 files. Together with 112 (#2472), 52 (#2465), 8 (#2452)
 3 (#2455) there are 349 unique paths. The #2452 and #2455 paths are disjoint from the
 others. #2452 includes #2450, #2455 includes #2436 and #2447. No second application.
 #2468 at 22ca12ef704fa694cb8f91360d3b0ec7487116b4 is not an ancestor of #2472.
-All 18 of its paths are in the #2472 set. Keep the integrated edits.
+All 18 paths occur in #2472. Ten Git blobs match exactly. In seven more files all
+nonblank added lines from #2468 are present. In compact_values.hpp the list and dict
+loops moved into descend_list and descend_dict. This source comparison is not proof of
+runtime equivalence. Keep the integrated edits.
 
 In an isolated in-memory model, applied 30 GitHub file patches for all 11 shared paths,
 checking every removed and context line and exact output against the independently fetched
@@ -134,8 +149,8 @@ native_cohorts.verify. No deletions of one side to resolve the conflict.
 
 Recommended order for validation and subsequent owner review: #2455, #2472 plus separately
 reviewed fixture fix, #2458 then its #2467 delta, #2465 plus v1 guards, #2452 for the
-packaged Windows path. #2452 can be prepared independently. #2467 Fast CI was still
-in progress when sampled. Re-check actual HEADs and all gates. No authorization to merge.
+packaged Windows path. #2452 can be prepared independently. On the later read, #2467 Fast CI and all five other
+returned PR workflows passed on 1d05f290. Re-check actual HEADs and all gates. No authorization to merge.
 For v1 independent_copy, owner must confirm separate local and immutable sporting run IDs.
 
 ## Independent design reviews · proposals only
@@ -208,3 +223,47 @@ and canonical encoding across the same frozen inputs before touching compression
 #2463 FH-01, FH-02 and FH-06 suggest investigating scoped lookup, aggregation and
 serialization. No external code or content used. No candidate speed claim without
 new end-to-end pairs, equal roots and log inventories, memory and I/O evidence.
+
+## Joint transfer probes and next execution order
+
+`tools/rng_v3/accept_transfer.py` is an explicit pytest target in the verification tree.
+It deliberately depends on other unmerged candidates. Run only on the combined checkout.
+The four non-ATP cases need #2472 + #2465. They exercise frozen v1/W52 and v2/W61
+histories plus v3 cohort fixtures on both clocks. Transfer the two-branch history **after**
+a child Restore, then resume on the imported copy. Compare SHA, heads, Viewer pointer
+and integrity. For v3 compare the continuation against a separate disposable control
+and independently replay the imported parent beyond the fork. The fifth case requires
+the ATP stack with the archived stream correction. It uses six synthetic historical
+applications, 96 players, seed 802 and the original W52 package. It confirms creation,
+transfer, cold open and root audit at step zero. No claim of completed ATP play or UI.
+Run existing Managed Admin/Viewer browser coverage separately in the isolated checkout.
+
+When provisioning succeeds, first verify Git revisions. Test each isolated delta on its
+own base. Use a disposable index/worktree for the combination, preserving both validators
+at the insertion described above. No changes to remote source refs, no merge. Add only
+the deltas of the child branches and do not apply #2462 or #2468 independently. If one
+slice fails, hold it and continue unaffected scopes. Keep the memory experiment separate.
+
+## Memory experiment only · exclude pending pairs
+
+[Staging lifetime delta](https://github.com/Jasmetk0/squash-tour-beta/compare/6392255dce98df0253a33aac64770eef6419a1e2...e324bd58605298d66ffe85b6c454a6ddf8ca7b99)
+on `experiment/night-gen2-import-lifetime-20261226`, head `e324bd58605298d66ffe85b6c454a6ddf8ca7b99`, directly over #2465.
+Test checkpoint `3ab45aeda7731fcaa678f926f0b2d797f9497a05`. The existing gc.collect() runs while the local
+`rt` still holds the closed runtime and `chain` holds the entire authenticated history.
+Release these references immediately before the existing collection. No check removed.
+The real multi-branch roundtrip test tracks the runtime with weak references at the
+start of every staged checkpoint audit and still calls the original audit. It must
+first expose retention on the old code, then pass on the experiment. No RSS or speed
+claim until measured. Use fresh processes, one at a time, same host, same input and
+archive_digest, ABBA order. Compare validation, import, full-process peak RSS, heap,
+I/O and cold verification. Start with:
+
+```sh
+python -m pytest -q tests/experiment_gen2/test_gen2_portable_full_archive.py -k roundtrip_multi_branch
+python -m tools.bench_gen2_portable_archive --seasons 4 --weeks 6 --population 24
+```
+
+This small probe checks the harness. A peak claim also requires representative history.
+The benchmark's lifetime process peak includes its own profiling. For a clean validation
+peak measure the isolated validate_archive_file call in a fresh process on identical bytes.
+Do not promote this change without useful end-to-end evidence.

@@ -67,7 +67,9 @@ def _play(rt, report, season):
 
 def _validate_request(request):
     stage, width, season = request["stage"], request["width"], request["season"]
-    if stage not in ("create", "play", "audit") or width not in (52, 61) or type(season) is not bool:
+    if stage not in ("create", "play", "audit"):
+        raise ValueError("Invalid trial stage")
+    if width not in (52, 61) or type(season) is not bool:
         raise ValueError("Invalid trial request")
     owners = request["owners"]
     if len(owners) != (0 if stage == "create" else 2):

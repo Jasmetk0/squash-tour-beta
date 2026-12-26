@@ -34,10 +34,13 @@ def _complete(week, counts, finals, ranking):
 
 
 def _check_finals(finals):
-    if not finals or not finals["confirmed"] or not finals["champion_player_id"]:
+    if not finals or not finals["confirmed"]:
+        raise ValueError("Finals not confirmed")
+    if not finals["champion_player_id"]:
         raise ValueError("Finals champion missing")
-    if (len(finals["played_match_ids"]) != 15 or len(set(finals["played_match_ids"])) != 15
-            or (finals["group_match_count"], finals["knockout_match_count"]) != (12, 3)):
+    ids = finals["played_match_ids"]
+    topology = (finals["group_match_count"], finals["knockout_match_count"])
+    if (len(ids), len(set(ids)), topology) != (15, 15, (12, 3)):
         raise ValueError("Incomplete Finals matches")
 
 
@@ -55,6 +58,25 @@ def _inspect(rt, prefix):
                 ordinary=counts, finals=finals, ranking=ranking.fingerprint if ranking else None)
 
 
+def _replay(store, run, branch, expected_head):
+    from beta_engine.experiment_gen2.l5audit import replay_audit
+
+    audit = replay_audit(store, run, branch, from_anchor=False)
+    if audit["anchor"] != "not-used" or audit["head"] != expected_head:
+        raise ValueError("Full root Replay did not reach the inspected head")
+    return audit
+
+
+def _check_unchanged(store, version, owner, report):
+    store.assert_same_file()
+    if store.db.execute("PRAGMA data_version").fetchone() != version:
+        raise ValueError("Database changed during acceptance")
+    if tuple(store.branch_head(*owner)) != (report["head"], report["root"]):
+        raise ValueError("Saved head changed during acceptance")
+    if store.db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise ValueError("SQLite integrity check failed")
+
+
 def accept(database, prefix=False):
     database = database.absolute()
     owners = fax._resume_metadata(database)
@@ -62,7 +84,6 @@ def accept(database, prefix=False):
         raise ValueError("Expected the retained benchmark database and metadata")
     run, branch = owners["run_id"], owners["branch_id"]
     fax.configure_benchmark_runtime()
-    from beta_engine.experiment_gen2.l5audit import replay_audit
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
 
     stat = database.stat()
@@ -72,16 +93,8 @@ def accept(database, prefix=False):
             report = _inspect(rt, prefix)
         del rt
         gc.collect()
-        audit = replay_audit(store, run, branch, from_anchor=False)
-        if audit["anchor"] != "not-used" or audit["head"] != report["head"]:
-            raise ValueError("Full root Replay did not reach the inspected head")
-        store.assert_same_file()
-        if store.db.execute("PRAGMA data_version").fetchone() != version:
-            raise ValueError("Database changed during acceptance")
-        if tuple(store.branch_head(run, branch)) != (report["head"], report["root"]):
-            raise ValueError("Saved head changed during acceptance")
-        if store.db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
-            raise ValueError("SQLite integrity check failed")
+        audit = _replay(store, run, branch, report["head"])
+        _check_unchanged(store, version, (run, branch), report)
     return dict(**report, audit=audit)
 
 

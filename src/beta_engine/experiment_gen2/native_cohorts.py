@@ -1,7 +1,8 @@
 """One reviewed, immutable future birthday catalog for native sport-rng.v3."""
 
-from dataclasses import asdict
 from copy import deepcopy
+from dataclasses import asdict
+from functools import partial
 
 from beta_engine.core.sport_arithmetic import selected
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
@@ -30,24 +31,27 @@ def _row(record):
     return row
 
 
-def _generate_rows(world, packages, clock, target, *, first=0):
+def _builder(world, packages, target):
     stream = world_stream(world)
     if stream is None:
         raise ValueError("Native opening cohorts require sport-rng.v3")
     projection = WorldPackageRunAdapter.project_countries(packages, package_id=world.world_package_id)
+    return partial(
+        build_native_calendar_cohort, run_id=world.run_id, world_id=world.world_package_id,
+        countries=list(projection.countries), base_annual_intake_target=target,
+        country_content_fingerprint=projection.content_fingerprint, sport_rng=stream,
+    )
+
+
+def _generate_rows(build, clock, *, first=0):
     for season in range(first, clock.season_count):
-        cohort = build_native_calendar_cohort(
-            clock=clock, run_id=world.run_id, world_id=world.world_package_id,
-            season_index=season, countries=list(projection.countries),
-            base_annual_intake_target=target, country_content_fingerprint=projection.content_fingerprint,
-            sport_rng=stream,
-        )
+        cohort = build(clock=clock, season_index=season)
         # The opening population already owns W1. No backfill or rescheduling.
         yield from (_row(r) for r in cohort.records if season or r.season_week > 1)
 
 
 def generate(world, packages, clock, target):
-    return _catalog(world, _generate_rows(world, packages, clock, target))
+    return _catalog(world, _generate_rows(_builder(world, packages, target), clock))
 
 
 def _catalog(world, rows):
@@ -71,10 +75,14 @@ def proof(source):
     return {"fingerprint": source.fingerprint, "birthdays": len(source.records)}
 
 
-def _check_review(source, origin, target):
-    if target is None and (source is not None or "future_cohort" in origin):
+def _require_absent(source, origin):
+    if source is not None or "future_cohort" in origin:
         raise G2IntegrityError("Unreviewed native cohort source")
+
+
+def _check_review(source, origin, target):
     if target is None:
+        _require_absent(source, origin)
         return
     if source is None or origin.get("future_cohort") != proof(source):
         raise G2IntegrityError("Native cohort differs from its reviewed source")
@@ -102,9 +110,10 @@ def review_extension(rt, season_count):
         raise ValueError("A clean Saved career with an explicit future cohort is required")
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
     with selected(world_stream(rt.world)):
-        if generate(rt.world, packages, rt.clock, target) != rt.source:
+        build = _builder(rt.world, packages, target)
+        if _catalog(rt.world, _generate_rows(build, rt.clock)) != rt.source:
             raise G2IntegrityError("Invalid cohort prefix")
-        additional = _generate_rows(rt.world, packages, clock, target, first=rt.clock.season_count)
+        additional = _generate_rows(build, clock, first=rt.clock.season_count)
         combined = _catalog(rt.world, (*deepcopy(rt.source.records), *additional))
     start = rt.clock.season_count * rt.clock.weeks_per_year
     component = _epoch_component(((0, deepcopy(rt.source)), (start, combined)), rt.run_id)

@@ -224,7 +224,7 @@ class PortableArchiveJobManager:
             job.status = "failed"
             job.stage = "failed"
             job.error_code = "archive_failed"
-            job.error_message = str(exc)
+            job.error_message = "Archive operation failed due to a storage or runtime error"
         self._cleanup_job_dir_locked(job)
 
     def _run_worker(self, job: _ArchiveJob) -> None:
@@ -367,40 +367,42 @@ class PortableArchiveJobManager:
                 and (job.status in ("queued", "running") or job.active_downloads > 0 or job.download_path is not None)
             )
 
+    def _drain_for_shutdown_locked(self) -> tuple[list[_ArchiveJob], list[threading.Thread]]:
+        queued_to_finalize: list[_ArchiveJob] = []
+        self._closing = True
+        while self._queue:
+            qjob = self._queue.popleft()
+            qjob.cancel_event.set()
+            qjob.status = "cancelled"
+            qjob.stage = "cancelled"
+            queued_to_finalize.append(qjob)
+        for job in self._jobs.values():
+            if job.status == "running" and not job.commit_entered:
+                job.cancel_event.set()
+        return queued_to_finalize, list(self._threads.values())
+
+    def _sweep_after_shutdown_locked(self) -> None:
+        remaining_active_downloads = False
+        for job in list(self._jobs.values()):
+            if job.status == "running":
+                continue
+            self._cleanup_job_dir_locked(job)
+            if job.active_downloads > 0:
+                remaining_active_downloads = True
+            else:
+                self._jobs.pop(job.job_id, None)
+        self._order = [jid for jid in self._order if jid in self._jobs]
+        if not self._jobs and not remaining_active_downloads:
+            shutil.rmtree(self._root, ignore_errors=True)
+
     def close(self, *, timeout: float = 10.0) -> None:
         """Gracefully drain/cancel jobs on shutdown without interrupting an in-commit write or active download."""
-        queued_to_finalize: list[_ArchiveJob] = []
         with self._lock:
-            self._closing = True
-            while self._queue:
-                qjob = self._queue.popleft()
-                qjob.cancel_event.set()
-                qjob.status = "cancelled"
-                qjob.stage = "cancelled"
-                queued_to_finalize.append(qjob)
-            for job in self._jobs.values():
-                if job.status == "running" and not job.commit_entered:
-                    job.cancel_event.set()
-            threads = list(self._threads.values())
-
+            queued_to_finalize, threads = self._drain_for_shutdown_locked()
         for qjob in queued_to_finalize:
             self._run_finalize_once(qjob)
-
         deadline = monotonic() + max(0.1, timeout)
         for thread in threads:
-            remaining = max(0.0, deadline - monotonic())
-            thread.join(timeout=remaining)
-
+            thread.join(timeout=max(0.0, deadline - monotonic()))
         with self._lock:
-            remaining_active_downloads = False
-            for job in list(self._jobs.values()):
-                if job.status == "running":
-                    continue
-                self._cleanup_job_dir_locked(job)
-                if job.active_downloads > 0:
-                    remaining_active_downloads = True
-                else:
-                    self._jobs.pop(job.job_id, None)
-            self._order = [jid for jid in self._order if jid in self._jobs]
-            if not self._jobs and not remaining_active_downloads:
-                shutil.rmtree(self._root, ignore_errors=True)
+            self._sweep_after_shutdown_locked()

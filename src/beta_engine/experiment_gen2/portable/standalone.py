@@ -11,13 +11,11 @@ from typing import Any, Literal
 
 from beta_engine.experiment_gen2.portable.container import (
     preview_dict,
-    write_archive_stream,
+    stream_archive_with_digest,
 )
 from beta_engine.experiment_gen2.portable.fs_utils import (
     is_disk_full_error,
     require_disk_headroom,
-    sha256_bytes,
-    sha256_file,
     sync_path,
 )
 from beta_engine.experiment_gen2.portable.identity import (
@@ -53,12 +51,9 @@ def _preview_from_snapshot(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> dict[str, Any]:
-    with TemporaryDirectory(prefix="squash-gen2-export-preview-") as temp:
-        candidate = Path(temp) / "preview.sqg2"
-        manifest = write_archive_stream(
-            source_path, snapshot, candidate, progress=progress, cancel_check=cancel_check
-        )
-        size, archive_digest = sha256_file(candidate)
+    manifest, size, archive_digest = stream_archive_with_digest(
+        source_path, snapshot, None, progress=progress, cancel_check=cancel_check
+    )
     return preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size)
 
 
@@ -84,10 +79,10 @@ def _export_from_snapshot(
         with TemporaryDirectory(prefix=".gen2-export-", dir=dest.parent) as temp:
             staged = Path(temp) / "archive.sqg2"
             try:
-                manifest = write_archive_stream(
-                    source_path, snapshot, staged, progress=progress, cancel_check=cancel_check
-                )
-                size, archive_digest = sha256_file(staged)
+                with open(staged, "wb") as handle:
+                    manifest, size, archive_digest = stream_archive_with_digest(
+                        source_path, snapshot, handle, progress=progress, cancel_check=cancel_check
+                    )
             except PortableArchiveError:
                 raise
             except BaseException as exc:
@@ -104,12 +99,13 @@ def _export_from_snapshot(
         return preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size), None
 
     buffer = io.BytesIO()
-    manifest = write_archive_stream(source_path, snapshot, buffer, progress=progress, cancel_check=cancel_check)
+    manifest, size, archive_digest = stream_archive_with_digest(
+        source_path, snapshot, buffer, progress=progress, cancel_check=cancel_check
+    )
     raw = buffer.getvalue()
-    archive_digest = sha256_bytes(raw)
     if archive_digest != expected_archive_digest:
         fail("stale_export_preview", "Archive content changed since export preview; review again")
-    return preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=len(raw)), raw
+    return preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size), raw
 
 
 def preview_full_export(

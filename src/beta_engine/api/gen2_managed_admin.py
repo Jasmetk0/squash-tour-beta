@@ -8,6 +8,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import replace
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
@@ -23,9 +24,10 @@ from beta_engine.api.gen2_managed_archives import (
     ARCHIVE_UPLOAD_TYPES as _ARCHIVE_UPLOAD_TYPES,
 )
 from beta_engine.api.gen2_managed_archives import (
+    PORTABLE_ARCHIVE_CAPABILITIES,
+    attach_portable_archives,
     forward_child_app,
     project_local_run_envelope,
-    register_portable_archive_routes,
 )
 from beta_engine.api.gen2_managed_entry_history import (
     parse_entry_history_options,
@@ -71,6 +73,7 @@ from beta_engine.experiment_gen2.managed_registry import (
 )
 from beta_engine.experiment_gen2.native_module import native_status
 from beta_engine.experiment_gen2.portable import (
+    CAREER_BUSY_PUBLIC_MESSAGE,
     CareerBusyError,
     CareerOperationCoordinator,
     ManagedPortableArchiveService,
@@ -194,9 +197,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     def exposed_runs():
         return tuple(run for run in registry.list_runs() if exposed(run))
 
-    archive_service = ManagedPortableArchiveService(registry, root)
-    job_manager = PortableArchiveJobManager(root)
     coordinator = CareerOperationCoordinator()
+    archive_service = ManagedPortableArchiveService(registry, root, coordinator=coordinator)
+    job_manager = PortableArchiveJobManager(root)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -252,43 +255,15 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
     async def capabilities():
         return {"enabled": True, "profiles": profiles.listed_profiles(), "manual_history": True,
                 "calendar_authoring": True, "tour_opening_status": True,
-                "portable_archives": {
-                    "full_run": True,
-                    "custom_branches": True,
-                    "compact_snapshot": True,
-                    "independent_copy": True,
-                    "streaming": True,
-                    "jobs": True,
-                    "commit_boundary_cancel": True,
-                    "startup_recovery": True,
-                    "bounded_jobs": True,
-                }}
+                "portable_archives": PORTABLE_ARCHIVE_CAPABILITIES}
 
-    def _has_live_draft(run_id: str) -> bool:
-        active = app.state.active
-        if active is None or active[0][0] != run_id:
-            return False
-        child = active[1]
-        if hasattr(child.state, "gen2"):
-            return bool(child.state.gen2.pending)
-        if hasattr(child.state, "manual"):
-            return bool(getattr(child.state.manual, "pending", False))
-        return False
-
-    async def _close_active_runtime(run_id: str | None = None) -> None:
-        if app.state.active is not None and (run_id is None or app.state.active[0][0] == run_id):
-            app.state.active = None
-            await app.state.lifespan.aclose()
-
-    register_portable_archive_routes(
+    attach_portable_archives(
         app,
         root=root,
         archive_service=archive_service,
         job_manager=job_manager,
         coordinator=coordinator,
         open_primary=lambda rid: _open_primary(rid),
-        has_live_draft=_has_live_draft,
-        close_active_runtime=_close_active_runtime,
     )
 
     @app.get(BASE + "/profiles/{profile_id}")
@@ -412,23 +387,23 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             raise HTTPException(422, "Invalid Viewer publication page") from exc
         async with app.state.lock:
             try:
-                coordinator.assert_accessible(run_id)
-                opened = _open_primary(run_id)
-                pkg_key = opened.run.package_key
-                if not profiles.is_tour_package_key(pkg_key) or pkg_key == _REVIEWED_FAX:
-                    raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
-                if not profiles.is_imported_key(pkg_key) and not profiles.resolve_profile(pkg_key).entry_portfolio:
-                    raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
-                active = app.state.active
-                if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
-                    career = getattr(active[1].state, "gen2", None)
-                    if career is not None and saved_reader.vouch(career, active[2]):
-                        opened = replace(opened, career=career)
-                return project_local_run_envelope(
-                    presenter(opened, **options), local_run_id=run_id, sporting_run_id=opened.sporting_run_id
-                )
+                with coordinator.read_lease(run_id, f"viewer-{uuid4().hex[:12]}"):
+                    opened = _open_primary(run_id)
+                    pkg_key = opened.run.package_key
+                    if not profiles.is_tour_package_key(pkg_key) or pkg_key == _REVIEWED_FAX:
+                        raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
+                    if not profiles.is_imported_key(pkg_key) and not profiles.resolve_profile(pkg_key).entry_portfolio:
+                        raise ViewerUnavailable("Viewer publications are not enabled for this reviewed profile")
+                    active = app.state.active
+                    if active is not None and active[0] == (run_id, opened.run.branch_id, opened.file_identity):
+                        career = getattr(active[1].state, "gen2", None)
+                        if career is not None and saved_reader.vouch(career, active[2]):
+                            opened = replace(opened, career=career)
+                    return project_local_run_envelope(
+                        presenter(opened, **options), local_run_id=run_id, sporting_run_id=opened.sporting_run_id
+                    )
             except CareerBusyError as exc:
-                raise HTTPException(409, {"code": exc.code, "message": str(exc)}) from exc
+                raise HTTPException(409, {"code": exc.code, "message": CAREER_BUSY_PUBLIC_MESSAGE}) from exc
             except ViewerContinuationExpired as exc:
                 raise HTTPException(410, "Viewer ranking history continuation expired. Start again from the Saved revision.") from exc
             except (ManagedNotFoundError, ViewerUnavailable) as exc:
@@ -442,17 +417,17 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             raise HTTPException(404)
         async with app.state.lock:
             try:
-                coordinator.assert_accessible(run_id)
-                opened = _open_primary(run_id)
-                if opened.run.package_key == _REVIEWED_FAX:
-                    return reviewed_fax.directory(opened)
-                return (
-                    managed_fork.directory(opened)
-                    if profiles.is_tour_package_key(opened.run.package_key)
-                    else manual_directory(opened)
-                )
+                with coordinator.read_lease(run_id, f"branches-{uuid4().hex[:12]}"):
+                    opened = _open_primary(run_id)
+                    if opened.run.package_key == _REVIEWED_FAX:
+                        return reviewed_fax.directory(opened)
+                    return (
+                        managed_fork.directory(opened)
+                        if profiles.is_tour_package_key(opened.run.package_key)
+                        else manual_directory(opened)
+                    )
             except CareerBusyError as exc:
-                raise HTTPException(409, {"code": exc.code, "message": str(exc)}) from exc
+                raise HTTPException(409, {"code": exc.code, "message": CAREER_BUSY_PUBLIC_MESSAGE}) from exc
             except ManagedNotFoundError as exc:
                 raise HTTPException(404) from exc
             except (OSError, ValueError, ManagedRegistryError) as exc:
@@ -521,17 +496,17 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             return await Response(status_code=404)(scope, receive, send)
 
         mutating = method == "POST" and not suffix.endswith("/preview")
-        write_owner = f"admin-{id(scope)}"
+        lease_owner = f"admin-{uuid4().hex[:12]}"
         async with app.state.lock:
             try:
                 if mutating:
-                    coordinator.acquire_admin_write(run_id, write_owner)
+                    coordinator.acquire_admin_write(run_id, lease_owner)
                 else:
-                    coordinator.assert_accessible(run_id)
+                    coordinator.acquire_read(run_id, lease_owner)
             except CareerBusyError as exc:
-                return await JSONResponse({"detail": str(exc), "code": exc.code}, status_code=409)(
-                    scope, receive, send
-                )
+                return await JSONResponse(
+                    {"detail": CAREER_BUSY_PUBLIC_MESSAGE, "code": exc.code}, status_code=409
+                )(scope, receive, send)
             try:
                 try:
                     opened = _open_branch(run_id, branch_id, tour)
@@ -678,7 +653,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                 )
             finally:
                 if mutating:
-                    coordinator.release_admin_write(run_id, write_owner)
+                    coordinator.release_admin_write(run_id, lease_owner)
+                else:
+                    coordinator.release_read(run_id, lease_owner)
 
     app.mount(BRANCH_PREFIX, career, name="managed-gen2-branch")
 

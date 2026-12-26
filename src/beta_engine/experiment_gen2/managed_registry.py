@@ -809,19 +809,18 @@ class ManagedRegistry:
         with self._connection() as db:
             rows = db.execute("SELECT run_id, storage_id, state FROM managed_run").fetchall()
         known_storage = {row["storage_id"] for row in rows}
-        missing_databases: list[str] = []
-        for row in rows:
-            if row["state"] != "ready":
-                continue
-            home = self._runs / row["storage_id"]
-            if _stat(home / "career.sqlite") is None:
-                missing_databases.append(row["run_id"])
-        untracked_run_dirs: list[str] = []
-        for child in sorted(self._runs.iterdir(), key=lambda p: p.name):
-            if child.name not in known_storage and _stat(child / "career.sqlite") is not None:
-                untracked_run_dirs.append(child.name)
+        missing_databases = sorted(
+            row["run_id"]
+            for row in rows
+            if row["state"] == "ready" and _stat(self._runs / row["storage_id"] / "career.sqlite") is None
+        )
+        untracked_run_dirs = [
+            child.name
+            for child in sorted(self._runs.iterdir(), key=lambda p: p.name)
+            if child.name not in known_storage and _stat(child / "career.sqlite") is not None
+        ]
         return {
-            "missing_databases": sorted(missing_databases),
+            "missing_databases": missing_databases,
             "untracked_run_dirs": untracked_run_dirs,
         }
 

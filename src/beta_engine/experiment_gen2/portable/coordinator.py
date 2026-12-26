@@ -1,4 +1,4 @@
-"""Non-blocking cross-thread lease coordinator preventing concurrent career hazards."""
+"""Non-blocking scoped per-career lease coordinator eliminating TOCTOU races."""
 
 from __future__ import annotations
 
@@ -8,35 +8,58 @@ from contextlib import contextmanager
 
 from beta_engine.experiment_gen2.portable.models import PortableArchiveError
 
+CAREER_BUSY_PUBLIC_MESSAGE = (
+    "Career is temporarily locked by another archive or Admin operation; retry shortly"
+)
+
 
 class CareerBusyError(PortableArchiveError):
     """Raised when a conflicting archive or mutation operation holds a lease on the career."""
 
-    def __init__(self, message: str):
+    def __init__(self, message: str = CAREER_BUSY_PUBLIC_MESSAGE):
         super().__init__("career_busy", message)
 
 
 class CareerOperationCoordinator:
-    """Deadlock-free per-career lease tracker shared by HTTP handlers and background jobs.
+    """Deadlock-free 4-tier scoped lease tracker shared by HTTP handlers and background jobs.
 
-    - Exclusive lease (`replace_existing`): blocks all reads, opens, writes, exports,
-      and other replacements on the same `run_id`.
-    - Shared read lease (`export`): blocks mutating Admin writes and `replace_existing`
-      on the same `run_id`, while allowing read-only inspection and concurrent exports.
-    - Admin write lease (`execute`, `save`, `restore`, `fork`): blocks starting an export
-      or replacement on the same `run_id` at the same instant.
+    - `read_lease` (Viewer, branch listing, Admin GET, import preview same-run inspection):
+      compatible with concurrent reads and exports; blocks `exclusive` (`replace_existing`).
+    - `shared_lease` / `export_lease` (Export preview/sync/job):
+      compatible with `read_lease` and other exports; blocks `admin_write` and `exclusive`.
+    - `admin_write_lease` (Admin POST execute/save/restore/fork):
+      blocks `shared_lease`, other `admin_write_lease`, and `exclusive`.
+    - `exclusive_lease` (`replace_existing`):
+      blocks ALL operations (`read`, `shared`, `admin_write`, `exclusive`) for its entire lifetime.
     """
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._exclusive: dict[str, str] = {}
+        self._reads: dict[str, set[str]] = {}
         self._shared: dict[str, set[str]] = {}
         self._writers: dict[str, str] = {}
+
+    def acquire_read(self, run_id: str, owner: str) -> None:
+        with self._lock:
+            if run_id in self._exclusive:
+                raise CareerBusyError("Career is locked by an in-progress archive replacement")
+            self._reads.setdefault(run_id, set()).add(owner)
+
+    def release_read(self, run_id: str, owner: str) -> None:
+        with self._lock:
+            holders = self._reads.get(run_id)
+            if holders is not None:
+                holders.discard(owner)
+                if not holders:
+                    self._reads.pop(run_id, None)
 
     def acquire_exclusive(self, run_id: str, owner: str) -> None:
         with self._lock:
             if run_id in self._exclusive and self._exclusive[run_id] != owner:
                 raise CareerBusyError("Career is already locked by an in-progress replacement")
+            if self._reads.get(run_id):
+                raise CareerBusyError("Career is currently being read; wait before replacing it")
             if self._shared.get(run_id):
                 raise CareerBusyError("Career is currently being exported; wait before replacing it")
             if run_id in self._writers:
@@ -64,12 +87,6 @@ class CareerOperationCoordinator:
                 if not holders:
                     self._shared.pop(run_id, None)
 
-    def assert_accessible(self, run_id: str) -> None:
-        """Reject opening or reading a career while an exclusive replacement is active."""
-        with self._lock:
-            if run_id in self._exclusive:
-                raise CareerBusyError("Career is temporarily locked by an in-progress archive replacement")
-
     def acquire_admin_write(self, run_id: str, owner: str) -> None:
         with self._lock:
             if run_id in self._exclusive:
@@ -84,6 +101,14 @@ class CareerOperationCoordinator:
         with self._lock:
             if self._writers.get(run_id) == owner:
                 self._writers.pop(run_id, None)
+
+    @contextmanager
+    def read_lease(self, run_id: str, owner: str) -> Iterator[None]:
+        self.acquire_read(run_id, owner)
+        try:
+            yield
+        finally:
+            self.release_read(run_id, owner)
 
     @contextmanager
     def exclusive_lease(self, run_id: str, owner: str) -> Iterator[None]:

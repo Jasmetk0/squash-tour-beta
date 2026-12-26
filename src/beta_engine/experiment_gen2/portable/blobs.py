@@ -93,6 +93,43 @@ def _collect_header_direct_digests(
     return direct, summaries, manifests, manual_states
 
 
+def _walk_manual_states(
+    store: L5Store,
+    manual_states: set[str],
+    referenced: set[str],
+    authenticated: set[str],
+) -> None:
+    for ms_digest in sorted(manual_states):
+        manual_state = store.get_json(ms_digest)
+        authenticated.add(ms_digest)
+        refs = manual_state.get("match_refs") if isinstance(manual_state, dict) else None
+        if not isinstance(refs, list):
+            continue
+        for item in refs:
+            if isinstance(item, dict) and isinstance(item.get("digest"), str):
+                referenced.add(item["digest"])
+
+
+def _walk_manifests(
+    store: L5Store,
+    manifests: set[str],
+    referenced: set[str],
+    authenticated: set[str],
+) -> None:
+    for manifest_digest in sorted(manifests):
+        manifest = store.get_json(manifest_digest)
+        authenticated.add(manifest_digest)
+        for key in ("root_tour", "root_cp"):
+            if isinstance(val := manifest.get(key), str):
+                referenced.add(val)
+        seqs = manifest.get("seqs")
+        if not isinstance(seqs, dict):
+            continue
+        for part in seqs.values():
+            if isinstance(part, dict) and isinstance(part.get("window"), list):
+                referenced.update(d for d in part["window"] if isinstance(d, str))
+
+
 def _walk_manual_and_manifests(
     store: L5Store,
     manual_states: set[str],
@@ -100,24 +137,8 @@ def _walk_manual_and_manifests(
     referenced: set[str],
     authenticated: set[str],
 ) -> None:
-    for ms_digest in sorted(manual_states):
-        manual_state = store.get_json(ms_digest)
-        authenticated.add(ms_digest)
-        if isinstance(manual_state, dict) and isinstance(manual_state.get("match_refs"), list):
-            for item in manual_state["match_refs"]:
-                if isinstance(item, dict) and isinstance(item.get("digest"), str):
-                    referenced.add(item["digest"])
-
-    for manifest_digest in sorted(manifests):
-        manifest = store.get_json(manifest_digest)
-        authenticated.add(manifest_digest)
-        for key in ("root_tour", "root_cp"):
-            if isinstance(val := manifest.get(key), str):
-                referenced.add(val)
-        if isinstance(seqs := manifest.get("seqs"), dict):
-            for part in seqs.values():
-                if isinstance(part, dict) and isinstance(part.get("window"), list):
-                    referenced.update(d for d in part["window"] if isinstance(d, str))
+    _walk_manual_states(store, manual_states, referenced, authenticated)
+    _walk_manifests(store, manifests, referenced, authenticated)
 
 
 def _load_cached_closed_blob(

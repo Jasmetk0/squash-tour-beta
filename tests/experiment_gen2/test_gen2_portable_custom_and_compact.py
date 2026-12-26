@@ -472,3 +472,31 @@ def test_compact_snapshot_honestly_rejects_manual_empty_schema(tmp_path):
     with pytest.raises(PortableArchiveError) as exc_info:
         preview_compact_snapshot(opened.path, branch_id=created.branch_id)
     assert exc_info.value.code == "compact_snapshot_unsupported_schema"
+
+
+def test_compact_snapshot_honestly_rejects_qmain_ancestry_editions(tmp_path):
+    """Played Q/Main or Entry Portfolio careers with Saved-ancestry proofs refuse compact snapshot instead of emitting an unimportable archive."""
+    from tests.api.test_gen2_native_entry_portfolio import entry_career, finish_due
+
+    portfolio_dir = tmp_path / "portfolio"
+    portfolio_dir.mkdir()
+    career = entry_career(portfolio_dir)
+    with career.serve() as tour:
+        assert finish_due(tour, 1)
+
+    with pytest.raises(PortableArchiveError) as exc_info:
+        preview_compact_snapshot(career.database)
+    assert exc_info.value.code == "compact_snapshot_requires_saved_ancestry"
+
+    # Full and Custom archives preserve the complete Saved ancestry and import cleanly.
+    full_prev = preview_full_export(career.database)
+    full_arch = tmp_path / "portfolio-full.sqg2"
+    export_full_archive(
+        career.database,
+        full_arch,
+        expected_branch_heads=full_prev["expected_branch_heads"],
+        expected_archive_digest=full_prev["archive_digest"],
+    )
+    imported = import_standalone_archive(full_arch, tmp_path / "portfolio-imported.sqlite")
+    assert imported["run_id"] == full_prev["run_id"]
+

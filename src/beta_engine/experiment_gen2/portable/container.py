@@ -14,6 +14,7 @@ from typing import Any, Literal
 from pydantic import ValidationError
 
 from beta_engine.experiment_gen2.l5store import FORMAT_L5, XZ_MAGIC, L5Store
+from beta_engine.experiment_gen2.portable.blobs import inflate_blob
 from beta_engine.experiment_gen2.portable.fs_utils import (
     dumps_canonical,
     loads_strict,
@@ -42,17 +43,88 @@ from beta_engine.experiment_gen2.portable.models import (
 )
 
 
+class _MemberWindowHashStream(io.RawIOBase):
+    """Seekable single-member window stream that hashes and forwards ZIP bytes in one pass.
+
+    ZipFile.writestr() writes each member sequentially (and only needs seek/tell inside the
+    current member). Committing the window after each member bounds RAM to one ZIP member,
+    eliminates second-pass file hashing on export, and allows zero-disk preview hashing when
+    ``sink`` is ``None``.
+    """
+
+    def __init__(self, sink: Any | None) -> None:
+        self._sink = sink
+        self._hasher = hashlib.sha256()
+        self._base_offset = 0
+        self._pos = 0
+        self._buf = bytearray()
+
+    def writable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self._pos
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        end = self._base_offset + len(self._buf)
+        if whence == io.SEEK_SET:
+            target = offset
+        elif whence == io.SEEK_CUR:
+            target = self._pos + offset
+        elif whence == io.SEEK_END:
+            target = end + offset
+        else:
+            raise ValueError(f"Unsupported seek whence: {whence}")
+        if target < self._base_offset:
+            raise io.UnsupportedOperation("Cannot seek before committed ZIP member window")
+        self._pos = target
+        return self._pos
+
+    def write(self, b: bytes | bytearray | memoryview) -> int:
+        data = memoryview(b)
+        rel = self._pos - self._base_offset
+        end = rel + len(data)
+        if rel > len(self._buf):
+            self._buf.extend(b"\x00" * (rel - len(self._buf)))
+        if end > len(self._buf):
+            self._buf.extend(b"\x00" * (end - len(self._buf)))
+        self._buf[rel:end] = data
+        self._pos += len(data)
+        return len(data)
+
+    def commit_window(self) -> None:
+        if not self._buf:
+            return
+        self._hasher.update(self._buf)
+        if self._sink is not None:
+            self._sink.write(self._buf)
+        self._base_offset += len(self._buf)
+        self._buf.clear()
+
+    def finalize(self) -> tuple[int, str]:
+        self.commit_window()
+        if self._sink is not None:
+            self._sink.flush()
+        return self._base_offset, self._hasher.hexdigest()
+
+
 def write_zip_member(
     zf: zipfile.ZipFile,
     path: str,
     data: bytes,
     *,
     compress_type: int,
+    window: _MemberWindowHashStream | None = None,
 ) -> ManifestEntry:
     info = zipfile.ZipInfo(filename=path, date_time=ZIP_DATE)
     info.compress_type = compress_type
     info.external_attr = 0o100644 << 16
     zf.writestr(info, data, compress_type=compress_type)
+    if window is not None:
+        window.commit_window()
     return ManifestEntry(path=path, size=len(data), sha256=sha256_bytes(data))
 
 
@@ -77,16 +149,28 @@ def _serialize_revisions(snapshot: SourceSnapshot) -> bytes:
     return buf.getvalue()
 
 
+def _verify_source_blob_inline(digest: str, raw_body: bytes, authenticated_blobs: frozenset[str]) -> Literal["zlib", "xz"]:
+    if digest in authenticated_blobs:
+        return "xz" if raw_body[:6] == XZ_MAGIC else "zlib"
+    codec, _, err = inflate_blob(digest, raw_body)
+    if err is not None:
+        fail("corrupt_source_blob", f"Source blob {digest[:12]} failed integrity verification: {err}")
+    return codec
+
+
 def _stream_blobs_into_zip(
     store: L5Store,
     zf: zipfile.ZipFile,
-    blob_digests: tuple[str, ...],
+    snapshot: SourceSnapshot,
     entries: list[ManifestEntry],
     blob_entries: list[ManifestBlobEntry],
     *,
+    window: _MemberWindowHashStream | None,
     progress: ProgressCallback | None,
     cancel_check: CancelCheck | None,
 ) -> None:
+    blob_digests = snapshot.blob_digests
+    authenticated = snapshot.authenticated_blobs
     total = len(blob_digests)
     for start in range(0, total, 256):
         check_cancelled(cancel_check)
@@ -100,8 +184,8 @@ def _stream_blobs_into_zip(
             if body is None:
                 fail("missing_dependency", f"Blob {digest[:12]} disappeared during export")
             raw_body = bytes(body)
-            codec: Literal["zlib", "xz"] = "xz" if raw_body[:6] == XZ_MAGIC else "zlib"
-            entry = write_zip_member(zf, f"blobs/{digest}", raw_body, compress_type=zipfile.ZIP_STORED)
+            codec = _verify_source_blob_inline(digest, raw_body, authenticated)
+            entry = write_zip_member(zf, f"blobs/{digest}", raw_body, compress_type=zipfile.ZIP_STORED, window=window)
             entries.append(entry)
             blob_entries.append(
                 ManifestBlobEntry(digest=digest, codec=codec, packed_size=entry.size, packed_sha256=entry.sha256)
@@ -109,15 +193,50 @@ def _stream_blobs_into_zip(
         report_progress(progress, "packaging", min(start + len(chunk), total), total)
 
 
-def write_archive_stream(
+def _build_manifest(
+    snapshot: SourceSnapshot,
+    entries: list[ManifestEntry],
+    blob_entries: list[ManifestBlobEntry],
+) -> PortableArchiveManifest:
+    return PortableArchiveManifest(
+        format=snapshot.archive_format,
+        minimum_engine=MINIMUM_ENGINE,
+        scope=snapshot.archive_scope,
+        l5_format=FORMAT_L5,
+        run_id=snapshot.local_run_id,
+        sporting_run_id=(
+            snapshot.sporting_run_id if snapshot.local_run_id != snapshot.sporting_run_id else None
+        ),
+        primary_branch_id=snapshot.primary_branch_id,
+        viewer_branch_id=snapshot.viewer_branch_id,
+        display_name=snapshot.display_name,
+        profile_key=snapshot.profile_key,
+        payload_schema_version=snapshot.payload_schema_version,
+        run_calendar=snapshot.run_calendar,
+        revision_offset=snapshot.revision_offset,
+        branches=snapshot.branches,
+        omitted_branch_ids=snapshot.omitted_branch_ids,
+        omitted_areas=snapshot.omitted_areas,
+        revision_count=len(snapshot.revisions),
+        blob_count=len(blob_entries),
+        package_provenance=snapshot.package_provenance,
+        rng_contract=snapshot.rng_contract,
+        compact_source=snapshot.compact_source,
+        independent_copy_provenance=snapshot.independent_copy_provenance,
+        entries=tuple(entries),
+        blobs=tuple(blob_entries),
+    )
+
+
+def stream_archive_with_digest(
     source_path: Path,
     snapshot: SourceSnapshot,
-    dest_file: Path | io.BytesIO,
+    sink: Any | None,
     *,
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
-) -> PortableArchiveManifest:
-    """Stream deterministic ZIP directly from read-only source L5 store."""
+) -> tuple[PortableArchiveManifest, int, str]:
+    """Stream deterministic ZIP directly from read-only source L5 store with inline SHA-256."""
     resolved = Path(source_path).resolve(strict=True)
     st = os.stat(resolved)
     identity = (st.st_dev, st.st_ino)
@@ -127,6 +246,7 @@ def write_archive_stream(
 
     entries: list[ManifestEntry] = []
     blob_entries: list[ManifestBlobEntry] = []
+    window = _MemberWindowHashStream(sink)
     with closing(L5Store.inspection_reader(str(resolved), snapshot.sporting_run_id, identity)) as store:
         store.db.execute("BEGIN")
         try:
@@ -141,53 +261,64 @@ def write_archive_stream(
             if store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone()[0] > 0:
                 fail("unsaved_changes", "Unsaved Working Draft appeared during export")
 
-            with zipfile.ZipFile(dest_file, mode="w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
-                entries.append(write_zip_member(zf, "meta.json", meta_bytes, compress_type=zipfile.ZIP_DEFLATED))
-                entries.append(write_zip_member(zf, "branches.json", branches_bytes, compress_type=zipfile.ZIP_DEFLATED))
+            with zipfile.ZipFile(window, mode="w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
                 entries.append(
-                    write_zip_member(zf, "revisions.jsonl", revisions_bytes, compress_type=zipfile.ZIP_DEFLATED)
+                    write_zip_member(zf, "meta.json", meta_bytes, compress_type=zipfile.ZIP_DEFLATED, window=window)
+                )
+                entries.append(
+                    write_zip_member(
+                        zf, "branches.json", branches_bytes, compress_type=zipfile.ZIP_DEFLATED, window=window
+                    )
+                )
+                entries.append(
+                    write_zip_member(
+                        zf, "revisions.jsonl", revisions_bytes, compress_type=zipfile.ZIP_DEFLATED, window=window
+                    )
                 )
                 _stream_blobs_into_zip(
-                    store, zf, snapshot.blob_digests, entries, blob_entries, progress=progress, cancel_check=cancel_check
+                    store,
+                    zf,
+                    snapshot,
+                    entries,
+                    blob_entries,
+                    window=window,
+                    progress=progress,
+                    cancel_check=cancel_check,
                 )
-                manifest = PortableArchiveManifest(
-                    format=snapshot.archive_format,
-                    minimum_engine=MINIMUM_ENGINE,
-                    scope=snapshot.archive_scope,
-                    l5_format=FORMAT_L5,
-                    run_id=snapshot.local_run_id,
-                    sporting_run_id=(
-                        snapshot.sporting_run_id if snapshot.local_run_id != snapshot.sporting_run_id else None
-                    ),
-                    primary_branch_id=snapshot.primary_branch_id,
-                    viewer_branch_id=snapshot.viewer_branch_id,
-                    display_name=snapshot.display_name,
-                    profile_key=snapshot.profile_key,
-                    payload_schema_version=snapshot.payload_schema_version,
-                    run_calendar=snapshot.run_calendar,
-                    revision_offset=snapshot.revision_offset,
-                    branches=snapshot.branches,
-                    omitted_branch_ids=snapshot.omitted_branch_ids,
-                    omitted_areas=snapshot.omitted_areas,
-                    revision_count=len(snapshot.revisions),
-                    blob_count=len(blob_entries),
-                    package_provenance=snapshot.package_provenance,
-                    rng_contract=snapshot.rng_contract,
-                    compact_source=snapshot.compact_source,
-                    independent_copy_provenance=snapshot.independent_copy_provenance,
-                    entries=tuple(entries),
-                    blobs=tuple(blob_entries),
-                )
+                manifest = _build_manifest(snapshot, entries, blob_entries)
                 write_zip_member(
                     zf,
                     "manifest.json",
                     dumps_canonical(manifest.model_dump(mode="json")),
                     compress_type=zipfile.ZIP_DEFLATED,
+                    window=window,
                 )
             store.assert_same_file()
         finally:
             if store.db.in_transaction:
                 store.db.execute("ROLLBACK")
+    size, archive_digest = window.finalize()
+    return manifest, size, archive_digest
+
+
+def write_archive_stream(
+    source_path: Path,
+    snapshot: SourceSnapshot,
+    dest_file: Path | io.BytesIO,
+    *,
+    progress: ProgressCallback | None = None,
+    cancel_check: CancelCheck | None = None,
+) -> PortableArchiveManifest:
+    """Stream deterministic ZIP directly from read-only source L5 store."""
+    if isinstance(dest_file, (str, os.PathLike)):
+        with open(dest_file, "wb") as handle:
+            manifest, _, _ = stream_archive_with_digest(
+                source_path, snapshot, handle, progress=progress, cancel_check=cancel_check
+            )
+            return manifest
+    manifest, _, _ = stream_archive_with_digest(
+        source_path, snapshot, dest_file, progress=progress, cancel_check=cancel_check
+    )
     return manifest
 
 

@@ -167,20 +167,35 @@ class ImportReceiptStore:
         return self._path
 
     def connect(self) -> sqlite3.Connection:
-        db = sqlite3.connect(self._path, timeout=15, isolation_level=None)
+        try:
+            db = sqlite3.connect(self._path, timeout=15, isolation_level=None)
+        except sqlite3.Error as exc:
+            raise PortableArchiveError(
+                "storage_corrupt", "Managed import transaction journal is unavailable or corrupt"
+            ) from exc
         db.row_factory = sqlite3.Row
-        db.execute("PRAGMA trusted_schema = OFF")
-        db.execute("PRAGMA synchronous = FULL")
-        app_id = db.execute("PRAGMA application_id").fetchone()[0]
-        ver = db.execute("PRAGMA user_version").fetchone()[0]
-        if app_id == 0 and ver == 0:
-            self._init_schema(db)
-        elif app_id == _RECEIPTS_APP_ID and ver == 1:
-            self._upgrade_v1_to_v2(db)
-        elif app_id != _RECEIPTS_APP_ID or ver != _RECEIPTS_SCHEMA_VERSION:
+        try:
+            db.execute("PRAGMA trusted_schema = OFF")
+            db.execute("PRAGMA synchronous = FULL")
+            if [tuple(r) for r in db.execute("PRAGMA quick_check").fetchall()] != [("ok",)]:
+                fail("storage_corrupt", "Managed import transaction journal failed integrity verification")
+            app_id = db.execute("PRAGMA application_id").fetchone()[0]
+            ver = db.execute("PRAGMA user_version").fetchone()[0]
+            if app_id == 0 and ver == 0:
+                self._init_schema(db)
+            elif app_id == _RECEIPTS_APP_ID and ver == 1:
+                self._upgrade_v1_to_v2(db)
+            elif app_id != _RECEIPTS_APP_ID or ver != _RECEIPTS_SCHEMA_VERSION:
+                fail("storage_corrupt", "Managed import receipt journal has an unknown format")
+            return db
+        except PortableArchiveError:
             db.close()
-            fail("storage_corrupt", "Managed import receipt journal has an unknown format")
-        return db
+            raise
+        except sqlite3.Error as exc:
+            db.close()
+            raise PortableArchiveError(
+                "storage_corrupt", "Managed import transaction journal failed integrity verification"
+            ) from exc
 
     @staticmethod
     def _init_schema(db: sqlite3.Connection) -> None:

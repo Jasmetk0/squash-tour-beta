@@ -119,6 +119,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setBusy(true)
     setError(undefined)
     setNotice(undefined)
+    setReceipt(undefined)
     setReplaceConfirmed(false)
     updateJob(undefined)
     try {
@@ -153,6 +154,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setBusy(true)
     setError(undefined)
     setNotice(undefined)
+    setReceipt(undefined)
     updateJob(undefined)
     const options = {
       commandId: newCommandId(),

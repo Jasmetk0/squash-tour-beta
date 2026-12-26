@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 import shutil
 from collections.abc import Awaitable, Callable, Iterator
@@ -47,9 +48,20 @@ ARCHIVE_UPLOAD_ROUTES = frozenset(
     }
 )
 ARCHIVE_UPLOAD_TYPES = frozenset({ARCHIVE_MEDIA_TYPE, "application/octet-stream"})
-MAX_ARCHIVE_UPLOAD_BYTES = 512 * 1024 * 1024
+MAX_ARCHIVE_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024
 EXPORT_MODES = frozenset({"full_run", "custom_branches", "compact_snapshot"})
 IMPORT_MODES = frozenset({"new", "replace_existing", "independent_copy"})
+PORTABLE_ARCHIVE_CAPABILITIES: dict[str, bool] = {
+    "full_run": True,
+    "custom_branches": True,
+    "compact_snapshot": True,
+    "independent_copy": True,
+    "streaming": True,
+    "jobs": True,
+    "commit_boundary_cancel": True,
+    "startup_recovery": True,
+    "bounded_jobs": True,
+}
 
 _STATUS_BY_ARCHIVE_CODE = {
     "run_not_found": 404,
@@ -92,15 +104,64 @@ def _export_filename(mode: str) -> str:
     return ARCHIVE_FILENAME
 
 
+_LOGGER = logging.getLogger(__name__)
+
+_SAFE_PUBLIC_ERROR_MESSAGES: dict[str, str] = {
+    "career_busy": "Career is temporarily locked by another archive or Admin operation; retry shortly",
+    "storage_locked": "Another process is currently accessing portable archive storage; retry shortly",
+    "storage_corrupt": "Portable archive transaction storage failed integrity verification",
+    "storage_full": "Insufficient disk space to complete the portable archive operation",
+    "run_not_found": "Managed career was not found",
+    "archive_too_large": "Archive exceeds the supported size budget",
+    "too_many_archive_jobs": "Too many archive jobs are active; wait for one to finish or cancel it first",
+    "service_shutting_down": "Archive service is shutting down; retry after restart",
+    "cancel_past_commit_point": "Operation has passed the commit boundary and can no longer be cancelled",
+    "cancel_already_completed": "Operation has already completed and cannot be cancelled",
+    "operation_cancelled": "Archive operation was cancelled before commit",
+    "confirmation_required": "Import requires explicit confirmation",
+    "stale_export_preview": "Career Saved HEAD changed since export preview; preview again",
+    "stale_import_preview": "Import preview is stale; review the current archive and catalogue again",
+    "unsaved_changes": "Save or discard unsaved Working Draft changes before exporting",
+    "target_has_unsaved_changes": "Save or discard unsaved Working Draft changes on the existing career before replacing it",
+    "same_run_id": "A local career with this run_id already exists; choose Independent Copy or explicit Replace Existing",
+    "display_name_conflict": "Display name is already used by another local career",
+    "command_id_conflict": "Import command_id was already used with different inputs",
+    "corrupt_archive": "The selected file is not a valid or intact portable career archive",
+    "invalid_manifest": "The portable career archive manifest failed validation",
+    "hash_mismatch": "Archive content failed SHA-256 integrity verification",
+    "missing_dependency": "Archive is missing required history or data dependencies",
+    "unsupported_archive_version": "This portable archive format version is not supported by this build",
+    "orphan_content": "Archive contains unreferenced or orphaned data entries",
+    "unsafe_archive_path": "Archive contains an unsafe file path and was rejected",
+    "compact_snapshot_unsupported_schema": "Compact snapshot is only supported for native Tour careers",
+    "compact_snapshot_requires_saved_ancestry": (
+        "Compact snapshot is not supported for careers with Q/Main or Entry Portfolio Saved-ancestry proofs; "
+        "use Full or Custom archive instead"
+    ),
+    "invalid_branch_selection": "Selected branch list is invalid for this export",
+    "unknown_branch_id": "One or more selected branches do not exist in this career",
+    "invalid_export_mode": "Unsupported portable export mode",
+    "invalid_import_mode": "Unsupported portable import mode",
+    "same_run_not_found": "No existing local career with this run_id was found to replace",
+    "display_name_required": "A non-empty display name is required",
+    "invalid_display_name": "Display name is invalid",
+    "invalid_command_id": "Command identifier is invalid",
+    "corrupt_source_blob": "Source career failed blob integrity verification during export",
+}
+
+
 def _raise_archive_http_error(exc: Exception) -> None:
     if isinstance(exc, PortableArchiveError):
         status = _STATUS_BY_ARCHIVE_CODE.get(exc.code, 409)
-        raise HTTPException(status, {"code": exc.code, "message": str(exc)}) from exc
+        safe_msg = _SAFE_PUBLIC_ERROR_MESSAGES.get(exc.code, "Portable archive operation rejected")
+        _LOGGER.warning("Portable archive rejected [%s]: %s", exc.code, exc)
+        raise HTTPException(status, {"code": exc.code, "message": safe_msg}) from exc
     if isinstance(exc, ManagedNotFoundError):
-        raise HTTPException(404, {"code": "run_not_found", "message": str(exc)}) from exc
+        raise HTTPException(404, {"code": "run_not_found", "message": "Managed career was not found"}) from exc
     if isinstance(exc, ManagedConflictError):
-        raise HTTPException(409, {"code": "managed_conflict", "message": str(exc)}) from exc
-    raise HTTPException(409, {"code": "archive_failed", "message": str(exc)}) from exc
+        raise HTTPException(409, {"code": "managed_conflict", "message": "Managed career catalogue conflict"}) from exc
+    _LOGGER.exception("Unexpected portable archive failure")
+    raise HTTPException(409, {"code": "archive_failed", "message": "Portable archive operation could not be completed"}) from exc
 
 
 async def _stream_upload_to_file(request: Request, target_path: Path) -> int:
@@ -131,7 +192,7 @@ def _iter_file_and_cleanup(file_path: Path, cleanup_dir: Path | None) -> Iterato
 
 def _validate_mode(mode: str, allowed: frozenset[str], code: str) -> None:
     if mode not in allowed:
-        raise HTTPException(422, {"code": code, "message": f"Unsupported mode: {mode}"})
+        raise HTTPException(422, {"code": code, "message": "Unsupported portable archive mode"})
 
 
 def project_local_run_envelope(value: Any, *, local_run_id: str, sporting_run_id: str) -> Any:
@@ -190,28 +251,30 @@ async def forward_child_app(
         await child(child_scope, receive, passthrough_send)
         return
 
-    start_event: dict[str, Any] | None = None
+    captured_start: list[dict[str, Any]] = []
     body_chunks: list[bytes] = []
 
     async def capture_send(event):
-        nonlocal start_event
         if event["type"] == "http.response.start":
-            start_event = dict(event)
+            captured_start.append(dict(event))
         elif event["type"] == "http.response.body":
             body_chunks.append(event.get("body", b""))
 
     await child(child_scope, receive, capture_send)
-    assert start_event is not None
+    if not captured_start:
+        raise RuntimeError("Child ASGI app did not emit http.response.start")
+    start_event = captured_start[-1]
     raw_body, headers = _rewrite_json_envelope(
         b"".join(body_chunks),
         list(start_event.get("headers", ())),
         local_run_id=local_run_id,
         sporting_run_id=sporting_run_id,
     )
-    if snapshot_header_fn is not None and 200 <= start_event["status"] < 300:
+    status_code = int(start_event["status"])
+    if snapshot_header_fn is not None and 200 <= status_code < 300:
         headers.append(snapshot_header_fn())
-    start_event["headers"] = headers
-    await send(start_event)
+    response_start = {**start_event, "headers": headers}
+    await send(response_start)
     await send({"type": "http.response.body", "body": raw_body, "more_body": False})
 
 
@@ -347,6 +410,7 @@ def _register_sync_archive_routes(deps: _ArchiveDeps) -> None:
                         explicit_confirmation=explicit_confirmation,
                         mode=mode,  # type: ignore[arg-type]
                         target_display_name=target_display_name,
+                        caller_holds_exclusive_lease=(locked_run_id is not None),
                     )
             except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
                 _raise_archive_http_error(exc)
@@ -471,6 +535,7 @@ def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
                 enter_commit=ctx.enter_commit,
                 progress=ctx.progress,
                 cancel_check=ctx.is_cancelled,
+                caller_holds_exclusive_lease=(locked_run_id is not None),
             )
 
         def cleanup_all() -> None:
@@ -520,6 +585,46 @@ def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
                 "Content-Length": str(size),
             },
         )
+
+
+def _has_live_draft_for_app(app: FastAPI, run_id: str) -> bool:
+    active = app.state.active
+    if active is None or active[0][0] != run_id:
+        return False
+    child = active[1]
+    if hasattr(child.state, "gen2"):
+        return bool(child.state.gen2.pending)
+    if hasattr(child.state, "manual"):
+        return bool(getattr(child.state.manual, "pending", False))
+    return False
+
+
+async def _close_active_runtime_for_app(app: FastAPI, run_id: str | None = None) -> None:
+    if app.state.active is not None and (run_id is None or app.state.active[0][0] == run_id):
+        app.state.active = None
+        await app.state.lifespan.aclose()
+
+
+def attach_portable_archives(
+    app: FastAPI,
+    *,
+    root: Path,
+    archive_service: ManagedPortableArchiveService,
+    job_manager: PortableArchiveJobManager,
+    coordinator: CareerOperationCoordinator,
+    open_primary: Callable[[str], Any],
+) -> None:
+    """Attach streaming portable archive routes and runtime draft/close hooks to Managed Admin."""
+    register_portable_archive_routes(
+        app,
+        root=root,
+        archive_service=archive_service,
+        job_manager=job_manager,
+        coordinator=coordinator,
+        open_primary=open_primary,
+        has_live_draft=lambda rid: _has_live_draft_for_app(app, rid),
+        close_active_runtime=lambda rid=None: _close_active_runtime_for_app(app, rid),
+    )
 
 
 def register_portable_archive_routes(

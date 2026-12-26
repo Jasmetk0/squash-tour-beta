@@ -7,6 +7,7 @@ from beta_engine.experiment_gen2.portable.backups import (
 )
 from beta_engine.experiment_gen2.portable.container import peek_archive_run_id
 from beta_engine.experiment_gen2.portable.coordinator import (
+    CAREER_BUSY_PUBLIC_MESSAGE,
     CareerBusyError,
     CareerOperationCoordinator,
 )
@@ -46,6 +47,7 @@ from beta_engine.experiment_gen2.portable.models import (
     PortableArchiveError,
     PortableArchiveManifest,
 )
+from beta_engine.experiment_gen2.portable.process_lock import portable_storage_lock
 from beta_engine.experiment_gen2.portable.standalone import (
     export_compact_snapshot,
     export_custom_archive,
@@ -65,6 +67,7 @@ from beta_engine.experiment_gen2.portable.tx_journal import (
 __all__ = [
     "ARCHIVE_FILENAME",
     "ARCHIVE_MEDIA_TYPE",
+    "CAREER_BUSY_PUBLIC_MESSAGE",
     "COMPACT_OMITTED_AREAS",
     "COMPACT_SNAPSHOT_FILENAME",
     "COMPACT_SNAPSHOT_FORMAT",
@@ -103,6 +106,7 @@ __all__ = [
     "export_full_archive",
     "import_standalone_archive",
     "peek_archive_run_id",
+    "portable_storage_lock",
     "preview_compact_snapshot",
     "preview_custom_export",
     "preview_full_export",

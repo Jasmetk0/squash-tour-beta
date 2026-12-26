@@ -38,6 +38,7 @@ from beta_engine.experiment_gen2.portable.models import (
     fail,
     report_progress,
 )
+from beta_engine.experiment_gen2.portable.process_lock import portable_storage_lock
 from beta_engine.experiment_gen2.portable.staging import (
     attach_independent_copy_to_staged_db,
     verify_and_stage_l5,
@@ -111,9 +112,10 @@ def _invoke_fault(fault_hook: Callable[[str], None] | None, point: str) -> None:
 class ManagedPortableArchiveService:
     """Export/import coordinator bound to one ManagedRegistry installation."""
 
-    def __init__(self, registry, root: Path):
+    def __init__(self, registry, root: Path, *, coordinator: Any = None):
         self._registry = registry
         self._root = Path(root).absolute()
+        self._coordinator = coordinator
         self._receipts = ImportReceiptStore(self._root)
         self._journal = ImportTransactionJournal(self._receipts)
         self._backups = self._root / "backups"
@@ -122,13 +124,19 @@ class ManagedPortableArchiveService:
     def journal(self) -> ImportTransactionJournal:
         return self._journal
 
-    def recover_startup(self, *, active_job_dirs: frozenset[Path] = frozenset()) -> dict[str, Any]:
+    def recover_startup(
+        self,
+        *,
+        active_job_dirs: frozenset[Path] = frozenset(),
+        recovery_fault_hook: Callable[[str], None] | None = None,
+    ) -> dict[str, Any]:
         """Reconcile any crashed import transactions and clean stale ephemeral staging directories."""
         return recover_portable_storage(
             self._root,
             self._registry,
             self._journal,
             active_job_dirs=active_job_dirs,
+            recovery_fault_hook=recovery_fault_hook,
         )
 
     def _open_run(self, run_id: str):
@@ -254,12 +262,28 @@ class ManagedPortableArchiveService:
             return export_compact_snapshot(opened.path, destination, branch_id=branch_id, **common)
         fail("unsupported_export_mode", f"Unsupported export mode: {mode!r}")
 
+    def _read_existing_with_lease(
+        self,
+        existing_same_id: Any,
+        *,
+        acquire_read_lease: bool,
+    ) -> dict[str, Any]:
+        if acquire_read_lease and self._coordinator is not None:
+            owner = f"imp-preview-{id(existing_same_id)}"
+            with self._coordinator.read_lease(existing_same_id.run_id, owner):
+                opened_existing = self._registry.open(existing_same_id.run_id, existing_same_id.branch_id)
+                return read_existing_run_summary(opened_existing.path, opened_existing.sporting_run_id)
+        opened_existing = self._registry.open(existing_same_id.run_id, existing_same_id.branch_id)
+        return read_existing_run_summary(opened_existing.path, opened_existing.sporting_run_id)
+
     def _check_same_run_conflicts(
         self,
         existing_same_id: Any | None,
         manifest: PortableArchiveManifest,
         staging_sqlite: Path,
         mode: ImportMode,
+        *,
+        acquire_read_lease: bool = True,
     ) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
         if existing_same_id is None:
             if mode == "replace_existing":
@@ -269,8 +293,7 @@ class ManagedPortableArchiveService:
                 )
             return [], None
 
-        opened_existing = self._registry.open(existing_same_id.run_id, existing_same_id.branch_id)
-        existing_summary = read_existing_run_summary(opened_existing.path, opened_existing.sporting_run_id)
+        existing_summary = self._read_existing_with_lease(existing_same_id, acquire_read_lease=acquire_read_lease)
         same_run_diff = compare_same_run(existing_same_id.display_name, existing_summary, manifest, staging_sqlite)
         conflicts: list[dict[str, Any]] = []
         if mode == "new":
@@ -319,11 +342,14 @@ class ManagedPortableArchiveService:
         *,
         mode: ImportMode,
         chosen_name: str,
+        acquire_read_lease: bool = True,
     ) -> tuple[list[dict[str, Any]], dict[str, Any] | None, str | None, set[str]]:
         existing_runs = self._registry.list_runs()
         existing_ids = {r.run_id for r in existing_runs}
         existing_same_id = next((r for r in existing_runs if r.run_id == manifest.run_id), None)
-        conflicts, same_run_diff = self._check_same_run_conflicts(existing_same_id, manifest, staging_sqlite, mode)
+        conflicts, same_run_diff = self._check_same_run_conflicts(
+            existing_same_id, manifest, staging_sqlite, mode, acquire_read_lease=acquire_read_lease
+        )
         name_conflict, suggested_name = self._check_name_conflict(existing_runs, manifest, mode, chosen_name)
         if name_conflict is not None:
             conflicts.append(name_conflict)
@@ -339,6 +365,7 @@ class ManagedPortableArchiveService:
         max_archive_bytes: int,
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        acquire_read_lease: bool = True,
     ) -> tuple[PortableArchiveManifest, dict[str, Any], str, set[str]]:
         manifest, archive_digest, size = verify_and_stage_l5(
             archive_source,
@@ -350,7 +377,11 @@ class ManagedPortableArchiveService:
         base_preview = preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size)
         chosen_name = _normalize_target_name(target_display_name, manifest.display_name)
         conflicts, same_run_diff, suggested_name, existing_ids = self._evaluate_conflicts(
-            manifest, staging_sqlite, mode=mode, chosen_name=chosen_name
+            manifest,
+            staging_sqlite,
+            mode=mode,
+            chosen_name=chosen_name,
+            acquire_read_lease=acquire_read_lease,
         )
         can_import = not conflicts
         preview_fp = canonical_hash(
@@ -606,6 +637,7 @@ class ManagedPortableArchiveService:
         before_replace: Callable[[str], None] | None = None,
         enter_commit: Callable[[], bool] | None = None,
         fault_hook: Callable[[str], None] | None = None,
+        caller_holds_exclusive_lease: bool = False,
         max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES,
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
@@ -639,6 +671,7 @@ class ManagedPortableArchiveService:
                 max_archive_bytes=max_archive_bytes,
                 progress=progress,
                 cancel_check=cancel_check,
+                acquire_read_lease=not (mode == "replace_existing" and caller_holds_exclusive_lease),
             )
             if prior := self._receipts.lookup(
                 command_id=command_id,
@@ -681,30 +714,31 @@ class ManagedPortableArchiveService:
             profile_key = resolve_import_profile_key(
                 manifest, chosen_name, is_independent_copy=mode == "independent_copy"
             )
-            if mode == "replace_existing":
-                receipt = self._commit_replace_existing(
-                    manifest,
-                    preview,
-                    staging,
-                    command_id=command_id,
-                    expected_preview_fingerprint=expected_preview_fingerprint,
-                    chosen_name=chosen_name,
-                    profile_key=profile_key,
-                    before_replace=before_replace,
-                    fault_hook=fault_hook,
-                )
-            else:
-                receipt = self._commit_new_or_copy(
-                    manifest,
-                    preview,
-                    staging,
-                    command_id=command_id,
-                    expected_preview_fingerprint=expected_preview_fingerprint,
-                    mode=mode,
-                    chosen_name=chosen_name,
-                    profile_key=profile_key,
-                    copy_prov=copy_prov_dict,
-                    fault_hook=fault_hook,
-                )
+            with portable_storage_lock(self._root):
+                if mode == "replace_existing":
+                    receipt = self._commit_replace_existing(
+                        manifest,
+                        preview,
+                        staging,
+                        command_id=command_id,
+                        expected_preview_fingerprint=expected_preview_fingerprint,
+                        chosen_name=chosen_name,
+                        profile_key=profile_key,
+                        before_replace=before_replace,
+                        fault_hook=fault_hook,
+                    )
+                else:
+                    receipt = self._commit_new_or_copy(
+                        manifest,
+                        preview,
+                        staging,
+                        command_id=command_id,
+                        expected_preview_fingerprint=expected_preview_fingerprint,
+                        mode=mode,
+                        chosen_name=chosen_name,
+                        profile_key=profile_key,
+                        copy_prov=copy_prov_dict,
+                        fault_hook=fault_hook,
+                    )
             report_progress(progress, "committing", 1, 1)
             return receipt

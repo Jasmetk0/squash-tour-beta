@@ -278,9 +278,15 @@ def test_transactional_crash_recovery_across_all_fault_points_and_scopes(tmp_pat
     assert rep_clean_2["reconciled_commits"] == []
 
 
-def test_deterministic_concurrency_commit_boundary_downloads_and_runtime_flags(tmp_path: Path):
-    """Verify thread-safe runtime_env, commit-point cancel boundary, bounded jobs, download refcounting & shutdown."""
-    # A. Thread-safe reference-counted configured_l5_verification_env (deterministic barriers).
+def _wait_job_done(mgr: PortableArchiveJobManager, job_id: str, timeout: float = 10.0) -> dict[str, Any]:
+    deadline = time.monotonic() + timeout
+    while mgr.get(job_id)["status"] in ("queued", "running") and time.monotonic() < deadline:
+        time.sleep(0.01)
+    return mgr.get(job_id)
+
+
+def test_runtime_env_refcount_thread_safety():
+    """Reference-counted configured_l5_verification_env keeps flags stable across concurrent threads."""
     saved_env = (os.environ.get("G2_INCR"), os.environ.get("G2_CHECK"))
     saved_flags = (runtime_l2.SHARE, runtime_l2.INCR, runtime_l2.CHECK)
     try:
@@ -323,86 +329,85 @@ def test_deterministic_concurrency_commit_boundary_downloads_and_runtime_flags(t
             os.environ["G2_CHECK"] = saved_env[1]
         runtime_l2.SHARE, runtime_l2.INCR, runtime_l2.CHECK = saved_flags
 
-    # B. Deterministic Cancel before commit vs past commit boundary + graceful shutdown!
+
+def test_job_commit_boundary_cancel_contract(tmp_path: Path):
+    """Cancel succeeds before enter_commit() and fails closed past the commit boundary."""
     mgr = PortableArchiveJobManager(tmp_path, max_concurrent=2, max_queued=1, max_retained=2)
+    try:
+        in_validation = threading.Event()
+        proceed_validation = threading.Event()
 
-    # B1: Cancel BEFORE commit boundary succeeds cleanly.
-    in_validation = threading.Event()
-    proceed_validation = threading.Event()
+        def pre_commit_runner(ctx: JobContext) -> dict[str, Any]:
+            ctx.progress("validating", 1, 2)
+            in_validation.set()
+            proceed_validation.wait(timeout=10)
+            if not ctx.enter_commit():
+                raise PortableArchiveError("operation_cancelled", "Cancelled before commit")
+            return {"published": True}
 
-    def pre_commit_runner(ctx: JobContext) -> dict[str, Any]:
-        ctx.progress("validating", 1, 2)
-        in_validation.set()
-        proceed_validation.wait(timeout=10)
-        if not ctx.enter_commit():
-            raise PortableArchiveError("operation_cancelled", "Cancelled before commit")
-        return {"published": True}
+        j1 = mgr.start("import_confirm", pre_commit_runner)
+        assert in_validation.wait(timeout=10)
+        assert mgr.get(j1["job_id"])["cancellable"] is True
+        assert mgr.cancel(j1["job_id"])["cancel_requested"] is True
+        proceed_validation.set()
+        assert _wait_job_done(mgr, j1["job_id"])["status"] == "cancelled"
 
-    j1 = mgr.start("import_confirm", pre_commit_runner)
-    assert in_validation.wait(timeout=10)
-    assert mgr.get(j1["job_id"])["cancellable"] is True
-    cancelled_snap = mgr.cancel(j1["job_id"])
-    assert cancelled_snap["cancel_requested"] is True
-    proceed_validation.set()
-    deadline = time.monotonic() + 10
-    while mgr.get(j1["job_id"])["status"] in ("queued", "running") and time.monotonic() < deadline:
-        time.sleep(0.01)
-    assert mgr.get(j1["job_id"])["status"] == "cancelled"
+        entered_commit = threading.Event()
+        finish_commit = threading.Event()
 
-    # B2: Cancel PAST commit boundary is rejected with cancel_past_commit_point and job completes!
-    entered_commit = threading.Event()
-    finish_commit = threading.Event()
+        def post_commit_runner(ctx: JobContext) -> dict[str, Any]:
+            assert ctx.enter_commit() is True
+            entered_commit.set()
+            finish_commit.wait(timeout=10)
+            return {"published": True}
 
-    def post_commit_runner(ctx: JobContext) -> dict[str, Any]:
-        assert ctx.enter_commit() is True
-        entered_commit.set()
-        finish_commit.wait(timeout=10)
-        return {"published": True}
+        j2 = mgr.start("import_confirm", post_commit_runner)
+        assert entered_commit.wait(timeout=10)
+        snap2 = mgr.get(j2["job_id"])
+        assert snap2["commit_entered"] is True and snap2["cancellable"] is False
+        with pytest.raises(PortableArchiveError) as past_exc:
+            mgr.cancel(j2["job_id"])
+        assert past_exc.value.code == "cancel_past_commit_point"
+        finish_commit.set()
+        done2 = _wait_job_done(mgr, j2["job_id"])
+        assert done2["status"] == "completed" and done2["result"] == {"published": True}
+        with pytest.raises(PortableArchiveError) as done_exc:
+            mgr.cancel(j2["job_id"])
+        assert done_exc.value.code == "cancel_already_completed"
+    finally:
+        mgr.close(timeout=5.0)
 
-    j2 = mgr.start("import_confirm", post_commit_runner)
-    assert entered_commit.wait(timeout=10)
-    snap2 = mgr.get(j2["job_id"])
-    assert snap2["commit_entered"] is True
-    assert snap2["cancellable"] is False
-    with pytest.raises(PortableArchiveError) as past_exc:
-        mgr.cancel(j2["job_id"])
-    assert past_exc.value.code == "cancel_past_commit_point"
-    finish_commit.set()
-    deadline = time.monotonic() + 10
-    while mgr.get(j2["job_id"])["status"] in ("queued", "running") and time.monotonic() < deadline:
-        time.sleep(0.01)
-    assert mgr.get(j2["job_id"])["status"] == "completed"
-    assert mgr.get(j2["job_id"])["result"] == {"published": True}
-    with pytest.raises(PortableArchiveError) as done_exc:
-        mgr.cancel(j2["job_id"])
-    assert done_exc.value.code == "cancel_already_completed"
 
-    # C. Bounded parallel jobs (max_concurrent=2, max_queued=1 -> 4th rejected cleanly).
-    hold_slot = threading.Event()
-    started_slots = threading.Barrier(2)
+def test_bounded_archive_job_queue(tmp_path: Path):
+    """Bounded worker pool + queue rejects overflow cleanly and frees cancelled queued slots."""
+    mgr = PortableArchiveJobManager(tmp_path, max_concurrent=2, max_queued=1, max_retained=2)
+    try:
+        hold_slot = threading.Event()
+        started_slots = threading.Barrier(2)
 
-    def blocker(ctx: JobContext) -> dict[str, Any]:
-        started_slots.wait(timeout=10)
-        hold_slot.wait(timeout=10)
-        return {"ok": True}
+        def blocker(ctx: JobContext) -> dict[str, Any]:
+            started_slots.wait(timeout=10)
+            hold_slot.wait(timeout=10)
+            return {"ok": True}
 
-    b1 = mgr.start("import_preview", blocker)
-    b2 = mgr.start("import_preview", blocker)
-    b3 = mgr.start("import_preview", lambda _ctx: {"queued": True})
-    assert mgr.get(b3["job_id"])["status"] == "queued"
-    with pytest.raises(PortableArchiveError) as full_exc:
-        mgr.start("import_preview", lambda _ctx: {"overflow": True})
-    assert full_exc.value.code == "too_many_archive_jobs"
-    # Cancelling queued job immediately frees queue slot:
-    assert mgr.cancel(b3["job_id"])["status"] == "cancelled"
-    hold_slot.set()
-    for jid in (b1["job_id"], b2["job_id"]):
-        deadline = time.monotonic() + 10
-        while mgr.get(jid)["status"] in ("queued", "running") and time.monotonic() < deadline:
-            time.sleep(0.01)
-        assert mgr.get(jid)["status"] == "completed"
+        b1 = mgr.start("import_preview", blocker)
+        b2 = mgr.start("import_preview", blocker)
+        b3 = mgr.start("import_preview", lambda _ctx: {"queued": True})
+        assert mgr.get(b3["job_id"])["status"] == "queued"
+        with pytest.raises(PortableArchiveError) as full_exc:
+            mgr.start("import_preview", lambda _ctx: {"overflow": True})
+        assert full_exc.value.code == "too_many_archive_jobs"
+        assert mgr.cancel(b3["job_id"])["status"] == "cancelled"
+        hold_slot.set()
+        for jid in (b1["job_id"], b2["job_id"]):
+            assert _wait_job_done(mgr, jid)["status"] == "completed"
+    finally:
+        mgr.close(timeout=5.0)
 
-    # D. Download refcounting protects active download stream against pruning AND shutdown!
+
+def test_download_refcount_and_graceful_shutdown(tmp_path: Path):
+    """Active download stream survives pruning and shutdown; close() waits for in-commit jobs."""
+    mgr = PortableArchiveJobManager(tmp_path, max_concurrent=2, max_queued=1, max_retained=2)
     payload_bytes = b"PK\x05\x06" + (b"0123456789abcdef" * 8192)
     expected_sha = hashlib.sha256(payload_bytes).hexdigest()
 
@@ -412,22 +417,16 @@ def test_deterministic_concurrency_commit_boundary_downloads_and_runtime_flags(t
         return {"ok": True, "_download_path": str(out)}
 
     dl_job = mgr.start("export", export_runner, download_filename="dl.sqg2")
-    deadline = time.monotonic() + 10
-    while mgr.get(dl_job["job_id"])["status"] in ("queued", "running") and time.monotonic() < deadline:
-        time.sleep(0.01)
+    assert _wait_job_done(mgr, dl_job["job_id"])["status"] == "completed"
     stream, fname, size = mgr.open_download_stream(dl_job["job_id"])
     assert fname == "dl.sqg2" and size == len(payload_bytes)
     first_chunk = next(stream)
     assert first_chunk
 
-    # Trigger pruning (max_retained=2) AND graceful shutdown while download stream is still open:
     for _ in range(3):
         extra = mgr.start("import_preview", lambda _ctx: {"ok": True})
-        deadline = time.monotonic() + 10
-        while mgr.get(extra["job_id"])["status"] in ("queued", "running") and time.monotonic() < deadline:
-            time.sleep(0.01)
+        _wait_job_done(mgr, extra["job_id"])
 
-    # Start an in-commit job and call mgr.close() concurrently to verify shutdown waits for commit!
     in_commit_shutdown = threading.Event()
     release_shutdown_commit = threading.Event()
     commit_finished = threading.Event()
@@ -443,21 +442,14 @@ def test_deterministic_concurrency_commit_boundary_downloads_and_runtime_flags(t
     assert in_commit_shutdown.wait(timeout=10)
 
     close_done = threading.Event()
-
-    def do_close() -> None:
-        mgr.close(timeout=10.0)
-        close_done.set()
-
-    closer = threading.Thread(target=do_close)
+    closer = threading.Thread(target=lambda: (mgr.close(timeout=10.0), close_done.set()))
     closer.start()
     time.sleep(0.05)
-    assert not close_done.is_set()  # Must wait for in-commit job!
+    assert not close_done.is_set()
     release_shutdown_commit.set()
     closer.join(timeout=10)
-    assert commit_finished.is_set()
-    assert close_done.is_set()
+    assert commit_finished.is_set() and close_done.is_set()
 
-    # Finish reading the open download stream -> full payload intact!
     rest = b"".join(stream)
     assert hashlib.sha256(first_chunk + rest).hexdigest() == expected_sha
 

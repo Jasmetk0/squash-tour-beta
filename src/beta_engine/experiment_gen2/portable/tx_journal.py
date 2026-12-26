@@ -258,6 +258,7 @@ def _reconcile_replace_tx(
     registry: Any,
     journal: ImportTransactionJournal,
     report: dict[str, Any],
+    recovery_fault_hook: Any = None,
 ) -> None:
     storage_id = tx["target_storage_id"]
     dest = root / "runs" / storage_id / "career.sqlite"
@@ -300,7 +301,11 @@ def _reconcile_replace_tx(
         return
 
     if backup is not None:
-        restore_verified_safety_backup(root / "backups", backup, dest)
+        backup_sha = backup.get("database_sha256")
+        if disk_sha != backup_sha:
+            restore_verified_safety_backup(root / "backups", backup, dest)
+        if recovery_fault_hook is not None:
+            recovery_fault_hook("after_backup_restore_before_catalogue_restore")
         registry.reconcile_replaced_metadata(
             run_id=tx["target_run_id"],
             name=tx["previous_display_name"] or tx["target_display_name"],
@@ -316,28 +321,63 @@ def _reconcile_replace_tx(
     report["needs_attention"].append({"command_id": tx["command_id"], "reason": "replace_target_inconsistent"})
 
 
+def _remove_matching_subdirs(
+    parent: Path,
+    *,
+    prefixes: tuple[str, ...] | None = None,
+    skip_resolved: frozenset[Path] = frozenset(),
+    label_prefix: str = "",
+) -> list[str]:
+    if not parent.is_dir():
+        return []
+    removed: list[str] = []
+    for entry in sorted(parent.iterdir(), key=lambda p: p.name):
+        if not entry.is_dir():
+            continue
+        if prefixes is not None and not any(entry.name.startswith(p) for p in prefixes):
+            continue
+        if skip_resolved and entry.resolve(strict=False) in skip_resolved:
+            continue
+        shutil.rmtree(entry, ignore_errors=True)
+        removed.append(f"{label_prefix}{entry.name}")
+    return removed
+
+
 def _cleanup_stale_ephemeral_dirs(root: Path, *, active_job_dirs: frozenset[Path]) -> list[str]:
+    resolved_active = frozenset(p.resolve(strict=False) for p in active_job_dirs)
     cleaned: list[str] = []
-    if not root.is_dir():
-        return cleaned
-    for entry in sorted(root.iterdir(), key=lambda p: p.name):
-        if entry.is_dir() and any(entry.name.startswith(p) for p in _EPHEMERAL_ROOT_PREFIXES):
-            shutil.rmtree(entry, ignore_errors=True)
-            cleaned.append(entry.name)
-    backups_dir = root / "backups"
-    if backups_dir.is_dir():
-        for entry in sorted(backups_dir.iterdir(), key=lambda p: p.name):
-            if entry.is_dir() and entry.name.startswith(_EPHEMERAL_BACKUP_PREFIX):
-                shutil.rmtree(entry, ignore_errors=True)
-                cleaned.append(f"backups/{entry.name}")
-    jobs_dir = root / ".archive-jobs"
-    if jobs_dir.is_dir():
-        resolved_active = {p.resolve(strict=False) for p in active_job_dirs}
-        for entry in sorted(jobs_dir.iterdir(), key=lambda p: p.name):
-            if entry.is_dir() and entry.resolve(strict=False) not in resolved_active:
-                shutil.rmtree(entry, ignore_errors=True)
-                cleaned.append(f".archive-jobs/{entry.name}")
+    cleaned.extend(_remove_matching_subdirs(root, prefixes=_EPHEMERAL_ROOT_PREFIXES))
+    cleaned.extend(
+        _remove_matching_subdirs(root / "backups", prefixes=(_EPHEMERAL_BACKUP_PREFIX,), label_prefix="backups/")
+    )
+    cleaned.extend(
+        _remove_matching_subdirs(root / ".archive-jobs", skip_resolved=resolved_active, label_prefix=".archive-jobs/")
+    )
     return cleaned
+
+
+def _reconcile_one_tx(
+    tx: dict[str, Any],
+    *,
+    root: Path,
+    registry: Any,
+    journal: ImportTransactionJournal,
+    report: dict[str, Any],
+    recovery_fault_hook: Any = None,
+) -> None:
+    if tx["mode"] == "replace_existing":
+        _reconcile_replace_tx(
+            tx,
+            root=root,
+            registry=registry,
+            journal=journal,
+            report=report,
+            recovery_fault_hook=recovery_fault_hook,
+        )
+    else:
+        _reconcile_new_or_copy_tx(tx, root=root, registry=registry, journal=journal, report=report)
+    if recovery_fault_hook is not None:
+        recovery_fault_hook("after_reconcile_tx")
 
 
 def recover_portable_storage(
@@ -346,11 +386,16 @@ def recover_portable_storage(
     journal: ImportTransactionJournal,
     *,
     active_job_dirs: frozenset[Path] = frozenset(),
+    recovery_fault_hook: Any = None,
 ) -> dict[str, Any]:
-    """Idempotent startup crash recovery for portable imports, staging dirs, and consistency audit.
+    """Idempotent, cross-process-locked startup crash recovery for portable imports & staging dirs.
 
     Never deletes real careers (`runs/*/career.sqlite`) or verified backups (`backups/pre-import-*`).
+    If the transaction journal itself is corrupted, reports `journal_corrupt` in `needs_attention`
+    without deleting any user career or backup.
     """
+    from beta_engine.experiment_gen2.portable.process_lock import portable_storage_lock
+
     resolved_root = Path(root).absolute()
     report: dict[str, Any] = {
         "schema_version": "gen2_portable_recovery_report.v1",
@@ -361,16 +406,30 @@ def recover_portable_storage(
         "needs_attention": [],
         "storage_audit": {"missing_databases": [], "untracked_run_dirs": []},
     }
-    for tx in journal.list_pending():
+    with portable_storage_lock(resolved_root):
         try:
-            if tx["mode"] == "replace_existing":
-                _reconcile_replace_tx(tx, root=resolved_root, registry=registry, journal=journal, report=report)
-            else:
-                _reconcile_new_or_copy_tx(tx, root=resolved_root, registry=registry, journal=journal, report=report)
-        except (ManagedRegistryError, PortableArchiveError, OSError, ValueError) as exc:
-            journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
-            report["needs_attention"].append({"command_id": tx["command_id"], "reason": str(exc)})
+            pending = journal.list_pending()
+        except PortableArchiveError as exc:
+            report["needs_attention"].append({"code": exc.code, "reason": "transaction_journal_corrupt_or_unavailable"})
+            report["storage_audit"] = registry.audit_storage_consistency()
+            return report
 
-    report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(resolved_root, active_job_dirs=active_job_dirs)
-    report["storage_audit"] = registry.audit_storage_consistency()
+        for tx in pending:
+            try:
+                if recovery_fault_hook is not None:
+                    recovery_fault_hook("before_reconcile_tx")
+                _reconcile_one_tx(
+                    tx,
+                    root=resolved_root,
+                    registry=registry,
+                    journal=journal,
+                    report=report,
+                    recovery_fault_hook=recovery_fault_hook,
+                )
+            except (ManagedRegistryError, PortableArchiveError, OSError, ValueError) as exc:
+                journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
+                report["needs_attention"].append({"command_id": tx["command_id"], "reason": str(exc)})
+
+        report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(resolved_root, active_job_dirs=active_job_dirs)
+        report["storage_audit"] = registry.audit_storage_consistency()
     return report

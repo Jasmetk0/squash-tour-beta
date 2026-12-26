@@ -26,7 +26,6 @@ from beta_engine.experiment_gen2.portable.blobs import (
     collect_reachable_blobs,
     extract_branch_info,
     extract_provenance_and_rng,
-    verify_source_blobs,
 )
 from beta_engine.experiment_gen2.portable.identity import read_store_identity
 from beta_engine.experiment_gen2.portable.models import (
@@ -76,6 +75,26 @@ def _probe_source_meta(resolved: Path) -> tuple[str, str, IndependentCopyProvena
     return read_store_identity(meta)
 
 
+def _authenticate_one_branch(
+    store: L5Store,
+    sporting_run_id: str,
+    branch_id: str,
+    head_rid: str,
+    head_root: str,
+) -> list[tuple[str, str, dict[str, Any]]]:
+    try:
+        chain = store.authenticated_lineage(sporting_run_id, branch_id, expected_head=(head_rid, head_root))
+    except (G2IntegrityError, G2ConflictError, ValueError) as exc:
+        raise PortableArchiveError("invalid_source_lineage", str(exc)) from exc
+    for _, _, header in chain:
+        if is_native_fork_header(header) or header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
+            fail(
+                "unsupported_source_schema",
+                f"Schema {header.get('payload_schema_version')!r} is not supported by portable archive v1",
+            )
+    return chain
+
+
 def _authenticate_source_chains(
     store: L5Store,
     sporting_run_id: str,
@@ -85,16 +104,7 @@ def _authenticate_source_chains(
     root_branches: set[str] = set()
     root_header: dict[str, Any] | None = None
     for branch_id, head_rid, head_root in branch_rows:
-        try:
-            chain = store.authenticated_lineage(sporting_run_id, branch_id, expected_head=(head_rid, head_root))
-        except (G2IntegrityError, G2ConflictError, ValueError) as exc:
-            raise PortableArchiveError("invalid_source_lineage", str(exc)) from exc
-        for _, _, header in chain:
-            if is_native_fork_header(header) or header.get("payload_schema_version") == FAX_SETUP_SCHEMA:
-                fail(
-                    "unsupported_source_schema",
-                    f"Schema {header.get('payload_schema_version')!r} is not supported by portable archive v1",
-                )
+        chain = _authenticate_one_branch(store, sporting_run_id, branch_id, head_rid, head_root)
         chains[branch_id] = chain
         root_header = chain[-1][2]
         root_branches.add(root_header["branch_id"])
@@ -276,7 +286,6 @@ def _assemble_multi_branch_snapshot(
                 for bid in sorted(included_chains)
             )
             blob_digests, authenticated = collect_reachable_blobs(store, all_headers, cancel_check=cancel_check)
-            verify_source_blobs(store, blob_digests, authenticated, progress=progress, cancel_check=cancel_check)
 
             rep_head = included_chains[src.primary_branch][0][2]
             inferred_name, viewer_branch, run_calendar, pkg_prov, rng_contract = extract_provenance_and_rng(
@@ -315,6 +324,7 @@ def _assemble_multi_branch_snapshot(
         package_provenance=pkg_prov,
         rng_contract=rng_contract,
         source_heads={bid: (hrid, hroot) for bid, hrid, hroot in src.branch_rows},
+        authenticated_blobs=frozenset(authenticated),
         independent_copy_provenance=src.copy_provenance,
     )
 
@@ -424,6 +434,67 @@ def _build_compact_header(
     return compact_rev_id, digest_text(compact_text), compact_text, compact_header
 
 
+_QMAIN_ANCESTRY_SCOPES: frozenset[tuple[str, ...]] = frozenset(
+    {
+        ("native_qmain_edition",),
+        ("native_qmain_mixed_pair.v1",),
+        ("native_qmain_mixed_geometry_pair.v1",),
+        ("native_qmain_mixed_campaign.v1",),
+        ("native_qmain_padded_pair.v1",),
+        ("native_qmain_reviewed_campaign.v1",),
+        ("native_qmain_auto_edition.v1",),
+        ("native_entry_portfolio_edition.v1",),
+    }
+)
+
+
+def _has_qmain_ancestry_editions(store: L5Store, head_header: dict[str, Any]) -> bool:
+    tour_digest = (head_header.get("components") or {}).get("calendar_tour_authority")
+    if not isinstance(tour_digest, str):
+        return False
+    tour_doc = store.get_json(tour_digest)
+    if not isinstance(tour_doc, dict):
+        return False
+    if (tour_doc.get("frame") or {}).get("editions"):
+        return True
+    editions_seq = (tour_doc.get("seqs") or {}).get("tour.editions")
+    return isinstance(editions_seq, dict) and int(editions_seq.get("count") or 0) > 0
+
+
+def _assert_compact_snapshot_compatible(
+    store: L5Store,
+    head_header: dict[str, Any],
+    native_origin: dict[str, Any],
+) -> None:
+    """Reject compact snapshot when sporting integrity proofs require prior Saved revision ancestry."""
+    edition_pkg = native_origin.get("edition_package")
+    if isinstance(edition_pkg, dict) and edition_pkg.get("publication_enabled") is False:
+        fail(
+            "compact_snapshot_unsupported_schema",
+            "Compact snapshot is not supported for unplayed non-publication FAX reference Runs",
+        )
+    pkg_digest = (head_header.get("components") or {}).get("run_package_state")
+    if not isinstance(pkg_digest, str):
+        return
+    raw_pkg = store.get_json(pkg_digest)
+    pkg_state = raw_pkg.get("state", raw_pkg) if isinstance(raw_pkg, dict) else {}
+    versions = pkg_state.get("package_versions") if isinstance(pkg_state, dict) else None
+    if not isinstance(versions, list):
+        return
+    has_qmain_pkg = any(
+        isinstance(v, dict)
+        and isinstance(v.get("document_explicit_scope"), list)
+        and tuple(v["document_explicit_scope"]) in _QMAIN_ANCESTRY_SCOPES
+        for v in versions
+    )
+    if has_qmain_pkg and _has_qmain_ancestry_editions(store, head_header):
+        fail(
+            "compact_snapshot_requires_saved_ancestry",
+            "Compact snapshot is not supported for careers with Q/Main or Entry Portfolio "
+            "Saved-ancestry proofs; export a Full or Custom archive instead",
+        )
+
+
 def collect_compact_snapshot(
     source_path: Path,
     *,
@@ -458,13 +529,13 @@ def collect_compact_snapshot(
             native_origin = facts.get("native_creation") if isinstance(facts, dict) else None
             if not isinstance(native_origin, dict) or "migrated_from" in facts:
                 fail("compact_snapshot_unsupported_schema", "Source branch lacks authenticated native_creation facts")
+            _assert_compact_snapshot_compatible(store, head_header, native_origin)
 
             orig_info = extract_branch_info(src.primary_branch, target_branch, chain, role="selected")
             compact_rev_id, compact_root, compact_text, compact_header = _build_compact_header(
                 src.sporting_run_id, target_branch, head_rid, head_root, head_header, src.root_header, native_origin
             )
             blob_digests, authenticated = collect_reachable_blobs(store, [compact_header], cancel_check=cancel_check)
-            verify_source_blobs(store, blob_digests, authenticated, progress=progress, cancel_check=cancel_check)
             inferred_name, _viewer, run_calendar, pkg_prov, rng_contract = extract_provenance_and_rng(
                 store, src.root_header, head_header
             )
@@ -507,6 +578,7 @@ def collect_compact_snapshot(
         package_provenance=pkg_prov,
         rng_contract=rng_contract,
         source_heads={bid: (hrid, hroot) for bid, hrid, hroot in src.branch_rows},
+        authenticated_blobs=frozenset(authenticated),
         compact_source={
             "source_branch_id": target_branch,
             "source_revision_id": head_rid,

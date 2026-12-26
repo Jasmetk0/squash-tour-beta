@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 import sqlite3
 import zipfile
 from contextlib import closing
@@ -190,6 +191,10 @@ def _stage_sqlite_from_zip(
     require_disk_headroom(staging_sqlite.parent, archive_size * 2 + MIN_FREE_DISK_FLOOR)
     try:
         with closing(L5Store(staging_sqlite, create=True, run_id=sporting_run_id)) as store:
+            # Private disposable staging DB: avoid doubling temp disk writes via WAL during bulk load,
+            # then restore full durability (DELETE + synchronous=FULL) immediately after COMMIT.
+            store.db.execute("PRAGMA journal_mode=MEMORY")
+            store.db.execute("PRAGMA synchronous=OFF")
             store.db.execute("BEGIN IMMEDIATE")
             if manifest.revision_offset is not None:
                 store.set_revision_offset(manifest.revision_offset)
@@ -207,6 +212,8 @@ def _stage_sqlite_from_zip(
                 store, zf, infos, entries_by_path, manifest, progress=progress, cancel_check=cancel_check
             )
             store.db.execute("COMMIT")
+            store.db.execute("PRAGMA journal_mode=DELETE")
+            store.db.execute("PRAGMA synchronous=FULL")
     except PortableArchiveError:
         raise
     except BaseException as exc:
@@ -260,8 +267,10 @@ def _verify_staged_runtime(
     cancel_check: CancelCheck | None,
 ) -> None:
     sporting_run_id = manifest.effective_sporting_run_id
-    health = inspect_l5_storage(staging_sqlite, integrity="full", verify_blobs=False, run_id=sporting_run_id)
-    if health["status"] == "critical" or not (health.get("integrity") or {}).get("ok"):
+    # Skip duplicate full SQLite integrity_check here; the authoritative final
+    # PRAGMA integrity_check runs below right after journal_mode=DELETE.
+    health = inspect_l5_storage(staging_sqlite, integrity="none", verify_blobs=False, run_id=sporting_run_id)
+    if health["status"] == "critical":
         reasons = ", ".join(r["code"] for r in health.get("reasons", []))
         fail("corrupt_archive", f"Staged L5 store failed health verification: {reasons}")
     if health["revisions"]["verified_reachable"] != health["revisions"]["total_rows"]:
@@ -326,7 +335,10 @@ def _verify_one_branch(
     ) as rt:
         if rt.pending or rt.head_id != branch.head_revision_id or rt.head_root != branch.head_root:
             fail("corrupt_archive", f"Branch {branch.branch_id} opened at unexpected HEAD")
-        audit_checkpoint(store, sporting_run_id, rt.head_id, rt.head_root)
+        verified_head_id, verified_head_root = rt.head_id, rt.head_root
+    # Release L5Runtime memory before auditing checkpoint blobs so their peaks do not stack.
+    gc.collect()
+    audit_checkpoint(store, sporting_run_id, verified_head_id, verified_head_root)
 
 
 def verify_and_stage_l5(

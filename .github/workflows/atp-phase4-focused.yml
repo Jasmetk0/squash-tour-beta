@@ -7,11 +7,12 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 17
+    timeout-minutes: 22
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2
           ref: ff8bfe2a24e29d98ced949e1fb1fce4c37e63226
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -21,4 +22,28 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "ff8bfe2a24e29d98ced949e1fb1fce4c37e63226"
           export PYTHONPATH=.:src
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_ordinary_template_concurrent_opening.py
+          set -eu
+          git diff --check 64f58bd3a3ab205f8a97c34877bb52f730b37eab HEAD
+          mkdir "$RUNNER_TEMP/prev"
+          git archive 64f58bd3a3ab205f8a97c34877bb52f730b37eab src tests config scripts | tar -xf - -C "$RUNNER_TEMP/prev"
+          cat > "$RUNNER_TEMP/legacy.py" <<'PY'
+          from tests.api.test_gen2_ordinary_template_l5_bulletin import _opening, _variable_opening
+          from tests.api.test_gen2_ordinary_template_carry import _item, _group
+          from tests.api.test_gen2_ordinary_template_prior_publication import _prior, _package
+          from tests.api.test_gen2_ordinary_template_archived_qualification import _crossing
+          from tests.api.test_gen2_ordinary_template_w1_draw import _closed
+          from tests.api.test_gen2_ordinary_template_package import _request
+          from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+          from beta_engine.domain.run_packages import canonical_hash
+          docs=[_request(_opening()), _request(_variable_opening()), _request(_item(_group(-2), _group(-1,2))), _package(_prior()), _crossing(), _closed(), _closed(version=7,effective=-2,play=1)]
+          for n,row in enumerate(docs,1):
+              notice=row.editions[0].opening_notice
+              assert notice.schema_version == "synthetic_opening_notice.v"+str(n)
+              doc=compile_native_template_package(row)
+              print(n,canonical_hash(notice.model_dump(mode="json")),doc.source_fingerprint)
+          PY
+          (cd "$RUNNER_TEMP/prev" && python "$RUNNER_TEMP/legacy.py") > "$RUNNER_TEMP/before"
+          python "$RUNNER_TEMP/legacy.py" > "$RUNNER_TEMP/after"
+          diff -u "$RUNNER_TEMP/before" "$RUNNER_TEMP/after"
+          cat "$RUNNER_TEMP/after"
+          python -m pytest -vv -x --tb=short tests/api/test_gen2_ordinary_template_w1_draw.py tests/api/test_gen2_ordinary_template_w1_play.py tests/api/test_gen2_ordinary_template_carry.py tests/api/test_gen2_ordinary_template_joint_carry.py tests/api/test_gen2_ordinary_template_archived_qualification.py tests/api/test_gen2_ordinary_template_prior_publication.py

@@ -15,19 +15,29 @@ def _fields(row, expected, section):
         _equal(row.get(field), value, f"{section}.{field}")
 
 
-def _check_restore(report, finals, target_root):
+def _expected_restore(rt, head, target, target_root):
+    """Derive the backup's expected Saved root, without opening a second runtime."""
+    from beta_engine.experiment_gen2.l5store import digest_text
+    from beta_engine.experiment_gen2.ledger import u_text
+
+    source = rt.store.read_header(rt.run_id, *head)
+    original = rt.store.read_header(rt.run_id, target, target_root)
+    number = int(head[0].removeprefix("rev-"))
+    revision = f"rev-restore-{number + 1:06d}"
+    header = dict(original, revision_id=revision, branch_id=rt.pointer_id, sequence=source["sequence"] + 1,
+                  parent_revision_id=head[0], parent_root=head[1], kind="branch_restore_saved_revision",
+                  steps=[], change_summary=dict(previous_head_revision_id=head[0], target_saved_revision_id=target))
+    header.pop("fork", None)
+    return dict(scope="isolated_sqlite_backup", target_revision_id=target, target_root=target_root,
+                restored_head_id=revision, restored_head_root=digest_text(u_text(header)))
+
+
+def _check_restore(report, expected):
     integrity = report["integrity"]
     restore = integrity.get("restore_check")
     if not isinstance(restore, dict):
         raise ValueError("Missing isolated Restore evidence")
-    _fields(restore, dict(scope="isolated_sqlite_backup", target_revision_id=finals["source_saved_head"],
-                          target_root=target_root), "restore_check")
-    restored = restore.get("restored_head_id")
-    if not restored or restored in (integrity["final_head_id"], restore["target_revision_id"]):
-        raise ValueError("Expected a distinct Restore revision")
-    root = restore.get("restored_head_root")
-    if not isinstance(root, str) or len(root) != 64 or root in (target_root, integrity["final_head_root"]):
-        raise ValueError("Expected a distinct Restore root")
+    _fields(restore, expected, "restore_check")
     for row, key in ((restore, "copy_s"), (restore, "restore_s"), (report["totals"], "cold_reopen_s"),
                      (report["totals"], "audit_checkpoint_s")):
         value = row.get(key)
@@ -55,7 +65,7 @@ def _check_counts(report, inspection):
     _equal(report["saved_state_digest"], digest, "saved_state_digest")
 
 
-def _check_stage(report, inspection, *, position, head, ranking, target_root):
+def _check_stage(report, inspection, *, position, head, ranking, recovery):
     season, week, ordinal = position
     _equal(report["schema_version"], "fax_v03_full_season_benchmark.v3", "schema")
     _fields(report["config"], dict(
@@ -71,7 +81,7 @@ def _check_stage(report, inspection, *, position, head, ranking, target_root):
     _fields(state, dict(final_head_id=head[0], final_head_root=head[1],
                         final_ranking_fingerprint=ranking), "integrity")
     _check_counts(report, inspection)
-    _check_restore(report, inspection["finals"], target_root)
+    _check_restore(report, recovery)
 
 
 def check_reports(rt, inspection, closing, opening):
@@ -88,9 +98,11 @@ def check_reports(rt, inspection, closing, opening):
     ancestors = dict(rt.ancestors())
     if not target or target not in ancestors or target in (parent[0], rt.head_id):
         raise ValueError("Missing pre-Finals ancestor")
+    current = (rt.head_id, rt.head_root)
     _check_stage(closing, inspection, position=(1, 61, 121), head=parent,
-                 ranking=inspection["closing_ranking"], target_root=ancestors[target])
-    _check_stage(opening, inspection, position=(2, 1, 122), head=(rt.head_id, rt.head_root),
-                 ranking=inspection["ranking"], target_root=ancestors[target])
+                 ranking=inspection["closing_ranking"],
+                 recovery=_expected_restore(rt, parent, target, ancestors[target]))
+    _check_stage(opening, inspection, position=(2, 1, 122), head=current, ranking=inspection["ranking"],
+                 recovery=_expected_restore(rt, current, target, ancestors[target]))
     return {"closing_head": parent[0], "closing_root": parent[1],
             "restore_target": target, "restore_target_root": ancestors[target]}

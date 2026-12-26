@@ -82,6 +82,7 @@ def test_historical_fork_transfer_before_continuation(tmp_path, mode):
 def test_v3_cohort_fork_transfer_before_continuation(tmp_path, width):
     from tests.experiment_gen2.test_gen2_legacy_saved_rng import _compare
     from tests.experiment_gen2.test_gen2_sport_rng_v3 import CHILD, _phase
+    from tests.support.gen2_legacy_rng import audit
 
     path = tmp_path / "cohort.sqlite"
     owners = _phase(path, "create", "source", (str(width), "1"))
@@ -92,6 +93,8 @@ def test_v3_cohort_fork_transfer_before_continuation(tmp_path, width):
     target = _transfer(path, run, (source, CHILD))
     before = _heads(path)
     assert before[CHILD][0] == "child-restore"
+    parent = audit(target, run, source, 10)
+    assert parent["revisions"][parent["audit"]["head"]]["root"] == main["root"]
     reference = _phase(path, "resume", "fork", owners)
     actual = _phase(target, "resume", "fork", owners)
     _compare(reference, actual, "imported")

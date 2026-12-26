@@ -29,7 +29,6 @@ from beta_engine.application.run_calendar_initial_pool_preview_service import (
 )
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument
-from beta_engine.experiment_gen2.internal import configure_internal_runtime
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_creation import create
 from beta_engine.experiment_gen2.portable_archive import (
@@ -110,7 +109,26 @@ def build_benchmark_career(
     population: int = 24,
 ) -> dict[str, Any]:
     """Create a realistic multi-season, multi-branch Gen II L5 career with played matches & closed seasons."""
-    configure_internal_runtime()
+    from beta_engine.experiment_gen2.portable.runtime_env import (
+        configured_l5_verification_env,
+    )
+
+    with configured_l5_verification_env():
+        return _build_benchmark_career_in_env(
+            directory,
+            seasons=seasons,
+            weeks_per_season=weeks_per_season,
+            population=population,
+        )
+
+
+def _build_benchmark_career_in_env(
+    directory: Path,
+    *,
+    seasons: int = 4,
+    weeks_per_season: int = 6,
+    population: int = 24,
+) -> dict[str, Any]:
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     clock = RunCalendar(

@@ -13,14 +13,9 @@ from pathlib import Path
 
 import pytest
 
-from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.l5_storage_health import inspect_l5_storage
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, L5Store
-from beta_engine.experiment_gen2.managed_registry import (
-    ManagedIdentity,
-    ManagedRegistry,
-)
 from beta_engine.experiment_gen2.portable_archive import (
     COMPACT_SNAPSHOT_FORMAT,
     COMPACT_SNAPSHOT_SCOPE,
@@ -39,17 +34,10 @@ from beta_engine.experiment_gen2.portable_archive import (
 from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeCareer, NativeScenario, RankedMain
 from tests.support.gen2_native_qmain import published_professionals
+from tests.support.gen2_portable_support import make_managed_registry as _make_registry
 from tests.support.gen2_portable_support import run_replay_audit
 
 pytestmark = pytest.mark.pr_critical
-
-
-def _make_registry(root: Path) -> ManagedRegistry:
-    def initialize(path, name, key):
-        saved = profiles.opening(path, name, key, confirmation=profiles.opening(path, name, key)["preview_fingerprint"])
-        return ManagedIdentity(saved["run_id"], saved["branch_id"], saved["preview_fingerprint"])
-
-    return ManagedRegistry(root, initialize=initialize, inspect=profiles.inspect_identity)
 
 
 def _rewrite_zip(raw: bytes, mutate) -> bytes:

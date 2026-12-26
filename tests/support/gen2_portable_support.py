@@ -32,8 +32,15 @@ def backup_sqlite(src: Path, dst: Path) -> Path:
 
 
 def make_managed_registry(root: Path) -> ManagedRegistry:
+    from beta_engine.experiment_gen2.portable.runtime_env import (
+        configured_l5_verification_env,
+    )
+
     def initialize(path: Path, name: str, key: str | None) -> ManagedIdentity:
-        saved = profiles.opening(path, name, key, confirmation=profiles.opening(path, name, key)["preview_fingerprint"])
+        with configured_l5_verification_env():
+            saved = profiles.opening(
+                path, name, key, confirmation=profiles.opening(path, name, key)["preview_fingerprint"]
+            )
         return ManagedIdentity(saved["run_id"], saved["branch_id"], saved["preview_fingerprint"])
 
     return ManagedRegistry(root, initialize=initialize, inspect=profiles.inspect_identity)
@@ -356,37 +363,41 @@ def serve_app_inprocess(root: Path):
     import uvicorn
 
     from beta_engine.api.gen2_managed_admin import create_managed_admin_app
+    from beta_engine.experiment_gen2.portable.runtime_env import (
+        configured_l5_verification_env,
+    )
     from tests.support.gen2_managed import LoopbackClient
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
 
-    app = create_managed_admin_app(root, port=port)
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error")
-    server = uvicorn.Server(config)
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    base = f"http://127.0.0.1:{port}"
-    client = LoopbackClient(base)
-    hdrs = {
-        "Origin": base,
-        "X-Squash-Gen2-Intent": "managed-v1",
-        "Accept": "application/json",
-    }
-    try:
-        deadline = time.monotonic() + 20
-        while time.monotonic() < deadline and thread.is_alive():
-            try:
-                if client.get("/health").status_code == 200:
-                    break
-            except URLError:
-                time.sleep(0.05)
-        else:
-            raise RuntimeError("In-process managed uvicorn server failed to start")
-        yield app, client, hdrs
-    finally:
-        server.should_exit = True
-        thread.join(timeout=10)
+    with configured_l5_verification_env():
+        app = create_managed_admin_app(root, port=port)
+        config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error")
+        server = uvicorn.Server(config)
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+        base = f"http://127.0.0.1:{port}"
+        client = LoopbackClient(base)
+        hdrs = {
+            "Origin": base,
+            "X-Squash-Gen2-Intent": "managed-v1",
+            "Accept": "application/json",
+        }
+        try:
+            deadline = time.monotonic() + 20
+            while time.monotonic() < deadline and thread.is_alive():
+                try:
+                    if client.get("/health").status_code == 200:
+                        break
+                except URLError:
+                    time.sleep(0.05)
+            else:
+                raise RuntimeError("In-process managed uvicorn server failed to start")
+            yield app, client, hdrs
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10)
 
 

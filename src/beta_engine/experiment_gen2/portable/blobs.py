@@ -113,6 +113,15 @@ def _collect_header_direct_digests(
     return direct, summaries, manifests, manual_states
 
 
+def _collect_manual_match_refs(manual_state: Any, referenced: set[str]) -> None:
+    refs = manual_state.get("match_refs") if isinstance(manual_state, dict) else None
+    if not isinstance(refs, list):
+        return
+    for item in refs:
+        if isinstance(item, dict) and isinstance(item.get("digest"), str):
+            referenced.add(item["digest"])
+
+
 def _walk_manual_states(
     store: L5Store,
     manual_states: set[str],
@@ -122,12 +131,16 @@ def _walk_manual_states(
     for ms_digest in sorted(manual_states):
         manual_state = store.get_json(ms_digest)
         authenticated.add(ms_digest)
-        refs = manual_state.get("match_refs") if isinstance(manual_state, dict) else None
-        if not isinstance(refs, list):
-            continue
-        for item in refs:
-            if isinstance(item, dict) and isinstance(item.get("digest"), str):
-                referenced.add(item["digest"])
+        _collect_manual_match_refs(manual_state, referenced)
+
+
+def _collect_manifest_window_digests(manifest: dict[str, Any], referenced: set[str]) -> None:
+    seqs = manifest.get("seqs")
+    if not isinstance(seqs, dict):
+        return
+    for part in seqs.values():
+        if isinstance(part, dict) and isinstance(part.get("window"), list):
+            referenced.update(d for d in part["window"] if isinstance(d, str))
 
 
 def _walk_manifests(
@@ -142,12 +155,7 @@ def _walk_manifests(
         for key in ("root_tour", "root_cp"):
             if isinstance(val := manifest.get(key), str):
                 referenced.add(val)
-        seqs = manifest.get("seqs")
-        if not isinstance(seqs, dict):
-            continue
-        for part in seqs.values():
-            if isinstance(part, dict) and isinstance(part.get("window"), list):
-                referenced.update(d for d in part["window"] if isinstance(d, str))
+        _collect_manifest_window_digests(manifest, referenced)
 
 
 def _walk_manual_and_manifests(

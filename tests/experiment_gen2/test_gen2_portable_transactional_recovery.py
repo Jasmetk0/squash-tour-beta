@@ -1,0 +1,613 @@
+"""Transactional crash recovery, deterministic fault-injection, and concurrency safety tests for Gen II Portable Careers."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from contextlib import closing
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from beta_engine.experiment_gen2 import runtime_l2
+from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.portable import (
+    CareerBusyError,
+    JobContext,
+    ManagedPortableArchiveService,
+    PortableArchiveError,
+    PortableArchiveJobManager,
+    export_compact_snapshot,
+    export_custom_archive,
+    export_full_archive,
+    preview_compact_snapshot,
+    preview_custom_export,
+    preview_full_export,
+)
+from beta_engine.experiment_gen2.portable.runtime_env import (
+    configured_l5_verification_env,
+)
+from tests.api.test_gen2_managed_admin import call, serve_managed
+from tests.support.gen2_http import save_request
+from tests.support.gen2_portable_support import (
+    file_sha256,
+    make_managed_registry,
+    run_replay_audit,
+    upload_archive_http,
+)
+from tools.bench_gen2_portable_archive import build_benchmark_career
+
+pytestmark = pytest.mark.pr_critical
+
+
+class _InjectedCrash(BaseException):
+    """Simulates a sudden process crash bypassing ordinary Exception handlers."""
+
+
+def _export_all_scopes(src_db: Path, out_dir: Path) -> dict[str, Path]:
+    full_prev = preview_full_export(src_db)
+    full_path = out_dir / "full.sqg2"
+    export_full_archive(
+        src_db,
+        full_path,
+        expected_branch_heads=full_prev["expected_branch_heads"],
+        expected_archive_digest=full_prev["archive_digest"],
+    )
+    custom_prev = preview_custom_export(src_db, selected_branch_ids=["fork-alt-a2"])
+    custom_path = out_dir / "custom.sqg2"
+    export_custom_archive(
+        src_db,
+        custom_path,
+        selected_branch_ids=["fork-alt-a2"],
+        expected_branch_heads=custom_prev["expected_branch_heads"],
+        expected_archive_digest=custom_prev["archive_digest"],
+    )
+    compact_prev = preview_compact_snapshot(src_db)
+    compact_path = out_dir / "compact.sqg2"
+    export_compact_snapshot(
+        src_db,
+        compact_path,
+        expected_branch_heads=compact_prev["expected_branch_heads"],
+        expected_archive_digest=compact_prev["archive_digest"],
+    )
+    return {"full": full_path, "custom": custom_path, "compact": compact_path}
+
+
+def _assert_all_branches_replay_clean(db_path: Path, sporting_run_id: str, branch_ids: list[str]) -> None:
+    with closing(L5Store(db_path, run_id=sporting_run_id)) as store:
+        for bid in branch_ids:
+            rep = run_replay_audit(store, sporting_run_id, bid, from_anchor=False)
+            assert rep["anchor"] == "not-used"
+            audit_checkpoint(store, sporting_run_id, *store.branch_head(sporting_run_id, bid))
+
+
+def _crash_at(target_point: str):
+    def hook(point: str) -> None:
+        if point == target_point:
+            raise _InjectedCrash(f"Simulated crash at {point}")
+
+    return hook
+
+
+def test_transactional_crash_recovery_across_all_fault_points_and_scopes(tmp_path: Path):
+    """Verify transactional journal recovery for before-swap, mid-swap, post-catalogue, corrupt-replace & cleanup."""
+    src_dir = tmp_path / "src"
+    src_dir.mkdir()
+    meta = build_benchmark_career(src_dir, seasons=2, weeks_per_season=4, population=16)
+    archives = _export_all_scopes(meta["db_path"], tmp_path)
+    orig_run_id = meta["run_id"]
+    primary = meta["primary_branch_id"]
+
+    root = tmp_path / "managed-root"
+    reg = make_managed_registry(root)
+    svc = ManagedPortableArchiveService(reg, root)
+
+    # 1. Crash AFTER journal write & reservation, BEFORE file swap -> startup rolls back cleanly!
+    p_new = svc.import_preview(archives["full"], mode="new", target_display_name="Before Swap Career")
+    assert p_new["can_import"] is True
+    with pytest.raises(_InjectedCrash):
+        svc.import_confirm(
+            archives["full"],
+            command_id="tx-before-swap",
+            expected_preview_fingerprint=p_new["preview_fingerprint"],
+            explicit_confirmation=True,
+            mode="new",
+            target_display_name="Before Swap Career",
+            fault_hook=_crash_at("after_journal_before_swap"),
+        )
+    # Simulate fresh process startup recovery:
+    reg2 = make_managed_registry(root)
+    svc2 = ManagedPortableArchiveService(reg2, root)
+    rep1 = svc2.recover_startup()
+    assert rep1["rolled_back"] == ["tx-before-swap"]
+    assert reg2.list_runs() == ()
+    # Recovery must be 100% idempotent:
+    rep1_again = svc2.recover_startup()
+    assert rep1_again["rolled_back"] == []
+    assert rep1_again["reconciled_commits"] == []
+
+    # 2. Crash AFTER file swap, BEFORE catalogue.sqlite COMMIT -> startup reconciles forward!
+    p_full = svc2.import_preview(archives["full"], mode="new", target_display_name="Main Recovered Career")
+    with pytest.raises(_InjectedCrash):
+        svc2.import_confirm(
+            archives["full"],
+            command_id="tx-mid-swap-new",
+            expected_preview_fingerprint=p_full["preview_fingerprint"],
+            explicit_confirmation=True,
+            mode="new",
+            target_display_name="Main Recovered Career",
+            fault_hook=_crash_at("after_swap_before_catalogue_commit"),
+        )
+    reg3 = make_managed_registry(root)
+    svc3 = ManagedPortableArchiveService(reg3, root)
+    rep2 = svc3.recover_startup()
+    assert rep2["reconciled_commits"] == ["tx-mid-swap-new"]
+    assert [r.run_id for r in reg3.list_runs()] == [orig_run_id]
+    # Idempotent retry after restart returns the exact committed receipt without conflict!
+    retry_rec = svc3.import_confirm(
+        archives["full"],
+        command_id="tx-mid-swap-new",
+        expected_preview_fingerprint=p_full["preview_fingerprint"],
+        explicit_confirmation=True,
+        mode="new",
+        target_display_name="Main Recovered Career",
+    )
+    assert retry_rec["run_id"] == orig_run_id
+    opened_main = reg3.open(orig_run_id, primary)
+    _assert_all_branches_replay_clean(opened_main.path, orig_run_id, [primary, "fork-alt-a", "fork-alt-a2", "fork-alt-b"])
+
+    # 3. independent_copy (Custom archive): crash AFTER catalogue commit, BEFORE receipt write!
+    p_copy = svc3.import_preview(archives["custom"], mode="independent_copy", target_display_name="Custom Copy Crash")
+    assert p_copy["can_import"] is True
+    with pytest.raises(_InjectedCrash):
+        svc3.import_confirm(
+            archives["custom"],
+            command_id="tx-post-cat-copy",
+            expected_preview_fingerprint=p_copy["preview_fingerprint"],
+            explicit_confirmation=True,
+            mode="independent_copy",
+            target_display_name="Custom Copy Crash",
+            fault_hook=_crash_at("after_catalogue_before_receipt"),
+        )
+    # Direct retry WITHOUT calling recover_startup() first must still reconcile & return receipt!
+    reg4 = make_managed_registry(root)
+    svc4 = ManagedPortableArchiveService(reg4, root)
+    copy_rec = svc4.import_confirm(
+        archives["custom"],
+        command_id="tx-post-cat-copy",
+        expected_preview_fingerprint=p_copy["preview_fingerprint"],
+        explicit_confirmation=True,
+        mode="independent_copy",
+        target_display_name="Custom Copy Crash",
+    )
+    assert copy_rec["run_id"] != orig_run_id
+    assert copy_rec["sporting_run_id"] == orig_run_id
+    opened_copy = reg4.open(copy_rec["run_id"], primary)
+    assert opened_copy.sporting_run_id == orig_run_id
+    _assert_all_branches_replay_clean(opened_copy.path, orig_run_id, [primary, "fork-alt-a", "fork-alt-a2"])
+
+    # 4. replace_existing (Compact replacing Full with renamed display name):
+    #    Crash AFTER os.replace(staged, dest) and BEFORE catalogue.sqlite COMMIT!
+    p_rep = svc4.import_preview(archives["compact"], mode="replace_existing", target_display_name="Compact Replaced Name")
+    assert p_rep["can_import"] is True
+    with pytest.raises(_InjectedCrash):
+        svc4.import_confirm(
+            archives["compact"],
+            command_id="tx-mid-swap-replace",
+            expected_preview_fingerprint=p_rep["preview_fingerprint"],
+            explicit_confirmation=True,
+            mode="replace_existing",
+            target_display_name="Compact Replaced Name",
+            fault_hook=_crash_at("after_swap_before_catalogue_commit"),
+        )
+    reg5 = make_managed_registry(root)
+    svc5 = ManagedPortableArchiveService(reg5, root)
+    rep_replace = svc5.recover_startup()
+    assert rep_replace["reconciled_commits"] == ["tx-mid-swap-replace"]
+    opened_replaced = reg5.open(orig_run_id, primary)
+    assert opened_replaced.run.display_name == "Compact Replaced Name"
+    _assert_all_branches_replay_clean(opened_replaced.path, orig_run_id, [primary])
+    # Retry returns exact receipt with verified safety backup!
+    rep_receipt = svc5.import_confirm(
+        archives["compact"],
+        command_id="tx-mid-swap-replace",
+        expected_preview_fingerprint=p_rep["preview_fingerprint"],
+        explicit_confirmation=True,
+        mode="replace_existing",
+        target_display_name="Compact Replaced Name",
+    )
+    assert rep_receipt["safety_backup"] is not None
+    backup_id = rep_receipt["safety_backup"]["backup_id"]
+    assert (root / "backups" / backup_id / "career.sqlite").is_file()
+
+    # 5. Torn/corrupted career.sqlite during replace_existing -> startup automatically restores verified backup!
+    p_rep2 = svc5.import_preview(archives["full"], mode="replace_existing", target_display_name="Restore To Full")
+    assert p_rep2["can_import"] is True
+    with pytest.raises(_InjectedCrash):
+        svc5.import_confirm(
+            archives["full"],
+            command_id="tx-torn-replace",
+            expected_preview_fingerprint=p_rep2["preview_fingerprint"],
+            explicit_confirmation=True,
+            mode="replace_existing",
+            target_display_name="Restore To Full",
+            fault_hook=_crash_at("after_journal_before_swap"),
+        )
+    # Corrupt the target career.sqlite on disk to simulate torn write/storage fault:
+    tx_torn = svc5.journal.get_by_command("tx-torn-replace")
+    assert tx_torn is not None and tx_torn["safety_backup_json"] is not None
+    torn_backup_sha = json.loads(tx_torn["safety_backup_json"])["database_sha256"]
+    opened_replaced.path.write_bytes(b"TORN-DISK-SECTOR")
+    reg6 = make_managed_registry(root)
+    svc6 = ManagedPortableArchiveService(reg6, root)
+    rep_restore = svc6.recover_startup()
+    assert rep_restore["restored_from_backup"] == ["tx-torn-replace"]
+    reopened = reg6.open(orig_run_id, primary)
+    assert file_sha256(reopened.path) == torn_backup_sha
+    assert reopened.run.display_name == "Compact Replaced Name"
+    _assert_all_branches_replay_clean(reopened.path, orig_run_id, [primary])
+
+    # 6. Conservative startup cleanup & untracked-career protection (NEVER delete a real career!).
+    stale_temp = root / ".gen2-imp-confirm-stale123"
+    stale_temp.mkdir()
+    (stale_temp / "partial.sqlite").write_bytes(b"temp")
+    stale_backup_tmp = root / "backups" / ".backup-incomplete"
+    stale_backup_tmp.mkdir()
+    untracked_dir = root / "runs" / ("f" * 32)
+    untracked_dir.mkdir(mode=0o700)
+    shutil.copy2(reopened.path, untracked_dir / "career.sqlite")
+
+    rep_clean = svc6.recover_startup()
+    assert not stale_temp.exists()
+    assert not stale_backup_tmp.exists()
+    assert (root / "backups" / backup_id / "career.sqlite").is_file()
+    assert (untracked_dir / "career.sqlite").is_file()  # NEVER deleted!
+    assert ("f" * 32) in rep_clean["storage_audit"]["untracked_run_dirs"]
+    assert rep_clean["storage_audit"]["missing_databases"] == []
+    # Second run is a clean idempotent no-op:
+    rep_clean_2 = svc6.recover_startup()
+    assert rep_clean_2["cleaned_temp_dirs"] == []
+    assert rep_clean_2["reconciled_commits"] == []
+
+
+def test_deterministic_concurrency_commit_boundary_downloads_and_runtime_flags(tmp_path: Path):
+    """Verify thread-safe runtime_env, commit-point cancel boundary, bounded jobs, download refcounting & shutdown."""
+    # A. Thread-safe reference-counted configured_l5_verification_env (deterministic barriers).
+    saved_env = (os.environ.get("G2_INCR"), os.environ.get("G2_CHECK"))
+    saved_flags = (runtime_l2.SHARE, runtime_l2.INCR, runtime_l2.CHECK)
+    try:
+        os.environ["G2_INCR"] = "0"
+        os.environ["G2_CHECK"] = "1"
+        runtime_l2.INCR = False
+        runtime_l2.CHECK = True
+
+        all_entered = threading.Barrier(4)
+        first_exited = threading.Event()
+        observed_after_first_exit: list[tuple[bool, bool]] = []
+
+        def worker(idx: int) -> None:
+            with configured_l5_verification_env():
+                all_entered.wait(timeout=10)
+                if idx == 0:
+                    return
+                first_exited.wait(timeout=10)
+                observed_after_first_exit.append((runtime_l2.INCR, runtime_l2.CHECK))
+
+        threads = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
+        for t in threads:
+            t.start()
+        threads[0].join(timeout=10)
+        first_exited.set()
+        for t in threads[1:]:
+            t.join(timeout=10)
+
+        assert observed_after_first_exit == [(True, False), (True, False), (True, False)]
+        assert runtime_l2.INCR is False
+        assert runtime_l2.CHECK is True
+    finally:
+        if saved_env[0] is None:
+            os.environ.pop("G2_INCR", None)
+        else:
+            os.environ["G2_INCR"] = saved_env[0]
+        if saved_env[1] is None:
+            os.environ.pop("G2_CHECK", None)
+        else:
+            os.environ["G2_CHECK"] = saved_env[1]
+        runtime_l2.SHARE, runtime_l2.INCR, runtime_l2.CHECK = saved_flags
+
+    # B. Deterministic Cancel before commit vs past commit boundary + graceful shutdown!
+    mgr = PortableArchiveJobManager(tmp_path, max_concurrent=2, max_queued=1, max_retained=2)
+
+    # B1: Cancel BEFORE commit boundary succeeds cleanly.
+    in_validation = threading.Event()
+    proceed_validation = threading.Event()
+
+    def pre_commit_runner(ctx: JobContext) -> dict[str, Any]:
+        ctx.progress("validating", 1, 2)
+        in_validation.set()
+        proceed_validation.wait(timeout=10)
+        if not ctx.enter_commit():
+            raise PortableArchiveError("operation_cancelled", "Cancelled before commit")
+        return {"published": True}
+
+    j1 = mgr.start("import_confirm", pre_commit_runner)
+    assert in_validation.wait(timeout=10)
+    assert mgr.get(j1["job_id"])["cancellable"] is True
+    cancelled_snap = mgr.cancel(j1["job_id"])
+    assert cancelled_snap["cancel_requested"] is True
+    proceed_validation.set()
+    deadline = time.monotonic() + 10
+    while mgr.get(j1["job_id"])["status"] in ("queued", "running") and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert mgr.get(j1["job_id"])["status"] == "cancelled"
+
+    # B2: Cancel PAST commit boundary is rejected with cancel_past_commit_point and job completes!
+    entered_commit = threading.Event()
+    finish_commit = threading.Event()
+
+    def post_commit_runner(ctx: JobContext) -> dict[str, Any]:
+        assert ctx.enter_commit() is True
+        entered_commit.set()
+        finish_commit.wait(timeout=10)
+        return {"published": True}
+
+    j2 = mgr.start("import_confirm", post_commit_runner)
+    assert entered_commit.wait(timeout=10)
+    snap2 = mgr.get(j2["job_id"])
+    assert snap2["commit_entered"] is True
+    assert snap2["cancellable"] is False
+    with pytest.raises(PortableArchiveError) as past_exc:
+        mgr.cancel(j2["job_id"])
+    assert past_exc.value.code == "cancel_past_commit_point"
+    finish_commit.set()
+    deadline = time.monotonic() + 10
+    while mgr.get(j2["job_id"])["status"] in ("queued", "running") and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert mgr.get(j2["job_id"])["status"] == "completed"
+    assert mgr.get(j2["job_id"])["result"] == {"published": True}
+    with pytest.raises(PortableArchiveError) as done_exc:
+        mgr.cancel(j2["job_id"])
+    assert done_exc.value.code == "cancel_already_completed"
+
+    # C. Bounded parallel jobs (max_concurrent=2, max_queued=1 -> 4th rejected cleanly).
+    hold_slot = threading.Event()
+    started_slots = threading.Barrier(2)
+
+    def blocker(ctx: JobContext) -> dict[str, Any]:
+        started_slots.wait(timeout=10)
+        hold_slot.wait(timeout=10)
+        return {"ok": True}
+
+    b1 = mgr.start("import_preview", blocker)
+    b2 = mgr.start("import_preview", blocker)
+    b3 = mgr.start("import_preview", lambda _ctx: {"queued": True})
+    assert mgr.get(b3["job_id"])["status"] == "queued"
+    with pytest.raises(PortableArchiveError) as full_exc:
+        mgr.start("import_preview", lambda _ctx: {"overflow": True})
+    assert full_exc.value.code == "too_many_archive_jobs"
+    # Cancelling queued job immediately frees queue slot:
+    assert mgr.cancel(b3["job_id"])["status"] == "cancelled"
+    hold_slot.set()
+    for jid in (b1["job_id"], b2["job_id"]):
+        deadline = time.monotonic() + 10
+        while mgr.get(jid)["status"] in ("queued", "running") and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert mgr.get(jid)["status"] == "completed"
+
+    # D. Download refcounting protects active download stream against pruning AND shutdown!
+    payload_bytes = b"PK\x05\x06" + (b"0123456789abcdef" * 8192)
+    expected_sha = hashlib.sha256(payload_bytes).hexdigest()
+
+    def export_runner(ctx: JobContext) -> dict[str, Any]:
+        out = ctx.workdir / "export.sqg2"
+        out.write_bytes(payload_bytes)
+        return {"ok": True, "_download_path": str(out)}
+
+    dl_job = mgr.start("export", export_runner, download_filename="dl.sqg2")
+    deadline = time.monotonic() + 10
+    while mgr.get(dl_job["job_id"])["status"] in ("queued", "running") and time.monotonic() < deadline:
+        time.sleep(0.01)
+    stream, fname, size = mgr.open_download_stream(dl_job["job_id"])
+    assert fname == "dl.sqg2" and size == len(payload_bytes)
+    first_chunk = next(stream)
+    assert first_chunk
+
+    # Trigger pruning (max_retained=2) AND graceful shutdown while download stream is still open:
+    for _ in range(3):
+        extra = mgr.start("import_preview", lambda _ctx: {"ok": True})
+        deadline = time.monotonic() + 10
+        while mgr.get(extra["job_id"])["status"] in ("queued", "running") and time.monotonic() < deadline:
+            time.sleep(0.01)
+
+    # Start an in-commit job and call mgr.close() concurrently to verify shutdown waits for commit!
+    in_commit_shutdown = threading.Event()
+    release_shutdown_commit = threading.Event()
+    commit_finished = threading.Event()
+
+    def shutdown_commit_runner(ctx: JobContext) -> dict[str, Any]:
+        assert ctx.enter_commit() is True
+        in_commit_shutdown.set()
+        release_shutdown_commit.wait(timeout=10)
+        commit_finished.set()
+        return {"committed_before_exit": True}
+
+    mgr.start("import_confirm", shutdown_commit_runner)
+    assert in_commit_shutdown.wait(timeout=10)
+
+    close_done = threading.Event()
+
+    def do_close() -> None:
+        mgr.close(timeout=10.0)
+        close_done.set()
+
+    closer = threading.Thread(target=do_close)
+    closer.start()
+    time.sleep(0.05)
+    assert not close_done.is_set()  # Must wait for in-commit job!
+    release_shutdown_commit.set()
+    closer.join(timeout=10)
+    assert commit_finished.is_set()
+    assert close_done.is_set()
+
+    # Finish reading the open download stream -> full payload intact!
+    rest = b"".join(stream)
+    assert hashlib.sha256(first_chunk + rest).hexdigest() == expected_sha
+
+
+def test_http_concurrent_leases_and_real_subprocess_sigkill_crash_recovery(tmp_path: Path):
+    """Test HTTP concurrency leases (replace vs reopen, export vs save) + real OS os._exit(99) crash recovery."""
+    src_dir = tmp_path / "src"
+    src_dir.mkdir()
+    meta = build_benchmark_career(src_dir, seasons=1, weeks_per_season=4, population=16)
+    archives = _export_all_scopes(meta["db_path"], tmp_path)
+    orig_run_id = meta["run_id"]
+    primary = meta["primary_branch_id"]
+
+    # 1. Real OS subprocess hard crash (os._exit(99)) AFTER os.replace and BEFORE catalogue.sqlite commit!
+    root = tmp_path / "managed-crash-http"
+    reg = make_managed_registry(root)
+    svc = ManagedPortableArchiveService(reg, root)
+    prev = svc.import_preview(archives["full"], mode="new", target_display_name="Hard Crash Career")
+    assert prev["can_import"] is True
+
+    crash_script = (
+        "import os\n"
+        "from pathlib import Path\n"
+        "from beta_engine.experiment_gen2.portable import ManagedPortableArchiveService\n"
+        "from tests.support.gen2_portable_support import make_managed_registry\n"
+        f"root = Path({str(root)!r})\n"
+        f"arch = Path({str(archives['full'])!r})\n"
+        "reg = make_managed_registry(root)\n"
+        "svc = ManagedPortableArchiveService(reg, root)\n"
+        "svc.import_confirm(\n"
+        "    arch,\n"
+        "    command_id='hard-kill-cmd-1',\n"
+        f"    expected_preview_fingerprint={prev['preview_fingerprint']!r},\n"
+        "    explicit_confirmation=True,\n"
+        "    mode='new',\n"
+        "    target_display_name='Hard Crash Career',\n"
+        "    fault_hook=lambda p: os._exit(99) if p == 'after_swap_before_catalogue_commit' else None,\n"
+        ")\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", crash_script], check=False, capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 99, f"Expected hard exit 99, got {proc.returncode}: {proc.stderr}"
+
+    # 2. Cold-start real loopback Managed Admin HTTP server -> automatic lifespan startup recovery!
+    with serve_managed(root) as (client, _origin, _):
+        runs = call(client, "GET", "/admin/gen2/runs", 200).json()["runs"]
+        assert len(runs) == 1
+        assert runs[0]["run_id"] == orig_run_id
+        assert runs[0]["display_name"] == "Hard Crash Career"
+
+        # Retrying the exact crashed HTTP confirm command returns the idempotent receipt (201) cleanly!
+        retry_status, retry_resp = upload_archive_http(
+            client,
+            f"/admin/gen2/archives/import/confirm?command_id=hard-kill-cmd-1"
+            f"&expected_preview_fingerprint={prev['preview_fingerprint']}"
+            "&explicit_confirmation=true&mode=new&target_display_name=Hard+Crash+Career",
+            archives["full"].read_bytes(),
+            201,
+        )
+        assert retry_status == 201
+        assert retry_resp["run_id"] == orig_run_id
+
+        # 3. Verify career opens & can advance + Save cleanly after crash recovery:
+        base = f"/admin/gen2/runs/{orig_run_id}/branches/{primary}/calendar-tour"
+        tour_resp = call(client, "GET", base, 200)
+        snap = tour_resp.headers["x-gen2-managed-snapshot"]
+        tour_body = tour_resp.json()
+        cmd = {
+            "command_id": "post-recovery-w",
+            "action": "transition",
+            "expected_saved_head": tour_body["saved_head_revision_id"],
+            "expected_checkpoint_fingerprint": tour_body["checkpoint_fingerprint"],
+            "expected_tour_fingerprint": tour_body["tour_fingerprint"],
+            "operator_label": "recovery-test",
+            "audit_reason": "post-crash continuation",
+        }
+        p_step = call(client, "POST", f"{base}/preview", 200, data=cmd, snapshot=snap).json()
+        ex_resp = call(
+            client,
+            "POST",
+            f"{base}/execute",
+            201,
+            data={
+                "command": cmd,
+                "expected_preview_fingerprint": p_step["preview_fingerprint"],
+                "explicit_confirmation": True,
+            },
+            snapshot=snap,
+        )
+        snap = ex_resp.headers["x-gen2-managed-snapshot"]
+        draft_view = call(client, "GET", base, 200).json()
+        call(client, "POST", f"{base}/save", 201, data=save_request(draft_view), snapshot=snap)
+
+    # 4. Verify live HTTP lease enforcement (replace blocks reopen/viewer/export; export blocks save/replace):
+    from fastapi.testclient import TestClient
+
+    from beta_engine.api.gen2_managed_admin import create_managed_admin_app
+
+    app = create_managed_admin_app(root, port=59124)
+    hdrs = {
+        "host": "127.0.0.1:59124",
+        "origin": "http://127.0.0.1:59124",
+        "x-squash-gen2-intent": "managed-v1",
+    }
+    with TestClient(app, base_url="http://127.0.0.1:59124") as tc:
+        assert app.state.recovery_report["reconciled_commits"] == []
+        coord = app.state.coordinator
+
+        # Hold exclusive replace lease on orig_run_id:
+        coord.acquire_exclusive(orig_run_id, "test-replace-owner")
+        try:
+            r_tour = tc.get(f"/admin/gen2/runs/{orig_run_id}/branches/{primary}/calendar-tour", headers=hdrs)
+            assert r_tour.status_code == 409 and r_tour.json()["code"] == "career_busy"
+
+            r_br = tc.get(f"/admin/gen2/runs/{orig_run_id}/branches", headers=hdrs)
+            assert r_br.status_code == 409
+
+            r_view = tc.get(f"/viewer/gen2/runs/{orig_run_id}/players", headers=hdrs)
+            assert r_view.status_code == 409
+
+            r_exp = tc.post(
+                "/admin/gen2/archives/export/preview",
+                headers={**hdrs, "content-type": "application/json"},
+                json={"run_id": orig_run_id, "mode": "full_run"},
+            )
+            assert r_exp.status_code == 409 and r_exp.json()["detail"]["code"] == "career_busy"
+        finally:
+            coord.release_exclusive(orig_run_id, "test-replace-owner")
+
+        # Hold shared export lease on orig_run_id: mutating Save/Execute & Replace are blocked (409),
+        # while read-only Viewer STILL succeeds (200)!
+        coord.acquire_shared(orig_run_id, "test-export-owner")
+        try:
+            r_view_ok = tc.get(f"/viewer/gen2/runs/{orig_run_id}/players", headers=hdrs)
+            assert r_view_ok.status_code == 200
+
+            r_save_blk = tc.post(
+                f"/admin/gen2/runs/{orig_run_id}/branches/{primary}/calendar-tour/save",
+                headers={**hdrs, "content-type": "application/json"},
+                json={"expected_draft_version": 0, "expected_calendar_tour_fingerprint": "0" * 64},
+            )
+            assert r_save_blk.status_code == 409 and r_save_blk.json()["code"] == "career_busy"
+
+            with pytest.raises(CareerBusyError):
+                coord.acquire_exclusive(orig_run_id, "blocked-replace")
+        finally:
+            coord.release_shared(orig_run_id, "test-export-owner")
+
+    # 5. Final anchor-free replay audit on disk confirms 100% history integrity post-recovery + post-save!
+    reg_final = make_managed_registry(root)
+    opened_final = reg_final.open(orig_run_id, primary)
+    _assert_all_branches_replay_clean(
+        opened_final.path, orig_run_id, [b["branch_id"] for b in prev["branches"]]
+    )

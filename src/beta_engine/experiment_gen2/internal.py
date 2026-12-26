@@ -28,6 +28,9 @@ def configure_internal_runtime():
     requested = os.environ.get("SQUASH_GEN2_CPP_CANONICAL")
     if requested in {"on", "verify"}:
         os.environ["G2_CPP_CANONICAL"] = requested
+    from beta_engine.experiment_gen2.portable.runtime_env import sync_loaded_runtime_flags
+
+    sync_loaded_runtime_flags()
 
 
 def _read_only(path):
@@ -182,6 +185,24 @@ def main():
     empty.add_argument("database", type=Path)
     empty.add_argument("--name", required=True)
     empty.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
+
+    exp_arch = subcommands.add_parser("export-archive", help="Preview or write a portable Gen II archive (.sqg2).")
+    exp_arch.add_argument("database", type=Path)
+    exp_arch.add_argument("output", type=Path, nargs="?")
+    exp_arch.add_argument("--mode", choices=("full_run", "custom_branches", "compact_snapshot"), default="full_run")
+    exp_arch.add_argument("--branch", action="append", dest="branches", default=None)
+    exp_arch.add_argument("--display-name", default=None)
+    exp_arch.add_argument("--profile-key", default=None)
+    exp_arch.add_argument("--confirm-digest", metavar="ARCHIVE_DIGEST", default=None)
+
+    val_arch = subcommands.add_parser("validate-archive", help="Deeply validate a portable Gen II archive in isolation.")
+    val_arch.add_argument("archive", type=Path)
+
+    imp_arch = subcommands.add_parser("import-archive", help="Preview or atomically import a portable Gen II archive.")
+    imp_arch.add_argument("archive", type=Path)
+    imp_arch.add_argument("target", type=Path, nargs="?")
+    imp_arch.add_argument("--confirm-digest", metavar="ARCHIVE_DIGEST", default=None)
+    imp_arch.add_argument("--import-mode", choices=("new", "independent_copy"), default="new")
 
     copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")
     copy.add_argument("source", type=Path)
@@ -558,6 +579,13 @@ def main():
             args.database, review.run_id, review.branch_id, fax_w3_review=review,
         )
         uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
+        return
+
+    if args.action in ("export-archive", "validate-archive", "import-archive"):
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.portable.cli import dispatch_archive_cli
+
+        dispatch_archive_cli(args, parser)
         return
 
     database = args.database.resolve(strict=True)

@@ -1,0 +1,406 @@
+"""Bounded background job manager with commit-point cancel boundary and download refcounting."""
+
+from __future__ import annotations
+
+import shutil
+import threading
+from collections import deque
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
+from pathlib import Path
+from tempfile import mkdtemp
+from time import monotonic
+from typing import Any, Literal
+from uuid import uuid4
+
+from beta_engine.experiment_gen2.portable.models import (
+    STREAM_CHUNK_BYTES,
+    CancelCheck,
+    PortableArchiveError,
+    ProgressCallback,
+    fail,
+)
+
+JobStatus = Literal["queued", "running", "completed", "cancelled", "failed"]
+JobKind = Literal["export", "import_preview", "import_confirm"]
+CommitGate = Callable[[], bool]
+
+
+@dataclass(frozen=True)
+class JobContext:
+    """Execution callbacks supplied to one portable archive job worker."""
+
+    workdir: Path
+    progress: ProgressCallback
+    is_cancelled: CancelCheck
+    enter_commit: CommitGate
+
+
+@dataclass
+class _ArchiveJob:
+    job_id: str
+    kind: JobKind
+    runner: Callable[[JobContext], dict[str, Any]]
+    status: JobStatus = "queued"
+    stage: str = "queued"
+    current: int = 0
+    total: int = 1
+    result: dict[str, Any] | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+    download_path: Path | None = None
+    download_filename: str | None = None
+    workdir: Path | None = None
+    on_finalize: Callable[[], None] | None = None
+    commit_entered: bool = False
+    cancel_requested: bool = False
+    active_downloads: int = 0
+    pending_cleanup: bool = False
+    finalized: bool = False
+    cancel_event: threading.Event = field(default_factory=threading.Event)
+
+    def to_public(self) -> dict[str, Any]:
+        cancellable = self.status in ("queued", "running") and not self.commit_entered
+        download_ready = (
+            self.status == "completed"
+            and not self.pending_cleanup
+            and self.download_path is not None
+            and self.download_path.is_file()
+        )
+        return {
+            "job_id": self.job_id,
+            "kind": self.kind,
+            "status": self.status,
+            "stage": self.stage,
+            "cancellable": cancellable,
+            "commit_entered": self.commit_entered,
+            "cancel_requested": self.cancel_requested,
+            "progress": {
+                "current": self.current,
+                "total": self.total,
+                "percent": int((self.current / self.total) * 100) if self.total > 0 else 0,
+            },
+            "result": self.result,
+            "error": (
+                {"code": self.error_code, "message": self.error_message}
+                if self.error_code is not None
+                else None
+            ),
+            "download_ready": download_ready,
+            "download_filename": self.download_filename,
+        }
+
+
+class PortableArchiveJobManager:
+    """Bounded single-operator job tracker with commit-point cancel guard & download refcounting."""
+
+    def __init__(
+        self,
+        root: Path,
+        *,
+        max_concurrent: int = 2,
+        max_queued: int = 4,
+        max_retained: int = 16,
+    ):
+        self._root = Path(root).absolute() / ".archive-jobs"
+        self._root.mkdir(mode=0o700, exist_ok=True)
+        self._max_concurrent = max(1, max_concurrent)
+        self._max_queued = max(0, max_queued)
+        self._max_retained = max(1, max_retained)
+        self._lock = threading.Lock()
+        self._jobs: dict[str, _ArchiveJob] = {}
+        self._order: list[str] = []
+        self._queue: deque[_ArchiveJob] = deque()
+        self._threads: dict[str, threading.Thread] = {}
+        self._active_count = 0
+        self._closing = False
+
+    def _cleanup_job_dir_locked(self, job: _ArchiveJob) -> None:
+        if job.active_downloads > 0:
+            job.pending_cleanup = True
+            return
+        if job.workdir is not None and job.workdir.exists():
+            shutil.rmtree(job.workdir, ignore_errors=True)
+        job.workdir = None
+        job.download_path = None
+        job.pending_cleanup = False
+
+    def _run_finalize_once(self, job: _ArchiveJob) -> None:
+        callback: Callable[[], None] | None = None
+        with self._lock:
+            if not job.finalized:
+                job.finalized = True
+                callback = job.on_finalize
+                job.on_finalize = None
+        if callback is not None:
+            callback()
+
+    def _prune_old_locked(self) -> None:
+        idx = 0
+        while len(self._order) > self._max_retained and idx < len(self._order):
+            oldest_id = self._order[idx]
+            oldest = self._jobs.get(oldest_id)
+            if oldest is not None and (oldest.status in ("queued", "running") or oldest.active_downloads > 0):
+                idx += 1
+                continue
+            self._order.pop(idx)
+            if oldest is not None:
+                self._cleanup_job_dir_locked(oldest)
+                self._jobs.pop(oldest_id, None)
+
+    def _dispatch_locked(self) -> None:
+        while not self._closing and self._active_count < self._max_concurrent and self._queue:
+            job = self._queue.popleft()
+            if job.status != "queued":
+                continue
+            if job.cancel_event.is_set():
+                job.status = "cancelled"
+                job.stage = "cancelled"
+                self._cleanup_job_dir_locked(job)
+                continue
+            job.status = "running"
+            job.stage = "preparing"
+            self._active_count += 1
+            thread = threading.Thread(target=self._run_worker, args=(job,), name=f"gen2-{job.job_id}", daemon=True)
+            self._threads[job.job_id] = thread
+            thread.start()
+
+    def _make_context(self, job: _ArchiveJob) -> JobContext:
+        def on_progress(stage: str, current: int, total: int) -> None:
+            with self._lock:
+                if job.status in ("queued", "running"):
+                    job.stage = stage
+                    job.current = current
+                    job.total = max(1, total)
+
+        def is_cancelled() -> bool:
+            with self._lock:
+                return (not job.commit_entered) and job.cancel_event.is_set()
+
+        def enter_commit() -> bool:
+            with self._lock:
+                if job.cancel_event.is_set():
+                    return False
+                job.commit_entered = True
+                job.stage = "committing"
+                return True
+
+        assert job.workdir is not None
+        return JobContext(
+            workdir=job.workdir,
+            progress=on_progress,
+            is_cancelled=is_cancelled,
+            enter_commit=enter_commit,
+        )
+
+    def _finish_success_locked(self, job: _ArchiveJob, outcome: dict[str, Any]) -> None:
+        # Once commit_entered is True, an already-published commit is NEVER marked cancelled.
+        if (not job.commit_entered) and job.cancel_event.is_set():
+            job.status = "cancelled"
+            job.stage = "cancelled"
+            self._cleanup_job_dir_locked(job)
+            return
+        out_file = outcome.pop("_download_path", None)
+        job.download_path = Path(out_file) if out_file is not None else None
+        job.result = outcome
+        job.status = "completed"
+        job.stage = "completed"
+        job.current = max(1, job.total)
+        if job.download_path is None:
+            self._cleanup_job_dir_locked(job)
+
+    def _finish_error_locked(self, job: _ArchiveJob, exc: BaseException) -> None:
+        if isinstance(exc, PortableArchiveError) and (
+            exc.code == "operation_cancelled" or ((not job.commit_entered) and job.cancel_event.is_set())
+        ):
+            job.status = "cancelled"
+            job.stage = "cancelled"
+        elif isinstance(exc, PortableArchiveError):
+            job.status = "failed"
+            job.stage = "failed"
+            job.error_code = exc.code
+            job.error_message = str(exc)
+        else:
+            job.status = "failed"
+            job.stage = "failed"
+            job.error_code = "archive_failed"
+            job.error_message = str(exc)
+        self._cleanup_job_dir_locked(job)
+
+    def _run_worker(self, job: _ArchiveJob) -> None:
+        ctx = self._make_context(job)
+        try:
+            outcome = job.runner(ctx)
+            with self._lock:
+                self._finish_success_locked(job, outcome)
+        except (PortableArchiveError, OSError, ValueError, RuntimeError, LookupError) as exc:
+            with self._lock:
+                self._finish_error_locked(job, exc)
+        finally:
+            self._run_finalize_once(job)
+            with self._lock:
+                self._active_count = max(0, self._active_count - 1)
+                self._threads.pop(job.job_id, None)
+                self._dispatch_locked()
+
+    def start(
+        self,
+        kind: JobKind,
+        runner: Callable[[JobContext], dict[str, Any]],
+        *,
+        download_filename: str | None = None,
+        on_finalize: Callable[[], None] | None = None,
+    ) -> dict[str, Any]:
+        with self._lock:
+            if self._closing:
+                fail("service_shutting_down", "Archive service is shutting down; cannot start a new job")
+            live_count = self._active_count + len(self._queue)
+            if live_count >= self._max_concurrent + self._max_queued:
+                fail(
+                    "too_many_archive_jobs",
+                    f"Archive job queue is full ({self._max_concurrent} running, {self._max_queued} queued); "
+                    "wait for an active job to finish or cancel one first",
+                )
+            self._root.mkdir(mode=0o700, exist_ok=True)
+            job_id = f"archjob-{uuid4().hex[:20]}"
+            workdir = Path(mkdtemp(prefix=f"{job_id}-", dir=self._root))
+            job = _ArchiveJob(
+                job_id=job_id,
+                kind=kind,
+                runner=runner,
+                workdir=workdir,
+                download_filename=download_filename,
+                on_finalize=on_finalize,
+            )
+            self._prune_old_locked()
+            self._jobs[job_id] = job
+            self._order.append(job_id)
+            self._queue.append(job)
+            self._dispatch_locked()
+            return job.to_public()
+
+    def get(self, job_id: str) -> dict[str, Any]:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None:
+                raise KeyError(job_id)
+            return job.to_public()
+
+    def cancel(self, job_id: str) -> dict[str, Any]:
+        finalize_now: _ArchiveJob | None = None
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None:
+                raise KeyError(job_id)
+            if job.status == "completed":
+                fail("cancel_already_completed", "Operation has already completed and cannot be cancelled")
+            if job.status in ("cancelled", "failed"):
+                return job.to_public()
+            if job.commit_entered:
+                fail(
+                    "cancel_past_commit_point",
+                    "Operation has passed the commit boundary and can no longer be cancelled",
+                )
+            job.cancel_event.set()
+            job.cancel_requested = True
+            if job.status == "queued":
+                try:
+                    self._queue.remove(job)
+                except ValueError:
+                    pass
+                job.status = "cancelled"
+                job.stage = "cancelled"
+                self._cleanup_job_dir_locked(job)
+                finalize_now = job
+            snapshot = job.to_public()
+        if finalize_now is not None:
+            self._run_finalize_once(finalize_now)
+        return snapshot
+
+    def open_download_stream(self, job_id: str) -> tuple[Iterator[bytes], str, int]:
+        """Atomically acquire a refcounted download handle safe against pruning or shutdown."""
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if (
+                job is None
+                or job.status != "completed"
+                or job.pending_cleanup
+                or job.download_path is None
+                or not job.download_path.is_file()
+            ):
+                raise KeyError(job_id)
+            handle = job.download_path.open("rb")
+            try:
+                size = job.download_path.stat().st_size
+            except BaseException:
+                handle.close()
+                raise
+            job.active_downloads += 1
+            filename = job.download_filename or "gen2-archive.sqg2"
+
+        def stream() -> Iterator[bytes]:
+            try:
+                with handle:
+                    while chunk := handle.read(STREAM_CHUNK_BYTES):
+                        yield chunk
+            finally:
+                with self._lock:
+                    job.active_downloads = max(0, job.active_downloads - 1)
+                    if job.pending_cleanup and job.active_downloads == 0:
+                        self._cleanup_job_dir_locked(job)
+
+        return stream(), filename, size
+
+    def download_info(self, job_id: str) -> tuple[Path, str]:
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None or job.status != "completed" or job.download_path is None or not job.download_path.is_file():
+                raise KeyError(job_id)
+            return job.download_path, job.download_filename or "gen2-archive.sqg2"
+
+    def active_workdirs(self) -> frozenset[Path]:
+        with self._lock:
+            return frozenset(
+                job.workdir
+                for job in self._jobs.values()
+                if job.workdir is not None
+                and (job.status in ("queued", "running") or job.active_downloads > 0 or job.download_path is not None)
+            )
+
+    def close(self, *, timeout: float = 10.0) -> None:
+        """Gracefully drain/cancel jobs on shutdown without interrupting an in-commit write or active download."""
+        queued_to_finalize: list[_ArchiveJob] = []
+        with self._lock:
+            self._closing = True
+            while self._queue:
+                qjob = self._queue.popleft()
+                qjob.cancel_event.set()
+                qjob.status = "cancelled"
+                qjob.stage = "cancelled"
+                queued_to_finalize.append(qjob)
+            for job in self._jobs.values():
+                if job.status == "running" and not job.commit_entered:
+                    job.cancel_event.set()
+            threads = list(self._threads.values())
+
+        for qjob in queued_to_finalize:
+            self._run_finalize_once(qjob)
+
+        deadline = monotonic() + max(0.1, timeout)
+        for thread in threads:
+            remaining = max(0.0, deadline - monotonic())
+            thread.join(timeout=remaining)
+
+        with self._lock:
+            remaining_active_downloads = False
+            for job in list(self._jobs.values()):
+                if job.status == "running":
+                    continue
+                self._cleanup_job_dir_locked(job)
+                if job.active_downloads > 0:
+                    remaining_active_downloads = True
+                else:
+                    self._jobs.pop(job.job_id, None)
+            self._order = [jid for jid in self._order if jid in self._jobs]
+            if not self._jobs and not remaining_active_downloads:
+                shutil.rmtree(self._root, ignore_errors=True)

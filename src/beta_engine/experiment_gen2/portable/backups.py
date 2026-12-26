@@ -1,0 +1,270 @@
+"""Verified pre-replace safety backups, restore helper, and SQLite receipt/tx database."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+from uuid import uuid4
+
+from beta_engine.experiment_gen2.portable.fs_utils import (
+    dumps_canonical,
+    is_disk_full_error,
+    require_disk_headroom,
+    sha256_file,
+    sync_path,
+)
+from beta_engine.experiment_gen2.portable.models import (
+    MIN_FREE_DISK_FLOOR,
+    PortableArchiveError,
+    fail,
+)
+
+_RECEIPTS_APP_ID = 0x47524931  # GRI1
+_RECEIPTS_SCHEMA_VERSION = 2
+_SIDECAR_SUFFIXES = ("-journal", "-wal", "-shm")
+_RECEIPTS_TABLE = """
+CREATE TABLE IF NOT EXISTS managed_import_receipt (
+    command_id TEXT PRIMARY KEY NOT NULL,
+    archive_digest TEXT NOT NULL,
+    preview_fingerprint TEXT NOT NULL,
+    mode TEXT NOT NULL,
+    target_display_name TEXT NOT NULL,
+    receipt_json TEXT NOT NULL
+)
+""".strip()
+_IMPORT_TX_TABLE = """
+CREATE TABLE IF NOT EXISTS managed_import_tx (
+    tx_id TEXT PRIMARY KEY NOT NULL,
+    command_id TEXT UNIQUE NOT NULL,
+    mode TEXT NOT NULL,
+    state TEXT NOT NULL,
+    archive_digest TEXT NOT NULL,
+    preview_fingerprint TEXT NOT NULL,
+    target_run_id TEXT NOT NULL,
+    sporting_run_id TEXT NOT NULL,
+    target_branch_id TEXT NOT NULL,
+    target_display_name TEXT NOT NULL,
+    package_key TEXT,
+    staged_dir TEXT,
+    staged_sha256 TEXT NOT NULL,
+    registry_command_id TEXT,
+    target_storage_id TEXT,
+    previous_sha256 TEXT,
+    previous_display_name TEXT,
+    previous_package_key TEXT,
+    safety_backup_json TEXT,
+    planned_receipt_json TEXT NOT NULL,
+    note TEXT,
+    created_at_utc TEXT NOT NULL,
+    updated_at_utc TEXT NOT NULL
+)
+""".strip()
+
+
+def _copy_and_verify_sqlite(source_sqlite: Path, dest_sqlite: Path, *, error_code: str) -> None:
+    try:
+        with closing(sqlite3.connect(source_sqlite.as_uri() + "?mode=ro", uri=True)) as src, closing(
+            sqlite3.connect(dest_sqlite)
+        ) as dst:
+            src.backup(dst)
+            if dst.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+                fail(error_code, "SQLite backup failed PRAGMA integrity_check")
+    except PortableArchiveError:
+        raise
+    except BaseException as exc:
+        if is_disk_full_error(exc):
+            raise PortableArchiveError("storage_full", "Insufficient disk space for safety backup copy") from exc
+        raise PortableArchiveError(error_code, f"Safety backup operation failed: {exc}") from exc
+
+
+def create_verified_safety_backup(
+    backup_root: Path,
+    source_sqlite: Path,
+    *,
+    run_id: str,
+    display_name: str,
+    branch_heads: dict[str, list[str]],
+    command_id: str,
+) -> dict[str, Any]:
+    """Create a durable, integrity-checked safety backup of an existing Run before replacement."""
+    backup_root.mkdir(mode=0o700, exist_ok=True)
+    backup_id = f"pre-import-{uuid4().hex[:16]}"
+    target_dir = backup_root / backup_id
+    source_size = source_sqlite.stat().st_size
+    require_disk_headroom(backup_root, source_size + MIN_FREE_DISK_FLOOR)
+
+    with TemporaryDirectory(prefix=".backup-", dir=backup_root) as temp:
+        stage_dir = Path(temp)
+        staged_db = stage_dir / "career.sqlite"
+        _copy_and_verify_sqlite(source_sqlite, staged_db, error_code="backup_failed")
+
+        size, db_sha = sha256_file(staged_db)
+        manifest = {
+            "schema_version": "gen2_safety_backup.v1",
+            "backup_id": backup_id,
+            "run_id": run_id,
+            "display_name": display_name,
+            "branch_heads": branch_heads,
+            "command_id": command_id,
+            "database_size_bytes": size,
+            "database_sha256": db_sha,
+        }
+        manifest_path = stage_dir / "backup_manifest.json"
+        manifest_path.write_bytes(dumps_canonical(manifest))
+        sync_path(staged_db)
+        sync_path(manifest_path)
+        os.replace(stage_dir, target_dir)
+        sync_path(target_dir, directory=True)
+        sync_path(backup_root, directory=True)
+    return manifest
+
+
+def restore_verified_safety_backup(
+    backup_root: Path,
+    backup_manifest: dict[str, Any],
+    target_sqlite: Path,
+) -> None:
+    """Verify a persisted safety backup by SHA-256 and integrity_check, then restore atomically."""
+    backup_id = str(backup_manifest.get("backup_id") or "")
+    expected_sha = str(backup_manifest.get("database_sha256") or "")
+    backup_db = (Path(backup_root).absolute() / backup_id / "career.sqlite")
+    if not backup_id or not expected_sha or not backup_db.is_file():
+        fail("backup_unavailable", f"Verified safety backup {backup_id!r} is unavailable for restore")
+    _size, actual_sha = sha256_file(backup_db)
+    if actual_sha != expected_sha:
+        fail("backup_corrupt", f"Safety backup {backup_id!r} failed SHA-256 verification before restore")
+
+    target_dir = target_sqlite.parent
+    target_dir.mkdir(mode=0o700, exist_ok=True)
+    with TemporaryDirectory(prefix=".restore-", dir=target_dir) as temp:
+        restored = Path(temp) / "career.sqlite"
+        _copy_and_verify_sqlite(backup_db, restored, error_code="backup_restore_failed")
+        _, copied_sha = sha256_file(restored)
+        if copied_sha != expected_sha:
+            fail("backup_restore_failed", "Restored safety backup copy failed SHA-256 verification")
+        sync_path(restored)
+        for suffix in _SIDECAR_SUFFIXES:
+            sidecar = target_sqlite.with_name(target_sqlite.name + suffix)
+            if sidecar.exists():
+                sidecar.unlink()
+        os.replace(restored, target_sqlite)
+        sync_path(target_dir, directory=True)
+
+
+class ImportReceiptStore:
+    """Private sibling SQLite receipt & transaction journal preserving catalogue.sqlite schema v2."""
+
+    def __init__(self, root: Path):
+        self._path = Path(root).absolute() / "import_receipts.sqlite"
+
+    @property
+    def path(self) -> Path:
+        return self._path
+
+    def connect(self) -> sqlite3.Connection:
+        db = sqlite3.connect(self._path, timeout=15, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA trusted_schema = OFF")
+        db.execute("PRAGMA synchronous = FULL")
+        app_id = db.execute("PRAGMA application_id").fetchone()[0]
+        ver = db.execute("PRAGMA user_version").fetchone()[0]
+        if app_id == 0 and ver == 0:
+            self._init_schema(db)
+        elif app_id == _RECEIPTS_APP_ID and ver == 1:
+            self._upgrade_v1_to_v2(db)
+        elif app_id != _RECEIPTS_APP_ID or ver != _RECEIPTS_SCHEMA_VERSION:
+            db.close()
+            fail("storage_corrupt", "Managed import receipt journal has an unknown format")
+        return db
+
+    @staticmethod
+    def _init_schema(db: sqlite3.Connection) -> None:
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            db.execute(_RECEIPTS_TABLE)
+            db.execute(_IMPORT_TX_TABLE)
+            db.execute(f"PRAGMA application_id = {_RECEIPTS_APP_ID}")
+            db.execute(f"PRAGMA user_version = {_RECEIPTS_SCHEMA_VERSION}")
+            db.execute("COMMIT")
+        except BaseException:
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+            db.close()
+            raise
+
+    @staticmethod
+    def _upgrade_v1_to_v2(db: sqlite3.Connection) -> None:
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            db.execute(_IMPORT_TX_TABLE)
+            db.execute(f"PRAGMA user_version = {_RECEIPTS_SCHEMA_VERSION}")
+            db.execute("COMMIT")
+        except BaseException:
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+            db.close()
+            raise
+
+    def lookup(
+        self,
+        *,
+        command_id: str,
+        archive_digest: str,
+        preview_fingerprint: str,
+        mode: str,
+        target_display_name: str | None,
+    ) -> dict[str, Any] | None:
+        if not self._path.exists():
+            return None
+        with closing(self.connect()) as db:
+            row = db.execute(
+                "SELECT * FROM managed_import_receipt WHERE command_id = ?",
+                (command_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        name_matches = target_display_name is None or row["target_display_name"] == target_display_name
+        if (row["archive_digest"], row["preview_fingerprint"], row["mode"]) != (
+            archive_digest,
+            preview_fingerprint,
+            mode,
+        ) or not name_matches:
+            fail("command_id_conflict", "Import command_id was already used with different inputs")
+        return json.loads(row["receipt_json"])
+
+    def record(
+        self,
+        *,
+        command_id: str,
+        archive_digest: str,
+        preview_fingerprint: str,
+        mode: str,
+        target_display_name: str,
+        receipt: dict[str, Any],
+    ) -> None:
+        with closing(self.connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                db.execute(
+                    "INSERT OR IGNORE INTO managed_import_receipt("
+                    "command_id, archive_digest, preview_fingerprint, mode, target_display_name, receipt_json"
+                    ") VALUES (?, ?, ?, ?, ?, ?)",
+                    (
+                        command_id,
+                        archive_digest,
+                        preview_fingerprint,
+                        mode,
+                        target_display_name,
+                        json.dumps(receipt, sort_keys=True, separators=(",", ":")),
+                    ),
+                )
+                db.execute("COMMIT")
+            except BaseException:
+                if db.in_transaction:
+                    db.execute("ROLLBACK")
+                raise

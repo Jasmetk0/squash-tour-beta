@@ -1,0 +1,512 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { LanguageProvider } from '../../i18n/LanguageContext'
+import { ManagedGen2CareerPage, ManagedGen2CatalogPage } from './ManagedGen2Pages'
+
+const HASH_A = 'a'.repeat(64)
+const HASH_B = 'b'.repeat(64)
+const HASH_P = 'c'.repeat(64)
+
+const portableCap = {
+  enabled: true,
+  manual_history: true,
+  profiles: [{ id: 'manual-v1', kind: 'manual', label: 'Empty native career' }],
+  portable_archives: {
+    full_run: true,
+    custom_branches: true,
+    compact_snapshot: true,
+    independent_copy: true,
+    streaming: true,
+    jobs: true,
+  },
+}
+
+const importedTourRun = {
+  run_id: 'run-copy-111',
+  branch_id: 'branch-main',
+  display_name: 'Imported Copy Tour',
+  profile_id: 'imported-native-v1',
+  status: 'ready',
+}
+
+function json(value: unknown, status = 200) {
+  return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } })
+}
+
+function renderRoute(element: JSX.Element, path = '/admin/gen2') {
+  return render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[path]}>
+        <LanguageProvider>
+          <Routes>
+            <Route path="/admin/gen2/:nativeRunId/:nativeBranchId" element={element} />
+            <Route path="*" element={element} />
+          </Routes>
+        </LanguageProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+describe('Gen II Admin Portable Career Export & Import UI', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+    localStorage.setItem('squash-engine-language-v1', 'en')
+    URL.createObjectURL = vi.fn(() => 'blob:mock-archive')
+    URL.revokeObjectURL = vi.fn()
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('does not render portable archive panels when backend does not advertise portable_archives', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.endsWith('/capabilities')) return json({ enabled: true, profiles: portableCap.profiles })
+        if (url.endsWith('/runs/pending')) return json({ pending: [] })
+        if (url.endsWith('/runs')) return json({ runs: [] })
+        throw new Error('Unexpected URL ' + url)
+      }),
+    )
+    renderRoute(<ManagedGen2CatalogPage />)
+    await screen.findByText('No native careers.')
+    expect(screen.queryByText('Import portable career')).not.toBeInTheDocument()
+  })
+
+  it('validates an archive, displays same_run_id diff, and creates an independent copy with provenance', async () => {
+    const mockFetch = vi.fn((url: string) => {
+      if (url.endsWith('/capabilities')) return json(portableCap)
+      if (url.endsWith('/runs/pending')) return json({ pending: [] })
+      if (url.endsWith('/runs')) return json({ runs: [] })
+      if (url.includes('/archives/import/preview?mode=new')) {
+        return json({
+          format: 'gen2_l5_full_archive.v1',
+          scope: 'full_saved_run',
+          archive_digest: HASH_A,
+          archive_size_bytes: 204800,
+          run_id: 'run-orig',
+          primary_branch_id: 'branch-main',
+          display_name: 'Alpha Tour',
+          payload_schema_version: 'calendar_tour_authority.v5',
+          branches: [
+            {
+              branch_id: 'branch-main',
+              display_name: 'Timeline 1',
+              status: 'active',
+              head_revision_id: 'rev-1',
+              head_root: HASH_B,
+              parent_branch_id: null,
+              from_revision_id: null,
+              role: 'included',
+              revision_count: 5,
+            },
+          ],
+          expected_branch_heads: { 'branch-main': ['rev-1', HASH_B] },
+          omitted_branch_ids: [],
+          omitted_areas: ['working_drafts'],
+          revision_count: 5,
+          blob_count: 42,
+          compact_source: null,
+          mode: 'new',
+          target_display_name: 'Alpha Tour',
+          suggested_display_name: 'Alpha Tour (Copy 1)',
+          conflicts: [{ code: 'same_run_id', message: 'A local career with this run_id already exists' }],
+          same_run_diff: {
+            run_id: 'run-orig',
+            local_display_name: 'Alpha Tour',
+            archive_display_name: 'Alpha Tour',
+            local_has_unsaved_draft: false,
+            overall_relation: 'archive_ahead',
+            branches: [
+              {
+                branch_id: 'branch-main',
+                relation: 'archive_ahead',
+                local: { head_revision_id: 'rev-0', revision_count: 3 },
+                archive: { head_revision_id: 'rev-1', revision_count: 5 },
+              },
+            ],
+            available_resolutions: {
+              replace_existing: { supported: true, requires_safety_backup: true, blocked_by_unsaved_draft: false },
+              independent_copy: { supported: true, schema_version: 'gen2_l5_independent_copy.v1' },
+            },
+          },
+          can_import: false,
+          preview_fingerprint: HASH_P,
+        })
+      }
+      if (url.includes('/archives/import/preview?mode=independent_copy')) {
+        return json({
+          format: 'gen2_l5_full_archive.v1',
+          scope: 'full_saved_run',
+          archive_digest: HASH_A,
+          archive_size_bytes: 204800,
+          run_id: 'run-orig',
+          primary_branch_id: 'branch-main',
+          display_name: 'Alpha Tour',
+          payload_schema_version: 'calendar_tour_authority.v5',
+          branches: [
+            {
+              branch_id: 'branch-main',
+              display_name: 'Timeline 1',
+              status: 'active',
+              head_revision_id: 'rev-1',
+              head_root: HASH_B,
+              parent_branch_id: null,
+              from_revision_id: null,
+              role: 'included',
+              revision_count: 5,
+            },
+          ],
+          expected_branch_heads: { 'branch-main': ['rev-1', HASH_B] },
+          omitted_branch_ids: [],
+          omitted_areas: ['working_drafts'],
+          revision_count: 5,
+          blob_count: 42,
+          compact_source: null,
+          mode: 'independent_copy',
+          target_display_name: 'Alpha Tour (Copy 1)',
+          suggested_display_name: null,
+          conflicts: [],
+          same_run_diff: null,
+          can_import: true,
+          preview_fingerprint: HASH_P,
+        })
+      }
+      if (url.includes('/archives/jobs/import/confirm')) {
+        return json(
+          {
+            job_id: 'archjob-imp1',
+            kind: 'import_confirm',
+            status: 'completed',
+            stage: 'completed',
+            progress: { current: 1, total: 1, percent: 100 },
+            result: {
+              command_id: 'cmd-1',
+              mode: 'independent_copy',
+              archive_digest: HASH_A,
+              run_id: 'run-copy-111',
+              sporting_run_id: 'run-orig',
+              branch_id: 'branch-main',
+              display_name: 'Alpha Tour (Copy 1)',
+              restored_branch_ids: ['branch-main'],
+              revision_count: 5,
+              safety_backup: null,
+              independent_copy_provenance: {
+                schema_version: 'gen2_l5_independent_copy.v1',
+                local_run_id: 'run-copy-111',
+                sporting_run_id: 'run-orig',
+                rng_identity_policy: 'preserve_sporting_run_id_no_implicit_reseed',
+              },
+            },
+            error: null,
+            download_ready: false,
+            download_filename: null,
+          },
+          202,
+        )
+      }
+      throw new Error('Unexpected URL ' + url)
+    })
+    vi.stubGlobal('fetch', mockFetch)
+
+    renderRoute(<ManagedGen2CatalogPage />)
+    const user = userEvent.setup()
+    const fileInput = await screen.findByLabelText('Archive file (.sqg2)')
+    await user.upload(fileInput, new File([new Uint8Array([80, 75, 5, 6])], 'alpha.sqg2'))
+    await user.click(screen.getByRole('button', { name: 'Validate archive' }))
+
+    expect(await screen.findByText(/same_run_id/)).toBeInTheDocument()
+    expect(screen.getAllByText('archive_ahead').length).toBeGreaterThanOrEqual(2)
+
+    await user.click(screen.getByRole('button', { name: 'Prepare as independent copy' }))
+    const confirmBtn = await screen.findByRole('button', { name: 'Confirm independent copy' })
+    expect(confirmBtn).toBeEnabled()
+    await user.click(confirmBtn)
+
+    expect(await screen.findByRole('link', { name: 'Open imported career' })).toHaveAttribute(
+      'href',
+      '/admin/gen2/run-copy-111/branch-main',
+    )
+    expect(screen.getByText('run-copy-111')).toBeInTheDocument()
+    expect(screen.getByText('run-orig')).toBeInTheDocument()
+  })
+
+  it('opens an imported native Tour career, previews Custom/Compact export, and saves via export job', async () => {
+    const mockFetch = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith('/capabilities')) return json(portableCap)
+      if (url.endsWith('/runs')) return json({ runs: [importedTourRun] })
+      if (url.endsWith('/runs/run-copy-111/branches')) {
+        return json({
+          run_id: 'run-copy-111',
+          primary_branch_id: 'branch-main',
+          branches: [
+            {
+              branch_id: 'branch-main',
+              display_name: 'Timeline 1',
+              parent_branch_id: null,
+              from_revision_id: null,
+              saved_head_revision_id: 'rev-1',
+            },
+            {
+              branch_id: 'fork-alt',
+              display_name: 'Timeline 2',
+              parent_branch_id: 'branch-main',
+              from_revision_id: 'rev-1',
+              saved_head_revision_id: 'rev-2',
+            },
+          ],
+        })
+      }
+      if (url.includes('/calendar-tour')) {
+        return json({
+          schema_version: 'calendar_tour_inspection.v1',
+          run_id: 'run-copy-111',
+          branch_id: 'branch-main',
+          saved_head_revision_id: 'rev-1',
+          draft_version: 0,
+          checkpoint_fingerprint: HASH_A,
+          tour_fingerprint: HASH_B,
+          saved: true,
+          can_initialize: false,
+          players: [],
+          transition_blockers: [],
+          season_transition_blockers: [],
+          saved_completed_seasons: [],
+          edition_evidence: {},
+          state: null,
+        })
+      }
+      if (url.endsWith('/archives/export/preview')) {
+        const body = JSON.parse(String(init?.body))
+        return json({
+          format: body.mode === 'custom_branches' ? 'gen2_l5_custom_archive.v1' : 'gen2_l5_full_archive.v1',
+          scope: body.mode === 'custom_branches' ? 'custom_saved_branches' : 'full_saved_run',
+          archive_digest: HASH_A,
+          archive_size_bytes: 153600,
+          run_id: 'run-copy-111',
+          primary_branch_id: 'branch-main',
+          display_name: 'Imported Copy Tour',
+          payload_schema_version: 'calendar_tour_authority.v5',
+          branches: [
+            {
+              branch_id: 'branch-main',
+              display_name: 'Timeline 1',
+              status: 'active',
+              head_revision_id: 'rev-1',
+              head_root: HASH_B,
+              parent_branch_id: null,
+              from_revision_id: null,
+              role: 'dependency',
+              revision_count: 2,
+            },
+            {
+              branch_id: 'fork-alt',
+              display_name: 'Timeline 2',
+              status: 'active',
+              head_revision_id: 'rev-2',
+              head_root: HASH_P,
+              parent_branch_id: 'branch-main',
+              from_revision_id: 'rev-1',
+              role: 'selected',
+              revision_count: 3,
+            },
+          ],
+          expected_branch_heads: { 'branch-main': ['rev-1', HASH_B], 'fork-alt': ['rev-2', HASH_P] },
+          omitted_branch_ids: [],
+          omitted_areas: ['working_drafts'],
+          revision_count: 4,
+          blob_count: 28,
+          compact_source: null,
+        })
+      }
+      if (url.endsWith('/archives/jobs/export')) {
+        return json(
+          {
+            job_id: 'archjob-exp1',
+            kind: 'export',
+            status: 'completed',
+            stage: 'completed',
+            progress: { current: 28, total: 28, percent: 100 },
+            result: { archive_digest: HASH_A },
+            error: null,
+            download_ready: true,
+            download_filename: 'gen2-custom-career-v1.sqg2',
+          },
+          202,
+        )
+      }
+      if (url.endsWith('/archives/jobs/archjob-exp1/download')) {
+        return new Response(new Uint8Array([80, 75, 5, 6]), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/vnd.squash.gen2-archive+zip',
+            'Content-Disposition': 'attachment; filename="gen2-custom-career-v1.sqg2"',
+          },
+        })
+      }
+      throw new Error('Unexpected URL ' + url)
+    })
+    vi.stubGlobal('fetch', mockFetch)
+
+    renderRoute(<ManagedGen2CareerPage />, '/admin/gen2/run-copy-111/branch-main')
+    const user = userEvent.setup()
+
+    const modeSelect = await screen.findByLabelText('Export scope')
+    await user.selectOptions(modeSelect, 'custom_branches')
+    const forkBox = await screen.findByLabelText(/Timeline 2/)
+    await user.click(forkBox)
+    await user.click(screen.getByRole('button', { name: 'Preview export' }))
+
+    expect(await screen.findByText(/150\.0 KiB/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Export and save file' }))
+
+    await waitFor(() =>
+      expect(screen.getByText(/Archive saved \(gen2-custom-career-v1\.sqg2/)).toBeInTheDocument(),
+    )
+  })
+
+  it('locks cancel past the commit boundary and still shows receipt if cancel races with 409', async () => {
+    let pollCount = 0
+    const mockFetch = vi.fn((url: string) => {
+      if (url.endsWith('/capabilities')) return json(portableCap)
+      if (url.endsWith('/runs')) return json({ runs: [] })
+      if (url.endsWith('/runs/pending')) return json({ pending: [] })
+      if (url.includes('/archives/import/preview')) {
+        return json({
+          format: 'gen2_l5_full_archive.v1',
+          scope: 'full_run',
+          archive_digest: HASH_A,
+          archive_size_bytes: 51200,
+          run_id: 'run-tx',
+          primary_branch_id: 'branch-main',
+          display_name: 'Committed Tour',
+          payload_schema_version: 'gen2_l5.v1',
+          branches: [
+            {
+              branch_id: 'branch-main',
+              display_name: 'Timeline 1',
+              status: 'active',
+              head_revision_id: 'rev-1',
+              head_root: HASH_B,
+              parent_branch_id: null,
+              from_revision_id: null,
+              role: 'included',
+              revision_count: 2,
+            },
+          ],
+          expected_branch_heads: { 'branch-main': ['rev-1', HASH_B] },
+          omitted_branch_ids: [],
+          omitted_areas: ['working_drafts'],
+          revision_count: 2,
+          blob_count: 10,
+          compact_source: null,
+          mode: 'new',
+          target_display_name: 'Committed Tour',
+          suggested_display_name: null,
+          conflicts: [],
+          same_run_diff: null,
+          can_import: true,
+          preview_fingerprint: HASH_P,
+        })
+      }
+      if (url.includes('/archives/jobs/import/confirm')) {
+        return json(
+          {
+            job_id: 'archjob-tx1',
+            kind: 'import_confirm',
+            status: 'running',
+            stage: 'validating',
+            cancellable: true,
+            commit_entered: false,
+            progress: { current: 1, total: 2, percent: 50 },
+            result: null,
+            error: null,
+            download_ready: false,
+            download_filename: null,
+          },
+          202,
+        )
+      }
+      if (url.endsWith('/archives/jobs/archjob-tx1/cancel')) {
+        return json(
+          {
+            detail: {
+              code: 'cancel_past_commit_point',
+              message: 'Operation has passed the commit boundary and can no longer be cancelled',
+            },
+          },
+          409,
+        )
+      }
+      if (url.endsWith('/archives/jobs/archjob-tx1')) {
+        pollCount += 1
+        if (pollCount === 1) {
+          return json({
+            job_id: 'archjob-tx1',
+            kind: 'import_confirm',
+            status: 'running',
+            stage: 'committing',
+            cancellable: false,
+            commit_entered: true,
+            progress: { current: 1, total: 1, percent: 99 },
+            result: null,
+            error: null,
+            download_ready: false,
+            download_filename: null,
+          })
+        }
+        return json({
+          job_id: 'archjob-tx1',
+          kind: 'import_confirm',
+          status: 'completed',
+          stage: 'completed',
+          cancellable: false,
+          commit_entered: true,
+          progress: { current: 1, total: 1, percent: 100 },
+          result: {
+            command_id: 'cmd-tx1',
+            mode: 'new',
+            archive_digest: HASH_A,
+            run_id: 'run-tx',
+            branch_id: 'branch-main',
+            display_name: 'Committed Tour',
+            restored_branch_ids: ['branch-main'],
+            revision_count: 2,
+            safety_backup: null,
+          },
+          error: null,
+          download_ready: false,
+          download_filename: null,
+        })
+      }
+      throw new Error('Unexpected URL ' + url)
+    })
+    vi.stubGlobal('fetch', mockFetch)
+
+    renderRoute(<ManagedGen2CatalogPage />)
+    const user = userEvent.setup()
+    const fileInput = await screen.findByLabelText('Archive file (.sqg2)')
+    await user.upload(fileInput, new File([new Uint8Array([80, 75, 5, 6])], 'tx.sqg2'))
+    await user.click(screen.getByRole('button', { name: 'Validate archive' }))
+    await user.click(await screen.findByRole('button', { name: 'Confirm career import' }))
+
+    // Click Cancel while UI still shows validating, racing into 409 cancel_past_commit_point:
+    const cancelBtn = await screen.findByRole('button', { name: 'Cancel operation' })
+    await user.click(cancelBtn)
+
+    // Must NOT mark the import cancelled; must continue polling and surface the committed career!
+    expect(await screen.findByRole('link', { name: 'Open imported career' })).toHaveAttribute(
+      'href',
+      '/admin/gen2/run-tx/branch-main',
+    )
+    expect(screen.queryByText(/safely cancelled/i)).not.toBeInTheDocument()
+  })
+})

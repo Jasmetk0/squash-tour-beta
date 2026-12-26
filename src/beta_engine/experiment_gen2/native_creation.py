@@ -60,7 +60,7 @@ from beta_engine.experiment_gen2 import (
     native_qmain,
     verified_heads,
 )
-from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
+from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2 import native_finals_reservation
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.world_packages import OFFICIAL_FAX_WORLD_ID
@@ -455,20 +455,25 @@ def _check_entry_result_format(setup, edition):
         raise ValueError("The v2 Entry result requires an owned native Entry Portfolio")
 
 
+def _check_root_origin(rt, initial, origin):
+    if initial["kind"] == COMPACT_SNAPSHOT_BASE:
+        cs = (initial.get("change_summary") or {}).get("compact_snapshot_origin")
+        valid = isinstance(cs, dict) and cs.get("native_creation") == origin
+        error = "Compact snapshot base differs from its authenticated native origin"
+    else:
+        valid = initial["kind"] == NATIVE_CREATION and initial["change_summary"]["native_creation"] == origin
+        error = "Native opening differs from its authenticated root"
+    if not valid or initial["top"] != rt.header["top"] or "migrated_from" in rt.summary["facts"]:
+        raise G2IntegrityError(error)
+
+
 def validate_origin(rt, *, expected_head):
     """Check the captured source and sporting owner without consulting the current registry."""
     origin = rt.summary["facts"]["native_creation"]
     chain = rt.store.authenticated_lineage(rt.run_id, rt.pointer_id, expected_head=expected_head)
     if not any((rid, root) == (rt.head_id, rt.head_root) for rid, root, _ in chain):
         raise G2IntegrityError("Native revision is outside the authenticated Branch history")
-    initial = chain[-1][2]
-    if (
-        initial["kind"] != NATIVE_CREATION
-        or initial["change_summary"]["native_creation"] != origin
-        or initial["top"] != rt.header["top"]
-        or "migrated_from" in rt.summary["facts"]
-    ):
-        raise G2IntegrityError("Native opening differs from its authenticated root")
+    _check_root_origin(rt, chain[-1][2], origin)
     root = rt.cp.competition_root
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
     if not packages or not 1 <= len(packages.package_versions) <= 2 or not rt.world:
@@ -489,7 +494,7 @@ def validate_origin(rt, *, expected_head):
             if edition.publication_enabled:
                 from beta_engine.experiment_gen2.native_fax_v03_publication import validate_saved_boundary
 
-                if rt.header["kind"] not in (NATIVE_CREATION, "calendar_tour_authority"):
+                if rt.header["kind"] not in (NATIVE_CREATION, COMPACT_SNAPSHOT_BASE, "calendar_tour_authority"):
                     raise G2IntegrityError("Reference publication requires normal native Saved transitions")
                 validate_saved_boundary(rt, edition)
             elif rt.header["kind"] != NATIVE_CREATION:

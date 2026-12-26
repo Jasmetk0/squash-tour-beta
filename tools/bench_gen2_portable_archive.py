@@ -1,0 +1,463 @@
+"""Benchmark Gen II Portable Archives (Full, Custom, Compact): time, size, RAM, temp disk & hotspots.
+
+Builds a disposable multi-season, multi-branch synthetic Gen II L5 career in a
+temporary directory using production ``native_creation.create`` and ``L5Runtime``,
+then measures export preview, export write, validation, standalone import, and
+cold reopen in a fresh child OS process. Never touches production databases.
+"""
+
+from __future__ import annotations
+
+import argparse
+import cProfile
+import gc
+import json
+import pstats
+import shutil
+import subprocess
+import sys
+import time
+import tracemalloc
+from contextlib import closing
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+
+from beta_engine.application.calendar_tour_service import CalendarTourCommand
+from beta_engine.application.run_calendar_initial_pool_preview_service import (
+    RunCalendarInitialPoolPreviewRequest,
+)
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.run_packages import CanonicalPackageDocument
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.native_creation import create
+from beta_engine.experiment_gen2.portable_archive import (
+    export_compact_snapshot,
+    export_custom_archive,
+    export_full_archive,
+    import_standalone_archive,
+    preview_compact_snapshot,
+    preview_custom_export,
+    preview_full_export,
+    validate_archive_file,
+)
+from tools.gen2_benchmark_memory import current_rss_kib, peak_rss_kib
+
+
+def _ranked_cup_package(calendar_meta: dict[str, Any], *, edition_id: str = "bench-cup", size: int = 8) -> CanonicalPackageDocument:
+    points = {"champion": 100, "finalist": 60, "semifinal": 30, "quarterfinal": 15}
+    return CanonicalPackageDocument.model_validate(
+        {
+            "package_type": "Category",
+            "package_id": f"{edition_id}-profile",
+            "source_version": 1,
+            "provenance": {"description": "Disposable benchmark tournament"},
+            "explicit_scope": ["native_tour_edition"],
+            "entities": [
+                {
+                    "source_entity_id": edition_id,
+                    "entity_kind": "calendar_tournament_edition.v2",
+                    "entity_schema_version": 2,
+                    "scope": "native_tour_edition",
+                    "payload": {
+                        "schema_version": "calendar_tournament_edition.v2",
+                        "simulation_seed": 891,
+                        "edition_id": edition_id,
+                        "name": "Benchmark Cup",
+                        "week": {"calendar": calendar_meta, "season_index": 0, "week": 3},
+                        "announcement_week": {"calendar": calendar_meta, "season_index": 0, "week": 2},
+                        "start_slot": 1,
+                        "main_entrant_count": size,
+                        "ranked": True,
+                        "validity_weeks": calendar_meta["weeks_per_year"],
+                        "point_table": points,
+                    },
+                }
+            ],
+        }
+    )
+
+
+def _step(rt, action: str, command_id: str, *, edition_id: str | None = None, data: dict[str, Any] | None = None):
+    cmd = CalendarTourCommand(
+        action=action,
+        command_id=command_id,
+        edition_id=edition_id,
+        expected_saved_head=rt.head_id,
+        expected_checkpoint_fingerprint=rt.cp_fp,
+        expected_tour_fingerprint=rt.tour_fingerprint,
+        seed=231,
+        operator_label="Bench",
+        audit_reason="Portable archive benchmark",
+        data=data or {},
+    )
+    preview = rt.preview_payload(cmd)
+    return rt.execute(
+        {
+            "command": cmd.model_dump(mode="json"),
+            "expected_preview_fingerprint": preview["preview_fingerprint"],
+            "explicit_confirmation": True,
+        }
+    )
+
+
+def build_benchmark_career(
+    directory: Path,
+    *,
+    seasons: int = 4,
+    weeks_per_season: int = 6,
+    population: int = 24,
+) -> dict[str, Any]:
+    """Create a realistic multi-season, multi-branch Gen II L5 career with played matches & closed seasons."""
+    configure_internal_runtime()
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    clock = RunCalendar(
+        weeks_per_year=weeks_per_season,
+        season_start_year_week=2,
+        start_year=2030,
+        season_count=seasons + 1,
+        schema_version="run_calendar.v1",
+    )
+    pkg = _ranked_cup_package(clock.to_metadata(), size=8)
+    gen = RunCalendarInitialPoolPreviewRequest(world_package_id="official_fax_world", seed=802, target_pool_size=population)
+    db_path = directory / "career.sqlite"
+    prev = create(db_path, name="Portable Benchmark Career", clock=clock, generation=gen, edition_package=pkg)
+    opening = create(
+        db_path,
+        name="Portable Benchmark Career",
+        clock=clock,
+        generation=gen,
+        edition_package=pkg,
+        confirmation=prev["preview_fingerprint"],
+    )
+    run_id = opening["run_id"]
+    primary = opening["branch_id"]
+    rev_counter = 0
+
+    def next_rev(tag: str) -> str:
+        nonlocal rev_counter
+        rev_counter += 1
+        return f"bench-rev-{rev_counter:04d}-{tag}"
+
+    with closing(L5Store(db_path, run_id=run_id)) as store:
+        with closing(L5Runtime.open(store, run_id, primary, semantic=True)) as rt:
+            # Season 0: schedule & play full 8-player ranked cup (7 matches with full rally logs!)
+            _step(rt, "create-edition", "b-sched", data=pkg.entities[0].payload)
+            rt.save(next_rev("sched"))
+            _step(rt, "transition", "b-s0-w2")
+            w2_rev = rt.save(next_rev("s0-w2"))["revision_id"]
+            _step(rt, "transition", "b-s0-w3")
+            rt.save(next_rev("s0-w3"))
+
+            # Pick 8 active published professionals deterministically
+            latest_life = rt.lifecycle[max(rt.lifecycle)]
+            active_ids = {p.player_id for p in latest_life.players if p.status == "active"}
+            pros = sorted(r.player_id for r in rt.state.rankings[-1].rows if r.player_id in active_ids)[:8]
+            assert len(pros) == 8, f"Expected 8 pros, got {len(pros)}"
+            _step(rt, "submit", "b-sub", edition_id="bench-cup", data={"player_ids": pros})
+            _step(rt, "approve", "b-app", edition_id="bench-cup")
+            _step(rt, "draw", "b-draw", edition_id="bench-cup")
+            rt.save(next_rev("draw"))
+
+            for slot_idx in (1, 2, 3):
+                _step(rt, "next-slot", f"b-play-s{slot_idx}")
+                rt.save(next_rev(f"slot-{slot_idx}"))
+            _step(rt, "confirm-result", "b-confirm", edition_id="bench-cup")
+            rt.save(next_rev("confirm"))
+
+            # Fork A right after the cup confirmation
+            rt.fork("fork-alt-a", "bench-fork-a-root", display_name="Timeline 2")
+
+            # Advance Season 0 remaining weeks & roll over across multiple seasons!
+            for season_idx in range(seasons):
+                start_week = 3 if season_idx == 0 else 1
+                for wk in range(start_week + 1, weeks_per_season + 1):
+                    _step(rt, "transition", f"b-s{season_idx}-w{wk}")
+                    rt.save(next_rev(f"s{season_idx}-w{wk}"))
+                _step(rt, "season-transition", f"b-roll-s{season_idx + 1}")
+                roll_rev = rt.save(next_rev(f"roll-s{season_idx + 1}"))["revision_id"]
+                if season_idx == 1:
+                    # Fork B after Season 1 rollover + create a Restore checkpoint on primary!
+                    rt.fork("fork-alt-b", "bench-fork-b-root", display_name="Timeline 3")
+                    _step(rt, "transition", "b-pre-restore-w2")
+                    rt.save(next_rev("pre-restore"))
+                    rt.restore(roll_rev, next_rev("restore"))
+
+        # Advance fork-alt-a for 1 full season & create a nested fork-alt-a2!
+        with closing(L5Runtime.open(store, run_id, primary, pointer="fork-alt-a", semantic=True)) as rt:
+            for wk in range(4, weeks_per_season + 1):
+                _step(rt, "transition", f"fa-s0-w{wk}")
+                rt.save(next_rev(f"fa-s0-w{wk}"))
+            _step(rt, "season-transition", "fa-roll-s1")
+            rt.save(next_rev("fa-roll-s1"))
+            rt.fork("fork-alt-a2", "bench-fork-a2-root", display_name="Timeline 4")
+            _step(rt, "transition", "fa-s1-w2")
+            rt.save(next_rev("fa-s1-w2"))
+
+        # Advance fork-alt-a2 a couple weeks
+        with closing(L5Runtime.open(store, run_id, primary, pointer="fork-alt-a2", semantic=True)) as rt:
+            _step(rt, "transition", "fa2-s1-w2")
+            rt.save(next_rev("fa2-s1-w2"))
+            _step(rt, "transition", "fa2-s1-w3")
+            rt.save(next_rev("fa2-s1-w3"))
+
+        store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        store.db.execute("PRAGMA journal_mode=DELETE")
+
+        rev_count = store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone()[0]
+        blob_count = store.db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()[0]
+        branch_count = store.db.execute("SELECT COUNT(*) FROM l5_branches").fetchone()[0]
+
+    return {
+        "db_path": db_path,
+        "run_id": run_id,
+        "primary_branch_id": primary,
+        "w2_rev": w2_rev,
+        "source_bytes": db_path.stat().st_size,
+        "source_revisions": rev_count,
+        "source_blobs": blob_count,
+        "source_branches": branch_count,
+        "seasons_completed": seasons,
+    }
+
+
+def _cold_open_subprocess(db_path: Path, run_id: str, branch_id: str) -> dict[str, Any]:
+    script = (
+        "import json, time\n"
+        "from contextlib import closing\n"
+        "from pathlib import Path\n"
+        "from beta_engine.experiment_gen2.internal import configure_internal_runtime\n"
+        "from tools.gen2_benchmark_memory import peak_rss_kib\n"
+        "t0 = time.perf_counter()\n"
+        "configure_internal_runtime()\n"
+        "from beta_engine.experiment_gen2.l5store import L5Store\n"
+        "from beta_engine.experiment_gen2.runtime_l5 import L5Runtime\n"
+        "from beta_engine.experiment_gen2.l5audit import audit_checkpoint\n"
+        f"with closing(L5Store(Path({str(db_path)!r}), run_id={run_id!r})) as store:\n"
+        f"    head = store.branch_head({run_id!r}, {branch_id!r})\n"
+        f"    hdr = store.read_header({run_id!r}, *head)\n"
+        f"    sporting = hdr.get('sporting_branch_id', hdr['branch_id'])\n"
+        f"    with closing(L5Runtime.open(store, {run_id!r}, sporting, pointer={branch_id!r}, semantic=True)) as rt:\n"
+        f"        audit_checkpoint(store, {run_id!r}, rt.head_id, rt.head_root)\n"
+        "        elapsed_ms = (time.perf_counter() - t0) * 1000.0\n"
+        "        print(json.dumps({'cold_open_ms': round(elapsed_ms, 2), 'child_peak_rss_kib': peak_rss_kib(), 'head': rt.head_id}))\n"
+    )
+    proc = subprocess.run([sys.executable, "-c", script], check=True, capture_output=True, text=True, timeout=120)
+    return json.loads(proc.stdout.strip())
+
+
+def _top_hotspots(profile: cProfile.Profile, limit: int = 8) -> list[dict[str, Any]]:
+    stats = pstats.Stats(profile).stats
+    ranked = sorted(stats.items(), key=lambda kv: -kv[1][3])[:limit]
+    return [
+        {
+            "func": f"{Path(fn).name}:{line}:{name}",
+            "calls": ncalls,
+            "tottime_ms": round(tt * 1000.0, 2),
+            "cumtime_ms": round(ct * 1000.0, 2),
+        }
+        for (fn, line, name), (_cc, ncalls, tt, ct, _callers) in ranked
+    ]
+
+
+def _measure_scope(
+    work_dir: Path,
+    meta: dict[str, Any],
+    *,
+    scope_name: str,
+    preview_fn,
+    export_fn,
+    target_branch: str,
+    profile_ops: bool = False,
+) -> dict[str, Any]:
+    run_id: str = meta["run_id"]
+    archive_path = work_dir / f"{scope_name}.sqg2"
+    imported_path = work_dir / f"{scope_name}-imported.sqlite"
+
+    # 1. Clean uninstrumented wall-clock timings (no tracemalloc / cProfile skew).
+    gc.collect()
+    t0 = time.perf_counter()
+    preview = preview_fn()
+    preview_ms = (time.perf_counter() - t0) * 1000.0
+
+    gc.collect()
+    t0 = time.perf_counter()
+    export_fn(archive_path, preview)
+    export_ms = (time.perf_counter() - t0) * 1000.0
+
+    archive_bytes = archive_path.stat().st_size
+
+    gc.collect()
+    t0 = time.perf_counter()
+    validated = validate_archive_file(archive_path)
+    validate_ms = (time.perf_counter() - t0) * 1000.0
+    assert validated["archive_digest"] == preview["archive_digest"]
+
+    gc.collect()
+    t0 = time.perf_counter()
+    imp_receipt = import_standalone_archive(
+        archive_path, imported_path, expected_archive_digest=preview["archive_digest"]
+    )
+    import_ms = (time.perf_counter() - t0) * 1000.0
+
+    imported_bytes = imported_path.stat().st_size
+    cold = _cold_open_subprocess(imported_path, run_id, target_branch)
+
+    # 2. Separate peak Python heap measurement (tracemalloc) on disposable paths.
+    gc.collect()
+    tracemalloc.start()
+    export_fn(work_dir / f"{scope_name}-mem.sqg2", preview)
+    _, export_heap_peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    gc.collect()
+    tracemalloc.start()
+    import_standalone_archive(
+        archive_path, work_dir / f"{scope_name}-mem.sqlite", expected_archive_digest=preview["archive_digest"]
+    )
+    _, import_heap_peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    # 3. Optional cProfile hotspot capture (on separate disposable paths).
+    exp_prof = cProfile.Profile() if profile_ops else None
+    imp_prof = cProfile.Profile() if profile_ops else None
+    if exp_prof:
+        exp_prof.enable()
+        export_fn(work_dir / f"{scope_name}-prof.sqg2", preview)
+        exp_prof.disable()
+    if imp_prof:
+        imp_prof.enable()
+        import_standalone_archive(
+            archive_path, work_dir / f"{scope_name}-prof.sqlite", expected_archive_digest=preview["archive_digest"]
+        )
+        imp_prof.disable()
+
+    result: dict[str, Any] = {
+        "scope": scope_name,
+        "format": preview["format"],
+        "archive_digest": preview["archive_digest"],
+        "archive_bytes": archive_bytes,
+        "imported_sqlite_bytes": imported_bytes,
+        "ratio_vs_source_sqlite": round(archive_bytes / meta["source_bytes"], 3),
+        "revisions": preview["revision_count"],
+        "blobs": preview["blob_count"],
+        "branches": len(preview["branches"]),
+        "preview_ms": round(preview_ms, 2),
+        "export_ms": round(export_ms, 2),
+        "validate_ms": round(validate_ms, 2),
+        "import_ms": round(import_ms, 2),
+        "cold_open_ms": cold["cold_open_ms"],
+        "export_heap_peak_kib": round(export_heap_peak / 1024.0, 1),
+        "import_heap_peak_kib": round(import_heap_peak / 1024.0, 1),
+        "child_cold_open_peak_rss_kib": cold["child_peak_rss_kib"],
+        "est_export_temp_disk_bytes": archive_bytes,
+        "est_import_temp_disk_bytes": imported_bytes,
+        "restored_branch_ids": imp_receipt["restored_branch_ids"],
+    }
+    if exp_prof:
+        result["export_hotspots"] = _top_hotspots(exp_prof)
+    if imp_prof:
+        result["import_hotspots"] = _top_hotspots(imp_prof)
+    return result
+
+
+def run_benchmark(*, seasons: int = 4, weeks_per_season: int = 6, population: int = 24) -> dict[str, Any]:
+    with TemporaryDirectory(prefix="squash-gen2-portable-bench-") as tmp:
+        root = Path(tmp)
+        src_dir = root / "source"
+        src_dir.mkdir()
+        t0 = time.perf_counter()
+        meta = build_benchmark_career(
+            src_dir, seasons=seasons, weeks_per_season=weeks_per_season, population=population
+        )
+        setup_ms = (time.perf_counter() - t0) * 1000.0
+        db_path = meta["db_path"]
+        primary = meta["primary_branch_id"]
+
+        work = root / "work"
+        work.mkdir()
+        full_res = _measure_scope(
+            work,
+            meta,
+            scope_name="full_run",
+            preview_fn=lambda: preview_full_export(db_path),
+            export_fn=lambda dst, p: export_full_archive(
+                db_path,
+                dst,
+                expected_branch_heads=p["expected_branch_heads"],
+                expected_archive_digest=p["archive_digest"],
+            ),
+            target_branch=primary,
+            profile_ops=True,
+        )
+        custom_res = _measure_scope(
+            work,
+            meta,
+            scope_name="custom_branches",
+            preview_fn=lambda: preview_custom_export(db_path, selected_branch_ids=["fork-alt-a2"]),
+            export_fn=lambda dst, p: export_custom_archive(
+                db_path,
+                dst,
+                selected_branch_ids=["fork-alt-a2"],
+                expected_branch_heads=p["expected_branch_heads"],
+                expected_archive_digest=p["archive_digest"],
+            ),
+            target_branch="fork-alt-a2",
+            profile_ops=False,
+        )
+        compact_res = _measure_scope(
+            work,
+            meta,
+            scope_name="compact_snapshot",
+            preview_fn=lambda: preview_compact_snapshot(db_path, branch_id=primary),
+            export_fn=lambda dst, p: export_compact_snapshot(
+                db_path,
+                dst,
+                branch_id=primary,
+                expected_branch_heads=p["expected_branch_heads"],
+                expected_archive_digest=p["archive_digest"],
+            ),
+            target_branch=primary,
+            profile_ops=False,
+        )
+
+        # Clean up source explicitly to ensure isolated temp-dir footprint
+        shutil.rmtree(src_dir)
+        return {
+            "schema_version": "gen2_portable_benchmark.v1",
+            "career": {
+                "seasons_completed": meta["seasons_completed"],
+                "weeks_per_season": weeks_per_season,
+                "population": population,
+                "source_bytes": meta["source_bytes"],
+                "source_revisions": meta["source_revisions"],
+                "source_blobs": meta["source_blobs"],
+                "source_branches": meta["source_branches"],
+                "setup_ms": round(setup_ms, 2),
+            },
+            "process_memory": {
+                "current_rss_kib": current_rss_kib(),
+                "peak_rss_kib": peak_rss_kib(),
+            },
+            "scopes": {
+                "full_run": full_res,
+                "custom_branches": custom_res,
+                "compact_snapshot": compact_res,
+            },
+        }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Benchmark Gen II Portable Archives (Full, Custom, Compact).")
+    parser.add_argument("--seasons", type=int, default=4)
+    parser.add_argument("--weeks", type=int, default=6)
+    parser.add_argument("--population", type=int, default=24)
+    args = parser.parse_args()
+    report = run_benchmark(seasons=args.seasons, weeks_per_season=args.weeks, population=args.population)
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()

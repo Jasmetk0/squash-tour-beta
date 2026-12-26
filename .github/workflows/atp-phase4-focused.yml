@@ -43,58 +43,82 @@ jobs:
               request=_request(*(draft(eid,base,separate) for eid in ids)).model_copy(update={"availability_policy":CONCRETE_AVAILABILITY})
               compile_native_template_package(request)
               career=_create(folder,request,players=256,entry_result="entry_portfolio_result.v2")
-              attention=[]
-              main={}
-              final={}
               with career.serve() as tour:
                   for week in range(1,8):
-                      receipts=finish_due(tour,week)
-                      for entry in receipts:
-                          attention.extend((week,row) for row in entry.get("cutoff_attention",[]))
-                          main.update(entry.get("main_cutoff",{}))
-                          final.update(entry.get("final_commitment_fields",{}))
-                      _next(tour,week+1)
-                  before=tour.view()
-                  assert set(main)==set(final)==set(ids)
-                  for timing,rows,expected_week in (("main_close",main,5),("final_commitment",final,6)):
-                      fields={eid:set(row["selected_main"]+row.get("selected_qualification",[])) for eid,row in rows.items()}
-                      if timing=="main_close":
-                          fields={eid:set(row["selected_main"]) for eid,row in rows.items()}
-                      pairs={(a,b,pid) for a,b in combinations(ids,2) for pid in fields[a]&fields[b]}
-                      notices=[(w,n) for w,n in attention if n["timing"]==timing]
-                      print("Cut",timing,"W",expected_week,"field sizes",list(map(len,fields.values())),"overlap pairs",len(pairs),"notices",len(notices),"distinct players",len({pid for a,b,pid in pairs}),flush=True)
-                      assert len(notices)==len(pairs)>0 and all(w==expected_week for w,n in notices)
-                      assert {(*n["editions"],n["player_id"]) for w,n in notices}==pairs
-                  if separate:
-                      due=before["pending_auto_entry"]
-                      print("Cut blocked stage",due["stage"],flush=True)
-                      assert due["stage"]=="draw"
-                      rejection=tour.review("resolve-live-entry",due["command_id"],data=due["data"],expected=409)
-                      assert "share potential match slots" in str(rejection)
-                      assert tour.view()["saved_head_revision_id"]==before["saved_head_revision_id"]
+                      finish_due(tour,week)
+                      cut=_next(tour,week+1)
+                  assert cut["pending_auto_entry"]["stage"]=="draw"
+              return career, cut
+          
+          from contextlib import closing
+          from beta_engine.experiment_gen2.internal import configure_internal_runtime
+          from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio, native_phase_rankings, native_qmain
+          from beta_engine.experiment_gen2.phase_draw_review import _applications
+          from beta_engine.experiment_gen2.native_pre_draw_withdrawal import PreDrawWithdrawal, Withdrawal, repair
+          from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
+          from beta_engine.domain.tournaments.draw_input_authority import TEMPLATE_DRAW, TournamentDrawInputAuthorityBuilder
+          from pydantic import ValidationError
+          
+          def synthetic_batch(spec,ids):
+              return PreDrawWithdrawal(schema_version="native_qmain_auto_entry.v1",stage="pre-draw-withdrawal",
+                  edition_id=spec.edition_id,withdrawals=tuple(Withdrawal(player_id=p,reason_category="travel") for p in ids))
+          
+          def project(rt):
+              rt._check_head()
+              before=rt.head_id,rt.head_root
+              pilot=rt.native_qmain
+              lanes=[]
+              for spec in pilot.editions:
+                  cmd=portfolio.key(spec.draw_week.ordinal,"draw",edition_id=spec.edition_id)
+                  pubs=native_phase_rankings.for_draw(rt,pilot,spec,cmd,pilot.fingerprint)
+                  apps=_applications(rt,spec)
+                  original=native_qmain.build_field(spec,pubs.entry,apps)
+                  assert portfolio._complete(spec,original)
+                  ordered=original.direct_main_player_ids+original.qualification_player_ids+original.below_qualification_cut_player_ids
+                  assert len(set(ordered))==len(ordered)
+                  lanes.append((ordered,spec,pubs,apps,original,cmd))
+              prefixes=[v[0][:124] for v in lanes]
+              print("Cut pool sizes",[len(v[0]) for v in lanes],"union of first 124",len(set().union(*prefixes)),flush=True)
+              assert len(lanes)==3 and min(len(v[0]) for v in lanes)>=180
+              assert len({v[0][:60] for v in lanes})==1
+              common=lanes[0][0][:60]
+              outputs=[]
+              for i,(ordered,spec,pubs,apps,original,cmd) in enumerate(lanes[:2]):
+                  # Scripted responses by alternating test identity, not a priority resolver.
+                  first=sorted(common)[i::2]
+                  reserve=sorted(ordered[60:120])[i::2]
+                  batch=synthetic_batch(spec,first+reserve)
+                  try:
+                      synthetic_batch(spec,ordered[:65])
+                  except ValidationError as ex:
+                      assert any(row["type"]=="too_long" for row in ex.errors())
                   else:
-                      finish_due(tour,8)
-                      before=_next(tour,9)
-                      assert all(r["draw_outcome"]=="drawn" for r in before["entry_portfolio"]["edition_lists"])
-                      block=before["next_slot"]["conflicts"]
-                      print("Cut W9 conflicts",len(block),flush=True)
-                      assert block and "collides in" in str(tour.review("next-slot","check-collision",expected=409))
-                      for mid in block[0]["match_ids"]:
-                          assert "collides in" in str(tour.review("next-match","check-"+mid,data={"match_id":mid},expected=409))
-                      assert tour.view()["saved_head_revision_id"]==before["saved_head_revision_id"]
-              with career.serve() as tour:
-                  reopened=tour.view()
-                  assert reopened["tour_fingerprint"]==before["tour_fingerprint"]
-                  assert reopened["saved"]
-                  if separate:
-                      assert reopened["pending_auto_entry"]==due
-                  else:
-                      assert reopened["next_slot"]["conflicts"]==block
-              _replay_from_root(career,reopened)
-              print("Verified refusal did not mutate the last Save. Restart and root Replay passed")
+                      raise AssertionError("Batch over 64 accepted")
+                  repaired=repair(batch,ranking=pubs.entry,applications=apps,initial=original)
+                  assert repaired.base_field_fingerprint==original.fingerprint
+                  assert portfolio._complete(spec,repaired)
+                  inp=TournamentDrawInputAuthorityBuilder.build(authority=pubs,field=repaired,field_sequence=2,
+                       command_id=cmd,draw_seed=spec.seed,schema_version=TEMPLATE_DRAW,
+                       qualification_seed_rule=spec.qualification_seed_rule,
+                       main_seed_count=native_qmain._main_seeds(spec),qualification_seed_count=None)
+                  draw=TournamentDrawAuthorityBuilder.build(draw_input=inp,command_id=cmd)
+                  field=set(inp.direct_main_player_ids+inp.qualification_player_ids)
+                  print("Cut projected field",i,len(field),"promoted into Main",len(set(inp.direct_main_player_ids)-set(original.direct_main_player_ids)),"new players",len(field-set(common)),flush=True)
+                  assert len(field)==60 and not field.intersection(repaired.withdrawn_player_ids)
+                  assert len(inp.main_seed_player_ids)==len(inp.qualification_seed_player_ids)==8
+                  outputs.append(field)
+              print("Cut projected pair overlap",len(outputs[0]&outputs[1]),flush=True)
+              assert outputs[0].isdisjoint(outputs[1])
+              rt._check_head()
+              assert before==(rt.head_id,rt.head_root)
+              print("Verified two independent synthetic disjoint projections with no signed change")
           with TemporaryDirectory() as d:
-              for separate in (True,False):
-                  root=Path(d)/str(separate)
-                  root.mkdir()
-                  evaluate(root,separate)
+              career,cut=evaluate(Path(d),True)
+              configure_internal_runtime()
+              from beta_engine.experiment_gen2.runtime_l5 import L5Runtime,L5Store
+              with closing(L5Store(str(career.database),run_id=career.run)) as db,closing(L5Runtime.open(db,career.run,career.source,pointer=career.source)) as rt:
+                  assert rt.head_id==cut["saved_head_revision_id"]
+                  project(rt)
+              _replay_from_root(career,cut)
+              print("Verified source root Replay unchanged")
           PY

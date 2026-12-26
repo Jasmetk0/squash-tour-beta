@@ -74,7 +74,7 @@ def configure_benchmark_runtime() -> None:
     pytest collection or an already initialized incompatible engine.
     """
     # An explicit profile must fill its own writer mode, especially fast-verify.
-    if os.environ.get("SQUASH_GEN2_PROFILE", "off") == "off":
+    if os.environ.get("SQUASH_GEN2_PROFILE") in (None, "", "off"):
         os.environ.setdefault("SQUASH_GEN2_CPP_CANONICAL", "on")
     configure_internal_runtime()
 

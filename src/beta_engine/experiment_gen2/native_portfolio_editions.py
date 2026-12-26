@@ -476,6 +476,12 @@ class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition
             raise ValueError("Main-only WC requires identity review")
         if self.forecast_policy is not None:
             raise ValueError("Template seeding requires a reviewed non-forecast field")
+        if self.qualification_seed_rule.qualification_fill_policy and (
+            self.schema_version not in (SEEDED_KIND, SEEDED_PHASE_KIND)
+            or self.availability_policy != CONCRETE_AVAILABILITY
+            or self.wild_card_slots or q or self.main_release or self.main_offer
+        ):
+            raise ValueError("Q_BYES_REQUIRE_LIVE_DIRECT_FIELD")
         if self.qualification_seed_rule.main_binding is not None:
             if self.geometry.main_seed_count is not None:
                 raise ValueError("MAIN_SEED_DUPLICATE_SOURCE")

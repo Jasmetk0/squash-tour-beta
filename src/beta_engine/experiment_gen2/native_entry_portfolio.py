@@ -1333,8 +1333,12 @@ def _review_cutoffs(rt, pilot, state, life, position, apps, current_resolution, 
 
 
 def _complete(spec, field):
-    return (len(field.direct_main_player_ids) == field.capacity.direct_main_slots
-            and len(field.qualification_player_ids) == spec.shape.qualification_entrants)
+    if len(field.direct_main_player_ids) != field.capacity.direct_main_slots:
+        return False
+    count = len(field.qualification_player_ids)
+    capacity = spec.shape.qualification_entrants
+    rule = getattr(spec, "qualification_seed_rule", None)
+    return rule.accepts_field(count, capacity) if rule else count == capacity
 
 
 def _resolve_reviewed_wc(rt, life, spec, field, command_id):
@@ -1547,6 +1551,20 @@ def archived_authorities(rt, pilot, active):
     return (*active, *archived)
 
 
+def _verify_initial_field(spec, inputs, receipt_row):
+    rule = getattr(spec, "qualification_seed_rule", None)
+    if not getattr(rule, "qualification_fill_policy", None) and inputs.qualification_initial_byes is None:
+        return
+    try:
+        field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+        if (field.mode != "initial" or field.fingerprint != inputs.entry_field_fingerprint
+                or rule != inputs.qualification_seed_rule or field.direct_main_player_ids != inputs.direct_main_player_ids
+                or field.qualification_player_ids != inputs.qualification_player_ids):
+            raise ValueError("Initial Qualification field changed")
+    except (ValueError, KeyError) as error:
+        raise G2IntegrityError("Qualification BYEs differ from the signed field") from error
+
+
 def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None, portfolio_fingerprint=None):
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
     if binding.main_repair is not None:
@@ -1599,6 +1617,8 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
             rt, pilot, spec, binding, receipt_row, portfolio_fingerprint or pilot.fingerprint,
             main=main, qualification=qualification,
         )
+    else:
+        _verify_initial_field(spec, binding.draw_input, receipt_row)
 
 
 def _verify_draw_nominations(spec, binding, receipt_row, command_id):

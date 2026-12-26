@@ -31,7 +31,7 @@ def declares_entry_choices(document):
     for row in editions:
         profile = row.get("profile") if isinstance(row, dict) else None
         if isinstance(profile, dict) and any(
-            profile.get(key) is not None for key in ("main_close_declines", "joint_entry")
+            profile.get(key) is not None for key in ("main_close_declines", "joint_entry", "qualification_fill_policy")
         ):
             return True
     return False

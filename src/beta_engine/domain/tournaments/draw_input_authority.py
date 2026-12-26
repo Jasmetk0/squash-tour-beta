@@ -134,8 +134,11 @@ class MainSeedBinding(FrozenInput):
         return fmt.main_seeds
 
 
+QualificationFillPolicy = Literal["initial-byes.v1"]
+
+
 class QualificationSeedRule(FrozenInput):
-    """Exact format selection for full, equal, binary qualification sections."""
+    """Exact seed selection for equal binary sections. Full occupancy by default."""
 
     policy: Literal["template-count.v2"]
     edition_id: str = Field(min_length=1, max_length=160)
@@ -146,6 +149,18 @@ class QualificationSeedRule(FrozenInput):
     wild_cards: int = Field(ge=0, strict=True)
 
     main_binding: MainSeedBinding | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    qualification_fill_policy: QualificationFillPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
+
+    def accepts_field(self, actual: int, capacity: int) -> bool:
+        # Keep at least one played first-round match and all protected seed layers.
+        return actual == capacity or (
+            self.qualification_fill_policy == "initial-byes.v1"
+            and not self.wild_cards and capacity // 2 < actual < capacity
+            and actual >= self.seed_count
+        )
 
     def main_count(self, default, *, entrants, wild_cards):
         if self.main_binding is None:
@@ -158,6 +173,8 @@ class QualificationSeedRule(FrozenInput):
         if not 2 <= sections <= 128 or players % sections or self.seed_count % sections:
             raise ValueError("Q_SEED_COMPLETE_LAYERS_REQUIRED")
         size = players // sections
+        if self.qualification_fill_policy and (wild_cards or size < 4):
+            raise ValueError("Q_BYES_UNSUPPORTED_GEOMETRY")
         if self.main_binding is not None:
             from beta_engine.domain.tournaments.ordinary_knockout_template import OrdinaryKnockoutTemplate
 
@@ -189,6 +206,9 @@ class TournamentDrawInputAuthority(FrozenInput):
     qualification_seed_count: int = Field(ge=0)
     qualification_seed_rule: QualificationSeedRule | None = Field(
         default=None, exclude_if=lambda value: value is None,
+    )
+    qualification_initial_byes: int | None = Field(
+        default=None, ge=0, strict=True, exclude_if=lambda value: value is None,
     )
     field_sequence: int = Field(ge=1)
     capacity: TournamentEntryFieldCapacity
@@ -308,6 +328,9 @@ class TournamentDrawInputAuthority(FrozenInput):
 
     def check_qualification_seed_rule(self) -> None:
         rule = self.qualification_seed_rule
+        fill = rule.qualification_fill_policy if rule else None
+        if not fill and self.qualification_initial_byes is not None:
+            raise ValueError("Q_BYES_POLICY_REQUIRED")
         if self.schema_version != TEMPLATE_DRAW:
             if rule is not None:
                 raise ValueError("Historical Draw Input cannot carry a template seed rule")
@@ -319,10 +342,15 @@ class TournamentDrawInputAuthority(FrozenInput):
             players=self.capacity.qualification_draw_size, wild_cards=self.qualification_wild_card_slot_count,
         )
         if (self.source_kind != "ranking_snapshot"
-                or len(self.qualification_player_ids) != self.capacity.qualification_draw_size
+                or not rule.accepts_field(len(self.qualification_player_ids), self.capacity.qualification_draw_size)
                 or self.qualification_seed_count != rule.seed_count
                 or self.qualification_seed_player_ids != self.qualification_player_ids[:rule.seed_count]):
             raise ValueError("Q_SEED_FULL_RANKED_FIELD_REQUIRED")
+        if fill and self.capacity.wild_card_slots:
+            raise ValueError("Q_BYES_REQUIRE_LIVE_DIRECT_FIELD")
+        missing = self.capacity.qualification_draw_size - len(self.qualification_player_ids)
+        if fill and self.qualification_initial_byes != missing:
+            raise ValueError("Q_BYES_FROZEN_COUNT_MISMATCH")
 
     @model_validator(mode="after")
     def validate_structure(self) -> "TournamentDrawInputAuthority":
@@ -1986,6 +2014,10 @@ class TournamentDrawInputAuthorityBuilder:
         return TournamentDrawInputAuthority(
             schema_version=schema_version,
             qualification_seed_rule=qualification_seed_rule,
+            qualification_initial_byes=(
+                field.capacity.qualification_draw_size - len(qualification_players)
+                if qualification_seed_rule and qualification_seed_rule.qualification_fill_policy else None
+            ),
             run_id=authority.run_id,
             branch_id=authority.branch_id,
             event_id=authority.event_id,

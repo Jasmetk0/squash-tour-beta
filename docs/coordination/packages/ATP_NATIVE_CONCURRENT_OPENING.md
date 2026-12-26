@@ -71,6 +71,16 @@ The Saved receipt aggregates player decisions per group under `joint_entry_revie
 
 This is an experimental participation strategy under Master §§13.6 and 15.1. It is absent from the managed catalogue and existing recipes. It makes no promise of filling every field. Different deadlines, sequential rounds at a common venue, promotions, late withdrawals, travel certificates and sanctions are outside this strategy. It is not a historical ATP assignment or an approved preference calibration.
 
+## Initial Qualification BYEs on a live field
+
+Run `python -m pytest -vv -s tests/api/test_gen2_initial_qualification_byes.py` with the repository and `src` on PYTHONPATH. This includes a strict control in the same Run, a second cold restart between Q and Main, awards and full root Replay.
+
+Use `qualification_fill_policy: "initial-byes.v1"` on the synthetic native edition profile. The profile is part of the reviewed source. The option is independent of joint choices and explicit declines. It requires a live direct-entry field with concrete availability, a `template-count.v2` seed rule and equal binary Q sections with at least four places each. It excludes archived openings, forecasts, reserved places and nominations. Without this option a short field still returns `insufficient_applications`. Existing Saved recipes omit the new fields.
+
+The nominal Q capacity, section count, seed layers, round schedule, phase references and ranking authorities stay fixed. Only confirmed attendance can be short. Main direct places must be full. This first version supports more than half of Q capacity through the full field, keeping at least one real first-round match and at least two players in each section. With too few players the edition stays undrawn. No applicants are taken from another venue.
+
+Draw Input binds the rule, the actual ordered list and the initial BYE count, including zero on a full opted-in field. The existing §15.6 algorithm distributes complete BYE layers across all sections and the remainder using the existing draw seed. The exact draw is reconstructed from frozen inputs. The phase path verifies admission and seeding against the signed field and dated publications. The single-reference path checks the signed field directly. A BYE produces no match or win. This is separate from BYEs after a withdrawal, uneven nominal section capacities, automatic qualification and historical eligibility.
+
 ## Historical boundary
 
 The [private ATP 2000 review](https://github.com/Jasmetk0/squash-tour-beta/pull/2422#issuecomment-8090902494) identifies 23 full Q fields among 36 M32/Q32 candidates. This test assumes invented dates, awards and disjoint entry lists. It establishes no calendar correspondence or historical edition credit. Remaining work includes the initial rankings, entry quotas, wild cards, actual dates, unresolved Q occupancy, historical rights and individual exceptions. Irregular sections are still separate. This does not reinterpret pre-Run applications as a tournament played across a season boundary.

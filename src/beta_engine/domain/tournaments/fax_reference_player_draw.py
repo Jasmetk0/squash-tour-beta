@@ -99,6 +99,7 @@ class FaxReferencePlayerDraw(FrozenInput):
         )
         if self.draw_input.event_id != topology.source_event_id:
             raise ValueError("FAX Draw Input references another source Edition")
+        rule = None
         if synthetic or configured:
             capacity = TournamentEntryFieldCapacity.for_main_entrant_count(
                 main_entrant_count=topology.main.source_main_entrants,
@@ -132,13 +133,15 @@ class FaxReferencePlayerDraw(FrozenInput):
             raise ValueError(
                 "FAX Draw Input changes source entrant/WC/BYE/Q capacities"
             )
+        count = len(self.draw_input.qualification_player_ids)
+        expected = self.source_event.qualification_draw_size
+        with_initial_byes = rule is not None and count < expected and rule.accepts_field(count, expected)
         if (
             len(self.draw_input.direct_main_player_ids)
             != topology.main.direct_main_slots
             or len(self.draw_input.wild_card_player_ids)
             != topology.main.wild_card_slots
-            or len(self.draw_input.qualification_player_ids)
-            != self.source_event.qualification_draw_size
+            or (count != expected and not with_initial_byes)
         ):
             raise ValueError(
                 "FAX initial Draw requires the complete real source-sized field"
@@ -195,7 +198,9 @@ class FaxReferencePlayerDraw(FrozenInput):
                 bracket.section_id != section_id
                 or bracket.nodes != nodes
                 or (single and bracket.bracket_size != section.bracket_capacity)
-                or len(bracket.bye_slot_indexes) != section.unplaced_byes
+                # Initial attendance BYEs are checked by the exact replay above.
+                # Physical padding is still fixed by the nominal section topology.
+                or (not with_initial_byes and len(bracket.bye_slot_indexes) != section.unplaced_byes)
             ):
                 raise ValueError(
                     "FAX Qualification Draw changes source section topology/BYEs"

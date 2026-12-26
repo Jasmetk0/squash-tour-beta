@@ -21,7 +21,9 @@ from beta_engine.domain.tournaments.award_template_period import (
     AwardTemplatePeriod, resolve_award_period, validate_award_periods,
 )
 from beta_engine.domain.tournaments.configured_qmain import GeneralConfiguredQMainGeometry
-from beta_engine.domain.tournaments.draw_input_authority import MainSeedBinding, QualificationSeedRule
+from beta_engine.domain.tournaments.draw_input_authority import (
+    MainSeedBinding, QualificationFillPolicy, QualificationSeedRule,
+)
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.entry_timing_template import resolve_announced_live_entry
 from beta_engine.domain.tournaments.phase_rankings import PhaseRankingTemplate
@@ -58,6 +60,9 @@ class NativeEditionProfile(FrozenInput):
     """Explicit additional native policy, never inferred from an ATP category."""
 
     name: str = Field(min_length=1, max_length=160)
+    qualification_fill_policy: QualificationFillPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+    )
     joint_entry: JointEntryChoice | None = Field(default=None, exclude_if=lambda value: value is None)
     main_close_declines: MainCloseDeclines | None = Field(default=None, exclude_if=lambda value: value is None)
     result_validity_weeks: int | None = Field(default=None, ge=1, exclude_if=lambda v: v is None)
@@ -269,6 +274,7 @@ def _geometry(projection: OrdinaryEditionTemplateProjection) -> GeneralConfigure
 
 
 def _seeded_spec(review, fmt, opening, fields):
+    fill = fields.pop("qualification_fill_policy", None)
     model, kind = TemplateSeedPortfolioEdition, SEEDED_KIND
     if "phase_policy" in fields:
         if fields["phase_policy"].requires_reviewed_places:
@@ -283,7 +289,7 @@ def _seeded_spec(review, fmt, opening, fields):
         reviewed_initial_main_wild_cards=review.main if review else None,
         reviewed_initial_qualification_wild_cards=review.qualification if review else None,
         qualification_seed_rule=QualificationSeedRule(
-            policy=fmt.qualification_seed_policy, edition_id=fields["edition_id"],
+            policy=fmt.qualification_seed_policy, edition_id=fields["edition_id"], qualification_fill_policy=fill,
             template_id=fmt.template_id, revision=fmt.revision, format_fingerprint=fmt.fingerprint,
             seed_count=fmt.qualification_seeds, wild_cards=fmt.qualification_wild_cards,
             main_binding=MainSeedBinding(
@@ -296,6 +302,8 @@ def _seeded_spec(review, fmt, opening, fields):
 def _native_spec(review: NativeNominationReview | None, fmt, *, opening=None, **fields) -> GeneralSchedulePortfolioEdition:
     if fmt.qualification_seed_policy == "template-count.v2":
         return _seeded_spec(review, fmt, opening, fields)
+    if fields.get("qualification_fill_policy"):
+        raise NativeTemplateUnsupported("Q_BYES_TEMPLATE_SEED_RULE_REQUIRED")
     if "phase_policy" in fields:
         return PhasePortfolioEdition(schema_version=PHASE_KIND, **fields)
     if opening is not None:

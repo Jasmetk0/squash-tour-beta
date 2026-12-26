@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
+import {runWeek} from './gen2W52Review'
 import {atpSeasonId, managedCapability, readW52Season} from './gen2Managed'
 
 const ids = [
@@ -78,5 +79,44 @@ describe('optional W52 discovery', () => {
   it('appends the pinned synthetic trial after the original options', async () => {
     serve(Response.json(fixture))
     expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id, atpSeasonId])
+  })
+})
+
+function calendar() {
+  const starts = [8, 14, 19, 32, 49, 55, 66, 71, 84, 101]
+  const edition_portfolio = starts.map((q, i) => {
+    const small = i % 5 === 1
+    const main_size = small ? 6 : 128
+    return {edition_id: ids[i], label: `${runWeek(q)} · Main ${main_size}`, w52_review: {
+      main_open:q-5, main_close:q-4, ranking:q-4, qualification_close:q-3, draw:q-1,
+      qualification:q, main_start:q+1, main_end:q+(i % 5 === 4 ? 2 : 1),
+      qualification_size:small ? 6 : i === 9 ? 192 : 128,
+      qualifier_spots:small ? 2 : i === 9 ? 24 : 16, main_size,
+    }}
+  })
+  return {...fixture, edition_portfolio}
+}
+
+describe('W52 calendar in the creation review', () => {
+  it('distinguishes prior-season entry, Q and a Main that ends in W52', () => {
+    const rows = readW52Season(calendar()).w52Review!
+    expect(runWeek(rows[5].main_open)).toBe('S1 W51')
+    expect(runWeek(rows[5].ranking)).toBe('S1 W52')
+    expect(runWeek(rows[5].qualification_close)).toBe('S2 W01')
+    expect(runWeek(rows[9].main_end)).toBe('S2 W52')
+    expect(readW52Season(fixture).w52Review).toBeUndefined()
+  })
+
+  it.each([{main_end: 104}, {qualification_size:128}, {ranking:101}, {draw:101},
+    {main_start:102.5}, {qualifier_spots:16}, {main_open:null}])('rejects inconsistent dates or size %o', patch => {
+    const value = calendar()
+    Object.assign(value.edition_portfolio[9].w52_review, patch)
+    expect(() => readW52Season(value)).toThrow()
+  })
+
+  it('does not present a partial schedule as complete', () => {
+    const value = calendar()
+    Reflect.deleteProperty(value.edition_portfolio[5], 'w52_review')
+    expect(() => readW52Season(value)).toThrow()
   })
 })

@@ -1,3 +1,5 @@
+import {readW52Review, type W52Review} from './gen2W52Review'
+
 /** The opt-in managed Admin talks only to its own loopback origin.
  * Do not use the stock API base (or fall back to stock when this surface fails).
  */
@@ -13,7 +15,7 @@ type CampaignMember = {edition_id:string; label:string; entry_count:number; adop
 type CampaignWindow = {template:string; review_week:number; season_index:number; editions:CampaignMember[]}
 type PortfolioEdition = {edition_id:string; label:string}
 export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id: string; entry_count: number;
-  adoption_schema: string; campaign?:CampaignWindow[]; auto_entry?:true; entryPortfolio?:PortfolioEdition[] }
+  adoption_schema: string; campaign?:CampaignWindow[]; auto_entry?:true; entryPortfolio?:PortfolioEdition[]; w52Review?:W52Review[] }
 
 export type ManagedProfile = ManualProfile | TourProfile
 export type ManagedCapability = { enabled: true; profiles: ManagedProfile[]; manual_history?: boolean; calendar_authoring?: boolean; tour_opening_status?: boolean }
@@ -92,7 +94,9 @@ export function readW52Season(value: unknown): TourProfile {
     || profile.entryPortfolio.some((item, index) => item.edition_id !== expected[index])) {
     throw new Error('Inconsistent synthetic W52 calendar')
   }
-  return profile
+  if (!Array.isArray(value.edition_portfolio)) throw new Error('Missing W52 portfolio')
+  const rows = readW52Review(value.edition_portfolio, profile.entryPortfolio.map(item => item.label))
+  return rows ? {...profile, w52Review: rows} : profile
 }
 
 async function optionalW52Season(signal?: AbortSignal): Promise<TourProfile | undefined> {

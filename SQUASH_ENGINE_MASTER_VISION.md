@@ -879,11 +879,11 @@ Po importu dostane entita vlastní stabilní číselné ID uvnitř Runu a zdrojo
 
 # 5. Země, populace a generování talentu
 
-**Rozsah kapitoly:** datový a generační mechanismus je funkčnost enginu. Konkrétní populační řady, období 1955–2050, šest country ratingů, faktická country data a jejich hodnoty patří k World Package a pro Official FAX World jsou **Official Run defaultem**.
+**Rozsah kapitoly:** datový a generační mechanismus je funkčnost enginu, včetně schématu šesti country ratingů. Konkrétní populační řady, faktická country data a hodnoty ratingů patří k World Package; Official FAX World předvolby viz [FAX Master](FAX_MASTER_VISION.md), §5.
 
 ## 5.1 Populační historie
 
-**[ROZHODNUTO]** Každá země má populační historii pro každý rok 1955–2050.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §5.1.
 
 **[ROZHODNUTO]** Při generování hráče se používá populace jeho země v roce jeho narození, nikoliv populace v aktuálním roce simulace.
 
@@ -1023,12 +1023,7 @@ Nejde o jednu společnou vlastnost a vysoká hodnota nemá zaručit bezchybnou r
 
 **[TECHNICKÝ DŮSLEDEK ROZHODNUTÉHO PŘEVODU]** Pro sezonu začínající v roce `Y`, Season Week `s` a nastavený počátek `O` platí: `k = O − 1 + s − 1`, `year = Y + floor(k / W)`, `year_week = 1 + (k mod W)`. Inverzní převod i absolutní týdenní vzdálenost používají tentýž kalendář; nelze je počítat různými globálními konstantami. Nejde o novou simulační náhodnost.
 
-**[ROZHODNUTO — FAX DEFAULT]** FAX zachovává `W = 61`, `O = 37`; nový kalendářní rok tak začíná v Season Week 26. Například sezona `2000/01`:
-
-- Season Week 1 = Year 2000, Year Week 37,
-- Season Week 25 = Year 2000, Year Week 61,
-- Season Week 26 = Year 2001, Year Week 1,
-- Season Week 61 = Year 2001, Year Week 36.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §6.1.
 
 **[ROZHODNUTO]** Narození hráče se ukládá jako `birth_year` a `birth_year_week`, platné podle příslušného kalendáře. Sezona a Season Week se dopočítávají z těchto údajů a nastavení Runu. Přesné datum narození neexistuje. Import identity z jiného kalendáře nesmí potichu změnit datum/pořadí narození ani věk; potřebná transformace musí být viditelná v náhledu a výslovně potvrzená, nebo je postižená položka nekompatibilní.
 
@@ -1485,11 +1480,9 @@ Samotná existence recovery dat nesmí změnit kanonický stav Runu. Viewer dál
 
 ## 9.1 Počáteční hráčský pool
 
-**[ROZHODNUTO]** Před první sezonou vznikne počáteční ne-retired hráčský pool ve věku 15–45 let. Není nutné vytvářet již retired historické hráče před startem Runu.
+**[ROZHODNUTO]** Před první sezonou vznikne počáteční ne-retired hráčský pool podle `Player Generation/Lifecycle Policy`. Není nutné vytvářet již retired historické hráče před startem Runu. Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §9.1.
 
-**[ROZHODNUTO PRO FAX TESTOVACÍ ŠABLONU v70]** Pool obsahuje nejméně **1 000 hráčů, kteří dosáhli 15 let ještě před začátkem prvního Weeku 1**. Nikdo z tohoto počátečního poolu již neukončil kariéru. Část může být Tour Players, část dosud pre-Tour prospects; 1 000 neznamená 1 000 již klasifikovaných profesionálů. Hráči, kteří dovrší 15 let při otevření prvního Weeku 1, přicházejí navíc v jeho běžném intake a neslouží ke splnění počátečního minima.
-
-Počáteční kohorty se odvozují ze stejného Country Modelu V1 jako pozdější intake, z populace jejich roku narození a odpovídajících generačních vstupů. Pro start roku 2000 jde přibližně o ročníky 1955–1985. Rozložení věků, zemí, potenciálu, okamžik vstupu na Tour a dopočet dosavadního vývoje se kalibrují při testování; nesmějí se potichu odvozovat jen z dnešní populace země.
+Počáteční kohorty se odvozují ze stejného Country Modelu V1 jako pozdější intake, z populace jejich roku narození a odpovídajících generačních vstupů. Rozložení věků, zemí, potenciálu, okamžik vstupu na Tour a dopočet dosavadního vývoje se kalibrují při testování; nesmějí se potichu odvozovat jen z dnešní populace země.
 
 **[ROZHODNUTO K TESTOVÁNÍ, NIKOLIV VOLBA FAX CANONU]** Před spuštěním prvního Weeku 1 lze nad stejným rosterem porovnat tři varianty počátečního Official Rankingu:
 
@@ -1772,54 +1765,21 @@ Výchozí režim je pouze celý věk. Zvolený režim se ukládá jako globáln�
 
 `World` není země a nesmí získat populaci, území, Country Model, národní federaci ani `country_id`. `FAX Neutral` rovněž není země. Chybějící nebo `Unknown` hodnota není ani World, ani Neutral a u simulačně potřebného hráče zůstává validační chybou.
 
-**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI][OFFICIAL RUN DEFAULT]** `World` je dobrovolná identita hráče, který se sportovně hlásí k celému světu, nikoliv vynucená neutralita. Uložený důvod používá nejméně taxonomii `Personal Global Identity / No National Affiliation / Stateless or Displaced / No Recognised Federation`. Ručně vytvořený hráč může s World začít. Hráčská AI o něj může velmi vzácně požádat; přesná pravděpodobnost a kalibrace zůstávají otevřené. Zahájení vždy schválí FAX a určí effective week.
-
-Pokud hráč nikdy nenastoupil v závazné oficiální národní reprezentaci, může World začít ve schváleném effective weeku. Pokud už za zemi závazně nastoupil, musí před účinností uplynout zbývající část standardní 122weekové lhůty od posledního takového startu. Přechod `Country ↔ World` se počítá jako jedna běžná dobrovolná změna Sporting Representation a neslouží k obcházení limitu změn.
-
-**[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI][OFFICIAL RUN DEFAULT]** `FAX Neutral` používá FAX při suspendaci národní federace, sankčním či integritním opatření nebo jiné výslovně odůvodněné regulační situaci. Není osobní volbou, nesmí se zaměňovat s World a nespotřebuje hráčovu běžnou dobrovolnou změnu. Po ukončení statusu se obnoví předchozí stále platná Country či World reprezentace, není-li současně schválena jiná účinná změna.
-
-Hráči s World i FAX Neutral mohou normálně nastupovat na individuální MSA Tour a mají stejné rankingy, body, prize money, tituly a osobní rekordy jako ostatní. Nemohou být nominováni do národního týmu a nevzniká z nich automatický světový tým. Případný budoucí `World Select` by byl pouze samostatná exhibice, nikoliv země nebo účastník Team World Championship.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §10.3.
 
 **[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI][ENGINE INVARIANT]** Každý start a výsledek uloží snapshot Sporting Representation platný v daném okamžiku. Pozdější změna nikdy nepřepíše staré vlajky, symboly, výsledky ani statistiky. Výsledky pod World se nezapočtou žádné zemi a mohou se agregovat pod World; původová analytika je může současně přiřadit k `origin_country_id`. Hráč tedy může například pocházet z anglické pipeline, ale sportovně reprezentovat World.
 
 **[ROZHODNUTO][ENGINE INVARIANT]** Engine umožňuje, aby hráč v průběhu kariéry změnil reprezentovanou zemi a aby se tato změna ukládala historicky.
 
-**[ROZHODNUTO][OFFICIAL RUN DEFAULT]** Změna reprezentované země je velmi výjimečná událost.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §10.3.
 
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Zbývající detaily dobrovolné změny `Country ↔ Country` používají model „historická pravda + aktuální profil“:
-
-- změna nabývá účinnosti od konkrétního weeku dopředu a hráč si po celou kariéru zachovává stejné `player_id`,
-- každý turnajový start a výsledek uchovává Sporting Representation platnou v daném weeku; staré výsledky, losy a jejich vlajky či symboly se po pozdější změně zpětně nepřepisují,
-- Viewer v historicky vybraném weeku ukazuje Sporting Representation platnou právě tehdy; v nejnovějším bodu profilu ukazuje současnou reprezentaci a profil zpřístupní její historii,
-- individuální zápasy, tituly, rekordy a ostatní kariérní statistiky zůstávají součástí jedné souvislé kariéry hráče; mohou se zobrazit celkem i rozděleně podle Sporting Representation platné v době jejich získání,
-- platné rankingové body se při změně země nevynulují a pokračují se stejným hráčem; historické rankingové snapshoty se zpětně nemění,
-- reprezentační starty, tituly a medaile zůstávají připsané zemi, za kterou byly skutečně získány,
-- pokud se vytváří historická statistika individuálních výsledků podle zemí, započítá se pouze tehdejší reprezentace typu Country; World se vede odděleně a FAX Neutral se nesmí připsat dnešní ani původové zemi hráče.
-
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Pro běžnou dobrovolnou změnu musí mít hráč občanství nové země a současně splnit alespoň jednu skutečnou vazbu: narodil se v ní, narodil se v ní alespoň jeden z jeho rodičů, nebo v ní hráč reálně žil nejméně pět let. Samotná lepší šance dostat se do reprezentace nové země nestačí. Mimořádná nesportovní situace, například uprchlictví nebo zánik státu, může založit zvláštní eligibility posouzenou FAX; sama o sobě ale neznamená automatické prominutí čekací lhůty.
-
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Hráč smí během kariéry provést jednu běžnou dobrovolnou změnu reprezentované země. Druhá změna je možná pouze jako mimořádné individuální rozhodnutí FAX nebo vědomý ruční Admin override.
+**Rozsah vydání:** viz `PAQ-143` a §31.25: první pre-alpha nepodporuje pozdější přestup hráče do jiné země; odmítnutí musí být srozumitelné a atomické.
 
 **[ROZHODNUTO PRO SOUČASNOU VERZI]** Engine nyní nebude do hloubky simulovat stěhování, rodiče, pobytovou historii ani pasové řízení. Velmi vzácně vytvoří abstraktní událost získání eligibility či občanství a uloží minimálně její důvod a week. Bohatší model migrace a životní historie lze doplnit v budoucnu.
 
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Standardní čekací lhůta pro změnu reprezentované země je dva fiktivní roky, tedy přesně `122 weeků`. Počítá se od posledního weeku, ve kterém hráč skutečně nastoupil za starou zemi v závazné oficiální reprezentační soutěži nebo mezistátním utkání. Pouhá vlajka u jména v běžném individuálním turnaji MSA Tour se za takovou reprezentaci nepovažuje.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §10.3.
 
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Během čekací lhůty:
-
-- hráč nemusí přijmout nominaci ani nastupovat za starou zemi,
-- může normálně pokračovat ve všech individuálních turnajích MSA Tour a až do účinnosti změny se u něj používá dosavadní reprezentovaná země a její vlajka,
-- za novou zemi ještě nesmí nastoupit v závazné oficiální reprezentační soutěži,
-- pokud znovu nastoupí za starou zemi v závazné oficiální reprezentaci, rozhodný poslední reprezentační week se posune na tento start a celá lhůta `122 weeků` začne znovu od něj.
-
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Změna nenabude účinnosti automaticky. U každého konkrétního hráče ji musí výslovně schválit hlavní světová squashová organizace FAX. I po splnění časové lhůty zůstává do schválení a stanoveného effective weeku platná stará reprezentovaná země.
-
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Hráč může podat žádost kdykoliv poté, co získá eligibility, tedy i během běžící 122weekové lhůty. FAX ji může podmíněně schválit předem a určit budoucí effective week. Čekací lhůta se vždy počítá od poslední závazné reprezentace, nikoliv od podání žádosti. Pokud už při schválení uplynula celá lhůta, může změna s výslovným souhlasem FAX nabýt účinnosti okamžitě.
-
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Simulace má změnu země vytvářet jako extrémně výjimečný vícestupňový jev. Velmi nízké pravděpodobnosti mají především určit, zda oprávněný hráč vůbec začne o změně uvažovat a zda podá žádost. Rozhodnutí FAX se má opírat o splnění pravidel a konkrétní důvody; nemá jít o náhodný hod, který bez vysvětlení schválí nebo zamítne jinak totožný případ.
-
-**[OTEVŘENO]** Přesné doklady a ověřování Country eligibility, číselné pravděpodobnosti a jejich kalibrace včetně extrémně vzácné AI žádosti o World, případné juniorské výjimky, přesná taxonomie dalších mimořádných nesportovních případů, úplný automatický a ruční workflow, důvody zamítnutí, podmínky případné druhé dobrovolné změny a detailní Admin UX. U změny `Country ↔ Country` výslovně zůstává otevřeno, zda a za jakých okolností smí FAX zkrátit nebo prominout standardní 122weekovou lhůtu.
-
-**[ROZHODNUTO]** `MSA Tour` je společný zastřešující profesionální okruh. World Tour, Elite Tour, Challenger Tour a Development Tour jsou jeho součásti, nikoliv vzájemně se vylučující kariérní kategorie hráčů. Hráč není trvale přiřazen k jedné Tour a může nastupovat napříč nimi podle pravidel konkrétních turnajů.
+**[ROZHODNUTO]** Hráč není trvale přiřazen k jedné Tour a může nastupovat napříč nimi podle pravidel konkrétních turnajů. Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §10.3.
 
 ## 10.4 Fotografie a média
 
@@ -1875,11 +1835,7 @@ Tento katalog je rozhodnutým funkčním základem pre-alpha, ale není definiti
 
 ## 11.2 Potenciál
 
-**[ROZHODNUTO][OFFICIAL RUN DEFAULT]** Zobrazovaná škála skutečného potenciálu používá v sestupném pořadí základní třídy:
-
-`L, S, A, B, C, D, E, F`
-
-Každá třída má vždy tři varianty `+`, bez znaménka a `−`. Úplné pořadí tedy začíná `L+`, `L`, `L−`, pokračuje `S+`, `S`, `S−` a stejným způsobem končí `F+`, `F`, `F−`.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §11.2.
 
 **[ROZHODNUTO]** Skutečný potenciál je ve výchozím Viewer režimu skrytý.
 
@@ -1889,20 +1845,7 @@ Každá třída má vždy tři varianty `+`, bez znaménka a `−`. Úplné poř
 
 **[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI]** Každý hráč má jeden skrytý celkový `Potential OVR`. První verze nepoužívá samostatné pevné potenciálové stropy pro každý atribut. `Potential OVR` je měkký dlouhodobý orientační strop vývoje, nikoliv očekávaný ani zaručený vrchol.
 
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT PRO PRVNÍ VERZI]** Orientační převod potenciálového labelu na skrytý `Potential OVR` je:
-
-| Potenciál | Potential OVR | Potenciál | Potential OVR | Potenciál | Potential OVR |
-|---|---:|---|---:|---|---:|
-| `L+` | 194 | `L` | 193 | `L−` | 192 |
-| `S+` | 191 | `S` | 190 | `S−` | 189 |
-| `A+` | 188 | `A` | 187 | `A−` | 186 |
-| `B+` | 185 | `B` | 184 | `B−` | 183 |
-| `C+` | 182 | `C` | 181 | `C−` | 180 |
-| `D+` | 179 | `D` | 178 | `D−` | 177 |
-| `E+` | 176 | `E` | 175 | `E−` | 174 |
-| `F+` | 173 | `F` | 172 | `F−` | 171 |
-
-Tato číselná mapa je prozatímní, protože byla potvrzena jako orientační první odhad. Labely `L+–F−`, existence jednoho celkového měkkého Potential OVR a jeho význam jsou naproti tomu rozhodnuté.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §11.2. Existence jednoho celkového měkkého Potential OVR a jeho význam jsou rozhodnuté; číselné přiřazení labelů v FAX je prozatímní.
 
 **[ROZHODNUTO V PRINCIPU]** Hráč může svůj `Potential OVR` překročit, ale pouze velmi výjimečně a se strmě klesající pravděpodobností dalšího růstu nad něj. Vedle toho nevzniká samostatný tvrdý limit typu `potential + 2`; jediným absolutním stropem současné OVR škály je `200`.
 
@@ -1934,15 +1877,7 @@ Tato číselná mapa je prozatímní, protože byla potvrzena jako orientační 
 
 **[ROZHODNUTO PRO ZJEDNODUŠENOU PRVNÍ VERZI]** Všechny tři typy vycházejí ze společné základní věkové křivky, kterou Early Bloomer posune přibližně o tři roky dříve a Late Bloomer přibližně o tři roky později. Nejde o pevný skutečný week osobního maxima ani rankingového vrcholu.
 
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT PRO PRVNÍ VERZI]** První odhad generování a věkového středu je:
-
-| Typ | Pravděpodobnost při vytvoření | Orientační střed věkového peaku | Orientační prime pásmo |
-|---|---:|---:|---:|
-| `Early Bloomer` | 16 % | 26 let | 24–28 let |
-| `Standard` | 68 % | 29 let | 27–31 let |
-| `Late Bloomer` | 16 % | 32 let | 30–34 let |
-
-Tyto hodnoty jsou kalibračním prvním odhadem, nikoliv definitivní distribucí. Globální konkurence ve FAX světě může ovlivnit kariérní příležitosti a ranking, ale sama mechanicky neposouvá biologickou věkovou křivku každého hráče.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §11.4.
 
 **[ROZHODNUTO V PRINCIPU]** Věk nepůsobí na všechny schopnosti stejně. Fyzické schopnosti mohou začít klesat dříve, zatímco technické, taktické a mentální schopnosti se mohou ještě později zlepšovat nebo držet. Přesné přiřazení atributů a samostatné křivky zůstávají kalibrací dalších verzí.
 
@@ -2060,11 +1995,11 @@ Základní riziko se škáluje podle uplynulého času a skutečné zátěže, a
 
 **[PROZATÍMNÍ, SILNÝ SMĚR]** První verze používá jednu obecnou zdravotní přestávku bez detailního rozlišení původu a zavinění zranění. Stejný základ `pokračovat / zdravotní přestávka / RET` se pracovně použije také při náhlém zhoršení nemoci během zápasu.
 
-**[ROZHODNUTO PRO PRVNÍ VERZI][OFFICIAL RUN DEFAULT]** Maximální délka zdravotní přestávky je ve výchozím Official Runu tři minuty a jde o konfigurovatelnou hodnotu pravidel soutěže, nikoliv globální konstantu enginu. Po skutečně uplynulou dobu získávají oba hráči svou běžnou individuální stamina recovery. Ošetřovaný hráč nedostává automatický bonus ke stamina recovery; ošetření působí na samostatný `Injury State`. Přesný zdravotní účinek ošetření zůstává otevřený a dlouhodobé zranění se přestávkou automaticky nevyléčí.
+**[ROZHODNUTO PRO PRVNÍ VERZI][OFFICIAL RUN DEFAULT]** Maximální délka zdravotní přestávky je konfigurovatelnou hodnotou pravidel soutěže, nikoliv globální konstantou enginu. Po skutečně uplynulou dobu získávají oba hráči svou běžnou individuální stamina recovery. Ošetřovaný hráč nedostává automatický bonus ke stamina recovery; ošetření působí na samostatný `Injury State`. Přesný zdravotní účinek ošetření zůstává otevřený a dlouhodobé zranění se přestávkou automaticky nevyléčí. Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §11.5.
 
-**[ROZHODNUTO PRO PRVNÍ VERZI][OFFICIAL RUN DEFAULT]** Nominální přestávka mezi gamy/sety je ve výchozím Official Runu dvě minuty a je konfigurovatelným pravidlem zápasu. Všechny tři stamina se po skutečně uplynulou dobu pouze průběžně obnovují podle individuální recovery a nikdy se neresetují; stejně tak se automaticky neresetuje zranění ani dlouhodobá fatigue.
+**[ROZHODNUTO PRO PRVNÍ VERZI][OFFICIAL RUN DEFAULT]** Nominální přestávka mezi gamy/sety je konfigurovatelným pravidlem zápasu. Všechny tři stamina se po skutečně uplynulou dobu pouze průběžně obnovují podle individuální recovery a nikdy se neresetují; stejně tak se automaticky neresetuje zranění ani dlouhodobá fatigue. Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §11.5.
 
-**[PROZATÍMNÍ, SILNÝ SMĚR]** Skutečná přestávka mezi gamy nemusí vždy trvat přesně nominálních 120 sekund, protože se může odvíjet od reálné připravenosti a objektivních událostí. Taktické tempo mezi běžnými rally už patří do pre-alpha podle kapitoly 17.8.3; otevřené zde zůstává konkrétní chování při vypršení nominální mezihrové přestávky a detailní pravidlové vynucování zdržování mezi gamy.
+**[PROZATÍMNÍ, SILNÝ SMĚR]** Skutečná přestávka mezi gamy nemusí vždy trvat přesně nominální délku, protože se může odvíjet od reálné připravenosti a objektivních událostí. Taktické tempo mezi běžnými rally už patří do pre-alpha podle kapitoly 17.8.3; otevřené zde zůstává konkrétní chování při vypršení nominální mezihrové přestávky a detailní pravidlové vynucování zdržování mezi gamy.
 
 **[ROZHODNUTO PRO SOUČASNÝ ROZSAH]** Za samotné rozhodnutí nastoupit zraněný či nemocný se v enginu neřeší žádný automatický disciplinární postih, ani když se stav později zveřejní. Simulují se sportovní a zdravotní následky. Podvod, úmyslné nevynaložení nejlepšího úsilí, porušení bezpečnostního protokolu nebo sázková manipulace patří do případného budoucího disciplinárního systému, nikoliv do základního zdravotního modelu.
 
@@ -2126,7 +2061,7 @@ Nevzniká okamžitý dočasný skok základního atributu. Příklad: dvě hodin
 
 # 12. Věk, stárnutí a retirement
 
-**Rozsah kapitoly:** stárnutí, stavy `Inactive`/`retired`, automatický i dobrovolný retirement a comeback jsou schopnosti enginu. Konkrétní věková hranice 46 let, návratová pravidla a jejich pravděpodobnosti jsou **Official Run defaulty** v `Player Lifecycle Policy`; jiný Run je může nastavit jinak.
+**Rozsah kapitoly:** stárnutí, stavy `Inactive`/`retired`, automatický i dobrovolný retirement a comeback jsou schopnosti enginu. Konkrétní věková hranice, návratová pravidla a jejich pravděpodobnosti jsou součástí `Player Lifecycle Policy`; Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §12.
 
 ## 12.1 Stárnutí
 
@@ -2136,19 +2071,15 @@ Nevzniká okamžitý dočasný skok základního atributu. Příklad: dvě hodin
 
 ## 12.2 Automatický retirement
 
-**[ROZHODNUTO PRO SOUČASNOU VERZI]** Jakmile hráč v `birth_year_week` dosáhne věku 46 let, automaticky ukončí kariéru.
-
-To znamená, že maximální běžný aktivní věk je 45 let. Takový případ má být velmi vzácný.
-
-Pravidlo lze někdy později změnit, ale nyní je platné.
+**[ROZHODNUTO PRO SOUČASNOU VERZI]** Automatický retirement ve stanoveném věku nastane v `birth_year_week` podle `Player Lifecycle Policy`. Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §12.2.
 
 ## 12.3 Návrat z retirementu
 
-**[ROZHODNUTO]** Hráč, který skončil dříve než ve 46 letech, se může vrátit.
+**[ROZHODNUTO]** Hráč, který skončil dříve než při automatickém věkovém retirementu, se může vrátit. Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §12.3.
 
 **[ROZHODNUTO]** Takový návrat může výjimečně vytvořit samotná simulace a zároveň jej může Admin provést ručně.
 
-**[ROZHODNUTO]** Po automatickém retirementu ve 46 letech už návrat není možný.
+**[ROZHODNUTO]** Po automatickém věkovém retirementu už návrat není možný.
 
 **[ROZHODNUTO]** Dobrovolně retired hráč v aktuálním oficiálním rankingu není, ale jeho jednotlivé turnajové výsledky se nemažou. Během retirementu dál normálně stárnou a propadají podle své původní platnosti.
 
@@ -2589,7 +2520,7 @@ Měnit se mohou zejména:
 
 ## 14.3 Rozsah detailní simulace tour
 
-**[ROZHODNUTO PRO FAX PRE-ALPHA v70]** Nejvyšší **World Tour se simuluje celá**, včetně jednotlivých zápasů. **Elite Tour, Challenger Tour a Development Tour se v sezonním FAX průchodu nesimulují plně zápas po zápase.** Plná Elite Tour může přijít například v alphě; není podmínkou první pre-alpha. Referenční sezona obsahuje 80 skutečných World Tour Editions, nikoliv 80 turnajů souhrnně ve všech Tours. Počet nižších soutěží se doplní podle potřeb testovacího světa.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §14.3. Rozsah referenční FAX sezony v rozhodnutí v70 je historicky označená předvolba; případné novější rozhodnutí o fixture se musí ověřit, nejde o obecný limit.
 
 **[ROZHODNUTO V PRINCIPU PRO PRE-ALPHA]** Nižší soutěže mají automaticky generovaný souhrnný výsledek: účastníky, konečné umístění/stage, body, titul a případné prize money. Výsledky vstupují do společného rankingu a hráčské historie; souhrnná simulace vytváří přiměřené zatížení a cestovní/časové důsledky. Obsazenost se odvíjí od skutečně dosažených kol a jejich dnů, nikoliv od fiktivního kompletního zápasového logu. Admin smí výsledky auditovaně upravit. Přesná matematika, datové schéma a podoba souhrnů se doladí při testování.
 
@@ -3847,9 +3778,9 @@ Country `Elite Support` pouze posouvá pravděpodobnostní výchozí rozdělení
 
 **[ROZHODNUTO PRO PRVNÍ VERZI]** Financial Level se vyhodnocuje při každém Week Transitionu. Běžně se mění pomalu a jedna obyčejná výhra ani jeden nákladný turnaj jej skokově neposunou; významná nová podpora může způsobit rychlejší růst a ztráta podpory, dlouhé období bez úspěchů nebo dlouhodobé zatížení zdrojů pozvolný pokles.
 
-**[ROZHODNUTO PRO OFFICIAL FAX DEFAULT]** Protože je squash ve světě FAX globálním sportem s obecně širší možností profesionálního zajištění, výchozí distribuce Financial Levelu má být štědřejší než přímá kopie reálného tenisu. Hráč v TOP 1000 má mít vysokou pravděpodobnost prostředků na běžný profesionální Tour kalendář, nikoliv automatickou garanci libovolné cesty, každého turnaje nebo elitního zázemí.
+> Předvolby a sportovní pravidla FAX viz [FAX Master](FAX_MASTER_VISION.md), §19.2.
 
-Ligový squash je pouze světové vysvětlení této obecnější ekonomické situace. **[ROZHODNUTO PRO PRVNÍ VERZI]** Engine jej vůbec nesimuluje ani nepoužívá jako samostatný záznam, příjem, událost, faktor nebo položku logu; nevzniká `League Income` ani liga jako entita.
+**[ROZHODNUTO PRO PRVNÍ VERZI]** Engine jej vůbec nesimuluje ani nepoužívá jako samostatný záznam, příjem, událost, faktor nebo položku logu; nevzniká `League Income` ani liga jako entita.
 
 **[ROZHODNUTO PRO PRVNÍ VERZI]** Financial Level je převážně měkký faktor hráčské AI při volbě cestování, turnajů, přípravy, vybavení, recovery a péče. Tvrdé omezení smí vzniknout pouze při krajním nesouladu zdrojů a požadované akce, pokud neexistuje výjimečná podpora. Přesné prahy a váhy zůstávají kalibrací.
 

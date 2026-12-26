@@ -1,4 +1,6 @@
-# Squash Engine / FAX Squash / MSA World Tour
+# Squash Engine Master — pracovní návrh
+
+> DRAFT: migrace v90 na dva Mastery. Tento mezistav není nový schválený canon; do schválení celého PR je autoritativní v90 v `buuk`. FAX obsah postupně přechází do [FAX Masteru](FAX_MASTER_VISION.md); [původní v90](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md) je neměnná referenční kopie. Datované souhrny, registry a evidence ještě nejsou konsolidovány.
 
 ## Kompletní průběžná specifikace a registr rozhodnutí
 
@@ -432,11 +434,11 @@ Runový kontejner nese vlastní strukturální kořen a v průběhu práce můž
 
 **[ROZHODNUTO PRO PRE-ALPHA][RUN CONFIG]** Každý Run má vlastní kladný celočíselný počet týdnů `W`. Kalendářní rok i sportovní sezona mají v tomto Runu stejných `W` týdnů. Všechny roky a sezony mají stejnou délku; přestupné/delší roky a proměnlivá délka sezon nejsou součástí pre-alpha.
 
-**[ROZHODNUTO — VÝCHOZÍ HODNOTY]** Earth balíčky včetně FIFA Earth a ATP Earth nabízejí `W = 52`, FAX `W = 61`. FAX zachovává Season Week 1 = Year Week 37. Earth 52 znamená simulační rok, nikoliv implementaci přesných civilních dat či 53. ISO týdne. Počátek Earth sezony není tímto rozhodnutím univerzálně předepsán; nastaví jej Run/předvolba.
+**[ROZHODNUTO — VÝCHOZÍ HODNOTY]** Earth balíčky včetně FIFA Earth a ATP Earth nabízejí `W = 52`. Earth 52 znamená simulační rok, nikoliv implementaci přesných civilních dat či 53. ISO týdne. Počátek Earth sezony není tímto rozhodnutím univerzálně předepsán; nastaví jej Run/předvolba. FAX kalendářní předvolby viz [FAX Master](FAX_MASTER_VISION.md), původ §3.2.
 
 **[ROZHODNUTO PRO PRE-ALPHA]** Uživatel nastaví počáteční rok a přiřazení Season Week 1 k Year Week `O`, kde `1 ≤ O ≤ W`. Rozsah zadá poslední sezonou **nebo** kladným počtem sezon; obě reprezentace se vzájemně přepočítávají. Náhled první i poslední sezony ukáže skutečný počáteční a koncový rok/týden. `O = 1` dovoluje označení sezony jediným rokem; jinak sezona překračuje kalendářní rok. Zobrazovací označení není důvod přepsat technická historická ID.
 
-Příklad: `W = 52`, `O = 35`, počáteční rok 2000 a 50 sezon znamená první sezonu **2000/2001**, od Year Week 35 roku 2000 do Year Week 34 roku 2001, a poslední **2049/2050**. Pokud `O = 1`, první sezona je **2000**, týdny 1–52 roku 2000. Dosavadní rámec FAX 2000/01–2049/50 a 50 sezon může zůstat výchozí předvolbou, není univerzální limit.
+Příklad: `W = 52`, `O = 35`, počáteční rok 2000 a 50 sezon znamená první sezonu **2000/2001**, od Year Week 35 roku 2000 do Year Week 34 roku 2001, a poslední **2049/2050**. Pokud `O = 1`, první sezona je **2000**, týdny 1–52 roku 2000.
 
 **[ROZHODNUTO PRO PRE-ALPHA]** Před spuštěním prvního týdne lze kalendář upravit; engine musí zkontrolovat již připravené závislosti, ukázat konflikty a potřebné změny. Nevytváří se nová povinná globální Setup/Start brána. Po spuštění prvního týdne se počet týdnů, posun a počáteční časový základ uzamknou. Zpětný převod rozehraného kalendáře není součástí pre-alpha.
 
@@ -685,18 +687,7 @@ World Package má určovat minimálně:
 
 ## 4.4 Official FAX World
 
-**[ROZHODNUTO]** `Official FAX World` je nabízený Official Run default a vestavěný read-only balíček. Run jej nemusí použít.
-
-Má postupně obsahovat celý fiktivní svět FAX, například Germanicu, Bogemii, Hungaricu, Polandii, Anglicu, Francicu, Maghiru, Amerigu, New Anglicu, New Francicu, Californicu a další státy či regiony.
-
-Starší známé populační návrhy pro rok 2020, které je nutné před canonizací znovu ověřit:
-
-| Země | Populace | Rozloha km² |
-|---|---:|---:|
-| Germanica | 169 702 055 | 870 516 |
-| Bogemia | 48 566 934 | 237 528 |
-| Hungarica | 32 407 718 | 368 441 |
-| Polandia | 31 584 129 | 296 910 |
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §4.4. Původní číslo zachováno pro dohledatelnost.
 
 ## 4.5 Real World
 
@@ -2594,53 +2585,7 @@ Měnit se mohou zejména:
 
 ## 14.2 Současný oficiální testovací katalog tour a kategorií
 
-**[ROZHODNUTO PRO SOUČASNOU PRACOVNÍ VERZI]** Official Run a jeho výchozí Official FAX Category Package nyní používají tuto strukturu:
-
-### World Tour
-
-1. World Championship,
-2. World Tour Finals,
-3. Diamond,
-4. Emerald,
-5. Platinum,
-6. Gold,
-7. Silver,
-8. Bronze.
-
-### Elite Tour
-
-1. Copper,
-2. Cobalt,
-3. Iron,
-4. Nickel,
-5. Tin,
-6. Zinc.
-
-### Challenger Tour
-
-1. MSA Challenger 100,
-2. MSA Challenger 90,
-3. MSA Challenger 85,
-4. MSA Challenger 80,
-5. MSA Challenger 70,
-6. MSA Challenger 65,
-7. MSA Challenger 60,
-8. MSA Challenger 55,
-9. MSA Challenger 50,
-10. MSA Challenger 45,
-11. MSA Challenger 40.
-
-### Development Tour
-
-1. ISD Future 25,
-2. ISD Future 20,
-3. ISD Future 15,
-4. ISD Future 10,
-5. ISD Future 5.
-
-**[PROZATÍMNÍ CHARAKTER KATALOGU]** Toto je pevně zvolený základ pro současné testování a vývoj, ale nikoliv slib, že stejný katalog zůstane navždy. Výsledky simulací mohou vést k přejmenování, přesunutí, přidání nebo odebrání kategorií, změně jejich posloupnosti, případně k úplnému překopání celé struktury tour.
-
-**[OTEVŘENO]** Přesná hierarchie, bodování, prize money, formáty, velikosti pavouků, kvalifikace a další pravidla jednotlivých kategorií se budou pomocí simulací postupně ladit.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §14.2. Původní číslo zachováno pro dohledatelnost.
 
 ## 14.3 Rozsah detailní simulace tour
 
@@ -3631,7 +3576,7 @@ Referenční distribuce vzniká ze simulací a nesmí být uměle nucena do Gaus
 
 # 18. Rankingy
 
-**Rozsah kapitoly:** engine poskytuje Official/Live Ranking, historické snapshoty a konfigurovatelné sezonní rankingové policy. Best N je samostatnou hodnotou každé sezony: první sezona Official Runu začíná s Best 15 a další sezona výchozím způsobem převezme efektivní hodnotu předchozí sezony. Platnost 61 weeků, PR hodnoty a další konkrétní sportovní parametry jsou rovněž **Official Run defaulty**, nikoliv globální konstanty všech Runů.
+**Rozsah kapitoly:** engine poskytuje Official/Live Ranking, historické snapshoty a konfigurovatelné sezonní rankingové policy. Best N je samostatnou hodnotou každé sezony: další sezona výchozím způsobem převezme efektivní hodnotu předchozí sezony. Konkrétní FAX parametry, včetně výchozího Best N a PR hodnot, jsou v [FAX Masteru](FAX_MASTER_VISION.md), §18; nejsou globálními konstantami.
 
 ## 18.1 MSA Official Ranking
 
@@ -3683,7 +3628,7 @@ Body se nepřičítají za každou jednotlivou výhru nebo kolo. Uvnitř každé
 
 Admin může tuto hodnotu u konkrétního turnaje ručně změnit. Jde o výjimečný override očekávaný přibližně u 0,1 % turnajů; engine na odchylku od ročního defaultu daného Runu výrazně upozorní, ale dovolí ji uložit.
 
-**[ROZHODNUTO][OFFICIAL RUN DEFAULT]** První sezona Official Runu má výchozí `Best 15`: do rankingu se započítá nejvýše 15 nejlepších aktuálně platných turnajových výsledků hráče. Nejde o pevnou globální hodnotu enginu ani o hodnotu vnucenou všem sezonám.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §18.2. Původní číslo zachováno pro dohledatelnost.
 
 **[ROZHODNUTO]** Každá další sezona jako svůj počáteční výchozí návrh převezme efektivní Best N bezprostředně předchozí sezony. Admin může Best N nové sezony samostatně změnit a historické rankingové snapshoty si uchovávají skutečně použitou časově platnou Ranking Policy.
 
@@ -3704,14 +3649,7 @@ Při takové změně jsou možné dvě varianty:
 
 Zpětná změna používá obecný workflow změny minulosti z kapitoly 7.4: nabídne vytvoření nové branche nebo odstranění a přegenerování budoucnosti současné branche od prvního dotčeného bodu. Nová branch je doporučená, nikoliv povinná.
 
-**[ROZHODNUTO][OFFICIAL RUN DEFAULT]** Official MSA Ranking nepoužívá sdílené pořadí. I hráči se stejným součtem bodů mají vždy jedinečnou oficiální pozici; stejný počet bodů se normálně zobrazí, ale pořadí rozhodne tie-break.
-
-Výchozí tie-break se použije postupně v tomto pořadí:
-
-1. porovnají se bodové hodnoty všech započítávaných výsledků v aktuálním Best N, seřazené od nejvyšší k nejnižší; rozhodne první rozdílná hodnota,
-2. pokud je celá skladba započítávaných bodových výsledků totožná, porovná se jejich profil stáří a přednost má hráč s novější rozhodnou skladbou výsledků,
-3. pokud shoda trvá, přednost má lepší pozice v bezprostředně předchozím Official MSA Ranking snapshotu,
-4. pokud neexistuje ani předchozí rozhodující pořadí nebo je stále shoda, rozhodne stabilní uložený reprodukovatelný tie-break token; nejde o nový náhodný hod při každém zobrazení.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §18.2. Původní číslo zachováno pro dohledatelnost.
 
 **[ROZHODNUTO PRO PRVNÍ PRE-ALPHA VERZI]** U hráčů s nulou bodů se třetí vrstva vykládá doslovně: dříve klasifikovaný nulový hráč stojí před prvním novým Tour Playerem bez předchozí pozice. Pokud žádný ze shodných nových hráčů předchozí pozici nemá, rozhodne jejich již uložený stabilní rankingový tie-break token. Samotné technické pořadí vložení do databáze pořadí nikdy neurčuje.
 
@@ -3749,7 +3687,7 @@ Protected Ranking (`PR`) je oddělená dočasná vstupní hodnota. Nepřidává 
 
 Dobrovolná neaktivita, dobrovolný retirement, taktická pauza ani disciplinární či dopingová suspendace nárok nevytvářejí.
 
-**[ROZHODNUTO][OFFICIAL RUN DEFAULT]** Výchozí minimum pro získání PR je 30 započitatelných weeků nedobrovolné absence. Jde o hodnotu v sezonní `Protected Ranking Policy`, nikoliv o globální konstantu enginu.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §18.4.1. Původní číslo zachováno pro dohledatelnost.
 
 **[ROZHODNUTO]** Do minima se počítají pouze weeky, ve kterých hráč kvůli uznané překážce skutečně nemohl hrát.
 
@@ -3777,33 +3715,13 @@ Nově vznikající případy použijí novou politiku. Výjimečná zpětná zm�
 
 ### 18.4.3 Hodnota PR
 
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Současná výchozí hodnota PR se vypočítá z prvních 15 oficiálních rankingových snapshotů od začátku `PR Case`:
-
-1. vezme se aritmetický průměr hráčových skutečných rankingových pozic v těchto 15 snapshotech,
-2. průměr se zhorší o 10 %,
-3. výsledek se vždy zaokrouhlí k horšímu pořadí.
-
-Vzorec:
-
-`PR = ceil(průměr prvních 15 rankingových pozic × 1,10)`
-
-Například průměr `13,4` se změní na `14,74` a výsledkem je `PR 15`; průměr `5,0` vytvoří `PR 6`.
-
-Původní patnáctiweekové okno se kvůli výjimečnému testovacímu návratu neposouvá. Případné skutečně dosažené výsledky se normálně projeví v oficiálních snapshotech uvnitř tohoto okna.
-
-Tento výpočet je pracovní default určený k testování simulacemi a může být později změněn.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §18.4.3. Původní číslo zachováno pro dohledatelnost.
 
 ### 18.4.4 Použití PR
 
 **[ROZHODNUTO PRO PRE-ALPHA v70][DEFAULT POLICY]** PR se používá pouze pro přijetí do Main Draw nebo kvalifikace. Nasazení určuje skutečný ranking hráče, nikoliv PR. Podrobnosti LL a další časové hranice se tím samy neuzavírají.
 
-**[ROZHODNUTO][OFFICIAL RUN DEFAULT]** Výchozí počet použití závisí na počtu započitatelných weeků:
-
-- 30–45 weeků absence: 8 použití,
-- 46–60 weeků absence: 10 použití,
-- 61 a více weeků absence: 12 použití.
-
-Tyto hranice a počty jsou součástí sezonní Protected Ranking Policy a lze je v jiné sezoně změnit. Konkrétní hráč však vždy dokončí svůj `PR Case` podle snapshotu politiky uloženého při začátku případu.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §18.4.4. Původní číslo zachováno pro dohledatelnost.
 
 **[ROZHODNUTO][OFFICIAL RUN DEFAULT]** PR není spotřebováno jen podáním přihlášky. Jedno použití se odečte pouze tehdy, když je hráč do Main Draw nebo kvalifikace definitivně přijat právě díky PR:
 
@@ -3818,11 +3736,11 @@ Tyto hranice a počty jsou součástí sezonní Protected Ranking Policy a lze j
 
 **[ROZHODNUTO][OFFICIAL RUN DEFAULT]** O strategickém použití PR rozhoduje hráčská AI podle hodnoty turnaje, skutečného rankingu, zbývajících použití, času do expirace, zdraví a kalendáře. Možnost Admina toto rozhodnutí ručně přepsat stejně jako jiné hráčské rozhodnutí je funkcí enginu.
 
-**[ROZHODNUTO][OFFICIAL RUN DEFAULT]** `PR Case` musí být poprvé aktivován návratem do turnaje nejpozději do tří let od svého začátku, tedy do 183 weeků. Jestli hráč do této lhůty žádný návratový turnaj nezahájí, možnost využít dané PR zanikne. Hráč se může později vrátit běžně, pouze už bez tohoto PR. Tříletá hodnota je nastavením sezonní `Protected Ranking Policy`; jiný Run či sezona ji může mít jinou.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §18.4.4. Původní číslo zachováno pro dohledatelnost.
 
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** Po prvním návratovém turnaji lze zbývající použití čerpat po dobu 61 weeků. Toto období začne prvním návratovým turnajem, i když byl hráč přijat podle skutečného rankingu nebo přes WC a PR při něm nespotřeboval. PR skončí dříve, pokud hráč vyčerpá všechna použití.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §18.4.4. Původní číslo zachováno pro dohledatelnost.
 
-**[ROZHODNUTO][OFFICIAL RUN DEFAULT]** PR lze v současném Official Runu používat pouze pro běžné individuální turnaje World Tour a Elite Tour. Výchozími výjimkami jsou World Championship, World Tour Finals, týmové soutěže, kontinentální mistrovství, Challenger Tour a Development Tour. Seznam povolených a zakázaných soutěží je součástí `Protected Ranking Policy`, takže jiné Runy nebo sezony mohou používat jiné nastavení.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §18.4.4. Původní číslo zachováno pro dohledatelnost.
 
 **[ODLOŽENO / K TESTOVÁNÍ]** Přesná taxonomie a ověřování důvodů, hranice přerušené absence a definitivní kalibrace výpočtu hodnoty. LL pořadí bez PR je rozhodnuté v72; spotřeba, pokračování a souběh PR Cases mají pre-alpha default v73. Zdravotní prahy a nejistá souvislost příčin se dolaďují testováním.
 
@@ -4785,11 +4703,7 @@ Tato kapitola rozlišuje současná rozhodnutí od starších nebo odložených 
 
 ## 26.2 Individual World Championship
 
-**[ROZHODNUTO PRO PRE-ALPHA v70]** Individuální MS je součástí první pre-alpha. Použije pavouk s kvalifikací a prakticky funguje jako další turnaj Tour se zvláštním významem, nikoliv jako oddělený turnajový engine.
-
-**[ROZHODNUTÝ DEFAULT]** Main Draw má výchozí velikost **128 hráčů**. Velikost a konkrétní uspořádání kvalifikace se testují a mohou se lišit mezi ročníky. Národní kvóty se pro toto MS nezavádějí; jsou případným pozdějším tématem olympiády.
-
-**[STARŠÍ NÁVRH]** Umístění přibližně kolem W48–W50 a velmi vysoká bodová tabulka. Konkrétní dřívější čísla nejsou canonem.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §26.2. Původní číslo zachováno pro dohledatelnost.
 
 ## 26.3 Team World Championship
 
@@ -4859,11 +4773,7 @@ Tato kapitola rozlišuje současná rozhodnutí od starších nebo odložených 
 
 ## 26.5 Národní mistrovství
 
-**[ROZHODNUTO V PRINCIPU][OFFICIAL RUN DEFAULT]** Official Run bude obsahovat národní mistrovství jednotlivých zemí. Nebudou vznikat automaticky ve všech zemích najednou; budou se přidávat postupně spolu s rozšiřováním světa, počtu hráčů a simulovaného squashového prostředí.
-
-**[PROZATÍMNÍ][OFFICIAL RUN DEFAULT]** V první fázi budou národní mistrovství pouze u největších squashových zemí. Později se budou postupně přidávat také u menších zemí.
-
-**[OTEVŘENO]** Přesný počáteční seznam zemí, termíny zavedení dalších mistrovství, eligibility, formáty, kapacity, bodování, prize money a umístění v kalendáři.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §26.5. Původní číslo zachováno pro dohledatelnost.
 
 ## 26.6 IFSL a ligový squash
 
@@ -4873,9 +4783,7 @@ Starší ligový návrh připouštěl remízy v týmovém výsledku. To není v 
 
 ## 26.7 Olympijské hry
 
-**[CÍLOVÝ ROZSAH PO PRE-ALPHĚ][OFFICIAL RUN DEFAULT]** Olympijské hry jsou vedle MSA Tour a juniorského mistrovství světa součástí veřejně simulovaného rozsahu Official Runu. Jejich zápasy se simulují stejným Match Enginem a ukládají se do Scores, statistik a Match Replay.
-
-**[ODLOŽENO]** Periodicita, sezonní a weekové umístění, eligibility, kvalifikace, počet hráčů, formát, bodování, veřejná značka a ostatní olympijská pravidla. Jde o obsah Official Runu, nikoliv o další univerzální soutěž vnucenou všem Runům.
+> FAX-specific nastavení: [FAX Master](FAX_MASTER_VISION.md), §26.7. Původní číslo zachováno pro dohledatelnost.
 
 ---
 

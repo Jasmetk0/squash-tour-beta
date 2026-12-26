@@ -36,3 +36,99 @@ on a fresh three-season clock or a verified matching private checkpoint. First m
 and host limits, backup volume, temporary directory space and worker headroom. Keep the
 original and metadata together, run only one heavy process at a time. Stop large starts by
 08:00 Europe/Prague on 27 December. Preserve logical-week.v2, absent-field v1 and opt-in v3.
+
+## Isolated changes awaiting execution
+
+All changes are **HOLD**. File contents were read back from GitHub after writes. No change has
+a local Python or platform pass here. Do not equate static checks with executed tests.
+
+1. Verification branch, code checkpoint `e2985ab3b6aa0cf14aadda62b3dd64a0b9908645` over #2472. Optional
+   `--reports CLOSING ROLLOVER` in `tools/rng_v3/accept_fax.py` checks both benchmark
+   outputs against the same read-only S2 W1 inspection. It rejects prefix mode, verifies
+   both rankings, ordinary totals, persisted Finals, Saved digests, the actual parent of
+   season-transition-o121 and both isolated recovery targets. `fax_reports.py` independently
+   derives the expected Restore header digest using the retained target and each respective
+   parent. Specific to this frozen W61 rest week with one transition Save. Receipt checks
+   detect mismatches, they cannot prove timings or that a third party ran a backup.
+   Keep the real isolated backup checks enabled in **both** processes. Full inspection also
+   audits the physical checkpoint before the independent root Replay. CLI proof discards
+   inherited performance defaults as in internal audit, explicit switches still apply.
+   The benchmark now preserves fast-verify's writer mode instead of pre-setting on.
+   A separate W52 synthetic runner assertion exercises expected vs real isolated Restore.
+2. [Fixture determinism](https://github.com/Jasmetk0/squash-tour-beta/compare/a0e3a8deecc2ba62b44f85ac36e0601bc693529b...f1ae271dead1551ed4edfada348acea3737cdbb0)
+   on `work/night-gen2-fixture-20261226`, head `f1ae271dead1551ed4edfada348acea3737cdbb0`. The regression was introduced as a test
+   at `79511a1fd5c4191091206a2c3628e129bfaa8889`, the code correction at `eb008b60d28488572f2f460506efad1b594a2476`.
+   A prior draw on a standard DeterministicRng used to bypass NativeSportMatches under v3.
+   WorkingInput recorded only the seed and sporting contract. Reopening with a fresh parent
+   could choose a different fixture. Use the signed career fixture independently of the
+   parent's cursor. Legacy acceleration after a draw and custom classes remain unchanged.
+   No evidence of an affected ordinary GlobalSlot. Do not silently reinterpret an existing
+   ambiguous working state. Preserve original v3 files and compare against pinned Replay.
+   Run the final test against the old and new implementations with and without compiled
+   verification. The final test covers JSON round trips through the last rally.
+3. [Portable v1 budgets](https://github.com/Jasmetk0/squash-tour-beta/compare/6392255dce98df0253a33aac64770eef6419a1e2...18471c510024290c0243a3a0bac660b232460c7b)
+   on `work/night-gen2-portable-v1-20261226`, head `18471c510024290c0243a3a0bac660b232460c7b`, base #2465 only.
+   Reproduction tests at `218e9b15fe6bb01ad853abb380ec5926e6e1013b`, fix at `0fa7ed1fd3e6e4b08e90f070a617ee7df28c8f05`.
+   Apply existing v1 reader budgets to preview and writer. Metadata 64 MiB uncompressed
+   per member, packed blob 256 MiB, total ZIP 4 GiB including central directory. Revision
+   JSONL counts the last newline. Exact limit permitted. Even with a custom larger import
+   allowance new v1 exports now stop at 4 GiB. Reading old archives is unchanged.
+   Public staged export must leave no destination on refusal. Low-level direct
+   write_archive_stream(path) is not atomic, use the staged API. No v2 implementation.
+
+### First commands in independent clean worktrees with backend dependencies installed
+
+```sh
+export PYTHONPATH=src:. PYTHONHASHSEED=0
+# Evidence branch
+python -m pytest -q tests/experiment_gen2/test_gen2_v3_fax_reports.py tests/experiment_gen2/test_gen2_v3_acceptance_tools.py tests/tools/test_bench_fax_v03_native_runner.py
+# Fixture branch
+python -m pytest -q tests/experiment_gen2/test_gen2_v3_contracts.py tests/experiment_gen2/test_gen2_match_rng.py tests/experiment_gen2/test_gen2_legacy_saved_rng.py
+# After checking the native build
+TEST_RNG_V3_NATIVE=1 python -m pytest -q tests/experiment_gen2/test_gen2_v3_contracts.py -k used_parent
+# Portable v1 branch
+python -m pytest -q tests/experiment_gen2/test_gen2_portable_full_archive.py
+```
+
+For #2472 reference use the pinned simulation code and the evidence branch for inspection.
+Use the private procedure above with the two retained outputs, replacing its final audit
+command (do not duplicate the full Replay). Use a new interpreter and a fresh output name.
+
+```sh
+python -m tools.rng_v3.accept_fax --db "$db" --rollover --reports ../private-fax/closing.json ../private-fax/rollover.json
+```
+
+Also independently count and verify stored match/rally logs. A checkpoint event count is
+not a rally count. A passed W52 synthetic runner is not a FAX season or approved historical ATP.
+
+## Static integration rehearsal
+
+The six requested PRs reduce to five inputs after the ATP stack. Relative to buuk, the
+combined ATP diff is 187 files. Together with 112 (#2472), 52 (#2465), 8 (#2452) and
+3 (#2455) there are 349 unique paths. The #2452 and #2455 paths are disjoint from the
+others. #2452 includes #2450, #2455 includes #2436 and #2447. No second application.
+#2468 at 22ca12ef704fa694cb8f91360d3b0ec7487116b4 is not an ancestor of #2472.
+All 18 of its paths are in the #2472 set. Keep the integrated edits.
+
+In an isolated in-memory model, applied 30 GitHub file patches for all 11 shared paths,
+checking every removed and context line and exact output against the independently fetched
+head. Applied #2467 on #2458 first. Reduced the three resulting sets to 195 edit spans in
+buuk coordinates. Rehearsed six application orders with a fixed insertion order. Identical
+text in all 11 files across orders. **This is not git merge-tree or an executable build.**
+One same-position insertion before buuk native_creation.py:458. Retain both _check_rng_history
+and _check_root_origin, call both on their respective paths, and retain ATP verify_plan and
+native_cohorts.verify. No deletions of one side to resolve the conflict.
+
+| Shared files | Semantic check still needed |
+| --- | --- |
+| CURRENT_STATE.md | Preserve independent dated evidence and qualifiers |
+| domain/entries/engine.py, native_entry_portfolio.py | One sample per interest decision, owned v3 profiles, same choice after restart, W52 and W61 |
+| calendar_global_slots.py, runtime_l5.py, l5store.py | Slot simultaneity, historical v1/v2, v3 stream and ledger cache, old and compact roots |
+| native_creation.py, managed_profiles.py | Imported ownership, frozen packages, review digest, cohorts and both ranking clocks |
+| internal.py, gen2Managed.ts, ManagedGen2Pages.tsx | Read-only Viewer, ATP profile review and archive capability on the same response, import and fork routing |
+
+Recommended order for validation and subsequent owner review: #2455, #2472 plus separately
+reviewed fixture fix, #2458 then its #2467 delta, #2465 plus v1 guards, #2452 for the
+packaged Windows path. #2452 can be prepared independently. #2467 Fast CI was still
+in progress when sampled. Re-check actual HEADs and all gates. No authorization to merge.
+For v1 independent_copy, owner must confirm separate local and immutable sporting run IDs.

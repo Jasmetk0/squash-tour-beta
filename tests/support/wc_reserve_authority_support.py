@@ -68,13 +68,17 @@ def load_fax_wc_spec(
     return design, clock, pilot, w46_editions[0]
 
 
+@dataclass(frozen=True, slots=True)
+class FieldOwnerContext:
+    run_id: str = "run-fax-wc-v2"
+    branch_id: str = "timeline-1"
+    command_id: str = "cmd-draw-fax-wc"
+
+
 def _build_ranking_authority(
     spec,
     player_ids: tuple[str, ...],
-    *,
-    run_id: str,
-    branch_id: str,
-    command_id: str,
+    owner: FieldOwnerContext,
 ) -> TournamentRankingSnapshotAuthority:
     clock = spec.week.calendar
     pub_pos = spec.dates()["ranking_publication_week"]
@@ -102,8 +106,8 @@ def _build_ranking_authority(
         for i, pid in enumerate(player_ids, start=1)
     )
     snapshot = calculate_calendar_official_ranking(
-        run_id=run_id,
-        branch_id=branch_id,
+        run_id=owner.run_id,
+        branch_id=owner.branch_id,
         run_calendar=clock,
         week=pub_week,
         policy=OfficialRankingPolicy(policy_id="fax-official-best15.v1", best_n=15),
@@ -113,27 +117,25 @@ def _build_ranking_authority(
     assert tuple(row.player_id for row in snapshot.rows) == player_ids
     return TournamentRankingSnapshotAuthority(
         schema_version="tournament_ranking_snapshot_authority.v2",
-        run_id=run_id,
-        branch_id=branch_id,
+        run_id=owner.run_id,
+        branch_id=owner.branch_id,
         event_id=spec.edition_id,
         ranking_week=pub_pos,
         ranking_snapshot=snapshot,
-        adopted_by_command_id=command_id,
+        adopted_by_command_id=owner.command_id,
     )
 
 
 def _build_applications(
     spec,
     player_ids: tuple[str, ...],
-    *,
-    run_id: str,
-    branch_id: str,
+    owner: FieldOwnerContext,
 ) -> tuple[TournamentEntryApplication, ...]:
     return tuple(
         TournamentEntryApplication(
             application_id=f"app-{i:04d}",
-            run_id=run_id,
-            branch_id=branch_id,
+            run_id=owner.run_id,
+            branch_id=owner.branch_id,
             event_id=spec.edition_id,
             player_id=pid,
             entry_window="main",
@@ -149,17 +151,13 @@ def build_ranked_field_for_total(
     spec,
     *,
     total_players: int,
-    run_id: str = "run-fax-wc-v2",
-    branch_id: str = "timeline-1",
-    command_id: str = "cmd-draw-fax-wc",
+    owner: FieldOwnerContext = FieldOwnerContext(),
 ) -> tuple[TournamentRankingSnapshotAuthority, TournamentEntryField, tuple[str, ...]]:
     """Build an authentic frozen Entry Field for an exact total applicant count."""
     capacity = entry_capacity(spec)
     player_ids = tuple(f"fax-p-{i:04d}" for i in range(1, total_players + 1))
-    ranking = _build_ranking_authority(
-        spec, player_ids, run_id=run_id, branch_id=branch_id, command_id=command_id,
-    )
-    apps = _build_applications(spec, player_ids, run_id=run_id, branch_id=branch_id)
+    ranking = _build_ranking_authority(spec, player_ids, owner)
+    apps = _build_applications(spec, player_ids, owner)
     field = TournamentEntryFieldResolver.build_initial(
         authority=ranking, applications=apps, capacity=capacity,
     )
@@ -170,16 +168,12 @@ def build_ranked_wc_field(
     spec,
     *,
     adjusted_q_pool_size: int,
-    run_id: str = "run-fax-wc-v2",
-    branch_id: str = "timeline-1",
-    command_id: str = "cmd-draw-fax-wc",
+    owner: FieldOwnerContext = FieldOwnerContext(),
 ) -> tuple[TournamentRankingSnapshotAuthority, TournamentEntryField, tuple[str, ...]]:
     """Build a frozen Entry Field sized by exact post-Main-WC adjusted Q pool length."""
     capacity = entry_capacity(spec)
     total = capacity.direct_main_slots + capacity.wild_card_slots + adjusted_q_pool_size
-    return build_ranked_field_for_total(
-        spec, total_players=total, run_id=run_id, branch_id=branch_id, command_id=command_id,
-    )
+    return build_ranked_field_for_total(spec, total_players=total, owner=owner)
 
 
 @dataclass(frozen=True, slots=True)

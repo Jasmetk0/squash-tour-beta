@@ -212,3 +212,29 @@ def test_v2_concurrent_same_week_tournaments_real_http_sqlite(tmp_path):
     with career.serve() as tour:
         assert tour.view()["saved_head_revision_id"] == final_head
     assert career.audit()["head"] == final_head
+
+
+def test_v1_historical_successful_career_replay_and_audit_unchanged(tmp_path):
+    clock = RunCalendar.fax_default(start_year=2030, season_count=2)
+    v1_ok_doc = build_analogous_q16_document(
+        clock, Q16DocumentOptions(q_reserve_order=(17, 18, 19, 20), version="v1"),
+    )
+    career = create_native_career(tmp_path, v1_ok_doc, "v1-ok-replay", players=64, seed=802)
+
+    with career.serve() as tour:
+        advance_to_draw_week(tour, draw_week=8)
+        _, _, executed = _preview_and_execute_draw(tour)
+        assert "initial_main_wc_reserve_evidence" not in executed
+        assert "initial_qualification_wc_reserve_evidence" not in executed
+        assert executed["initial_wild_card_authority"]["selection_policy_id"] == (
+            "explicit-reviewed-frozen-field-positions.v1"
+        )
+        assert len(executed["initial_qualification_wild_card_authority"]["reserve_player_ids"]) == 4
+        saved = tour.save()
+
+    with career.serve() as tour:
+        reopened = tour.view()
+        assert reopened["saved_head_revision_id"] == saved["saved_head_revision_id"]
+        assert reopened["checkpoint_fingerprint"] == saved["checkpoint_fingerprint"]
+    assert career.audit()["head"] == saved["saved_head_revision_id"]
+

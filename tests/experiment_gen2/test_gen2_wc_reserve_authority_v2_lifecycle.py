@@ -337,11 +337,9 @@ def test_multi_season_population_decline_under_v2_tracks_reserves_cleanly():
         assert q_wc.reserve_player_ids == players[296 : 296 + expected_reserves]
 
 
-def test_long_career_audit_w47_overlap_and_bronze_main_wc_symmetry():
+def test_long_career_audit_w47_overlap_demand():
     design = load_fax_v03_design()
     clock = RunCalendar.fax_default(start_year=2030, season_count=3)
-
-    # Audit Finding 1: FAX v0.3 W47 overlap (P06 plays W46-W47, drawn W45; WC plays W47-W50, drawn W46).
     rp = build_fax_v03_round_plan(design=design, calendar=clock, target_season_index=1)
     by_week: dict[int, list[dict]] = defaultdict(list)
     rounds_by_id = {row.event_id: row for row in rp.ordinary}
@@ -356,17 +354,18 @@ def test_long_career_audit_w47_overlap_and_bronze_main_wc_symmetry():
     )
     assert w47_draw_demand == 384  # P06 (88) + WC (296); v1 needs 416 with static 32 reserves!
 
-    # Audit Finding 2: Symmetric Main WC v1 reserve tail also fails on smaller categories (Bronze 24/16/4).
+
+def test_long_career_audit_bronze_main_wc_symmetry():
+    design = load_fax_v03_design()
+    clock = RunCalendar.fax_default(start_year=2030, season_count=3)
     doc_v1 = build_fax_v03_ordinary_portfolio_document(design, clock, wc_field_position_version="v1")
     doc_v2 = build_fax_v03_ordinary_portfolio_document(design, clock, wc_field_position_version="v2")
+    editions_v1 = _read_edition_document(doc_v1.entities, clock, doc_v1.explicit_scope).editions
+    editions_v2 = _read_edition_document(doc_v2.entities, clock, doc_v2.explicit_scope).editions
     bronze_v1 = next(
-        e for e in _read_edition_document(doc_v1.entities, clock, doc_v1.explicit_scope).editions
-        if e.shape.main_entrants == 24 and e.shape.qualification_entrants == 16
+        e for e in editions_v1 if e.shape.main_entrants == 24 and e.shape.qualification_entrants == 16
     )
-    bronze_v2 = next(
-        e for e in _read_edition_document(doc_v2.entities, clock, doc_v2.explicit_scope).editions
-        if e.edition_id == bronze_v1.edition_id
-    )
+    bronze_v2 = next(e for e in editions_v2 if e.edition_id == bronze_v1.edition_id)
     _, bronze_field_36, _ = build_ranked_field_for_total(bronze_v1, total_players=36)
     with pytest.raises(ValueError, match="outside the actual frozen field"):
         initial_wild_cards(bronze_v1, bronze_field_36, "cmd-b-v1")

@@ -279,3 +279,45 @@ def test_v2_duplicate_pool_rejected_and_reserve_evidence_tamper_detection():
             materialized_reserve_player_ids=("p-193",), materialized_reserve_count=1,
             shortfall_count=31, authority_fingerprint="a" * 64,
         )
+
+
+def test_v1_historical_parsing_validation_and_fingerprints_unchanged():
+    from beta_engine.domain.tournaments.draw_authority import (
+        TournamentDrawAuthorityBuilder,
+    )
+    from beta_engine.experiment_gen2.native_initial_wild_cards import (
+        ReviewedInitialWildCardFieldPositions,
+    )
+
+    _, _, _, spec_v1 = load_fax_wc_spec(wc_field_position_version="v1")
+    assert isinstance(spec_v1.initial_main_wild_cards, ReviewedInitialWildCardFieldPositions)
+    assert isinstance(spec_v1.initial_qualification_wild_cards, ReviewedInitialWildCardFieldPositions)
+    assert not hasattr(spec_v1.initial_qualification_wild_cards, "max_reserve_count")
+
+    # Historical v1 schema strictly forbids v2-only fields.
+    raw_v1 = spec_v1.initial_qualification_wild_cards.model_dump(mode="json")
+    with pytest.raises(ValueError):
+        ReviewedInitialWildCardFieldPositions.model_validate({**raw_v1, "max_reserve_count": 32})
+
+    ranking, field, players = build_ranked_wc_field(spec_v1, adjusted_q_pool_size=224)
+    main_a = initial_wild_cards(spec_v1, field, "cmd-v1-inv", eligible=set(players), owned=set(players))
+    q_a = initial_qualification_wild_cards(spec_v1, field, "cmd-v1-inv", main_a, eligible=set(players), owned=set(players))
+    main_b = initial_wild_cards(spec_v1, field, "cmd-v1-inv", eligible=set(players), owned=set(players))
+    q_b = initial_qualification_wild_cards(spec_v1, field, "cmd-v1-inv", main_b, eligible=set(players), owned=set(players))
+    assert main_a.fingerprint == main_b.fingerprint
+    assert q_a.fingerprint == q_b.fingerprint
+    assert main_a.selection_policy_id == FIELD_POSITION_SOURCE_POLICY
+
+    draw_input = TournamentDrawInputAuthorityBuilder.build(
+        authority=ranking, field=field, field_sequence=1, command_id="cmd-v1-inv",
+        draw_seed=spec_v1.seed, main_seed_count=spec_v1.shape.standard_main_seeds,
+        qualification_seed_count=None, schema_version="tournament_draw_input_authority.v13",
+        wild_card_authority=main_a, qualification_wild_card_authority=q_a,
+    )
+    draw = TournamentDrawAuthorityBuilder.build(draw_input=draw_input, command_id="cmd-v1-inv")
+    assert draw.draw_input_fingerprint == draw_input.fingerprint
+    detail: dict = {}
+    attach_wc_reserve_evidence(detail, spec_v1, field, main_a, q_a)
+    assert detail == {}
+    verify_wc_reserve_evidence(detail, spec_v1, field, main_a, q_a)
+

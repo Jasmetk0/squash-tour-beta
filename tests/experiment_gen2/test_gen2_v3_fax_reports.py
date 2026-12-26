@@ -1,6 +1,7 @@
 """Report-binding contracts. Only the separate native runner test performs a real Restore."""
 
 from copy import deepcopy
+import json
 import os
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -119,3 +120,26 @@ def test_partial_modes_cannot_accept_a_pair(tmp_path):
     for prefix, rollover in ((True, True), (False, False)):
         with pytest.raises(ValueError, match="full rollover"):
             accept_fax.accept(tmp_path / "absent", prefix, rollover=rollover, reports=({}, {}))
+
+
+def test_physical_log_scan_rejects_duplicate_wrong_owner_and_missing_rows():
+    from tools.rng_v3.fax_logs import _accumulate
+
+    result = dict(match_id="m", rally_log=dict(match_id="m", total_rallies=1, events=[{}]),
+                  timeline_log=dict(match_id="m", total_timeline_events=2, rally_event_count=1, events=[{}, {}]),
+                  stamina_log=dict(match_id="m", total_transitions=2, transitions=[{}, {}]))
+    slot = dict(schema_version="calendar_global_slot.v3", accepted=[dict(match_id="m", result=result)])
+    seen = set()
+    raw = json.dumps(slot).encode()
+    assert _accumulate(raw, seen) == (1, 2)
+    with pytest.raises(ValueError, match="Duplicate"):
+        _accumulate(raw, seen)
+    for section, field, invalid in (
+        ("rally_log", "events", []), ("rally_log", "match_id", "foreign"),
+        ("timeline_log", "events", [{}]), ("timeline_log", "rally_event_count", 2),
+        ("stamina_log", "transitions", [{}]), ("stamina_log", "total_transitions", 0),
+    ):
+        changed = deepcopy(slot)
+        changed["accepted"][0]["result"][section][field] = invalid
+        with pytest.raises(ValueError):
+            _accumulate(json.dumps(changed).encode(), set())

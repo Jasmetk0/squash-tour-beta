@@ -7,53 +7,18 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          ref: c3237a2858d904e37a01a2566c96199e7382ddd0
+          ref: d07b8a9fc70dfebac05578b620eab75b06b87e8c
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - run: |
           python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
       - run: |
-          test "$(git rev-parse HEAD)" = "c3237a2858d904e37a01a2566c96199e7382ddd0"
+          test "$(git rev-parse HEAD)" = "d07b8a9fc70dfebac05578b620eab75b06b87e8c"
           export PYTHONPATH=.:src
-          node --version
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          ref: f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3
-          path: existing
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /docs/data/tennis_research/seasons/2000/profiles/*.md
-      - name: Count internal structure signals only
-        run: |
-          cd existing/docs/data/tennis_research/seasons/2000/profiles
-          node <<'JS'
-          const fs=require("node:fs"), crypto=require("node:crypto");
-          function tierSignals(markdown) {
-            const structures = markdown.replaceAll("\r\n","\n").split(/^### /m).filter(s=>/^D\s/.test(s));
-            if (structures.length!==1) return [];
-            const lines=structures[0].split("\n").map(line=>line.replaceAll("*","").trim());
-            const main=lines.filter(s=>/^- Main\b/.test(s)), q=lines.filter(s=>/^- Q\b/.test(s));
-            if (main.length!==1 || q.length!==1) return [];
-            const m=/^- Main:?\s+32(?:\/32\b|\s+(?:míst|hráčů)(?=[ .,;]))/u.test(main[0]);
-            const capacity=/^- Q:?\s+(?:(?:nominální )?kapacita (?:pavouku )?)?32(?:\/\d+|\s+míst|[ ,;.])/u.test(q[0]);
-            const width=/(?:^|\s|\()(?:4|čtyři) sekce po (?:8\b|osmi\b)/u.test(q[0]);
-            return [m,capacity,width];
-          }
-          const names=fs.readdirSync(".").filter(f=>!f.startsWith("grand_slam_") && f!=="atp_finals.md" && f.endsWith(".md")).sort();
-          const digests=names.map(f=>[f,crypto.createHash("sha256").update(fs.readFileSync(f,"utf8").replaceAll("\r\n","\n")).digest("hex")]);
-          console.log("count and digest",names.length,crypto.createHash("sha256").update(JSON.stringify(digests)).digest("hex"));
-          const tally={};
-          for(const name of names) {
-            const s=fs.readFileSync(name,"utf8");
-            const key=tierSignals(s).map(Number).join("")||"other";
-            tally[key]=(tally[key]||0)+1;
-          }
-          console.log("signal counts",JSON.stringify(tally));
-          JS
+          python -m pytest -vv -x -s --tb=short tests/api/test_gen2_ordinary_campaign_stage.py

@@ -45,7 +45,7 @@ jobs:
                   profile=item.profile.model_copy(update={"region":country.region,"host_country":country.code})
                   members.append(item.model_copy(update={"profile":profile}))
               request=request.model_copy(update={"editions":tuple(members)})
-              career=_create(folder,request,players=320,entry_result="entry_portfolio_result.v2")
+              career=_create(folder,request,players=512,entry_result="entry_portfolio_result.v2")
               schedule=members[0].source.schedule
               print("Host pilot",regions,flush=True)
               with career.serve() as tour:
@@ -58,7 +58,7 @@ jobs:
                   review=late["joint_entry_review"]["live"]
                   assert not late["cutoff_attention"] and not review.get("unresolved")
                   assert sum(map(len,groups.values()))==len(set.union(*groups.values()))
-                  print("W5 common",len(common),"regional choices",list(map(len,groups.values())),review,flush=True)
+                  print("W5 common",len(common),"host choices",list(map(len,groups.values())),review,flush=True)
                   saved=_next(tour,6)
               with career.serve() as tour:
                   assert tour.view()["tour_fingerprint"]==saved["tour_fingerprint"]
@@ -106,7 +106,7 @@ jobs:
               _,counted=_assert_best_fifteen_by_edition(view,dated,all_ids,CLOCK,10)
               assert counted==set(active)
               _replay_from_root(career,view)
-              print("Verified regional W11",len(active),"events",len(all_ids),"matches and root Replay",flush=True)
+              print("Verified host W11",len(active),"events",len(all_ids),"matches and root Replay",flush=True)
           
           with TemporaryDirectory() as folder:
               pilot(Path(folder))

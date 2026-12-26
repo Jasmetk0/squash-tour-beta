@@ -588,3 +588,50 @@ def test_managed_import_conflicts_same_run_id_safety_backup_idempotency_and_roll
         assert tour.view()["saved_head_revision_id"] == w3_saved["saved_head_revision_id"]
         assert tour.view()["state"]["week"]["week"] == 3
 
+
+
+@pytest.mark.parametrize("name", ["meta.json", "branches.json", "revisions.jsonl", "manifest.json", "blobs/" + "a" * 64])
+def test_export_enforces_reader_member_limits_before_compression(monkeypatch, name):
+    from beta_engine.experiment_gen2.portable import container
+
+    monkeypatch.setattr(container, "MAX_METADATA_MEMBER_BYTES", 128)
+    monkeypatch.setattr(container, "MAX_SINGLE_BLOB_BYTES", 256)
+    limit = 256 if name.startswith("blobs/") else 128
+    with zipfile.ZipFile(io.BytesIO(), "w") as archive:
+        with pytest.raises(PortableArchiveError) as error:
+            container.write_zip_member(archive, name, b"a" * (limit + 1), compress_type=zipfile.ZIP_DEFLATED)
+        assert error.value.code == "archive_too_large"
+        assert not archive.infolist()
+        container.write_zip_member(archive, name, b"a" * limit, compress_type=zipfile.ZIP_DEFLATED)
+        assert archive.getinfo(name).file_size == limit
+
+
+def test_full_export_budget_includes_directory_and_leaves_no_published_file(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2.portable import container
+
+    career, _ = _build_played_multi_branch_career(tmp_path)
+    source = career.database
+    before = _file_sha(source)
+    preview = preview_full_export(source)
+    budget = preview["archive_size_bytes"]
+    destination = tmp_path / "bounded.sqg2"
+    evidence = dict(expected_branch_heads=preview["expected_branch_heads"],
+                    expected_archive_digest=preview["archive_digest"])
+    monkeypatch.setattr(container, "DEFAULT_MAX_ARCHIVE_BYTES", budget - 1)
+    with pytest.raises(PortableArchiveError) as error:
+        preview_full_export(source)
+    assert error.value.code == "archive_too_large"
+    with pytest.raises(PortableArchiveError) as error:
+        export_full_archive(source, destination, **evidence)
+    assert error.value.code == "archive_too_large"
+    assert not destination.exists()
+    assert not list(tmp_path.glob(".gen2-export-*"))
+    assert _file_sha(source) == before
+
+    monkeypatch.setattr(container, "DEFAULT_MAX_ARCHIVE_BYTES", budget)
+    assert preview_full_export(source) == preview
+    receipt, raw = export_full_archive(source, destination, **evidence)
+    assert raw is None and receipt == preview
+    assert destination.stat().st_size == budget
+    assert _file_sha(destination) == preview["archive_digest"]
+    assert _file_sha(source) == before

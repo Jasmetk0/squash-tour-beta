@@ -167,6 +167,39 @@ def _build_saved_history_response(
     return JSONResponse(projected, headers={cfg.snapshot_header: position})
 
 
+def _run_managed_fork_preview(
+    runtime: Any,
+    branch_id: str,
+    payload: Any,
+    *,
+    fresh: bool,
+) -> tuple[Any, int]:
+    if not fresh:
+        raise G2ConflictError("Refresh the current Saved/Draft position")
+    value, _ = managed_fork.review(
+        runtime, branch_id, managed_fork.ForkCommand.model_validate(payload)
+    )
+    return value, 200
+
+
+def _run_managed_fork_execute(
+    runtime: Any,
+    branch_id: str,
+    payload: Any,
+    *,
+    fresh: bool,
+) -> tuple[Any, int]:
+    commit = managed_fork.ForkCommit.model_validate(payload)
+    value = (
+        managed_fork.execute(runtime, branch_id, commit)
+        if fresh
+        else managed_fork.previous_receipt(runtime, commit)
+    )
+    if value is None:
+        raise G2ConflictError("Refresh the current Saved/Draft position")
+    return value, 201
+
+
 async def _handle_managed_fork(
     cfg: CareerProxyConfig,
     scope: dict[str, Any],
@@ -178,26 +211,10 @@ async def _handle_managed_fork(
     position: str,
 ) -> Response:
     fresh = Request(scope).headers.getlist(cfg.snapshot_header) == [position]
+    runner = _run_managed_fork_preview if route.suffix.endswith("/preview") else _run_managed_fork_execute
     try:
         payload = await Request(scope, receive=receive).json()
-        runtime = child.state.gen2
-        if route.suffix.endswith("/preview"):
-            if not fresh:
-                raise G2ConflictError("Refresh the current Saved/Draft position")
-            value, _ = managed_fork.review(
-                runtime, opened.run.branch_id, managed_fork.ForkCommand.model_validate(payload)
-            )
-            status = 200
-        else:
-            commit = managed_fork.ForkCommit.model_validate(payload)
-            value = (
-                managed_fork.execute(runtime, opened.run.branch_id, commit)
-                if fresh
-                else managed_fork.previous_receipt(runtime, commit)
-            )
-            if value is None:
-                raise G2ConflictError("Refresh the current Saved/Draft position")
-            status = 201
+        value, status = runner(child.state.gen2, opened.run.branch_id, payload, fresh=fresh)
         projected = project_local_run_envelope(
             value, local_run_id=route.run_id, sporting_run_id=opened.sporting_run_id
         )

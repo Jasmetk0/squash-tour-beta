@@ -1,169 +1,17 @@
 # Squash Engine Master — pracovní návrh
 
-> DRAFT: migrace v90 na dva Mastery. Tento mezistav není nový schválený canon; do schválení celého PR je autoritativní v90 v `buuk`. FAX obsah postupně přechází do [FAX Masteru](FAX_MASTER_VISION.md); [původní v90](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md) je neměnná referenční kopie. Datované souhrny, registry a evidence ještě nejsou konsolidovány.
+> DRAFT: migrace v90 na dva Mastery. Tento mezistav není nový schválený canon; do schválení celého PR je autoritativní v90 v `buuk`. FAX obsah postupně přechází do [FAX Masteru](FAX_MASTER_VISION.md); [původní v90](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md) je neměnná referenční kopie. Registry a úplný audit jednotlivých rozhodnutí ještě nejsou dokončeny.
 
 ## Kompletní průběžná specifikace a registr rozhodnutí
 
-**Verze dokumentu:** 90
-**Aktualizováno:** 26. 11. 2026 – vlastník v řídicím Work chatu rozšířil ATP Earth o mužskou dvouhru všech čtyř Grand Slamů od roku 1990 a jejich odehrání ve dvou W52 sezonách při akceptaci první pre-alphy. Viz 4.12 a 31.41.
+**Zdrojová verze:** v90, 26. 11. 2026. Tato revize je pracovní rozdělení, nikoliv nové schválené vydání.
 
-**Historická aktualizace v89:** 21. 11. 2026 – vlastník v řídicím Work chatu schválil hratelný víceletý ATP Run, export dat v první pre-alphě, odklady pokročilých funkcí a měření na slabším Windows PC. Podmínky vydání shrnují 31.3 a 31.41.
+**Kanonické dokumenty po schválení migrace:** [Squash Engine Master](SQUASH_ENGINE_MASTER_VISION.md) pro univerzální aplikaci, engine a projektové požadavky; [FAX Master](FAX_MASTER_VISION.md) pro konkrétní fiktivní svět, oficiální balíčky a referenční Runy. Závazné FAX nastavení využívá schopnosti enginu a nesmí měnit jeho invarianty. Kde engine výslovně umožňuje konfiguraci, konkrétní Run má vlastní účinnou policy. ATP Earth ani jiné ne-FAX balíčky nejsou součástí FAX Masteru.
 
-**Historická aktualizace v88:** 21. 11. 2026 – vlastník v řídicím Work chatu schválil 25 úplných referenčních FAX sezon jako povinnou dlouhodobou akceptaci první pre-alphy. Celý 50sezonní rozsah slouží k rozšířenému ověření. Podrobnosti v 31.3, 31.28 a 31.37.
+**Jak dokument používat:** číst příslušnou tematickou kapitolu a platná rozhodnutí §31; registry §28–30 zatím zůstávají beze změny včetně statusů a unikátních produktových bodů; slouží také jako kontrolní seznam migrace. Pro stav implementace číst [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md) a ověřit konkrétní Git strom/PR a testy. Statusem rozhodnutí se neprokazuje implementace.
 
-**Historická aktualizace v87:** 12. 11. 2026 – konsolidace v87: samostatný Přechod mezi profesionály (`turn_pro`), vlastní nepřesné vnímání hráče a prakticky jistý, nevynucený vstup s evidencí vzácné výjimky. Potvrzení vlastníka v řídicím Work chatu 12. 11. 2026 (Europe/Prague); implementace a merge jsou oddělené.
+**Historie a provenance:** všechny datované aktualizace včetně původních zdrojů, auditů, historických souhrnů a výslovných vlastnických potvrzení jsou beze změny v [původním úvodu v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L5-L165) a v [neměnné archivní kopii](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md). Odkaz na historii nezvyšuje její status. Při kontrole úplnosti musí být každé dosud platné unikátní pravidlo z historických souhrnů dohledatelné v příslušném normativním ustanovení; závěrečný audit tohoto kroku ještě není dokončen.
 
-**Nová produktová rozhodnutí v87:** prospect se stává profesionálem (`Tour Player`) samostatnou lifecycle událostí Přechod mezi profesionály, jejíž week určí hráčská AI. Teprve od tohoto weeku smí podat první přihlášku do turnaje MSA Tour nebo dostat definitivní wild card; přihláška ani WC už vstup nespouštějí. Dříve zaznamenaná historie podle pravidla v57 se nepřepisuje. Automaticky generovaní prospecti se stanou profesionály prakticky vždy, bez vynucení věkem či dobou odkládání; extrémně vzácná kariéra bez přechodu zůstane výslovně doloženou výjimkou. Ručně vytvořeného hráče řídí jeho AI. Hráčská AI při přechodu vychází z vlastního nepřesného vnímání, ne ze skryté skutečné síly soupeřů (potvrzeno vlastníkem 12. 11. 2026). Domyšlené návaznosti (okamžik platnosti, ranking, veřejnost) jsou vedené jako `[PROZATÍMNÍ v87]` do potvrzení vlastníkem. Pravidlo platí i pro referenční FAX Run a převzetí uloženého losu FAX; nové Runy v Adminu mají v87 jako výchozí (11. 11. 2026). Viz 9.2.
-
-**Historická aktualizace v86:** 30. 10. 2026 – organizační sjednocení přednosti a návaznosti na implementační checkpoint; bez nových produktových nebo sportovních rozhodnutí.
-
-**Rozsah v86:** Novější pracovní protokol kapitoly 36 je promítnut do úvodního pravidla přednosti. Aktuální stav a mapa důkazů jsou v CURRENT_STATE.md a ROADMAP.md; historické audity a všechny PAQ/statusy zůstávají zachované. Nejde o nový úplný audit všech požadavků, merge otevřených PR ani certifikaci pre-alphy.
-
-**Historická aktualizace v85:** 17. 10. 2026 – osobní milníky, kariérní časová osa/souhrn, sledování zemí, sezonní přehledy a porovnání; audit #1521–1525 a návazná oprava sporting horizon flow.
-
-**Nová produktová rozhodnutí v85:** osobní milníky ze skutečné historie, kariérní časová osa a automatický kariérní souhrn při retirementu; běžná osobní upozornění jen u sledovaných hráčů. Sledování země zahrnuje společné úspěchy, významné úspěchy automaticky vybrané domácí špičky a mimořádné individuální události ostatních. Související upozornění se seskupují bez ztráty jednotlivých milníků v historii. Sezonní souhrn má stručný světový i relevantní zemský/hráčský přehled, detaily a porovnání s předchozí či jinou evidovanou sezonou; vzniká i při dlouhé simulaci a sám ji nezastaví. Detaily 21.5, 25.6.1, 27.25 a 31.40. Prahy významnosti a kritéria výběru/analytických označení se doladí na funkčním enginu; nejde o nový bodový koeficient zemí nebo novou sportovní autoritu. Implementace je odděleně v 35.42.
-
-**Nová produktová rozhodnutí v84:** při celkovém počtu Automatic se přesné podmínky pro část světa promítnou do dotčené části a celkový počet se může změnit bez přerozdělení ostatních zemí. Selektivní regenerace zachovává konkrétní nedotčené hráče a atributy; společné konflikty se řeší výslovně. Diagnostika porovnává přirozené modelové očekávání s výsledkem, odlišuje vynucené odchylky od dalších neobvyklostí a nevymýšlí příčiny ani národnostní retirement bonus. Zastavený neúspěšný výpočet nepředstírá splnění přesné kvóty. Rekordy mají potvrzený výchozí katalog, historii držitelů i pořadí, kombinovatelné filtry a pojmenované Saved Views včetně pevných či průběžných období. Detaily 9.9, 21.3.1, 27.24 a 31.39. Numerická kalibrace, konkrétní solver i dědičnost počátečních pravidel do budoucího intake zůstávají v dosavadních otevřených/odložených statusech. Ověřená implementace je odděleně v 35.41; toto není vydání pre-alpha.
-
-**Nová produktová rozhodnutí v83:** nepovinný průvodce přípravou světa a průběžná připravenost konkrétních operací (31.38); výchozí počáteční populace ze stejných patnáctiletých generací jako pokračující Run, zjednodušený dopočet do startu bez povinné detailní sportovní minulosti, vynechání již retired, počet odvozený ze světa, přesný náhled a selektivní regenerace před prvním týdnem (9.8). Historické Country vstupy a individuální variabilita zůstávají. Sdílení ručně upravených generačních pravidel s budoucím intakem je výslovně odloženo; automatický odhad/předgenerování, výkon a kalibrace nejsou tímto uzavřené. Výběrový export obsahu Runu využívá existující Package systém (31.38). Jde o rozhodnutý cíl, nikoliv tvrzení hotové implementace.
-
-**Nová produktová rozhodnutí v82:** každý Run má vlastní pevný počet týdnů `W` v roce i sezoně a vlastní posun Season Week ↔ Year Week; Earth výchozí 52, FAX 61 se zachovaným začátkem v Year Week 37. Počáteční rok a poslední sezona nebo počet sezon jsou volitelné nastavení s přepočítaným náhledem. Po spuštění prvního týdne je kalendář uzamčený; konec lze pouze prodlužovat, společně pro všechny branche, bez automatické simulace, změny dosavadních cílů či předgenerování. Věk a dlouhodobý vývoj používají část roku, rankingové body výchozí jeden rok Runu; týdenní lhůty se nepřepočítávají plošně. Import řeší konfliktní termíny výslovně. Toto nahrazuje univerzální limit 50 × 61; tehdejší 50sezonní FAX release test upravuje v88. Detail 3.2, 6.1, 6.9–6.12 a 31.37. Jde o schválený cíl, nikoliv hotovou implementaci. Audit #1454–1488 a jeho hranice jsou v 35.39.
-
-**Historické číselné rámce:** starší datované souhrny a implementační důkazy níže mohou uvádět 50 sezon, 61 týdnů nebo rok 2000. V82 ruší univerzální omezení a v88 určuje 25 sezon pro akceptaci první pre-alphy. Historické výsledky, testy a tehdejší význam jejich dat se nepřepisují.
-
-**Účel dokumentu:** jediný průběžný zdroj pravdy pro to, co má Squash Engine být, co už je rozhodnuté, jakým směrem se projekt ubírá, co se musí teprve dořešit a – v oddělené evidenční vrstvě – co je prokazatelně naprogramované a sloučené.
-
-Tento dokument primárně popisuje zamýšlený produkt. Samotná přítomnost produktového pravidla neznamená, že už je naprogramované. Ověřený stav kódu se od verze 51 zapisuje výhradně do samostatné kapitoly 35; implementace sama nikdy nevytváří ani nemění produktový canon.
-
-**Historická rychlá orientace ve v65 (stav k 12. 9. 2026, nikoliv současný implementační HEAD):** sportovní registry zůstávají **411 pevných / 88 prozatímních / 69 širokých otevřených bodů** a brána **48 vyřešených / 109 otevřených ze 157 PAQ**. Toto vydání neuzavírá žádnou PAQ implementací. Ověřený `buuk` je `08a29074250675a61434ba58fb42a185474648d5` po merge PR #720. #689 včetně #690 už je v `buuk`; staré označení „otevřeno“ níže je evidence k vydání v64. Nový aktuální stav je v **35.29–35.31**, pracovní model v **kapitole 36**. Ranking preparation je rozvinutá, ale publikace a skutečný end-to-end svět nejsou dokončené.
-
-**Nová rozhodnutí v81:** Schválené ovládání a souhrn simulace, průběžné prohlížení, cíle/pauza/ukončení, Runové sledování a branchové stop rules, předvolby, jeden běžící Run, browser reconnect, detail a předzápasové porovnání, Admin poznámky a explicitní testovací podklady jsou v §27.23/31.36. Nepotvrzený Lab A/B layout zůstává otevřený. Aktuální audit je v §35.38 a pracovní předání ChatGPT/Codex v §36.7.
-
-**Předchozí rozhodnutí v80:** Country Records mají tematické skupiny, postranní detail a období Celá historie / Sezona / Vlastní období; History & Branches mapu nad historií a Compare samostatnou stránku. Simulation má více nezávislých OR pravidel a dvě akce použití volby. Automatické průběžné odhady AI voleb mají izolovaný výpočet, nejistotu, ověřování, barvu přesnosti a pravdivou historickou evidenci s nepovinnou poznámkou admina. Přesné výpočty/práhy a kalibrace zůstávají k testování; přeskočený seznam čekajících rozhodnutí není schválený. Detail 27.22/31.35, skutečný implementační stav odděleně v 35.37 po #1414.
-
-**Nová produktová rozhodnutí v66:** první pre-alpha má funkční Admin včetně libovolného historického weeku; Viewer zůstává cílovou součástí produktu, ale není podmínkou této pre-alpha. `PAQ-118` a `PAQ-127` jsou uzavřené, `PAQ-120`, `PAQ-121` a `PAQ-150` jsou výslovně mimo první pre-alpha. Implementovaný stav vždy ověřit v `CURRENT_STATE.md` a v aktuálním kódu; historická implementační evidence níže končí stavem uvedeným u příslušného vydání.
-
-**Nová produktová rozhodnutí v67:** první pre-alpha zahrnuje individuální World Tour Finals, ale nezahrnuje týmové soutěže. World Tour Finals Race čerpá v Official FAX Runu sezonní body jen z nejvyšší World Tour, pracuje s konfigurovaným počtem nejlepších výsledků, rozhoduje účast i nasazení a má pevný sezonní uzávěrkový snapshot. Kapacitu a formát Finals určuje uživatel; přímé vstupy za jím zvolená vítězství a náhrady z Race zachovávají níže uvedené hranice. Implementační stav zůstává výhradně otázkou aktuálního GitHubu a `CURRENT_STATE.md`.
-
-**Nová produktová rozhodnutí v68:** obecné formáty `Skupiny` a `Skupiny + pavouk`, stejně velké skupiny, nastavitelná skupinová nasazení, bodování BO3/BO5 a pořadí skupiny, upozornění při nerozhodnuté shodě bez automatického losu, zachování dokončených výsledků po odstoupení a skupinové W/O bez smyšleného skóre. World Tour Finals používají obecné formáty, mohou přidělovat Official Ranking body po fázích a po skupinách postupují podle výsledků a křížení, nikoliv nového nasazení z Race. Rozhodnutá pravidla lze později porovnávat z hlediska férovosti a u podporovaných konfigurací verzovat po Runech/sezonách; tím se nemění pevná pravidla klasického pavouku ani automaticky nezavádějí nové přepínače. Detail v 15.14–15.15 a 26.1. Jde o produktový zápis dostupných potvrzených dohod, nikoliv tvrzení o jejich implementaci nebo nové celkové počty vyřešených PAQ.
-
-**Nová rozhodnutí v69:** první pre-alpha používá skupinový RET s maximem bodů pro vítěze a vyloučením neúplného zápasu ze skupinových poměrů, srovnání stejných míst napříč srovnatelnými skupinami, jednotný formát skupinové fáze, validované návrhy křížení, neměnné Draw Versions a omezené ruční přesuny. Globální Match/Tournament Test Lab bez Runu, přenosné opakovatelné scénáře a programové batch testy jsou povinné. Potvrzeny jsou dvě jazykové verze lokálního Adminu, základní Replay bez animace, odklad Live Rankingu, zákaz přestupu země, větvení, zálohy a bezpečné migrace starších Runů. AI oprávnění rozlišují editovatelnou kopii a chráněný GitHub originál. Číslování Pre-alpha/Alpha/Beta je předběžné až do vydání. Detail a status PAQ v 31.25; nejde o tvrzení o implementaci.
-
-**Nová rozhodnutí v70:** akceptace používá editovatelnou kopii verzované FAX testovací šablony, nikoliv rozpracování chráněného Official Runu. Minimum je 1 000 dosud neretired hráčů, kteří dosáhli 15 let před prvním Weekem 1, a referenčních 80 Editions nejvyšší World Tour za sezonu. World Tour se simuluje celá; Elite, Challenger a Development Tour mají v FAX pre-alpha souhrnné výsledky a důsledky bez smyšlených zápasů. Počáteční ranking se před Weekem 1 testuje ve třech variantách. Talent Preview odděluje očekávání od skutečně vygenerovaného ročníku. World/country obsah z balíčku je editovatelná nezávislá Runová kopie. Nové rozhodnutí o skutečné proveditelnosti souběžných závazků nahrazuje dřívější plošný Week Tournament Lock. Detail v 31.26; implementační checkpoint a jeho omezení v 35.32. Implementační koeficienty ani diagnostický Calibration Lab samy nevytvářejí nové produktové pravidlo.
-
-**Nová rozhodnutí v71:** potvrzené minimum Compare States a přenositelné porovnání různých Runů; automatická simulace a režim se zásahy s výběrem hráčů, turnajů a rozhodnutí, historickým vysvětlením skutečných AI voleb, uloženým čekáním a nezměněným sportovním RNG při pouhém pozastavení. Potvrzeny jsou Admin hromadné úpravy, duplikace a turnajové šablony i vybrané historické, navigační a exportní nástroje. Prize money nejsou podmínkou pre-alpha. Přesné úrovně porovnání a případný vynucující režim Reconstruction se rozhodnou až při testování; AI decision → Lab a přepínač pohledu hráč/Admin nejsou povinné. Úplná konsolidace v 31.27. Toto vydání nepřidává nový audit implementace po checkpointu 35.32.
-
-**Nová rozhodnutí v72:** univerzální omezená znalost hráčské AI; dostupnost a způsobilost LL, pořadí bez použití PR; trvalé zdravotní následky, recidiva, zkušenost s návratem a zdravotní výjimka před vstupem na Tour. Globální Test Lab obsahuje také Player Lab s porovnáním variant, opakováním, skutečnými zápasy a volitelnou kariérní AI. Země, populace a kalendář se v pre-alpha autonomně nevyvíjejí; přerušení/odklad/zrušení oznámených turnajů a doping nejsou podmínkou prvního vydání. Přibyl povinný dlouhodobý průchod, tehdy 50 sezon, od v88 25 sezon. Úplný blok a hranice jsou v 31.28. Nejde o nový audit implementace; kapitola 35 zůstává datovanou evidencí.
-
-**Nová rozhodnutí v73:** výchozí Final Commitment Deadline na konci Qualification Entry Window; pozdní odhlášení s rostoucí závažností a možností nulového trestu při uznaném důvodu. PR spotřeba navazuje na tuto uzávěrku nebo pozdější definitivní přijetí; pokračování stejného zdravotního případu ani souběh více PR Cases nevytvářejí další použití zdarma. Pořadí RWC navrhuje turnajová AI, Admin je může výslovně měnit. Import existující identity nabízí kopii nebo potvrzenou obnovu se zálohou a diffem. Admin v Runu i Match Labu smí před další rally změnit úsilí/gameplan jednorázově nebo se zámkem. Konkrétní nové PR mechaniky jsou rozhodnuté pre-alpha defaulty; jejich Run/season nastavitelnost je požadavkem pozdější verze, nikoliv zrušením jiných již schválených nastavení. Konsolidace v 31.29 synchronizuje i staré registry; nepřidává audit runtime kódu.
-
-**Nová rozhodnutí v74:** šest atributů zemí používá už v pre-alpha škálu `1–10` s nejvýše jedním desetinným místem (krok `0,1`). `Court Count` není součástí pre-alpha zadávání, balíčků ani simulačních vstupů; je odložen do pozdější verze. Dostupnost sportu nadále vyjadřuje `Squash Access`. Změna škály vyžaduje verzovanou migraci a úpravu výpočtů, nikoliv pouhé přeznačení hodnot; historické snapshoty a replay se nepřepisují. Význam šesti atributů a zákaz národního bonusu k vrozenému potenciálu se nemění. Jde o produktové rozhodnutí, nikoliv tvrzení o hotové implementaci.
-
-**Nová rozhodnutí v79:** sloupce/výběr a hromadné úpravy generátoru, přidání celé dávky nebo vybraných profilů, stručný World přehled, šest záložek země včetně rekordů/turnajů, Run Calendar, Edition/qualification layout, match/replay, Simulation konzole a klikací body Official Ranking/Finals Race. Detail 9.7, 27.21, 31.34. Aktuální scoped audit po #1383 je v 35.36; nejde o vydání pre-alpha.
-
-**Historická rozhodnutí v78:** doplnění dávky podle světa při explicitním celkovém počtu se zachováním přesných kvót; současné podmínky pro část jedné skupiny bez dvojího započítání; dočasné názvy země + pořadové číslo; individuální zámky vlastností/atributů; přesné uložení návrhu a samostatná generační stránka. Detail 9.6, 27.20, 31.33. Auditovaný buuk po #1373 a chybějící integrace #1374 jsou odděleně v 35.35. Nejde o vydání pre-alpha.
-
-**Historická rozhodnutí při vydání v77 (otevřené případy níže nahrazuje v78/9.6):** jednotný hráčský generátor, závazné podmínky a skupiny, přirozená/rovnoměrná/vlastní distribuce s oddělením pravděpodobnosti a přesných počtů, upravitelný náhled a session Ponechat, předvolby a zjednodušený vývoj starších hráčů. Admin může explicitně zobrazit již připravené budoucí profily; veřejná/AI znalost se nemění. Rozhodnuté jsou Players/profile tabs, Talent Preview tabulka a country/population/rating editory. Chybějící country rating se uvnitř známého intervalu lineárně interpoluje, mimo něj použije nejbližší hodnotu; populační pravidlo se nemění. Automatické doplnění nezadaného zbytku zůstává výslovně otevřené. Detail v 5.3, 9.4–9.5, 27.19 a 31.32; implementační audit šesti nových PR v 35.34. Nejde o vydání pre-alpha ani potvrzení její úplnosti.
-
-**Canonical cesta:** `SQUASH_ENGINE_MASTER_VISION.md` v kořeni repozitáře `Jasmetk0/squash-tour-beta`. Číslo vydání se mění uvnitř; přiložená/exportovaná verze je přenosná kopie téhož obsahu. Git historie uchovává další změny bez dalšího souběžného „nejnovějšího“ Masteru. `CURRENT_STATE.md` je krátký commitově ukotvený index implementace a aktuálního zadání; `ROADMAP.md` určuje technické pořadí. Ani jeden nemění tento produktový canon.
-
-**Rozsah konsolidace v65:** zachován úplný převzatý produktový obsah v64 a historická evidence; doplněna viditelná konverzace a explicitní pracovní protokol z 12. 9. 2026. Zkontrolována merge historie #689–720, současné rankingové, Run/revision a legacy simulační hranice, aktivní autoritativní odkazy a cílené testy. Nejde o nový doslovný audit všech starých chatů ani o potvrzení plné testové sady. Sdílený odkaz `https://chatgpt.com/share/6aa5a8f2-f200-83ed-9278-aee649114353` se nepodařilo načíst; žádná neviděná rozhodnutí z něj nejsou doplněna. Předchozí nedostupný share ve v64: `https://chatgpt.com/share/6aa058ed-2104-83eb-8ec8-66b80074c50a`.
-
-**Auditované zdroje:** úplný doslovný archiv hlavního chatu `squash_chat_archive(2).md`, 1 055 textových zpráv: 486 uživatelských a 569 odpovědí ChatGPT; jeho veřejný share snapshot obsahuje prvních 1 048 zpráv a archiv správně doplňuje dalších sedm zpráv. Na něj chronologicky navazuje úplný doslovný archiv `SQUASH_ENGINE_CHAT_2_FULL_ARCHIVE_2026-07-29_TO_2026-08-10.md`, 910 viditelných zpráv: 903 zpráv veřejného snapshotu a sedm následných handoff zpráv. Audit verze 41 přečetl oba archivy celé v tomto pořadí a následně celý Master v40. Proběhl ve třech samostatných průchodech: chronologická evidence rozhodnutí, úplné porovnání s Masterem a samostatná kontrola rozporů, statusů, opomenutí, původu, pozdějších změn a technické integrity. Verze 42 navíc načetla do konce veřejný sdílený chat `https://chatgpt.com/share/6a79d23e-25ec-83eb-85f4-acfeb5ca48d1`, zrekonstruovala jeho navazující viditelnou chronologii po verzi 41 a celý nový blok znovu porovnala s detailními kapitolami, souhrnnými registry a technickou strukturou Masteru. Verze 43 stejným způsobem načetla do konce sdílené chaty `https://chatgpt.com/share/6a7af046-bfdc-83eb-b6f8-70e51dbf0b2f` a `https://chatgpt.com/share/6a7af055-ef5c-83eb-8321-617e26e600f8`, oddělila v nich skutečná uživatelská potvrzení od návrhů a implementačních kroků jiného chatu a po výslovném potvrzení v tomto chatu zapsala také význam a logiku šesti country atributů. Verze 44 načetla do konce veřejný sdílený chat `https://chatgpt.com/share/6a7b2b60-1100-83eb-9ddb-a20e2f22c825` se 319 viditelnými zprávami, chronologicky auditovala nový blok po verzi 43 ve zprávách 238–319 a znovu jej porovnala se souvisejícími kapitolami, registry i souhrny. Návrhy o dvou turnajích v témže weeku podle nepřekrývajících se hracích období a o odděleném novějším snapshotu pro nasazení nebyly převzaty: první byl nahrazen potvrzeným Week Tournament Lockem první verze a druhý odporoval již dříve rozhodnutému jedinému Tournament Ranking Snapshotu. Verze 45 samostatně auditovala navazující rozhodování po v44 a porovnala je se všemi dotčenými detailními kapitolami, pevnými, prozatímními a otevřenými registry i auditními souhrny. Verze 46 podle výslovného zadání konsoliduje pouze potvrzená rozhodnutí navazující po v45; starší archivy znovu neaudituje. Verze 47 stejným způsobem konsoliduje potvrzenou viditelnou chronologii po v46, celý nový blok znovu porovnává se souvisejícími kapitolami, registry a auditními souhrny a opravuje dřívější povinnost zvolit World a Category Package při založení Runu. Poskytnutý share odkaz `https://chatgpt.com/share/6a7d7172-4b78-83ed-bf7c-01aa527e4153` byl při auditu již smazaný; nebyl proto použit jako důkaz ničeho nad rámec úplné navazující chronologie viditelné přímo v tomto chatu. Verze 48 načetla veřejný sdílený chat `https://chatgpt.com/share/6a8471f7-0408-83ed-b496-1a6187ad7785` celý až k poslední viditelné zprávě, chronologicky oddělila rozhodnutí po v47 od návrhů, směrů a poslední nezodpovězené otázky a nový blok znovu porovnala se všemi dotčenými detailními kapitolami, třemi registry a auditními souhrny. GitHubové implementační detaily, migrace a stav cizího PR nejsou produktovým canonem tohoto dokumentu.
-
-Verze 27 navíc zahrnuje navazující rozhodování vedené do 5. 8. 2026. Tento blok prošel stejnými třemi průchody: kontrolou úplnosti, kontrolou statusů a rozporů a závěrečnou strukturální validací dokumentu. Verze 28, 29, 30 a 31 stejným způsobem zahrnují další navazující rozhodování vedené do 6. 8. 2026; verze 32, 33 a 34 navazují návrhem Run Admin navigace, prvních jejích stránek, predikčního systému a Future Locks vedeným do 7. 8. 2026. Verze 35 stejným způsobem zahrnuje navazující návrh reprodukovatelných Forecast Sessions, adaptivních vizualizací, podmíněného samplingu, práce s jednotlivými scénáři a counterfactual analýzy vedený do 8. 8. 2026. Verze 36 stejnými třemi průchody uzavírá navazující návrh historie světových událostí, technického auditu, upozornění, watchlistů, jednotné závažnosti a jejich Admin/Viewer hranice. Verze 37 stejným způsobem audituje navazující blok o vyloučených podpůrných entitách, zjednodušené geografii a cestování, rekordech, rivalitách a prestiži turnajů. Otázka dalšího rozpracování kariér byla na konci výslovně přeskočena, proto verze 37 nemění již platná kariérní pravidla kapitoly 12.
-
-Nálezy auditu byly následně jednotlivě projednány v navazujícím chatu. Verze 21 zachycuje výsledná rozhodnutí a u odpovědí obsahujících „asi“, „zatím“ nebo obdobnou nejistotu zachovává pouze prozatímní status.
-
-Verze 22 doplňuje jako prozatímní silný směr model „historická pravda + aktuální profil“ pro změnu reprezentované země hráče. Vychází z následné diskuse a studia reálného squashe a dalších individuálních sportů; nejde zatím o definitivně uzavřené pravidlo.
-
-Verze 23 prozatímně zpřesňuje přechod mezi reprezentovanými zeměmi: standardní čekací lhůtu nastavuje na dva fiktivní roky, rozlišuje běžnou účast na MSA Tour od skutečné státní reprezentace, vyžaduje výslovné schválení světovou organizací FAX a určuje, že náhodnost má ovlivňovat především vznik hráčovy úvahy a žádosti, nikoliv dělat ze schválení FAX bezdůvodnou loterii.
-
-Verze 24 souhrnně zachycuje navazující blok rozhodování. Uzavírá jedinečnost názvů Runů, kopírování World a Category Packages do nezávislého Run snapshotu, formální okamžik vstupu prospecta na MSA Tour, možnost úplných historických změn kategoriálního systému a několik pravidel Team World Championship. Dále rozšiřuje prozatímní model změny reprezentované země o základ eligibility, současnou abstraktní úroveň simulace, jedinou běžnou dobrovolnou změnu a možnost předběžného schválení FAX. Význam a vzorec Country Rankingu je výslovně odložen do doby, kdy bude fungovat základ simulace. Zkrácení 122weekové lhůty FAX a pořadí šesti reprezentačních zápasů zůstávají otevřené.
-
-Verze 25 souhrnně zachycuje další ucelený blok navazujícího rozhodování. Doplňuje konfigurovatelnou kapacitu a lock reprezentační soupisky, pevný rankingový snapshot, mimořádné náhrady, neúplnou sestavu a technické W/O v Team World Championship. Uzavírá jedinečné pořadí i tie-break shodných bodů v Official MSA Rankingu, ukládání délky zápasu, povinný budoucí vstup každého generovaného prospecta na Tour a základ vrstev hráčského stavu. Potvrzuje potenciálovou škálu `L+` až `F−`, individuálně vážené OVR, oddělení skutečného stavu od hráčova odhadu soupeře, možnost kariérní i zápasové adaptace stylu a základní zdravotní rozhodování. Přesná matematika všech těchto systémů zůstává záměrně otevřená a bude se zpřesňovat s dalšími verzemi enginu.
-
-Verze 26 ruší dřívější představu povinné blokující setup fáze: Run lze budovat postupně a simulovat každou právě validní dílčí operaci už od prvních vytvořených hráčů, zápasů a turnajů. Doplňuje pevný směr vestavěného read-only Match Test Labu s oddělenými testovacími sessions a historickými snapshoty hráčů z jiných Runů. Upřesňuje, že únava se průběžně přenáší mezi zápasy, turnaji i weeky, skutečný zdravotní stav zná Admin, ale Viewer pouze veřejně známou nebo odhadovanou informaci, a `Inactive` vzniká skutečným rozhodnutím, nikoliv automatickým časovým limitem bez zápasu. Uzavírá recovery draft po pádu a vymezuje Undo/Redo na pracovní relaci, zatímco dlouhodobé návraty používají verze a checkpointy. Budoucí Viewer analytika a FIFA-style FAX hodnocení jsou zachovány jen jako pozdější směr. Přesný determinismus celého Match Enginu byl výslovně přeskočen a zůstává otevřený.
-
-Verze 27 uzavírá další blok Admin workflow a přenositelnosti. CSV/XLSX import probíhá ve staging preview, umí přesně vysvětlit chybu i její opravu a dovolí bezpečný částečný import pouze nezávislých platných řádků. Kopie Runu výslovně volí zdroj při neuložených změnách a nabízí úplný nebo pokročilý rozsah. Lifecycle Runu je uzavřen jako neblokující `Working / Completed / Archived` s oddělenými osami původu, editovatelnosti a validity. Každý uložený platný bod historie lze obnovit nebo použít pro branch; checkpoint je pouze pojmenovaná či technicky připravená záložka. Admin získá interaktivní mapu branchí propojenou s detailní časovou osou a rozdílné simulované historie se nikdy automaticky neslučují. Export má úplný archiv, vlastní výběr a kompaktní snapshot; import mezi verzemi používá bezpečnou migraci bez tiché ztráty dat. Workflow konfliktu stejného `run_id`, dva režimy Compare States pro odlišné weeky a přesné pořadí konfigurační dědičnosti jsou zapsány pouze jako silné směry. Přesné Viewer reveal režimy byly výslovně přeskočeny a zůstávají otevřené.
-
-Verze 28 uzavírá další část každodenní práce s dlouhými Runy. Běžné `Uložit` ukládá vše a pokročilé uložení umí bezpečně vybrat celé logické balíčky změn; každé úspěšné uložení vytváří obnovitelnou verzi. Historie se ukládá rozdílově, deduplikuje a bezztrátově komprimuje bez umělých kvót a bez tichého mazání; Admin ukazuje fyzickou velikost Runů, branchí a datových oblastí, varuje při vysoké spotřebě a blokuje jen operaci, pro kterou skutečně není dost místa. Dlouhá simulace může po zavření okna pokračovat přes Windows tray, lze ji okamžitě pozastavit, bezpečně zastavit po současném zápase nebo jí nastavit libovolný podporovaný budoucí cílový bod. Automatické checkpointy vznikají pouze před rizikovými operacemi, protože každý Save už má vlastní verzi a návrat není na checkpoint vázaný. World a Category Package jsou obsahově nezávislé. Branche téhož Runu mohou mít po odvětvení jiné kalendáře, hráčské atributy i pravidla a společnou minulost ukládají jen jednou. V uživatelském modelu se ruší dojem důležitější Main či Official Branch: právě jednu branch pouze zobrazuje Viewer, a proto se nazývá `Viewer Branch`. Přesný okamžik jejího přepnutí a konečná pravidla souběžných branchových zámků zůstávají otevřená.
-
-Verze 29 zahajuje návrh jednotlivých stránek a globálního aplikačního rámce úplně od začátku, bez přebírání současné struktury naprogramované bety jako cílového návrhu. Pro současnou verzi potvrzuje jedno hlavní okno aplikace a ruší samostatný landing rozcestník Viewer/Admin: běžným vstupem je stránka `Všechny Runy`. Viewer/Admin se přepíná trvale dostupným ovladačem vpravo nahoře. Vedle něj jsou na každé stránce globální volby Runu a prohlížené sezony/weeku; Admin navíc vybírá aktivní branch. Kompaktní volič ukazuje nejvýše pět současných, oblíbených či nedávných Runů nebo branchí a vždy nabízí přechod na úplný přehled. Přepnutí času pouze mění prohlížený kontext a nikdy samo neposouvá ani nevrací simulaci. Volitelný samostatný Viewer v druhém okně zůstává pouze možnou budoucí funkcí.
-
-Verze 30 dokončuje další vrstvu tohoto rámce. `Všechny Runy` je neutrální globální stránka mimo Viewer i Admin a Runy zobrazuje v řádcích; přesný obsah řádků zůstává pouze silným směrem. Kliknutí na Run nabízí otevření jeho `Viewer Branch` na hlavní stránce Adminu, otevření úplné správy branchí nebo otevření Runu ve Vieweru. Admin používá skrývací levý sidebar, zatímco Viewer má stálý vodorovný navbar právě otevřeného veřejného webu. Viewer už není definován pouze jako MSA stránka, ale jako read-only prostředí více samostatných fiktivních webů nad stejným Runem a časem; ikona domečku vede na jejich společný rozcestník a současným hlavním předmětem návrhu je oficiální web MSA. Jeho homepage je živý historický snapshot vybraného season/weeku. Přepínač Viewer/Admin přenáší Run, čas, objekt a pokud možno i stejnou stránku; Viewer vždy mapuje do současné `Viewer Branch` a bezpečný fallback otevře nejbližší smysluplný protějšek s viditelným vysvětlením.
-
-Verze 31 mění kořen aplikace: po spuštění se už neotevřou přímo `Všechny Runy`, ale neutrální `Squash Engine Home`, odkud se vstupuje do globálních oblastí `Runs` a `Packages`. Globální Admin stránky nemají aktivní Run, branch ani week; Viewer na nich nelze otevřít a jeho neaktivní ovladač vysvětlí, že je nejprve nutné vybrat Run. Runový Admin si ponechává celý kontext a používá vlastní hlavní stránku Runu. Sidebar mění obsah podle globálního nebo Runového scope. V Adminu vede logo Squash Engine na globální kořen a obecná Run ikona s názvem na hlavní stránku současného Runu; ve Vieweru vede Viewer logo na rozcestník veřejných webů a logo konkrétního webu na jeho homepage. Ovladač času doplňují stavy `PRESENT / PAST` ve Vieweru a `PRESENT / PAST / FUTURE` v Adminu s rychlým návratem do současnosti. Zdrojové World a Category Packages dostávají vlastní globální Admin stránky, zatímco myšlenka dalších typů, například Player Packages, a jejich pracovní dělení na základní a importní Packages zůstává výslovně pouze silným směrem.
-
-Verze 32 nahrazuje pracovní pojetí Runového Dashboardu stránkou `Home`. Ta je hlavní souhrnnou Admin stránkou konkrétního Runu, zatímco vlastní simulování a hluboké nástroje zůstávají na specializovaných stránkách. Home dostává dva pevné segmentované ukazatele: pozici v 50sezonním rozsahu a pozici v 61weekové sezoně; ostatní obsah se doplní později. Základní skrývací sidebar se při najetí dočasně vysune přes obsah, kategorie rozbalí své podstránky svisle dolů a uživatel jej může připnout. Celý současný seznam kategorií `Home / World / Players / Tour / Rankings & Analytics / Simulation / History / Data / Settings`, jejich pořadí, přesné názvy i podstránky jsou výslovně pouze silným směrem. Stejný status má návrh `World Overview / Countries / Population & Demography / Talent Preview` i pracovní rozdělení rankingových pravidel, výsledných rankingů, Elo, kurzů a statistik.
-
-Verze 33 rozšiřuje dosavadní pracovní `Absolute Prediction` a `Viewer Prediction` do obecného Forecast systému. Nezávazný Forecast nemění Run, branch, seed budoucí reality ani čas a na rozdíl od Candidate Branches vytváří statistický report, nikoliv pokračovatelnou historii. Může začít z podporovaného uloženého bodu, sahat až do velmi vzdálené budoucnosti, používat uživatelem zvolený počet simulací nebo cílovou přesnost a porovnávat hypotetické vstupy. Simulační detail automaticky dědí z časově platného modelu Runu; samostatně lze měnit rozsah reportu, nikoliv potají zjednodušit `Absolute Forecast`. Dlouhodobým silným směrem jsou persistentní Forecast Markets, například světová jednička na konci zvoleného kalendářního roku nebo vítěz příštího Team World Championship, jejichž pravděpodobnosti a kurzy lze ukládat po jednotlivých historických bodech a ve Vieweru skládat do časových grafů. Stejný prozatímní status má univerzální index odchylky na škále `−1 až +1` nebo `0 až 1`; přesný střed, znaménko, vzorec a agregace zůstávají otevřené.
-
-Verze 34 rozšiřuje Forecast o povinné budoucí podmínky `Future Locks`. Forecast slouží jako jejich nezávazná testovací laboratoř a stejnou ověřenou konfiguraci lze následně použít v současné nebo nové skutečné branchi. Lock může mířit do minulosti, přítomnosti i budoucnosti, určit jen jeden údaj nebo velmi podrobný výsledek a pracovat s přesnou hodnotou, rozsahem, minimem, maximem či počtem výskytů. Proveditelnost se odděluje od přirozené absolutní pravděpodobnosti: jakmile ranking, nasazení a pevná pravidla požadovaný stav dovolují, lock může vynutit náhodný los a nutné postupy, aniž by se čekalo na jejich přirozeně vzácnou shodu. Více locků se vyhodnocuje jako pořadím nezávislý celek s individuální i společnou pravděpodobností a identifikací hlavního bottlenecku. Viewer locky nevidí, zatímco Admin uchovává jejich provenance a splněný lock zůstává v historii jako `Fulfilled`. Úsporný Forecast dlouhodobě neukládá jednotlivé virtuální světy, nýbrž pouze agregáty a metadata potřebná pro audit či další zpřesnění. Návrh dvojice dočasných conflict branches a samostatný nenucený `Scenario Direction` jsou výslovně pouze běžnými směry; životní cyklus pozdější úpravy nebo odstranění splněného locku byl na konci dialogu přeskočen.
-
-Verze 35 rozšiřuje tento silný směr o celý pracovní životní cyklus Forecast Session. Jednotlivé vzorky se odvozují z automaticky vytvořeného nebo ručně zadaného 256bitového master seedu a stabilního čísla pokusu; běžně se ukládá jen seed, rozsahy vzorků, vstupní fingerprinty a agregáty, nikoliv miliardy samostatných seedů nebo celých světů. Forecast dostává adaptivní vizualizace, `Highlight` a podmíněný `Focus`, průběžnou kontrolu konvergence, přirozený sampling a oddělený vážený `Rare Event Accelerator`. Konkrétní vzorek lze na vyžádání zrekonstruovat, prohlédnout, připnout, porovnat a explicitně zhmotnit jako branch; samotný Forecast tím nadále žádnou branch automaticky nemění. Nový `Scenario Inspector` doplňuje odhad faktorů odchylky, rychlé i statistické párové counterfactual testy a pravidlo, že minulost před zásahem zůstane stejná, zatímco všechny kauzálně navazující důsledky se znovu nasimulují. Celý tento blok je výslovně pouze prozatímní silný směr; konkrétní názvy, vzorce, samplingové algoritmy, prahy, layouty a implementační pořadí zůstávají otevřené.
-
-Verze 36 odděluje čtyři dosud částečně překrývané vrstvy: World Event Log jako historii faktů fiktivního světa, Audit Log jako historii změn dat a jejich původu, Task Center jako správu běžících a dokončených operací a Notification Center jako vrstvu věcí vyžadujících pozornost. Uzavírá automatická systémová upozornění i uživatelské watchlisty, seskupování opakování, Admin zvonek a filtry podle branche, Runu a globálního scope. V celém enginu nyní platí jednotná závažnost: modrá informační ikona nic neblokuje, oranžový vykřičník varuje bez blokování a červený vykřičník zastaví nebo zablokuje pouze dotčenou operaci či branch. Viewer technická upozornění nevidí; jeho případné veřejné zprávy vycházejí jen z veřejně známých světových událostí.
-
-Verze 37 rozhodnutě vylučuje z modelu trenéry, podpůrné týmy, agenty a tréninková centra jako samostatné entity. V principu zavádí vzájemně nezávislé `Travel Regions` a kruhově uspořádané `Timezone Areas`; první verze používá pouze hrubé přechody mezi oblastmi a časový odstup jako náhradu za aklimatizaci, zatímco přesné vzdálenosti, pobyt hráče a matematika zůstávají odložené. Jako směry přidává individuální `Jet Lag Resistance` a `Travel Resilience`, vícečlenné a překrývající se rivality, ruční doplnění rivality z nesimulované juniorské historie a transparentní použití Scenario Direction bez záměny za Forced Lock. Potvrzuje velké množství rekordů napříč Viewerem a Adminem; jednotná služba a úplná posloupnost držitelů jsou jen slabým směrem. Turnajová prestiž je běžným směrem: Tournament Series může mít vlastní proměnlivé `Prestige Score`, kategorie dodává typickou výchozí hodnotu, změna kategorie prestiž neresetuje a Admin ji může upravit či zamknout. Individuální `Tournament Appeal` je pouze slabý směr a přesné podmínky kurtu patří až do pozdější verze.
-
-Verze 38 audituje navazující rozhodování vedené do 9. 8. 2026. Potvrzuje, že každý hráč používá vlastní individuální AI, jejíž přesné chování se bude kalibrovat až nad funkční první verzí, a doplňuje běžný směr faktorového dobrovolného retirementu a slabý směr porovnávání možností `Active / Inactive / retired`. Automatické veřejné zprávy odvozené z autoritativních World Events nově rozhodnutě patří na historickou MSA homepage; samostatná stránka `News` zůstává otevřená, soukromý Admin digest je jen směr a `News Importance Score` pouze slabý směr. Pro první verzi se zavádí samostatný `Week Transition`, týdenní development používající stav a historii známé nejpozději do konce právě skončeného weeku a globální proměnlivá posloupnost `Simulation Slots` se současnými událostmi nad společným vstupním snapshotem. Současně uzavírá základ akcí `Simulate Next Slot` a děleného `Simulate Next Match`. Vztah slotů k dříve odloženým procesním oknům, jejich přesný počet a jakékoli minimum sedmi oken zůstávají výslovně nerozhodnuté.
-
-Verze 39 audituje další navazující rozhodování vedené do 9. 8. 2026. Pro první verzi uzavírá `Season Transition` jako speciální rozšíření Week Transitionu při přechodu ze Season Weeku 61 do Weeku 1, atomickou aktivaci nových sezonních pravidel, scoped resety a lehký `Season Closure Marker`. Budoucích všech 50 sezon lze plánovat pomocí úsporných `Inherited Plans`; samostatný Draft a nové Tournament Editions vznikají až při editaci, hromadném potvrzení nebo potřebě simulace, přičemž individuální overrides zůstávají chráněné. Tournament Edition dostává odvozený lifecycle, detailní komponentní stavy a z nich vypočtený veřejný `Public Stage`. Každá Edition má historicky platný `announcement_week`; Viewer i hráčská AI smějí turnaj znát až od veřejného World Eventu, běžné oznámení musí předcházet první provozní události alespoň o jeden week a pozdější veřejné změny používají samostatný Tournament Update s mimořádnou emergency výjimkou. Entry rozhodnutí jednoho slotu se vyhodnocují ze společného snapshotu, zapisují transakčně a neúspěšný retry nesmí bezdůvodně přehodit nesouvisející výsledky. Přihláška je samostatný historický objekt. Společné portfolio více turnajů a formální mimořádné ukončení rozběhnuté Edition zůstávají pouze běžnými směry; konkrétní Admin lifecycle akce jsou jen silným směrem.
-
-Verze 40 stejnými třemi průchody audituje navazující rozhodování vedené do 10. 8. 2026 a uzavírá základ Match Enginu pro první verzi. Každý zápas se simuluje rally po rally, nikoliv shot-by-shot; rally prochází skrytým vícefázovým procesem s pěti stavy kontroly a tlaku, individuální fyzickou zátěží a odděleným sportovním i oficiálním vyhodnocením. Pevně zavádí tři samostatně trénovatelné stamina systémy, jejich kapacitu, aktuální stav a recovery, průběžné přepočítání po každé rally, omezené vnímání hráčskou AI a změny úsilí i během rally. Rally log první verze ukládá kompaktní sportovní příčinu, oficiální rozhodnutí, délku, odhad počtu úderů a stav všech tří stamina systémů obou hráčů. Podání je zohledněno jako slabší úvodní vliv odpovídající squashi a interference používají správné zjednodušené `No Let / Yes Let / Stroke`; chyby rozhodčích, detailní review a úmyslné zdržování jsou vědomě přesunuty do pokročilejší verze. Přesné vzorce, číselné škály, kalibrace a detailní okrajové situace zůstávají otevřené.
-
-Verze 41 nemění žádné produktové pravidlo vlastním rozhodnutím. Po úplném tříprůchodovém auditu obou archivů proti Masteru v40 opravuje především záměnu rally za bod u autoritativního rally logu, neprokázaný přesný tříweekový cut-off jet lagu, neprokázané univerzální minimum `roster_capacity`, neprokázaný způsob generování běžné mezery mezi rally a nepřesné zahrnutí pre-Tour prospectů do filtru MSA rankingu. Doplňuje opomenutý potvrzený princip existence hráčských rivalit, takže souvislý pevný registr nyní obsahuje 227 bodů; dále odděluje prozatímní detaily od pevného souhrnu a sjednocuje zápis statusových značek. Následný porovnávací i konfliktní audit výsledné verze nenašel nevysvětlenou kolizi.
-
-Verze 42 audituje navazující rozhodování vedené 10. 8. 2026. Zpřesňuje sezonní `Best N`: první sezona Official Runu začíná s Best 15 a každá další jako svůj výchozí návrh převezme efektivní hodnotu předchozí sezony, přičemž zůstává samostatně konfigurovatelná. Uzavírá první kontrakt jediné aktuální Form, její aktualizace po každém odehraném zápase, návratu k individuálnímu normálu, zvláštních výsledkových statusů a omezeného odhadu hráčskou AI. Doplňuje zjednodušenou zdravotní přestávku, Official Run defaulty tří minut pro ni a dvou minut mezi gamy, obnovu bez resetů a autoritativní časové události v logu. Pro první verzi rozhodnutě zavádí `Match Reconstruction`: ručně zadaná fakta tvoří constraints, Admin si volí počet kandidátů, prohlíží jejich kompaktní přehled a úplný read-only detail a pouze výslovně vybraný kandidát se stane historií. Výchozích deset kandidátů, zapamatování posledního počtu, přesná statistická/probability architektura, retence session a obsah kompaktní karty zachovávají nižší statusy podle skutečných formulací uživatele. Souvislé registry po auditu obsahují 239 pevných, 77 prozatímních a 68 otevřených bodů; následná kontrola nenašla nevysvětlený rozpor.
-
-Verze 43 audituje navazující rozhodování vedené 10.–11. 8. 2026 a návrhy z výslovně předloženého druhého chatu. Pro první verzi zavádí šest ručně zadávaných country ratingů a jejich přesné významové hranice, přičemž země ovlivňuje sampling, objevení, rozvoj, soutěžní zkušenost a přechod k profesionálům, nikoliv vrozený talent nebo národní herní DNA. Opravuje starší formulaci tří stamina systémů: `Explosive Stamina`, `Rally Stamina` a `Match Stamina` jsou dynamické fyzické bary odvozené z podkladových atributů a stavu, ne tři samostatně authorované dlouhodobé schopnosti s již rozhodnutým tréninkovým workflow. Přidává dva dynamické mentální bary, kontextové vážení jednotlivých atributů, krokové simulační akce, dočasnou pracovní časovou osu, Auto Play, read-only Match Replay, základní Viewer Scores a rozšířený kandidátní workflow Match Reconstruction. Přesná atributová taxonomie, trénink, matematika country pipeline, barů, indexů, vynuceného hledání a UI zůstávají v odpovídajících prozatímních, otevřených nebo odložených statusech. Závěrečný strukturální audit potvrdil souvislé registry 250 pevných, 80 prozatímních a 69 otevřených bodů a nenašel žádnou nevysvětlenou obsahovou kolizi.
-
-Verze 44 audituje navazující rozhodování vedené 11. 8. 2026. Pro první verzi uzavírá společné přehodnocení všech dostupných turnajů hráčskou AI v každém entry decision slotu, zveřejnění předběžného entry listu až po dokončení slotu, neomezený počet předběžných přihlášek a stavově závislé řešení jejich konfliktů. Doplňuje rankingový odečet a časově omezenou, samostatně se skládající disciplinární nulu, univerzální ruční Admin override s technickou integritou, jednorázový či uzamčený zásah do přihlášky a zdravotní výjimku ze sankce. Zavádí Week Tournament Lock pro všechny oficiální soutěže, podmíněný stav `Still Competing`, Final Commitment, zjednodušenou proveditelnost přesunu, tříúrovňový Travel Load a automaticky generovaný editovatelný Round Schedule nad Simulation Slots. Přesná AI, číselné sankce a jejich délky, umístění deadlines, travel prahy, detailní logistika a budoucí výjimky z jednoho turnaje na week zůstávají otevřené nebo odložené. Dříve rozhodnutý jediný Tournament Ranking Snapshot zůstává beze změny a platí pro celý entry i draw proces. Závěrečný strukturální audit potvrdil souvislé registry 260 pevných, 80 prozatímních a 69 otevřených bodů a nenašel žádnou nevysvětlenou obsahovou kolizi.
-
-Verze 45 audituje navazující rozhodování vedené 11. 8. 2026 od Masteru v44. Pro Qualification i Main Draw samostatně uzavírá tři fáze oprav losu: úplné přelosování před `Redraw Cutoff`, seed cascade do `Draw Freeze` a následné doplňování konkrétních fyzických slotů. Zpřesňuje atomické zpracování souběžných změn, zachování seed čísel, hráčský replacement cutoff, WC rezervy a identitu LL. Uzavírá rankingový BYE unlock, aditivní kvalifikační a Main Draw složku jednoho turnajového výsledku, `Ranked / Unranked` Tournament Editions a publikační podmínku úplné bodové tabulky u Ranked Edition. První verze má prize money nepovinné; pokud jsou nakonfigurované, používá úplnou výplatní, historickou a souhrnnou logiku včetně kvalifikace, Main Draw a neúplných tabulek. Bodová tabulka Edition se přebírá z konfigurace její kategorie pro danou sezonu a nová sezonní tabulka kategorie se předvyplní z bezprostředně předchozí sezony. Závěrečný audit odstranil jednu duplicitní Markdown odrážku, potvrdil souvislé registry 276 pevných, 80 prozatímních a 69 otevřených bodů a nenašel nevysvětlenou obsahovou kolizi.
-
-Verze 46 konsoliduje pouze navazující potvrzené rozhodování po Masteru v45. Upřesňuje výchozí a přednastavený původ `Ranked / Unranked`, povolené změny statusu před a po oznámení, mimořádné odebrání Ranked statusu bez přepisování už známé historie a plné sportovní následky Unranked zápasů. Uzavírá základ `Cancelled`, `Postponed`, `Suspended` a `Abandoned`, včetně zachování identity Edition, dvou režimů odkladu, uvolnění hráčů a Week Tournament Locků, bodů a nakonfigurovaných výplat při nedokončení a rozlišení zahájeného `ABN` zápasu od neodehraného slotu. Pro první verzi také zavádí vnější nezaviněné přerušení živé rally jako `Yes Let` bez bodu se zopakováním rally ze stejného skóre. Hranice, kdy se krátké přerušení mění na `Suspended`, byla výslovně přeskočena a zůstává otevřená; neprojednaný vztah Protected Rankingu k nasazení ani LL se nemění. Závěrečná kontrola potvrdila souvislé registry 292 pevných, 79 prozatímních a 69 otevřených bodů bez nevysvětlené obsahové kolize.
-
-Verze 47 konsoliduje navazující rozhodování vedené do 13. 8. 2026. Opravuje starší povinnost vybrat při založení právě jeden World a Category Package: Run nyní rozhodnutě může vzniknout úplně prázdný a Packages jsou volitelné jednorázové zdroje bez živého propojení. Uzavírá pět typů World/Category/Series/Calendar/Setup, měkké závislosti, zachování unresolved referencí, neúplné Setupy, hierarchii Competition System / volitelný Tour / Category, stabilní číselná ID, rozsah a merge Calendar Packages i export ručně vytvořeného obsahu Runu. Tournament plánování doplňuje `Edition Plan` oddělený od Edition a denní Match Schedule první verze s uloženým pořadím, fair-rest a feeder pravidly. Přesná hranice Series versus Calendar polí a více Editions jedné Series v sezoně zůstávají silnými směry; merge konflikty, mapování a detailní scheduler matematika zůstávají otevřené. Poskytnutý share odkaz byl již smazaný, proto audit vycházel z úplné navazující chronologie viditelné přímo v tomto chatu. Závěrečná kontrola potvrdila souvislé registry 308 pevných, 81 prozatímních a 69 otevřených bodů bez nevysvětlené obsahové kolize.
-
-Verze 48 konsoliduje navazující rozhodování vedené do 18. 8. 2026 a celý poskytnutý veřejný share načítá až k poslední viditelné zprávě. Uzavírá source identity a Run-local ID Package entit, verzování a lifecycle Packages, bezpečný opakovaný i selektivní import, exact-scope export, Setup version snapshot, sezonní kategoriální hierarchii a tier hranice, pevné rozdělení Series/Calendar, materializaci Edition Plans, více Editions jedné Series, jejich číslování a rozdíl mezi odstraněním neveřejného Draftu a změnou veřejně známé historie. Ruční kanonický merge a divergentní historie stejného Package zůstávají silnými směry, shodný `tier_rank` je odložený a poslední nezodpovězený návrh neměnných Draw Versions zůstává otevřený. Pokročilé očekávání pravidelných turnajů hráčskou AI patří až do pozdějších verzí; první verze používá pouze veřejně potvrzené informace. Závěrečný audit potvrdil souvislé registry 335 pevných, 84 prozatímních a 69 otevřených otázek bez nevysvětlené obsahové kolize.
-
-Verze 48a nemění žádné sportovní ani produktové pravidlo. Nad úplným obsahem v48 zavádí stabilní označení širokých otevřených okruhů `OQ-001–OQ-069` a samostatnou pre-alpha rozhodovací mapu. Ta rozpadá dosavadní široké body a nově odhalené mezery na atomické otázky `PAQ-001–PAQ-150`, rozlišuje jejich prioritu `PA0 / PA1` a vlastníka `PRODUCT / TECH / CALIBRATION / CONTENT` a u každé uvádí konkrétní příklad. Jde výhradně o backlog: jeho zápis nic neuzavírá, nezvyšuje status žádného směru a nevrací do první verze výslovně odložené funkce. Pevný, prozatímní a široký otevřený registr proto zůstávají na 335 / 84 / 69 bodech.
-
-Verze 49 konsoliduje navazující viditelnou chronologii po v48a vedenou do 19. 8. 2026. Uzavírá jediný povinný uživatelský údaj pro vznik Runu, aktivní pre-alpha katalog 57 samostatných atributů na škále `0–200`, rozsah a význam OVR, pevný celoživotní typ načasování vývoje, dvousložkovou Experience, samostatný `Match Sharpness` a zjednodušenou `Match Preparation` ze studia soupeře a cíleného tréninku na kurtu. Potenciál dostává jeden skrytý měkký `Potential OVR`; jeho číselná mapa, distribuce vývojových typů a věkové středy jsou kvůli uživatelským formulacím „orientačně“ a „zatím“ pouze prozatímními defaulty. Přesné vzorce, kalibrace, hluboký trénink a jemné rally projevy určené pro verzi 3+ se neuzavírají. Verze také opravuje chybnou formulaci `PAQ-046`, která ve v48a směšovala atributovou škálu s oddělenými potenciálovými labely. Poskytnutý share odkaz `https://chatgpt.com/share/6a85e73c-65a0-83eb-a268-369e1d64d482` nebyl v tomto prostředí načitatelný; audit proto nepřisuzuje odkazu žádný obsah nad úplnou navazující chronologii viditelnou přímo v tomto chatu.
-
-Verze 50 načetla veřejný sdílený chat `https://chatgpt.com/share/6a8c8e23-7580-83eb-af7b-e1fef59c12e0` celý až k jeho poslední viditelné zprávě, chronologicky oddělila nový blok po v49 od staršího obsahu a následně jej porovnala se všemi dotčenými detailními kapitolami, registry `ROZHODNUTO / PROZATÍMNÍ / OTEVŘENO`, pre-alpha bránou a auditními souhrny. Poslední viditelnou zprávou snapshotu byla otázka na minimální vstupy `Rally Setupu`; bezprostředně navazující uživatelské „ano“ a výslovný pokyn aktualizovat Master jsou součástí tohoto auditu jako přímé pokračování. Verze uzavírá dva povinné akceptační průchody pre-alpha, pracovní hranici Draft/Save/Viewer, přesné pořadí Week a Season Transitionu, Season Closing Ranking, skupinovou atomickou hranici uvnitř Simulation Slotu, tři pre-alpha režimy historického dopočtu vývoje, zdravotní minimum, experimentální `Financial Level 0–10` a úplný minimální seznam `Rally Setupu`. Samostatné osy rozsahu a míry zachování regenerace byly výslovně odloženy; ligový squash se v první verzi vůbec nemodeluje a přesná matematika nových systémů zůstává kalibrací. GitHub ani implementace nebyly při této obsahové aktualizaci měněny.
-
-Verze 51 načetla veřejný sdílený chat `https://chatgpt.com/share/6a905d6e-ceb8-83eb-843b-8e62623a8024` celý až k jeho poslední viditelné zprávě a chronologicky oddělila blok po v50 od staršího obsahu. Potvrzuje, že `Run` je kořen celého samostatného stromu historie, nikoliv jedna sezona, a že samotné úspěšné založení Runu se automaticky počítá jako jeho první uložená verze. Současně zavádí oddělenou evidenci ověřené implementace: proti aktuálnímu `buuk` byly zkontrolovány sloučené PR [#670](https://github.com/Jasmetk0/squash-tour-beta/pull/670) a [#671](https://github.com/Jasmetk0/squash-tour-beta/pull/671), jejich přesné Git stromy, integrační hranice, testy a známá omezení. Technické volby z kódu nebyly automaticky povýšeny na produktová rozhodnutí. Poslední návrh automatických názvů dalších branchí `Timeline 2 / Timeline 3` zůstal bez uživatelské odpovědi, a proto je ve v51 pouze otevřenou otázkou. Registry nyní obsahují 381 pevných, 88 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 17 vyřešených. GitHub ani implementace nebyly při této dokumentační aktualizaci měněny.
-
-Verze 52 navazuje úplnou viditelnou chronologií po v51. Uživatelská volba `možnost 1` uzavírá `PAQ-157`: počáteční branch se automaticky jmenuje `Timeline 1`, každá další běžná branch dostane návrh prvního nepoužitého `Timeline N` a uživatel jej může před vytvořením nahradit vlastním jedinečným názvem. Po následné implementaci byl proti aktuálnímu `buuk` samostatně zkontrolován sloučený [PR #672 – Create Run branches from Saved Revisions](https://github.com/Jasmetk0/squash-tour-beta/pull/672), jeho přesný Git strom, veřejné API, atomická persistence, migrace, testy a známé hranice. Implementační záznam `IMP-003` nevydává obecný Save, přenos rozpracovaného Working Draftu, frontend ani branch merge za hotové. Registry nyní obsahují 382 pevných, 88 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 18 vyřešených. GitHub ani implementace nebyly při této dokumentační aktualizaci měněny.
-
-Verze 53 načetla veřejný sdílený chat `https://chatgpt.com/share/6a913db5-e77c-83eb-8261-ddcf2772a6f5` až k jeho poslednímu dostupnému stavu a dokončila dokumentační handoff, který byl v předchozí relaci přerušen těsně před bezpečným uložením a výběrem dalšího řezu. Porovnání s dodanou v52 potvrdilo, že už obsahuje všechna věcná uživatelská rozhodnutí a výslovné hranice z tohoto bloku: šest organizačních kategorií a 57 atributů jako výrazně rozšiřitelný pre-alpha základ, uzavřené pojmenování branchí `Timeline N`, ověřený rozsah sloučeného PR #672 i odlišení branche z čisté Saved Revision od akce `Nová branch z Working Draftu`. Nechyběl žádný nový produktový bod ani implementační údaj, proto verze 53 nemění statusy ani počty registrů. Doplňuje pouze auditní uzavření a závaznou pokračovací hranici: pro další návrh a implementaci je tento Master soběstačným zdrojem pravdy a starý chat slouží už jen jako historická provenance, nikoliv jako povinný podklad.
-
-Verze 54 nemění produktový canon ani stav žádné `PAQ`. Proti cílové branchi `buuk` samostatně ověřuje sloučený [PR #673 – Save Viewer Branch changes through Working Drafts](https://github.com/Jasmetk0/squash-tour-beta/pull/673), jeho merge a feature commit, totožný otestovaný Git strom, veřejné API, atomickou persistence hranici, migraci, testy a známá omezení. `IMP-004` eviduje pouze první konkrétní draftový typ `set_viewer_branch`; nevydává obecné ukládání všech budoucích změn, historii revizí ve veřejném API, restore, recovery ani frontend za hotové. Registry proto zůstávají 382 pevných, 88 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 18 vyřešených. Dalším technickým řezem je bezpečný read-only přístup k úplné dosažitelné Saved Revision historii zvolené branche, aby existující branch-from-historical-revision workflow nepotřebovalo znát revision ID z interní persistence.
-
-Verze 55 nemění produktový canon ani stav žádné `PAQ`. Proti cílové branchi `buuk` samostatně ověřuje sloučený [PR #674 – Expose validated Saved Revision history](https://github.com/Jasmetk0/squash-tour-beta/pull/674), jeho merge a feature commit, totožný lokálně otestovaný Git strom, obě read-only API, fail-closed validační hranici, testy a známá omezení. `IMP-005` eviduje pouze čtení úplné dosažitelné lineage a scopeovaného revision detailu; nevydává stránkování, restore současné branche, porovnávací UI, veřejné čtení Audit Eventů, recovery, nové draftové typy ani frontend za hotové. Registry proto zůstávají 382 pevných, 88 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 18 vyřešených. Bezprostřední pokračování se přesouvá od dalšího kódového řezu k postupnému uzavírání dosud otevřených `[PA0][PRODUCT]` otázek; až se implementace znovu otevře, prvním kandidátem je bezpečné obnovení současné branche z vybrané Saved Revision podle již rozhodnutých pravidel historie a předobnovovacího checkpointu.
-
-Verze 56 konsoliduje první navazující blok pěti výslovně potvrzených `[PA0][PRODUCT]` odpovědí. `PAQ-023` zavádí nedestruktivní partial-scope kontrakt pro všech pět současných Package typů. `PAQ-024` uzavírá minimální bezpečný workflow chybějící či nekompatibilní závislosti včetně `Unresolved`, oranžového upozornění a červeného blokování teprve dotčené operace. `PAQ-027` pro pre-alpha odmítá automatický i ruční kanonický merge divergentních historií stejného `package_id` a dovoluje příchozí větev zachovat jen jako výslovně vytvořený samostatný Package s novou identitou a provenance. `PAQ-029` určuje, že neúplný Setup aplikuje pouze obsažená validní data, nic si nedomýšlí a chybějící části neblokují nesouvisející práci. `PAQ-030` uzavírá sedmifázové procesní pořadí Simulation Slotu jako testovatelný kontrakt první pre-alpha verze s možností pozdější vědomé revize. Registry se tím mění na 387 pevných, 87 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 23 vyřešených a 134 otevřených. Ověřená implementační hranice zůstává beze změny po PR #674.
-
-Verze 57 konsoliduje další čtyři výslovně potvrzené `[PA0][PRODUCT]` odpovědi. `PAQ-034` uzavírá hierarchickou prerequisite matici podporovaných simulačních akcí a potvrzuje, že červená chyba blokuje jen zvolený rozsah a jeho skutečné závislosti. `PAQ-036` zavádí jedinou autoritativní globální osu Simulation Slots, na kterou se procesní okna a turnajové Match Day Slots pouze mapují. `PAQ-042` přesně určuje první `NR` období nového Tour Playera, jeho zahrnutí až do následujícího Official Ranking snapshotu a zákaz jakéhokoli zvláštního přidělení bodů před rankingem. `PAQ-043` uzavírá povinné jádro hráčského profilu, definitivní rozlišení shodných jmen a historickou `Sporting Representation` tří typů `Country / World / FAX Neutral`; World je dobrovolná globální identita, zatímco FAX Neutral je oddělený regulační status. Registry se tím mění na 391 pevných, 86 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 27 vyřešených a 130 otevřených. Ověřená implementační hranice zůstává beze změny po PR #674.
-
-Verze 58 konsoliduje pět dalších výslovně potvrzených produktových odpovědí `PAQ-051 / 053 / 066 / 067 / 115`. Pre-alpha dostává agregovaný `General Training Load` se čtyřmi úrovněmi a omezenou AI volbou, čtyřosý aktivní model stylu a gameplanu, kontextové skládání atributů `Primary / Supporting / Constraint` a vrstvený Rally Resolution Record založený na skutečných squashových pravidlech. Terminální událost, pravidlový kontext, finální verdikt, změny skóre, analytické připsání a vedlejší incidenty se již nesmějí slévat do jednoho enumu. Minimální `ball hit / turning / further attempt` se přesouvá do pre-alpha jako sada pravidlových flagů; shot-by-shot trajektorie, chyby rozhodčích a detailní video review zůstávají pozdější. Registry se tím mění na 395 pevných, 86 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 32 vyřešených a 125 otevřených. Ověřená implementační hranice zůstává beze změny po PR #674.
-
-Verze 59 konsoliduje potvrzené `PAQ-064 / 065 / 068 / 069 / 070` a završuje první funkční kostru skrytého průběhu rally. Pět stavů kontroly používá lokální setrvačné přechody bez umělého střídání; rally má 0–24 abstraktních segmentů, takže může skončit už podáním či prvním returnem a současně nemůže uváznout v nekonečné smyčce. Engine nejprve vytvoří sportovní pravdu a verzovaný rules resolver z ní v pre-alpha bez náhodné chyby rozhodčího odvodí správný bod, `No Let`, `Yes Let` či `Stroke`. Podání nemá obecný server bonus ani skrytý trvalý modifier a ovlivňuje pouze opening ve společném souboji Serve Execution × Return Execution. Délka, počet úderů, tempo a zátěž vznikají kauzálně z téhož průběhu a používají verzovaný `RallyCalibrationProfile`. Starší studie publikovaná roku 2016 zůstává pouze historickou kontrolou; současný mužský pre-alpha benchmark vychází hlavně z větší PSA analytiky a novější práce nad zápasy 2018–2020, přičemž číselné koridory jsou výslovně prozatímní. Registry se mění na 400 pevných, 87 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 37 vyřešených a 120 otevřených. Ověřená implementační hranice zůstává beze změny po PR #674.
-
-Verze 60 uzavírá `PAQ-071` a přesouvá do pre-alpha také rozdílné hráčské tempo mezi rally a jeho vědomé taktické použití. Každý hráč může mít jinou přirozenou tendenci na podání a returnu a v konkrétní situaci zvolit zrychlení, přirozené tempo nebo zpomalení podle únavy, skóre, momenta, gameplanu a odhadu soupeře. Skutečný další servis vznikne až ze společné připravenosti servera, receivera, rozhodčího a kurtu; uplynulý čas se započítá oběma hráčům právě jednou a taktika nemá magický přímý bonus. Přehnané bezdůvodné zdržování vstupuje do zjednodušeného deterministického rules/conduct resolveru, zatímco individuální chyby a profily rozhodčích zůstávají pozdější. Registry se mění na 401 pevných, 88 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 38 vyřešených a 119 otevřených. Ověřená implementační hranice zůstává beze změny po PR #674.
-
-Verze 61 nemění produktový canon ani stav žádné `PAQ`. Proti cílové branchi `buuk` samostatně ověřuje sloučený [PR #675 – Add guarded Saved Revision restore workflow](https://github.com/Jasmetk0/squash-tour-beta/pull/675), jeho merge a feature commit, totožný Git strom, atomickou persistence hranici, pre-restore checkpoint, optimistické concurrency podmínky, první frontend historie revizí a relevantní testy. `IMP-006` eviduje pouze podporovaný současný pre-alpha rozsah: prázdný kanonický Run bez sporting či legacy stavu. Nevydává obnovu kompletního simulovaného světa, obecný checkpoint browser, úplný Audit Log, Compare States, recovery draft ani stránkování za hotové. Registry proto zůstávají 401 pevných, 88 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 38 vyřešených a 119 otevřených. Dalším úzkým technickým kandidátem je validované read-only zpřístupnění pre-restore checkpointů a souvisejících revision Audit Eventů, aby byla nově vytvořená safety vrstva v Adminu skutečně dohledatelná a prakticky použitelná přes již existující preview a restore workflow.
-
-Verze 62 načítá do konce veřejný sdílený chat `https://chatgpt.com/share/6a94633b-6a44-83eb-aef3-73bc8b3e7b2e`, odděluje skutečná uživatelská potvrzení od návrhů a konsoliduje deset odpovědí `PAQ-072–081`. Uzavírá oficiální Match Format fallback, rally snapshot/replay kontrakt, minimální turnajové entity, úplné pořadí povolené dědičnosti, materializaci virtuálních plánů, číslování více Editions, třívrstvý lifecycle, historicky verzované veřejné změny, hranici `Postponed / Cancelled / Suspended / Abandoned` a deterministické fair-rest priority scheduleru. Orientační odhad rychlosti generování a velikosti zápasu se na výslovné přání nezapisuje jako produktové rozhodnutí a nezodpovězená `PAQ-082` zůstává otevřená. Registry se mění na 411 pevných, 88 prozatímních a 69 širokých otevřených bodů; z 157 atomických `PAQ` je 48 vyřešených a 109 otevřených. Samostatná evidence `IMP-007` ověřuje sloučený PR #676 pouze v jeho úzkém read-only recovery-activity rozsahu.
-
----
-
-Verze 63 načetla celý dostupný veřejný snapshot `https://chatgpt.com/share/6a9f3f69-657c-83eb-b675-47e339d5528d` až po závěrečné předání PR #686. Snapshot obsahoval 6 069 uzlů časové osy; část nástrojových výstupů byla výslovně skrytá a nebyla použita jako důkaz obsahu kódu. Navazující věcný blok po předání v62 byl porovnán s Masterem, PR #677–686 a současnými zápasovými kontrakty. GitHub při aktualizaci potvrdil všech deset merge do `buuk`, včetně #686 dne 7. 9. 2026 v 22:48:54 UTC. Po v62 už uživatel nezavřel další produktovou otázku: zadával pokračování programování a sloučení. Verze 63 proto nepovyšuje návrhy, implementační proxy ani kalibrační koeficienty na nové rozhodnutí. Doplňuje IMP-008–017, schémata, kompatibilitu, známé testové mezery a pokračovací hranici. PAQ-082 zůstává přeskočená a otevřená; orientační rychlost generování a velikost jednoho zápasu se na přání uživatele nadále nezapisují. Obsah potřebný k navázání je přímo v kapitole 35; odkaz na chat zůstává pouze provenance tohoto konsolidovaného bloku.
-
-Verze 75 konsoliduje výslovně schválený frontendový blok z 10. 10. 2026. První pre-alpha používá jediný tmavý Admin bez Light/Dark/System a bez přepínače Viewer/Admin; Runový kontext je Run → Branch → Čas. Potvrzuje globální Home se vstupy Runs/Packages/Test Lab, jejich stručnými souhrny a nedávnými Runy, sedm hlavních Runových sekcí a oddělený Run Management, obsahové rozdělení Run Home a hráče jako součást Packages. Přesné podstránky, layout detailů, schéma Player Package a historická interpretace ukazatelů zůstávají otevřené. Dokumentace nepotvrzuje hotový frontend ani dokončenou pre-alpha; implementační kapitola 35 a historické počty se tímto nepřepisují.
 
 ## Jak číst stav jednotlivých bodů
 
@@ -175,7 +23,7 @@ Verze 75 konsoliduje výslovně schválený frontendový blok z 10. 10. 2026. Pr
 - **[POZDĚJI]** – funkce plánovaná až pro některou budoucí verzi, ne pro současný rozsah.
 - **[STARŠÍ NÁVRH]** – zachovaná myšlenka z dřívější dokumentace; bez nového potvrzení není canonem.
 
-Kapitola 35 používá druhou, zcela nezávislou osu pro stav kódu:
+Historická implementační evidence §35 používá druhou, zcela nezávislou osu pro stav kódu:
 
 - **[IMPLEMENTOVÁNO A OVĚŘENO]** – uvedený přesný rozsah je ve jmenovaném commitu nebo PR sloučený do evidované cílové branche a jeho relevantní chování bylo ověřeno kontrolou kódu a testy.
 - **[ČÁSTEČNĚ IMPLEMENTOVÁNO]** – naprogramovaná je pouze výslovně vyjmenovaná část širšího pravidla; zbytek se nesmí domýšlet.
@@ -233,8 +81,7 @@ Následující mapa určuje rozsah i tam, kde se značka neopakuje u každé jed
 ### Pravidlo přednosti
 
 **[AKTUÁLNÍ PRACOVNÍ PRAVIDLO — sjednoceno s kapitolou 36 ve v86]**
-Při rozporu platí novější výslovné rozhodnutí vlastníka projektu → tento
-kanonický Master → podřízená technická konstituce → relevantní specifikace.
+Při rozporu platí novější výslovné rozhodnutí vlastníka projektu → příslušný kanonický Master podle rozsahu (Engine Master má přednost v obecných invariantních kontraktech, FAX Master v konkrétní podporované FAX konfiguraci) → podřízená technická konstituce → relevantní specifikace. Toto rozdělení autority začne platit až schválením celé migrace; do té doby zůstává canonical v90 v `buuk`.
 Starší chaty, předání, dokumenty a kód jsou historická provenance nebo důkaz
 implementace, nikoliv konkurenční produktová autorita. Nedostupnost původního
 chatu nebrání pokračování podle konsolidovaného Masteru. Návrh jiného chatu
@@ -244,17 +91,7 @@ Toto zpřesnění pouze používá již platný protokol §36.1/36.2; nemění r
 pre-alphy ani žádné PRODUCT/PAQ rozhodnutí. Produktová rozhodnutí a merge
 zůstávají vlastníku. Technické vedení a koordinace se řídí kapitolou 36.
 
-**Historické původní znění — nahrazeno výše uvedeným pravidlem a kapitolou 36:**
-
-> Při rozporu platí toto pořadí:
->
-> 1. **výslovná rozhodnutí učiněná v tomto konkrétním chatu,**
-> 2. tento master dokument jako průběžný zápis rozhodnutí z tohoto konkrétního chatu,
-> 3. prozatímní pravidla a směry dohodnuté v tomto konkrétním chatu,
-> 4. obsah z jiných chatů, starších dokumentů, handoffů nebo kódu pouze jako návrh či inspirace.
->
-> **Absolutní pravidlo:** pokud se tento dokument nebo jakýkoliv jiný podklad liší od toho, co bylo řečeno v tomto konkrétním chatu, platí tento konkrétní chat. Nic převzatého z jiného chatu se nepovažuje za rozhodnuté, dokud to uživatel výslovně nepotvrdí také zde.
->
+Historické nahrazené pravidlo přednosti: [původní v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L245-L256).
 
 Slova jako „asi“, „zatím“, „možná“ a „ještě upřesníme“ se nesmějí převádět na pevné rozhodnutí.
 
@@ -6188,156 +6025,31 @@ Aktuální rozsah kariérních a sezonních přehledů pro první vydání urču
 
 # 32. Procentuální audit stavu specifikace
 
+Historický audit v90 není aktuální měření připravenosti ani množství hotového kódu. Odhady se týkají zmapovaného rozsahu rozhodování a neznámého rozsahu budoucího produktu, nikoliv mechanicky vypočteného procenta implementace. Rozhodující jsou konkrétní požadavky a akceptační průchody §31. Celá metodika, původní procenta, otevřené oblasti a historické souhrny jsou zachované v [archivu v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6435-L6589). K aktuálním otázkám použij §30–31.
+
 ## 32.1 Metodika
 
-**Upřesnění v64:** orientační odhad hotového kódu 25–35 %, vyslovený v navazujícím chatu, nebyl podložen úplným váženým auditem implementace. Není přijat jako ověřené procento dokončení pre-alpha. Počty testů, PR ani simulovaných zápasů nejsou jeho náhradou. Rozhodující jsou konkrétní funkční mezery a dva akceptační průchody v 31.3.
-
-Tato procenta jsou **odhad stavu rozhodování**, nikoliv stav naprogramování. Jednotlivé oblasti jsou vážené podle rozsahu a složitosti; jedno rozhodnutí typu „BO5 do 11“ proto nemá stejnou váhu jako celý development nebo entry systém.
-
-Auditní opravy ve verzi 21 zpřesnily několik statusů. Ve verzi 24 byly odhady přepočítány po uzavření package snapshotů, formálního vstupu prospecta na Tour, historického vývoje kategorií a části Team World Championship. Verze 25 je orientačně upravila po rozhodnutí rankingového tie-breaku, další velké části Team World Championship a základního kontraktu potenciálu, OVR, hráčského stavu, Match Enginu, AI a zdraví. Verze 26 je znovu mírně posunula po uzavření operation-scoped spustitelnosti a validace, kontinuity únavy, Inactive triggerů, recovery a hranice Undo/Redo. Verze 27 přidala uzavřený lifecycle Runu, bezpečný CSV/XLSX import, kopírování, historii branchí a hlavní kontrakt přenositelnosti. Verze 28 uzavírá částečné a verzované ukládání, základ storage bezpečnosti bez kvót, dlouhé úlohy po zavření aplikace, tři druhy zastavení, checkpoint policy, obsahovou nezávislost balíčků a velkou část branch-specific stavu. Verze 29 uzavírá první vrstvu cílové navigace: vstup přes Všechny Runy, jedno hlavní okno, globální Run/Branch/Čas/mode kontext a kompaktní rychlé voliče. Verze 30 doplňuje neutrální řádkový přehled Runů se třemi vstupy, rozdílnou Admin/Viewer navigační kostru, kontextové mapování módů a Viewer jako ekosystém více historicky věrných veřejných webů s MSA jako hlavním současným webem. Verze 31 zavádí `Squash Engine Home`, globální a Runový Admin scope, kontextový sidebar, přesnou dostupnost Vieweru, logo hierarchii a Present/Past/Future stavy času. Verze 32 potvrzuje Run `Home`, jeho dva progress ukazatele a základní hover/pin mechaniku sidebaru; konkrétní strom kategorií, `Rankings & Analytics` a World stránky započítává pouze jako prozatímní silné směry. Verze 33 přidává pouze jako silný směr univerzální index odchylky, nezávazný Forecast Engine, extrémně škálovatelný počet pokusů, hypotetické scenario comparison, striktní oddělení od hráčské AI a historické Forecast Markets s více pravděpodobnostními vrstvami. Verze 34 jako silný směr rozšiřuje Forecast o kompaktní průběžnou agregaci a hlavní kontrakt Future Locks včetně feasibility, přirozené pravděpodobnosti, granulárních podmínek, společného vyhodnocení a použití v branchích. Verze 35 jako silný směr doplňuje 256bitový Forecast seed, dávkové sledování přesnosti, replay a prodlužování vzorků, adaptivní Visualizer, Highlight/Focus, oddělený Rare Event Accelerator, Scenario Inspector, piny, materializaci branche a párové counterfactualy. Verze 36 uzavírá World Event Log, Audit Log, Task Center a Notification Center jako oddělené vrstvy, automatická upozornění a watchlisty, jednotné informační/oranžové/červené stavy, operation-scoped kritické blokování a Admin/Viewer hranici upozornění. Verze 37 doplňuje dva pevné vyloučené body a několik různě silných směrů: zjednodušená geografie a jet lag mají rozhodnutý základ, individuální cestovní predispozice jsou běžným směrem, skupinové rivality silným směrem, Rivalry Score a Tournament Appeal slabým směrem a turnajová prestiž běžným směrem. Verze 38 nově uzavírá první kontrakt Week Transitionu, týdenního developmentu, současných globálních Simulation Slots a jejich základního ovládání a potvrzuje automatické veřejné zprávy na historické MSA homepage. Individuální hráčská AI je rozhodnutý princip, její konkrétní chování zůstává pozdější kalibrací; retirement propensity a Admin digest jsou běžné směry, třícestné lifecycle rozhodování a News Importance Score pouze slabé směry. `Conflict Fork` a `Scenario Direction` nadále započítává pouze jako běžné směry a přeskočený lifecycle úprav splněného locku jako otevřený. Další Package typy nad nyní potvrzenou pětici zůstávají pouze prozatímním směrem. Jemné branchové zámky jsou také pouze prozatímní a okamžik přepnutí Viewer Branch zůstává otevřený. Konflikt stejného `run_id`, porovnání různých weeků a konfigurační hierarchie také zůstávají jen prozatímní; přeskočené Viewer reveal režimy, přesné MSA menu, samostatná stránka News, počet procesních oken ani plný seed contract celého enginu se do rozhodnuté části nezapočítávají. Verze 39 uzavírá základ Season Transitionu, plánování všech 50 sezon přes Inherited Plans, odvozený lifecycle a Public Stage Tournament Edition, historickou hranici veřejné znalosti přes announcement week a transakční entry sloty s úzkým retry contractem. Admin lifecycle akce zůstávají silným směrem, zatímco mimořádné ukončení rozběhnutého turnaje a společné AI portfolio přihlášek jsou pouze běžné směry. Verze 40 nově uzavírá rally-by-rally granularitu první verze, čtyřvrstvou rally pipeline, pět stavů kontroly, tři stamina systémy s jejich tréninkem a průběžnou aktualizací, kompaktní rally log, squashově malou váhu podání a základ správně rozhodovaných zjednodušených interferencí. Konkrétní matematiku, kalibraci a pokročilé rozhodčí či zdržování započítává jako otevřené nebo pozdější. Verze 41 opravuje pouze doložené statusové hranice a jednu opomenutou potvrzenou existenci rivalit; nejisté detaily nepovyšuje a celkové procentní odhady se tím materiálně nemění. Verze 42 uzavírá významnou část sezonního Best N, formy, zdravotních a časových událostí zápasu a Match Reconstruction, ale výchozích deset kandidátů, detailní probability architekturu, retenci session, compact-card fields a zdravotní okraje započítává pouze v jejich skutečně prozatímních, směrových či otevřených statusech. Odhad zmapované specifikace se proto mírně posouvá, zatímco široký odhad celého budoucího enginu zůstává beze změny. Stále jde o kvalifikovaný odhad, nikoliv mechanickou metriku.
-
-Verze 43 zvyšuje rozhodnutou část především uzavřením Country Modelu V1, významového oddělení `p / δ / α`, odvozených fyzických a mentálních zápasových stavů, kontextového atributového výpočtu, krokové simulace, Replay, Scores a rozšířeného kandidátního workflow. Konkrétní katalog 57 atributů, Match-Day Baseline a domácí efekt započítává pouze v jejich prozatímních statusech; trénink, country matematiku, forcing, multimodální indexy, pracovní retenci a detailní UI ponechává otevřené nebo odložené. Starší v40 formulace samostatně trénovatelných stamina schopností je pro současný stav nahrazena odvozenými bary podle kapitol 11.4–11.5.
-
-Verze 44 zvyšuje rozhodnutou část zejména v oblasti turnajů, entries a časového plánování: společné slotové rozhodování AI, veřejné předběžné listy, konflikt a základ sankcí, Week Tournament Lock, Still Competing, Final Commitment, Travel Load a Round Schedule nyní tvoří kontrakt první verze. Do rozhodnuté části nezapočítává přesnou AI, číselné sankce, konkrétní umístění cut-offů, travel matematiku, detailní logistiku ani budoucí výjimky umožňující více akcí v jednom weeku. Široký odhad celého budoucího enginu se kvůli těmto úzkým prvním kontraktům materiálně nemění.
-
-Verze 45 zvyšuje rozhodnutou část turnajů a rankingu uzavřením třífázového draw repair workflow, atomických náhrad, standardního seed cascade, WC/RWC a LL identity, BYE unlocku, aditivních Q + Main Draw bodů, Ranked/Unranked Editions, publikační úplnosti bodové tabulky a sezonního dědění bodů. Finance první verze nově přesně rozlišují nepovinnou či neúplnou konfiguraci od nulové hodnoty a uzavírají finishing-stage výplaty, Q/Main Draw payout i odvozený prize pool. Číselné tabulky, celkový počet procesních oken, Final Commitment, mimořádné cascade edge cases a disciplinární forfeity po zahájeném DQ zůstávají otevřené. Souvislé registry nyní obsahují 276 pevných, 80 prozatímních a 69 otevřených bodů; široký odhad celého budoucího enginu se tímto relativně úzkým kontraktem materiálně nemění.
-
-Verze 46 konsoliduje bez nového auditu starších archivů pouze explicitně potvrzený blok po v45. Uzavírá zdroj a lifecycle Ranked/Unranked statusu, plné sportovní následky a AI motivace Unranked akcí, předstartovní Cancelled, dva režimy Postponed, dočasné Suspended a terminální Abandoned včetně rankingových a nakonfigurovaných finančních důsledků. Zápasový model doplňuje terminální ABN se zachovaným částečným stavem a `External Interruption → Yes Let → replay` první verze. Výslovně přeskočený práh přechodu do Suspended a dříve otevřené seeding/LL otázky Protected Rankingu zůstávají otevřené. Souvislé registry nyní obsahují 292 pevných, 79 prozatímních a 69 otevřených bodů; široké procentní odhady se tímto tematicky úzkým doplněním materiálně nemění.
-
-Verze 47 opravuje jednu zásadní zastaralou package formulaci a uzavírá větší část přenositelné skladby Runu. Do rozhodnuté části nově započítává prázdný Run, pět současných typů Packages, měkké závislosti a unresolved reference, volitelný neúplný Setup, stabilní kategoriální identity, rozsah a merge Calendar Package, Edition Plan provenance a denní Match Schedule s uloženým pořadím a fair-rest základem. Nezapočítává jako pevné přesnou hranici Series/Calendar polí, více Editions téže Series v jedné sezoně, matching a konfliktní merge pravidla, detailní scheduler matematiku ani přesné hodiny. Souvislé registry nyní obsahují 308 pevných, 81 prozatímních a 69 otevřených bodů.
-
-Verze 48 načítá do konce veřejný snapshot navazujícího chatu a konsoliduje pouze skutečně potvrzený blok po v47. Uzavírá source a Run-local identity Package entit, lifecycle a přenos verzí, Setup version snapshot, bezpečný opakovaný a selektivní import, přesný uživatelský scope exportu, sezonní kategorickou hierarchii, významovou hranici Series/Calendar, více Editions jedné Series, materializaci `edition_plan_id`, kontrakt jednoho plánu a lifecycle odstranění Draftu oproti veřejně známé Edition. Ruční kanonický merge, divergentní Package historie a úplnost jiných než Calendar partial scopes zůstávají silnými směry; shodné `tier_rank` je odložené a poslední otázka o neměnných Draw Versions zůstává bez odpovědi otevřená. Souvislé registry nyní obsahují 335 pevných, 84 prozatímních a 69 otevřených bodů.
-
-Verze 48a pouze zpřesňuje měření a plán dalšího rozhodování. Zavádí 69 stabilních `OQ` identifikátorů pro široké otevřené okruhy a 150 atomických `PAQ` otázek tvořících současnou pre-alpha bránu. Protože žádná z těchto otázek nebyla ve v48a obsahově zodpovězena, procenta rozhodnutosti ani registry 335 / 84 / 69 se nemění. Nový backlog naopak ukazuje, že vysoké procento zmapované kostry nelze zaměnit za připravenost všech vzorců, dat, UI a technických kontraktů k end-to-end implementaci.
-
-Verze 49 uzavírá funkční pre-alpha základ atributů, OVR, Potential OVR, celoživotního vývojového typu, Experience, Match Sharpness a Match Preparation, ale nepovyšuje jejich orientační číselné defaulty ani přesné budoucí projevy. Registry se tím mění na 348 pevných, 88 prozatímních a 69 širokých otevřených bodů. Pre-alpha brána má 153 atomických `PAQ`: dvě jsou vyřešené a 151 zůstává otevřených. Nové body zvyšují rozhodnutost zmapované hráčské vrstvy pouze mírně, protože její vzorce, distribuce, kalibrace a část minimálního tréninkového kontraktu se teprve musí určit.
-
-Verze 50 uzavírá hlavní akceptační hranici a významnou část dosud otevřeného behaviorálního kontraktu: dva povinné end-to-end průchody, Draft/Save/Viewer hranici, pořadí Week a Season Transitionu, Season Closing Ranking, jemnější atomické skupiny Simulation Slotu, tři režimy historického dopočtu vývoje, minimální zdravotní datový model, testovací Financial Level a minimální Rally Setup. Registry nyní obsahují 380 pevných, 88 prozatímních a 69 širokých otevřených bodů. Pre-alpha brána byla rozšířena na 156 atomických `PAQ`; 17 je vyřešených a 139 zůstává otevřených. Samostatné osy regenerace byly správně ponechány odložené, ligový squash nebyl omylem zaveden do modelu a nové číselné křivky se nezapočítávají jako rozhodnuté. Závěrečný porovnávací a konfliktní audit v50 nenašel nevysvětlenou kolizi.
-
-Verze 51 přidává jediné nové pevné produktové pravidlo: úspěšné vytvoření Runu je jeho první uloženou verzí s počáteční Viewer Branch, Saved Revision bez rodičovské revize a čistým Working Draftem v jedné atomické operaci. Zpřesnění, že Run je celý strom historie a nikdy jedna sezona, pouze odstraňuje možnou výkladovou nejasnost již existujícího modelu. Registry proto obsahují 381 pevných, 88 prozatímních a 69 širokých otevřených bodů. Pre-alpha brána má nově 157 atomických `PAQ`; 17 zůstává vyřešených a 140 otevřených, protože výchozí pojmenování branchí nebylo potvrzeno. Samostatná implementační evidence v kapitole 35 se do procent rozhodnutosti ani do těchto registrů nezapočítává.
-
-Verze 52 uzavírá jediný zbývající produktový detail potřebný pro právě dokončený branchový řez: `Timeline 1` a první nepoužitý návrh `Timeline N` s možností vlastního jedinečného názvu. Registry proto obsahují 382 pevných, 88 prozatímních a 69 širokých otevřených bodů. Pre-alpha brána zůstává na 157 atomických `PAQ`; 18 je vyřešených a 139 otevřených. Ověřená implementace PR #672 je vedena odděleně v kapitole 35 a sama nemění procenta rozhodnutosti.
-
-Verze 53 nepřidává žádné produktové rozhodnutí ani nový implementační claim. Úplný handoff audit posledního sdíleného chatu potvrdil, že v52 už správně obsahovala celý jeho věcný rozdíl, včetně hranic `IMP-003` a dalšího kandidáta na backbone. Registry proto zůstávají 382 / 88 / 69 a pre-alpha brána 18 vyřešených / 139 otevřených z celkem 157 `PAQ`. Dokument je od této verze výslovně soběstačný pro další práci; předchozí chat není nutné znovu načítat ani citovat, pokud se neprovádí historický audit původu.
-
-Verze 54 přidává pouze ověřenou implementační evidenci `IMP-004` pro sloučený PR #673 a nahrazuje již splněný pokračovací bod dalším úzkým technickým řezem. Nemění žádné produktové rozhodnutí, proto registry zůstávají 382 / 88 / 69 a pre-alpha brána 18 vyřešených / 139 otevřených z celkem 157 `PAQ`.
-
-Verze 55 přidává pouze ověřenou implementační evidenci `IMP-005` pro sloučený PR #674 a potvrzuje splnění read-only Saved Revision History řezu včetně přímé použitelnosti vrácených revision ID pro existující branch workflow. Nemění žádné produktové rozhodnutí, proto registry zůstávají 382 / 88 / 69 a pre-alpha brána 18 vyřešených / 139 otevřených z celkem 157 `PAQ`.
-
-Verze 56 uzavírá pět `[PA0][PRODUCT]` položek `PAQ-023 / 024 / 027 / 029 / 030`: univerzální nedestruktivní partial scope, minimální dependency-resolution workflow, bezpečný pre-alpha fallback Package divergence, aplikaci neúplného Setupu a testovatelné pořadí Simulation Slotu. Registry se tím mění na 387 pevných / 87 prozatímních / 69 širokých otevřených bodů a pre-alpha brána na 23 vyřešených / 134 otevřených z celkem 157 `PAQ`. Široký registr `OQ` zůstává na 69 bodech, protože `OQ-009` a `OQ-012` nadále obsahují pokročilé schema compatibility, ruční mapping, field-level conflict UX a post-pre-alpha kanonický merge. Procentní odhady se pěti úzkými kontrakty materiálně nemění. Implementační evidence zůstává po PR #674 beze změny.
-
-Verze 57 uzavírá čtyři `[PA0][PRODUCT]` položky `PAQ-034 / 036 / 042 / 043`: hierarchickou operation-scoped prerequisite matici, jedinou globální slotovou časovou osu a mapování procesních a Match Day oken, přesné první rankingové postavení nového Tour Playera a povinné hráčské jádro se stabilním duplicate-name fallbackem a časově verzovanou Sporting Representation `Country / World / FAX Neutral`. Registry se tím mění na 391 pevných / 86 prozatímních / 69 širokých otevřených bodů a pre-alpha brána na 27 vyřešených / 130 otevřených z celkem 157 `PAQ`. Široké `OQ-001 / 016 / 021 / 023 / 036` zůstávají jako zdroj dosud otevřeného UX, AI, Country↔Country, kalibračního a optimalizačního detailu; jejich rozhodnutý základ je v textu výslovně oddělen. Procentní odhady se čtyřmi úzkými kontrakty materiálně nemění. Implementační evidence zůstává po PR #674 beze změny.
-
-Verze 58 uzavírá pět položek `PAQ-051 / 053 / 066 / 067 / 115` jedním souvislým hráčským a zápasovým blokem. General Training Load `Recovery / Light / Normal / Heavy` tvoří společné minimum pro obecný trénink i AI recovery choice; aktivní styl/gameplan dostává osy `Risk / Tempo / Court Positioning / Variation`, Style Familiarity, nedokonalé counterování a vědomé či chybné setrvání. Rally kontext skládá atributy jako `Primary / Supporting / Constraint` bez dvojího započtení a terminální model odděluje jedenáct primary triggerů, pravidlový kontext, call, score mutations, analytické připsání a side incidents. Minimální ball-hit/turning/further-attempt flagy se přesouvají do pre-alpha bez zavedení shot-by-shot trajektorie. Registry se tím mění na 395 pevných / 86 prozatímních / 69 širokých otevřených bodů a pre-alpha brána na 32 vyřešených / 125 otevřených z celkem 157 `PAQ`. Číselné tréninkové účinky, transition a terminal probabilities, analytické thresholds, detailní referee/video model a široké zdravotní okraje zůstávají kalibrací nebo pozdější vrstvou. Procentní odhady se tímto úzkým kontraktem materiálně nemění a implementační evidence zůstává po PR #674 beze změny.
-
-Verze 59 uzavírá `PAQ-064 / 065 / 068 / 069 / 070`. Rally nyní používá setrvačné lokální transitions, konečný rozsah `0–24` abstraktních segmentů s přímými serve/return konci a rostoucím closure pressure, ground truth oddělenou od deterministického rules resolveru bez náhodné chyby rozhodčího a podání působící pouze přes Serve Execution × Return Execution v openingu. Počet úderů, čas, pace a workload vznikají společně z téhož průběhu podle verzovaného RallyCalibrationProfile. Prozatímní mužský elitní koridor `median 11–13 / Q3 19–23` vychází z větší PSA analytiky a je kontrolován novější akademickou prací nad zápasy 2018–2020; stará práce publikovaná v roce 2016 a její vyšší percentily jsou pouze historickou referencí. Registry se mění na 400 pevných / 87 prozatímních / 69 širokých otevřených bodů a pre-alpha brána na 37 vyřešených / 120 otevřených z celkem 157 `PAQ`. Přesné transition a terminal probabilities, per-segment sampling, opening-end rate, moderní 95. percentil a finální časová křivka zůstávají kalibrací. Procentní odhady se úzkým kontraktem materiálně nemění a implementační evidence zůstává po PR #674 beze změny.
-
-Verze 60 uzavírá `PAQ-071`. Mezera mezi rally nyní vzniká kauzálně jako maximum připravenosti servera, receivera, rozhodčího a kurtu; hráči mají rozdílné stabilnější tendence na podání a returnu a situačně volí `accelerate / natural / delay` podle vlastního stavu, soupeře, skóre, momenta a gameplanu. Taktika působí pouze přes skutečný čas, recovery, připravenost a omezený rhythm-pressure kontext, může pomoci i soupeři nebo se obrátit proti iniciátorovi. Přirozený reset po dramatické rally se odlišuje od bezdůvodného time-wastingu, který v pre-alpha vstupuje do zjednodušeného prompt/warning/Conduct Stroke resolveru bez náhodné chyby a bez individuálního referee profilu. Pracovní mužský koridor běžných mezer je převážně `8–18 s` s průměrem kolem `13 s`; samostatné objektivní události se do recovery nepřičítají podruhé. Registry se mění na 401 pevných / 88 prozatímních / 69 širokých otevřených bodů a pre-alpha brána na 38 vyřešených / 119 otevřených z celkem 157 `PAQ`. Finální distribuce, conduct thresholds a detailní rozdíly rozhodčích zůstávají kalibrací či pozdější vrstvou; implementační evidence zůstává po PR #674 beze změny.
-
-Verze 61 přidává pouze ověřenou implementační evidenci `IMP-006` pro sloučený PR #675 a posouvá pokračovací hranici za první atomický Saved Revision restore a Admin historii. Nemění žádné produktové rozhodnutí, proto registry zůstávají 401 / 88 / 69 a pre-alpha brána 38 vyřešených / 119 otevřených z celkem 157 `PAQ`. Přesný podporovaný restore scope i jeho současné hranice jsou oddělené od cílového sporting restore; dalším technickým kandidátem je pouze read-only dohledatelnost existujících safety checkpointů a branch revision Audit Eventů.
-
-Verze 62 uzavírá `PAQ-072–081` jako jeden navazující kontrakt od konkrétního zápasu přes Tournament Edition až po její schedule a veřejnou historii. Přidává atomický oficiální Match Format fallback, neměnný rally snapshot/hash/replay model, minimální entity, pevnou obecnou dědičnost s field scopes, bezpečnou materializaci, startem řízené edition numbering, třívrstvý lifecycle, verzované public timing, 2×2 mimořádné stavy a deterministické fair-rest priority. Registry se tím mění na 411 / 88 / 69 a pre-alpha brána na 48 vyřešených / 109 otevřených z 157 `PAQ`; `PAQ-082` zůstává záměrně otevřená a orientační výkonové či storage odhady zápasu nejsou canon. Implementační evidence se posouvá na `IMP-007` po PR #676.
-
-Verze 63 rozšiřuje pouze implementační evidenci na IMP-017 po deseti sloučených zápasových PR #677–686. Produktové registry zůstávají 411 / 88 / 69 a pre-alpha brána 48 vyřešených / 109 otevřených ze 157 PAQ. Funkční první numerická kalibrace není uzavření finální matematiky PAQ-055/056/060/113/132. Procenta této kapitoly nadále popisují stav specifikace, nikoliv podíl hotového kódu. Zelený Fast CI ani existence zápasového enginu v9 samy neznamenají dokončenou pre-alpha.
-
-Kategorie auditu:
-
-- **Rozhodnuto** – dostatečně pevné pro návrh základního kontraktu.
-- **Prozatímní směr** – existuje pracovní odpověď, ale ještě se může změnit.
-- **Projednáno, ale otevřeno** – téma jsme otevřeli, přeskočili nebo výslovně odložili.
-- **Vůbec neprojednáno** – v tomto konkrétním chatu jsme zatím neřešili ani podstatnou část oblasti.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6437-L6495).
 
 ## 32.2 Odhad podle oblastí
 
-| Oblast | Váha | Rozhodnuto | Prozatímní | Projednáno, otevřeno | Vůbec neprojednáno |
-|---|---:|---:|---:|---:|---:|
-| Základ produktu a módy | 6 % | 85 % | 6 % | 6 % | 3 % |
-| Runy, ukládání, archivace a přenos | 9 % | 87 % | 7 % | 3 % | 3 % |
-| Branche, checkpointy a změny minulosti | 8 % | 77 % | 16 % | 4 % | 3 % |
-| Packages, země a populace | 10 % | 92 % | 4 % | 3 % | 1 % |
-| Čas, sezony a Viewer time machine | 7 % | 93 % | 4 % | 2 % | 1 % |
-| Hráči, generování a lifecycle | 12 % | 66 % | 18 % | 12 % | 4 % |
-| Schopnosti, vývoj, zdraví a AI chování | 10 % | 76 % | 13 % | 9 % | 2 % |
-| Turnaje, kalendář, entries a losy | 12 % | 91 % | 4 % | 4 % | 1 % |
-| Match engine a výsledkové detaily | 9 % | 92 % | 4 % | 3 % | 1 % |
-| Rankingy, live data, statistiky a predikce | 8 % | 63 % | 32 % | 4 % | 1 % |
-| Viewer/Admin UX a navigace | 5 % | 89 % | 8 % | 2 % | 1 % |
-| Technika, úložiště, výkon a audit | 4 % | 81 % | 14 % | 3 % | 2 % |
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6496-L6512).
 
 ## 32.3 Historický stav zmapovaného rozsahu (v65)
 
-Následující tabulka se vztahuje **pouze k oblastem, které už jsou v tomto masteru pojmenované**. Není to procento celého budoucího Squash Enginu, protože jeho úplný konečný rozsah zatím neznáme.
-
-| Stav dnes zmapované specifikace | Odhad |
-|---|---:|
-| **Pevně rozhodnuto** | **82 %** |
-| **Prozatímní směr** | **11 %** |
-| **Projednáno, ale stále otevřeno/odloženo** | **5 %** |
-| **V tomto chatu zatím vůbec neprojednáno** | **2 %** |
-
-V rámci dnes známého seznamu témat z toho plyne:
-
-- **98 %** dnes zmapované specifikace jsme už alespoň nějak otevřeli.
-- Přibližně **82 %** je skutečně rozhodnutých.
-- Pokud se prozatímní směry počítají poloviční vahou, celková rozhodovací vyspělost je přibližně **88 %**.
-- Největší hotové bloky jsou základ Runů, Viewer/Admin a Draft/Save logika, časový rozsah, archivace/přenos, volitelná Package skladba včetně identity a lifecycle verzí World/Category/Series/Calendar/Setup, nedestruktivní partial scope, bezpečné minimum unresolved závislostí, aplikace neúplného Setupu, bezpečný pre-alpha divergence fallback, sezonní kategoriální hierarchie, bezpečný selektivní import a přesný exportní scope, Country Model V1, povinné hráčské jádro a Sporting Representation `Country / World / FAX Neutral`, pre-alpha katalog 57 atributů na škále `0–200`, význam OVR a Potential OVR, základ Experience, Match Sharpness a Match Preparation, hlavní algoritmická kostra losování, základ rankingu včetně Season Closing Rankingu a prvního `NR` období Tour Playera, rally-by-rally kostra Match Enginu a minimální Rally Setup, odvozené fyzické a mentální stavy, minimální Injury/Illness lifecycle, experimentální Financial Level, kroková simulace a Replay, Match Reconstruction, historický dopočet vývoje, hierarchická prerequisite matice, přesné hlavní pořadí Week/Season Transitionu, jediná globální slotová osa, procesní pořadí a skupinová atomicita Simulation Slots, materializace Edition Plans, veřejná znalost Tournament Editions, Tournament lifecycle, Week Tournament Lock, zjednodušený Travel Load a denní Match Schedule.
-- Největší mezery už nejsou v samotné existenci country pipeline, Package typů a lifecycle, developmentu, minimálního tréninku a stylu, AI, zdravotního datového základu, Match Enginu, storage bezpečnosti, sezonního přechodu, týdenního turnajového locku, Tournament Edition lifecycle/public version matice ani standardního draw repair workflow, ale v jejich přesné matematice, datových algoritmech, obsahu a UI. U hráčské vrstvy zůstávají otevřené zejména OVR váhy, růst kolem Potential OVR, úplné věkové křivky, Experience, Sharpness a Preparation výpočty, číselné účinky General Training Loadu, Health Check/healing/detekční křivky, Financial Level distribuce a modifikátory a budoucí taxonomie atributů. Dále zůstávají pokročilé porovnání a slučování divergentních Package historií, ruční kanonický merge, schema compatibility a detailní conflict/mapping UI, přesný form model, historický solver a probability/forcing/candidate-generation architektura Match Reconstruction, Final Commitment a některé replacement edge cut-offy, číselné body a finance kategorií, sankce, travel a číselná Match Schedule kapacita, transition a terminal probabilities Match Enginu, detailní lifecycle UI a přesuny přes sezonu, nezodpovězené Draw Versions, jemná concurrency/lock matice a hluboký performance contract.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6513-L6531).
 
 ## 32.4 Poctivější odhad celého budoucího enginu
 
-Úplně přesné procento nyní **nelze spočítat**, protože neznáme jmenovatel: během dalšího dlouhého dialogu budou přibývat nové systémy, podstránky, pravidla a nápady, které zatím nejsou ani v seznamu.
-
-Konzervativní pracovní odhad celého budoucího enginu je proto:
-
-| Stav celého budoucího návrhu | Pracovní střed odhadu | Rozumné rozpětí |
-|---|---:|---:|
-| Pevně rozhodnuto | přibližně **40 %** | 35–45 % |
-| Prozatímní směr | přibližně **15 %** | 11–19 % |
-| Známé a projednané, ale otevřené | přibližně **19 %** | 15–25 % |
-| Vůbec neprojednané nebo zatím ani neobjevené | přibližně **26 %** | 21–36 % |
-
-Tento druhý odhad lépe odpovídá skutečnosti, že už máme poměrně silnou kostru produktu, ale ještě neznáme všechny budoucí požadavky. Nesmí se vydávat za matematicky změřenou hodnotu.
-
-Prakticky tedy nyní platí:
-
-- opravdu hotová rozhodovací specifikace tvoří přibližně **40 % celého předpokládaného enginu**,
-- přibližně **26 %** může být úplně neprojednaných nebo dosud neobjevených,
-- čísla se budou přirozeně měnit i tím, že uživatel přidá nové nápady a zvětší celkový rozsah projektu.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6532-L6552).
 
 ## 32.5 Co tvoří známou část dosud neprojednaných témat
 
-Především hluboké části systémů, jejichž základní kontrakt už známe, ale přesné fungování jsme zatím nenavrhli:
-
-- konkrétní matematika skrytých rally přechodů, terminálních incidentů, délky, zátěže, podání, interferencí a vlivu atributů na jednotlivé rally, sety a skóre,
-- přesné váhy a matematické vazby rozhodnutého pre-alpha katalogu 57 atributů, OVR, měkkého Potential OVR, developmentu, formy, Experience, Match Sharpness, Match Preparation, tří odvozených fyzických barů, dvou mentálních barů, dlouhodobé fatigue, Health Checku a experimentálního Financial Levelu,
-- přesný katalog, validace, probability model, přirozené a vynucené hledání, nearest-distance, rozmanitost, provenance, retence a konečné Admin UI Match Reconstruction i historického dopočtu vývoje,
-- zbývající Final Commitment a replacement edge cut-offy, mimořádné cascade kombinace, číselné bodové a prize-money tabulky a zbývající skupinová qualification pravidla,
-- přesné AI rozhodování hráčů o turnajích, vstupu na Tour, scoutingu, gameplanu, neaktivitě a retirementu,
-- přesná pravidla všech kategorií v každé sezoně,
-- Package schema compatibility, pokročilé porovnání a slučování divergentních historií, ruční kanonické slučování totožných entit a detailní conflict/mapping UI nad již rozhodnutým bezpečným pre-alpha minimem,
-- technická konzistence, concurrency, recovery, výkon a dlouhodobá migrace dat,
-- přesná granularita a retence World Event Logu, watchlistové triggery, seskupování a detailní Notification Center UX,
-- přesná matematika cíleného Forecast samplingu, Future Locks, feasibility, forcing vah, společných podmínek, adaptivních vizualizací, replaye, Scenario Inspectoru, counterfactualů, Conflict Forku a kompaktního report storage,
-- zbývající formáty týmových soutěží, kontinentálních mistrovství, Finals a individuálního World Championship,
-- velká část detailního UI jednotlivých Admin obrazovek.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6553-L6569).
 
 ## 32.6 Odhad počtu zbývajících rozhodovacích otázek
 
-Přesný počet neexistuje, dokud není známá úplná budoucí specifikace a jednotná granularita otázky. Například „jak fungují zranění“ může být jedna široká otázka, nebo několik desítek samostatných rozhodnutí.
-
-Současný pracovní odhad při rozumném dělení je:
-
-| Typ zbývajících otázek | Odhad |
-|---|---:|
-| Již výslovně pojmenované, ale nedořešené otázky po rozdělení širokých bodů na jednotlivá rozhodnutí | přibližně **140–240** |
-| Otázky, které jsme v tomto chatu dosud vůbec nezmínili nebo ještě ani neobjevili | přibližně **170–290** |
-| Pracovní střed odhadu dosud nezmíněných otázek | přibližně **220–230** |
-
-Kapitola 31 nyní z tohoto neurčitého celku vyčleňuje **157 konkrétních atomických otázek `PAQ`**, které jsou v současnosti považované za rozhodovací, výchozí, implementační, kalibrační nebo obsahovou bránu první pre-alpha. Čtyřicet osm je ve v63 vyřešených a 109 zůstává otevřených. Neznamená to, že všech 157 musí uživatel osobně rozhodnout: položky `TECH` patří implementaci, `CALIBRATION` testování a `CONTENT` konkrétním datům Official Runu. Uživatelovo výslovné rozhodnutí vyžadují především položky `PRODUCT`.
-
-Největší zdroje dosud nezmíněných otázek budou pravděpodobně podrobná matematika Match Enginu, zdraví a vývoj hráčů, AI rozhodování, sezonní ekonomika a pravidla kategorií, týmové soutěže, kompletní Admin/Viewer obrazovky, datová konzistence, migrace, výkon, testování a chybové stavy.
-
-Tento odhad se může dočasně zvyšovat: objevením nového systému se zvětší známý rozsah enginu a jedna dosud neviditelná oblast se může rozpadnout na mnoho samostatných otázek.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6570-L6589).
 
 ---
 
@@ -6356,15 +6068,15 @@ Tento odhad se může dočasně zvyšovat: objevením nového systému se zvět�
 11. Odpověď na `PAQ` se nesmí automaticky zapsat do Masteru po každé zprávě; rozhodnutí se shromažďují a dokument se aktualizuje až na výslovný pokyn uživatele.
 12. `TECH` otázky může implementace později rozhodnout autonomně, ale nesmí tím změnit produktové pravidlo. Příklad: může zvolit formát interního checksumu, nikoliv sama určit sportovní bodovou tabulku.
 13. `CALIBRATION` otázka je pro pre-alpha uzavřená teprve tehdy, když má výchozí hodnoty, reprodukovatelný test a možnost pozdějšího ladění. Příklad: první stamina křivka nemusí být finální, ale musí mít verzi a měřitelný očekávaný efekt.
-14. Při výslovné aktualizaci Masteru se od verze 51 aktualizuje také samostatný registr ověřené implementace. Zapisuje se pouze přesně doložený scope, cílová branch, PR/commit, ověření a známá omezení; neověřená domněnka se nevydává za stav celého repozitáře.
+14. Při výslovné aktualizaci Masteru aktualizovat ověřený implementační stav v existujícím `CURRENT_STATE.md` a podle potřeby jeho odkazované evidenci. Historický registr v90 §35 zůstává neměnný a v Masteru má odkazy. Zapisuje se pouze přesně doložený scope, cílová branch, PR/commit, ověření a známá omezení; neověřená domněnka se nevydává za stav celého repozitáře.
 15. Implementační evidence nesmí měnit status produktového pravidla. Pokud kód použije dosud nerozhodnutý viditelný default, Master jej označí jako implementační default nebo otevřenou otázku, nikoliv jako `[ROZHODNUTO]`.
-16. Od verze 53 je tento Master úplným pokračovacím podkladem také pro práci navazující po PR #672; verze 54 tuto hranici posouvá za PR #673, verze 55 za PR #674, verze 61 za PR #675 a verze 62 za PR #676. Starší chaty a share odkazy jsou pouze auditní provenance; k běžnému pokračování se nemají znovu vyžadovat. Aktuální implementační hranice a současný pracovní režim se vždy čtou z kapitoly 35; není-li tam další kódový kandidát výslovně určený, nesmí se z historie domýšlet.
+16. Od verze 53 je tento Master úplným pokračovacím podkladem také pro práci navazující po PR #672; verze 54 tuto hranici posouvá za PR #673, verze 55 za PR #674, verze 61 za PR #675 a verze 62 za PR #676. Starší chaty a share odkazy jsou pouze auditní provenance; k běžnému pokračování se nemají znovu vyžadovat. Aktuální implementační hranice se čtou z `CURRENT_STATE.md` a ověřeného Git stromu, pracovní režim z §36. §35 je historický index; není-li aktuální další kódový kandidát výslovně určený, nesmí se z historie domýšlet.
 
 ---
 
 # 34. Definice produktu jednou větou
 
-**Squash Engine má být dlouhodobý správce a simulátor mužského profesionálního squashového světa FAX, ve kterém lze od zemí, populace a narození talentů projít celými kariérami, turnaji, rankingy a padesáti sezonami, pravděpodobnostně analyzovat budoucnost, bezpečně vytvářet alternativní i podmíněné časové linie a celý výsledek prohlížet jako historicky přesné read-only prostředí několika fiktivních veřejných webů v čele s oficiálním webem MSA.**
+Aktuální univerzální rozsah produktu je v §1. Původní formulace fiktivního světa FAX je historicky zachována ve [FAX Masteru](FAX_MASTER_VISION.md), §34; nezakládá univerzální délku Runu.
 
 ---
 
@@ -6372,648 +6084,186 @@ Tento odhad se může dočasně zvyšovat: objevením nového systému se zvět�
 
 ## 35.1 Význam a autorita registru
 
-Tato kapitola je evidenční snapshot skutečného kódu, nikoliv další registr produktových rozhodnutí. Aktuální audit k **12. 9. 2026** je ukotven v `buuk` na `08a29074250675a61434ba58fb42a185474648d5` (PR #720). Jednotlivé IMP popisují historický okamžik svého vzniku; aktuální souhrn a překonaná omezení jsou v 35.29–35.31. Dřívější IMP-020–021 jsou již součástí `buuk`, nikoliv čekající feature větev. Pro živější implementační přehled a přesné další zadání slouží repo `CURRENT_STATE.md`; změna implementace nikdy sama nemění produktové rozhodnutí.
+Tato kapitola je evidenční vrstva, nikoliv další registr produktových rozhodnutí. Datované checkpointy původního v90 jsou zachovány beze změny v [archivní kopii](SQUASH_ENGINE_MASTER_V90_ORIGINAL.md) a v [neměnném původním Git stromu](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6617-L7263). Jejich údaje se nevydávají za aktuální implementační HEAD. Pro aktuální stav použij [CURRENT_STATE.md](CURRENT_STATE.md), [ROADMAP.md](ROADMAP.md) a ověřené příslušné commity/PR a testy; samotný záznam o kandidátovi není merge.
 
-Za implementované se zde považuje pouze přesně vymezené chování, které je:
+Za implementované se považuje pouze přesně vymezené chování, které je:
 
 1. sloučené do uvedené cílové branche,
 2. dohledatelné konkrétním PR a Git stromem,
 3. ověřené relevantními testy nebo přímou kontrolou kontraktu,
 4. zapsané včetně známých hranic a technického dluhu.
 
-Lokální commit, otevřený PR, návrh dalšího řezu ani samotná existence podobně pojmenovaného legacy kódu nestačí. Stejně tak implementační default nevytváří produktový canon. Není-li oblast v této kapitole uvedená, její implementační stav je pro v63 **neauditovaný**, nikoliv automaticky neexistující. U jednotlivých IMP se rozsah popisuje k okamžiku jejich merge; pozdější řez může odstranit dřívější omezení. Aktuální souhrnná hranice je v 35.29–35.31; 35.20 zachovává starší mapu zápasového základu.
+Lokální commit, otevřený PR, návrh dalšího řezu ani samotná existence podobně pojmenovaného legacy kódu nestačí. Implementační default nevytváří produktový canon; absence záznamu neznamená neexistenci implementace. Historické IMP zachovávají tehdejší scope, status a provenance. Níže zůstávají všechny původní identifikátory a názvy; plné texty se načítají pouze při cíleném auditu.
 
 ## 35.2 IMP-001 – kanonický prázdný kořen Runu
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** V uvedeném rozsahu je [PR #670 – Create canonical empty product Run root](https://github.com/Jasmetk0/squash-tour-beta/pull/670) sloučený do `buuk` merge commitem `2e155d2bd134c24bfe2cfe0ff1ec1732d0ce4451`. GitHub feature commit `8543842` a původní lokální commit `a7d4450` mají totožný strom `6976ae25bd65fbde32b0e47c25aab00ce549d3d3`.
-
-Ověřený rozsah:
-
-- `POST /run-containers` vytvoří nový produktový Run pouze z jedinečného neprázdného zobrazovaného názvu; ostatní obsah uživatel při založení zadávat nemusí,
-- `GET /run-containers` a `GET /run-containers/{run_id}` poskytují seznam a detail uložených kanonických Runů, takže identita a prázdný stav přežijí restart databázového spojení,
-- engine přidělí stabilní `run_id`, uloží lifecycle stav `Working` a hranice padesátileté historie `2000/01–2049/50`,
-- v téže transakci vznikne právě jedna počáteční branch, její prázdný branchový stav a nastavení této branche jako Viewer Branch,
-- nevytvářejí se Packages, hráči, turnaje, kalendář ani simulační výsledky,
-- kolize názvu se kontroluje také proti archivovaným Runům a neúspěch uprostřed zápisu provede úplný rollback,
-- persistence bezpečně otevře i starší podporované SQLite schéma, které dříve vyžadovalo `world_id`, aniž by nový prázdný Run nutilo vymyslet World Package,
-- nové veřejné API používá produktový pojem `viewer_branch_id`; starší interní sloupec a kompatibilní rozhraní `official_branch_id` zatím zůstávají jako vědomá migrační vrstva.
-
-Hlavní kód řezu leží v `src/beta_engine/application/run_container_creation_service.py`, `src/beta_engine/infrastructure/db/models.py`, `src/beta_engine/infrastructure/db/repositories.py` a `src/beta_engine/api/routers/run_containers.py`. Při PR prošly cílené Run/Branch/persistence testy, smoke sada `17/17` a GitHub Fast CI.
-
-Hranice: automatický zobrazovaný název první branche `Timeline 1`, původně pouze technický default tohoto PR, je od v52 samostatně potvrzeným produktovým pravidlem. Tento PR sám ještě nezaváděl obecnou Saved Revision/Working Draft vrstvu; tu přidává až `IMP-002`. Oba řezy jsou backendové a nepřidávají finální frontendové obrazovky správy Runů.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6632-L6650).
 
 ## 35.3 IMP-002 – počáteční Saved Revision a čistý Working Draft
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** V uvedeném rozsahu je [PR #671 – Establish initial Saved Revision boundary](https://github.com/Jasmetk0/squash-tour-beta/pull/671) sloučený do `buuk` merge commitem `1db1e8266375d6c5ffc39ed887e7094f07842068`. GitHub feature commit `a605a40` a původní lokální commit `5a8e5f0` mají totožný strom `93c3d158f7f273945d84d6e80205b9a4fcce343e`.
-
-Ověřený rozsah:
-
-- vytvoření nového Runu nyní ve stejné atomické transakci přidá neměnnou počáteční `Saved Revision` se sekvencí `1` a bez rodičovské revize,
-- počáteční Viewer Branch má tuto revizi jako svůj uložený head a současně dostane právě jeden čistý `Working Draft`, jehož base odpovídá první revizi a který neobsahuje neuložené změny,
-- revision payload zachycuje celý podporovaný prázdný bootstrap stav a výslovně nevytváří checkpoint, simulační snapshot, Package snapshot ani sportovní obsah,
-- obsahový hash chrání celý neměnný revision envelope včetně identity Runu, branche, pořadí, lineage, druhu, schema verze, payloadu a souhrnu změn,
-- načtení revision state je fail-closed: před vrácením dat ověří identity, vlastnictví, pořadí a druh první revize, hash i soudržnost Working Draftu; poškozený či vzájemně nesouvisející stav odmítne,
-- migrace přidá potřebné tabulky starší databázi, ale starým Runům zpětně nevymýšlí počáteční Saved Revisions, které historicky nevznikly,
-- jakýkoliv konflikt nebo vložené selhání vrátí celou tvorbu Runu, branche, stavu, revize i draftu zpět.
-
-Hlavní doménový kontrakt je v `src/beta_engine/domain/run_revisions.py`; aplikační a persistence hranice navazují v creation service a repository z `IMP-001`. Při PR prošel dotčený kontrakt `35/35`, smoke sada `18/18`, kompilace, kontrola diffu a GitHub Fast CI. Dvě chyby objevené při širším běhu byly samostatně reprodukované už na nezměněném předchozím `buuk`, proto se nevydávají za regrese těchto dvou PR ani za důkaz kompletně zelené celé sady.
-
-Hranice: současné draft schema úmyslně umí pouze čistý prázdný bootstrap draft. Obecná reprezentace neuložených změn, běžné `Uložit → nová Saved Revision + Audit Event`, částečné ukládání logických balíčků, recovery a restore workflow tím ještě nejsou implementované.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6651-L6668).
 
 ## 35.4 IMP-003 – běžná branch z libovolné Saved Revision
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** V uvedeném rozsahu je [PR #672 – Create Run branches from Saved Revisions](https://github.com/Jasmetk0/squash-tour-beta/pull/672) sloučený do `buuk` merge commitem `972d163c2fb2a4146c998717124840f9a9722a4c`. GitHub feature commit `f279124` a původní lokální commit `e9a9b47` mají totožný strom `c94826b2ae9ca81b9f7ce45729f71a926f4c0081`.
-
-Ověřený rozsah:
-
-- nové API `POST /run-containers/{run_id}/branches` přijímá `source_branch_id`, `source_saved_revision_id` a volitelný `display_name`,
-- zdrojová Saved Revision může být současný head i starší revize ve skutečné historii zvolené source branche; cizí Run, revize mimo její lineage, cyklus, poškozený hash nebo nesoudržné ownership údaje se odmítnou bez mutace,
-- nová branch dostane stabilní `branch_id`, uložený bezprostřední původ `forked_from_branch_id`, přesný bod `forked_from_saved_revision_id` a stejnou existující revizi jako svůj počáteční `saved_head_revision_id`,
-- společná neměnná minulost se neduplikuje: fork nevytváří druhou Saved Revision, checkpoint ani legacy simulační namespace; nová branch vlastní pouze samostatný čistý Working Draft založený na vybrané revizi,
-- vytvoření další branche nikdy samo nepřepne `viewer_branch_id`; dosavadní Viewer Branch i její uložený stav zůstanou beze změny,
-- počáteční branch se jmenuje `Timeline 1`; další automatický návrh vyplní první nepoužitý přesný název `Timeline N`, vlastní název se před zápisem ořízne a uvnitř Runu musí zůstat jedinečný,
-- nested fork správně uchová bezprostřední source branch i tehdy, když více branchí sdílí stejnou fyzicky uloženou revizi,
-- vytvoření celé branch/draft dvojice je atomické; kolize identity či názvu a vložené pozdní selhání provedou úplný rollback,
-- kompatibilní migrace doplní lineage pole a Run-scoped ochranu názvů, aniž by svévolně přejmenovávala již existující legacy branche; načtení po restartu zachová stejný kanonický stav.
-
-Hlavní doménová a aplikační hranice jsou v `src/beta_engine/domain/run_branches.py` a `src/beta_engine/application/run_branch_creation_service.py`; persistence a API navazují v repository, DB modelu a routeru Run containers. Při PR prošlo `66/66` cílených Run/Branch/API testů, smoke sada `19/19`, samostatný Viewer-context regresní soubor `19/19`, Ruff, format check, kompilace, kontrola diffu a GitHub Fast CI. Jeden serverový startup timeout v širším lokálním dávkovém běhu se v přesném testu ani při opakování celého příslušného souboru nereprodukoval; úplná repository sada 1 443 testů nebyla znovu spuštěna a dvě dříve známá nesouvisející selhání základní větve se nevydávají za opravená.
-
-Hranice: tento řez nepřenáší rozpracovaný Working Draft do nové branche, nevytváří obecné změnové balíčky, neimplementuje běžné `Uložit`, Audit Event, restore, přepínání Viewer Branch, archivaci, popis či pozdější přejmenování branche, frontend ani slučování rozdílných historií. Fork draft používá úzké schéma čistého draftu založeného na Saved Revision; obecný draftový obsah zůstává implementačně otevřený.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6669-L6688).
 
 ## 35.5 IMP-004 – první skutečný Working Draft → Save cyklus
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** V uvedeném rozsahu je [PR #673 – Save Viewer Branch changes through Working Drafts](https://github.com/Jasmetk0/squash-tour-beta/pull/673) sloučený do `buuk` merge commitem `17db035ff66f7825ba857bf68a86d255152468b1`. GitHub feature commit `16c9a3c09e1ef32f73194521e91292855b30b32b` a původní lokální commit `30998fa` mají totožný strom `e5ad044c6ab258d09ea42efe7e26640edde7f948`.
-
-Ověřený rozsah:
-
-- první podporovaný skutečný draftový změnový balíček `set_viewer_branch` je explicitní, verzovaný a nese právě jeden atomický záměr: která aktivní branch téhož Runu se má po uložení stát Viewer Branch,
-- `GET /run-containers/{run_id}/branches/{branch_id}/working-draft` vrací uloženou i navrhovanou Viewer Branch, čistý/špinavý stav, počet změn, verzi draftu a odvozené `can_save`; `PUT .../working-draft/viewer-branch` změnu pouze stageuje a návrat k uložené hodnotě draft znovu vyčistí,
-- pouhé stageování nikdy nemění Viewer: `runs.official_branch_id` zůstává do potvrzeného Save pouze kompatibilním úložištěm dosavadního kanonického `viewer_branch_id`,
-- `POST .../working-draft/save` v jediné transakci vytvoří novou neměnnou Saved Revision, append-only Audit Event, přepne Viewer Branch, posune uložený head editované branche a tentýž Working Draft resetuje na čistý stav založený na nové revizi,
-- opakované Save zachovává souvislou lineage a sekvence `1 → 2 → 3`; první Save ve forknuté branchi vytvoří její vlastní child revizi nad sdíleným bodem historie, aniž by duplikoval zděděnou minulost,
-- optimistická kontrola `expected_draft_version` odmítne zastaralého klienta; cizí Run, chybějící nebo neaktivní cílová branch, read-only stav, poškozený hash či lineage, nepodporovaný změnový balíček a kolize generované identity se odmítnou bez částečné mutace,
-- pozdní chyba až při zápisu Audit Eventu vrátí zpět novou revizi, Viewer pointer, branch head i reset draftu, takže Save hranice je skutečně atomická,
-- kompatibilní bootstrap přidá tabulku `branch_revision_audit_events` také existující podporované databázi a zachová její dosavadní Run, Saved Revision i Working Draft.
-
-Hlavní aplikační hranice je v `src/beta_engine/application/run_working_draft_service.py`; doménový payload a hashing v `src/beta_engine/domain/run_revisions.py`; persistence, schema a API navazují v repository, DB modelech a routeru Run containers. Při PR prošla kompilace, Ruff kontrola dotčených ploch, zaměřená sada `13/13`, širší Run/Branch/persistence/API sada `169/169`, smoke sada `20/20` a GitHub Fast CI. Plný běh odhalil již existující calendar-builder HTTP 400 selhání; první přesný případ byl reprodukován beze změny také na předchozím čistém `buuk` `972d163`, a není proto vydáván za regresi ani opravu tohoto řezu.
-
-Hranice: tento řez podporuje pouze `set_viewer_branch`; nejde ještě o obecný katalog draftových změn ani pokročilé částečné ukládání více logických balíčků. Veřejné API zatím neumí vypsat úplnou dosažitelnou historii Saved Revisions, načíst historický revision payload podle Run/Branch kontextu ani číst Audit Eventy. Recovery, restore, Undo/Redo relace, archivace, frontend a migrace legacy simulačního obsahu zůstávají mimo tento PR.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6689-L6707).
 
 ## 35.6 IMP-005 – validovaná read-only Saved Revision History
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** V uvedeném rozsahu je [PR #674 – Expose validated Saved Revision history](https://github.com/Jasmetk0/squash-tour-beta/pull/674) sloučený do `buuk` merge commitem `1166aa52682e6091f43c469f52b9267716f89c2b`. GitHub feature commit `a511a287f9b79380260e7c8d7dcd8ade12e683e5` a původní lokální commit `1b7d942cc6697ed3c372e5baaeb45515f89e4330` mají totožný strom `04990ae31b9e071663bcb76b42245f0c52eb2bc9`.
-
-Ověřený rozsah:
-
-- `GET /run-containers/{run_id}/branches/{branch_id}/saved-revisions` vrací úplnou Saved Revision lineage dosažitelnou z uloženého headu vybrané branche, deterministicky od nejstarší revize k nejnovější,
-- historie obsahuje také fyzicky sdílenou minulost před forkem; metadata každé položky výslovně rozlišují sdílenou revizi a současný head vybrané branche,
-- `GET /run-containers/{run_id}/branches/{branch_id}/saved-revisions/{revision_id}` načte neměnný revision detail pouze tehdy, když je revision skutečně dosažitelná v zadaném Run/Branch kontextu; jinou revizi skryje scopeovaným `404`,
-- vrácené `revision_id` lze bez interního přístupu k persistence přímo použít jako `source_saved_revision_id` existujícího `POST /run-containers/{run_id}/branches`, takže workflow historického forku je uzavřené přes veřejné API,
-- čtení fail-closed ověřuje Run/Branch ownership, identity každého payloadu, obsahový hash, parent a sequence kontinuitu, cyklus i deklarovaný společný fork origin; nesoudržná uložená lineage končí konfliktem `409`,
-- list ani detail nemutují Viewer Branch, branch head, Working Draft, Saved Revisions ani Audit Eventy.
-
-Hlavní aplikační hranice je v `src/beta_engine/application/run_saved_revision_history_service.py`; doménový revision kontrakt, persistence a API navazují v již existujících Run revision, repository a router vrstvách. Při PR prošla kompilace, Ruff kontrola a formátování nových ploch, zaměřená history sada `6/6`, smoke sada `21/21`, širší Run/Branch/checkpoint/Viewer/API regresní sada `185/185` a GitHub Fast CI run `#811`. Přesný vzdálený strom odpovídá lokálně testovanému stromu uvedenému výše. Již známá nesouvisející calendar-builder HTTP 400 selhání základní větve nebyla tímto řezem měněna ani vydávána za opravená.
-
-Hranice: tento řez je pouze read-only. Nezavádí stránkování velkých historií, obnovení současné branche ze starší revize, porovnávací UI, veřejné čtení Audit Eventů, recovery, nové typy Working Draft změn, frontend ani migraci legacy simulačního obsahu.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6708-L6724).
 
 ## 35.7 IMP-006 – bezpečné obnovení Saved Revision a první Admin historie
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** V uvedeném rozsahu je [PR #675 – Add guarded Saved Revision restore workflow](https://github.com/Jasmetk0/squash-tour-beta/pull/675) sloučený do `buuk` merge commitem `369ea5074129b8dc84d7c06ba78e2313b265c113`. GitHub feature commit `e0c7a18e9201c1236c7acd1426250bb10fca3ef3` a původní lokální commit `3e589b9706e91aa15e3d3329ae2d4e3f84383965` mají totožný strom `f8b0e5bb9c8585b0c7da34198aa116739a78f4e6`.
-
-Ověřený rozsah:
-
-- nové potvrzené API obnovení přijímá přesný očekávaný Saved Revision head, verzi Working Draftu a současnou Viewer Branch; zastaralý preview, špinavý draft, změněný Viewer kontext, cizí identita, poškozená lineage nebo chybějící výslovné potvrzení skončí bez částečné mutace,
-- cílem může být pouze validovaná starší Saved Revision dosažitelná v historii zvolené branche; současný head se znovu obnovit nedá,
-- před změnou engine ve stejné transakci vytvoří hashově chráněný samostatný `pre_restore_saved_revision` checkpoint odkazující na stav těsně před obnovou,
-- restore nemaže ani nepřepisuje předchozí revize: vytvoří novou neměnnou Saved Revision jako další child dosavadního headu, přidá append-only Audit Event, atomicky přepne podporovaný Viewer stav a resetuje Working Draft na nový čistý základ,
-- pozdní chyba při checkpointu, revizi nebo auditu vrátí celý zápis zpět; nejistá chyba klienta se automaticky neopakuje,
-- současný pre-alpha restore fail-closed podporuje pouze stav kompletně zachycený současným revision payloadem; sporting, Package, config, seed a legacy checkpoint/run stav je výslovně blokovaný, dokud jej Saved Revision neumí bezeztrátově obnovit,
-- Admin stránka Branches nyní zobrazuje úplnou historii zvolené branche, read-only detail revize, změnový souhrn i payload; samotné otevření nic nemutuje,
-- ze stejného preview lze vytvořit novou branch bez změny Viewer Branch nebo otevřít výrazný restore dialog vyžadující přesnou potvrzovací frázi a checkbox; UI před odesláním ověří čistý draft a zachycené concurrency údaje,
-- neúspěšný restore zavře potvrzení, obnoví dotčené read modely a vyžádá nové ruční posouzení místo automatického retry.
-
-Hlavní aplikační hranice je v `src/beta_engine/application/run_saved_revision_restore_service.py`; doménový kontrakt, hashování checkpointu, atomická persistence a API navazují v revision doméně, repository, DB modelech a routeru Run containers. První Admin UI je v `web/src/components/SavedRevisionHistoryPanel.tsx`. Po finálním rebase na tehdejší `origin/buuk` prošlo `57/57` relevantních backendových a `137/137` cílených frontendových testů, TypeScript projektová kontrola a produkční Vite build. Vzdálený Git strom byl před vytvořením PR porovnán s lokálně testovaným stromem; větev byla jeden commit před a nula commitů za `buuk`. Širší frontendová sada nadále obsahovala nesouvisející Viewer chyby, z nichž reprezentativní CSS architecture selhání bylo shodně reprodukováno na čistém cílovém `origin/buuk`.
-
-Hranice: nejde ještě o restore kompletního sporting ani legacy simulačního stavu. Safety checkpoint je uložený a hashově ověřitelný, ale nemá samostatný veřejný browser; odpovídající branch revision Audit Eventy také dosud nemají veřejné read-only API. Obecný Compare States, recovery draft, Undo/Redo relace, stránkování, archivace a úplný Audit Log zůstávají mimo tento PR.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6725-L6744).
 
 ## 35.8 IMP-007 – validovaná read-only Saved Revision recovery activity
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** V uvedeném rozsahu je [PR #676 – Expose Saved Revision recovery activity](https://github.com/Jasmetk0/squash-tour-beta/pull/676) sloučený do `buuk` merge commitem `8db6fc6eef2c21b897627b18578eadaed2bb9029`. GitHub feature commit `532e9a0037d77ea302ce79f99b64f692042acc23` má stejný výsledný strom `3fda975634dfc3d97c8ba7cd8cd23008a7507928` jako sloučený stav.
-
-Ověřený rozsah:
-
-- nové read-only API vrací recovery aktivitu zvolené branche: existující `pre_restore_saved_revision` checkpointy a související branch revision Audit Eventy,
-- před vrácením ověřuje úplnou dosažitelnou Saved Revision lineage, identity, obsahové hashe a přesné párování restore checkpointu s odpovídajícím restore Audit Eventem; poškozený, cizí či nespárovaný stav končí fail-closed,
-- pořadí je deterministické podle Saved Revision sequence, nikoliv podle UUID nebo timestampu,
-- Admin zobrazuje pre-restore head, restore target/result, tehdejší Viewer/Draft kontext a checkpoint hash,
-- otevření checkpointu pouze zobrazí původní Saved Revision v již existujícím read-only preview; samo nic nemutuje a případný návrat nadále používá potvrzený restore workflow z `IMP-006`.
-
-Relevantní ověření zahrnovalo `60/60` backendových regresních testů, `23/23` smoke testů, `138/138` cílených frontendových testů, TypeScript kontrolu a produkční Vite build. Vzdálený Git strom byl porovnán s testovaným stromem.
-
-Hranice: nejde o úplný Audit Log, obecný checkpoint browser, Compare States ani nový restore mechanismus. Řez zpřístupňuje pouze přesně párovanou recovery aktivitu existujícího Saved Revision restore kontraktu a nerozšiřuje dosud nepodporovaný sporting/legacy restore scope.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6745-L6760).
 
 ## 35.9 IMP-008 – Effective Match Format Snapshot
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #677](https://github.com/Jasmetk0/squash-tour-beta/pull/677), sloučen 31. 8. 2026; merge `42832a2a01137dafd392471135c0b1df9ce2e6a7`.
-
-- `MatchFormat` je atomická trojice `best_of / games_to / win_by`; oficiální fallback je `BO5 / 11 / 2`.
-- Resolver používá nejbližší celý override `round → phase → Tournament Edition → official fallback`. Nezavádí jinou skrytou hierarchii Match Formatu ani skládání jednotlivých polí z různých úrovní.
-- Materializovaný zápas ukládá efektivní formát, jeho původ a SHA-256 kontrolu. Simulace používá tento uložený snapshot, nikoliv pozdější živou konfiguraci turnaje.
-- Balíček obsahující dokončený zápas nelze přegenerovat; navazuje odpovídající TypeScript API kontrakt.
-
-Hranice: jde o uložený formát a ochranu současného match package. Samotný řez nedokazuje plný interaktivní lock rozpracovaného zápasu od první rally, obecný editor dědičnosti ani audit všech turnajových změn. Při PR prošlo 57 relevantních backendových testů; dřívější API calendar/build HTTP 400 je oddělený baseline problém.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6761-L6771).
 
 ## 35.10 IMP-009 – neměnný Match Input Snapshot
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #678](https://github.com/Jasmetk0/squash-tour-beta/pull/678), sloučen 31. 8. 2026; merge `fbaeeda9a6f5106ba86589b083ec989a0d5e3186`.
-
-- První `match_input_snapshot.v1` ukládá přesné tehdejší hráče a jejich podporované atributy, match context/modifikátory, efektivní formát, seed a verzi enginu.
-- Simulace spotřebuje tento vstup a fingerprint výsledku na něj odkazuje; pozdější změna hráče, formátu, seedu či kontextu nesmí tiše reinterpretovat historii.
-- Vstup výslovně deklaroval tehdy nepodporované gameplany, rally konfiguraci a rally seed stream. Novější generace doplňují právě tyto vrstvy, ne zpětné domýšlení do historické v1.
-
-Při PR prošlo 60 relevantních testů. Snapshot je základ historické pravdy, ale samotný seed a snapshot nejsou náhradou uloženého eventového Replaye ani obecným slibem spustitelnosti každé staré verze enginu v současném kódu.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6772-L6781).
 
 ## 35.11 IMP-010 – autoritativní Rally Log a uložený Replay
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #679](https://github.com/Jasmetk0/squash-tour-beta/pull/679), sloučen 1. 9. 2026; merge `dfabf3d6918b9059b1fe8e085f5f4c6837463673`.
-
-- Match Engine v2 přestal zahazovat skutečně simulované bodové rally. Každý event ukládá skóre před/po, servera, vítěze, terminální trigger, oddělené analytické připsání, seřazené score mutations, abstraktní detail, odhad úderů a aktivní čas.
-- Kompaktní Post-Rally State Snapshot a SHA-256 řetězec ukotvený v Match Input Snapshotu propojují rally, game a celý výsledek. Rally seed se v API přenáší jako přesný desetinný řetězec bez ztráty přesnosti v JavaScriptu.
-- `GET /admin/matches/{event_id}/replay/{match_id}` vrací uloženou pravdu bez spuštění Match Enginu nebo RNG. Test Replaye záměrně znemožní nové simulování a čtení přesto funguje.
-- Tournament Result používá kanonickou JSON serializaci pro SQLite round-trip. Rankingový `CompletedTournamentPointsInput` má kompaktní výsledkové podklady a neduplikuje celý rally log.
-- Match Input Snapshot se posunul na v2; historická v1 zůstala čitelná.
-
-Při PR prošlo 83 cílených testů. Dvě skutečné persistence regrese `tuple → JSON list` byly opraveny před předáním; sedm ostatních širších selhání bylo reprodukováno na čistém base. Tehdejší rally log byl pouze bodový a bez úplné timeline; tyto hranice postupně odstraňují IMP-011–017. Řez nepřidal Step Back/Forward UI, Auto Play ani průběžný databázový commit každé rozehrané rally.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6782-L6793).
 
 ## 35.12 IMP-011 – autoritativní časová osa zápasu
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #680](https://github.com/Jasmetk0/squash-tour-beta/pull/680), sloučen 1. 9. 2026; merge `cc7730690116153f1c099b0b0502887f644a17aa`.
-
-- `effective_match_timing.v1` je součástí hashovaného input snapshotu v3; Match Engine přechází na v3.
-- Časová osa obsahuje odkazy na rally, běžné mezi-rally intervaly a samostatné přestávky mezi gamy. Zápas už má celkový čas, nejen součet aktivních výměn.
-- Běžná mezera je maximum připravenosti servera, receivera, rozhodčího a kurtu. Ukládá role-specific restart intents, vysvětlující faktory, jednotlivé readiness složky, dominantní příčinu, seed a hash.
-- Hráči mají odlišné tendence na podání a returnu. Časování používá oddělenou RNG větev. V samotné v3 ještě neměnilo skóre; od IMP-013 jej může kauzálně změnit přes recovery.
-- Game break má Official default 120 sekund a nahrazuje běžnou mezeru, takže se čas nezdvojuje. API dovoluje timing override konkrétní simulace.
-- Finální hash chrání celou timeline a uložený Replay ji pouze čte. Starší rally-only výsledky bez timeline zůstávají podporované.
-
-Při PR prošlo 37 match/input/timeline/application a 19 progression/persistence testů. Tehdejší vzorek 12 333 běžných mezer měl průměr 13,03 s a 98,8 % v koridoru 8–18 s; jde o výstup dané kalibrace, ne nový sportovní předpis. Proměnlivá skutečná délka game breaku, plná situační restart AI, rhythm disruption, prompt/warning/Conduct Stroke a zdravotní přestávky tím nejsou hotové. Objektivní přerušení doplňuje až IMP-017.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6794-L6806).
 
 ## 35.13 IMP-012 – dynamická fyzická stamina a její historie
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #681](https://github.com/Jasmetk0/squash-tour-beta/pull/681), sloučen 2. 9. 2026; merge `3531fc9d56690f5935f6ea8f4391d9c7835c544a`.
-
-- Match Engine/input v4 přidaly tři dynamické bary `Explosive / Rally / Match Stamina` a verzovanou kalibraci `pre_alpha_physical_v1`.
-- Individuální kapacity, počáteční naplnění, cena workloadu a recovery vycházejí z dostupných fyzických atributů a fatigue/health/travel modifikátorů. Nevznikají tři nové ručně authorované schopnosti.
-- Po rally se odečte workload odvozený z času, odhadu úderů a segmentů. Běžný interval i game break obnovují oba hráče za stejný autoritativní čas právě jednou; obnova nepřekročí osobní kapacitu a přestávka bary neresetuje.
-- Hashovaný MatchStaminaLog navazuje na finální timeline hash, ukládá stavy po časových událostech a ověřuje reference, kalibraci i počáteční stav při Replayi.
-
-Při PR prošlo 64 cílených testů; širší domain běh měl 270 průchodů a čtyři známá rankingová selhání. V této historické v4 byla stamina observační; skutečný vliv na výkon přidává IMP-013. Přenos konkrétních rezerv mezi zápasy, drobná explosive recovery uvnitř rally a injury-specific cost profily zůstávají neimplementované i po IMP-017.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6807-L6817).
 
 ## 35.14 IMP-013 – kauzální vliv stamina na výkon rally
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #682](https://github.com/Jasmetk0/squash-tour-beta/pull/682), sloučen 2. 9. 2026; merge `729afaf047ca95edc723ff26224272339f631953`.
-
-- Match Engine/input v5 a `pre_alpha_physical_v2` používají živou stamina před rally, až hotová rally odebere workload a následný skutečný interval obnoví oba hráče.
-- Nízké rezervy působí spojitě a nelineárně; vysoká rezerva má malý efekt, propad se zrychluje při vyčerpání a nula neznamená automatickou prohru bodu.
-- První implementace používá omezený physical strength penalty, nikoliv hotovou úplnou mapu všech 57 atributů na pohyb a přesnost. Tehdejší deficit váží Explosive 45 %, Rally 35 %, Match 20 %; nízká Match Stamina navíc zhoršuje účinnost obnovy.
-- Rally Event v2 ukládá fill ratios, deficit, penalty a pravděpodobnost A před/po fyzickém vlivu; validace porovnává záznam s autoritativním stavem před příslušnou rally.
-- Starý recovery bonus podle počtu bodů byl odstraněn, aby se obnova nepočítala podruhé. Čas tak může ovlivnit další výsledek, ale oba hráči odpočívají současně.
-
-Při PR prošlo 71 cílených testů a 274 domain testů; zůstala stejná čtyři baseline selhání. Tehdejší kontrola 2 548 rally vykázala průměrný absolutní posun 1,32 procentního bodu, maximum 5,00 p. b.; proti observačnímu modelu se u 300 stejných seedů změnil vítěz 20 zápasů. Čísla jsou historický kalibrační výsledek, nikoliv finální matematika nebo záruka pro následující generace.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6818-L6829).
 
 ## 35.15 IMP-014 – individuální úsilí a asymetrický workload
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #683](https://github.com/Jasmetk0/squash-tour-beta/pull/683), sloučen 2. 9. 2026; merge `361a83322e4251cc6c9bfc32a61575ccf66af527`.
-
-- Match Engine/input v6, Rally Event v3 a `pre_alpha_physical_v3` přidaly před-rally volbu `CONSERVE / NORMAL / INCREASED / MAXIMUM` pro každého hráče zvlášť.
-- AI vychází ze stylu, skóre, nedokonalého odhadu vlastní rezervy a reprodukovatelné taktické variace. Požadovaná a skutečně provedená intenzita jsou odlišné: fyzický stav může realizaci omezit.
-- Provedená intenzita má mírný omezený účinek na výkon a současně energetickou cenu. Konzervativní úsilí energii šetří za cenu výkonového kompromisu.
-- Workload každého hráče skládá skutečný průběh rally, provedené úsilí, pohybovou efektivitu, pracovní profil stylu a tlak. Oba hráči nemusejí za stejnou rally zaplatit stejně.
-- Hashovaný effort kontext ukládá důvody volby, odhad rezervy, multipliers a individuální workload. Stamina Transition v2 jej porovnává s rally i živým stavem.
-
-Při PR prošlo 89 cílených testů a 280 domain testů, čtyři známé rankingové testy dál selhávaly. Finální vzorek tohoto PR: 2 639 rally, průměrný absolutní effort posun 0,70 p. b., maximum 3,71 p. b., průměrný poměr vyššího/nižšího workloadu 1,20× a změna vítěze u 10/300 párových seedů. Dřívější průběžná čísla z chatu nejsou finální výsledky tohoto commitu. Změny úsilí uvnitř rally doplnil až IMP-015; PAQ-113 se samotnou implementací neuzavírá.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6830-L6841).
 
 ## 35.16 IMP-015 – jeden kauzální skrytý průběh rally
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #684](https://github.com/Jasmetk0/squash-tour-beta/pull/684), sloučen 4. 9. 2026; merge `5a45745d15a184ced114a88c1079be1e9afef89b`.
-
-- Match Engine/input v7 vytvářejí jeden trace `opening → 0–24 control segmentů → terminal`. Pět stavů kontroly má setrvačnost, běžné lokální posuny a vzácné silné obraty.
-- Podání ovlivní opening, ne trvalý server bonus. Rally může skončit podáním či prvním returnem bez control segmentu. Segment představuje fázi, nikoliv jeden úder.
-- Tentýž průběh vytváří kontrolu/tlak, tempo, odhad úderů, aktivní čas, terminální sportovní výsledek a individuální workload; detail není zpětná kosmetická rekonstrukce podle vítěze.
-- Hráči mohou v segmentech upravovat úsilí podle vnímané rezervy, kontroly, tlaku a taktiky. Současná kalibrace omezuje jednu segmentovou změnu úsilí na sousední stupeň. Neznají budoucí terminal.
-- Match Input Snapshot v7 hashově chrání numerický RallyCalibrationProfile, včetně přechodů, closure a distribucí tempa/úderů/času. Event a log v4 chrání trace; stamina používá `effective_match_stamina.v3`, `match_stamina_log.v3` a `pre_alpha_physical_v4`.
-- Nové verze mají přísnou kontinuitu schémat i rozhodovacích údajů; staré replaye respektují svůj historický kontrakt. Prázdný výsledek podporované před-rally cesty také nese odpovídající generaci logů.
-
-Při PR prošlo 61 cílených a 23 smoke testů; širší doména měla 290 průchodů a čtyři známá rankingová selhání. Finální deterministický vzorek 1 200 rally: medián 13 úderů, p75 21, p95 34, medián aktivního času 12,362 s a průměr 14,298 s; 8,417 % opening terminals, 96,659 % setrvání/lokálních přechodů a 0,034 % přímých strong-A/strong-B obratů. Jde o výstup této konkrétní pre-alpha kalibrace, nikoliv nové naměřené PSA statistiky nebo závazný moderní p95. Úplná geometrie úderů a reálná empirická kalibrace zůstávají další práce.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6842-L6854).
 
 ## 35.17 IMP-016 – Active Gameplan V1
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #685](https://github.com/Jasmetk0/squash-tour-beta/pull/685), sloučen 4. 9. 2026; merge `41151cfe80d2465961f8337158f9a88d06134526`.
-
-- Match Engine/input v8 ukládají `effective_match_gameplans.v1 / pre_alpha_gameplan_v1`: individuální Natural Style Profile se současnými osami `Risk / Tempo / Court Positioning / Variation`, familiarity, adaptability proxy, nepřesný odhad soupeře a počáteční plán.
-- Plán obsahuje záměr, mechanismus, časový horizont, confidence, práh přehodnocení a očekávaný payoff. AI volí `OWN_STRENGTH / COUNTER_ESTIMATE / DELAYED_PAYOFF` a před další rally rozhoduje `START / STICK / ADAPT` pouze z dosavadních pozorování.
-- Hráč může vědomě setrvat při dočasném neúspěchu, čekat na pozdější přínos, přecenit svůj plán nebo chybně přečíst soupeře. Counter není povinná okamžitá reakce na prohraný úsek a není automaticky úspěšný.
-- Oba hráči vyhodnotí stejný pre-rally stav ještě před aplikací nových plánů. Znalost stylu a skutečné schopnosti omezují provedení; plán působí přes kontrolu, phase pace, closure pressure a workload, ne přímým bonusem za údajně správný counter.
-- Původní kategorický style matchup bonus se při aktivním gameplanu vypíná, aby se nepočítal dvakrát. Samostatná legacy archetype interakce zatím zůstává.
-- Rally Event/log v5 ukládají revize plánů, důvody rozhodnutí i kauzální účinky; ADAPT zvyšuje revizi právě jednou a STICK ji zachová. Hash i návaznost revizí jsou kontrolované, Replay neprovádí dnešní AI znovu.
-
-Současná implementační omezení: Natural Style se zatím deterministicky materializuje z legacy `play_style`, nejde o trvale authorované a kariérně vyvíjené spojité profily. Adaptability používá dočasnou mental/consistency proxy; plná 57atributová Style Execution, Match Preparation, scouting/H2H paměť, mentální bary a samostatná osobnost/tvrdohlavost nejsou hotové vstupy. Tyto proxy nejsou novým canonem a musí být později nahrazeny verzovaně.
-
-Při PR prošly cílené match/gameplan/replay testy, čistý backend smoke běh, 272 kritických frontendových testů, TypeScript produkční build, Ruff, compileall a GitHub CI. Detailní technický popis je v `docs/ACTIVE_GAMEPLAN_V1.md`; jeho v8/v5 označení popisuje okamžik zavedení, současná obálka je novější podle 35.19.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6855-L6869).
 
 ## 35.18 IMP-017 – Rally Rules Resolver V1, Yes Let a objektivní přerušení
 
-**[IMPLEMENTOVÁNO A OVĚŘENO]** [PR #686](https://github.com/Jasmetk0/squash-tour-beta/pull/686), sloučen 7. 9. 2026 v 22:48:54 UTC; merge `92981287be4a10f07640e0aaa6a2f49eeb18e5ed`. Finální feature commit `b95996681ce9e4a295c40296d117b197b7368bd3` a lokálně testovaný commit `729817f` mají shodný Git strom `3a6e553494da0374ba46638f813eb6972eead9ae`.
-
-- Nový čistý resolver v `src/beta_engine/domain/matches/rally_rules.py` přijímá diskrétní ground-truth fakta a bez RNG určuje `POINT_AWARDED / NO_LET / YES_LET / STROKE`, příjemce bodu nebo replay a decision code.
-- Fakta interference rozlišují výhled, přístup, prostor pro rozumný švih a přední stěnu, good/winning return, clearing/striker effort, vlastní špatnou cestu, wrong-footed recovery, minimální interference, pokračování, excessive swing, turning a first/further attempt. Rozporné kombinace jsou odmítnuty; minimální interference nesmí současně tvrdit zablokovaný výhled, švih nebo svobodu přední stěny.
-- Zásah hráče míčem rozlišuje zasaženého hráče, míč od/před přední stěnou, direct/via-wall, good/winning return, pokus, turning a úmyslné zachycení. U vracejícího se míče jsou správně použity role přijímajícího hráče. Stroke nepřipadne automaticky vždy strikerovi; rozhoduje konkrétní pravidlová větev.
-- Historická verze je `world_squash_singles_2025_v1_2_2`, resolver `pre_alpha_rules_v1`. Initial a final call jsou odděleně uložené, ale v této pre-alpha stejné; náhodné chyby rozhodčího ani review se nesimulují.
-- Yes Let má `winner_player_id = null`, žádnou bodovou mutation a zachová skóre, podávajícího i service box. Odehraná práce nezmizí. Při běžném bodu se box/podání mění podle příslušného pokračování, handoutu či nového gamu.
-- Log odděluje `scoring_rallies` a `replay_rallies`; celkový počet výměn už nemusí odpovídat počtu bodů. Gameplan evidence vede let jako neutrálně pozorovanou rally, nikoliv jako výhru/prohru; pozorování jsou ověřena proti předchozím autoritativním eventům.
-- Nezaviněný vnější incident v rozehrané rally vyvolá Yes Let a `OBJECTIVE_DELAY` s důvodem/délkou. Nahrazuje běžnou mezeru: elapsed je maximum objektivního zdržení a restart readiness; oba hráči mají právě jednu `OBJECTIVE_DELAY_RECOVERY` za tento skutečný čas.
-- Match Engine/input v9 vyžadují hashovaný `effective_rally_rules.v1`; rally event/log přechází na v6 a timeline na v2. Společná validace živého i uloženého výsledku kontroluje pravidlové facts, verdict, skóre, podání, gameplan evidence a důvod/délku/účastníky navazující timeline.
-- Rehashování upraveného záznamu samo nestačí obejít doménovou kontrolu. Nová pravidlová data nelze schovat pod starší číslo schématu. Historické v1–v8 vstupy a v1–v5 rally eventy zůstávají čitelné s původními hashovými pravidly.
-
-**[IMPLEMENTAČNÍ KALIBRACE, NIKOLIV NOVÉ PRODUKTOVÉ ROZHODNUTÍ]** Situace vznikají z abstraktního terminal trace přes oddělený RNG stream. `pre_alpha_rule_situations_v1` používá základní interference pravděpodobnost 0,04 upravenou tlakem/pohybem, ball-hit 0,004 a external interruption 0,001. Generátor nyní vzorkuje krátká objektivní zdržení 30–90 s. Po osmi po sobě jdoucích replay rally guard potlačí vznik dalšího incidentu; nemění verdikt už vzniklé situace a není squashovým limitem počtu letů. Tato čísla nejsou naměřené profesionální četnosti ani závazné finální parametry.
-
-Hranice: krátké opening konce podáním/prvním returnem a serve faulty zatím zůstávají běžnými konci bez nového samplingu incidentů. Jde o diskrétní abstraktní situace, nikoliv kolizní geometrii; odhad úderů není seznam skutečných kontaktů rakety. Přesnější délka konkrétního incidentu a doba rozhodcovské diskuse zůstávají další kalibrací. Nejsou implementované conduct escalation, health/procedural stops, dlouhé suspension/rescheduling, review ani referee errors. Časové rozmezí generátoru nevytváří práh pro Suspended; výslovně přeskočená otázka z kapitoly 17.8.3 zůstává otevřená v rámci již rozhodnutého širšího turnajového kontraktu.
-
-Ověření finálního řezu: 141 cílených domain/application testů; 26 smoke testů z čistého worktree; Ruff, compileall a kontrola diffu. Skutečný fixture `tests/fixtures/matches/legacy_engine_v8.json` vznikl nemodifikovaným base commitem `41151cf` s jednobodovým testovacím formátem a načítá se bez rehashování či nového spuštění enginu. Fast CI #825 pro finální feature commit prošel backend smoke, frontend critical tests i frontend build. Širší doména: 363 passed / 4 failed; všechny čtyři stejné rankingové chyby byly znovu reprodukovány na čistém base. Podrobný implementační kontrakt je v `docs/RALLY_RULES_RESOLVER_V1.md`.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6870-L6889).
 
 ## 35.19 Současná schémata a historická kompatibilita
 
-Tato tabulka popisuje nově vytvářený zápas po IMP-017, nikoliv povinnou migraci minulosti:
-
-| Vrstva | Aktuální generace |
-|---|---|
-| Match Engine | `match_engine_v9` |
-| Vstup zápasu | `match_input_snapshot.v9` |
-| Rally event / log | `rally_event.v6` / `match_rally_log.v6` |
-| Časová osa | `match_timeline_log.v2` |
-| Efektivní timing | `effective_match_timing.v1` |
-| Efektivní stamina / log | `effective_match_stamina.v3` / `match_stamina_log.v3` |
-| Stamina transition | `stamina_transition.v2` |
-| Fyzická kalibrace | `pre_alpha_physical_v4` |
-| Gameplan | `effective_match_gameplans.v1` / `pre_alpha_gameplan_v1` |
-| Pravidla | `effective_rally_rules.v1` / `pre_alpha_rules_v1` |
-| Vznik pravidlových situací | `pre_alpha_rule_situations_v1` |
-| Objektivní časová událost | `objective_delay_event.v1` |
-
-Postupný vstup v1 → v9 doplňoval hráče/formát/seed, rally provenance, timing, observační staminu, stamina coupling, individuální effort, hidden control, gameplany a pravidla. Nová generace neznamená, že mají staré výsledky dostat nová pole přepočtem dnešního modelu. Historický Replay čte uložené eventy; legacy hash payloady nová pole nezahrnují. Nové schema generation a související logy se validují společně, včetně kontrol proti obcházení pouhým snížením verze obálky.
-
-Finální `match_log_hash` chrání celý podporovaný řetězec rally → timeline → stamina a jeho vazbu na input. U staršího rally-only záznamu má rozsah daný tehdejším schématem; nelze mu připsat pozdější timeline, kterou historicky neměl. Read-only uložený Replay je odlišný od nového experimentálního rerunu: změna modelu či kalibrace může změnit nový výsledek i při stejném seedu, nikdy již uloženou historii.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6890-L6912).
 
 ## 35.20 Mapa hotového základu a zbývajících pre-alpha mezer
 
-**Produktová otázka může být rozhodnutá a přesto dosud neimplementovaná; funkční první implementace zase nemusí uzavírat kalibraci.** Následující tabulka nemění statusy PAQ.
-
-| Oblast / související PAQ | Co nyní funguje | Co tím není dokončeno |
-|---|---|---|
-| Match Format, PAQ-072 | Atomický override, provenance, snapshot a ochrana hotového match package | Plné editační UI a průběžný lifecycle rozpracovaného zápasu |
-| Historie zápasu, PAQ-073 | Hashovaný vstup, eventy, čas, stamina, read-only Replay hotového uloženého výsledku | Databázový commit po každé rally, restart po pádu z poslední rally, pracovní větvení rozehraného zápasu, Step Back/Forward a Auto Play UI |
-| Kontrola, opening, PAQ-064/065/069/070 | Jeden kauzální trace, 0–24 fází, krátké opening konce, pět stavů, tempo/údery/workload | Shot-by-shot geometrie, finální moderní empirický fit a úplná mapa všech atributů |
-| Fyzický stav, PAQ-055/056 | Tři živé bary, náklady, recovery, nelineární výkonový vliv | Přenos konkrétních rezerv mezi zápasy, explosive recovery uvnitř rally, injury-specific cost profily; finální křivky zůstávají otevřené |
-| Úsilí/gameplan, PAQ-113 | Individuální effort před i uvnitř rally, čtyřosé plány a jejich přehodnocení | Trvalé kariérní style profily, plná Adaptability/osobnost, příprava a scouting paměť; finální AI matematika |
-| Mental state, PAQ-057 | Dosavadní dostupné atributy/proxy v aktuálním modelu | Dynamické Current Focus a Current Confidence a jejich úplné kauzální napojení |
-| Restart a pauzy, PAQ-060/071 | Role-specific tendence/intents, readiness maximum, timing override, samostatný game break, recovery | Plná situační restart AI, rhythm disruption, variabilita game breaku, minimální prompt/warning/Conduct Stroke resolver |
-| Pravidla, PAQ-067/068 | No Let / Yes Let / Stroke, ball-hit/turning/attempt flags, neutral replay a krátký external delay | Conduct, health/procedural stops a širší side incidents; přesná hranice a workflow dlouhého přerušení |
-| Zdraví a nenormální konce | Stávající omezené cesty a vstupní health modifikátory | Celý health-check/medical/RET/DQ/ABN lifecycle; jediný prázdný nebo RET test není důkaz kompletního systému |
-| Saved Revision backbone, IMP-001–007 | Prázdný Run, branch, draft/save, historie, guarded restore a recovery activity v podporovaném rozsahu | Automatické bezeztrátové zahrnutí veškerých nových zápasových logů do sporting restore a Run export/import |
-| Tournament lifecycle, PAQ-074–081 | Produktový kontrakt z v62 zůstává rozhodnutý | Zápasová PR nepotvrzují hotový celý announcement/entries/Q window/materialization/fair-rest scheduler |
-| Admin / Viewer | Zápasové API a TypeScript kontrakty; starší UI Saved Revision historie | Nová kompletní Viewer obrazovka rules/replay/stamina, plná reveal/privacy vrstva a celá pre-alpha akceptační sezona |
-
-Zvlášť: přidání `CONDUCT_STOP`, `HEALTH_STOP` nebo jiné položky do enumu samo neznamená její funkční simulaci. První resolver nyní vrací jednu bodovou mutation nebo žádnou při letu; více navazujících mutations kvůli conduct zůstává požadavkem, nikoliv hotovou funkcí. Minimální tempo/conduct z PAQ-071 patří do rozhodnuté pre-alpha, takže nesmí být při dalším plánování omylem přesunut celý do „později“ jen proto, že ho #686 neobsahuje. Pozdější zůstávají individuální referee chyby a vyšší pokročilá eskalace podle příslušných kapitol.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6913-L6933).
 
 ## 35.21 Stav ověření a technický dluh po PR #686
 
-**Historický stav v63:** níže uvedené čtyři rankingové chyby a přípravu dotčených API fixtures následně řeší IMP-018 v 35.23. Původní čísla se zachovávají jako historie testování; nejsou aktuálním tvrzením, že tyto konkrétní chyby zůstávají neopravené. Celá repository sada tím přesto nebyla znovu ověřena.
-
-- Finální cílená sada #686: **141 passed**. Čistá smoke sada: **26 passed**, 1 582 ostatních testů deselected. Tyto množiny se mohou překrývat; nejde o součet unikátních testů.
-- Celá domain sada na finálním commitu: **363 passed / 4 failed**. Selhávají `test_official_ranking_respects_rolling_61_week_window`, `test_race_counts_only_target_season_results`, `test_point_awards_resolve_from_distribution_ref_and_inline_distribution` a `test_point_awards_infer_round_based_finishes_when_rounds_are_provided` v `tests/domain/test_ranking_race_engine.py`. Stejný soubor na čistém předchozím `41151cf` skončil **2 passed / 4 failed** se stejnými bodovými očekáváními. Nový rules resolver je nezpůsobil; opravené však nejsou.
-- Starší API match integrační běhy se zastavovaly už v přípravě `calendar/build` na HTTP 400 před match endpointem; reprezentativní případ byl potvrzen i na základní větvi. Úplná API sada se proto nevydává za zelenou. Match persistence a uložený Replay mají vlastní procházející application/SQLite kontroly v uvedených řezech.
-- Fast CI #825 na feature commitu `b959966` prošel backend smoke a frontend critical tests/build. Lokální dřívější nedostupnost frontendových dependencies není selhání finálního buildu, ale ani důvod tvrdit, že prošla každá frontendová sada.
-- Ruff dotčených doménových/testových ploch prošel; service/API kontrola vynechala už existující nesouvisející nález `FURB192`. Python compileall a diff whitespace kontrola prošly.
-- Staré country/points/Viewer baseline nálezy zaznamenané u dřívějších IMP se bez nového ověření nepovažují za opravené. Plná repository akceptační sada nebyla tímto souhrnem prohlášena za zelenou.
-- Nesouvisející lokální změna `config/world_packages/real_world/countries/MWI/attributes/population.json` nebyla součástí těchto zápasových PR. Její případný dopad na lokální validaci dat nelze připsat vzdálenému otestovanému stromu.
-
-Při tomto vydání Masteru se znovu ověřily merge stavy a aktuální `buuk`, přečetly se navazující kontrakty a sjednotila existující testová evidence. Celá testová sada nebyla jen kvůli editaci dokumentu spouštěna znovu. Kalibrační kohorty u starších IMP jsou historické výstupy dané verze, nikoliv benchmark aktuální v9 nebo důkaz shody s dnešním profesionálním squashem.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6934-L6947).
 
 ## 35.22 Historická hranice v63 a pokračovací režim
 
-Tato část zachovává výchozí stav po #686. Aktuální dokončené řezy, jejich integrace a nová priorita v64 jsou v 35.23–35.28; doporučení pokračovat empirickým laděním je nově odloženo.
-
-Sedm původních sloučených backbone PR zůstává základem tohoto trvalého řezu v jeho výslovně omezeném podporovaném rozsahu:
-
-`Create Empty Run → Initial Viewer Branch → Initial Saved Revision → Clean Working Draft → Stage Viewer Branch change → Inspect diff → Save → Immutable Saved Revision + Audit Event → Switch Viewer → Next Clean Working Draft → Persist → Reload and validate → List complete reachable Saved Revision history → Read scoped historical revision → View history in Admin → Fork Branch from returned revision ID → Confirm guarded restore → Create recoverable pre-restore checkpoint → Append restore revision + Audit Event → Reload and validate → Read validated recovery activity → Open original Saved Revision preview without mutation`
-
-Na něj nyní v oddělené zápasové implementaci navazuje: **uložený formát → neměnný vstup → gameplan a před-rally stav → opening/skrytý control trace s individuálním úsilím → terminal facts → deterministický rules resolver → bod nebo neutral replay → fyzická cena → autoritativní čas a recovery → další rally → uložený validovaný výsledek a read-only Replay**. Existence obou vrstev sama nedokazuje jejich úplné propojení pro sporting restore či průběžné ukládání rozehraného zápasu.
-
-V době vydání v63 jsou PR #677–686 skutečně sloučené. Další programování má vycházet z aktuálně ověřeného `buuk`, nikoliv ze starého otevřeného feature PR; nové změny se připravují jako samostatný otestovaný PR a merge potvrzuje uživatel. Master se aktualizuje hromadně na jeho žádost nebo po delším dohodnutém bloku, ne po každé odpovědi. U návrhových otázek se předkládá jedno doporučené řešení s vysvětlením významu, důvodu a důsledků; rozhodnutá pre-alpha se může po praktické zkušenosti vědomě změnit.
-
-Konkrétní další implementační řez po #686 uživatel ještě nevybral. Kandidáty jsou doplnění minimálního tempo/conduct kontraktu, mentálních barů nebo skutečné per-rally persistence a krokového ovládání; jde pouze o pokračovací kandidáty, nikoliv nové rozhodnutí či pevné pořadí. Při výběru je nutné posoudit závislosti a zbývající kalibraci podle 35.20. PAQ-082 ani přesný dlouhý suspension práh se nesmějí uzavřít pouhým „pokračuj“. Samostatně zůstává práce na již doložených rankingových/API baseline chybách, než bude možné tvrdit, že celá pre-alpha akceptace prochází.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6948-L6961).
 
 ## 35.23 IMP-018 – oprava bodových stages a turnajová integrace
 
-**[IMPLEMENTOVÁNO A OVĚŘENO V buuk]** [PR #687](https://github.com/Jasmetk0/squash-tour-beta/pull/687), merge 8. 9. 2026 v 13:52:26 UTC, `fbcdd729b91d7734335fc4477c918198e7e9172b`.
-
-- Loader normalizoval názvy kol na `champion / semifinal / quarterfinal`, zatímco legacy RankingRaceEngine vyhledával `winner / semifinalist / quarterfinalist`. To mohlo platným výsledkům přidělit nulu. Nyní sdílejí čistý normalizátor; starší aliases zůstávají čitelné, konfliktní duplicity jsou odmítnuté.
-- Dotčené API fixtures inicializují vlastní Season Category Points včetně kvalifikačních stages. Produkční validace není oslabena. Očekávání award-service testů vycházejí z authorované tabulky Edition, ne ze zastaralého fallbacku.
-- Skutečný čtyřhráčový main-draw integrační scénář prochází calendar → entries → draw → Match Engine v9 → výsledky → uložení awards → reload → odmítnutí duplicitního generování. Kontroluje nezměněné hráčské záznamy. Samostatné existující kontroly ověřují uložený Replay bez nového RNG běhu.
-- Při předání prošlo **76 cílených domain/application/API testů**, Ruff a diff check. Tím je aktualizována evidence konkrétních rankingových/fixture problémů z 35.21, nikoliv automaticky všech starších repository nálezů.
-
-**Hranice:** nejde o úplný qualification/WC lifecycle ani Official Ranking publikaci. Legacy apply endpoint nadále mění aktivní hráčské součty a starší snapshot cesta je kopíruje. Uložení turnajových awards se nesmí zaměnit za publikaci nového Official snapshotu. Kontrakt: `docs/TOURNAMENT_INTEGRATION_STABILIZATION.md`.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6962-L6972).
 
 ## 35.24 IMP-019 – čistý výpočet Official Rankingu V1
 
-**[IMPLEMENTOVÁNO A OVĚŘENO V buuk, DOSUD BEZ PRODUKČNÍ PUBLIKACE]** [PR #688](https://github.com/Jasmetk0/squash-tour-beta/pull/688), merge 8. 9. 2026 v 14:04:02 UTC, `ce6fd7e945c46711385155804321af4073ed54dc`.
-
-`src/beta_engine/domain/rankings/official.py` obsahuje samostatný čistý výpočet nad neměnnými modely policy, hráčů, výsledků a kandidátních snapshotů. Nemění stávající API ani tím sám nenahrazuje legacy rankingovou cestu.
-
-- Vstup má explicitní Run/Branch scope, cílový Season Week, historicky efektivní policy, lifecycle a autoritativní vyřešené výsledky s provenance.
-- Default první Official sezony je Best 15; návrh další sezonní policy převezme dodanou efektivní Best N předchozí sezony, pokud není override. Pozdější změny se tím automaticky nepropagují přes všechny budoucí sezonní plány.
-- Jeden výsledek Edition/hráč skládá kvalifikační a main složku do jednoho Best N místa. Hodnoty jednotlivých stages, BYE unlock, W/O a body za abandonment musí správně dodat volající; tento kernel je neodvozuje z logů zápasů.
-- Přijímá terminálně Completed nebo formálně Abandoned výsledky. První publikace musí následovat po dokončení; eligibility začíná explicitním first-publication weekem. Default platnosti je 61 weeků, konec je exkluzivní na first publication + validity. Korekce nesmí restartovat původní dobu platnosti.
-- Unranked se nezapočítává. Retired, pre-Tour a aktuálně vstoupivší hráči nejsou v prvním nepříslušném snapshotu klasifikovaní; existující Tour hráči s nulou zůstávají podle kontraktu.
-- Jedinečné pořadí používá součet, profil započtených bodů, novost příslušných výsledků, předchozí pořadí a unikátní uložený token. Schopnosti hráče ani nahodilé pořadí vstupních položek nejsou tie-break.
-- Kandidát odkazuje hash předchozího snapshotu stejného scope. Bez předchozího snapshotu musí volající řešit výslovný bootstrap; kernel sám neověřuje celou uloženou historii. Přeskupené vstupní tuple vedou ke stejnému fingerprintu, načtení historického JSON nepřepočítává simulaci.
-
-Při předání prošlo **35 domain testů**: 23 nových a 12 legacy rankingových. Pokrývají odloženou publikaci/expiraci, Week 61 rollover, dědičnost, Q+main, Unranked/Abandoned, lifecycle, tie-break, nevalidní vstupy, determinismus a zachování historie. Nejsou to end-to-end testy publikace.
-
-**Zbývá:** transition adapter pro historickou znalost a first publication, provenance a korekce, atomický commit celého Week Transitionu, přidělení persisted tokenů, branch-fork ancestry, disciplína/povinné nuly, Protected Ranking, Race, Season Closing Ranking, API/UI a bezpečné nahrazení legacy součtů. Scénáře s disciplínou zatím nesmějí tento omezený kernel vydávat za úplnou autoritu. Kontrakt: `docs/OFFICIAL_RANKING_CALCULATION_V1.md`.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6973-L6990).
 
 ## 35.25 IMP-020 – reprodukovatelný audit 3 000 zápasů
 
-> Historický záznam k v64 (8. 9. 2026); aktuální merge stav a další postup viz 35.29–36.
-
-**[OTESTOVANÝ KÓD VE FEATURE VĚTVI; PR #689 DOSUD OTEVŘENÝ DO buuk]** [PR #689](https://github.com/Jasmetk0/squash-tour-beta/pull/689). Původní feature commit `2c2c593d9db80bc5069d9fff39dbc167218cb6d3`; po merge #690 má větev head `eef4bf7ea8ad53ff15c5e3cadca91f79eab67ef3`. Výsledky níže vznikly před diagnostickým rozšířením; engine se mezi oběma běhy neměnil.
-
-Skript `scripts/audit_match_realism.py` skutečně spustil 3 000 úplných BO5 zápasů, šest scénářů po 500, celkem **188 072 výměn**. Hráči jsou syntetičtí, čerství pro každý zápas, bez přenosu sezonních stavů; číslo síly nastavuje shodnou hodnotu sedmi základních atributů, nikoliv PSA ranking nebo kalibrované Elo. Pořadí A/B se střídá; seed base je 20260908 a match ID obsahuje scénář/index. CSV ukládá seed, výsledek, časové/servisní metriky a rally-log hash; JSON souhrny používají Wilsonovy intervaly. Úplné logy celé dávky se nearchivují, lze je reprodukovat přes přesnou verzi enginu a vstupy.
-
-| Scénář | Výhry A | Průměr výměny |
-|---|---:|---:|
-| 84 vs 84, oba tempo-controller | 50,6 % | 16,49 s |
-| 90 vs 84, oba tempo-controller | 80,4 % | 16,36 s |
-| 90 vs 68, oba tempo-controller | 100 % ve vzorku | 16,21 s |
-| 84 attacking vs 84 retrieving | 52,2 % | 15,40 s |
-| 84 front-court vs 84 counter-punching | 46,4 % | 14,51 s |
-| 60 vs 60, oba tempo-controller | 53,8 % | 17,65 s |
-
-U stejné síly 84/84 má výhra A 95% interval 46,23–54,96 %. Výhra 500/500 není matematická jistota; u 90/68 je interval přibližně 99,24–100 %. Intervaly obou stylových duelů obsahují 50 %, proto nebyla prokázána převaha jednoho stylu. Odlišná match ID navíc znamenají odlišné RNG proudy; nejde o párovaný kauzální experiment stylu.
-
-**[DIAGNOSTIKA, NE NOVÝ CANON]** Výsledky nepotvrzují realistický profesionální squash. Otazníky zůstávají u délky výměn, absolutní úrovně hráčů, tempa a zakončování. Podíl bodů aktuálního podávajícího není sám o sobě kauzální výhoda podání, protože vítěz dále podává; první podávající vyhrál u 84/84 49,8 % zápasů. Zkoumaný starší/malý vzorek nemá být jediným kalibračním cílem.
-
-Výzkumná evidence z uskutečněného auditu (nikoliv nové cílové normy): Carboch/Dušek 2023, DOI `10.7752/jpes.2023.04126`, 14 mužských PSA zápasů z **2018–2020**, průměr výměny 25,1 s; Girard et al. 2007, sedm hráčů a tři experimentální gamy, 18,6 s; Cross Court Analytics 2022, přibližně 13 000 mužských/ženských výměn s výběrem hlavně pozdějších kol, mužské podskupiny medián 11–13 úderů. Rozdílné kohorty, definice i stáří brání přímému potvrzení realismu. V auditu nebyl zajištěn odpovídající reprezentativní dataset 2025–2026.
-
-Zdroje: https://efsupit.ro/images/stories/aprilie2023/Art%20126.pdf ; https://pubmed.ncbi.nlm.nih.gov/17685699/ ; https://crosscourtanalytics.com/blog/how-long-is-a-typical-squash-rally . Podrobnosti a původní souhrn: `docs/MATCH_REALISM_AUDIT_2026-09-08.md`, `docs/match_realism_audit_2026-09-08.json`.
-
-Při předání prošly tři testy instrumentace a Ruff; tato evidence není test celé sezony, zdraví, fyziologie nebo skutečných četností let/stroke. Nezapisuje se žádný nový výkonový či storage příslib na jeden zápas. Další empirické ladění je nyní odložené podle 31.1, nikoliv dokončené.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L6991-L7017).
 
 ## 35.26 IMP-021 – diagnostika tempa a zakončení V2
 
-> Historický záznam k v64 (8. 9. 2026); aktuální merge stav a další postup viz 35.29–36.
-
-**[OTESTOVÁNO A SLOUČENO DO VĚTVE #689, NIKOLIV DOSUD DO buuk]** [PR #690](https://github.com/Jasmetk0/squash-tour-beta/pull/690), merge 8. 9. 2026 v 18:49:32 UTC do `codex/match-realism-audit-v1`, commit `eef4bf7ea8ad53ff15c5e3cadca91f79eab67ef3`.
-
-- Audit čte existující control traces bez změny enginu/RNG. Měří trace coverage, odhadované údery, opening/control/terminal čas a closure reason `OPENING_TERMINAL / NATURAL_TERMINAL / HARD_SEGMENT_CAP`.
-- Pro `PATIENT / BALANCED / FAST` agreguje segmenty, odhad úderů a čas; poměr času k úderům je vážený přes součty, nikoliv průměr segmentových poměrů. Zahrnuje režii segmentu a není totožný s empirickou dobou mezi kontakty rakety.
-- Chybějící historické traces a nepoužité pace třídy mají nedostupné poměry (`null`), ne falešné nuly. Closure reason není klasifikace winner/error/let/stroke. Odhad úderů nepovyšuje engine na shot-by-shot model.
-- CSV má aditivní pole, summary JSON `audit_schema_version: 2`. CLI odmítne existující output directory, aby nepřepsalo předchozí audit. Původní V1 report zůstává zachován.
-
-Kontrolních **600 zápasů / 37 700 výměn** používá prvních 100 seedů každého původního scénáře. Každé původní CSV pole kromě měřené doby výpočtu a všech **600 rally-log hashů** odpovídá předchozí dávce. Jde o překrývající se replay kontrolu, ne dalších 600 nezávislých empirických pozorování.
-
-Ve vzorku se nevyskytl hard-cap closure. To vylučuje přímé ukončování limitem v této konkrétní dávce, nikoliv vliv modelu na rozdělení délek nebo jeho nerealistický dlouhý konec. Odhad úderů na výměnu činil 15,354 pro 84/84 a 16,042 pro 60/60; rozdíl délky proto nelze jednoduše popsat jako čistě tempo-only efekt. Není stanovena nová cílová hodnota.
-
-Prošlo **21 testů** audit/rally-control/match-engine (samotná audit sada má šest), Ruff/format a diff check. Souhrny: `docs/RALLY_DIAGNOSTICS_V2.md`, `docs/rally_diagnostics_v2_600.json`. Tato PR nemění doménová schémata z 35.19, pravidla, API, kalibraci ani uloženou historii.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7018-L7034).
 
 ## 35.27 Aktuální pre-alpha priorita a doporučené navázání
 
-> Historický záznam k v64 (8. 9. 2026); aktuální merge stav a další postup viz 35.29–36.
-
-**[POTVRZENÁ PRIORITA]** Uživatel po diagnostice výslovně zvolil návrat k dokončování funkční pre-alpha a ladění realismu až poté. V tomto vydání požaduje pouze aktualizaci Masteru, nikoliv další změnu kódu či automatický merge. Měření z 35.25–26 je zachované pro pozdější návrat, ale není další aktivní implementační frontou.
-
-**[DOPORUČENÝ DALŠÍ TECHNICKÝ ŘEZ, NE NOVÉ PRODUKTOVÉ ROZHODNUTÍ]** Navázat na IMP-019 propojením Official Ranking kandidátů s reálným Week Transitionem, historickými výsledky a atomickou persistencí. Nejdřív ověřit aktuální kód, vyřešené hranice a závislosti. Pokud disciplína, first publication, fork ancestry nebo jiná nezbytná produktová otázka nemají dostatečný kontrakt, krátce ji rozhodnout; nedoplnit tichý sportovní default.
-
-| Oblast | Současná hranice / další funkční práce |
-|---|---|
-| Turnaj → body | Stabilizovaný main-draw průchod a persistence awards; širší entries/Q/WC/LL, historická veřejná znalost a scheduler podle rozhodnutého kontraktu ještě vyžadují samostatné ověření/integraci |
-| Official Ranking | Výpočet kandidáta existuje; publikace při Week Transition, korekce/expiry/provenance, disciplína a návazné rankingové větve nejsou tím dokončené |
-| Match lifecycle | Rally model a uložený Replay existují; per-rally persistence, restart, krokové ovládání, mentální stav a rozhodnuté minimální zdravotní/conduct chování zůstávají v mapě 35.20 |
-| Kontinuita Runu | Doložit přenos stavů, save/load, historii a scoped transitions v celém skutečném uživatelském průchodu; jednotlivé kernel testy nestačí |
-| Akceptace | Official Run: celá sezona → save/load → Season Transition do Weeku 1; prázdný Run: dva ruční hráči + zápas bez kalendáře. Oba opakovaně bez ručních oprav DB |
-| Realismus | Zachovat současné profilové verze a diagnostiku; další empirické fitování, větší kohorty a vyvažování odložit, pokud nejde o nezbytnou opravu funkční chyby |
-
-Další PR má dodat konkrétní funkční řez v tomto rámci a jeho testy. Priorita není svolení vypustit již rozhodnuté pre-alpha funkce ani požadavek na plný finální frontend. Není nutné před každým technickým krokem otevírat více variant; vysvětlení významu, důvodu a důsledků zůstává součástí předání. Master aktualizovat po dohodnutém delším bloku nebo na výslovnou žádost. Při přerušení práce nejdřív ověřit rozpracovanou branch/diff/checkpoint a navázat; nezačínat automaticky od nuly ani bez kontroly opakovat externí zápisy.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7035-L7053).
 
 ## 35.28 Auditní uzávěrka v64 a GitHub handoff
 
-> Historický záznam k v64 (8. 9. 2026); aktuální merge stav a další postup viz 35.29–36.
-
-- Zachovaný původní v63 není nahrazen krátkým souhrnem. Nová vývojová priorita je oddělená od sportovního canonu, implementace a výzkumných pozorování. Registry 411/88/69 a PAQ 48/109 zůstávají beze změny; PAQ-082 ani přesná hranice dlouhého suspension nejsou uzavřené.
-- Živá kontrola GitHubu: #687 a #688 merged do `buuk`; #690 merged do větve #689; **#689 je stále open do `buuk` a obsahuje i #690**. Uživatelovo „mergnuto“ tedy odpovídá merge #690, nikoliv zatím prokázanému přenosu obou auditů do cílové větve.
-- Pro přenos obou diagnostických změn zbývá zkontrolovat a sloučit [PR #689](https://github.com/Jasmetk0/squash-tour-beta/pull/689). #690 se znovu nemerguje ani nerebasuje jen na základě staršího handoffu; už je jeho součástí. Tento dokument žádný merge sám neprovádí.
-- Testové počty 76, 35, 3 a 21 popisují různé řezy a překrývající se sady; nesčítat je jako unikátní celkovou akceptační sadu. Kvůli aktualizaci dokumentu nebyla znovu spuštěna celá repository sada.
-- PR či úspěšný batch nedokazují úplnost pre-alpha; skutečná hranice je popsaná výše a v 31.3. Původní timing/storage odhady nejsou závazek a orientační procento kódu není ověřená metrika.
-- Zdrojový share odkaz se nepodařilo načíst. Konsolidace proto pokrývá dostupnou chronologii a doložené změny, nikoliv neviděnou část snapshotu. Staré audity nejsou v tomto vydání znovu prováděné od nuly. Obsah pro navázání na doložený stav je uložen přímo v tomto Masteru.
-
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7054-L7065).
 
 ## 35.29 Synchronizovaný stav po #720
 
-**[IMPLEMENTAČNÍ EVIDENCE, NE NOVÉ SPORTOVNÍ PRAVIDLO]** Git historie `buuk` obsahuje #689–720. #689 bylo sloučeno commitem `ea0ad6e` a obsahuje dřívější merge #690. Poslední ověřený merge #720: `08a29074250675a61434ba58fb42a185474648d5`, 12. 9. 2026; feature head `c216fe64fd9983cd2346cba6ad9b4b0f1c0692ec`. Fast CI #861 na tomto feature head skončilo `success`. Níže jsou souhrnné schopnosti, ne nový seznam položek za každé PR.
-
-| Systém | Doložená implementace | Zbývající hranice |
-|---|---|---|
-| Run / Branch / Saved Revision | Prázdný Run, počáteční uložený kořen, Working Draft, Save výběru Viewer Branch, validovaná historie, podporovaný fork a restore s audit/checkpointem | Kompletní sporting-world Save/Restore není doložen; fork revision obsahující ranking preparation je výslovně odmítnut kvůli chybějícímu remappingu |
-| Svět a hráči | Package/registry a generovací/bootstrap služby existují, stejně jako Run-scoped prospect komponenty | Legacy sezónní soubory hráčů nejsou samy jednotným historickým stavem nové Run/Branch větve; úplný lifecycle/token/policy resolver pro ranking chybí |
-| Turnaj / zápas | Stabilizovaný čtyřhráčový main-draw API průchod k uloženým awards; rally Match Engine, vstupní/formátové snapshoty a uložený replay | Plný scoped provoz entries/Q/WC/LL, scheduler a sporting recovery nejsou tím prokázány; stará souborová cesta vyžaduje vlastnický bridge |
-| Official Ranking | Best N, Q+main jako jeden výsledek, expiry, tie-break, validované immutable kandidáty a návaznost týdnů, result history a korekce, frozen input manifests a receipts | Kandidát není publikovaný Official Ranking světa; authoritative vstupy a skutečný Week/Season Transition chybí |
-| Admin příprava rankingu | Počáteční/týdenní formulář, soupiska a policy, verzované disciplinární nuly, opravy uložených výsledků, audit, skutečný rollback preview, potvrzení s request/result guardy, přesný retry a inspekce | API odmítá ingest nescopovaných turnajových souborů; formulář zadává vstupy, nenahrazuje automatický lifecycle ani politiku sankcí |
-| Ranking Save / recovery | Verifikovaný komponentní bundle s výsledky/nulami/receipts/manifests; samostatný Save, obnovení a kompatibilita historických payloadů | Podpora tohoto komponentního stavu se nesmí vydávat za obnovu celého rozehraného světa |
-| Week / Season | Starší týdenní/range runner a MVP rollover existují, ranking staging má transakční komponovatelnost | Legacy week runner výslovně nemá rollback a snapshot kopíruje aktivní součty. MVP rollover není rozhodnutý nový Season Transition |
-| Viewer / další konzumenti | Viewer a legacy ranking/Race/Finals cesty existují | Nový Official snapshot není integrovaný do historické publikace, entry/seeding a Finals; stará přítomnost polí neprokazuje Protected Ranking |
-
-Disciplinární nuly mají samostatný začátek, dobu platnosti a verzované opravy; aktivní nuly rezervují Best N sloty. Přesná automatická issuance politika, tarify a kombinace s odečty bodů zůstávají otevřené dle produktových kapitol. Opravy výsledků zachovávají původní dokončení, první publikaci a platnost; předchozí snapshoty se nepřepisují. Nové komponenty neuzavírají Season Closing Ranking, Protected Ranking, Race ani všechny downstream cesty.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7066-L7082).
 
 ## 35.30 Audit driftu a ověření v65
 
-- Aktivní odkazy `AGENTS.md` → v61, constitution/README/ROADMAP → v54 a UX guide → v50 byly zastaralá navigace, nikoliv rozhodnutí vrátit produkt ke starší verzi. V synchronizačním návrhu se nahrazují stabilní canonical cestou; historické verze uváděné jako původ konkrétního pravidla zůstávají.
-- Historické omezení „discipline none only“ v ranking staging dokumentu překonaly pozdější zero kontrakty; není oprávněním ignorovat uložené sankce.
-- Rozdíl mezi legacy týdenním runnerem a novým scoped rankingem je implementační mezera, nikoliv spor o sportovní pravidla. `prepare_official_ranking` odmítá nescopované tournament bindings. `SeasonRankingSnapshotService` přiznává aktivní součty bez Best N/rolling expiry. `SeasonWeekSimulationExecutionService` přiznává absenci rollbacku.
-- V tomto synchronizačním auditu prošlo **41 testů za 126,38 s** v cílené sadě Run foundation, ranking restore, legacy week execution/rollover, match input a ranking preview API. Přesný rozsah je v commitově ukotveném `CURRENT_STATE.md`. Mockované orchestrace nejsou end-to-end důkaz. Historických 60 backendových a 36 frontendových testů z #720 se nesčítá s jinými běhy jako unikátní celková akceptace.
-- Plná repository sada, browser end-to-end, celá sezona a full Run nebyly v tomto dokumentačním úkolu provedeny. Starší baseline nálezy nejsou automaticky opravené. Zelené Fast CI není důkaz dokončené pre-alpha.
-- Původní produktové kapitoly a registry nejsou redukovány na souhrn. Toto vydání mění vývojový protokol a evidenci implementace, nikoliv sportovní matematiku, PAQ-082 či ostatní otevřená rozhodnutí.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7083-L7091).
 
 ## 35.31 Cesta k pre-alpha a první navazující řez
 
-**[TECHNICKÉ DOPORUČENÍ, PRŮBĚŽNĚ PŘEHODNOCOVAT]** Další lokální rankingové detaily nyní nejsou hlavní priorita. Nejbližší závislost je bezpečný přenos skutečných turnajových výsledků do nové Run/Branch rankingové historie. První řez: **uložený podporovaný main-draw turnaj → ověřený scoped snapshot zdrojů → Official kandidát → Save/reload/restore**. Vyžaduje doložené vlastnictví zdroje, nikoliv pouhé přejmenování globálního eventu přidaným `run_id`. Musí využít již existující produkční výsledky/awards a auditovaný command; přesné technické uložení zvolí Codex po inspekci. Tento mezikrok se nesmí nazvat hotovým Week Transitionem.
-
-Následuje integrační checkpoint a skutečný Week Transition nad uloženými world/player/policy vstupy v pořadí kapitoly 6.5: atomicky aktualizovat stav, ranking a veřejné události; Viewer zůstává na posledním Save. Pak více týdnů, integrace entries/draws a ostatních nutných konzumentů, Season Closing/Season Transition včetně konce 50. sezony, a celosezonní Save/Restore/replay akceptace. Přesné pořadí aktualizuje `ROADMAP.md` podle aktuálních závislostí.
-
-Oba průchody kapitoly 31.3 zůstávají povinné: kopie FAX testovací šablony přes celou sezonu a otevření další; prázdný Run se dvěma ručně vytvořenými hráči a jedním zápasem bez kalendáře. Minimální Reconstruction a ostatní již rozhodnuté pre-alpha schopnosti se tím nevypouštějí. Chybějící produktové odpovědi se řeší až u skutečně závislého kroku, ne tichým stubem, který by byl vydáván za hotovou funkci.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7092-L7099).
 
 ## 35.32 Checkpoint v70 — audit po PR #1093
 
-**[OVĚŘENÝ STAV, 2. 10. 2026]** Auditovaná větev `buuk` končí merge commitem `aceb144d79924a985ada34b9eefaec53f548cf1c` (#1093). Od v69 přibylo 19 sloučených PR #1075–1093: migrace Viewer zdrojů, recovery coverage, Talent Intake preview/materializace/inspekce a diagnostický Talent Calibration Lab V1–V3. Úplný inventář, odkazy, rozsah review a reprodukce jsou v `docs/PRE_ALPHA_CHECKPOINT_2026_10_02.md`.
-
-**Ověření:** byly načteny změny všech 19 PR a jejich finální hosted Fast CI. #1089 byl sloučen s neúspěšným testem; #1090 jej opravil a pozdější finální kontroly včetně #1093 jsou zelené. Cílené čtení aktuálních zdrojů a izolované kernel probes nejsou úplnou runtime akceptací. Lokální pytest nebyl dostupný; úplná backend/frontend ani browser sada zde neběžela.
-
-**Zbývající hranice:** quality labels se při čtení odvozují z aktuální globální policy, takže změna defaults může přepsat výklad historie. UI review není pevně navázané na přesný Run/preview. Současná Expected diagnostika vychází z již vytvořeného počtu a není úplným předgeneračním forecastem; nulové země chybějí. Candidate potential může být zvýšen současným OVR. Viewer projekce vyžaduje kontrolu skrytých hodnot a historické znalosti. Zelená CI tyto produktové hranice neuzavírá.
-
-**Následující technická priorita:** nejprve uložit neměnnou Talent Intake policy/provenance a svázat Review→Confirm s přesným cílem a verzí vstupů; konkrétní zadání je `docs/CODEX_NEXT_TALENT_INTAKE_HISTORY_V1.md`. Pak doplnit diagnostické mezery, globální Match/Tournament Lab a realistický celosezonní průchod kopií FAX šablony. Číselná kalibrace a férovost zůstávají k rozhodnutí nad funkčními testy. Tento checkpoint aktualizuje starší implementační priority, nikoliv sportovní canon.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7100-L7109).
 
 ## 35.33 Frontendový checkpoint v76 — audit po PR #1358 (11. 10. 2026)
 
-**[OVĚŘENÁ IMPLEMENTAČNÍ EVIDENCE, NE PRODUKTOVÉ PRAVIDLO]** Ověřený `buuk` je `1f6bc2f1cfbf42e0b26b4dcb557864d2600e4ad3`, merge #1358. Dokumentační #1347 je sloučený; nové sloučené implementační/testovací řezy jsou #1348–1352 a #1354–1358. #1353 byl uzavřený bez merge jako duplicita #1352. Přehled, hosted kontrolní runy a omezení jsou v [frontendovém checkpointu](docs/PRE_ALPHA_FRONTEND_CHECKPOINT_2026_10_11.md).
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7110-L7124).
 
-- #1348 dodává tmavý Admin shell, globální Home bez automatického Runu, navigaci, češtinu/angličtinu a samostatné Labs.
-- #1349 dodává Run Home s 50/61 ukazateli, vybraným Run/Branch kontextem, dílčím draft indikátorem a skutečnými simulačními/revision údaji.
-- #1350–1352 doplňují uložený kalendář/výsledky, publikované týdenní ranking změny a identity hráčů s vazbou na vybraný Saved HEAD.
-- #1354–1356 doplňují čtecí hráčský profil, turnajovou zápasovou historii a archivovaný rally replay; historický checkpoint a nepodporované zdroje zůstávají výslovně nedostupné.
-- #1357–1358 doplňují skutečný Chromium/FastAPI/SQLite průchod turnajem, Save, replay, restart a materializovaný fork se zachovanými uloženými výměnami. #1358 neprokazuje následný divergentní vývoj obou branchí.
-
-**Hranice auditu:** načteny PR metadata, změněné soubory/diffy a cílené aktuální zdroje. Všechny hosted workflow runy nalezené na posledních feature commitech uvedených sloučených PR skončily success; ověřeny kroky a úspěšný acceptance log browserového #1358. V tomto dokumentačním auditu neběžel nový lokální runtime ani úplná regresní/release sada a nebyly nově vizuálně posuzovány screenshoty. Zelené dílčí kontroly nejsou úplným release důkazem.
-
-**Zbývající konkrétní mezery:** Runs stále obsahuje rozsáhlý legacy seznam vedle kanonických Runů a nemá schválené jednoduché rozbalení branchí. Packages je základní rozcestník, nikoliv hotový seznam všech kategorií/hybridů, detail a selektivní použití. Sidebar pin/collapse je pouze stav komponenty bez trvalé preference; submenu se nepřekládá a `/people/...` profil/replay cesta není mapovaná na aktivní kategorii Players. Konzervativní ochrana navigace považuje změnu libovolného input/select v main za editaci a neřeší sama celý autoritativní Save/Undo lifecycle. Detailní historické obrazovky, plné unsaved agregace a širší World Event/health/talent feed nejsou hotové.
-
-**Doporučené navázání:** dokončit kanonické Runs se zjednodušenými branchemi a jejich přepnutím, opravit související navigační mezery; poté nové Packages UX na již podporovaných typech a skutečný bezpečný selektivní preview/apply tok. Player/hybrid schéma nevymýšlet bez uzavření jeho produktového kontraktu. Starší sportovní a release závazky trvají.
 ## 35.34 Frontendový audit v77 — PR #1360–1365 (11. 10. 2026)
 
-**Ověřený základ:** `buuk` na `9fb8c519b203d91fbd35d9981090c79fd474143a` po merge #1365. Všech šest PR je sloučeno. Byly přečteny patche a dotčený aktuální kód, ověřeny hosted workflow na posledních feature HEADs a browser logy #1362/#1365. Tento audit znovu nespouštěl lokální runtime testy ani vizuálně neprohlížel browser screenshoty.
-
-**Doložený posun:** #1360 canonical Runs, rozbalení branchí, přesné Admin deep linky, preference sidebaru a CZ/EN submenu; #1361 source-backed World/Countries katalog a World detail; #1362 výběr World entit s serverovým před/po diffem, závislostmi a fingerprints, confirm do Working Draftu a oddělený ruční Save; #1363 reset uloženého replay kurzoru podle scope; #1364 rozlišení filtrů/clean stavu od neuložených formulářů/draftu; #1365 ochrana imperativních Run/Branch změn. Každý ověřený final feature HEAD má dokončené úspěšné Fast CI a příslušné browser workflow.
-
-**Zbývající konkrétní zjištění:** po zamítnutí imperativního `?branch=` přechodu může URL označovat novou branch, ale provider dál drží původní (nový test to přímo očekává). Neplatný branch parametr maže selection před guardem. Guard nepokrývá obecně všechny programové přechody/zpět a globální World Apply stránka nemá Run safeguard. Katalog nyní inventarizuje pouze World zdroje a Countries jejich obsah; skutečná Category/Series/Calendar/Setup inventarizace a Player/hybrid obsah nejsou hotové. Apply vybírá celé entity, nikoliv libovolná dílčí pole. Run Players Explorer stále čte Run/legacy pool bez branch/time v query, zatímco uložený profil je bezpečně scopeovaný a omezený na present-time Saved Revision. Je nutné canonical Players čtení sjednotit před přidáváním generátoru.
-
-**Hranice:** browser log #1365 dokládá vznik prázdného Runu, Labs bez Runu, zachování Viewer Branch, čistý odchod bez falešného varování, odmítnutí/přijetí změny branche a selektivní Save jedné World entity. Nedokládá celý generátor v77, obecný dirty lifecycle, více týdnů/sezon ani pre-alpha release. Podrobné findings a konkrétní pořadí práce: `docs/PRE_ALPHA_FRONTEND_CHECKPOINT_V77_2026_10_11.md`. Starší checkpointy jsou datovaná evidence, ne současný seznam chyb.
-
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7125-L7135).
 
 ## 35.35 Frontendový checkpoint v78 — PR #1367–1374 (11. 10. 2026)
 
-Ověřený integrační `buuk`: `55a2e415d5d76b27017c5667280c1d5a7647fc33`, merge #1373. Audit přečetl všech osm nových patchů, relevantní aktuální kód, porovnání větví a final-head CI; cíleně také hosted browser logy #1367, #1369, #1373 a #1374. Neprováděl nový lokální runtime/release průchod ani vizuální kontrolu screenshotů.
-
-- #1367 zavedlo skutečný routerový blocker, opravu odmítnutého/invalid branch query a ochranu i obnovu neuloženého World Apply. Hosted Shell log dokládá cancel/accept Back/Forward a Apply draft recovery.
-- #1368 přidalo kanonický paginovaný Saved Branch Players seznam a profilové záložky; legacy Explorer je oddělený. Čtení je zatím present-only, aktuální věk/kanonické OVR nejsou dopočítány a budoucí profily mají jen hrubý opt-in, nikoliv úplnou časovou projekci.
-- #1369 připojilo jeden počáteční generátor pod Players s produkčním Preview → explicitním Adopt → draft → odděleným Save; podporuje počáteční sezonu 2000/01 a UI do 128 hráčů. Nejde o obecné přidávání do existujícího poolu ani splnění cíle nejméně 1 000 hráčů.
-- #1370 a #1371 přidaly závaznou zemi/region a podmíněný věk 15–45 pro Week 1. Podmínka regionu však míchá `region` a `effective_travel_region` do jedné množiny a stejného predikátu; vrstvy je třeba rozlišit bez změny historických snapshotů.
-- #1372 se sloučilo do mezivětve #1371, nikoliv do buuk; #1373 skutečně doplnilo jeho celodávkový read-only inspector. Statistiky a filtry nemění adoptovanou dávku. Source abilities 1–99 jsou správně označené a nejsou vydávány za OVR 0–200.
-- **#1374 není v tomto buuk.** Je marked merged, ale cílová větev byla `fix/integrate-generated-player-review-buuk-20261011`; merge proběhl až po #1373. Feature HEAD `368f7198a91775dc98c26b8a0f470e20eccffeec`, merge `73acefee89dccde3a20d247a7ef48eaae0fc3743`. Kód v mezivětvi zachovává celé skutečné hráče při jedné regeneraci, ověřuje původní seed/fingerprint a neukládá session Keep jako trvalý lock. Není to opakovaný řetězec regenerací ani jednotlivé zámky.
-
-Všechny vrácené workflow běhy na uvedených final feature HEADech byly completed/success. To dokládá jejich příslušné řezy, nikoliv přítomnost #1374 v buuk, plnou matematiku realistického generování, 50 sezon nebo hotovou pre-alpha.
-
-**Navazující pořadí:** nejprve bezpečně doplnit #1374 do čerstvého buuk a opravit geografické podmínky; potom odstranit omezení počátečního review/adoption na 128 a prokázat alespoň 1 000 hráčů přes skutečný Save/restart; následně implementovat generační session, opakovaný Keep, individuální editor/zámky a přesné uložené návrhy, skupinové podmínky s doplněním zbytku a další schválené World/Players editory. Každý soudržný řez má vlastní PR do buuk a aktuální důkaz integrace. Merge vlastní uživatel. Podrobná evidence: `docs/PRE_ALPHA_FRONTEND_CHECKPOINT_V78_2026_10_11.md`.
-
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7136-L7151).
 
 ## 35.36 Frontendový checkpoint v79 — PR #1376–1383 (11. 10. 2026)
 
-**Auditovaný skutečný buuk:** `d1090495f3771e97995b94a6f1d119e7218a816b`, merge #1383; předchozí Master v78 je v #1375. Osm nových PR je sloučených do buuk. Čteny jejich patche, finální HEAD workflow/job výsledky, relevantní produkční backend/UI a browser skripty. Nejde o nezávislé spuštění plné testové sady.
-
-- **#1376:** session Keep je nyní na skutečném buuk; integrační chybějící #1374 z v78 je vyřešeno.
-- **#1377:** oddělené Geographic Region a Travel Region, kolizní regrese; legacy OR a absent-field hashe zůstávají pro replay.
-- **#1378:** UI první-cohort dávky 1–1 000, 50řádková paginace náhledu, plná identita bez duplicit; skutečný Chromium/SQLite průchod přes Adopt, Save, ranking a restart.
-- **#1379:** autentizovaná opakovaná Keep historie, měnitelný session výběr a ochrana proti neaplikované změně; technický limit 17 regenerací není sportovní canon.
-- **#1380:** editor devíti source-model číselných polí 1–99, ověřené preview zámky a provenance; není to kanonických 57 atributů/OVR 0–200. Editace je v UI dostupná pouze před aktivní Keep historií.
-- **#1381:** neměnné Run/Branch-scoped SQLite návrhy s přesným uloženým náhledem, pending výběrem/zámky, seedem a provenance; otevření nevolá generátor. Změna HEAD/draft/World ale dnes blokuje samotné otevření místo odděleného čtecího náhledu a nové validace; maximum 12 je implementační limit.
-- **#1382:** ruší pouze zastaralé browser běhy stejného PR/workflow; ruční workflow_dispatch má vlastní run_id a nepřebírá rušení.
-- **#1383:** přesné celodávkové country kvóty včetně nulové, doplnění ze způsobilých ne-kvótových zemí existujícím populačním kernelem, fail-closed konflikty a úplná UI kontrola; nejde o obecný solver potenciálu/rukovosti.
-
-**Ověření:** příslušné workflow na všech osmi finálních feature HEAD skončily success. #1383 Fast CI vykazuje 32 backend testů; frontend log 9 souborů/155 testů a dalších 2 souborů/33 testů plus build. Jeho skutečný browser log potvrzuje `1000-PLAYER BROWSER/SQLITE ACCEPTANCE PASSED`: 20 + 10 pevných hráčů zemí, 970 automaticky, všechny identity po Save/rankingu/restartu. #1381 browser zahrnuje dva Keep průchody, field edit před Keep, proposal reload a skutečný turnaj/replay po restartu. To neprokazuje editaci po Keep, obecné přidání do existujícího poolu, celý rok či 50 sezon ani realističnost.
-
-**Zbývající aktivní mezery:** integrované úpravy/zámky po libovolném Keep kroku a po obnovení návrhu; čtecí otevření zastaralého návrhu s bezpečnou explicitní revalidací; dočasné názvy country+serial; schválené sloupce/bulk Undo/subset Add a obecné generační workflow; skupinové podmínky, předvolby, společný vývoj starších hráčů, canonical attributes/OVR; World/country editory, v79 stránky a širší sezonní integrace. Historické candidate docs nejsou současným seznamem chyb ani potvrzením hotovosti. Detail a navazující pořadí jsou v `docs/PRE_ALPHA_FRONTEND_CHECKPOINT_V79_2026_10_11.md`, CURRENT_STATE a ROADMAP.
-
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7152-L7169).
 
 ## 35.37 Integrační a frontendový audit v80 — po #1414 (12. 10. 2026)
 
-**Auditovaný skutečný buuk:** `4a58192cd4f8bb7d4f9d71c76a870ec6ce3baae4`, merge #1414. Předchozí audit po #1404: `5419189c52bfb222c59e40b0ffa05e39d2a7176f`. Všechny nové #1405–1414 jsou merged base=buuk a jejich finální feature HEAD jsou předky auditovaného buuk (compare behind=0). Při vstupní kontrole nebylo otevřené PR. Přečteny popisy, patche, aktuální zdroje/testy, výsledky finálních workflow/jobů a vybrané skutečné browser/CI logy. Lokálně reprodukovány tři čisté frontendové projekce; neproběhl nový plný backend/frontend/browser test ani release gate.
-
-**Předchozí navazující implementace #1385–1404:** na buuk jsou úpravy po Keep, původní Automatic baseline, stale proposal read/revalidation, country+serial names, source sloupce, bulk preview/Undo, chráněné Add Selected před rankingem v pristine Week 1, skutečné append/restart browser testy, Week-2 predecessor/clock opravy, časnější preflight, rozložení/jazyky generátoru, bulk Automatic a Run World/country history/Saved HEAD soupis. Ztracený side-branch #1394 byl obnoven #1396. Tato dostupnost neprokazuje kanonických 57 atributů/OVR, obecné in-season přidání, celý rok ani 50 sezon.
-
-- **#1405:** same-value bulk locking opraven; požadovaných 50 u nezamčeného pole 50 nyní vytvoří zámek. Samostatný číselný/lock diff, no-op jen u stejné hodnoty a zámku; Stage → server preview → Adopt → manual Save zůstávají.
-- **#1406:** nové Run World kopie s historii ratingů explicitně volí `country_rating_resolution.linear_v3`. Interpolace, zdrojové roky/hodnoty a neúplná historická evidence jsou rozlišené. Staré neoznačené v2 kopie ponechávají nearest-year a absent-field serialization; authored 1–10 po desetinách a legacy 1–5 nejsou přejmenované. Čtyři místa/half-up jsou verzovaný implementační kontrakt odvozených hodnot, nikoliv nové authorování. Population nearest-year se nemění.
-- **#1407:** rozšířen existující skutečný 1 000-player Chromium/API/SQLite průchod o pozitivní copied World, country history a úplnou paginovanou country Saved Players kontrolu před/po restartu, read-only fingerprint a source-directory hash guardy. Browser používá official_fax_world kopii, nikoliv empirický důkaz Earth interpolace.
-- **#1408:** přesná reachable Saved Revision World se samostatným source selector a zachovaným vlastníkem sdíleného předka; chybějící komponenty se nenahrazují živými daty. Shell browser doložil starou revizi bez Worldu a historickou kopii bez mutace. Historický soupis hráčů a propojení simulační checkpoint → Saved Revision zatím připojené nejsou.
-- **#1409:** Country Tournaments čte skutečnou immutable Saved Calendar kopii, host_country z Edition, skupiny sezon a skutečné plány. Zobrazuje explicitně jen calendar status; live detail je odkazovaný jen pro současnou podporovanou sezonu 2000/2001, historické odkazy jsou vypnuté.
-- **#1410:** Country Records tituly/finalisté/pořadatelství ze skutečných publikovaných turnajových výsledků a národních identit v téže reachable revizi.
-- **#1411–1412:** kanonické zápasy země, oddělené played/W/O/BYE a derby účtování, serverové filtry sezony/výsledku/outcome před paginací. Souhrnné lifetime počty jsou zřetelně oddělené od filtrované tabulky.
-- **#1413:** skutečný browser Country Records/filtry a předvýsledková historická Saved Revision bez dnešních výsledků; zopakováno po SQLite restartu v již existujícím browser jobu.
-- **#1414:** all-time statistický přehled hráčů země podle titles/finals/played wins/fewest losses/ID; plná zdrojová sada a reconciliace, 25řádkové stránky. UI ho odlišuje od Official Rankingu. Technické řazení není nový sportovní bodový systém nebo schválená univerzální formule realističnosti.
-
-**CI důkazy:** applicable finální HEAD workflow všech deseti PR jsou success; nepříslušné skipped joby nejsou testovým důkazem. #1405 frontend: 155 baseline + 35 changed testů/build; #1406 backend: 23 passed (+17 subtests), frontend 155+10/build. #1407 large browser run `38286410915`, job `114935743257`: `1000-PLAYER BROWSER/SQLITE ACCEPTANCE PASSED`. #1408 shell run `38288127205`, job `114941296619`: `PREALPHA_SHELL_BROWSER_PASSED`, historický World bez fallback/mutace. #1413 saved browser run `38298666483`, job `114975898948` a #1414 run `38300437067`, job `114981776249`: `SAVED PLAYER REPLAY BROWSER ACCEPTANCE PASSED`; skript má skutečné country výsledkové/filtrační/historické kontroly před/po restartu. #1414 backend job `114981831085`: 4 passed, frontend `114981831329`: 155 baseline + 83 changed testů/build. Audit četl důkazy; žádný nový dlouhý CI workflow nebyl ručně spuštěn.
-
-**Nový reprodukovaný nález A80-01:** `web/src/pages/runWorldCountryTournaments.ts::projectCountryTournaments` hlídá event_id pouze uvnitř jednoho Calendar balíčku. Dvě verze Calendar pro 2000/2001 a 2001/2002 se stejným event_id `same-event` vrátí dva řádky místo odmítnutí; skutečný backend `resolve_viewer_tournament_history` globální duplicitní event_id odmítá. Jde o nesoulad identity/corruption guardu, ne prokázanou havárii běžného validního kalendáře. Oprava má použít stejný kanonický identity kontrakt a regresi napříč balíčky/sezonami.
-
-**Aktivní mezery:** A80-01; country rekordové intervaly/vlastní období, tematický seznam, postranní detail a shody z v80; společná multi-season/historical Edition navigace místo odkazu jen v sezoně 0 a authoritative lifecycle; historická country roster/checkpoint vazba; mapový History/Compare frontend; v80 stop rules/diagnostické odhady jsou cíl, nikoliv hotový engine. World/country editory, intake/skupiny, kanonické atributy, obecné přidání, sezonní/50-season akceptace a empirická realističnost nadále vyžadují práci. CURRENT_STATE/ROADMAP nové aktivní záhlaví odděluje tuto evidenci od zachovaných starých candidate textů.
-
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7170-L7192).
 
 ## 35.38 Integrační audit v81 — po #1453 (14. 10. 2026)
 
-Ověřený `buuk`: `bf928bfcd3e9848c15762ac66860039b53bedaef`, merge #1453. Nových 12 PR #1442–1453 je mergnutých; jejich finální feature HEADy jsou v historii tohoto commitu a dostupné finální PR CI běhy uspěly. Při kontrole nebylo otevřené implementační PR. Audit čte změny zdrojů a skutečnou CI evidenci, nenahrazuje plnou regresní/pre-alpha release bránu.
-
-- #1442: opravené Country → Saved Edition odkazy pro historické i nenulové sezony a návrat.
-- #1443–1444: období zemských rekordů, turnajové úspěchy a zápasové rekordy z úplných uložených podkladů, shodní držitelé a stránkovaný detail.
-- #1445–1448: mapa branchí a tabulka reachable historie, samostatná Compare stránka, skutečné A/B Edition a publikované zápasové rozdíly. Dosavadní backend porovnává dvě revize dosažitelné přes jednu zvolenou branch, nikoli dvě nezávislé branche.
-- #1449: skutečný browser/HTTP/SQLite průchod nerozhodnutou cyklickou shodou nad skutečnými MatchEngine výsledky dodanými testovým adaptérem. Není to důkaz běžného Run Match-Day RNG ani Saved Revision archivace tohoto případu.
-- #1450–1453: schválené křížení, skutečné skupinové zápasy, postupující, finále, explicitní ranking policy, canonical turnajový zdroj, publikovaná Saved Edition a restart. Akceptace je dvě skupiny po dvou → jeden finálový zápas; nikoli vícekolový pavouk ani následná Official Ranking publikace. Číselné body testu nejsou produktový default.
-- Zdrojově potvrzené nedodělky A81-01–03: neúplné CS/EN History/Compare texty, zavádějící Official/Viewer badge v pre-alpha mapě, neaktuální česká hybridní nápověda. A81-04: aktivní dokumentace zaměňovala již mergnuté změny za kandidáty; checkpoint opravuje aktivní záhlaví a zachovává datovanou historii.
-- Starší audit #1431–1441 již doložil opravy replay scope/sezony a confirmation, reálnou šestizápasovou skupinu s explicitními Save/restart kroky. Výslovné mezery v 35.37 se nyní čtou proti novější evidenci, nikoli jako trvale otevřená práce.
-
-Podrobná tabulka PR/HEAD/CI, důkazy a hranice: `docs/PRE_ALPHA_FRONTEND_CHECKPOINT_V81_2026_10_14.md`. Žádná aplikační implementace se tímto dokumentačním checkpointem nemění. Doporučené pořadí: opravit jazyk/terminologii → hybrid source do příštího oprávněného rankingu → více knockout kol → v81 konzole a ovládání nad skutečnou serverovou úlohou. Vše nové z 27.23 je zatím produktový kontrakt, nikoliv tvrzení o hotové funkčnosti.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7193-L7206).
 
 ## 35.39 Integrační audit v82 — po #1488 (15. 10. 2026)
 
-Ověřený `buuk`: `b63f40387bed75812ae9f9585734a6226b93fda9`, merge #1488. Navazující #1454–1488 obsahují dokumentační v81, dříve auditované implementace #1455–1484 a nově přímo přezkoumané #1486–1488. #1485 je uzavřený **bez merge**, #1470/#1472 nejsou PR. Nové tři finální feature HEADy jsou v historii buuk a všech osm dostupných finálních PR workflow běhů uspělo. Při počáteční inventuře nebyl otevřený PR. Přehled a přesné důkazy: `docs/PRE_ALPHA_CHECKPOINT_V82_2026_10_15.md`.
-
-- #1455–1465 opravily starší jazyk/terminologii a doložily vícekolový hybrid, publikaci, Full Simulation pause/resume a lease fencing. #1466–1474 přidaly Stop, cíle, zmrazené souhrny a serverové úlohy s explicitní obnovou. #1475–1478 přidaly bezpečnou kontrolu změn rozpisu a hybridní operator checkpoints.
-- #1479–1484 rozšířily skutečný hybridní browser průchod: první task dokončil Week 2; druhý task přežil fyzický restart, dosáhl Week 61, po ručním Save a skutečném canonical Season Transitionu dosáhl Season index 1 Week 1. Poté čekal na `week_preparation_required`. Celkem jen tři skutečné zápasy, nikoliv celá naplněná sezona.
-- #1486 opravilo souhlas při změně scope/revize/fingerprintů/slotů a zmrazilo přesný request pro retry. Dodatečný izolovaný component repro odhalil zbývající případ: zrušit nejasný request při **nezměněných** podkladech ponechá původní souhlas a dovolí nový command ID bez nového zaškrtnutí. Změna podkladů už tento starý bug nereprodukuje; nejde o backend bypass ani prokázaný duplicitní zápis.
-- #1487 opravilo tmavý kontrast, zobrazilo skutečné blocker/detail podklady, odlišilo poslední checkpoint a propojilo pending receipt s jeho taskem. #1488 přidalo navigaci do přesného Run/Branch Calendar setup a Season Builderu. To je navigation-only; nový-season sporting acceptance ještě neproběhl. Část nových textů v RunPackageSetupPanel je stále jen anglická.
-- Zdrojově potvrzeno: Run bootstrap a time mapping stále používají pevný 2000–2049 / 61 / 37 a v některých validačních cestách jiné W výslovně odmítají. v82 je proto nový produktový požadavek a implementační backlog, ne dokončená schopnost. Starší workflow, fake-free sport, historie, determinismus a ochrana balíčků zůstávají povinné.
-
-Tento audit neprohlašuje kompletní backend/frontend, plnou regresi, celý naplněný Run ani realističnost. Zelená CI je důkaz pouze skutečně spuštěných scénářů. Další zadání a hospodárné rozdělení práce: `docs/PRE_ALPHA_NEXT_CHATGPT_TASK_V82_2026_10_15.md`.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7207-L7218).
 
 ## 35.40 Integrační audit v83 — po #1506 (16. 10. 2026)
 
-Ověřený základ `buuk`: `b51d88efba3977eaf14d165f9dd83b5927310c6c`, merge #1506. #1501–1506 jsou mergnuté; při závěrečné inventuře nebyl otevřený PR. Audit kontroloval zdrojové změny a finální HEAD CI #1502–1506. Přesné hranice a navazující zadání: `docs/PRE_ALPHA_CHECKPOINT_V83_2026_10_16.md` a `docs/PRE_ALPHA_NEXT_CHATGPT_TASK_V83_2026_10_16.md`.
-
-- #1490–1500 postupně zavedly opravu souhlasu, versionovaný kalendář, vytvoření/čtení/náhled, roční věkové jednotky a calendar-owned preview → potvrzení → Save hráčské populace. Guardy na nemigrovaných sportovních cestách trvají.
-- #1501 přidalo výslovný počáteční zdravotní základ. #1502 doplnilo skutečné Injury/Illness fakty, datumy podle Runu, Admin editaci, receipts, manual Health Save, fork/restore/restart a CS/EN panel. Čistý carry faktů není automatické léčení ani povolení sportovního progression. Finální tři spuštěné workflow #1502 uspěly; nejde o plnou regresi ani důkaz realistických četností.
-- #1503 hlídá číselné limity plánovaného prodloužení. #1504 přidává read-only Saved-clock API náhled. #1505 jej zpřístupňuje CS/EN na Home. #1506 inventarizuje všechny Branch Saved heads a jejich clock/hash blokace. Finální workflow #1503/#1504/#1506: Fast CI success; #1505 všech osm spuštěných workflow success. Žádný z těchto kroků zatím neprovádí autoritativní prodloužení, all-Branch Save ani migraci horizon-dependent snapshotů.
-- Nová produktová pravidla 9.8/31.38 jsou schválený cíl. Stávající generátor nepředstavuje hotový realistický replay minulých ročníků s přirozeně odvozeným počtem přeživších ne-retired hráčů. Průvodce/připravenost a nové exportní UX nejsou hotové jen přítomností tohoto textu.
-
-V tomto checkpointu nalezené mezery extension inspection: opožděný frontendový výsledek po změně podkladů a chybějící explicitní SQLite read snapshot all-Branch API. Izolovaný test navíc odhalil kruhový import přes eager DB exporty a calendar guard; oprava odkládá modelové importy bez oslabení validace. Opravy a cílené regrese jsou součástí checkpointového PR, nikoliv výše uvedeného základu. Celý naplněný Run, detailní kalibrace a 50-sezonní release test zůstávají nedokončené. Žádné chráněné World Packages nebyly změněny.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7219-L7229).
 
 ## 35.41 Integrační audit v84 — po #1519 (17. 10. 2026)
 
-Ověřený `buuk`: `5dce12a07acb980882a5454485681f9eb7e5af79`. Všech 12 nových PR #1508–1519 je mergnutých; při inventuře nebylo otevřené PR. Zdrojový audit a skutečné finální HEAD CI jsou podrobně v `docs/PRE_ALPHA_CHECKPOINT_V84_2026_10_17.md`; další implementační zadání v `docs/PRE_ALPHA_NEXT_CHATGPT_TASK_V84_2026_10_17.md`. Dokumentační v84 nepřidává runtime opravu ani neprohlašuje release.
-
-- #1508 již obsahuje skutečné reviewed prodloužení horizontu všech Branches, výslovné potvrzení a atomický manual Save, nové revize/audit/receipt a historický origin-clock kontrakt. Původní formulace o chybějícím extension writeru v 35.40 je historická. Completed status a terminální tasky se nemění; sportovní pokračování není tímto hotové. #1509 přidává Saved-backed Home readiness, nikoliv oprávnění spustit sport.
-- #1510–1512 rozšiřují W52/61/80 rankingové výpočty/kandidáty, datované korekce/zeros a kontinuitu přes striktní horizon extension. #1513–1514 jsou durable SQLite staging a interní bundle, nikoliv Saved/publication/fork. #1516–1517 vážou celou main-only knockout evidenci a MatchEngine-shaped výsledky; caller provenance sama není autoritou Runu.
-- #1515/#1518/#1519 umí v omezené referenční FAX W61 konfiguraci ověřit canonical Saved result/award a skutečné Saved Simulation Slot/group výsledky vůči live SQLite. #1519 je spojuje, ale neprokazuje původní uloženou Category/Event konfiguraci ani normální W52 publication. Pozitivní testy používají produkční MatchEngine/capture, avšak testově ručně re-signují existující Saved fixture; nejsou důkazem běžného append-only uživatelského Save/replay toku.
-- Všechny spuštěné workflow na finálních HEAD uspěly (#1508 10, #1509 9, #1513 3, ostatní 1 Fast CI). Selektor ale nespouští celou regresi. Společný lokální audit 147 nových testů: 146 passed, 1 failed. A84-01 je starý test zakazující nově správně povolené navázání rankingu po striktní extension; samostatná reprodukce 1 failed/3 passed. Má se opravit očekávání při zachování starých hashů a ochrany proti změně časové základny, nikoliv vrátit správný produktový kontrakt. Frontend 21 testů a build prošly.
-
-Aktivní cesta je oprava A84-01 a skutečný calendar-native Run-owned sport se Save/restart, potom body/publication, Saved capture/restore/fork, Week/Season a Full Simulation. W52/W80 i prodloužený W61 nadále blokují nemigrované legacy sporting writers. Generační realističnost, plný katalog rekordů, naplněné sezonní/50-sezonní release průchody a kompletní regrese zůstávají nedokončené. Nové 9.9/21.3.1/27.24 jsou produktové cíle, nikoliv důkaz implementace.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7230-L7240).
 
 ## 35.42 Integrační audit a opravy v85 — po #1525 (17. 10. 2026)
 
-Ověřený buuk `1fe5cb9080cd8cc84bd1002c393f720951020f0f`, merge #1525. Všech pět nových PR #1521–1525 je mergnutých; při inventuře nebylo otevřené PR. Zdrojový diff, finální HEAD CI a přesné hranice jsou v `docs/PRE_ALPHA_CHECKPOINT_V85_2026_10_17.md`. A84-01 již opravil #1521; původní failure ve v84 je historický důkaz, nikoliv aktuální stav.
-
-- #1522–1523 zavádějí skutečnou first-week exhibici nebo main-only čtyřčlenný pavouk v novém Run kalendáři, MatchEngine logs, produkční manual immutable Save, replay/restart a historický restore s CS/EN. Positive flow už ručně nepřepisuje Saved hash jako starší testové fixtures. Plné 57-attribute/Health sporting efekty a match-containing fork zůstávají nedokončené; kompatibilní projekce populace má sedm hodnot a finále používá stejný původní hráčský vstup.
-- #1524 přidává reviewed operator point policy a druhý Save skutečných awards. #1525 umožňuje Saved-backed hypotetickou W52/W80 platnost/expiraci bodů čtyř účastníků v čase. Nejde o Official Tour Ranking, pravý Tour entry ani skutečně provedený Week Transition; původní Category/Edition policy není ověřená. Žádný nový sportovní unlock se z toho neodvozuje.
-- Finální workflow: #1521 1, #1522 11, #1523–1525 po 9; všechna success. Lokální společný audit šesti relevantních backendových modulů: 53 passed. Nové v85 opravy mají samostatné cílené důkazy a finální CI, nikoliv domnělou plnou regresi.
-
-Tato větev opravuje A85-01 (extension capture přehlížel novou Saved native komponentu a blokoval validní Run), A85-02 (původní přesný knockout retry po scoring promotion), A85-03 (stale review/consent po změně HEAD), A85-04 (Home nerozpoznal Saved native historii) a A85-05 (neúplné path triggers stávajícího Shell browser gate). Nový produkční HTTP/SQLite test: 4 passed; frontend source-change/Home testy: 6 passed a build success. Nová Shell akceptace rozšiřuje skutečný scoped průchod o all-Branch extension po obodovaném turnaji a kontrolu historie, replay a reloadu; její úspěch se musí ověřit na finálním HEAD před předáním. Opravy jsou kandidát do owner merge, nikoliv součást výše uvedeného auditovaného základu.
-
-Master 21.5/25.6.1/27.25/31.40 jsou nové produktové cíle, ne důkaz hotových souhrnů nebo realističnosti. Dále chybí canonical native sporting/Health checkpoint, úplná atributová projekce, skutečné Tour entry, konfigurační point authority, Official publication a Week/Season/Full Simulation. Reference 50 sezon, naplněná release akceptace a plná regrese zůstávají samostatnou branou.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7241-L7252).
 
 ## 35.43 Kontrola Claude kandidátů a předání v87 — 12. 11. 2026
 
-Ověřený základ je `buuk a86053f7ded5b72cd594f7e51ce64ab6ea43d11b`, včetně owner merge #1763/#1780/#1781/#1782. Nový audit všech 17 otevřených Claude PR, přesné heady, vlastní přírůstky, nálezy a akceptace jsou v aktuální části `docs/PRE_ALPHA_INTEGRATION_2026_10_30.md`; zadání další práce je v `docs/AI_REVIEW_HANDOFF.md`. Starší datované implementační mezery výše nejsou automaticky popisem tohoto novějšího základu.
+[Úplný historický záznam v90](https://github.com/Jasmetk0/squash-tour-beta/blob/c0adda32e6f395b9d2a374657316fba438ca16db/SQUASH_ENGINE_MASTER_VISION.md#L7253-L7263).
 
-- Turn Pro řetězec končí kandidátem #1783 `06b41e45467f1131883787e4ef3697a3339977a0`; má 41 změněných souborů proti současnému základu. Jeho sedm skutečných ručních akceptačních workflow, Fast CI a CodeQL prošly, včetně W80/1000 browseru. Neznamená to úplnou v87 akceptaci; Sonar reliability zůstává nevyřešená a další relevantní fork/groups/global-slot gates jsou přes Draft přeskočené.
-- Nezávislé ověření Work: 68 cílených Turn Pro domain a skutečných HTTP/SQLite testů, 49 frontendových kontraktových/komponentových testů a 22 podpůrných testů prošlo. Nejde o plnou regresi, výkonový benchmark ani release.
-- Work #1784 `95c704c4683933cf8836d8ba0303b1200a7513a4` spojuje opravy testů #1766/#1769 a vrací chybějící značku původnímu pozitivnímu Reconstruction testu; oba Health scénáře se skutečně spouštějí. Finální Fast CI, CodeQL a Sonar prošly; produkční konfigurace se nemění. Je to samostatný kandidát k owner merge.
-- Před přijetím runtime zbývá doložitelné historické vnímání hráče (současný DTO ukládá hash vstupů), přepočet modelu ve starší Tour replay cestě, skutečné pre-Tour týdny, přímá v87 FAX reference a úplná evidence vzácné kariéry bez přechodu. Samostatné UI #1764 potřebuje opravit validaci verzí/prázdných Ranked požadavků, text policy a skutečnou browser akceptaci. Nic z toho se nepovažuje za hotové pouhým zápisem v Masteru.
-
-V87 zde konsoliduje výslovná produktová potvrzení, nikoliv merge Claude runtime. Mezilehlé kumulativní PR se nemají mergovat jako nezávislé hotové funkce. Nativní veřejný ATP Q/Main Run, plná referenční sezona/Finals, všech 50 referenčních sezon, recovery, měření a zbytek pre-alpha Masteru zůstávají oddělenými požadavky. O sloučení rozhoduje Radim.
+---
 
 # 36. AI-Assisted Development / Development Operating Model
 
@@ -7024,14 +6274,14 @@ V87 zde konsoliduje výslovná produktová potvrzení, nikoliv merge Claude runt
 - Uživatel je product owner / game designer: rozhoduje produktová pravidla, skutečné otevřené chování a schvaluje merge PR. Nemusí určovat architekturu, pořadí souborů, databázové změny nebo testovací strategii.
 - Řídicí konverzace ChatGPT je technical lead: ověřuje GitHub, udržuje kontext, hodnotí závislosti, navrhuje nejlepší další řez, aktualizuje Master, přímo implementuje dostupnými nástroji a koordinuje review. Při odůvodněném předání připraví zadání pro Codex. Historické označení Work pojmenovává tuto roli, nikoli nově nutný režim.
 - Codex je dostupné implementační prostředí pro repository, kód, debugging, migrace, testy, build, integrační ověření, review a PR; novější úsporný výchozí postup je v 36.8. ChatGPT a Codex nemají duplicitně implementovat stejný úkol. Při nedostupnosti nástroje agent pravdivě popíše hranici a dodá předatelné zadání; nesmí předstírat spuštění Codexu.
-- GitHub a aktuální kód/testy jsou zdrojem pravdy o implementaci. Tento Master je produktový canon a přenosná handoff paměť; statusové značky zůstávají oddělené od implementace.
-- Pořadí autority: novější explicitní uživatelské rozhodnutí → canonical Master → podřízená constitution → relevantní specifikace; stará dokumentace/kód jsou pouze historie či evidence. Technický a dokumentační drift agent opravuje sám. Nové sportovní pravidlo ani OPEN matematiku nesmí odvodit z existujícího defaultu.
+- GitHub a aktuální kód/testy jsou zdrojem pravdy o implementaci. Po schválení migrace oba Mastery podle své vymezené působnosti tvoří produktový canon a přenosnou handoff paměť; statusové značky zůstávají oddělené od implementace.
+- Pořadí autority: novější explicitní uživatelské rozhodnutí → příslušný canonical Master podle úvodního pravidla přednosti → podřízená constitution → relevantní specifikace; stará dokumentace/kód jsou pouze historie či evidence. Technický a dokumentační drift agent opravuje sám. Nové sportovní pravidlo ani OPEN matematiku nesmí odvodit z existujícího defaultu.
 
 ## 36.2 Jednoduchá trvalá paměť
 
-Repo obsahuje jeden `SQUASH_ENGINE_MASTER_VISION.md`, krátký `CURRENT_STATE.md` s auditovaným commitem a hlavními hranicemi, `ROADMAP.md` jako cestu k pre-alpha a `AGENTS.md` jako navigaci a engineering invarianty. Constitution zůstává podřízený zachovaný technický souhrn; nepřidává se další paralelní registr. Historii změn uchovává Git. Verze v exportu označuje kopii canonical dokumentu, nikoliv konkurenční zdroj pravdy.
+Po schválení migrace repo obsahuje `SQUASH_ENGINE_MASTER_VISION.md` a `FAX_MASTER_VISION.md`, krátký `CURRENT_STATE.md` s auditovaným commitem a hlavními hranicemi, `ROADMAP.md` jako cestu k pre-alpha a `AGENTS.md` jako navigaci a engineering invarianty. Constitution zůstává podřízený zachovaný technický souhrn; nepřidává se další paralelní registr. Historii změn uchovává Git a jednorázová neměnná kopie v90, která není třetím canonem. Verze v exportu označuje kopii příslušného canonical dokumentu, nikoliv konkurenční zdroj pravdy.
 
-Po aktualizaci Masteru se uživateli vždy vrací celý aktualizovaný soubor pro budoucí chaty. Neplní se detaily každého PR; změny se konsolidují po významném bloku, integračním checkpointu nebo na žádost. PR aktualizuje krátký implementační stav, když mění jeho hranice. Neoznačuje vlastní otevřený PR jako již sloučený.
+Po aktualizaci příslušného Masteru se uživateli vždy vrací celý aktualizovaný soubor pro budoucí chaty. Neplní se detaily každého PR; změny se konsolidují po významném bloku, integračním checkpointu nebo na žádost. PR aktualizuje krátký implementační stav, když mění jeho hranice. Neoznačuje vlastní otevřený PR jako již sloučený.
 
 ## 36.3 Výběr práce a autonomní rozhodování
 

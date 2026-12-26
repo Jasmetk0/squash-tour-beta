@@ -7,7 +7,7 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 39
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -24,4 +24,45 @@ jobs:
           export PYTHONPATH=.:src
           set -eu
           git diff --check HEAD^ HEAD
-          python -m pytest -vv -s -x --tb=short 'tests/api/test_gen2_concurrent_template_seats.py::test_concurrent_saved_replacements[large16]'
+          cat > "$RUNNER_TEMP/q16_full.py" <<'PY'
+          from pathlib import Path
+          import tempfile
+          from tests.api.test_gen2_concurrent_template_seats import (
+              _adopt, _pair, _create, _repair, _play, _published, _editions, FEATURE, NEIGHBOUR,
+          )
+          from tests.api.test_gen2_ordinary_template_opening_parallel_draws import _recover
+          shape = (32,28,0,4,4,8,8,32,4)
+          request, count = _pair(shape,8)
+          target, neighbour = request.editions
+          schedule = target.source.schedule
+          career = _create(Path(tempfile.mkdtemp()),request,players=count)
+          with career.serve() as tour:
+              _adopt(tour,request,career.opening["prestart_draws"],8)
+              q = _play(tour,schedule.qualification)
+              assert [len(r) for r in q] == [24,12]
+              before = tour.view()
+          saved, repair = _repair(career,request,before)
+          assert len(repair["seats"]) == 2
+          proofs = tuple(_editions(saved)[eid]["canonical_binding"] for eid in (FEATURE,NEIGHBOUR))
+          with career.serve() as tour:
+              assert tour.view()["tour_fingerprint"] == saved["tour_fingerprint"]
+              tail = _play(tour,neighbour.source.schedule.qualification[2:])
+              assert [len(r) for r in tail] == [4]
+              q.extend(tail)
+              tour.step("transition","enter-main")
+              tour.save()
+              main = _play(tour,schedule.main)
+              assert [len(r) for r in main] == [32,16,8,4,2]
+              for event in (NEIGHBOUR,FEATURE):
+                  tour.step("confirm-result","confirm-"+event,edition_id=event)
+                  tour.save()
+              tour.step("transition","publish")
+              published = tour.save()
+          _published(published,proofs,q,main,shape)
+          assert len(published["edition_evidence"][FEATURE]["matches"])==43
+          assert len(published["edition_evidence"][NEIGHBOUR]["matches"])==59
+          cuts = [[i,[FEATURE,NEIGHBOUR]] for i in range(3)]
+          _recover(career,request,proofs,before,published,notice_cuts=cuts)
+          print("Verified M32/Q16 + M32/Q32, two frozen replacements and 102 matches")
+          PY
+          python -u "$RUNNER_TEMP/q16_full.py"

@@ -140,6 +140,40 @@ def test_named_slates_still_refuse_an_actual_shared_player():
         _prepare("Synthetic native W52", CLOCK, _generation(POPULATION), other)
 
 
+def _extra_application(request, shared, decision):
+    target, *other = request.editions
+    notice = target.opening_notice
+    first, last = notice.archived_qualification
+    ids = tuple(sorted((*last.player_ids, shared)))
+    updated = last.model_copy(update={"count": len(ids), "player_ids": ids})
+    prefix = notice.commitment.decisions[:-last.count]
+    choices = tuple(decision if pid == shared else "retain" for pid in ids)
+    changed = notice.model_copy(update={
+        "archived_qualification": (first, updated),
+        "commitment": notice.commitment.model_copy(update={"decisions": prefix + choices}),
+    })
+    return request.model_copy(update={"editions": (target.model_copy(update={"opening_notice": changed}), *other)})
+
+
+@pytest.mark.smoke
+def test_same_applicant_withdraws_only_the_conflicting_qualification():
+    original = _slate()
+    shared = _entrants()[-1]  # highest-ranked Q player in the third field
+    retained = compile_native_template_package(_extra_application(original, shared, "retain"))
+    released = compile_native_template_package(_extra_application(original, shared, "withdraw"))
+    assert retained.source_fingerprint != released.source_fingerprint
+    with pytest.raises(ValueError, match="Unresolved player commitments"):
+        _prepare("Synthetic native W52", CLOCK, _generation(POPULATION), retained)
+    _, facts = _prepare("Synthetic native W52", CLOCK, _generation(POPULATION), released)
+    assert "prestart_commitment_review" not in facts
+    for index, event in enumerate(EVENTS):
+        field = facts["prestart_draws"][event]["draw_input"]
+        qualifiers = field["qualification_player_ids"]
+        assert len(qualifiers) == 32
+        assert set(qualifiers) == set(_entrants()[index::3][28:])
+        assert (shared in qualifiers) == (index == 2)
+
+
 def _adopt(tour, request, sources):
     schedule = _step(tour, "schedule")
     assert set(schedule["prestart_draws"]) == set(EVENTS)

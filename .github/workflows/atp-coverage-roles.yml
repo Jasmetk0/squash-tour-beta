@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: b42315d4436a3db23ff423c8b3832e05a102b8dd
+          ref: 5e0fc039da8025e2a5681f918599343210ef4633
           path: cli
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -60,7 +60,7 @@ jobs:
           sparse-checkout: |
             /docs/data/tennis_research/seasons/2000/profiles/*.md
       - run: |
-          test "$(git -C cli rev-parse HEAD)" = "b42315d4436a3db23ff423c8b3832e05a102b8dd"
+          test "$(git -C cli rev-parse HEAD)" = "5e0fc039da8025e2a5681f918599343210ef4633"
           node cli/docs/coordination/packages/sport_template_review.mjs --self-test > "$RUNNER_TEMP/checks.json" || { cat "$RUNNER_TEMP/checks.json"; exit 1; }
           node cli/docs/coordination/packages/sport_template_review.mjs coverage-atp atp/config/reference_packages/atp_tour_1990_2026/calendar.json slam/config/reference_packages/grand_slams_1990_2026/calendar_evidence_v1.json scope/scripts/atp_review_inputs/ATP_Q16_REVIEW_SCOPE.json scope/scripts/atp_review_inputs/ATP_SEED_REVIEW_EXTENSION.json --crosswalk research/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md --admission research/docs/coordination/packages/atp_admission_evidence_routing.json --profiles-2000 existing/docs/data/tennis_research/seasons/2000/profiles > "$RUNNER_TEMP/coverage.json"
           cd "$RUNNER_TEMP"
@@ -79,6 +79,17 @@ jobs:
           assert.equal(opening.historical_edition_credit,0);
           assert(all.every(id=>r.editions.some(e=>e.id===id && e.year===2000 && e.format_template===null && e.runtime==='no_edition_proof')));
           console.log("Opening 2000",Object.values(groups).map(list=>list.length),opening.historical_edition_credit);
+          const c=r.calendar_pressure;
+          assert.equal(c.seasons.length,27);
+          assert.deepEqual(c.totals,{candidates:1743,unresolved:4,provisional:56,outside_label_year:22,editions_by_peak:{1:290,2:499,3:788,4:152,5:10}});
+          assert.deepEqual(c.seasons[0].editions_by_peak,{1:19,2:26,3:24});
+          assert.deepEqual(Object.keys(c.peak_by_edition).sort(),r.editions.map(e=>e.id).sort());
+          assert.equal(c.historical_edition_credit,0);
+          for (const year of c.seasons) {
+            assert.equal(year.candidates,year.unresolved+Object.values(year.editions_by_peak).reduce((a,b)=>a+b,0));
+          }
+          console.log("Published peak totals",c.totals);
+          console.log("Opening 23 by peak",[1,2,3].map(p=>groups.reported_full.filter(k=>c.peak_by_edition[k]===p).length));
           const seats=r.saved_seat_study;
           assert.equal(seats.denominator,1743);
           assert.deepEqual(seats.union,{count:8,percent:0.46});

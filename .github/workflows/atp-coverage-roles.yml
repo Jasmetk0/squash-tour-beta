@@ -79,17 +79,17 @@ jobs:
           assert.equal(opening.historical_edition_credit,0);
           assert(all.every(id=>r.editions.some(e=>e.id===id && e.year===2000 && e.format_template===null && e.runtime==='no_edition_proof')));
           console.log("Opening 2000",Object.values(groups).map(list=>list.length),opening.historical_edition_credit);
-          const c=r.calendar_pressure;
-          assert.equal(c.seasons.length,27);
-          assert.deepEqual(c.totals,{candidates:1743,unresolved:4,provisional:56,outside_label_year:22,editions_by_peak:{1:290,2:499,3:788,4:152,5:10}});
-          assert.deepEqual(c.seasons[0].editions_by_peak,{1:19,2:26,3:24});
-          assert.deepEqual(Object.keys(c.peak_by_edition).sort(),r.editions.map(e=>e.id).sort());
-          assert.equal(c.historical_edition_credit,0);
-          for (const year of c.seasons) {
+          const pressure=r.calendar_pressure;
+          assert.equal(pressure.seasons.length,27);
+          assert.deepEqual(pressure.totals,{candidates:1743,unresolved:4,provisional:56,outside_label_year:22,editions_by_peak:{1:290,2:499,3:788,4:152,5:10}});
+          assert.deepEqual(pressure.seasons[0].editions_by_peak,{1:19,2:26,3:24});
+          assert.deepEqual(Object.keys(pressure.peak_by_edition).sort(),r.editions.map(e=>e.id).sort());
+          assert.equal(pressure.historical_edition_credit,0);
+          for (const year of pressure.seasons) {
             assert.equal(year.candidates,year.unresolved+Object.values(year.editions_by_peak).reduce((a,b)=>a+b,0));
           }
-          console.log("Published peak totals",c.totals);
-          console.log("Opening 23 by peak",[1,2,3].map(p=>groups.reported_full.filter(k=>c.peak_by_edition[k]===p).length));
+          console.log("Published peak totals",pressure.totals);
+          console.log("Opening 23 by peak",[1,2,3].map(p=>groups.reported_full.filter(k=>pressure.peak_by_edition[k]===p).length));
           const seats=r.saved_seat_study;
           assert.equal(seats.denominator,1743);
           assert.deepEqual(seats.union,{count:8,percent:0.46});

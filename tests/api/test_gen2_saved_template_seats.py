@@ -17,8 +17,17 @@ MULTIPLE = (32, 20, 4, 8, 8, 8, 16, 32, 8)
 
 def _selection(shape, main_seeds):
     if shape in (MULTIPLE, FULL128):
-        return _request_with_tiers(shape, main_seeds)
+        return _request_with_tiers(shape, main_seeds, explicit=main_seeds < shape[5])
     return _four_dates(_request_with_tiers(SMALL, main_seeds), SMALL)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("main_seeds", [16, 32])
+def test_large_replacement_selection_preserves_the_main_tier_policy(main_seeds):
+    selection = _selection(FULL128, main_seeds)
+    fmt = selection.editions[0].components.format_template
+    assert fmt.main_seeds == main_seeds
+    assert fmt.main_seed_policy == ("template-count.v1" if main_seeds == 16 else None)
 
 
 def _direct_windows(rt, draw, order, base, inputs):

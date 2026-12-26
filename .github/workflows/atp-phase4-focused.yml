@@ -70,6 +70,7 @@ jobs:
               value = call(c,"GET",url,200).json()
               assert value["saved"]
               return [value["saved_head_revision_id"],value["tour_fingerprint"],value["state"]["editions"]]
+          root.mkdir(mode=0o700)
           with serve_managed(src) as (c,base_url,_):
               run = _review(c)
               url = route(run,"calendar-tour")

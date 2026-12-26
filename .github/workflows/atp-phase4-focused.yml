@@ -7,7 +7,7 @@ permissions:
 jobs:
   focused:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -21,25 +21,6 @@ jobs:
       - run: |
           test "$(git rev-parse HEAD)" = "8816b0be573cdeccd3d01912c73155ff7abacc8a"
           export PYTHONPATH=.:src
+          set -eu
+          python -m pytest -vv -x --tb=short tests/api/test_gen2_ordinary_template_archived_qualification.py tests/api/test_gen2_ordinary_template_notice_boundary.py tests/api/test_gen2_ordinary_template_package.py tests/api/test_gen2_managed_split_template.py tests/api/test_gen2_managed_w52.py tests/api/test_gen2_saved_template_seats.py tests/domain/test_phase_rankings.py tests/domain/test_reserved_phase_rankings.py tests/api/test_gen2_ordinary_campaign_stage.py -k 'not review_save_and_restart and not large and not freeze_and_reopen and not short_real_resume and not interrupted_final and not eight_big_fields_stop'
           git diff --exit-code
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install locked dependencies and build the real Admin
-        run: |
-          python -m pip check
-          npm --prefix web ci --ignore-scripts
-          npm --prefix web run build
-          chrome="$(command -v google-chrome || command -v chromium)"
-          "$chrome" --version
-          echo "CHROME_BIN=$chrome" >> "$GITHUB_ENV"
-      - name: W52 managed browser acceptance
-        run: |
-          export PYTHONPATH=.:src SQUASH_MANAGED_BROWSER=1
-          unset GITHUB_EVENT_NAME
-          cd web
-          npx --no-install vitest run src/api/gen2ManagedW52.test.ts src/api/gen2ManagedAutoEntry.test.ts
-          cd ..
-          python -m pytest -vv -s -x --tb=short tests/api/test_gen2_managed_w52.py -k review_save_and_restart

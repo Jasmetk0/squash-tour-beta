@@ -1,4 +1,4 @@
-# Reproducible ATP coverage diagnostic, 25 December 2026
+# Reproducible ATP coverage diagnostic, 26 December 2026
 
 Internal only. Read the prior [crosswalk](https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/ATP_GEN2_RESEARCH_CROSSWALK.md) and [rule timeline](https://github.com/Jasmetk0/squash-tour-beta/blob/53814bb3d563da2810004f0cb7cf44eaca27f28e/docs/coordination/packages/UNIVERSAL_HISTORICAL_RULE_TIMELINE.md) in #2258. #2397 supplies the base review planner. #2415 at 8867f730 supplies two offline JSON inputs only. No engine dependency. Never replace the separately pinned v1 planner in prior verification.
 
@@ -134,11 +134,27 @@ The [one-place conditional trial](https://github.com/Jasmetk0/squash-tour-beta/a
 Only the eight named editions are in scope. Use the profile links for evidence quality and individual exceptions. A seed withdrawal does not change the nominal tier count.
 
 * Six keys match the reduced Main tiers exercised by [the synthetic large field](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51822377674/job/160212085300). Four are in 2000, two in early 2001. This is 6/1,743 (0.34%).
-* Two later 2001 keys belong to a separate comparison group starting at Wimbledon. No synthetic evidence is attached to that group by this study.
+* Two later 2001 keys belong to a separate comparison group starting at Wimbledon. The [second of two independently inspected Draws](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51838966160/job/160265035329) had 32 Main and 32 Q seeds. Both events in that career were played, Saved, reopened and replayed from root. The two later keys account for 2/1,743 (0.11%).
 * All 99 other Slam candidates remain outside this comparison. Membership grants no calendar, admission, scoring, ranking, Draw procedure, exception, approval, rights or historical runtime credit. Preserve any separate review packets. The comparison never populates them.
 
 ## Saved replacements by complete geometry
 
 Inspect `saved_seat_study` alongside `slam_tier_study`. The inputs are synthetic runs on full brackets. Each includes the exact tested code, job, number of direct and qualified withdrawals, matches and rallies. Compare Main size, number and width of sections and both seed counts within the same trial. Count profile keys once across trials.
 
-The 128-player test exercises one direct and one qualified withdrawal. The smaller six-place batch exercises six direct withdrawals while preserving all eight qualifiers. Do not combine these into a six-place 128-player claim. A zero match for a smaller trial means it matched no geometry in the eight-profile Slam study. The study makes no assertion about other events, historical allocations, actual withdrawal order, WC priority or a production LL procedure. The 202-key phase pilot has a different scope and must stay separate. Historical credit remains zero.
+Both 128-player tests exercise one direct and one qualified withdrawal. The [32-seed case](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51934260741/job/160570088803) uses the standard Main policy. The 16-seed case selects the reduced policy. The union is 8/1,743 (0.46%) for geometry, including the 4/69 opening-season Slam candidates. The 99 remaining Slam candidates have no credit from this study. The smaller six-place batch exercises six direct withdrawals while preserving all eight qualifiers. Do not combine these into a six-place 128-player claim. A zero match for a smaller trial means it matched no geometry in the eight-profile Slam study. The study makes no assertion about other events, historical allocations, actual withdrawal order, WC priority or a production LL procedure. The 202-key phase pilot has a different scope and must stay separate. Historical credit remains zero.
+
+## ATP 2000 opening review
+
+Append `--profiles-2000 DIRECTORY` to the coverage command for a private diagnostic against the existing [2000 profiles in #1998](https://github.com/Jasmetk0/squash-tour-beta/tree/f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3/docs/data/tennis_research/seasons/2000/profiles). Use the local profiles directory only. Keep the report private. No requests to external research sites are needed. Without the option, the previous command still works.
+
+`opening_qualification_review` sorts the 64 ordinary keys derived from the roster, verifies a digest over exact basenames and normalized file hashes, then checks the structure field in each profile. It separates the 4 Slams and 1 Finals from the 69 candidates before comparison. The field must have a plain check mark. Only affirmative counts qualify for the first group. Review the short cases individually. The optional report contains keys for each group without reproducing the source text.
+
+| Review group | Count | Share of 69 | Next check |
+| --- | ---: | ---: | --- |
+| M32/Q32 with 32 Q entrants reported | 23 | 33.33% | Verify seed counts, admission quotas, calendar and points for each key before proposing a template |
+| Short Q selected for review | 7 | 10.14% | Confirm actual occupancy and distribution, including provisional reconstructions |
+| Irregular Q | 2 | 2.90% | Keep separate from balanced byes pending a rule decision |
+| Nominal Q32 only | 4 | 5.80% | Establish actual entrants |
+| Other or unresolved ordinary | 28 | 40.58% | Review separately, including other draw sizes |
+
+The first four groups reproduce the earlier [36/69 screen](https://github.com/Jasmetk0/squash-tour-beta/pull/2415#issuecomment-8070115852). The [synthetic 17-case comparison](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51839603607/job/160267063399) exercises balanced four-section Draws and squash matches. It does not show how any historical bracket was filled or how absences were handled. No admission, season initialization, Saved historical run, rights or approval follows from a structural match. Never add these keys to the separate 202-key seed-policy comparison.

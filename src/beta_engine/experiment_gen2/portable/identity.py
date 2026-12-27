@@ -158,7 +158,7 @@ def read_existing_run_summary(path: Path, sporting_run_id: str) -> dict[str, Any
         finally:
             if store.db.in_transaction:
                 store.db.execute("ROLLBACK")
-    return {"has_unsaved_draft": draft_count > 0, "branches": branches}
+    return {"sporting_run_id": sporting_run_id, "has_unsaved_draft": draft_count > 0, "branches": branches}
 
 
 def _summarize_branches(
@@ -265,7 +265,7 @@ def compare_same_run(
         },
         "available_resolutions": {
             "replace_existing": {
-                "supported": True,
+                "supported": existing_summary["sporting_run_id"] == manifest.effective_sporting_run_id,
                 "requires_safety_backup": True,
                 "blocked_by_unsaved_draft": existing_summary["has_unsaved_draft"],
             },

@@ -245,6 +245,33 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     expect(onImported).not.toHaveBeenCalled()
   })
 
+  it('only offers a separate copy when a local ID has another sporting owner', async () => {
+    const onImported = vi.fn()
+    vi.stubGlobal('fetch', vi.fn(() => json({
+      mode: 'new', archive_digest: HASH_A, preview_fingerprint: HASH_P,
+      display_name: 'Archive', target_display_name: 'Archive', archive_size_bytes: 64,
+      branches: [], can_import: false, conflicts: [{ code: 'sporting_identity_conflict', message: 'Different owner' }],
+      same_run_diff: {
+        run_id: 'same-local-id', local_display_name: 'Local', overall_relation: 'diverged', branches: [],
+        available_resolutions: {
+          replace_existing: { supported: false, requires_safety_backup: true, blocked_by_unsaved_draft: false },
+          independent_copy: { supported: true },
+        },
+      },
+    })))
+    renderRoute(
+      <ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />,
+    )
+    const user = userEvent.setup()
+    await user.upload(screen.getByLabelText('Archive file (.sqg2)'), new File(['archive'], 'collision.sqg2'))
+    await user.click(screen.getByRole('button', { name: 'Validate archive' }))
+    const replace = await screen.findByRole('button', { name: 'Prepare explicit replace of existing career' })
+    expect(replace).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Prepare as independent copy' })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
   it('refuses to follow a different job returned by polling', async () => {
     const { reply, onImported } = await cancelBeforeJobId('different-id')
     reply(json({ job_id: 'archjob-late', kind: 'import_confirm', status: 'running', stage: 'validating', progress: { percent: 1 } }, 202))

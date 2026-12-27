@@ -436,3 +436,63 @@ def test_cooperative_cancellation_and_concurrent_import_resilience(tmp_path):
         assert sorted(outcomes) == [201, 409]
         runs = call(client, "GET", "/admin/gen2/runs", 200).json()["runs"]
         assert len(runs) == 1
+
+
+def _reviewed_full_archive(path: Path) -> bytes:
+    preview = preview_full_export(path)
+    _, raw = export_full_archive(
+        path, expected_branch_heads=preview["expected_branch_heads"],
+        expected_archive_digest=preview["archive_digest"],
+    )
+    assert raw is not None
+    return raw
+
+
+def test_local_id_collision_cannot_replace_an_unrelated_sporting_history(tmp_path):
+    from beta_engine.experiment_gen2 import managed_profiles as profiles
+
+    root = tmp_path / "identity-collision"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    target = registry.create(command_id="target", name="Local career", package_key=None)
+    source = registry.create(command_id="source", name="Source Tour", package_key=profiles.TOUR)
+    target_path = registry.open(target.run_id, target.branch_id).path
+    source_path = registry.open(source.run_id, source.branch_id).path
+    before = file_sha256(target_path)
+
+    # A legitimate copy from another installation can already use the same local ID.
+    copied = tmp_path / "copy.sqlite"
+    import_standalone_archive(
+        _reviewed_full_archive(source_path), copied, mode="independent_copy", local_run_id=target.run_id,
+    )
+    archive = _reviewed_full_archive(copied)
+    for mode in ("new", "replace_existing"):
+        preview = service.import_preview(archive, mode=mode, target_display_name=target.display_name)
+        assert preview["run_id"] == target.run_id
+        assert preview["sporting_run_id"] == source.run_id
+        assert preview["can_import"] is False
+        assert preview["conflicts"][0]["code"] == "sporting_identity_conflict"
+        choices = preview["same_run_diff"]["available_resolutions"]
+        assert choices["replace_existing"]["supported"] is False
+        assert choices["independent_copy"]["supported"] is True
+
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(
+            archive, command_id="blocked", mode="replace_existing", target_display_name=target.display_name,
+            expected_preview_fingerprint=preview["preview_fingerprint"], explicit_confirmation=True,
+            enter_commit=lambda: pytest.fail("unrelated replacement reached commit"),
+        )
+    assert error.value.code == "sporting_identity_conflict"
+    assert service.journal.get_by_command("blocked") is None
+    assert not list((root / "backups").glob("pre-import-*"))
+    assert file_sha256(target_path) == before
+
+    independent = service.import_preview(archive, mode="independent_copy", target_display_name="Separate history")
+    assert independent["can_import"] is True
+    receipt = service.import_confirm(
+        archive, command_id="separate", mode="independent_copy", target_display_name="Separate history",
+        expected_preview_fingerprint=independent["preview_fingerprint"], explicit_confirmation=True,
+    )
+    assert receipt["run_id"] not in {source.run_id, target.run_id}
+    assert receipt["sporting_run_id"] == source.run_id
+    assert file_sha256(target_path) == before

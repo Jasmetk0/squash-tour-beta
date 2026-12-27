@@ -136,6 +136,7 @@ _SAFE_PUBLIC_ERROR_MESSAGES: dict[str, str] = {
     "unsaved_changes": "Save or discard unsaved Working Draft changes before exporting",
     "target_has_unsaved_changes": "Save or discard unsaved Working Draft changes on the existing career before replacing it",
     "same_run_id": "A local career with this run_id already exists; choose Independent Copy or explicit Replace Existing",
+    "sporting_identity_conflict": "The local Run ID belongs to another sporting history. Choose Independent Copy.",
     "display_name_conflict": "Display name is already used by another local career",
     "command_id_conflict": "Import command_id is already in use or belongs to a previous request",
     "corrupt_archive": "The selected file is not a valid or intact portable career archive",

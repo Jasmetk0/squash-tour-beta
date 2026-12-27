@@ -377,7 +377,8 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
                 )}{' '}
                 <button
                   type="button"
-                  disabled={busy || sameRun.available_resolutions.replace_existing.blocked_by_unsaved_draft}
+                  disabled={busy || !sameRun.available_resolutions.replace_existing.supported
+                    || sameRun.available_resolutions.replace_existing.blocked_by_unsaved_draft}
                   onClick={() => { void runValidate('replace_existing', sameRun.local_display_name) }}
                 >
                   {cs ? 'Připravit obnovu existující kariéry' : 'Prepare explicit replace of existing career'}

@@ -292,7 +292,12 @@ class ManagedPortableArchiveService:
         existing_summary = self._read_existing_with_lease(existing_same_id)
         same_run_diff = compare_same_run(existing_same_id.display_name, existing_summary, manifest, staging_sqlite)
         conflicts: list[dict[str, Any]] = []
-        if mode == "new":
+        if mode != "independent_copy" and existing_summary["sporting_run_id"] != manifest.effective_sporting_run_id:
+            conflicts.append({
+                "code": "sporting_identity_conflict",
+                "message": "The local Run ID belongs to another sporting history. Choose Independent Copy.",
+            })
+        elif mode == "new":
             conflicts.append(
                 {
                     "code": "same_run_id",

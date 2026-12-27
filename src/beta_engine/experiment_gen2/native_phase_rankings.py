@@ -5,14 +5,14 @@ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.tournaments.calendar_tour import effective_policy
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 from beta_engine.domain.tournaments.entry_timing_template import (
-    _resolve_in_run, project_entry_timing_template,
+    EntryTemplateOrdinals, _resolve_in_run, project_entry_timing_template,
 )
 from beta_engine.domain.tournaments.phase_rankings import DrawPublications, EntryPublications
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 
 
-def resolve_phase_dates(policy, projection):
+def _require_phase_timing(policy, projection):
     ref = projection.edition
     actual = project_entry_timing_template(
         template=projection.template, edition=ref, schedule_fingerprint=ref.schedule_fingerprint,
@@ -21,10 +21,27 @@ def resolve_phase_dates(policy, projection):
     if (projection != actual or policy.timing_template_fingerprint != projection.template.fingerprint
             or projection.blockers != ("SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY",)):
         raise ValueError("PHASE_RANKING_TIMING")
+
+
+def _phase_ordinals(policy, projection):
+    """Check all date labels without reading any future seed tables."""
     dates = projection.nominal_ordinals
-    for offset in (policy.main_seed_before_play_weeks, policy.qualification_seed_before_play_weeks):
-        if not 0 <= projection.first_play.ordinal - offset <= dates.draw:
-            raise ValueError("PHASE_RANKING_SEED_DATE")
+    # In-memory model copies can bypass strict parsing. Equal floats or bools
+    # must not alias an integer week in the Saved publication lookup.
+    if any(type(getattr(dates, field)) is not int for field in EntryTemplateOrdinals.model_fields):
+        raise ValueError("PHASE_RANKING_TIMING")
+    main, qualification = policy.main_seed_before_play_weeks, policy.qualification_seed_before_play_weeks
+    if type(main) is not int or type(qualification) is not int:
+        raise ValueError("PHASE_RANKING_SEED_DATE")
+    play = projection.first_play.ordinal
+    return dates, (play - main, play - qualification)
+
+
+def resolve_phase_dates(policy, projection):
+    _require_phase_timing(policy, projection)
+    dates, seeds = _phase_ordinals(policy, projection)
+    if any(not 0 <= day <= dates.draw for day in seeds):
+        raise ValueError("PHASE_RANKING_SEED_DATE")
     return _resolve_in_run(projection.template, dates, projection.first_play)
 
 
@@ -42,7 +59,7 @@ def _at(runtime, spec, tables, command, ordinal):
 
 
 def entry_publications(runtime, spec, command):
-    dates = spec.phase_timing.nominal_ordinals
+    dates, _ = _phase_ordinals(spec.phase_policy, spec.phase_timing)
     pair = dates.main_ranking_publication, dates.qualification_ranking_publication
     tables = runtime.rankings_at(pair)
     main, qualification = (_at(runtime, spec, tables, command, day) for day in pair)
@@ -51,10 +68,8 @@ def entry_publications(runtime, spec, command):
 
 
 def draw_publications(runtime, spec, projection, policy, command):
-    dates = projection.nominal_ordinals
-    play = projection.first_play.ordinal
-    ordinals = (dates.main_ranking_publication, dates.qualification_ranking_publication,
-                play - policy.main_seed_before_play_weeks, play - policy.qualification_seed_before_play_weeks)
+    dates, seeds = _phase_ordinals(policy, projection)
+    ordinals = (dates.main_ranking_publication, dates.qualification_ranking_publication, *seeds)
     if any(not 0 <= ordinal <= dates.draw for ordinal in ordinals):
         raise ValueError("PHASE_RANKING_UNAVAILABLE")
     tables = runtime.rankings_at(tuple(sorted(set(ordinals))))

@@ -198,3 +198,65 @@ def test_phase_policy_is_a_group_rule_and_requires_a_new_review():
     for component in ("entry", "seeding"):
         assert old["templates"][1]["components"][component] != new["templates"][1]["components"][component]
     assert old["bindings"][1]["binding_sha256"] != new["bindings"][1]["binding_sha256"]
+
+
+@pytest.fixture
+def phase_edition():
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+
+    document = compile_native_template_package(phase_request())
+    portfolio = _read_edition_document(document.entities, CLOCK, document.explicit_scope)
+    return next(row for row in portfolio.editions if hasattr(row, "phase_policy"))
+
+
+@pytest.mark.pr_critical
+def test_phase_seed_boundaries_preserve_the_two_entry_references(phase_edition):
+    from beta_engine.experiment_gen2.native_phase_rankings import resolve_phase_dates
+
+    projection = phase_edition.phase_timing
+    dates = projection.nominal_ordinals
+    play = projection.first_play.ordinal
+    policy = phase_edition.phase_policy.model_copy(update={
+        "main_seed_before_play_weeks": play,
+        "qualification_seed_before_play_weeks": play - dates.draw,
+    })
+    timing, reference = resolve_phase_dates(policy, projection)
+    assert timing == phase_edition.entry_timing
+    assert reference.ordinal == dates.main_ranking_publication
+    assert dates.main_ranking_publication != dates.qualification_ranking_publication
+    for changes in ({"main_seed_before_play_weeks": play + 1}, {"qualification_seed_before_play_weeks": 0}):
+        with pytest.raises(ValueError, match="^PHASE_RANKING_SEED_DATE$"):
+            resolve_phase_dates(policy.model_copy(update=changes), projection)
+
+
+@pytest.mark.pr_critical
+def test_phase_rejects_noninteger_weeks_before_reading_any_publication(phase_edition):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.native_phase_rankings import (
+        draw_publications, entry_publications, resolve_phase_dates,
+    )
+
+    runtime = SimpleNamespace(rankings_at=lambda days: pytest.fail(f"unexpected publication lookup {days}"))
+    spec = phase_edition
+    projection = spec.phase_timing
+    policy = spec.phase_policy
+    dates = projection.nominal_ordinals
+    modified = dates.model_copy(update={
+        "qualification_ranking_publication": float(dates.qualification_ranking_publication),
+    })
+    altered = projection.model_copy(update={"nominal_ordinals": modified})
+    with pytest.raises(ValueError, match="^PHASE_RANKING_TIMING$"):
+        resolve_phase_dates(policy, altered)
+    with pytest.raises(ValueError, match="^PHASE_RANKING_TIMING$"):
+        entry_publications(runtime, spec.model_copy(update={"phase_timing": altered}), "entry")
+    with pytest.raises(ValueError, match="^PHASE_RANKING_TIMING$"):
+        draw_publications(runtime, spec, altered, policy, "draw")
+    for changes in ({"main_seed_before_play_weeks": 2.0}, {"qualification_seed_before_play_weeks": True}):
+        changed = policy.model_copy(update=changes)
+        with pytest.raises(ValueError, match="^PHASE_RANKING_SEED_DATE$"):
+            resolve_phase_dates(changed, projection)
+        with pytest.raises(ValueError, match="^PHASE_RANKING_SEED_DATE$"):
+            entry_publications(runtime, spec.model_copy(update={"phase_policy": changed}), "entry")
+        with pytest.raises(ValueError, match="^PHASE_RANKING_SEED_DATE$"):
+            draw_publications(runtime, spec, projection, changed, "draw")

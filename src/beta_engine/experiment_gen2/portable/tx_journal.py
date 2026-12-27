@@ -390,11 +390,15 @@ def _is_direct_directory(path: Path) -> bool:
 
 def _remove_temp_directory(entry: Path) -> bool:
     """Keep cleanup best-effort without reporting failed removals as successes."""
+    shutil.rmtree(entry, ignore_errors=True)
     try:
-        shutil.rmtree(entry)
+        entry.lstat()
+    except FileNotFoundError:
+        return True
     except OSError:
+        # An inaccessible path is not evidence that removal succeeded.
         return False
-    return True
+    return False
 
 
 def _remove_matching_subdirs(

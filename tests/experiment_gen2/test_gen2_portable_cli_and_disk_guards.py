@@ -14,12 +14,13 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from threading import Barrier
+from types import SimpleNamespace
 
 import pytest
 
 from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.l5store import L5Store
-from beta_engine.experiment_gen2.portable import peek_archive_run_id
+from beta_engine.experiment_gen2.portable import archive_input, peek_archive_run_id
 from beta_engine.experiment_gen2.portable.archive_input import open_archive_input
 from beta_engine.experiment_gen2.portable_archive import (
     ManagedPortableArchiveService,
@@ -57,24 +58,24 @@ def test_local_input_rejects_replaced_regular_file_and_closes_descriptor(tmp_pat
     other = tmp_path / "other.sqg2"
     chosen.write_bytes(b"first")
     other.write_bytes(b"other")
-    real_open, real_close = os.open, os.close
     descriptors = []
     closed = []
 
     def replace_before_open(path, flags):
         assert path == chosen
         other.replace(chosen)
-        fd = real_open(path, flags)
+        fd = os.open(path, flags)
         descriptors.append(fd)
         return fd
 
     def record_close(fd):
-        real_close(fd)
+        os.close(fd)
         closed.append(fd)
 
     with monkeypatch.context() as patch:
-        patch.setattr(os, "open", replace_before_open)
-        patch.setattr(os, "close", record_close)
+        local_os = SimpleNamespace(**vars(os))
+        local_os.open, local_os.close = replace_before_open, record_close
+        patch.setattr(archive_input, "os", local_os)
         with pytest.raises(PortableArchiveError) as error:
             with open_archive_input(chosen):
                 pytest.fail("A replacement file reached the archive reader")

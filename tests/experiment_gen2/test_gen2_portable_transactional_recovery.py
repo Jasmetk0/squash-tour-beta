@@ -654,10 +654,10 @@ def test_cleanup_retries_failed_removal_without_claiming_success(tmp_path: Path,
     idle.mkdir()
     remove = shutil.rmtree
 
-    def simulate_busy_directory(path, *args, **kwargs):
-        if path == locked:
-            raise PermissionError("busy")
-        return remove(path, *args, **kwargs)
+    def simulate_busy_directory(path, *, ignore_errors):
+        assert ignore_errors
+        if path != locked:
+            remove(path, ignore_errors=ignore_errors)
 
     with monkeypatch.context() as patch:
         patch.setattr(shutil, "rmtree", simulate_busy_directory)
@@ -674,6 +674,8 @@ def test_cleanup_skips_linked_job_parent(tmp_path: Path):
     try:
         (root / ".archive-jobs").symlink_to(retained, target_is_directory=True)
     except OSError as exc:
-        pytest.skip(f"Cannot create a directory link on this host: {exc}")
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        pytest.skip("This Windows account lacks the privilege to create symbolic links")
     assert _cleanup_stale_ephemeral_dirs(root, active_job_dirs=frozenset()) == []
     assert (retained / "job").is_dir()

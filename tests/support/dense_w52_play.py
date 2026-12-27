@@ -124,7 +124,7 @@ def advance(career, request, planned, saved, ids, decisions, first, stop):
     prior = saved.get("prior_entry")
     boundaries = stops[stops.index(first):stops.index(stop)+1]
     for start, end in zip(boundaries, boundaries[1:]):
-        saved = _play_segment(career, request, start, end, saved["saved_head_revision_id"])
+        saved = _play_segment(career, request, start, end, saved["saved_head_revision_id"], capture_draws=True)
         prior = _cross_season_reference(saved, start, end, cross, prior)
         _segment_evidence(saved, ids, planned, end, decisions)
         _check_choices(request, decisions, end)

@@ -33,11 +33,12 @@ def _season_selection():
     return _request(*(_entry_for_week(CLOCK, i, 0, week) for i, week in enumerate(PLAY_WEEKS, 1)))
 
 
-def _play_segment(career, selection, start, end, expected_head, *, branch=None):
+def _play_segment(career, selection, start, end, expected_head, *, branch=None, capture_draws=False):
+    options = ["--draw-receipts"] if capture_draws else []
     child = subprocess.run(
         [sys.executable, "-m", "tests.support.ordinary_template_season_runner",
          str(career.database), career.run, career.source, branch or career.source,
-         str(start), str(end), expected_head],
+         str(start), str(end), expected_head, *options],
         input=selection.model_dump_json(), check=True, stdout=subprocess.PIPE, text=True, timeout=1_200,
     )
     return json.loads(child.stdout)

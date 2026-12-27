@@ -59,3 +59,29 @@ The separate [private 2000 check](https://github.com/Jasmetk0/squash-tour-beta/c
 compares exact review membership, versions and exceptions. V8 with in-memory
 adapters passed 201 checks. All 69 real candidates remain on HOLD. Native
 Node and filesystem execution still needed.
+
+## Managed HTTP acceptance
+
+The Admin runner only creates disposable installations. It has no argument
+for an existing installation or career. It checks the optional profile,
+preview and stale input rejection, then drives the managed loopback API
+through preview, execute and Save for every command. With the server
+stopped it copies both SQLite databases via backup to fresh directories.
+Continue through a restarted Admin server on each copy. Verify every Viewer
+ranking page against the Saved state, the previous revision after advancing,
+and non-disclosure of the unannounced final S2 major. Check all played matches,
+per-round ATP points and Replay from creation on the last copy.
+
+```sh
+python -m pytest -q tests/api/test_managed_w52_acceptance_driver.py
+python -m tests.support.managed_w52_acceptance split
+python -m tests.support.managed_w52_acceptance atp
+# Alternative to atp for both years
+python -m tests.support.managed_w52_acceptance atp-full
+```
+
+The split-date control has 11 matches and reaches S2 W2. The ten-event
+ATP profile targets 965 through S2 W1 and 1,204 through S2 W6, or 1,986
+through S3 W1 with atp-full. These are expected counts, pending real HTTP
+execution. No claims of browser coverage beyond the Draft's earlier tests.
+Do not start a hosted run without approval.

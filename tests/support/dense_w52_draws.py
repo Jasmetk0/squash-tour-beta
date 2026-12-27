@@ -1,7 +1,6 @@
 """Check Draw receipts against the saved source for the private W52 campaigns."""
-from tests.api.test_gen2_concurrent_template_seats import _editions
 from tests.api.test_gen2_ordinary_template_full_fields import _allocation
-from tests.support.ordinary_campaign_stage import _first_draw
+from tests.support.ordinary_campaign_stage import _verify_major_inputs
 
 
 def _check_brackets(draw, seeds, byes, sections, width):
@@ -35,10 +34,9 @@ def _check_major(raw, receipt):
 
 
 def check_draws(saved):
-    rows = _editions(saved)
     for eid, ranking in saved["draw_rankings"].items():
         receipt = saved["draw_receipts"][eid]
-        binding = rows[eid]["canonical_binding"]
+        binding = receipt["binding"]
         raw = binding["draw_input"]
         # A phased Draw binds a composite ranking. The receipt's Main
         # publication alone is only the full reference for the major.
@@ -48,6 +46,6 @@ def check_draws(saved):
             _check_masters(raw, receipt)
             print("Verified M56/Q28 and eight Main BYEs", eid, flush=True)
         if eid.endswith("-major"):
-            _first_draw(saved, eid, ranking)
+            _verify_major_inputs(raw, eid, ranking)
             _check_major(raw, receipt)
             print("Verified M128/Q128 and reserve WC in both phases", eid, flush=True)

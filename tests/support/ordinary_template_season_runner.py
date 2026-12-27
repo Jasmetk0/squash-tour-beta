@@ -92,7 +92,6 @@ class _SegmentEvidence:
         self.finals = {}
         self.bindings = {}
         self.draw_rankings = {}
-        self.draw_receipts = {}
         self.joint_decisions = defaultdict(list)
         self.prior_refs = {}
         self.prior_main = defaultdict(lambda: defaultdict(set))
@@ -172,7 +171,6 @@ class _SegmentEvidence:
             "prior_season_main_applications": {
                 eid: {week: len(apps) for week, apps in weeks.items()} for eid, weeks in self.prior_main.items()
             },
-            "draw_receipts": self.draw_receipts,
             "draw_rankings": self.draw_rankings, "finals": self.finals, "ordinary_bindings": self.bindings,
         }
 
@@ -189,17 +187,24 @@ def _save_step(runtime, timers, action, command, **payload):
     return result
 
 
-def _resolve_due_entries(runtime, step, week, evidence, started):
+def _draw_receipt(runtime, eid, result):
+    row, = [r for r in runtime.state.editions if r.edition.edition_id == eid]
+    binding = row.canonical_binding.model_dump(mode="json", include={"draw_input", "source_plan_fingerprint"})
+    keys = ("draw", "adopted_source_plan_fingerprint", "initial_wild_card_authority",
+            "initial_qualification_wild_card_authority")
+    return {"binding": binding, **{key: result[key] for key in keys if key in result}}
+
+
+def _resolve_due_entries(runtime, step, week, evidence, started, receipts=None):
     from beta_engine.experiment_gen2.native_entry_portfolio import pending
 
     while due := pending(runtime):
         result = step("resolve-live-entry", due["command_id"], data=due["data"])
         evidence.record(runtime, week, due, result["entry"], started)
-        if due["stage"] == "draw":
-            evidence.draw_receipts[due["edition_id"]] = {key: result[key] for key in (
-                "draw", "adopted_source_plan_fingerprint", "initial_wild_card_authority",
-                "initial_qualification_wild_card_authority",
-            ) if key in result}
+        if receipts is not None and due["stage"] == "draw":
+            eid = due["edition_id"]
+            assert eid not in receipts
+            receipts[eid] = _draw_receipt(runtime, eid, result)
 
 
 def _transition(runtime, step, week):
@@ -211,7 +216,8 @@ def _transition(runtime, step, week):
               file=sys.stderr, flush=True)
 
 
-def _advance(runtime, start, end):
+def _advance(runtime, start, end, *, capture_draws=False):
+    receipts = {} if capture_draws else None
     specs = runtime.native_qmain.editions
     finals = runtime.native_qmain.all_finals
     planned_slots = _planned_slot_counts(specs, finals)
@@ -221,7 +227,7 @@ def _advance(runtime, start, end):
     started = perf_counter()
     for week in range(start, end):
         assert runtime.state.week.ordinal + 1 == week
-        _resolve_due_entries(runtime, step, week, evidence, started)
+        _resolve_due_entries(runtime, step, week, evidence, started, receipts)
         ids, terminal = _play_slots(runtime, step, planned_slots.get(week, ()))
         matches.extend(ids)
         evidence.confirm_week(step, week, ids, terminal, len(matches), started)
@@ -231,10 +237,15 @@ def _advance(runtime, start, end):
     assert set(evidence.draw_rankings) == {
         item.edition_id for item in specs if start <= item.draw_week.ordinal + 1 < end
     }
-    return {**runtime.tour_view(), "matches": matches, **evidence.summary()}
+    report = {**runtime.tour_view(), "matches": matches, **evidence.summary()}
+    if capture_draws:
+        report["draw_receipts"] = receipts
+    return report
 
 
-def main(path, run, owner, pointer, start, end, expected_head):
+def main(path, run, owner, pointer, start, end, expected_head, mode=None):
+    if mode not in (None, "--draw-receipts"):
+        raise ValueError("Unknown segment evidence option")
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -257,7 +268,7 @@ def main(path, run, owner, pointer, start, end, expected_head):
         assert (runtime.branch_id, runtime.pointer_id) == (owner, pointer)
         assert runtime.head_id == expected_head
         check_selection(runtime)
-        result = _advance(runtime, int(start), int(end))
+        result = _advance(runtime, int(start), int(end), capture_draws=mode == "--draw-receipts")
         check_selection(runtime)
     print(json.dumps(result))
 

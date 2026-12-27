@@ -144,7 +144,10 @@ def _copy_checkpoint(previous, dest, plan, *, replay_only=False):
 def _first_draw(view, eid, ranking):
     binding, = [row["canonical_binding"] for row in view["state"]["editions"]
                 if row["edition"]["edition_id"] == eid]
-    inputs = binding["draw_input"]
+    return _verify_major_inputs(binding["draw_input"], eid, ranking)
+
+
+def _verify_major_inputs(inputs, eid, ranking):
     assert inputs["event_id"] == eid and inputs["ranking_snapshot_fingerprint"] == ranking
     direct = set(inputs["direct_main_player_ids"])
     wild = set(inputs["wild_card_player_ids"])

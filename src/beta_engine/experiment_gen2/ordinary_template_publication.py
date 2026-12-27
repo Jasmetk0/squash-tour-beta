@@ -25,7 +25,7 @@ from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
 from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.experiment_gen2.ledger import u_text
 from beta_engine.experiment_gen2.ordinary_template_package import (
-    NativeTemplatePackage, verify_saved_template_selection,
+    NativeTemplatePackage, reviewed_revision_fingerprint, verify_saved_template_selection,
 )
 
 
@@ -308,12 +308,13 @@ def _require_qualification_snapshot(runtime, candidate, week):
         raise ValueError("SAVED_ENTRY_QUALIFICATION_PUBLICATION_MISMATCH")
 
 
-def _project_reference_revision(item, proposed):
+def _project_reference_revision(request, item, proposed):
     proposed = EntryTimingTemplate.model_validate_json(proposed.model_dump_json())
     _check_entry_reference_revision(item.components.timing_template, proposed)
+    fingerprint = reviewed_revision_fingerprint(request, proposed)
     original_ref = item.binding.timing_ref
     ref = original_ref.model_copy(update={
-        "template_revision": proposed.revision, "template_fingerprint": proposed.fingerprint,
+        "template_revision": proposed.revision, "template_fingerprint": fingerprint,
     })
     projection = project_entry_timing_template(
         template=proposed, edition=ref, schedule_fingerprint=original_ref.schedule_fingerprint,
@@ -346,7 +347,7 @@ def compare_saved_qualification_ranking_reference(
     before = _require_clean_head(runtime)
     binding = NativeCanonicalDrawBinding.model_validate_json(observed.model_dump_json())
     item = _reviewed_edition(request, binding.draw_input.event_id)
-    projection = _project_reference_revision(item, proposed)
+    projection = _project_reference_revision(request, item, proposed)
     dates = projection.nominal_ordinals
     original = verify_saved_template_draw(
         runtime, request, binding, ranking_policy_sha256=ranking_policy_sha256,

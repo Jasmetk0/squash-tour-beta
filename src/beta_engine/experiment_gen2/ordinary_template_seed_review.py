@@ -5,7 +5,9 @@ from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanon
 from beta_engine.domain.tournaments.ordinary_knockout_template import (
     OrdinaryKnockoutTemplate, QualificationTemplateSeedPlan, project_full_field_qualification_seed_plan,
 )
-from beta_engine.experiment_gen2.ordinary_template_package import NativeTemplatePackage
+from beta_engine.experiment_gen2.ordinary_template_package import (
+    NativeTemplatePackage, reviewed_revision_fingerprint,
+)
 from beta_engine.experiment_gen2.ordinary_template_publication import verify_saved_template_draw
 
 
@@ -30,6 +32,17 @@ def _check_seed_revision(current, proposed):
             or proposed.qualification_seed_policy != "template-count.v1"
             or proposed.qualification_seeds == current.qualification_seeds):
         raise ValueError("SAVED_Q_SEED_REQUIRES_DIFFERENT_AUTHORED_COUNT")
+
+
+def _proposed_ref(request, item, proposed):
+    current = item.components.format_template
+    _check_seed_revision(current, proposed)
+    if len(current.qualification_sections) < 2:
+        raise ValueError("SAVED_Q_SEED_REQUIRES_MULTIPLE_SECTIONS")
+    fingerprint = reviewed_revision_fingerprint(request, proposed)
+    return item.binding.format_ref.model_copy(update={
+        "template_revision": proposed.revision, "template_fingerprint": fingerprint,
+    })
 
 
 def _positions(plan):
@@ -68,17 +81,12 @@ def compare_saved_qualification_seed_revision(
         runtime, request, binding, ranking_policy_sha256=ranking_policy_sha256,
     )
     item = next(e for e in request.editions if e.source.edition_id == inputs.event_id)
-    current = item.components.format_template
     proposed = OrdinaryKnockoutTemplate.model_validate_json(proposed.model_dump_json())
-    _check_seed_revision(current, proposed)
-    if len(current.qualification_sections) < 2:
-        raise ValueError("SAVED_Q_SEED_REQUIRES_MULTIPLE_SECTIONS")
-    original_ref = item.binding.format_ref
-    proposed_ref = original_ref.model_copy(update={
-        "template_revision": proposed.revision, "template_fingerprint": proposed.fingerprint,
-    })
+    proposed_ref = _proposed_ref(request, item, proposed)
     plan_inputs = {"ranked_qualification_player_ids": inputs.qualification_player_ids, "draw_seed": inputs.draw_seed}
-    baseline = project_full_field_qualification_seed_plan(template=current, edition=original_ref, **plan_inputs)
+    baseline = project_full_field_qualification_seed_plan(
+        template=item.components.format_template, edition=item.binding.format_ref, **plan_inputs,
+    )
     _verify_baseline(baseline, verified.draw)
     candidate = project_full_field_qualification_seed_plan(template=proposed, edition=proposed_ref, **plan_inputs)
     runtime._check_head()

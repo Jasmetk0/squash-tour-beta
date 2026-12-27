@@ -11,6 +11,7 @@ from beta_engine.domain.tournaments.phase_rankings import (
 from beta_engine.experiment_gen2.native_phase_rankings import draw_publications
 from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
 from beta_engine.experiment_gen2 import native_qmain
+from beta_engine.experiment_gen2.ordinary_template_package import reviewed_revision_fingerprint
 from beta_engine.experiment_gen2.ordinary_template_publication import (
     compare_saved_qualification_ranking_reference,
 )
@@ -66,6 +67,7 @@ def review_saved_phase_draw(runtime, request, binding, *, proposed, policy, rank
         qualification_witness=qualification_witness,
     )
     policy = PhaseRankingTemplate.model_validate_json(policy.model_dump_json())
+    reviewed_revision_fingerprint(request, policy)
     inputs = binding.draw_input
     spec = native_qmain.owned_edition(runtime.native_qmain, inputs.event_id)
     if inputs.wild_card_player_ids or inputs.qualification_wild_card_player_ids:

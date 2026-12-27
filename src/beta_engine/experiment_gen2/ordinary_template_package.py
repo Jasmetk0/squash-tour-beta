@@ -437,15 +437,35 @@ def _selected_components(edition):
         yield scope.policy
 
 
+def _component_key(component):
+    return component.schema_version, component.template_id, component.revision
+
+
+def _pin_component(pinned, component):
+    key = _component_key(component)
+    fingerprint = component.fingerprint
+    if pinned.setdefault(key, fingerprint) != fingerprint:
+        raise ValueError(f"NATIVE_COMPONENT_REVISION_CONFLICT {key}")
+
+
+def reviewed_revision_fingerprint(request: NativeTemplatePackage, proposed) -> str:
+    """Apply the compiler's revision rule to a proposal without adopting it."""
+    key = _component_key(proposed)
+    fingerprint = proposed.fingerprint
+    pinned = {key: fingerprint}
+    for edition in request.editions:
+        for component in _selected_components(edition):
+            if _component_key(component) == key:
+                _pin_component(pinned, component)
+    return fingerprint
+
+
 def _check_component_revisions(editions: tuple[NativeTemplateInput, ...]) -> None:
     """One definition per component type, ID and revision across the whole selection."""
     pinned = {}
     for edition in editions:
         for component in _selected_components(edition):
-            key = (component.schema_version, component.template_id, component.revision)
-            fingerprint = component.fingerprint
-            if pinned.setdefault(key, fingerprint) != fingerprint:
-                raise ValueError(f"NATIVE_COMPONENT_REVISION_CONFLICT {key}")
+            _pin_component(pinned, component)
 
 
 def inspect_native_ordinary_editions(request: NativeTemplatePackage) -> tuple[NativeEditionCompatibility, ...]:

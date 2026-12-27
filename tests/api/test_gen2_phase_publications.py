@@ -44,6 +44,34 @@ def test_opt_in_and_reviewed_clock_required():
             compile_native_template_package(_request(first, altered))
 
 
+@pytest.mark.pr_critical
+def test_saved_ranking_review_reuses_only_identical_timing_and_phase_revisions():
+    from beta_engine.experiment_gen2.ordinary_template_package import reviewed_revision_fingerprint
+    from beta_engine.experiment_gen2.ordinary_template_publication import _project_reference_revision
+
+    request = phase_request()
+    first, second = request.editions
+    before = compile_native_template_package(request).source_fingerprint
+    timing = second.components.timing_template
+    reused = _project_reference_revision(request, first, timing)
+    assert reused.edition.template_fingerprint == timing.fingerprint
+    assert reused.edition.edition_id == first.source.edition_id
+    changed = timing.model_copy(update={"main_ranking_publication_before_play_weeks": 5})
+    with pytest.raises(ValueError, match="NATIVE_COMPONENT_REVISION_CONFLICT"):
+        _project_reference_revision(request, first, changed)
+    revised = changed.model_copy(update={"revision": timing.revision + 1})
+    assert _project_reference_revision(request, first, revised).template == revised
+
+    policy = second.phase_policy
+    assert reviewed_revision_fingerprint(request, policy) == policy.fingerprint
+    different = policy.model_copy(update={"main_seed_before_play_weeks": 1})
+    with pytest.raises(ValueError, match="NATIVE_COMPONENT_REVISION_CONFLICT"):
+        reviewed_revision_fingerprint(request, different)
+    replacement = different.model_copy(update={"revision": policy.revision + 1})
+    assert reviewed_revision_fingerprint(request, replacement) == replacement.fingerprint
+    assert compile_native_template_package(request).source_fingerprint == before
+
+
 def check_saved_phase(runtime, selection, raw):
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
     from beta_engine.experiment_gen2 import native_qmain, native_entry_portfolio as portfolio

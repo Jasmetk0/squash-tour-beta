@@ -485,6 +485,7 @@ def test_managed_replace_preserves_a_sidecar_created_at_commit(tmp_path, manual_
     assert error.value.code == "storage_unavailable"
     assert target.read_bytes() == before
     assert sidecar.read_bytes() == b"sidecar from a concurrent database owner"
+    assert service.journal.get_by_command("replacement")["state"] == "rolled_back"
 
 
 def test_managed_replace_cannot_checkpoint_a_database_with_an_active_reader(tmp_path, manual_archive):
@@ -866,3 +867,43 @@ def test_receipt_collision_rolls_back_completion_and_blocks_recovery_publication
             "SELECT receipt_json FROM managed_import_receipt WHERE command_id = 'collision'"
         ).fetchone()
     assert json.loads(stored) == other
+
+
+def test_rejected_replace_preserves_a_changed_database_across_restart(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "changed-before-swap"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    initial = service.import_confirm(
+        raw, command_id="original", explicit_confirmation=True,
+        expected_preview_fingerprint=preview["preview_fingerprint"],
+    )
+    target = registry.get_ready_storage_info(initial["run_id"])["path"]
+    replacement = service.import_preview(raw, mode="replace_existing", target_display_name="Not published")
+    changed = []
+
+    def rewrite_before_swap(stage):
+        if stage == "after_journal_before_swap":
+            before = target.read_bytes()
+            # A different owner rewrites the valid SQLite file after the safety backup.
+            with closing(sqlite3.connect(target, isolation_level=None)) as db:
+                db.execute("VACUUM")
+            changed.append(target.read_bytes())
+            assert changed[0] != before
+
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(
+            raw, command_id="never-swapped", mode="replace_existing", target_display_name="Not published",
+            expected_preview_fingerprint=replacement["preview_fingerprint"], explicit_confirmation=True,
+            fault_hook=rewrite_before_swap,
+        )
+    assert error.value.code == "stale_import_preview"
+    assert service.journal.get_by_command("never-swapped")["state"] == "rolled_back"
+    restarted = ManagedPortableArchiveService(make_managed_registry(root), root)
+    report = restarted.recover_startup()
+    assert report["restored_from_backup"] == []
+    assert report["reconciled_commits"] == []
+    assert report["needs_attention"] == []
+    assert changed == [target.read_bytes()]
+    assert registry.get_ready_storage_info(initial["run_id"])["display_name"] == initial["display_name"]

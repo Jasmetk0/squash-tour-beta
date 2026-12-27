@@ -603,7 +603,10 @@ class ManagedPortableArchiveService:
                 after_file_swap=swap_hook,
             )
         except BaseException:
-            if existing_path.is_file() and sha256_file(existing_path)[1] == previous_sha:
+            # os.replace consumes our private staging file. If it is still here,
+            # this attempt never published anything. The target may have acquired
+            # newer Saved data, which startup must not treat as a torn swap.
+            if staged_abs.is_file() and existing_path.is_file():
                 self._journal.mark_terminal(command_id, "rolled_back", note="replace_aborted_before_swap")
             raise
         _invoke_fault(fault_hook, "after_catalogue_before_receipt")

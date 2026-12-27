@@ -100,7 +100,7 @@ def _dated_record(world, life, source, player, active_player, before):
     )
 
 
-def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()):
+def _dated_roster(world, life):
     evidence = world.initial_turn_pro
     if not evidence or not evidence.sporting_bootstrap_policy:
         raise ValueError("OPENING_DATED_TURN_PRO_REQUIRED")
@@ -111,16 +111,36 @@ def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()
     stream = getattr(life, "sport_rng", None)
     options = {} if stream is None else {"sport_rng": stream}
     source = PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed, **options)
+    return active, source
+
+
+def _required_professionals(active, ranked, applicants):
     remaining = set(ranked)
     if not remaining.issubset(active):
         raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
     remaining.update(applicants)
     if not remaining.issubset(active):
         raise ValueError("OPENING_SLOT_ROSTER_INELIGIBLE")
+    return remaining
+
+
+def _raise_incomplete_roster(remaining, applicants):
+    if remaining.intersection(applicants):
+        raise ValueError("OPENING_SLOT_ROSTER_INELIGIBLE")
+    if remaining:
+        raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
+    raise ValueError("OPENING_DATED_PROFESSIONALS_INSUFFICIENT")
+
+
+def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()):
+    active, source = _dated_roster(world, life)
+    remaining = _required_professionals(active, ranked, applicants)
     records = {}
     for player in sorted(world.players, key=lambda p: p.player_id):
         pid = player.player_id
-        if pid not in active or (len(records) >= count and pid not in remaining):
+        if pid not in active:
+            continue
+        if len(records) >= count and pid not in remaining:
             continue
         record = _dated_record(world, life, source, player, active[pid], before)
         if record is None:
@@ -129,11 +149,7 @@ def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()
         remaining.discard(pid)
         if len(records) >= count and not remaining:
             return records
-    if remaining.intersection(applicants):
-        raise ValueError("OPENING_SLOT_ROSTER_INELIGIBLE")
-    if remaining:
-        raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
-    raise ValueError("OPENING_DATED_PROFESSIONALS_INSUFFICIENT")
+    _raise_incomplete_roster(remaining, applicants)
 
 
 def _application(review, pro, group, *, joint, window):

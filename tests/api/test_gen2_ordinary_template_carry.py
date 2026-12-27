@@ -131,6 +131,22 @@ def test_archived_evidence_and_native_cutoff_are_bound_to_root(tmp_path):
     run_isolated_l5("single-root", tmp_path)
 
 
+def _check_required_professionals(world, archived):
+    from beta_engine.experiment_gen2 import ordinary_template_carry as carry
+
+    life = carry.derive_calendar_bootstrap_lifecycle(world)
+    ids = sorted({row.player_id for row in archived.applications()})
+    assert len(ids) == 6
+    # Keep the first two eligible players and mandatory IDs beyond that prefix.
+    pros = carry._dated_professionals(world, life, -2, 2, ranked={ids[5]}, applicants={ids[4]})
+    assert list(pros) == [ids[0], ids[1], ids[4], ids[5]]
+    cutoff = pros[ids[4]].effective.ordinal
+    with pytest.raises(ValueError, match="^OPENING_SLOT_ROSTER_INELIGIBLE$"):
+        carry._dated_professionals(world, life, cutoff, 2, ranked={ids[4]}, applicants={ids[4]})
+    with pytest.raises(ValueError, match="^OPENING_HISTORICAL_RANKING_ROSTER$"):
+        carry._dated_professionals(world, life, -2, 2, ranked={"missing-rank"}, applicants={"missing-slot"})
+
+
 def _check_archived_root(tmp_path):
     from contextlib import closing
     from types import SimpleNamespace
@@ -151,6 +167,7 @@ def _check_archived_root(tmp_path):
         spec, = pilot.editions
         archived = portfolio._root_main(rt, pilot)
         assert archived.fingerprint == career.opening["archived_main_fingerprint"]
+        _check_required_professionals(rt.world, archived)
         inconsistent = SimpleNamespace(
             run_id=rt.run_id, branch_id=rt.branch_id, world=rt.world,
             summary={"facts": {"native_creation": {"archived_main_fingerprint": "0"*64}}},

@@ -1152,3 +1152,66 @@ def test_shutdown_waits_for_another_call_to_release_queued_upload(tmp_path, monk
             manager.close()
     assert calls == ["released"]
     assert not (tmp_path / ".archive-jobs").exists()
+
+
+def test_recovery_reports_published_career_whose_database_is_missing(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "lost-publication"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="missing-storage", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+    with pytest.raises(_ImportInterrupted):
+        service.import_confirm(raw, **options, fault_hook=_interrupt_on("after_catalogue_before_receipt"))
+    run, = registry.list_runs()
+    assert run.run_id == preview["run_id"]
+    registry.open(run.run_id, run.branch_id).path.unlink()
+
+    reopened = ManagedPortableArchiveService(make_managed_registry(root), root)
+    for _ in range(2):
+        report = reopened.recover_startup()
+        assert report["rolled_back"] == report["reconciled_commits"] == []
+        assert [row["command_id"] for row in report["needs_attention"]] == ["missing-storage"]
+        assert report["storage_audit"]["missing_databases"] == [run.run_id]
+        assert reopened.journal.get_by_command("missing-storage")["state"] == "needs_attention"
+    assert reopened._receipts.lookup(
+        command_id="missing-storage", archive_digest=preview["archive_digest"],
+        preview_fingerprint=preview["preview_fingerprint"], mode="new", target_display_name=None,
+    ) is None
+
+
+def test_import_remains_recoverable_when_publication_and_cleanup_both_fail(tmp_path, manual_archive, monkeypatch):
+    from beta_engine.experiment_gen2.managed_registry import ManagedStorageError
+
+    _, raw, _ = manual_archive
+    root = tmp_path / "retry-cancellation"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="retry-cancel", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+
+    def prevent_publication(**_kwargs):
+        raise OSError("publication interrupted")
+
+    def storage_busy(_command_id):
+        raise ManagedStorageError("Managed catalogue storage is unavailable") from OSError(errno.ENOSPC, "disk full")
+
+    with monkeypatch.context() as fault:
+        fault.setattr(registry, "publish_reserved_import", prevent_publication)
+        fault.setattr(registry, "cancel", storage_busy)
+        with pytest.raises(OSError, match="publication interrupted"):
+            service.import_confirm(raw, **options)
+        assert service.journal.get_by_command("retry-cancel")["state"] == "committing"
+        blocked = service.recover_startup()
+        assert blocked["rolled_back"] == []
+        assert [row["code"] for row in blocked["needs_attention"]] == ["storage_full"]
+        assert service.journal.get_by_command("retry-cancel")["state"] == "committing"
+
+    reopened = ManagedPortableArchiveService(make_managed_registry(root), root)
+    report = reopened.recover_startup()
+    assert report["rolled_back"] == ["retry-cancel"]
+    assert report["needs_attention"] == []
+    receipt = reopened.import_confirm(raw, **{**options, "command_id": "retry-fresh"})
+    assert receipt["run_id"] == preview["run_id"]

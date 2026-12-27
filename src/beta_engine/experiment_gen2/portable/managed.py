@@ -497,8 +497,11 @@ class ManagedPortableArchiveService:
                 try:
                     self._registry.cancel(reg_cmd)
                 except ManagedRegistryError:
+                    # Keep the transaction pending so recovery can retry a
+                    # failed cancellation or report a published reservation.
                     pass
-                self._journal.mark_terminal(command_id, "rolled_back", note="aborted_before_swap")
+                else:
+                    self._journal.mark_terminal(command_id, "rolled_back", note="aborted_before_swap")
             raise
         _invoke_fault(fault_hook, "after_catalogue_before_receipt")
         self._journal.finalize_committed(

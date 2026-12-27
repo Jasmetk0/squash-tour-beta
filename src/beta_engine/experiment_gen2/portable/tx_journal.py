@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import shutil
+import sqlite3
 import stat
 from collections.abc import Callable
 from contextlib import closing
@@ -294,11 +295,9 @@ def _rollback_unpublished_tx(
     journal: ImportTransactionJournal,
     report: dict[str, Any],
 ) -> None:
-    if tx["registry_command_id"]:
-        try:
-            registry.cancel(tx["registry_command_id"])
-        except ManagedRegistryError:
-            pass
+    # The catalogue may already have published this Run even if its file is
+    # now missing. A failed cancellation cannot establish a rollback.
+    registry.cancel(tx["registry_command_id"])
     _cleanup_ephemeral_path(tx["staged_dir"], root=root)
     journal.mark_terminal(tx["command_id"], "rolled_back", note="rolled_back_unpublished_tx_on_startup")
     report["rolled_back"].append(tx["command_id"])
@@ -475,14 +474,21 @@ def _reconcile_one_tx(
 
 
 def _record_recovery_error(tx, exc, journal, report):
-    transient = isinstance(exc, OSError) or (
-        isinstance(exc, PortableArchiveError) and exc.code in {"storage_full", "storage_unavailable"}
+    cause = exc.__cause__ if isinstance(exc, ManagedRegistryError) else None
+    sqlite_code = getattr(cause, "sqlite_errorcode", 0) & 255 if isinstance(cause, sqlite3.Error) else 0
+    wrapped_disk_full = cause is not None and is_disk_full_error(cause)
+    transient = (
+        isinstance(exc, OSError)
+        or isinstance(cause, OSError)
+        or wrapped_disk_full
+        or sqlite_code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+        or (isinstance(exc, PortableArchiveError) and exc.code in {"storage_full", "storage_unavailable"})
     )
     attention = {"command_id": tx["command_id"], "reason": str(exc)}
     if transient:
         attention["code"] = (
             "storage_full"
-            if is_disk_full_error(exc) or getattr(exc, "code", None) == "storage_full"
+            if wrapped_disk_full or is_disk_full_error(exc) or getattr(exc, "code", None) == "storage_full"
             else "storage_unavailable"
         )
     else:

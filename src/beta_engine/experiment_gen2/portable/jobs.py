@@ -284,6 +284,16 @@ class PortableArchiveJobManager:
                     else:
                         self._dispatch_locked()
 
+    def _new_workdir(self, job_id: str) -> Path:
+        # Another manager can remove an empty parent between mkdir and mkdtemp.
+        # Retry that race once. Permission, capacity and persistent errors propagate.
+        self._root.mkdir(mode=0o700, exist_ok=True)
+        try:
+            return Path(mkdtemp(prefix=f"{job_id}-", dir=self._root))
+        except FileNotFoundError:
+            self._root.mkdir(mode=0o700, exist_ok=True)
+            return Path(mkdtemp(prefix=f"{job_id}-", dir=self._root))
+
     def start(
         self,
         kind: JobKind,
@@ -303,9 +313,8 @@ class PortableArchiveJobManager:
                     "wait for an active job to finish or cancel one first",
                 )
             self._make_room_locked()
-            self._root.mkdir(mode=0o700, exist_ok=True)
             job_id = f"archjob-{uuid4().hex[:20]}"
-            workdir = Path(mkdtemp(prefix=f"{job_id}-", dir=self._root))
+            workdir = self._new_workdir(job_id)
             job = _ArchiveJob(
                 job_id=job_id,
                 kind=kind,
@@ -441,10 +450,18 @@ class PortableArchiveJobManager:
         """Gracefully drain/cancel jobs on shutdown without interrupting an in-commit write or active download."""
         with self._lock:
             queued_to_finalize, threads = self._drain_for_shutdown_locked()
+        first_error = None
         for qjob in queued_to_finalize:
-            self._run_finalize_once(qjob)
+            try:
+                self._run_finalize_once(qjob)
+            except Exception as exc:
+                # A failed upload close must not strand the other queued uploads.
+                if first_error is None:
+                    first_error = exc
         deadline = monotonic() + max(0.1, timeout)
         for thread in threads:
             thread.join(timeout=max(0.0, deadline - monotonic()))
         with self._lock:
             self._sweep_after_shutdown_locked()
+        if first_error is not None:
+            raise first_error

@@ -750,3 +750,58 @@ def test_worker_finishing_after_close_timeout_releases_its_own_workdir(tmp_path)
     assert not (tmp_path / ".archive-jobs").exists()
     with pytest.raises(KeyError):
         manager.get(job["job_id"])
+
+
+def test_other_shutdown_between_parent_and_workdir_creation(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2.portable import jobs
+
+    manager = PortableArchiveJobManager(tmp_path)
+    other = PortableArchiveJobManager(tmp_path)
+    create = jobs.mkdtemp
+    attempts = []
+
+    def interleave(**kwargs):
+        attempts.append(kwargs["dir"])
+        if len(attempts) == 1:
+            other.close()
+        return create(**kwargs)
+
+    monkeypatch.setattr(jobs, "mkdtemp", interleave)
+    try:
+        job = manager.start("import_preview", lambda ctx: {"ready": ctx.workdir.is_dir()})
+        done = _wait_job_done(manager, job["job_id"])
+        assert done["status"] == "completed" and done["result"] == {"ready": True}
+        assert len(attempts) == 2
+    finally:
+        manager.close()
+        other.close()
+
+
+def test_shutdown_finalizes_remaining_uploads_before_reporting_close_error(tmp_path):
+    manager = PortableArchiveJobManager(tmp_path, max_concurrent=1)
+    finish = threading.Event()
+    calls = []
+
+    def hold_worker(ctx):
+        assert finish.wait(timeout=10)
+        return {}
+
+    def first():
+        calls.append("first")
+        raise OSError("upload close failed")
+
+    def second():
+        calls.append("second")
+        finish.set()
+
+    try:
+        manager.start("import_preview", hold_worker)
+        manager.start("import_preview", lambda ctx: {}, on_finalize=first)
+        manager.start("import_preview", lambda ctx: {}, on_finalize=second)
+        with pytest.raises(OSError, match="upload close failed"):
+            manager.close(timeout=2)
+        assert not (tmp_path / ".archive-jobs").exists()
+    finally:
+        finish.set()
+        manager.close()
+    assert calls == ["first", "second"]

@@ -258,6 +258,53 @@ def test_phase_seed_boundaries_preserve_the_two_entry_references(phase_edition):
 
 
 @pytest.mark.pr_critical
+def test_phase_never_reads_from_an_unbound_projection(phase_edition):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.native_phase_rankings import draw_publications, entry_publications
+
+    runtime = SimpleNamespace(rankings_at=lambda days: pytest.fail(f"unexpected publication lookup {days}"))
+    spec = phase_edition
+    timing, policy = spec.phase_timing, spec.phase_policy
+    dates = timing.nominal_ordinals
+    moved = dates.model_copy(update={"qualification_ranking_publication": dates.main_ranking_publication})
+    foreign = timing.edition.model_copy(update={"edition_id": "another-edition"})
+    shifted = timing.edition.model_copy(update={"schedule_fingerprint": "f" * 64})
+    for projection, error in (
+        (timing.model_copy(update={"nominal_ordinals": moved}), "PHASE_RANKING_TIMING"),
+        (timing.model_copy(update={"edition": foreign}), "PHASE_RANKING_SOURCE_MISMATCH"),
+        (timing.model_copy(update={"edition": shifted}), "PHASE_RANKING_SOURCE_MISMATCH"),
+    ):
+        with pytest.raises(ValueError, match=error):
+            entry_publications(runtime, spec.model_copy(update={"phase_timing": projection}), "entry")
+        with pytest.raises(ValueError, match=error):
+            draw_publications(runtime, spec, projection, policy, "draw")
+
+
+@pytest.mark.pr_critical
+def test_phase_fetches_only_the_two_entry_tables_until_draw(phase_edition):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.native_phase_rankings import draw_publications, entry_publications
+
+    calls = []
+
+    def unavailable(days):
+        calls.append(tuple(days))
+        return {}
+
+    spec = phase_edition
+    first = spec.first_play.ordinal
+    runtime = SimpleNamespace(clock=CLOCK, rankings_at=unavailable)
+    with pytest.raises(ValueError, match="PHASE_RANKING_UNAVAILABLE"):
+        entry_publications(runtime, spec, "entry")
+    assert calls == [(first - 4, first - 3)]
+    with pytest.raises(ValueError, match="PHASE_RANKING_UNAVAILABLE"):
+        draw_publications(runtime, spec, spec.phase_timing, spec.phase_policy, "draw")
+    assert calls == [(first - 4, first - 3), (first - 4, first - 3, first - 2, first - 1)]
+
+
+@pytest.mark.pr_critical
 def test_phase_rejects_noninteger_weeks_before_reading_any_publication(phase_edition):
     from types import SimpleNamespace
 

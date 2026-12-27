@@ -116,6 +116,19 @@ def test_revalidate_role_date_scope_and_immutable_policy():
         commit(d.model_copy(update={"entry": changed}), field)
 
 
+def test_draw_rechecks_nested_entry_snapshot_after_in_memory_copy():
+    original = example()
+    before = original.fingerprint
+    entry = original.entry
+    swapped = entry.main.model_copy(update={"ranking_snapshot": entry.qualification.ranking_snapshot})
+    with pytest.raises(ValueError, match="Calendar ranking binding scope/time mismatch"):
+        DrawPublications(
+            entry=entry.model_copy(update={"main": swapped}),
+            main_seed=original.main_seed, qualification_seed=original.qualification_seed,
+        )
+    assert original.fingerprint == before
+
+
 def test_same_week_requires_same_publication_and_future_seed_fails():
     d = example()
     policy = d.entry.policy.model_copy(update={"main_seed_before_play_weeks": 0})

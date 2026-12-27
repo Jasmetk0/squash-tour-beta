@@ -9,7 +9,7 @@ from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.entry_timing_template import (
-    EntryTimingTemplateProjection, project_entry_timing_template,
+    EntryTemplateOrdinals, EntryTimingTemplateProjection, project_entry_timing_template,
 )
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
@@ -39,6 +39,29 @@ class PhaseRankingTemplate(FrozenInput):
         return canonical_hash(self.model_dump(mode="json"))
 
 
+def _seed_dates(policy, first):
+    main, qualification = policy.main_seed_before_play_weeks, policy.qualification_seed_before_play_weeks
+    if type(main) is not int or type(qualification) is not int:
+        raise ValueError("PHASE_RANKING_SEED_DATE")
+    return first.ordinal - main, first.ordinal - qualification
+
+
+def checked_phase_ordinals(policy, projection):
+    """Check the authored dates before either the Entry or Draw table lookup."""
+    dates = projection.nominal_ordinals
+    # In-memory copies can bypass strict parsing. True and 1.0 alias week 1.
+    if any(type(getattr(dates, field)) is not int for field in EntryTemplateOrdinals.model_fields):
+        raise ValueError("PHASE_RANKING_TIMING")
+    expected = project_entry_timing_template(
+        template=projection.template, edition=projection.edition, first_play=projection.first_play,
+        schedule_fingerprint=projection.edition.schedule_fingerprint,
+    )
+    if (policy.timing_template_fingerprint != projection.template.fingerprint
+            or expected != projection or projection.blockers != ("SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY",)):
+        raise ValueError("PHASE_RANKING_TIMING")
+    return dates, _seed_dates(policy, projection.first_play)
+
+
 def _verify_publications(first, scope, references):
     seen = {}
     for authority, ordinal in references:
@@ -48,6 +71,9 @@ def _verify_publications(first, scope, references):
         if (not isinstance(week, RunWeekPosition) or week.calendar != first.calendar
                 or week.ordinal != ordinal):
             raise ValueError("PHASE_RANKING_WEEK")
+        # An enclosing model_copy can leave the authority's original week
+        # attached to a snapshot taken from a different branch or publication.
+        authority.validate_scope_and_week()
         fingerprint = authority.ranking_snapshot_fingerprint
         if seen.setdefault(ordinal, fingerprint) != fingerprint:
             raise ValueError("PHASE_RANKING_PUBLICATION_CONFLICT")
@@ -86,21 +112,13 @@ class EntryPublications(FrozenInput):
                 (self.qualification, dates.qualification_ranking_publication))
 
     def seed_dates(self):
-        first = self.timing.first_play.ordinal
-        return (first - self.policy.main_seed_before_play_weeks,
-                first - self.policy.qualification_seed_before_play_weeks)
+        return _seed_dates(self.policy, self.timing.first_play)
 
     @model_validator(mode="after")
     def verify_entry(self) -> EntryPublications:
         p = self.timing
-        expected = project_entry_timing_template(
-            template=p.template, edition=p.edition, first_play=p.first_play,
-            schedule_fingerprint=p.edition.schedule_fingerprint,
-        )
-        if (self.policy.timing_template_fingerprint != p.template.fingerprint
-                or expected != p or p.blockers != ("SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY",)):
-            raise ValueError("PHASE_RANKING_TIMING")
-        if any(not 0 <= date <= p.nominal_ordinals.draw for date in self.seed_dates()):
+        dates, seeds = checked_phase_ordinals(self.policy, p)
+        if any(not 0 <= date <= dates.draw for date in seeds):
             raise ValueError("PHASE_RANKING_SEED_DATE")
         _verify_publications(p.first_play, (self.run_id, self.branch_id, self.event_id),
                              self.references())

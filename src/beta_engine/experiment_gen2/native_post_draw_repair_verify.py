@@ -66,43 +66,21 @@ def _collect_repair_receipts(rt, edition_id: str, stage: str) -> list:
     return closed + active
 
 
-def _matches_draw_command(ctx: RepairVerificationRequest, command_id: str) -> bool:
-    from beta_engine.experiment_gen2.native_entry_portfolio import PortfolioCommand
-
-    expected_data = PortfolioCommand(
-        stage="draw", ordinal=1, edition_id=ctx.spec.edition_id
-    ).model_dump(mode="json")
-    command = ctx.draw_receipt.request.get("command", {})
-    actual = (
-        ctx.draw_receipt.command_id,
-        bool(ctx.draw_receipt.request.get("explicit_confirmation")),
-        command.get("command_id"),
-        command.get("action"),
-        command.get("data"),
-        command.get("edition_id"),
-        command.get("expected_saved_head"),
-    )
-    expected = (
-        command_id,
-        True,
-        command_id,
-        "resolve-live-entry",
-        expected_data,
-        None,
-        ctx.binding.saved_revision_id,
-    )
-    return actual == expected
-
-
-def _matches_draw_outcome(ctx: RepairVerificationRequest) -> bool:
+def _matches_initial_draw(ctx: RepairVerificationRequest, command_id: str) -> bool:
     from beta_engine.experiment_gen2.native_entry_portfolio import (
-        _entry_from_receipt,
-        _snapshot,
+        PortfolioCommand, _entry_from_receipt, _snapshot, confirmed_slot_command, matches_slot_position,
     )
 
+    intent = PortfolioCommand(stage="draw", ordinal=1, edition_id=ctx.spec.edition_id)
+    command = confirmed_slot_command(ctx.draw_receipt, command_id, intent)
+    if command is None or command.get("expected_saved_head") != ctx.binding.saved_revision_id:
+        return False
     row = _entry_from_receipt(
         ctx.draw_receipt, ctx.pilot, portfolio_fingerprint=ctx.portfolio_fingerprint
     )
+    if (not matches_slot_position(row, ctx.spec.draw_week.ordinal, intent)
+            or row.get("edition_id") != ctx.spec.edition_id):
+        return False
     expected_ranking = _snapshot(
         ctx.rt, ctx.spec, verified_rankings=ctx.verified_rankings
     ).fingerprint
@@ -162,7 +140,7 @@ def _verify_initial_draw_provenance(ctx: RepairVerificationRequest):
     )
 
     command_id = key(ctx.spec.draw_week.ordinal, "draw", edition_id=ctx.spec.edition_id)
-    if not _matches_draw_command(ctx, command_id) or not _matches_draw_outcome(ctx):
+    if not _matches_initial_draw(ctx, command_id):
         raise G2IntegrityError("Repaired Portfolio Draw differs from its initial signed Draw")
     try:
         field = TournamentEntryField.model_validate_json(
@@ -182,18 +160,22 @@ def _verify_initial_draw_provenance(ctx: RepairVerificationRequest):
 
 
 def _verify_repair_step_header(
-    rec, chain: _ChainContext, current_draw: TournamentDrawAuthority
-) -> dict:
+    rec, chain: _ChainContext, current_draw: TournamentDrawAuthority, sequence: int
+):
     from beta_engine.experiment_gen2.native_post_draw_repair import (
         PortfolioPostDrawRepairCommand,
     )
 
-    req_cmd = rec.request.get("command", {})
+    req_cmd = rec.request.get("command")
+    if not isinstance(req_cmd, dict) or rec.request.get("explicit_confirmation") is not True:
+        raise ValueError("Post-draw repair requires explicit confirmation")
     intent = PortfolioPostDrawRepairCommand.model_validate_json(u_text(req_cmd.get("data")))
     payload = rec.result["post_draw_repair"]
     entry = rec.result["entry"]
+    if not isinstance(payload, dict) or not isinstance(entry, dict):
+        raise ValueError("Post-draw repair requires signed result data")
+    _verify_repair_summary(rec, req_cmd, intent, entry, payload, sequence)
     actual = (
-        bool(rec.request.get("explicit_confirmation")),
         req_cmd.get("action"),
         req_cmd.get("edition_id"),
         intent.edition_id,
@@ -204,7 +186,6 @@ def _verify_repair_step_header(
         payload.get("predecessor_draw_fingerprint"),
     )
     expected = (
-        True,
         "resolve-live-entry",
         None,
         chain.edition_id,
@@ -216,7 +197,22 @@ def _verify_repair_step_header(
     )
     if actual != expected:
         raise ValueError("Post-draw repair receipt fails owner or chain verification")
-    return payload
+    return intent, payload
+
+
+def _verify_repair_summary(rec, command, intent, entry, payload, sequence):
+    if (command.get("command_id") != rec.command_id or rec.result.get("command_id") != rec.command_id
+            or rec.result.get("action") != command.get("action") or rec.result.get("manual_save_required") is not True):
+        raise ValueError("Post-draw repair command identity mismatch")
+    if (type(entry.get("ordinal")) is not int or entry["ordinal"] != sequence
+            or entry.get("stage") != intent.stage or entry.get("edition_id") != intent.edition_id
+            or entry.get("withdrawn_player_id") != intent.withdrawn_player_id
+            or entry.get("reason_category") != intent.reason_category):
+        raise ValueError("Post-draw repair slot or withdrawal mismatch")
+    plan = payload.get("adopted_source_plan_fingerprint")
+    if (not plan or rec.result.get("adopted_source_plan_fingerprint") != plan
+            or entry.get("revision_fingerprints") != payload.get("revision_fingerprints")):
+        raise ValueError("Post-draw repair result differs from the signed summary")
 
 
 def _verify_single_revision(
@@ -237,17 +233,45 @@ def _verify_single_revision(
     return rev
 
 
-def _verify_repair_step(rec, chain: _ChainContext, current_draw: TournamentDrawAuthority):
-    payload = _verify_repair_step_header(rec, chain, current_draw)
+def _check_revision_command(revision, command_id, intent, sequence, offset):
+    expected_id = command_id if offset == 0 else f"{command_id}:ll-fill"
+    withdrawn = (intent.withdrawn_player_id,) if offset == 0 else ()
+    if (revision.sequence != sequence + offset or revision.command_id != expected_id
+            or revision.withdrawn_player_ids != withdrawn
+            or revision.main_process_window_ordinal != intent.main_process_window_ordinal):
+        raise ValueError("Post-draw revision differs from the withdrawal command")
+    # The producer records Q and redraw parameters only if it used them.
+    q_window = revision.qualification_process_window_ordinal
+    if q_window is not None and q_window != intent.qualification_process_window_ordinal:
+        raise ValueError("Post-draw qualification window differs from the withdrawal command")
+    if revision.repair_draw_seed is not None and revision.repair_draw_seed != intent.repair_draw_seed:
+        raise ValueError("Post-draw seed differs from the withdrawal command")
+
+
+def _complete_repair(kinds):
+    if len(kinds) == 1:
+        return kinds[0] not in ("lucky_loser_vacancy", "lucky_loser_fill")
+    return kinds == ["lucky_loser_vacancy", "lucky_loser_fill"]
+
+
+def _verify_repair_step(rec, chain: _ChainContext, current_draw: TournamentDrawAuthority, sequence: int):
+    intent, payload = _verify_repair_step_header(rec, chain, current_draw, sequence)
+    raw = payload["revisions"]
+    if not isinstance(raw, list) or len(raw) not in (1, 2):
+        raise ValueError("Invalid number of post-draw revisions")
     step_fps: list[str] = []
+    kinds = []
     last_input: TournamentDrawInputAuthority | None = None
-    for raw_rev in payload["revisions"]:
+    for offset, raw_rev in enumerate(raw):
         rev = _verify_single_revision(raw_rev, chain, current_draw)
+        _check_revision_command(rev, rec.command_id, intent, sequence, offset)
+        kinds.append(rev.repair_kind)
         current_draw = rev.successor_draw
         last_input = rev.successor_draw_input
         step_fps.append(rev.fingerprint)
     summary_ok = (
-        bool(step_fps)
+        rec.result["entry"].get("repair_kinds") == kinds
+        and _complete_repair(kinds)
         and payload.get("revision_fingerprints") == step_fps
         and payload.get("successor_draw_fingerprint") == current_draw.fingerprint
     )
@@ -264,7 +288,7 @@ def _replay_repair_receipts(receipts, chain: _ChainContext, initial_draw: Tourna
     try:
         for rec in receipts:
             current_draw, last_input, step_fps, last_plan_fp = _verify_repair_step(
-                rec, chain, current_draw
+                rec, chain, current_draw, len(collected_fps) + 1
             )
             collected_fps.extend(step_fps)
     except (ValueError, KeyError) as exc:

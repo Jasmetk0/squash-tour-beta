@@ -136,6 +136,10 @@ def test_saved_schedule_requires_exact_boolean_confirmation_and_integer_position
 
 
 def test_wrong_draw_slot_is_rejected_before_publication_lookup(monkeypatch):
+    from beta_engine.experiment_gen2.native_post_draw_repair_verify import (
+        RepairVerificationRequest, _verify_initial_draw_provenance,
+    )
+
     runtime, pilot, spec, _ = _case()
     intent = portfolio.PortfolioCommand(stage="draw", ordinal=1, edition_id=spec.edition_id)
     signed = _signed_slot(pilot, spec.draw_week.ordinal, intent)
@@ -158,4 +162,6 @@ def test_wrong_draw_slot_is_rejected_before_publication_lookup(monkeypatch):
         target[key] = wrong
         with pytest.raises(portfolio.G2IntegrityError, match="signed owned plan"):
             portfolio.verify_draw(runtime, pilot, spec, binding, signed)
+        with pytest.raises(portfolio.G2IntegrityError, match="initial signed Draw"):
+            _verify_initial_draw_provenance(RepairVerificationRequest(runtime, pilot, spec, binding, signed))
         target[key] = original

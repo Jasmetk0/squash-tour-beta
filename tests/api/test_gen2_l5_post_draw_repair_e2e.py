@@ -57,6 +57,86 @@ def _repair_payload(
     return data
 
 
+@pytest.mark.pr_critical
+def test_saved_repair_requires_exact_command_confirmation_and_revision_summary():
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+    from beta_engine.experiment_gen2.native_post_draw_repair_verify import _verify_repair_step_header
+
+    data = _repair_payload("event", "withdrawn")
+    command = {"command_id": "repair", "action": "resolve-live-entry", "data": data}
+    entry = {
+        "stage": POST_DRAW_STAGE, "edition_id": "event", "portfolio": "portfolio", "ordinal": 1,
+        "withdrawn_player_id": "withdrawn", "reason_category": "injury", "outcome": "repaired",
+        "revision_fingerprints": ["revision"],
+    }
+    payload = {
+        "schema_version": POST_DRAW_SCHEMA, "edition_id": "event", "predecessor_draw_fingerprint": "draw",
+        "revision_fingerprints": ["revision"], "adopted_source_plan_fingerprint": "plan",
+    }
+    rec = CalendarTourReceipt(
+        command_id="repair", request={"explicit_confirmation": True, "command": command},
+        result={
+            "entry": entry, "post_draw_repair": payload, "command_id": "repair", "action": "resolve-live-entry",
+            "manual_save_required": True, "adopted_source_plan_fingerprint": "plan",
+        },
+    )
+    chain = SimpleNamespace(edition_id="event", portfolio_fp="portfolio", schema=POST_DRAW_SCHEMA)
+    draw = SimpleNamespace(fingerprint="draw")
+    before = rec.model_dump_json()
+    for target, key, wrong in (
+        (rec.request, "explicit_confirmation", "true"),
+        (rec.request["command"], "command_id", "another"),
+        (rec.result, "command_id", "another"),
+        (rec.result, "manual_save_required", 1),
+        (rec.result["entry"], "ordinal", True),
+        (rec.result["entry"], "ordinal", 2),
+        (rec.result["entry"], "withdrawn_player_id", "other"),
+        (rec.result["entry"], "reason_category", "illness"),
+        (rec.result["entry"], "revision_fingerprints", ["other"]),
+        (rec.result, "adopted_source_plan_fingerprint", "other"),
+    ):
+        original = target[key]
+        target[key] = wrong
+        with pytest.raises(ValueError, match="Post-draw repair"):
+            _verify_repair_step_header(rec, chain, draw, 1)
+        target[key] = original
+    intent, verified = _verify_repair_step_header(rec, chain, draw, 1)
+    assert intent.withdrawn_player_id == "withdrawn"
+    assert verified == payload
+    assert rec.model_dump_json() == before
+
+
+@pytest.mark.pr_critical
+def test_saved_repair_revision_is_bound_to_the_actual_slot_and_command():
+    import json
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.native_post_draw_repair import PortfolioPostDrawRepairCommand
+    from beta_engine.experiment_gen2.native_post_draw_repair_verify import _check_revision_command, _complete_repair
+
+    intent = PortfolioPostDrawRepairCommand.model_validate_json(json.dumps(_repair_payload("event", "withdrawn")))
+    valid = dict(
+        sequence=3, command_id="repair", withdrawn_player_ids=("withdrawn",),
+        main_process_window_ordinal=3, qualification_process_window_ordinal=3, repair_draw_seed=None,
+    )
+    _check_revision_command(SimpleNamespace(**valid), "repair", intent, 3, 0)
+    for change in (
+        {"sequence": 2}, {"command_id": "other"}, {"withdrawn_player_ids": ("different",)},
+        {"main_process_window_ordinal": 2}, {"qualification_process_window_ordinal": 2}, {"repair_draw_seed": 1},
+    ):
+        with pytest.raises(ValueError, match="withdrawal command"):
+            _check_revision_command(SimpleNamespace(**(valid | change)), "repair", intent, 3, 0)
+    fill = dict(valid, sequence=4, command_id="repair:ll-fill", withdrawn_player_ids=(),
+                qualification_process_window_ordinal=None)
+    _check_revision_command(SimpleNamespace(**fill), "repair", intent, 3, 1)
+    assert _complete_repair(["lucky_loser_vacancy", "lucky_loser_fill"])
+    assert _complete_repair(["frozen_ordinary_fallback"])
+    assert not _complete_repair(["lucky_loser_vacancy"])
+    assert not _complete_repair(["lucky_loser_fill", "lucky_loser_vacancy"])
+
+
 def _play_open_slots(tour, prefix: str) -> None:
     while tour.view()["next_slot"] is not None:
         slot_num = tour.view()["next_slot"]["number"]
@@ -243,6 +323,10 @@ def test_l5_post_draw_post_q_lucky_loser_and_late_main_bye_through_finals(tmp_pa
         assert ll_res["entry"]["repair_kinds"] == ["lucky_loser_vacancy", "lucky_loser_fill"]
         ll_player = ll_res["post_draw_repair"]["revisions"][1]["lucky_loser_fill_authority"]["selected_candidate"]["player_id"]
         assert ll_player in q_players
+        assert ll_res["entry"]["ordinal"] == 1
+        assert [(r["sequence"], r["command_id"]) for r in ll_res["post_draw_repair"]["revisions"]] == [
+            (1, "repair-a-post-q-ll"), (2, "repair-a-post-q-ll:ll-fill"),
+        ]
         tour.save()
 
         remaining_q = tuple(sorted(set(q_players) - {direct_main[1]}))
@@ -257,6 +341,7 @@ def test_l5_post_draw_post_q_lucky_loser_and_late_main_bye_through_finals(tmp_pa
         assert bye_res["entry"]["repair_kinds"] == ["frozen_ordinary_fallback"]
         bye_rev = bye_res["post_draw_repair"]["revisions"][0]
         assert bye_rev["main_repair_action"] == "frozen_source_bye"
+        assert bye_res["entry"]["ordinal"] == bye_rev["sequence"] == 3
         assert bye_rev["successor_draw_input"]["late_bye_count"] == 1
         tour.save()
 

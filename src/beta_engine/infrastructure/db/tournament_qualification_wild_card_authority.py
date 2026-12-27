@@ -6,7 +6,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from beta_engine.domain.tournaments.qualification_wild_card_authority import (
@@ -18,6 +18,7 @@ from beta_engine.infrastructure.db.models import (
     RunContainerModel,
     TournamentDrawInputAuthorityModel,
     TournamentQualificationWildCardAuthorityModel,
+    TournamentWildCardAuthorityModel,
 )
 from beta_engine.infrastructure.db.tournament_entry_field import (
     TournamentEntryFieldStore,
@@ -46,6 +47,13 @@ def _fingerprint(value: object) -> str:
     ).hexdigest()
 
 
+def _validate_command_id(command_id: str) -> None:
+    if not isinstance(command_id, str) or not command_id.strip():
+        raise ValueError("Tournament Qualification WC requires a valid command ID")
+    if len(command_id) > 128:
+        raise ValueError("Tournament Qualification WC command ID exceeds maximum length")
+
+
 def serialize_q_wc_row(row: TournamentQualificationWildCardAuthorityModel) -> dict:
     return {
         "run_id": row.run_id,
@@ -60,6 +68,32 @@ def serialize_q_wc_row(row: TournamentQualificationWildCardAuthorityModel) -> di
     }
 
 
+def _assert_row_matches_authority(
+    row: TournamentQualificationWildCardAuthorityModel,
+    authority: QualificationWildCardAuthority,
+) -> None:
+    expected = (
+        authority.run_id,
+        authority.branch_id,
+        authority.event_id,
+        authority.resolved_by_command_id,
+        authority.entry_field_fingerprint,
+        authority.field_sequence,
+        authority.fingerprint,
+    )
+    actual = (
+        row.run_id,
+        row.branch_id,
+        row.event_id,
+        row.command_id,
+        row.entry_field_fingerprint,
+        row.field_sequence,
+        row.authority_fingerprint,
+    )
+    if expected != actual:
+        raise ValueError("Saved Qualification WC authority row is corrupt")
+
+
 def validate_q_wc_rows_shape(rows) -> None:
     seen: set[str] = set()
     for row in rows:
@@ -67,24 +101,7 @@ def validate_q_wc_rows_shape(rows) -> None:
             raise ValueError("Saved Qualification WC authority contains duplicate event")
         seen.add(row.event_id)
         authority = QualificationWildCardAuthority.model_validate_json(row.payload_json)
-        if (
-            authority.run_id,
-            authority.branch_id,
-            authority.event_id,
-            authority.resolved_by_command_id,
-            authority.entry_field_fingerprint,
-            authority.field_sequence,
-            authority.fingerprint,
-        ) != (
-            row.run_id,
-            row.branch_id,
-            row.event_id,
-            row.command_id,
-            row.entry_field_fingerprint,
-            row.field_sequence,
-            row.authority_fingerprint,
-        ):
-            raise ValueError("Saved Qualification WC authority row is corrupt")
+        _assert_row_matches_authority(row, authority)
 
 
 def load_live_q_wc_rows(
@@ -107,9 +124,31 @@ def load_live_q_wc_rows(
     return rows
 
 
-def delete_live_q_wc_rows(session: Session, *, run_id: str, branch_id: str) -> None:
-    from sqlalchemy import delete
+def load_and_verify_wild_card_tables(
+    session: Session, *, run_id: str, branch_id: str
+) -> tuple[
+    list[TournamentWildCardAuthorityModel],
+    list[TournamentQualificationWildCardAuthorityModel],
+]:
+    main_rows = list(
+        session.scalars(
+            select(TournamentWildCardAuthorityModel)
+            .where(
+                TournamentWildCardAuthorityModel.run_id == run_id,
+                TournamentWildCardAuthorityModel.branch_id == branch_id,
+            )
+            .order_by(TournamentWildCardAuthorityModel.event_id)
+        ).all()
+    )
+    if main_rows:
+        wc_store = TournamentWildCardAuthorityStore(session)
+        for event_id in sorted({row.event_id for row in main_rows}):
+            wc_store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
+    q_rows = load_live_q_wc_rows(session, run_id=run_id, branch_id=branch_id, verify=True)
+    return main_rows, q_rows
 
+
+def delete_live_q_wc_rows(session: Session, *, run_id: str, branch_id: str) -> None:
     session.execute(
         delete(TournamentQualificationWildCardAuthorityModel).where(
             TournamentQualificationWildCardAuthorityModel.run_id == run_id,
@@ -118,9 +157,7 @@ def delete_live_q_wc_rows(session: Session, *, run_id: str, branch_id: str) -> N
     )
 
 
-def restore_q_wc_rows(
-    session: Session, *, run_id: str, branch_id: str, values: list[dict]
-) -> None:
+def restore_q_wc_rows(session: Session, *, values: list[dict]) -> None:
     for value in values:
         session.add(TournamentQualificationWildCardAuthorityModel(**value))
 
@@ -135,17 +172,43 @@ def verify_restored_q_wc_rows(
         store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
 
 
+def _request_fingerprint(
+    field_fp: str,
+    field_sequence: int,
+    main_wc_fp: str | None,
+    request: QualificationWildCardCommitRequest,
+) -> str:
+    return _fingerprint(
+        {
+            "entry_field_fingerprint": field_fp,
+            "field_sequence": field_sequence,
+            "main_wild_card_authority_fingerprint": main_wc_fp,
+            "slot_count": request.slot_count,
+            "original_player_ids": list(request.original_player_ids),
+            "reserve_player_ids": list(request.reserve_player_ids),
+            "unavailable_nominee_ids": list(request.unavailable_nominee_ids),
+        }
+    )
+
+
 class TournamentQualificationWildCardAuthorityStore:
     def __init__(self, session: Session):
         self.session = session
 
+    @staticmethod
+    def _assert_writable(run: RunContainerModel, branch: RunBranchModel) -> None:
+        if any((run.read_only, branch.read_only, branch.status == "archived")):
+            raise ValueError("Tournament Qualification WC scope is not writable")
+
     def _scope(self, run_id: str, branch_id: str, *, writing: bool = False) -> None:
         run = self.session.get(RunContainerModel, run_id)
         branch = self.session.get(RunBranchModel, branch_id)
-        if run is None or branch is None or branch.run_id != run_id:
+        if run is None or branch is None:
             raise ValueError("Tournament Qualification WC Run/Branch scope does not exist")
-        if writing and (run.read_only or branch.read_only or branch.status == "archived"):
-            raise ValueError("Tournament Qualification WC scope is not writable")
+        if branch.run_id != run_id:
+            raise ValueError("Tournament Qualification WC Run/Branch scope does not exist")
+        if writing:
+            self._assert_writable(run, branch)
 
     def get(
         self, *, run_id: str, branch_id: str, event_id: str
@@ -157,56 +220,52 @@ class TournamentQualificationWildCardAuthorityStore:
         )
         return None if row is None else self._load(row)
 
-    def _load(
-        self, row: TournamentQualificationWildCardAuthorityModel
-    ) -> QualificationWildCardAuthority:
-        history = TournamentEntryFieldStore(self.session).history(
-            run_id=row.run_id,
-            branch_id=row.branch_id,
-            event_id=row.event_id,
-        )
-        if not history:
-            raise ValueError("Tournament Qualification WC authority references missing Entry Field")
-        if len(history) != row.field_sequence:
-            raise ValueError("Tournament Qualification WC authority no longer references terminal Entry Field")
-        field = history[-1]
-        main_wc = (
-            TournamentWildCardAuthorityStore(self.session).get(
-                run_id=row.run_id,
-                branch_id=row.branch_id,
-                event_id=row.event_id,
-            )
-            if field.capacity.wild_card_slots
-            else None
-        )
-        authority = QualificationWildCardAuthority.model_validate_json(row.payload_json)
-        validate_q_wc_rows_shape((row,))
-        if field.fingerprint != row.entry_field_fingerprint:
-            raise ValueError("Tournament Qualification WC authority Entry Field fingerprint is stale")
-        authority.verify_sources(
-            field=field,
-            main_wild_cards=main_wc,
-            field_sequence=row.field_sequence,
-        )
-        return authority
-
-    def _load_commit_inputs(self, run_id: str, branch_id: str, event_id: str):
+    def _load_field_and_main_wc(self, run_id: str, branch_id: str, event_id: str):
         history = TournamentEntryFieldStore(self.session).history(
             run_id=run_id, branch_id=branch_id, event_id=event_id
         )
         if not history:
             raise ValueError("Tournament Qualification WC requires a persisted Tournament Entry Field")
         field = history[-1]
-        main_wc = (
-            TournamentWildCardAuthorityStore(self.session).get(
-                run_id=run_id, branch_id=branch_id, event_id=event_id
-            )
-            if field.capacity.wild_card_slots
-            else None
+        if not field.capacity.wild_card_slots:
+            return field, len(history), None
+        main_wc = TournamentWildCardAuthorityStore(self.session).get(
+            run_id=run_id, branch_id=branch_id, event_id=event_id
         )
         return field, len(history), main_wc
 
-    def _check_commit_conflicts(self, key: tuple[str, str, str], command_id: str, request_fp: str):
+    def _load(
+        self, row: TournamentQualificationWildCardAuthorityModel
+    ) -> QualificationWildCardAuthority:
+        field, field_sequence, main_wc = self._load_field_and_main_wc(
+            row.run_id, row.branch_id, row.event_id
+        )
+        if field_sequence != row.field_sequence:
+            raise ValueError("Tournament Qualification WC authority no longer references terminal Entry Field")
+        authority = QualificationWildCardAuthority.model_validate_json(row.payload_json)
+        validate_q_wc_rows_shape((row,))
+        if field.fingerprint != row.entry_field_fingerprint:
+            raise ValueError("Tournament Qualification WC authority Entry Field fingerprint is stale")
+        authority.verify_sources(
+            field=field, main_wild_cards=main_wc, field_sequence=row.field_sequence
+        )
+        return authority
+
+    def _verify_retry(
+        self,
+        retry: TournamentQualificationWildCardAuthorityModel,
+        event_id: str,
+        request_fp: str,
+    ) -> QualificationWildCardAuthority:
+        if retry.event_id != event_id or retry.request_fingerprint != request_fp:
+            raise TournamentQualificationWildCardAuthorityConflict(
+                "Tournament Qualification WC command ID already has a different request"
+            )
+        return self._load(retry)
+
+    def _check_commit_conflicts(
+        self, key: tuple[str, str, str], command_id: str, request_fp: str
+    ) -> QualificationWildCardAuthority | None:
         run_id, branch_id, event_id = key
         retry = self.session.scalar(
             select(TournamentQualificationWildCardAuthorityModel).where(
@@ -216,11 +275,7 @@ class TournamentQualificationWildCardAuthorityStore:
             )
         )
         if retry is not None:
-            if retry.event_id != event_id or retry.request_fingerprint != request_fp:
-                raise TournamentQualificationWildCardAuthorityConflict(
-                    "Tournament Qualification WC command ID already has a different request"
-                )
-            return self._load(retry)
+            return self._verify_retry(retry, event_id, request_fp)
         if self.session.get(TournamentDrawInputAuthorityModel, key) is not None:
             raise TournamentQualificationWildCardAuthorityConflict(
                 "Qualification WC authority cannot be committed after Draw Input is frozen"
@@ -240,32 +295,29 @@ class TournamentQualificationWildCardAuthorityStore:
         request: QualificationWildCardCommitRequest,
     ) -> QualificationWildCardAuthority:
         self._scope(run_id, branch_id, writing=True)
-        command_id = request.command_id
-        if not isinstance(command_id, str) or not command_id.strip() or len(command_id) > 128:
-            raise ValueError("Tournament Qualification WC requires a valid command ID")
-        field, field_sequence, main_wc = self._load_commit_inputs(run_id, branch_id, event_id)
+        _validate_command_id(request.command_id)
+        field, field_sequence, main_wc = self._load_field_and_main_wc(
+            run_id, branch_id, event_id
+        )
         proposed = build_qualification_wild_cards(
             field=field,
             main_wild_cards=main_wc,
             field_sequence=field_sequence,
-            command_id=command_id,
+            command_id=request.command_id,
             slot_count=request.slot_count,
             original_player_ids=request.original_player_ids,
             reserve_player_ids=request.reserve_player_ids,
             unavailable_nominee_ids=request.unavailable_nominee_ids,
         )
-        request_fp = _fingerprint(
-            {
-                "entry_field_fingerprint": field.fingerprint,
-                "field_sequence": field_sequence,
-                "main_wild_card_authority_fingerprint": proposed.main_wild_card_authority_fingerprint,
-                "slot_count": request.slot_count,
-                "original_player_ids": list(request.original_player_ids),
-                "reserve_player_ids": list(request.reserve_player_ids),
-                "unavailable_nominee_ids": list(request.unavailable_nominee_ids),
-            }
+        request_fp = _request_fingerprint(
+            field.fingerprint,
+            field_sequence,
+            proposed.main_wild_card_authority_fingerprint,
+            request,
         )
-        existing = self._check_commit_conflicts((run_id, branch_id, event_id), command_id, request_fp)
+        existing = self._check_commit_conflicts(
+            (run_id, branch_id, event_id), request.command_id, request_fp
+        )
         if existing is not None:
             return existing
         self.session.add(
@@ -273,7 +325,7 @@ class TournamentQualificationWildCardAuthorityStore:
                 run_id=run_id,
                 branch_id=branch_id,
                 event_id=event_id,
-                command_id=command_id,
+                command_id=request.command_id,
                 request_fingerprint=request_fp,
                 authority_fingerprint=proposed.fingerprint,
                 entry_field_fingerprint=field.fingerprint,

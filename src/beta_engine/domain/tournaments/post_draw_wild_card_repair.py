@@ -155,6 +155,67 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
         ).hexdigest()
 
 
+_Q_WC_REPAIR_SCHEMAS = frozenset(
+    {
+        "tournament_draw_input_authority.v13",
+        "tournament_draw_input_authority.v14",
+    }
+)
+
+
+def _validate_q_wc_repair_binding(
+    predecessor_draw_input: TournamentDrawInputAuthority,
+    scope: tuple[str, str, str],
+    qualification_wild_card_authority,
+) -> bool:
+    is_q_wc = predecessor_draw_input.schema_version in _Q_WC_REPAIR_SCHEMAS
+    if not is_q_wc:
+        if qualification_wild_card_authority is not None:
+            raise ValueError(
+                "Non-Q-WC post-draw RWC repair cannot carry Qualification WC authority"
+            )
+        return False
+    if qualification_wild_card_authority is None:
+        raise ValueError(
+            "Post-draw RWC repair on Q-WC Draw Input requires matching Qualification WC authority"
+        )
+    q_scope = (
+        qualification_wild_card_authority.run_id,
+        qualification_wild_card_authority.branch_id,
+        qualification_wild_card_authority.event_id,
+    )
+    if (
+        q_scope != scope
+        or qualification_wild_card_authority.fingerprint
+        != predecessor_draw_input.qualification_wild_card_authority_fingerprint
+    ):
+        raise ValueError(
+            "Post-draw RWC repair on Q-WC Draw Input requires matching Qualification WC authority"
+        )
+    return True
+
+
+def _resolve_active_wc_ordinal(
+    predecessor_draw_input: TournamentDrawInputAuthority,
+    withdrawn_player_id: str,
+) -> int:
+    wc_players = predecessor_draw_input.wild_card_player_ids
+    if wc_players.count(withdrawn_player_id) != 1:
+        raise ValueError("RWC repair withdrawal is not an active WC holder")
+    compact_index = wc_players.index(withdrawn_player_id)
+    if not predecessor_draw_input.released_wild_card_slot_ordinals:
+        return compact_index + 1
+    released = set(predecessor_draw_input.released_wild_card_slot_ordinals)
+    active_ordinals = tuple(
+        ordinal
+        for ordinal in range(1, predecessor_draw_input.capacity.wild_card_slots + 1)
+        if ordinal not in released
+    )
+    if len(active_ordinals) != len(wc_players):
+        raise ValueError("Active WC identities do not map to WC-slot ordinals")
+    return active_ordinals[compact_index]
+
+
 class TournamentPostDrawWildCardRepairAuthorityBuilder:
     @staticmethod
     def build(
@@ -203,51 +264,12 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
             "tournament_draw_input_authority.v14",
         }:
             raise ValueError("Post-draw RWC repair requires canonical WC Draw Input")
-        is_q_wc_input = predecessor_draw_input.schema_version in {
-            "tournament_draw_input_authority.v13",
-            "tournament_draw_input_authority.v14",
-        }
-        if is_q_wc_input:
-            if (
-                qualification_wild_card_authority is None
-                or (
-                    qualification_wild_card_authority.run_id,
-                    qualification_wild_card_authority.branch_id,
-                    qualification_wild_card_authority.event_id,
-                )
-                != scope
-                or qualification_wild_card_authority.fingerprint
-                != predecessor_draw_input.qualification_wild_card_authority_fingerprint
-            ):
-                raise ValueError(
-                    "Post-draw RWC repair on Q-WC Draw Input requires matching Qualification WC authority"
-                )
-        elif qualification_wild_card_authority is not None:
-            raise ValueError(
-                "Non-Q-WC post-draw RWC repair cannot carry Qualification WC authority"
-            )
-
-        wc_players = predecessor_draw_input.wild_card_player_ids
-        if wc_players.count(withdrawn_player_id) != 1:
-            raise ValueError("RWC repair withdrawal is not an active WC holder")
-        compact_wildcard_index = wc_players.index(withdrawn_player_id)
-        if predecessor_draw_input.released_wild_card_slot_ordinals:
-            released_ordinals = set(
-                predecessor_draw_input.released_wild_card_slot_ordinals
-            )
-            active_ordinals = tuple(
-                ordinal
-                for ordinal in range(
-                    1,
-                    predecessor_draw_input.capacity.wild_card_slots + 1,
-                )
-                if ordinal not in released_ordinals
-            )
-            if len(active_ordinals) != len(wc_players):
-                raise ValueError("Active WC identities do not map to WC-slot ordinals")
-            wildcard_index = active_ordinals[compact_wildcard_index]
-        else:
-            wildcard_index = compact_wildcard_index + 1
+        _validate_q_wc_repair_binding(
+            predecessor_draw_input, scope, qualification_wild_card_authority
+        )
+        wildcard_index = _resolve_active_wc_ordinal(
+            predecessor_draw_input, withdrawn_player_id
+        )
 
         matching_slots = [
             slot

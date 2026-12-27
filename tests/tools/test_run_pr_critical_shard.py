@@ -1,5 +1,7 @@
 from collections import Counter
 from hashlib import sha256
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -51,6 +53,40 @@ def test_measured_cost_balances_modules_and_preserves_every_case():
     assert assign_modules(modules, 2, measured=measured) == (
         {"tests/a.py", "tests/d.py"}, {"tests/b.py", "tests/c.py"},
     )
+
+
+def test_ordinary_template_timings_keep_the_heavy_seed_module_whole():
+    path = Path(planner.__file__).with_name("fast_ci_observed_module_seconds.json")
+    weights = json.loads(path.read_text(encoding="utf-8"))
+    observed = weights["ordinary_template_calibration"]
+    measurements = weights["measurements"]
+    sources = observed["sources"]
+    assert len({s["run"] for s in sources}) == len(sources) == 2
+    modules = Counter()
+    for module, samples in observed["observations"].items():
+        count, estimate = measurements[module]
+        assert type(count) is int and count > 0
+        assert len(samples) == len(sources)
+        assert all(type(index) is int and index >= 0 and seconds > 0 for index, seconds in samples)
+        mean = sum(seconds for _, seconds in samples) / len(samples)
+        assert estimate == pytest.approx(mean, abs=0.000501)
+        modules[module] = count
+
+    seed = "tests/api/test_gen2_ordinary_template_seed_execution.py"
+    assert modules[seed] == 44
+    assert seed not in REVIEWED_SPLIT_CASES
+    # In a smaller synthetic matrix, the other modules must not queue behind
+    # the long-running seed family. Case counts still drive the fallback.
+    loads = []
+    plan = assign_modules(modules, 3, measured=measurements, estimated_loads=loads)
+    assert plan[0] == {seed}
+    assert loads[0] == measurements[seed][1]
+    assert set().union(*plan) == set(modules)
+    assert sum(map(len, plan)) == len(modules)
+    modules[seed] += 1
+    assign_modules(modules, 1, measured=measurements, estimated_loads=loads)
+    others = sum(measurements[module][1] for module in modules if module != seed)
+    assert loads == pytest.approx([others + modules[seed]])
 
 
 def test_measured_session_seeds_share_a_runner_without_combining_unrelated_modules():

@@ -85,6 +85,19 @@
     "tests/api/test_gen2_native_entry_portfolio.py": [2, 36.996],
     "tests/api/test_gen2_native_sporting.py": [1, 27.298],
     "tests/api/test_gen2_native_validation.py": [1, 0.002],
+    "tests/api/test_gen2_ordinary_template_archived_qualification.py": [11, 125.603],
+    "tests/api/test_gen2_ordinary_template_finals.py": [6, 97.877],
+    "tests/api/test_gen2_ordinary_template_joint_carry.py": [4, 234.557],
+    "tests/api/test_gen2_ordinary_template_l5_bulletin.py": [19, 207.077],
+    "tests/api/test_gen2_ordinary_template_opening.py": [22, 104.535],
+    "tests/api/test_gen2_ordinary_template_prior_publication.py": [8, 181.196],
+    "tests/api/test_gen2_ordinary_template_ranking_periods.py": [6, 69.287],
+    "tests/api/test_gen2_ordinary_template_seasons.py": [1, 220.78],
+    "tests/api/test_gen2_ordinary_template_seed_execution.py": [44, 2175.636],
+    "tests/api/test_gen2_ordinary_template_shared_week.py": [3, 109.5],
+    "tests/api/test_gen2_ordinary_template_w1_draw.py": [12, 149.472],
+    "tests/api/test_gen2_ordinary_template_w1_play.py": [18, 626.658],
+    "tests/api/test_gen2_ordinary_template_wild_cards.py": [18, 190.106],
     "tests/api/test_gen2_saved_seasons.py": [12, 0.188],
     "tests/api/test_gen2_startup.py": [2, 1.922],
     "tests/api/test_global_full_simulation_operations_api.py": [1, 0.772],
@@ -641,6 +654,38 @@
     "tests/tools/test_selector_collection.py": [45, 0.216],
     "tests/tools/test_validate_match_seed_blocks.py": [26, 1.275],
     "tests/tools/test_w30_acceptance.py": [25, 0.269]
+  },
+  "ordinary_template_calibration": {
+    "method": "Mean setup, call and teardown seconds per whole module from two successful Fast CI matrices. Only previously unmeasured ordinary template modules above 60 seconds in both runs with identical test file blobs and case counts. No shared seed setups in this cohort. No change to collection or split policy.",
+    "sources": [
+      {
+        "run": 51944464508,
+        "attempt": 1,
+        "head": "64f58bd3a3ab205f8a97c34877bb52f730b37eab",
+        "checkout": "6301a162a199977e2d07283ed2d38212da02ff9a"
+      },
+      {
+        "run": 52094657075,
+        "attempt": 1,
+        "head": "132d7935f6b4ae2b1631c0391ae08b63914d57c3",
+        "checkout": "ff1358f1a61786861a988a17159f047acdc560c2"
+      }
+    ],
+    "observations": {
+      "tests/api/test_gen2_ordinary_template_archived_qualification.py": [[9, 106.091056], [15, 145.114595]],
+      "tests/api/test_gen2_ordinary_template_finals.py": [[11, 95.040163], [14, 100.714197]],
+      "tests/api/test_gen2_ordinary_template_joint_carry.py": [[4, 203.690686], [8, 265.422663]],
+      "tests/api/test_gen2_ordinary_template_l5_bulletin.py": [[3, 161.045042], [13, 253.109513]],
+      "tests/api/test_gen2_ordinary_template_opening.py": [[12, 119.970434], [12, 89.100011]],
+      "tests/api/test_gen2_ordinary_template_prior_publication.py": [[10, 155.159436], [9, 207.232891]],
+      "tests/api/test_gen2_ordinary_template_ranking_periods.py": [[6, 70.818144], [15, 67.756307]],
+      "tests/api/test_gen2_ordinary_template_seasons.py": [[6, 211.053420], [9, 230.506517]],
+      "tests/api/test_gen2_ordinary_template_seed_execution.py": [[13, 2168.573439], [13, 2182.698691]],
+      "tests/api/test_gen2_ordinary_template_shared_week.py": [[2, 79.715162], [3, 139.283953]],
+      "tests/api/test_gen2_ordinary_template_w1_draw.py": [[4, 138.412503], [4, 160.531497]],
+      "tests/api/test_gen2_ordinary_template_w1_play.py": [[9, 519.724068], [3, 733.592361]],
+      "tests/api/test_gen2_ordinary_template_wild_cards.py": [[3, 128.219595], [8, 251.992164]]
+    }
   },
   "case_measurements": {
     "tests/api/test_calendar_native_tournament_result_closure_flow.py::test_close_native_eight_results_from_signed_saved_player_history[52]": [1, 507.658],

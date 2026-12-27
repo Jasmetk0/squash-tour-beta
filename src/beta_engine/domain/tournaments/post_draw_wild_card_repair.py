@@ -75,6 +75,64 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
     unavailable_player_ids: tuple[str, ...] = ()
     replacement_cutoff_authority: TournamentPlayerReplacementCutoffAuthority
 
+    def _validate_v1_fields(self) -> None:
+        if any(
+            value is not None
+            for value in (
+                self.replacement_source,
+                self.qualification_section_id,
+                self.qualification_physical_slot_index,
+                self.qualification_backfill_player_id,
+                self.qualification_backfill_ordinal,
+                self.vacated_main_seed_number,
+                self.vacated_qualification_seed_number,
+            )
+        ):
+            raise ValueError("Historical RWC v1 cannot carry later repair evidence")
+
+    def _validate_v4_fields(self) -> None:
+        if (
+            self.replacement_source != "qualification"
+            or self.qualification_physical_slot_index is None
+            or self.qualification_backfill_player_id is not None
+            or self.qualification_backfill_ordinal is not None
+        ):
+            raise ValueError(
+                "RWC v4 requires Qualification promotion with exhausted below-cut backfill (Q-BYE)"
+            )
+
+    def _validate_v2_v3_fields(self) -> None:
+        if self.replacement_source is None:
+            raise ValueError("RWC v2/v3 requires replacement-source evidence")
+        q_values = (
+            self.qualification_physical_slot_index,
+            self.qualification_backfill_player_id,
+            self.qualification_backfill_ordinal,
+        )
+        if self.replacement_source == "qualification":
+            if any(value is None for value in q_values):
+                raise ValueError(
+                    "Qualification RWC promotion requires exact Q slot and backfill evidence"
+                )
+            if self.qualification_backfill_player_id in {
+                self.withdrawn_player_id,
+                self.replacement_player_id,
+            }:
+                raise ValueError("Qualification RWC backfill identity is invalid")
+        elif any(value is not None for value in q_values) or self.qualification_section_id is not None:
+            raise ValueError("External RWC repair cannot carry Qualification backfill evidence")
+        if self.schema_version == "tournament_post_draw_wild_card_repair.v2":
+            if (
+                self.vacated_main_seed_number is not None
+                or self.vacated_qualification_seed_number is not None
+            ):
+                raise ValueError("RWC v2 cannot carry frozen seed vacancies")
+        elif (
+            self.vacated_main_seed_number is None
+            and self.vacated_qualification_seed_number is None
+        ):
+            raise ValueError("RWC v3 requires at least one frozen seed vacancy")
+
     @model_validator(mode="after")
     def validate_repair(self):
         if self.withdrawn_player_id == self.replacement_player_id:
@@ -82,62 +140,11 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
         if tuple(sorted(set(self.unavailable_player_ids))) != self.unavailable_player_ids:
             raise ValueError("RWC unavailable identities must be sorted and unique")
         if self.schema_version == "tournament_post_draw_wild_card_repair.v1":
-            if any(
-                value is not None
-                for value in (
-                    self.replacement_source,
-                    self.qualification_section_id,
-                    self.qualification_physical_slot_index,
-                    self.qualification_backfill_player_id,
-                    self.qualification_backfill_ordinal,
-                    self.vacated_main_seed_number,
-                    self.vacated_qualification_seed_number,
-                )
-            ):
-                raise ValueError("Historical RWC v1 cannot carry later repair evidence")
+            self._validate_v1_fields()
         elif self.schema_version == "tournament_post_draw_wild_card_repair.v4":
-            if (
-                self.replacement_source != "qualification"
-                or self.qualification_physical_slot_index is None
-                or self.qualification_backfill_player_id is not None
-                or self.qualification_backfill_ordinal is not None
-            ):
-                raise ValueError(
-                    "RWC v4 requires Qualification promotion with exhausted below-cut backfill (Q-BYE)"
-                )
+            self._validate_v4_fields()
         else:
-            if self.replacement_source is None:
-                raise ValueError("RWC v2/v3 requires replacement-source evidence")
-            q_values = (
-                self.qualification_physical_slot_index,
-                self.qualification_backfill_player_id,
-                self.qualification_backfill_ordinal,
-            )
-            if self.replacement_source == "qualification":
-                if any(value is None for value in q_values):
-                    raise ValueError(
-                        "Qualification RWC promotion requires exact Q slot and backfill evidence"
-                    )
-                if self.qualification_backfill_player_id in {
-                    self.withdrawn_player_id,
-                    self.replacement_player_id,
-                }:
-                    raise ValueError("Qualification RWC backfill identity is invalid")
-            elif any(value is not None for value in q_values) or self.qualification_section_id is not None:
-                raise ValueError(
-                    "External RWC repair cannot carry Qualification backfill evidence"
-                )
-            if self.schema_version == "tournament_post_draw_wild_card_repair.v2":
-                if (
-                    self.vacated_main_seed_number is not None
-                    or self.vacated_qualification_seed_number is not None
-                ):
-                    raise ValueError("RWC v2 cannot carry frozen seed vacancies")
-            elif (
-                self.vacated_main_seed_number is None
-                and self.vacated_qualification_seed_number is None
-            ):
-                raise ValueError("RWC v3 requires at least one frozen seed vacancy")
+            self._validate_v2_v3_fields()
         cutoff = self.replacement_cutoff_authority
         if (
             cutoff.run_id,

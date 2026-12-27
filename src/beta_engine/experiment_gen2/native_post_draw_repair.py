@@ -8,7 +8,7 @@ GlobalSlot match evidence and Saved receipt provenance.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, model_validator
 
@@ -71,13 +71,16 @@ from beta_engine.domain.tournaments.wild_card_authority import (
 )
 from beta_engine.experiment_gen2.ledger import u_text
 from beta_engine.experiment_gen2.native_post_draw_repair_verify import (
+    RepairVerificationRequest,
     verify_repaired_draw,
 )
 
 __all__ = [
     "SCHEMA",
     "STAGE",
+    "ApplyRepairRequest",
     "PortfolioPostDrawRepairCommand",
+    "RepairVerificationRequest",
     "apply_admin",
     "verify_repaired_draw",
 ]
@@ -85,6 +88,10 @@ __all__ = [
 SCHEMA = "native_entry_portfolio_post_draw_repair.v1"
 STAGE = "post-draw-withdrawal"
 _DEFAULT_PROCESS_WINDOWS = 3
+
+
+def _is_normalized_id(value: str) -> bool:
+    return bool(value) and value == value.strip()
 
 
 class PortfolioPostDrawRepairCommand(FrozenInput):
@@ -104,17 +111,31 @@ class PortfolioPostDrawRepairCommand(FrozenInput):
 
     @model_validator(mode="after")
     def validate_command(self) -> PortfolioPostDrawRepairCommand:
-        if (
-            self.edition_id != self.edition_id.strip()
-            or self.withdrawn_player_id != self.withdrawn_player_id.strip()
-            or any(not pid or pid != pid.strip() for pid in self.unavailable_player_ids)
-        ):
+        all_ids = (self.edition_id, self.withdrawn_player_id, *self.unavailable_player_ids)
+        if not all(_is_normalized_id(item) for item in all_ids):
             raise ValueError("Post-draw repair identifiers must be normalized non-empty strings")
         if tuple(sorted(set(self.unavailable_player_ids))) != self.unavailable_player_ids:
             raise ValueError("Post-draw repair unavailable_player_ids must be sorted and unique")
         if self.withdrawn_player_id in self.unavailable_player_ids:
             raise ValueError("Withdrawn player cannot also be listed in unavailable_player_ids")
         return self
+
+
+@dataclass(frozen=True, slots=True)
+class ApplyRepairRequest:
+    rt: Any
+    pilot: Any
+    state: Any
+    authority: Any
+    command: Any
+
+
+@dataclass(frozen=True, slots=True)
+class _EditionMatchLog:
+    all_matches: tuple[Any, ...]
+    q_matches: tuple[Any, ...]
+    main_matches: tuple[Any, ...]
+    slot_meta: dict[str, tuple[int, str, int]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,9 +171,20 @@ def _process_authority(
     )
 
 
-def _edition_slot_matches(rt, authority):
+def _iter_edition_slot_records(rt, edition_id: str):
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
+    for event in rt.cp.events:
+        if not isinstance(event, GlobalSlot):
+            continue
+        scheduled = {m.match_id for m in event.scheduled if m.edition_id == edition_id}
+        meta = (event.week.ordinal, f"w{event.week.ordinal}:s{event.number}", event.number)
+        for record in event.accepted:
+            if record.match_id in scheduled:
+                yield record, meta
+
+
+def _edition_slot_matches(rt, authority) -> _EditionMatchLog:
     eid = authority.edition.edition_id
     q_nodes = {
         node.node_id
@@ -162,26 +194,19 @@ def _edition_slot_matches(rt, authority):
     main_nodes = {node.node_id for node in authority.draw.main.nodes}
     all_matches, q_matches, main_matches = [], [], []
     slot_meta: dict[str, tuple[int, str, int]] = {}
-    for event in rt.cp.events:
-        if not isinstance(event, GlobalSlot):
-            continue
-        scheduled = {m.match_id for m in event.scheduled if m.edition_id == eid}
-        if not scheduled:
-            continue
-        for record in event.accepted:
-            if record.match_id not in scheduled:
-                continue
-            all_matches.append(record)
-            slot_meta[record.match_id] = (
-                event.week.ordinal,
-                f"w{event.week.ordinal}:s{event.number}",
-                event.number,
-            )
-            if record.match_id in q_nodes:
-                q_matches.append(record)
-            elif record.match_id in main_nodes:
-                main_matches.append(record)
-    return tuple(all_matches), tuple(q_matches), tuple(main_matches), slot_meta
+    for record, meta in _iter_edition_slot_records(rt, eid):
+        all_matches.append(record)
+        slot_meta[record.match_id] = meta
+        if record.match_id in q_nodes:
+            q_matches.append(record)
+        elif record.match_id in main_nodes:
+            main_matches.append(record)
+    return _EditionMatchLog(
+        all_matches=tuple(all_matches),
+        q_matches=tuple(q_matches),
+        main_matches=tuple(main_matches),
+        slot_meta=slot_meta,
+    )
 
 
 def _played_evidence_for(
@@ -213,34 +238,44 @@ def _played_evidence_for(
 def _cutoff_for(
     authority,
     player_id: str,
-    *,
-    draw_type: TournamentDrawType | None,
-    matches,
-    slot_meta,
+    draw_type: TournamentDrawType,
+    log: _EditionMatchLog,
 ) -> TournamentPlayerReplacementCutoffAuthority:
+    matches = log.q_matches if draw_type == "qualification" else log.main_matches
     return TournamentPlayerReplacementCutoffAuthorityBuilder.build(
         run_id=authority.draw.run_id,
         branch_id=authority.draw.branch_id,
         event_id=authority.draw.event_id,
         player_id=player_id,
-        played_matches=_played_evidence_for(player_id, matches, slot_meta),
+        played_matches=_played_evidence_for(player_id, matches, log.slot_meta),
         draw_type=draw_type,
     )
 
 
 def _first_started_evidence(
-    authority, matches, slot_meta, *, draw_type: TournamentDrawType
+    authority, draw_type: TournamentDrawType, log: _EditionMatchLog
 ) -> TournamentPlayerReplacementCutoffAuthority | None:
+    matches = log.q_matches if draw_type == "qualification" else log.main_matches
     if not matches:
         return None
     ordered = sorted(
         matches,
-        key=lambda m: (slot_meta[m.match_id][0], slot_meta[m.match_id][2], m.match_id),
+        key=lambda m: (log.slot_meta[m.match_id][0], log.slot_meta[m.match_id][2], m.match_id),
     )
     first_player = ordered[0].result.winner_player_id
-    return _cutoff_for(
-        authority, first_player, draw_type=draw_type, matches=matches, slot_meta=slot_meta
-    )
+    return _cutoff_for(authority, first_player, draw_type, log)
+
+
+def _qualification_node_topology(draw: TournamentDrawAuthority):
+    node_meta: dict[str, tuple[str, int]] = {}
+    terminals: dict[str, tuple[str, object]] = {}
+    for index, bracket in enumerate(draw.qualification_brackets, start=1):
+        section_id = bracket.section_id or f"Q{index}"
+        for node in bracket.nodes:
+            node_meta[node.node_id] = (section_id, node.round_number)
+        terminal = max(bracket.nodes, key=lambda n: (n.round_number, n.round_sequence))
+        terminals[section_id] = (terminal.node_id, bracket)
+    return node_meta, terminals
 
 
 def _lucky_loser_order(
@@ -251,14 +286,7 @@ def _lucky_loser_order(
 ) -> TournamentLuckyLoserOrderAuthority | None:
     if progress.main_blocked_by_qualification or not authority.draw.qualification_brackets:
         return None
-    node_meta: dict[str, tuple[str, int]] = {}
-    terminals: dict[str, tuple[str, object]] = {}
-    for index, bracket in enumerate(authority.draw.qualification_brackets, start=1):
-        section_id = bracket.section_id or f"Q{index}"
-        for node in bracket.nodes:
-            node_meta[node.node_id] = (section_id, node.round_number)
-        terminal = max(bracket.nodes, key=lambda n: (n.round_number, n.round_sequence))
-        terminals[section_id] = (terminal.node_id, bracket)
+    node_meta, terminals = _qualification_node_topology(authority.draw)
     completed = tuple(
         TournamentLuckyLoserQualificationMatchEvidence(
             match_id=match.match_id,
@@ -327,17 +355,10 @@ def _rwc_unavailable_ids(ctx: _RepairContext) -> tuple[str, ...]:
     return tuple(sorted(unavailable))
 
 
-def _try_rwc_repair(ctx: _RepairContext) -> TournamentDrawRevision | None:
+def _build_rwc_authority(ctx: _RepairContext):
     assert ctx.base_wc is not None
-    if (
-        ctx.process.phase_for(
-            draw_type="main", process_window_ordinal=ctx.intent.main_process_window_ordinal
-        )
-        != "draw_frozen"
-    ):
-        raise ValueError("Post-draw RWC repair requires frozen Main process window")
     try:
-        wc_repair = TournamentPostDrawWildCardRepairAuthorityBuilder.build(
+        return TournamentPostDrawWildCardRepairAuthorityBuilder.build(
             predecessor=ctx.draw,
             predecessor_draw_input=ctx.draw_input,
             base_wild_card_authority=ctx.base_wc,
@@ -351,23 +372,38 @@ def _try_rwc_repair(ctx: _RepairContext) -> TournamentDrawRevision | None:
         if "ordinary replacement fallback is required" in str(exc):
             return None
         raise
-    cross_draw = wc_repair.replacement_source == "qualification"
-    q_window = ctx.intent.qualification_process_window_ordinal if cross_draw else None
-    if cross_draw and q_window is None:
+
+
+def _rwc_q_window(ctx: _RepairContext, cross_draw: bool) -> tuple[int | None, bool]:
+    if not cross_draw:
+        return None, False
+    q_window = ctx.intent.qualification_process_window_ordinal
+    if q_window is None:
         raise ValueError("Qualification RWC promotion requires qualification_process_window_ordinal")
-    q_full_redraw = cross_draw and _is_q_full_redraw(ctx, q_window)
+    return q_window, _is_q_full_redraw(ctx, q_window)
+
+
+def _try_rwc_repair(ctx: _RepairContext) -> TournamentDrawRevision | None:
+    main_phase = ctx.process.phase_for(
+        draw_type="main", process_window_ordinal=ctx.intent.main_process_window_ordinal
+    )
+    if main_phase != "draw_frozen":
+        raise ValueError("Post-draw RWC repair requires frozen Main process window")
+    wc_repair = _build_rwc_authority(ctx)
+    if wc_repair is None:
+        return None
+    cross_draw = wc_repair.replacement_source == "qualification"
+    q_window, q_full_redraw = _rwc_q_window(ctx, cross_draw)
+    q_repl = wc_repair.replacement_player_id if cross_draw else None
+    q_backfill = wc_repair.qualification_backfill_player_id if cross_draw else None
     successor_input = TournamentDrawInputAuthorityBuilder.build_post_draw_wild_card_repair(
         previous=ctx.draw_input,
         command_id=ctx.command_id,
         withdrawn_player_id=wc_repair.withdrawn_player_id,
         replacement_player_id=wc_repair.replacement_player_id,
         repair_authority_fingerprint=wc_repair.fingerprint,
-        qualification_replacement_player_id=(
-            wc_repair.replacement_player_id if cross_draw else None
-        ),
-        qualification_backfill_player_id=(
-            wc_repair.qualification_backfill_player_id if cross_draw else None
-        ),
+        qualification_replacement_player_id=q_repl,
+        qualification_backfill_player_id=q_backfill,
         main_vacated_seed_number=wc_repair.vacated_main_seed_number,
         qualification_vacated_seed_number=wc_repair.vacated_qualification_seed_number,
         qualification_full_redraw_reseed=q_full_redraw,
@@ -386,20 +422,24 @@ def _try_rwc_repair(ctx: _RepairContext) -> TournamentDrawRevision | None:
     )
 
 
+def _find_q_slot(draw: TournamentDrawAuthority, player_id: str):
+    return next(
+        (
+            slot
+            for bracket in draw.qualification_brackets
+            for slot in bracket.slots
+            if slot.player_id == player_id
+        ),
+        None,
+    )
+
+
 def _build_pre_q_promotion_revision(
     ctx: _RepairContext, source
 ) -> tuple[TournamentDrawRevision, ...]:
     assert source.selected_player_id is not None
     slot = ctx.draw.main.slots[source.physical_slot_index - 1]
-    q_match = next(
-        (
-            q_slot
-            for bracket in ctx.draw.qualification_brackets
-            for q_slot in bracket.slots
-            if q_slot.player_id == source.selected_player_id
-        ),
-        None,
-    )
+    q_match = _find_q_slot(ctx.draw, source.selected_player_id)
     promoted_from_q = q_match is not None
     q_window = ctx.intent.qualification_process_window_ordinal if promoted_from_q else None
     if promoted_from_q and q_window is None:
@@ -609,22 +649,13 @@ def _load_draw_provenance(rt, pilot, spec):
     base_field = TournamentEntryField.model_validate_json(
         u_text(draw_receipt.result["approved_field"])
     )
-    base_wc = (
-        TournamentWildCardAuthority.model_validate_json(
-            u_text(draw_receipt.result["initial_wild_card_authority"])
-        )
-        if "initial_wild_card_authority" in draw_receipt.result
-        else None
-    )
+    raw_wc = draw_receipt.result.get("initial_wild_card_authority")
+    base_wc = TournamentWildCardAuthority.model_validate_json(u_text(raw_wc)) if raw_wc else None
+    raw_q_wc = draw_receipt.result.get("initial_qualification_wild_card_authority")
     base_q_wc = (
-        QualificationWildCardAuthority.model_validate_json(
-            u_text(draw_receipt.result["initial_qualification_wild_card_authority"])
-        )
-        if "initial_qualification_wild_card_authority" in draw_receipt.result
-        else None
+        QualificationWildCardAuthority.model_validate_json(u_text(raw_q_wc)) if raw_q_wc else None
     )
-    snapshot = _snapshot(rt, spec)
-    ranking_auth = _ranking_authority(spec, rt.state, snapshot, draw_id)
+    ranking_auth = _ranking_authority(spec, rt.state, _snapshot(rt, spec), draw_id)
     return draw_id, base_field, base_wc, base_q_wc, ranking_auth
 
 
@@ -653,20 +684,20 @@ def _build_repaired_binding(spec, binding, revisions):
     return new_plan, NativeCanonicalDrawBinding.from_plan(new_plan, binding.schedule)
 
 
-def _repair_result_payload(command, pilot, state, ctx: _RepairContext, revisions, new_plan):
+def _repair_result_payload(req: ApplyRepairRequest, ctx: _RepairContext, revisions, new_plan):
     final_rev = revisions[-1]
     rev_fps = [rev.fingerprint for rev in revisions]
     return {
-        "command_id": command.command_id,
-        "action": command.action,
+        "command_id": req.command.command_id,
+        "action": req.command.action,
         "manual_save_required": True,
         "adopted_source_plan_fingerprint": new_plan.fingerprint,
         "draw": final_rev.successor_draw.model_dump(mode="json"),
         "entry": {
-            "portfolio": pilot.fingerprint,
+            "portfolio": req.pilot.fingerprint,
             "stage": STAGE,
             "edition_id": ctx.intent.edition_id,
-            "week": state.week.ordinal,
+            "week": req.state.week.ordinal,
             "ordinal": ctx.sequence,
             "outcome": "repaired",
             "withdrawn_player_id": ctx.intent.withdrawn_player_id,
@@ -686,40 +717,58 @@ def _repair_result_payload(command, pilot, state, ctx: _RepairContext, revisions
     }
 
 
-def _resolve_target_edition_and_slot(rt, pilot, state, authority, command, intent):
-    if command.edition_id is not None or authority is not None or state != rt.signed or rt.pending:
+def _check_clean_apply_state(req: ApplyRepairRequest) -> None:
+    clean = (req.command.edition_id, req.authority, req.state == req.rt.signed, bool(req.rt.pending))
+    if clean != (None, None, True, False):
         raise ValueError("Post-draw repair requires a clean Saved state and explicit portfolio command")
-    spec = next((e for e in pilot.editions if e.edition_id == intent.edition_id), None)
+
+
+def _find_active_target_edition(req: ApplyRepairRequest, edition_id: str):
+    target = next(
+        (row for row in req.state.editions if row.edition.edition_id == edition_id), None
+    )
+    if target is None or target.result_confirmed:
+        raise ValueError("Post-draw repair requires a drawn, unconfirmed active Edition")
+    if target.canonical_binding is None or target.draw is None:
+        raise ValueError("Post-draw repair requires a drawn, unconfirmed active Edition")
+    return target
+
+
+def _find_main_slot(draw: TournamentDrawAuthority, player_id: str):
+    matching = [slot for slot in draw.main.slots if slot.player_id == player_id]
+    if len(matching) != 1:
+        raise ValueError("Withdrawn player is not active in the current Main Draw")
+    return matching[0]
+
+
+def _resolve_target_edition_and_slot(
+    req: ApplyRepairRequest, intent: PortfolioPostDrawRepairCommand
+):
+    _check_clean_apply_state(req)
+    spec = next((e for e in req.pilot.editions if e.edition_id == intent.edition_id), None)
     if spec is None:
         raise ValueError("Post-draw repair targets an Edition outside this owned Portfolio")
-    target = next((row for row in state.editions if row.edition.edition_id == spec.edition_id), None)
-    if target is None or target.canonical_binding is None or target.draw is None or target.result_confirmed:
-        raise ValueError("Post-draw repair requires a drawn, unconfirmed active Edition")
-    matching_main = [slot for slot in target.draw.main.slots if slot.player_id == intent.withdrawn_player_id]
-    if len(matching_main) != 1:
-        raise ValueError("Withdrawn player is not active in the current Main Draw")
-    return spec, target, matching_main[0]
+    target = _find_active_target_edition(req, spec.edition_id)
+    return spec, target, _find_main_slot(target.draw, intent.withdrawn_player_id)
 
 
-def apply_admin(rt, pilot, state, authority, command):
+def apply_admin(req: ApplyRepairRequest):
     """Apply one reviewed post-draw withdrawal/repair on a drawn unconfirmed L5 Edition."""
-    intent = PortfolioPostDrawRepairCommand.model_validate_json(u_text(command.data))
-    spec, target, main_slot = _resolve_target_edition_and_slot(
-        rt, pilot, state, authority, command, intent
-    )
+    intent = PortfolioPostDrawRepairCommand.model_validate_json(u_text(req.command.data))
+    spec, target, main_slot = _resolve_target_edition_and_slot(req, intent)
     binding, draw = target.canonical_binding, target.draw
-    draw_id, base_field, base_wc, base_q_wc, ranking_auth = _load_draw_provenance(rt, pilot, spec)
-    all_matches, q_matches, main_matches, slot_meta = _edition_slot_matches(rt, target)
-    cutoff = _cutoff_for(
-        target, intent.withdrawn_player_id, draw_type="main", matches=main_matches, slot_meta=slot_meta
+    draw_id, base_field, base_wc, base_q_wc, ranking_auth = _load_draw_provenance(
+        req.rt, req.pilot, spec
     )
+    log = _edition_slot_matches(req.rt, target)
+    cutoff = _cutoff_for(target, intent.withdrawn_player_id, "main", log)
     if cutoff.status != "replacement_open":
         raise ValueError("Player has already played a real Main match; replacement cutoff is closed")
 
-    progress = native_progress(binding.plan(draw), all_matches)
+    progress = native_progress(binding.plan(draw), log.all_matches)
     ctx = _RepairContext(
         intent=intent,
-        command_id=command.command_id,
+        command_id=req.command.command_id,
         sequence=len(binding.post_draw_revision_fingerprints) + 1,
         draw=draw,
         draw_input=binding.draw_input,
@@ -728,15 +777,15 @@ def apply_admin(rt, pilot, state, authority, command):
         base_q_wc=base_q_wc,
         process=_process_authority(draw, draw_id),
         cutoff=cutoff,
-        q_start=_first_started_evidence(target, q_matches, slot_meta, draw_type="qualification"),
-        main_start=_first_started_evidence(target, main_matches, slot_meta, draw_type="main"),
-        ll_order=_lucky_loser_order(target, ranking_auth, q_matches, progress),
-        qualification_started=bool(q_matches),
+        q_start=_first_started_evidence(target, "qualification", log),
+        main_start=_first_started_evidence(target, "main", log),
+        ll_order=_lucky_loser_order(target, ranking_auth, log.q_matches, progress),
+        qualification_started=bool(log.q_matches),
     )
     revisions = _resolve_revisions(ctx, main_slot)
     new_plan, new_binding = _build_repaired_binding(spec, binding, revisions)
     final_draw = revisions[-1].successor_draw
-    native_progress(new_binding.plan(final_draw), all_matches)
+    native_progress(new_binding.plan(final_draw), log.all_matches)
     updated = target.model_copy(
         update={
             "canonical_binding": new_binding,
@@ -745,7 +794,7 @@ def apply_admin(rt, pilot, state, authority, command):
         }
     )
     next_editions = tuple(
-        updated if row.edition.edition_id == spec.edition_id else row for row in state.editions
+        updated if row.edition.edition_id == spec.edition_id else row for row in req.state.editions
     )
-    result = _repair_result_payload(command, pilot, state, ctx, revisions, new_plan)
-    return state.model_copy(update={"editions": next_editions}), result
+    result = _repair_result_payload(req, ctx, revisions, new_plan)
+    return req.state.model_copy(update={"editions": next_editions}), result

@@ -136,15 +136,23 @@ def _is_verified_cancelled_draw_receipt(signed_draw, *, draw_id, source, portfol
     )
 
 
+def _collect_draw_receipts(rt, draw_ids):
+    by_cmd = {rec.command_id: rec for rec in rt.iter_history_receipts(draw_ids)}
+    by_cmd.update({
+        rec.command_id: rec
+        for rec in rt.signed.receipts
+        if getattr(rec, "command_id", None) in draw_ids
+    })
+    return by_cmd
+
+
 def _verified_cancelled_editions(rt, pilot, missing_sources):
     if not missing_sources:
         return frozenset()
-    iter_receipts = getattr(rt, "iter_history_receipts", None)
-    state = getattr(rt, "state", None)
     portfolio_fp = getattr(pilot, "fingerprint", None)
     if (
-        iter_receipts is None
-        or state is None
+        getattr(rt, "iter_history_receipts", None) is None
+        or getattr(rt, "state", None) is None
         or portfolio_fp is None
         or any(getattr(source, "draw_week", None) is None for source in missing_sources.values())
     ):
@@ -155,26 +163,23 @@ def _verified_cancelled_editions(rt, pilot, missing_sources):
         key(source.draw_week.ordinal, "draw", edition_id=source.edition_id): source
         for source in missing_sources.values()
     }
-    by_cmd = {rec.command_id: rec for rec in iter_receipts(draw_ids)}
-    for rec in rt.signed.receipts:
-        if getattr(rec, "command_id", None) in draw_ids:
-            by_cmd[rec.command_id] = rec
-    active_ids = {row.edition.edition_id for row in state.editions}
-    cancelled = set()
-    unverified = []
-    for draw_id, source in draw_ids.items():
-        if source.edition_id not in active_ids and _is_verified_cancelled_draw_receipt(
+    by_cmd = _collect_draw_receipts(rt, draw_ids)
+    active_ids = {row.edition.edition_id for row in rt.state.editions}
+    cancelled = frozenset(
+        source.edition_id
+        for draw_id, source in draw_ids.items()
+        if source.edition_id not in active_ids
+        and _is_verified_cancelled_draw_receipt(
             by_cmd.get(draw_id),
             draw_id=draw_id,
             source=source,
             portfolio_fingerprint=portfolio_fp,
-        ):
-            cancelled.add(source.edition_id)
-        else:
-            unverified.append(source.edition_id)
+        )
+    )
+    unverified = sorted(set(missing_sources) - cancelled)
     if unverified:
-        raise ValueError(f"Missing Finals source completions: {sorted(unverified)}")
-    return frozenset(cancelled)
+        raise ValueError(f"Missing Finals source completions: {unverified}")
+    return cancelled
 
 
 def _terminal_outcomes(rt, pilot, sources_by_id):
@@ -183,6 +188,25 @@ def _terminal_outcomes(rt, pilot, sources_by_id):
     missing = {eid: sources_by_id[eid] for eid in required - found.keys()}
     cancelled = _verified_cancelled_editions(rt, pilot, missing)
     return found, cancelled
+
+
+def _resolve_source_outcomes(rt, pilot, by_id, archive):
+    if archive is None:
+        return _terminal_outcomes(rt, pilot, by_id)
+    required = set(by_id)
+    played = {eid: archive.completions[eid] for eid in required if eid in archive.completions}
+    cancelled = frozenset(eid for eid in required if eid in archive.cancelled)
+    if set(played) | cancelled != required:
+        raise ValueError(f"Missing Finals source completions: {sorted(required - set(played) - cancelled)}")
+    return played, cancelled
+
+
+def _assert_cancelled_zero_published(rt, cancelled):
+    if not cancelled or not hasattr(rt, "closed_result_texts") or not hasattr(rt, "clock"):
+        return
+    _, closed_ids = rt.closed_result_texts(rt.clock.to_metadata())
+    if cancelled & closed_ids:
+        raise ValueError("Cancelled Finals source unexpectedly has published contributions")
 
 
 class _Archive(NamedTuple):
@@ -345,18 +369,9 @@ def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archiv
     required = set(by_id)
     if not required or not set(spec.direct_entry_event_ids) <= required:
         raise ValueError("Finals has no complete owned eligible source universe")
-    if archive is None:
-        played, cancelled = _terminal_outcomes(rt, pilot, by_id)
-    else:
-        played = {eid: archive.completions[eid] for eid in required if eid in archive.completions}
-        cancelled = frozenset(eid for eid in required if eid in archive.cancelled)
-        if set(played) | cancelled != required:
-            raise ValueError(f"Missing Finals source completions: {sorted(required - set(played) - cancelled)}")
+    played, cancelled = _resolve_source_outcomes(rt, pilot, by_id, archive)
     published = rt.published_results_for_editions(spec.cutoff_week, set(played))
-    if cancelled and hasattr(rt, "closed_result_texts") and hasattr(rt, "clock"):
-        _, closed_ids = rt.closed_result_texts(rt.clock.to_metadata())
-        if cancelled & closed_ids:
-            raise ValueError("Cancelled Finals source unexpectedly has published contributions")
+    _assert_cancelled_zero_published(rt, cancelled)
     contributions = {(r.edition_id, r.player_id): r for r in published}
     if len(contributions) != len(published):
         raise ValueError("Duplicate published Finals contributions")

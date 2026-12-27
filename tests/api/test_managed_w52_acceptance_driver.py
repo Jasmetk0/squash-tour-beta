@@ -1,10 +1,14 @@
 """Small boundary checks for the explicit managed acceptance driver."""
+from collections import defaultdict
 from contextlib import closing
 import sqlite3
 
 import pytest
 
-from tests.support.managed_w52_acceptance import _copy_stopped, _verify_page
+from tests.api.test_gen2_ordinary_template_large_campaign import _record_active_awards
+from tests.support.managed_w52_acceptance import (
+    ATP_MATCHES, CHECKS, _check_publication, _copy_stopped, _verify_page,
+)
 
 
 def _read(path):
@@ -46,3 +50,37 @@ def test_reopened_viewer_requires_exact_page_and_revision():
                     dict(ranking_week={"season_index": 0, "week": 1})):
         with pytest.raises(AssertionError):
             _verify_page({**page, **changed}, saved, 30)
+
+
+@pytest.mark.parametrize("target,old_counts", [(61, True), (62, False)])
+def test_managed_expiry_changes_ranking_without_another_completed_edition(target, old_counts):
+    assert (61, 62) == CHECKS["atp-full"][-3:-1]
+    assert ATP_MATCHES[61] == ATP_MATCHES[62] == 1204
+    first, second = "synthetic-large-0-1", "synthetic-large-1-1"
+    expected = defaultdict(dict)
+    _record_active_awards(expected, {"p": (100, 4)}, first, 9, target)
+    _record_active_awards(expected, {"p": (111, 3)}, second, 56, target)
+    assert (first in expected["p"]) == old_counts
+
+    def result(eid, year, week, main, q):
+        return dict(edition_id=eid, completed_week=dict(season_index=year, week=week),
+                    first_publication_week=dict(season_index=year, week=week + 1),
+                    validity_weeks=52, main_points=main, qualification_points=q)
+
+    old = result(first, 0, 10, 100, 4)
+    current = result(second, 1, 5, 111, 3)
+
+    def publication(rows):
+        total = sum(r["main_points"] + r["qualification_points"] for r in rows)
+        player = dict(player_id="p", points=total, counted_results=rows)
+        ranking = dict(week=dict(season_index=1, week=target - 51), rows=[player])
+        return dict(players=[dict(player_id="p", status="active")], state=dict(rankings=[ranking]))
+
+    retained = [old] if old_counts else []
+    _check_publication(publication([current, *retained]), target, expected)
+    with pytest.raises(AssertionError):
+        _check_publication(publication([current] if old_counts else [current, old]), target, expected)
+    # Same total, different attribution between Q and Main.
+    reassigned = dict(current, main_points=110, qualification_points=4)
+    with pytest.raises(AssertionError):
+        _check_publication(publication([reassigned, *retained]), target, expected)

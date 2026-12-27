@@ -1,5 +1,6 @@
 """Exercise reviewed W52 profiles through managed HTTP only, in a disposable private installation."""
 import argparse
+from collections import defaultdict
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -9,15 +10,21 @@ from time import perf_counter
 from tests.api.test_gen2_managed_split_template import EVENT, PROFILE, _admit
 from tests.api.test_gen2_managed_w52 import KEY, _review
 from tests.api.test_gen2_ordinary_template_best_n import _replay_from_root
-from tests.api.test_gen2_ordinary_template_large_campaign import _campaign, _verify_awards
+from tests.api.test_gen2_ordinary_template_large_campaign import (
+    _campaign, _check_ranked_points, _record_active_awards, _verify_awards,
+)
 from tests.support.gen2_managed import call, played_evidence, route, serve_managed
 from tests.support.gen2_native import NativeCareer
 from tools.gen2_managed_auto_runner import ManagedTour, Policy, position, run, stable_saved_position
 
 # Zero-based target ordinals, each immediately after Save. 8 is the W9 Draw.
-CHECKS = {"split": (8, 10, 52, 53), "atp": (8, 10, 52, 55, 57),
-          "atp-full": (8, 10, 52, 55, 57, 104)}
-ATP_MATCHES = {8: 0, 10: 239, 52: 965, 55: 965, 57: 1204, 104: 1986}
+CHECKS = {
+    "split": (8, 10, 52, 53),
+    "atp": (8, 10, 52, 55, 57),
+    # S2 W10 and W11 straddle the expiry of the first S1 title.
+    "atp-full": (8, 10, 52, 55, 57, 61, 62, 104),
+}
+ATP_MATCHES = {8: 0, 10: 239, 52: 965, 55: 965, 57: 1204, 61: 1204, 62: 1204, 104: 1986}
 
 
 def _copy_db(source, target):
@@ -82,6 +89,20 @@ def _draw(view, target, split):
         assert len(inputs["main_seed_player_ids"]) == 32
 
 
+def _check_publication(saved, target, earned):
+    """The ten-event profile cannot hit Best 15, so every still-valid result must count."""
+    ranking = saved["state"]["rankings"][-1]
+    assert ranking["week"] == {"season_index": target // 52, "week": target % 52 + 1}
+    retired = {row["player_id"] for row in saved["players"] if row["status"] == "retired"}
+    positive = {row["player_id"] for row in ranking["rows"] if row["points"] > 0}
+    assert positive == earned.keys() - retired
+    _check_ranked_points(ranking, earned)
+    if target in (61, 62):
+        counted = {r["edition_id"] for row in ranking["rows"] for r in row["counted_results"]}
+        assert ("synthetic-large-0-1" in counted) == (target == 61)
+        assert "synthetic-large-1-1" in counted
+
+
 def _completed(client, career, saved, target, split):
     url = route(career, "calendar-tour")
     if split:
@@ -93,18 +114,23 @@ def _completed(client, career, saved, target, split):
                     if item.source.schedule.main[-1].week.ordinal < target}
         ids, expected = list(fixtures), ATP_MATCHES[target]
     matches = set()
+    earned = defaultdict(dict)
     rallies = 0
     for eid in ids:
         evidence = played_evidence(client, url, saved, eid)
         if split:
             assert len(evidence["results"]) == 12
         else:
-            _verify_awards(fixtures[eid], evidence)
+            item = fixtures[eid]
+            awards = _verify_awards(item, evidence)
+            _record_active_awards(earned, awards, eid, item.source.schedule.main[-1].week.ordinal, target)
         for match in evidence["matches"]:
             assert match["match_id"] not in matches and match["rally_count"] > 0
             matches.add(match["match_id"])
             rallies += match["rally_count"]
     assert len(matches) == expected
+    if not split:
+        _check_publication(saved, target, earned)
     return len(matches), rallies
 
 

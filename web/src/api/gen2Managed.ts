@@ -128,8 +128,12 @@ async function optionalW52Season(signal?: AbortSignal): Promise<TourProfile | un
 }
 
 async function creationProfiles(catalogue: unknown[], signal?: AbortSignal): Promise<ManagedProfile[]> {
-  const profiles = catalogue.map(readManagedProfile)
-  if (!profiles.length || profiles.some(item => item.id === atpSeasonId)) return []
+  // W52 is opt-in and must only be read from its pinned endpoint. Quarantine
+  // a misplaced catalogue entry without hiding unrelated careers or imports.
+  const ordinary = catalogue.filter(item => !record(item) || item.id !== atpSeasonId)
+  if (catalogue.length - ordinary.length > 1) return []
+  const profiles = ordinary.map(readManagedProfile)
+  if (!profiles.length || ordinary.length !== catalogue.length) return profiles
   // Probe only servers that already expose automatic multi-edition Entry.
   if (!profiles.some(item => item.kind === 'tour' && item.entryPortfolio)) return profiles
   const season = await optionalW52Season(signal)
@@ -229,9 +233,12 @@ export function importedProfileFor(profileId: string): ManagedProfile | undefine
 
 export async function managedCapability(signal?: AbortSignal): Promise<ManagedCapability | null> {
   try {
+    signal?.throwIfAborted()
     const value = await managedRequest(root + '/capabilities', undefined, signal)
+    signal?.throwIfAborted()
     if (!record(value) || value.enabled !== true || !Array.isArray(value.profiles)) return null
     const profiles = await creationProfiles(value.profiles, signal)
+    signal?.throwIfAborted()
     if (!profiles.length || new Set(profiles.map(item => item.id)).size !== profiles.length) return null
     const portableArchives = readPortableArchivesCapability(value.portable_archives)
     return { enabled: true, profiles, ...(value.manual_history === true ? {manual_history:true} : {}),
@@ -239,6 +246,7 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
       ...(value.tour_opening_status === true ? {tour_opening_status:true} : {}),
       ...(portableArchives ? {portable_archives: portableArchives} : {}) }
   } catch (error) {
+    signal?.throwIfAborted()
     if (error instanceof ManagedResponseError && error.status === 404) return null
     throw error
   }

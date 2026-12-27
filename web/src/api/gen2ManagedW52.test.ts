@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
-import {runWeek} from './gen2W52Review'
+import {readW52Review, runWeek} from './gen2W52Review'
 import {atpSeasonId, managedCapability, readW52Season} from './gen2Managed'
 
 const ids = [
@@ -74,6 +74,47 @@ describe('optional W52 discovery', () => {
       throw new DOMException('Aborted', 'AbortError')
     })
     await expect(managedCapability(controller.signal)).rejects.toMatchObject({name: 'AbortError'})
+  })
+
+  it.each([fixture, {id: atpSeasonId, kind: 'manual', label: 'Wrong kind'}, {id: atpSeasonId}])(
+    'isolates a reserved W52 id in the main catalogue and keeps other options', async misplaced => {
+      const portable_archives = {full_run: true, custom_branches: false, compact_snapshot: true}
+      const get = vi.fn().mockResolvedValueOnce(Response.json({
+        enabled: true, profiles: [manual, misplaced, portfolio], portable_archives,
+      }))
+      vi.stubGlobal('fetch', get)
+      const capability = await managedCapability()
+      expect(capability?.profiles.map(p => p.id)).toEqual([manual.id, portfolio.id])
+      expect(capability?.portable_archives).toEqual(portable_archives)
+      expect(get).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it.each([[manual, manual], [manual, fixture, fixture]].map(profiles => ({profiles})))(
+    'still rejects duplicate catalogue identities', async ({profiles}) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(Response.json({enabled: true, profiles})))
+      expect(await managedCapability()).toBeNull()
+    },
+  )
+
+  it('does not append a response delivered after cancellation', async () => {
+    const controller = new AbortController()
+    serve(() => {
+      controller.abort()
+      return Response.json(fixture)
+    })
+    await expect(managedCapability(controller.signal)).rejects.toMatchObject({name: 'AbortError'})
+  })
+
+  it('does not probe W52 after cancellation during the catalogue read', async () => {
+    const controller = new AbortController()
+    const get = vi.fn().mockImplementationOnce(async () => {
+      controller.abort()
+      return Response.json({enabled: true, profiles: [manual, portfolio]})
+    })
+    vi.stubGlobal('fetch', get)
+    await expect(managedCapability(controller.signal)).rejects.toMatchObject({name: 'AbortError'})
+    expect(get).toHaveBeenCalledTimes(1)
   })
 
   it('appends the pinned synthetic trial after the original options', async () => {
@@ -155,6 +196,24 @@ describe('frozen W52 sporting rules', () => {
     const older = calendar()
     Object.assign(older.edition_portfolio[1].w52_review, {rules: {main_wc: 99}})
     expect(readW52Season(older).w52Review![1].rules).toBeUndefined()
+  })
+
+  it('only carries pinned date and rule fields into the review', () => {
+    const profile = reviewed()
+    const member = profile.edition_portfolio[5]
+    const dates = {...member.w52_review}
+    const rules = {...member.w52_rules}
+    Object.assign(member.w52_review, {rules: {main_wc: 99}, entrants: ['future'], private_note: 'ignored'})
+    Object.assign(member.w52_rules, {entrants: ['future']})
+    expect(readW52Season(profile).w52Review![5]).toEqual({...dates, rules})
+  })
+
+  it('requires all ten members and labels even when reading the calendar directly', () => {
+    const members = reviewed().edition_portfolio
+    const labels = members.map(row => row.label)
+    expect(() => readW52Review(members.slice(0, -1), labels.slice(0, -1))).toThrow()
+    expect(() => readW52Review(members, [...labels, 'unknown'])).toThrow()
+    expect(() => readW52Review(Array(10), labels)).toThrow()
   })
 
   it('rejects plausible but shifted entry dates on the same fingerprint', () => {

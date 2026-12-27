@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from tools.pytest_telemetry import (
+    PytestTelemetry,
     reviewed_input,
     skip_reason,
 )
@@ -402,6 +403,7 @@ def test_extra_or_missing_closure_case_disables_split(monkeypatch):
     (None, "exit_code", False), (None, "python", "3.11.17"), (None, "pytest", "8.0.0"),
     (None, "runner_image", None), (None, "runner_image", "different"), (None, "os", "Windows"),
     (None, "arch", "aarch64"), (None, "events_sha256", "0" * 64), (None, "phase_outcomes", {}),
+    (None, "module_measurements", {}), (None, "module_measurements", None),
     (None, "partition_counts", [0, 0]), (None, "partition_counts", [False, True]),
 ])
 def test_bad_latest_artifact_cannot_reuse_old_success(matrix, section, field, value):
@@ -853,3 +855,49 @@ def test_telemetry_publishes_exact_cohort_receipt_and_report(matrix, tmp_path, m
     reference = writer.check_collection_reference(matrix.parent)
     assert writer.kernel_cohort_receipt == reference.kernel_receipt
     assert (output / "kernel-witness.xml").read_bytes() == reference.kernel_junit
+
+
+def timed_trace(path):
+    summary, rows = load(path)
+    producer = PytestTelemetry(path, partition=summary["partition"], partitions=2, audit=summary["partition"] is None)
+    producer.selected_nodeids = tuple(rows[0]["node_ids"])
+    for index, row in enumerate(rows[1:], 1):
+        row["seconds"] = 0.1 * index
+        if row["kind"] == "phase":
+            producer.node_seconds[row["node_id"]] += row["seconds"]
+            if row["phase"] == "teardown":
+                producer.torn_down.add(row["node_id"])
+    summary["module_measurements"] = producer.module_measurements()
+    return summary, rows
+
+
+def test_timings_match_collection_and_execution_without_counting_nested_work_twice(matrix):
+    for name in ("collection-attempt-1", "shard-0-attempt-1", "shard-1-attempt-2"):
+        path = matrix.parent / f"pytest-{name}"
+        summary, rows = timed_trace(path)
+        if name.startswith("shard"):
+            rows.insert(1, {"kind": "fixture_setup", "scope": "session", "owner_node_id": "",
+                            "fixture": "seed", "seconds": 0.025})
+        write_trace(path, summary, rows)
+    assert set(run_matrix(matrix.parent)) == REQUIRED_CRITICAL
+
+
+@pytest.mark.parametrize("index,value", [
+    (0, True), (0, 0), (1, 0), (1, False), (2, -1), (2, True), (2, 0.0), (2, 0.01),
+])
+def test_module_counts_and_durations_must_match_the_trace(matrix, index, value):
+    summary, rows = timed_trace(matrix)
+    sample = next(iter(summary["module_measurements"].values()))
+    sample[index] = value
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError, match="Inconsistent critical measurements"):
+        run_matrix(matrix.parent)
+
+
+@pytest.mark.parametrize("duration", [None, False, -0.5, "1.5", 0.5])
+def test_rehashed_phase_duration_cannot_disagree_with_module_total(matrix, duration):
+    summary, rows = timed_trace(matrix)
+    rows[1]["seconds"] = duration
+    write_trace(matrix, summary, rows)
+    with pytest.raises(ValueError, match="event duration|critical measurements"):
+        run_matrix(matrix.parent)

@@ -272,8 +272,47 @@ def check_stream(summary, digest, phases):
         raise ValueError("Expected integer phase counts in critical evidence")
 
 
+def valid_seconds(value):
+    return type(value) in (float, int) and 0 <= value < float("inf")
+
+
+def collect_timing(row, elapsed):
+    seconds = row.get("seconds")
+    if not valid_seconds(seconds):
+        raise ValueError("Invalid critical event duration")
+    # Fixture and unittest subtest times are already in the enclosing phase.
+    if row["kind"] == "phase":
+        elapsed[row["node_id"]] += seconds
+
+
+def check_module_measurements(measurements, nodes, elapsed, phases):
+    if not valid_node_list(nodes):
+        raise ValueError("Invalid measured selection")
+    counts = Counter(node.split("::", 1)[0] for node in nodes)
+    if type(measurements) is not dict or measurements.keys() != counts.keys():
+        raise ValueError("Module timings differ from the selected modules")
+
+    # Match the producer's two-stage summation order exactly, including on
+    # a split module. Never round individual durations before comparing.
+    seconds = defaultdict(float)
+    completed = Counter()
+    for node, duration in elapsed.items():
+        module = node.split("::", 1)[0]
+        seconds[module] += duration
+        completed[module] += sum(phase == "teardown" for phase, _ in phases[node])
+    for module, count in counts.items():
+        sample = measurements[module]
+        if (type(sample) is not list or len(sample) != 3
+                or not valid_count(sample[0]) or not valid_count(sample[1])
+                or not valid_seconds(sample[2])
+                or sample != [count, completed[module], seconds[module]]):
+            raise ValueError(f"Inconsistent critical measurements for {module}")
+
+
 def read_events(path, summary, strict):
     phases = defaultdict(list)
+    measured = strict and "module_measurements" in summary
+    elapsed = defaultdict(float)
     nested = defaultdict(set)
     digest = sha256()
     with path.open("rb") as events:
@@ -283,10 +322,15 @@ def read_events(path, summary, strict):
         check_fields(selection, {"kind": "selection"})
         for line in events:
             digest.update(line)
-            consume_event(decode_record(line), phases, nested, strict)
+            row = decode_record(line)
+            consume_event(row, phases, nested, strict)
+            if measured:
+                collect_timing(row, elapsed)
     if strict:
         check_stream(summary, digest, phases)
         check_nested(phases, nested)
+    if measured:
+        check_module_measurements(summary["module_measurements"], selection["node_ids"], elapsed, phases)
     return selection["node_ids"], phases
 
 

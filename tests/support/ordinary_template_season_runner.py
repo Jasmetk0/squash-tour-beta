@@ -262,6 +262,17 @@ def _advance(runtime, start, end, *, capture_draws=False):
     return report
 
 
+def _report_backend(runtime):
+    import os
+    from beta_engine.experiment_gen2 import performance_profile
+
+    sharing = runtime._field_sets
+    mode = type(sharing).__name__ if sharing is not None else "none"
+    print("ATP_BACKEND", performance_profile.summary(os.environ), "history", mode,
+          "merged", getattr(sharing, "merged", 0), "compacted", getattr(sharing, "compacted", 0),
+          file=sys.stderr, flush=True)
+
+
 def main(path, run, owner, pointer, start, end, expected_head, mode=None):
     if mode not in (None, "--draw-receipts"):
         raise ValueError("Unknown segment evidence option")
@@ -295,6 +306,8 @@ def main(path, run, owner, pointer, start, end, expected_head, mode=None):
         check_selection(runtime)
         result = _advance(runtime, int(start), int(end), capture_draws=mode == "--draw-receipts")
         check_selection(runtime)
+        if mode == "--draw-receipts":
+            _report_backend(runtime)
     print(json.dumps(result))
 
 

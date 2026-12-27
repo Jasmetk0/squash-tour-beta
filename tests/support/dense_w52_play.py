@@ -1,15 +1,20 @@
 """Run a bounded prefix or the complete synthetic season in a disposable Gen II career."""
 import argparse
 from collections import defaultdict
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import perf_counter
+from unittest.mock import patch
 
+from beta_engine.domain.run_packages import canonical_hash
 from tests.api.test_gen2_ordinary_template_best_n import _check_counted_results, _play_segment, _replay_from_root
 from tests.api.test_gen2_ordinary_template_large_campaign import _before_rollover, _cold_campaign_view, _verify_awards
 from tests.api.test_gen2_ordinary_template_package import _create
 from tests.api.test_gen2_rolling_w52_publications import FIRST, _opening
 from tests.support.dense_w52 import campaign, preflight
 from tests.support.dense_w52_draws import check_draws
+from tests.support.dense_w52_history import completed_evidence
 from tests.support.dense_w52_memory import report_memory
 
 # Week opened after each segment, one-based across both seasons.
@@ -36,17 +41,19 @@ def _record_results(rows, entrants, awards, eid, completed, target):
             awards[pid].append((row["main_points"] + row["qualification_points"], completed, eid))
 
 
-def _earned(view, items, target, ids):
+def _earned(tour, view, items, target, ids, proof):
     awards = defaultdict(list)
     played = set()
     entrants = defaultdict(set)
     rallies = 0
-    for item in items:
-        eid = item.source.edition_id
+    finished = {item.source.edition_id: item for item in items
+                if item.source.schedule.main[-1].week.ordinal + 1 < target}
+    seasons = {eid: item.source.schedule.main[-1].week.season_index for eid, item in finished.items()}
+    for eid, evidence in completed_evidence(tour, view, seasons):
+        if proof is not None:
+            proof[eid] = canonical_hash(evidence)
+        item = finished[eid]
         completed = item.source.schedule.main[-1].week.ordinal + 1
-        if completed >= target:
-            continue
-        evidence = view["edition_evidence"][eid]
         if eid not in FIRST:  # the opening verifies its repaired seats and awards before W3
             _verify_awards(item, evidence)
         rallies += _record_matches(evidence["matches"], played)
@@ -55,18 +62,25 @@ def _earned(view, items, target, ids):
     return awards, rallies
 
 
-def _check_publication(career, items, saved, target, ids):
+def _check_publication(career, items, saved, target, ids, *, compare=False):
+    started = perf_counter()
     with career.serve(startup_timeout=300) as tour:
+        ready = perf_counter()
         report_memory("server-before-get", target, tour.process.pid)
         view = _cold_campaign_view(tour)
         report_memory("server-after-get", target, tour.process.pid)
         report_memory("client-after-get", target)
-    assert view["saved_head_revision_id"] == saved["saved_head_revision_id"]
-    assert view["tour_fingerprint"] == saved["tour_fingerprint"]
+        assert view["saved"] and view["saved_head_revision_id"] == saved["saved_head_revision_id"]
+        assert view["tour_fingerprint"] == saved["tour_fingerprint"]
+        proof = {} if compare else None
+        awards, rallies = _earned(tour, view, items, target, ids, proof)
+        report_memory("server-after-history", target, tour.process.pid)
+        report_memory("client-after-history", target)
+        print(f"ATP_PUBLICATION week={target} startup_s={ready-started:.6f} "
+              f"read_and_check_s={perf_counter()-ready:.6f} deferred={'deferred_history' in view}", flush=True)
     ranking = view["state"]["rankings"][-1]
     assert ranking["week"] == {"season_index": (target-1)//52, "week": (target-1)%52+1}
     assert ranking["policy"]["best_n"] == 15
-    awards, rallies = _earned(view, items, target, ids)
     retired = {row["player_id"] for row in view["players"] if row["status"] == "retired"}
     assert {row["player_id"] for row in ranking["rows"] if row["points"]} == awards.keys() - retired
     cut, counted = _check_counted_results(ranking, awards, items[0].source.schedule.calendar)
@@ -79,6 +93,11 @@ def _check_publication(career, items, saved, target, ids):
         assert counted and counted <= second
     print("Verified cold publication", target, "matches", len(ids), "rallies", rallies,
           "players over Best 15", cut, flush=True)
+    if compare:
+        return ("deferred_history" in view, {
+            "checkpoint": view["checkpoint_fingerprint"],
+            "ranking": canonical_hash(ranking), "editions": proof,
+        })
 
 
 def _check_choices(request, decisions, target):
@@ -94,7 +113,10 @@ def _check_choices(request, decisions, target):
 def open_dense(folder, early, request, population):
     career = _create(folder, request, players=population, entry_result="entry_portfolio_result.v2")
     print("Created", career.run, "players", population, flush=True)
-    saved, _ = _opening(career, early, request)
+    # W1–W2 inspect full decision receipts, including applications omitted by the brief Admin.
+    # Only the opening servers see this override. Restore the selected profile before the W3 worker.
+    with patch.dict(os.environ, {"SQUASH_GEN2_HISTORY_ON_DEMAND": "0"}):
+        saved, _ = _opening(career, early, request)
     ids = {m["match_id"] for eid in FIRST for m in saved["edition_evidence"][eid]["matches"]}
     assert len(ids) == 98
     return career, saved, ids

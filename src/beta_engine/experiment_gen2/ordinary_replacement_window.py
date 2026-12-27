@@ -89,9 +89,7 @@ class ReplacementPreview:
                                    topology=self.topology_fingerprint))
 
 
-def _normalize(window, draw, order):
-    schema = FrozenReserveWindow if isinstance(window, FrozenReserveWindow) else FrozenWindow
-    window = schema.model_validate_json(window.model_dump_json())
+def _require_frozen_process(window, draw):
     process = window.process
     if (process.run_id, process.branch_id, process.event_id, process.draw_authority_fingerprint) != (
             draw.run_id, draw.branch_id, draw.event_id, draw.fingerprint):
@@ -100,17 +98,33 @@ def _normalize(window, draw, order):
         draw_type="main", process_window_ordinal=window.main_window,
     ) != "draw_frozen":
         raise ValueError("LL_MAIN_NOT_FROZEN")
+
+
+def _chronological_withdrawals(withdrawals):
+    queue = tuple(sorted(withdrawals, key=lambda row: row.vacancy_ordinal))
+    if (tuple(row.vacancy_ordinal for row in queue) != tuple(range(1, len(queue) + 1))
+            or len({row.player_id for row in queue}) != len(queue)):
+        raise ValueError("LL_VACANCY_CHRONOLOGY")
+    return queue
+
+
+def _ordered_facts(facts, player_ids, error):
+    """Require one fact per player, in the order of the supplying authority."""
+    by_player = {fact.player_id: fact for fact in facts}
+    if len(by_player) != len(facts) or set(by_player) != set(player_ids):
+        raise ValueError(error)
+    return tuple(by_player[pid] for pid in player_ids)
+
+
+def _normalize(window, draw, order):
+    schema = FrozenReserveWindow if isinstance(window, FrozenReserveWindow) else FrozenWindow
+    window = schema.model_validate_json(window.model_dump_json())
+    _require_frozen_process(window, draw)
     if window.order_fingerprint != order.fingerprint:
         raise ValueError("LL_STALE_ORDER")
-    queue = tuple(sorted(window.withdrawals, key=lambda x: x.vacancy_ordinal))
-    if (tuple(w.vacancy_ordinal for w in queue) != tuple(range(1, len(queue)+1))
-            or len({w.player_id for w in queue}) != len(queue)):
-        raise ValueError("LL_VACANCY_CHRONOLOGY")
-    replies = {r.player_id: r for r in window.responses}
-    if len(replies) != len(window.responses) or set(replies) != set(order.ordered_player_ids):
-        raise ValueError("LL_RESPONSE_SET")
-    return window.model_copy(update=dict(withdrawals=queue,
-                                         responses=tuple(replies[pid] for pid in order.ordered_player_ids)))
+    queue = _chronological_withdrawals(window.withdrawals)
+    replies = _ordered_facts(window.responses, order.ordered_player_ids, "LL_RESPONSE_SET")
+    return window.model_copy(update={"withdrawals": queue, "responses": replies})
 
 
 def _qualifiers(draw, records, order):
@@ -183,10 +197,8 @@ def _reserve_window(window, inputs, field, nominations):
     if set(pending).intersection(inputs.qualification_player_ids):
         # Neither mutate a played Q nor decide a dual role through an LL reply.
         raise ValueError("LL_WC_PLAYED_Q_RESERVE_UNSUPPORTED")
-    facts = {r.player_id: r for r in window.reserves}
-    if len(facts) != len(window.reserves) or set(facts) != set(pending):
-        raise ValueError("LL_WC_RESERVE_SET")
-    return window.model_copy(update={"reserves": tuple(facts[pid] for pid in pending)})
+    reserves = _ordered_facts(window.reserves, pending, "LL_WC_RESERVE_SET")
+    return window.model_copy(update={"reserves": reserves})
 
 
 def _unavailable(window, nominations):

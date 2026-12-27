@@ -11,6 +11,79 @@ from tests.api.test_gen2_ordinary_template_package import (
 )
 
 
+def _frozen_window_contract():
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.draw_process_authority import TournamentDrawProcessAuthorityBuilder
+    from beta_engine.experiment_gen2.ordinary_replacement_window import CandidateResponse, FrozenWindow, MainWithdrawal
+
+    draw = SimpleNamespace(run_id="run", branch_id="branch", event_id="event",
+                           fingerprint="d" * 64, qualification_brackets=("Q1",))
+    order = SimpleNamespace(fingerprint="a" * 64, ordered_player_ids=("third", "first"))
+    process = TournamentDrawProcessAuthorityBuilder.build(
+        draw=draw, command_id="windows", main_process_window_count=3, qualification_process_window_count=2,
+    )
+    window = FrozenWindow(
+        schema_version="frozen-main-ll.v1", revision_id="head", process=process, main_window=3,
+        withdrawals=(MainWithdrawal(player_id="main-a", vacancy_ordinal=2),
+                     MainWithdrawal(player_id="main-z", vacancy_ordinal=1)),
+        responses=(CandidateResponse(player_id="first", status="available"),
+                   CandidateResponse(player_id="third", status="declined")),
+        order_fingerprint=order.fingerprint,
+    )
+    return window, draw, order
+
+
+@pytest.mark.pr_critical
+def test_frozen_window_keeps_vacancy_chronology_separate_from_candidate_order():
+    from beta_engine.experiment_gen2.ordinary_replacement_window import _normalize
+
+    window, draw, order = _frozen_window_contract()
+    original = window.model_dump_json()
+    normalized = _normalize(window, draw, order)
+    assert normalized.withdrawals == window.withdrawals[::-1]
+    assert normalized.responses == window.responses[::-1]
+    assert _normalize(normalized, draw, order) == normalized
+    assert window.model_dump_json() == original
+
+
+@pytest.mark.pr_critical
+def test_frozen_window_rejects_duplicate_or_foreign_players_and_ordinal_gaps():
+    from beta_engine.experiment_gen2.ordinary_replacement_window import _normalize
+
+    window, draw, order = _frozen_window_contract()
+    later, earlier = window.withdrawals
+    replies = window.responses
+    foreign = replies[0].model_copy(update={"player_id": "unranked"})
+    for responses in (replies + replies[:1], (foreign, replies[1])):
+        with pytest.raises(ValueError, match="^LL_RESPONSE_SET$"):
+            _normalize(window.model_copy(update={"responses": responses}), draw, order)
+    for conflict in ({"vacancy_ordinal": 3}, {"vacancy_ordinal": 1}, {"player_id": earlier.player_id}):
+        rows = (earlier, later.model_copy(update=conflict))
+        with pytest.raises(ValueError, match="^LL_VACANCY_CHRONOLOGY$"):
+            _normalize(window.model_copy(update={"withdrawals": rows}), draw, order)
+
+
+@pytest.mark.pr_critical
+def test_frozen_window_reports_draw_and_order_mismatches_before_ambiguous_evidence():
+    from beta_engine.experiment_gen2.ordinary_replacement_window import _normalize
+
+    window, draw, order = _frozen_window_contract()
+    later = window.withdrawals[0]
+    invalid = dict(responses=(), withdrawals=(later,))
+    with pytest.raises(ValueError, match="^LL_VACANCY_CHRONOLOGY$"):
+        _normalize(window.model_copy(update=invalid), draw, order)
+    invalid["order_fingerprint"] = "b" * 64
+    with pytest.raises(ValueError, match="^LL_STALE_ORDER$"):
+        _normalize(window.model_copy(update=invalid), draw, order)
+    invalid["main_window"] = 2
+    with pytest.raises(ValueError, match="^LL_MAIN_NOT_FROZEN$"):
+        _normalize(window.model_copy(update=invalid), draw, order)
+    invalid["process"] = window.process.model_copy(update={"branch_id": "other"})
+    with pytest.raises(ValueError, match="^LL_PROCESS_DRAW_MISMATCH$"):
+        _normalize(window.model_copy(update=invalid), draw, order)
+
+
 def _selection_for_order(case="ordinary"):
     if case != "ordinary":
         from tests.api.test_gen2_ordinary_template_wild_cards import _reviewed, ReviewedInitialMainWildCards
@@ -300,8 +373,8 @@ def _assert_reserve_fill(preview, draw, order, expected, ordinal):
     assert slot.seed_number is None
 
 
-def _assert_placements(draw, preview, order):
-    q, direct, first, second = preview.revisions
+def _assert_vacancy_sources(draw, preview, order):
+    q, direct, _, second = preview.revisions
     assert q.lucky_loser_vacancy_authority.qualification_winner_evidence.section_id == "Q2"
     source = direct.replacement_source_authority
     if any(slot.entry_status == "wild_card" for slot in draw.main.slots):
@@ -317,12 +390,20 @@ def _assert_placements(draw, preview, order):
     else:
         assert source is None
         assert direct.lucky_loser_vacancy_authority.vacated_main_seed_number == 1
+    return source
+
+
+def _assert_placements(draw, preview, order):
+    source = _assert_vacancy_sources(draw, preview, order)
+    _, _, first, second = preview.revisions
     assert first.lucky_loser_fill_authority.skipped_candidate_player_ids == order.ordered_player_ids[:2]
     assert second.lucky_loser_fill_authority.skipped_candidate_player_ids == order.ordered_player_ids[:3]
     assert second.successor_draw_input.lucky_loser_player_ids == order.ordered_player_ids[2:4]
     assert second.successor_draw.qualification_brackets == draw.qualification_brackets
     replacements = {r.lucky_loser_fill_authority.physical_slot_index: r.lucky_loser_fill_authority
                     for r in (first, second)}
+    assert {proof.placeholder_id for proof in replacements.values()} == {"LL1", "LL2"}
+    assert replacements.keys() <= {slot.slot_index for slot in draw.main.slots}
     for old, new in zip(draw.main.slots, second.successor_draw.main.slots, strict=True):
         if old.slot_index not in replacements:
             assert old == new

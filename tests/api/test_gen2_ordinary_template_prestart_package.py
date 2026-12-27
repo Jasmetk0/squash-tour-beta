@@ -83,6 +83,51 @@ def _adopt(package, document):
     assert code == 200, result
 
 
+def _reviewed_history():
+    from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
+    from beta_engine.domain.run_packages import CanonicalPackageDocument, PackageEntity
+
+    record = PackageEntity(
+        source_entity_id="decision-one", entity_kind="prestart_participation.v1", scope="entry_history",
+        payload={"decision_slot_ordinal": 1, "effective": {"season_index": 0}},
+    )
+    document = CanonicalPackageDocument(
+        package_type="Calendar", package_id="synthetic-entry", source_version=1, explicit_scope=("entry_history",),
+        provenance={"selections": [{"revision": 1}], "existing_professionals": {}}, entities=(record,),
+    )
+    return document, snapshot_new_run_packages((document,), "run", "branch")
+
+
+@pytest.mark.parametrize("value", [True, 1.0])
+def test_saved_prestart_requires_original_provenance_types(value):
+    from beta_engine.domain.tournaments.prestart_template_package import require_saved_history_document
+
+    document, state = _reviewed_history()
+    version, = state.package_versions
+    metadata = version.provenance | {"selections": [{"revision": value}]}
+    altered = version.model_copy(update={"provenance": metadata})
+    with pytest.raises(ValueError, match="PRESTART_SAVED_VERSION_MISMATCH"):
+        require_saved_history_document(document, state.model_copy(update={"package_versions": (altered,)}))
+    require_saved_history_document(document, state)
+
+
+@pytest.mark.parametrize("value", [False, 0.0, -0.0])
+def test_saved_prestart_checks_nested_content_but_allows_remapped_local_ids(value):
+    from beta_engine.domain.tournaments.prestart_template_package import require_saved_history_document
+
+    document, state = _reviewed_history()
+    entity, = state.entities
+    remapped = entity.model_copy(update={"run_local_id": 271, "payload": dict(reversed(entity.payload.items()))})
+    require_saved_history_document(document, state.model_copy(update={"entities": (remapped,)}))
+    payload = remapped.payload | {"effective": {"season_index": value}}
+    altered = remapped.model_copy(update={"payload": payload})
+    assert altered.source_baseline_fingerprint == entity.source_baseline_fingerprint
+    assert altered.content_fingerprint != entity.content_fingerprint
+    with pytest.raises(ValueError, match="PRESTART_SAVED_RECORD_MISMATCH"):
+        require_saved_history_document(document, state.model_copy(update={"entities": (altered,)}))
+    require_saved_history_document(document, state)
+
+
 def test_history_calendar_import_and_restart(tmp_path):
     path = tmp_path / "calendar.db"
     db = f"sqlite:///{path}"

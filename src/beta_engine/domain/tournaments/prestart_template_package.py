@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.prestart_turn_pro import PrestartTurnPro, historical_professionals
 from beta_engine.domain.prestart_history import Digest
@@ -151,15 +152,31 @@ def verify_saved_prestart_participation(source, *, state, lifecycle):
     return document.source_fingerprint
 
 
-def require_saved_history_document(document, state):
-    expected = snapshot_new_run_packages((document,), state.run_id, state.branch_id)
+def _require_saved_version(document, state, expected):
     versions = tuple(v for v in state.package_versions if v.package_id == document.package_id)
     if versions != expected.package_versions:
         raise ValueError("PRESTART_SAVED_VERSION_MISMATCH")
+    # Pydantic equality of untyped provenance inherits True == 1 == 1.0.
+    saved, = versions
+    reviewed, = expected.package_versions
+    if canonical_bytes(saved.provenance) != canonical_bytes(reviewed.provenance):
+        raise ValueError("PRESTART_SAVED_VERSION_MISMATCH")
+
+
+def _require_saved_record(actual, wanted):
+    if actual is None or actual != wanted.model_copy(update={"run_local_id": actual.run_local_id}):
+        raise ValueError("PRESTART_SAVED_RECORD_MISMATCH")
+    # The snapshot has already computed the reviewed baseline. Recompute the
+    # Saved content against it, including the JSON types inside the payload.
+    if actual.content_fingerprint != wanted.source_baseline_fingerprint:
+        raise ValueError("PRESTART_SAVED_RECORD_MISMATCH")
+
+
+def require_saved_history_document(document, state):
+    expected = snapshot_new_run_packages((document,), state.run_id, state.branch_id)
+    _require_saved_version(document, state, expected)
     rows = {e.source_entity_id: e for e in state.entities if e.source_package_id == document.package_id}
     if len(rows) != len(expected.entities):
         raise ValueError("PRESTART_SAVED_ROSTER_MISMATCH")
     for wanted in expected.entities:
-        actual = rows.get(wanted.source_entity_id)
-        if actual is None or actual != wanted.model_copy(update={"run_local_id": actual.run_local_id}):
-            raise ValueError("PRESTART_SAVED_RECORD_MISMATCH")
+        _require_saved_record(rows.get(wanted.source_entity_id), wanted)

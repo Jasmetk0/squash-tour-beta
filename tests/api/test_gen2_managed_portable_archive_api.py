@@ -10,6 +10,7 @@ from beta_engine.experiment_gen2 import managed_profiles as profiles
 from tests.support.gen2_managed import call, create, route, serve_managed
 from tests.support.gen2_portable_support import (
     download_url_http,
+    serve_app_inprocess,
     step_and_save_http,
     upload_archive_http,
 )
@@ -73,44 +74,33 @@ def test_staged_upload_budget_holds_slots_until_cleanup(tmp_path, monkeypatch):
 
 
 def test_unverified_replacement_cannot_close_a_run_or_open_a_user_supplied_path(tmp_path, monkeypatch):
-    from fastapi.testclient import TestClient
-
     from beta_engine.api import gen2_managed_archives as archives
-    from beta_engine.api.gen2_managed_admin import create_managed_admin_app
 
-    app = create_managed_admin_app(tmp_path / "managed", port=8767)
-    origin = "http://127.0.0.1:8767"
     archive_path = tmp_path / "local-only.sqg2"
 
     async def unexpected_lease(*args):
         pytest.fail("A replacement lease was requested before verification and confirmation")
 
     monkeypatch.setattr(archives, "_acquire_replace_lease", unexpected_lease)
-    with TestClient(app, base_url=origin, headers={"Origin": origin, "X-Squash-Gen2-Intent": "managed-v1"}) as client:
+    with serve_app_inprocess(tmp_path / "managed") as (app, client, _):
         service = app.state.archive_service
-        opening = client.post("/admin/gen2/runs/preview", json={"display_name": "Portable Local", "profile_id": profiles.MANUAL})
-        created = client.post("/admin/gen2/runs/confirm", json={**opening.json(), "command_id": "source"})
-        assert created.status_code == 201, created.text
-        run_id = created.json()["run_id"]
+        created = create(client, "Portable Local", profiles.MANUAL, "source")
+        run_id = created["run_id"]
         preview = service.export_preview(run_id)
         _, raw = service.export_bytes(
             run_id, expected_branch_heads=preview["expected_branch_heads"],
             expected_archive_digest=preview["archive_digest"],
         )
         archive_path.write_bytes(raw)
-        headers = {
-            "Content-Type": archives.ARCHIVE_MEDIA_TYPE,
-            "Content-Disposition": 'attachment; filename="local-only.sqg2"',
-        }
         endpoint = archives.ARCHIVE_BASE + "/import/confirm"
         query = {
             "archive": str(archive_path), "mode": "replace_existing", "command_id": "invalid-replacement",
             "explicit_confirmation": "true", "expected_preview_fingerprint": "0" * 64,
         }
-        response = client.post(endpoint, content=b"invalid archive", headers=headers, params=query)
-        assert response.json()["detail"]["code"] == "corrupt_archive"
-        stale = client.post(endpoint, content=raw, headers=headers, params=query)
-        assert stale.json()["detail"]["code"] == "stale_import_preview"
+        _, corrupt = upload_archive_http(client, endpoint, b"invalid archive", 409, query=query)
+        assert corrupt["detail"]["code"] == "corrupt_archive"
+        _, stale = upload_archive_http(client, endpoint, raw, 409, query=query)
+        assert stale["detail"]["code"] == "stale_import_preview"
         assert archive_path.read_bytes() == raw
         assert service._journal.get_by_command(query["command_id"]) is None
 

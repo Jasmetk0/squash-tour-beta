@@ -116,3 +116,24 @@ def test_same_week_requires_same_publication_and_future_seed_fails():
     with pytest.raises(ValueError, match="PHASE_RANKING_PUBLICATION_CONFLICT"):
         DrawPublications(entry=entry, main_seed=conflicting, qualification_seed=d.qualification_seed)
     DrawPublications(entry=entry, main_seed=entry.main, qualification_seed=d.qualification_seed)
+
+
+@pytest.mark.parametrize("clock", [RunCalendar.earth_default, RunCalendar.fax_default])
+def test_ranking_week_must_match_the_authority_version_even_for_the_same_week(clock):
+    from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
+    from tests.domain.test_tournament_entry_field import authority
+
+    legacy = authority()
+    calendar = clock(start_year=2090, season_count=2)
+    timing = project(first_play=position(calendar))
+    current = ranking_authority(timing, week=position(calendar, week=3), event_id=legacy.event_id)
+    assert legacy.ranking_week.ordinal == current.ranking_week.ordinal
+    for valid, other in ((legacy, current), (current, legacy)):
+        encoded = valid.model_dump_json()
+        restored = TournamentRankingSnapshotAuthority.model_validate_json(encoded)
+        assert restored.fingerprint == valid.fingerprint
+        assert restored.ranking_snapshot_fingerprint == valid.ranking_snapshot_fingerprint
+        mixed = valid.model_copy(update={"ranking_week": other.ranking_week})
+        with pytest.raises(ValueError, match="Ranking week type differs"):
+            TournamentRankingSnapshotAuthority.model_validate_json(mixed.model_dump_json())
+        assert valid.model_dump_json() == encoded

@@ -32,9 +32,12 @@ class TournamentRankingSnapshotAuthority(FrozenInput):
 
     @model_validator(mode="after")
     def validate_scope_and_week(self) -> "TournamentRankingSnapshotAuthority":
-        if self.schema_version.endswith(".v2") != isinstance(self.ranking_snapshot, CalendarOfficialRankingSnapshot):
+        calendar_bound = self.schema_version.endswith(".v2")
+        if calendar_bound != isinstance(self.ranking_snapshot, CalendarOfficialRankingSnapshot):
             raise ValueError("Calendar ranking binding requires explicit v2")
-        if isinstance(self.ranking_week, RunWeekPosition):
+        if calendar_bound != isinstance(self.ranking_week, RunWeekPosition):
+            raise ValueError("Ranking week type differs from the snapshot authority version")
+        if calendar_bound:
             if (self.ranking_snapshot.run_id, self.ranking_snapshot.branch_id,
                 self.ranking_snapshot.week.season_index, self.ranking_snapshot.week.week,
                 self.ranking_snapshot.run_calendar) != (self.run_id, self.branch_id,

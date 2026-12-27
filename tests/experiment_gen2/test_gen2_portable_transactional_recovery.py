@@ -826,7 +826,7 @@ def test_receipt_migration_rolls_back_before_retry_and_preserves_receipt(tmp_pat
 
         db.set_authorizer(deny_version_write)
         with pytest.raises(sqlite3.DatabaseError):
-            store._install_schema_v2(db, initialize=False)
+            store._install_schema_v2(db)
         assert not db.in_transaction
 
     with closing(sqlite3.connect(store.path)) as db:
@@ -836,3 +836,37 @@ def test_receipt_migration_rolls_back_before_retry_and_preserves_receipt(tmp_pat
     with closing(store.connect()) as db:
         assert db.execute("PRAGMA user_version").fetchone()[0] == 2
         assert db.execute("SELECT count(*) FROM managed_import_tx").fetchone()[0] == 0
+
+
+def test_schema_installation_rechecks_identity_under_the_write_lock(tmp_path):
+    store = ImportReceiptStore(tmp_path)
+    with closing(sqlite3.connect(store.path, isolation_level=None)) as reader:
+        assert store._schema_version(reader) == 0
+        with closing(sqlite3.connect(store.path, isolation_level=None)) as writer:
+            writer.execute("PRAGMA application_id = 123")
+            writer.execute("PRAGMA user_version = 1")
+        with pytest.raises(PortableArchiveError) as error:
+            store._install_schema_v2(reader)
+        assert error.value.code == "storage_corrupt"
+        assert not reader.in_transaction
+        assert reader.execute("PRAGMA application_id").fetchone() == (123,)
+        assert reader.execute("PRAGMA user_version").fetchone() == (1,)
+        assert reader.execute("SELECT count(*) FROM sqlite_master").fetchone() == (0,)
+
+
+def test_second_journal_opener_accepts_a_completed_migration_without_schema_writes(tmp_path):
+    store = ImportReceiptStore(tmp_path)
+    with closing(sqlite3.connect(store.path, isolation_level=None)) as reader:
+        assert store._schema_version(reader) == 0
+        with closing(store.connect()) as writer:
+            assert not writer.in_transaction
+
+        def reject_reinitialization(action, name, value, _database, _source):
+            if action == sqlite3.SQLITE_CREATE_TABLE or (action == sqlite3.SQLITE_PRAGMA and value is not None):
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        reader.set_authorizer(reject_reinitialization)
+        store._install_schema_v2(reader)
+        assert store._schema_version(reader) == 2
+        assert not reader.in_transaction

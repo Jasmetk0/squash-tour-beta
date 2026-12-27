@@ -190,16 +190,14 @@ class ImportReceiptStore:
         try:
             db.execute("PRAGMA trusted_schema = OFF")
             db.execute("PRAGMA synchronous = FULL")
+            # Keep integrity, application ID and version on the same SQLite snapshot.
+            db.execute("BEGIN")
             if [tuple(r) for r in db.execute("PRAGMA quick_check").fetchall()] != [("ok",)]:
                 fail("storage_corrupt", "Managed import transaction journal failed integrity verification")
-            app_id = db.execute("PRAGMA application_id").fetchone()[0]
-            ver = db.execute("PRAGMA user_version").fetchone()[0]
-            if app_id == 0 and ver == 0:
-                self._install_schema_v2(db, initialize=True)
-            elif app_id == _RECEIPTS_APP_ID and ver == 1:
-                self._install_schema_v2(db, initialize=False)
-            elif app_id != _RECEIPTS_APP_ID or ver != _RECEIPTS_SCHEMA_VERSION:
-                fail("storage_corrupt", "Managed import receipt journal has an unknown format")
+            version = self._schema_version(db)
+            db.execute("COMMIT")
+            if version != _RECEIPTS_SCHEMA_VERSION:
+                self._install_schema_v2(db)
             return db
         except sqlite3.Error as exc:
             db.close()
@@ -211,10 +209,25 @@ class ImportReceiptStore:
             raise
 
     @staticmethod
-    def _install_schema_v2(db: sqlite3.Connection, *, initialize: bool) -> None:
-        """A v1 journal already has its application identity and persisted receipts."""
+    def _schema_version(db: sqlite3.Connection) -> int:
+        app_id = db.execute("PRAGMA application_id").fetchone()[0]
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if (app_id, version) == (0, 0):
+            return 0
+        if app_id != _RECEIPTS_APP_ID or version not in (1, _RECEIPTS_SCHEMA_VERSION):
+            fail("storage_corrupt", "Managed import receipt journal has an unknown format")
+        return version
+
+    @classmethod
+    def _install_schema_v2(cls, db: sqlite3.Connection) -> None:
+        """Recheck the header after taking the write lock. Another opener may have migrated it."""
         db.execute("BEGIN IMMEDIATE")
         try:
+            version = cls._schema_version(db)
+            if version == _RECEIPTS_SCHEMA_VERSION:
+                db.execute("COMMIT")
+                return
+            initialize = version == 0
             if initialize:
                 db.execute(_RECEIPTS_TABLE)
             db.execute(_IMPORT_TX_TABLE)

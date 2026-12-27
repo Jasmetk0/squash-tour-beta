@@ -291,3 +291,35 @@ All candidate PR heads and buuk still match the pins above. Hosted results valid
 * On #2472, the same signed RNG test step passed 60 cases and skipped one on [Linux x64](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52010835383/job/160812570373), [Windows x64](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52010835383/job/160812570617) and [Linux ARM64](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52010835383/job/160812570631), with `TEST_RNG_V3_INTEGRATION=1` and `TEST_RNG_V3_COHORT=1`. On each platform the W52 and W61 saved v3 cases, both legacy Saved RNG cases and their mutation rejection cases passed. The separate [signed two-season](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52010835376/job/160812570504), [four-edition](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52010835240/job/160812570034) and [cross-season overlap](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52010835166/job/160812569390) workflows each passed their selected HTTP/SQLite case.
 
 Use those results as baseline evidence for their pinned sources. For the next combined run, prioritize the existing transfer probes and the archived W52 opening with the explicit v3 stream. They cover boundaries absent from the older Q31 overlay. The reference FAX W61 campaign and the exact joint tree still require execution. The branch and all candidate refs matched the prior checkpoint. No shell or new workflow was available for execution during this check.
+
+## Closeout · 27 December 2026 · HOLD
+
+The final GitHub check found all source PRs open and still at the pinned heads. `buuk`
+remains `c0adda32e6f395b9d2a374657316fba438ca16db`. All four separate candidate and
+experiment branches match the SHAs above. None of the five overnight branch heads
+returned a push workflow run. The two-season ATP job and its Fast CI final job are green.
+
+| Source PR | Exact HEAD | Successful PR workflows | Skipped PR workflows |
+| --- | --- | ---: | ---: |
+| #2472 | `a0e3a8deecc2ba62b44f85ac36e0601bc693529b` | 8 | 10 |
+| #2458 | `64f58bd3a3ab205f8a97c34877bb52f730b37eab` | 10 | 9 |
+| #2467 | `5b7fb4d82db28aafc4ba898e6080d438546f2d7f` | 6 | 0 |
+| #2465 | `6392255dce98df0253a33aac64770eef6419a1e2` | 6 | 0 |
+| #2452 | `3972e7a21180032954ac1a3f8278d393d02301ac` | 4 | 0 |
+| #2455 | `654140b7f3cb2bc62be7a563be002f9aaafb4a01` | 1 | 2 |
+
+No execution environment was attached at closeout. The test additions and experiment
+remain unexecuted, with no new paired timings or RAM figures. The latest FAX 1040 v3
+evidence stops at W18 on #2472. Full reference-season play, Finals, S2 W1 and physical
+log/Restore/independent Replay acceptance at the final head remain outstanding.
+The five-event W52 completion on #2467 and the short-field overlay belong to their
+respective checkouts. They leave the full archive transfer and the joint tree unverified.
+
+Review order once execution is available: first the isolated test harness #2455.
+Use #2472 plus the evidence tools for the reference run, then verify the isolated
+fixture correction before carrying it forward. Compose #2458 and its #2467 delta
+with the ATP stream correction, then add #2465 and the separate v1 writer budget fix.
+Run the archived W52 and W52/W61 transfer probes on that combined tree. Validate
+#2452 on the packaged Windows path. Keep the staging lifetime experiment separate
+until the regression and paired resource measurements pass. Keep #2469 and #2470
+at proposal status. This ordering is for testing and owner review. No merge.

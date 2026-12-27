@@ -39,13 +39,13 @@ from beta_engine.infrastructure.db.models import (
     WorldTourFinalsReplacementAuthorityModel,
 )
 from beta_engine.infrastructure.db.tournament_qualification_wild_card_authority import (
-    delete_live_q_wc_rows,
+    delete_live_wild_card_tables,
     load_and_verify_wild_card_tables,
     load_live_q_wc_rows,
-    restore_q_wc_rows,
+    restore_wild_card_tables,
     serialize_q_wc_row,
     validate_q_wc_rows_shape,
-    verify_restored_q_wc_rows,
+    verify_restored_wild_card_tables,
 )
 
 COMPONENT_KEY = "simulation_slot_match_state"
@@ -4331,13 +4331,7 @@ def restore_saved_simulation_slots(
             TournamentDrawAuthorityModel.branch_id == branch_id,
         )
     )
-    session.execute(
-        delete(TournamentWildCardAuthorityModel).where(
-            TournamentWildCardAuthorityModel.run_id == run_id,
-            TournamentWildCardAuthorityModel.branch_id == branch_id,
-        )
-    )
-    delete_live_q_wc_rows(session, run_id=run_id, branch_id=branch_id)
+    delete_live_wild_card_tables(session, run_id=run_id, branch_id=branch_id)
     session.execute(
         delete(TournamentDrawInputAuthorityModel).where(
             TournamentDrawInputAuthorityModel.run_id == run_id,
@@ -4481,12 +4475,7 @@ def restore_saved_simulation_slots(
         session.add(TournamentHybridRankingPolicyAuthorityModel(**value))
     for value in (target or {}).get("pure_groups_ranking_policies", []):
         session.add(TournamentPureGroupsRankingPolicyAuthorityModel(**value))
-    for value in (target or {}).get("wild_card_authorities", []):
-        session.add(TournamentWildCardAuthorityModel(**value))
-    restore_q_wc_rows(
-        session,
-        values=(target or {}).get("qualification_wild_card_authorities", []),
-    )
+    restore_wild_card_tables(session, target=target)
     for value in (target or {}).get("draw_inputs", []):
         session.add(TournamentDrawInputAuthorityModel(**value))
     for value in (target or {}).get("draw_authorities", []):
@@ -4637,20 +4626,8 @@ def restore_saved_simulation_slots(
             {value["event_id"] for value in target_pure_groups_ranking_policies}
         ):
             policy_store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
-    target_wild_cards = (target or {}).get("wild_card_authorities", [])
-    if target_wild_cards:
-        from beta_engine.infrastructure.db.tournament_wild_card_authority import (
-            TournamentWildCardAuthorityStore,
-        )
-
-        wc_store = TournamentWildCardAuthorityStore(session)
-        for event_id in sorted({value["event_id"] for value in target_wild_cards}):
-            wc_store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
-    verify_restored_q_wc_rows(
-        session,
-        run_id=run_id,
-        branch_id=branch_id,
-        values=(target or {}).get("qualification_wild_card_authorities", []),
+    verify_restored_wild_card_tables(
+        session, run_id=run_id, branch_id=branch_id, target=target
     )
     target_draw_inputs = (target or {}).get("draw_inputs", [])
     if target_draw_inputs:

@@ -148,7 +148,15 @@ def load_and_verify_wild_card_tables(
     return main_rows, q_rows
 
 
-def delete_live_q_wc_rows(session: Session, *, run_id: str, branch_id: str) -> None:
+def delete_live_wild_card_tables(
+    session: Session, *, run_id: str, branch_id: str
+) -> None:
+    session.execute(
+        delete(TournamentWildCardAuthorityModel).where(
+            TournamentWildCardAuthorityModel.run_id == run_id,
+            TournamentWildCardAuthorityModel.branch_id == branch_id,
+        )
+    )
     session.execute(
         delete(TournamentQualificationWildCardAuthorityModel).where(
             TournamentQualificationWildCardAuthorityModel.run_id == run_id,
@@ -157,19 +165,40 @@ def delete_live_q_wc_rows(session: Session, *, run_id: str, branch_id: str) -> N
     )
 
 
-def restore_q_wc_rows(session: Session, *, values: list[dict]) -> None:
-    for value in values:
+def restore_wild_card_tables(session: Session, *, target: dict | None) -> None:
+    for value in (target or {}).get("wild_card_authorities", []):
+        session.add(TournamentWildCardAuthorityModel(**value))
+    for value in (target or {}).get("qualification_wild_card_authorities", []):
         session.add(TournamentQualificationWildCardAuthorityModel(**value))
 
 
-def verify_restored_q_wc_rows(
-    session: Session, *, run_id: str, branch_id: str, values: list[dict]
+def _verify_store_events(
+    store, *, run_id: str, branch_id: str, rows: list[dict]
 ) -> None:
-    if not values:
-        return
-    store = TournamentQualificationWildCardAuthorityStore(session)
-    for event_id in sorted({value["event_id"] for value in values}):
+    for event_id in sorted({value["event_id"] for value in rows}):
         store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
+
+
+def verify_restored_wild_card_tables(
+    session: Session, *, run_id: str, branch_id: str, target: dict | None
+) -> None:
+    payload = target or {}
+    main_values = payload.get("wild_card_authorities", [])
+    if main_values:
+        _verify_store_events(
+            TournamentWildCardAuthorityStore(session),
+            run_id=run_id,
+            branch_id=branch_id,
+            rows=main_values,
+        )
+    q_values = payload.get("qualification_wild_card_authorities", [])
+    if q_values:
+        _verify_store_events(
+            TournamentQualificationWildCardAuthorityStore(session),
+            run_id=run_id,
+            branch_id=branch_id,
+            rows=q_values,
+        )
 
 
 def _request_fingerprint(

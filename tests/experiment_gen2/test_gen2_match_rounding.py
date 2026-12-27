@@ -60,7 +60,7 @@ def test_rounding_scale_accepts_exact_supported_integers_only():
     class Precision(int):
         pass
 
-    for precision in (True, 3.0, Precision(4), 2**80, -(2**80), 0, 2, 5, 7, 9):
+    for precision in (True, 3.0, Precision(4), 2**32 + 3, 2**80, -(2**80), 0, 2, 5, 7, 9):
         assert native.round_places(1.0, precision) is None
     for places in (3, 4, 8):
         result = native.round_places(-1.234567891, places)
@@ -93,10 +93,29 @@ def test_replay_and_nested_scope_restore_reference_even_on_failure(monkeypatch):
 
 @pytest.mark.parametrize("mode", ["on", "verify"])
 def test_full_matches_preserve_every_logged_value(monkeypatch, mode):
-    from tests.experiment_gen2.test_gen2_match_rng import outputs
+    from tests.experiment_gen2.test_gen2_match_rng import native, outputs
 
     monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", mode)
+    monkeypatch.setenv("SQUASH_GEN2_NATIVE", "1")
+    accepted = _observe_native_rounding(monkeypatch, native) if native is not None else set()
     with active_match_rng(replay=True):
         expected = outputs()
+    assert not accepted
     with active_match_rng():
         assert outputs() == expected
+    if native is not None:
+        assert accepted
+
+
+def _observe_native_rounding(monkeypatch, native):
+    original = native.round_places
+    accepted = set()
+
+    def observe(value, places):
+        result = original(value, places)
+        if result is not None:
+            accepted.add(places)
+        return result
+
+    monkeypatch.setattr(native, "round_places", observe)
+    return accepted

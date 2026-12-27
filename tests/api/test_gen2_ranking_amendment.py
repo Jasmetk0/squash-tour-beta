@@ -183,7 +183,7 @@ def _amendment_receipt(amendments, state):
 
 @pytest.mark.pr_critical
 @pytest.mark.parametrize("field,value", [("expected_saved_head", "other"), ("action", "transition"),
-                                          ("command_id", "unrelated")])
+                                          ("command_id", "unrelated"), ("transition", None)])
 def test_saved_amendment_requires_its_confirmed_command(monkeypatch, field, value):
     from types import SimpleNamespace
 
@@ -196,6 +196,8 @@ def test_saved_amendment_requires_its_confirmed_command(monkeypatch, field, valu
     rt = SimpleNamespace(state=state, iter_history_receipts=lambda ids: (receipt,))
     monkeypatch.setattr(amendments, "_source", lambda runtime: {})
     amendments.verify_saved_amendments(rt)
-    receipt.request["command"][field] = value
+    command = receipt.request["command"]
+    target = command["data"]["review"] if field == "transition" else command
+    target[field] = value
     with pytest.raises(amendments.G2IntegrityError, match="Best N event differs from its confirmed request"):
         amendments.verify_saved_amendments(rt)

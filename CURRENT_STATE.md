@@ -1,3 +1,17 @@
+# Gen II Portable Careers v1 — 27 December 2026 (Draft / HOLD)
+
+The [local hardening report](docs/testing/GEN2_PORTABLE_V1_HARDENING_20261227.md)
+covers code commit `b736e0767` over #2465 and the nightly v1 writer limits.
+Windows passed 57 backend cases with one POSIX-only skip, including real
+Admin/Viewer HTTP, all three supported archive scopes, independent continuation
+and process crash recovery. The Admin component suite passed 46 cases, the
+frontend build succeeded and a headless Edge transfer opened the imported copy.
+Bounded verification of a 64 MiB decoded blob reduced peak RSS from 181 to
+56 MiB in isolation. Whole-import peak RSS fell by about 1.4 MiB on the denser
+eight-season synthetic archive with 56 matches and 2,725 rallies. The nightly
+lifetime experiment showed no useful RSS reduction and was excluded. CodeScene,
+representative long careers and the composed #2472 candidate are open gates.
+
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 
 The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares

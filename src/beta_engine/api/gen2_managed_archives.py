@@ -137,7 +137,7 @@ _SAFE_PUBLIC_ERROR_MESSAGES: dict[str, str] = {
     "target_has_unsaved_changes": "Save or discard unsaved Working Draft changes on the existing career before replacing it",
     "same_run_id": "A local career with this run_id already exists; choose Independent Copy or explicit Replace Existing",
     "display_name_conflict": "Display name is already used by another local career",
-    "command_id_conflict": "Import command_id was already used with different inputs",
+    "command_id_conflict": "Import command_id is already in use or belongs to a previous request",
     "corrupt_archive": "The selected file is not a valid or intact portable career archive",
     "invalid_manifest": "The portable career archive manifest failed validation",
     "hash_mismatch": "Archive content failed SHA-256 integrity verification",

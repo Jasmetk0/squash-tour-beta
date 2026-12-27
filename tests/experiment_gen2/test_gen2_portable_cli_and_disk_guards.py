@@ -652,3 +652,49 @@ def test_manual_empty_career_and_cli_archive_roundtrip(tmp_path):
     with closing(L5Store(dst_opened.path, run_id=created.run_id)) as store:
         rt = ManualRuntime(store, created.run_id, created.branch_id)
         assert rt.head[0] == exp_receipt["branches"][0]["head_revision_id"]
+
+
+@pytest.mark.parametrize("at_startup", [False, True])
+def test_rolled_back_import_requires_a_fresh_command(tmp_path, manual_archive, at_startup):
+    _, raw, _ = manual_archive
+    root = tmp_path / "rolled-back"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(expected_preview_fingerprint=preview["preview_fingerprint"], explicit_confirmation=True)
+    with pytest.raises(_ImportInterrupted):
+        service.import_confirm(
+            raw, command_id="interrupted", **options, fault_hook=_interrupt_on("after_journal_before_swap"),
+        )
+    if at_startup:
+        assert service.recover_startup()["rolled_back"] == ["interrupted"]
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(
+            raw, command_id="interrupted", **options, enter_commit=lambda: pytest.fail("re-entered commit"),
+        )
+    assert error.value.code == "command_id_conflict"
+    assert service.journal.get_by_command("interrupted")["state"] == "rolled_back"
+    assert not registry.list_runs()
+    receipt = service.import_confirm(raw, command_id="fresh", **options)
+    assert receipt["run_id"] == preview["run_id"]
+    assert service.import_confirm(raw, command_id="fresh", **options) == receipt
+    assert len(registry.list_runs()) == 1
+
+
+def test_committed_import_without_a_receipt_blocks_reuse(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "missing-receipt"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="missing", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+    receipt = service.import_confirm(raw, **options)
+    with closing(service._receipts.connect()) as db:
+        db.execute("DELETE FROM managed_import_receipt WHERE command_id = ?", ("missing",))
+        db.commit()
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(raw, **options, enter_commit=lambda: pytest.fail("re-entered commit"))
+    assert error.value.code == "storage_corrupt"
+    assert service.journal.get_by_command("missing")["state"] == "committed"
+    assert [run.run_id for run in registry.list_runs()] == [receipt["run_id"]]

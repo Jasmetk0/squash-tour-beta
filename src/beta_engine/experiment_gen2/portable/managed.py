@@ -107,6 +107,17 @@ def _replacement_context(mode: ImportMode, run_id: str, guard: ReplacementGuard 
     return guard(run_id) if mode == "replace_existing" and guard is not None else nullcontext()
 
 
+def _require_unused_command(tx: dict[str, Any] | None) -> None:
+    """Only called after the durable receipt lookup found no matching result."""
+    if tx is None:
+        return
+    if tx["state"] in ("rolled_back", "recovered_from_backup"):
+        fail("command_id_conflict", "This import was rolled back. Retry with a new command_id")
+    if tx["state"] in ("staged", "committing"):
+        fail("command_id_conflict", "This import command is already in progress")
+    fail("storage_corrupt", "The earlier import has no usable receipt")
+
+
 def _build_receipt(
     *,
     command_id: str,
@@ -662,14 +673,14 @@ class ManagedPortableArchiveService:
         mode: ImportMode,
         target_name: str | None,
         replacement_guard: ReplacementGuard | None,
-    ) -> None:
+    ) -> dict[str, Any] | None:
         tx = self._journal.get_by_command(command_id)
         if tx is None:
-            return
+            return None
         if tx["state"] == "needs_attention":
             fail("storage_corrupt", "The earlier import needs recovery attention")
         if tx["state"] not in ("staged", "committing"):
-            return
+            return tx
         if (tx["preview_fingerprint"], tx["mode"]) != (fingerprint, mode) or (
             target_name is not None and tx["target_display_name"] != target_name
         ) or tx["archive_digest"] != read_digest():
@@ -679,6 +690,7 @@ class ManagedPortableArchiveService:
         if report["needs_attention"]:
             issue = report["needs_attention"][0]
             fail(issue.get("code", "storage_corrupt"), "The earlier import could not be reconciled")
+        return self._journal.get_by_command(command_id)
 
     def import_confirm(
         self,
@@ -709,7 +721,7 @@ class ManagedPortableArchiveService:
         def read_digest() -> str:
             return archive_input_digest(archive_source, max_archive_bytes)
 
-        self._reconcile_if_pending(
+        previous_tx = self._reconcile_if_pending(
             command_id, read_digest=read_digest, fingerprint=expected_preview_fingerprint,
             mode=mode, target_name=norm_target, replacement_guard=replacement_guard,
         )
@@ -721,6 +733,7 @@ class ManagedPortableArchiveService:
             target_display_name=norm_target,
         ):
             return prior
+        _require_unused_command(previous_tx)
 
         with TemporaryDirectory(prefix=".gen2-imp-confirm-", dir=self._root) as temp:
             staging = Path(temp) / "staged.sqlite"
@@ -762,6 +775,7 @@ class ManagedPortableArchiveService:
                     target_display_name=chosen_name,
                 ):
                     return prior
+                _require_unused_command(self._journal.get_by_command(command_id))
                 if mode == "replace_existing":
                     receipt = self._commit_replace_existing(
                         manifest,

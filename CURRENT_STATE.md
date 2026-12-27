@@ -1,3 +1,12 @@
+# Gen II Phase II · 27 December 2026 (local HOLD)
+
+[Later Saved comparisons](docs/testing/GEN2_PHASE_II_20261227.md)
+cover FAX 1040 v3 W13 and W18. The candidate rechecks repeated closed
+receipt reads against packed proofs. Entry commands were faster in both
+pairs. Total time varied and peak memory showed no consistent gain.
+All six L5 tables matched per input. The writer and compaction trials
+were discarded. Full-season acceptance remains open.
+
 # Gen II local performance candidate · 27 December 2026 (HOLD)
 
 [Paired Windows runs](docs/testing/GEN2_DEEP_PERFORMANCE_20261227.md)

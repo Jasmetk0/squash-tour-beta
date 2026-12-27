@@ -78,8 +78,8 @@ def _pair(shape, seeds):
     }), population
 
 
-@pytest.mark.pr_critical
-def test_existing_bye_is_not_a_vacancy():
+@lru_cache(maxsize=1)
+def _padded_seat_projection():
     """Only slot projection here. The full career proves the elimination records."""
     from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
     from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
@@ -92,8 +92,6 @@ def test_existing_bye_is_not_a_vacancy():
     draw = TournamentDrawAuthority.model_validate_json(json.dumps(source["draw"]))
     inputs = TournamentDrawInputAuthority.model_validate_json(json.dumps(source["draw_input"]))
     seed = next(slot for slot in draw.main.slots if slot.seed_number == 1)
-    bye = draw.main.slots[(seed.slot_index-1) ^ 1]
-    assert bye.entrant_kind == "bye"
     seat = FrozenSeat(previous=seed, withdrawn=seed.player_id, replacement=inputs.qualification_player_ids[0],
                       elimination_match_id="pending-proof", vacancy_fingerprint="b"*64)
     repair = FrozenMainSeats(
@@ -101,6 +99,15 @@ def test_existing_bye_is_not_a_vacancy():
         previous_command=draw.generated_by_command_id,
         previous_draw=draw.fingerprint, revision_id="original", preview_fingerprint="c"*64, seats=(seat,),
     )
+    return request, draw, inputs, repair
+
+
+@pytest.mark.pr_critical
+def test_existing_bye_is_not_a_vacancy():
+    _, draw, inputs, repair = _padded_seat_projection()
+    seat, = repair.seats
+    bye = draw.main.slots[(seat.previous.slot_index-1) ^ 1]
+    assert bye.entrant_kind == "bye"
     successor = repair.apply(draw, inputs)
     assert successor.main.slots[bye.slot_index-1] == bye
     assert successor.main.bye_slot_indexes == draw.main.bye_slot_indexes
@@ -110,6 +117,83 @@ def test_existing_bye_is_not_a_vacancy():
     invalid = seat.model_copy(update={"previous": bye})
     with pytest.raises(ValueError, match="LL_REQUIRES_OCCUPIED_MAIN_SLOT"):
         repair.model_copy(update={"seats": (invalid,)}).apply(draw, inputs)
+
+
+def _seat_receipts():
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+    from beta_engine.domain.tournaments.draw_process_authority import TournamentDrawProcessAuthorityBuilder
+    from beta_engine.experiment_gen2.ordinary_replacement_window import CandidateResponse, FrozenWindow, MainWithdrawal
+    from beta_engine.experiment_gen2.template_seat_command import SeatCommand
+
+    request, draw, inputs, repair = _padded_seat_projection()
+    seat, = repair.seats
+    process = TournamentDrawProcessAuthorityBuilder.build(
+        draw=draw, command_id="windows", main_process_window_count=3, qualification_process_window_count=2,
+    )
+    window = FrozenWindow(
+        schema_version="frozen-main-ll.v1", revision_id=repair.revision_id, process=process, main_window=3,
+        withdrawals=(MainWithdrawal(player_id=seat.withdrawn, vacancy_ordinal=1),),
+        responses=(CandidateResponse(player_id=seat.replacement, status="available"),), order_fingerprint="e"*64,
+    )
+    intent = SeatCommand(
+        schema_version="native_template_seats.v1", selection=request, ranking_policy_sha256="a"*64,
+        window=window, preview_fingerprint=repair.preview_fingerprint,
+    )
+    command = dict(action="resolve-live-entry", command_id=repair.command_id,
+                   expected_saved_head=repair.revision_id, data=intent.model_dump(mode="json"))
+    receipt = CalendarTourReceipt(
+        command_id=repair.command_id, request=dict(command=command, explicit_confirmation=True),
+        result=dict(command_id=repair.command_id, action=command["action"], manual_save_required=True,
+                    template_seats=repair.model_dump(mode="json"),
+                    effective_draw=repair.apply(draw, inputs).fingerprint),
+    )
+    original = CalendarTourReceipt(
+        command_id=repair.previous_command, request={}, result={"draw": draw.model_dump(mode="json")},
+    )
+    return SimpleNamespace(main_repair=repair, draw_input=inputs), original, receipt
+
+
+@pytest.mark.pr_critical
+def test_signed_seat_receipt_requires_exact_slot_types_and_command_identity():
+    from beta_engine.experiment_gen2.template_seat_command import verify_receipt
+
+    binding, original, receipt = _seat_receipts()
+    verify_receipt(binding, original, receipt)
+    index = binding.main_repair.seats[0].previous.slot_index
+    for field, alias in (("slot_index", float(index)), ("seed_number", True)):
+        altered = receipt.model_copy(deep=True)
+        altered.result["template_seats"]["seats"][0]["previous"][field] = alias
+        assert altered.result == receipt.result
+        with pytest.raises(ValueError, match="LL_RECEIPT_MISMATCH"):
+            verify_receipt(binding, original, altered)
+    for changes in ({"manual_save_required": 1}, {"command_id": "other"}, {"action": "draw"}):
+        altered = receipt.model_copy(update={"result": {**receipt.result, **changes}})
+        with pytest.raises(ValueError, match="LL_RECEIPT_MISMATCH"):
+            verify_receipt(binding, original, altered)
+    verify_receipt(binding, original, receipt)
+
+
+@pytest.mark.pr_critical
+def test_saved_seats_require_the_same_draw_withdrawals_and_available_replacements():
+    from beta_engine.experiment_gen2.template_seat_command import verify_receipt
+
+    binding, original, receipt = _seat_receipts()
+    window = receipt.request["command"]["data"]["window"]
+    response, = window["responses"]
+    for changes, error in (
+        ({"process": {**window["process"], "branch_id": "foreign"}}, "LL_PROCESS_DRAW_MISMATCH"),
+        ({"main_window": 2}, "LL_MAIN_NOT_FROZEN"),
+        ({"withdrawals": [{"player_id": "other", "vacancy_ordinal": 1}]}, "LL_RECEIPT_MISMATCH"),
+        ({"responses": [response, response]}, "LL_RECEIPT_MISMATCH"),
+        ({"responses": [{**response, "status": "declined"}]}, "LL_RECEIPT_MISMATCH"),
+    ):
+        altered = receipt.model_copy(deep=True)
+        altered.request["command"]["data"]["window"].update(changes)
+        with pytest.raises(ValueError, match=error):
+            verify_receipt(binding, original, altered)
+    verify_receipt(binding, original, receipt)
 
 
 def _adopt(tour, request, sources, seeds):

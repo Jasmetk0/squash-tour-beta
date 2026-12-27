@@ -6,9 +6,14 @@ from pydantic import Field
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.tournaments.frozen_main_seats import FrozenMainSeats, FrozenSeat
 from beta_engine.experiment_gen2.ledger import u_text
-from beta_engine.experiment_gen2.ordinary_replacement_window import FrozenWindow
+from beta_engine.experiment_gen2.ordinary_replacement_window import (
+    FrozenWindow, _chronological_withdrawals, _require_frozen_process,
+)
 from beta_engine.experiment_gen2.ordinary_template_package import NativeTemplatePackage
 from beta_engine.experiment_gen2.template_seat_preview import preview_template_seats
+
+
+_RECEIPT_MISMATCH = "LL_RECEIPT_MISMATCH"
 
 
 class SeatCommand(FrozenInput):
@@ -73,19 +78,48 @@ def verify_receipt(binding, draw_receipt, receipt):
         raise ValueError("LL_MISSING_CONFIRMATION")
     original = TournamentDrawAuthority.model_validate_json(u_text(draw_receipt.result["draw"]))
     successor = repair.apply(original, binding.draw_input)
-    _verify_confirmation(receipt.request["command"], repair, binding.draw_input.event_id)
-    if (receipt.result.get("effective_draw") != successor.fingerprint
-            or receipt.result.get("template_seats") != repair.model_dump(mode="json")):
-        raise ValueError("LL_RECEIPT_MISMATCH")
+    _verify_confirmation(receipt.request.get("command"), repair, binding.draw_input.event_id, original)
+    _verify_result(receipt, repair, successor)
 
 
-def _verify_confirmation(command, repair, event_id):
-    if (command["action"] != "resolve-live-entry" or command["command_id"] != repair.command_id
-            or command["expected_saved_head"] != repair.revision_id):
-        raise ValueError("LL_RECEIPT_MISMATCH")
-    data = command["data"]
-    if (data["schema_version"] != "native_template_seats.v1"
-            or data["preview_fingerprint"] != repair.preview_fingerprint
-            or data["window"]["process"]["event_id"] != event_id
-            or data["window"]["revision_id"] != repair.revision_id):
-        raise ValueError("LL_RECEIPT_MISMATCH")
+def _verify_result(receipt, repair, successor):
+    result = receipt.result
+    identity = receipt.command_id, result.get("command_id"), result.get("action")
+    if identity != (repair.command_id, repair.command_id, "resolve-live-entry"):
+        raise ValueError(_RECEIPT_MISMATCH)
+    if result.get("manual_save_required") is not True:
+        raise ValueError(_RECEIPT_MISMATCH)
+    # Python mapping equality aliases true, 1 and 1.0, including in the original slot.
+    if (result.get("effective_draw") != successor.fingerprint
+            or u_text(result.get("template_seats")) != u_text(repair.model_dump(mode="json"))):
+        raise ValueError(_RECEIPT_MISMATCH)
+
+
+def _confirmed_window(command, repair):
+    if not isinstance(command, dict) or command.get("edition_id") is not None:
+        raise ValueError(_RECEIPT_MISMATCH)
+    header = command.get("action"), command.get("command_id"), command.get("expected_saved_head")
+    if header != ("resolve-live-entry", repair.command_id, repair.revision_id):
+        raise ValueError(_RECEIPT_MISMATCH)
+    data = command.get("data")
+    if not isinstance(data, dict) or data.get("schema_version") != "native_template_seats.v1":
+        raise ValueError(_RECEIPT_MISMATCH)
+    if data.get("preview_fingerprint") != repair.preview_fingerprint:
+        raise ValueError(_RECEIPT_MISMATCH)
+    return FrozenWindow.model_validate_json(u_text(data.get("window")))
+
+
+def _verify_confirmation(command, repair, event_id, original):
+    # Replay owns the full selection and Q elimination order. Check the facts
+    # available on this receipt without recompiling the entire season here.
+    window = _confirmed_window(command, repair)
+    if window.process.event_id != event_id or window.revision_id != repair.revision_id:
+        raise ValueError(_RECEIPT_MISMATCH)
+    _require_frozen_process(window, original)
+    withdrawals = _chronological_withdrawals(window.withdrawals)
+    if tuple(row.player_id for row in withdrawals) != tuple(seat.withdrawn for seat in repair.seats):
+        raise ValueError(_RECEIPT_MISMATCH)
+    responses = {row.player_id: row.status for row in window.responses}
+    if (len(responses) != len(window.responses)
+            or any(responses.get(seat.replacement) != "available" for seat in repair.seats)):
+        raise ValueError(_RECEIPT_MISMATCH)

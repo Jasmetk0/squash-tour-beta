@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { previewManagedArchiveExport } from '../../api/gen2ManagedArchives'
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ManagedGen2CareerPage, ManagedGen2CatalogPage } from './ManagedGen2Pages'
 import { ManagedPortableImport } from './ManagedPortableImport'
@@ -59,6 +60,17 @@ function renderRoute(element: JSX.Element, path = '/admin/gen2') {
   )
 }
 
+const exportReview = {
+  run_id: importedTourRun.run_id, primary_branch_id: 'branch-main', display_name: 'Saved Tour',
+  format: 'gen2_l5_full_archive.v1', scope: 'full_saved_run', archive_digest: HASH_A, archive_size_bytes: 4,
+  branches: [{
+    branch_id: 'branch-main', display_name: 'Timeline 1', role: 'included', revision_count: 1,
+    head_revision_id: 'rev-1', head_root: HASH_B,
+  }],
+  expected_branch_heads: { 'branch-main': ['rev-1', HASH_B] },
+  omitted_branch_ids: [], omitted_areas: [], revision_count: 1, blob_count: 1,
+}
+
 async function cancelBeforeJobId(pollJobId = 'archjob-late') {
   let reply!: (response: Response) => void
   const pending = new Promise<Response>(resolve => { reply = resolve })
@@ -111,6 +123,32 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it('accepts a required dependency without treating it as a selected branch', async () => {
+    const fork = { ...exportReview.branches[0], branch_id: 'fork-alt', role: 'selected' }
+    const custom = {
+      ...exportReview, format: 'gen2_l5_custom_archive.v1', scope: 'custom_saved_branches',
+      branches: [{ ...exportReview.branches[0], role: 'dependency' }, fork],
+      expected_branch_heads: { ...exportReview.expected_branch_heads, 'fork-alt': ['rev-1', HASH_B] },
+    }
+    vi.stubGlobal('fetch', vi.fn(() => json(custom)))
+    const selection = { mode: 'custom_branches' as const, run_id: exportReview.run_id }
+    await expect(previewManagedArchiveExport({ ...selection, selected_branch_ids: ['fork-alt'] })).resolves.toEqual(custom)
+    await expect(previewManagedArchiveExport({ ...selection, selected_branch_ids: ['branch-main'] }))
+      .rejects.toThrow('Export preview does not match')
+  })
+
+  it('supports the implicit primary snapshot but rejects a different explicit target', async () => {
+    const compact = {
+      ...exportReview, format: 'gen2_l5_compact_snapshot.v1', scope: 'compact_saved_branch_snapshot',
+      branches: [{ ...exportReview.branches[0], role: 'selected' }],
+    }
+    vi.stubGlobal('fetch', vi.fn(() => json(compact)))
+    const selection = { mode: 'compact_snapshot' as const, run_id: exportReview.run_id }
+    await expect(previewManagedArchiveExport(selection)).resolves.toEqual(compact)
+    await expect(previewManagedArchiveExport({ ...selection, branch_id: 'fork-alt' }))
+      .rejects.toThrow('Export preview does not match')
   })
 
   it.each([true, false])('reuses the reviewed command after a lost reply with jobs=%s', async jobs => {
@@ -519,7 +557,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
               head_root: HASH_B,
               parent_branch_id: null,
               from_revision_id: null,
-              role: 'dependency',
+              role: 'selected',
               revision_count: 2,
             },
             {

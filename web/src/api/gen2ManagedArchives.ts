@@ -185,13 +185,67 @@ function filenameFromDisposition(header: string | null, fallback: string): strin
   return match?.[1] ?? fallback
 }
 
+const exportContracts = {
+  full_run: ['gen2_l5_full_archive.v1', 'full_saved_run'],
+  custom_branches: ['gen2_l5_custom_archive.v1', 'custom_saved_branches'],
+  compact_snapshot: ['gen2_l5_compact_snapshot.v1', 'compact_saved_branch_snapshot'],
+} as const
+
+function matchesExportSelection(preview: ArchiveExportPreview, input: ArchiveExportSelection): boolean {
+  const [format, scope] = exportContracts[input.mode]
+  if (preview.run_id !== input.run_id || preview.format !== format || preview.scope !== scope) return false
+  if (input.mode === 'full_run') {
+    return !preview.omitted_branch_ids.length && preview.branches.every(branch => branch.role === 'included')
+  }
+  if (input.mode === 'compact_snapshot') {
+    const [branch] = preview.branches
+    return preview.branches.length === 1 && branch?.role === 'selected'
+      && branch.branch_id === preview.primary_branch_id
+      && (input.branch_id === undefined || branch.branch_id === input.branch_id)
+  }
+  const selected = new Set(input.selected_branch_ids)
+  if (selected.size === 0 || selected.size !== input.selected_branch_ids?.length) return false
+  for (const branch of preview.branches) {
+    const role = selected.delete(branch.branch_id) ? 'selected' : 'dependency'
+    if (branch.role !== role) return false
+  }
+  return selected.size === 0
+}
+
+function matchesExportHeads(preview: ArchiveExportPreview): boolean {
+  const heads = preview.expected_branch_heads
+  if (!record(heads) || !Array.isArray(preview.branches) || !preview.branches.length) return false
+  const remaining = new Set(Object.keys(heads))
+  if (!remaining.has(preview.primary_branch_id)) return false
+  if (preview.omitted_branch_ids.some(id => typeof id !== 'string' || remaining.has(id))) return false
+  for (const branch of preview.branches) {
+    if (!record(branch) || typeof branch.branch_id !== 'string' || !remaining.delete(branch.branch_id)) return false
+    const pair = heads[branch.branch_id]
+    if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !pair[0]) return false
+    if (pair[0] !== branch.head_revision_id || pair[1] !== branch.head_root || !isArchiveHash(pair[1])) return false
+  }
+  return remaining.size === 0
+}
+
+function isArchiveHash(value: unknown): boolean {
+  return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+}
+
 export async function previewManagedArchiveExport(
   payload: ArchiveExportSelection,
   signal?: AbortSignal,
 ): Promise<ArchiveExportPreview> {
   const value = await managedRequest(ARCHIVE_ROOT + '/export/preview', payload, signal)
-  if (!record(value) || typeof value.archive_digest !== 'string') throw new Error('Invalid export preview response')
-  return value as unknown as ArchiveExportPreview
+  if (!record(value) || !isArchiveHash(value.archive_digest) || !Array.isArray(value.omitted_branch_ids)
+    || !Array.isArray(value.omitted_areas) || typeof value.archive_size_bytes !== 'number'
+    || !Number.isSafeInteger(value.archive_size_bytes) || value.archive_size_bytes <= 0) {
+    throw new Error('Invalid export preview response')
+  }
+  const preview = value as unknown as ArchiveExportPreview
+  if (!matchesExportHeads(preview) || !matchesExportSelection(preview, payload)) {
+    throw new Error('Export preview does not match the requested career or branches')
+  }
+  return preview
 }
 
 export async function downloadManagedArchiveExport(

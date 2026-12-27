@@ -1,5 +1,5 @@
 import { newCommandId } from '../../admin/branchSimulation'
-import { post, preview, type Active, type Preview, type Scope } from './api'
+import { checkScope, post, preview, sameJson, type Active, type Preview, type Scope } from './api'
 
 type Delta = {
   player_id: string
@@ -18,39 +18,93 @@ type Report = {
   warnings: string[]
   publications_in_scope: number
   entry_references: { edition_id: string; role?: string; also_used_for_lucky_losers?: boolean }[]
-  projection: { roster_size: number; changes: Delta[]; proposed_fingerprint: string }
+  review_only: boolean
+  player_positions_projected: boolean
+  projection: { roster_size: number; changes: Delta[]; baseline_fingerprint: string; proposed_fingerprint: string }
 }
 export type ReviewedPolicy = { preview: Preview; report: Report }
 
+type Amendment = {
+  command_id: string
+  review_fingerprint: string
+  proposed_fingerprint: string
+  ranking: {best_n: number}
+  decided_week: Active['data']['week']
+  effective_week: Active['data']['week']
+}
+
+function reviewRequest(current: Active, transition: Preview, best_n: number) {
+  const target = transition.impact.target_week
+  const {command} = transition
+  if (!target || !current.data.saved || !Number.isSafeInteger(best_n) || best_n < 1
+    || best_n === current.data.current_best_n || command.action !== (target.week === 1 ? 'season-transition' : 'transition')) {
+    throw Error('Invalid Best N review')
+  }
+  if (command.expected_saved_head !== current.saved_head_revision_id
+    || command.expected_checkpoint_fingerprint !== current.checkpoint_fingerprint
+    || command.expected_tour_fingerprint !== current.tour_fingerprint) {
+    throw Error('Stale Best N transition')
+  }
+  return {
+    expected_revision: current.saved_head_revision_id, season_index: target.season_index, week: target.week, best_n,
+    transition: {command, expected_preview_fingerprint: transition.preview_fingerprint},
+  }
+}
+
+function validDigest(value: unknown): boolean {
+  return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+}
+
+function requireProjection(report: Report, transition: Preview) {
+  const projection = report.projection
+  if (!validDigest(projection?.baseline_fingerprint)
+    || projection.baseline_fingerprint !== transition.impact.ranking_fingerprint
+    || !validDigest(projection.proposed_fingerprint) || !Array.isArray(projection.changes)
+    || !Number.isSafeInteger(projection.roster_size) || projection.changes.length > projection.roster_size) {
+    throw Error('Unexpected Best N projection')
+  }
+  const players = new Set(projection.changes.map(row => row.player_id))
+  if (players.size !== projection.changes.length || projection.changes.some(row => !row.player_id)) {
+    throw Error('Unexpected Best N roster')
+  }
+}
+
+function requireImpact(report: Report, request: ReturnType<typeof reviewRequest>, current: Active) {
+  if (report.schema !== 'ordinary-ranking-impact.v2' || !validDigest(report.review_fingerprint)
+    || report.review_only !== true || report.player_positions_projected !== true
+    || !sameJson(report.request, request) || report.previous.best_n !== current.data.current_best_n
+    || !Array.isArray(report.warnings) || !Array.isArray(report.entry_references)) {
+    throw Error('Unexpected Best N impact')
+  }
+}
+
+function requireAmendment(event: Amendment, report: Report, current: Active, transition: Preview, id: string) {
+  if (event.command_id !== id || event.review_fingerprint !== report.review_fingerprint
+    || event.proposed_fingerprint !== report.projection.proposed_fingerprint
+    || event.ranking.best_n !== report.request.best_n
+    || !sameJson(event.decided_week, current.data.week)
+    || !sameJson(event.effective_week, transition.impact.target_week)) {
+    throw Error('Best N amendment does not match the reviewed change')
+  }
+}
+
 export async function reviewBestN(scope: Scope, current: Active, transition: Preview,
   best_n: number, signal: AbortSignal): Promise<ReviewedPolicy> {
-  const target = transition.impact.target_week
-  if (!target || !Number.isSafeInteger(best_n) || best_n < 1 || best_n === current.data.current_best_n ||
-      !['transition','season-transition'].includes(transition.command.action)) throw Error('Invalid Best N review')
-  const review = {
-    expected_revision: current.saved_head_revision_id, season_index: target.season_index, week: target.week, best_n,
-    transition: {command: transition.command, expected_preview_fingerprint: transition.preview_fingerprint},
-  }
+  checkScope(current, scope)
+  checkScope(transition, scope)
+  const review = reviewRequest(current, transition, best_n)
   const impact: Report = await post(scope, current, 'ranking-policy/impact', review, signal)
-  if (impact.schema !== 'ordinary-ranking-impact.v2' || impact.run_id !== scope.runId ||
-      impact.branch_id !== scope.branchId || !/^[a-f0-9]{64}$/.test(impact.review_fingerprint))
-    throw Error('Unexpected Best N impact')
+  signal.throwIfAborted()
+  checkScope(impact, scope)
+  requireImpact(impact, review, current)
+  requireProjection(impact, transition)
   const command = {...transition.command, action: 'policy' as const, command_id: newCommandId(),
     data: {schema_version: 'native_best_n_change.v1', review, review_fingerprint: impact.review_fingerprint}}
   const checked = await preview(scope, current, command, signal)
-  const {review: report, amendment} = checked.impact as unknown as {
-    review: Report; amendment: {proposed_fingerprint: string; ranking: {best_n: number}}
-  }
-  if (report.review_fingerprint !== impact.review_fingerprint ||
-      report.run_id !== scope.runId || report.branch_id !== scope.branchId ||
-      report.request.expected_revision !== current.saved_head_revision_id ||
-      report.request.season_index !== target.season_index || report.request.week !== target.week ||
-      report.request.best_n !== best_n || amendment.ranking.best_n !== best_n ||
-      report.previous.best_n !== current.data.current_best_n ||
-      !/^[a-f0-9]{64}$/.test(report.projection.proposed_fingerprint) ||
-      report.projection.proposed_fingerprint !== amendment.proposed_fingerprint ||
-      !Array.isArray(report.projection.changes) || !Array.isArray(report.warnings) ||
-      !Array.isArray(report.entry_references)) throw Error('Best N confirmation does not match the reviewed change')
+  signal.throwIfAborted()
+  const {review: report, amendment} = checked.impact as unknown as {review: Report; amendment: Amendment}
+  if (!sameJson(report, impact)) throw Error('Best N confirmation does not match the reviewed change')
+  requireAmendment(amendment, report, current, transition, command.command_id)
   return {preview: checked, report}
 }
 

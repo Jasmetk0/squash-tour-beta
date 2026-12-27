@@ -50,7 +50,10 @@ type Selection = {
 }
 type Entry = {schema_version: string; draws: string[]; race: string
   component: { finals_participant_snapshots: { payload_json: string }[] }}
-export type Preview = Omit<TourPreview, 'command'> & { command: Command; impact: {entry?: Entry} }
+export type Preview = Omit<TourPreview, 'command'> & {
+  command: Command
+  impact: {entry?: Entry; ranking_fingerprint?: string; amendment?: unknown}
+}
 
 export function selection(review: Preview) {
   const entry = review.impact.entry
@@ -144,11 +147,28 @@ export async function adoption(scope: Scope, current: Active, eventId: string, s
 export function post(scope: Scope, current: Active, action: string, payload: unknown, signal: AbortSignal) {
   return request(branchPath(scope) + '/calendar-tour/' + action, signal, payload, current.snapshot)
 }
+function jsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+// Compare decoded protocol values. JSON object order has no meaning, but list order does.
+export function sameJson(left: unknown, right: unknown): boolean {
+  if (left === right) return true
+  if (Array.isArray(left)) {
+    return Array.isArray(right) && left.length === right.length
+      && left.every((item, index) => sameJson(item, right[index]))
+  }
+  if (!jsonObject(left) || !jsonObject(right)) return false
+  const keys = Object.keys(left)
+  return keys.length === Object.keys(right).length && keys.every(key =>
+    Object.prototype.hasOwnProperty.call(right, key) && sameJson(left[key], right[key]))
+}
+
 export async function preview(scope: Scope, current: Active, command: Command, signal: AbortSignal) {
   const result: Preview = await post(scope, current, 'preview', command, signal)
   checkScope(result, scope)
   const same = (Object.keys(command) as (keyof Command)[]).every(key =>
-    JSON.stringify(result.command[key]) === JSON.stringify(command[key]))
+    sameJson(result.command[key], command[key]))
   if (!same || result.schema_version !== 'calendar_tour_command_preview.v1' ||
     !digest.test(result.preview_fingerprint) || !result.impact) throw Error('Unexpected Preview')
   selection(result)
@@ -161,6 +181,10 @@ export async function execute(scope: Scope, current: Active, reviewed: Preview, 
   }, signal)
   if (result.command_id !== reviewed.command.command_id || result.action !== reviewed.command.action)
     throw Error('Unexpected Execute receipt')
+  if (reviewed.command.action === 'policy' && (!jsonObject(reviewed.impact.amendment)
+    || !sameJson(result.amendment, reviewed.impact.amendment))) {
+    throw Error('Best N receipt differs from the confirmed amendment')
+  }
   const next = await active(scope, signal)
   if (next.data.saved || next.saved_head_revision_id !== current.saved_head_revision_id ||
     next.draft_version !== current.draft_version + 1 || next.snapshot === current.snapshot)

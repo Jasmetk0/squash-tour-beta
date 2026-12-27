@@ -2,7 +2,8 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ActiveTour } from './ActiveTour'
-import { active, checkRead, requireCurrent, save, selection, type Active, type Preview } from './api'
+import { reviewBestN } from './BestNReview'
+import { active, checkRead, execute, requireCurrent, save, selection, type Active, type Preview } from './api'
 
 const scope = { runId: 'run', branchId: 'branch' }
 const first = {
@@ -196,5 +197,115 @@ describe('Gen II active Admin', () => {
   it('fails closed if Save acknowledges a different Branch', async () => {
     vi.stubGlobal('fetch', async () => response({ run_id: 'run', branch_id: 'other' }))
     await expect(save(scope, first, new AbortController().signal)).rejects.toThrow('Foreign')
+  })
+})
+
+function bestNPosition(seasonBoundary: boolean) {
+  const calendar = {schema_version: 'run_calendar.v1', weeks_per_year: 61, season_start_year_week: 1,
+    start_year: 2000, season_count: 2}
+  const week = {calendar, season_index: 0, week: seasonBoundary ? 61 : 10}
+  const target = {calendar, season_index: seasonBoundary ? 1 : 0, week: seasonBoundary ? 1 : 11}
+  const current = {...first, data: {...first.data, current_best_n: 15, week}}
+  const transition: Preview = {
+    schema_version: 'calendar_tour_command_preview.v1', run_id: 'run', branch_id: 'branch',
+    command: {
+      action: seasonBoundary ? 'season-transition' : 'transition', command_id: 'next',
+      expected_saved_head: first.saved_head_revision_id, expected_checkpoint_fingerprint: first.checkpoint_fingerprint,
+      expected_tour_fingerprint: first.tour_fingerprint, edition_id: null, seed: 1,
+      operator_label: 'Admin', audit_reason: 'Ranking review', data: {},
+    },
+    preview_fingerprint: 'd'.repeat(64), impact: {target_week: target, ranking_fingerprint: 'e'.repeat(64)},
+  }
+  return {current, transition, target}
+}
+
+function bestNPanel(fault = '', boundary = false) {
+  const {current, transition, target} = bestNPosition(boundary)
+  const report = {
+    schema: 'ordinary-ranking-impact.v2', run_id: 'run', branch_id: 'branch', review_only: true,
+    player_positions_projected: true, review_fingerprint: 'f'.repeat(64), previous: {best_n: 15},
+    request: {
+      expected_revision: first.saved_head_revision_id, season_index: target.season_index, week: target.week, best_n: 12,
+      transition: {command: transition.command, expected_preview_fingerprint: transition.preview_fingerprint},
+    },
+    publications_in_scope: 1, warnings: boundary ? [] : ['MID_SEASON_CHANGE'],
+    entry_references: [{edition_id: 'A', role: 'main_seed', also_used_for_lucky_losers: true}],
+    projection: {baseline_fingerprint: transition.impact.ranking_fingerprint, proposed_fingerprint: '1'.repeat(64),
+      roster_size: 2, changes: [{player_id: 'p', prior_rank: 1, proposed_rank: 2, prior_points: 9, proposed_points: 7}]},
+  }
+  const amendment = {
+    review_fingerprint: report.review_fingerprint, proposed_fingerprint: report.projection.proposed_fingerprint,
+    decided_week: current.data.week, effective_week: target, ranking: {best_n: 12},
+  }
+  const calls: string[] = []
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    const endpoint = url.slice(url.lastIndexOf('/') + 1)
+    calls.push(endpoint)
+    if (endpoint === 'active') return response({...current, snapshot: '2'.repeat(64),
+      draft_version: 1, data: {...current.data, saved: false}})
+    const body = JSON.parse(String(init.body))
+    if (endpoint === 'impact') {
+      expect(body).toEqual(report.request)
+      if (fault === 'witness') report.request.transition.expected_preview_fingerprint = '0'.repeat(64)
+      if (fault === 'baseline') report.projection.baseline_fingerprint = '0'.repeat(64)
+      if (fault === 'duplicate') report.projection.changes.push({...report.projection.changes[0]})
+      return response(report)
+    }
+    if (endpoint === 'preview') {
+      if (fault === 'points') report.projection.changes[0].proposed_points++
+      if (fault === 'warning') report.warnings = []
+      if (fault === 'reference') report.entry_references[0].also_used_for_lucky_losers = false
+      if (fault === 'effective') amendment.effective_week = current.data.week
+      if (fault === 'review') amendment.review_fingerprint = '0'.repeat(64)
+      const review = Object.fromEntries(Object.entries(report).reverse())
+      return response({...transition, command: body, preview_fingerprint: '3'.repeat(64),
+        impact: {review, amendment: {...amendment, command_id: body.command_id}}})
+    }
+    if (endpoint !== 'execute') throw Error('Unexpected request')
+    if (fault === 'receipt') amendment.ranking.best_n++
+    return response({command_id: body.command.command_id, action: 'policy',
+      amendment: {...amendment, command_id: body.command.command_id}})
+  })
+  const {signal} = new AbortController()
+  return {current, transition, calls, signal, review: () => reviewBestN(scope, current, transition, 12, signal)}
+}
+
+describe('Best N publication review', () => {
+  it.each([false, true])('binds the impact, proposal and receipt at season boundary=%s', async boundary => {
+    const panel = bestNPanel('', boundary)
+    const result = await panel.review()
+    expect(result.report.projection.changes[0].proposed_points).toBe(7)
+    expect(panel.calls).toEqual(['impact', 'preview'])
+    const draft = await execute(scope, panel.current, result.preview, panel.signal)
+    expect(draft.data.saved).toBe(false)
+    expect(panel.calls).toEqual(['impact', 'preview', 'execute', 'active'])
+  })
+
+  it('refuses a stale transition before requesting a projection', async () => {
+    const panel = bestNPanel()
+    panel.transition.command.expected_saved_head = 'stale'
+    await expect(panel.review()).rejects.toThrow('Stale Best N transition')
+    expect(panel.calls).toEqual([])
+  })
+
+  it.each(['witness', 'baseline', 'duplicate'])('rejects a mismatched initial %s', async fault => {
+    const panel = bestNPanel(fault)
+    await expect(panel.review()).rejects.toThrow('Unexpected Best N')
+    expect(panel.calls).toEqual(['impact'])
+  })
+
+  it.each(['points', 'warning', 'reference', 'effective', 'review'])(
+    'blocks a changed %s despite a repeated report fingerprint', async fault => {
+      const panel = bestNPanel(fault)
+      await expect(panel.review()).rejects.toThrow('does not match the reviewed change')
+      expect(panel.calls).toEqual(['impact', 'preview'])
+    },
+  )
+
+  it('rejects a divergent amendment before offering to save the draft', async () => {
+    const panel = bestNPanel('receipt')
+    const result = await panel.review()
+    await expect(execute(scope, panel.current, result.preview, panel.signal)).rejects.toThrow('Best N receipt')
+    expect(panel.calls).toEqual(['impact', 'preview', 'execute'])
   })
 })

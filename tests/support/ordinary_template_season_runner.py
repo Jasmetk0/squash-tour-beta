@@ -51,8 +51,21 @@ def _finals_occupancy(spec):
         yield spec.week.ordinal + 1, number, count
 
 
+def _joint_slot_counts(specs):
+    """Sum occupancy across sites. An edition still owns at most one round in a slot."""
+    totals = defaultdict(lambda: defaultdict(int))
+    for spec in specs:
+        seen = set()
+        for week, number, count in _ordinary_occupancy(spec):
+            assert (week, number) not in seen
+            seen.add((week, number))
+            totals[week][number] += count
+    return {week: sorted(slots.items()) for week, slots in totals.items()}
+
+
 def _planned_slot_counts(specs, finals):
-    """Assert native slot occupancy from authored bracket sizes."""
+    if not finals and any(getattr(spec, "joint_entry", None) for spec in specs):
+        return _joint_slot_counts(specs)
     planned = defaultdict(list)
     ordinary = chain.from_iterable(map(_ordinary_occupancy, specs))
     finals_slots = chain.from_iterable(map(_finals_occupancy, finals))
@@ -79,6 +92,7 @@ class _SegmentEvidence:
         self.finals = {}
         self.bindings = {}
         self.draw_rankings = {}
+        self.joint_decisions = defaultdict(list)
         self.prior_refs = {}
         self.prior_main = defaultdict(lambda: defaultdict(set))
 
@@ -113,6 +127,9 @@ class _SegmentEvidence:
                 assert recorded.setdefault(week, fingerprint) == fingerprint
         stage = due["stage"]
         if stage == "decide":
+            for group, reasons in entry.get("joint_entry_review", {}).items():
+                assert not entry.get("cutoff_attention") and not reasons.get("unresolved")
+                self.joint_decisions[group].append(reasons)
             self._prior_decisions(entry["portfolio_result"]["applications"], season, week)
         elif stage == "schedule":
             self._schedule(runtime, entry, started)
@@ -143,6 +160,7 @@ class _SegmentEvidence:
 
     def summary(self):
         return {
+            "joint_decisions": dict(self.joint_decisions),
             "prior_season_refs": self.prior_refs,
             "prior_season_main_applications": {
                 eid: {week: len(apps) for week, apps in weeks.items()} for eid, weeks in self.prior_main.items()

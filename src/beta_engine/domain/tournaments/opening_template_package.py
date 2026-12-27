@@ -63,15 +63,20 @@ def project_opening_timing(*, template, edition, schedule_fingerprint, first_pla
 
 def _uses_initial_publication(plan):
     dates = plan.nominal_ordinals
-    initial = (plan.template.ranking_reference_rule == "single-explicit-publication.v1"
-               and dates.main_open < 0 and dates.main_close == dates.main_ranking_publication == 0)
     if plan.blockers != ("PRESTART_BINDING_REQUIRED",) or dates.announcement >= 0:
         raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
     if dates.main_ranking_publication < 0 or dates.first_operation != dates.main_open:
         raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
-    if not initial and plan.template.ranking_reference_rule != "single-main-close.v1":
-        raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
-    return initial
+    rule = plan.template.ranking_reference_rule
+    if rule == "single-main-close.v1":
+        return False
+    if rule == "single-explicit-publication.v1" and _closes_on_first_publication(dates):
+        return True
+    raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
+
+
+def _closes_on_first_publication(dates):
+    return dates.main_open < 0 and (dates.main_close, dates.main_ranking_publication) == (0, 0)
 
 
 def _opening_timing(template, dates, clock, initial):
@@ -95,9 +100,10 @@ def _check_opening_dates(resolved, dates, initial):
             raise ValueError("OPENING_TIMING_MISMATCH")
     completed = resolved["default_ranking_completed_week"]
     expected = dates.default_ranking_completed_week
-    if initial and completed is None and expected == -1:
-        return
-    if initial or completed is None or completed.ordinal != expected:
+    if initial:
+        if completed is not None or expected != -1:
+            raise ValueError("OPENING_TIMING_MISMATCH")
+    elif completed is None or completed.ordinal != expected:
         raise ValueError("OPENING_TIMING_MISMATCH")
 
 
@@ -116,13 +122,15 @@ def _review(selected, state, lifecycle):
     return HistoricalEntryReview(binding, play, lifecycle)
 
 
-def _check_scope(source, state, reviews, *, saved):
+def _check_main_actions(actions, reviews):
     # Avoid treating missing decisions as an empty Main list.
     earlier = {eid for eid, r in reviews.items() if r.binding.timing.main_open.ordinal < 0}
-    if any(a.action != "main" for a in source.actions) or {a.event_id for a in source.actions} != earlier:
+    if any(a.action != "main" for a in actions) or {a.event_id for a in actions} != earlier:
         raise ValueError("OPENING_ARCHIVED_MAIN_SCOPE")
+
+
+def _check_notices(state, reviews, expected):
     found = [n for n in historical_records(state, ANNOUNCEMENT, PublicAnnouncement) if n.event_id in reviews]
-    expected = [s.notice for s in source.selections] if saved else []
     if len(found) != len(expected) or {r.fingerprint for r in found} != {r.fingerprint for r in expected}:
         raise ValueError("OPENING_NOTICE_CONFLICT")
 
@@ -142,16 +150,22 @@ def _opening_reviews(source, state, lifecycle):
     return reviews
 
 
-def _checked(source, state, lifecycle, *, saved):
+def _validated_source(source, state, lifecycle, *, saved):
     source = OpeningEntrySource.model_validate_json(source.model_dump_json())
     if not lifecycle.policy.requires_turn_pro:
         raise ValueError("OPENING_V87_LIFECYCLE_REQUIRED")
     if not saved and any(v.package_id == source.package_id for v in state.package_versions):
         raise ValueError("PRESTART_HISTORY_ALREADY_BOUND")
+    return source
+
+
+def _checked(source, state, lifecycle, *, saved):
+    source = _validated_source(source, state, lifecycle, saved=saved)
     reviews = _opening_reviews(source, state, lifecycle)
-    _check_scope(source, state, reviews, saved=saved)
-    check_history_actions(source, state, lifecycle, reviews, saved=saved)
+    _check_main_actions(source.actions, reviews)
     notices = tuple(s.notice for s in source.selections)
+    _check_notices(state, reviews, notices if saved else ())
+    check_history_actions(source, state, lifecycle, reviews, saved=saved)
     document = history_document(source, state, notices=notices)
     if saved:
         require_saved_history_document(document, state)
@@ -168,9 +182,11 @@ def _check_import_slots(source, state):
     if not slots:
         return
     for row in participation_index(state).values():
-        key = row.effective.ordinal, row.decision_slot_ordinal
-        if row.action != "definitive_wc" and key in slots and row.effective == slots[key][0].effective:
-            slots[key].append(row)
+        if row.action == "definitive_wc":
+            continue
+        group = slots.get((row.effective.ordinal, row.decision_slot_ordinal))
+        if group and row.effective == group[0].effective:
+            group.append(row)
     for actions in slots.values():
         require_distinct_slot_actions(actions)
 
@@ -211,17 +227,33 @@ def _saved_opening_source(version, entities):
     }))
 
 
-def opening_reviews_for_slot(state, lifecycle, actions):
-    """Select by Saved origin. No timing or participant list comes from the HTTP request."""
+def _slot_sources(state, actions):
+    """Retain package and entity order used for Saved fingerprints."""
     versions = [v for v in state.package_versions if v.provenance.get("schema") == "opening_entry_source.v1"]
     if not versions:
-        return {}
+        return
     ids = {action.record_id for action in actions}
-    reviews = {}
+    packages = _opening_entities(versions, state.entities)
     for version in versions:
-        entities = [e for e in state.entities if e.source_package_id == version.package_id]
-        if not any(e.entity_kind == PARTICIPATION and e.source_entity_id in ids for e in entities):
-            continue
+        entities = packages[version.package_id]
+        if any(e.entity_kind == PARTICIPATION and e.source_entity_id in ids for e in entities):
+            yield version, entities
+
+
+def _opening_entities(versions, entities):
+    # Index once per read, even when many packages share the same slot.
+    packages = {v.package_id: [] for v in versions}
+    for entity in entities:
+        group = packages.get(entity.source_package_id)
+        if group is not None:
+            group.append(entity)
+    return packages
+
+
+def opening_reviews_for_slot(state, lifecycle, actions):
+    """Select by Saved origin. No timing or participant list comes from the HTTP request."""
+    reviews = {}
+    for version, entities in _slot_sources(state, actions):
         source = _saved_opening_source(version, entities)
         selected = verify_saved_opening_reviews(source, state=state, lifecycle=lifecycle)
         if reviews.keys() & selected.keys():

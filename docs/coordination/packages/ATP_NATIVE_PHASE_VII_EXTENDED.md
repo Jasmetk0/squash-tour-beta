@@ -86,17 +86,95 @@ through S3 W1 with atp-full. These are expected counts, pending real HTTP
 execution. No claims of browser coverage beyond the Draft's earlier tests.
 Do not start a hosted run without approval.
 
-## Pinned Linux run, in progress
+## Review additions after the pinned run started
 
-[One isolated job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52101913371/job/161104633039)
-uses [this 120-minute recipe](https://github.com/Jasmetk0/squash-tour-beta/blob/0c281f41ea78f292d15177637a9d6755ae481b15/.github/workflows/atp-vii-masters.yml)
-against the Draft at 132d7935. The updated scratch compatibility check
-passed on #2472 c84d7bbd plus #2465 6392255d and #2471 e58230ca. No #2473.
+The extended checkout now carries three further checks. These are isolated
+changes under tests. No production changes or package activation. Readback and
+path review are complete. Python execution is pending.
 
-At 11:52 UTC the W11, copied W13 and copied W15 steps succeeded. The
-first Masters and major are complete. Eight fields, 625 distinct matches,
-cold checks and original-root Replay through W15. The next step targets W23.
-The Linux host discards its temporary files. No user Saves or exports.
+* [Draw identity](https://github.com/Jasmetk0/squash-tour-beta/commit/b524f84ecf0186bfc958ecdad7ac1fbcf0d15b08)
+  reconstructs the typed original receipt and the Saved input. Compare the
+  scope and input fingerprint, actual entrants, global Q and Main seed
+  numbers, wild cards and qualifier placeholders. The new M28 control swaps
+  seeds in both phases, moves a wild card, substitutes a player and changes
+  the commitment fingerprint. These are checks on original Draws before later
+  replacements. The W1 pair still uses its own archived-opening validation.
+* [Timing](https://github.com/Jasmetk0/squash-tour-beta/commit/47fa8fe5e29b517f651b76640d6e7329208462b6)
+  prints ATP_OPEN for the store and runtime opening, ATP_RESTORE for the
+  backup and manifest checks, and ATP_REPLAY after an anchor-free audit.
+  ATP_WEEK is emitted on stderr after a week in a segment with receipts.
+  Its elapsed time includes the week transition. The phase totals (preview,
+  execution, save) and command totals describe overlapping work. Never add
+  the two breakdowns. No timing enters a Saved state or sporting command.
+* [Managed points](https://github.com/Jasmetk0/squash-tour-beta/commit/f763982f7648703d6310b2e8559fb6ecd82da93d)
+  compares weekly counts and Main/Q breakdowns against awards derived from
+  match results. In atp-full, S2 W10 and W11 each have 1,204 matches. The
+  S1 W10 title entered the rankings in S1 W11 and must expire in S2 W11.
+  The S2 W5 result must count at both stops. Continue to verify every Viewer
+  page and a pinned earlier publication after advancing.
+
+The separate [paired compatibility check](https://github.com/Jasmetk0/squash-tour-beta/tree/1d12904c75da1400ba3daa05320eb2169fb55b78/tools/atp_compat)
+uses #2474 132d7935, #2472 640fc612, #2465 9eafc4db and #2471 e58230ca.
+It compares an ATP-only SQLite backup and a Full Archive import on the
+temporary composition, including each result's complete rally log. Execution
+is pending. The separate #2473 repair still shares the Draw Input v14 tag
+with ATP templates. No combined reader or migration is implied.
+
+## Pinned Linux run completed through W47
+
+[27 December 2026 run](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52101913371/job/161104633039)
+using [the isolated workflow](https://github.com/Jasmetk0/squash-tour-beta/blob/0c281f41ea78f292d15177637a9d6755ae481b15/.github/workflows/atp-vii-masters.yml)
+on the unmodified Draft at 132d7935. All eight checkpoints had the planned
+match count and the reported Saved head. Seven were also reopened on new
+backups with matching match, rally and Best 15 counts. Root Replay passed
+at W15 only. The reported week is the week **opened**. At W47, three majors,
+eight Masters and eight three-site groups had finished, plus the first three
+events. The fourth major was still to play. No 2000 historical credit.
+
+| Open | Editions | Matches | Rallies | Over 15 | Stage s | Cold GET s | Peak GiB | SQLite MiB |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 11 | 6 | 310 | 16279 | 0 | 270.41 | 13.100 | 2.13 | 35.39 |
+| 13 | 7 | 386 | 20523 | 0 | 154.91 | 18.112 | 2.64 | 44.31 |
+| 15 | 8 | 625 | 33309 | 0 | 523.64 | 27.220 | 4.11 | 66.50 |
+| 23 | 16 | 1083 | 58976 | 0 | 691.40 | 49.119 | 6.37 | 115.93 |
+| 27 | 20 | 1475 | 80647 | 0 | 646.04 | 65.275 | 8.26 | 154.18 |
+| 35 | 28 | 1933 | 106246 | 0 | 1237.27 | 92.272 | 10.53 | 204.42 |
+| 39 | 30 | 2248 | 124074 | 63 | 1004.95 | 105.003 | 12.08 | 237.41 |
+| 47 | 38 | 2706 | 150343 | 77 | 1805.83 | 127.023 | 14.41 | 288.81 |
+
+Stage seconds include setup, opening or restoration, play, publication
+verification and, at W15, Replay. Cold GET is the final full-history request
+of the stage, excluding server startup. Peak is GNU time maximum RSS for
+the stage, not simultaneous memory summed across processes. SQLite is the
+main file at the end of the stage. These are measurements of the diagnostic,
+not of interactive Admin or an uninterrupted season.
+
+The W39 to W47 stage alone took 1,805.83 s with 19,099 major page faults,
+compared with zero in all earlier stages. The host reported 15 GiB RAM and
+3 GiB swap at setup. Do not infer the responsible process or a memory leak
+from this sample. The extended branch now logs ATP_MEMORY on Linux for
+the worker on open and after each transition, the HTTP server before and
+after GET, and the client after GET. Read RSS, lifetime high-water mark and
+current swapped memory independently in KiB. A missing sample is unknown.
+These probes are unrun.
+
+The time guard skipped W53, W58 and the final Replay. There are 468 matches
+and five S1 events left at this boundary. No SQLite artifacts were retained.
+A new attempt must start from creation unless a separately validated private
+checkpoint exists. Prefer a persistent local checkout with measured resource
+headroom. Keep the existing submission and full-history checks. Measure the
+first expensive phase before changing engine behavior. No further CI approved.
+
+### Separate compatibility step in the same run
+
+The disposable combination passed on #2472 c84d7bbd plus #2465 6392255d
+and #2471 e58230ca. One used-parent fixture, one archived ATP v3 import,
+35 WC and lifecycle checks, four fork transfers, and a separate Full Archive
+W9 Q31 import followed by W11 with 58 matches, 3,049 rallies and root Replay.
+Combined Python source digest
+`1f23067aa647a35a2cdc644d65460fc3aa12e017191edcb38e0a130b3156a1a9`.
+The dense campaign ran on ATP alone. No #2473, newer Portable, paired
+probe or two-season extension was run.
 
 The separate [roster proposal](https://github.com/Jasmetk0/squash-tour-beta/commit/0facc317ae8c9cd0ed9a69a059db95dd5c9ad968)
 starts on the same Draft and splits the high-complexity dated professional

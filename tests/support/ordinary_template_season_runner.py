@@ -8,6 +8,8 @@ import sys
 from time import perf_counter
 from uuid import uuid4
 
+from tests.support.dense_w52_memory import report_memory
+
 
 def _play_slots(runtime, step, expected_counts):
     from beta_engine.application.calendar_global_slot_service import slot_inspection
@@ -247,6 +249,7 @@ def _advance(runtime, start, end, *, capture_draws=False):
         _transition(runtime, step, week)
         if capture_draws:
             metrics = _week_metrics(week, len(ids), perf_counter() - week_start, timers)
+            report_memory("worker-after-transition", week + 1)
             print("ATP_WEEK", json.dumps(metrics, sort_keys=True), file=sys.stderr, flush=True)
     assert runtime.state.week.ordinal + 1 == end
     assert len(set(matches)) == len(matches)
@@ -283,7 +286,9 @@ def main(path, run, owner, pointer, start, end, expected_head, mode=None):
         closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime,
     ):
         if mode == "--draw-receipts":
-            print(f"ATP_OPEN first={start} stop={end} elapsed_s={perf_counter()-opening:.6f}",
+            elapsed = perf_counter() - opening
+            report_memory("worker-open", int(start))
+            print(f"ATP_OPEN first={start} stop={end} elapsed_s={elapsed:.6f}",
                   file=sys.stderr, flush=True)
         assert (runtime.branch_id, runtime.pointer_id) == (owner, pointer)
         assert runtime.head_id == expected_head

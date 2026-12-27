@@ -10,6 +10,7 @@ from tests.api.test_gen2_ordinary_template_seed_execution import _resolve_draw, 
 from tests.api.test_gen2_ordinary_template_wild_cards import OPEN28
 from tests.support.dense_w52 import campaign, preflight
 from tests.support.dense_w52_draws import _check_identity, _check_major, _check_masters
+from tests.support.dense_w52_memory import _memory_kib
 from tests.support.dense_w52_play import TWO_SEASON_STOPS
 from tests.support.dense_w52_stage import SCHEMA, check_parent
 from tests.support.ordinary_template_season_runner import _week_metrics
@@ -141,3 +142,9 @@ def test_week_metrics_keep_overlapping_action_and_phase_totals_separate():
         "actions": {"next-slot": {"count": 2, "seconds": 5.25},
                     "season-transition": {"count": 1, "seconds": 1.0}},
     }
+
+
+def test_memory_readings_distinguish_peak_resident_and_swap():
+    status = "VmSize: 999 kB\nVmRSS:\t200 kB\nVmHWM: 325 kB\nVmSwap: 0 kB\n"
+    assert _memory_kib(status) == {"rss_kib": 200, "peak_kib": 325, "swap_kib": 0}
+    assert _memory_kib("VmHWM: unknown kB\nVmRSS: 72 MB\n") == {}

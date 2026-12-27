@@ -10,6 +10,7 @@ from tests.api.test_gen2_ordinary_template_package import _create
 from tests.api.test_gen2_rolling_w52_publications import FIRST, _opening
 from tests.support.dense_w52 import campaign, preflight
 from tests.support.dense_w52_draws import check_draws
+from tests.support.dense_w52_memory import report_memory
 
 # Week opened after each segment, one-based across both seasons.
 STOPS = (3, 8, 11, 13, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 53, 58)
@@ -56,7 +57,10 @@ def _earned(view, items, target, ids):
 
 def _check_publication(career, items, saved, target, ids):
     with career.serve(startup_timeout=300) as tour:
+        report_memory("server-before-get", target, tour.process.pid)
         view = _cold_campaign_view(tour)
+        report_memory("server-after-get", target, tour.process.pid)
+        report_memory("client-after-get", target)
     assert view["saved_head_revision_id"] == saved["saved_head_revision_id"]
     assert view["tour_fingerprint"] == saved["tour_fingerprint"]
     ranking = view["state"]["rankings"][-1]

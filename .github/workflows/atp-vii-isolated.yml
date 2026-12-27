@@ -1,0 +1,104 @@
+name: ATP Phase VII isolated verification
+on:
+  push:
+    branches: ['verification/atp-vii-linux-20261227']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: .:src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 029a92729f60b4f0f355005613f8e18407225e93
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Resources and locked backend
+        run: |
+          nproc
+          free -h
+          df -h .
+          test "$(git rev-parse HEAD)" = "029a92729f60b4f0f355005613f8e18407225e93"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: c0adda32e6f395b9d2a374657316fba438ca16db
+          path: .checks/base
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: a0e3a8deecc2ba62b44f85ac36e0601bc693529b
+          path: .checks/rng
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tests/support/gen2_legacy_rng.py
+            /tests/fixtures/gen2_legacy_rng/
+            /tests/experiment_gen2/test_gen2_legacy_saved_rng.py
+            /tests/experiment_gen2/test_gen2_sport_rng_v3.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 6392255dce98df0253a33aac64770eef6419a1e2
+          path: .checks/port
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tests/support/gen2_portable_support.py
+            /tests/api/test_gen2_managed_portable_9step_e2e_api.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: e58230cadc415890d3933dd73429f54d79fd4e76
+          path: .checks/wc
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tests/api/test_gen2_wc_reserve_authority_v2_e2e.py
+            /tests/experiment_gen2/test_gen2_wc_reserve_authority_v2_boundaries.py
+            /tests/experiment_gen2/test_gen2_wc_reserve_authority_v2_lifecycle.py
+            /tests/support/wc_reserve_authority_support.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: cb57c43469df0fa353aaba56705e214290db8adb
+          path: .checks/night
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/rng_v3/accept_transfer.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: b93e56a9f89b8e160e8845f98782e76082d5c350
+          path: .checks/diag
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/atp_compat/
+      - name: Native portfolio and archive contracts
+        run: |
+          python -m pytest -vv -s --tb=short tests/api/test_gen2_dense_w52.py tests/domain/test_opening_template_ownership.py tests/api/test_gen2_ordinary_template_carry.py::test_archived_preseason_uses_the_lifecycle_stream_when_present
+      - name: Scratch integration, portable archives, Saved Draw and Replay
+        if: ${{ !cancelled() }}
+        run: |
+          timeout -k 10s 650s python -u .checks/diag/tools/atp_compat/run.py --atp 029a92729f60b4f0f355005613f8e18407225e93 --saved --transfers
+      - name: Dense career to W11 with two LL replacements and joint entries
+        if: ${{ !cancelled() }}
+        run: |
+          timeout -k 10s 875s python -u -m tests.support.dense_w52_play --stop 11 --replay

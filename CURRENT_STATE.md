@@ -1,3 +1,13 @@
+# Generation II morning validation · 27 December 2026 (HOLD)
+
+The [morning validation](docs/testing/GEN2_MORNING_VALIDATION_20261227.md)
+records the reproduced v3 match fixture defect, its correction under
+Python and the native verifier, and the new FAX acceptance checks.
+On the retained FAX 1040 v3 S1 W18 prefix, the physical checkpoint and
+match log inventory passed and root Replay reproduced 258 revisions.
+Synthetic W52 Finals and S2 W1 passed. Full reference FAX Finals and
+S2 W1 remain open on a larger host.
+
 # Generation II native performance and RNG · 26 December 2026 (Draft / HOLD)
 
 The [joint measurements and compatibility review](docs/testing/GEN2_NATIVE_RNG_PERF_20261226.md)

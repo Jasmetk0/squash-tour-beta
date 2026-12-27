@@ -82,6 +82,43 @@ def test_guarded_ranges(mode):
         ops.stamina_power(0.5, 2.0)
 
 
+@pytest.mark.parametrize("mode", MODES)
+def test_stamina_power_checks_exact_arguments_before_rounding(mode):
+    from fractions import Fraction
+
+    # Coercing either term first would silently admit these inputs.
+    cases = (
+        (Fraction(2**54 + 1, 2**54), 0.7),
+        (Fraction(-1, 2**1076), 2.2),
+        (0.5, Fraction(7, 10)),
+        (0.5, Fraction(11, 5)),
+    )
+    ops = _backend(mode)
+    for fill, power in cases:
+        assert 0.0 <= float(fill) <= 1.0 and float(power) in (0.7, 2.2)
+        with pytest.raises(ValueError, match="outside the stamina model"):
+            ops.stamina_power(fill, power)
+
+
+@pytest.mark.skipif("clang" not in MODES, reason="requires wide-integer trial")
+def test_native_stamina_power_defers_non_float_operands_without_coercion():
+    from fractions import Fraction
+
+    import _rng_v3 as native
+
+    class ExactHalf(float):
+        def __float__(self):
+            raise AssertionError("Native dispatch should not coerce a float subclass")
+
+    for args in ((ExactHalf(0.5), 0.7), (Fraction(1, 2), 2.2), (0.5, Fraction(7, 10))):
+        assert native.fast_power(*args) is None
+    ops = _backend("clang")
+    for fill in (0, 1, Fraction(1, 2), ExactHalf(0.5)):
+        assert ops.stamina_power(fill, 0.7).hex() == kernel.stamina_power(fill, 0.7).hex()
+    for exponent in (0.7, 2.2):
+        assert native.fast_power(0.5, exponent).hex() == kernel.stamina_power(0.5, exponent).hex()
+
+
 def test_log1p_cache_keeps_signed_zero():
     for value in (0.0, -0.0, -0.0, 0.0):
         assert kernel.log1p(value).hex() == value.hex()

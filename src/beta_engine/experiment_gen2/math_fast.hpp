@@ -174,8 +174,14 @@ static PyObject* fast_log(PyObject*, PyObject* arg) {
 }
 
 static PyObject* fast_power(PyObject*, PyObject* args) {
-    double fill, e;
-    if (!PyArg_ParseTuple(args, "dd", &fill, &e)) return nullptr;
+    PyObject* base = nullptr;
+    PyObject* power = nullptr;
+    if (!PyArg_UnpackTuple(args, "fast_power", 2, 2, &base, &power)) return nullptr;
+    // Coercion can turn a value outside [0, 1] into a valid endpoint, or
+    // an unsupported exponent into a permitted one. Let Python check those inputs.
+    if (!PyFloat_CheckExact(base) || !PyFloat_CheckExact(power)) Py_RETURN_NONE;
+    const double fill = PyFloat_AS_DOUBLE(base);
+    const double e = PyFloat_AS_DOUBLE(power);
     if (e != 0.7 && e != 2.2) Py_RETURN_NONE;
     if (fill == 0.) return PyFloat_FromDouble(0.);
     if (!(fill >= 0x1p-100 && fill <= 1.)) Py_RETURN_NONE;

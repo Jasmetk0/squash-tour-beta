@@ -1,11 +1,18 @@
 name: Gen II hybrid platform acceptance
 on:
   workflow_dispatch:
+    inputs:
+      verify_wide_math:
+        description: Test the optional Clang sport-math.v3 accelerator on Linux x64
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/gen2-hybrid-platform.yml'
       - '.github/requirements/gen2-linux-arm64.lock.txt'
       - 'tools/build_gen2_canonical.py'
+      - 'tools/rng_v3/**'
+      - 'src/beta_engine/experiment_gen2/native_module.py'
       - 'src/beta_engine/experiment_gen2/match_rng.hpp'
       - 'src/beta_engine/experiment_gen2/match_rng_v3.hpp'
       - 'src/beta_engine/experiment_gen2/math_fast.hpp'
@@ -14,6 +21,8 @@ on:
       - 'src/beta_engine/core/portable_rng_v3.py'
       - 'src/beta_engine/core/numerics_v3.py'
       - 'src/beta_engine/core/sport_arithmetic.py'
+      - 'tests/core/test_numerics_v3.py'
+      - 'tests/core/test_portable_rng_v3.py'
       - 'tests/experiment_gen2/test_gen2_sport_rng_v3.py'
       - 'tests/experiment_gen2/test_gen2_v3_contracts.py'
       - 'tests/experiment_gen2/test_gen2_v3_closure.py'
@@ -158,6 +167,21 @@ jobs:
           TEST_RNG_V3_COHORT: '1'
         run: |
           python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_sport_rng_v3.py tests/experiment_gen2/test_gen2_v3_contracts.py tests/experiment_gen2/test_gen2_v3_closure.py::test_native_boundaries[retirement] tests/experiment_gen2/test_gen2_legacy_saved_rng.py tests/core/test_portable_rng_v3.py tests/core/test_numerics_v3.py tests/experiment_gen2/test_recovery_history.py::test_encoder_covers_the_complete_load_and_ends_with_it
+      - name: Check optional wide-integer sport arithmetic with Clang
+        if: github.event_name == 'workflow_dispatch' && inputs.verify_wide_math && matrix.runner == 'ubuntu-24.04'
+        shell: bash
+        env:
+          CXX: clang++
+          TEST_V3_MATH_FAST: '1'
+        run: |
+          set -euo pipefail
+          python -m tools.rng_v3.build
+          export PYTHONPATH="$PWD/build/rng-v3:$PYTHONPATH"
+          python -m pytest -v -rs -o addopts= tests/core/test_numerics_v3.py | tee "$RUNNER_TEMP/wide_math.txt"
+          if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/wide_math.txt"; then
+            echo "A sport-math.v3 test was skipped"
+            exit 1
+          fi
       - name: Compare native and Python objects
         run: |
           python -c "from beta_engine.experiment_gen2.native_encoding import _load; assert _load()(True) == b'true'"

@@ -84,10 +84,10 @@ def _confirmed(base, request, *, prepare=_prepare_next_match):
     if (signed.journal[:-1] != current.journal
             or signed.tour.receipts[:-1] != current.tour.receipts
             or signed.journal[-1].draft_version_before != version
-            or signed.journal[-1].request != request.model_dump(mode="json")
+            or not request.matches_request(signed.journal[-1].request)
             or signed.journal[-1].result != result
             or signed.tour.receipts[-1].command_id != request.command.command_id
-            or signed.tour.receipts[-1].request != request.model_dump(mode="json")
+            or not request.matches_request(signed.tour.receipts[-1].request)
             or signed.tour.receipts[-1].result != result
             or signed.model_copy(update={
                 "journal": current.journal,
@@ -128,7 +128,7 @@ def _row(store, base, *, expected_tail, retry=False, prepare=_prepare_next_match
         raise G2IntegrityError("Native draft journal is not canonical")
     request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
     observed, signed = _confirmed(base, request, prepare=prepare)
-    if observed != event:
+    if observed != event or u_text(observed) != raw:
         raise G2IntegrityError("Native draft differs from confirmed sporting replay")
     return link, event, signed
 
@@ -197,7 +197,7 @@ def execute_native_fork_draft(path, request_json, *, expected_tail, **scope):
             head, _, _, _, _, root = base
             tail, existing, _ = _row(store, base, expected_tail=expected_tail, retry=True)
             if existing is not None:
-                if existing["request"] == request.model_dump(mode="json") and expected_tail in (GENESIS, tail):
+                if expected_tail in (GENESIS, tail) and request.matches_request(existing["request"]):
                     report = _report(base, tail, existing)
                     db.execute("COMMIT")
                     return report

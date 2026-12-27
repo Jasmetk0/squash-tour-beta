@@ -198,9 +198,10 @@ def _replay_first_saved(store, scope, expected_saved_head, expected_saved_root):
     event = store.get_json(header["confirmed_step"])
     request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
     observed, signed = _confirmed(base, request)
-    if observed != event:
+    raw = u_text(event)
+    if observed != event or u_text(observed) != raw:
         raise G2IntegrityError("Native Saved step differs from confirmed sporting replay")
-    tail = draft_link_of(head.run_id, head.branch_id, migration_root, GENESIS, 1, sha(u_text(event)))
+    tail = draft_link_of(head.run_id, head.branch_id, migration_root, GENESIS, 1, sha(raw))
     if tail != header["confirmed_draft_link"]:
         raise G2IntegrityError("Native Saved step differs from confirmed draft link")
     observed_header, report = _build_saved(

@@ -144,3 +144,41 @@ def test_reordered_retry_is_idempotent_for_both_managed_and_native_paths():
     assert response.status_code == 201 and response.headers["X-Position"] == "unchanged"
     assert json.loads(response.body) == {**receipt.result, "sporting_run_id": "tour"}
     assert "sporting_run_id" not in receipt.result
+
+
+@pytest.mark.parametrize("changed", [True, 1.0])
+def test_native_fork_replay_checks_types_inside_the_confirmed_step(monkeypatch, changed):
+    from beta_engine.experiment_gen2 import native_fork_chain as chain, native_fork_draft as draft
+    from beta_engine.experiment_gen2.ledger import GENESIS, G2IntegrityError, draft_link_of, sha
+
+    head = SimpleNamespace(run_id="run", branch_id="branch")
+    base = (head, None, 1, None, {}, "saved-root")
+    signed = object()
+    original = {
+        "schema_version": draft.DRAFT_SCHEMA, "request": _confirmed_request(1),
+        "draft_version_before": 1, "result": {"confirmed": True},
+    }
+
+    def confirmed(_base, request, *, prepare):
+        assert request.matches_request(original["request"])
+        return original, signed
+
+    monkeypatch.setattr(chain, "_confirmed", confirmed)
+    monkeypatch.setattr(draft, "_confirmed", confirmed)
+
+    def read_row(event):
+        raw = u_text(event)
+        link = draft_link_of(head.run_id, head.branch_id, base[-1], GENESIS, 1, sha(raw))
+        row = (1, base[-1], GENESIS, link, raw.encode())
+        db = SimpleNamespace(execute=lambda *_args: SimpleNamespace(fetchall=lambda: [row]))
+        return draft._row(SimpleNamespace(db=db), base, expected_tail=link)
+
+    link, restored, state = read_row(original)
+    assert restored == original and state is signed
+    assert chain._replay_steps(base, [original]) == ([(link, original)], signed)
+    altered = {**original, "draft_version_before": changed}
+    assert altered == original and u_text(altered) != u_text(original)
+    with pytest.raises(G2IntegrityError, match="differs from confirmed sporting replay"):
+        read_row(altered)
+    with pytest.raises(G2IntegrityError, match="differs from sporting replay"):
+        chain._replay_steps(base, [altered])

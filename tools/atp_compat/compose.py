@@ -7,7 +7,7 @@ def entries(root):
 base=checks/"base"
 paths=entries(base)
 assert len(paths)>100
-for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"c84d7bbdb32b3c7f199e4beac3f922ac76e44c33","port":"6392255dce98df0253a33aac64770eef6419a1e2"}.items():
+for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"c84d7bbdb32b3c7f199e4beac3f922ac76e44c33","port":"9eafc4db30057f0984fad44b055e84eb2251a76f"}.items():
     assert subprocess.check_output(["git","-C",str(checks/name),"rev-parse","HEAD"],text=True).strip()==expected
 def combine(*paths):
     import re
@@ -18,7 +18,7 @@ def combine(*paths):
             print(conflict[:1100])
     p.check_returncode()
     return p.stdout
-for name,count in [("rng",51),("port",30)]:
+for name,count in [("rng",51),("port",33)]:
     other=checks/name
     assert paths.issubset(entries(other))
     changed=0

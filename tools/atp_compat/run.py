@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 PINS = {
     "base": "c0adda32e6f395b9d2a374657316fba438ca16db",
     "rng": "c84d7bbdb32b3c7f199e4beac3f922ac76e44c33",
-    "port": "6392255dce98df0253a33aac64770eef6419a1e2",
+    "port": "9eafc4db30057f0984fad44b055e84eb2251a76f",
     "wc": "e58230cadc415890d3933dd73429f54d79fd4e76",
     "night": "cb57c43469df0fa353aaba56705e214290db8adb",
 }
@@ -97,6 +97,8 @@ def run(args, tmp):
          "tests/experiment_gen2/test_gen2_v3_contracts.py::test_used_parent_does_not_change_frozen_v3_fixture")
     step("Archived ATP v3 import", *pytest, TRANSFER + "::test_w52_v3_archived_main_transfer")
     step("WC lifecycle and stream boundary", *pytest, *WC_TESTS)
+    step("Portable streamed verification", *pytest,
+         "tests/experiment_gen2/test_gen2_portable_stream_verification.py")
     if saved:
         step("W9 imported Draw through W11 and root Replay", HERE / "resume.py")
     if args.transfers:

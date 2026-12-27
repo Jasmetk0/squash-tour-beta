@@ -67,7 +67,9 @@ def stage(dest, stop, previous=None, replay=False, *, two_seasons=False):
         career, saved, ids = open_dense(dest, early, request, population)
         first, decisions = 3, defaultdict(list)
     else:
+        copying = perf_counter()
         career, parent = _restore(previous, dest, source, planned, stop, allowed)
+        print(f"ATP_RESTORE first={parent['week']} elapsed_s={perf_counter()-copying:.6f}", flush=True)
         first, ids = parent["week"], set(parent["matches"])
         decisions = defaultdict(list, parent["decisions"])
         saved = dict(saved_head_revision_id=parent["head"], tour_fingerprint=parent["tour_fingerprint"],
@@ -80,8 +82,10 @@ def stage(dest, stop, previous=None, replay=False, *, two_seasons=False):
         raise ValueError("A same-week copy requires Replay")
     record = _save(dest, source, career, saved, ids, decisions, stop)
     if replay:
+        auditing = perf_counter()
         _replay_from_root(career, saved, timeout=14400)
         _saved_root(career, record)
+        print(f"ATP_REPLAY stop={stop} elapsed_s={perf_counter()-auditing:.6f}", flush=True)
         _write_manifest(dest, "replay.json", dict(record, root_replay=True))
     print("Verified", stop, "matches", len(ids), "Replay", replay, "database bytes",
           career.database.stat().st_size, "seconds", round(perf_counter()-started, 2), flush=True)

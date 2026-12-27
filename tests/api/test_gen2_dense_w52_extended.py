@@ -12,6 +12,7 @@ from tests.support.dense_w52 import campaign, preflight
 from tests.support.dense_w52_draws import _check_identity, _check_major, _check_masters
 from tests.support.dense_w52_play import TWO_SEASON_STOPS
 from tests.support.dense_w52_stage import SCHEMA, check_parent
+from tests.support.ordinary_template_season_runner import _week_metrics
 
 pytestmark = pytest.mark.smoke
 
@@ -124,3 +125,19 @@ def test_receipt_requires_saved_players_even_when_bracket_counts_match(tmp_path)
     with pytest.raises(AssertionError, match="draw commitment"):
         _check_identity(raw, dict(draw, draw_input_fingerprint=changed))
     _check_identity(raw, draw)
+
+
+def test_week_metrics_keep_overlapping_action_and_phase_totals_separate():
+    counters = {
+        "preview_s": 1.0, "execute_s": 2.0, "save_s": 3.0,
+        "action:next-slot_n": 2, "action:next-slot_s": 5.25,
+        "action:season-transition_n": 1, "action:season-transition_s": 1.0,
+    }
+    metrics = _week_metrics(52, 4, 7.0, counters)
+    counters.clear()
+    assert metrics == {
+        "week": 52, "matches": 4, "elapsed_s": 7.0,
+        "phases_s": {"preview": 1.0, "execute": 2.0, "save": 3.0},
+        "actions": {"next-slot": {"count": 2, "seconds": 5.25},
+                    "season-transition": {"count": 1, "seconds": 1.0}},
+    }

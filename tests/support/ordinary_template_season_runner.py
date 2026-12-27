@@ -216,6 +216,17 @@ def _transition(runtime, step, week):
               file=sys.stderr, flush=True)
 
 
+def _week_metrics(week, matches, elapsed, timers):
+    """Two overlapping breakdowns of the same commands, never part of Saved data."""
+    phases = {name: round(timers[name + "_s"], 6) for name in ("preview", "execute", "save")}
+    actions = {}
+    for key in sorted(timers):
+        if key.startswith("action:") and key.endswith("_n"):
+            actions[key[7:-2]] = {"count": timers[key], "seconds": round(timers[key[:-2] + "_s"], 6)}
+    return {"week": week, "matches": matches, "elapsed_s": round(elapsed, 6),
+            "phases_s": phases, "actions": actions}
+
+
 def _advance(runtime, start, end, *, capture_draws=False):
     receipts = {} if capture_draws else None
     specs = runtime.native_qmain.editions
@@ -223,15 +234,20 @@ def _advance(runtime, start, end, *, capture_draws=False):
     planned_slots = _planned_slot_counts(specs, finals)
     evidence = _SegmentEvidence(specs, finals)
     matches = []
-    step = partial(_save_step, runtime, {})
     started = perf_counter()
     for week in range(start, end):
         assert runtime.state.week.ordinal + 1 == week
+        week_start = perf_counter()
+        timers = {}
+        step = partial(_save_step, runtime, timers)
         _resolve_due_entries(runtime, step, week, evidence, started, receipts)
         ids, terminal = _play_slots(runtime, step, planned_slots.get(week, ()))
         matches.extend(ids)
         evidence.confirm_week(step, week, ids, terminal, len(matches), started)
         _transition(runtime, step, week)
+        if capture_draws:
+            metrics = _week_metrics(week, len(ids), perf_counter() - week_start, timers)
+            print("ATP_WEEK", json.dumps(metrics, sort_keys=True), file=sys.stderr, flush=True)
     assert runtime.state.week.ordinal + 1 == end
     assert len(set(matches)) == len(matches)
     assert set(evidence.draw_rankings) == {
@@ -261,10 +277,14 @@ def main(path, run, owner, pointer, start, end, expected_head, mode=None):
         saved = load_saved_run_package_state(runtime.payload, run_id=run, branch_id=runtime.branch_id)
         verify_saved_template_selection(selection, saved)
 
+    opening = perf_counter()
     with (
         closing(L5Store(path, run_id=run)) as store,
         closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime,
     ):
+        if mode == "--draw-receipts":
+            print(f"ATP_OPEN first={start} stop={end} elapsed_s={perf_counter()-opening:.6f}",
+                  file=sys.stderr, flush=True)
         assert (runtime.branch_id, runtime.pointer_id) == (owner, pointer)
         assert runtime.head_id == expected_head
         check_selection(runtime)

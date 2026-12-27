@@ -174,14 +174,11 @@ def _process_authority(
 def _iter_edition_slot_records(rt, edition_id: str):
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
-    for event in rt.cp.events:
-        if not isinstance(event, GlobalSlot):
-            continue
+    slots = (event for event in rt.cp.events if isinstance(event, GlobalSlot))
+    for event in slots:
         scheduled = {m.match_id for m in event.scheduled if m.edition_id == edition_id}
         meta = (event.week.ordinal, f"w{event.week.ordinal}:s{event.number}", event.number)
-        for record in event.accepted:
-            if record.match_id in scheduled:
-                yield record, meta
+        yield from ((rec, meta) for rec in event.accepted if rec.match_id in scheduled)
 
 
 def _edition_slot_matches(rt, authority) -> _EditionMatchLog:

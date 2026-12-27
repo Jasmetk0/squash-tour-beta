@@ -214,17 +214,21 @@ def _resolve_source(src: str, slots: dict, winners: dict, q_winners: dict) -> st
     return slot.player_id
 
 
-def _play_single_node(bracket, node, sides: tuple[str | None, str | None], bye_recipient: str | None):
+def _resolve_node_outcome(
+    bracket, sides: tuple[str | None, str | None], bye_recipient: str | None
+) -> tuple[str, str | None, str | None, str, str]:
     a, b = sides
     if a is None or b is None:
-        winner = b if a is None else a
+        winner = b or a
         assert winner is not None
         next_bye = winner if bracket.draw_type == "qualification" else bye_recipient
-        loser, scoreline, fp = None, "BYE", "a" * 64
-    else:
-        winner, loser = (b, a) if a == bye_recipient else (a, b)
-        next_bye = bye_recipient
-        scoreline, fp = "11-5 11-5 11-5", "b" * 64
+        return winner, None, next_bye, "BYE", "a" * 64
+    winner, loser = (b, a) if a == bye_recipient else (a, b)
+    return winner, loser, bye_recipient, "11-5 11-5 11-5", "b" * 64
+
+
+def _play_single_node(bracket, node, sides: tuple[str | None, str | None], bye_recipient: str | None):
+    winner, loser, next_bye, scoreline, fp = _resolve_node_outcome(bracket, sides, bye_recipient)
     record = TournamentMatchResultAuthority(
         match_id=node.node_id,
         draw_type=bracket.draw_type,

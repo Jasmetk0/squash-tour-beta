@@ -1,6 +1,7 @@
 """Closed lookup guards on actual SQLite blobs with controlled receipts."""
 
 import json
+import zlib
 from contextlib import closing
 from types import SimpleNamespace
 
@@ -64,6 +65,86 @@ def test_warm_lookup_authenticates_the_segment(saved, damage):
         rt.store.db.execute("UPDATE l5_blobs SET body=zeroblob(1) WHERE digest=?", (digest,))
     with pytest.raises(G2IntegrityError):
         rt.history_receipt("after")
+
+
+def _receipt_pair(rt, seq, first):
+    commands = (first, "last")
+    digests = [rt.sink.put_blob(u_text({"command_id": key, "request": {}, "result": {"number": i}}))
+               for i, key in enumerate(commands)]
+    seq.append(rt.sink, digests, sorted("cmd:" + key for key in commands), start=seq.base)
+    rt.sink.flush()
+    return digests
+
+
+@pytest.mark.parametrize("first", ["first", 'a",b', "é", "x" * 300])
+def test_warm_prefix_only_excludes_literal_misses(saved, monkeypatch, first):
+    rt, seq, _ = saved
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_FACTS", "1")
+    before, last = _receipt_pair(rt, seq, first)
+    assert rt.history_receipt_row("last")[0] == last
+    assert rt.history_receipt_row(first)[0] == before
+    assert rt.history_receipt(first).result == {"number": 0}
+    assert rt.history_receipt("last").result == {"number": 1}
+
+
+@pytest.mark.parametrize("mode", ["1", "verify", "0", "replay", "pending"])
+def test_warm_proof_always_rereads_prior_rows(saved, monkeypatch, mode):
+    rt, seq, _ = saved
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_FACTS", "1")
+    before, last = _receipt_pair(rt, seq, "first")
+    assert rt.history_receipt_row("last")[0] == last
+    if mode == "replay":
+        rt._replay = True
+    elif mode == "pending":
+        rt.sink.put_blob("other")
+    else:
+        monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_FACTS", mode)
+    count = rt.counters.blob_exact_reuses
+    assert rt.history_receipt_row("last")[0] == last
+    assert history_lookup.reread_receipt(rt, "last", last)
+    assert rt.counters.blob_exact_reuses - count == (3 if mode == "1" else 0)
+    rt.store.db.execute("UPDATE l5_blobs SET body=zeroblob(4) WHERE digest=?", (before,))
+    with pytest.raises(G2IntegrityError):
+        rt.history_receipt_row("last")
+    with pytest.raises(G2IntegrityError):
+        history_lookup.reread_receipt(rt, "last", last)
+
+
+def test_changed_packed_receipt_is_inflated_and_authenticated(saved, monkeypatch):
+    rt, seq, _ = saved
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_FACTS", "1")
+    before, last = _receipt_pair(rt, seq, "first")
+    assert rt.history_receipt_row("last")[0] == last
+    sql = "UPDATE l5_blobs SET body=? WHERE digest=?"
+    db = rt.store.db
+    original = db.execute("SELECT body FROM l5_blobs WHERE digest=?", (before,)).fetchone()[0]
+    repacked = zlib.compress(zlib.decompress(original), level=0)
+    assert repacked != original
+    db.execute(sql, (repacked, before))
+    count = rt.counters.blob_exact_reuses
+    assert rt.history_receipt_row("last")[0] == last
+    assert rt.counters.blob_exact_reuses == count
+    assert rt.history_receipt_row("last")[0] == last
+    assert rt.counters.blob_exact_reuses == count + 1
+    for damaged in (repacked + b"trailing", zlib.compress(b"{}")):
+        db.execute(sql, (damaged, before))
+        with pytest.raises(G2IntegrityError):
+            rt.history_receipt_row("last")
+        with pytest.raises(G2IntegrityError):
+            history_lookup.reread_receipt(rt, "last", last)
+
+
+def test_matching_prefix_never_substitutes_for_validation(saved, monkeypatch):
+    rt, seq, _ = saved
+    monkeypatch.setenv("SQUASH_GEN2_ARCHIVE_FACTS", "1")
+    bad = rt.sink.put_blob('{"command_id":"bad","request":{},"result":42}')
+    good = rt.sink.put_blob(u_text({"command_id": "good", "request": {}, "result": {}}))
+    seq.append(rt.sink, [bad, good], ["cmd:bad", "cmd:good"], start=seq.base)
+    rt.sink.flush()
+    for _ in range(2):
+        assert rt.history_receipt_row("good")[0] == good
+        with pytest.raises(ValidationError):
+            rt.history_receipt_row("bad")
 
 
 def test_a_receipt_of_another_command_is_authenticated_but_not_decoded(saved):

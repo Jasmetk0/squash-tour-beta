@@ -101,6 +101,34 @@ def _assert_bit_for_bit_parity(actual: dict[str, Any], reference: dict[str, Any]
         assert actual[key] == reference[key]
 
 
+def _check_independent_continuation(directory, export, branch, reference, *, compact=False):
+    """Compare the same archive and command with and without a new local Run identity."""
+    path, preview = export
+    target = directory / f"copy-{path.stem}.sqlite"
+    receipt = import_standalone_archive(
+        path, target, mode="independent_copy", expected_archive_digest=preview["archive_digest"],
+    )
+    assert receipt["run_id"] != preview["run_id"]
+    assert receipt["sporting_run_id"] == preview["run_id"]
+    provenance = receipt["independent_copy_provenance"]
+    assert provenance["source_archive_digest"] == preview["archive_digest"]
+    assert provenance["source_branch_heads"] == preview["expected_branch_heads"]
+    report = cold_reopen_inspect_and_continue(
+        target, receipt["sporting_run_id"], branch,
+        continue_rev_id=reference["saved_head"], expect_compact=compact,
+    )
+    # Compare every deterministic field, including the Saved root and both replay reports.
+    # Compact is compared only with the same compact base, never the Full parent.
+    assert report == reference
+    after = preview_full_export(target)
+    assert after["run_id"] == receipt["run_id"]
+    assert after["sporting_run_id"] == receipt["sporting_run_id"]
+    assert after["independent_copy_provenance"] == provenance
+    expected = dict(preview["expected_branch_heads"])
+    expected[branch] = [report["saved_head"], report["saved_root"]]
+    assert after["expected_branch_heads"] == expected
+
+
 def _check_cold_totals(cold):
     phases = cold["cold_open_phases"]
     assert set(phases) == {"configure_and_import", "store_and_header", "semantic_open", "checkpoint_audit"}
@@ -222,6 +250,10 @@ def test_multi_season_multi_branch_8_step_e2e_acceptance_for_all_three_scopes(tm
     ref_fork = cold_reopen_inspect_and_continue(ref_fork_db, run_id, "fork-alt-a2", continue_rev_id="e2e-cont-f1")
     custom_fork = cold_reopen_inspect_and_continue(targets["custom"], run_id, "fork-alt-a2", continue_rev_id="e2e-cont-f1")
     _assert_bit_for_bit_parity(custom_fork, ref_fork, expected_season=1)
+
+    _check_independent_continuation(tmp_path, exported["full"], primary, full_prim)
+    _check_independent_continuation(tmp_path, exported["custom"], "fork-alt-a2", custom_fork)
+    _check_independent_continuation(tmp_path, exported["compact"], primary, compact_prim, compact=True)
 
 
 @pytest.mark.parametrize("receipt_change, cold_change, reason", [

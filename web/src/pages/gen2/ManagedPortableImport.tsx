@@ -53,9 +53,11 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
 
   useEffect(() => () => {
     abortRef.current?.abort()
+    abortRef.current = null
     if (activeJobIdRef.current && !commitLockedRef.current) {
       void cancelArchiveJob(activeJobIdRef.current).catch(() => {})
     }
+    activeJobIdRef.current = null
   }, [])
 
   function updateJob(next: ArchiveJobSnapshot | undefined) {
@@ -156,7 +158,9 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       return
     }
     activeJobIdRef.current = started.job_id
-    const completion = waitForArchiveJob(started, signal, updateJob)
+    const completion = waitForArchiveJob(started, signal, next => {
+      if (!signal.aborted) updateJob(next)
+    })
     if (cancelRequested && canCancel) {
       setNotice(cs ? 'Čekám na výsledek žádosti o zrušení.' : 'Waiting for the cancellation result.')
       void handleCancel()
@@ -194,7 +198,9 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       if (capability.jobs) {
         const pending = { cancelRequested: false }
         startingRef.current = pending
-        const started = await startManagedImportConfirmJob(file, options, controller.signal)
+        // Keep the acknowledgement observable across route changes. A late job ID
+        // is needed to request server-side cancellation even after unmount.
+        const started = await startManagedImportConfirmJob(file, options)
         startingRef.current = null
         const result = await followImport(started, controller.signal, pending.cancelRequested)
         if (!result) return

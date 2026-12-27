@@ -58,13 +58,17 @@ async function cancelBeforeJobId() {
   const pending = new Promise<Response>(resolve => { reply = resolve })
   const onImported = vi.fn()
   const cancel = vi.fn()
+  const request: { signal?: AbortSignal | null } = {}
   const cancelled = { job_id: 'archjob-late', status: 'cancelled', stage: 'cancelled', progress: { percent: 0 } }
-  vi.stubGlobal('fetch', vi.fn((url: string) => {
+  vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
     if (url.includes('/import/preview?')) return json({
       display_name: 'Delayed', target_display_name: 'Delayed', preview_fingerprint: HASH_P,
       archive_size_bytes: 64, branches: [], conflicts: [], can_import: true,
     })
-    if (url.includes('/jobs/import/confirm?')) return pending
+    if (url.includes('/jobs/import/confirm?')) {
+      request.signal = init?.signal
+      return pending
+    }
     if (url.endsWith('/jobs/archjob-late/cancel')) {
       cancel()
       return json(cancelled)
@@ -72,7 +76,9 @@ async function cancelBeforeJobId() {
     if (url.endsWith('/jobs/archjob-late')) return json(cancelled)
     throw new Error('Unexpected URL ' + url)
   }))
-  renderRoute(<ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />)
+  const { unmount } = renderRoute(
+    <ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />,
+  )
   const user = userEvent.setup()
   await user.upload(screen.getByLabelText('Archive file (.sqg2)'), new File(['archive'], 'late.sqg2'))
   await user.click(screen.getByRole('button', { name: 'Validate archive' }))
@@ -82,7 +88,7 @@ async function cancelBeforeJobId() {
   expect(confirm).toBeDisabled()
   expect(screen.queryByText('Import was safely cancelled.')).not.toBeInTheDocument()
   expect(cancel).not.toHaveBeenCalled()
-  return { reply, onImported, cancel }
+  return { reply, onImported, cancel, unmount, request }
 }
 
 describe('Gen II Admin Portable Career Export & Import UI', () => {
@@ -106,6 +112,15 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     expect(cancel).toHaveBeenCalledTimes(1)
     expect(onImported).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Confirm career import' })).toBeEnabled()
+  })
+
+  it('keeps the delayed import ID observable after leaving the page to cancel it', async () => {
+    const { reply, onImported, cancel, unmount, request } = await cancelBeforeJobId()
+    unmount()
+    expect(request.signal?.aborted).not.toBe(true)
+    reply(json({ job_id: 'archjob-late', status: 'queued', stage: 'queued', progress: { percent: 0 } }, 202))
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1))
+    expect(onImported).not.toHaveBeenCalled()
   })
 
   it('honors completion if publication won the race with a pending cancellation', async () => {

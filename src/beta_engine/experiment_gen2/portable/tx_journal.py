@@ -384,6 +384,19 @@ def _reconcile_replace_tx(
     report["needs_attention"].append({"command_id": tx["command_id"], "reason": "replace_target_inconsistent"})
 
 
+def _is_direct_directory(path: Path) -> bool:
+    return path.is_dir() and not path.is_symlink() and path.resolve() == path.absolute()
+
+
+def _remove_temp_directory(entry: Path) -> bool:
+    """Keep cleanup best-effort without reporting failed removals as successes."""
+    try:
+        shutil.rmtree(entry)
+    except OSError:
+        return False
+    return True
+
+
 def _remove_matching_subdirs(
     parent: Path,
     *,
@@ -391,18 +404,18 @@ def _remove_matching_subdirs(
     skip_resolved: frozenset[Path] = frozenset(),
     label_prefix: str = "",
 ) -> list[str]:
-    if not parent.is_dir() or parent.is_symlink() or parent.resolve() != parent.absolute():
+    if not _is_direct_directory(parent):
         return []
     removed: list[str] = []
     for entry in sorted(parent.iterdir(), key=lambda p: p.name):
-        if not entry.is_dir() or entry.is_symlink() or entry.resolve() != entry.absolute():
+        if not _is_direct_directory(entry):
             continue
-        if prefixes is not None and not any(entry.name.startswith(p) for p in prefixes):
+        if prefixes is not None and not entry.name.startswith(prefixes):
             continue
         if skip_resolved and entry.resolve(strict=False) in skip_resolved:
             continue
-        shutil.rmtree(entry, ignore_errors=True)
-        removed.append(f"{label_prefix}{entry.name}")
+        if _remove_temp_directory(entry):
+            removed.append(f"{label_prefix}{entry.name}")
     return removed
 
 

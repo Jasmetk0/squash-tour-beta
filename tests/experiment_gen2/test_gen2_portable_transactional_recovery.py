@@ -35,6 +35,7 @@ from beta_engine.experiment_gen2.portable import (
 from beta_engine.experiment_gen2.portable.runtime_env import (
     configured_l5_verification_env,
 )
+from beta_engine.experiment_gen2.portable.tx_journal import _cleanup_stale_ephemeral_dirs
 from tests.api.test_gen2_managed_admin import call, serve_managed
 from tests.support.gen2_http import save_request
 from tests.support.gen2_portable_support import (
@@ -623,3 +624,56 @@ def test_http_concurrent_leases_and_real_subprocess_sigkill_crash_recovery(tmp_p
     _assert_all_branches_replay_clean(
         opened_final.path, orig_run_id, [b["branch_id"] for b in prev["branches"]]
     )
+
+
+def test_startup_cleanup_preserves_active_jobs_and_reports_only_matching_directories(tmp_path: Path):
+    root = tmp_path.resolve()
+    active = root / ".archive-jobs" / "active"
+    active.mkdir(parents=True)
+    (active / "upload.sqg2").write_bytes(b"pending")
+    (root / "runs").mkdir()
+    (root / ".gen2-http-imp-file").write_bytes(b"keep")
+    expected = [".gen2-http-exp-a", ".gen2-job-up-z", "backups/.backup-partial", ".archive-jobs/idle"]
+    for name in reversed(expected):
+        (root / name).mkdir(parents=True)
+
+    jobs = frozenset({active})
+    assert _cleanup_stale_ephemeral_dirs(root, active_job_dirs=jobs) == expected
+    assert all(not (root / name).exists() for name in expected)
+    assert (active / "upload.sqg2").read_bytes() == b"pending"
+    assert (root / "runs").is_dir()
+    assert (root / ".gen2-http-imp-file").read_bytes() == b"keep"
+    assert _cleanup_stale_ephemeral_dirs(root, active_job_dirs=jobs) == []
+
+
+def test_cleanup_retries_failed_removal_without_claiming_success(tmp_path: Path, monkeypatch):
+    root = tmp_path.resolve()
+    locked = root / ".gen2-http-imp-a"
+    idle = root / ".gen2-http-imp-b"
+    locked.mkdir()
+    idle.mkdir()
+    remove = shutil.rmtree
+
+    def simulate_busy_directory(path, *args, **kwargs):
+        if path == locked:
+            raise PermissionError("busy")
+        return remove(path, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(shutil, "rmtree", simulate_busy_directory)
+        assert _cleanup_stale_ephemeral_dirs(root, active_job_dirs=frozenset()) == [idle.name]
+    assert locked.is_dir() and not idle.exists()
+    assert _cleanup_stale_ephemeral_dirs(root, active_job_dirs=frozenset()) == [locked.name]
+    assert not locked.exists()
+
+
+def test_cleanup_skips_linked_job_parent(tmp_path: Path):
+    root = tmp_path.resolve()
+    retained = root / "retained"
+    (retained / "job").mkdir(parents=True)
+    try:
+        (root / ".archive-jobs").symlink_to(retained, target_is_directory=True)
+    except OSError as exc:
+        pytest.skip(f"Cannot create a directory link on this host: {exc}")
+    assert _cleanup_stale_ephemeral_dirs(root, active_job_dirs=frozenset()) == []
+    assert (retained / "job").is_dir()

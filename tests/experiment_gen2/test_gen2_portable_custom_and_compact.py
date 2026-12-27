@@ -17,6 +17,7 @@ from beta_engine.experiment_gen2.l5_storage_health import inspect_l5_storage
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, L5Store
 from beta_engine.experiment_gen2.manual_history import ManualForkCommand, fork_header
+from beta_engine.experiment_gen2.portable.archive_reader import _verify_scope, open_archive
 from beta_engine.experiment_gen2.portable.snapshots import _collect_fork_dependencies, _compute_dependency_closure
 from beta_engine.experiment_gen2.portable_archive import (
     COMPACT_SNAPSHOT_FORMAT,
@@ -40,6 +41,34 @@ from tests.support.gen2_portable_support import make_managed_registry as _make_r
 from tests.support.gen2_portable_support import run_replay_audit
 
 pytestmark = pytest.mark.pr_critical
+
+
+def _reject_scope(manifest, **changes):
+    with pytest.raises(PortableArchiveError) as error:
+        _verify_scope(manifest.model_copy(update=changes))
+    assert error.value.code == "invalid_manifest"
+
+
+def _check_custom_selection(path):
+    with path.open("rb") as stream, open_archive(stream, include_digest=False) as archive:
+        manifest = archive.manifest
+    for role in ("dependency", "included"):
+        branches = tuple(branch.model_copy(update={"role": role}) for branch in manifest.branches)
+        _reject_scope(manifest, branches=branches)
+
+
+def _check_compact_omissions(path):
+    with path.open("rb") as stream, open_archive(stream, include_digest=False) as archive:
+        manifest = archive.manifest
+    branch, = manifest.branches
+    for fields in ({"role": "dependency"}, {"parent_branch_id": "unavailable"}, {"from_revision_id": "past"}):
+        _reject_scope(manifest, branches=(branch.model_copy(update=fields),))
+    for value in (True, 0, "false"):
+        source = {**manifest.compact_source, "includes_prior_saved_revisions": value}
+        _reject_scope(manifest, compact_source=source)
+    for count in (False, -1, 1.0, manifest.revision_offset + 1):
+        source = {**manifest.compact_source, "dropped_revision_count": count}
+        _reject_scope(manifest, compact_source=source)
 
 
 def _rewrite_zip(raw: bytes, mutate) -> bytes:
@@ -222,6 +251,7 @@ def test_custom_export_transitive_dependencies_excludes_sibling_and_future_paren
     # Destroy source completely -> validate -> import into empty target.
     shutil.rmtree(src_dir)
     assert validate_archive_file(custom_path) == custom_prev
+    _check_custom_selection(custom_path)
 
     target_db = tmp_path / "custom-imported.sqlite"
     imp = import_standalone_archive(custom_path, target_db, expected_archive_digest=custom_prev["archive_digest"])
@@ -337,6 +367,7 @@ def test_compact_snapshot_of_primary_and_fork_drops_history_and_continues_with_e
 
     # Validate & import BOTH compact snapshots independently.
     assert validate_archive_file(compact_path) == compact_prev
+    _check_compact_omissions(compact_path)
     forkb_db = tmp_path / "imported-compact-forkb.sqlite"
     imp_forkb = import_standalone_archive(compact_path, forkb_db, expected_archive_digest=compact_prev["archive_digest"])
     assert imp_forkb["revision_count"] == 1

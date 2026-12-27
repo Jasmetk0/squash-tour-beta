@@ -24,8 +24,10 @@ from beta_engine.experiment_gen2.portable.archive_input import (
 from beta_engine.experiment_gen2.portable.fs_utils import loads_strict
 from beta_engine.experiment_gen2.portable.models import (
     COMPACT_SNAPSHOT_FORMAT,
+    CUSTOM_ARCHIVE_FORMAT,
     DEFAULT_MAX_ARCHIVE_BYTES,
     FORMAT_TO_SCOPE,
+    FULL_ARCHIVE_FORMAT,
     MAX_METADATA_MEMBER_BYTES,
     MAX_SINGLE_BLOB_BYTES,
     MAX_ZIP_DIRECTORY_BYTES,
@@ -183,14 +185,44 @@ def _read_manifest(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> PortableArchiv
         raise PortableArchiveError("invalid_manifest", f"Archive manifest failed validation: {exc}") from exc
 
 
+def _verify_compact_scope(manifest: PortableArchiveManifest) -> None:
+    source = manifest.compact_source
+    if len(manifest.branches) != 1 or manifest.revision_count != 1 or source is None:
+        fail("invalid_manifest", "Compact snapshot manifest must contain exactly one branch and one revision")
+    branch = manifest.branches[0]
+    if branch.role != "selected" or branch.parent_branch_id is not None or branch.from_revision_id is not None:
+        fail("invalid_manifest", "Compact snapshot must start at one selected branch without a live parent")
+    _verify_compact_omissions(source, manifest.revision_offset)
+
+
+def _verify_compact_omissions(source: dict, revision_offset: int | None) -> None:
+    if source.get("includes_prior_saved_revisions", False) is not False:
+        fail("invalid_manifest", "Compact snapshot cannot include prior Saved revisions")
+    dropped = source.get("dropped_revision_count", 0)
+    if isinstance(dropped, bool) or not isinstance(dropped, int) or dropped < 0:
+        fail("invalid_manifest", "Invalid number of omitted Saved revisions")
+    if revision_offset is not None and dropped > revision_offset:
+        fail("invalid_manifest", "Omitted revision count exceeds the compact revision offset")
+
+
+def _verify_history_scope(manifest: PortableArchiveManifest) -> None:
+    if manifest.compact_source is not None:
+        fail("invalid_manifest", "Non-compact archive manifest must not carry compact_source")
+    roles = {branch.role for branch in manifest.branches}
+    if manifest.format == FULL_ARCHIVE_FORMAT:
+        if manifest.omitted_branch_ids or "unselected_branches" in manifest.omitted_areas or roles != {"included"}:
+            fail("invalid_manifest", "Full archive cannot declare a partial branch selection")
+    elif manifest.format == CUSTOM_ARCHIVE_FORMAT and ("selected" not in roles or "included" in roles):
+        fail("invalid_manifest", "Custom archive requires a selection and its dependencies")
+
+
 def _verify_scope(manifest: PortableArchiveManifest) -> None:
     if FORMAT_TO_SCOPE[manifest.format] != manifest.scope:
         fail("invalid_manifest", f"Archive format {manifest.format!r} does not match scope {manifest.scope!r}")
     if manifest.format == COMPACT_SNAPSHOT_FORMAT:
-        if len(manifest.branches) != 1 or manifest.revision_count != 1 or manifest.compact_source is None:
-            fail("invalid_manifest", "Compact snapshot manifest must contain exactly one branch and one revision")
-    elif manifest.compact_source is not None:
-        fail("invalid_manifest", "Non-compact archive manifest must not carry compact_source")
+        _verify_compact_scope(manifest)
+    else:
+        _verify_history_scope(manifest)
 
     branch_ids = {entry.branch_id for entry in manifest.branches}
     if len(branch_ids) != len(manifest.branches):

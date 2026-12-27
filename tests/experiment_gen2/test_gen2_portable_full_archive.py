@@ -323,6 +323,18 @@ def test_export_rejects_dirty_draft_and_stale_head_between_preview_and_confirm(t
     assert exc_new_branch.value.code == "stale_export_preview"
 
 
+def _assert_full_archive_cannot_omit_a_branch(raw):
+    def omit_branch(members):
+        data, compression = members["manifest.json"]
+        manifest = json.loads(data)
+        manifest["omitted_branch_ids"] = ["branch-not-included"]
+        members["manifest.json"] = (json.dumps(manifest).encode("utf-8"), compression)
+
+    with pytest.raises(PortableArchiveError) as error:
+        validate_archive_file(_rewrite_zip(raw, omit_branch))
+    assert error.value.code == "invalid_manifest"
+
+
 def test_hostile_corrupt_incomplete_and_future_version_archives_rejected(tmp_path):
     """Every damaged, forged, orphan, unsafe-path, or future-version archive fails closed."""
     scenario = NativeScenario(name="Hostile Check Career", population=8, seed=802, year=2030, width=52, offset=1, seasons=2)
@@ -335,6 +347,8 @@ def test_hostile_corrupt_incomplete_and_future_version_archives_rejected(tmp_pat
         expected_archive_digest=preview["archive_digest"],
     )
     assert valid_raw is not None
+
+    _assert_full_archive_cannot_omit_a_branch(valid_raw)
 
     # 1. Non-ZIP garbage & truncated ZIP.
     for bad, expected_code in ((b"not a zip archive at all", "corrupt_archive"), (valid_raw[:-40], "corrupt_archive")):

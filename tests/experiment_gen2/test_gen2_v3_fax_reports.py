@@ -239,3 +239,8 @@ def test_physical_log_scan_rejects_duplicate_wrong_owner_and_missing_rows():
         changed["accepted"][0]["result"][section][field] = invalid
         with pytest.raises(ValueError):
             _Inventory().add_event(json.dumps(changed).encode())
+
+
+def test_unknown_proof_option_fails_before_opening_a_database(tmp_path):
+    with pytest.raises(TypeError, match="logz"):
+        accept_fax.accept(tmp_path / "absent", logz=True)

@@ -25,7 +25,7 @@ from beta_engine.api.gen2_managed_history import (
     saved_ranking,
     saved_sport_history,
 )
-from beta_engine.application.calendar_tour_service import CalendarTourCommit
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.experiment_gen2 import closed_seasons, saved_reader
 from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.ledger import G2ConflictError
@@ -246,7 +246,7 @@ def _retry_response(runtime: Any, payload: Any, run_id: str, headers: dict[str, 
     try:
         committed = CalendarTourCommit.model_validate(payload)
         prior = runtime.receipt_ids.get(committed.command.command_id)
-        if prior is None or prior.request != committed.model_dump(mode="json"):
+        if prior is None or not committed.matches_request(prior.request):
             return None
         # This short path bypasses forward_child_app, including its Independent Copy projection.
         result = project_local_run_envelope(

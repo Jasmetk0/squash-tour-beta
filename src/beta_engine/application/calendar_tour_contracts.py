@@ -41,3 +41,11 @@ class CalendarTourCommit(FrozenInput):
     command: CalendarTourCommand
     expected_preview_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     explicit_confirmation: Literal[True]
+
+    def matches_request(self, stored: dict) -> bool:
+        """Compare a validated retry with a stored JSON request, including numeric types."""
+        from beta_engine.domain.canonical_records import canonical_bytes
+
+        # Python considers True, 1 and 1.0 equal inside untyped command.data.
+        # Canonical encoding keeps them distinct without depending on key order.
+        return canonical_bytes(stored) == canonical_bytes(self.model_dump(mode="json"))

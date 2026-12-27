@@ -3,6 +3,7 @@
 import hashlib
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
@@ -91,3 +92,55 @@ assert 'next-slot' in CalendarTourCommand.model_json_schema()['properties']['act
         [sys.executable, "-c", snippet], check=False, capture_output=True, text=True, timeout=30
     )
     assert result.returncode == 0, result.stderr
+
+
+def _confirmed_request(value):
+    return CalendarTourCommit(
+        command=CalendarTourCommand.model_validate({
+            **_RAW, "data": {"rows": [{"value": value, "slot": 2}], "label": "Žebříček"},
+        }),
+        expected_preview_fingerprint="b" * 64, explicit_confirmation=True,
+    ).model_dump(mode="json")
+
+
+def _runtime_with_receipt(request):
+    prior = SimpleNamespace(request=request, result={"action": "next-slot", "command_id": "same-command"})
+    return SimpleNamespace(
+        run_id="tour", receipt_ids={"same-command": prior}, _check_head=lambda: None,
+    )
+
+
+@pytest.mark.parametrize("stored, retry", [(1, True), (False, 0), (1, 1.0), (0.0, -0.0), (True, 1)])
+def test_retry_numeric_types_must_match_before_reusing_a_receipt(stored, retry):
+    from beta_engine.api.gen2_managed_career_proxy import _retry_response
+    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+
+    original = _confirmed_request(stored)
+    incoming = _confirmed_request(retry)
+    assert incoming == original  # Structural Python equality alone cannot detect this mismatch.
+    assert not CalendarTourCommit.model_validate(incoming).matches_request(original)
+    runtime = _runtime_with_receipt(original)
+    before = u_text(original)
+    assert _retry_response(runtime, incoming, "local", {}) is None
+    with pytest.raises(ValueError, match="different payload or confirmation"):
+        L2Runtime.execute(runtime, incoming)
+    assert u_text(runtime.receipt_ids["same-command"].request) == before
+
+
+def test_reordered_retry_is_idempotent_for_both_managed_and_native_paths():
+    import json
+
+    from beta_engine.api.gen2_managed_career_proxy import _retry_response
+    from beta_engine.experiment_gen2.runtime_l2 import L2Runtime
+
+    original = _confirmed_request(1)
+    incoming = _confirmed_request(1)
+    incoming["command"]["data"] = {"label": "Žebříček", "rows": [{"slot": 2, "value": 1}]}
+    assert CalendarTourCommit.model_validate(incoming).matches_request(original)
+    runtime = _runtime_with_receipt(original)
+    receipt = runtime.receipt_ids["same-command"]
+    assert L2Runtime.execute(runtime, incoming) is receipt.result
+    response = _retry_response(runtime, incoming, "local", {"X-Position": "unchanged"})
+    assert response.status_code == 201 and response.headers["X-Position"] == "unchanged"
+    assert json.loads(response.body) == {**receipt.result, "sporting_run_id": "tour"}
+    assert "sporting_run_id" not in receipt.result

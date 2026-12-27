@@ -79,10 +79,13 @@ function exportJob(status: string) {
   }
 }
 
-function exportPanel(jobs = true, runId = importedTourRun.run_id) {
+function exportPanel(
+  jobs = true, runId = importedTourRun.run_id,
+  modes: Partial<typeof portableCap.portable_archives> = {}, isManual = false,
+) {
   return (
     <ManagedPortableExport runId={runId} currentBranchId="branch-main" primaryBranchId="branch-main"
-      branches={[]} isManual={false} capability={{ ...portableCap.portable_archives, jobs }} cs={false} />
+      branches={[]} isManual={isManual} capability={{ ...portableCap.portable_archives, jobs, ...modes }} cs={false} />
   )
 }
 
@@ -289,6 +292,48 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Preview export' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Export preview does not match')
     expect(screen.queryByRole('button', { name: 'Export and save file' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    { mode: 'custom_branches', selection: { selected_branch_ids: ['branch-main'] } },
+    { mode: 'compact_snapshot', selection: { branch_id: 'branch-main' } },
+  ])('submits the only advertised export scope $mode', async ({ mode, selection }) => {
+    const requests: unknown[] = []
+    vi.stubGlobal('fetch', vi.fn((_url: string, init?: RequestInit) => {
+      requests.push(JSON.parse(String(init?.body)))
+      return json(exportReview)
+    }))
+    render(exportPanel(true, importedTourRun.run_id, {
+      full_run: false, custom_branches: mode === 'custom_branches', compact_snapshot: mode === 'compact_snapshot',
+    }))
+    expect(screen.getByRole('combobox', { name: 'Export scope' })).toHaveValue(mode)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Preview export' }))
+    expect(requests).toEqual([{ run_id: importedTourRun.run_id, mode, ...selection }])
+    expect(await screen.findByRole('alert')).toHaveTextContent('Export preview does not match')
+  })
+
+  it('shows the active fork while its directory is loading', () => {
+    render(
+      <ManagedPortableExport runId={importedTourRun.run_id} currentBranchId="fork-alt" primaryBranchId="branch-main"
+        branches={[]} isManual={false} capability={{ ...portableCap.portable_archives, full_run: false }} cs={false} />,
+    )
+    expect(screen.getByRole('checkbox', { name: /fork-alt/ })).toBeChecked()
+    expect(screen.queryByRole('checkbox', { name: /branch-main/ })).not.toBeInTheDocument()
+  })
+
+  it('discards a full preview when export permissions change and blocks manual compact-only export', async () => {
+    const request = vi.fn(() => json(exportReview))
+    vi.stubGlobal('fetch', request)
+    const panel = render(exportPanel())
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Preview export' }))
+    expect(await screen.findByRole('button', { name: 'Export and save file' })).toBeEnabled()
+    panel.rerender(exportPanel(true, importedTourRun.run_id, { full_run: false }))
+    expect(screen.queryByRole('button', { name: 'Export and save file' })).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Export scope' })).toHaveValue('custom_branches')
+    panel.rerender(exportPanel(true, importedTourRun.run_id, { full_run: false, custom_branches: false }, true))
+    expect(screen.queryByRole('button', { name: 'Preview export' })).not.toBeInTheDocument()
+    expect(screen.getByText('No export scope is available for this career.')).toBeInTheDocument()
+    expect(request).toHaveBeenCalledTimes(1)
   })
 
   it('accepts a required dependency without treating it as a selected branch', async () => {

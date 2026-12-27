@@ -66,8 +66,23 @@ function requireReviewedExport(job: ArchiveJobSnapshot, preview: ArchiveExportPr
   }
 }
 
+const exportModes: ExportMode[] = ['full_run', 'custom_branches', 'compact_snapshot']
+
+function availableModes({ capability, isManual }: Props): ExportMode[] {
+  return exportModes.filter(mode => capability[mode] && !(mode === 'compact_snapshot' && isManual))
+}
+
 export function ManagedPortableExport(props: Props): JSX.Element {
-  return <ExportForm key={JSON.stringify([props.runId, props.currentBranchId])} {...props} />
+  const modes = availableModes(props)
+  if (!modes.length) {
+    return (
+      <SectionCard title={props.cs ? 'Přenositelný export kariéry' : 'Portable career export'}>
+        <p role="note">{props.cs ? 'Pro tuto kariéru není dostupný žádný rozsah exportu.' : 'No export scope is available for this career.'}</p>
+      </SectionCard>
+    )
+  }
+  const key = JSON.stringify([props.runId, props.currentBranchId, modes, props.capability.jobs === true])
+  return <ExportForm key={key} {...props} modes={modes} />
 }
 
 function ExportForm({
@@ -78,8 +93,9 @@ function ExportForm({
   isManual,
   capability,
   cs,
-}: Props): JSX.Element {
-  const [mode, setMode] = useState<ExportMode>('full_run')
+  modes,
+}: Props & { modes: ExportMode[] }): JSX.Element {
+  const [mode, setMode] = useState<ExportMode>(modes[0])
   const [selectedBranches, setSelectedBranches] = useState<string[]>([currentBranchId])
   const [compactBranch, setCompactBranch] = useState<string>(currentBranchId)
   const [preview, setPreview] = useState<ArchiveExportPreview>()
@@ -100,8 +116,8 @@ function ExportForm({
   const branchOptions: VerifiedBranch[] = branches.length
     ? branches
     : [{
-        branch_id: primaryBranchId,
-        display_name: 'Timeline 1',
+        branch_id: currentBranchId,
+        display_name: currentBranchId === primaryBranchId ? 'Timeline 1' : (cs ? 'Aktuální větev' : 'Current branch'),
         parent_branch_id: null,
         from_revision_id: null,
         saved_head_revision_id: '',
@@ -162,7 +178,7 @@ function ExportForm({
   }
 
   async function handlePreview() {
-    if (active.current) return
+    if (active.current || !canPreview) return
     const operation = begin(false)
     const { signal } = operation.controller
     setPreview(undefined)
@@ -201,7 +217,7 @@ function ExportForm({
   }
 
   async function handleExportSave() {
-    if (!preview || active.current) return
+    if (!preview || active.current || !canPreview) return
     const operation = begin(Boolean(capability.jobs))
     const { signal } = operation.controller
     const requestPayload = {
@@ -242,10 +258,10 @@ function ExportForm({
   }
 
   const compactBlocked = isManual || !capability.compact_snapshot
-  const canPreview =
-    !busy
-    && !(mode === 'custom_branches' && selectedBranches.length === 0)
-    && !(mode === 'compact_snapshot' && compactBlocked)
+  const visibleBranches = new Set(branchOptions.map(branch => branch.branch_id))
+  const canPreview = !busy && modes.includes(mode)
+    && (mode !== 'custom_branches' || (selectedBranches.length > 0 && selectedBranches.every(id => visibleBranches.has(id))))
+    && (mode !== 'compact_snapshot' || visibleBranches.has(compactBranch))
 
   return (
     <SectionCard title={cs ? 'Přenositelný export kariéry' : 'Portable career export'}>
@@ -327,7 +343,7 @@ function ExportForm({
           {cs ? 'Zobrazit preview exportu' : 'Preview export'}
         </button>{' '}
         {preview && (
-          <button type="button" disabled={busy} onClick={() => { void handleExportSave() }}>
+          <button type="button" disabled={!canPreview} onClick={() => { void handleExportSave() }}>
             {cs ? 'Exportovat a uložit soubor' : 'Export and save file'}
           </button>
         )}{' '}

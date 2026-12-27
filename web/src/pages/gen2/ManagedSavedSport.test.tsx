@@ -386,3 +386,47 @@ it.each([false,true])('shows only this player’s Saved unconfirmed matches (for
   await user.click(screen.getByRole('button',{name:'Back · Player’s Official ranking history'}))
   expect(screen.getByRole('button',{name:'Confirmed tournament history'})).toBeInTheDocument()
 })
+
+
+it.each(['valid','foreign','future','opening'])('reads only recorded career events (%s)', async scenario => {
+  const pid = 'history-player'
+  const opening = scenario === 'opening'
+  const position = {ordinal:3,season_index:0,week:4}
+  vi.stubGlobal('fetch', (path:string) => {
+    const params = new URL(path,'http://127.0.0.1').searchParams
+    const kind = params.get('kind')
+    const rows = kind === 'players' ? [{player_id:pid,display_name:'Simulated history'}]
+      : kind === 'player-publications' || opening ? [] : [{
+        ...position, ordinal:scenario === 'future' ? 8 : 3, player_id:scenario === 'foreign' ? 'stranger' : pid,
+        event:'turn_pro',source:'tour',command_id:'transition-4',source_fingerprint:'c'.repeat(64),
+      }]
+    const coverage = kind === 'player-lifecycle' ? {lifecycle_coverage:{
+      as_of:position, first_transition:opening ? null : {ordinal:1,season_index:0,week:2},
+      last_transition:opening ? null : position, transition_count:opening ? 0 : 3, opening_professional:opening,
+    }} : {}
+    return new Response(JSON.stringify({...envelope,schema_version:'gen2_managed_saved_sport_history.v1',
+      kind,edition_id:params.get('edition_id'),player_id:params.get('player_id'),offset:0,
+      next_offset:null,total_rows:rows.length,rows,...coverage}),{headers:{'Content-Type':'application/json'}})
+  })
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Players in Saved world'}))
+  await user.click(await screen.findByRole('button',{name:'Simulated history · history-player'}))
+  await user.click(await screen.findByRole('button',{name:'Player career events'}))
+  if (scenario === 'foreign' || scenario === 'future') {
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(screen.queryByRole('region',{name:'Recorded career events'})).not.toBeInTheDocument()
+    return
+  }
+  const section = await screen.findByRole('region',{name:'Recorded career events'})
+  expect(within(section).getByText(/Pre-Run history/)).toBeInTheDocument()
+  if (opening) {
+    expect(within(section).getByText(/Already professional at Run opening/)).toBeInTheDocument()
+    expect(within(section).queryByRole('listitem')).not.toBeInTheDocument()
+  } else {
+    expect(within(section).getByRole('listitem')).toHaveTextContent('S1 · W4 · Turn Pro')
+  }
+  await user.click(screen.getByRole('button',{name:'Back · Player’s Official ranking history'}))
+  expect(screen.getByRole('button',{name:'Player career events'})).toBeInTheDocument()
+})

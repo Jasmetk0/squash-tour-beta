@@ -30,12 +30,23 @@ def _own_rows(probe, slot, editions, player_id):
             }
 
 
-def player_open_matches(probe, player_id):
+def _active_rows(probe, player_id):
     editions = {a.edition.edition_id: a.edition.name for a in probe.signed.editions if not a.result_confirmed}
-    rows = [row for slot in probe.cp.events if isinstance(slot, GlobalSlot)
-            for row in _own_rows(probe, slot, editions, player_id)]
+    for slot in probe.cp.events:
+        if isinstance(slot, GlobalSlot):
+            yield from _own_rows(probe, slot, editions, player_id)
+
+
+def _validate_rows(probe, rows):
     if len({row["match_id"] for row in rows}) != len(rows):
         raise G2IntegrityError("Duplicate recorded player match")
-    if any(probe.clock.ordinal(row["season_index"], row["week"]) > probe.signed.week.ordinal for row in rows):
-        raise G2IntegrityError("Recorded match is later than the Saved Tour")
+    for row in rows:
+        ordinal = probe.clock.ordinal(row["season_index"], row["week"])
+        if ordinal > probe.signed.week.ordinal:
+            raise G2IntegrityError("Recorded match is later than the Saved Tour")
+
+
+def player_open_matches(probe, player_id):
+    rows = list(_active_rows(probe, player_id))
+    _validate_rows(probe, rows)
     return sorted(rows, key=lambda row: (row["season_index"], row["week"], row["slot"], row["match_id"]), reverse=True)

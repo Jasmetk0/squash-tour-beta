@@ -92,6 +92,15 @@ def _check_player_reads(read, saved, early, old_match, leader, matches, breakdow
     read(old_match, selected, 409)  # Saved slot, still no confirmed tournament.
     read(early, selected, 409)
     read(saved, "/sport-history?kind=player-publications&player_id=foreign-player", 409)
+    lifecycle = "/sport-history?" + urlencode({"kind": "player-lifecycle", "player_id": pid})
+    initial_events = read(early, lifecycle)
+    assert initial_events["rows"] == [] and initial_events["lifecycle_coverage"]["transition_count"] == 0
+    coverage = read(saved, lifecycle)["lifecycle_coverage"]
+    assert coverage["as_of"] == {"season_index": 0, "week": 5, "ordinal": 4}
+    assert coverage["first_transition"]["ordinal"] == 1
+    assert coverage["last_transition"]["ordinal"] == coverage["transition_count"] == 4
+    read(saved, "/sport-history?kind=player-lifecycle&player_id=foreign-player", 409)
+    read(saved, "/sport-history?kind=player-lifecycle", 422)
     read(saved, f"/sport-history?kind=player-matches&edition_id={EDITION}&player_id=foreign-player", 409)
     return history, selected, played
 
@@ -550,3 +559,101 @@ def test_player_results_selects_page_before_opening_match_evidence(monkeypatch):
     page = history.saved_sport_history(None, "saved", **selectors)
     assert page["rows"] == entries[4:8] and page["next_offset"] == 8
     assert opened == [row["edition_id"] for row in entries[4:8]]
+
+
+@pytest.mark.smoke
+def test_saved_player_lifecycle_native_closed_transitions_after_restart(tmp_path):
+    from tests.support.gen2_native import NativeScenario
+
+    # The existing 96-player lifecycle reference has genuine AI decisions and
+    # retirements in its first eight weeks, without any tournament simulation.
+    db = tmp_path / "career.sqlite"
+    career = NativeScenario(name="Synthetic season lifecycle", width=8, population=96).create(db)
+    events = {}
+    with career.serve() as tour:
+        opening_ids = {row["player_id"] for row in tour.view()["players"]}
+        for index in range(1, 9):
+            prior = tour.view()["saved_head_revision_id"]
+            action = "season-transition" if index == 8 else "transition"
+            tour.step(action, f"career-week-{index + 1}")
+            saved = tour.save()
+            record = saved["state"]["transitions"][-1]
+            for decision in record.get("turn_pro_decisions", ()):
+                if decision["player_id"] in opening_ids:
+                    events.setdefault("turn_pro", [decision["player_id"], index, record["command_id"], prior])
+            for player in record["retired_player_ids"]:
+                events.setdefault("retirement", [player, index, record["command_id"], prior])
+    assert set(events) == {"turn_pro", "retirement"} and events["turn_pro"][1] <= 3
+    head = saved["saved_head_revision_id"]
+    fork, fork_head = "career-recorded-events-fork", "career-recorded-events-fork-root"
+    career.fork(branch=fork, revision=fork_head)
+    check = """
+from contextlib import closing
+from pathlib import Path
+import json
+import os
+import sys
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+configure_internal_runtime()
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+from beta_engine.experiment_gen2 import saved_reader
+from beta_engine.api.gen2_managed_history import saved_sport_history
+path, run, branch, root, head, fork, fork_head, encoded = sys.argv[1:]
+events = json.loads(encoded)
+for flag, pointer, selected in (("0", branch, head), ("1", branch, head), ("1", fork, fork_head)):
+    os.environ[saved_reader.FLAG] = flag
+    with closing(L5Store(Path(path), run_id=run)) as store, closing(L5Runtime.open(store, run, pointer)) as runtime:
+        assert runtime.head_id == selected and runtime.windows["tour.transitions"].base > 0
+        changes = store.db.total_changes
+        for kind, (player, ordinal, command_id, prior) in events.items():
+            def read(revision):
+                return saved_sport_history(runtime, revision, kind="player-lifecycle", player_id=player)
+            assert read(root)["rows"] == []
+            assert kind not in {r["event"] for r in read(prior)["rows"]}
+            page = read(selected)
+            assert page["branch_id"] == pointer and page["revision_id"] == selected
+            (row,) = [r for r in page["rows"] if r["event"] == kind]
+            assert row["player_id"] == player and row["ordinal"] == ordinal
+            assert row["source"] == "tour" and row["command_id"] == command_id
+            assert len(row["source_fingerprint"]) == 64
+            coverage = page["lifecycle_coverage"]
+            assert coverage["first_transition"]["ordinal"] == 1
+            assert coverage["as_of"]["ordinal"] == coverage["last_transition"]["ordinal"] == coverage["transition_count"] == 8
+        assert store.db.total_changes == changes and runtime.head_id == selected
+"""
+    subprocess.run([sys.executable, "-c", check, str(db), career.run, career.source, career.root, head,
+                    fork, fork_head, json.dumps(events)], check=True, timeout=180)
+
+
+def test_player_lifecycle_pre_tour_records_and_opening_state(monkeypatch):
+    from beta_engine.api import gen2_saved_player_lifecycle as lifecycle
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+    from beta_engine.domain.tournaments.calendar_tour import CalendarPreTourTurnProWeek, CalendarTourTransition
+
+    clock = RunCalendar(52, 1, 2030, 2)
+    opening = RunWeekPosition(calendar=clock, season_index=0, week=1)
+    target = RunWeekPosition(calendar=clock, season_index=0, week=2)
+    event = CalendarPreTourTurnProWeek(command_id="exhibition", completed_week=opening, target_week=target,
+                                       seed=123, retired_player_ids=("retired",),
+                                       sporting_advance_fingerprint="a" * 64)
+    current = SimpleNamespace(policy=SimpleNamespace(requires_turn_pro=True), players=[
+        SimpleNamespace(player_id="already-pro", tour_entry_week=opening),
+        SimpleNamespace(player_id="retired", tour_entry_week=None, retirement_effective_week=target),
+    ])
+    later = RunWeekPosition(calendar=clock, season_index=0, week=3)
+    cumulative = CalendarTourTransition(command_id="later-week", completed_week=target, target_week=later,
+                                        sporting_advance_fingerprint="b" * 64, ranking_fingerprint="c" * 64,
+                                        health_fingerprint="d" * 64, ages=(), retired_player_ids=("retired",),
+                                        public_event={})
+    probe = SimpleNamespace(clock=clock, sink=None, lifecycle={2: current},
+                            signed=SimpleNamespace(week=later, transitions=(cumulative,),
+                                                   pre_tour_turn_pro=SimpleNamespace(weeks=(event,))))
+    monkeypatch.setattr(lifecycle, "_directory", lambda *_: ())
+    monkeypatch.setattr(lifecycle.history_lookup, "read_all", lambda *_: (x for x in ()))
+    (row,), coverage = lifecycle.player_lifecycle(probe, "retired")
+    assert row["event"] == "retirement" and row["source"] == "pre-tour"
+    assert row["ordinal"] == 1 and row["source_fingerprint"] == "a" * 64
+    assert coverage["first_transition"]["ordinal"] == 1
+    assert coverage["last_transition"] == coverage["as_of"] and coverage["transition_count"] == 2
+    rows, already = lifecycle.player_lifecycle(probe, "already-pro")
+    assert rows == [] and already["opening_professional"] is True

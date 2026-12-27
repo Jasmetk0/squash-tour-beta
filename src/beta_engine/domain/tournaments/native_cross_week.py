@@ -41,7 +41,8 @@ def _compatible_slot_authority(selected, authority, scheduled_ids):
     if len(sel_revs) >= len(cur_revs) or cur_revs[: len(sel_revs)] != sel_revs:
         return False
     if (
-        sel_binding.saved_revision_id != cur_binding.saved_revision_id
+        sel_binding.main_repair is not None
+        or sel_binding.saved_revision_id != cur_binding.saved_revision_id
         or sel_binding.saved_content_hash != cur_binding.saved_content_hash
         or selected.draw is None
         or authority.draw is None

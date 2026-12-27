@@ -62,11 +62,37 @@ def _unplayed_slot(rt, binding, match_id, revision):
 
 def _prior(rt, positions, week, number):
     ids = tuple(mid for mid, pos in positions.items() if (pos.week.ordinal, pos.slot) < (week.ordinal, number))
-    records = tuple(m for i in range(0, len(ids), 64) for m in rt.match_details(ids[i:i+64]))
+    try:
+        records = tuple(m for i in range(0, len(ids), 64) for m in rt.match_details(ids[i:i+64]))
+    except KeyError as exc:
+        raise ValueError("WO_PRIOR_POSITION_MISMATCH") from exc
     if (len(records) != len(ids) or set(ids) != {m.match_id for m in records}
             or any(m.week != positions[m.match_id].week for m in records)):
         raise ValueError("WO_PRIOR_POSITION_MISMATCH")
     return records
+
+
+def _check_frozen_position(schedule, position, slot):
+    if position is None or type(slot.number) is not int:
+        raise ValueError("WO_FROZEN_POSITION_MISMATCH")
+    schedule.validate_runtime_calendar(slot.week.calendar)
+    if (position.week.ordinal, position.slot) != (slot.week.ordinal, slot.number):
+        raise ValueError("WO_FROZEN_POSITION_MISMATCH")
+
+
+def _require_main_feeders(progress, match_id, players):
+    ready = [m for m in progress.ready_matches if m.match_id == match_id]
+    if len(ready) != 1 or ready[0].draw_type != "main" or ready[0].player_ids != players:
+        raise ValueError("WO_REQUIRES_MAIN_FEEDERS")
+
+
+def _main_cutoff(draw, withdrawn, positions, prior):
+    main_ids = {n.node_id for n in draw.main.nodes}
+    played = (m for m in prior if m.match_id in main_ids)
+    cutoff = played_cutoff(draw, withdrawn, positions, played, "main")
+    if cutoff.status != "walkover_required":
+        raise ValueError("WO_CHECK_REPLACEMENTS_FIRST")
+    return cutoff
 
 
 def _resolve(rt, binding, draw, match_id, withdrawn, revision):
@@ -77,18 +103,11 @@ def _resolve(rt, binding, draw, match_id, withdrawn, revision):
     if withdrawn not in players:
         raise ValueError("WO_NOT_A_PARTICIPANT")
     positions = expected_positions(binding, draw)
-    position = positions[match_id]
-    if (position.week.ordinal, position.slot) != (slot.week.ordinal, slot.number):
-        raise ValueError("WO_FROZEN_POSITION_MISMATCH")
+    _check_frozen_position(binding.schedule, positions.get(match_id), slot)
     prior = _prior(rt, positions, slot.week, slot.number)
     progress = native_progress(plan, prior)
-    ready, = (m for m in progress.ready_matches if m.match_id == match_id)
-    if ready.draw_type != "main" or ready.player_ids != players:
-        raise ValueError("WO_REQUIRES_MAIN_FEEDERS")
-    main_ids = {n.node_id for n in draw.main.nodes}
-    cutoff = played_cutoff(draw, withdrawn, positions, (m for m in prior if m.match_id in main_ids), "main")
-    if cutoff.status != "walkover_required":
-        raise ValueError("WO_CHECK_REPLACEMENTS_FIRST")
+    _require_main_feeders(progress, match_id, players)
+    cutoff = _main_cutoff(draw, withdrawn, positions, prior)
     node, = (p for p in plan.topology.plans if p.match_id == match_id)
     opponent, = (pid for pid in players if pid != withdrawn)
     wo = RunWalkover(

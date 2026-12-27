@@ -28,6 +28,81 @@ def _probe(career, width, view, step, pointer=None):
     return json.loads(result.stdout)
 
 
+@pytest.mark.pr_critical
+def test_saved_walkover_binds_the_run_calendar_and_physical_slot():
+    from types import SimpleNamespace
+
+    from beta_engine.domain.calendar.run_calendar import RunCalendar
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+    from beta_engine.domain.tournaments.knockout_run_schedule import KnockoutRunSchedule
+    from beta_engine.experiment_gen2.ordinary_walkover import _check_frozen_position
+
+    def slot(clock, number=1, week=2):
+        date = RunWeekPosition(calendar=clock, season_index=0, week=week)
+        return SimpleNamespace(week=date, number=number)
+
+    schedule = KnockoutRunSchedule.on_one_week(week=slot(CLOCK).week, main=(1,), qualification=())
+    position, = schedule.main
+    _check_frozen_position(schedule, position, slot(CLOCK))
+    _check_frozen_position(schedule, position, slot(CLOCK.extend_to(CLOCK.season_count + 1)))
+    foreign = RunCalendar.fax_default(start_year=CLOCK.start_year, season_count=CLOCK.season_count)
+    assert slot(foreign).week.ordinal == position.week.ordinal
+    with pytest.raises(ValueError, match="only extend"):
+        _check_frozen_position(schedule, position, slot(foreign))
+    for other in (slot(CLOCK, True), slot(CLOCK, 1.0), slot(CLOCK, 2), slot(CLOCK, week=3)):
+        with pytest.raises(ValueError, match="WO_FROZEN_POSITION_MISMATCH"):
+            _check_frozen_position(schedule, position, other)
+    with pytest.raises(ValueError, match="WO_FROZEN_POSITION_MISMATCH"):
+        _check_frozen_position(schedule, None, slot(CLOCK))
+
+
+@pytest.mark.pr_critical
+def test_saved_walkover_requires_the_exact_prior_field_across_batches():
+    from types import SimpleNamespace as Row
+
+    from beta_engine.experiment_gen2.ordinary_walkover import _prior
+
+    week = Row(ordinal=4)
+    earlier = Row(ordinal=3)
+    ids = tuple(f"m-{i}" for i in range(65))
+    positions = {mid: Row(week=earlier, slot=1) for mid in ids}
+    positions.update(current=Row(week=week, slot=2), future=Row(week=week, slot=3))
+    batches = []
+
+    def read(requested):
+        batches.append(requested)
+        return [Row(match_id=mid, week=earlier) for mid in requested]
+
+    runtime = Row(match_details=read)
+    assert tuple(m.match_id for m in _prior(runtime, positions, week, 2)) == ids
+    assert batches == [ids[:64], ids[64:]]
+
+    def missing(requested):
+        raise KeyError(requested[0])
+
+    for bad in (missing, lambda group: [], lambda group: [Row(match_id=mid, week=week) for mid in group]):
+        runtime.match_details = bad
+        with pytest.raises(ValueError, match="WO_PRIOR_POSITION_MISMATCH"):
+            _prior(runtime, positions, week, 2)
+
+
+@pytest.mark.pr_critical
+def test_saved_walkover_needs_one_ready_main_match_with_the_frozen_opponents():
+    from types import SimpleNamespace as Row
+
+    from beta_engine.experiment_gen2.ordinary_walkover import _require_main_feeders
+
+    players = ("a", "b")
+    ready = Row(match_id="final", draw_type="main", player_ids=players)
+    other = Row(match_id="other", draw_type="main", player_ids=players)
+    _require_main_feeders(Row(ready_matches=(other, ready)), "final", players)
+    wrong = Row(match_id="final", draw_type="main", player_ids=players[::-1])
+    qualification = Row(match_id="final", draw_type="qualification", player_ids=players)
+    for rows in ((), (other,), (ready, ready), (wrong,), (qualification,)):
+        with pytest.raises(ValueError, match="WO_REQUIRES_MAIN_FEEDERS"):
+            _require_main_feeders(Row(ready_matches=rows), "final", players)
+
+
 @pytest.mark.smoke
 @pytest.mark.parametrize("width", (52, 61))
 def test_saved_main_walkover_and_original_played_control(tmp_path, width):

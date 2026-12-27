@@ -23,11 +23,12 @@ class FrozenSeat(FrozenInput):
             raise ValueError("LL_REQUIRES_OCCUPIED_MAIN_SLOT")
         if self.replacement not in qualification:
             raise ValueError("LL_NOT_QUALIFICATION_PLAYER")
-        qualifier = self.previous.entrant_kind == "qualifier_placeholder"
-        if not qualifier and (self.previous.entry_status is not None or self.previous.player_id != self.withdrawn):
+        if self.previous.entrant_kind == "qualifier_placeholder":
+            if self.withdrawn not in qualification:
+                raise ValueError("LL_INVALID_QUALIFIER")
+            return
+        if self.previous.entry_status is not None or self.previous.player_id != self.withdrawn:
             raise ValueError("LL_NOT_DIRECT_MAIN")
-        if qualifier and self.withdrawn not in qualification:
-            raise ValueError("LL_INVALID_QUALIFIER")
 
     def check_results(self, records, terminals, q_ids):
         loss = records.get(self.elimination_match_id)
@@ -77,6 +78,19 @@ class FrozenMainSeats(FrozenInput):
             raise ValueError("LL_DUPLICATE_MAIN_SEAT")
         return self
 
+    def _check_withdrawals(self, draw, inputs):
+        # A Q winner can only release their own section's Main placeholder.
+        # The played terminal still has to prove the win in verify_played.
+        qualification = set(inputs.qualification_player_ids)
+        sections = {b.section_id or f"Q{i}": b.slots for i, b in enumerate(draw.qualification_brackets, 1)}
+        for seat in self.seats:
+            seat.check_entrants(qualification)
+            if seat.previous.entrant_kind != "qualifier_placeholder":
+                continue
+            slots = sections.get(seat.previous.placeholder_id, ())
+            if not any(slot.player_id == seat.withdrawn for slot in slots):
+                raise ValueError("LL_WRONG_QUALIFICATION_SECTION")
+
     def _project(self, draw, *, reverse):
         slots = list(draw.main.slots)
         for number, item in enumerate(self.seats, 1):
@@ -102,14 +116,15 @@ class FrozenMainSeats(FrozenInput):
         if (inputs.schema_version != TEMPLATE_DRAW or draw.fingerprint != self.previous_draw
                 or draw.generated_by_command_id != self.previous_command):
             raise ValueError("LL_WRONG_PREDECESSOR")
-        for item in self.seats:
-            item.check_entrants(inputs.qualification_player_ids)
+        self._check_withdrawals(draw, inputs)
         return self._project(draw, reverse=False)
 
     def verify_played(self, draw, matches):
         records = {m.match_id: m.result for m in matches}
-        terminals = {b.section_id: max(b.nodes, key=lambda n: n.round_number).node_id
-                     for b in draw.qualification_brackets}
+        terminals = {
+            b.section_id or f"Q{number}": max(b.nodes, key=lambda n: n.round_number).node_id
+            for number, b in enumerate(draw.qualification_brackets, 1)
+        }
         q_ids = {n.node_id for b in draw.qualification_brackets for n in b.nodes}
         for item in self.seats:
             item.check_results(records, terminals, q_ids)

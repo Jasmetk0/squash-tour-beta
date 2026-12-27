@@ -162,6 +162,26 @@ def _seat_receipts(*, qualifier=False):
 
 
 @pytest.mark.pr_critical
+def test_saved_qualifier_cannot_release_another_sections_main_placeholder():
+    from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
+
+    binding, original, _ = _seat_receipts(qualifier=True)
+    draw = TournamentDrawAuthority.model_validate_json(json.dumps(original.result["draw"]))
+    repair = binding.main_repair
+    seat, = repair.seats
+    first, other = draw.qualification_brackets[:2]
+    assert seat.previous.placeholder_id == first.section_id
+    foreign = next(s.player_id for s in other.slots if s.player_id and s.player_id != seat.replacement)
+    assert foreign in binding.draw_input.qualification_player_ids
+    before = draw.fingerprint
+    changed = seat.model_copy(update={"withdrawn": foreign})
+    with pytest.raises(ValueError, match="LL_WRONG_QUALIFICATION_SECTION"):
+        repair.model_copy(update={"seats": (changed,)}).apply(draw, binding.draw_input)
+    assert repair.original(repair.apply(draw, binding.draw_input)) == draw
+    assert draw.fingerprint == before
+
+
+@pytest.mark.pr_critical
 def test_signed_seat_receipt_requires_exact_slot_types_and_command_identity():
     from beta_engine.experiment_gen2.template_seat_command import verify_receipt
 

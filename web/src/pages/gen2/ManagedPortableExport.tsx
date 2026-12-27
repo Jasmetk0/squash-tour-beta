@@ -259,8 +259,9 @@ function ExportForm({
 
   const compactBlocked = isManual || !capability.compact_snapshot
   const visibleBranches = new Set(branchOptions.map(branch => branch.branch_id))
+  const missingBranches = selectedBranches.filter(id => !visibleBranches.has(id))
   const canPreview = !busy && modes.includes(mode)
-    && (mode !== 'custom_branches' || (selectedBranches.length > 0 && selectedBranches.every(id => visibleBranches.has(id))))
+    && (mode !== 'custom_branches' || (selectedBranches.length > 0 && missingBranches.length === 0))
     && (mode !== 'compact_snapshot' || visibleBranches.has(compactBranch))
 
   return (
@@ -299,6 +300,12 @@ function ExportForm({
       {mode === 'custom_branches' && (
         <fieldset disabled={busy}>
           <legend>{cs ? 'Vybrané větve (společná minulost a povinné závislosti se přidají automaticky)' : 'Selected branches (shared history and required dependencies are added automatically)'}</legend>
+          {missingBranches.map(id => (
+            <label key={id} style={{ display: 'block' }}>
+              <input type="checkbox" checked onChange={() => toggleBranch(id)} />{' '}
+              {cs ? 'Nedostupná větev, zrušte výběr' : 'Unavailable branch, deselect to continue'} ({id})
+            </label>
+          ))}
           {branchOptions.map(branch => (
             <label key={branch.branch_id} style={{ display: 'block' }}>
               <input
@@ -324,6 +331,11 @@ function ExportForm({
               resetPreview()
             }}
           >
+            {!visibleBranches.has(compactBranch) && (
+              <option value={compactBranch} disabled>
+                {cs ? 'Nedostupná větev' : 'Unavailable branch'} ({compactBranch})
+              </option>
+            )}
             {branchOptions.map(branch => (
               <option key={branch.branch_id} value={branch.branch_id}>
                 {branch.display_name} ({branch.branch_id})

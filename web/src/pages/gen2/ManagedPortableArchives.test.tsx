@@ -332,6 +332,30 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     expect(screen.queryByRole('checkbox', { name: /branch-main/ })).not.toBeInTheDocument()
   })
 
+  it('keeps a removed branch visible until the user drops it from the export', async () => {
+    const main = {
+      branch_id: 'branch-main', display_name: 'Main', saved_head_revision_id: 'rev-1',
+      parent_branch_id: null, from_revision_id: null,
+    }
+    const fork = { ...main, branch_id: 'fork-alt', display_name: 'Fork' }
+    const panelFor = (withFork: boolean) => (
+      <ManagedPortableExport runId={importedTourRun.run_id} currentBranchId="branch-main" primaryBranchId="branch-main"
+        branches={withFork ? [main, fork] : [main]} isManual={false}
+        capability={{ ...portableCap.portable_archives, full_run: false }} cs={false} />
+    )
+    const panel = render(panelFor(true))
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('checkbox', { name: /fork-alt/ }))
+    panel.rerender(panelFor(false))
+    const missing = screen.getByRole('checkbox', { name: /Unavailable branch.*fork-alt/ })
+    expect(missing).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Preview export' })).toBeDisabled()
+    await user.click(missing)
+    expect(screen.getByRole('checkbox', { name: /branch-main/ })).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Preview export' })).toBeEnabled()
+    expect(screen.queryByRole('checkbox', { name: /fork-alt/ })).not.toBeInTheDocument()
+  })
+
   it('discards a full preview when export permissions change and blocks manual compact-only export', async () => {
     const request = vi.fn(() => json(exportReview))
     vi.stubGlobal('fetch', request)

@@ -85,3 +85,27 @@ ATP profile targets 965 through S2 W1 and 1,204 through S2 W6, or 1,986
 through S3 W1 with atp-full. These are expected counts, pending real HTTP
 execution. No claims of browser coverage beyond the Draft's earlier tests.
 Do not start a hosted run without approval.
+
+## Pinned Linux run, in progress
+
+[One isolated job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52101913371/job/161104633039)
+uses [this 120-minute recipe](https://github.com/Jasmetk0/squash-tour-beta/blob/0c281f41ea78f292d15177637a9d6755ae481b15/.github/workflows/atp-vii-masters.yml)
+against the Draft at 132d7935. The updated scratch compatibility check
+passed on #2472 c84d7bbd plus #2465 6392255d and #2471 e58230ca. No #2473.
+
+At 11:52 UTC the W11, copied W13 and copied W15 steps succeeded. The
+first Masters and major are complete. Eight fields, 625 distinct matches,
+cold checks and original-root Replay through W15. The next step targets W23.
+The Linux host discards its temporary files. No user Saves or exports.
+
+The separate [roster proposal](https://github.com/Jasmetk0/squash-tour-beta/commit/0facc317ae8c9cd0ed9a69a059db95dd5c9ad968)
+starts on the same Draft and splits the high-complexity dated professional
+selection and Main release review. Preserve signed RNG, ordered prefixes,
+ranking-only players and the two different error priorities before and
+after dated evidence. A JS model of four-player subsets and quotas 1–5
+agreed in 327,680 combinations including call order. The 32 Main release
+combinations agreed as well. These are models, pending Python and CodeScene.
+Run both tests/api/test_gen2_ordinary_template_carry.py and
+tests/api/test_gen2_ordinary_template_package.py on that checkout and repeat
+the archived v3 transfer before proposing its inclusion. No merge or CI
+trigger on the two follow-up branches.

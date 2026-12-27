@@ -167,8 +167,7 @@ export function sameJson(left: unknown, right: unknown): boolean {
 export async function preview(scope: Scope, current: Active, command: Command, signal: AbortSignal) {
   const result: Preview = await post(scope, current, 'preview', command, signal)
   checkScope(result, scope)
-  const same = (Object.keys(command) as (keyof Command)[]).every(key =>
-    sameJson(result.command[key], command[key]))
+  const same = sameJson(result.command, command)
   if (!same || result.schema_version !== 'calendar_tour_command_preview.v1' ||
     !digest.test(result.preview_fingerprint) || !result.impact) throw Error('Unexpected Preview')
   selection(result)

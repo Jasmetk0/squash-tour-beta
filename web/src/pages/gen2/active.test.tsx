@@ -200,10 +200,10 @@ describe('Gen II active Admin', () => {
   })
 })
 
-function bestNPosition(seasonBoundary: boolean) {
-  const calendar = {schema_version: 'run_calendar.v1', weeks_per_year: 61, season_start_year_week: 1,
+function bestNPosition(seasonBoundary: boolean, weeks = 61) {
+  const calendar = {schema_version: 'run_calendar.v1', weeks_per_year: weeks, season_start_year_week: 1,
     start_year: 2000, season_count: 2}
-  const week = {calendar, season_index: 0, week: seasonBoundary ? 61 : 10}
+  const week = {calendar, season_index: 0, week: seasonBoundary ? weeks : 10}
   const target = {calendar, season_index: seasonBoundary ? 1 : 0, week: seasonBoundary ? 1 : 11}
   const current = {...first, data: {...first.data, current_best_n: 15, week}}
   const transition: Preview = {
@@ -219,9 +219,9 @@ function bestNPosition(seasonBoundary: boolean) {
   return {current, transition, target}
 }
 
-function bestNPanel(fault = '', boundary = false, rankingOnly = false) {
+function bestNPanel(fault = '', boundary = false, rankingOnly = false, weeks = 61) {
   const panelScope = {...scope, rankingOnly}
-  const {current, transition, target} = bestNPosition(boundary)
+  const {current, transition, target} = bestNPosition(boundary, weeks)
   const report = {
     schema: 'ordinary-ranking-impact.v2', run_id: 'run', branch_id: 'branch', review_only: true,
     player_positions_projected: true, review_fingerprint: 'f'.repeat(64), previous: {best_n: 15},
@@ -249,10 +249,16 @@ function bestNPanel(fault = '', boundary = false, rankingOnly = false) {
       expect(body).toEqual(report.request)
       if (fault === 'witness') report.request.transition.expected_preview_fingerprint = '0'.repeat(64)
       if (fault === 'baseline') report.projection.baseline_fingerprint = '0'.repeat(64)
-      if (fault === 'duplicate') report.projection.changes.push({...report.projection.changes[0]})
+      const row = report.projection.changes[0]
+      if (fault === 'duplicate') report.projection.changes.push({...row, prior_rank: 2, proposed_rank: 1})
+      if (fault === 'sameRank') report.projection.changes.push({...row, player_id: 'p2', prior_rank: 2})
+      if (fault === 'rank') row.proposed_rank = 3
+      if (fault === 'fraction') row.prior_rank = 1.5
+      if (fault === 'negative') row.prior_points = -1
       return response(report)
     }
     if (endpoint === 'preview') {
+      if (fault === 'extra') body.extra = 'unreviewed'
       if (fault === 'points') report.projection.changes[0].proposed_points++
       if (fault === 'warning') report.warnings = []
       if (fault === 'reference') report.entry_references[0].also_used_for_lucky_losers = false
@@ -298,11 +304,41 @@ describe('Best N publication review', () => {
     expect(panel.calls).toEqual([])
   })
 
-  it.each(['witness', 'baseline', 'duplicate'])('rejects a mismatched initial %s', async fault => {
-    const panel = bestNPanel(fault)
-    await expect(panel.review()).rejects.toThrow('Unexpected Best N')
-    expect(panel.calls).toEqual(['impact'])
+  it('uses the Run clock for a 52-week season rollover', async () => {
+    const panel = bestNPanel('', true, true, 52)
+    const result = await panel.review()
+    expect(result.report.request.season_index).toBe(1)
+    expect(result.report.request.week).toBe(1)
   })
+
+  it.each(['calendar', 'skipped', 'data', 'edition', 'digest'])(
+    'blocks an invalid %s before asking for the projection', async fault => {
+      const panel = bestNPanel('', false, true, 52)
+      const transition = panel.transition
+      const target = transition.impact.target_week!
+      if (fault === 'calendar') target.calendar = {...target.calendar, weeks_per_year: 61}
+      if (fault === 'skipped') target.week++
+      if (fault === 'data') transition.command.data = {other: true}
+      if (fault === 'edition') transition.command.edition_id = 'stale'
+      if (fault === 'digest') transition.preview_fingerprint = 'invalid'
+      await expect(panel.review()).rejects.toThrow('Invalid Best N publication boundary')
+      expect(panel.calls).toEqual([])
+    },
+  )
+
+  it('rejects extra command fields in the returned preview', async () => {
+    const panel = bestNPanel('extra')
+    await expect(panel.review()).rejects.toThrow('Unexpected Preview')
+    expect(panel.calls).toEqual(['impact', 'preview'])
+  })
+
+  it.each(['witness', 'baseline', 'duplicate', 'sameRank', 'rank', 'fraction', 'negative'])(
+    'rejects a mismatched initial %s', async fault => {
+      const panel = bestNPanel(fault)
+      await expect(panel.review()).rejects.toThrow('Unexpected Best N')
+      expect(panel.calls).toEqual(['impact'])
+    },
+  )
 
   it.each(['points', 'warning', 'reference', 'effective', 'review'])(
     'blocks a changed %s despite a repeated report fingerprint', async fault => {

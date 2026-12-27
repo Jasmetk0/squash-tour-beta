@@ -1,3 +1,4 @@
+import { tourWeekOffset } from '../../api/nativeTourCalendar'
 import { newCommandId } from '../../admin/branchSimulation'
 import { checkScope, post, preview, sameJson, type Active, type Preview, type Scope } from './api'
 
@@ -40,6 +41,10 @@ function reviewRequest(current: Active, transition: Preview, best_n: number) {
     || best_n === current.data.current_best_n || command.action !== (target.week === 1 ? 'season-transition' : 'transition')) {
     throw Error('Invalid Best N review')
   }
+  if (!sameJson(target, tourWeekOffset(current.data.week, 1)) || command.edition_id !== null
+    || !sameJson(command.data, {}) || !validDigest(transition.preview_fingerprint)) {
+    throw Error('Invalid Best N publication boundary')
+  }
   if (command.expected_saved_head !== current.saved_head_revision_id
     || command.expected_checkpoint_fingerprint !== current.checkpoint_fingerprint
     || command.expected_tour_fingerprint !== current.tour_fingerprint) {
@@ -55,6 +60,12 @@ function validDigest(value: unknown): boolean {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
+function validDelta(row: Delta, size: number) {
+  return typeof row?.player_id === 'string' && row.player_id.length > 0
+    && [row.prior_rank, row.proposed_rank].every(rank => Number.isSafeInteger(rank) && rank >= 1 && rank <= size)
+    && [row.prior_points, row.proposed_points].every(points => Number.isSafeInteger(points) && points >= 0)
+}
+
 function requireProjection(report: Report, transition: Preview) {
   const projection = report.projection
   if (!validDigest(projection?.baseline_fingerprint)
@@ -63,8 +74,11 @@ function requireProjection(report: Report, transition: Preview) {
     || !Number.isSafeInteger(projection.roster_size) || projection.changes.length > projection.roster_size) {
     throw Error('Unexpected Best N projection')
   }
-  const players = new Set(projection.changes.map(row => row.player_id))
-  if (players.size !== projection.changes.length || projection.changes.some(row => !row.player_id)) {
+  const rows = projection.changes
+  if (rows.some(row => !validDelta(row, projection.roster_size))
+    || new Set(rows.map(row => row.player_id)).size !== rows.length
+    || new Set(rows.map(row => row.prior_rank)).size !== rows.length
+    || new Set(rows.map(row => row.proposed_rank)).size !== rows.length) {
     throw Error('Unexpected Best N roster')
   }
 }

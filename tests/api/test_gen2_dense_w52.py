@@ -44,3 +44,27 @@ def test_dense_checkpoint_cannot_relabel_source_week_or_match_ids():
                     dict(saved_root=None), dict(tour_fingerprint=None)):
         with pytest.raises(ValueError):
             check_parent(dict(record, **changes), "pinned", planned, 11)
+    crossed = dict(record, week=53)
+    with pytest.raises(ValueError, match="prior-season Entry"):
+        check_parent(crossed, "pinned", planned, 58)
+    check_parent(dict(crossed, prior_entry="S1-W52"), "pinned", planned, 58)
+
+
+def test_checkpoint_frame_must_match_owner_week_and_calendar():
+    from types import SimpleNamespace
+
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+    from tests.api.test_gen2_ordinary_template_package import CLOCK
+    from tests.support.ordinary_campaign_stage import _check_saved_boundary
+
+    career = SimpleNamespace(run="run", source="owner")
+    record = dict(week=53, opening=dict(calendar=CLOCK.to_metadata()))
+    position = RunWeekPosition(calendar=CLOCK, season_index=1, week=1)
+    frame = dict(week=position.model_dump(mode="json"), run_id="run", branch_id="owner")
+    _check_saved_boundary(career, record, frame)
+    for wrong_frame in (dict(frame, branch_id="other"), dict(frame, run_id="foreign")):
+        with pytest.raises(ValueError, match="Saved Run boundary"):
+            _check_saved_boundary(career, record, wrong_frame)
+    for wrong_record in (dict(record, week=1), dict(record, opening=dict(calendar={}))):
+        with pytest.raises(ValueError, match="Saved Run boundary"):
+            _check_saved_boundary(career, wrong_record, frame)

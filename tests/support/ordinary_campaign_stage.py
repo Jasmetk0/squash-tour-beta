@@ -71,17 +71,26 @@ def _validate_results(record, expected):
         raise ValueError("Missing prior-season Entry evidence")
 
 
+def _check_saved_boundary(career, record, frame):
+    saved = RunWeekPosition.model_validate_json(json.dumps(frame["week"]))
+    position = saved.ordinal + 1, saved.calendar.to_metadata()
+    owner = frame["run_id"], frame["branch_id"]
+    if position != (record["week"], record["opening"]["calendar"]) or owner != (career.run, career.source):
+        raise ValueError("Checkpoint does not match the Saved Run boundary")
+
+
+def _checkpoint_header(store, career, record):
+    revision, root = store.branch_head(career.run, career.source)
+    if revision != record["head"] or ("saved_root" in record and root != record["saved_root"]):
+        raise ValueError("Checkpoint does not match the Saved head")
+    return root, store.read_header(career.run, revision, root)
+
+
 def _saved_root(career, record):
     with closing(L5Store(str(career.database), run_id=career.run)) as store:
-        revision, root = store.branch_head(career.run, career.source)
-        if revision != record["head"] or ("saved_root" in record and root != record["saved_root"]):
-            raise ValueError("Checkpoint does not match the Saved head")
-        header = store.read_header(career.run, revision, root)
+        root, header = _checkpoint_header(store, career, record)
         frame = json.loads(store.get_blob(header["components"][TOUR_KEY]))["frame"]
-        saved = RunWeekPosition.model_validate_json(json.dumps(frame["week"]))
-        if (saved.ordinal + 1 != record["week"] or saved.calendar.to_metadata() != record["opening"]["calendar"]
-                or frame["run_id"] != career.run or frame["branch_id"] != career.source):
-            raise ValueError("Checkpoint does not match the Saved Run boundary")
+        _check_saved_boundary(career, record, frame)
         if "tour_fingerprint" in record and header["tour_fingerprint"] != record["tour_fingerprint"]:
             raise ValueError("Checkpoint does not match the Saved Tour")
         if store.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (career.source,)).fetchone():

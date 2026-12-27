@@ -42,7 +42,8 @@ def _save(dest, source, career, saved, ids, decisions, stop):
         assert db.execute("PRAGMA quick_check").fetchall() == [("ok",)]
     record = dict(schema=SCHEMA, source=source, week=stop, opening=career.opening,
                   tour_fingerprint=saved["tour_fingerprint"], head=saved["saved_head_revision_id"],
-                  matches=sorted(ids), decisions=dict(decisions), root_replay=False)
+                  matches=sorted(ids), decisions=dict(decisions), prior_entry=saved.get("prior_entry"),
+                  root_replay=False)
     record["saved_root"] = _saved_root(career, record)
     _write_manifest(dest, "checkpoint.json", record)
     return record
@@ -64,7 +65,8 @@ def stage(dest, stop, previous=None, replay=False):
         career, parent = _restore(previous, dest, source, planned, stop)
         first, ids = parent["week"], set(parent["matches"])
         decisions = defaultdict(list, parent["decisions"])
-        saved = dict(saved_head_revision_id=parent["head"], tour_fingerprint=parent["tour_fingerprint"])
+        saved = dict(saved_head_revision_id=parent["head"], tour_fingerprint=parent["tour_fingerprint"],
+                     prior_entry=parent.get("prior_entry"))
         _check_choices(request, decisions, first)
         _check_publication(career, request.editions, saved, first, ids)
     if stop > first:

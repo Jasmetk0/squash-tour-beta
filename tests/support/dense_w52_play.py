@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from tests.api.test_gen2_ordinary_template_best_n import _check_counted_results, _play_segment, _replay_from_root
-from tests.api.test_gen2_ordinary_template_large_campaign import _cold_campaign_view, _verify_awards
+from tests.api.test_gen2_ordinary_template_large_campaign import _before_rollover, _cold_campaign_view, _verify_awards
 from tests.api.test_gen2_ordinary_template_package import CLOCK, _create
 from tests.api.test_gen2_rolling_w52_publications import FIRST, _opening
 from tests.support.dense_w52 import campaign, preflight
@@ -83,12 +83,21 @@ def open_dense(folder, early, request, population):
 def advance(career, request, planned, saved, ids, decisions, first, stop):
     if first not in STOPS or stop not in STOPS or first >= stop:
         raise ValueError("Invalid dense W52 segment")
+    cross, = [item.source.edition_id for item in request.editions
+              if item.source.schedule.qualification[0].week.season_index == 1]
+    prior = saved.get("prior_entry")
     for start, end in zip(STOPS, STOPS[1:]):
         if start < first:
             continue
         if start >= stop:
             break
         saved = _play_segment(career, request, start, end, saved["saved_head_revision_id"])
+        if end == 53:
+            prior = _before_rollover(saved, cross)
+            assert prior
+        if start == 53:
+            assert prior and saved["draw_rankings"][cross] == prior
+        saved["prior_entry"] = prior
         assert ids.isdisjoint(saved["matches"])
         ids.update(saved["matches"])
         assert len(ids) == sum(n for week, n in planned.items() if week < end)

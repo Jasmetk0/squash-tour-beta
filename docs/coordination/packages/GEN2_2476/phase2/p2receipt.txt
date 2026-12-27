@@ -1,0 +1,4 @@
+deep 6 ['confirm-FAX-V03-D01', 'confirm-FAX-V03-G02', 'confirm-FAX-V03-S04', 'confirm-FAX-V03-S05', 'confirm-FAX-V03-B08', 'confirm-FAX-V03-S06']
+{'A': [0.9012001499941107, 0.90234375, 0], 'B': [0.3867634999915026, 0.3828125, 146]}
+limit 6 ['confirm-FAX-V03-S06', 'confirm-FAX-V03-B09', 'confirm-FAX-V03-E02', 'confirm-FAX-V03-S07', 'confirm-FAX-V03-G04', 'confirm-FAX-V03-B14']
+{'A': [0.866905200004112, 0.86328125, 0], 'B': [0.3760525499819778, 0.375, 142]}

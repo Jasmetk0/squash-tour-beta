@@ -1,0 +1,13 @@
+diff --git a/web/src/pages/TalentCalibrationPage.test.tsx b/web/src/pages/TalentCalibrationPage.test.tsx
+index 9f67b7782363a7f0ab15414dfd9526a6e71b3eba..0e18f537bfee9866e0218c4691edb835316d4a50 100644
+--- a/web/src/pages/TalentCalibrationPage.test.tsx
++++ b/web/src/pages/TalentCalibrationPage.test.tsx
+@@ -68,7 +68,7 @@ describe('TalentCalibrationPage', () => {
+     const user = userEvent.setup()
+     renderWithRoute(<TalentCalibrationPage />, '/admin/world/talent-calibration')
+     expect(await screen.findByText(/experimental only/i)).toBeInTheDocument()
+-    const controls = screen.getByRole('table', { name: 'Candidate potential ranges' })
++    const controls = await screen.findByRole('table', { name: 'Candidate potential ranges' })
+     expect(within(controls).getAllByRole('rowheader')).toHaveLength(5)
+     const solidMin = within(controls).getByLabelText('Solid Prospect Potential Min')
+     expect(solidMin).toHaveValue(110)

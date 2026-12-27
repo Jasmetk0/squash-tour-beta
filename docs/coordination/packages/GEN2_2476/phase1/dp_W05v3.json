@@ -1,0 +1,226 @@
+{
+  "source_sha256": "b5646031ccfbf7f8daae3395ef0867cf52fa38290993663fc07a07a5ead2a1b8",
+  "equal_rows": {
+    "l5_meta": 2,
+    "l5_blobs": 1483,
+    "l5_revisions": 116,
+    "l5_branches": 1,
+    "l5_drafts": 0,
+    "l5_index": 674
+  },
+  "command_trace_sha256": "934d7061edfef4e40647786242f51917b9bef3b6a19acb86345bd4a7a4735509",
+  "final_root": "4638888051d627283c79c8c3ed3f53b97e9673c413c52855428a39ecdd957fea",
+  "state_digest": "3e7495ae70d41d7a5b6db522aa4d021840c33924be69d0db620f22e2d187f62a",
+  "session_matches": 182,
+  "legs": {
+    "dpAv01": {
+      "wall_s": 25.40209,
+      "cpu_s": 27.3125,
+      "peak_rss_mib": 670.70703125,
+      "read_bytes": 42417386,
+      "write_bytes": 41835625,
+      "commands": 11,
+      "command_wall_s": 20.7381,
+      "phases": {
+        "resolve-live-entry": {
+          "calls": 1,
+          "wall_s": 1.56674,
+          "cpu_s": 1.71875
+        },
+        "next-slot": {
+          "calls": 7,
+          "wall_s": 17.964511,
+          "cpu_s": 19.578125
+        },
+        "confirm-result": {
+          "calls": 2,
+          "wall_s": 0.322002,
+          "cpu_s": 0.328125
+        },
+        "transition": {
+          "calls": 1,
+          "wall_s": 0.884847,
+          "cpu_s": 1.0
+        }
+      },
+      "runtime": {
+        "open": 2.42056,
+        "preview": 2e-05,
+        "apply": 13.55656,
+        "increment": 1.1568,
+        "journal": 0.01926,
+        "validate": 0.27939,
+        "save": 0.98512,
+        "life_history": 0.03276,
+        "close": 0.12642
+      },
+      "db_bytes": 149426176,
+      "wal_before_checkpoint": 8137032,
+      "serialization": {
+        "calls": 309829,
+        "bytes": 912130578,
+        "models": 146275
+      },
+      "sqlite_counts": null
+    },
+    "dpEv01": {
+      "wall_s": 23.9719,
+      "cpu_s": 25.703125,
+      "peak_rss_mib": 659.140625,
+      "read_bytes": 42423539,
+      "write_bytes": 41835625,
+      "commands": 11,
+      "command_wall_s": 19.48013,
+      "phases": {
+        "resolve-live-entry": {
+          "calls": 1,
+          "wall_s": 1.439282,
+          "cpu_s": 1.515625
+        },
+        "next-slot": {
+          "calls": 7,
+          "wall_s": 16.848403,
+          "cpu_s": 18.40625
+        },
+        "confirm-result": {
+          "calls": 2,
+          "wall_s": 0.314595,
+          "cpu_s": 0.3125
+        },
+        "transition": {
+          "calls": 1,
+          "wall_s": 0.877854,
+          "cpu_s": 1.03125
+        }
+      },
+      "runtime": {
+        "open": 2.37161,
+        "preview": 2e-05,
+        "apply": 13.38132,
+        "increment": 1.15445,
+        "journal": 0.02163,
+        "validate": 0.17867,
+        "save": 0.93054,
+        "life_history": 0.02958,
+        "close": 0.11949
+      },
+      "db_bytes": 149426176,
+      "wal_before_checkpoint": 8137032,
+      "serialization": {
+        "calls": 309829,
+        "bytes": 912130578,
+        "models": 146275
+      },
+      "sqlite_counts": null
+    },
+    "dpEv02": {
+      "wall_s": 24.56114,
+      "cpu_s": 26.359375,
+      "peak_rss_mib": 659.375,
+      "read_bytes": 42423539,
+      "write_bytes": 41835624,
+      "commands": 11,
+      "command_wall_s": 20.05937,
+      "phases": {
+        "resolve-live-entry": {
+          "calls": 1,
+          "wall_s": 1.551071,
+          "cpu_s": 1.578125
+        },
+        "next-slot": {
+          "calls": 7,
+          "wall_s": 17.070639,
+          "cpu_s": 18.78125
+        },
+        "confirm-result": {
+          "calls": 2,
+          "wall_s": 0.342668,
+          "cpu_s": 0.34375
+        },
+        "transition": {
+          "calls": 1,
+          "wall_s": 1.094991,
+          "cpu_s": 1.234375
+        }
+      },
+      "runtime": {
+        "open": 2.37389,
+        "preview": 2e-05,
+        "apply": 13.62022,
+        "increment": 1.14156,
+        "journal": 0.02045,
+        "validate": 0.18207,
+        "save": 0.95482,
+        "life_history": 0.04176,
+        "close": 0.14574
+      },
+      "db_bytes": 149426176,
+      "wal_before_checkpoint": 8137032,
+      "serialization": {
+        "calls": 309829,
+        "bytes": 912130578,
+        "models": 146275
+      },
+      "sqlite_counts": null
+    },
+    "dpAv02": {
+      "wall_s": 25.17433,
+      "cpu_s": 27.40625,
+      "peak_rss_mib": 672.44140625,
+      "read_bytes": 42417386,
+      "write_bytes": 41835625,
+      "commands": 11,
+      "command_wall_s": 20.53817,
+      "phases": {
+        "resolve-live-entry": {
+          "calls": 1,
+          "wall_s": 1.450026,
+          "cpu_s": 1.53125
+        },
+        "next-slot": {
+          "calls": 7,
+          "wall_s": 17.838423,
+          "cpu_s": 19.8125
+        },
+        "confirm-result": {
+          "calls": 2,
+          "wall_s": 0.321749,
+          "cpu_s": 0.3125
+        },
+        "transition": {
+          "calls": 1,
+          "wall_s": 0.927971,
+          "cpu_s": 1.078125
+        }
+      },
+      "runtime": {
+        "open": 2.51062,
+        "preview": 2e-05,
+        "apply": 13.59915,
+        "increment": 1.13669,
+        "journal": 0.02259,
+        "validate": 0.27418,
+        "save": 1.02515,
+        "life_history": 0.03432,
+        "close": 0.12558
+      },
+      "db_bytes": 149426176,
+      "wal_before_checkpoint": 8137032,
+      "serialization": {
+        "calls": 309829,
+        "bytes": 912130578,
+        "models": 146275
+      },
+      "sqlite_counts": null
+    }
+  },
+  "logs": {
+    "matches": 182,
+    "entries": {
+      "rally_log": 9781,
+      "timeline_log": 19380,
+      "stamina_log": 19380
+    },
+    "slot_chain_sha256": "250c49466c4ccaeafc10292f252e02edbc3a2723890fbca7ab70ee7d3a550218"
+  }
+}

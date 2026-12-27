@@ -1,0 +1,13 @@
+vi.mock('react', async (original) => {
+  const React = await original<typeof import('react')>()
+  return { ...React, useEffect(fn, deps) {
+    return React.useEffect(() => {
+      if (deps?.length === 2 && deps[0]?.baseline_potential_min === 110 && deps[1] === null) {
+        console.info('delaying initial ranges only')
+        const timer = setTimeout(fn, 175)
+        return () => clearTimeout(timer)
+      }
+      return fn()
+    }, deps)
+  }}
+})

@@ -17,6 +17,7 @@ from beta_engine.experiment_gen2.portable.backups import (
     ImportReceiptStore,
     ReceiptValues,
     insert_receipt,
+    require_receipt_identity,
     restore_verified_safety_backup,
 )
 from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error, loads_strict, require_closed_sqlite, sha256_file
@@ -166,8 +167,10 @@ class ImportTransactionJournal:
                     "UPDATE managed_import_tx SET state = 'committed', note = ?, updated_at_utc = ? "
                     "WHERE command_id = ? AND archive_digest = ? AND preview_fingerprint = ? AND mode = ? "
                     "AND target_display_name = ? AND planned_receipt_json = ? "
+                    "AND target_run_id = ? AND sporting_run_id = ? AND target_branch_id = ? AND package_key IS ? "
                     "AND state IN ('staged', 'committing', 'committed')",
-                    (note, now, *values),
+                    (note, now, *values, receipt.get("run_id"), receipt.get("sporting_run_id"),
+                     receipt.get("branch_id"), receipt.get("profile_key")),
                 )
                 if changed.rowcount != 1:
                     fail("storage_corrupt", "Import result does not match the reserved transaction")
@@ -249,13 +252,7 @@ def _journal_object(raw: str, field: str) -> dict[str, Any]:
 
 def _planned_receipt(tx: dict[str, Any]) -> dict[str, Any]:
     receipt = _journal_object(tx["planned_receipt_json"], "receipt")
-    fields = {
-        "command_id": "command_id", "mode": "mode", "archive_digest": "archive_digest",
-        "preview_fingerprint": "preview_fingerprint", "run_id": "target_run_id",
-        "sporting_run_id": "sporting_run_id", "branch_id": "target_branch_id", "display_name": "target_display_name",
-    }
-    if any(receipt.get(key) != tx[column] for key, column in fields.items()):
-        fail("storage_corrupt", "Import journal receipt differs from its reserved identities")
+    require_receipt_identity(tx, receipt)
     return receipt
 
 

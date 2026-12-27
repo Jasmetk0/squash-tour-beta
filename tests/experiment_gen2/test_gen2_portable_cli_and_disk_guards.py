@@ -907,3 +907,28 @@ def test_rejected_replace_preserves_a_changed_database_across_restart(tmp_path, 
     assert report["needs_attention"] == []
     assert changed == [target.read_bytes()]
     assert registry.get_ready_storage_info(initial["run_id"])["display_name"] == initial["display_name"]
+
+
+@pytest.mark.parametrize("damage", [
+    "UPDATE managed_import_tx SET target_run_id = 'another-run'",
+    "UPDATE managed_import_tx SET sporting_run_id = 'another-owner'",
+    "UPDATE managed_import_tx SET target_branch_id = 'another-branch'",
+    "UPDATE managed_import_tx SET package_key = 'another-package'",
+    "UPDATE managed_import_tx SET target_display_name = 'Another name'",
+    "UPDATE managed_import_tx SET mode = 'independent_copy'",
+])
+def test_retry_cross_checks_committed_journal_identities(tmp_path, manual_archive, damage):
+    _, raw, _ = manual_archive
+    root = tmp_path / "receipt-owner"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="bound", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+    receipt = service.import_confirm(raw, **options)
+    with closing(service._receipts.connect()) as db:
+        assert db.execute(damage).rowcount == 1
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(raw, **options)
+    assert error.value.code == "storage_corrupt"
+    assert [run.run_id for run in registry.list_runs()] == [receipt["run_id"]]

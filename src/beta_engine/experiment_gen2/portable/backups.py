@@ -190,9 +190,20 @@ def _read_receipt(row: sqlite3.Row) -> dict[str, Any]:
 def _require_committed_receipt(row: sqlite3.Row, receipt: dict[str, Any]) -> None:
     if row["journal_state"] != "committed" or row["planned_receipt_json"] != row["receipt_json"]:
         fail("storage_corrupt", "Import receipt disagrees with its transaction")
-    fields = ("command_id", "archive_digest", "preview_fingerprint", "mode")
-    if any(receipt.get(key) != row[key] for key in fields) or receipt.get("display_name") != row["target_display_name"]:
+    if not row["same_request"]:
         fail("storage_corrupt", "Import receipt disagrees with its request")
+    require_receipt_identity(row, receipt)
+
+
+def require_receipt_identity(tx: sqlite3.Row | dict[str, Any], receipt: dict[str, Any]) -> None:
+    fields = {
+        "command_id": "command_id", "mode": "mode", "archive_digest": "archive_digest",
+        "preview_fingerprint": "preview_fingerprint", "run_id": "target_run_id",
+        "sporting_run_id": "sporting_run_id", "branch_id": "target_branch_id",
+        "display_name": "target_display_name", "profile_key": "package_key",
+    }
+    if any(key not in receipt or receipt[key] != tx[column] for key, column in fields.items()):
+        fail("storage_corrupt", "Import journal receipt differs from its reserved identities")
 
 
 class ReceiptValues(NamedTuple):
@@ -304,7 +315,10 @@ class ImportReceiptStore:
             return None
         with closing(self.connect()) as db:
             row = db.execute(
-                "SELECT r.*, t.state AS journal_state, t.planned_receipt_json "
+                "SELECT r.*, t.state AS journal_state, t.planned_receipt_json, "
+                "t.target_run_id, t.sporting_run_id, t.target_branch_id, t.package_key, "
+                "(t.archive_digest = r.archive_digest AND t.preview_fingerprint = r.preview_fingerprint "
+                "AND t.mode = r.mode AND t.target_display_name = r.target_display_name) AS same_request "
                 "FROM managed_import_receipt AS r LEFT JOIN managed_import_tx AS t USING (command_id) "
                 "WHERE r.command_id = ?",
                 (command_id,),

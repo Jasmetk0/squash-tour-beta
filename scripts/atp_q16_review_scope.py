@@ -42,22 +42,31 @@ def profile_paths(commit, year):
     return sorted(name for name in paths.splitlines() if name.endswith(".md"))
 
 
-def _components(packet):
-    if (packet["schema"] not in EXPECTED
-            or packet["approval"] is not False or packet["distribution"] is not False
-            or packet["status"] != "draft-evidence-only"):
+def _draft_schema(packet):
+    schema = packet.get("schema")
+    if (not isinstance(schema, str) or schema not in EXPECTED
+            or packet.get("approval") is not False or packet.get("distribution") is not False
+            or packet.get("status") != "draft-evidence-only"):
         raise ValueError("This tool only expands unapproved review candidates")
+    return schema
+
+
+def _seed_component(main, sections):
+    capacity = 1 << (main - 1).bit_length()
+    return {
+        "id": f"q{4*sections}-main{main}-seed-layers", "revision": 1, "policy": "template-count.v2",
+        "qualification_seed_count": sections * 2, "qualification_sections": [4] * sections,
+        "main_entrants": main, "main_physical_capacity": capacity, "main_seed_count": capacity // 4,
+    }
+
+
+def _components(packet):
     expected = {}
     counts = {}
-    for main, sections, count in EXPECTED[packet["schema"]]:
-        name = f"q{4*sections}-main{main}-seed-layers"
-        capacity = 1 << (main - 1).bit_length()
-        expected[name] = {
-            "id": name, "revision": 1, "policy": "template-count.v2",
-            "qualification_seed_count": sections * 2, "qualification_sections": [4] * sections,
-            "main_entrants": main, "main_physical_capacity": capacity, "main_seed_count": capacity // 4,
-        }
-        counts[name] = count
+    for main, sections, count in EXPECTED[_draft_schema(packet)]:
+        component = _seed_component(main, sections)
+        expected[component["id"]] = component
+        counts[component["id"]] = count
     items = packet["components"]
     actual = {item["id"]: item for item in items}
     if len(actual) != len(items) or json.dumps(actual, sort_keys=True) != json.dumps(expected, sort_keys=True):
@@ -95,38 +104,60 @@ def _source_candidates(packet, source, counts, read_paths):
     return _year_candidates(_groups(packet, source, counts), files, year, commit)
 
 
-def resolve_scope(packet, read_paths=profile_paths):
-    counts = _components(packet)
-    rows = []
-    seen = set()
+def _annual_pins(packet):
+    pins = {}
     for source in packet["sources"]:
-        year, commit = source["year"], source["commit"]
-        if not re.fullmatch("[0-9a-f]{40}", commit) or not 2000 <= year <= 2026 or year in seen:
+        year, commit, profiles = source.get("year"), source.get("commit"), source.get("profiles")
+        valid_year = type(year) is int and 2000 <= year <= 2026 and year not in pins
+        valid_commit = isinstance(commit, str) and re.fullmatch("[0-9a-f]{40}", commit)
+        if not valid_year or not valid_commit:
             raise ValueError("Expected distinct years and immutable repository commits")
-        seen.add(year)
+        if type(profiles) is not int or profiles < 0:
+            raise ValueError("Unexpected profile tree size")
+        pins[year] = (commit, profiles)
+    return pins
+
+
+def _expand(packet, counts, read_paths):
+    rows = []
+    for source in packet["sources"]:
         rows.extend(_source_candidates(packet, source, counts, read_paths))
     if Counter(row["component"] for row in rows) != counts:
         raise ValueError("Unexpected candidate scope")
     return rows
 
 
+def resolve_scope(packet, read_paths=profile_paths):
+    counts = _components(packet)
+    _annual_pins(packet)
+    return _expand(packet, counts, read_paths)
+
+
 def combined_scope(original, extension, read_paths=profile_paths):
     if (original["schema"], extension["schema"]) != (LEGACY, EXTENDED):
         raise ValueError("Expected both seed scopes")
-    pins = {s["year"]: (s["commit"], s["profiles"]) for s in original["sources"]}
-    if any(pins.get(s["year"]) != (s["commit"], s["profiles"]) for s in extension["sources"]):
+    base_counts, extra_counts = _components(original), _components(extension)
+    pins, extra = _annual_pins(original), _annual_pins(extension)
+    if extra.items() - pins.items():
         raise ValueError("Conflicting annual source")
-    rows = resolve_scope(original, read_paths) + resolve_scope(extension, read_paths)
+    rows = _expand(original, base_counts, read_paths) + _expand(extension, extra_counts, read_paths)
     if len({r["candidate"] for r in rows}) != len(rows):
         raise ValueError("Candidate assigned to two seed components")
     return rows
+
+
+def _assignment_key(name, revision):
+    # Tuple keys otherwise conflate True, 1 and 1.0, silently giving these rows the same digest.
+    if not isinstance(name, str) or type(revision) is not int:
+        raise ValueError("Invalid seed assignment key")
+    return name, revision
 
 
 def _component_groups(packets):
     groups = {}
     for packet in packets:
         for component in packet["components"]:
-            key = component["id"], component["revision"]
+            key = _assignment_key(component["id"], component["revision"])
             if key in groups:
                 raise ValueError("Duplicate seed component")
             groups[key] = {"component": component, "members": []}
@@ -138,7 +169,7 @@ def component_digests(packets, rows):
     groups = _component_groups(packets)
     seen = set()
     for row in sorted(rows, key=lambda r: r["candidate"]):
-        key = row["component"], row["revision"]
+        key = _assignment_key(row["component"], row["revision"])
         if key not in groups or row["candidate"] in seen:
             raise ValueError("Unknown or duplicate seed assignment")
         seen.add(row["candidate"])

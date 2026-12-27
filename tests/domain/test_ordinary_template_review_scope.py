@@ -141,3 +141,32 @@ def test_digest_covers_tree_and_rule_and_refuses_ambiguous_assignments(change):
         return
     after = _digests(packets, rows)
     assert {k for k in baseline if baseline[k] != after[k]} == {selected}
+
+
+@pytest.mark.parametrize("field", ["year", "profiles", "commit", "approval"])
+def test_invalid_extension_is_rejected_before_reading_any_repository_tree(field):
+    original, extension = _packets()
+    source = extension["sources"][-1]
+    if field == "approval":
+        extension[field] = 0
+    elif field == "commit":
+        source[field] = None
+    else:
+        source[field] = float(source[field])
+
+    def no_reads(*args):
+        pytest.fail("A malformed extension must not trigger repository reads")
+
+    with pytest.raises(ValueError, match="distinct years|profile tree|unapproved"):
+        combined_scope(original, extension, no_reads)
+
+
+@pytest.mark.parametrize("revision", [True, 1.0])
+@pytest.mark.parametrize("owner", ["assignment", "component"])
+def test_digest_never_aliases_an_integer_revision(owner, revision):
+    packets = _packets()
+    rows = _combined(*packets)
+    target = rows[0] if owner == "assignment" else packets[0]["components"][0]
+    target["revision"] = revision
+    with pytest.raises(ValueError, match="seed assignment"):
+        _digests(packets, rows)

@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ManagedGen2CareerPage, ManagedGen2CatalogPage } from './ManagedGen2Pages'
+import { ManagedPortableImport } from './ManagedPortableImport'
 
 const HASH_A = 'a'.repeat(64)
 const HASH_B = 'b'.repeat(64)
@@ -52,6 +53,38 @@ function renderRoute(element: JSX.Element, path = '/admin/gen2') {
   )
 }
 
+async function cancelBeforeJobId() {
+  let reply!: (response: Response) => void
+  const pending = new Promise<Response>(resolve => { reply = resolve })
+  const onImported = vi.fn()
+  const cancel = vi.fn()
+  const cancelled = { job_id: 'archjob-late', status: 'cancelled', stage: 'cancelled', progress: { percent: 0 } }
+  vi.stubGlobal('fetch', vi.fn((url: string) => {
+    if (url.includes('/import/preview?')) return json({
+      display_name: 'Delayed', target_display_name: 'Delayed', preview_fingerprint: HASH_P,
+      archive_size_bytes: 64, branches: [], conflicts: [], can_import: true,
+    })
+    if (url.includes('/jobs/import/confirm?')) return pending
+    if (url.endsWith('/jobs/archjob-late/cancel')) {
+      cancel()
+      return json(cancelled)
+    }
+    if (url.endsWith('/jobs/archjob-late')) return json(cancelled)
+    throw new Error('Unexpected URL ' + url)
+  }))
+  renderRoute(<ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />)
+  const user = userEvent.setup()
+  await user.upload(screen.getByLabelText('Archive file (.sqg2)'), new File(['archive'], 'late.sqg2'))
+  await user.click(screen.getByRole('button', { name: 'Validate archive' }))
+  const confirm = await screen.findByRole('button', { name: 'Confirm career import' })
+  await user.click(confirm)
+  await user.click(screen.getByRole('button', { name: 'Cancel operation' }))
+  expect(confirm).toBeDisabled()
+  expect(screen.queryByText('Import was safely cancelled.')).not.toBeInTheDocument()
+  expect(cancel).not.toHaveBeenCalled()
+  return { reply, onImported, cancel }
+}
+
 describe('Gen II Admin Portable Career Export & Import UI', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -64,6 +97,27 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it('waits for the import job ID and confirmed cancellation before allowing a retry', async () => {
+    const { reply, onImported, cancel } = await cancelBeforeJobId()
+    reply(json({ job_id: 'archjob-late', status: 'queued', stage: 'queued', progress: { percent: 0 } }, 202))
+    expect(await screen.findByText('Import was safely cancelled.')).toBeInTheDocument()
+    expect(cancel).toHaveBeenCalledTimes(1)
+    expect(onImported).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Confirm career import' })).toBeEnabled()
+  })
+
+  it('honors completion if publication won the race with a pending cancellation', async () => {
+    const { reply, onImported, cancel } = await cancelBeforeJobId()
+    reply(json({
+      job_id: 'archjob-late', status: 'completed', stage: 'completed', progress: { percent: 100 },
+      commit_entered: true, result: { ...importedTourRun, mode: 'new' },
+    }, 202))
+    await screen.findByRole('link', { name: 'Open imported career' })
+    expect(cancel).not.toHaveBeenCalled()
+    expect(onImported).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Import was safely cancelled.')).not.toBeInTheDocument()
   })
 
   it('does not render portable archive panels when backend does not advertise portable_archives', async () => {

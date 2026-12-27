@@ -73,6 +73,25 @@ def test_staged_upload_budget_holds_slots_until_cleanup(tmp_path, monkeypatch):
     asyncio.run(test_budget())
 
 
+def test_inprocess_managed_server_keeps_its_loopback_socket_until_shutdown(tmp_path, monkeypatch):
+    import uvicorn
+
+    run = uvicorn.Server.run
+    listeners = []
+
+    def observe_start(server, sockets=None):
+        listeners.extend((sock, sock.getsockname()) for sock in sockets or [])
+        return run(server, sockets=sockets)
+
+    monkeypatch.setattr(uvicorn.Server, "run", observe_start)
+    with serve_app_inprocess(tmp_path / "managed") as (_, client, headers):
+        (listener, (host, port)), = listeners
+        assert host == "127.0.0.1"
+        assert client.base_url == headers["Origin"] == f"http://{host}:{port}"
+        assert client.get("/health").json()["engine"] == "gen2-managed"
+    assert listener.fileno() == -1
+
+
 def test_unverified_replacement_cannot_close_a_run_or_open_a_user_supplied_path(tmp_path, monkeypatch):
     from beta_engine.api import gen2_managed_archives as archives
 

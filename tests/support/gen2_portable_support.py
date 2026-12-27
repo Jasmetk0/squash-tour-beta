@@ -300,7 +300,6 @@ def serve_app_inprocess(root: Path):
     import socket
     import threading
     import time
-    from urllib.error import URLError
 
     import uvicorn
 
@@ -310,16 +309,15 @@ def serve_app_inprocess(root: Path):
     )
     from tests.support.gen2_managed import LoopbackClient
 
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+    # Pass the bound socket directly to Uvicorn. A second bind can lose the
+    # port to another test between choosing a port and starting the server.
+    with configured_l5_verification_env(), socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-
-    with configured_l5_verification_env():
         app = create_managed_admin_app(root, port=port)
         config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error")
         server = uvicorn.Server(config)
-        thread = threading.Thread(target=server.run, daemon=True)
-        thread.start()
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
         base = f"http://127.0.0.1:{port}"
         client = LoopbackClient(base)
         hdrs = {
@@ -327,17 +325,19 @@ def serve_app_inprocess(root: Path):
             "X-Squash-Gen2-Intent": "managed-v1",
             "Accept": "application/json",
         }
+        thread.start()
         try:
             deadline = time.monotonic() + 20
-            while time.monotonic() < deadline and thread.is_alive():
-                try:
-                    if client.get("/health").status_code == 200:
-                        break
-                except URLError:
-                    time.sleep(0.05)
-            else:
-                raise RuntimeError("In-process managed uvicorn server failed to start")
+            while not server.started:
+                if not thread.is_alive() or time.monotonic() >= deadline:
+                    raise RuntimeError("In-process managed uvicorn server failed to start")
+                time.sleep(0.05)
+            health = client.get("/health")
+            if health.status_code != 200 or health.json().get("engine") != "gen2-managed":
+                raise RuntimeError("Unexpected in-process Managed Admin health response")
             yield app, client, hdrs
         finally:
             server.should_exit = True
             thread.join(timeout=10)
+            if thread.is_alive():
+                raise RuntimeError("In-process managed uvicorn server did not stop")

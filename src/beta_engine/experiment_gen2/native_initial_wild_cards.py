@@ -418,5 +418,3 @@ def remaining_reviewed_reserves(field, authority):
     occupied = set(field.direct_main_player_ids) | set(authority.active_wild_card_player_ids)
     excluded = occupied | set(authority.unavailable_player_ids)
     return [candidate for candidate in authority.reserve_wild_card_player_ids if candidate not in excluded]
-
-

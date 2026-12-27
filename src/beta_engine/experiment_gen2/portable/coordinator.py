@@ -142,4 +142,3 @@ class CareerOperationCoordinator:
         else:
             with self.read_lease(run_id, owner):
                 yield
-

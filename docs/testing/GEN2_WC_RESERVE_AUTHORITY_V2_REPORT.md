@@ -1,6 +1,6 @@
 # Gen II Qualification & Main WC Reserve Authority v2 (`HOLD` Candidate)
 
-**Related Issues / PRs:** `#2454` (FAX S19 W46 WC Q192 root-cause diagnosis), `#2456` (reproduction & Option A proposal).  
+**Related Issues / PRs:** `#2454` (FAX S19 W46 WC Q192 root-cause diagnosis), `#2456` (reproduction & Option A proposal).\
 **Status:** `[HOLD]` — Opt-in implementation candidate only. Historical `reviewed_initial_wc_field_positions.v1` and all default builders remain unchanged; no existing career is migrated and no final sporting policy is self-approved.
 
 ---

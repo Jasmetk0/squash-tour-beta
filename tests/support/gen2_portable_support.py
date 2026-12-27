@@ -399,5 +399,3 @@ def serve_app_inprocess(root: Path):
         finally:
             server.should_exit = True
             thread.join(timeout=10)
-
-

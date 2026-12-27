@@ -1,8 +1,8 @@
 # Gen II Portable Careers — Final Integration & Production Hardening Evidence
 
-Date: 2026-12-26  
-Branch: `antigravity/gen2-portable-complete` (Draft PR `#2465`)  
-Base integration branch: `buuk` (`c0adda32`)  
+Date: 2026-12-26\
+Branch: `antigravity/gen2-portable-complete` (Draft PR `#2465`)\
+Base integration branch: `buuk` (`c0adda32`)\
 Scope: CI/static-quality fixes, deep concurrency & cross-process hardening, fault resilience, paired 187.64 MiB FAX v0.3 scalability benchmarks, compact-snapshot Saved-ancestry fail-closed guard, and real Chromium 9-step Admin/Viewer acceptance.
 
 ---

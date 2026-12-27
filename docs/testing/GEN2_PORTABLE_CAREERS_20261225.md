@@ -1,7 +1,7 @@
 # Generation II Portable Careers — Implementation, Acceptance & Benchmark Report (2026-12-25)
 
-**Repository:** `Jasmetk0/squash-tour-beta`  
-**Base integration branch:** `buuk` (`c0adda32e6f395b9d2a374657316fba438ca16db`)  
+**Repository:** `Jasmetk0/squash-tour-beta`\
+**Base integration branch:** `buuk` (`c0adda32e6f395b9d2a374657316fba438ca16db`)\
 **Authority:** Master §24, §31.41, `AGENTS.md`, `PROJECT_CONSTITUTION_TECHNICAL_PLAN.md`
 
 ---

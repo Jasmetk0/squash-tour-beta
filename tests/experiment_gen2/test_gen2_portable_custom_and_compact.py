@@ -487,4 +487,3 @@ def test_compact_snapshot_honestly_rejects_qmain_ancestry_editions(tmp_path):
     )
     imported = import_standalone_archive(full_arch, tmp_path / "portfolio-imported.sqlite")
     assert imported["run_id"] == full_prev["run_id"]
-

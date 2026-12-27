@@ -1,7 +1,7 @@
 # Gen II Long-Career Resilience — Phase III Report (Draft / HOLD)
 
-**Date:** 2026-12-27  
-**Branch:** `antigravity/gen2-long-career-resilience-phase3` (consolidated over `origin/buuk` `c0adda32`, PR `#2471` `e58230ca`, and PR `#2473` `52dd182f`)  
+**Date:** 2026-12-27\
+**Branch:** `antigravity/gen2-long-career-resilience-phase3` (consolidated over `origin/buuk` `c0adda32`, PR `#2471` `e58230ca`, and PR `#2473` `52dd182f`)\
 **Related Issues / PRs:** `#2454`, `#2456`, `#2471`, `#2473`, `#2467` / `#2474` (ATP), `#2469` (horizon extension)
 
 ---

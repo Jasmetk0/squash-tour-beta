@@ -240,4 +240,3 @@ def test_v1_historical_successful_career_replay_and_audit_unchanged(tmp_path):
         assert reopened["saved_head_revision_id"] == saved["saved_head_revision_id"]
         assert reopened["checkpoint_fingerprint"] == saved["checkpoint_fingerprint"]
     assert career.audit()["head"] == saved["saved_head_revision_id"]
-

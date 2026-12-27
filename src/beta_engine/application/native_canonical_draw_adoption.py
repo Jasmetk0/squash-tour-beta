@@ -267,7 +267,6 @@ def edition_from_saved_plan(plan, binding, week, notice, command_id):
     """Build the same checked native Edition for Tour and W1 opening adoption."""
     source = plan.source
     event = source.source_event
-    clock = plan.calendar
     ranked = event.ranking_status == "ranked"
     configured = binding.schema_version in CONFIGURED_BINDINGS
     if ranked:

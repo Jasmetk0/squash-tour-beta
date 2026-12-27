@@ -960,4 +960,3 @@ class ManagedRegistry:
             updated = db.execute("SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'", (run_id,)).fetchone()
             self._verified(dest, updated)
             return ManagedRun(verified.run_id, verified.branch_id, clean_name, package_key)
-

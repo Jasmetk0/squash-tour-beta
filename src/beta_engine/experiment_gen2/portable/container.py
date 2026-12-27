@@ -370,4 +370,3 @@ def preview_dict(manifest: PortableArchiveManifest, *, archive_digest: str, arch
             else None
         )
     return out
-

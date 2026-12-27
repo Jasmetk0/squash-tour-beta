@@ -4,6 +4,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 import yaml
@@ -86,3 +87,56 @@ def test_the_workflow_uploads_one_artifact_for_every_lane():
         assert step["with"]["if-no-files-found"] == "error"
         # Partition 0 is always the first of its runner, so an absent lane is null and not 0.
         assert (f"matrix.partitions[{lane}] != null" in step["if"]) == (lane > 0)
+
+
+@pytest.mark.parametrize("interrupt_wait", [False, True])
+def test_partial_launch_and_interrupted_wait_reap_children_before_logs(tmp_path, monkeypatch, interrupt_wait):
+    finished = Mock()
+    finished.poll.return_value = 0
+    finished.wait.return_value = 0
+    stalled = Mock()
+    stalled.poll.return_value = None
+    stalled.wait.side_effect = [subprocess.TimeoutExpired("shard", 3), -9]
+    active = Mock()
+    active.poll.return_value = None
+    active.wait.return_value = -15
+    processes = {1: finished, 4: stalled, 7: active}
+    if interrupt_wait:
+        finished.wait.side_effect = KeyboardInterrupt
+
+    def launch(partition, telemetry, reference, log):
+        if partition == 7 and not interrupt_wait:
+            raise OSError("launch failed")
+        log.write(str(partition).encode())
+        return processes[partition]
+
+    shown = []
+
+    def observe(partition, path, code):
+        stalled.kill.assert_called_once_with()
+        assert stalled.wait.call_count == 2
+        if interrupt_wait:
+            active.wait.assert_called_once_with(timeout=3)
+        assert path.read_text() == str(partition)
+        shown.append((partition, code))
+        return True
+
+    monkeypatch.setattr(lanes, "start", launch)
+    monkeypatch.setattr(lanes, "show_log", observe)
+    with pytest.raises(KeyboardInterrupt if interrupt_wait else OSError):
+        lanes.run_partitions([1, 4, 7], tmp_path, tmp_path / "audit")
+    assert shown == [(index, "none") for index in ([1, 4, 7] if interrupt_wait else [1, 4])]
+    finished.terminate.assert_not_called()
+    stalled.terminate.assert_called_once_with()
+    active.kill.assert_not_called()
+
+
+def test_unreadable_partition_log_does_not_hide_later_output(tmp_path, capsys):
+    assert not lanes.show_log(4, tmp_path / "missing", 1)
+    log = tmp_path / "last"
+    log.write_bytes(b"complete\xff")
+    assert lanes.show_log(7, log, 0)
+    captured = capsys.readouterr()
+    assert "Cannot read partition 4 log" in captured.err
+    assert "complete\ufffd" in captured.out
+    assert captured.out.count("::endgroup::") == 2

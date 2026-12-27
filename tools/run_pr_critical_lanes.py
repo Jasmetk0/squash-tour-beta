@@ -9,6 +9,7 @@ one such process keeps one of the runner's four CPUs busy.
 from __future__ import annotations
 
 import argparse
+from contextlib import ExitStack
 import json
 import os
 import subprocess
@@ -45,6 +46,55 @@ def start(partition, telemetry, reference, log):
     )
 
 
+def stop_unfinished(process):
+    if process.poll() is not None:
+        return
+    process.terminate()
+    try:
+        process.wait(timeout=3)
+    except subprocess.TimeoutExpired:
+        process.kill()
+        process.wait()
+
+
+def show_log(partition, path, code):
+    print(f"::group::Critical partition {partition}, exit code {code}")
+    try:
+        with path.open(encoding="utf-8", errors="replace") as log:
+            for line in log:
+                print(line, end="")
+    except OSError as error:
+        print(f"Cannot read partition {partition} log: {error}", file=sys.stderr)
+        return False
+    finally:
+        print("\n::endgroup::", flush=True)
+    return True
+
+
+def run_partitions(partitions, telemetry, reference):
+    running = {}
+    codes = {}
+    try:
+        with ExitStack() as cleanup:
+            for partition in partitions:
+                path = telemetry / f"partition-{partition}.log"
+                with path.open("wb") as log:
+                    process = start(partition, telemetry, reference, log)
+                    cleanup.callback(stop_unfinished, process)
+                    running[partition] = path, process
+            for partition, (_, process) in running.items():
+                codes[partition] = process.wait()
+    finally:
+        # Even a partial launch must stop all writers before reading any log.
+        logs_complete = True
+        for partition, (path, _) in running.items():
+            if not show_log(partition, path, codes.get(partition, "none")):
+                logs_complete = False
+    if not logs_complete:
+        raise OSError("Incomplete critical partition logs")
+    return codes
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--partitions", required=True, help="JSON list of the partitions of this runner")
@@ -54,23 +104,7 @@ def main():
     partitions = checked_partitions(args.partitions)
     args.telemetry_root.mkdir(parents=True)
 
-    running = {}
-    for partition in partitions:
-        path = args.telemetry_root / f"partition-{partition}.log"
-        with path.open("wb") as log:
-            running[partition] = path, start(partition, args.telemetry_root, args.collection_reference, log)
-    codes = {}
-    try:
-        for partition, (_, process) in running.items():
-            codes[partition] = process.wait()
-    finally:
-        # A cancelled or timed-out runner still shows what every partition did.
-        for partition, (path, process) in running.items():
-            if process.poll() is None:
-                process.terminate()
-            print(f"::group::Critical partition {partition}, exit code {codes.get(partition, 'none')}")
-            print(path.read_text(encoding="utf-8", errors="replace"))
-            print("::endgroup::", flush=True)
+    codes = run_partitions(partitions, args.telemetry_root, args.collection_reference)
     failed = sorted(partition for partition, code in codes.items() if code)
     if failed:
         print(f"Failed critical partitions: {failed}. Open their groups above.")

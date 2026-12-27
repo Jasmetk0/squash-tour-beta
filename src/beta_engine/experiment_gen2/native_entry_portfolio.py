@@ -272,6 +272,31 @@ def key(week, stage, ordinal=1, edition_id=None):
     return f"native-portfolio:{stage}:{week}:{ordinal}"
 
 
+def confirmed_slot_command(signed, command_id, intent):
+    """Match the exact command without letting True or 1.0 stand for slot 1."""
+    if signed is None or signed.command_id != command_id:
+        return None
+    if not isinstance(signed.request, dict) or signed.request.get("explicit_confirmation") is not True:
+        return None
+    command = signed.request.get("command")
+    if not isinstance(command, dict):
+        return None
+    if (command.get("command_id"), command.get("action"), command.get("edition_id")) != (
+        command_id, "resolve-live-entry", None,
+    ):
+        return None
+    data = command.get("data")
+    if not isinstance(data, dict) or type(data.get("ordinal")) is not int:
+        return None
+    return command if data == intent.model_dump(mode="json") else None
+
+
+def matches_slot_position(entry, week, intent):
+    saved_week, ordinal = entry.get("week"), entry.get("ordinal")
+    return (type(saved_week) is int and type(ordinal) is int
+            and (entry.get("stage"), saved_week, ordinal) == (intent.stage, week, intent.ordinal))
+
+
 def receipt(rt, command_id):
     return next((row for row in rt.signed.receipts if row.command_id == command_id), None) or rt.history_receipt(command_id)
 
@@ -445,11 +470,10 @@ def verify_opening_notices(rt, pilot, portfolio_fingerprint):
     if signed is None and rt.signed.week.ordinal == 0:
         return ids  # Public on the root before the first Schedule command.
     info = _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint)
-    command = signed.request.get("command", {})
-    if (command.get("command_id") != key(0, "schedule") or command.get("action") != "resolve-live-entry"
-            or command.get("edition_id") is not None or not command.get("expected_saved_head")
-            or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
-            or not signed.request.get("explicit_confirmation")
+    intent = PortfolioCommand(stage="schedule", ordinal=1)
+    command = confirmed_slot_command(signed, key(0, "schedule"), intent)
+    if (command is None or not command.get("expected_saved_head")
+            or not matches_slot_position(info, 0, intent)
             or info != {"portfolio": portfolio_fingerprint, "stage": "schedule", "week": 0,
                         "ordinal": 1, **facts}):
         raise G2IntegrityError("Opening notice differs from the signed Portfolio schedule")
@@ -1665,13 +1689,12 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     # parse the same archive segment again merely to read its entry field.
     row = _entry_from_receipt(receipt_row, pilot, portfolio_fingerprint=portfolio_fingerprint)
     stage = "adopt-draw" if isinstance(spec.draw_week, PrestartWeek) else "draw"
-    expected_data = PortfolioCommand(stage=stage, ordinal=1, edition_id=spec.edition_id).model_dump(mode="json")
-    command = receipt_row.request.get("command", {})
+    intent = PortfolioCommand(stage=stage, ordinal=1, edition_id=spec.edition_id)
+    command = confirmed_slot_command(receipt_row, command_id, intent)
     if (
-        receipt_row.command_id != command_id or not receipt_row.request.get("explicit_confirmation")
-        or command.get("command_id") != command_id or command.get("action") != "resolve-live-entry"
-        or command.get("data") != expected_data or command.get("edition_id") is not None
-        or command.get("expected_saved_head") != binding.saved_revision_id
+        command is None or command.get("expected_saved_head") != binding.saved_revision_id
+        or not matches_slot_position(row, max(0, spec.draw_week.ordinal), intent)
+        or row.get("edition_id") != spec.edition_id
         or row.get("outcome") != "drawn"
         or (not isinstance(spec, PhasePortfolioEdition)
             and row.get("ranking") != binding.draw_input.ranking_snapshot_fingerprint)
@@ -1886,25 +1909,21 @@ def verify_planned_finals(rt, pilot, authority, *, portfolio_fingerprint=None):
     schedule_week = pilot.schedule_week
     schedule_id = key(schedule_week, "schedule")
     signed = receipt(rt, schedule_id)
-    command = signed.request.get("command", {}) if signed else {}
+    intent = PortfolioCommand(stage="schedule", ordinal=1)
+    command = confirmed_slot_command(signed, schedule_id, intent)
     if (
-        spec is None or not signed
+        spec is None or command is None or not command.get("expected_saved_head")
         or authority != CalendarEditionAuthority(
             edition=spec.planned_edition(run_id=rt.run_id, branch_id=rt.branch_id, command_id=schedule_id),
             created_command_id=schedule_id, created_saved_head=command.get("expected_saved_head") or "",
         )
-        or not command.get("expected_saved_head")
-        or command.get("command_id") != schedule_id or command.get("action") != "resolve-live-entry"
-        or command.get("edition_id") is not None
-        or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
-        or not signed.request.get("explicit_confirmation")
     ):
         raise G2IntegrityError("Finals reservation differs from its owned signed Schedule")
-    info = _entry(rt, pilot, schedule_id, portfolio_fingerprint=portfolio_fingerprint)
+    info = _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint)
     expected = ({"finals_reservation_fingerprints": {
         row.edition_id: row.fingerprint for row in pilot.all_finals}}
         if pilot.finals_reservations else {"finals_reservation_fingerprint": spec.fingerprint})
-    if (info.get("week") != schedule_week or info.get("stage") != "schedule" or info.get("ordinal") != 1
+    if (not matches_slot_position(info, schedule_week, intent)
             or any(info.get(k) != v for k, v in expected.items())):
         raise G2IntegrityError("Finals reservation fingerprint differs from its signed Schedule")
 
@@ -1917,17 +1936,16 @@ def verify_planned(rt, pilot, authority, signed, *, portfolio_fingerprint=None):
     spec = native_qmain.owned_edition(pilot, authority.edition.edition_id)
     schedule_week = pilot.schedule_week
     schedule_id = key(schedule_week, "schedule")
-    command = signed.request.get("command", {}) if signed else {}
+    intent = PortfolioCommand(stage="schedule", ordinal=1)
+    command = confirmed_slot_command(signed, schedule_id, intent)
     if (
-        not signed or signed.command_id != schedule_id
+        command is None
         or spec is None or isinstance(spec, OpeningPortfolioEdition)
         or authority.canonical_binding is not None or authority.draft_promotion is not None
         or authority.edition != _planned_edition(spec) or authority.created_command_id != schedule_id
         or authority.created_saved_head != command.get("expected_saved_head")
-        or command.get("command_id") != schedule_id or command.get("action") != "resolve-live-entry"
-        or command.get("edition_id") is not None
-        or command.get("data") != PortfolioCommand(stage="schedule", ordinal=1).model_dump(mode="json")
-        or not signed.request.get("explicit_confirmation")
-        or _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint).get("week") != schedule_week
+        or not matches_slot_position(
+            _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint), schedule_week, intent,
+        )
     ):
         raise G2IntegrityError("Portfolio planning differs from its owned signed Schedule")

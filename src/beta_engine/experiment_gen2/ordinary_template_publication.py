@@ -31,23 +31,14 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
 
 def _check_entry_slot(row, pilot, position, *, portfolio_fingerprint):
     week, slot = position
-    command = row.request.get("command", {})
     schema = portfolio.FORECAST_SCHEMA if pilot.forecast_policy else portfolio.SCHEMA
     intent = portfolio.PortfolioCommand(schema_version=schema, stage="decide", ordinal=slot)
     entry = portfolio._entry_from_receipt(row, pilot, portfolio_fingerprint=portfolio_fingerprint)
-    _check_slot_confirmation(row, command, intent)
-    observed = entry.get("stage"), entry.get("week"), entry.get("ordinal")
-    if observed != ("decide", week, slot) or not isinstance(entry.get("rankings"), dict):
+    command = portfolio.confirmed_slot_command(row, portfolio.key(week, "decide", slot), intent)
+    if (command is None or not portfolio.matches_slot_position(entry, week, intent)
+            or not isinstance(entry.get("rankings"), dict)):
         raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
     return entry["rankings"]
-
-
-def _check_slot_confirmation(row, command, intent):
-    if row.request.get("explicit_confirmation") is not True:
-        raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
-    identity = command.get("command_id"), command.get("action"), command.get("edition_id")
-    if identity != (row.command_id, "resolve-live-entry", None) or command.get("data") != intent.model_dump(mode="json"):
-        raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
 
 
 def _check_publication_reference(rankings, edition_id, before_cut, fingerprint):

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
+from typing import NamedTuple
 from unittest.mock import patch
 
 from beta_engine.domain.run_packages import canonical_hash
@@ -41,7 +42,7 @@ def _record_results(rows, entrants, awards, eid, completed, target):
             awards[pid].append((row["main_points"] + row["qualification_points"], completed, eid))
 
 
-def _earned(tour, view, items, target, ids, proof):
+def _earned(tour, view, items, target, ids, proof, *, match_weeks=None):
     awards = defaultdict(list)
     played = set()
     entrants = defaultdict(set)
@@ -57,12 +58,25 @@ def _earned(tour, view, items, target, ids, proof):
         if eid not in FIRST:  # the opening verifies its repaired seats and awards before W3
             _verify_awards(item, evidence)
         rallies += _record_matches(evidence["matches"], played)
+        if match_weeks is not None and completed == 52:
+            for match in evidence["matches"]:
+                at = match["week"]
+                match_weeks[at["season_index"] * 52 + at["week"]].add(match["match_id"])
         _record_results(evidence["results"], entrants[completed], awards, eid, completed, target)
     assert played == ids
     return awards, rallies
 
 
-def _check_publication(career, items, saved, target, ids, *, compare=False):
+class _Publication(NamedTuple):
+    ranking: dict
+    cut: int
+    counted: set[str]
+    deferred: bool
+    checkpoint: str
+    rallies: int
+
+
+def _read_publication(career, items, saved, target, ids, proof, *, match_weeks=None):
     started = perf_counter()
     with career.serve(startup_timeout=300) as tour:
         ready = perf_counter()
@@ -72,8 +86,7 @@ def _check_publication(career, items, saved, target, ids, *, compare=False):
         report_memory("client-after-get", target)
         assert view["saved"] and view["saved_head_revision_id"] == saved["saved_head_revision_id"]
         assert view["tour_fingerprint"] == saved["tour_fingerprint"]
-        proof = {} if compare else None
-        awards, rallies = _earned(tour, view, items, target, ids, proof)
+        awards, rallies = _earned(tour, view, items, target, ids, proof, match_weeks=match_weeks)
         report_memory("server-after-history", target, tour.process.pid)
         report_memory("client-after-history", target)
         print(f"ATP_PUBLICATION week={target} startup_s={ready-started:.6f} "
@@ -84,19 +97,31 @@ def _check_publication(career, items, saved, target, ids, *, compare=False):
     retired = {row["player_id"] for row in view["players"] if row["status"] == "retired"}
     assert {row["player_id"] for row in ranking["rows"] if row["points"]} == awards.keys() - retired
     cut, counted = _check_counted_results(ranking, awards, items[0].source.schedule.calendar)
+    return _Publication(ranking, cut, counted, "deferred_history" in view, view["checkpoint_fingerprint"], rallies)
+
+
+def _check_prior_entry(ranking, prior):
+    assert prior and ranking["previous_fingerprint"] == prior, "S2 W1 must follow the frozen S1 W52 ranking"
+
+
+def _check_publication(career, items, saved, target, ids, *, compare=False):
+    proof = {} if compare else None
+    result = _read_publication(career, items, saved, target, ids, proof)
+    if target == 53:
+        _check_prior_entry(result.ranking, saved["prior_entry"])
     if target >= 53:
-        assert cut > 0
+        assert result.cut > 0
     if target >= 58:
-        assert counted.isdisjoint(FIRST)
+        assert result.counted.isdisjoint(FIRST)
     if target == 105:
         second = {i.source.edition_id for i in items if i.source.schedule.main[-1].week.season_index == 1}
-        assert counted and counted <= second
-    print("Verified cold publication", target, "matches", len(ids), "rallies", rallies,
-          "players over Best 15", cut, flush=True)
+        assert result.counted and result.counted <= second
+    print("Verified cold publication", target, "matches", len(ids), "rallies", result.rallies,
+          "players over Best 15", result.cut, flush=True)
     if compare:
-        return ("deferred_history" in view, {
-            "checkpoint": view["checkpoint_fingerprint"],
-            "ranking": canonical_hash(ranking), "editions": proof,
+        return (result.deferred, {
+            "checkpoint": result.checkpoint,
+            "ranking": canonical_hash(result.ranking), "editions": proof,
         })
 
 

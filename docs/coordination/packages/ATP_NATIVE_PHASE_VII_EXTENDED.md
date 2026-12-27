@@ -257,3 +257,58 @@ An independent JavaScript scheduling model preserved all ordered edges in
 1,052 cases (120 short and 406 extended ranges, each with reuse off and
 on). Python, native execution and the performance impact of these changes
 remain unverified. No new Actions run requested.
+
+## Isolate the last five S1 events and the first S2 Draw
+
+The private rollover probe creates a new 384-player career in a temporary
+directory. It keeps both W1 events, the W6 bulletin, the W47 major, the W49
+Masters, all three W51 sites and the S2 W4 event from the short selection.
+Keep every intervening calendar transition. Removing 35 other events changes
+the package, entry decisions, ranking history and possible results. This
+probe cannot resume or certify the dense season, Best 15 cut or performance.
+
+```sh
+export PYTHONPATH=.:src
+python -m pytest -q tests/api/test_gen2_dense_w52_rollover.py
+python -m tests.support.dense_w52_rollover
+```
+
+The explicit play command requires root Replay. It takes no input career
+and writes no resumable stage. Expected counts below refer to opened weeks.
+
+| Open | Played | Matches in completed editions | Completed events | Events contributing points |
+| --- | ---: | ---: | ---: | ---: |
+| S1 W47 | 157 | 157 | 3 | 3 |
+| S1 W51 | 472 | 472 | 5 | 5 |
+| S1 W52 | 540 | 472 | 5 | 5 |
+| S2 W1 | 625 | 625 | 8 | 8 |
+| S2 W2 | 625 | 625 | 8 | 8 |
+| S2 W3 | 625 | 625 | 8 | 6 |
+| S2 W6 | 684 | 684 | 9 | 7 |
+
+W51 has 68 qualification matches and W52 has 85 Main matches. Check
+their exact IDs by week after closing all three sites. Keep each completed
+event's HTTP results and match summaries unchanged across cold reads.
+The W2 results first count in W3 and expire exactly at S2 W3. The W7
+result still contributes in S2 W6. Verify all ranked players against the
+reconstructed points at each listed opening.
+
+The S2 W4 Draw must bind the following independently read official tables.
+
+| Purpose | Publication |
+| --- | --- |
+| Main entry | S1 W52 |
+| Qualification entry | S2 W1 |
+| Main seeds | S2 W2 |
+| Qualification seeds | S2 W3 |
+
+Require W51 Main applications, the W52 cutoff, consecutive previous
+fingerprints and the exact composite in the Saved Draw. The dense driver
+also checks the S2 W1 predecessor against the frozen W52 reference on play,
+on backup reopen and in the two-profile comparison.
+
+An independent JavaScript check derived the 684 matches from bracket
+occupancy and from field sizes. It checked the expiry rule for 1,372
+subsets of completed editions across ten boundaries. These are schedule
+and eligibility checks only. Python compilation, simulation, HTTP and
+Replay remain pending for this selection. The last dense evidence is W47.

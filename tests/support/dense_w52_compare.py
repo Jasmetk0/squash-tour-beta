@@ -16,7 +16,8 @@ from tests.support.ordinary_campaign_stage import _saved_root
 def _read_copy(previous, request, planned, source, stops, profile):
     with TemporaryDirectory(prefix="atp-read-") as directory:
         career, record = _restore(previous, Path(directory).resolve(), source, planned, stops[-1], stops)
-        saved = dict(saved_head_revision_id=record["head"], tour_fingerprint=record["tour_fingerprint"])
+        saved = dict(saved_head_revision_id=record["head"], tour_fingerprint=record["tour_fingerprint"],
+                     prior_entry=record.get("prior_entry"))
         print("ATP_READ", profile, "week", record["week"], flush=True)
         with patch.dict(os.environ):
             # Compare the built-in profiles. Keep native availability and explicit resource limits.

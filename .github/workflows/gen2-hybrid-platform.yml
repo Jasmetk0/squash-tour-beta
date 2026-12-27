@@ -86,6 +86,7 @@ on:
       - 'tests/experiment_gen2/test_gen2_native_encoding.py'
       - 'tests/experiment_gen2/test_gen2_model_encoding.py'
       - 'tests/experiment_gen2/test_gen2_match_rng.py'
+      - 'tests/experiment_gen2/test_gen2_match_rounding.py'
       - 'tests/infrastructure/test_gen2_history_audit.py'
 permissions:
   contents: read
@@ -148,7 +149,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_match_rng.py | tee "$RUNNER_TEMP/match_rng.txt"
+          python -m pytest -v -rs -o addopts= tests/experiment_gen2/test_gen2_match_rng.py \
+            tests/experiment_gen2/test_gen2_match_rounding.py | tee "$RUNNER_TEMP/match_rng.txt"
           if grep -qE "[0-9]+ skipped" "$RUNNER_TEMP/match_rng.txt"; then echo "A generator test was skipped"; exit 1; fi
       - name: Check signed v3 W52 and W61 against Python, numeric vectors and frozen predecessors
         env:

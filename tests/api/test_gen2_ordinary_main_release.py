@@ -6,7 +6,7 @@ from beta_engine.domain.tournaments.main_reservation_review import (
     MainReservationQuota, MainReservationTemplate, MainReservationUse,
 )
 from beta_engine.experiment_gen2.ordinary_template_package import (
-    NativeTemplateUnsupported, compile_native_template_package, verify_native_template_package,
+    NativeNominationReview, NativeTemplateUnsupported, compile_native_template_package, verify_native_template_package,
 )
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.api.test_gen2_ordinary_template_package import (
@@ -35,6 +35,12 @@ def _released(event=EVENT, evidence="a", revision=1):
 
 def _live(*items):
     return _request(*items).model_copy(update={"availability_policy": "concrete-same-venue-slots.v1"})
+
+
+def test_release_excludes_even_an_empty_nomination_review():
+    item = _released().model_copy(update={"nominations": NativeNominationReview()})
+    with pytest.raises(NativeTemplateUnsupported, match="^NATIVE_MAIN_RELEASE_SCOPE$"):
+        compile_native_template_package(_live(item))
 
 
 def test_release_is_pinned_by_package_and_never_implicit():

@@ -4,7 +4,7 @@ import pytest
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.native_entry_portfolio import ReservedPhasePortfolioEdition
 from beta_engine.experiment_gen2.ordinary_template_package import (
-    compile_native_template_package, verify_native_template_package,
+    NativeNominationReview, NativeTemplateUnsupported, compile_native_template_package, verify_native_template_package,
 )
 from tests.api.test_gen2_ordinary_template_package import CLOCK, _entry, _selection
 from tests.api.test_gen2_ordinary_template_seed_execution import _exercise_seeded, _seeded
@@ -21,6 +21,15 @@ def reserved(shape, q_slots):
                       timing_template=example.components.timing_template)
     item = item.model_copy(update={"phase_policy": policy, "nominations": old.nominations})
     return request.model_copy(update={"editions": (item,)})
+
+
+@pytest.mark.pr_critical
+def test_reserved_phase_rejects_empty_review_before_quota_checks():
+    request = reserved(OPEN28, 2)
+    item, = request.editions
+    altered = item.model_copy(update={"nominations": NativeNominationReview()})
+    with pytest.raises(NativeTemplateUnsupported, match="^PHASE_RANKING_NOMINATIONS_REQUIRED$"):
+        compile_native_template_package(request.model_copy(update={"editions": (altered,)}))
 
 
 @pytest.mark.pr_critical

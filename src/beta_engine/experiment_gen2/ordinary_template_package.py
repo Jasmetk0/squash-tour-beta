@@ -106,7 +106,11 @@ class NativeTemplateInput(FrozenInput):
             if self.nominations:
                 raise NativeTemplateUnsupported("PHASE_RANKING_DIRECT_ONLY")
             return
-        if not self.nominations or not (self.nominations.main or self.nominations.qualification):
+        self._require_reviewed_phase_places()
+
+    def _require_reviewed_phase_places(self) -> None:
+        review = self.nominations
+        if not review or not any((review.main, review.qualification)):
             raise NativeTemplateUnsupported("PHASE_RANKING_NOMINATIONS_REQUIRED")
         if self.components.format_template.qualification_seed_policy != "template-count.v2":
             raise NativeTemplateUnsupported("PHASE_RANKING_SEED_RULE_REQUIRED")
@@ -227,6 +231,14 @@ def _reviewed_nomination_blockers(fmt, review, opening):
     return covered
 
 
+def _require_main_release_scope(release: MainReservationRelease, shape, item: NativeTemplateInput) -> None:
+    other_authorities = (item.nominations, item.opening_notice, item.phase_policy)
+    if release.shape != shape or any(source is not None for source in other_authorities):
+        raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+    if release.template.qualification_seed_policy != "master-classic.v1":
+        raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+
+
 def _check_nominations(projection: OrdinaryEditionTemplateProjection, item: NativeTemplateInput, release) -> None:
     opening = item.opening_notice is not None
     phase = item.phase_policy is not None
@@ -235,9 +247,7 @@ def _check_nominations(projection: OrdinaryEditionTemplateProjection, item: Nati
     if phase:
         covered.add("timing:SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY")
     if release is not None:
-        if (release.shape != projection.format_projection or review is not None or opening or phase
-                or release.template.qualification_seed_policy != "master-classic.v1"):
-            raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+        _require_main_release_scope(release, projection.format_projection, item)
         covered.add("format:OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED")
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:

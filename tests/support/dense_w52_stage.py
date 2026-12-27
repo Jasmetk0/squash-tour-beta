@@ -51,7 +51,7 @@ def _save(dest, source, career, saved, ids, decisions, stop):
     return record
 
 
-def stage(dest, stop, previous=None, replay=False, *, two_seasons=False):
+def stage(dest, stop, previous=None, replay=False, *, two_seasons=False, reuse_worker=False):
     if not __debug__:
         raise RuntimeError("Enable assertions for the W52 checks")
     started = perf_counter()
@@ -77,7 +77,7 @@ def stage(dest, stop, previous=None, replay=False, *, two_seasons=False):
         _check_choices(request, decisions, first)
         _check_publication(career, request.editions, saved, first, ids)
     if stop > first:
-        saved = advance(career, request, planned, saved, ids, decisions, first, stop)
+        saved = advance(career, request, planned, saved, ids, decisions, first, stop, reuse_worker=reuse_worker)
     elif not replay:
         raise ValueError("A same-week copy requires Replay")
     record = _save(dest, source, career, saved, ids, decisions, stop)
@@ -97,6 +97,8 @@ if __name__ == "__main__":
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--stop", type=int, choices=TWO_SEASON_STOPS[1:], required=True)
     parser.add_argument("--two-seasons", action="store_true", help="Select on every stage starting at creation")
+    parser.add_argument("--reuse-worker", action="store_true", help="Pair eligible four-week segments within one stage")
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
-    stage(args.destination, args.stop, args.previous, args.replay, two_seasons=args.two_seasons)
+    stage(args.destination, args.stop, args.previous, args.replay,
+          two_seasons=args.two_seasons, reuse_worker=args.reuse_worker)

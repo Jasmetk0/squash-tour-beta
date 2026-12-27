@@ -273,8 +273,24 @@ def _report_backend(runtime):
           file=sys.stderr, flush=True)
 
 
+def _play_pair(runtime, start, end, check_selection):
+    """Reuse an open L5 runtime only inside two consecutive four-week test segments."""
+    if start < 1 or end - start != 8 or (start - 1) // 52 != (end - 1) // 52:
+        raise ValueError("A pair needs two four-week segments within one season")
+    middle = start + 4
+    first = _advance(runtime, start, middle, capture_draws=True)
+    check_selection(runtime)
+    runtime._check_head()
+    assert first["saved_head_revision_id"] == runtime.head_id
+    assert first["tour_fingerprint"] == runtime.tour_fingerprint
+    assert first["checkpoint_fingerprint"] == runtime.cp_fp
+    report_memory("worker-retained", middle)
+    second = _advance(runtime, middle, end, capture_draws=True)
+    return [first, second]
+
+
 def main(path, run, owner, pointer, start, end, expected_head, mode=None):
-    if mode not in (None, "--draw-receipts"):
+    if mode not in (None, "--draw-receipts", "--draw-receipt-pair"):
         raise ValueError("Unknown segment evidence option")
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -296,7 +312,7 @@ def main(path, run, owner, pointer, start, end, expected_head, mode=None):
         closing(L5Store(path, run_id=run)) as store,
         closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime,
     ):
-        if mode == "--draw-receipts":
+        if mode is not None:
             elapsed = perf_counter() - opening
             report_memory("worker-open", int(start))
             print(f"ATP_OPEN first={start} stop={end} elapsed_s={elapsed:.6f}",
@@ -304,9 +320,12 @@ def main(path, run, owner, pointer, start, end, expected_head, mode=None):
         assert (runtime.branch_id, runtime.pointer_id) == (owner, pointer)
         assert runtime.head_id == expected_head
         check_selection(runtime)
-        result = _advance(runtime, int(start), int(end), capture_draws=mode == "--draw-receipts")
+        if mode == "--draw-receipt-pair":
+            result = _play_pair(runtime, int(start), int(end), check_selection)
+        else:
+            result = _advance(runtime, int(start), int(end), capture_draws=mode is not None)
         check_selection(runtime)
-        if mode == "--draw-receipts":
+        if mode is not None:
             _report_backend(runtime)
     print(json.dumps(result))
 

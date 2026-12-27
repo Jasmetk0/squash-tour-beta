@@ -187,3 +187,73 @@ Run both tests/api/test_gen2_ordinary_template_carry.py and
 tests/api/test_gen2_ordinary_template_package.py on that checkout and repeat
 the archived v3 transfer before proposing its inclusion. No merge or CI
 trigger on the two follow-up branches.
+
+## Separate startup, history and weekly play costs
+
+Two comparable eight-week stages from the pinned run both added two Masters
+and two groups of three concurrent events. Each opened a backup, checked the
+parent publication, played two four-week segments and checked the new
+publication. Neither ran Replay. Durations in seconds are rounded.
+
+| Open weeks | Matches | Rallies | Stage | Both first GETs | Through confirmations | Other worker window | Remaining stage |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 15 → 23 | 458 | 25,667 | 691.40 | 76.13 | 328.71 | 180.79 | 105.78 |
+| 39 → 47 | 458 | 26,269 | 1,805.83 | 233.33 | 713.31 | 548.29 | 310.91 |
+
+Sum the last cumulative confirmation timer in each worker (W18 and W22,
+then W42 and W46). Subtract this sum from the interval between the
+parent verification and the last Saved report. This other worker window
+includes subprocess startup, opening, final transitions, checks, transport
+and parent work. The remainder includes backup and server startup. The
+two GETs account for 157.20 s of the 1,114.43 s increase (14.1%). The
+2.61× stage time with 2.35% more rallies warrants measuring all phases.
+The log cannot isolate reopen time or attribute the slowdown to one cause.
+
+### Private controls for the next run
+
+Start with the short fixture. The worker test advances the same W5 backup
+through W13 with one and two processes, checks the Draw receipts, 22
+matches and ranking after cold restart and audits the retained path from
+the root. Each path generates independent revision IDs.
+
+```sh
+export PYTHONPATH=.:src
+python -m pytest -q tests/api/test_gen2_dense_w52_history.py tests/api/test_gen2_dense_w52_workers.py
+SQUASH_GEN2_PROFILE=fast python -m tests.support.dense_w52_stage ./w11 --stop 11
+python -m tests.support.dense_w52_compare ./w11
+```
+
+The W1–W2 opening still needs the full application receipts. After that,
+publication checks consume inline evidence and retrieve each missing
+completed edition by its ID. Require consistent run, branch, revision,
+draft version, checkpoint and Tour on every response. The comparison
+uses two temporary SQLite backups and checks the same manifest, checkpoint,
+ranking and per-edition evidence hashes. Use `--fast-first` to reverse
+the order and `--two-seasons` for the longer selection. Check ATP_BACKEND
+against the installed native module. Report ATP_PUBLICATION startup and
+read-and-check separately. The latter includes the initial GET, deferred
+reads and evidence validation before the final ranking checks. ATP_HISTORY
+tracks just the extra requests and their position checks. Include full
+history cost even when the first response is smaller.
+
+Only after the small controls succeed, use an existing matching private
+W15 stage, one process at a time, keeping the same profile for both paths.
+
+```sh
+python -m tests.support.dense_w52_stage ./separate23 --previous ./w15 --stop 23
+python -m tests.support.dense_w52_stage ./retained23 --previous ./w15 --stop 23 --reuse-worker
+```
+
+Worker reuse is opt-in. It combines only adjacent four-week segments
+inside a stage and season. Verify the signed selection, live Saved head
+and both fingerprints at the midpoint. Both reports undergo the original
+parent checks once returned. A failed pair leaves no validated stage.
+Each pair has the combined 2,400 s timeout of the original two workers.
+Compare ATP_OPEN, ATP_WEEK, ATP_MEMORY, total elapsed time and peak RSS.
+Retaining state can raise the memory peak. Keep separate workers if it
+does. Preserve final cold verification and Replay.
+
+An independent JavaScript scheduling model preserved all ordered edges in
+1,052 cases (120 short and 406 extended ranges, each with reuse off and
+on). Python, native execution and the performance impact of these changes
+remain unverified. No new Actions run requested.

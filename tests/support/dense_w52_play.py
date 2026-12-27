@@ -141,7 +141,31 @@ def _segment_evidence(saved, ids, planned, end, decisions):
         decisions[group].extend(rows)
 
 
-def advance(career, request, planned, saved, ids, decisions, first, stop):
+def _worker_ranges(boundaries, reuse):
+    """Never cross a season, a separate publication check or a requested stop."""
+    index = 0
+    while index + 1 < len(boundaries):
+        start, middle = boundaries[index:index+2]
+        pair = (reuse and index + 2 < len(boundaries) and middle not in (11, 53, 58)
+                and start + 4 == middle and middle + 4 == boundaries[index+2]
+                and (start - 1) // 52 == (start + 7) // 52)
+        width = 2 if pair else 1
+        yield boundaries[index:index+width+1]
+        index += width
+
+
+def _reports(career, request, boundaries, head, reuse):
+    for group in _worker_ranges(boundaries, reuse):
+        pair = len(group) == 3
+        result = _play_segment(career, request, group[0], group[-1], head, capture_draws=True, pair=pair)
+        reports = result if pair else [result]
+        assert isinstance(reports, list) and len(reports) == len(group) - 1
+        for start, end, report in zip(group[:-1], group[1:], reports, strict=True):
+            head = report["saved_head_revision_id"]
+            yield start, end, report
+
+
+def advance(career, request, planned, saved, ids, decisions, first, stop, *, reuse_worker=False):
     stops = TWO_SEASON_STOPS if request.calendar.season_count == 3 else STOPS
     if first not in stops or stop not in stops or first >= stop:
         raise ValueError("Invalid dense W52 segment")
@@ -149,8 +173,8 @@ def advance(career, request, planned, saved, ids, decisions, first, stop):
               if item.source.schedule.qualification[0].week.ordinal == 55]
     prior = saved.get("prior_entry")
     boundaries = stops[stops.index(first):stops.index(stop)+1]
-    for start, end in zip(boundaries, boundaries[1:]):
-        saved = _play_segment(career, request, start, end, saved["saved_head_revision_id"], capture_draws=True)
+    head = saved["saved_head_revision_id"]
+    for start, end, saved in _reports(career, request, boundaries, head, reuse_worker):
         prior = _cross_season_reference(saved, start, end, cross, prior)
         _segment_evidence(saved, ids, planned, end, decisions)
         _check_choices(request, decisions, end)

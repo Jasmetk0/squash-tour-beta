@@ -38,7 +38,8 @@ def test_audit_forgets_inherited_profile_and_keeps_explicit_overrides():
         assert os.environ["SQUASH_GEN2_MATCH_WORKERS"] == "0"
 
 
-def _example(rt, inspection, ordinal, head, ranking):
+def _example(rt, inspection, ordinal, head):
+    ranking = inspection["closing_ranking" if ordinal == 121 else "ranking"]
     finals = deepcopy(inspection["finals"])
     recovery = fax_reports._expected_restore(rt, head, "pre", "pre-root")
     week = (1, 61) if ordinal == 121 else (2, 1)
@@ -78,8 +79,8 @@ def pair():
     inspection = dict(scope="one-reference-season-and-rollover", week=(2, 1), portfolio_fingerprint="package",
                       closing_ranking="old", ranking="new", ordinary=(75, 75, 5000),
                       finals=dict(played_match_ids=list(range(15)), source_saved_head="pre", confirmed=True))
-    return (rt, inspection, _example(rt, inspection, 121, parent, "old"),
-            _example(rt, inspection, 122, current, "new"))
+    return (rt, inspection, _example(rt, inspection, 121, parent),
+            _example(rt, inspection, 122, current))
 
 
 def test_pair_is_bound_to_both_saves(pair):

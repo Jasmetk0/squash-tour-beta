@@ -66,17 +66,22 @@ def _inspect(rt, prefix, rollover):
     closing_rank = rankings.get(week.ordinal - 1) if both else None
     finals = fax._saved_finals_summary(rt)
     counts = fax._saved_ordinary_counts(rt, finals)
-    if not prefix:
-        _check_publication(position, ranking, rollover=rollover)
-        _check_results(counts, finals)
-        if rollover:
-            _require(closing_rank is not None, "Missing S1 closing ranking")
     scope = "one-reference-season-and-rollover" if rollover else "one-reference-season"
-    return dict(scope="prefix-only" if prefix else scope,
+    report = dict(scope="prefix-only" if prefix else scope,
                 week=position, head=rt.head_id, root=rt.head_root,
                 portfolio_fingerprint=rt.native_qmain.fingerprint,
                 closing_ranking=closing_rank.fingerprint if closing_rank else None,
                 ordinary=counts, finals=finals, ranking=ranking.fingerprint if ranking else None)
+    if not prefix:
+        _check_full_run(report, rollover)
+    return report
+
+
+def _check_full_run(report, rollover):
+    _check_publication(report["week"], report["ranking"], rollover=rollover)
+    _check_results(report["ordinary"], report["finals"])
+    if rollover:
+        _require(report["closing_ranking"] is not None, "Missing S1 closing ranking")
 
 
 def _replay(store, run, branch, expected_head):
@@ -104,38 +109,55 @@ def _configure_inspection():
     fax.configure_internal_runtime()
 
 
+def _inspect_saved(store, owner, mode, reports):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    with closing(L5Runtime.open(store, *owner)) as rt:
+        report = _inspect(rt, *mode)
+        if reports is not None:
+            from tools.rng_v3.fax_reports import check_reports
+
+            report["paired"] = check_reports(rt, report, *reports)
+    return report
+
+
+def _audit_checkpoint(store, run, report, inventory):
+    from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+
+    report["checkpoint"] = audit_checkpoint(store, run, report["head"], report["root"])
+    if inventory:
+        from tools.rng_v3.fax_logs import inspect_logs
+
+        report["logs"] = inspect_logs(store, run, report)
+
+
+def _owner(database):
+    metadata = fax._resume_metadata(database)
+    if not metadata:
+        raise ValueError("Expected the retained benchmark database and metadata")
+    return metadata["run_id"], metadata["branch_id"]
+
+
 def accept(database, prefix=False, *, rollover=False, reports=None, logs=False):
     if reports is not None and (prefix or not rollover):
         raise ValueError("Paired reports require full rollover acceptance")
     database = database.absolute()
-    owners = fax._resume_metadata(database)
-    if not owners:
-        raise ValueError("Expected the retained benchmark database and metadata")
-    run, branch = owners["run_id"], owners["branch_id"]
+    owner = _owner(database)
     _configure_inspection()
-    from beta_engine.experiment_gen2.l5audit import audit_checkpoint
-    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+    from beta_engine.experiment_gen2.l5store import L5Store
 
     stat = database.stat()
-    with closing(L5Store.inspection_reader(str(database), run, (stat.st_dev, stat.st_ino))) as store:
+    inventory = logs or reports is not None
+    with closing(L5Store.inspection_reader(str(database), owner[0], (stat.st_dev, stat.st_ino))) as store:
         version = store.db.execute("PRAGMA data_version").fetchone()
-        with closing(L5Runtime.open(store, run, branch)) as rt:
-            report = _inspect(rt, prefix, rollover)
-            if reports is not None:
-                from tools.rng_v3.fax_reports import check_reports
-
-                report["paired"] = check_reports(rt, report, *reports)
-        del rt
+        report = _inspect_saved(store, owner, (prefix, rollover), reports)
         gc.collect()
-        if not prefix or logs:
-            report["checkpoint"] = audit_checkpoint(store, run, report["head"], report["root"])
-        if logs or reports is not None:
-            from tools.rng_v3.fax_logs import inspect_logs
+        if not prefix or inventory:
+            _audit_checkpoint(store, owner[0], report, inventory)
+        report["audit"] = _replay(store, *owner, report["head"])
+        _check_unchanged(store, version, owner, report)
+    return report
 
-            report["logs"] = inspect_logs(store, run, report)
-        audit = _replay(store, run, branch, report["head"])
-        _check_unchanged(store, version, (run, branch), report)
-    return dict(**report, audit=audit)
 
 
 if __name__ == "__main__":

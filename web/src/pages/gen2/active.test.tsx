@@ -219,7 +219,8 @@ function bestNPosition(seasonBoundary: boolean) {
   return {current, transition, target}
 }
 
-function bestNPanel(fault = '', boundary = false) {
+function bestNPanel(fault = '', boundary = false, rankingOnly = false) {
+  const panelScope = {...scope, rankingOnly}
   const {current, transition, target} = bestNPosition(boundary)
   const report = {
     schema: 'ordinary-ranking-impact.v2', run_id: 'run', branch_id: 'branch', review_only: true,
@@ -241,7 +242,7 @@ function bestNPanel(fault = '', boundary = false) {
   vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
     const endpoint = url.slice(url.lastIndexOf('/') + 1)
     calls.push(endpoint)
-    if (endpoint === 'active') return response({...current, snapshot: '2'.repeat(64),
+    if (endpoint === (rankingOnly ? 'window' : 'active')) return response({...current, snapshot: '2'.repeat(64),
       draft_version: 1, data: {...current.data, saved: false}})
     const body = JSON.parse(String(init.body))
     if (endpoint === 'impact') {
@@ -267,7 +268,8 @@ function bestNPanel(fault = '', boundary = false) {
       amendment: {...amendment, command_id: body.command.command_id}})
   })
   const {signal} = new AbortController()
-  return {current, transition, calls, signal, review: () => reviewBestN(scope, current, transition, 12, signal)}
+  return {current, transition, calls, signal, panelScope,
+    review: () => reviewBestN(panelScope, current, transition, 12, signal)}
 }
 
 describe('Best N publication review', () => {
@@ -279,6 +281,14 @@ describe('Best N publication review', () => {
     const draft = await execute(scope, panel.current, result.preview, panel.signal)
     expect(draft.data.saved).toBe(false)
     expect(panel.calls).toEqual(['impact', 'preview', 'execute', 'active'])
+  })
+
+  it.each([false, true])('reads the dedicated ranking window after Execute with season boundary=%s', async boundary => {
+    const panel = bestNPanel('', boundary, true)
+    const result = await panel.review()
+    const draft = await execute(panel.panelScope, panel.current, result.preview, panel.signal)
+    expect(draft.data.saved).toBe(false)
+    expect(panel.calls).toEqual(['impact', 'preview', 'execute', 'window'])
   })
 
   it('refuses a stale transition before requesting a projection', async () => {

@@ -14,8 +14,11 @@ from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.portable import (
     COMPACT_SNAPSHOT_FORMAT,
+    COMPACT_SNAPSHOT_SCOPE,
     CUSTOM_ARCHIVE_FORMAT,
+    CUSTOM_ARCHIVE_SCOPE,
     FULL_ARCHIVE_FORMAT,
+    FULL_ARCHIVE_SCOPE,
     export_compact_snapshot,
     export_custom_archive,
     export_full_archive,
@@ -112,6 +115,9 @@ def test_multi_season_multi_branch_8_step_e2e_acceptance_for_all_three_scopes(tm
     archives_dir = tmp_path / "archives"
     archives_dir.mkdir()
     exported = _export_all_three_scopes(src_db, primary, archives_dir)
+    benchmark._require_preview_scope(meta, "full_run", primary, exported["full"][1])
+    benchmark._require_preview_scope(meta, "custom_branches", "fork-alt-a2", exported["custom"][1])
+    benchmark._require_preview_scope(meta, "compact_snapshot", primary, exported["compact"][1])
 
     # Destroy source directory to prove 100% independence.
     shutil.rmtree(src_dir)
@@ -229,9 +235,95 @@ def test_benchmark_rejects_impossible_workload_before_creation(tmp_path, seasons
     assert not list(tmp_path.iterdir())
 
 
+def _fixture_preview(seasons=2):
+    parents = {"primary": None, "fork-alt-a": "primary", "fork-alt-a2": "fork-alt-a"}
+    if seasons >= 2:
+        parents["fork-alt-b"] = "primary"
+    heads = {bid: [f"rev-{bid}", "c" * 64] for bid in parents}
+    meta = dict(run_id="run", primary_branch_id="primary", seasons_completed=seasons, source_heads=heads)
+    branches = [
+        dict(branch_id=bid, parent_branch_id=parent, role="included", head_revision_id=heads[bid][0],
+             head_root=heads[bid][1]) for bid, parent in parents.items()
+    ]
+    preview = dict(run_id="run", primary_branch_id="primary", archive_size_bytes=4, archive_digest="a" * 64,
+                   blob_count=1, format=FULL_ARCHIVE_FORMAT, scope=FULL_ARCHIVE_SCOPE, branches=branches,
+                   expected_branch_heads={k: list(v) for k, v in heads.items()}, omitted_branch_ids=[])
+    return meta, preview
+
+
+@pytest.mark.parametrize("scope,target", [("custom_branches", "fork-alt-a2"), ("compact_snapshot", "primary")])
+def test_benchmark_cannot_report_full_archive_as_narrower_scope(tmp_path, scope, target):
+    meta, full = _fixture_preview()
+    with pytest.raises(RuntimeError, match="format or scope"):
+        benchmark._measure_scope(
+            tmp_path, meta, scope_name=scope, target_branch=target, preview_fn=lambda: full,
+            export_fn=lambda *_: pytest.fail("unrelated preview reached export"),
+        )
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("seasons", [1, 2])
+def test_benchmark_custom_requires_selected_tip_but_allows_truncated_ancestors(seasons):
+    meta, preview = _fixture_preview(seasons)
+    benchmark._require_preview_scope(meta, "full_run", "primary", preview)
+    selected = "fork-alt-a2"
+    branches = [row for row in preview["branches"] if row["branch_id"] != "fork-alt-b"]
+    for row in branches:
+        row["role"] = "selected" if row["branch_id"] == selected else "dependency"
+    branches[0]["head_revision_id"] = "earlier"
+    heads = {row["branch_id"]: [row["head_revision_id"], row["head_root"]] for row in branches}
+    preview.update(format=CUSTOM_ARCHIVE_FORMAT, scope=CUSTOM_ARCHIVE_SCOPE, branches=branches,
+                   omitted_branch_ids=["fork-alt-b"] if seasons >= 2 else [], expected_branch_heads=heads)
+    benchmark._require_preview_scope(meta, "custom_branches", selected, preview)
+    branches[-1]["head_root"] = "d" * 64
+    heads[selected][1] = "d" * 64
+    with pytest.raises(RuntimeError, match="selected branch"):
+        benchmark._require_preview_scope(meta, "custom_branches", selected, preview)
+
+
+def test_benchmark_compact_checks_origin_instead_of_synthetic_head():
+    meta, preview = _fixture_preview()
+    branch = dict(preview["branches"][0], role="selected", head_revision_id="compact-base", head_root="d" * 64)
+    origin = dict(source_branch_id="primary", source_revision_id="rev-primary", source_root="c" * 64)
+    preview.update(format=COMPACT_SNAPSHOT_FORMAT, scope=COMPACT_SNAPSHOT_SCOPE, branches=[branch],
+                   compact_source=origin, revision_count=1,
+                   omitted_branch_ids=["fork-alt-a", "fork-alt-a2", "fork-alt-b"],
+                   expected_branch_heads={"primary": ["compact-base", "d" * 64]})
+    benchmark._require_preview_scope(meta, "compact_snapshot", "primary", preview)
+    origin["source_root"] = "e" * 64
+    with pytest.raises(RuntimeError, match="compact origin"):
+        benchmark._require_preview_scope(meta, "compact_snapshot", "primary", preview)
+
+
+@pytest.mark.parametrize("failure,reason", [
+    ("scope", "format or scope"), ("parent", "topology"), ("role", "topology"),
+    ("omitted", "omitted branches"), ("duplicate", "topology"), ("source", "source HEADs"),
+    ("heads", "inconsistent branch HEADs"),
+])
+def test_benchmark_rejects_mislabeled_or_incomplete_full_preview(failure, reason):
+    meta, preview = _fixture_preview()
+    branches = preview["branches"]
+    if failure == "scope":
+        preview["scope"] = CUSTOM_ARCHIVE_SCOPE
+    elif failure == "parent":
+        branches[2]["parent_branch_id"] = "primary"
+    elif failure == "role":
+        branches[2]["role"] = "dependency"
+    elif failure == "omitted":
+        preview["omitted_branch_ids"] = ["fork-alt-b"]
+    elif failure == "duplicate":
+        branches.append(branches[0])
+    elif failure == "heads":
+        preview["expected_branch_heads"]["fork-alt-a"][0] = "wrong"
+    else:
+        meta["source_heads"]["fork-alt-a"][1] = "e" * 64
+    with pytest.raises(RuntimeError, match=reason):
+        benchmark._require_preview_scope(meta, "full_run", "primary", preview)
+
+
 @pytest.mark.parametrize("failure", ["export", "size", "validation"])
 def test_benchmark_stops_before_import_on_inconsistent_export(tmp_path, monkeypatch, failure):
-    preview = {"run_id": "run", "archive_size_bytes": 4, "archive_digest": "a" * 64, "blob_count": 1}
+    meta, preview = _fixture_preview()
     unrelated = dict(preview, blob_count=2)
 
     def write(path, reviewed):
@@ -245,6 +337,6 @@ def test_benchmark_stops_before_import_on_inconsistent_export(tmp_path, monkeypa
     monkeypatch.setattr(benchmark, "import_standalone_archive", unexpected_import)
     with pytest.raises(RuntimeError, match="validation differs" if failure == "validation" else "export differs"):
         benchmark._measure_scope(
-            tmp_path, {"run_id": "run"}, scope_name="full_run", preview_fn=lambda: preview,
+            tmp_path, meta, scope_name="full_run", preview_fn=lambda: preview,
             export_fn=write, target_branch="primary",
         )

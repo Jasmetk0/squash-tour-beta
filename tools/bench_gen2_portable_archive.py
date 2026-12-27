@@ -32,6 +32,10 @@ from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.experiment_gen2.l5store import L5Store
 from beta_engine.experiment_gen2.native_creation import create
 from beta_engine.experiment_gen2.portable_archive import (
+    COMPACT_SNAPSHOT_FORMAT,
+    CUSTOM_ARCHIVE_FORMAT,
+    FORMAT_TO_SCOPE,
+    FULL_ARCHIVE_FORMAT,
     export_compact_snapshot,
     export_custom_archive,
     export_full_archive,
@@ -246,7 +250,12 @@ def _build_benchmark_career_in_env(
 
         rev_count = store.db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone()[0]
         blob_count = store.db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()[0]
-        branch_count = store.db.execute("SELECT COUNT(*) FROM l5_branches").fetchone()[0]
+        source_heads = {
+            bid: [revision, root]
+            for bid, revision, root in store.db.execute(
+                "SELECT branch_id, head_revision_id, head_root FROM l5_branches"
+            )
+        }
 
     return {
         "db_path": db_path,
@@ -256,7 +265,8 @@ def _build_benchmark_career_in_env(
         "source_bytes": db_path.stat().st_size,
         "source_revisions": rev_count,
         "source_blobs": blob_count,
-        "source_branches": branch_count,
+        "source_branches": len(source_heads),
+        "source_heads": source_heads,
         "seasons_completed": completed,
     }
 
@@ -299,6 +309,65 @@ def _top_hotspots(profile: cProfile.Profile, limit: int = 8) -> list[dict[str, A
         }
         for (fn, line, name), (_cc, ncalls, tt, ct, _callers) in ranked
     ]
+
+
+_BENCHMARK_FORMATS = {
+    "full_run": FULL_ARCHIVE_FORMAT,
+    "custom_branches": CUSTOM_ARCHIVE_FORMAT,
+    "compact_snapshot": COMPACT_SNAPSHOT_FORMAT,
+}
+
+
+def _expected_branches(meta, scope_name):
+    primary = meta["primary_branch_id"]
+    parents = {primary: None, "fork-alt-a": primary, "fork-alt-a2": "fork-alt-a"}
+    if meta["seasons_completed"] >= 2:
+        parents["fork-alt-b"] = primary
+    if parents.keys() != meta["source_heads"].keys():
+        raise RuntimeError("Benchmark source is missing the requested branch topology")
+    if scope_name == "full_run":
+        return {bid: (parent, "included") for bid, parent in parents.items()}
+    if scope_name == "custom_branches":
+        return {primary: (None, "dependency"), "fork-alt-a": (primary, "dependency"),
+                "fork-alt-a2": ("fork-alt-a", "selected")}
+    return {primary: (None, "selected")}
+
+
+def _require_source_heads(preview, sources, target, scope_name):
+    heads = preview["expected_branch_heads"]
+    if scope_name == "compact_snapshot":
+        # The compact base has a new HEAD. Its origin, not that HEAD, identifies the input.
+        origin = preview["compact_source"]
+        if (not origin or preview["revision_count"] != 1 or origin["source_branch_id"] != target
+                or [origin["source_revision_id"], origin["source_root"]] != sources[target]):
+            raise RuntimeError("Benchmark compact origin differs from the source HEAD")
+    elif scope_name == "full_run" and heads != sources:
+        raise RuntimeError("Benchmark Full export differs from the source HEADs")
+    elif scope_name == "custom_branches" and heads[target] != sources[target]:
+        # A Custom archive may truncate ancestor branches to their required dependency tips.
+        raise RuntimeError("Benchmark selected branch differs from the source HEAD")
+
+
+def _require_preview_scope(meta, scope_name, target_branch, preview):
+    expected_format = _BENCHMARK_FORMATS[scope_name]
+    if preview["format"] != expected_format or preview["scope"] != FORMAT_TO_SCOPE[expected_format]:
+        raise RuntimeError("Benchmark preview has the wrong archive format or scope")
+    primary = meta["primary_branch_id"]
+    target = "fork-alt-a2" if scope_name == "custom_branches" else primary
+    if target_branch != target or preview["primary_branch_id"] != primary or preview["run_id"] != meta["run_id"]:
+        raise RuntimeError("Benchmark preview does not match the requested Run and branch")
+    expected = _expected_branches(meta, scope_name)
+    branches = preview["branches"]
+    actual = {b["branch_id"]: (b["parent_branch_id"], b["role"]) for b in branches}
+    if len(branches) != len(expected) or actual != expected:
+        raise RuntimeError("Benchmark preview has the wrong branch topology")
+    sources = meta["source_heads"]
+    if preview["omitted_branch_ids"] != sorted(sources.keys() - expected.keys()):
+        raise RuntimeError("Benchmark preview has the wrong omitted branches")
+    heads = {b["branch_id"]: [b["head_revision_id"], b["head_root"]] for b in branches}
+    if preview["expected_branch_heads"] != heads:
+        raise RuntimeError("Benchmark preview has inconsistent branch HEADs")
+    _require_source_heads(preview, sources, target, scope_name)
 
 
 def _require_restored_scope(preview, receipt, target_branch: str, cold) -> None:
@@ -344,6 +413,7 @@ def _measure_scope(
     t0 = time.perf_counter()
     preview = preview_fn()
     preview_ms = (time.perf_counter() - t0) * 1000.0
+    _require_preview_scope(meta, scope_name, target_branch, preview)
 
     gc.collect()
     t0 = time.perf_counter()

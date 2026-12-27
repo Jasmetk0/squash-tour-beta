@@ -153,10 +153,15 @@ match_rng_source: ContextVar[Callable[[Seed], Any] | None] = ContextVar(
 
 
 def match_rng(rng: DeterministicRng) -> DeterministicRng:
-    """``rng`` itself, or its equivalent from the active source before any draw."""
+    """Resolve a match fixture without consuming the caller’s generator."""
 
     source = match_rng_source.get()
-    if source is None or type(rng) is not DeterministicRng or rng._generator is not None:
+    if source is None or type(rng) is not DeterministicRng:
+        return rng
+    # A legacy accelerator cannot resume a running cursor. The signed v3
+    # fixture instead derives a new branch from the career and match seeds,
+    # neither of which depends on draws already made on the parent.
+    if rng._generator is not None and getattr(source, "sport_rng", None) is None:
         return rng
     replacement = source(rng.seed)
     return rng if replacement is None else replacement

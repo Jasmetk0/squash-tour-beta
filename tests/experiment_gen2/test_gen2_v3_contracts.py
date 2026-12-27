@@ -44,6 +44,52 @@ def test_stepwise_contract(monkeypatch):
         engine.simulate_next_rally(inputs, state)
 
 
+def _finish_with_used_parent(engine, control, inputs, state):
+    for _ in range(1000):
+        assert engine.rng.random() == control.random()
+        saved_inputs = type(inputs).model_validate_json(inputs.model_dump_json())
+        saved_state = type(state).model_validate_json(state.model_dump_json())
+        step = engine.simulate_next_rally(saved_inputs, saved_state)
+        if step.final_result is not None:
+            return step.final_result
+        assert step.state is not None
+        state = step.state
+    pytest.fail("Resumed fixture did not terminate")
+
+
+def test_used_parent_does_not_change_frozen_v3_fixture(monkeypatch):
+    from beta_engine.core.rng import match_rng
+    from beta_engine.experiment_gen2.match_rng import active_match_rng
+    from tests.domain import test_match_engine as matches
+
+    native = os.getenv("TEST_RNG_V3_NATIVE") == "1"
+    monkeypatch.setenv("SQUASH_GEN2_NATIVE", "1" if native else "0")
+    monkeypatch.setenv("SQUASH_GEN2_NATIVE_MATCH_RNG", "verify" if native else "0")
+    stream = selected_stream(VERSION, 803, MATH)
+    seed = 918273
+    context = matches._context("working", matches._player(player_id="A", base=84),
+                               matches._player(player_id="B", base=85))
+    used = matches.DeterministicRng(seed)
+    control = matches.DeterministicRng(seed)
+    assert used.random() == control.random()
+    with active_match_rng(stream=stream, replay=True):
+        fresh = matches.MatchEngine(matches.DeterministicRng(seed))
+        expected = fresh.simulate(context).model_dump_json()
+        inputs, state = fresh.start_working_match(context)
+    with active_match_rng(stream=stream):
+        resumed = matches.MatchEngine(used)
+        assert match_rng(used).seed == match_rng(fresh.rng).seed
+        assert resumed.simulate(context).model_dump_json() == expected
+        other_inputs, other_state = resumed.start_working_match(context)
+        assert other_inputs.model_dump() == inputs.model_dump()
+        assert other_state.model_dump() == state.model_dump()
+        # The cursor on the caller's generator is absent from both Saved records.
+        final = _finish_with_used_parent(resumed, control, inputs, state)
+        assert final.model_dump_json() == expected
+    assert used.random() == control.random()
+    assert match_rng(used) is used
+
+
 def test_cohort_auto_entry_and_preseason(tmp_path):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("G2_", "SQUASH_GEN2_"))}
     env.update(BETA_ENGINE_MATCH_WORKERS="0", SQUASH_GEN2_NATIVE="0")

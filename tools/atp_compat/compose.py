@@ -7,7 +7,7 @@ def entries(root):
 base=checks/"base"
 paths=entries(base)
 assert len(paths)>100
-for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"c84d7bbdb32b3c7f199e4beac3f922ac76e44c33","port":"9eafc4db30057f0984fad44b055e84eb2251a76f"}.items():
+for name,expected in {"base":"c0adda32e6f395b9d2a374657316fba438ca16db","rng":"640fc6125fe6e09f2db79ba819ecd2d5e71cbfb0","port":"9eafc4db30057f0984fad44b055e84eb2251a76f"}.items():
     assert subprocess.check_output(["git","-C",str(checks/name),"rev-parse","HEAD"],text=True).strip()==expected
 def combine(*paths):
     import re

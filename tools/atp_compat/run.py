@@ -11,7 +11,7 @@ import time
 HERE = Path(__file__).resolve().parent
 PINS = {
     "base": "c0adda32e6f395b9d2a374657316fba438ca16db",
-    "rng": "c84d7bbdb32b3c7f199e4beac3f922ac76e44c33",
+    "rng": "640fc6125fe6e09f2db79ba819ecd2d5e71cbfb0",
     "port": "9eafc4db30057f0984fad44b055e84eb2251a76f",
     "wc": "e58230cadc415890d3933dd73429f54d79fd4e76",
     "night": "cb57c43469df0fa353aaba56705e214290db8adb",
@@ -88,7 +88,9 @@ def run(args, tmp):
             failures.append(label)
         return status.returncode == 0
 
-    saved = args.saved and step("ATP W9 Draw", HERE / "save.py")
+    saved = (args.saved or args.paired) and step("ATP W9 Draw", HERE / "save.py")
+    if saved and args.paired:
+        step("ATP-only W9 backup through W11 and root Replay", HERE / "resume.py", "--control", required=True)
     step("RNG + Portable", HERE / "compose.py", required=True)
     step("WC and both edition boundaries", HERE / "reserves.py", required=True)
     install_inputs(work, args.transfers)
@@ -100,7 +102,8 @@ def run(args, tmp):
     step("Portable streamed verification", *pytest,
          "tests/experiment_gen2/test_gen2_portable_stream_verification.py")
     if saved:
-        step("W9 imported Draw through W11 and root Replay", HERE / "resume.py")
+        step("W9 imported Draw through W11 and root Replay", HERE / "resume.py",
+             "--compare" if args.paired else "--import")
     if args.transfers:
         step("Historical and cohort transfers", *pytest,
              TRANSFER + "::test_historical_fork_transfer_before_continuation",
@@ -115,6 +118,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--atp", required=True, help="Full SHA of the candidate in the current directory")
     parser.add_argument("--saved", action="store_true", help="Save a Q31 Draw before composition and import it after")
+    parser.add_argument("--paired", action="store_true", help="Include --saved and an ATP-only control on SQLite backup")
     parser.add_argument("--transfers", action="store_true", help="Also test legacy and v3 cohort forks")
     with tempfile.TemporaryDirectory(prefix="atp-compat-") as directory:
         run(parser.parse_args(), Path(directory).resolve())

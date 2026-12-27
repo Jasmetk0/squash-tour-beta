@@ -730,3 +730,43 @@ def test_direct_import_requires_boolean_true(tmp_path, confirmation):
         )
     assert error.value.code == "confirmation_required"
     assert service.journal.get_by_command("unconfirmed") is None
+
+
+@pytest.mark.parametrize("to_file", [False, True])
+def test_export_rechecks_reviewed_metadata_even_when_heads_match(tmp_path, manual_archive, to_file):
+    source, _, _ = manual_archive
+    target = tmp_path / "metadata.sqg2" if to_file else None
+    preview = preview_full_export(source, display_name="Reviewed name")
+    assert preview["display_name"] == "Reviewed name"
+    evidence = dict(expected_branch_heads=preview["expected_branch_heads"],
+                    expected_archive_digest=preview["archive_digest"])
+    stages = []
+    with pytest.raises(PortableArchiveError) as error:
+        export_full_archive(
+            source, target, display_name="Changed name", progress=lambda stage, i, n: stages.append(stage), **evidence,
+        )
+    assert error.value.code == "stale_export_preview"
+    assert "committing" not in stages
+    assert target is None or not target.exists()
+    assert not list(tmp_path.glob(".gen2-export-*"))
+    receipt, raw = export_full_archive(source, target, display_name="Reviewed name", **evidence)
+    assert receipt == preview
+    assert (raw is None) == to_file
+    assert validate_archive_file(target if to_file else raw) == preview
+
+
+def test_managed_stream_and_memory_use_the_same_reviewed_source(tmp_path, manual_archive):
+    _, raw, preview = manual_archive
+    root = tmp_path / "source"
+    service = ManagedPortableArchiveService(make_managed_registry(root), root)
+    target = tmp_path / "streamed.sqg2"
+    stages = []
+    receipt = service.export_to_file(
+        preview["run_id"], target,
+        expected_branch_heads=preview["expected_branch_heads"],
+        expected_archive_digest=preview["archive_digest"],
+        progress=lambda stage, i, n: stages.append(stage),
+    )
+    assert stages[-1] == "committing"
+    assert receipt == preview
+    assert target.read_bytes() == raw

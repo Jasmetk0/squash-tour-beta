@@ -50,14 +50,7 @@ from beta_engine.experiment_gen2.portable.staging import (
     attach_independent_copy_to_staged_db,
     verify_and_stage_l5,
 )
-from beta_engine.experiment_gen2.portable.standalone import (
-    export_compact_snapshot,
-    export_custom_archive,
-    export_full_archive,
-    preview_compact_snapshot,
-    preview_custom_export,
-    preview_full_export,
-)
+from beta_engine.experiment_gen2.portable.standalone import ExportSource
 from beta_engine.experiment_gen2.portable.tx_journal import (
     ImportTransactionJournal,
     recover_portable_storage,
@@ -200,6 +193,19 @@ class ManagedPortableArchiveService:
             fail("run_not_found", f"Managed Run {run_id!r} was not found")
         return self._registry.open(run_id, found.branch_id)
 
+    def _export_source(
+        self,
+        run_id: str,
+        has_live_unsaved_draft: bool,
+        progress: ProgressCallback | None,
+        cancel_check: CancelCheck | None,
+    ) -> ExportSource:
+        opened = self._open_run(run_id)
+        return ExportSource(
+            opened.path, opened.run.display_name, opened.run.package_key,
+            has_live_unsaved_draft, progress, cancel_check,
+        )
+
     def export_preview(
         self,
         run_id: str,
@@ -211,21 +217,9 @@ class ManagedPortableArchiveService:
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
     ) -> dict[str, Any]:
-        opened = self._open_run(run_id)
-        common = {
-            "display_name": opened.run.display_name,
-            "profile_key": opened.run.package_key,
-            "has_live_unsaved_draft": has_live_unsaved_draft,
-            "progress": progress,
-            "cancel_check": cancel_check,
-        }
-        if mode == "full_run":
-            return preview_full_export(opened.path, **common)
-        if mode == "custom_branches":
-            return preview_custom_export(opened.path, selected_branch_ids=selected_branch_ids or (), **common)
-        if mode == "compact_snapshot":
-            return preview_compact_snapshot(opened.path, branch_id=branch_id, **common)
-        fail("unsupported_export_mode", f"Unsupported export mode: {mode!r}")
+        source = self._export_source(run_id, has_live_unsaved_draft, progress, cancel_check)
+        snapshot = source.select(mode, selected_branch_ids, branch_id)
+        return source.preview(snapshot)
 
     def export_to_file(
         self,
@@ -242,18 +236,11 @@ class ManagedPortableArchiveService:
         cancel_check: CancelCheck | None = None,
     ) -> dict[str, Any]:
         """Stream export directly to a destination file without buffering ZIP in RAM."""
-        opened = self._open_run(run_id)
-        receipt, _ = self._dispatch_export(
-            opened,
-            destination,
-            mode=mode,
-            selected_branch_ids=selected_branch_ids,
-            branch_id=branch_id,
-            expected_branch_heads=expected_branch_heads,
-            expected_archive_digest=expected_archive_digest,
-            has_live_unsaved_draft=has_live_unsaved_draft,
-            progress=progress,
-            cancel_check=cancel_check,
+        source = self._export_source(run_id, has_live_unsaved_draft, progress, cancel_check)
+        snapshot = source.select(mode, selected_branch_ids, branch_id)
+        receipt, _ = source.export(
+            snapshot, destination,
+            expected_branch_heads=expected_branch_heads, expected_archive_digest=expected_archive_digest,
         )
         return receipt
 
@@ -268,54 +255,14 @@ class ManagedPortableArchiveService:
         branch_id: str | None = None,
         has_live_unsaved_draft: bool = False,
     ) -> tuple[dict[str, Any], bytes]:
-        opened = self._open_run(run_id)
-        receipt, raw = self._dispatch_export(
-            opened,
-            None,
-            mode=mode,
-            selected_branch_ids=selected_branch_ids,
-            branch_id=branch_id,
-            expected_branch_heads=expected_branch_heads,
-            expected_archive_digest=expected_archive_digest,
-            has_live_unsaved_draft=has_live_unsaved_draft,
-            progress=None,
-            cancel_check=None,
+        source = self._export_source(run_id, has_live_unsaved_draft, None, None)
+        snapshot = source.select(mode, selected_branch_ids, branch_id)
+        receipt, raw = source.export(
+            snapshot, None,
+            expected_branch_heads=expected_branch_heads, expected_archive_digest=expected_archive_digest,
         )
         assert raw is not None
         return receipt, raw
-
-    def _dispatch_export(
-        self,
-        opened: Any,
-        destination: Path | None,
-        *,
-        mode: ExportMode,
-        selected_branch_ids: Sequence[str] | None,
-        branch_id: str | None,
-        expected_branch_heads: dict[str, list[str] | tuple[str, str]],
-        expected_archive_digest: str,
-        has_live_unsaved_draft: bool,
-        progress: ProgressCallback | None,
-        cancel_check: CancelCheck | None,
-    ) -> tuple[dict[str, Any], bytes | None]:
-        common = {
-            "expected_branch_heads": expected_branch_heads,
-            "expected_archive_digest": expected_archive_digest,
-            "display_name": opened.run.display_name,
-            "profile_key": opened.run.package_key,
-            "has_live_unsaved_draft": has_live_unsaved_draft,
-            "progress": progress,
-            "cancel_check": cancel_check,
-        }
-        if mode == "full_run":
-            return export_full_archive(opened.path, destination, **common)
-        if mode == "custom_branches":
-            return export_custom_archive(
-                opened.path, destination, selected_branch_ids=selected_branch_ids or (), **common
-            )
-        if mode == "compact_snapshot":
-            return export_compact_snapshot(opened.path, destination, branch_id=branch_id, **common)
-        fail("unsupported_export_mode", f"Unsupported export mode: {mode!r}")
 
     def _read_existing_with_lease(self, existing_same_id: Any) -> dict[str, Any]:
         run_id = existing_same_id.run_id

@@ -6,6 +6,7 @@ import errno
 import io
 import os
 from collections.abc import Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Literal
@@ -28,6 +29,7 @@ from beta_engine.experiment_gen2.portable.models import (
     DEFAULT_MAX_ARCHIVE_BYTES,
     MIN_FREE_DISK_FLOOR,
     CancelCheck,
+    ExportMode,
     PortableArchiveError,
     ProgressCallback,
     SourceSnapshot,
@@ -150,6 +152,65 @@ def _export_from_snapshot(
     return preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size), raw
 
 
+@dataclass(frozen=True, slots=True)
+class ExportSource:
+    """Inputs for one export operation. Always collect a fresh Saved snapshot."""
+
+    path: Path
+    display_name: str | None
+    profile_key: str | None
+    has_live_unsaved_draft: bool
+    progress: ProgressCallback | None
+    cancel_check: CancelCheck | None
+
+    def _options(self) -> dict[str, Any]:
+        return {
+            "display_name_override": self.display_name,
+            "profile_key": self.profile_key,
+            "has_live_unsaved_draft": self.has_live_unsaved_draft,
+            "progress": self.progress,
+            "cancel_check": self.cancel_check,
+        }
+
+    def full(self) -> SourceSnapshot:
+        return collect_full_snapshot(self.path, **self._options())
+
+    def custom(self, selected_branch_ids: Sequence[str]) -> SourceSnapshot:
+        return collect_custom_snapshot(self.path, selected_branch_ids, **self._options())
+
+    def compact(self, branch_id: str | None) -> SourceSnapshot:
+        return collect_compact_snapshot(self.path, branch_id=branch_id, **self._options())
+
+    def select(
+        self, mode: ExportMode, selected_branch_ids: Sequence[str] | None, branch_id: str | None,
+    ) -> SourceSnapshot:
+        if mode == "full_run":
+            return self.full()
+        if mode == "custom_branches":
+            return self.custom(selected_branch_ids or ())
+        if mode == "compact_snapshot":
+            return self.compact(branch_id)
+        fail("unsupported_export_mode", f"Unsupported export mode: {mode!r}")
+
+    def preview(self, snapshot: SourceSnapshot) -> dict[str, Any]:
+        return _preview_from_snapshot(self.path, snapshot, progress=self.progress, cancel_check=self.cancel_check)
+
+    def export(
+        self,
+        snapshot: SourceSnapshot,
+        destination: Path | None,
+        *,
+        expected_branch_heads: dict[str, list[str] | tuple[str, str]],
+        expected_archive_digest: str,
+    ) -> tuple[dict[str, Any], bytes | None]:
+        return _export_from_snapshot(
+            self.path, snapshot, destination,
+            expected_branch_heads=expected_branch_heads,
+            expected_archive_digest=expected_archive_digest,
+            progress=self.progress, cancel_check=self.cancel_check,
+        )
+
+
 def preview_full_export(
     source_path: Path,
     *,
@@ -159,15 +220,8 @@ def preview_full_export(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> dict[str, Any]:
-    snapshot = collect_full_snapshot(
-        source_path,
-        display_name_override=display_name,
-        profile_key=profile_key,
-        has_live_unsaved_draft=has_live_unsaved_draft,
-        progress=progress,
-        cancel_check=cancel_check,
-    )
-    return _preview_from_snapshot(source_path, snapshot, progress=progress, cancel_check=cancel_check)
+    source = ExportSource(source_path, display_name, profile_key, has_live_unsaved_draft, progress, cancel_check)
+    return source.preview(source.full())
 
 
 def export_full_archive(
@@ -182,22 +236,10 @@ def export_full_archive(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> tuple[dict[str, Any], bytes | None]:
-    snapshot = collect_full_snapshot(
-        source_path,
-        display_name_override=display_name,
-        profile_key=profile_key,
-        has_live_unsaved_draft=has_live_unsaved_draft,
-        progress=progress,
-        cancel_check=cancel_check,
-    )
-    return _export_from_snapshot(
-        source_path,
-        snapshot,
-        destination,
-        expected_branch_heads=expected_branch_heads,
-        expected_archive_digest=expected_archive_digest,
-        progress=progress,
-        cancel_check=cancel_check,
+    source = ExportSource(source_path, display_name, profile_key, has_live_unsaved_draft, progress, cancel_check)
+    return source.export(
+        source.full(), destination,
+        expected_branch_heads=expected_branch_heads, expected_archive_digest=expected_archive_digest,
     )
 
 
@@ -211,16 +253,8 @@ def preview_custom_export(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> dict[str, Any]:
-    snapshot = collect_custom_snapshot(
-        source_path,
-        selected_branch_ids,
-        display_name_override=display_name,
-        profile_key=profile_key,
-        has_live_unsaved_draft=has_live_unsaved_draft,
-        progress=progress,
-        cancel_check=cancel_check,
-    )
-    return _preview_from_snapshot(source_path, snapshot, progress=progress, cancel_check=cancel_check)
+    source = ExportSource(source_path, display_name, profile_key, has_live_unsaved_draft, progress, cancel_check)
+    return source.preview(source.custom(selected_branch_ids))
 
 
 def export_custom_archive(
@@ -236,23 +270,10 @@ def export_custom_archive(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> tuple[dict[str, Any], bytes | None]:
-    snapshot = collect_custom_snapshot(
-        source_path,
-        selected_branch_ids,
-        display_name_override=display_name,
-        profile_key=profile_key,
-        has_live_unsaved_draft=has_live_unsaved_draft,
-        progress=progress,
-        cancel_check=cancel_check,
-    )
-    return _export_from_snapshot(
-        source_path,
-        snapshot,
-        destination,
-        expected_branch_heads=expected_branch_heads,
-        expected_archive_digest=expected_archive_digest,
-        progress=progress,
-        cancel_check=cancel_check,
+    source = ExportSource(source_path, display_name, profile_key, has_live_unsaved_draft, progress, cancel_check)
+    return source.export(
+        source.custom(selected_branch_ids), destination,
+        expected_branch_heads=expected_branch_heads, expected_archive_digest=expected_archive_digest,
     )
 
 
@@ -266,16 +287,8 @@ def preview_compact_snapshot(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> dict[str, Any]:
-    snapshot = collect_compact_snapshot(
-        source_path,
-        branch_id=branch_id,
-        display_name_override=display_name,
-        profile_key=profile_key,
-        has_live_unsaved_draft=has_live_unsaved_draft,
-        progress=progress,
-        cancel_check=cancel_check,
-    )
-    return _preview_from_snapshot(source_path, snapshot, progress=progress, cancel_check=cancel_check)
+    source = ExportSource(source_path, display_name, profile_key, has_live_unsaved_draft, progress, cancel_check)
+    return source.preview(source.compact(branch_id))
 
 
 def export_compact_snapshot(
@@ -291,23 +304,10 @@ def export_compact_snapshot(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> tuple[dict[str, Any], bytes | None]:
-    snapshot = collect_compact_snapshot(
-        source_path,
-        branch_id=branch_id,
-        display_name_override=display_name,
-        profile_key=profile_key,
-        has_live_unsaved_draft=has_live_unsaved_draft,
-        progress=progress,
-        cancel_check=cancel_check,
-    )
-    return _export_from_snapshot(
-        source_path,
-        snapshot,
-        destination,
-        expected_branch_heads=expected_branch_heads,
-        expected_archive_digest=expected_archive_digest,
-        progress=progress,
-        cancel_check=cancel_check,
+    source = ExportSource(source_path, display_name, profile_key, has_live_unsaved_draft, progress, cancel_check)
+    return source.export(
+        source.compact(branch_id), destination,
+        expected_branch_heads=expected_branch_heads, expected_archive_digest=expected_archive_digest,
     )
 
 

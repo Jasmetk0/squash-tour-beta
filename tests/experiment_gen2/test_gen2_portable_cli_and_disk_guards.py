@@ -1100,3 +1100,55 @@ def test_shutdown_waits_for_failed_launch_finalization_outside_manager_lock(tmp_
             manager.close()
     assert releases == [True] and not manager._dispatch_cleanup
     assert not (tmp_path / ".archive-jobs").exists()
+
+
+@pytest.mark.parametrize("operation", ["cancel", "shutdown"])
+def test_shutdown_waits_for_another_call_to_release_queued_upload(tmp_path, monkeypatch, operation):
+    from threading import Event
+
+    from beta_engine.experiment_gen2.portable.jobs import PortableArchiveJobManager
+
+    manager = PortableArchiveJobManager(tmp_path, max_concurrent=1)
+    finish_worker, entered, release_upload, waiting = Event(), Event(), Event(), Event()
+    calls = []
+
+    def hold_worker(_ctx):
+        assert finish_worker.wait(10)
+        return {}
+
+    def finalize():
+        entered.set()
+        assert release_upload.wait(10)
+        calls.append("released")
+
+    real_wait = manager._wait_for_shutdown
+
+    def observe_wait(threads, cleanups, timeout):
+        if cleanups:
+            waiting.set()
+        real_wait(threads, cleanups, timeout)
+
+    monkeypatch.setattr(manager, "_wait_for_shutdown", observe_wait)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        try:
+            manager.start("export", hold_worker)
+            queued = manager.start("import_preview", lambda _ctx: {}, on_finalize=finalize)
+            assert queued["status"] == "queued"
+            if operation == "cancel":
+                first = workers.submit(manager.cancel, queued["job_id"])
+            else:
+                first = workers.submit(manager.close, timeout=5)
+            assert entered.wait(5)
+            finish_worker.set()
+            second = workers.submit(manager.close, timeout=5)
+            assert waiting.wait(3)
+            assert not second.done()
+            release_upload.set()
+            first.result(timeout=5)
+            second.result(timeout=5)
+        finally:
+            release_upload.set()
+            finish_worker.set()
+            manager.close()
+    assert calls == ["released"]
+    assert not (tmp_path / ".archive-jobs").exists()

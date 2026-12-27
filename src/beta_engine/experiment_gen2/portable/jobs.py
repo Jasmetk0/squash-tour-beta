@@ -210,22 +210,29 @@ class PortableArchiveJobManager:
         while not self._closing and self._active_count < self._max_concurrent and self._queue:
             job = self._queue.popleft()
             if job.status == "queued" and not self._start_worker_locked(job):
-                # No worker exists for close() to join. Track cleanup before releasing the lock.
-                self._dispatch_cleanup[job.job_id] = (threading.current_thread(), threading.Event())
+                self._track_workerless_finalization_locked(job)
                 unstarted.append(job)
         return unstarted
+
+    def _track_workerless_finalization_locked(self, job: _ArchiveJob) -> None:
+        # There is no worker thread for close() to join.
+        self._dispatch_cleanup[job.job_id] = (threading.current_thread(), threading.Event())
+
+    def _finalize_workerless(self, job: _ArchiveJob) -> None:
+        try:
+            self._run_finalize_once(job)
+        finally:
+            with self._lock:
+                _, done = self._dispatch_cleanup.pop(job.job_id)
+                done.set()
 
     def _finalize_unstarted(self, jobs: list[_ArchiveJob]) -> None:
         for job in jobs:
             try:
-                self._run_finalize_once(job)
+                self._finalize_workerless(job)
             except Exception:
                 # The manager already owns the lease. A raised start() would make the caller release it again.
                 _LOGGER.exception("Archive job %s failed during startup cleanup", job.job_id)
-            finally:
-                with self._lock:
-                    _, done = self._dispatch_cleanup.pop(job.job_id)
-                    done.set()
 
     def _make_context(self, job: _ArchiveJob) -> JobContext:
         def on_progress(stage: str, current: int, total: int) -> None:
@@ -402,7 +409,8 @@ class PortableArchiveJobManager:
             job.stage = "cancelled"
             self._cleanup_job_dir_locked(job)
             snapshot = job.to_public()
-        self._run_finalize_once(job)
+            self._track_workerless_finalization_locked(job)
+        self._finalize_workerless(job)
         return snapshot
 
     def _download_job_locked(self, job_id: str) -> _ArchiveJob:
@@ -460,6 +468,7 @@ class PortableArchiveJobManager:
             qjob.cancel_event.set()
             qjob.status = "cancelled"
             qjob.stage = "cancelled"
+            self._track_workerless_finalization_locked(qjob)
             queued_to_finalize.append(qjob)
         for job in self._jobs.values():
             if job.status == "running" and not job.commit_entered:
@@ -505,7 +514,7 @@ class PortableArchiveJobManager:
         first_error = None
         for qjob in queued_to_finalize:
             try:
-                self._run_finalize_once(qjob)
+                self._finalize_workerless(qjob)
             except Exception as exc:
                 # A failed upload close must not strand the other queued uploads.
                 if first_error is None:

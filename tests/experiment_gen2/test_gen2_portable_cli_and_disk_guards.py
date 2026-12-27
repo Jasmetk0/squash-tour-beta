@@ -210,7 +210,8 @@ def test_pending_import_requires_matching_archive_before_recovery(tmp_path, manu
     assert len(registry.list_runs()) == 1
 
 
-def test_corrupt_portable_receipt_cannot_be_published_by_creation_recovery(tmp_path, manual_archive):
+@pytest.mark.parametrize("damage", ["not-an-object", "encoding", "unexpected-backup"])
+def test_corrupt_portable_receipt_cannot_be_published_by_creation_recovery(tmp_path, manual_archive, damage):
     _, raw, _ = manual_archive
     root = tmp_path / "corrupt-receipt-install"
     registry = make_managed_registry(root)
@@ -226,7 +227,11 @@ def test_corrupt_portable_receipt_cannot_be_published_by_creation_recovery(tmp_p
     staged = root / "runs" / tx["target_storage_id"] / "career.sqlite"
     before = staged.read_bytes()
     with closing(service._receipts.connect()) as db:
-        db.execute("UPDATE managed_import_tx SET planned_receipt_json = '[]' WHERE command_id = ?", (command,))
+        if damage == "unexpected-backup":
+            db.execute("UPDATE managed_import_tx SET safety_backup_json = '{}' WHERE command_id = ?", (command,))
+        else:
+            damaged = "[]" if damage == "not-an-object" else " " + tx["planned_receipt_json"]
+            db.execute("UPDATE managed_import_tx SET planned_receipt_json = ? WHERE command_id = ?", (damaged, command))
 
     for _ in range(2):
         report = service.recover_startup(recover_creations=True)

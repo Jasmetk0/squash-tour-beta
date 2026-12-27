@@ -175,8 +175,15 @@ def _checked_backup_source(backup_root: Path, manifest: dict[str, Any]) -> tuple
     return backup_db, expected_sha
 
 
-def _read_receipt(row: sqlite3.Row) -> dict[str, Any]:
-    raw = row["receipt_json"]
+def journal_json(value: dict[str, Any]) -> str:
+    """Preserve the journal's original sorted ASCII JSON encoding, including escaped display names."""
+    try:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise PortableArchiveError("storage_corrupt", "Import journal contains invalid values") from exc
+
+
+def decode_receipt(raw: str) -> dict[str, Any]:
     if not isinstance(raw, str):
         fail("storage_corrupt", "Import receipt is not JSON text")
     try:
@@ -185,6 +192,11 @@ def _read_receipt(row: sqlite3.Row) -> dict[str, Any]:
         raise PortableArchiveError("storage_corrupt", "Import receipt contains invalid JSON") from exc
     if not isinstance(receipt, dict) or not receipt:
         fail("storage_corrupt", "Import receipt must be a non-empty object")
+    return receipt
+
+
+def _read_receipt(row: sqlite3.Row) -> dict[str, Any]:
+    receipt = decode_receipt(row["receipt_json"])
     # Receipts migrated from v1 have no transaction row. In v2 the two copies
     # are written from the same serialized payload in one transaction.
     if row["journal_state"] is not None:
@@ -201,6 +213,8 @@ def _require_committed_receipt(row: sqlite3.Row, receipt: dict[str, Any]) -> Non
 
 
 def require_receipt_identity(tx: sqlite3.Row | dict[str, Any], receipt: dict[str, Any]) -> None:
+    if journal_json(receipt) != tx["planned_receipt_json"]:
+        fail("storage_corrupt", "Import receipt encoding differs from the reserved transaction")
     fields = {
         "command_id": "command_id", "mode": "mode", "archive_digest": "archive_digest",
         "preview_fingerprint": "preview_fingerprint", "run_id": "target_run_id",
@@ -211,6 +225,8 @@ def require_receipt_identity(tx: sqlite3.Row | dict[str, Any], receipt: dict[str
         fail("storage_corrupt", "Import journal receipt differs from its reserved identities")
     if tx["mode"] == "replace_existing":
         _require_replacement_backup(tx, receipt.get("safety_backup"))
+    elif tx["safety_backup_json"] is not None or receipt.get("safety_backup") is not None:
+        fail("storage_corrupt", "A non-replacement import unexpectedly references a safety backup")
 
 
 def _require_replacement_backup(tx: sqlite3.Row | dict[str, Any], backup: Any) -> None:
@@ -219,8 +235,7 @@ def _require_replacement_backup(tx: sqlite3.Row | dict[str, Any], backup: Any) -
     _backup_identity(backup)
     if backup.get("run_id") != tx["target_run_id"] or backup.get("command_id") != tx["command_id"]:
         fail("backup_corrupt", "Safety backup belongs to a different replacement")
-    encoded = json.dumps(backup, sort_keys=True, separators=(",", ":"), allow_nan=False)
-    if encoded != tx["safety_backup_json"]:
+    if journal_json(backup) != tx["safety_backup_json"]:
         fail("backup_corrupt", "Safety backup differs from the planned receipt")
 
 
@@ -366,7 +381,7 @@ class ImportReceiptStore:
         with closing(self.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                receipt_json = json.dumps(receipt, sort_keys=True, separators=(",", ":"), allow_nan=False)
+                receipt_json = journal_json(receipt)
                 values = ReceiptValues(
                     command_id, archive_digest, preview_fingerprint, mode, target_display_name, receipt_json,
                 )

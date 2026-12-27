@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import shutil
 import stat
 from collections.abc import Callable
@@ -16,11 +15,13 @@ from beta_engine.experiment_gen2.managed_registry import ManagedRegistry, Manage
 from beta_engine.experiment_gen2.portable.backups import (
     ImportReceiptStore,
     ReceiptValues,
+    decode_receipt,
     insert_receipt,
+    journal_json,
     require_receipt_identity,
     restore_verified_safety_backup,
 )
-from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error, loads_strict, require_closed_sqlite, sha256_file
+from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error, require_closed_sqlite, sha256_file
 from beta_engine.experiment_gen2.portable.models import PortableArchiveError, fail
 
 IMPORT_TX_SCHEMA = "gen2_portable_import_tx.v1"
@@ -130,8 +131,8 @@ class ImportTransactionJournal:
                         previous_sha256,
                         previous_display_name,
                         previous_package_key,
-                        json.dumps(safety_backup, sort_keys=True, separators=(",", ":")) if safety_backup else None,
-                        json.dumps(planned_receipt, sort_keys=True, separators=(",", ":")),
+                        journal_json(safety_backup) if safety_backup else None,
+                        journal_json(planned_receipt),
                         now,
                         now,
                     ),
@@ -157,10 +158,10 @@ class ImportTransactionJournal:
         """Atomically persist the idempotent import receipt AND mark the journal tx committed."""
         now = _utc_now()
         backup = receipt.get("safety_backup")
-        backup_json = json.dumps(backup, sort_keys=True, separators=(",", ":"), allow_nan=False) if backup else None
+        backup_json = journal_json(backup) if backup else None
         values = ReceiptValues(
             command_id, archive_digest, preview_fingerprint, mode, target_display_name,
-            json.dumps(receipt, sort_keys=True, separators=(",", ":"), allow_nan=False),
+            journal_json(receipt),
         )
         with closing(self._receipts.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
@@ -250,17 +251,8 @@ class ImportTransactionJournal:
         )
 
 
-def _journal_object(raw: str, field: str) -> dict[str, Any]:
-    if not isinstance(raw, str):
-        fail("storage_corrupt", f"Import journal {field} must contain JSON")
-    obj = loads_strict(raw)
-    if not isinstance(obj, dict):
-        fail("storage_corrupt", f"Import journal {field} must be an object")
-    return obj
-
-
 def _planned_receipt(tx: dict[str, Any]) -> dict[str, Any]:
-    receipt = _journal_object(tx["planned_receipt_json"], "receipt")
+    receipt = decode_receipt(tx["planned_receipt_json"])
     require_receipt_identity(tx, receipt)
     return receipt
 

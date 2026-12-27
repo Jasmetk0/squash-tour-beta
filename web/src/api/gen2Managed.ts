@@ -15,8 +15,25 @@ type PortfolioEdition = {edition_id:string; label:string}
 export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id: string; entry_count: number;
   adoption_schema: string; campaign?:CampaignWindow[]; auto_entry?:true; entryPortfolio?:PortfolioEdition[] }
 
+export type PortableArchivesCapability = {
+  full_run: boolean
+  custom_branches: boolean
+  compact_snapshot: boolean
+  independent_copy?: boolean
+  streaming?: boolean
+  jobs?: boolean
+}
 export type ManagedProfile = ManualProfile | TourProfile
-export type ManagedCapability = { enabled: true; profiles: ManagedProfile[]; manual_history?: boolean; calendar_authoring?: boolean; tour_opening_status?: boolean }
+export type ManagedCapability = {
+  enabled: true
+  profiles: ManagedProfile[]
+  manual_history?: boolean
+  calendar_authoring?: boolean
+  tour_opening_status?: boolean
+  portable_archives?: PortableArchivesCapability
+}
+export const IMPORTED_NATIVE_PROFILE_ID = 'imported-native-v1'
+export const IMPORTED_MANUAL_PROFILE_ID = 'imported-manual-v1'
 export type ManagedRun = {
   run_id: string; branch_id: string | null; display_name: string; profile_id: string; status: 'ready' | 'creating'
 }
@@ -137,15 +154,48 @@ function readManagedProfile(profile: unknown): ManagedProfile {
     entry_count: profile.entry_count, adoption_schema: profile.adoption_schema }
 }
 
+function readPortableArchivesCapability(raw: unknown): PortableArchivesCapability | undefined {
+  if (!record(raw)) return undefined
+  if (typeof raw.full_run !== 'boolean' || typeof raw.custom_branches !== 'boolean'
+    || typeof raw.compact_snapshot !== 'boolean') return undefined
+  return {
+    full_run: raw.full_run,
+    custom_branches: raw.custom_branches,
+    compact_snapshot: raw.compact_snapshot,
+    ...(raw.independent_copy === true ? {independent_copy: true} : {}),
+    ...(raw.streaming === true ? {streaming: true} : {}),
+    ...(raw.jobs === true ? {jobs: true} : {}),
+  }
+}
+
+export function importedProfileFor(profileId: string): ManagedProfile | undefined {
+  if (profileId === IMPORTED_MANUAL_PROFILE_ID) {
+    return {id: IMPORTED_MANUAL_PROFILE_ID, label: 'Imported manual career', kind: 'manual'}
+  }
+  if (profileId === IMPORTED_NATIVE_PROFILE_ID) {
+    return {
+      id: IMPORTED_NATIVE_PROFILE_ID,
+      label: 'Imported native Gen II career',
+      kind: 'tour',
+      edition_id: 'imported-native-tour',
+      entry_count: 0,
+      adoption_schema: 'imported_native.v1',
+    }
+  }
+  return undefined
+}
+
 export async function managedCapability(signal?: AbortSignal): Promise<ManagedCapability | null> {
   try {
     const value = await managedRequest(root + '/capabilities', undefined, signal)
     if (!record(value) || value.enabled !== true || !Array.isArray(value.profiles)) return null
     const profiles: ManagedProfile[] = value.profiles.map(readManagedProfile)
     if (!profiles.length || new Set(profiles.map(item => item.id)).size !== profiles.length) return null
+    const portableArchives = readPortableArchivesCapability(value.portable_archives)
     return { enabled: true, profiles, ...(value.manual_history === true ? {manual_history:true} : {}),
       ...(value.calendar_authoring === true ? {calendar_authoring:true} : {}),
-      ...(value.tour_opening_status === true ? {tour_opening_status:true} : {}) }
+      ...(value.tour_opening_status === true ? {tour_opening_status:true} : {}),
+      ...(portableArchives ? {portable_archives: portableArchives} : {}) }
   } catch (error) {
     if (error instanceof ManagedResponseError && error.status === 404) return null
     throw error

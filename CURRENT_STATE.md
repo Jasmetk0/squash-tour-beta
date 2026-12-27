@@ -1,3 +1,43 @@
+# Gen II Portable Careers v1 security and quality — 27 December 2026 (Draft / HOLD)
+
+The [local quality and security review](docs/testing/GEN2_PORTABLE_V1_QUALITY_20261227.md)
+builds on #2465 `9eafc4db3`. Admin streams from its own upload handle, replacement
+leases follow archive and confirmation verification, and startup recovery binds
+the import journal to the catalogue slot and the planned receipt. The large-blob
+staging probe reduced peak RSS from approximately 165 to 57 MiB while increasing
+SQLite I/O. The four-branch profile attributes the largest working-set increase
+to the first L5 semantic open. A process-local slot serializes the semantic
+phase of archive validation. The final Windows startup batch passed 44 tests
+with two POSIX-only skips. The format and history batch passed 26 tests and
+the Admin component batch passed 16. The remote gates and large logged-career
+import remain open.
+
+# Gen II Portable Careers v1 final review — 27 December 2026 (Draft / HOLD)
+
+The [final local review](docs/testing/GEN2_PORTABLE_V1_FINAL_REVIEW_20261227.md)
+covers code `a43aab39a`. Windows passed 66 backend tests with one POSIX-only
+skip. The separate composition with #2472 at `64c328ab2` passed four transfer
+cases covering RNG v3 W52 and W61, legacy RNG histories, independent sporting
+identity, Restore, continuation and root Replay. Full export of the copied FAX
+W18 career (98,911 rallies) took 10.98 s and peaked at 85.61 MiB RSS. W13 and W18
+validation both reached the shared-host RAM guard before import. Exact-head
+CodeScene and CI, POSIX disk-failure evidence, and representative validation
+and import resource evidence are integration gates.
+
+# Gen II Portable Careers v1 hardening — 27 December 2026 (Draft / HOLD)
+
+The [local hardening report](docs/testing/GEN2_PORTABLE_V1_HARDENING_20261227.md)
+covers code commit `b736e0767` over #2465 and the nightly v1 writer limits.
+Windows passed 57 backend cases with one POSIX-only skip, including real
+Admin/Viewer HTTP, all three supported archive scopes, independent continuation
+and process crash recovery. The Admin component suite passed 46 cases, the
+frontend build succeeded and a headless Edge transfer opened the imported copy.
+Bounded verification of a 64 MiB decoded blob reduced peak RSS from 181 to
+56 MiB in isolation. Whole-import peak RSS fell by about 1.4 MiB on the denser
+eight-season synthetic archive with 56 matches and 2,725 rallies. The nightly
+lifetime experiment showed no useful RSS reduction and was excluded. CodeScene,
+representative long careers and the composed #2472 candidate are open gates.
+
 # Gen II Long-Career Resilience Phase III — 27 December 2026 (Draft / HOLD)
 
 Consolidated candidate over `buuk` (`c0adda32`), `#2471` (`e58230ca`), and `#2473`

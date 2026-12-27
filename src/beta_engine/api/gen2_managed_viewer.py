@@ -19,7 +19,7 @@ from beta_engine.domain.rankings.calendar_official import (
     CalendarOfficialRankingSnapshot,
 )
 from beta_engine.experiment_gen2.l2 import TOUR_KEY
-from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, L5Store
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 from beta_engine.experiment_gen2.runtime_l5 import FP_DOMAIN, L5Runtime
 from beta_engine.experiment_gen2.saved_reader import enabled, load_shown, saved_reader
@@ -203,31 +203,45 @@ def _active_viewer_lineage(lineage):
 
 
 
+def _sporting_run_id(opened) -> str:
+    return getattr(opened, "sporting_run_id", None) or opened.run.run_id
+
+
 @contextmanager
-def _viewer_probe(opened, store, head, target):
+def _viewer_probe(opened, store, head, target, *, compact_owner=None):
     """The visible revision ``target`` of the lineage under ``head``, for one page."""
-    run, branch = opened.run.run_id, opened.run.branch_id
+    run, branch = _sporting_run_id(opened), opened.run.branch_id
+    sporting_branch = compact_owner or branch
     career = getattr(opened, "career", None)
 
     def designated(probe):
-        if probe.payload["run"]["viewer_branch_id"] != branch:
-            raise ViewerUnavailable("The designated Viewer Branch is not registered")
+        saved_viewer = probe.payload["run"]["viewer_branch_id"]
+        if saved_viewer == branch:
+            return
+        # A compact base binds its selected pointer to this local opening
+        # Branch while retaining the source's immutable sporting payload.
+        if compact_owner is not None:
+            retained = store.db.execute("SELECT 1 FROM l5_branches WHERE branch_id=?", (saved_viewer,)).fetchone()
+            if retained is None:
+                return
+        raise ViewerUnavailable("The designated Viewer Branch is not registered")
 
-    if (career is not None and (career.run_id, career.pointer_id, career.branch_id) == (run, branch, branch)
+    if (career is not None and (career.run_id, career.pointer_id, career.branch_id) == (run, branch, sporting_branch)
             and (career.head_id, career.head_root) == head and not career.store.db.in_transaction):
         # The open Admin career already holds this HEAD, or keeps a reader of the revision.
         # Its unsaved Draft never answers: then the reader loads the Saved HEAD.
         designated(career)
-        with saved_reader(career, branch, branch, target) as probe:
+        with saved_reader(career, sporting_branch, branch, target) as probe:
             yield probe
         return
-    with closing(L5Runtime(store, run, branch)) as current:
+    pointer = {"pointer": branch} if compact_owner is not None else {}
+    with closing(L5Runtime(store, run, sporting_branch, **pointer)) as current:
         load_shown(current, head)
         designated(current)
         if target == head:
             yield current
             return
-        with closing(L5Runtime(store, run, branch)) as historical:
+        with closing(L5Runtime(store, run, sporting_branch, **pointer)) as historical:
             load_shown(historical, target, ancestor=True)
             yield historical
 
@@ -239,7 +253,7 @@ def _saved_view(opened, revision_id, project, *, with_lineage=False):
     ever appears, refuse rather than guessing that the opening Branch still
     owns public reads. Historical revisions cannot establish Viewer authority.
     """
-    run, branch = opened.run.run_id, opened.run.branch_id
+    run, branch = _sporting_run_id(opened), opened.run.branch_id
     with closing(L5Store.inspection_reader(opened.path, run, opened.file_identity)) as store:
         store.db.execute("BEGIN")
         try:
@@ -247,13 +261,15 @@ def _saved_view(opened, revision_id, project, *, with_lineage=False):
             lineage = store.authenticated_lineage(run, branch, expected_head=head)
             if any(row[2]["branch_id"] != branch for row in lineage):
                 raise ViewerUnavailable("The managed Viewer Branch lineage is not supported")
+            root = lineage[-1][2]
+            compact_owner = root["sporting_branch_id"] if root["kind"] == COMPACT_SNAPSHOT_BASE else None
             visible = tuple(_active_viewer_lineage(lineage))
             target_index = next((i for i, row in enumerate(visible) if row[0] == (revision_id or head[0])), None)
             if target_index is None:
                 raise ViewerUnavailable("Saved view unavailable")
             target = visible[target_index]
             args = (visible, target_index) if with_lineage else ()
-            with _viewer_probe(opened, store, head, target[:2]) as probe:
+            with _viewer_probe(opened, store, head, target[:2], compact_owner=compact_owner) as probe:
                 result = project(probe, *args)
         finally:
             store.db.execute("ROLLBACK")  # End the read snapshot, not an Admin Draft.

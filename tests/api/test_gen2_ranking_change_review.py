@@ -118,3 +118,87 @@ def test_shared_publication_preserves_both_seed_roles_but_only_one_ll_reference(
     assert "also_used_for_lucky_losers" not in seeds[0]
     assert seeds[1]["also_used_for_lucky_losers"] is True
     assert _entry_impacts(portfolio, 53, 54) == []
+
+
+def _review_source_with_amendment():
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_tour import BestNAmendment, CalendarTourPolicy
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+    from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+    from tests.api.test_gen2_publication_timeline import CLOCK, change
+
+    document = compile_native_template_package(selection())
+    portfolio = _read_edition_document(document.entities, CLOCK, document.explicit_scope)
+    initial, next_policy = change(CLOCK, 0, 15), change(CLOCK, 52, 3)
+    policies = tuple(CalendarTourPolicy(effective_week=row.effective_week, ranking=row.ranking)
+                     for row in (initial, next_policy))
+    amended = change(CLOCK, 53, 6)
+    amendment = BestNAmendment(
+        command_id="amend", decided_week=next_policy.effective_week, effective_week=amended.effective_week,
+        ranking=amended.ranking, review_fingerprint="a"*64, proposed_fingerprint="b"*64,
+    )
+    state = SimpleNamespace(week=next_policy.effective_week, policies=policies, ranking_amendments=(amendment,))
+    runtime = SimpleNamespace(
+        clock=CLOCK, state=state, native_qmain=portfolio, pending=False, sink=SimpleNamespace(pending=False),
+        run_id="run", head_id="saved", head_root="c"*64, pointer_id="fork", header={"branch_id": "origin"},
+    )
+    return runtime, amended.ranking
+
+
+@pytest.mark.pr_critical
+def test_last_publication_review_uses_inherited_amendment_and_saved_branch():
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.experiment_gen2.ranking_change_review import RankingChangeReview, review_change
+
+    runtime, amended = _review_source_with_amendment()
+    request = RankingChangeReview(expected_revision="saved", season_index=2, week=52, best_n=18)
+    expected = {
+        "schema": "ordinary-ranking-impact.v1", "run_id": "run", "branch_id": "fork", "saved_root": "c"*64,
+        "request": request.model_dump(mode="json"),
+        "effective_ordinal": 155, "previous": amended.model_dump(mode="json"),
+        "exclusive_stop_ordinal": 156, "publications_in_scope": 1, "warnings": ["MID_SEASON_CHANGE"],
+        "entry_references": [], "review_only": True, "player_positions_projected": False,
+    }
+    assert review_change(runtime, request) == {**expected, "review_fingerprint": canonical_hash(expected)}
+    runtime._replay = True
+    expected["branch_id"] = "origin"
+    assert review_change(runtime, request) == {**expected, "review_fingerprint": canonical_hash(expected)}
+
+    # Already published outranks a pinned policy. A pinned amendment outranks an unchanged Best N.
+    with pytest.raises(ValueError, match="^RANKING_REVIEW_ALREADY_PUBLISHED$"):
+        review_change(runtime, request.model_copy(update={"season_index": 1, "week": 1, "best_n": 3}))
+    with pytest.raises(ValueError, match="^RANKING_REVIEW_EXPLICIT_VERSION_AT_TARGET$"):
+        review_change(runtime, request.model_copy(update={"season_index": 1, "week": 2, "best_n": 6}))
+    with pytest.raises(ValueError, match="^RANKING_REVIEW_NO_CHANGE$"):
+        review_change(runtime, request.model_copy(update={"best_n": 6}))
+
+
+@pytest.mark.pr_critical
+def test_projection_binds_the_transition_to_the_next_season_and_saved_inputs():
+    from types import SimpleNamespace
+
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
+    from beta_engine.experiment_gen2.ranking_change_review import _require_transition_command
+    from tests.api.test_gen2_publication_timeline import CLOCK, change
+
+    runtime = SimpleNamespace(
+        state=SimpleNamespace(week=change(CLOCK, 51, 4).effective_week),
+        head_id="saved", tour_fingerprint="d"*64, cp_fp="e"*64,
+    )
+    target = change(CLOCK, 52, 4).effective_week
+    command = CalendarTourCommand(
+        action="season-transition", command_id="next", expected_saved_head="saved",
+        expected_checkpoint_fingerprint="e"*64, expected_tour_fingerprint="d"*64,
+        operator_label="Admin", audit_reason="Season boundary",
+    )
+    _require_transition_command(runtime, target, command)
+    for invalid in (
+        {"action": "transition"}, {"edition_id": "extra"}, {"data": {"extra": True}},
+        {"expected_saved_head": "stale"}, {"expected_checkpoint_fingerprint": "f"*64},
+        {"expected_tour_fingerprint": None},
+    ):
+        with pytest.raises(ValueError, match="^RANKING_PROJECTION_TRANSITION_MISMATCH$"):
+            _require_transition_command(runtime, target, command.model_copy(update=invalid))
+    with pytest.raises(ValueError, match="^RANKING_PROJECTION_NEXT_PUBLICATION_ONLY$"):
+        _require_transition_command(runtime, change(CLOCK, 53, 4).effective_week, command)

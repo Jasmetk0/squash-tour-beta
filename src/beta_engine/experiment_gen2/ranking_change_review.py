@@ -1,6 +1,7 @@
 """Admin-only impact of a prospective Best N. Reads an exact Saved position."""
-from contextlib import nullcontext
 import json
+from contextlib import nullcontext
+from itertools import chain
 
 from pydantic import Field
 
@@ -61,34 +62,55 @@ def _entry_impacts(portfolio, first, stop):
     return sorted(impacts, key=lambda row: (row["publication"], row["edition_id"]))
 
 
-def review_change(runtime, request, *, in_step=False):
+def _review_portfolio(runtime, request):
     if runtime.pending or runtime.sink.pending or request.expected_revision != runtime.head_id:
         raise ValueError("RANKING_REVIEW_REQUIRES_CURRENT_CLEAN_SAVE")
     portfolio = runtime.native_qmain
     if not isinstance(portfolio, EntryPortfolio):
         raise ValueError("RANKING_REVIEW_REQUIRES_ENTRY_PORTFOLIO")
-    target = RunWeekPosition(calendar=runtime.clock, season_index=request.season_index, week=request.week)
-    if target.ordinal <= runtime.state.week.ordinal:
+    return portfolio
+
+
+def _exclusive_stop(state, target):
+    """Neither a package version nor a Saved amendment may be silently overwritten."""
+    first = target.ordinal
+    if first <= state.week.ordinal:
         raise ValueError("RANKING_REVIEW_ALREADY_PUBLISHED")
-    changes = (*runtime.state.policies, *getattr(runtime.state, "ranking_amendments", ()))
-    if any(p.effective_week.ordinal == target.ordinal for p in changes):
-        raise ValueError("RANKING_REVIEW_EXPLICIT_VERSION_AT_TARGET")
-    horizon = runtime.clock.season_count * runtime.clock.weeks_per_year
-    stop = min((p.effective_week.ordinal for p in changes if p.effective_week.ordinal > target.ordinal), default=horizon)
-    previous = effective_policy(runtime.state, target).ranking
-    if request.best_n == previous.best_n:
-        raise ValueError("RANKING_REVIEW_NO_CHANGE")
+    stop = None
+    for change in chain(state.policies, getattr(state, "ranking_amendments", ())):
+        ordinal = change.effective_week.ordinal
+        if ordinal == first:
+            raise ValueError("RANKING_REVIEW_EXPLICIT_VERSION_AT_TARGET")
+        if ordinal > first:
+            stop = ordinal if stop is None else min(stop, ordinal)
+    if stop is None:
+        return target.calendar.season_count * target.calendar.weeks_per_year
+    return stop
+
+
+def _review_warnings(target, best_n):
     warnings = []
     if target.week != 1:
         warnings.append("MID_SEASON_CHANGE")
-    if not 10 <= request.best_n <= 18:
+    if not 10 <= best_n <= 18:
         warnings.append("OUTSIDE_RECOMMENDED_BEST_N")
+    return warnings
+
+
+def review_change(runtime, request, *, in_step=False):
+    portfolio = _review_portfolio(runtime, request)
+    target = RunWeekPosition(calendar=runtime.clock, season_index=request.season_index, week=request.week)
+    stop = _exclusive_stop(runtime.state, target)
+    previous = effective_policy(runtime.state, target).ranking
+    if request.best_n == previous.best_n:
+        raise ValueError("RANKING_REVIEW_NO_CHANGE")
     details = {
         "schema": "ordinary-ranking-impact.v1", "run_id": runtime.run_id,
-        "branch_id": runtime.header["branch_id"] if getattr(runtime, "_replay", False) else runtime.pointer_id, "saved_root": runtime.head_root,
+        "branch_id": runtime.header["branch_id"] if getattr(runtime, "_replay", False) else runtime.pointer_id,
+        "saved_root": runtime.head_root,
         "request": request.model_dump(mode="json"), "effective_ordinal": target.ordinal,
         "previous": previous.model_dump(mode="json"), "exclusive_stop_ordinal": stop,
-        "publications_in_scope": stop-target.ordinal, "warnings": warnings,
+        "publications_in_scope": stop - target.ordinal, "warnings": _review_warnings(target, request.best_n),
         "entry_references": _entry_impacts(portfolio, target.ordinal, stop),
         "review_only": True, "player_positions_projected": False,
     }
@@ -98,16 +120,22 @@ def review_change(runtime, request, *, in_step=False):
     return {**details, "review_fingerprint": canonical_hash(details)}
 
 
-def _transition(runtime, request, target, in_step):
-    witness = request.transition
-    cmd = witness.command
+def _require_transition_command(runtime, target, cmd):
     if target.ordinal != runtime.state.week.ordinal + 1:
         raise ValueError("RANKING_PROJECTION_NEXT_PUBLICATION_ONLY")
-    if (cmd.action != ("season-transition" if target.week == 1 else "transition")
-            or cmd.edition_id is not None or cmd.data or cmd.expected_saved_head != runtime.head_id
+    action = "season-transition" if target.week == 1 else "transition"
+    if cmd.action != action or cmd.edition_id is not None or cmd.data:
+        raise ValueError("RANKING_PROJECTION_TRANSITION_MISMATCH")
+    if (cmd.expected_saved_head != runtime.head_id
             or cmd.expected_tour_fingerprint != runtime.tour_fingerprint
             or cmd.expected_checkpoint_fingerprint != runtime.cp_fp):
         raise ValueError("RANKING_PROJECTION_TRANSITION_MISMATCH")
+
+
+def _transition(runtime, request, target, in_step):
+    witness = request.transition
+    cmd = witness.command
+    _require_transition_command(runtime, target, cmd)
     # A policy confirmation is already inside the L5 step. Never install
     # the history adapters twice over the same transition.
     preview = (runtime._preview_general(cmd) if in_step else runtime.preview(cmd))[0]

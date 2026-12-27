@@ -152,12 +152,29 @@ def _owner(database):
     return metadata["run_id"], metadata["branch_id"]
 
 
-def accept(database, prefix=False, *, rollover=False, reports=None, logs=False):
-    scope = _SCOPES[bool(prefix), bool(rollover)]
-    if reports is not None:
-        _require(scope is _ROLLOVER, "Paired reports require full rollover acceptance")
-        logs = True
-    checkpoint = scope.final_week is not None or logs
+@dataclass(frozen=True, kw_only=True)
+class _Requirements:
+    """Resolve the calendar and mandatory proofs before opening a file."""
+
+    rollover: bool = False
+    reports: tuple[dict, dict] | None = None
+    logs: bool = False
+
+    def scope_for(self, prefix):
+        scope = _SCOPES[bool(prefix), bool(self.rollover)]
+        if self.reports is not None:
+            _require(scope is _ROLLOVER, "Paired reports require full rollover acceptance")
+        return scope
+
+    @property
+    def inventory(self):
+        return self.logs or self.reports is not None
+
+
+def accept(database, prefix=False, **options):
+    """Inspect a retained database with the keyword-only requirements above."""
+    required = _Requirements(**options)
+    scope = required.scope_for(prefix)
     database = database.absolute()
     owner = _owner(database)
     _configure_inspection()
@@ -166,10 +183,10 @@ def accept(database, prefix=False, *, rollover=False, reports=None, logs=False):
     stat = database.stat()
     with closing(L5Store.inspection_reader(str(database), owner[0], (stat.st_dev, stat.st_ino))) as store:
         version = store.db.execute("PRAGMA data_version").fetchone()
-        report = _inspect_saved(store, owner, scope, reports)
+        report = _inspect_saved(store, owner, scope, required.reports)
         gc.collect()
-        if checkpoint:
-            _audit_checkpoint(store, owner[0], report, logs)
+        if scope.final_week is not None or required.inventory:
+            _audit_checkpoint(store, owner[0], report, required.inventory)
         report["audit"] = _replay(store, *owner, report["head"])
         _check_unchanged(store, version, owner, report)
     return report
@@ -184,6 +201,6 @@ if __name__ == "__main__":
     parser.add_argument("--reports", type=Path, nargs=2, metavar=("CLOSING", "ROLLOVER"),
                         help="Bind both benchmark JSON reports to this S2 W1 database before Replay.")
     args = parser.parse_args()
-    pair = [json.loads(path.read_text(encoding="utf-8")) for path in args.reports] if args.reports else None
+    pair = tuple(json.loads(path.read_text(encoding="utf-8")) for path in args.reports) if args.reports else None
     result = accept(args.db, args.prefix, rollover=args.rollover, reports=pair, logs=args.logs)
     print(json.dumps(result, sort_keys=True))

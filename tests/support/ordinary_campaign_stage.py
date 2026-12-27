@@ -62,11 +62,14 @@ def _checked_index(record, plan, *, replay_only=False):
     return index
 
 
-def _validate_results(record, expected):
-    matches = record["matches"]
+def _validate_match_ids(matches, expected):
     if (not isinstance(matches, list) or not all(isinstance(mid, str) and mid for mid in matches)
             or len(matches) != len(set(matches)) or len(matches) != expected):
         raise ValueError("Checkpoint match history differs from the plan")
+
+
+def _validate_results(record, expected):
+    _validate_match_ids(record.get("matches"), expected)
     if record["week"] >= 53 and not record.get("prior_entry"):
         raise ValueError("Missing prior-season Entry evidence")
 

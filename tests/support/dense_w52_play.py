@@ -9,14 +9,22 @@ from tests.api.test_gen2_ordinary_template_large_campaign import _before_rollove
 from tests.api.test_gen2_ordinary_template_package import CLOCK, _create
 from tests.api.test_gen2_rolling_w52_publications import FIRST, _opening
 from tests.support.dense_w52 import campaign, preflight
+from tests.support.ordinary_campaign_stage import _validate_match_ids
 
 # Week opened after each segment, one-based across both seasons.
 STOPS = (3, 8, 11, 13, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 53, 58)
 
 
+def _require_boundary(week):
+    if type(week) is not int or week not in STOPS:
+        raise ValueError("Invalid dense W52 checkpoint week")
+
+
 def _record_matches(matches, played):
     rallies = 0
     for match in matches:
+        assert isinstance(match["match_id"], str) and match["match_id"]
+        assert type(match["rally_count"]) is int
         assert match["match_id"] not in played and match["rally_count"] > 0
         played.add(match["match_id"])
         rallies += match["rally_count"]
@@ -72,11 +80,34 @@ def _check_publication(career, items, saved, target, ids):
           "players over Best 15", cut, flush=True)
 
 
+def _validate_choice_row(row):
+    reasons = {"sample", "score", "protected", "single", "none", "unresolved"}
+    if not isinstance(row, dict) or not row or row.keys() - reasons:
+        raise ValueError("Invalid joint-entry reasons")
+    if any(type(n) is not int or n < 0 for n in row.values()) or not sum(row.values()):
+        raise ValueError("Invalid joint-entry counts")
+    if row.get("unresolved"):
+        raise ValueError("Unresolved joint-entry choice")
+
+
+def _validate_choices(decisions, groups):
+    if not isinstance(decisions, dict) or decisions.keys() - groups:
+        raise ValueError("Unexpected joint-entry group")
+    for rows in decisions.values():
+        if not isinstance(rows, list) or not rows:
+            raise ValueError("Missing joint-entry reviews")
+        for row in rows:
+            _validate_choice_row(row)
+
+
 def _check_choices(request, decisions, target):
-    expected = {item.profile.joint_entry.group_id for item in request.editions
-                if item.profile.joint_entry and item.source.schedule.qualification[0].week.ordinal + 1 <= target}
+    sites = [item for item in request.editions if item.profile.joint_entry]
+    _validate_choices(decisions, {item.profile.joint_entry.group_id for item in sites})
+    # Applications can precede qualification. Require coverage only for groups already due.
+    expected = {item.profile.joint_entry.group_id for item in sites
+                if item.source.schedule.qualification[0].week.ordinal + 1 <= target}
     for key in expected:
-        reviews = decisions[key]
+        reviews = decisions.get(key, ())
         assert any(row.get("sample", 0) + row.get("score", 0) > 0 for row in reviews)
         assert any(row.get("protected", 0) > 0 for row in reviews)
     print("Verified player decisions through", target, sorted(expected), flush=True)
@@ -86,7 +117,9 @@ def open_dense(folder, early, request, population):
     career = _create(folder, request, players=population, entry_result="entry_portfolio_result.v2")
     print("Created", career.run, "players", population, flush=True)
     saved, _ = _opening(career, early, request)
-    ids = {m["match_id"] for eid in FIRST for m in saved["edition_evidence"][eid]["matches"]}
+    ids = set()
+    for eid in FIRST:
+        _record_matches(saved["edition_evidence"][eid]["matches"], ids)
     assert len(ids) == 98
     return career, saved, ids
 
@@ -102,15 +135,20 @@ def _cross_season_reference(saved, start, end, cross, prior):
 
 
 def _segment_evidence(saved, ids, planned, end, decisions):
-    assert ids.isdisjoint(saved["matches"])
+    expected = sum(n for week, n in planned.items() if week < end)
+    _validate_match_ids(saved.get("matches"), expected - len(ids))
+    if not ids.isdisjoint(saved["matches"]):
+        raise ValueError("Checkpoint match history overlaps a previous segment")
     ids.update(saved["matches"])
-    assert len(ids) == sum(n for week, n in planned.items() if week < end)
+    assert len(ids) == expected
     for group, rows in saved["joint_decisions"].items():
         decisions[group].extend(rows)
 
 
 def advance(career, request, planned, saved, ids, decisions, first, stop):
-    if first not in STOPS or stop not in STOPS or first >= stop:
+    _require_boundary(first)
+    _require_boundary(stop)
+    if first >= stop:
         raise ValueError("Invalid dense W52 segment")
     cross, = [item.source.edition_id for item in request.editions
               if item.source.schedule.qualification[0].week.season_index == 1]
@@ -128,6 +166,9 @@ def advance(career, request, planned, saved, ids, decisions, first, stop):
 
 
 def play(folder, stop, replay):
+    _require_boundary(stop)
+    if stop == STOPS[0]:
+        raise ValueError("Invalid dense W52 segment")
     early, request, population = campaign()
     planned = preflight(request)
     career, saved, ids = open_dense(folder, early, request, population)

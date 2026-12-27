@@ -100,6 +100,52 @@ def _assert_bit_for_bit_parity(actual: dict[str, Any], reference: dict[str, Any]
         assert actual[key] == reference[key]
 
 
+def _check_cold_totals(cold):
+    phases = cold["cold_open_phases"]
+    assert set(phases) == {"configure_and_import", "store_and_header", "semantic_open", "checkpoint_audit"}
+    for clock, total in (("wall_ns", "cold_open_ms"), ("cpu_ns", "cold_open_cpu_ms")):
+        durations = [phase[clock] for phase in phases.values()]
+        assert all(type(value) is int and value >= 0 for value in durations)
+        assert round(sum(durations) / 1_000_000, 2) == cold[total]
+
+
+def test_benchmark_cold_phases_do_not_overlap_or_assume_single_thread_cpu():
+    from tools.gen2_portable_cold_probe import _breakdown
+
+    phases = _breakdown((100, 8), (120, 10), (124, 10), (127, 24), (143, 25))
+    assert phases == {
+        "configure_and_import": {"wall_ns": 20, "cpu_ns": 2},
+        "store_and_header": {"wall_ns": 4, "cpu_ns": 0},
+        "semantic_open": {"wall_ns": 3, "cpu_ns": 14},
+        "checkpoint_audit": {"wall_ns": 16, "cpu_ns": 1},
+    }
+
+
+def test_benchmark_timing_excludes_collection_and_propagates_failures(monkeypatch):
+    from types import SimpleNamespace
+
+    stamps = iter([(11, 3), (30, 7), (100, 24)])
+    events = []
+
+    def clock():
+        events.append("sample")
+        return next(stamps)
+
+    def operation(*, value):
+        events.append("call")
+        if value is None:
+            raise OSError("interrupted")
+        return value
+
+    monkeypatch.setattr(benchmark, "gc", SimpleNamespace(collect=lambda: events.append("gc")))
+    monkeypatch.setattr(benchmark, "sample", clock)
+    assert benchmark._timed(operation, value=9) == (9, {"wall_ns": 19, "cpu_ns": 4})
+    assert events == ["gc", "sample", "call", "sample"]
+    with pytest.raises(OSError, match="interrupted"):
+        benchmark._timed(operation, value=None)
+    assert events[-3:] == ["gc", "sample", "call"]
+
+
 def test_multi_season_multi_branch_8_step_e2e_acceptance_for_all_three_scopes(tmp_path):
     """Real multi-season, multi-branch 8-step E2E acceptance across Full, Custom & Compact archives."""
     src_dir = tmp_path / "original-install"
@@ -135,6 +181,11 @@ def test_multi_season_multi_branch_8_step_e2e_acceptance_for_all_three_scopes(tm
             benchmark._require_restored_scope(prev, receipt, target, {"head": revision, "head_root": root})
         _assert_clean_storage_health(dst, run_id)
         targets[scope] = dst
+
+    # The nested fork has a different pointer from its inherited sporting owner.
+    cold = benchmark._cold_open_subprocess(targets["custom"], run_id, "fork-alt-a2")
+    assert [cold["head"], cold["head_root"]] == exported["custom"][1]["expected_branch_heads"]["fork-alt-a2"]
+    _check_cold_totals(cold)
 
     ref_prim = cold_reopen_inspect_and_continue(ref_primary_db, run_id, primary, continue_rev_id="e2e-cont-p1")
     full_prim = cold_reopen_inspect_and_continue(targets["full"], run_id, primary, continue_rev_id="e2e-cont-p1")

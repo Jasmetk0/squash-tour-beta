@@ -16,7 +16,6 @@ import pstats
 import shutil
 import subprocess
 import sys
-import time
 import tracemalloc
 from contextlib import closing
 from pathlib import Path
@@ -46,6 +45,7 @@ from beta_engine.experiment_gen2.portable_archive import (
     validate_archive_file,
 )
 from tools.gen2_benchmark_memory import current_rss_kib, peak_rss_kib
+from tools.gen2_portable_cold_probe import elapsed, sample
 
 
 def _ranked_cup_package(calendar_meta: dict[str, Any], *, edition_id: str = "bench-cup", size: int = 8) -> CanonicalPackageDocument:
@@ -272,28 +272,10 @@ def _build_benchmark_career_in_env(
 
 
 def _cold_open_subprocess(db_path: Path, run_id: str, branch_id: str) -> dict[str, Any]:
-    script = (
-        "import json, time\n"
-        "from contextlib import closing\n"
-        "from pathlib import Path\n"
-        "from beta_engine.experiment_gen2.internal import configure_internal_runtime\n"
-        "from tools.gen2_benchmark_memory import peak_rss_kib\n"
-        "t0 = time.perf_counter()\n"
-        "configure_internal_runtime()\n"
-        "from beta_engine.experiment_gen2.l5store import L5Store\n"
-        "from beta_engine.experiment_gen2.runtime_l5 import L5Runtime\n"
-        "from beta_engine.experiment_gen2.l5audit import audit_checkpoint\n"
-        f"with closing(L5Store(Path({str(db_path)!r}), run_id={run_id!r})) as store:\n"
-        f"    head = store.branch_head({run_id!r}, {branch_id!r})\n"
-        f"    hdr = store.read_header({run_id!r}, *head)\n"
-        f"    sporting = hdr.get('sporting_branch_id', hdr['branch_id'])\n"
-        f"    with closing(L5Runtime.open(store, {run_id!r}, sporting, pointer={branch_id!r}, semantic=True)) as rt:\n"
-        f"        audit_checkpoint(store, {run_id!r}, rt.head_id, rt.head_root)\n"
-        "        elapsed_ms = (time.perf_counter() - t0) * 1000.0\n"
-        "        print(json.dumps({'cold_open_ms': round(elapsed_ms, 2), 'child_peak_rss_kib': peak_rss_kib(),\n"
-        "                          'head': rt.head_id, 'head_root': rt.head_root}))\n"
+    proc = subprocess.run(
+        [sys.executable, "-m", "tools.gen2_portable_cold_probe", str(db_path), run_id, branch_id],
+        check=True, capture_output=True, text=True, timeout=120,
     )
-    proc = subprocess.run([sys.executable, "-c", script], check=True, capture_output=True, text=True, timeout=120)
     return json.loads(proc.stdout.strip())
 
 
@@ -394,6 +376,14 @@ def _heap_peak(operation, *args, **kwargs) -> int:
         tracemalloc.stop()
 
 
+def _timed(operation, *args, **kwargs):
+    # Collect outside the interval. Keep heap and cProfile probes on separate copies.
+    gc.collect()
+    start = sample()
+    result = operation(*args, **kwargs)
+    return result, elapsed(start, sample())
+
+
 def _measure_scope(
     work_dir: Path,
     meta: dict[str, Any],
@@ -408,37 +398,24 @@ def _measure_scope(
     archive_path = work_dir / f"{scope_name}.sqg2"
     imported_path = work_dir / f"{scope_name}-imported.sqlite"
 
-    # 1. Clean uninstrumented wall-clock timings (no tracemalloc / cProfile skew).
-    gc.collect()
-    t0 = time.perf_counter()
-    preview = preview_fn()
-    preview_ms = (time.perf_counter() - t0) * 1000.0
+    # 1. Measure the clean operations separately from heap and cProfile runs.
+    preview, preview_time = _timed(preview_fn)
     _require_preview_scope(meta, scope_name, target_branch, preview)
-
-    gc.collect()
-    t0 = time.perf_counter()
-    exported, _ = export_fn(archive_path, preview)
-    export_ms = (time.perf_counter() - t0) * 1000.0
+    (exported, _), export_time = _timed(export_fn, archive_path, preview)
 
     archive_bytes = archive_path.stat().st_size
     if exported != preview or archive_bytes != preview["archive_size_bytes"] or preview["run_id"] != run_id:
         raise RuntimeError("Benchmark export differs from the reviewed archive")
     del exported
 
-    gc.collect()
-    t0 = time.perf_counter()
-    validated = validate_archive_file(archive_path)
-    validate_ms = (time.perf_counter() - t0) * 1000.0
+    validated, validate_time = _timed(validate_archive_file, archive_path)
     if validated != preview:
         raise RuntimeError("Benchmark validation differs from the reviewed archive")
     del validated
 
-    gc.collect()
-    t0 = time.perf_counter()
-    imp_receipt = import_standalone_archive(
-        archive_path, imported_path, expected_archive_digest=preview["archive_digest"]
+    imp_receipt, import_time = _timed(
+        import_standalone_archive, archive_path, imported_path, expected_archive_digest=preview["archive_digest"]
     )
-    import_ms = (time.perf_counter() - t0) * 1000.0
 
     imported_bytes = imported_path.stat().st_size
     cold = _cold_open_subprocess(imported_path, run_id, target_branch)
@@ -477,11 +454,19 @@ def _measure_scope(
         "revisions": preview["revision_count"],
         "blobs": preview["blob_count"],
         "branches": len(preview["branches"]),
-        "preview_ms": round(preview_ms, 2),
-        "export_ms": round(export_ms, 2),
-        "validate_ms": round(validate_ms, 2),
-        "import_ms": round(import_ms, 2),
+        "preview_ms": round(preview_time["wall_ns"] / 1_000_000, 2),
+        "export_ms": round(export_time["wall_ns"] / 1_000_000, 2),
+        "validate_ms": round(validate_time["wall_ns"] / 1_000_000, 2),
+        "import_ms": round(import_time["wall_ns"] / 1_000_000, 2),
+        "archive_phases": {
+            "preview": preview_time, "export": export_time, "validate": validate_time, "import": import_time,
+        },
         "cold_open_ms": cold["cold_open_ms"],
+        "cold_open_cpu_ms": cold["cold_open_cpu_ms"],
+        "cold_open_phases": cold["cold_open_phases"],
+        "verified_branch_id": target_branch,
+        "verified_head": cold["head"],
+        "verified_head_root": cold["head_root"],
         "export_heap_peak_kib": round(export_heap_peak / 1024.0, 1),
         "import_heap_peak_kib": round(import_heap_peak / 1024.0, 1),
         "child_cold_open_peak_rss_kib": cold["child_peak_rss_kib"],
@@ -499,11 +484,11 @@ def run_benchmark(*, seasons: int = 4, weeks_per_season: int = 6, population: in
         root = Path(tmp)
         src_dir = root / "source"
         src_dir.mkdir()
-        t0 = time.perf_counter()
+        setup_start = sample()
         meta = build_benchmark_career(
             src_dir, seasons=seasons, weeks_per_season=weeks_per_season, population=population
         )
-        setup_ms = (time.perf_counter() - t0) * 1000.0
+        setup_time = elapsed(setup_start, sample())
         db_path = meta["db_path"]
         primary = meta["primary_branch_id"]
 
@@ -566,7 +551,8 @@ def run_benchmark(*, seasons: int = 4, weeks_per_season: int = 6, population: in
                 "source_revisions": meta["source_revisions"],
                 "source_blobs": meta["source_blobs"],
                 "source_branches": meta["source_branches"],
-                "setup_ms": round(setup_ms, 2),
+                "setup_ms": round(setup_time["wall_ns"] / 1_000_000, 2),
+                "setup_cpu_ms": round(setup_time["cpu_ns"] / 1_000_000, 2),
             },
             "process_memory": {
                 "current_rss_kib": current_rss_kib(),

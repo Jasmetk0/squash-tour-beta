@@ -148,7 +148,7 @@ def _verify_reopen_replay_and_restore(
             )
             assert len(replayed) == 2
             last = replayed[-1]
-            assert last.successor_draw_input.schema_version == "tournament_draw_input_authority.v14"
+            assert last.successor_draw_input.schema_version == "tournament_draw_input_authority.q_wc_repair.v1"
             assert last.wild_card_repair_authority.qualification_backfill_player_id == "P13"
             assert last.successor_draw_input.qualification_wild_card_authority_fingerprint == q_wc_fp
 
@@ -262,7 +262,7 @@ def test_v13_reserve_exhaustion_pre_q_promotion_and_zero_backfill_bye_over_http(
         )
         assert len(replayed) == 2
         last_input = replayed[-1].successor_draw_input
-        assert last_input.schema_version == "tournament_draw_input_authority.v14"
+        assert last_input.schema_version == "tournament_draw_input_authority.q_wc_repair.v1"
         assert last_input.released_wild_card_slot_ordinals == (1,)
         assert len(last_input.qualification_player_ids) == 7
         assert sum(len(b.bye_slot_indexes) for b in replayed[-1].successor_draw.qualification_brackets) == 1
@@ -310,6 +310,6 @@ def test_v13_post_q_lucky_loser_vacancy_fill_exhaustion_and_bye_fallback_over_ht
             assert [rev.repair_kind for rev in replayed] == [
                 "lucky_loser_vacancy", "lucky_loser_fill", "frozen_ordinary_fallback", "frozen_ordinary_fallback",
             ]
-            assert replayed[-1].successor_draw_input.schema_version == "tournament_draw_input_authority.v14"
+            assert replayed[-1].successor_draw_input.schema_version == "tournament_draw_input_authority.q_wc_repair.v1"
             assert replayed[-1].successor_draw_input.late_bye_count == 1
             assert replayed[-1].successor_draw_input.released_wild_card_slot_ordinals == (1,)

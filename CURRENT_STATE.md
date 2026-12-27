@@ -1,3 +1,35 @@
+# Gen II Long-Career Resilience Phase III — 27 December 2026 (Draft / HOLD)
+
+Consolidated candidate over `buuk` (`c0adda32`), `#2471` (`e58230ca`), and `#2473`
+(`52dd182f`) in [the Phase III report](docs/testing/GEN2_LONG_CAREER_RESILIENCE_PHASE3_REPORT.md).
+Product Owner approved sporting decisions implemented in this candidate:
+
+- **Underfilled draws after Main WC / Q-WC (`[DECIDED]`):** `native_entry_portfolio.py`
+  evaluates draw feasibility after Main WC and Q-WC allocation (respecting package BYE
+  policies) and records authenticated `insufficient_applications` instead of stalling with
+  HTTP 409, while preserving fail-closed rejection for invalid WC configs and historical `v1`
+  reserve contracts.
+- **Cancelled ordinary & direct-entry tournaments in Finals (`[DECIDED]`):**
+  `native_finals_admission.py` and `participant_selection.py` accept authenticated Saved
+  `insufficient_applications` receipts (with zero played authority and zero published
+  results) so cancelled tournaments do not block Finals or Season Transition; cancelled
+  direct-entry championship berths pass to the next eligible Race player. Non-cancelled
+  historical admission hashes stay byte-identical.
+- **Post-draw RWC Q-BYE (`[DECIDED]`):** `tournament_post_draw_wild_card_repair.v4` and
+  `frozen_rwc_q_bye` support placing a Qualification BYE on exhausted below-cut reserves
+  across `full_redraw`, `seed_cascade`, and `draw_frozen` (respecting Master §15.4 BYE
+  placement and point-unlock rules). Historical `v1..v3` backfill contracts stay unchanged.
+- **Opt-in dynamic reserves (`[DECIDED / OPT-IN]`):** `reviewed_initial_wc_field_positions.v2`
+  supported for Main and Qualification; `v1` stays unchanged and remains the current default.
+- **Non-colliding Q-WC repair schema & L5 integration:** renamed `tournament_draw_input_authority.v14`
+  to `tournament_draw_input_authority.q_wc_repair.v1` to avoid collision with ATP `#2467`/`#2474`,
+  and wired native post-draw withdrawal/repair (`native_post_draw_repair.py`) directly into
+  the Gen II L5 calendar-tour runner with full Save, Fork, Restore, cold reopen, and audit.
+- **Future population growth direction (`[DECIDED DIRECTION / CALIBRATION DEFERRED]`):**
+  FAX must exhibit mild long-term active-pro growth at constant Squash Level; model and
+  calibration remain deferred to player-gen/development/retirement testing (not implemented
+  here; `#2454` decline causes and `measure_gen2_long_career.py` diagnostic gaps documented).
+
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 
 The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares

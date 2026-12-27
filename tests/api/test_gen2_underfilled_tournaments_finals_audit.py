@@ -227,28 +227,33 @@ def test_http_sqlite_q16_main_wc_promotion_cliff_stalls_draw_with_http_409(tmp_p
     )
     with career.serve() as tour:
         due = _advance_to_draw_week(tour, draw_week=8)
-        saved_before = tour.view()["saved_head_revision_id"]
-        error = tour.review("resolve-live-entry", due["command_id"], data=due["data"], expected=409)
-        assert "cannot fill the whole initial Draw" in str(error)
-        assert tour.view()["saved_head_revision_id"] == saved_before
-        tour.review("transition", "cannot-skip-stalled-draw", expected=409)
+        result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+        assert result["entry"]["outcome"] == "insufficient_applications"
+        tour.save()
+        tour.step("transition", "advance-past-cancelled-draw")
+        advanced = tour.save()
+        assert advanced["state"]["editions"] == []
+        final_head = advanced["saved_head_revision_id"]
 
-    assert career.audit()["head"] == saved_before
+    with career.serve() as reopened:
+        assert reopened.view()["saved_head_revision_id"] == final_head
+    assert career.audit()["head"] == final_head
 
 
 @pytest.mark.parametrize(
-    ("cancelled_edition", "played_edition"),
+    ("cancelled_edition", "played_edition", "cancelled_is_direct_entry"),
     [
-        pytest.param("synthetic-portfolio-b", "synthetic-portfolio-a", id="ordinary-non-direct-source"),
-        pytest.param("synthetic-portfolio-a", "synthetic-portfolio-b", id="direct-entry-championship-source"),
+        pytest.param("synthetic-portfolio-b", "synthetic-portfolio-a", False, id="ordinary-non-direct-source"),
+        pytest.param("synthetic-portfolio-a", "synthetic-portfolio-b", True, id="direct-entry-championship-source"),
     ],
 )
-def test_http_sqlite_insufficient_applications_deadlocks_finals_and_season_transition(
+def test_http_sqlite_insufficient_applications_allows_finals_and_race_reallocation(
     tmp_path: Path,
     cancelled_edition: str,
     played_edition: str,
+    cancelled_is_direct_entry: bool,
 ):
-    """Real Gen II HTTP/SQLite E2E: one insufficient_applications edition permanently blocks Finals & S1."""
+    """Real Gen II HTTP/SQLite E2E: cancelled ordinary/direct-entry editions allow Finals and next season."""
     clock = RunCalendar(52, 1, 2030, 2)
     doc = _force_bias(
         later_season_document(clock, chronological=True),
@@ -257,7 +262,7 @@ def test_http_sqlite_insufficient_applications_deadlocks_finals_and_season_trans
     spec = _read_edition_document(doc.entities, clock, doc.explicit_scope)
     assert spec.chronological_closure
     career = _create_career(
-        tmp_path, doc, _CareerSpec(label=f"deadlock-{cancelled_edition}", players=72)
+        tmp_path, doc, _CareerSpec(label=f"resilient-{cancelled_edition}", players=72)
     )
 
     cancelled_receipt = None
@@ -281,23 +286,48 @@ def test_http_sqlite_insufficient_applications_deadlocks_finals_and_season_trans
         tour.step("confirm-result", f"confirm-{played_edition}", edition_id=played_edition)
         tour.save()
 
-        # Advance to Finals cutoff week W10.
+        # Advance to Finals cutoff week W10 and execute Finals admission + Finals Draw.
         tour.step("transition", "open-w10-cutoff")
         cutoff = tour.save()
         assert FINALS_BLOCKER in cutoff["transition_blockers"]
 
-        due = tour.view()["pending_auto_entry"]
-        assert due["stage"] == "finals-admission"
-        # Finals admission fails closed because _terminal_receipts demands every eligible source in completed_editions!
-        err = tour.review("resolve-live-entry", due["command_id"], data=due["data"], expected=409)
-        assert f"Missing Finals source completions: ['{cancelled_edition}']" in str(err)
-        # Transition past W10 (and therefore Season Transition to S1 W1) is permanently blocked!
-        trans_err = tour.review("transition", "cannot-leave-w10", expected=409)
-        assert FINALS_BLOCKER in str(trans_err)
-        cutoff_head = cutoff["saved_head_revision_id"]
+        due_adm = tour.view()["pending_auto_entry"]
+        assert due_adm["stage"] == "finals-admission"
+        adm_res = tour.step("resolve-live-entry", due_adm["command_id"], data=due_adm["data"])
+        admission = adm_res["entry"]["admission"]
+        assert admission["cancelled_source_event_ids"] == [cancelled_edition]
+        if cancelled_is_direct_entry:
+            assert admission["cancelled_direct_entry_event_ids"] == [cancelled_edition]
+            assert admission["direct_winners"] == []
+            assert all(
+                p["qualification_source"] == "race" for p in admission["selection"]["participants"]
+            )
+        else:
+            assert "cancelled_direct_entry_event_ids" not in admission
+            assert len(admission["direct_winners"]) == 1
+            assert any(
+                p["qualification_source"] == "direct_entry"
+                for p in admission["selection"]["participants"]
+            )
+        tour.save()
 
-    # Cold reopen & independent L5 audit confirm history remained intact and uncorrupted.
+        due_draw = tour.view()["pending_auto_entry"]
+        assert due_draw["stage"] == "finals-draw"
+        tour.step("resolve-live-entry", due_draw["command_id"], data=due_draw["data"])
+        tour.save()
+        while tour.view()["next_slot"] is not None:
+            slot_num = tour.view()["next_slot"]["number"]
+            tour.step("next-slot", f"finals-slot-{slot_num}")
+            tour.save()
+        finals_id = tour.view()["state"]["editions"][0]["edition"]["edition_id"]
+        tour.step("confirm-result", "confirm-finals", edition_id=finals_id)
+        tour.save()
+        tour.step("transition", "open-w11-after-finals")
+        finals_saved = tour.save()
+        finals_head = finals_saved["saved_head_revision_id"]
+
+    # Cold reopen & independent L5 audit confirm full cryptographic continuity.
     with career.serve() as reopened:
-        assert reopened.view()["saved_head_revision_id"] == cutoff_head
-        assert FINALS_BLOCKER in reopened.view()["transition_blockers"]
-    assert career.audit()["head"] == cutoff_head
+        assert reopened.view()["saved_head_revision_id"] == finals_head
+        assert FINALS_BLOCKER not in reopened.view()["transition_blockers"]
+    assert career.audit()["head"] == finals_head

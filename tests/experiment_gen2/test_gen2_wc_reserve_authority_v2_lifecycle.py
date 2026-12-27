@@ -286,8 +286,8 @@ def test_v2_post_q_lucky_loser_and_bye_fallback_on_exhaustion():
     assert src_bye.source == "bye"
 
 
-def test_v2_post_draw_rwc_repair_v13_and_zero_backfill_audit_boundaries():
-    spec, ranking, field, main_wc, _, draw_input, draw = _build_q16_v2_draw(
+def test_v2_post_draw_rwc_repair_v13_and_zero_backfill_q_bye():
+    spec, ranking, field, main_wc, q_wc, draw_input, draw = _build_q16_v2_draw(
         adjusted_q_pool=16,
         main_reserves=(21, 50),
         q_reserves=(17, 18, 19, 20),
@@ -295,19 +295,31 @@ def test_v2_post_draw_rwc_repair_v13_and_zero_backfill_audit_boundaries():
     wc_holder = main_wc.active_wild_card_player_ids[0]
     cutoff = _open_main_cutoff(draw, wc_holder)
 
-    # 5a) Section 3 audit finding: post-draw RWC repair builder currently accepts only draw_input v3..v9 (not v13).
-    with pytest.raises(ValueError, match="requires canonical WC Draw Input"):
+    # 5a) v13 post-draw RWC repair rejects missing Q-WC authority, and succeeds with matching Q-WC -> v4 Q-BYE.
+    with pytest.raises(ValueError, match="matching Qualification WC authority"):
         TournamentPostDrawWildCardRepairAuthorityBuilder.build(
             predecessor=draw,
             predecessor_draw_input=draw_input,
             base_wild_card_authority=main_wc,
-            command_id="cmd-rwc-repair-v13",
+            command_id="cmd-rwc-repair-v13-missing-qwc",
             withdrawn_player_id=wc_holder,
             unavailable_player_ids=(),
             replacement_cutoff_authority=cutoff,
         )
+    repair_v13 = TournamentPostDrawWildCardRepairAuthorityBuilder.build(
+        predecessor=draw,
+        predecessor_draw_input=draw_input,
+        base_wild_card_authority=main_wc,
+        command_id="cmd-rwc-repair-v13",
+        withdrawn_player_id=wc_holder,
+        unavailable_player_ids=(),
+        replacement_cutoff_authority=cutoff,
+        qualification_wild_card_authority=q_wc,
+    )
+    assert repair_v13.schema_version == "tournament_post_draw_wild_card_repair.v4"
+    assert repair_v13.qualification_backfill_player_id is None
 
-    # 5b) Section 3 audit finding: on v3 Main-WC draw with 0 below-cut players, Q-RWC promotion lacks backfill.
+    # 5b) On v3 Main-WC draw with 0 below-cut players, Q-RWC promotion emits approved v4 Q-BYE.
     draw_input_v3 = TournamentDrawInputAuthorityBuilder.build(
         authority=ranking,
         field=field,
@@ -320,16 +332,17 @@ def test_v2_post_draw_rwc_repair_v13_and_zero_backfill_audit_boundaries():
         wild_card_authority=main_wc,
     )
     draw_v3 = TournamentDrawAuthorityBuilder.build(draw_input=draw_input_v3, command_id="cmd-draw-v3")
-    with pytest.raises(ValueError, match="no below-cut Q backfill player"):
-        TournamentPostDrawWildCardRepairAuthorityBuilder.build(
-            predecessor=draw_v3,
-            predecessor_draw_input=draw_input_v3,
-            base_wild_card_authority=main_wc,
-            command_id="cmd-rwc-repair-v3",
-            withdrawn_player_id=wc_holder,
-            unavailable_player_ids=(),
-            replacement_cutoff_authority=_open_main_cutoff(draw_v3, wc_holder),
-        )
+    repair_v3 = TournamentPostDrawWildCardRepairAuthorityBuilder.build(
+        predecessor=draw_v3,
+        predecessor_draw_input=draw_input_v3,
+        base_wild_card_authority=main_wc,
+        command_id="cmd-rwc-repair-v3",
+        withdrawn_player_id=wc_holder,
+        unavailable_player_ids=(),
+        replacement_cutoff_authority=_open_main_cutoff(draw_v3, wc_holder),
+    )
+    assert repair_v3.schema_version == "tournament_post_draw_wild_card_repair.v4"
+    assert repair_v3.qualification_backfill_player_id is None
 
 
 def test_multi_season_population_decline_under_v2_tracks_reserves_cleanly():

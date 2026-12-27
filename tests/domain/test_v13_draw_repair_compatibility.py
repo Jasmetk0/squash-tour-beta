@@ -86,7 +86,7 @@ def test_v13_q_wc_holder_promoted_via_rwc_uses_q_wc_below_cut_pool_across_q_phas
         qualification_vacated_seed_number=repair.vacated_qualification_seed_number,
         qualification_full_redraw_reseed=(q_window == 1),
     )
-    assert successor_input.schema_version == "tournament_draw_input_authority.v14"
+    assert successor_input.schema_version == "tournament_draw_input_authority.q_wc_repair.v1"
     assert successor_input.qualification_wild_card_authority_fingerprint == fx.q_wc.fingerprint
     assert successor_input.qualification_wild_card_slot_count == 2
     assert successor_input.qualification_wild_card_player_ids == ("P16",)
@@ -111,7 +111,7 @@ def test_v13_q_wc_holder_promoted_via_rwc_uses_q_wc_below_cut_pool_across_q_phas
     assert _q_wc_slot_players(revision.successor_draw) == {"P16"}
 
 
-def test_v13_zero_below_cut_q_rwc_promotion_still_fails_closed():
+def test_v13_zero_below_cut_q_rwc_promotion_emits_approved_v4_q_bye():
     # Exact 14-player pool: 4 DM + 2 Main WC + 8 Q = 0 below-cut players.
     fx = build_v13_domain_fixture(
         V13ScenarioSpec(
@@ -123,17 +123,21 @@ def test_v13_zero_below_cut_q_rwc_promotion_still_fails_closed():
         )
     )
     assert fx.q_wc.below_cut_player_ids == ()
-    with pytest.raises(ValueError, match="no below-cut Q backfill player"):
-        TournamentPostDrawWildCardRepairAuthorityBuilder.build(
-            predecessor=fx.draw,
-            predecessor_draw_input=fx.draw_input,
-            base_wild_card_authority=fx.main_wc,
-            command_id="cmd-rwc-zero-backfill",
-            withdrawn_player_id="P05",
-            unavailable_player_ids=(),
-            replacement_cutoff_authority=open_cutoff(fx.draw, "P05"),
-            qualification_wild_card_authority=fx.q_wc,
-        )
+    repair = TournamentPostDrawWildCardRepairAuthorityBuilder.build(
+        predecessor=fx.draw,
+        predecessor_draw_input=fx.draw_input,
+        base_wild_card_authority=fx.main_wc,
+        command_id="cmd-rwc-zero-backfill",
+        withdrawn_player_id="P05",
+        unavailable_player_ids=(),
+        replacement_cutoff_authority=open_cutoff(fx.draw, "P05"),
+        qualification_wild_card_authority=fx.q_wc,
+    )
+    assert repair.schema_version == "tournament_post_draw_wild_card_repair.v4"
+    assert repair.replacement_source == "qualification"
+    assert repair.replacement_player_id == "P07"
+    assert repair.qualification_backfill_player_id is None
+    assert repair.qualification_backfill_ordinal is None
 
 
 def test_v14_rejects_missing_lineage_or_missing_q_wc_authority():
@@ -143,7 +147,7 @@ def test_v14_rejects_missing_lineage_or_missing_q_wc_authority():
     with pytest.raises(ValueError, match="post-draw repair lineage"):
         TournamentDrawInputAuthority.model_validate_json(
             json.dumps(
-                {**fx.draw_input.model_dump(mode="json"), "schema_version": "tournament_draw_input_authority.v14"}
+                {**fx.draw_input.model_dump(mode="json"), "schema_version": "tournament_draw_input_authority.q_wc_repair.v1"}
             )
         )
     with pytest.raises(ValueError, match="matching Qualification WC authority"):

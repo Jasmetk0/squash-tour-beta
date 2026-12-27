@@ -304,7 +304,7 @@ class TournamentDrawAuthorityBuilder:
             raise ValueError("Padded Qualification algorithm requires Draw Input v12 exclusively")
         if (draw_input.schema_version in {
                 "tournament_draw_input_authority.v13",
-                "tournament_draw_input_authority.v14",
+                "tournament_draw_input_authority.q_wc_repair.v1",
             }
                 and algorithm_version != "idealized_seed_tiers.v2"):
             raise ValueError("Qualification WC requires the canonical idealized draw algorithm")

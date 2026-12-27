@@ -27,6 +27,35 @@ def accepted_positions(authority, slots, *, current=None):
     return _accepted_positions(authority, slots, expected, current=current)
 
 
+def _compatible_slot_authority(selected, authority, scheduled_ids):
+    if selected is None:
+        return False
+    if selected.execution_fingerprint == authority.execution_fingerprint:
+        return True
+    cur_binding = authority.canonical_binding
+    sel_binding = selected.canonical_binding
+    if cur_binding is None or sel_binding is None or not cur_binding.post_draw_revision_fingerprints:
+        return False
+    cur_revs = cur_binding.post_draw_revision_fingerprints
+    sel_revs = sel_binding.post_draw_revision_fingerprints
+    if len(sel_revs) >= len(cur_revs) or cur_revs[: len(sel_revs)] != sel_revs:
+        return False
+    if (
+        sel_binding.saved_revision_id != cur_binding.saved_revision_id
+        or sel_binding.saved_content_hash != cur_binding.saved_content_hash
+        or selected.draw is None
+        or authority.draw is None
+        or selected.draw.qualification_brackets != authority.draw.qualification_brackets
+    ):
+        return False
+    q_nodes = {
+        node.node_id
+        for bracket in authority.draw.qualification_brackets
+        for node in bracket.nodes
+    }
+    return scheduled_ids <= q_nodes
+
+
 def _accepted_positions(authority, slots, expected, *, current):
     # The exact expected map was derived by the same caller in this operation.
     # This never accepts a caller-supplied map at the public validation boundary.
@@ -41,7 +70,7 @@ def _accepted_positions(authority, slots, expected, *, current):
         if not scheduled:
             continue
         selected = next((a for a in slot.authorities if a.edition.edition_id == eid), None)
-        if selected is None or selected.execution_fingerprint != authority.execution_fingerprint:
+        if not _compatible_slot_authority(selected, authority, scheduled):
             raise ValueError("Cross-week slot has a foreign frozen Edition authority")
         if any(match.match_id in scheduled for match in slot.walkovers) or set(slot.inherited_match_ids) & scheduled:
             raise ValueError("Cross-week Qualification requires its real owned accepted matches")

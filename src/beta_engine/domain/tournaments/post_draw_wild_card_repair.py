@@ -24,6 +24,7 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
         "tournament_post_draw_wild_card_repair.v1",
         "tournament_post_draw_wild_card_repair.v2",
         "tournament_post_draw_wild_card_repair.v3",
+        "tournament_post_draw_wild_card_repair.v4",
     ] = "tournament_post_draw_wild_card_repair.v1"
     run_id: str = Field(min_length=1)
     branch_id: str = Field(min_length=1)
@@ -94,6 +95,16 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
                 )
             ):
                 raise ValueError("Historical RWC v1 cannot carry later repair evidence")
+        elif self.schema_version == "tournament_post_draw_wild_card_repair.v4":
+            if (
+                self.replacement_source != "qualification"
+                or self.qualification_physical_slot_index is None
+                or self.qualification_backfill_player_id is not None
+                or self.qualification_backfill_ordinal is not None
+            ):
+                raise ValueError(
+                    "RWC v4 requires Qualification promotion with exhausted below-cut backfill (Q-BYE)"
+                )
         else:
             if self.replacement_source is None:
                 raise ValueError("RWC v2/v3 requires replacement-source evidence")
@@ -158,7 +169,7 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
 _Q_WC_REPAIR_SCHEMAS = frozenset(
     {
         "tournament_draw_input_authority.v13",
-        "tournament_draw_input_authority.v14",
+        "tournament_draw_input_authority.q_wc_repair.v1",
     }
 )
 
@@ -261,7 +272,7 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
             "tournament_draw_input_authority.v13",
-            "tournament_draw_input_authority.v14",
+            "tournament_draw_input_authority.q_wc_repair.v1",
         }:
             raise ValueError("Post-draw RWC repair requires canonical WC Draw Input")
         _validate_q_wc_repair_binding(
@@ -360,13 +371,14 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
                 qualification_backfill_ordinal = ordinal
                 break
             if qualification_backfill_player_id is None:
-                raise ValueError(
-                    "Qualification RWC promotion has no below-cut Q backfill player"
-                )
+                schema_version = "tournament_post_draw_wild_card_repair.v4"
 
         if (
-            vacated_main_seed_number is not None
-            or vacated_qualification_seed_number is not None
+            schema_version != "tournament_post_draw_wild_card_repair.v4"
+            and (
+                vacated_main_seed_number is not None
+                or vacated_qualification_seed_number is not None
+            )
         ):
             schema_version = "tournament_post_draw_wild_card_repair.v3"
 

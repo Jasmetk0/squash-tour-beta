@@ -77,6 +77,86 @@ class FaxReferencePlayerDraw(FrozenInput):
     draw_input: TournamentDrawInputAuthority
     draw: TournamentDrawAuthority
     live_qualification: LiveFaxQualification | None = Field(default=None, exclude_if=lambda v: v is None)
+    post_draw_revision_fingerprints: tuple[str, ...] = Field(default=(), exclude_if=lambda v: not v)
+
+    def _validate_repaired_entrants(self) -> None:
+        main_players = {
+            slot.player_id for slot in self.draw.main.slots if slot.player_id is not None
+        }
+        expected_main = (
+            set(self.draw_input.direct_main_player_ids)
+            | set(self.draw_input.wild_card_player_ids)
+            | set(self.draw_input.lucky_loser_player_ids)
+        )
+        q_players = {
+            slot.player_id
+            for bracket in self.draw.qualification_brackets
+            for slot in bracket.slots
+            if slot.player_id is not None
+        }
+        if (
+            main_players != expected_main
+            or q_players != set(self.draw_input.qualification_player_ids)
+            or (main_players | q_players) & set(self.draw_input.withdrawn_player_ids)
+        ):
+            raise ValueError("Repaired FAX Draw entrants differ from successor Draw Input")
+
+    def _validate_repaired_q_sections(self, *, topology, configured: bool) -> None:
+        single = configured and len(topology.qualification_sections) == 1
+        for bracket, section in zip(
+            self.draw.qualification_brackets,
+            topology.qualification_sections,
+            strict=True,
+        ):
+            section_id, nodes = section.section_id, section.nodes
+            if single:
+                if section_id != "Q1" or section.qualifier_placeholder_id != "Q1":
+                    raise ValueError("Configured single Qualification bracket must feed Q1")
+                section_id = None
+                nodes = _build_nodes(self.draw.event_id, "qualification", section.bracket_capacity)
+            if (
+                bracket.section_id != section_id
+                or bracket.nodes != nodes
+                or (single and bracket.bracket_size != section.bracket_capacity)
+                or len(bracket.bye_slot_indexes) < section.unplaced_byes
+            ):
+                raise ValueError("Repaired FAX Qualification Draw changes source section topology")
+
+    def _validate_repaired_draw(
+        self,
+        *,
+        topology,
+        configured: bool,
+        q_wc_slots: int,
+        expected_algorithm: str,
+    ) -> None:
+        repaired_schemas = (
+            {"tournament_draw_input_authority.q_wc_repair.v1"}
+            if q_wc_slots
+            else {
+                "tournament_draw_input_authority.v4",
+                "tournament_draw_input_authority.v5",
+                "tournament_draw_input_authority.v6",
+                "tournament_draw_input_authority.v7",
+                "tournament_draw_input_authority.v8",
+                "tournament_draw_input_authority.v9",
+            }
+        )
+        fps = self.post_draw_revision_fingerprints
+        valid_fps = len(set(fps)) == len(fps) and all(
+            len(fp) == 64 and all(c in "0123456789abcdef" for c in fp) for fp in fps
+        )
+        if (
+            not valid_fps
+            or self.draw_input.schema_version not in repaired_schemas
+            or self.draw.draw_input_fingerprint != self.draw_input.fingerprint
+            or self.draw.algorithm_version != expected_algorithm
+            or self.draw.main.nodes != topology.main.nodes
+            or len(self.draw.qualification_brackets) != len(topology.qualification_sections)
+        ):
+            raise ValueError("Repaired FAX Draw violates canonical post-draw lineage or topology")
+        self._validate_repaired_entrants()
+        self._validate_repaired_q_sections(topology=topology, configured=configured)
 
     @model_validator(mode="after")
     def validate_source_draw(self) -> FaxReferencePlayerDraw:
@@ -89,6 +169,8 @@ class FaxReferencePlayerDraw(FrozenInput):
             if finals or synthetic or configured:
                 raise ValueError("A Finals field cannot inherit live Qualification")
             self.live_qualification.verify(self)
+        if finals and self.post_draw_revision_fingerprints:
+            raise ValueError("Finals Draw cannot carry ordinary knockout post-draw revisions")
         if finals and self.draw_input.schema_version not in FINALS_DRAW_INPUT_VERSIONS:
             raise ValueError("Main-only FAX source requires a Finals Draw Input")
         topology = (
@@ -99,6 +181,7 @@ class FaxReferencePlayerDraw(FrozenInput):
         )
         if self.draw_input.event_id != topology.source_event_id:
             raise ValueError("FAX Draw Input references another source Edition")
+        q_wc_slots = reviewed_qualification_wild_card_slots(self.source_event) if configured else 0
         if synthetic or configured:
             capacity = TournamentEntryFieldCapacity.for_main_entrant_count(
                 main_entrant_count=topology.main.source_main_entrants,
@@ -106,16 +189,16 @@ class FaxReferencePlayerDraw(FrozenInput):
                 qualifier_spots=self.source_event.qualifier_spots,
                 wild_card_slots=topology.main.wild_card_slots,
             )
-            q_wc_slots = reviewed_qualification_wild_card_slots(self.source_event) if configured else 0
-            input_schema = (
-                "tournament_draw_input_authority.v13" if q_wc_slots else
-                configured_geometry_from_event(self.source_event).draw_input_schema if configured else
-                "tournament_draw_input_authority.v3"
-            )
             if self.draw_input.qualification_wild_card_slot_count != q_wc_slots:
                 raise ValueError("Native Q/Main Draw Input changes reviewed Qualification WC capacity")
-            if self.draw_input.schema_version != input_schema or self.draw_input.main_seed_count != self.source_event.seeds_count:
-                raise ValueError("Native Q/Main requires its exact seeding and versioned initial Draw Input")
+            if not self.post_draw_revision_fingerprints:
+                input_schema = (
+                    "tournament_draw_input_authority.v13" if q_wc_slots else
+                    configured_geometry_from_event(self.source_event).draw_input_schema if configured else
+                    "tournament_draw_input_authority.v3"
+                )
+                if self.draw_input.schema_version != input_schema or self.draw_input.main_seed_count != self.source_event.seeds_count:
+                    raise ValueError("Native Q/Main requires its exact seeding and versioned initial Draw Input")
         else:
             capacity = (
                 TournamentEntryFieldCapacity.for_main_entrant_count(
@@ -128,6 +211,19 @@ class FaxReferencePlayerDraw(FrozenInput):
             raise ValueError(
                 "FAX Draw Input changes source entrant/WC/BYE/Q capacities"
             )
+        expected_algorithm = (
+            "padded_qualification_sections.v3"
+            if self.draw_input.schema_version == "tournament_draw_input_authority.v12"
+            else "idealized_seed_tiers.v2"
+        )
+        if self.post_draw_revision_fingerprints:
+            self._validate_repaired_draw(
+                topology=topology,
+                configured=configured,
+                q_wc_slots=q_wc_slots,
+                expected_algorithm=expected_algorithm,
+            )
+            return self
         if (
             len(self.draw_input.direct_main_player_ids)
             != topology.main.direct_main_slots
@@ -142,17 +238,12 @@ class FaxReferencePlayerDraw(FrozenInput):
         if finals and self.draw_input.main_seed_count != self.source_event.seeds_count:
             raise ValueError("Finals Draw Input changes source seed count")
         allowed_initial = {"tournament_draw_input_authority.v3", "tournament_draw_input_authority.v12"}
-        if configured and reviewed_qualification_wild_card_slots(self.source_event):
+        if configured and q_wc_slots:
             allowed_initial.add("tournament_draw_input_authority.v13")
         if not finals and self.draw_input.schema_version not in allowed_initial:
             raise ValueError(
                 "FAX initial Draw requires canonical pre-repair WC Draw Input"
             )
-        expected_algorithm = (
-            "padded_qualification_sections.v3"
-            if self.draw_input.schema_version == "tournament_draw_input_authority.v12"
-            else "idealized_seed_tiers.v2"
-        )
         if self.draw.algorithm_version != expected_algorithm:
             raise ValueError(
                 "FAX initial Draw requires the matching Master-aligned algorithm"

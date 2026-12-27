@@ -93,6 +93,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
     calendar: RunCalendar
     schedule: NativeCanonicalRoundSchedule | KnockoutRunSchedule
     live_qualification: LiveFaxQualification | None = Field(default=None, exclude_if=lambda v: v is None)
+    post_draw_revision_fingerprints: tuple[str, ...] = Field(default=(), exclude_if=lambda v: not v)
 
     @model_validator(mode="after")
     def validate_schedule_source(self):
@@ -133,6 +134,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
             source_event=plan.source.source_event,
             draw_input=plan.source.draw_input,
             live_qualification=plan.source.live_qualification,
+            post_draw_revision_fingerprints=plan.source.post_draw_revision_fingerprints,
             calendar=plan.calendar,
             schedule=schedule,
         )
@@ -156,6 +158,7 @@ class NativeCanonicalDrawBinding(FrozenInput):
             source_event=self.source_event,
             draw_input=self.draw_input,
             live_qualification=self.live_qualification,
+            post_draw_revision_fingerprints=self.post_draw_revision_fingerprints,
             draw=draw,
         )
         plan = freeze_knockout_feeder_plan(

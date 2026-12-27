@@ -19,6 +19,10 @@ FIELD_POSITION_SOURCE_POLICY = "explicit-reviewed-frozen-field-positions.v1"
 FIELD_POSITION_SOURCE_POLICY_V2 = "explicit-reviewed-frozen-field-positions.v2"
 
 
+class InsufficientDrawApplicantsError(ValueError):
+    """Valid WC review cannot fill the initial Draw solely due to applicant shortage."""
+
+
 class SyntheticInitialWildCards(FrozenInput):
     schema_version: Literal["synthetic_initial_wild_cards.v1"] = "synthetic_initial_wild_cards.v1"
     nominees: tuple[str, ...] = Field(min_length=1, max_length=1)
@@ -269,9 +273,12 @@ def initial_qualification_wild_cards(spec, field, command_id, main_wild_cards, *
         slot_count=len(config.nominees), original_player_ids=config.nominees,
         reserve_player_ids=config.reserve_order, unavailable_nominee_ids=config.explicitly_unavailable,
     )
-    if (len(authority.active_player_ids) != len(config.nominees)
-            or len(authority.qualification_player_ids) != spec.shape.qualification_entrants):
+    if len(authority.active_player_ids) != len(config.nominees):
         raise ValueError("Reviewed Qualification WC cannot fill the whole initial Draw; no fallback is inferred")
+    if len(authority.qualification_player_ids) != spec.shape.qualification_entrants:
+        raise InsufficientDrawApplicantsError(
+            "Reviewed Qualification WC cannot fill the whole initial Draw; no fallback is inferred"
+        )
     return authority
 
 
@@ -285,7 +292,17 @@ def initial_wild_cards(spec, field, command_id, *, eligible=None, owned=None):
     if positional_v1 or positional_v2:
         if config.explicitly_unavailable:
             raise ValueError("Main WC ordinal review cannot withdraw a player from the already frozen field")
-        config = config.materialize(main_wc_pool(field), ReviewedInitialMainWildCards)
+        pool = main_wc_pool(field)
+        min_pool = (
+            field.capacity.direct_main_slots
+            + field.capacity.wild_card_slots
+            + spec.shape.qualification_entrants
+        )
+        if positional_v2 and max(config.nominees) > len(pool) and len(pool) < min_pool:
+            raise InsufficientDrawApplicantsError(
+                "Reviewed WC nominee field position is outside the actual frozen field"
+            )
+        config = config.materialize(pool, ReviewedInitialMainWildCards)
     participants = set(config.nominees + config.reserve_order)
     if owned is not None and not participants <= owned:
         raise ValueError("Synthetic WC/RWC review names someone outside the owned Run")
@@ -311,11 +328,12 @@ def initial_wild_cards(spec, field, command_id, *, eligible=None, owned=None):
         selection_policy_id=policy_id,
         operator_label=config.operator_label, audit_reason=config.audit_reason,
     )
-    if (
-        len(authority.active_wild_card_player_ids) != field.capacity.wild_card_slots
-        or len(authority.adjusted_qualification_player_ids) != spec.shape.qualification_entrants
-    ):
+    if len(authority.active_wild_card_player_ids) != field.capacity.wild_card_slots:
         raise ValueError("Synthetic WC/RWC cannot fill the whole initial Draw; no fallback is inferred")
+    if len(authority.adjusted_qualification_player_ids) != spec.shape.qualification_entrants:
+        raise InsufficientDrawApplicantsError(
+            "Synthetic WC/RWC cannot fill the whole initial Draw; no fallback is inferred"
+        )
     return authority
 
 

@@ -129,6 +129,25 @@ def _check_independent_continuation(directory, export, branch, reference, *, com
     assert after["expected_branch_heads"] == expected
 
 
+def _check_rejected_journal(path, run_id, branch, expected_head):
+    import sqlite3
+    import subprocess
+
+    # Only the disposable SQLite backup carries this interrupted journal.
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute(
+            "INSERT INTO l5_drafts(branch_id, seq, base_root, parent_link, link, body) VALUES (?, ?, ?, ?, ?, ?)",
+            (branch, 1, "wrong-base", "parent", "link", b"{}"),
+        )
+    with pytest.raises(subprocess.CalledProcessError) as failure:
+        benchmark._cold_open_subprocess(path, run_id, branch)
+    assert "Cold read found a Working Draft journal" in failure.value.stderr
+    info = path.stat()
+    with closing(L5Store.inspection_reader(str(path), run_id, (info.st_dev, info.st_ino))) as store:
+        assert list(store.branch_head(run_id, branch)) == expected_head
+        assert store.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone()[0] == 1
+
+
 def _check_cold_totals(cold):
     phases = cold["cold_open_phases"]
     assert set(phases) == {"configure_and_import", "store_and_header", "semantic_open", "checkpoint_audit"}
@@ -215,6 +234,10 @@ def test_multi_season_multi_branch_8_step_e2e_acceptance_for_all_three_scopes(tm
     cold = benchmark._cold_open_subprocess(targets["custom"], run_id, "fork-alt-a2")
     assert [cold["head"], cold["head_root"]] == exported["custom"][1]["expected_branch_heads"]["fork-alt-a2"]
     _check_cold_totals(cold)
+    _check_rejected_journal(
+        backup_sqlite(targets["custom"], tmp_path / "rejected-journal.sqlite"),
+        run_id, "fork-alt-a2", exported["custom"][1]["expected_branch_heads"]["fork-alt-a2"],
+    )
 
     ref_prim = cold_reopen_inspect_and_continue(ref_primary_db, run_id, primary, continue_rev_id="e2e-cont-p1")
     full_prim = cold_reopen_inspect_and_continue(targets["full"], run_id, primary, continue_rev_id="e2e-cont-p1")
@@ -445,6 +468,8 @@ def test_portable_hash_reads_archive_as_stream(tmp_path, monkeypatch):
     ({"head_id": "another"}, "branch HEAD"),
     ({"head_root": "different"}, "branch HEAD"),
     ({"pending": ["transition"]}, "Working Draft"),
+    ({"recovery": {"status": "rejected", "entries": 1}}, "Working Draft"),
+    ({"recovery": {"status": "recovered", "entries": 1}}, "Working Draft"),
     ({"cp_fp": "different"}, "audited checkpoint"),
 ])
 def test_cold_continuation_requires_clean_audited_fork(change, reason):
@@ -453,7 +478,8 @@ def test_cold_continuation_requires_clean_audited_fork(change, reason):
     from tools.gen2_portable_cold_probe import require_clean_checkpoint
 
     rt = SimpleNamespace(
-        branch_id="ancestor", pointer_id="fork", head_id="one", head_root="root", pending=[], cp_fp="fp",
+        branch_id="ancestor", pointer_id="fork", head_id="one", head_root="root",
+        pending=[], recovery=None, cp_fp="fp",
     )
     checkpoint = {"revision_id": "one", "fingerprint": "fp"}
     require_clean_checkpoint(rt, "fork", ("one", "root"), checkpoint)

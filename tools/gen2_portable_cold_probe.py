@@ -34,8 +34,10 @@ def require_clean_checkpoint(rt, branch: str, head, checkpoint) -> None:
     """A fork pointer can legitimately differ from the sporting branch ID."""
     if rt.pointer_id != branch or tuple(head) != (rt.head_id, rt.head_root):
         raise RuntimeError("Cold read and audit did not use the same branch HEAD")
-    if rt.pending:
-        raise RuntimeError("Cold read recovered a Working Draft")
+    # Rejection leaves the Saved state intact and can leave pending empty.
+    # Neither a recovered nor a rejected journal belongs to a fresh import.
+    if rt.recovery is not None or rt.pending:
+        raise RuntimeError("Cold read found a Working Draft journal")
     if (checkpoint["revision_id"], checkpoint["fingerprint"]) != (rt.head_id, rt.cp_fp):
         raise RuntimeError("Cold read differs from the audited checkpoint")
 

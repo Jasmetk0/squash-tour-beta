@@ -5,6 +5,7 @@ the exact compiler artifact, the proposed ranking policy and evidence bytes.
 This module neither decides approvals nor applies ranking policy to a Run.
 Packet planning, reference comparison and exception grouping remain in #2397.
 """
+import re
 from collections import Counter
 from hashlib import sha256
 
@@ -143,13 +144,18 @@ def _opening_requirement(result):
     return "other_prestart" if earlier else None
 
 
+def _covers_interval(scope, by_year):
+    return (
+        (min(by_year), max(by_year)) == (scope.first_year, scope.last_year)
+        and len(by_year) == scope.last_year - scope.first_year + 1
+    )
+
+
 def _coverage_scope(scope):
     scope = ReviewScope.model_validate(scope.model_dump())
     expected = {item.id: item.year for item in scope.expected_editions}
     by_year = Counter(expected.values())
-    if (len(expected) != len(scope.expected_editions)
-            or (min(by_year), max(by_year)) != (scope.first_year, scope.last_year)
-            or len(by_year) != scope.last_year - scope.first_year + 1):
+    if len(expected) != len(scope.expected_editions) or not _covers_interval(scope, by_year):
         raise ValueError("TEMPLATE_COVERAGE_SCOPE_MISMATCH")
     return expected, by_year
 
@@ -199,6 +205,28 @@ def native_ordinary_review_coverage(
     } for year in sorted(by_year))
 
 
+def _require_packet_id(value: str) -> None:
+    # Match the sport-template-review.v1 planner without normalizing signed identifiers.
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,159}", value):
+        raise ValueError("TEMPLATE_REVIEW_INVALID_ID")
+
+
+def _require_packet_identity(scope, reviews, years):
+    if not 1 <= scope.first_year <= scope.last_year <= 9999 or not _covers_interval(scope, set(years.values())):
+        raise ValueError("TEMPLATE_REVIEW_SCOPE_MISMATCH")
+    _require_packet_id(scope.id)
+    for review in reviews:
+        _require_packet_id(review.edition_id)
+        _require_packet_id(review.template_id)
+        _require_packet_id(review.template_version)
+        # Exception IDs are local to a single edition, not to the shared template.
+        ids = {exception.id for exception in review.exceptions}
+        if len(ids) != len(review.exceptions):
+            raise ValueError("TEMPLATE_REVIEW_DUPLICATE_EXCEPTION")
+        for identifier in ids:
+            _require_packet_id(identifier)
+
+
 def _exact_reviews(scope, reviews, years):
     expected = {e.id: e.year for e in scope.expected_editions}
     index = {r.edition_id: r for r in reviews}
@@ -208,6 +236,7 @@ def _exact_reviews(scope, reviews, years):
         raise ValueError("TEMPLATE_REVIEW_ROSTER_MISMATCH")
     if years != expected:
         raise ValueError("TEMPLATE_REVIEW_YEAR_MISMATCH")
+    _require_packet_identity(scope, reviews, years)
     return index
 
 
@@ -229,6 +258,24 @@ def _review_payload(scope, proposals):
         "expected_editions": [row.model_dump() for row in scope.expected_editions],
         "templates": list(templates.values()), "bindings": bindings,
     }
+
+
+def _ranking_evidence(source, item, review):
+    if source.ranking_timeline is None and source.entry_ranking is None:
+        return {}
+    publication = source.publication_for(item)
+    evidence = {}
+    if source.ranking_timeline is not None:
+        if publication.ordinal >= 0 and source.ranking_timeline.at(publication) != review.ranking:
+            raise ValueError("ENTRY_RANKING_PUBLICATION_MISMATCH")
+        evidence["ranking_timeline"] = canonical_hash(source.ranking_timeline.model_dump(mode="json"))
+    if source.entry_ranking is not None:
+        period = source.entry_ranking.require_publication(publication, review.ranking)
+        evidence["entry_ranking"] = {
+            "template": canonical_hash(source.entry_ranking.model_dump(mode="json")),
+            "publication": publication.model_dump(mode="json"), "period": period.model_dump(mode="json"),
+        }
+    return evidence
 
 
 def native_template_review_input(
@@ -262,18 +309,7 @@ def native_template_review_input(
             "resolved": entity.model_dump(mode="json"),
         }
         template = _template(item, entity, review, compiler_digest)
-        if source.ranking_timeline is not None:
-            selected["ranking_timeline"] = canonical_hash(source.ranking_timeline.model_dump(mode="json"))
-            publication = source.publication_for(item)
-            if publication.ordinal >= 0 and source.ranking_timeline.at(publication) != review.ranking:
-                raise ValueError("ENTRY_RANKING_PUBLICATION_MISMATCH")
-        if source.entry_ranking is not None:
-            week = source.publication_for(item)
-            period = source.entry_ranking.require_publication(week, review.ranking)
-            selected["entry_ranking"] = {
-                "template": canonical_hash(source.entry_ranking.model_dump(mode="json")),
-                "publication": week.model_dump(mode="json"), "period": period.model_dump(mode="json"),
-            }
+        selected.update(_ranking_evidence(source, item, review))
         if source.award_periods:
             period = source.period_for(item).model_dump(mode="json")
             selected["award_period"] = period

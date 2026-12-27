@@ -370,3 +370,86 @@ def test_review_seeded_bulletin_changes_only_its_edition(main, q_slots):
     blocked = request.model_copy(update={"editions": missing})
     row, = native_ordinary_review_coverage(scope, blocked, include_opening=True)
     assert row["compiled_individually"] == 0 and row["opening_requirement_counts"] == {"historical_notice": 2}
+
+
+@pytest.mark.parametrize("bounds", [{"first_year": 2029}, {"last_year": 2032}, {"first_year": 2031}])
+def test_review_declared_interval_must_match_the_complete_roster(bounds):
+    request, scope, reviews = _fixture()
+    with pytest.raises(ValueError, match="^TEMPLATE_REVIEW_SCOPE_MISMATCH$"):
+        _metadata(request, scope.model_copy(update=bounds), reviews)
+
+
+def test_review_cannot_skip_a_declared_middle_season():
+    request, scope, reviews = _fixture(3)
+    chosen = (0, 1, 4, 5)
+    request = request.model_copy(update={"editions": tuple(request.editions[i] for i in chosen)})
+    scope = scope.model_copy(update={"expected_editions": tuple(scope.expected_editions[i] for i in chosen)})
+    with pytest.raises(ValueError, match="^TEMPLATE_REVIEW_SCOPE_MISMATCH$"):
+        _metadata(request, scope, tuple(reviews[i] for i in chosen))
+
+
+def test_review_exception_identity_is_local_and_changes_retain_their_own_evidence():
+    request, scope, (first, second) = _fixture(1)
+    original, = second.exceptions
+    changed = original.model_copy(update={"change": b"local correction", "evidence": b"separate evidence"})
+    first = first.model_copy(update={"exceptions": (changed,)})
+    before = _metadata(request, scope, (first, second))
+    left, right = before["bindings"]
+    assert left["exceptions"] == [{
+        "id": original.id, "change_sha256": sha256(changed.change).hexdigest(),
+        "evidence_sha256": sha256(changed.evidence).hexdigest(),
+    }]
+    assert right["exceptions"] == [original.metadata()]
+    for duplicate in (original, changed):
+        ambiguous = second.model_copy(update={"exceptions": (original, duplicate)})
+        with pytest.raises(ValueError, match="^TEMPLATE_REVIEW_DUPLICATE_EXCEPTION$"):
+            _metadata(request, scope, (first, ambiguous))
+    assert _metadata(request, scope, (first, second)) == before
+
+
+def test_review_packet_ids_follow_the_planner_without_trimming_or_aliasing():
+    request, scope, (first, second) = _fixture(1)
+    exception, = second.exceptions
+    invalid = exception.model_copy(update={"id": "local exception"})
+    for target, row in (
+        (scope.model_copy(update={"id": ""}), second),
+        (scope, second.model_copy(update={"template_id": "a" * 161})),
+        (scope, second.model_copy(update={"template_version": "v1\n"})),
+        (scope, second.model_copy(update={"exceptions": (invalid,)})),
+    ):
+        with pytest.raises(ValueError, match="^TEMPLATE_REVIEW_INVALID_ID$"):
+            _metadata(request, target, (first, row))
+    boundary = "a" * 155 + ":b/c."
+    result = _metadata(request, scope.model_copy(update={"id": boundary}), (first, second))
+    assert result["scope"]["id"] == boundary
+
+
+def test_both_ranking_references_bind_the_same_exact_publication():
+    from beta_engine.domain.rankings.publication_timeline import RankingChange, RankingTimeline
+    from tests.api.test_gen2_ordinary_template_ranking_periods import period, timeline
+
+    request, scope, reviews = _fixture(1)
+    ranking = reviews[0].ranking
+    first = request.publication_for(request.editions[0])
+    official = RankingTimeline(
+        basis="official-publication.v1", template_id="synthetic-timeline", revision=1,
+        changes=(RankingChange(effective_week=first, ranking=ranking),),
+    )
+    entry = timeline(period(request.calendar, first.ordinal, 51, ranking))
+    request = request.model_copy(update={"ranking_timeline": official, "entry_ranking": entry})
+    document = compiler.compile_native_template_package(request)
+    result = native_template_review_input(request, document, scope=scope, reviews=reviews, compiler=COMPILER)
+    for item, entity, row in zip(request.editions, document.entities, result["bindings"], strict=True):
+        week = request.publication_for(item)
+        assert row["binding_sha256"] == canonical_hash({
+            "schema": request.schema_version, "package_id": request.package_id, "revision": request.revision,
+            "selection": item.model_dump(mode="json"), "resolved": entity.model_dump(mode="json"),
+            "ranking_timeline": canonical_hash(official.model_dump(mode="json")),
+            "entry_ranking": {
+                "template": canonical_hash(entry.model_dump(mode="json")),
+                "publication": week.model_dump(mode="json"), "period": entry.periods[0].model_dump(mode="json"),
+            },
+        })
+    stale = reviews[0].model_copy(update={"ranking": OfficialRankingPolicy(policy_id="other", best_n=5)})
+    with pytest.raises(ValueError, match="^ENTRY_RANKING_PUBLICATION_MISMATCH$"):
+        _metadata(request, scope, (stale, reviews[1]))

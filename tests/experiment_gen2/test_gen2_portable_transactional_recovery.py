@@ -870,3 +870,86 @@ def test_second_journal_opener_accepts_a_completed_migration_without_schema_writ
         store._install_schema_v2(reader)
         assert store._schema_version(reader) == 2
         assert not reader.in_transaction
+
+
+@pytest.fixture
+def export_submission(tmp_path, monkeypatch):
+    from tests.support.gen2_portable_support import serve_app_inprocess
+
+    root = tmp_path / "export-submission"
+    run = make_managed_registry(root).create(command_id="create-export", name="Export lease")
+    with serve_app_inprocess(root) as (app, client, headers):
+        released = []
+        release = app.state.coordinator.release_shared
+
+        def track_release(run_id, owner):
+            release(run_id, owner)
+            released.append(run_id)
+
+        monkeypatch.setattr(app.state.coordinator, "release_shared", track_release)
+
+        def submit():
+            return client.request(
+                "POST", "/admin/gen2/archives/jobs/export", headers=headers,
+                json_data={"run_id": run.run_id, "expected_branch_heads": {}, "expected_archive_digest": "a" * 64},
+            )
+
+        yield app.state, run.run_id, submit, released
+
+
+def test_export_job_locks_before_open_and_unwinds_a_failed_open(export_submission, monkeypatch):
+    state, run_id, submit, released = export_submission
+    opened = []
+
+    def fail_open(rid, *_args, **_kwargs):
+        opened.append(rid)
+        raise OSError("injected open failure")
+
+    monkeypatch.setattr(state.archive_service._registry, "open", fail_open)
+    with state.coordinator.exclusive_lease(run_id, "replacement"):
+        blocked = submit()
+        assert blocked.status_code == 409 and blocked.json()["detail"]["code"] == "career_busy"
+        assert opened == released == []
+
+    failed = submit()
+    assert failed.status_code == 409 and failed.json()["detail"]["code"] == "archive_failed"
+    with state.coordinator.exclusive_lease(run_id, "retry"):
+        assert opened == released == [run_id]
+
+
+def test_export_job_start_failure_releases_the_lease_once(export_submission, monkeypatch):
+    state, run_id, submit, released = export_submission
+
+    def reject_start(*_args, **_kwargs):
+        raise PortableArchiveError("too_many_archive_jobs", "injected queue rejection")
+
+    monkeypatch.setattr(state.job_manager, "start", reject_start)
+    rejected = submit()
+    assert rejected.status_code == 429 and rejected.json()["detail"]["code"] == "too_many_archive_jobs"
+    with state.coordinator.exclusive_lease(run_id, "retry"):
+        assert released == [run_id]
+
+
+def test_export_job_worker_owns_the_lease_through_failure(export_submission, monkeypatch):
+    state, run_id, submit, released = export_submission
+    entered, finish = threading.Event(), threading.Event()
+
+    def hold_worker(*_args, **_kwargs):
+        entered.set()
+        assert finish.wait(timeout=10)
+        raise OSError("injected export failure")
+
+    monkeypatch.setattr(state.archive_service, "export_to_file", hold_worker)
+    try:
+        started = submit()
+        assert started.status_code == 202
+        assert entered.wait(timeout=5)
+        assert not released
+        with pytest.raises(CareerBusyError):
+            state.coordinator.acquire_exclusive(run_id, "replacement")
+    finally:
+        finish.set()
+    assert _wait_job_done(state.job_manager, started.json()["job_id"])["status"] == "failed"
+    state.job_manager.close()
+    with state.coordinator.exclusive_lease(run_id, "retry"):
+        assert released == [run_id]

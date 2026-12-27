@@ -8,7 +8,7 @@ import logging
 import re
 import shutil
 from collections.abc import Awaitable, Callable, Iterator
-from contextlib import closing, contextmanager, suppress
+from contextlib import ExitStack, closing, contextmanager, suppress
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -488,13 +488,6 @@ def _register_export_job(deps: _ArchiveDeps) -> None:
     async def start_export_job(body: ArchiveExportRequest):
         _validate_mode(body.mode, EXPORT_MODES, "unsupported_export_mode")
         owner = f"exp-job-{uuid4().hex[:12]}"
-        async with app.state.lock:
-            try:
-                deps.open_primary(body.run_id)
-                live_draft = deps.has_live_draft(body.run_id)
-                deps.coordinator.acquire_shared(body.run_id, owner)
-            except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-                _raise_archive_http_error(exc)
 
         def run_job(ctx: JobContext) -> dict[str, Any]:
             out_path = ctx.workdir / "export.sqg2"
@@ -516,14 +509,22 @@ def _register_export_job(deps: _ArchiveDeps) -> None:
             deps.coordinator.release_shared(body.run_id, owner)
 
         try:
-            return deps.jobs.start(
-                "export",
-                run_job,
-                download_filename=_export_filename(body.mode),
-                on_finalize=release_lease,
-            )
+            with ExitStack() as rollback:
+                async with app.state.lock:
+                    deps.coordinator.acquire_shared(body.run_id, owner)
+                    rollback.callback(release_lease)
+                    deps.open_primary(body.run_id)
+                    live_draft = deps.has_live_draft(body.run_id)
+                job = deps.jobs.start(
+                    "export",
+                    run_job,
+                    download_filename=_export_filename(body.mode),
+                    on_finalize=release_lease,
+                )
+                # Only a successful handoff transfers release to the job finalizer.
+                rollback.pop_all()
+                return job
         except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-            release_lease()
             _raise_archive_http_error(exc)
 
 

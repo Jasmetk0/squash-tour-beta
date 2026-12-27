@@ -8,6 +8,7 @@ import subprocess
 import sys
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 
@@ -547,3 +548,49 @@ def test_restore_needs_the_verified_backup_of_this_exact_replacement(tmp_path, d
     assert service.journal.get_by_command("restore")["state"] == "needs_attention"
     assert target.read_bytes() == b"interrupted write"
     assert file_sha256(source) == original_digest
+
+
+@pytest.mark.parametrize(
+    "lease, contender",
+    [
+        (CareerOperationCoordinator.read_lease, CareerOperationCoordinator.exclusive_lease),
+        (CareerOperationCoordinator.shared_lease, CareerOperationCoordinator.admin_write_lease),
+        (CareerOperationCoordinator.admin_write_lease, CareerOperationCoordinator.shared_lease),
+        (CareerOperationCoordinator.exclusive_lease, CareerOperationCoordinator.read_lease),
+    ],
+)
+def test_nested_lease_survives_inner_exception_until_outer_exit(lease, contender):
+    coordinator = CareerOperationCoordinator()
+
+    def attempt(run_id):
+        with contender(coordinator, run_id, "competitor"):
+            return run_id
+
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        with lease(coordinator, "career", "operation"):
+            with pytest.raises(RuntimeError, match="nested failure"):
+                with lease(coordinator, "career", "operation"):
+                    raise RuntimeError("nested failure")
+            assert worker.submit(attempt, "other-career").result(timeout=5) == "other-career"
+            with pytest.raises(CareerBusyError) as busy:
+                worker.submit(attempt, "career").result(timeout=5)
+            assert busy.value.code == "career_busy"
+        assert worker.submit(attempt, "career").result(timeout=5) == "career"
+
+
+def test_export_job_finalizer_releases_only_its_own_acquisition():
+    coordinator = CareerOperationCoordinator()
+    with coordinator.shared_lease("career", "export"):
+        coordinator.acquire_shared("career", "export")
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            worker.submit(coordinator.release_shared, "career", "export").result(timeout=5)
+        coordinator.release_shared("career", "unknown")
+        with coordinator.read_lease("career", "viewer"), coordinator.shared_lease("career", "second-export"):
+            with pytest.raises(CareerBusyError):
+                coordinator.acquire_exclusive("career", "replacement")
+        with pytest.raises(CareerBusyError):
+            coordinator.acquire_admin_write("career", "save")
+    with coordinator.exclusive_lease("career", "replacement"):
+        coordinator.release_exclusive("career", "unknown")
+        with pytest.raises(CareerBusyError):
+            coordinator.acquire_exclusive("career", "second-replacement")

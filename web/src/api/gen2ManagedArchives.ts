@@ -271,11 +271,39 @@ export async function downloadManagedArchiveExport(
   }
 }
 
+function archiveText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function validJobProgress(value: unknown): boolean {
+  if (!record(value) || typeof value.percent !== 'number') return false
+  return Number.isInteger(value.percent) && value.percent >= 0 && value.percent <= 100
+}
+
+function validJobSnapshot(value: unknown): value is ArchiveJobSnapshot {
+  if (!record(value) || !archiveText(value.job_id) || !archiveText(value.stage)) return false
+  if (!archiveText(value.kind) || !['export', 'import_preview', 'import_confirm'].includes(value.kind)) return false
+  if (!archiveText(value.status) || !['queued', 'running', 'completed', 'cancelled', 'failed'].includes(value.status)) return false
+  const flags = [value.cancellable, value.commit_entered, value.cancel_requested, value.download_ready]
+  return flags.every(flag => flag === undefined || typeof flag === 'boolean')
+    && validJobProgress(value.progress)
+    && (value.download_filename == null || archiveText(value.download_filename))
+    && (value.result == null || record(value.result))
+    && (value.error == null || (record(value.error) && archiveText(value.error.message)))
+}
+
+function checkedJobResponse(value: unknown, jobId: string): ArchiveJobSnapshot {
+  if (!validJobSnapshot(value) || value.job_id !== jobId) {
+    throw new Error('Archive job response does not match the requested operation')
+  }
+  return value
+}
+
 function acceptedArchiveJob(value: unknown, kind: ArchiveJobSnapshot['kind']): ArchiveJobSnapshot {
-  if (!record(value) || value.kind !== kind || typeof value.job_id !== 'string' || !value.job_id.trim()) {
+  if (!validJobSnapshot(value) || value.kind !== kind) {
     throw new Error('Invalid archive job acknowledgement')
   }
-  return value as unknown as ArchiveJobSnapshot
+  return value
 }
 
 export async function startManagedExportJob(
@@ -375,7 +403,7 @@ export async function confirmManagedArchiveImport(
 
 export async function pollArchiveJob(jobId: string, signal?: AbortSignal): Promise<ArchiveJobSnapshot> {
   const value = await managedRequest(`${ARCHIVE_ROOT}/jobs/${encodeURIComponent(jobId)}`, undefined, signal)
-  return value as unknown as ArchiveJobSnapshot
+  return checkedJobResponse(value, jobId)
 }
 
 export async function waitForArchiveJob(
@@ -391,7 +419,7 @@ export async function waitForArchiveJob(
     signal.throwIfAborted()
     current = await pollArchiveJob(initial.job_id, signal)
     signal.throwIfAborted()
-    if (current.job_id !== initial.job_id || current.kind !== initial.kind) {
+    if (current.kind !== initial.kind) {
       throw new Error('Archive job response does not match the requested operation')
     }
     onUpdate(current)
@@ -414,7 +442,7 @@ export async function cancelArchiveJob(jobId: string, signal?: AbortSignal): Pro
     signal,
   })
   if (!response.ok) throw await parseArchiveError(response)
-  return response.json() as Promise<ArchiveJobSnapshot>
+  return checkedJobResponse(await response.json(), jobId)
 }
 
 export async function startManagedImportConfirmJob(

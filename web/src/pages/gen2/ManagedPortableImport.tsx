@@ -94,7 +94,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       const id = activeJobIdRef.current
       try {
         const cancelled = await cancelArchiveJob(id)
-        if (activeJobIdRef.current === id && cancelled.job_id === id && cancelled.status !== 'cancelled') {
+        if (activeJobIdRef.current === id && cancelled.kind === 'import_confirm' && cancelled.status !== 'cancelled') {
           updateJob(cancelled)
         }
       } catch (reason) {

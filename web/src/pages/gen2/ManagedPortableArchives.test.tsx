@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { previewManagedArchiveExport } from '../../api/gen2ManagedArchives'
+import { cancelArchiveJob, pollArchiveJob, previewManagedArchiveExport } from '../../api/gen2ManagedArchives'
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ManagedGen2CareerPage, ManagedGen2CatalogPage } from './ManagedGen2Pages'
 import { ManagedPortableExport } from './ManagedPortableExport'
@@ -518,6 +518,24 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     expect(replace).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Prepare as independent copy' })).toBeEnabled()
     expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { progress: null }, { progress: {} }, { progress: { percent: '50' } },
+    { progress: { percent: -1 } }, { progress: { percent: 101 } },
+    { status: 'done' }, { stage: {} }, { commit_entered: 'false' }, { job_id: 'another-id' },
+  ])('rejects a malformed job update on both read and cancel %j', async changes => {
+    vi.stubGlobal('fetch', vi.fn(() => json({ ...exportJob('running'), ...changes })))
+    await expect(pollArchiveJob('export-late')).rejects.toThrow('Archive job response does not match')
+    await expect(cancelArchiveJob('export-late')).rejects.toThrow('Archive job response does not match')
+  })
+
+  it('does not render a queued acknowledgement without progress', async () => {
+    const { reply, onImported, cancel } = await cancelBeforeJobId()
+    reply(json({ job_id: 'archjob-late', kind: 'import_confirm', status: 'queued', stage: 'queued' }, 202))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid archive job acknowledgement')
+    expect(cancel).not.toHaveBeenCalled()
     expect(onImported).not.toHaveBeenCalled()
   })
 

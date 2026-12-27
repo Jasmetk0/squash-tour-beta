@@ -698,3 +698,35 @@ def test_committed_import_without_a_receipt_blocks_reuse(tmp_path, manual_archiv
     assert error.value.code == "storage_corrupt"
     assert service.journal.get_by_command("missing")["state"] == "committed"
     assert [run.run_id for run in registry.list_runs()] == [receipt["run_id"]]
+
+
+def test_import_rejects_unknown_modes_before_reading_or_creating_files(tmp_path):
+    root = tmp_path / "invalid-mode"
+    service = ManagedPortableArchiveService(make_managed_registry(root), root)
+    with pytest.raises(PortableArchiveError) as preview_error:
+        service.import_preview(b"", mode="copy")
+    assert preview_error.value.code == "invalid_import_mode"
+    with pytest.raises(PortableArchiveError) as confirm_error:
+        service.import_confirm(
+            b"", mode="copy", explicit_confirmation=True,
+            command_id="invalid", expected_preview_fingerprint="a" * 64,
+        )
+    assert confirm_error.value.code == "invalid_import_mode"
+    target = tmp_path / "standalone" / "career.sqlite"
+    with pytest.raises(PortableArchiveError) as standalone_error:
+        import_standalone_archive(b"", target, mode="replace_existing")
+    assert standalone_error.value.code == "invalid_import_mode"
+    assert not target.parent.exists()
+
+
+@pytest.mark.parametrize("confirmation", ["false", 1, None, False])
+def test_direct_import_requires_boolean_true(tmp_path, confirmation):
+    root = tmp_path / "confirmation"
+    service = ManagedPortableArchiveService(make_managed_registry(root), root)
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(
+            b"", command_id="unconfirmed", expected_preview_fingerprint="b" * 64,
+            explicit_confirmation=confirmation,
+        )
+    assert error.value.code == "confirmation_required"
+    assert service.journal.get_by_command("unconfirmed") is None

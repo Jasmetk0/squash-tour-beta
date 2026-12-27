@@ -7,7 +7,7 @@ from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, get_args
 
 from beta_engine.domain.run_containers import normalize_run_display_name
 from beta_engine.domain.run_packages import canonical_hash
@@ -62,6 +62,11 @@ from beta_engine.experiment_gen2.portable.tx_journal import (
     ImportTransactionJournal,
     recover_portable_storage,
 )
+
+
+def _require_import_mode(mode: ImportMode) -> None:
+    if mode not in get_args(ImportMode):
+        fail("invalid_import_mode", "Unsupported portable import mode")
 
 
 def _normalize_target_name(target_display_name: str | None, fallback: str) -> str:
@@ -455,6 +460,7 @@ class ManagedPortableArchiveService:
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
     ) -> dict[str, Any]:
+        _require_import_mode(mode)
         with TemporaryDirectory(prefix="squash-gen2-imp-preview-") as temp:
             review = self._evaluate_import(
                 archive_source,
@@ -709,7 +715,8 @@ class ManagedPortableArchiveService:
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
     ) -> dict[str, Any]:
-        if not explicit_confirmation:
+        _require_import_mode(mode)
+        if explicit_confirmation is not True:
             fail("confirmation_required", "Import requires explicit confirmation")
         if SAFE_ID_RE.fullmatch(command_id) is None:
             fail("invalid_command_id", "Invalid import command_id")

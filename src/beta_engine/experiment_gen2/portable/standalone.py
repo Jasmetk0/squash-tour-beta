@@ -343,6 +343,8 @@ def import_standalone_archive(
     cancel_check: CancelCheck | None = None,
 ) -> dict[str, Any]:
     """Cold-import a verified archive atomically into a fresh SQLite target path."""
+    if mode not in ("new", "independent_copy"):
+        fail("invalid_import_mode", "Unsupported standalone import mode")
     target = Path(target_sqlite).absolute()
     _require_unused_import_target(target)
     target.parent.mkdir(parents=True, exist_ok=True)

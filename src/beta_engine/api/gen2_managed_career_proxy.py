@@ -203,6 +203,19 @@ def _run_managed_fork_execute(
     return value, 201
 
 
+async def _read_positioned_payload(cfg: CareerProxyConfig, request: Request, child: FastAPI, position: str) -> Any:
+    try:
+        payload = await request.json()
+    except (ValueError, KeyError, TypeError):
+        # Both intercepts reject a null payload through their existing validation path.
+        return None
+    # The app lock protects local requests, not another process writing while we
+    # await a request body. Let a conflict retire the cached runtime in dispatch.
+    if cfg.tour_position(child) != position:
+        raise G2ConflictError("Managed Tour changed during command upload")
+    return payload
+
+
 async def _handle_managed_fork(
     cfg: CareerProxyConfig,
     scope: dict[str, Any],
@@ -213,10 +226,11 @@ async def _handle_managed_fork(
     route: _CareerRouteRequest,
     position: str,
 ) -> Response:
-    fresh = Request(scope).headers.getlist(cfg.snapshot_header) == [position]
+    request = Request(scope, receive=receive)
+    fresh = request.headers.getlist(cfg.snapshot_header) == [position]
     runner = _run_managed_fork_preview if route.suffix.endswith("/preview") else _run_managed_fork_execute
+    payload = await _read_positioned_payload(cfg, request, child, position)
     try:
-        payload = await Request(scope, receive=receive).json()
         value, status = runner(child.state.gen2, opened.run.branch_id, payload, fresh=fresh)
         projected = project_local_run_envelope(
             value, local_run_id=route.run_id, sporting_run_id=opened.sporting_run_id
@@ -224,6 +238,23 @@ async def _handle_managed_fork(
         return JSONResponse(projected, status_code=status, headers={cfg.snapshot_header: position})
     except (ValueError, KeyError, TypeError):
         return JSONResponse({"detail": "Fork is not bound to a clean reviewed Saved revision"}, status_code=409)
+
+
+def _retry_response(runtime: Any, payload: Any, run_id: str, headers: dict[str, str]) -> Response | None:
+    # A reply may be lost after a journal/Save commits. Only a matching
+    # authenticated receipt can bypass freshness. Never re-execute the command.
+    try:
+        committed = CalendarTourCommit.model_validate(payload)
+        prior = runtime.receipt_ids.get(committed.command.command_id)
+        if prior is None or prior.request != committed.model_dump(mode="json"):
+            return None
+        # This short path bypasses forward_child_app, including its Independent Copy projection.
+        result = project_local_run_envelope(
+            closed_seasons.brief_command(prior.result), local_run_id=run_id, sporting_run_id=runtime.run_id
+        )
+        return JSONResponse(result, status_code=201, headers=headers)
+    except (ValueError, KeyError, TypeError):
+        return None
 
 
 async def _handle_stale_post(
@@ -235,17 +266,11 @@ async def _handle_stale_post(
     route: _CareerRouteRequest,
     position: str,
 ) -> Response:
-    # A response may be lost after a journal/Save commits. Only an already-authenticated,
-    # byte-equivalent command can bypass freshness, and the bypass has no write path.
     if route.suffix == "/calendar-tour/execute" and not scope["query_string"]:
-        try:
-            committed = CalendarTourCommit.model_validate(await Request(scope, receive=receive).json())
-            prior = child.state.gen2.receipt_ids.get(committed.command.command_id)
-            if prior is not None and prior.request == committed.model_dump(mode="json"):
-                result = closed_seasons.brief_command(prior.result)
-                return JSONResponse(result, status_code=201, headers={cfg.snapshot_header: position})
-        except (ValueError, KeyError, TypeError):
-            pass
+        payload = await _read_positioned_payload(cfg, Request(scope, receive=receive), child, position)
+        retry = _retry_response(child.state.gen2, payload, route.run_id, {cfg.snapshot_header: position})
+        if retry is not None:
+            return retry
     return JSONResponse({"detail": "Refresh the current Saved/Draft position"}, status_code=409)
 
 

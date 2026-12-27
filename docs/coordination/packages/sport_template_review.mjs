@@ -889,11 +889,12 @@ function coverageInputs(args) {
   const paths = [...args], options = new Map();
   while (paths.length>=6 && paths.at(-2).startsWith("--")) {
     const [option,path]=paths.splice(-2);
-    requirePin(["--crosswalk","--admission","--profiles-2000","--review-2000"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
+    requirePin(["--crosswalk","--admission","--profiles-2000","--review-2000","--check-2000"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
     options.set(option,path);
   }
   requirePin([4,5].includes(paths.length) && paths.every(p=>!p.startsWith("--")));
   if (options.has("--review-2000")) requirePin(options.has("--profiles-2000") && paths.length===4);
+  if (options.has("--check-2000")) requirePin(options.has("--review-2000"));
   return {paths,options};
 }
 
@@ -1203,6 +1204,40 @@ function openingProposal(index,input,sha256) {
   const plan=buildReviewPlan(input,sha256);
   requirePin(plan.roster_sha256===expected.roster_sha256 && plan.coverage[0].not_held===0);
   return plan;
+}
+
+// Review tracking only. "reviewed" means a record exists for these exact
+// bytes. It never authenticates the reviewer or authorizes a package.
+function openingReferenceCheck(plan,records) {
+  const states=new Map();
+  const refs=array(records,"opening records").map(row=>{
+    object(row,["kind","digest","state"],"opening record");
+    if (!["open","reviewed"].includes(row.state)) fail("opening record: invalid state");
+    states.set(row.kind+":"+row.digest,row.state);
+    return {kind:row.kind,digest:row.digest};
+  });
+  const comparison=compareReviewReferences(plan,refs);
+  const state=p=>states.get(p.payload.kind+":"+p.digest)??"missing";
+  const exceptions=new Map();
+  for (const p of plan.exception_packets) {
+    const parent=p.payload.template_packet_sha256;
+    if (!exceptions.has(parent)) exceptions.set(parent,[]);
+    exceptions.get(parent).push({edition_id:p.payload.edition_id,id:p.payload.exception.id,
+      digest:p.digest,state:state(p)});
+  }
+  const groups=plan.template_packets.map(p=>{
+    const {template,editions}=p.payload;
+    const checks=exceptions.get(p.digest)??[];
+    return {id:template.id,version:template.version,digest:p.digest,
+      edition_ids:editions.map(r=>r.id),state:state(p),exceptions:checks,
+      matching_records:state(p)==="reviewed" && checks.every(x=>x.state==="reviewed")};
+  });
+  const blocked=plan.unresolved.map(r=>r.id);
+  const complete=groups.length>0 && !blocked.length && !comparison.stale_or_unknown.length &&
+    !comparison.missing.length && groups.every(g=>g.matching_records);
+  return {schema:"opening-record-check.v1",status:complete?"RECORDS_ONLY":"HOLD",
+    roster_sha256:plan.roster_sha256,groups,blocked,stale_or_unknown:comparison.stale_or_unknown,
+    missing:comparison.missing,historical_edition_credit:0};
 }
 
 function openingReview(report, load, digest) {
@@ -1864,6 +1899,66 @@ function runSelfTests(sha256) {
   const refs=p=>[...p.template_packets,...p.exception_packets].map(x=>({kind:x.payload.kind,digest:x.digest}));
   const first=p=>p.template_packets.find(x=>x.payload.template.version==="v1");
   const second=p=>p.template_packets.find(x=>x.payload.template.version==="v2");
+  function submitted(change=()=>{}) {
+    return localPlan(input=>{
+      const f=fixture();
+      input.templates=f.templates;
+      input.bindings=f.bindings.slice(0,3).map((b,i)=>({...b,edition_id:"e"+(i+1)}));
+      change(input);
+    });
+  }
+  const submittedPlan=submitted();
+  const recorded=refs(submittedPlan).map(r=>({...r,state:"reviewed"}));
+  const track=(p=submittedPlan,records=recorded)=>openingReferenceCheck(p,records);
+  check("all-blocked season cannot pass a vacuous comparison",()=>{
+    const r=track(localPlan(()=>{}),[]);
+    return r.status==="HOLD" && r.blocked.length===3 && !r.groups.length;
+  });
+  check("complete records are only a reference match",()=>{
+    const r=track();
+    return r.status==="RECORDS_ONLY" && r.groups.length===2 && r.historical_edition_credit===0 &&
+      r.groups[0].edition_ids.join(",")==="e1,e2" && r.groups[1].edition_ids.join(",")==="e3" &&
+      JSON.stringify(r)===JSON.stringify(track(submittedPlan,[...recorded].reverse()));
+  });
+  check("same-size swaps stale both groups and the exception",()=>{
+    const p=submitted(f=>{
+      f.bindings[0].template_version="v2";
+      f.bindings[2].template_version="v1";
+    });
+    const r=track(p);
+    return r.status==="HOLD" && r.groups[0].edition_ids.length===2 &&
+      r.groups.every(g=>!g.matching_records) && r.stale_or_unknown.length===3 && r.missing.length===3;
+  });
+  check("version bump with identical components requires fresh references",()=>{
+    const p=submitted(f=>{f.templates[1].version="v3";f.bindings[2].template_version="v3";});
+    const r=track(p);
+    return r.status==="HOLD" && r.groups[0].matching_records &&
+      r.groups[1].version==="v3" && r.groups[1].state==="missing" && r.stale_or_unknown.length===1;
+  });
+  check("a template record never covers a missing exception",()=>{
+    const r=track(submittedPlan,recorded.filter(x=>x.kind!=="exception"));
+    return r.status==="HOLD" && r.groups[0].state==="reviewed" && !r.groups[0].matching_records &&
+      r.groups[0].exceptions[0].state==="missing" && r.groups[1].matching_records;
+  });
+  check("open exception blocks only its own group but holds the whole season",()=>{
+    const r=track(submittedPlan,recorded.map(x=>x.kind==="exception"?{...x,state:"open"}:x));
+    return r.status==="HOLD" && r.groups[0].exceptions[0].state==="open" && !r.groups[0].matching_records &&
+      r.groups[1].matching_records && !r.missing.length;
+  });
+  check("open template is not complete",()=>track(submittedPlan,
+    recorded.map(x=>x.kind==="template"?{...x,state:"open"}:x)).status==="HOLD");
+  check("removing an exception invalidates the prior records",()=>{
+    const r=track(submitted(f=>{f.bindings[1].exceptions=[];}));
+    return r.status==="HOLD" && r.stale_or_unknown.length===2 && r.missing.length===1;
+  });
+  check("stale extras hold even when every current reference matches",()=>{
+    const r=track(submittedPlan,[...recorded,{kind:"template",digest:sha256("old"),state:"reviewed"}]);
+    return r.status==="HOLD" && r.groups.every(g=>g.matching_records) && r.stale_or_unknown.length===1;
+  });
+  reject("record cannot carry approval",()=>track(submittedPlan,[{...recorded[0],state:"approved"}]),"invalid state");
+  reject("conflicting records",()=>track(submittedPlan,[...recorded,{...recorded[0],state:"open"}]),"duplicate");
+  reject("records require a rebuilt single-season proposal",()=>
+    coverageInputs([...paths,"--profiles-2000","source","--check-2000","records"]),"Coverage evidence");
   const compared=(p,rs)=>compareReviewReferences(p,rs);
   check("sha256 known empty vector",()=>sha256("")==="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
   check("sha256 known abc vector",()=>sha256("abc")==="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
@@ -1993,11 +2088,16 @@ try {
         const input=parseReviewJson(read(options.get("--review-2000")));
         result.opening_review_plan=openingProposal(index,input,sha256);
       }
+      if (options.has("--check-2000")) {
+        const records=parseReviewJson(read(options.get("--check-2000")));
+        result.opening_record_check=openingReferenceCheck(result.opening_review_plan,records);
+        if (result.opening_record_check.status==="HOLD") process.exitCode=1;
+      }
     }
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT]]");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT [--check-2000 RECORDS]]]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

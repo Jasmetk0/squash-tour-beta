@@ -252,3 +252,15 @@ Thus 60 of 69 have a size comparison across nine groups. **42 of the 60** have i
 3. Re-run the final command. Show Radim each version and its exact `opening_review_plan.template_packets[].payload.editions` and submit **every** `exception_packets[]` item separately. The review plan binds exceptions to that exact group. A changed scope, roster, version, member, artifact or exception requires fresh review. No automatic owner decision, runtime activation or distribution clearance. A changed source also requires updating the separately pinned inventory before reuse.
 
 Local verification on the candidate used an isolated V8 harness with in-memory file inputs and a SHA-256 adapter. All 189 portable checks passed, including 17 new checks. The pinned round trip with and without the optional research joins preserved the same 69 blocked rows and no proposals. Unchanged global totals were 1,743 candidates and 25 exclusions. Single-season roster digest `f4e9b554021e12d24bc2a3dfbd80771a0d4eb1084077e2af0e8df7eba4542d72`. Node filesystem execution and shared engine acceptance remain pending. No CI dispatch.
+
+### Compare private records before owner review
+
+Append `--check-2000 "$d/records.json"` to the final command above. Keep the records in a separate private file from the proposal. Use a JSON array, initially `[]`. Each entry contains exactly `kind` (`template` or `exception`), `digest` (the corresponding packet SHA-256) and `state` (`open` or `reviewed`). Record only an independently reviewed packet as reviewed. Do not copy the full proposed list into a new set of reviewed records. The tool cannot authenticate that process. Duplicate, conflicting or approval-bearing records are invalid.
+
+Inspect `opening_record_check.groups` for the template ID, version, exact edition IDs, template state and every separate exception ID, edition and state. A group has `matching_records` only with a reviewed record for the exact template packet and for every associated exception. Replacing members while keeping group sizes constant changes affected packet digests. A version revision or a changed exception also invalidates the dependent records. The separate `stale_or_unknown` list catches older extras even if all current records match.
+
+* Exit 1 and `HOLD` indicate missing, open, stale or unknown records, a blocked edition or an empty set of groups. A hold on one group leaves unaffected groups inspectable. Read the report even on exit 1.
+* Exit 2 indicates invalid inputs. No comparison should be inferred.
+* Exit 0 and `RECORDS_ONLY` for this option indicate reference consistency only. Even a complete comparison cannot detect an omitted real-world exception without source review. It grants no product approval, rights, historical credit or runtime access.
+
+The extended V8 check passed 201/201 tests. The private 69-edition blocked proposal with empty records correctly returned `HOLD` and exit 1. Substitution, version changes and exception handling were tested on synthetic data only.

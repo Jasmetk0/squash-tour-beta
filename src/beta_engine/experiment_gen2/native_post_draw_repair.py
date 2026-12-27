@@ -646,11 +646,16 @@ def _load_draw_provenance(rt, pilot, spec):
     base_field = TournamentEntryField.model_validate_json(
         u_text(draw_receipt.result["approved_field"])
     )
-    raw_wc = draw_receipt.result.get("initial_wild_card_authority")
-    base_wc = TournamentWildCardAuthority.model_validate_json(u_text(raw_wc)) if raw_wc else None
-    raw_q_wc = draw_receipt.result.get("initial_qualification_wild_card_authority")
+    result = draw_receipt.result
+    base_wc = (
+        TournamentWildCardAuthority.model_validate_json(u_text(result["initial_wild_card_authority"]))
+        if "initial_wild_card_authority" in result
+        else None
+    )
     base_q_wc = (
-        QualificationWildCardAuthority.model_validate_json(u_text(raw_q_wc)) if raw_q_wc else None
+        QualificationWildCardAuthority.model_validate_json(u_text(result["initial_qualification_wild_card_authority"]))
+        if "initial_qualification_wild_card_authority" in result
+        else None
     )
     ranking_auth = _ranking_authority(spec, rt.state, _snapshot(rt, spec), draw_id)
     return draw_id, base_field, base_wc, base_q_wc, ranking_auth

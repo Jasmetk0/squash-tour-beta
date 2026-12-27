@@ -113,6 +113,30 @@ def test_v13_q_wc_holder_promoted_via_rwc_uses_q_wc_below_cut_pool_across_q_phas
     # Surviving Q-WC P16 preserves entry_status="wild_card", while ordinary backfill P13 is NOT a Q-WC.
     assert _q_wc_slot_players(revision.successor_draw) == {"P16"}
 
+    _assert_predecessor_run_scope(fx.draw, revision)
+
+
+def _assert_predecessor_run_scope(draw, revision):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.native_post_draw_repair_verify import (
+        _ChainContext,
+        _verify_single_revision,
+    )
+
+    scope = _ChainContext(
+        schema="native_entry_portfolio_post_draw_repair.v1",
+        run_id=draw.run_id,
+        edition_id=draw.event_id,
+        portfolio_fp="a" * 64,
+        field=revision.successor_field,
+    )
+    raw = revision.model_dump(mode="json")
+    assert _verify_single_revision(raw, scope, draw) == revision
+    foreign = SimpleNamespace(run_id="foreign-run", branch_id=draw.branch_id, fingerprint=draw.fingerprint)
+    with pytest.raises(ValueError, match="breaks predecessor/field lineage"):
+        _verify_single_revision(raw, scope, foreign)
+
 
 def test_v13_zero_below_cut_q_rwc_promotion_emits_approved_v4_q_bye():
     # Exact 14-player pool: 4 DM + 2 Main WC + 8 Q = 0 below-cut players.

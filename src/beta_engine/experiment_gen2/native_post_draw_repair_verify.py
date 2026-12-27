@@ -223,10 +223,10 @@ def _verify_single_revision(
     raw_rev: dict, chain: _ChainContext, current_draw: TournamentDrawAuthority
 ) -> TournamentDrawRevision:
     rev = TournamentDrawRevision.model_validate_json(json.dumps(raw_rev))
-    owner_match = (rev.run_id, rev.branch_id, rev.event_id) == (
-        chain.run_id,
-        current_draw.branch_id,
-        chain.edition_id,
+    owner_match = (
+        current_draw.run_id == chain.run_id
+        and (rev.run_id, rev.branch_id, rev.event_id)
+        == (chain.run_id, current_draw.branch_id, chain.edition_id)
     )
     lineage_match = (
         rev.predecessor_draw_fingerprint == current_draw.fingerprint

@@ -44,18 +44,29 @@ class MainReservationOffer(FrozenInput):
         decision = use.model_copy(update={"evidence_fingerprint": self.fingerprint})
         return self.otherwise._review(field).model_copy(update={"uses": (decision,)})
 
+    @staticmethod
+    def _checked_shortfall(authority, rows, ordinary):
+        # No reservation is materialized at a short cut. Verify the whole
+        # field that will be returned, including its scope and Q partition.
+        expected = TournamentEntryFieldResolver.build_initial(
+            authority=authority, applications=rows, capacity=ordinary.capacity,
+        )
+        if ordinary != expected:
+            raise ValueError("MAIN_OFFER_CUT_CHANGED")
+        return ordinary
+
     def resolve(self, *, authority, applications, ordinary):
         plan = self.otherwise
         if ordinary.event_id != plan.edition.edition_id or ordinary.capacity != capacity_after_main_review(plan.shape):
             raise ValueError("MAIN_OFFER_FIELD_SCOPE")
         rows = tuple(applications)
-        priority, digest = TournamentEntryFieldResolver.review_main_priority(authority=authority, applications=rows)
         slots = ordinary.capacity.direct_main_slots
+        if len(ordinary.direct_main_player_ids) < slots:
+            return self._checked_shortfall(authority, rows, ordinary)
+        priority, digest = TournamentEntryFieldResolver.review_main_priority(authority=authority, applications=rows)
         if (ordinary.applications_fingerprint != digest or ordinary.direct_main_player_ids != priority[:slots]
                 or ordinary.tournament_ranking_authority_fingerprint != authority.fingerprint):
             raise ValueError("MAIN_OFFER_CUT_CHANGED")
-        if len(priority) < slots:
-            return ordinary
         nominee, = self.nomination.assigned
         return build_reserved_main_field(
             template=plan.template, policy=plan.policy, authority=authority, applications=rows,
@@ -70,19 +81,24 @@ class MainReservationOffer(FrozenInput):
             "assigned": list(stamp.assigned_player_ids) if stamp else [],
         }
 
-    def verify_draw_field(self, field):
+    def _checked_draw_scope(self, field):
         plan = self.otherwise
-        stamp = field.main_reservation
-        direct = field.direct_main_player_ids
-        if (field.event_id != plan.edition.edition_id or field.mode != "initial" or stamp is None
-                or field.capacity != capacity_after_main_review(plan.shape)
-                or len(direct) != field.capacity.direct_main_slots):
+        if field.event_id != plan.edition.edition_id or field.mode != "initial" or field.main_reservation is None:
             raise ValueError("MAIN_OFFER_DRAW_SCOPE")
+        shape = plan.shape
+        if (field.capacity != capacity_after_main_review(shape)
+                or len(field.direct_main_player_ids) != field.capacity.direct_main_slots):
+            raise ValueError("MAIN_OFFER_DRAW_SCOPE")
+        return shape, field.main_reservation
+
+    def verify_draw_field(self, field):
+        shape, stamp = self._checked_draw_scope(field)
+        direct = field.direct_main_player_ids
         assigned = stamp.assigned_player_ids
         if assigned and (assigned != self.nomination.assigned or assigned != direct[-1:]):
             raise ValueError("MAIN_OFFER_DRAW_ASSIGNEE")
         expected = MainReservationProjection(
-            format=plan.shape, policy=plan.policy, review=self._review(field, bool(assigned)),
+            format=shape, policy=self.otherwise.policy, review=self._review(field, bool(assigned)),
             direct_main_player_ids=direct[:-1] if assigned else direct, pending_places=0,
         )
         if expected.fingerprint != stamp.projection_fingerprint:

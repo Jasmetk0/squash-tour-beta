@@ -238,3 +238,49 @@ def test_archived_preseason_uses_the_lifecycle_stream_when_present(monkeypatch, 
     assert factory.call_count == 1
     assert factory.call_args.args == ("r", "b", CLOCK, 802)
     assert factory.call_args.kwargs == ({"sport_rng": stream} if recorded else {})
+
+
+def _dated_sample(monkeypatch, *, inactive=(), missing=()):
+    from types import SimpleNamespace
+    from beta_engine.experiment_gen2 import ordinary_template_carry as carry
+
+    players = [SimpleNamespace(player_id=pid, status="retired" if pid in inactive else "active",
+                               tour_entry_week="w1") for pid in "fedcba"]
+    life = SimpleNamespace(week="w1", players=players)
+    world = SimpleNamespace(run_id="r", branch_id="b", run_calendar=CLOCK, players=players,
+                            initial_turn_pro=SimpleNamespace(seed=802, sporting_bootstrap_policy=True))
+    calls = []
+
+    def record(world, life, source, player, active_player, before):
+        assert player is active_player and before == -2
+        calls.append(player.player_id)
+        return None if player.player_id in missing else player.player_id
+
+    monkeypatch.setattr(carry, "_dated_record", record)
+    return world, life, calls
+
+
+def test_archived_roster_keeps_original_prefix_then_only_required_identities(monkeypatch):
+    from beta_engine.experiment_gen2.ordinary_template_carry import _dated_professionals
+
+    world, life, calls = _dated_sample(monkeypatch, missing="b")
+    actual = _dated_professionals(world, life, -2, 2, ranked=("f", "a"), applicants=("e", "f"))
+    assert list(actual) == ["a", "c", "e", "f"]
+    assert calls == ["a", "b", "c", "e", "f"]
+
+
+@pytest.mark.parametrize("inactive,missing,ranked,applicants,error", [
+    ("ef", "", "e", "f", "OPENING_HISTORICAL_RANKING_ROSTER"),
+    ("f", "", "e", "f", "OPENING_SLOT_ROSTER_INELIGIBLE"),
+    ("", "ef", "e", "f", "OPENING_SLOT_ROSTER_INELIGIBLE"),
+    ("", "e", "e", "f", "OPENING_HISTORICAL_RANKING_ROSTER"),
+    ("", "bcdef", "", "", "OPENING_DATED_PROFESSIONALS_INSUFFICIENT"),
+])
+def test_archived_roster_distinguishes_inactive_and_undated(monkeypatch, inactive, missing, ranked, applicants, error):
+    from beta_engine.experiment_gen2.ordinary_template_carry import _dated_professionals
+
+    world, life, calls = _dated_sample(monkeypatch, inactive=inactive, missing=missing)
+    with pytest.raises(ValueError, match=error):
+        _dated_professionals(world, life, -2, 2, ranked=ranked, applicants=applicants)
+    if inactive:
+        assert calls == []

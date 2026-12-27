@@ -227,17 +227,23 @@ def _reviewed_nomination_blockers(fmt, review, opening):
     return covered
 
 
+def _require_release_scope(shape, item: NativeTemplateInput, release) -> None:
+    # Main releases are exclusive. Neither an archived opening nor the
+    # phased or nominated paths can also allocate the reserved places.
+    alternatives = (item.nominations, item.opening_notice, item.phase_policy)
+    if release.shape != shape or any(source is not None for source in alternatives):
+        raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+    if release.template.qualification_seed_policy != "master-classic.v1":
+        raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+
+
 def _check_nominations(projection: OrdinaryEditionTemplateProjection, item: NativeTemplateInput, release) -> None:
-    opening = item.opening_notice is not None
-    phase = item.phase_policy is not None
-    review = item.nominations
-    covered = _reviewed_nomination_blockers(projection.format_projection.template, review, opening)
-    if phase:
+    shape = projection.format_projection
+    covered = _reviewed_nomination_blockers(shape.template, item.nominations, item.opening_notice is not None)
+    if item.phase_policy is not None:
         covered.add("timing:SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY")
     if release is not None:
-        if (release.shape != projection.format_projection or review is not None or opening or phase
-                or release.template.qualification_seed_policy != "master-classic.v1"):
-            raise NativeTemplateUnsupported("NATIVE_MAIN_RELEASE_SCOPE")
+        _require_release_scope(shape, item, release)
         covered.add("format:OTHER_MAIN_RESERVATION_AUTHORITY_REQUIRED")
     remaining = [code for code in projection.component_blockers if code not in covered]
     if remaining:

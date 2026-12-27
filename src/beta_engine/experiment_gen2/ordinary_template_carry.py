@@ -100,27 +100,46 @@ def _dated_record(world, life, source, player, active_player, before):
     )
 
 
-def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()):
+def _preseason_source(world, life):
     evidence = world.initial_turn_pro
     if not evidence or not evidence.sporting_bootstrap_policy:
         raise ValueError("OPENING_DATED_TURN_PRO_REQUIRED")
-    active = {p.player_id: p for p in life.players
-              if p.status == "active" and getattr(p, "tour_entry_week", None) == life.week}
-    # Reconstruct Turn Pro with the same signed stream as the original life.
-    # An unversioned lifecycle keeps the historical four-argument source.
+    # Use the signed lifecycle stream. Older worlds keep the original call.
     stream = getattr(life, "sport_rng", None)
     options = {} if stream is None else {"sport_rng": stream}
-    source = PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed, **options)
-    remaining = set(ranked)
-    if not remaining.issubset(active):
+    return PreseasonSource(world.run_id, world.branch_id, world.run_calendar, evidence.seed, **options)
+
+
+def _active_roster(life, ranked, applicants):
+    active = {p.player_id: p for p in life.players
+              if p.status == "active" and getattr(p, "tour_entry_week", None) == life.week}
+    if not ranked.issubset(active):
         raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
-    remaining.update(applicants)
-    if not remaining.issubset(active):
+    if not applicants.issubset(active):
         raise ValueError("OPENING_SLOT_ROSTER_INELIGIBLE")
+    return active
+
+
+def _missing_records(remaining, applicants):
+    if remaining.intersection(applicants):
+        raise ValueError("OPENING_SLOT_ROSTER_INELIGIBLE")
+    if remaining:
+        raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
+    raise ValueError("OPENING_DATED_PROFESSIONALS_INSUFFICIENT")
+
+
+def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()):
+    source = _preseason_source(world, life)
+    ranked, applicants = set(ranked), set(applicants)
+    active = _active_roster(life, ranked, applicants)
+    remaining = ranked | applicants
     records = {}
-    for player in sorted(world.players, key=lambda p: p.player_id):
+    # Fill the original ordered prefix first. Afterwards reconstruct only
+    # identities demanded by a prior publication or a named application.
+    candidates = (p for p in world.players if p.player_id in active)
+    for player in sorted(candidates, key=lambda p: p.player_id):
         pid = player.player_id
-        if pid not in active or (len(records) >= count and pid not in remaining):
+        if len(records) >= count and pid not in remaining:
             continue
         record = _dated_record(world, life, source, player, active[pid], before)
         if record is None:
@@ -129,11 +148,7 @@ def _dated_professionals(world, life, before, count, *, ranked=(), applicants=()
         remaining.discard(pid)
         if len(records) >= count and not remaining:
             return records
-    if remaining.intersection(applicants):
-        raise ValueError("OPENING_SLOT_ROSTER_INELIGIBLE")
-    if remaining:
-        raise ValueError("OPENING_HISTORICAL_RANKING_ROSTER")
-    raise ValueError("OPENING_DATED_PROFESSIONALS_INSUFFICIENT")
+    _missing_records(remaining, applicants)
 
 
 def _application(review, pro, group, *, joint, window):
@@ -197,10 +212,7 @@ def _resolve_archived_slots(slots, reviews, pros):
     return ArchivedMain(resolutions=tuple(resolutions))
 
 
-def reconstruct_main(world, specs):
-    life = derive_calendar_bootstrap_lifecycle(world)
-    reviews = {spec.edition_id: HistoricalEntryReview(spec.bound_notice(life), spec.first_play, life)
-               for spec in specs}
+def _archive_roster(world, life, specs):
     groups = [s.opening_notice.archived_slots for s in specs]
     before = min(rows[0].week_ordinal for rows in groups)
     count = max(sum(g.count for g in rows) for rows in groups)
@@ -208,7 +220,14 @@ def reconstruct_main(world, specs):
     # Appending additional professionals leaves the allocation prefix unchanged.
     ranked = {r.player_id for s in specs if s.opening_notice.prior for r in s.opening_notice.prior.rows}
     applicants = {pid for rows in groups for slot in rows for pid in slot.player_ids or ()}
-    pros = _dated_professionals(world, life, before, count, ranked=ranked, applicants=applicants)
+    return _dated_professionals(world, life, before, count, ranked=ranked, applicants=applicants)
+
+
+def reconstruct_main(world, specs):
+    life = derive_calendar_bootstrap_lifecycle(world)
+    reviews = {spec.edition_id: HistoricalEntryReview(spec.bound_notice(life), spec.first_play, life)
+               for spec in specs}
+    pros = _archive_roster(world, life, specs)
     _require_ranked_professionals(specs, pros)
     slots = _joint_actions(specs, reviews, pros)
     archive = _resolve_archived_slots(slots, reviews, pros)

@@ -496,3 +496,22 @@ def test_preflight_names_prestart_positions_without_substituting_a_publication(s
     else:
         assert not report.blockers
         assert report.resolved_kind is not None
+
+
+def test_main_release_scope_cannot_also_allocate_by_review_opening_or_phase():
+    from types import SimpleNamespace
+    from beta_engine.experiment_gen2.ordinary_template_package import _require_release_scope
+
+    item = _selection(_source(CLOCK, SMALL))
+    shape = object()
+    classic = SimpleNamespace(qualification_seed_policy="master-classic.v1")
+    release = SimpleNamespace(shape=shape, template=classic)
+    _require_release_scope(shape, item, release)
+    for field in ("opening_notice", "phase_policy", "nominations"):
+        with pytest.raises(ValueError, match="NATIVE_MAIN_RELEASE_SCOPE"):
+            _require_release_scope(shape, item.model_copy(update={field: object()}), release)
+    with pytest.raises(ValueError, match="NATIVE_MAIN_RELEASE_SCOPE"):
+        _require_release_scope(object(), item, release)
+    seeded = SimpleNamespace(qualification_seed_policy="template-count.v2")
+    with pytest.raises(ValueError, match="NATIVE_MAIN_RELEASE_SCOPE"):
+        _require_release_scope(shape, item, SimpleNamespace(shape=shape, template=seeded))

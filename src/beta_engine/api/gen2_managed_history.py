@@ -9,6 +9,7 @@ from beta_engine.api.gen2_admin import _consistent_history
 from beta_engine.api import gen2_saved_player_results as player_results
 from beta_engine.api.gen2_saved_open_matches import player_open_matches
 from beta_engine.api.gen2_saved_player_lifecycle import player_lifecycle
+from beta_engine.api.gen2_saved_ranking_milestones import ranking_milestones
 from beta_engine.api.gen2_saved_entries import (
     ShownEditions,
     published_entries,
@@ -34,9 +35,9 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 MAX_ROWS = 30
 VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings",
-         "entry-editions", "entry-applications", "player-publications", "player-matches", "player-results", "player-open-matches", "player-lifecycle")
+         "entry-editions", "entry-applications", "player-publications", "player-matches", "player-results", "player-open-matches", "player-lifecycle", "player-ranking-milestones")
 PLAYER_PUBLICATIONS = ("player-rankings", "player-publications")
-PLAYER_PAGE_LIMITS = dict.fromkeys(PLAYER_PUBLICATIONS, 8) | {"player-results": player_results.PAGE_SIZE, "player-open-matches": MAX_ROWS, "player-lifecycle": MAX_ROWS}
+PLAYER_PAGE_LIMITS = dict.fromkeys(PLAYER_PUBLICATIONS, 8) | {"player-results": player_results.PAGE_SIZE, "player-open-matches": MAX_ROWS, "player-lifecycle": MAX_ROWS, "player-ranking-milestones": MAX_ROWS}
 EDITION_VIEWS = ("results", "matches", "entry-applications", "player-matches")
 
 
@@ -319,6 +320,13 @@ def _lifecycle_rows(probe, player_id):
     return rows, lambda row: row, {"lifecycle_coverage": coverage}
 
 
+def _milestone_rows(probe, player_id):
+    if player_id not in _player_ids(probe, _names(probe)):
+        raise ValueError("Player is unavailable at this Saved position")
+    rows, coverage = ranking_milestones(probe, player_id)
+    return rows, lambda row: row, {"ranking_coverage": coverage}
+
+
 def _sport_rows(probe, kind, edition_id, player_id, query):
     """Return a source, its single-row projection and any page metadata.
 
@@ -351,6 +359,8 @@ def _sport_rows(probe, kind, edition_id, player_id, query):
         return _open_match_rows(probe, player_id)
     if kind == "player-lifecycle":
         return _lifecycle_rows(probe, player_id)
+    if kind == "player-ranking-milestones":
+        return _milestone_rows(probe, player_id)
     return _confirmed_rows(probe, kind, edition_id, player_id)
 
 

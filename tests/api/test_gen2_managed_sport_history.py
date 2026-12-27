@@ -58,6 +58,34 @@ def test_saved_search_reaches_the_last_fax_roster_page_without_writes(tmp_path, 
         print(f"FAX W1 Saved search, 1040 players, kept reader, three HTTP GETs (ms) = {times}")
 
 
+def _check_ranking_milestones(read, saved, early, player_id, history):
+    query = "/sport-history?" + urlencode({"kind": "player-ranking-milestones", "player_id": player_id})
+    publications = read(saved, history)["rows"]
+    expected, best = [], None
+    for row in reversed(publications):
+        rank = row["rank"]
+        if rank is not None and (best is None or rank < best):
+            expected.append({**row, "player_id": player_id,
+                             "event": "first_recorded_rank" if best is None else "new_recorded_best",
+                             "first_top_rank": rank <= 100 and (best is None or best > 100)})
+            best = rank
+    page = read(saved, query)
+    assert page["rows"] == expected[::-1]
+    assert page["ranking_coverage"] == {
+        "as_of": {"ordinal": 4, "season_index": 0, "week": 5},
+        "first_publication": {"ordinal": 0, "season_index": 0, "week": 1},
+        "last_publication": {"ordinal": 4, "season_index": 0, "week": 5},
+        "publication_count": 5, "top_rank_threshold": 100,
+    }
+    assert read(early, query)["rows"] == [r for r in expected if r["ordinal"] == 0]
+    assert read(saved, query + "&limit=1")["rows"] == expected[::-1][:1]
+    if len(expected) > 1:
+        assert read(saved, query + "&offset=1")["rows"] == expected[::-1][1:]
+    read(saved, query + "&edition_id=" + EDITION, 422)
+    read(saved, "/sport-history?kind=player-ranking-milestones&player_id=foreign-player", 409)
+    read(saved, "/sport-history?kind=player-ranking-milestones", 422)
+
+
 def _check_player_reads(read, saved, early, old_match, leader, matches, breakdown, individual):
     pid = leader["player_id"]
     roster = read(saved, "/sport-history?kind=players")
@@ -82,6 +110,7 @@ def _check_player_reads(read, saved, early, old_match, leader, matches, breakdow
     assert previous["fingerprint"] == read(saved, "/ranking?ordinal=3")["ranking_fingerprint"]
     assert [r["week"] for r in read(saved, history + "&offset=2")["rows"]] == [3, 2, 1]
     assert [r["week"] for r in read(early, history)["rows"]] == [1]
+    _check_ranking_milestones(read, saved, early, pid, history)
     selected = "/sport-history?" + urlencode({"kind": "player-matches", "player_id": pid, "edition_id": EDITION})
     expected = [m for m in matches if pid in (m["player_a_id"], m["player_b_id"])]
     assert 0 < len(expected) < len(matches)
@@ -304,9 +333,11 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert individual["rows"][1]["week"] == 4 and individual["rows"][1]["points"] == 0
         read(saved, "/sport-history?kind=player-rankings&player_id=foreign-player", 409)
 
+        before_player_reads = _saved_bytes(root)
         player_history, player_matches, played = _check_player_reads(
             read, saved, early, old_match, leader, matches, breakdown, individual,
         )
+        assert _saved_bytes(root) == before_player_reads
         result_query, result_page = _check_player_results(
             read, saved, early, old_match, matches, results, entrants,
             read(saved, "/sport-history?kind=players")["rows"],
@@ -619,6 +650,23 @@ for flag, pointer, selected in (("0", branch, head), ("1", branch, head), ("1", 
             coverage = page["lifecycle_coverage"]
             assert coverage["first_transition"]["ordinal"] == 1
             assert coverage["as_of"]["ordinal"] == coverage["last_transition"]["ordinal"] == coverage["transition_count"] == 8
+        player = events["turn_pro"][0]
+        assert runtime.windows["tour.rankings"].base > 0
+        def history(kind, offset=0):
+            return saved_sport_history(runtime, selected, kind=kind, player_id=player, offset=offset)
+        publications = history("player-publications")
+        rows = list(publications["rows"])
+        if publications["next_offset"] is not None:
+            rows.extend(history("player-publications", publications["next_offset"])["rows"])
+        milestones = history("player-ranking-milestones")
+        assert milestones["ranking_coverage"]["publication_count"] == len(rows)
+        best, expected = None, []
+        for record in reversed(rows):
+            rank = record["rank"]
+            if rank is not None and (best is None or rank < best):
+                expected.append((record["ordinal"], rank, record["fingerprint"]))
+                best = rank
+        assert [(r["ordinal"], r["rank"], r["fingerprint"]) for r in milestones["rows"]] == expected[::-1]
         assert store.db.total_changes == changes and runtime.head_id == selected
 """
     subprocess.run([sys.executable, "-c", check, str(db), career.run, career.source, career.root, head,

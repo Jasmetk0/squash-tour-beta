@@ -1,15 +1,16 @@
 import type {TourView} from './calendarTour'
 import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen2Managed'
 import type {ManagedSavedRow} from './gen2ManagedTour'
+import {rankingMilestoneRow, checkRankingMilestones, type RankingCoverage} from './gen2RankingMilestones'
 
 export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches'
-  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-open-matches' | 'player-lifecycle' | 'player-results' | 'entry-editions' | 'entry-applications'
+  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-open-matches' | 'player-lifecycle' | 'player-ranking-milestones' | 'player-results' | 'entry-editions' | 'entry-applications'
 type LifecyclePosition = {ordinal:number; season_index:number; week:number}
 export type LifecycleCoverage = {as_of:LifecyclePosition; first_transition:LifecyclePosition|null;
   last_transition:LifecyclePosition|null; transition_count:number; opening_professional:boolean|null}
 type EntryPublication = {season_index:number; week:number; slot:number; draw_outcome:null|'drawn'|'insufficient_applications'}
 export type SportPage = {rows: Record<string, unknown>[], offset: number, next: number | null, total: number;
-  entryPublication?: EntryPublication; lifecycleCoverage?: LifecycleCoverage}
+  entryPublication?: EntryPublication; lifecycleCoverage?: LifecycleCoverage; rankingCoverage?: RankingCoverage}
 export type RankingPage = SportPage & {week: number, season: number, fingerprint: string}
 
 const int = (value: unknown, min = 0): value is number =>
@@ -60,7 +61,7 @@ const resultRow = (r: Record<string,unknown>) => resultIdentity(r)
   && typeof r.ranked === 'boolean' && (r.stage === null || string(r.stage))
   && int(r.wins) && int(r.losses) && awardPoints(r)
 
-const lifecyclePosition = (r:unknown): r is LifecyclePosition => record(r)
+const lifecyclePosition = (r:unknown): r is LifecyclePosition & Record<string,unknown> => record(r)
   && int(r.ordinal) && int(r.season_index) && int(r.week,1)
 const lifecycleRow = (r:Record<string,unknown>) => lifecyclePosition(r)
   && string(r.player_id) && string(r.command_id) && (r.source === 'pre-tour' || r.source === 'tour')
@@ -93,6 +94,7 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
   'player-publications': r => publicationRow(r) && playerRanking(r),
   'player-results': resultRow,
   'player-lifecycle': lifecycleRow,
+  'player-ranking-milestones': rankingMilestoneRow,
   matches: matchRow,
   'player-matches': matchRow,
   'player-open-matches': r => matchRow(r) && string(r.edition_id) && string(r.edition_name)
@@ -101,7 +103,7 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
 
 export type SportFilter = {query?: string; playerId?: string}
 export const sportPageSize = (kind: string) => kind === 'player-results' ? 4 : isPlayerHistory(kind) ? 8 : 30
-const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results' || kind === 'player-open-matches' || kind === 'player-lifecycle'
+const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results' || kind === 'player-open-matches' || kind === 'player-lifecycle' || kind === 'player-ranking-milestones'
 function exactPlayerResults(rows: SportPage['rows'], playerId?: string) {
   return new Set(rows.map(r => r.edition_id)).size === rows.length && rows.every(r => r.player_id === playerId)
 }
@@ -135,6 +137,11 @@ export async function inspectSavedSport(view: TourView, row: ManagedSavedRow, ki
   if (kind === 'player-lifecycle') {
     if (!lifecycleCoverage(value.lifecycle_coverage,page) || page.total > 2) throw new Error('Invalid Saved lifecycle evidence')
     return {...page,lifecycleCoverage:value.lifecycle_coverage}
+  }
+  if (kind === 'player-ranking-milestones') {
+    const coverage = value.ranking_coverage
+    if (!checkRankingMilestones(coverage,page,playerId)) throw new Error('Invalid Saved ranking milestone evidence')
+    return {...page,rankingCoverage:coverage}
   }
   if (kind === 'entry-applications') {
     const publication = value.entry_publication

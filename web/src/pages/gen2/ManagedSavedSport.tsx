@@ -11,6 +11,7 @@ import {useManagedOperation} from './managedOperation'
 import {CountedResults, PlayerHistory, PlayerSearch, type Breakdown, type PlayerPublication} from './ManagedPlayerHistory'
 import {ManagedPlayerResults} from './ManagedPlayerResults'
 import {ManagedPlayerLifecycle} from './ManagedPlayerLifecycle'
+import {ManagedRankingMilestones} from './ManagedRankingMilestones'
 
 type Mode = Exclude<SportKind,'player-rankings'> | 'ranking'
 type Selection = {
@@ -30,6 +31,7 @@ const labels: Record<Mode, readonly [string, string]> = {
   'player-results': ['Potvrzená turnajová historie','Confirmed tournament history'],
   'player-open-matches': ['Zápasy v dosud nepotvrzených turnajích','Matches in unconfirmed tournaments'],
   'player-lifecycle': ['Kariérní události hráče','Player career events'],
+  'player-ranking-milestones': ['Rankingové milníky','Ranking milestones'],
   seasons: ['Dokončené uložené sezóny','Completed Saved seasons'],
   results: ['Potvrzené výsledky a body','Confirmed results and points'],
   matches: ['Potvrzené zápasy','Confirmed matches'],
@@ -132,12 +134,16 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
           item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-open-matches')}</button>
         <button type="button" disabled={busy} onClick={() => load({mode:'player-lifecycle',
           item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-lifecycle')}</button>
+        <button type="button" disabled={busy} onClick={() => load({mode:'player-ranking-milestones',
+          item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-ranking-milestones')}</button>
         <PlayerHistory cs={cs} busy={busy} page={selected.page}
           playerId={selected.item!} name={selected.itemName!} show={loadContributions}/>
       </> : selected.mode === 'player-results' ? <ManagedPlayerResults cs={cs} busy={busy} page={selected.page}
         name={selected.itemName!} open={(edition,name) => load({mode:'player-matches',item:edition,
           itemName:selected.itemName + ' · ' + name,filter:{playerId:selected.item},back:{selected}})}/>
         : selected.mode === 'player-lifecycle' ? <ManagedPlayerLifecycle cs={cs} page={selected.page}/>
+        : selected.mode === 'player-ranking-milestones' ? <ManagedRankingMilestones cs={cs} busy={busy}
+          page={selected.page} playerId={selected.item!} name={selected.itemName!} show={loadContributions}/>
         : selected.mode === 'ranking' ? <table>
         <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Hráč' : 'Player'}</th><th scope="col">{cs ? 'Body' : 'Points'}</th></tr></thead>
         <tbody>{selected.page.rows.map(r => <tr key={String(r.player_id)}><td>{String(r.rank)}</td><td>{who(r)}</td><td><button type="button" disabled={busy} onClick={() => fromRanking(r)}

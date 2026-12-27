@@ -163,6 +163,8 @@ def test_managed_admin_http_custom_and_compact_export_import_and_post_compact_fo
         viewer_url = f"/viewer/gen2/runs/{run['run_id']}/ranking"
         compact_ranking = call(client, "GET", viewer_url, 200).json()
         assert compact_ranking["viewer_branch_id"] == fork_keep
+        omitted_revision = orig_keep_view["saved_head_revision_id"]
+        call(client, "GET", f"{viewer_url}?revision_id={omitted_revision}", 404)
 
         c_view = call(client, "GET", fork_keep_url, 200).json()
         assert c_view["tour_fingerprint"] == orig_keep_view["tour_fingerprint"]

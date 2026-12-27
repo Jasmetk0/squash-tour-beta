@@ -166,17 +166,22 @@ class PortableArchiveJobManager:
             callback()
 
     def _make_room_locked(self) -> None:
-        if len(self._order) < self._max_retained:
-            return
-        for job_id in self._order:
-            job = self._jobs[job_id]
-            if job.status in ("queued", "running") or job.active_downloads:
+        retained = [
+            self._jobs[job_id] for job_id in self._order
+            if self._jobs[job_id].status not in ("queued", "running")
+        ]
+        remaining = len(retained)
+        for job in retained:
+            if remaining < self._max_retained:
+                return
+            if job.active_downloads:
                 continue
             self._cleanup_job_dir_locked(job)
-            self._jobs.pop(job_id)
-            self._order.remove(job_id)
-            return
-        fail("too_many_archive_jobs", "Archive job storage is full while operations or downloads are active")
+            self._jobs.pop(job.job_id)
+            self._order.remove(job.job_id)
+            remaining -= 1
+        if remaining >= self._max_retained:
+            fail("too_many_archive_jobs", "Archive job storage is full while downloads are active")
 
     def _dispatch_locked(self) -> None:
         while not self._closing and self._active_count < self._max_concurrent and self._queue:

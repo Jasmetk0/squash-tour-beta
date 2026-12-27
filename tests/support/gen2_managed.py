@@ -9,7 +9,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
 from tests.api.test_saved_revision_history_api import _free_port
-from tests.support.gen2_http import invoke
+from tests.support.gen2_http import invoke, launch_loopback_python
 
 
 class WireResponse:
@@ -57,7 +57,7 @@ def serve_managed(root, *, web=False, port=None):
     for flag in ("SQUASH_GEN1_DATABASE_URL", "SQUASH_GEN2_READ_V2", "G2_FAULT", "G2_CRASH"):
         env.pop(flag, None)
     args = () if web else ("--api-only",)
-    process = subprocess.Popen(invoke("serve-managed", root, "--port", port, *args), env=env)
+    process = launch_loopback_python(invoke("serve-managed", root, "--port", port, *args), env=env)
     try:
         until = time.monotonic() + 40
         client = LoopbackClient(base)

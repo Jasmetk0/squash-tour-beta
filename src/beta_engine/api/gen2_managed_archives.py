@@ -7,10 +7,12 @@ import logging
 import re
 import shutil
 from collections.abc import Awaitable, Callable, Iterator
-from dataclasses import dataclass
+from contextlib import closing
+from dataclasses import dataclass, field
 from pathlib import Path
-from tempfile import TemporaryDirectory, mkdtemp
-from typing import Any
+from tempfile import mkdtemp
+from threading import BoundedSemaphore
+from typing import Any, NoReturn
 from uuid import uuid4
 
 import anyio
@@ -36,8 +38,9 @@ from beta_engine.experiment_gen2.portable import (
     PortableArchiveJobManager,
     peek_archive_run_id,
 )
+from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error
 from beta_engine.experiment_gen2.portable.jobs import ArchiveDownload
-from beta_engine.experiment_gen2.portable.models import STREAM_CHUNK_BYTES
+from beta_engine.experiment_gen2.portable.models import DEFAULT_MAX_ARCHIVE_BYTES, STREAM_CHUNK_BYTES
 
 ID = r"[A-Za-z0-9_-]{1,128}"
 ARCHIVE_BASE = "/admin/gen2/archives"
@@ -50,7 +53,8 @@ ARCHIVE_UPLOAD_ROUTES = frozenset(
     }
 )
 ARCHIVE_UPLOAD_TYPES = frozenset({ARCHIVE_MEDIA_TYPE, "application/octet-stream"})
-MAX_ARCHIVE_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024
+MAX_ARCHIVE_UPLOAD_BYTES = DEFAULT_MAX_ARCHIVE_BYTES
+MAX_STAGED_UPLOADS = 6
 EXPORT_MODES = frozenset({"full_run", "custom_branches", "compact_snapshot"})
 IMPORT_MODES = frozenset({"new", "replace_existing", "independent_copy"})
 PORTABLE_ARCHIVE_CAPABILITIES: dict[str, bool] = {
@@ -96,6 +100,7 @@ class _ArchiveDeps:
     open_primary: Callable[[str], Any]
     has_live_draft: Callable[[str], bool]
     close_active_runtime: Callable[[str | None], Awaitable[None]]
+    upload_slots: BoundedSemaphore = field(default_factory=lambda: BoundedSemaphore(MAX_STAGED_UPLOADS))
 
 
 def _export_filename(mode: str) -> str:
@@ -152,7 +157,7 @@ _SAFE_PUBLIC_ERROR_MESSAGES: dict[str, str] = {
 }
 
 
-def _raise_archive_http_error(exc: Exception) -> None:
+def _raise_archive_http_error(exc: Exception) -> NoReturn:
     if isinstance(exc, PortableArchiveError):
         status = _STATUS_BY_ARCHIVE_CODE.get(exc.code, 409)
         safe_msg = _SAFE_PUBLIC_ERROR_MESSAGES.get(exc.code, "Portable archive operation rejected")
@@ -180,6 +185,42 @@ async def _stream_upload_to_file(request: Request, target_path: Path) -> int:
                 )
             await handle.write(chunk)
     return written
+
+
+@dataclass
+class _StagedUpload:
+    directory: Path
+    slots: BoundedSemaphore
+    _closed: bool = False
+
+    @property
+    def path(self) -> Path:
+        return self.directory / "upload.sqg2"
+
+    def close(self) -> None:
+        if not self._closed:
+            self._closed = True
+            shutil.rmtree(self.directory, ignore_errors=True)
+            self.slots.release()
+
+
+async def _stage_archive_upload(deps: _ArchiveDeps, request: Request, *, background: bool = False) -> _StagedUpload:
+    if not deps.upload_slots.acquire(blocking=False):
+        _raise_archive_http_error(PortableArchiveError("too_many_archive_jobs", "Archive upload storage is busy"))
+    upload: _StagedUpload | None = None
+    try:
+        prefix = ".gen2-job-up-" if background else ".gen2-http-imp-"
+        upload = _StagedUpload(Path(mkdtemp(prefix=prefix, dir=deps.root)), deps.upload_slots)
+        await _stream_upload_to_file(request, upload.path)
+    except BaseException as exc:
+        if upload is None:
+            deps.upload_slots.release()
+        else:
+            upload.close()
+        if is_disk_full_error(exc):
+            _raise_archive_http_error(PortableArchiveError("storage_full", "Archive upload ran out of disk space"))
+        raise
+    return upload
 
 
 def _iter_file_and_cleanup(file_path: Path, cleanup_dir: Path | None) -> Iterator[bytes]:
@@ -384,13 +425,11 @@ def _register_sync_archive_routes(deps: _ArchiveDeps) -> None:
         target_display_name: str | None = None,
     ):
         _validate_mode(mode, IMPORT_MODES, "invalid_import_mode")
-        with TemporaryDirectory(prefix=".gen2-http-imp-", dir=deps.root) as temp:
-            upload_path = Path(temp) / "upload.sqg2"
-            await _stream_upload_to_file(request, upload_path)
+        with closing(await _stage_archive_upload(deps, request)) as upload:
             async with app.state.lock:
                 try:
                     return deps.service.import_preview(
-                        upload_path,
+                        upload.path,
                         mode=mode,  # type: ignore[arg-type]
                         target_display_name=target_display_name,
                     )
@@ -409,15 +448,13 @@ def _register_sync_archive_routes(deps: _ArchiveDeps) -> None:
         _validate_mode(mode, IMPORT_MODES, "invalid_import_mode")
         owner = f"imp-sync-{uuid4().hex[:12]}"
         locked_run_id: str | None = None
-        with TemporaryDirectory(prefix=".gen2-http-imp-", dir=deps.root) as temp:
-            upload_path = Path(temp) / "upload.sqg2"
-            await _stream_upload_to_file(request, upload_path)
+        with closing(await _stage_archive_upload(deps, request)) as upload:
             try:
                 if mode == "replace_existing":
-                    locked_run_id = await _acquire_replace_lease(deps, upload_path, owner)
+                    locked_run_id = await _acquire_replace_lease(deps, upload.path, owner)
                 async with app.state.lock:
                     return deps.service.import_confirm(
-                        upload_path,
+                        upload.path,
                         command_id=command_id,
                         expected_preview_fingerprint=expected_preview_fingerprint,
                         explicit_confirmation=explicit_confirmation,
@@ -432,7 +469,7 @@ def _register_sync_archive_routes(deps: _ArchiveDeps) -> None:
                     deps.coordinator.release_exclusive(locked_run_id, owner)
 
 
-def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
+def _register_export_job(deps: _ArchiveDeps) -> None:
     app = deps.app
 
     @app.post(ARCHIVE_BASE + "/jobs/export", status_code=202)
@@ -477,6 +514,10 @@ def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
             release_lease()
             _raise_archive_http_error(exc)
 
+
+def _register_import_jobs(deps: _ArchiveDeps) -> None:
+    app = deps.app
+
     @app.post(ARCHIVE_BASE + "/jobs/import/preview", status_code=202)
     async def start_import_preview_job(
         request: Request,
@@ -484,30 +525,21 @@ def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
         target_display_name: str | None = None,
     ):
         _validate_mode(mode, IMPORT_MODES, "invalid_import_mode")
-        upload_dir = Path(mkdtemp(prefix=".gen2-job-up-", dir=deps.root))
-        upload_path = upload_dir / "upload.sqg2"
-        try:
-            await _stream_upload_to_file(request, upload_path)
-        except BaseException:
-            shutil.rmtree(upload_dir, ignore_errors=True)
-            raise
+        upload = await _stage_archive_upload(deps, request, background=True)
 
         def run_job(ctx: JobContext) -> dict[str, Any]:
             return deps.service.import_preview(
-                upload_path,
+                upload.path,
                 mode=mode,  # type: ignore[arg-type]
                 target_display_name=target_display_name,
                 progress=ctx.progress,
                 cancel_check=ctx.is_cancelled,
             )
 
-        def cleanup_upload() -> None:
-            shutil.rmtree(upload_dir, ignore_errors=True)
-
         try:
-            return deps.jobs.start("import_preview", run_job, on_finalize=cleanup_upload)
+            return deps.jobs.start("import_preview", run_job, on_finalize=upload.close)
         except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-            cleanup_upload()
+            upload.close()
             _raise_archive_http_error(exc)
 
     @app.post(ARCHIVE_BASE + "/jobs/import/confirm", status_code=202)
@@ -520,26 +552,24 @@ def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
         target_display_name: str | None = None,
     ):
         _validate_mode(mode, IMPORT_MODES, "invalid_import_mode")
-        upload_dir = Path(mkdtemp(prefix=".gen2-job-up-", dir=deps.root))
-        upload_path = upload_dir / "upload.sqg2"
+        upload = await _stage_archive_upload(deps, request, background=True)
         owner = f"imp-job-{uuid4().hex[:12]}"
         locked_run_id: str | None = None
         try:
-            await _stream_upload_to_file(request, upload_path)
             if mode == "replace_existing":
-                locked_run_id = await _acquire_replace_lease(deps, upload_path, owner)
+                locked_run_id = await _acquire_replace_lease(deps, upload.path, owner)
         except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-            shutil.rmtree(upload_dir, ignore_errors=True)
+            upload.close()
             _raise_archive_http_error(exc)
         except BaseException:
             if locked_run_id is not None:
                 deps.coordinator.release_exclusive(locked_run_id, owner)
-            shutil.rmtree(upload_dir, ignore_errors=True)
+            upload.close()
             raise
 
         def run_job(ctx: JobContext) -> dict[str, Any]:
             return deps.service.import_confirm(
-                upload_path,
+                upload.path,
                 command_id=command_id,
                 expected_preview_fingerprint=expected_preview_fingerprint,
                 explicit_confirmation=explicit_confirmation,
@@ -554,13 +584,17 @@ def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
         def cleanup_all() -> None:
             if locked_run_id is not None:
                 deps.coordinator.release_exclusive(locked_run_id, owner)
-            shutil.rmtree(upload_dir, ignore_errors=True)
+            upload.close()
 
         try:
             return deps.jobs.start("import_confirm", run_job, on_finalize=cleanup_all)
         except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
             cleanup_all()
             _raise_archive_http_error(exc)
+
+
+def _register_job_controls(deps: _ArchiveDeps) -> None:
+    app = deps.app
 
     @app.get(ARCHIVE_BASE + "/jobs/{job_id}")
     async def get_archive_job(job_id: str):
@@ -676,4 +710,6 @@ def register_portable_archive_routes(
         close_active_runtime=close_active_runtime,
     )
     _register_sync_archive_routes(deps)
-    _register_job_archive_routes(deps)
+    _register_export_job(deps)
+    _register_import_jobs(deps)
+    _register_job_controls(deps)

@@ -17,6 +17,48 @@ from tests.support.gen2_portable_support import (
 pytestmark = pytest.mark.pr_critical
 
 
+def test_staged_upload_budget_holds_slots_until_cleanup(tmp_path, monkeypatch):
+    import asyncio
+    import errno
+    from contextlib import closing
+    from threading import BoundedSemaphore
+    from types import SimpleNamespace
+
+    from fastapi import HTTPException, Request
+
+    from beta_engine.api import gen2_managed_archives as archives
+
+    def request():
+        async def receive():
+            return {"type": "http.request", "body": b"test archive bytes", "more_body": False}
+
+        return Request({"type": "http"}, receive)
+
+    async def test_budget():
+        deps = SimpleNamespace(root=tmp_path, upload_slots=BoundedSemaphore(1))
+        with closing(await archives._stage_archive_upload(deps, request(), background=True)) as upload:
+            assert upload.path.read_bytes() == b"test archive bytes"
+            with pytest.raises(HTTPException) as busy:
+                await archives._stage_archive_upload(deps, request())
+            assert busy.value.status_code == 429
+            assert list(tmp_path.iterdir()) == [upload.directory]
+
+        async def no_space(_request, _path):
+            raise OSError(errno.ENOSPC, "simulated full volume")
+
+        with monkeypatch.context() as change:
+            change.setattr(archives, "_stream_upload_to_file", no_space)
+            with pytest.raises(HTTPException) as full:
+                await archives._stage_archive_upload(deps, request())
+            assert full.value.detail["code"] == "storage_full"
+        assert not list(tmp_path.iterdir())
+        with closing(await archives._stage_archive_upload(deps, request())) as second:
+            assert second.path.is_file()
+        assert not list(tmp_path.iterdir())
+
+    asyncio.run(test_budget())
+
+
 def _upload_archive(client, path: str, raw: bytes, expected_status: int, *, query: dict[str, object] | None = None):
     return upload_archive_http(client, path, raw, expected_status, query=query)[1]
 

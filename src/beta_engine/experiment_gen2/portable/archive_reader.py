@@ -36,6 +36,10 @@ _METADATA_MEMBERS = frozenset({"meta.json", "branches.json", "revisions.jsonl"})
 _TUPLE_FIELDS = ("branches", "omitted_branch_ids", "omitted_areas", "entries", "blobs")
 
 
+def _member_limit(path: str) -> int:
+    return MAX_SINGLE_BLOB_BYTES if path.startswith("blobs/") else MAX_METADATA_MEMBER_BYTES
+
+
 @dataclass(frozen=True, slots=True)
 class OpenArchive:
     zip_file: zipfile.ZipFile
@@ -47,8 +51,7 @@ class OpenArchive:
 
     def read_member(self, path: str) -> bytes:
         entry = self.entries[path]
-        limit = MAX_SINGLE_BLOB_BYTES if path.startswith("blobs/") else MAX_METADATA_MEMBER_BYTES
-        return _read_bounded_member(self.zip_file, self.members[path], limit, expected=entry)
+        return _read_bounded_member(self.zip_file, self.members[path], _member_limit(path), expected=entry)
 
     def revision_lines(self) -> Iterator[bytes]:
         path = "revisions.jsonl"
@@ -177,6 +180,8 @@ def _verify_inventory(
     for entry in entries.values():
         if entry.size != members[entry.path].file_size:
             fail("hash_mismatch", f"Archive member {entry.path!r} failed size verification")
+        if entry.size > _member_limit(entry.path):
+            fail("archive_too_large", f"Archive member {entry.path!r} exceeds size limit")
     return entries
 
 

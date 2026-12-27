@@ -1,0 +1,81 @@
+"""Opt-in extension of the private W52 campaign. No play in preflight."""
+from collections import Counter
+
+import pytest
+
+from beta_engine.domain.run_packages import canonical_hash
+from tests.support.dense_w52 import campaign, preflight
+from tests.support.dense_w52_draws import _check_major, _check_masters
+from tests.support.dense_w52_play import TWO_SEASON_STOPS
+from tests.support.dense_w52_stage import SCHEMA, check_parent
+
+pytestmark = pytest.mark.smoke
+
+
+def test_two_seasons_share_rules_but_have_distinct_dates_and_owners():
+    early, request, population = campaign(two_seasons=True)
+    assert early.calendar == request.calendar and request.calendar.season_count == 3
+    assert population == 384 and len(request.editions) == 84
+    planned = preflight(request)
+    assert sum(planned.values()) == 6250
+    assert TWO_SEASON_STOPS[-1] == 105 and max(planned) == 104
+    groups = Counter(i.profile.joint_entry.group_id for i in request.editions if i.profile.joint_entry)
+    assert len(groups) == 18 and set(groups.values()) == {3}
+    by_id = {i.source.edition_id: i for i in request.editions}
+    assert len(by_id) == 84
+    for other in request.editions:
+        week = other.source.schedule.qualification[0].week
+        if week.season_index == 1 and week.week >= 9:
+            original = by_id[other.source.edition_id.replace("wave-2-", "wave-1-")]
+            assert other.components == original.components
+            assert other.phase_policy == original.phase_policy
+            assert other.nominations == original.nominations
+            assert week.ordinal == original.source.schedule.qualification[0].week.ordinal + 52
+    before = canonical_hash(campaign()[1].model_dump(mode="json"))
+    after = canonical_hash(request.model_dump(mode="json"))
+    assert before != after
+    record = dict(schema=SCHEMA, week=58, source=before, saved_root="root", tour_fingerprint="tour",
+                  prior_entry="S1-W52", matches=[str(i) for i in range(3233)])
+    with pytest.raises(ValueError, match="Different dense"):
+        check_parent(record, after, planned, 63, stops=TWO_SEASON_STOPS)
+    check_parent(dict(record, source=after), after, planned, 63, stops=TWO_SEASON_STOPS)
+
+
+def _draw(capacity, seeds, byes, sections, width):
+    def bracket(size, n, empty):
+        return dict(slots=[{"seed_number": i+1} if i < n else {} for i in range(size)],
+                    bye_slot_indexes=list(range(empty)))
+
+    return dict(main=bracket(capacity, seeds, byes),
+                qualification_sections=[bracket(width, 2, 0) for _ in range(sections)])
+
+
+def test_masters_rejects_lost_bye_or_double_entry():
+    raw = dict(direct_main_player_ids=list(range(49)), qualification_player_ids=list(range(49, 77)),
+               main_seed_player_ids=list(range(16)), qualification_seed_player_ids=list(range(49, 63)))
+    receipt = dict(draw=_draw(64, 16, 8, 7, 4))
+    _check_masters(raw, receipt)
+    with pytest.raises(AssertionError):
+        _check_masters(dict(raw, direct_main_player_ids=list(range(1, 50))), receipt)
+    receipt["draw"]["main"]["bye_slot_indexes"].pop()
+    with pytest.raises(AssertionError):
+        _check_masters(raw, receipt)
+
+
+def test_major_requires_actual_reserves_in_both_lists():
+    def cards(ids):
+        return dict(slots=[dict(active_player_id=i, source="reserve_wc" if n == 0 else "wc")
+                           for n, i in enumerate(ids)])
+
+    main, qual = list(range(8)), list(range(8, 16))
+    raw = dict(wild_card_player_ids=main, qualification_wild_card_player_ids=qual)
+    receipt = dict(draw=_draw(128, 32, 0, 16, 8), initial_wild_card_authority=cards(main),
+                   initial_qualification_wild_card_authority=cards(qual))
+    _check_major(raw, receipt)
+    with pytest.raises(AssertionError):
+        _check_major(dict(raw, qualification_wild_card_player_ids=main), receipt)
+    for key in ("initial_wild_card_authority", "initial_qualification_wild_card_authority"):
+        altered = cards(main if key == "initial_wild_card_authority" else qual)
+        altered["slots"][0]["source"] = "wc"
+        with pytest.raises(AssertionError):
+            _check_major(raw, {**receipt, key: altered})

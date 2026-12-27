@@ -92,6 +92,7 @@ class _SegmentEvidence:
         self.finals = {}
         self.bindings = {}
         self.draw_rankings = {}
+        self.draw_receipts = {}
         self.joint_decisions = defaultdict(list)
         self.prior_refs = {}
         self.prior_main = defaultdict(lambda: defaultdict(set))
@@ -171,6 +172,7 @@ class _SegmentEvidence:
             "prior_season_main_applications": {
                 eid: {week: len(apps) for week, apps in weeks.items()} for eid, weeks in self.prior_main.items()
             },
+            "draw_receipts": self.draw_receipts,
             "draw_rankings": self.draw_rankings, "finals": self.finals, "ordinary_bindings": self.bindings,
         }
 
@@ -193,6 +195,11 @@ def _resolve_due_entries(runtime, step, week, evidence, started):
     while due := pending(runtime):
         result = step("resolve-live-entry", due["command_id"], data=due["data"])
         evidence.record(runtime, week, due, result["entry"], started)
+        if due["stage"] == "draw":
+            evidence.draw_receipts[due["edition_id"]] = {key: result[key] for key in (
+                "draw", "adopted_source_plan_fingerprint", "initial_wild_card_authority",
+                "initial_qualification_wild_card_authority",
+            ) if key in result}
 
 
 def _transition(runtime, step, week):

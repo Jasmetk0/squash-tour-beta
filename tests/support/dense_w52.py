@@ -13,6 +13,7 @@ from tests.api.test_gen2_ordinary_template_package import (
     CLOCK, _selection, _source, award_template, format_template,
 )
 from tests.api.test_gen2_ordinary_template_ranking_periods import LIVE, PROPOSAL, period, timeline
+from tests.api.test_gen2_ordinary_template_two_seasons import HORIZON
 from tests.api.test_gen2_phase_publications import phase_request
 from tests.api.test_gen2_rolling_w52_publications import BRIDGE
 from tests.support.ordinary_template_season_runner import _planned_slot_counts
@@ -25,9 +26,9 @@ MASTER = (56, 49, 0, 7, 4, 16, 14, 64, 4)
 PARALLEL = (("gold", SHAPE), ("open", SHORT), ("classic", PADDED))
 
 
-def _ordinary(week, tier, shape, sample, group=None, season=0):
+def _ordinary(week, tier, shape, sample, group=None, *, clock, season):
     eid = f"synthetic-wave-{season+1}-{week:02d}-{tier}"
-    source = _source(CLOCK, shape, event=eid, season=season, week=week)
+    source = _source(clock, shape, event=eid, season=season, week=week)
     fmt = format_template(shape, template_id=f"synthetic:{tier}", qualification_seed_policy="template-count.v2")
     points = award_template(shape).model_copy(update={"template_id": f"synthetic:points-{tier}"})
     item = _selection(source, shape, format_template=fmt, award_template=points,
@@ -39,40 +40,43 @@ def _ordinary(week, tier, shape, sample, group=None, season=0):
     return item.model_copy(update={"profile": profile, "phase_policy": policy})
 
 
-def _major(week):
-    # Reuse the reviewed nomination and reserve orders, rebinding the schedule
-    # to this two-year clock before compilation.
+def _major(week, clock, season):
+    # Reuse the nomination positions and original award revision in both years.
     base = _large(0, MAJORS.index(week)+1, week, FULL128)
-    source = _source(CLOCK, FULL128, event=f"synthetic-wave-1-{week:02d}-major", week=week)
+    eid = f"synthetic-wave-{season+1}-{week:02d}-major"
+    source = _source(clock, FULL128, event=eid, season=season, week=week)
     item = _selection(source, FULL128, format_template=base.components.format_template,
                       award_template=base.components.award_template)
     profile = item.profile.model_copy(update={"name": f"Synthetic Grand Slam W{week}"})
     return item.model_copy(update={"nominations": base.nominations, "profile": profile})
 
 
-def _week_fields(week, sample):
+def _week_fields(week, sample, clock, season):
     if week in MAJORS:
-        return (_major(week),)
+        return (_major(week, clock, season),)
     if week in MASTERS:
-        return (_ordinary(week, "masters", MASTER, sample),)
-    group = JointEntryChoice(schema_version="synthetic_joint_entry.v1", group_id=f"sites-{week}")
-    return tuple(_ordinary(week, tier, shape, sample, group) for tier, shape in PARALLEL)
+        return (_ordinary(week, "masters", MASTER, sample, clock=clock, season=season),)
+    group = JointEntryChoice(schema_version="synthetic_joint_entry.v1", group_id=f"sites-{season*52+week}")
+    return tuple(_ordinary(week, tier, shape, sample, group, clock=clock, season=season)
+                 for tier, shape in PARALLEL)
 
 
-def _waves():
+def _waves(clock, two_seasons):
     sample = phase_request().editions[-1]
-    for week in range(9, 52, 2):
-        yield from _week_fields(week, sample)
     # Main applications already open in S1 W51. S2 W6 checks expiry of W2.
-    yield _ordinary(4, "gold", SHAPE, sample, season=1)
+    yield _ordinary(4, "gold", SHAPE, sample, clock=clock, season=1)
+    for season in range(2 if two_seasons else 1):
+        for week in range(9, 52, 2):
+            yield from _week_fields(week, sample, clock, season)
 
 
-def campaign():
-    early, players = _pair(SHORT, 8)
-    bridge = _selection(_source(CLOCK, SHAPE, event=BRIDGE, week=6), SHAPE,
+def campaign(*, two_seasons=False):
+    clock = HORIZON if two_seasons else CLOCK
+    early, players = _pair(SHORT, 8, clock=clock)
+    bridge = _selection(_source(clock, SHAPE, event=BRIDGE, week=6), SHAPE,
                         format_template=early.editions[1].components.format_template)
-    periods = timeline(period(CLOCK, -4, -1, PROPOSAL), period(CLOCK, 0, 57, LIVE))
-    items = (*early.editions, _with_notice(bridge), *_waves())
+    periods = timeline(period(clock, -4, -1, PROPOSAL), period(clock, 0, 104 if two_seasons else 57, LIVE))
+    items = (*early.editions, _with_notice(bridge), *_waves(clock, two_seasons))
     ordered = tuple(sorted(items, key=lambda item: item.source.edition_id))
     return early, early.model_copy(update={"editions": ordered, "entry_ranking": periods}), players
 
@@ -89,6 +93,15 @@ def preflight(request, *, expected_source=None):
     assert sum(totals.values()) == sum(s.shape.population - 1 for s in specs)
     assert sum(n for w, n in totals.items() if w <= 52) == 98 + 59 + 4*239 + 9*76 + 9*(59+39+55)
     assert totals[56] + totals[57] == 59
+    if request.calendar == HORIZON:
+        second = Counter(s.shape.main_entrants for s in specs if s.first_play.season_index == 1)
+        assert second == {28: 18, 32: 10, 56: 9, 128: 4}
+        assert sum(totals.values()) == 6250
+        assert {w - 52: n for w, n in totals.items() if w > 58} == {
+            w: n for w, n in totals.items() if 9 <= w <= 52
+        }
+    else:
+        assert request.calendar == CLOCK and sum(totals.values()) == 3233
     print("Compiled", document.source_fingerprint, "S1 fields", dict(fields),
-          "planned matches through S2 W5", sum(totals.values()), flush=True)
+          "planned matches", sum(totals.values()), flush=True)
     return totals

@@ -8,7 +8,9 @@ from time import perf_counter
 from beta_engine.domain.run_packages import canonical_hash
 from tests.api.test_gen2_ordinary_template_best_n import _replay_from_root
 from tests.support.dense_w52 import campaign, preflight
-from tests.support.dense_w52_play import STOPS, _check_choices, _check_publication, advance, open_dense
+from tests.support.dense_w52_play import (
+    STOPS, TWO_SEASON_STOPS, _check_choices, _check_publication, advance, open_dense,
+)
 from tests.support.gen2_native import NativeCareer
 from tests.support.ordinary_campaign_stage import (
     _backup, _checkpoint_files, _read_manifest, _saved_root, _validate_results, _write_manifest,
@@ -17,21 +19,21 @@ from tests.support.ordinary_campaign_stage import (
 SCHEMA = "synthetic_dense_checkpoint.v1"
 
 
-def check_parent(record, source, planned, stop):
+def check_parent(record, source, planned, stop, *, stops=STOPS):
     if record.get("schema") != SCHEMA or record.get("source") != source:
         raise ValueError("Different dense W52 selection")
     week = record.get("week")
-    if type(week) is not int or week not in STOPS or stop not in STOPS or week > stop:
+    if type(week) is not int or week not in stops or stop not in stops or week > stop:
         raise ValueError("Invalid dense W52 checkpoint week")
     if not record.get("saved_root") or not record.get("tour_fingerprint"):
         raise ValueError("Missing Saved evidence")
     _validate_results(record, sum(n for w, n in planned.items() if w < week))
 
 
-def _restore(previous, dest, source, planned, stop):
+def _restore(previous, dest, source, planned, stop, stops):
     manifest, database = _checkpoint_files(previous.absolute(), False)
     record = _read_manifest(manifest, False)
-    check_parent(record, source, planned, stop)
+    check_parent(record, source, planned, stop, stops=stops)
     career = _backup(NativeCareer(database, record["opening"]), dest)
     _saved_root(career, record)
     return career, record
@@ -49,11 +51,14 @@ def _save(dest, source, career, saved, ids, decisions, stop):
     return record
 
 
-def stage(dest, stop, previous=None, replay=False):
+def stage(dest, stop, previous=None, replay=False, *, two_seasons=False):
     if not __debug__:
         raise RuntimeError("Enable assertions for the W52 checks")
     started = perf_counter()
-    early, request, population = campaign()
+    allowed = TWO_SEASON_STOPS if two_seasons else STOPS
+    if type(stop) is not int or stop not in allowed[1:]:
+        raise ValueError("Check the stage boundary and --two-seasons selection")
+    early, request, population = campaign(two_seasons=two_seasons)
     planned = preflight(request)
     source = canonical_hash(request.model_dump(mode="json"))
     dest = dest.absolute()
@@ -62,7 +67,7 @@ def stage(dest, stop, previous=None, replay=False):
         career, saved, ids = open_dense(dest, early, request, population)
         first, decisions = 3, defaultdict(list)
     else:
-        career, parent = _restore(previous, dest, source, planned, stop)
+        career, parent = _restore(previous, dest, source, planned, stop, allowed)
         first, ids = parent["week"], set(parent["matches"])
         decisions = defaultdict(list, parent["decisions"])
         saved = dict(saved_head_revision_id=parent["head"], tour_fingerprint=parent["tour_fingerprint"],
@@ -86,7 +91,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--previous", type=Path)
-    parser.add_argument("--stop", type=int, choices=STOPS[1:], required=True)
+    parser.add_argument("--stop", type=int, choices=TWO_SEASON_STOPS[1:], required=True)
+    parser.add_argument("--two-seasons", action="store_true", help="Select on every stage starting at creation")
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
-    stage(args.destination, args.stop, args.previous, args.replay)
+    stage(args.destination, args.stop, args.previous, args.replay, two_seasons=args.two_seasons)

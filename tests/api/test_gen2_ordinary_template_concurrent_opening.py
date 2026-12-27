@@ -44,8 +44,8 @@ def _named(groups, players):
     return tuple(slots)
 
 
-def _member(event, players, table):
-    base = _closed(players[:8], version=7, effective=-2, play=1, shape=SHAPE, event=event,
+def _member(event, players, table, *, clock=CLOCK):
+    base = _closed(players[:8], version=7, effective=-2, play=1, shape=SHAPE, event=event, clock=clock,
                    with_wc=False, format_revision=4, decisions=("retain",)*44)
     item, = base.editions
     item = item.model_copy(update={"profile": item.profile.model_copy(update={"site_id": event})})

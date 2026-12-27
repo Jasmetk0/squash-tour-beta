@@ -27,13 +27,13 @@ LARGE = (128, 112, 0, 16, 8, 32, 32, 128, 8)
 
 
 @lru_cache(maxsize=2)
-def _roster(population):
-    root, _ = _prepare("Synthetic native W52", CLOCK, _generation(population), None)
+def _roster(population, clock=CLOCK):
+    root, _ = _prepare("Synthetic native W52", clock, _generation(population), None)
     return sorted(p.player_id for p in root.world.players if p.age_weeks_at_season_start >= 25*52)
 
 
-def _opening(base, players, shape, seeds):
-    source = _source(CLOCK, shape, event=FEATURE, week=1)
+def _opening(base, players, shape, seeds, clock=CLOCK):
+    source = _source(clock, shape, event=FEATURE, week=1)
     fmt = format_template(
         shape, revision=shape[0]+shape[4]+seeds, qualification_seed_policy="template-count.v2", main_seeds=seeds,
         main_seed_policy="template-count.v1" if seeds == 16 else None,
@@ -62,17 +62,17 @@ def _opening(base, players, shape, seeds):
     return item.model_copy(update={"opening_notice": notice})
 
 
-def _pair(shape, seeds):
+def _pair(shape, seeds, *, clock=CLOCK):
     size = shape[1] + shape[3]*shape[4]
     population = 384 if seeds == 8 else 896
-    players = _roster(population)[:size+60]
+    players = _roster(population, clock)[:size+60]
     assert len(players) == size+60
     table = tuple(Standing(player_id=pid, rank=i, points=len(players)+1-i)
                   for i, pid in enumerate(reversed(players), 1))
-    base = _member(FEATURE, players[:60], table)
+    base = _member(FEATURE, players[:60], table, clock=clock)
     first, = base.editions
-    first = _opening(first, players[:size], shape, seeds)
-    other, = _member(NEIGHBOUR, players[size:], table).editions
+    first = _opening(first, players[:size], shape, seeds, clock)
+    other, = _member(NEIGHBOUR, players[size:], table, clock=clock).editions
     return base.model_copy(update={
         "editions": (first, other), "availability_policy": CONCRETE_AVAILABILITY,
     }), population

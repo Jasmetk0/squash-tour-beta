@@ -1,6 +1,7 @@
 """An original Final Commitment leads to W1 Draw without a live Q decision."""
 import pytest
 
+from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource, SyntheticCommitmentSlot
 from beta_engine.domain.tournaments.prestart_template import project_prestart_timing
 from beta_engine.experiment_gen2.native_creation import _prepare
@@ -11,7 +12,7 @@ from beta_engine.experiment_gen2.ordinary_template_package import (
 from tests.api.test_gen2_ordinary_template_archived_qualification import _reviewed
 from tests.api.test_gen2_ordinary_template_carry import _group
 from tests.api.test_gen2_ordinary_template_package import CLOCK, EVENT, _create, _selection, _source, timing_template
-from tests.api.test_gen2_ordinary_template_prior_publication import _at, _generation, _package, _pilot, _prior
+from tests.api.test_gen2_ordinary_template_prior_publication import _generation, _package, _pilot, _prior
 from tests.api.test_gen2_ordinary_template_ranking_periods import LIVE, PROPOSAL, period, timeline
 from tests.api.test_gen2_ordinary_template_seed_execution import OPEN28, _exercise_seeded, _seeded
 
@@ -20,7 +21,7 @@ DECISIONS = ("retain",) * 43 + ("withdraw",)
 
 
 def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISIONS, version=6,
-            play=2, shape=OPEN28, with_wc=True, event=EVENT, format_revision=2, slot_offsets=(0, 0)):
+            play=2, shape=OPEN28, with_wc=True, event=EVENT, format_revision=2, slot_offsets=(0, 0), clock=CLOCK):
     shift = play - 2
     template = timing_template(
         revision=7 + int(play == 1), announcement_before_play_weeks=7, first_operation_before_play_weeks=5,
@@ -32,7 +33,7 @@ def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISI
     if not with_wc:
         shape = (shape[0], main_count, 0, *shape[3:])
     old, = base.editions
-    source = _source(CLOCK, shape, week=play, event=event)
+    source = _source(clock, shape, week=play, event=event)
     if slot_offsets != (0, 0):
         rounds = {
             lane: tuple(pos.model_copy(update={"slot": pos.slot + shift_by})
@@ -46,9 +47,11 @@ def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISI
         template=template, edition=item.binding.timing_ref, schedule_fingerprint=source.schedule.fingerprint,
         first_play=source.schedule.qualification[0].week,
     )
-    prior = _prior(players).model_copy(update={"effective": _at(-3 + shift), "completed_through": _at(-4 + shift)})
+    prior = _prior(players).model_copy(update={
+        "effective": entry_position(clock, -3 + shift), "completed_through": entry_position(clock, -4 + shift),
+    })
     commitment = None if decisions is None else SyntheticCommitmentSlot(
-        effective=_at(effective), slot=slot, decisions=decisions, source_fingerprint="e"*64,
+        effective=entry_position(clock, effective), slot=slot, decisions=decisions, source_fingerprint="e"*64,
     )
     notice = OpeningNoticeSource(
         schema_version=f"synthetic_opening_notice.v{version}", record_id=event + "-notice",
@@ -59,7 +62,8 @@ def _closed(players=tuple("abcdefgh"), *, effective=-1, slot=2, decisions=DECISI
     )
     return base.model_copy(update={
         "editions": (item.model_copy(update={"opening_notice": notice}),),
-        "entry_ranking": timeline(period(CLOCK, -3 + shift, -1, PROPOSAL), period(CLOCK, 0, 10, LIVE)),
+        "calendar": clock,
+        "entry_ranking": timeline(period(clock, -3 + shift, -1, PROPOSAL), period(clock, 0, 10, LIVE)),
     })
 
 

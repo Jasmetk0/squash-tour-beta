@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
 import shutil
 from collections.abc import Awaitable, Callable, Iterator
-from contextlib import closing
+from contextlib import closing, contextmanager, suppress
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
-from tempfile import mkdtemp
+from tempfile import TemporaryFile, mkdtemp
 from threading import BoundedSemaphore
-from typing import Any, NoReturn
+from typing import Any, BinaryIO, NoReturn
 from uuid import uuid4
 
 import anyio
@@ -36,10 +38,10 @@ from beta_engine.experiment_gen2.portable import (
     ManagedPortableArchiveService,
     PortableArchiveError,
     PortableArchiveJobManager,
-    peek_archive_run_id,
 )
 from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error
-from beta_engine.experiment_gen2.portable.jobs import ArchiveDownload
+from beta_engine.experiment_gen2.portable.jobs import ArchiveDownload, JobKind
+from beta_engine.experiment_gen2.portable.managed import ReplacementGuard
 from beta_engine.experiment_gen2.portable.models import DEFAULT_MAX_ARCHIVE_BYTES, STREAM_CHUNK_BYTES
 
 ID = r"[A-Za-z0-9_-]{1,128}"
@@ -174,47 +176,45 @@ def _raise_archive_http_error(exc: Exception) -> NoReturn:
     raise HTTPException(409, {"code": "archive_failed", "message": "Portable archive operation could not be completed"}) from exc
 
 
-async def _stream_upload_to_file(request: Request, target_path: Path) -> int:
+async def _stream_upload_to_file(request: Request, target: BinaryIO) -> None:
     """Asynchronously stream HTTP upload directly to disk without buffering the whole archive in RAM."""
     written = 0
-    async with await anyio.Path(target_path).open("wb") as handle:
-        async for chunk in request.stream():
-            if not chunk:
-                continue
-            written += len(chunk)
-            if written > MAX_ARCHIVE_UPLOAD_BYTES:
-                raise HTTPException(
-                    413, {"code": "archive_too_large", "message": "Archive exceeds supported upload budget"}
-                )
-            await handle.write(chunk)
-    return written
+    handle = anyio.wrap_file(target)
+    async for chunk in request.stream():
+        if not chunk:
+            continue
+        written += len(chunk)
+        if written > MAX_ARCHIVE_UPLOAD_BYTES:
+            raise HTTPException(
+                413, {"code": "archive_too_large", "message": "Archive exceeds supported upload budget"}
+            )
+        await handle.write(chunk)
+    await handle.flush()
 
 
 @dataclass
 class _StagedUpload:
-    directory: Path
+    stream: BinaryIO
     slots: BoundedSemaphore
     _closed: bool = False
-
-    @property
-    def path(self) -> Path:
-        return self.directory / "upload.sqg2"
 
     def close(self) -> None:
         if not self._closed:
             self._closed = True
-            shutil.rmtree(self.directory, ignore_errors=True)
-            self.slots.release()
+            try:
+                with suppress(OSError):
+                    self.stream.close()
+            finally:
+                self.slots.release()
 
 
-async def _stage_archive_upload(deps: _ArchiveDeps, request: Request, *, background: bool = False) -> _StagedUpload:
+async def _stage_archive_upload(deps: _ArchiveDeps, request: Request) -> _StagedUpload:
     if not deps.upload_slots.acquire(blocking=False):
         _raise_archive_http_error(PortableArchiveError("too_many_archive_jobs", "Archive upload storage is busy"))
     upload: _StagedUpload | None = None
     try:
-        prefix = ".gen2-job-up-" if background else ".gen2-http-imp-"
-        upload = _StagedUpload(Path(mkdtemp(prefix=prefix, dir=deps.root)), deps.upload_slots)
-        await _stream_upload_to_file(request, upload.path)
+        upload = _StagedUpload(TemporaryFile(dir=deps.root), deps.upload_slots)
+        await _stream_upload_to_file(request, upload.stream)
     except BaseException as exc:
         if upload is None:
             deps.upload_slots.release()
@@ -335,13 +335,8 @@ async def forward_child_app(
     await send({"type": "http.response.body", "body": raw_body, "more_body": False})
 
 
-async def _acquire_replace_lease(
-    deps: _ArchiveDeps,
-    upload_path: Path,
-    owner: str,
-) -> str:
-    """Resolve target run_id from manifest, acquire exclusive lease, and close active runtime safely."""
-    target_run_id = await anyio.to_thread.run_sync(peek_archive_run_id, upload_path)
+async def _acquire_replace_lease(deps: _ArchiveDeps, target_run_id: str, owner: str) -> None:
+    """Acquire the lease of an already authenticated replacement target."""
     async with deps.app.state.lock:
         if deps.has_live_draft(target_run_id):
             raise PortableArchiveError(
@@ -354,7 +349,21 @@ async def _acquire_replace_lease(
         except BaseException:
             deps.coordinator.release_exclusive(target_run_id, owner)
             raise
-    return target_run_id
+
+
+def _verified_replacement_guard(deps: _ArchiveDeps) -> ReplacementGuard:
+    loop = asyncio.get_running_loop()
+    owner = f"imp-replace-{uuid4().hex[:12]}"
+
+    @contextmanager
+    def guard(run_id: str) -> Iterator[None]:
+        asyncio.run_coroutine_threadsafe(_acquire_replace_lease(deps, run_id, owner), loop).result()
+        try:
+            yield
+        finally:
+            deps.coordinator.release_exclusive(run_id, owner)
+
+    return guard
 
 
 def _register_sync_archive_routes(deps: _ArchiveDeps) -> None:
@@ -432,7 +441,7 @@ def _register_sync_archive_routes(deps: _ArchiveDeps) -> None:
             async with app.state.lock:
                 try:
                     return deps.service.import_preview(
-                        upload.path,
+                        upload.stream,
                         mode=mode,  # type: ignore[arg-type]
                         target_display_name=target_display_name,
                     )
@@ -449,27 +458,24 @@ def _register_sync_archive_routes(deps: _ArchiveDeps) -> None:
         target_display_name: str | None = None,
     ):
         _validate_mode(mode, IMPORT_MODES, "invalid_import_mode")
-        owner = f"imp-sync-{uuid4().hex[:12]}"
-        locked_run_id: str | None = None
         with closing(await _stage_archive_upload(deps, request)) as upload:
             try:
+                confirm = partial(
+                    deps.service.import_confirm,
+                    upload.stream,
+                    command_id=command_id,
+                    expected_preview_fingerprint=expected_preview_fingerprint,
+                    explicit_confirmation=explicit_confirmation,
+                    mode=mode,  # type: ignore[arg-type]
+                    target_display_name=target_display_name,
+                    replacement_guard=_verified_replacement_guard(deps),
+                )
                 if mode == "replace_existing":
-                    locked_run_id = await _acquire_replace_lease(deps, upload.path, owner)
+                    return await anyio.to_thread.run_sync(confirm)
                 async with app.state.lock:
-                    return deps.service.import_confirm(
-                        upload.path,
-                        command_id=command_id,
-                        expected_preview_fingerprint=expected_preview_fingerprint,
-                        explicit_confirmation=explicit_confirmation,
-                        mode=mode,  # type: ignore[arg-type]
-                        target_display_name=target_display_name,
-                        caller_holds_exclusive_lease=(locked_run_id is not None),
-                    )
+                    return confirm()
             except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
                 _raise_archive_http_error(exc)
-            finally:
-                if locked_run_id is not None:
-                    deps.coordinator.release_exclusive(locked_run_id, owner)
 
 
 def _register_export_job(deps: _ArchiveDeps) -> None:
@@ -518,6 +524,19 @@ def _register_export_job(deps: _ArchiveDeps) -> None:
             _raise_archive_http_error(exc)
 
 
+def _start_upload_job(
+    deps: _ArchiveDeps, kind: JobKind, upload: _StagedUpload, run_job: Callable[[JobContext], dict[str, Any]],
+) -> dict[str, Any]:
+    try:
+        return deps.jobs.start(kind, run_job, on_finalize=upload.close)
+    except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
+        upload.close()
+        _raise_archive_http_error(exc)
+    except BaseException:
+        upload.close()
+        raise
+
+
 def _register_import_jobs(deps: _ArchiveDeps) -> None:
     app = deps.app
 
@@ -528,22 +547,18 @@ def _register_import_jobs(deps: _ArchiveDeps) -> None:
         target_display_name: str | None = None,
     ):
         _validate_mode(mode, IMPORT_MODES, "invalid_import_mode")
-        upload = await _stage_archive_upload(deps, request, background=True)
+        upload = await _stage_archive_upload(deps, request)
 
         def run_job(ctx: JobContext) -> dict[str, Any]:
             return deps.service.import_preview(
-                upload.path,
+                upload.stream,
                 mode=mode,  # type: ignore[arg-type]
                 target_display_name=target_display_name,
                 progress=ctx.progress,
                 cancel_check=ctx.is_cancelled,
             )
 
-        try:
-            return deps.jobs.start("import_preview", run_job, on_finalize=upload.close)
-        except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-            upload.close()
-            _raise_archive_http_error(exc)
+        return _start_upload_job(deps, "import_preview", upload, run_job)
 
     @app.post(ARCHIVE_BASE + "/jobs/import/confirm", status_code=202)
     async def start_import_confirm_job(
@@ -555,24 +570,12 @@ def _register_import_jobs(deps: _ArchiveDeps) -> None:
         target_display_name: str | None = None,
     ):
         _validate_mode(mode, IMPORT_MODES, "invalid_import_mode")
-        upload = await _stage_archive_upload(deps, request, background=True)
-        owner = f"imp-job-{uuid4().hex[:12]}"
-        locked_run_id: str | None = None
-        try:
-            if mode == "replace_existing":
-                locked_run_id = await _acquire_replace_lease(deps, upload.path, owner)
-        except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-            upload.close()
-            _raise_archive_http_error(exc)
-        except BaseException:
-            if locked_run_id is not None:
-                deps.coordinator.release_exclusive(locked_run_id, owner)
-            upload.close()
-            raise
+        replacement_guard = _verified_replacement_guard(deps)
+        upload = await _stage_archive_upload(deps, request)
 
         def run_job(ctx: JobContext) -> dict[str, Any]:
             return deps.service.import_confirm(
-                upload.path,
+                upload.stream,
                 command_id=command_id,
                 expected_preview_fingerprint=expected_preview_fingerprint,
                 explicit_confirmation=explicit_confirmation,
@@ -581,19 +584,10 @@ def _register_import_jobs(deps: _ArchiveDeps) -> None:
                 enter_commit=ctx.enter_commit,
                 progress=ctx.progress,
                 cancel_check=ctx.is_cancelled,
-                caller_holds_exclusive_lease=(locked_run_id is not None),
+                replacement_guard=replacement_guard,
             )
 
-        def cleanup_all() -> None:
-            if locked_run_id is not None:
-                deps.coordinator.release_exclusive(locked_run_id, owner)
-            upload.close()
-
-        try:
-            return deps.jobs.start("import_confirm", run_job, on_finalize=cleanup_all)
-        except (PortableArchiveError, ManagedRegistryError, ValueError, OSError) as exc:
-            cleanup_all()
-            _raise_archive_http_error(exc)
+        return _start_upload_job(deps, "import_confirm", upload, run_job)
 
 
 def _register_job_controls(deps: _ArchiveDeps) -> None:

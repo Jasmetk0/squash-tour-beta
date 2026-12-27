@@ -1,3 +1,17 @@
+# Gen II Portable Careers v1 security and quality — 27 December 2026 (Draft / HOLD)
+
+The [local quality and security review](docs/testing/GEN2_PORTABLE_V1_QUALITY_20261227.md)
+builds on #2465 `9eafc4db3`. Admin streams from its own upload handle, replacement
+leases follow archive and confirmation verification, and startup recovery binds
+the import journal to the catalogue slot and the planned receipt. The large-blob
+staging probe reduced peak RSS from approximately 165 to 57 MiB while increasing
+SQLite I/O. The four-branch profile attributes the largest working-set increase
+to the first L5 semantic open. A process-local slot serializes the semantic
+phase of archive validation. The final Windows startup batch passed 44 tests
+with two POSIX-only skips. The format and history batch passed 26 tests and
+the Admin component batch passed 16. The remote gates and large logged-career
+import remain open.
+
 # Gen II Portable Careers v1 final review — 27 December 2026 (Draft / HOLD)
 
 The [final local review](docs/testing/GEN2_PORTABLE_V1_FINAL_REVIEW_20261227.md)

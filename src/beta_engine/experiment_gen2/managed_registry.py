@@ -352,12 +352,34 @@ class ManagedRegistry:
         )
 
     def _home(self, row: sqlite3.Row) -> Path:
+        return self._home_for_storage_id(row["storage_id"])
+
+    def _home_for_storage_id(self, storage_id: str) -> Path:
         self._check_root()
-        if _STORAGE_ID.fullmatch(row["storage_id"]) is None:
+        if not isinstance(storage_id, str) or _STORAGE_ID.fullmatch(storage_id) is None:
             raise ManagedStorageError(
                 "Managed catalogue contains an invalid storage identity"
             )
-        return self._runs / row["storage_id"]
+        return self._runs / storage_id
+
+    def _recovery_path(self, row: sqlite3.Row) -> Path:
+        home = self._home(row)
+        if _stat(home) is not None:
+            _directory(home)
+        return home / "career.sqlite"
+
+    def reserved_import_recovery_path(self, command_id: str, storage_id: str) -> Path:
+        """Resolve a journal slot only when it matches the named reservation."""
+        with self._connection() as db:
+            row = self._reserved_import_row(db, _key(command_id), storage_id)
+        return self._recovery_path(row)
+
+    def replacement_recovery_path(self, run_id: str, storage_id: str) -> Path:
+        """Resolve the ready career's validated slot even if its database is missing."""
+        row = self._ready_run_row(run_id)
+        if row["storage_id"] != storage_id:
+            raise ManagedConflictError("Replacement journal differs from the target Run storage slot")
+        return self._recovery_path(row)
 
     def _verified(
         self, path: Path, row: sqlite3.Row
@@ -490,9 +512,11 @@ class ManagedRegistry:
                 ) from exc
 
     def _ready(
-        self, db: sqlite3.Connection, row: sqlite3.Row, path: Path
+        self, db: sqlite3.Connection, row: sqlite3.Row, path: Path, *, expected_run_id: str | None = None,
     ) -> ManagedRun:
         identity, _ = self._verified(path, row)
+        if expected_run_id is not None and identity.run_id != expected_run_id:
+            raise ManagedConflictError("Reserved import file belongs to another Run")
         # Also performed by restart reconciliation, including a process loss
         # between the atomic rename and the original directory sync.
         _sync(path.parent, directory=True)
@@ -586,14 +610,18 @@ class ManagedRegistry:
             # the final database multiply linked.
             os.replace(staging, path)
 
-    def recover(self) -> tuple[ManagedRun, ...]:
+    def recover(
+        self, *, reserved_commands: frozenset[str] = frozenset(), reserved_slots: frozenset[str] = frozenset(),
+    ) -> tuple[ManagedRun, ...]:
         """At startup only: finish verified publication, never run new creation."""
         with self._connection() as db:
             keys = db.execute(
-                "SELECT command_id FROM managed_run WHERE state = 'creating' ORDER BY command_id"
+                "SELECT command_id, storage_id FROM managed_run WHERE state = 'creating' ORDER BY command_id"
             ).fetchall()
         ready = []
-        for (command_id,) in keys:
+        for command_id, storage_id in keys:
+            if command_id in reserved_commands or storage_id in reserved_slots:
+                continue
             try:
                 with self._transaction() as db:
                     row = db.execute(
@@ -717,6 +745,7 @@ class ManagedRegistry:
         command_id: str,
         staged_path: Path,
         expected_run_id: str,
+        expected_storage_id: str | None = None,
         after_file_swap: Callable[[], None] | None = None,
     ) -> ManagedRun:
         """Phase 2+3 of crash-safe import: place staged file in reserved home and commit ready row."""
@@ -724,39 +753,53 @@ class ManagedRegistry:
         expected_run_id = _key(expected_run_id)
         staged = Path(staged_path).absolute()
         with self._transaction() as db:
-            row = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
-            if row is None:
-                raise ManagedNotFoundError("Reserved import command was not found")
+            row = self._reserved_import_row(db, command_id, expected_storage_id)
             if row["state"] == "cancelled":
                 raise ManagedConflictError("Import command was cancelled; start a fresh import")
             home = self._home(row)
             dest = home / "career.sqlite"
             if row["state"] == "ready":
-                if row["run_id"] != expected_run_id:
-                    raise ManagedConflictError("Reserved import belongs to another Run")
-                _directory(home)
-                self._verified(dest, row)
-                return self._run(row)
-            if db.execute(
-                "SELECT 1 FROM managed_run WHERE run_id = ? AND state = 'ready'", (expected_run_id,)
-            ).fetchone() is not None:
-                raise ManagedConflictError("Import Run identity is already registered")
-            _mkdir_private(home)
-            if _file(dest) is None:
-                if _file(staged, require_main=True) is None or any(
-                    _stat(staged.with_name(staged.name + suffix)) is not None for suffix in _SUFFIXES[1:]
-                ):
-                    raise ManagedStorageError("Imported Run staging file must be a closed single file")
-                _sync(staged)
-                os.replace(staged, dest)
-                _sync(home, directory=True)
-                _sync(self._runs, directory=True)
+                return self._open_published_import(row, dest, expected_run_id)
+            self._require_unused_import_identity(db, expected_run_id)
+            self._place_reserved_file(staged, dest)
             if after_file_swap is not None:
                 after_file_swap()
-            return self._ready(db, row, dest)
+            return self._ready(db, row, dest, expected_run_id=expected_run_id)
 
-    def get_ready_storage_info(self, run_id: str) -> dict[str, object]:
-        """Return verified storage location and current catalogue metadata for one ready Run."""
+    @staticmethod
+    def _reserved_import_row(db: sqlite3.Connection, command_id: str, expected_storage_id: str | None) -> sqlite3.Row:
+        row = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
+        if row is None:
+            raise ManagedNotFoundError("Reserved import command was not found")
+        if expected_storage_id is not None and row["storage_id"] != expected_storage_id:
+            raise ManagedConflictError("Import reservation differs from the journal storage slot")
+        return row
+
+    def _open_published_import(self, row: sqlite3.Row, dest: Path, run_id: str) -> ManagedRun:
+        if row["run_id"] != run_id:
+            raise ManagedConflictError("Reserved import belongs to another Run")
+        _directory(dest.parent)
+        self._verified(dest, row)
+        return self._run(row)
+
+    @staticmethod
+    def _require_unused_import_identity(db: sqlite3.Connection, run_id: str) -> None:
+        if db.execute("SELECT 1 FROM managed_run WHERE run_id = ? AND state = 'ready'", (run_id,)).fetchone():
+            raise ManagedConflictError("Import Run identity is already registered")
+
+    def _place_reserved_file(self, staged: Path, dest: Path) -> None:
+        _mkdir_private(dest.parent)
+        if _file(dest) is not None:
+            _require_no_sidecars(dest)
+            return
+        _file(staged, require_main=True)
+        _require_no_sidecars(staged)
+        _sync(staged)
+        os.replace(staged, dest)
+        _sync(dest.parent, directory=True)
+        _sync(self._runs, directory=True)
+
+    def _ready_run_row(self, run_id: str) -> sqlite3.Row:
         run_id = _key(run_id)
         with self._connection() as db:
             row = db.execute(
@@ -765,6 +808,11 @@ class ManagedRegistry:
             ).fetchone()
         if row is None:
             raise ManagedNotFoundError("Target Run was not found")
+        return row
+
+    def get_ready_storage_info(self, run_id: str) -> dict[str, object]:
+        """Return verified storage location and current catalogue metadata for one ready Run."""
+        row = self._ready_run_row(run_id)
         home = self._home(row)
         _directory(home)
         dest = home / "career.sqlite"

@@ -18,6 +18,7 @@ import pytest
 
 from beta_engine.experiment_gen2 import managed_profiles as profiles
 from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.portable import peek_archive_run_id
 from beta_engine.experiment_gen2.portable_archive import (
     ManagedPortableArchiveService,
     PortableArchiveError,
@@ -47,6 +48,149 @@ def manual_archive(tmp_path):
         expected_archive_digest=preview["archive_digest"],
     )
     return source, raw, preview
+
+
+def test_explicit_local_archive_accepts_regular_paths_and_rejects_directories(tmp_path, manual_archive):
+    _, raw, preview = manual_archive
+    sibling = tmp_path / "operator files"
+    sibling.mkdir()
+    chosen = sibling / "career.sqg2"
+    chosen.write_bytes(raw)
+    assert peek_archive_run_id(chosen) == preview["run_id"]
+    assert validate_archive_file(sibling / ".." / sibling.name / chosen.name) == preview
+    with pytest.raises(PortableArchiveError) as error:
+        validate_archive_file(sibling)
+    assert error.value.code == "invalid_archive_source"
+
+
+@pytest.mark.parametrize("name", ["archive/../ignored", "C:/local-only", "archive\\ignored", "archive/./ignored"])
+def test_archive_rejects_noncanonical_member_paths(tmp_path, manual_archive, name):
+    _, raw, _ = manual_archive
+    input_zip = io.BytesIO(raw)
+    stored_name = name.replace("\\", "~")
+    with zipfile.ZipFile(input_zip, "a") as archive:
+        archive.writestr(stored_name, b"ignored")
+    # ZipInfo normalizes backslashes on Windows when writing. Check the on-wire spelling.
+    input_zip = io.BytesIO(input_zip.getvalue().replace(stored_name.encode(), name.encode()))
+    target = tmp_path / "must-not-be-published.sqlite"
+    with pytest.raises(PortableArchiveError) as error:
+        import_standalone_archive(input_zip, target)
+    assert error.value.code == "unsafe_archive_path"
+    assert not target.exists()
+    assert not input_zip.closed
+
+
+def test_large_member_stream_preserves_imported_blob_bytes(tmp_path, manual_archive, monkeypatch):
+    from beta_engine.experiment_gen2.portable import staging
+
+    source, raw, preview = manual_archive
+    monkeypatch.setattr(staging, "_STREAM_PACKED_BLOB_BYTES", 1)
+    assert validate_archive_file(raw) == preview
+    target = tmp_path / "streamed-career.sqlite"
+    receipt = import_standalone_archive(raw, target)
+    assert receipt["archive_digest"] == preview["archive_digest"]
+
+    def stored_blobs(path):
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            return db.execute("SELECT digest, body FROM l5_blobs ORDER BY digest").fetchall()
+
+    assert stored_blobs(target) == stored_blobs(source)
+
+
+class _ImportInterrupted(BaseException):
+    pass
+
+
+def _interrupt_on(point):
+    def hook(reached):
+        if reached == point:
+            raise _ImportInterrupted(point)
+    return hook
+
+
+def test_pending_import_requires_matching_archive_before_recovery(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "pending-install"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="interrupted-import", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+    with pytest.raises(_ImportInterrupted):
+        service.import_confirm(raw, **options, fault_hook=_interrupt_on("after_swap_before_catalogue_commit"))
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(b"different upload", **options)
+    assert error.value.code == "command_id_conflict"
+    assert service._journal.get_by_command(options["command_id"])["state"] == "committing"
+    assert not registry.list_runs()
+    assert service.import_confirm(raw, **options)["run_id"] == preview["run_id"]
+    assert len(registry.list_runs()) == 1
+
+
+def test_corrupt_portable_receipt_cannot_be_published_by_creation_recovery(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "corrupt-receipt-install"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    command = "interrupted-corrupt-receipt"
+    with pytest.raises(_ImportInterrupted):
+        service.import_confirm(
+            raw, command_id=command, expected_preview_fingerprint=preview["preview_fingerprint"],
+            explicit_confirmation=True, fault_hook=_interrupt_on("after_swap_before_catalogue_commit"),
+        )
+    tx = service._journal.get_by_command(command)
+    staged = root / "runs" / tx["target_storage_id"] / "career.sqlite"
+    before = staged.read_bytes()
+    with closing(service._receipts.connect()) as db:
+        db.execute("UPDATE managed_import_tx SET planned_receipt_json = '[]' WHERE command_id = ?", (command,))
+
+    for _ in range(2):
+        service.recover_startup(recover_creations=True)
+        assert service._journal.get_by_command(command)["state"] == "needs_attention"
+        assert not registry.list_runs()
+        assert staged.read_bytes() == before
+
+
+def test_recovery_rejects_mismatched_catalogue_slot_before_restoring(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "mismatched-install"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    new = service.import_preview(raw)
+    service.import_confirm(raw, command_id="seed-target", expected_preview_fingerprint=new["preview_fingerprint"],
+                           explicit_confirmation=True)
+    other = registry.create(command_id="other-creation", name="Different local career", package_key=None)
+    other_storage = registry.get_ready_storage_info(other.run_id)
+    other_source = other_storage["path"].read_bytes()
+    replacement = service.import_preview(raw, mode="replace_existing")
+    command = "interrupted-replace"
+    with pytest.raises(_ImportInterrupted):
+        service.import_confirm(
+            raw, command_id=command, mode="replace_existing", explicit_confirmation=True,
+            expected_preview_fingerprint=replacement["preview_fingerprint"],
+            fault_hook=_interrupt_on("after_journal_before_swap"),
+        )
+    with closing(service._receipts.connect()) as db:
+        db.execute("UPDATE managed_import_tx SET target_storage_id = ? WHERE command_id = ?",
+                   (other_storage["storage_id"], command))
+    result = service.recover_startup()
+    assert result["needs_attention"][0]["command_id"] == command
+    assert other_storage["path"].read_bytes() == other_source
+    assert registry.open(other.run_id, other.branch_id).run == other
+
+
+def test_restore_rejects_an_invalid_backup_storage_identifier(tmp_path):
+    from beta_engine.experiment_gen2.portable.backups import restore_verified_safety_backup
+
+    target = tmp_path / "existing-career.sqlite"
+    target.write_bytes(b"career preserved")
+    with pytest.raises(PortableArchiveError) as error:
+        restore_verified_safety_backup(
+            tmp_path / "backups", {"backup_id": "../other", "database_sha256": "0" * 64}, target,
+        )
+    assert error.value.code == "backup_corrupt"
+    assert target.read_bytes() == b"career preserved"
 
 
 @pytest.mark.parametrize("operation", ["export", "import"])

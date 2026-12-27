@@ -6,9 +6,9 @@ import {
   downloadArchiveJobFile,
   downloadManagedArchiveExport,
   formatArchiveBytes,
-  pollArchiveJob,
   previewManagedArchiveExport,
   startManagedExportJob,
+  waitForArchiveJob,
   type ArchiveExportPreview,
   type ArchiveJobSnapshot,
   type ExportMode,
@@ -28,22 +28,6 @@ function triggerBrowserSave(blob: Blob, filename: string): void {
   } finally {
     URL.revokeObjectURL(url)
   }
-}
-
-async function waitForExportJob(
-  initial: ArchiveJobSnapshot,
-  signal: AbortSignal,
-  onUpdate: (job: ArchiveJobSnapshot) => void,
-): Promise<ArchiveJobSnapshot> {
-  let current = initial
-  onUpdate(current)
-  while (current.status === 'queued' || current.status === 'running') {
-    if (signal.aborted) throw new Error('Operation cancelled')
-    await new Promise(resolve => window.setTimeout(resolve, 150))
-    current = await pollArchiveJob(current.job_id, signal)
-    onUpdate(current)
-  }
-  return current
 }
 
 type Props = {
@@ -75,6 +59,13 @@ export function ManagedPortableExport({
   const [error, setError] = useState<string>()
   const abortRef = useRef<AbortController | null>(null)
   const activeJobIdRef = useRef<string | null>(null)
+
+  const selection = {
+    run_id: runId,
+    mode,
+    ...(mode === 'custom_branches' ? { selected_branch_ids: selectedBranches } : {}),
+    ...(mode === 'compact_snapshot' ? { branch_id: compactBranch } : {}),
+  }
 
   const branchOptions: VerifiedBranch[] = branches.length
     ? branches
@@ -128,13 +119,7 @@ export function ManagedPortableExport({
     setError(undefined)
     setNotice(undefined)
     try {
-      const payload = {
-        run_id: runId,
-        mode,
-        ...(mode === 'custom_branches' ? { selected_branch_ids: selectedBranches } : {}),
-        ...(mode === 'compact_snapshot' ? { branch_id: compactBranch } : {}),
-      }
-      const result = await previewManagedArchiveExport(payload, controller.signal)
+      const result = await previewManagedArchiveExport(selection, controller.signal)
       if (!controller.signal.aborted) setPreview(result)
     } catch (reason) {
       if (!controller.signal.aborted) {
@@ -156,18 +141,16 @@ export function ManagedPortableExport({
     setError(undefined)
     setNotice(undefined)
     const requestPayload = {
-      run_id: runId,
-      mode,
-      ...(mode === 'custom_branches' ? { selected_branch_ids: selectedBranches } : {}),
-      ...(mode === 'compact_snapshot' ? { branch_id: compactBranch } : {}),
+      ...selection,
       expected_branch_heads: preview.expected_branch_heads,
       expected_archive_digest: preview.archive_digest,
     }
     try {
+      let saved: { blob: Blob; filename: string }
       if (capability.jobs) {
         const started = await startManagedExportJob(requestPayload, controller.signal)
         activeJobIdRef.current = started.job_id
-        const finalJob = await waitForExportJob(started, controller.signal, setJob)
+        const finalJob = await waitForArchiveJob(started, controller.signal, setJob)
         activeJobIdRef.current = null
         if (finalJob.status === 'cancelled') {
           setNotice(cs ? 'Exportní operace byla zrušena.' : 'Export operation was cancelled.')
@@ -176,26 +159,20 @@ export function ManagedPortableExport({
         if (finalJob.status !== 'completed') {
           throw new Error(finalJob.error?.message || 'Export job failed')
         }
-        const saved = await downloadArchiveJobFile(
+        saved = await downloadArchiveJobFile(
           finalJob.job_id,
           finalJob.download_filename ?? 'gen2-career.sqg2',
           controller.signal,
         )
-        triggerBrowserSave(saved.blob, saved.filename)
-        setNotice(
-          cs
-            ? `Archiv byl uložen (${saved.filename}, ${formatArchiveBytes(saved.blob.size)}).`
-            : `Archive saved (${saved.filename}, ${formatArchiveBytes(saved.blob.size)}).`,
-        )
       } else {
-        const saved = await downloadManagedArchiveExport(requestPayload, controller.signal)
-        triggerBrowserSave(saved.blob, saved.filename)
-        setNotice(
-          cs
-            ? `Archiv byl uložen (${saved.filename}, ${formatArchiveBytes(saved.blob.size)}).`
-            : `Archive saved (${saved.filename}, ${formatArchiveBytes(saved.blob.size)}).`,
-        )
+        saved = await downloadManagedArchiveExport(requestPayload, controller.signal)
       }
+      triggerBrowserSave(saved.blob, saved.filename)
+      setNotice(
+        cs
+          ? `Archiv byl uložen (${saved.filename}, ${formatArchiveBytes(saved.blob.size)}).`
+          : `Archive saved (${saved.filename}, ${formatArchiveBytes(saved.blob.size)}).`,
+      )
     } catch (reason) {
       if (!controller.signal.aborted) {
         setError(reason instanceof Error ? reason.message : String(reason))

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, L5Store
@@ -64,12 +65,19 @@ def _verify_representative_metadata(
         if dumps_canonical(getattr(manifest, field)) != dumps_canonical(value):
             fail("invalid_manifest", f"Archive {field} differs from verified Saved state")
 
-    branch_ids = {branch.branch_id for branch in manifest.branches}
-    selected = {branch.branch_id for branch in manifest.branches if branch.role == "selected"}
-    viewer = saved_viewer
-    if manifest.format == COMPACT_SNAPSHOT_FORMAT:
-        viewer = manifest.primary_branch_id
-    elif saved_viewer not in branch_ids:
-        viewer = manifest.primary_branch_id if not selected or manifest.primary_branch_id in selected else min(selected)
-    if manifest.viewer_branch_id != viewer:
+    if manifest.viewer_branch_id != _expected_archive_viewer(manifest, saved_viewer):
         fail("invalid_manifest", "Archive Viewer Branch differs from the Saved branch selection")
+
+
+def _expected_archive_viewer(manifest: PortableArchiveManifest, saved_viewer: str) -> str:
+    if manifest.format == COMPACT_SNAPSHOT_FORMAT:
+        return manifest.primary_branch_id
+    return archive_viewer_branch(saved_viewer, manifest.primary_branch_id, manifest.branches)
+
+
+def archive_viewer_branch(saved_viewer: str, primary: str, branches: Sequence[ManifestBranchEntry]) -> str:
+    """Use the Saved Viewer selection if retained, otherwise apply the v1 export fallback."""
+    if any(branch.branch_id == saved_viewer for branch in branches):
+        return saved_viewer
+    selected = {branch.branch_id for branch in branches if branch.role == "selected"}
+    return min(selected) if selected and primary not in selected else primary

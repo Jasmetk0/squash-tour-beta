@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from contextlib import AbstractContextManager, nullcontext
+from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -10,6 +12,7 @@ from typing import Any
 from beta_engine.domain.run_containers import normalize_run_display_name
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
+from beta_engine.experiment_gen2.portable.archive_input import ArchiveSource, archive_input_digest
 from beta_engine.experiment_gen2.portable.backups import (
     ImportReceiptStore,
     create_verified_safety_backup,
@@ -18,7 +21,6 @@ from beta_engine.experiment_gen2.portable.container import preview_dict
 from beta_engine.experiment_gen2.portable.fs_utils import (
     checkpoint_before_replacement,
     require_closed_sqlite,
-    sha256_bytes,
     sha256_file,
 )
 from beta_engine.experiment_gen2.portable.identity import (
@@ -69,13 +71,40 @@ def _normalize_target_name(target_display_name: str | None, fallback: str) -> st
         raise PortableArchiveError("invalid_display_name", str(exc)) from exc
 
 
-def _receipt_archive_digest(archive_source: Path | bytes, max_archive_bytes: int) -> str:
-    size = archive_source.stat().st_size if isinstance(archive_source, Path) else len(archive_source)
-    if size > max_archive_bytes:
-        fail("archive_too_large", "Archive exceeds supported size budget")
-    if isinstance(archive_source, Path):
-        return sha256_file(archive_source.resolve(strict=True))[1]
-    return sha256_bytes(archive_source)
+ReplacementGuard = Callable[[str], AbstractContextManager[None]]
+
+
+@dataclass(frozen=True, slots=True)
+class _ImportReview:
+    manifest: PortableArchiveManifest
+    preview: dict[str, Any]
+    display_name: str
+    existing_run_ids: set[str]
+
+    def require_confirmation(self, expected: str) -> None:
+        if self.preview["preview_fingerprint"] != expected:
+            fail("stale_import_preview", "Import preview is stale; review the current archive and catalogue again")
+        if not self.preview["can_import"]:
+            first = self.preview["conflicts"][0]
+            fail(first["code"], first["message"])
+
+    def stage_copy_identity(self, mode: ImportMode, command_id: str, staging: Path) -> dict[str, Any] | None:
+        provenance = self.manifest.independent_copy_provenance
+        if mode == "independent_copy":
+            digest = self.preview["archive_digest"]
+            local_run_id = allocate_independent_copy_run_id(
+                command_id=command_id,
+                archive_digest=digest,
+                preview_fingerprint=self.preview["preview_fingerprint"],
+                existing_ids=self.existing_run_ids | {self.manifest.run_id, self.manifest.effective_sporting_run_id},
+            )
+            provenance = build_independent_copy_provenance(self.manifest, archive_digest=digest, local_run_id=local_run_id)
+            attach_independent_copy_to_staged_db(staging, provenance)
+        return provenance.model_dump(mode="json") if provenance is not None else None
+
+
+def _replacement_context(mode: ImportMode, run_id: str, guard: ReplacementGuard | None) -> AbstractContextManager[None]:
+    return guard(run_id) if mode == "replace_existing" and guard is not None else nullcontext()
 
 
 def _build_receipt(
@@ -137,6 +166,7 @@ class ManagedPortableArchiveService:
         *,
         active_job_dirs: frozenset[Path] = frozenset(),
         recovery_fault_hook: Callable[[str], None] | None = None,
+        recover_creations: bool = False,
     ) -> dict[str, Any]:
         """Reconcile any crashed import transactions and clean stale ephemeral staging directories."""
         return recover_portable_storage(
@@ -145,6 +175,7 @@ class ManagedPortableArchiveService:
             self._journal,
             active_job_dirs=active_job_dirs,
             recovery_fault_hook=recovery_fault_hook,
+            recover_creations=recover_creations,
         )
 
     def _open_run(self, run_id: str):
@@ -270,19 +301,15 @@ class ManagedPortableArchiveService:
             return export_compact_snapshot(opened.path, destination, branch_id=branch_id, **common)
         fail("unsupported_export_mode", f"Unsupported export mode: {mode!r}")
 
-    def _read_existing_with_lease(
-        self,
-        existing_same_id: Any,
-        *,
-        acquire_read_lease: bool,
-    ) -> dict[str, Any]:
-        if acquire_read_lease and self._coordinator is not None:
-            owner = f"imp-preview-{id(existing_same_id)}"
-            with self._coordinator.read_lease(existing_same_id.run_id, owner):
-                opened_existing = self._registry.open(existing_same_id.run_id, existing_same_id.branch_id)
-                return read_existing_run_summary(opened_existing.path, opened_existing.sporting_run_id)
-        opened_existing = self._registry.open(existing_same_id.run_id, existing_same_id.branch_id)
-        return read_existing_run_summary(opened_existing.path, opened_existing.sporting_run_id)
+    def _read_existing_with_lease(self, existing_same_id: Any) -> dict[str, Any]:
+        run_id = existing_same_id.run_id
+        lease = (
+            self._coordinator.read_lease(run_id, f"imp-preview-{id(existing_same_id)}")
+            if self._coordinator is not None else nullcontext()
+        )
+        with lease:
+            opened = self._registry.open(run_id, existing_same_id.branch_id)
+            return read_existing_run_summary(opened.path, opened.sporting_run_id)
 
     def _check_same_run_conflicts(
         self,
@@ -290,8 +317,6 @@ class ManagedPortableArchiveService:
         manifest: PortableArchiveManifest,
         staging_sqlite: Path,
         mode: ImportMode,
-        *,
-        acquire_read_lease: bool = True,
     ) -> tuple[list[dict[str, Any]], dict[str, Any] | None]:
         if existing_same_id is None:
             if mode == "replace_existing":
@@ -301,7 +326,7 @@ class ManagedPortableArchiveService:
                 )
             return [], None
 
-        existing_summary = self._read_existing_with_lease(existing_same_id, acquire_read_lease=acquire_read_lease)
+        existing_summary = self._read_existing_with_lease(existing_same_id)
         same_run_diff = compare_same_run(existing_same_id.display_name, existing_summary, manifest, staging_sqlite)
         conflicts: list[dict[str, Any]] = []
         if mode == "new":
@@ -350,14 +375,11 @@ class ManagedPortableArchiveService:
         *,
         mode: ImportMode,
         chosen_name: str,
-        acquire_read_lease: bool = True,
     ) -> tuple[list[dict[str, Any]], dict[str, Any] | None, str | None, set[str]]:
         existing_runs = self._registry.list_runs()
         existing_ids = {r.run_id for r in existing_runs}
         existing_same_id = next((r for r in existing_runs if r.run_id == manifest.run_id), None)
-        conflicts, same_run_diff = self._check_same_run_conflicts(
-            existing_same_id, manifest, staging_sqlite, mode, acquire_read_lease=acquire_read_lease
-        )
+        conflicts, same_run_diff = self._check_same_run_conflicts(existing_same_id, manifest, staging_sqlite, mode)
         name_conflict, suggested_name = self._check_name_conflict(existing_runs, manifest, mode, chosen_name)
         if name_conflict is not None:
             conflicts.append(name_conflict)
@@ -365,7 +387,7 @@ class ManagedPortableArchiveService:
 
     def _evaluate_import(
         self,
-        archive_source: Path | bytes,
+        archive_source: ArchiveSource,
         staging_sqlite: Path,
         *,
         mode: ImportMode,
@@ -373,8 +395,7 @@ class ManagedPortableArchiveService:
         max_archive_bytes: int,
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
-        acquire_read_lease: bool = True,
-    ) -> tuple[PortableArchiveManifest, dict[str, Any], str, set[str]]:
+    ) -> _ImportReview:
         manifest, archive_digest, size = verify_and_stage_l5(
             archive_source,
             staging_sqlite,
@@ -389,7 +410,6 @@ class ManagedPortableArchiveService:
             staging_sqlite,
             mode=mode,
             chosen_name=chosen_name,
-            acquire_read_lease=acquire_read_lease,
         )
         can_import = not conflicts
         preview_fp = canonical_hash(
@@ -412,11 +432,11 @@ class ManagedPortableArchiveService:
             "can_import": can_import,
             "preview_fingerprint": preview_fp,
         }
-        return manifest, payload, chosen_name, existing_ids
+        return _ImportReview(manifest, payload, chosen_name, existing_ids)
 
     def import_preview(
         self,
-        archive_source: Path | bytes,
+        archive_source: ArchiveSource,
         *,
         mode: ImportMode = "new",
         target_display_name: str | None = None,
@@ -425,7 +445,7 @@ class ManagedPortableArchiveService:
         cancel_check: CancelCheck | None = None,
     ) -> dict[str, Any]:
         with TemporaryDirectory(prefix="squash-gen2-imp-preview-") as temp:
-            _, preview, _, _ = self._evaluate_import(
+            review = self._evaluate_import(
                 archive_source,
                 Path(temp) / "staged.sqlite",
                 mode=mode,
@@ -434,7 +454,7 @@ class ManagedPortableArchiveService:
                 progress=progress,
                 cancel_check=cancel_check,
             )
-        return preview
+        return review.preview
 
     def _commit_new_or_copy(
         self,
@@ -633,22 +653,36 @@ class ManagedPortableArchiveService:
         )
         return planned
 
-    def _reconcile_if_pending(self, command_id: str) -> None:
+    def _reconcile_if_pending(
+        self,
+        command_id: str,
+        *,
+        read_digest: Callable[[], str],
+        fingerprint: str,
+        mode: ImportMode,
+        target_name: str | None,
+        replacement_guard: ReplacementGuard | None,
+    ) -> None:
         tx = self._journal.get_by_command(command_id)
         if tx is None:
             return
         if tx["state"] == "needs_attention":
             fail("storage_corrupt", "The earlier import needs recovery attention")
-        if tx["state"] in ("staged", "committing"):
-            # Requests can be preparing archives while an earlier command is retried.
+        if tx["state"] not in ("staged", "committing"):
+            return
+        if (tx["preview_fingerprint"], tx["mode"]) != (fingerprint, mode) or (
+            target_name is not None and tx["target_display_name"] != target_name
+        ) or tx["archive_digest"] != read_digest():
+            fail("command_id_conflict", "Import command_id was already used with different inputs")
+        with _replacement_context(mode, tx["target_run_id"], replacement_guard):
             report = recover_portable_storage(self._root, self._registry, self._journal, retry_command_id=command_id)
-            if report["needs_attention"]:
-                issue = report["needs_attention"][0]
-                fail(issue.get("code", "storage_corrupt"), "The earlier import could not be reconciled")
+        if report["needs_attention"]:
+            issue = report["needs_attention"][0]
+            fail(issue.get("code", "storage_corrupt"), "The earlier import could not be reconciled")
 
     def import_confirm(
         self,
-        archive_source: Path | bytes,
+        archive_source: ArchiveSource,
         *,
         command_id: str,
         expected_preview_fingerprint: str,
@@ -658,7 +692,7 @@ class ManagedPortableArchiveService:
         before_replace: Callable[[str], None] | None = None,
         enter_commit: Callable[[], bool] | None = None,
         fault_hook: Callable[[str], None] | None = None,
-        caller_holds_exclusive_lease: bool = False,
+        replacement_guard: ReplacementGuard | None = None,
         max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES,
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
@@ -670,11 +704,18 @@ class ManagedPortableArchiveService:
         if HEX64_RE.fullmatch(expected_preview_fingerprint) is None:
             fail("invalid_preview_fingerprint", "Invalid expected_preview_fingerprint")
 
-        self._reconcile_if_pending(command_id)
         norm_target = _normalize_target_name(target_display_name, "") if target_display_name is not None else None
+
+        def read_digest() -> str:
+            return archive_input_digest(archive_source, max_archive_bytes)
+
+        self._reconcile_if_pending(
+            command_id, read_digest=read_digest, fingerprint=expected_preview_fingerprint,
+            mode=mode, target_name=norm_target, replacement_guard=replacement_guard,
+        )
         if prior := self._receipts.lookup(
             command_id=command_id,
-            archive_digest=lambda: _receipt_archive_digest(archive_source, max_archive_bytes),
+            archive_digest=read_digest,
             preview_fingerprint=expected_preview_fingerprint,
             mode=mode,
             target_display_name=norm_target,
@@ -683,7 +724,7 @@ class ManagedPortableArchiveService:
 
         with TemporaryDirectory(prefix=".gen2-imp-confirm-", dir=self._root) as temp:
             staging = Path(temp) / "staged.sqlite"
-            manifest, preview, chosen_name, existing_ids = self._evaluate_import(
+            review = self._evaluate_import(
                 archive_source,
                 staging,
                 mode=mode,
@@ -691,8 +732,8 @@ class ManagedPortableArchiveService:
                 max_archive_bytes=max_archive_bytes,
                 progress=progress,
                 cancel_check=cancel_check,
-                acquire_read_lease=not (mode == "replace_existing" and caller_holds_exclusive_lease),
             )
+            manifest, preview, chosen_name = review.manifest, review.preview, review.display_name
             if prior := self._receipts.lookup(
                 command_id=command_id,
                 archive_digest=preview["archive_digest"],
@@ -702,39 +743,17 @@ class ManagedPortableArchiveService:
             ):
                 return prior
 
-            if preview["preview_fingerprint"] != expected_preview_fingerprint:
-                fail("stale_import_preview", "Import preview is stale; review the current archive and catalogue again")
-            if not preview["can_import"]:
-                first = preview["conflicts"][0]
-                fail(first["code"], first["message"])
+            review.require_confirmation(expected_preview_fingerprint)
+            copy_prov_dict = review.stage_copy_identity(mode, command_id, staging)
 
-            copy_prov_dict: dict[str, Any] | None = (
-                manifest.independent_copy_provenance.model_dump(mode="json")
-                if manifest.independent_copy_provenance is not None
-                else None
-            )
-            if mode == "independent_copy":
-                new_local_id = allocate_independent_copy_run_id(
-                    command_id=command_id,
-                    archive_digest=preview["archive_digest"],
-                    preview_fingerprint=expected_preview_fingerprint,
-                    existing_ids=existing_ids | {manifest.run_id, manifest.effective_sporting_run_id},
-                )
-                provenance = build_independent_copy_provenance(
-                    manifest, archive_digest=preview["archive_digest"], local_run_id=new_local_id
-                )
-                attach_independent_copy_to_staged_db(staging, provenance)
-                copy_prov_dict = provenance.model_dump(mode="json")
-
-            check_cancelled(cancel_check)
-            if enter_commit is not None and not enter_commit():
-                fail("operation_cancelled", "Archive operation was cancelled before commit boundary")
-
-            report_progress(progress, "committing", 0, 1)
             profile_key = resolve_import_profile_key(
                 manifest, chosen_name, is_independent_copy=mode == "independent_copy"
             )
-            with portable_storage_lock(self._root):
+            check_cancelled(cancel_check)
+            if enter_commit is not None and not enter_commit():
+                fail("operation_cancelled", "Archive operation was cancelled before commit boundary")
+            report_progress(progress, "committing", 0, 1)
+            with _replacement_context(mode, manifest.run_id, replacement_guard), portable_storage_lock(self._root):
                 if prior := self._receipts.lookup(
                     command_id=command_id,
                     archive_digest=preview["archive_digest"],

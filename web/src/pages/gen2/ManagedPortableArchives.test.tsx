@@ -373,7 +373,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     )
   })
 
-  it('locks cancel past the commit boundary and still shows receipt if cancel races with 409', async () => {
+  it.each(['commit boundary', 'transport failure'])('still shows the receipt after cancellation hits %s', async failure => {
     let pollCount = 0
     const mockFetch = vi.fn((url: string) => {
       if (url.endsWith('/capabilities')) return json(portableCap)
@@ -436,6 +436,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
         )
       }
       if (url.endsWith('/archives/jobs/archjob-tx1/cancel')) {
+        if (failure === 'transport failure') return Promise.reject(new TypeError('Connection interrupted'))
         return json(
           {
             detail: {
@@ -498,7 +499,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     await user.click(screen.getByRole('button', { name: 'Validate archive' }))
     await user.click(await screen.findByRole('button', { name: 'Confirm career import' }))
 
-    // Click Cancel while UI still shows validating, racing into 409 cancel_past_commit_point:
+    // The failed cancellation leaves the job live and the receipt can still arrive.
     const cancelBtn = await screen.findByRole('button', { name: 'Cancel operation' })
     await user.click(cancelBtn)
 
@@ -508,5 +509,6 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       '/admin/gen2/run-tx/branch-main',
     )
     expect(screen.queryByText(/safely cancelled/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/waiting for the import status/i)).not.toBeInTheDocument()
   })
 })

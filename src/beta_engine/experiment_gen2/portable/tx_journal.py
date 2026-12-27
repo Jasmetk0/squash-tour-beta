@@ -5,19 +5,20 @@ from __future__ import annotations
 import json
 import shutil
 import stat
+from collections.abc import Callable
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
-from beta_engine.experiment_gen2.managed_registry import ManagedRegistryError
+from beta_engine.experiment_gen2.managed_registry import ManagedRegistry, ManagedRegistryError
 from beta_engine.experiment_gen2.portable.backups import (
     ImportReceiptStore,
     restore_verified_safety_backup,
 )
-from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error, require_closed_sqlite, sha256_file
-from beta_engine.experiment_gen2.portable.models import PortableArchiveError
+from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error, loads_strict, require_closed_sqlite, sha256_file
+from beta_engine.experiment_gen2.portable.models import PortableArchiveError, fail
 
 IMPORT_TX_SCHEMA = "gen2_portable_import_tx.v1"
 
@@ -40,7 +41,9 @@ def _target_sha256(path: Path) -> str | None:
         info = path.lstat()
     except FileNotFoundError:
         return None
-    if not stat.S_ISREG(info.st_mode):
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or (
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    ):
         raise PortableArchiveError("storage_corrupt", "Recovery target is not a regular career file")
     return sha256_file(path)[1]
 
@@ -49,13 +52,13 @@ def _cleanup_ephemeral_path(path_text: str | None, *, root: Path) -> bool:
     """Remove only an explicitly ephemeral staging directory under root; never touch runs/ or backups/pre-import-*."""
     if not path_text:
         return False
-    target = Path(path_text).resolve(strict=False)
     resolved_root = root.resolve(strict=False)
+    target = Path(path_text).absolute()
     try:
         rel = target.relative_to(resolved_root)
     except ValueError:
         return False
-    if not rel.parts or rel.parts[0] == "runs":
+    if not rel.parts or ".." in rel.parts or target.resolve(strict=False) != target:
         return False
     if not any(rel.parts[0].startswith(p) for p in (*_EPHEMERAL_ROOT_PREFIXES, ".archive-jobs")):
         return False
@@ -206,6 +209,43 @@ class ImportTransactionJournal:
         return dict(row) if row is not None else None
 
 
+    def recover_unfinished_creations(self, registry: ManagedRegistry) -> None:
+        """Keep import-owned reservations under journal recovery, including those needing attention."""
+        if not self._receipts.path.exists():
+            registry.recover()
+            return
+        with closing(self._receipts.connect()) as db:
+            reservations = db.execute(
+                "SELECT registry_command_id, target_storage_id FROM managed_import_tx "
+                "WHERE mode != 'replace_existing'"
+            ).fetchall()
+        registry.recover(
+            reserved_commands=frozenset(command for command, _ in reservations if command is not None),
+            reserved_slots=frozenset(slot for _, slot in reservations if slot is not None),
+        )
+
+
+def _journal_object(raw: str, field: str) -> dict[str, Any]:
+    if not isinstance(raw, str):
+        fail("storage_corrupt", f"Import journal {field} must contain JSON")
+    obj = loads_strict(raw)
+    if not isinstance(obj, dict):
+        fail("storage_corrupt", f"Import journal {field} must be an object")
+    return obj
+
+
+def _planned_receipt(tx: dict[str, Any]) -> dict[str, Any]:
+    receipt = _journal_object(tx["planned_receipt_json"], "receipt")
+    fields = {
+        "command_id": "command_id", "mode": "mode", "archive_digest": "archive_digest",
+        "preview_fingerprint": "preview_fingerprint", "run_id": "target_run_id",
+        "sporting_run_id": "sporting_run_id", "branch_id": "target_branch_id", "display_name": "target_display_name",
+    }
+    if any(receipt.get(key) != tx[column] for key, column in fields.items()):
+        fail("storage_corrupt", "Import journal receipt differs from its reserved identities")
+    return receipt
+
+
 def _reconcile_new_committed(
     tx: dict[str, Any],
     dest: Path,
@@ -220,6 +260,7 @@ def _reconcile_new_committed(
         command_id=tx["registry_command_id"],
         staged_path=dest,
         expected_run_id=tx["target_run_id"],
+        expected_storage_id=tx["target_storage_id"],
     )
     journal.finalize_committed(
         command_id=tx["command_id"],
@@ -260,10 +301,10 @@ def _reconcile_new_or_copy_tx(
     journal: ImportTransactionJournal,
     report: dict[str, Any],
 ) -> None:
-    dest = root / "runs" / tx["target_storage_id"] / "career.sqlite"
+    dest = registry.reserved_import_recovery_path(tx["registry_command_id"], tx["target_storage_id"])
     disk_sha = _target_sha256(dest)
     if disk_sha == tx["staged_sha256"]:
-        planned = json.loads(tx["planned_receipt_json"])
+        planned = _planned_receipt(tx)
         _reconcile_new_committed(tx, dest, planned, root=root, registry=registry, journal=journal, report=report)
         return
     if disk_sha is None:
@@ -282,13 +323,10 @@ def _reconcile_replace_tx(
     report: dict[str, Any],
     recovery_fault_hook: Any = None,
 ) -> None:
-    storage_id = tx["target_storage_id"]
-    dest = root / "runs" / storage_id / "career.sqlite"
+    dest = registry.replacement_recovery_path(tx["target_run_id"], tx["target_storage_id"])
     disk_sha = _target_sha256(dest)
-    planned = json.loads(tx["planned_receipt_json"])
-    backup = json.loads(tx["safety_backup_json"]) if tx["safety_backup_json"] else None
-
     if disk_sha == tx["staged_sha256"]:
+        planned = _planned_receipt(tx)
         # Replacement file is durably on disk: ensure catalogue metadata matches and record receipt.
         registry.reconcile_replaced_metadata(
             run_id=tx["target_run_id"],
@@ -322,7 +360,10 @@ def _reconcile_replace_tx(
         report["rolled_back"].append(tx["command_id"])
         return
 
-    if backup is not None:
+    if tx["safety_backup_json"] is not None:
+        backup = _journal_object(tx["safety_backup_json"], "safety backup")
+        if backup.get("run_id") != tx["target_run_id"]:
+            raise PortableArchiveError("backup_corrupt", "Replacement safety backup belongs to another Run")
         backup_sha = backup.get("database_sha256")
         if disk_sha != backup_sha:
             restore_verified_safety_backup(root / "backups", backup, dest)
@@ -350,11 +391,11 @@ def _remove_matching_subdirs(
     skip_resolved: frozenset[Path] = frozenset(),
     label_prefix: str = "",
 ) -> list[str]:
-    if not parent.is_dir():
+    if not parent.is_dir() or parent.is_symlink() or parent.resolve() != parent.absolute():
         return []
     removed: list[str] = []
     for entry in sorted(parent.iterdir(), key=lambda p: p.name):
-        if not entry.is_dir():
+        if not entry.is_dir() or entry.is_symlink() or entry.resolve() != entry.absolute():
             continue
         if prefixes is not None and not any(entry.name.startswith(p) for p in prefixes):
             continue
@@ -396,8 +437,10 @@ def _reconcile_one_tx(
             report=report,
             recovery_fault_hook=recovery_fault_hook,
         )
-    else:
+    elif tx["mode"] in ("new", "independent_copy"):
         _reconcile_new_or_copy_tx(tx, root=root, registry=registry, journal=journal, report=report)
+    else:
+        fail("storage_corrupt", "Import journal contains an invalid operation mode")
     if recovery_fault_hook is not None:
         recovery_fault_hook("after_reconcile_tx")
 
@@ -418,14 +461,66 @@ def _record_recovery_error(tx, exc, journal, report):
     report["needs_attention"].append(attention)
 
 
+def _pending_transactions(journal: ImportTransactionJournal, command_id: str | None) -> list[dict[str, Any]]:
+    if command_id is None:
+        return journal.list_pending()
+    tx = journal.get_by_command(command_id)
+    return [tx] if tx is not None and tx["state"] in ("staged", "committing") else []
+
+
+def _recover_pending_transactions(
+    root: Path,
+    registry: ManagedRegistry,
+    journal: ImportTransactionJournal,
+    report: dict[str, Any],
+    *,
+    command_id: str | None,
+    fault_hook: Callable[[str], None] | None,
+) -> bool:
+    try:
+        pending = _pending_transactions(journal, command_id)
+    except PortableArchiveError as exc:
+        report["needs_attention"].append({"code": exc.code, "reason": "transaction_journal_corrupt_or_unavailable"})
+        return False
+
+    for tx in pending:
+        try:
+            if fault_hook is not None:
+                fault_hook("before_reconcile_tx")
+            _reconcile_one_tx(
+                tx, root=root, registry=registry, journal=journal, report=report, recovery_fault_hook=fault_hook,
+            )
+        except (ManagedRegistryError, PortableArchiveError, OSError, ValueError) as exc:
+            _record_recovery_error(tx, exc, journal, report)
+    return True
+
+
+def _finish_startup_recovery(
+    root: Path,
+    registry: ManagedRegistry,
+    journal: ImportTransactionJournal,
+    report: dict[str, Any],
+    *,
+    active_job_dirs: frozenset[Path],
+    recover_creations: bool,
+) -> None:
+    report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(root, active_job_dirs=active_job_dirs)
+    if recover_creations:
+        try:
+            journal.recover_unfinished_creations(registry)
+        except PortableArchiveError as exc:
+            report["needs_attention"].append({"code": exc.code, "reason": "creation_recovery_journal_unavailable"})
+
+
 def recover_portable_storage(
     root: Path,
-    registry: Any,
+    registry: ManagedRegistry,
     journal: ImportTransactionJournal,
     *,
     active_job_dirs: frozenset[Path] = frozenset(),
-    recovery_fault_hook: Any = None,
+    recovery_fault_hook: Callable[[str], None] | None = None,
     retry_command_id: str | None = None,
+    recover_creations: bool = False,
 ) -> dict[str, Any]:
     """Idempotent, cross-process-locked startup crash recovery for portable imports & staging dirs.
 
@@ -446,33 +541,14 @@ def recover_portable_storage(
         "storage_audit": {"missing_databases": [], "untracked_run_dirs": []},
     }
     with portable_storage_lock(resolved_root):
-        try:
-            if retry_command_id is None:
-                pending = journal.list_pending()
-            else:
-                tx = journal.get_by_command(retry_command_id)
-                pending = [tx] if tx is not None and tx["state"] in ("staged", "committing") else []
-        except PortableArchiveError as exc:
-            report["needs_attention"].append({"code": exc.code, "reason": "transaction_journal_corrupt_or_unavailable"})
-            report["storage_audit"] = registry.audit_storage_consistency()
-            return report
-
-        for tx in pending:
-            try:
-                if recovery_fault_hook is not None:
-                    recovery_fault_hook("before_reconcile_tx")
-                _reconcile_one_tx(
-                    tx,
-                    root=resolved_root,
-                    registry=registry,
-                    journal=journal,
-                    report=report,
-                    recovery_fault_hook=recovery_fault_hook,
-                )
-            except (ManagedRegistryError, PortableArchiveError, OSError, ValueError) as exc:
-                _record_recovery_error(tx, exc, journal, report)
-
-        if retry_command_id is None:
-            report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(resolved_root, active_job_dirs=active_job_dirs)
+        readable = _recover_pending_transactions(
+            resolved_root, registry, journal, report, command_id=retry_command_id, fault_hook=recovery_fault_hook,
+        )
+        if readable and retry_command_id is None:
+            _finish_startup_recovery(
+                resolved_root, registry, journal, report, active_job_dirs=active_job_dirs,
+                recover_creations=recover_creations,
+            )
+        if not readable or retry_command_id is None:
             report["storage_audit"] = registry.audit_storage_consistency()
     return report

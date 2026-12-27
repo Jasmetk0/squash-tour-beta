@@ -5,18 +5,22 @@ from __future__ import annotations
 import hashlib
 import io
 import lzma
-import os
 import stat
 import zipfile
 import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
-from pathlib import Path
 from typing import BinaryIO
 
 from pydantic import ValidationError
 
+from beta_engine.experiment_gen2.portable.archive_input import (
+    ArchiveSource,
+    checked_archive_stream,
+    digest_archive_stream,
+    open_archive_input,
+)
 from beta_engine.experiment_gen2.portable.fs_utils import loads_strict
 from beta_engine.experiment_gen2.portable.models import (
     COMPACT_SNAPSHOT_FORMAT,
@@ -31,7 +35,6 @@ from beta_engine.experiment_gen2.portable.models import (
     ManifestEntry,
     PortableArchiveError,
     PortableArchiveManifest,
-    check_cancelled,
     fail,
 )
 
@@ -78,6 +81,11 @@ class OpenArchive:
     def read_member(self, path: str) -> bytes:
         entry = self.entries[path]
         return _read_bounded_member(self.zip_file, self.members[path], _member_limit(path), expected=entry)
+
+    def member_chunks(self, path: str) -> Iterator[bytes]:
+        return _verified_member_chunks(
+            self.zip_file, self.members[path], _member_limit(path), expected=self.entries[path],
+        )
 
     def revision_lines(self) -> Iterator[bytes]:
         path = "revisions.jsonl"
@@ -134,16 +142,24 @@ def _read_zip_inventory(zf: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
     members: dict[str, zipfile.ZipInfo] = {}
     for info in zf.infolist():
         name = info.filename
-        if not name or name.startswith("/") or "\\" in name or ".." in name.split("/") or name.endswith("/"):
-            fail("unsafe_archive_path", f"Archive contains unsafe member path: {name!r}")
-        if stat.S_ISLNK(info.external_attr >> 16):
-            fail("unsafe_archive_path", f"Archive member {name!r} is a symbolic link")
+        _require_safe_member(info)
         if name in members:
             fail("corrupt_archive", f"Duplicate archive member: {name!r}")
         members[name] = info
     if "manifest.json" not in members:
         fail("invalid_manifest", "Archive is missing manifest.json")
     return members
+
+
+def _require_safe_member(info: zipfile.ZipInfo) -> None:
+    original = info.orig_filename
+    if original != info.filename or {"", ".", ".."}.intersection(original.split("/")):
+        fail("unsafe_archive_path", "Archive member has an unsafe path")
+    if any(char in original for char in ("\\", ":", "\x00")):
+        fail("unsafe_archive_path", "Archive member has an unsafe path")
+    file_type = stat.S_IFMT(info.external_attr >> 16)
+    if file_type not in (0, stat.S_IFREG):
+        fail("unsafe_archive_path", "Archive member must describe a regular file")
 
 
 def _read_manifest(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> PortableArchiveManifest:
@@ -193,53 +209,45 @@ def _verify_inventory(
     entries = {entry.path: entry for entry in manifest.entries}
     if len(entries) != len(manifest.entries):
         fail("invalid_manifest", "Archive manifest declares duplicate entry paths")
-    expected_members = entries.keys() | {"manifest.json"}
+    _verify_zip_index(entries.keys() | {"manifest.json"}, members)
+    _verify_declared_blobs(manifest, entries)
+    _verify_member_sizes(entries, members)
+    return entries
+
+
+def _verify_zip_index(expected_members: set[str], members: dict[str, zipfile.ZipInfo]) -> None:
     if missing := sorted(expected_members - members.keys()):
         fail("missing_dependency", f"Archive is missing declared members: {', '.join(missing[:5])}")
     if extra := sorted(members.keys() - expected_members):
         fail("corrupt_archive", f"Archive contains undeclared extra members: {', '.join(extra[:5])}")
 
+
+def _verify_declared_blobs(manifest: PortableArchiveManifest, entries: dict[str, ManifestEntry]) -> None:
     if manifest.blob_count != len(manifest.blobs):
         fail("invalid_manifest", "Archive blob_count differs from the blob index")
     blob_paths = {f"blobs/{blob.digest}" for blob in manifest.blobs}
     if len(blob_paths) != manifest.blob_count or entries.keys() != blob_paths | _METADATA_MEMBERS:
         fail("invalid_manifest", "Archive member inventory disagrees with manifest blob index")
+
+
+def _verify_member_sizes(entries: dict[str, ManifestEntry], members: dict[str, zipfile.ZipInfo]) -> None:
     for entry in entries.values():
         if entry.size != members[entry.path].file_size:
             fail("hash_mismatch", f"Archive member {entry.path!r} failed size verification")
         if entry.size > _member_limit(entry.path):
             fail("archive_too_large", f"Archive member {entry.path!r} exceeds size limit")
-    return entries
-
-
-def _digest_stream(source: BinaryIO, expected_size: int, cancel_check: CancelCheck | None) -> str:
-    hasher = hashlib.sha256()
-    total = 0
-    while chunk := source.read(STREAM_CHUNK_BYTES):
-        total += len(chunk)
-        if total > expected_size:
-            fail("corrupt_archive", "Archive changed while being read")
-        check_cancelled(cancel_check)
-        hasher.update(chunk)
-    if total != expected_size:
-        fail("corrupt_archive", "Archive changed while being read")
-    return hasher.hexdigest()
 
 
 @contextmanager
 def open_archive(
-    archive_source: Path | bytes,
+    source: BinaryIO,
     *,
     max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES,
     include_digest: bool = True,
     cancel_check: CancelCheck | None = None,
 ) -> Iterator[OpenArchive]:
-    with archive_source.open("rb") if isinstance(archive_source, Path) else io.BytesIO(archive_source) as source:
-        initial = os.fstat(source.fileno()) if isinstance(archive_source, Path) else None
-        size = initial.st_size if initial is not None else len(archive_source)
-        if size > max_archive_bytes:
-            fail("archive_too_large", "Archive exceeds supported size budget")
-        digest = _digest_stream(source, size, cancel_check) if include_digest else ""
+    with checked_archive_stream(source, max_archive_bytes) as size:
+        digest = digest_archive_stream(source, size, cancel_check) if include_digest else ""
         try:
             zf = _ZipDirectoryReader(source, size).open()
         except PortableArchiveError:
@@ -253,13 +261,10 @@ def open_archive(
             entries = _verify_inventory(manifest, members)
             yield OpenArchive(zf, manifest, members, entries, size, digest)
 
-        if initial is not None:
-            final = os.fstat(source.fileno())
-            if (initial.st_size, initial.st_mtime_ns) != (final.st_size, final.st_mtime_ns):
-                fail("corrupt_archive", "Archive changed while being read")
 
-
-def peek_archive_run_id(archive_source: Path | bytes, *, max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES) -> str:
-    """Read manifest routing metadata. Confirmation still verifies the entire archive."""
-    with open_archive(archive_source, max_archive_bytes=max_archive_bytes, include_digest=False) as archive:
-        return archive.manifest.run_id
+def peek_archive_run_id(archive: ArchiveSource, *, max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES) -> str:
+    """Return unverified manifest metadata for read-only inspection."""
+    with open_archive_input(archive) as source, open_archive(
+        source, max_archive_bytes=max_archive_bytes, include_digest=False,
+    ) as opened:
+        return opened.manifest.run_id

@@ -8,6 +8,12 @@ export const ARCHIVE_MEDIA_TYPE = 'application/vnd.squash.gen2-archive+zip'
 export type ExportMode = 'full_run' | 'custom_branches' | 'compact_snapshot'
 export type ImportMode = 'new' | 'replace_existing' | 'independent_copy'
 
+type ArchiveExportSelection = { run_id: string; mode: ExportMode; selected_branch_ids?: string[]; branch_id?: string }
+type ArchiveExportConfirmation = ArchiveExportSelection & {
+  expected_branch_heads: Record<string, [string, string]>
+  expected_archive_digest: string
+}
+
 export type ArchiveBranchSummary = {
   branch_id: string
   display_name: string
@@ -149,7 +155,7 @@ function filenameFromDisposition(header: string | null, fallback: string): strin
 }
 
 export async function previewManagedArchiveExport(
-  payload: { run_id: string; mode: ExportMode; selected_branch_ids?: string[]; branch_id?: string },
+  payload: ArchiveExportSelection,
   signal?: AbortSignal,
 ): Promise<ArchiveExportPreview> {
   const value = await managedRequest(ARCHIVE_ROOT + '/export/preview', payload, signal)
@@ -158,14 +164,7 @@ export async function previewManagedArchiveExport(
 }
 
 export async function downloadManagedArchiveExport(
-  payload: {
-    run_id: string
-    mode: ExportMode
-    selected_branch_ids?: string[]
-    branch_id?: string
-    expected_branch_heads: Record<string, [string, string]>
-    expected_archive_digest: string
-  },
+  payload: ArchiveExportConfirmation,
   signal?: AbortSignal,
 ): Promise<{ blob: Blob; filename: string }> {
   const response = await fetch(ARCHIVE_ROOT + '/export', {
@@ -188,14 +187,7 @@ export async function downloadManagedArchiveExport(
 }
 
 export async function startManagedExportJob(
-  payload: {
-    run_id: string
-    mode: ExportMode
-    selected_branch_ids?: string[]
-    branch_id?: string
-    expected_branch_heads: Record<string, [string, string]>
-    expected_archive_digest: string
-  },
+  payload: ArchiveExportConfirmation,
   signal?: AbortSignal,
 ): Promise<ArchiveJobSnapshot> {
   const value = await managedRequest(ARCHIVE_ROOT + '/jobs/export', payload, signal)
@@ -288,6 +280,23 @@ export async function confirmManagedArchiveImport(
 export async function pollArchiveJob(jobId: string, signal?: AbortSignal): Promise<ArchiveJobSnapshot> {
   const value = await managedRequest(`${ARCHIVE_ROOT}/jobs/${encodeURIComponent(jobId)}`, undefined, signal)
   return value as unknown as ArchiveJobSnapshot
+}
+
+export async function waitForArchiveJob(
+  initial: ArchiveJobSnapshot,
+  signal: AbortSignal,
+  onUpdate: (job: ArchiveJobSnapshot) => void,
+): Promise<ArchiveJobSnapshot> {
+  let current = initial
+  onUpdate(current)
+  while (current.status === 'queued' || current.status === 'running') {
+    signal.throwIfAborted()
+    await new Promise(resolve => window.setTimeout(resolve, 150))
+    signal.throwIfAborted()
+    current = await pollArchiveJob(current.job_id, signal)
+    onUpdate(current)
+  }
+  return current
 }
 
 export async function cancelArchiveJob(jobId: string, signal?: AbortSignal): Promise<ArchiveJobSnapshot> {

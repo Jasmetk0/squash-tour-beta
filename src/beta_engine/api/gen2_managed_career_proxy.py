@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
+import anyio
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
@@ -46,6 +47,8 @@ _SAVED_PROJECTORS = {
     "ranking": saved_ranking,
     "match-details": saved_match_details,
 }
+_BUSY_POST_DRAIN_BYTES = 64 * 1024
+_BUSY_POST_DRAIN_SECONDS = 0.25
 
 
 @dataclass(frozen=True)
@@ -351,6 +354,18 @@ async def _dispatch_career(
     await forward_child_app(child, child_scope, receive, send, options=forward_opts)
 
 
+async def _discard_busy_post(receive: Any) -> None:
+    # Finish a small local command body before replying. Closing a Windows
+    # loopback connection with unread request bytes can lose the 409 response.
+    remaining = _BUSY_POST_DRAIN_BYTES
+    with anyio.move_on_after(_BUSY_POST_DRAIN_SECONDS):
+        while remaining > 0:
+            message = await receive()
+            if not message.get("more_body"):
+                return
+            remaining -= len(message.get("body", b""))
+
+
 def create_managed_career_asgi(cfg: CareerProxyConfig):
     """Build the branch-mounted ASGI handler with scoped read/write lease enforcement."""
 
@@ -361,13 +376,15 @@ def create_managed_career_asgi(cfg: CareerProxyConfig):
             return
         mutating = route.method == "POST" and not route.suffix.endswith("/preview")
         lease_owner = f"admin-{uuid4().hex[:12]}"
-        async with cfg.app.state.lock:
-            try:
+        try:
+            async with cfg.app.state.lock:
                 with cfg.coordinator.career_request_lease(route.run_id, lease_owner, mutating=mutating):
                     await _dispatch_career(cfg, scope, receive, send, route)
-            except CareerBusyError as exc:
-                await JSONResponse(
-                    {"detail": CAREER_BUSY_PUBLIC_MESSAGE, "code": exc.code}, status_code=409
-                )(scope, receive, send)
+        except CareerBusyError as exc:
+            if route.method == "POST":
+                await _discard_busy_post(receive)
+            await JSONResponse(
+                {"detail": CAREER_BUSY_PUBLIC_MESSAGE, "code": exc.code}, status_code=409
+            )(scope, receive, send)
 
     return career

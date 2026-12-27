@@ -10,6 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
+import anyio
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -198,8 +199,7 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
 
     @asynccontextmanager
     async def lifespan(app):
-        app.state.recovery_report = archive_service.recover_startup()
-        registry.recover()
+        app.state.recovery_report = archive_service.recover_startup(recover_creations=True)
         if reviewed_fax is not None and reviewed_fax.source is not None:
             registry.create(
                 command_id=reviewed_fax.command_id,
@@ -215,8 +215,8 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         app.state.archive_service = archive_service
         app.state.job_manager = job_manager
         app.state.coordinator = coordinator
-        try:
-            async with app.state.lifespan:
+        async with app.state.lifespan:
+            try:
                 if reviewed_fax is not None and any(
                     run.package_key == _REVIEWED_FAX for run in exposed_runs()
                 ):
@@ -225,8 +225,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
                     # Complete it before health goes ready, without changing that deadline.
                     await _activate(opened, opened.run.run_id, opened.run.branch_id, tour=True)
                 yield
-        finally:
-            job_manager.close()
+            finally:
+                # Import workers may be awaiting a replacement lease on this loop.
+                await anyio.to_thread.run_sync(job_manager.close)
 
     app = FastAPI(title="Squash Engine · Managed Gen II Admin", lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)

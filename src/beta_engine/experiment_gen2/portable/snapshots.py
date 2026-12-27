@@ -28,6 +28,7 @@ from beta_engine.experiment_gen2.portable.blobs import (
     extract_provenance_and_rng,
 )
 from beta_engine.experiment_gen2.portable.identity import read_store_identity
+from beta_engine.experiment_gen2.portable.manifest_review import archive_viewer_branch
 from beta_engine.experiment_gen2.portable.models import (
     COMPACT_OMITTED_AREAS,
     COMPACT_SNAPSHOT_FORMAT,
@@ -291,12 +292,7 @@ def _assemble_multi_branch_snapshot(
             inferred_name, viewer_branch, run_calendar, pkg_prov, rng_contract = extract_provenance_and_rng(
                 store, src.root_header, rep_head
             )
-            if viewer_branch not in included_chains:
-                viewer_branch = (
-                    src.primary_branch
-                    if selected_set is None or src.primary_branch in selected_set
-                    else min(selected_set)
-                )
+            viewer_branch = archive_viewer_branch(viewer_branch, src.primary_branch, branch_entries)
             display_name = normalize_run_display_name(display_name_override or inferred_name)
             store.assert_same_file()
         finally:

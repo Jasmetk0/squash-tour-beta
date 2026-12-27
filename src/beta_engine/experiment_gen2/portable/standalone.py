@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, Literal
 
+from beta_engine.experiment_gen2.portable.archive_input import ArchiveSource
 from beta_engine.experiment_gen2.portable.container import (
     preview_dict,
     stream_archive_with_digest,
@@ -311,7 +312,7 @@ def export_compact_snapshot(
 
 
 def validate_archive_file(
-    archive_source: Path | bytes,
+    archive_source: ArchiveSource,
     *,
     max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES,
     progress: ProgressCallback | None = None,
@@ -331,7 +332,7 @@ def validate_archive_file(
 
 
 def import_standalone_archive(
-    archive_source: Path | bytes,
+    archive_source: ArchiveSource,
     target_sqlite: Path,
     *,
     expected_archive_digest: str | None = None,

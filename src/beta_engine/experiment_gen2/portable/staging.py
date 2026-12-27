@@ -5,8 +5,9 @@ from __future__ import annotations
 import gc
 import sqlite3
 from collections.abc import Iterator
-from contextlib import closing
+from contextlib import closing, contextmanager
 from pathlib import Path
+from threading import Lock
 from typing import Any
 
 from beta_engine.experiment_gen2.l5_storage_health import inspect_l5_storage
@@ -21,6 +22,7 @@ from beta_engine.experiment_gen2.l5store import (
     is_native_fork_header,
 )
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
+from beta_engine.experiment_gen2.portable.archive_input import ArchiveSource, open_archive_input
 from beta_engine.experiment_gen2.portable.archive_reader import OpenArchive, open_archive
 from beta_engine.experiment_gen2.portable.blobs import BlobReferences
 from beta_engine.experiment_gen2.portable.fs_utils import (
@@ -46,12 +48,14 @@ from beta_engine.experiment_gen2.portable.models import (
     fail,
     report_progress,
 )
-from beta_engine.experiment_gen2.portable.packed_blob import verify_packed_blob
+from beta_engine.experiment_gen2.portable.packed_blob import verify_packed_blob, verify_packed_blob_stream
 from beta_engine.experiment_gen2.portable.runtime_env import (
     configured_l5_verification_env,
 )
 
 _ALLOWED_META_KEYS = frozenset({"format", "run_id", "revision_offset", "local_run_id", "independent_copy_provenance"})
+_STREAM_PACKED_BLOB_BYTES = 4 * 1024 * 1024
+_RUNTIME_VALIDATION_SLOT = Lock()
 
 
 def _validate_meta_and_branches(
@@ -230,14 +234,34 @@ def _stream_verified_blobs_into_store(
         entry = archive.entries[member_path]
         if entry.size != blob_spec.packed_size or entry.sha256 != blob_spec.packed_sha256:
             fail("hash_mismatch", f"Blob {blob_spec.digest[:12]} packed hash mismatch")
-        body = archive.read_member(member_path)
-        codec = verify_packed_blob(blob_spec.digest, body, cancel_check=cancel_check)
+        if entry.size >= _STREAM_PACKED_BLOB_BYTES:
+            codec = _stage_large_blob(store.db, archive, member_path, blob_spec.digest, entry.size, cancel_check)
+        else:
+            codec = _stage_small_blob(store.db, archive, member_path, blob_spec.digest, cancel_check)
         if codec != blob_spec.codec:
             fail("corrupt_archive", f"Blob {blob_spec.digest[:12]} codec mismatch")
-        store.db.execute("INSERT INTO l5_blobs(digest, body) VALUES (?,?)", (blob_spec.digest, body))
-        del body
         if idx % 256 == 0 or idx == total:
             report_progress(progress, "staging_l5", idx, total)
+
+
+def _stage_small_blob(db: sqlite3.Connection, archive: OpenArchive, path: str, digest: str, cancel_check: CancelCheck | None):
+    body = archive.read_member(path)
+    codec = verify_packed_blob(digest, body, cancel_check=cancel_check)
+    db.execute("INSERT INTO l5_blobs(digest, body) VALUES (?,?)", (digest, body))
+    return codec
+
+
+def _stage_large_blob(
+    db: sqlite3.Connection, archive: OpenArchive, path: str, digest: str, size: int, cancel_check: CancelCheck | None,
+):
+    row_id = db.execute("INSERT INTO l5_blobs(digest, body) VALUES (?, zeroblob(?))", (digest, size)).lastrowid
+    with db.blobopen("l5_blobs", "body", row_id) as target:
+        def copy_chunks() -> Iterator[bytes]:
+            for chunk in archive.member_chunks(path):
+                target.write(chunk)
+                yield chunk
+
+        return verify_packed_blob_stream(digest, copy_chunks(), cancel_check=cancel_check)
 
 
 def _verify_staged_runtime(
@@ -318,7 +342,7 @@ def _verify_one_branch(
 
 
 def verify_and_stage_l5(
-    archive_source: Path | bytes,
+    archive_source: ArchiveSource,
     staging_sqlite: Path,
     *,
     max_archive_bytes: int = DEFAULT_MAX_ARCHIVE_BYTES,
@@ -329,7 +353,10 @@ def verify_and_stage_l5(
     check_cancelled(cancel_check)
     report_progress(progress, "verifying_archive", 0, 1)
     references = BlobReferences()
-    with open_archive(archive_source, max_archive_bytes=max_archive_bytes, cancel_check=cancel_check) as archive:
+    with (
+        open_archive_input(archive_source) as source,
+        open_archive(source, max_archive_bytes=max_archive_bytes, cancel_check=cancel_check) as archive,
+    ):
         manifest, archive_digest, size = archive.manifest, archive.digest, archive.size
         copy_prov = _validate_meta_and_branches(
             loads_strict(archive.read_member("meta.json")),
@@ -346,14 +373,23 @@ def verify_and_stage_l5(
         )
     del archive
 
-    _verify_staged_runtime(
-        staging_sqlite,
-        manifest,
-        references,
-        progress=progress,
-        cancel_check=cancel_check,
-    )
+    with _runtime_validation_slot(cancel_check):
+        _verify_staged_runtime(
+            staging_sqlite, manifest, references, progress=progress, cancel_check=cancel_check,
+        )
     return manifest, archive_digest, size
+
+
+@contextmanager
+def _runtime_validation_slot(cancel_check: CancelCheck | None) -> Iterator[None]:
+    """Keep the most memory-intensive verification phase to one archive per process."""
+    while not _RUNTIME_VALIDATION_SLOT.acquire(timeout=0.1):
+        check_cancelled(cancel_check)
+    try:
+        check_cancelled(cancel_check)
+        yield
+    finally:
+        _RUNTIME_VALIDATION_SLOT.release()
 
 
 def attach_independent_copy_to_staged_db(

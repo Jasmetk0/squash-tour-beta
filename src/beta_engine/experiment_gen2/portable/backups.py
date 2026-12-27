@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
+import stat
 from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
@@ -21,6 +23,7 @@ from beta_engine.experiment_gen2.portable.fs_utils import (
     sync_path,
 )
 from beta_engine.experiment_gen2.portable.models import (
+    HEX64_RE,
     MIN_FREE_DISK_FLOOR,
     PortableArchiveError,
     fail,
@@ -28,6 +31,7 @@ from beta_engine.experiment_gen2.portable.models import (
 
 _RECEIPTS_APP_ID = 0x47524931  # GRI1
 _RECEIPTS_SCHEMA_VERSION = 2
+_BACKUP_ID = re.compile(r"pre-import-[0-9a-f]{16}")
 _RECEIPTS_TABLE = """
 CREATE TABLE IF NOT EXISTS managed_import_receipt (
     command_id TEXT PRIMARY KEY NOT NULL,
@@ -131,15 +135,7 @@ def restore_verified_safety_backup(
     target_sqlite: Path,
 ) -> None:
     """Verify a persisted safety backup by SHA-256 and integrity_check, then restore atomically."""
-    backup_id = str(backup_manifest.get("backup_id") or "")
-    expected_sha = str(backup_manifest.get("database_sha256") or "")
-    backup_db = (Path(backup_root).absolute() / backup_id / "career.sqlite")
-    if not backup_id or not expected_sha or not backup_db.is_file():
-        fail("backup_unavailable", f"Verified safety backup {backup_id!r} is unavailable for restore")
-    _size, actual_sha = sha256_file(backup_db)
-    if actual_sha != expected_sha:
-        fail("backup_corrupt", f"Safety backup {backup_id!r} failed SHA-256 verification before restore")
-
+    backup_db, expected_sha = _checked_backup_source(backup_root, backup_manifest)
     target_dir = target_sqlite.parent
     target_dir.mkdir(mode=0o700, exist_ok=True)
     with TemporaryDirectory(prefix=".restore-", dir=target_dir) as temp:
@@ -153,6 +149,24 @@ def restore_verified_safety_backup(
         sync_path(target_dir, directory=True)
         os.replace(restored, target_sqlite)
         sync_path(target_dir, directory=True)
+
+
+def _checked_backup_source(backup_root: Path, manifest: dict[str, Any]) -> tuple[Path, str]:
+    backup_id, expected_sha = manifest.get("backup_id"), manifest.get("database_sha256")
+    if not isinstance(backup_id, str) or _BACKUP_ID.fullmatch(backup_id) is None:
+        fail("backup_corrupt", "Safety backup has an invalid storage identity")
+    if not isinstance(expected_sha, str) or HEX64_RE.fullmatch(expected_sha) is None:
+        fail("backup_corrupt", "Safety backup has an invalid database digest")
+    backup_db = backup_root.absolute() / backup_id / "career.sqlite"
+    try:
+        info = backup_db.lstat()
+    except FileNotFoundError:
+        fail("backup_unavailable", "Verified safety backup is unavailable for restore")
+    if backup_db.resolve(strict=True) != backup_db or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        fail("backup_corrupt", "Safety backup must be an unlinked file in managed storage")
+    if sha256_file(backup_db)[1] != expected_sha:
+        fail("backup_corrupt", "Safety backup failed SHA-256 verification before restore")
+    return backup_db, expected_sha
 
 
 class ImportReceiptStore:

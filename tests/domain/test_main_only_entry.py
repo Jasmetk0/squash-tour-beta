@@ -110,6 +110,32 @@ def test_main_only_repair_does_not_split_a_single_id_into_other_players():
 
 
 @pytest.mark.pr_critical
+@pytest.mark.parametrize("changes", [
+    {"direct_main_entrants": 4, "qualification_sections": (4, 4), "qualification_seeds": 2},
+    {"direct_main_entrants": 5, "main_wild_cards": 1},
+    {"direct_main_entrants": 5, "other_main_reserved": 1},
+    {"main_seeds": 1},
+])
+def test_main_only_rejects_non_direct_or_blocked_templates_before_allocation(changes):
+    args = example()
+    template = args["template"].model_copy(update=changes)
+    plan = args["plan"].model_copy(update={"edition": edition_ref(template)})
+    # An empty pool would otherwise fail later with insufficient entrants.
+    args.update(template=template, plan=plan, submissions=(), withdrawals=())
+    with pytest.raises(ValueError, match="MAIN_ONLY_DIRECT_FIELD_REQUIRED"):
+        build_main_only_draw(**args)
+
+
+@pytest.mark.pr_critical
+def test_main_only_requires_the_full_physical_schedule_even_with_byes():
+    args = example()
+    short = KnockoutRunSchedule.on_one_week(week=week(5), main=(1, 2), qualification=())
+    plan = args["plan"].model_copy(update={"schedule": short})
+    with pytest.raises(ValueError, match="Schedule must cover every physical Main round"):
+        build_main_only_draw(**{**args, "plan": plan})
+
+
+@pytest.mark.pr_critical
 def test_reject_wrong_window_clock_or_short_field():
     args = example()
     first, *rest = args["submissions"]

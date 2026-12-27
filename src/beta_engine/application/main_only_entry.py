@@ -76,21 +76,26 @@ def _validated_submissions(plan, submissions):
     return tuple(sorted(rows, key=lambda row: row.application_id))
 
 
-def _field(plan, template, ranking, applications, withdrawals):
+def _direct_capacity(plan, template):
     projection = project_ordinary_knockout_template(template=template, edition=plan.edition)
-    if (projection.blockers or template.qualification_sections or template.main_wild_cards
-            or template.other_main_reserved or not projection.initial_entry_capacity):
+    capacity = projection.initial_entry_capacity
+    # BYEs occupy physical slots. Every real entrant must have a direct seat.
+    if projection.blockers or capacity is None or capacity.direct_main_slots != projection.template.main_entrants:
         raise ValueError("MAIN_ONLY_DIRECT_FIELD_REQUIRED")
-    plan.schedule.validate_capacities(main_capacity=projection.main_physical_capacity,
-                                      qualification_capacities=())
+    plan.schedule.validate_capacities(main_capacity=capacity.main_draw_size, qualification_capacities=())
+    return capacity
+
+
+def _field(plan, template, ranking, applications, withdrawals):
+    capacity = _direct_capacity(plan, template)
     initial = TournamentEntryFieldResolver.build_initial(
-        authority=ranking, applications=applications, capacity=projection.initial_entry_capacity,
+        authority=ranking, applications=applications, capacity=capacity,
     )
     active = TournamentEntryFieldResolver.repair_pre_draw(
         authority=ranking, applications=applications, previous=initial,
         withdrawn_player_ids=withdrawals,
     )
-    if len(active.direct_main_player_ids) != template.main_entrants:
+    if len(active.direct_main_player_ids) != capacity.direct_main_slots:
         raise ValueError("MAIN_ONLY_INSUFFICIENT_ENTRANTS")
     return initial, active
 

@@ -283,7 +283,9 @@ class L5Store:
 
     # ------------------------------------------------------------ blobs
     def put_blob(self, text: str, digest: str | None = None) -> str:
-        raw = text.encode()
+        return self._put_utf8(text.encode(), digest)
+
+    def _put_utf8(self, raw: bytes, digest: str | None) -> str:
         digest = digest or hashlib.sha256(raw).hexdigest()
         body = week_body(raw) if self.dense is not None else None
         packed = body is not None

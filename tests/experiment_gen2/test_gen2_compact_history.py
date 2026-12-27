@@ -385,3 +385,65 @@ def test_reloaded_runtimes_reuse_the_class_descriptions(monkeypatch):
     known = compacting._CLASSES[Point]
     compacting.configured_history().share(Point(x=2.5))
     assert compacting._CLASSES[Point] is known
+
+
+class Result(Tree):
+    match_id: str
+
+
+def test_batches_only_compact_new_scheduled_results_once(history):
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    size = compacting._RESULT_BATCH
+    current = [Result(match_id=str(i), points=tree(12).points) for i in range(size + 1)]
+    archived = Result(match_id="prior", points=tree(12).points)
+    expected = compacting._content(current)
+    with compacting.compact_slot_results(history, {r.match_id for r in current}):
+        observe = _result_observer.get()
+        for result in current:
+            observe(archived)
+            observe(result)
+            observe(result)
+    assert all(a is b for a, b in zip(history._finished, current[:-1], strict=True))
+    assert current[0].points[0] is current[0].points[6]
+    assert current[-1].points[0] is not current[-1].points[6]
+    assert archived.points[0] is not archived.points[6]
+    history.share(current)
+    assert history._finished == ()
+    assert current[-1].points[0] is current[-1].points[6]
+    assert compacting._content(current) == expected
+
+
+def test_rejected_batch_is_not_used_for_another_command(history):
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    matches = [Result(match_id=str(i), points=tree(12).points) for i in range(compacting._RESULT_BATCH)]
+    with pytest.raises(RuntimeError, match="reject"):
+        with compacting.compact_slot_results(history, {r.match_id for r in matches}):
+            for result in matches:
+                _result_observer.get()(result)
+            raise RuntimeError("reject")
+    assert history._finished == () and _result_observer.get() is None
+
+
+def test_unconsumed_results_do_not_survive_journal_rejection(history):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
+
+    rt = object.__new__(L5Runtime)
+    rt._field_sets, rt._digests = history, {}
+    history.finished([tree()])
+    rt._release_slot_encoding(SlotEncoding(rt, {}))
+    assert history._finished == ()
+
+
+def test_partial_or_worker_slot_keeps_the_name_only_observer(history):
+    from types import SimpleNamespace
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    matches = [Result(match_id=str(i), points=tree(12).points) for i in range(compacting._RESULT_BATCH)]
+    with compacting.live_slot_results(history, SimpleNamespace(scheduled=matches), fresh=False):
+        for result in matches:
+            _result_observer.get()(result)
+    assert matches[0].points[0] is not matches[0].points[6]
+    assert history._finished == ()

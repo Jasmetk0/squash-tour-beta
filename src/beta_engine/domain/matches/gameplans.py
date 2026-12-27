@@ -6,7 +6,7 @@ import hashlib
 from enum import Enum
 from typing import TYPE_CHECKING, Literal
 
-from beta_engine.core.sport_arithmetic import total as sum
+from beta_engine.core.sport_arithmetic import round_places, total as sum
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from beta_engine.core import DeterministicRng, SeedScope
@@ -23,7 +23,7 @@ def _clamp(value: float, minimum: float, maximum: float) -> float:
 
 
 def _round(value: float) -> float:
-    return round(value, 8)
+    return round_places(value, 8)
 
 
 class StyleAxes(BaseModel):

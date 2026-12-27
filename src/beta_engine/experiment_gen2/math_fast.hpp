@@ -271,3 +271,32 @@ namespace sport_math {
 static bool install(PyObject*) { return true; }
 }
 #endif
+
+// Exact shortcut for CPython round(float, places) on match values.
+// Independent of the optional wide-integer numerical contract above.
+#include <cfenv>
+#include <cmath>
+#include <cstdint>
+
+namespace sport_math {
+inline PyObject* round_places(PyObject*, PyObject* const* args, Py_ssize_t count) {
+    if (count != 2 || !PyFloat_CheckExact(args[0]) || !PyLong_CheckExact(args[1])) Py_RETURN_NONE;
+    int overflow = 0;
+    const long places = PyLong_AsLongAndOverflow(args[1], &overflow);
+    if (overflow || (places != 3 && places != 4 && places != 8)) Py_RETURN_NONE;
+    const double value = PyFloat_AS_DOUBLE(args[0]);
+    if (!(std::abs(value) < 1e7) || std::fegetround() != FE_TONEAREST) Py_RETURN_NONE;
+    const double scale = places == 8 ? 1e8 : (places == 4 ? 1e4 : 1e3);
+    const double scaled = std::abs(value) * scale;
+    // Every half-integer in range is representable. Rounding the product
+    // can land on such a boundary but cannot cross it. In the ambiguous
+    // case let CPython decide from the original input, including exact ties.
+    const auto whole = static_cast<uint64_t>(scaled);
+    const double fraction = scaled - static_cast<double>(whole);
+    if (fraction == 0.5) Py_RETURN_NONE;
+    // Both integer operands are exact. One binary64 division converts
+    // the rounded decimal back to double. Preserve the sign even for zero.
+    const double rounded = static_cast<double>(whole + (fraction > 0.5)) / scale;
+    return PyFloat_FromDouble(std::copysign(rounded, value));
+}
+}  // namespace sport_math

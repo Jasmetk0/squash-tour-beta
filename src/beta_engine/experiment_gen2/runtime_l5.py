@@ -69,10 +69,12 @@ from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, Terminal
 from beta_engine.experiment_gen2 import (
     archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
 )
-from beta_engine.experiment_gen2.compact_history import configured_history, share_result_names
+from beta_engine.experiment_gen2.compact_history import (
+    CompactHistory, configured_history, live_slot_results, share_result_names,
+)
 from beta_engine.experiment_gen2.content_guard import configured_guard
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
-from beta_engine.experiment_gen2.l5hash import CheckpointHash
+from beta_engine.experiment_gen2.l5hash import CheckpointHash, utf8
 from beta_engine.experiment_gen2.match_rng import active_match_rng
 from beta_engine.domain.players.sport_rng_v3 import world_stream, selected_stream
 from beta_engine.experiment_gen2.match_workers import active_match_workers
@@ -205,20 +207,22 @@ class _Sink:
         self.counters = store.counters
 
     def put_blob(self, text, digest=None):
-        digest = digest or digest_text(text)
+        digest = digest or hashlib.sha256(utf8(text)).hexdigest()
         if digest not in self.pending and not self.store.has_blob(digest):
             self.pending[digest] = text
         return digest
 
     def get_blob(self, digest):
         text = self.pending.get(digest)
+        if type(text) is bytes:
+            return text.decode()
         return text if text is not None else self.store.get_blob(digest)
 
     def get_json(self, digest):
         return json.loads(self.get_blob(digest))
 
     def get_blobs(self, digests):
-        out = {d: self.pending[d] for d in digests if d in self.pending}
+        out = {d: self.get_blob(d) for d in digests if d in self.pending}
         rest = [d for d in digests if d not in out]
         if rest:
             out.update(self.store.get_blobs(rest))
@@ -226,7 +230,10 @@ class _Sink:
 
     def flush(self):
         for digest, text in self.pending.items():
-            self.store.put_blob(text, digest)
+            if type(text) is bytes:
+                self.store._put_utf8(text, digest)
+            else:
+                self.store.put_blob(text, digest)
         self.pending = {}
 
 
@@ -870,7 +877,7 @@ class L5Runtime(L2Runtime):
         text = self._take_week_text(obj)
         if text is None:
             text = self._canonical_text(obj)
-        digest = digest_text(text)
+        digest = hashlib.sha256(utf8(text)).hexdigest()
         if put:
             self.sink.put_blob(text, digest)
         self._digests[id(obj)] = (obj, digest, None if put else text)
@@ -963,6 +970,14 @@ class L5Runtime(L2Runtime):
         encode = getattr(self._native_writer, "model", None)
         encoded = encode(obj) if encode is not None else None
         if encoded is not None:
+            # The two serializations still run independently. Keep the
+            # immutable ASCII subset of UTF-8 through Save. Other texts
+            # retain the strict decode and the existing str interface.
+            if self._slot_encoding is not None and encoded.isascii():
+                from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+                if type(obj) is GlobalSlot:
+                    return encoded
             return encoded.decode("utf-8")
         if self._slot_encoding is not None:
             text = self._slot_encoding.compose(self, obj)
@@ -1653,6 +1668,9 @@ class L5Runtime(L2Runtime):
             if not events or events[-1] is not encoding.checkpoint_event:
                 self._digests.pop(key)
         encoding.clear()
+        if isinstance(self._field_sets, CompactHistory):
+            # A failed check or journal never reached the event pass.
+            self._field_sets.finished(())
 
     def _verify_slot_encoding(self, event):
         encoding = self._slot_encoding
@@ -1674,7 +1692,8 @@ class L5Runtime(L2Runtime):
             reuse = False
         with active_match_workers(self) as playing:  # their results arrive finished
             observer = self._slot_encoding.capture if reuse and not playing else None
-            with share_result_names(self._field_sets):
+            fresh = command.action == "next-slot" and not slot.accepted and not playing
+            with live_slot_results(self._field_sets, slot, fresh=fresh):
                 return super()._apply_slot(command, preview, slot, observe_match=observer)
 
     def _preview_slot(self, command):

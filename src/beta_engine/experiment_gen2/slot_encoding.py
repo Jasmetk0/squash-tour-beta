@@ -16,6 +16,7 @@ from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.matches.models import MatchResult
 from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
 from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+from beta_engine.experiment_gen2.l5hash import utf8
 
 # Bound the extra retained canonical text and mutation guards together.
 _MAX_BYTES = 128 * 1024 * 1024
@@ -120,7 +121,9 @@ class SlotEncoding:
         if self.checkpoint_text is None:
             return False
         if text is None:
-            return hashlib.sha256(self.checkpoint_text.encode("utf-8")).hexdigest() == digest
+            return hashlib.sha256(utf8(self.checkpoint_text)).hexdigest() == digest
+        if type(text) is not type(self.checkpoint_text):
+            return utf8(text) == utf8(self.checkpoint_text)
         if text != self.checkpoint_text:
             return False
         self.checkpoint_text = text  # tens of megabytes, held once

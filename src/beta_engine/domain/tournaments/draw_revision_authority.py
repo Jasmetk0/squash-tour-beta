@@ -55,6 +55,7 @@ TournamentDrawComponentRepairAction = Literal[
     "frozen_slot_fill",
     "frozen_wild_card_fill",
     "frozen_rwc_q_backfill",
+    "frozen_rwc_q_bye",
     "frozen_lucky_loser_slot",
     "frozen_lucky_loser_fill",
     "frozen_external_reserve_fill",
@@ -345,13 +346,18 @@ class TournamentDrawRevision(FrozenInput):
                         "Cross-draw RWC repair must affect Main and Qualification"
                     )
                 if self.schema_version == "tournament_draw_revision.v7":
-                    if self.qualification_repair_action != "frozen_rwc_q_backfill":
+                    expected_q_action = (
+                        "frozen_rwc_q_bye"
+                        if authority.qualification_backfill_player_id is None
+                        else "frozen_rwc_q_backfill"
+                    )
+                    if self.qualification_repair_action != expected_q_action:
                         raise ValueError(
-                            "Frozen cross-draw RWC repair requires exact Q backfill action"
+                            "Frozen cross-draw RWC repair requires exact Q backfill/BYE action"
                         )
                     if self.repair_draw_seed is not None:
                         raise ValueError(
-                            "Frozen Q backfill cannot introduce a redraw seed"
+                            "Frozen Q backfill/BYE cannot introduce a redraw seed"
                         )
                 elif self.schema_version == "tournament_draw_revision.v8":
                     if self.qualification_repair_action not in {
@@ -582,15 +588,17 @@ class TournamentDrawRevision(FrozenInput):
                         "WC Lucky Loser source authority scope mismatch"
                     )
                 if (
-                    self.successor_draw_input.schema_version
-                    != "tournament_draw_input_authority.v9"
+                    self.successor_draw_input.schema_version not in {
+                        "tournament_draw_input_authority.v9",
+                        "tournament_draw_input_authority.q_wc_repair.v1",
+                    }
                     or not self.successor_draw_input.released_wild_card_slot_ordinals
                     or not self.successor_draw_input.replacement_source_authority_fingerprints
                     or self.successor_draw_input.replacement_source_authority_fingerprints[-1]
                     != source.fingerprint
                 ):
                     raise ValueError(
-                        "WC Lucky Loser revision lacks Draw Input v9 source lineage"
+                        "WC Lucky Loser revision lacks Draw Input v9/v14 source lineage"
                     )
             elif source is not None:
                 raise ValueError(
@@ -642,13 +650,15 @@ class TournamentDrawRevision(FrozenInput):
             if (
                 self.schema_version == "tournament_draw_revision.v12"
                 and (
-                    self.successor_draw_input.schema_version
-                    != "tournament_draw_input_authority.v9"
+                    self.successor_draw_input.schema_version not in {
+                        "tournament_draw_input_authority.v9",
+                        "tournament_draw_input_authority.q_wc_repair.v1",
+                    }
                     or not self.successor_draw_input.released_wild_card_slot_ordinals
                 )
             ):
                 raise ValueError(
-                    "WC-release fallback revision requires Draw Input v9 lineage"
+                    "WC-release fallback revision requires Draw Input v9/v14 lineage"
                 )
             if authority is None:
                 raise ValueError("Frozen ordinary fallback lacks source authority")
@@ -1465,9 +1475,9 @@ class TournamentDrawRevisionBuilder:
                     wild_card_repair_authority.qualification_physical_slot_index
                 )
                 q_backfill = wild_card_repair_authority.qualification_backfill_player_id
-                if q_slot_index is None or q_backfill is None:
+                if q_slot_index is None:
                     raise ValueError(
-                        "Qualification RWC repair lacks Q slot/backfill evidence"
+                        "Qualification RWC repair lacks Q slot evidence"
                     )
                 rebuilt = []
                 matched = 0
@@ -1498,12 +1508,19 @@ class TournamentDrawRevisionBuilder:
                         raise ValueError(
                             "Qualification RWC seed-vacancy evidence no longer matches slot"
                         )
-                    q_slots[q_slot_index - 1] = TournamentDrawSlot(
-                        slot_index=q_template.slot_index,
-                        idealized_slot_number=q_template.idealized_slot_number,
-                        entrant_kind="player",
-                        player_id=q_backfill,
-                    )
+                    if q_backfill is not None:
+                        q_slots[q_slot_index - 1] = TournamentDrawSlot(
+                            slot_index=q_template.slot_index,
+                            idealized_slot_number=q_template.idealized_slot_number,
+                            entrant_kind="player",
+                            player_id=q_backfill,
+                        )
+                    else:
+                        q_slots[q_slot_index - 1] = TournamentDrawSlot(
+                            slot_index=q_template.slot_index,
+                            idealized_slot_number=q_template.idealized_slot_number,
+                            entrant_kind="bye",
+                        )
                     rebuilt.append(
                         TournamentDrawBracket(
                             draw_type=bracket.draw_type,
@@ -1542,7 +1559,9 @@ class TournamentDrawRevisionBuilder:
                 else:
                     qualification = rebuilt[0]
                     qualification_sections = ()
-                qualification_action = "frozen_rwc_q_backfill"
+                qualification_action = (
+                    "frozen_rwc_q_bye" if q_backfill is None else "frozen_rwc_q_backfill"
+                )
 
         successor = TournamentDrawAuthority(
             schema_version=predecessor.schema_version,
@@ -1696,8 +1715,10 @@ class TournamentDrawRevisionBuilder:
                     "WC Lucky Loser source does not bind to frozen physical vacancy"
                 )
             if (
-                successor_draw_input.schema_version
-                != "tournament_draw_input_authority.v9"
+                successor_draw_input.schema_version not in {
+                    "tournament_draw_input_authority.v9",
+                    "tournament_draw_input_authority.q_wc_repair.v1",
+                }
                 or not successor_draw_input.released_wild_card_slot_ordinals
                 or successor_draw_input.replacement_source_authority_fingerprints[-1]
                 != source.fingerprint
@@ -1959,8 +1980,10 @@ class TournamentDrawRevisionBuilder:
             released_wild_card_slot = template.entry_status == "wild_card"
         if released_wild_card_slot:
             if (
-                successor_draw_input.schema_version
-                != "tournament_draw_input_authority.v9"
+                successor_draw_input.schema_version not in {
+                    "tournament_draw_input_authority.v9",
+                    "tournament_draw_input_authority.q_wc_repair.v1",
+                }
                 or not successor_draw_input.released_wild_card_slot_ordinals
                 or authority.withdrawn_player_id
                 in successor_draw_input.wild_card_player_ids

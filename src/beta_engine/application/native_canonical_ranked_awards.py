@@ -112,13 +112,33 @@ def _native_ranked_rows(plan, matches, *, configured):
 
     draw = plan.source.draw
     byes = dict(progress.bye_advances)
+    q_winners = dict(progress.qualification_winners)
+    node_winners = {mid: m.result.winner_player_id for mid, m in accepted.items()}
+    node_winners.update(byes)
+
+    def _resolve_dynamic_bye(bracket, node):
+        slots_by_idx = {slot.slot_index: slot for slot in bracket.slots}
+        for source in (node.source_top, node.source_bottom):
+            if source.startswith("slot:"):
+                slot = slots_by_idx[int(source.removeprefix("slot:"))]
+                if slot.entrant_kind == "player" and slot.player_id is not None:
+                    return slot.player_id
+                if slot.entrant_kind == "qualifier_placeholder" and slot.placeholder_id in q_winners:
+                    return q_winners[slot.placeholder_id]
+            elif source.startswith("winner:"):
+                winner_id = node_winners.get(source.removeprefix("winner:"))
+                if winner_id is not None:
+                    return winner_id
+        raise ValueError(f"Unresolved canonical BYE winner for {node.node_id}")
+
     rows = []
     for bracket in (*draw.qualification_brackets, draw.main):
-        for node in bracket.nodes:
+        for node in sorted(bracket.nodes, key=lambda item: (item.round_number, item.round_sequence)):
             record = accepted.get(node.node_id)
             if record is None:
                 # Automatic advancement is result evidence, never an accepted MatchEngine record.
-                winner = byes[node.node_id]
+                winner = byes.get(node.node_id) or _resolve_dynamic_bye(bracket, node)
+                node_winners[node.node_id] = winner
                 loser = None
                 scoreline = "BYE"
                 result_fingerprint = canonical_hash(

@@ -47,7 +47,13 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
 from beta_engine.experiment_gen2 import native_auto_entry as legacy
-from beta_engine.experiment_gen2 import entry_evidence, history_lookup, native_entry_lock, native_qmain
+from beta_engine.experiment_gen2 import (
+    entry_evidence,
+    history_lookup,
+    native_entry_lock,
+    native_post_draw_repair,
+    native_qmain,
+)
 from beta_engine.experiment_gen2.native_finals_reservation import (
     NativeFinalsReservation, BLOCKER as FINALS_BLOCKER, CHRONOLOGICAL_ORDER,
 )
@@ -58,10 +64,11 @@ from beta_engine.experiment_gen2.native_commitment_review import (
     reviewed_transfer,
 )
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
+    InsufficientDrawApplicantsError,
     SyntheticInitialWildCards, ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
-    ReviewedInitialWildCardFieldPositions,
-    initial_wild_cards, initial_qualification_wild_cards,
-    remaining_reviewed_reserves,
+    ReviewedInitialWildCardFieldPositions, ReviewedInitialWildCardFieldPositionsV2,
+    attach_wc_reserve_evidence, initial_wild_cards, initial_qualification_wild_cards,
+    remaining_reviewed_reserves, verify_wc_reserve_evidence,
 )
 
 SCOPE = "native_entry_portfolio_edition.v1"
@@ -77,7 +84,12 @@ POLICY = "native-reviewed-portfolio.v1"
 CONCRETE_AVAILABILITY = "concrete-same-venue-slots.v1"
 FORECAST_SCHEMA = "native_entry_portfolio_slot.v2"
 FORECAST_POLICY = "native-reviewed-portfolio-public-forecast.v1"
-COMMAND_SCHEMAS = (SCHEMA, FORECAST_SCHEMA, native_entry_lock.SCHEMA)
+COMMAND_SCHEMAS = (
+    SCHEMA,
+    FORECAST_SCHEMA,
+    native_entry_lock.SCHEMA,
+    native_post_draw_repair.SCHEMA,
+)
 
 
 class PortfolioEdition(legacy.AutoQMainSpec):
@@ -284,10 +296,19 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
     """General binary Q sections with explicit Q WC and optional Main WC."""
 
     schema_version: Literal["native_entry_portfolio_edition.v7"]
-    reviewed_initial_main_wild_cards: ReviewedInitialMainWildCards | ReviewedInitialWildCardFieldPositions | None = Field(
+    reviewed_initial_main_wild_cards: (
+        ReviewedInitialMainWildCards
+        | ReviewedInitialWildCardFieldPositions
+        | ReviewedInitialWildCardFieldPositionsV2
+        | None
+    ) = Field(
         default=None, exclude_if=lambda value: value is None,
     )
-    reviewed_initial_qualification_wild_cards: ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions
+    reviewed_initial_qualification_wild_cards: (
+        ReviewedInitialQualificationWildCards
+        | ReviewedInitialWildCardFieldPositions
+        | ReviewedInitialWildCardFieldPositionsV2
+    )
 
     @property
     def initial_qualification_wild_cards(self):
@@ -296,7 +317,10 @@ class ReviewedQualificationWildCardPortfolioEdition(ReviewedMainWildCardPortfoli
     @model_validator(mode="after")
     def check_reviewed_qualification_wild_cards(self):
         main = self.initial_main_wild_cards
-        if isinstance(main, ReviewedInitialWildCardFieldPositions) and main.explicitly_unavailable:
+        if (
+            isinstance(main, (ReviewedInitialWildCardFieldPositions, ReviewedInitialWildCardFieldPositionsV2))
+            and main.explicitly_unavailable
+        ):
             raise ValueError("Main WC ordinal review cannot imply a withdrawal")
         if (len(self.initial_qualification_wild_cards.nominees) > self.shape.qualification_entrants
                 or self.shape.draw_input_schema != "tournament_draw_input_authority.v3"):
@@ -927,6 +951,10 @@ class PortfolioEntryService(CalendarTourService):
             if not isinstance(pilot, EntryPortfolio):
                 raise ValueError("Manual Entry lock requires the exact owned Portfolio")
             return native_entry_lock.apply_admin(rt, pilot, state, authority, command, due, _previous, _windows)
+        if command.data.get("schema_version") == native_post_draw_repair.SCHEMA:
+            if not isinstance(pilot, EntryPortfolio):
+                raise ValueError("Post-draw repair requires the exact owned Portfolio")
+            return native_post_draw_repair.apply_admin(rt, pilot, state, authority, command)
         intent = PortfolioCommand.model_validate_json(u_text(command.data))
         if (not isinstance(pilot, EntryPortfolio) or command.edition_id is not None or authority is not None
                 or not due or command.command_id != due["command_id"] or due["data"] != intent.model_dump(mode="json")
@@ -1051,10 +1079,11 @@ class PortfolioEntryService(CalendarTourService):
                                                 portfolio_fingerprint=fingerprint)
         others = tuple(row for row in state.editions if row.edition.edition_id != spec.edition_id)
         info = {**info, "edition_id": spec.edition_id, "ranking": snapshot.fingerprint}
-        if not _complete(spec, field):
+        resolved_wc = _resolve_draw_entrants(rt, life, spec, field, command.command_id)
+        if resolved_wc is None:
             return state.model_copy(update={"editions": others}), {
                 **result, "entry": {**info, "outcome": "insufficient_applications"}}
-        wild_cards, q_wc = _resolve_reviewed_wc(rt, life, spec, field, command.command_id)
+        wild_cards, q_wc = resolved_wc
         participants = _participants(field, wild_cards, q_wc)
         warnings = list(_require_available_draw(pilot, spec, participants, others))
         if not isinstance(spec, ReviewedFaxV03PortfolioEdition):
@@ -1066,8 +1095,9 @@ class PortfolioEntryService(CalendarTourService):
                 other_id = key(other.draw_week.ordinal, "draw", edition_id=other.edition_id)
                 _, _, other_field = _build_field(rt, pilot, other, state, life, previous_apps, other_id,
                                                   portfolio_fingerprint=fingerprint)
-                if _complete(other, other_field):
-                    other_wc, other_q_wc = _resolve_reviewed_wc(rt, life, other, other_field, other_id)
+                other_resolved = _resolve_draw_entrants(rt, life, other, other_field, other_id)
+                if other_resolved is not None:
+                    other_wc, other_q_wc = other_resolved
                     warning = _check_pair(spec, participants, other, _participants(other_field, other_wc, other_q_wc))
                     if warning:
                         warnings.append(warning)
@@ -1081,6 +1111,7 @@ class PortfolioEntryService(CalendarTourService):
             detail["initial_rwc_available_player_ids"] = remaining_reviewed_reserves(field, wild_cards)
         if q_wc is not None:
             detail["initial_qualification_wild_card_authority"] = q_wc.model_dump(mode="json")
+        attach_wc_reserve_evidence(detail, spec, field, wild_cards, q_wc)
         next_editions = (
             tuple(adopted if row.edition.edition_id == spec.edition_id else row for row in state.editions)
             if pilot.chronological_closure or isinstance(spec, ReviewedFaxV03PortfolioEdition)
@@ -1268,6 +1299,16 @@ def _resolve_reviewed_wc(rt, life, spec, field, command_id):
         spec, field, command_id, main, eligible=eligible, owned=owned,
     )
     return main, qualification
+
+
+def _resolve_draw_entrants(rt, life, spec, field, command_id):
+    """Evaluate actual draw feasibility including Main WC and Q-WC allocations."""
+    if not _complete(spec, field):
+        return None
+    try:
+        return _resolve_reviewed_wc(rt, life, spec, field, command_id)
+    except InsufficientDrawApplicantsError:
+        return None
 
 
 def _participants(field, wild_cards=None, qualification_wild_cards=None):
@@ -1465,6 +1506,17 @@ def archived_authorities(rt, pilot, active):
 
 
 def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None, portfolio_fingerprint=None):
+    if binding.post_draw_revision_fingerprints:
+        native_post_draw_repair.verify_repaired_draw(
+            rt,
+            pilot,
+            spec,
+            binding,
+            receipt_row,
+            verified_rankings=verified_rankings,
+            portfolio_fingerprint=portfolio_fingerprint,
+        )
+        return
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)
     # The caller already authenticated this exact receipt. Don't inflate and
     # parse the same archive segment again merely to read its entry field.
@@ -1482,7 +1534,9 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     ):
         raise G2IntegrityError("Portfolio Draw differs from its signed owned plan")
 
+    field = None
     wild_cards = None
+    q_wc = None
     if spec.initial_main_wild_cards is not None:
         try:
             field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
@@ -1501,7 +1555,8 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
 
     if spec.initial_qualification_wild_cards is not None:
         try:
-            field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
+            if field is None:
+                field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
             q_wc = initial_qualification_wild_cards(spec, field, command_id, wild_cards)
             if (
                 field.fingerprint != binding.draw_input.entry_field_fingerprint
@@ -1517,6 +1572,11 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
     elif (binding.draw_input.qualification_wild_card_authority_fingerprint is not None
           or "initial_qualification_wild_card_authority" in receipt_row.result):
         raise G2IntegrityError("Portfolio Draw has no reviewed Qualification WC configuration")
+
+    try:
+        verify_wc_reserve_evidence(receipt_row.result, spec, field, wild_cards, q_wc)
+    except ValueError as exc:
+        raise G2IntegrityError("Portfolio Draw differs from its signed WC v2 reserve evidence") from exc
 
 
 

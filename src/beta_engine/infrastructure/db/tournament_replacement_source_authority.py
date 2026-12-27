@@ -249,7 +249,18 @@ class TournamentReplacementSourceAuthorityStore:
             except TournamentLuckyLoserOrderUnavailable:
                 ll_order = None
 
-        if wc is not None:
+        from beta_engine.infrastructure.db.tournament_qualification_wild_card_authority import (
+            TournamentQualificationWildCardAuthorityStore,
+        )
+
+        q_wc = TournamentQualificationWildCardAuthorityStore(self.session).get(
+            run_id=run_id,
+            branch_id=branch_id,
+            event_id=event_id,
+        )
+        if q_wc is not None:
+            external_reserves = q_wc.below_cut_player_ids
+        elif wc is not None:
             external_reserves = wc.adjusted_below_qualification_cut_player_ids
         else:
             field = self._current_field(

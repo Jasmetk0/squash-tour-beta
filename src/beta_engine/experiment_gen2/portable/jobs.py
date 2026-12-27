@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import threading
@@ -21,6 +22,8 @@ from beta_engine.experiment_gen2.portable.models import (
     ProgressCallback,
     fail,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 JobStatus = Literal["queued", "running", "completed", "cancelled", "failed"]
 JobKind = Literal["export", "import_preview", "import_confirm"]
@@ -142,6 +145,7 @@ class PortableArchiveJobManager:
         self._order: list[str] = []
         self._queue: deque[_ArchiveJob] = deque()
         self._threads: dict[str, threading.Thread] = {}
+        self._dispatch_cleanup: dict[str, tuple[threading.Thread, threading.Event]] = {}
         self._active_count = 0
         self._closing = False
 
@@ -183,22 +187,45 @@ class PortableArchiveJobManager:
         if remaining >= self._max_retained:
             fail("too_many_archive_jobs", "Archive job storage is full while downloads are active")
 
-    def _dispatch_locked(self) -> None:
+    def _start_worker_locked(self, job: _ArchiveJob) -> bool:
+        if job.cancel_event.is_set():
+            job.status = "cancelled"
+            job.stage = "cancelled"
+            self._cleanup_job_dir_locked(job)
+            return False
+        try:
+            thread = threading.Thread(target=self._run_worker, args=(job,), name=f"gen2-{job.job_id}", daemon=True)
+            thread.start()
+        except Exception as exc:
+            self._finish_error_locked(job, exc)
+            return False
+        self._threads[job.job_id] = thread
+        self._active_count += 1
+        job.status = "running"
+        job.stage = "preparing"
+        return True
+
+    def _dispatch_locked(self) -> list[_ArchiveJob]:
+        unstarted = []
         while not self._closing and self._active_count < self._max_concurrent and self._queue:
             job = self._queue.popleft()
-            if job.status != "queued":
-                continue
-            if job.cancel_event.is_set():
-                job.status = "cancelled"
-                job.stage = "cancelled"
-                self._cleanup_job_dir_locked(job)
-                continue
-            job.status = "running"
-            job.stage = "preparing"
-            self._active_count += 1
-            thread = threading.Thread(target=self._run_worker, args=(job,), name=f"gen2-{job.job_id}", daemon=True)
-            self._threads[job.job_id] = thread
-            thread.start()
+            if job.status == "queued" and not self._start_worker_locked(job):
+                # No worker exists for close() to join. Track cleanup before releasing the lock.
+                self._dispatch_cleanup[job.job_id] = (threading.current_thread(), threading.Event())
+                unstarted.append(job)
+        return unstarted
+
+    def _finalize_unstarted(self, jobs: list[_ArchiveJob]) -> None:
+        for job in jobs:
+            try:
+                self._run_finalize_once(job)
+            except Exception:
+                # The manager already owns the lease. A raised start() would make the caller release it again.
+                _LOGGER.exception("Archive job %s failed during startup cleanup", job.job_id)
+            finally:
+                with self._lock:
+                    _, done = self._dispatch_cleanup.pop(job.job_id)
+                    done.set()
 
     def _make_context(self, job: _ArchiveJob) -> JobContext:
         def on_progress(stage: str, current: int, total: int) -> None:
@@ -263,6 +290,10 @@ class PortableArchiveJobManager:
         self._cleanup_job_dir_locked(job)
 
     def _run_worker(self, job: _ArchiveJob) -> None:
+        # A thread can reach its target before start() returns. Only run once registered.
+        with self._lock:
+            if self._threads.get(job.job_id) is not threading.current_thread():
+                return
         ctx = self._make_context(job)
         try:
             outcome = job.runner(ctx)
@@ -275,14 +306,18 @@ class PortableArchiveJobManager:
             try:
                 self._run_finalize_once(job)
             finally:
-                with self._lock:
-                    self._active_count -= 1
-                    self._threads.pop(job.job_id, None)
-                    if self._closing:
-                        # close() may already have returned after its bounded join.
-                        self._sweep_after_shutdown_locked()
-                    else:
-                        self._dispatch_locked()
+                self._release_worker(job)
+
+    def _release_worker(self, job: _ArchiveJob) -> None:
+        with self._lock:
+            self._active_count -= 1
+            self._threads.pop(job.job_id, None)
+            if self._closing:
+                # close() may already have returned after its bounded join.
+                self._sweep_after_shutdown_locked()
+                return
+            unstarted = self._dispatch_locked()
+        self._finalize_unstarted(unstarted)
 
     def _new_workdir(self, job_id: str) -> Path:
         # Another manager can remove an empty parent between mkdir and mkdtemp.
@@ -302,6 +337,7 @@ class PortableArchiveJobManager:
         download_filename: str | None = None,
         on_finalize: Callable[[], None] | None = None,
     ) -> dict[str, Any]:
+        """Accept a job and own its finalizer, even if worker startup immediately fails."""
         with self._lock:
             if self._closing:
                 fail("service_shutting_down", "Archive service is shutting down; cannot start a new job")
@@ -326,8 +362,10 @@ class PortableArchiveJobManager:
             self._jobs[job_id] = job
             self._order.append(job_id)
             self._queue.append(job)
-            self._dispatch_locked()
-            return job.to_public()
+            unstarted = self._dispatch_locked()
+            snapshot = job.to_public()
+        self._finalize_unstarted(unstarted)
+        return snapshot
 
     def get(self, job_id: str) -> dict[str, Any]:
         with self._lock:
@@ -446,10 +484,24 @@ class PortableArchiveJobManager:
             except OSError:
                 pass
 
+    @staticmethod
+    def _wait_for_shutdown(
+        threads: list[threading.Thread], cleanups: list[threading.Event], timeout: float,
+    ) -> None:
+        caller = threading.current_thread()
+        deadline = monotonic() + max(0.1, timeout)
+        for thread in threads:
+            if thread is not caller:
+                thread.join(timeout=max(0.0, deadline - monotonic()))
+        for done in cleanups:
+            done.wait(timeout=max(0.0, deadline - monotonic()))
+
     def close(self, *, timeout: float = 10.0) -> None:
         """Gracefully drain/cancel jobs on shutdown without interrupting an in-commit write or active download."""
         with self._lock:
             queued_to_finalize, threads = self._drain_for_shutdown_locked()
+            caller = threading.current_thread()
+            cleanups = [done for owner, done in self._dispatch_cleanup.values() if owner is not caller]
         first_error = None
         for qjob in queued_to_finalize:
             try:
@@ -458,9 +510,7 @@ class PortableArchiveJobManager:
                 # A failed upload close must not strand the other queued uploads.
                 if first_error is None:
                     first_error = exc
-        deadline = monotonic() + max(0.1, timeout)
-        for thread in threads:
-            thread.join(timeout=max(0.0, deadline - monotonic()))
+        self._wait_for_shutdown(threads, cleanups, timeout)
         with self._lock:
             self._sweep_after_shutdown_locked()
         if first_error is not None:

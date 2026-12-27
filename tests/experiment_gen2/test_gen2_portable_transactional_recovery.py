@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -32,6 +33,7 @@ from beta_engine.experiment_gen2.portable import (
     preview_custom_export,
     preview_full_export,
 )
+from beta_engine.experiment_gen2.portable.backups import ImportReceiptStore
 from beta_engine.experiment_gen2.portable.runtime_env import (
     configured_l5_verification_env,
 )
@@ -805,3 +807,32 @@ def test_shutdown_finalizes_remaining_uploads_before_reporting_close_error(tmp_p
         finish.set()
         manager.close()
     assert calls == ["first", "second"]
+
+
+def test_receipt_migration_rolls_back_before_retry_and_preserves_receipt(tmp_path: Path):
+    store = ImportReceiptStore(tmp_path)
+    inputs = dict(command_id="prior", archive_digest="a" * 64, preview_fingerprint="b" * 64,
+                  mode="independent_copy", target_display_name="Prior")
+    receipt = {"run_id": "existing"}
+    store.record(**inputs, receipt=receipt)
+    with closing(sqlite3.connect(store.path, isolation_level=None)) as db:
+        db.execute("DROP TABLE managed_import_tx")
+        db.execute("PRAGMA user_version = 1")
+
+        def deny_version_write(action, name, value, _database, _source):
+            if action == sqlite3.SQLITE_PRAGMA and name == "user_version" and value is not None:
+                return sqlite3.SQLITE_DENY
+            return sqlite3.SQLITE_OK
+
+        db.set_authorizer(deny_version_write)
+        with pytest.raises(sqlite3.DatabaseError):
+            store._install_schema_v2(db, initialize=False)
+        assert not db.in_transaction
+
+    with closing(sqlite3.connect(store.path)) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (1,)
+        assert db.execute("SELECT 1 FROM sqlite_master WHERE name='managed_import_tx'").fetchone() is None
+    assert store.lookup(**inputs) == receipt
+    with closing(store.connect()) as db:
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert db.execute("SELECT count(*) FROM managed_import_tx").fetchone()[0] == 0

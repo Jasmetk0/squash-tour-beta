@@ -195,47 +195,36 @@ class ImportReceiptStore:
             app_id = db.execute("PRAGMA application_id").fetchone()[0]
             ver = db.execute("PRAGMA user_version").fetchone()[0]
             if app_id == 0 and ver == 0:
-                self._init_schema(db)
+                self._install_schema_v2(db, initialize=True)
             elif app_id == _RECEIPTS_APP_ID and ver == 1:
-                self._upgrade_v1_to_v2(db)
+                self._install_schema_v2(db, initialize=False)
             elif app_id != _RECEIPTS_APP_ID or ver != _RECEIPTS_SCHEMA_VERSION:
                 fail("storage_corrupt", "Managed import receipt journal has an unknown format")
             return db
-        except PortableArchiveError:
-            db.close()
-            raise
         except sqlite3.Error as exc:
             db.close()
             raise PortableArchiveError(
                 "storage_corrupt", "Managed import transaction journal failed integrity verification"
             ) from exc
-
-    @staticmethod
-    def _init_schema(db: sqlite3.Connection) -> None:
-        db.execute("BEGIN IMMEDIATE")
-        try:
-            db.execute(_RECEIPTS_TABLE)
-            db.execute(_IMPORT_TX_TABLE)
-            db.execute(f"PRAGMA application_id = {_RECEIPTS_APP_ID}")
-            db.execute(f"PRAGMA user_version = {_RECEIPTS_SCHEMA_VERSION}")
-            db.execute("COMMIT")
         except BaseException:
-            if db.in_transaction:
-                db.execute("ROLLBACK")
             db.close()
             raise
 
     @staticmethod
-    def _upgrade_v1_to_v2(db: sqlite3.Connection) -> None:
+    def _install_schema_v2(db: sqlite3.Connection, *, initialize: bool) -> None:
+        """A v1 journal already has its application identity and persisted receipts."""
         db.execute("BEGIN IMMEDIATE")
         try:
+            if initialize:
+                db.execute(_RECEIPTS_TABLE)
             db.execute(_IMPORT_TX_TABLE)
+            if initialize:
+                db.execute(f"PRAGMA application_id = {_RECEIPTS_APP_ID}")
             db.execute(f"PRAGMA user_version = {_RECEIPTS_SCHEMA_VERSION}")
             db.execute("COMMIT")
         except BaseException:
             if db.in_transaction:
                 db.execute("ROLLBACK")
-            db.close()
             raise
 
     def lookup(

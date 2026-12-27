@@ -209,3 +209,46 @@ The private `mixed_seat_study` compares the featured Draw of each synthetic care
 Read `trials[].profile_keys` and `by_season` only in the private report. The 170 ordinary keys overlap the seed pilot. The eight Slam keys overlap the earlier full-bracket seat study. Do not add these studies together. The separate [M28/Q32 control](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51972777309/job/160691255500) produced 114 matches including its neighbour. There is no matching pinned group for that comparison. The adjacent event is never used to assign an additional historical key.
 
 Four of 69 candidates in the opening season share the featured geometry, all in the reduced Slam tier sample. No particular pair of historical tournaments, joint dates, withdrawals, availability or match results is claimed. The runtime flag, policy review, approval and rights remain independent. Historical edition credit is zero.
+
+## Phase VII · private first-season review
+
+Internal diagnostic based on [#2422 at b5b94071](https://github.com/Jasmetk0/squash-tour-beta/pull/2422). Reuse the four pinned files under **Private generation**. Point `profiles` at the local 2000 profiles directory from `f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3`. Use a private, fresh temporary directory outside the checkout. No download, export, package writes or additional collection. Keep the report, input, proposal, exact IDs and source material private.
+
+```sh
+umask 077
+node "$p" coverage-atp "$d/atp" "$d/slams" "$d/q16" "$d/extension" \
+  --profiles-2000 "$profiles" > "$d/opening.json"
+node -e 'const fs=require("node:fs"); const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); console.log(JSON.stringify(r.opening_review_input,null,2))' \
+  "$d/opening.json" > "$d/proposal.json"
+node "$p" coverage-atp "$d/atp" "$d/slams" "$d/q16" "$d/extension" \
+  --profiles-2000 "$profiles" --review-2000 "$d/proposal.json" > "$d/checked.json"
+```
+
+The generated input intentionally has **69 blocked bindings**. The first round trip should return zero template packets and zero exception packets in `opening_review_plan`. Review scope is limited to 2000. The optional whole-inventory REVIEW argument and the single-season option exclude each other. No evidence that this year's calendar or rules carry into another season.
+
+### Read the private index
+
+`opening_qualification_review.size_review` lists each edition exactly once in `batches[].payload.members` or `separate[].payload.row`. Read `checks` as additional questions about members, never extra editions. Each question binds one edition to the digest of its entire size group. These research digests cannot serve as template or exception packets. All groups retain the common review list.
+
+| Main / Q size signal | Members | Remaining structure work |
+| --- | ---: | --- |
+| 32 / 32 | 36 | 14 paired-count descriptions. Check 4 position-only descriptions, 5 other seed questions, 7 short fields, 2 irregular fields and 4 open attendance records individually. |
+| 32 / 16 | 3 | Resolve seed positions, entrants and section evidence. |
+| 48 / 24 | 4 | Distinguish padded Main slots, actual seeds and Q attendance. |
+| 48 / 48 | 1 | Verify sections and Q chronology. |
+| 56 / 28 | 4 | Verify Main BYEs, seed replacements and Q sections. |
+| 56 / 56 | 1 | Resolve the smaller Main field inside the 64-position grid. |
+| 64 / 32 | 6 | Check substitutions, Q attendance and seeding independently. |
+| 96 / 48 | 1 | Verify Main BYEs and actual Q assignment. |
+| 128 / 128 | 4 | Reuse the 2000 reduced seed study. Verify Entry, draw positions, awards and dates independently. |
+| Separate | 9 | Eight uncertain structure fields plus Finals format, qualification and Race. |
+
+Thus 60 of 69 have a size comparison across nine groups. **42 of the 60** have individual research checks, including all 20 outside the earlier 32/32 and Slam screens. **Zero historical editions verified.** A size match is insufficient to adopt any of the seven existing seed components. The checked structure field can describe a planned field, positions or participants. Section D wording is evidence for review only. The scope pins the exact normalised ordinary profile hashes, earlier Slam references, Finals calendar reference, signals and memberships. Revisit the index explicitly if sources or interpretations change. Keep the prior 36-edition qualification study for occupancy and its graded evidence.
+
+### Prepare a genuine proposal
+
+1. Start with the 14 paired-count descriptions as a format review. Check common rules independently, including publication dates, explicit W52 mapping, admission and deadlines, WC/RWC, withdrawals, LL, seeding, points, mandatory counting and Race. Source confirmation, reconstruction and unresolved evidence stay separate. Split any divergent template or version. Keep insufficient evidence blocked.
+2. In the private proposal, preserve the generated scope and roster. Supply complete #2397 template definitions including all seven component digests, and replace only reviewed bindings with exact `review_candidate` records. Replace the initial research hash with the verified evidence digest for each candidate. Include the binding digest and each exception's own ID, change digest and evidence digest. Verify all underlying artifacts independently. The planner checks references and membership only.
+3. Re-run the final command. Show Radim each version and its exact `opening_review_plan.template_packets[].payload.editions` and submit **every** `exception_packets[]` item separately. The review plan binds exceptions to that exact group. A changed scope, roster, version, member, artifact or exception requires fresh review. No automatic owner decision, runtime activation or distribution clearance. A changed source also requires updating the separately pinned inventory before reuse.
+
+Local verification on the candidate used an isolated V8 harness with in-memory file inputs and a SHA-256 adapter. All 189 portable checks passed, including 17 new checks. The pinned round trip with and without the optional research joins preserved the same 69 blocked rows and no proposals. Unchanged global totals were 1,743 candidates and 25 exclusions. Single-season roster digest `f4e9b554021e12d24bc2a3dfbd80771a0d4eb1084077e2af0e8df7eba4542d72`. Node filesystem execution and shared engine acceptance remain pending. No CI dispatch.

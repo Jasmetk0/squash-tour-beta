@@ -889,10 +889,11 @@ function coverageInputs(args) {
   const paths = [...args], options = new Map();
   while (paths.length>=6 && paths.at(-2).startsWith("--")) {
     const [option,path]=paths.splice(-2);
-    requirePin(["--crosswalk","--admission","--profiles-2000"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
+    requirePin(["--crosswalk","--admission","--profiles-2000","--review-2000"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
     options.set(option,path);
   }
   requirePin([4,5].includes(paths.length) && paths.every(p=>!p.startsWith("--")));
+  if (options.has("--review-2000")) requirePin(options.has("--profiles-2000") && paths.length===4);
   return {paths,options};
 }
 
@@ -903,12 +904,20 @@ const OPENING_PROFILES = {
   sha256:"07291a0575e04c05f84bcdfc954e532677bf5bf7794ee11f63b3a994f0542ee0",
 };
 
-function nominal32(text) {
+function checkedStructure(text) {
   const marker = text.split("\n",1)[0].match(/^<!-- tennis-profile (.+) -->$/);
   if (!marker || JSON.parse(marker[1]).coverage.split("|")[7]?.trim()!=="✓") return null;
   const section = text.split(/^### /m).filter(s=>/^D\s/.test(s));
   if (section.length!==1) return null;
-  const body = section[0].replaceAll("*","");
+  return section[0].replaceAll("*","");
+}
+
+function nominal32(text) {
+  return pair32Signal(checkedStructure(text));
+}
+
+function pair32Signal(body) {
+  if (!body) return null;
   if (!/^- Main:?\s*32(?!\d)/m.test(body)) return null;
   const q = body.match(/(?:^- |[.] )Q:?\s*(?:nominální (?:kapacita (?:pavouku )?)?)?(32(?!\d).*)/m);
   if (!q) return null;
@@ -1085,6 +1094,117 @@ function openingShortScreen(files, keys) {
     historical_edition_credit:0};
 }
 
+// Narrow screen of structure section D in the pinned 2000 corpus. A number
+// describes a candidate field size only, never occupancy, a seed or a rule.
+function openingPair(text) {
+  const body=checkedStructure(text);
+  if (!body) return null;
+  const mainLines=body.match(/^- Main:?[ \t]*\d/gm)??[];
+  const qLines=body.match(/(?:^- |[.] )Q:?[ \t]*(?:nominální (?:kapacita (?:pavouku )?)?)?\d\d/gm)??[];
+  if (mainLines.length!==1 || qLines.length!==1) return null;
+  if (pair32Signal(body)) return [32,32];
+  const main=[...body.matchAll(/^- Main:?[ \t]*(32|48|56|64|96)(?!\d)(.*)$/gm)];
+  const q=[...body.matchAll(/^- Q:?[ \t]*(16|24|28|32|48|56)(?!\d)/gm)];
+  if (main.length!==1 || q.length!==1) return null;
+  // A 64-position grid can represent a smaller Main field.
+  const [,n,note]=main[0];
+  if (n==="64" && note.startsWith("pozicový pavouk, 56 hráčů")) return [56,Number(q[0][1])];
+  if (n==="64" && !/^ (pozic|míst|hráčů)(,| v) (64 hráčů|64 pozicích)/.test(note)) return null;
+  return [Number(n),Number(q[0][1])];
+}
+
+// These are private research partitions. They do not have the 'template' or
+// 'exception' kind used for complete sporting proposals by buildReviewPlan.
+function openingResearchRow(row, profile, screen, slam, sha256) {
+  const identity={edition_id:row.id,category:row.category};
+  if (row.category==="atp_finals") {
+    return {...identity,signal:"finals-format-and-race",source_sha256:PINS.inputs[0]};
+  }
+  if (row.category==="grand_slam") {
+    requirePin(slam && slam.profile_commit===OPENING_PROFILES.commit);
+    return {...identity,pair:[128,128],signal:"slam-tier-study",source:slam};
+  }
+  requirePin(typeof profile==="string");
+  const pair=openingPair(profile);
+  const source_sha256=sha256(profile);
+  if (!pair) return {...identity,signal:"reconcile-structure",source_sha256};
+  const signal=screen.get(row.id)??"review-occupancy-and-seeds";
+  return {...identity,pair,signal,source_sha256};
+}
+
+function openingResearchIndex(rows,sha256) {
+  const groups=new Map(), singles=[],seen=new Set();
+  for (const row of [...rows].sort((a,b)=>byId(a.edition_id,b.edition_id))) {
+    const id=identifier(row.edition_id,"opening edition");
+    requirePin(!seen.has(id));
+    seen.add(id);
+    if (!row.pair) {
+      singles.push(row);
+      continue;
+    }
+    const [main,q]=row.pair;
+    const key="size-m"+main+"-q"+q;
+    if (!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(row);
+  }
+  const provenance={season:2000,roster_sha256:PINS.roster,profile_source:OPENING_PROFILES};
+  const batches=[...groups.keys()].sort(byId).map(id=>
+    packet("research-size",{...provenance,id,version:"v1",members:groups.get(id)},sha256));
+  const separate=singles.map(row=>packet("research-unassigned",{...provenance,row},sha256));
+  const checks=[];
+  for (const batch of batches) {
+    for (const member of batch.payload.members) {
+      if (["paired_counts","slam-tier-study"].includes(member.signal)) continue;
+      checks.push(packet("research-check",{edition_id:member.edition_id,reason:member.signal,
+        research_size_sha256:batch.digest},sha256));
+    }
+  }
+  return {schema:"opening-size-review.v1",status:"REVIEW_ONLY",edition_count:seen.size,
+    batches,separate,checks,common_review:["source-and-conflicts","entry-and-reservations",
+      "section-and-seed-policy","dated-publications","w52-and-slots","awards-and-expiry",
+      "ranking-counting-and-race","historical-runtime","rights","owner-review"],
+    historical_edition_credit:0};
+}
+
+function openingSizeReview(report,files,groups,seedScreen,sha256) {
+  const screen=new Map();
+  for (const [signal,ids] of Object.entries({...groups,...seedScreen.groups})) {
+    if (["reported_full","other_or_unresolved"].includes(signal)) continue;
+    for (const id of ids) unique(screen,id,signal,"size screen");
+  }
+  const profiles=new Map(files.map(([name,data])=>["atp_2000_"+name.slice(0,-3),data]));
+  const tier=report.slam_tier_study.groups.find(g=>g.main_seeds===16);
+  const slams=new Map(tier.profiles.map(p=>[p.id,p]));
+  const season=report.editions.filter(r=>r.year===2000);
+  const rows=season.map(row=>openingResearchRow(row,profiles.get(row.id),screen,slams.get(row.id),sha256));
+  const index=openingResearchIndex(rows,sha256);
+  requirePin(screen.size===36 && index.edition_count===69 && index.batches.length===9 &&
+    index.separate.length===9 && index.checks.length===42);
+  // Protect exact memberships, reasons and evidence, not just totals.
+  requirePin(fingerprint(index,sha256)==="1551efbe9883d9b511ddb6b5d6868db662425e1d0d8394fa9d270efd1493840d");
+  return index;
+}
+
+// Start with an entirely blocked roster. Only an explicit local proposal can
+// supply template components, candidate evidence, bindings and exceptions.
+function openingReviewInput(index,sha256) {
+  const members=index.batches.flatMap(p=>p.payload.members);
+  const rows=members.concat(index.separate.map(p=>p.payload.row));
+  rows.sort((a,b)=>byId(a.edition_id,b.edition_id));
+  const scope={id:"diagnostic:atp-2000:"+fingerprint(index,sha256),first_year:2000,last_year:2000};
+  return {scope,templates:[],
+    expected_editions:rows.map(r=>({id:r.edition_id,year:2000})),
+    bindings:rows.map(row=>({edition_id:row.edition_id,state:"blocked",
+      evidence_sha256:fingerprint(row,sha256),reason_codes:["research-only",row.signal]}))};
+}
+
+function openingProposal(index,input,sha256) {
+  const expected=buildReviewPlan(openingReviewInput(index,sha256),sha256);
+  const plan=buildReviewPlan(input,sha256);
+  requirePin(plan.roster_sha256===expected.roster_sha256 && plan.coverage[0].not_held===0);
+  return plan;
+}
+
 function openingReview(report, load, digest) {
   const season=report.editions.filter(r=>r.year===2000);
   const ordinary=season.filter(r=>!["grand_slam","atp_finals","next_gen_finals"].includes(r.category));
@@ -1108,9 +1228,11 @@ function openingReview(report, load, digest) {
   requirePin(groups.reported_full.length===23 && groups.irregular_review.length===irregular.size &&
     groups.short_review.length===short.size && groups.occupancy_open.length===4 &&
     groups.other_or_unresolved.length===28);
+  const seed_screen=openingSeedScreen(report,files,groups.reported_full);
   return {schema:"opening-qualification-review.v1",status:"REVIEW_ONLY",source:OPENING_PROFILES,
     season:2000,season_denominator:season.length,ordinary_denominator:ordinary.length,groups,
-    seed_screen:openingSeedScreen(report,files,groups.reported_full),
+    seed_screen,
+    size_review:openingSizeReview(report,files,groups,seed_screen,digest),
     short_screen:openingShortScreen(files,groups.short_review),
     comparator:{scope:"synthetic-balanced-draw-and-play-only",main:32,sections:4,width:8,
       min_entrants:16,max_entrants:32,tested_commit:"d299a0989ca25108a767b4540dcf1bba16ca1bef",
@@ -1519,6 +1641,53 @@ function runSelfTests(sha256) {
   function syntheticProfile(q, mark="✓") {
     return '<!-- tennis-profile {"coverage":"|||||||'+mark+'|"} -->\n### D structure\n- Main 32 míst\n- Q '+q;
   }
+  const structure=(main,q)=>syntheticProfile(q).replace("32 míst",main);
+  check("field size distinguishes grid from attendance",()=>
+    openingPair(structure("64pozicový pavouk, 56 hráčů","56 pozic")).join("/")==="56/56" &&
+    openingPair(structure("64 pozic, 64 hráčů","32 míst")).join("/")==="64/32" &&
+    openingPair(structure("64 pozic","32 míst"))===null);
+  check("uncertain or duplicated structure is separate",()=>
+    openingPair(syntheticProfile("32 míst","?"))===null &&
+    openingPair(syntheticProfile("32 míst")+"\n- Q 16 míst")===null &&
+    openingPair(syntheticProfile("32 míst")+"\n### D structure")===null &&
+    openingPair(syntheticProfile("32 míst")+"\n- Main 56 míst")===null);
+  check("round, doubles and long numbers do not select a field",()=>
+    openingPair(structure("48 hráčů","24 míst. Q1 závěr.")).join("/")==="48/24" &&
+    openingPair(structure("48 hráčů","240 míst"))===null &&
+    openingPair(structure("48 hráčů","čtyřhra 24 míst"))===null);
+  const studyRows=[
+    {edition_id:"e2",pair:[32,32],signal:"paired_counts",source_sha256:sha256("two")},
+    {edition_id:"e1",pair:[32,32],signal:"position_wording",source_sha256:sha256("one")},
+    {edition_id:"e3",signal:"reconcile-structure",source_sha256:sha256("three")},
+  ];
+  const sizeIndex=rows=>openingResearchIndex(rows,sha256);
+  check("private exact keys include unresolved once and preserve ordering",()=>{
+    const r=sizeIndex(studyRows);
+    return JSON.stringify(r)===JSON.stringify(sizeIndex([...studyRows].reverse())) &&
+      r.edition_count===3 && r.separate.length===1 && r.separate[0].payload.row.edition_id==="e3" &&
+      r.batches.length===1 && r.batches[0].payload.members.map(x=>x.edition_id).join(",")==="e1,e2" &&
+      r.historical_edition_credit===0;
+  });
+  check("review checks follow the entire research batch",()=>{
+    const a=sizeIndex(studyRows), b=sizeIndex(studyRows.slice(1)), c=clone(studyRows);
+    c[0].source_sha256=sha256("changed");
+    return a.checks.length===1 && a.checks[0].payload.edition_id==="e1" &&
+      a.checks[0].payload.research_size_sha256===a.batches[0].digest &&
+      a.checks[0].digest!==b.checks[0].digest &&
+      a.checks[0].digest!==sizeIndex(c).checks[0].digest;
+  });
+  reject("research references are not approvals",()=>
+    compareReviewReferences({template_packets:[],exception_packets:[]},
+      [{kind:"research-size",digest:sizeIndex(studyRows).batches[0].digest}]),"unknown kind");
+  reject("no double count across group and single",()=>sizeIndex([
+    ...studyRows,{...studyRows[2],edition_id:"e1"}]),"Coverage evidence");
+  check("Finals cannot inherit an ordinary Q",()=>{
+    const row=openingResearchRow({id:"f",category:"atp_finals"},syntheticProfile("32 míst"),
+      new Map(),null,sha256);
+    return !row.pair && row.signal==="finals-format-and-race";
+  });
+  reject("Slam needs an exact study reference",()=>openingResearchRow(
+    {id:"s",category:"grand_slam"},null,new Map(),null,sha256),"Coverage evidence");
   check("nominal capacity alone never establishes 32 actual entrants",()=>
     nominal32(syntheticProfile("32 míst, 16/8/4"))==="needs_occupancy_review" &&
     nominal32(syntheticProfile("32 míst, 32 hráčů"))==="reported_full" &&
@@ -1654,6 +1823,41 @@ function runSelfTests(sha256) {
         {edition_id:"synthetic:d",state:"blocked",evidence_sha256:h("d"),reason_codes:["missing-source"]},
         {edition_id:"synthetic:e",state:"not_held",evidence_sha256:h("e"),reason_codes:["documented-cancellation"]}]};
   }
+  const openingIndex=sizeIndex(studyRows);
+  const openingDraft=()=>openingReviewInput(openingIndex,sha256);
+  function localPlan(change) {
+    const input=openingDraft();
+    change(input);
+    return openingProposal(openingIndex,input,sha256);
+  }
+  check("all size candidates and singles start blocked",()=>{
+    const p=localPlan(()=>{});
+    return p.coverage[0].blocked===3 && !p.template_packets.length && !p.exception_packets.length;
+  });
+  check("exact single-season subset with a separate exception and an unresolved row",()=>{
+    const p=localPlan(input=>{
+      const f=fixture();
+      input.templates=f.templates;
+      for (let i=0;i<2;i++) input.bindings[i]={...f.bindings[i],edition_id:input.bindings[i].edition_id};
+    });
+    return p.coverage[0].review_candidate===2 && p.unresolved[0].id==="e3" &&
+      p.template_packets.length===1 && p.template_packets[0].payload.editions.length===2 &&
+      p.exception_packets.length===1 && p.exception_packets[0].payload.edition_id==="e2" &&
+      p.exception_packets[0].payload.template_packet_sha256===p.template_packets[0].digest;
+  });
+  reject("same-size substituted roster",()=>localPlan(input=>{
+    input.expected_editions[1].id=input.bindings[1].edition_id="substitute";
+  }),"Coverage evidence");
+  reject("cannot silently exclude a played candidate",()=>localPlan(input=>{
+    input.bindings[0].state="not_held";
+  }),"Coverage evidence");
+  reject("old evidence scope",()=>localPlan(input=>{input.scope.id="stale";}),"Coverage evidence");
+  reject("whole inventory and opening overlay cannot mix",()=>coverageInputs(
+    [...paths,"review","--profiles-2000","source","--review-2000","other"]),"Coverage evidence");
+  reject("opening review needs the checked source",()=>coverageInputs(
+    [...paths,"--review-2000","other"]),"Coverage evidence");
+  check("opening review path without global review",()=>coverageInputs(
+    [...paths,"--review-2000","other","--profiles-2000","source"]).options.get("--review-2000")==="other");
   const plan=()=>buildReviewPlan(fixture(),sha256);
   const alter=fn=>{const f=fixture();fn(f);return buildReviewPlan(f,sha256);};
   const base=plan();
@@ -1783,11 +1987,17 @@ try {
     if (options.has("--profiles-2000")) {
       const directory=options.get("--profiles-2000");
       result.opening_qualification_review=openingReview(result,name=>read(directory+"/"+name),sha256);
+      const index=result.opening_qualification_review.size_review;
+      result.opening_review_input=openingReviewInput(index,sha256);
+      if (options.has("--review-2000")) {
+        const input=parseReviewJson(read(options.get("--review-2000")));
+        result.opening_review_plan=openingProposal(index,input,sha256);
+      }
     }
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY]");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT]]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

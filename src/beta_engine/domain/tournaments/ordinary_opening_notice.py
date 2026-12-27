@@ -1,4 +1,5 @@
 """An explicitly reviewed synthetic notice for an otherwise live Entry process."""
+from enum import IntEnum
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -67,6 +68,30 @@ class SyntheticCommitmentSlot(FrozenInput):
     decisions: tuple[Literal["retain", "withdraw"], ...] = Field(min_length=1)
 
 
+class _ArchiveDepth(IntEnum):
+    """Each step requires all earlier records. Live timing variants share one depth."""
+
+    LIVE = 0
+    MAIN = 1
+    PUBLICATION = 2
+    QUALIFICATION = 3
+    COMMITMENT = 4
+    DRAW = 5
+    NAMED_ROSTERS = 6
+
+
+_ARCHIVE_DEPTH = {
+    "synthetic_opening_notice.v1": _ArchiveDepth.LIVE,
+    "synthetic_opening_notice.v2": _ArchiveDepth.LIVE,
+    "synthetic_opening_notice.v3": _ArchiveDepth.MAIN,
+    "synthetic_opening_notice.v4": _ArchiveDepth.PUBLICATION,
+    "synthetic_opening_notice.v5": _ArchiveDepth.QUALIFICATION,
+    "synthetic_opening_notice.v6": _ArchiveDepth.COMMITMENT,
+    "synthetic_opening_notice.v7": _ArchiveDepth.DRAW,
+    "synthetic_opening_notice.v8": _ArchiveDepth.NAMED_ROSTERS,
+}
+
+
 class OpeningNoticeSource(FrozenInput):
     """The owner is only known at creation. v8 adds explicit rosters to the v7 prior Draw."""
 
@@ -91,21 +116,24 @@ class OpeningNoticeSource(FrozenInput):
 
     @model_validator(mode="after")
     def check_timing_version(self):
-        if self.schema_version.endswith((".v6", ".v7", ".v8")) != (self.commitment is not None):
+        depth = _ARCHIVE_DEPTH[self.schema_version]
+        if (depth >= _ArchiveDepth.COMMITMENT) != (self.commitment is not None):
             raise ValueError("OPENING_COMMITMENT_REQUIRED")
-        if self.schema_version.endswith((".v5", ".v6", ".v7", ".v8")) != bool(self.archived_qualification):
+        if (depth >= _ArchiveDepth.QUALIFICATION) != bool(self.archived_qualification):
             raise ValueError("OPENING_HISTORICAL_Q_SLOTS_REQUIRED")
-        prior = self.schema_version.endswith((".v4", ".v5", ".v6", ".v7", ".v8"))
-        if prior != isinstance(self.timing, PrestartEntryTiming) or prior != (self.prior is not None):
-            raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
-        if (prior or self.schema_version.endswith(".v3")) != bool(self.archived_main):
+        self._check_publication_type(depth >= _ArchiveDepth.PUBLICATION)
+        if (depth >= _ArchiveDepth.MAIN) != bool(self.archived_main):
             raise ValueError("OPENING_HISTORICAL_SLOTS_REQUIRED")
         self._check_archived_positions()
         self._check_applicants()
         return self
 
+    def _check_publication_type(self, required):
+        if required != isinstance(self.timing, PrestartEntryTiming) or required != (self.prior is not None):
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_REQUIRED")
+
     def _check_applicants(self):
-        explicit = self.schema_version.endswith(".v8")
+        explicit = _ARCHIVE_DEPTH[self.schema_version] >= _ArchiveDepth.NAMED_ROSTERS
         seen = set()
         for group in self.archived_slots:
             if explicit != (group.player_ids is not None):
@@ -134,11 +162,14 @@ class OpeningNoticeSource(FrozenInput):
             self._check_commitment(close, dates["final_commitment"], play)
         elif close.ordinal < 0:
             raise ValueError("OPENING_COMMITMENT_REQUIRED")
-        if (not close.ordinal < self.timing.draw.ordinal < play.ordinal
-                or self.prior.effective != dates["ranking_publication_week"]
-                or self.prior.record_id == self.record_id):
-            raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+        self._check_publication_scope(close, play, dates["ranking_publication_week"])
         return dates
+
+    def _check_publication_scope(self, close, play, publication_week):
+        if not close.ordinal < self.timing.draw.ordinal < play.ordinal:
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
+        if self.prior.effective != publication_week or self.prior.record_id == self.record_id:
+            raise ValueError("OPENING_HISTORICAL_PUBLICATION_SCOPE")
 
     def _check_qualification_window(self, q_open):
         if not self.archived_qualification:
@@ -150,13 +181,16 @@ class OpeningNoticeSource(FrozenInput):
         if not last_main < q_open <= first_q:
             raise ValueError("OPENING_HISTORICAL_ENTRY_WINDOW")
 
-    def _check_commitment_position(self, close, deadline, play):
-        prior_draw = self.schema_version.endswith((".v7", ".v8"))
+    def _check_draw_position(self, close, play):
+        prior_draw = _ARCHIVE_DEPTH[self.schema_version] >= _ArchiveDepth.DRAW
         if prior_draw and play.ordinal != 0:
             raise ValueError("OPENING_COMMITMENT_POSITION")
         expected_draw = -1 if prior_draw else 0
         if (close.ordinal, self.timing.draw.ordinal) != (expected_draw - 1, expected_draw):
             raise ValueError("OPENING_COMMITMENT_POSITION")
+
+    def _check_commitment_position(self, close, deadline, play):
+        self._check_draw_position(close, play)
         if close != deadline or self.commitment.effective != close:
             raise ValueError("OPENING_COMMITMENT_POSITION")
         last = self.archived_qualification[-1]
@@ -232,23 +266,30 @@ def checked_opening_source(event, schedule):
 
     overrides = event.event_level_overrides
     source = _notice_from_event(event)
-    if (source.event_id != event.event_id
-            or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION
-            or overrides.get("native_announcement_week") != source.timing.announcement.model_dump(mode="json")
-            or (source.timing.main_open.ordinal < 0) != bool(source.archived_main)):
+    if source.event_id != event.event_id or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION:
+        raise ValueError("Opening notice differs from the native schedule")
+    if overrides.get("native_announcement_week") != source.timing.announcement.model_dump(mode="json"):
+        raise ValueError("Opening notice differs from the native schedule")
+    if (source.timing.main_open.ordinal < 0) != bool(source.archived_main):
         raise ValueError("Opening notice differs from the native schedule")
     source.resolved_dates(schedule.qualification[0].week)
     return source
 
 
-def opening_week_from_draw(binding):
+def _draw_source(binding):
     from beta_engine.domain.tournaments.configured_qmain import CROSS_BINDING_SCHEMA
 
     event = binding.source_event
-    if (binding.schema_version != CROSS_BINDING_SCHEMA or not binding.schedule.qualification
-            or event.calendar_fingerprint != binding.calendar_projection_fingerprint
+    if binding.schema_version != CROSS_BINDING_SCHEMA or not binding.schedule.qualification:
+        raise ValueError("Opening notice differs from the native Draw source")
+    if (event.calendar_fingerprint != binding.calendar_projection_fingerprint
             or event.event_id != binding.draw_input.event_id):
         raise ValueError("Opening notice differs from the native Draw source")
+    return event
+
+
+def opening_week_from_draw(binding):
+    event = _draw_source(binding)
     source = checked_opening_source(event, binding.schedule)
     bound = source.bind(
         run_id=binding.draw_input.run_id, branch_id=binding.draw_input.branch_id,

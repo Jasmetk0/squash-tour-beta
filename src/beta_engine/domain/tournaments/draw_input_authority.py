@@ -37,7 +37,88 @@ DrawInputSchemaVersion = Literal[
     "tournament_draw_input_authority.v11",
     "tournament_draw_input_authority.v12",
     "tournament_draw_input_authority.v13",
+    "tournament_draw_input_authority.v14",
 ]
+
+Q_WC_DRAW_INPUT_SCHEMAS = frozenset(
+    {
+        "tournament_draw_input_authority.v13",
+        "tournament_draw_input_authority.v14",
+    }
+)
+
+
+def _q_wc_carry_fields(
+    previous: "TournamentDrawInputAuthority",
+    *,
+    removed_from_q: str | None = None,
+) -> dict[str, object]:
+    if previous.schema_version not in Q_WC_DRAW_INPUT_SCHEMAS:
+        return {}
+    q_wc_players = (
+        tuple(p for p in previous.qualification_wild_card_player_ids if p != removed_from_q)
+        if removed_from_q is not None
+        else previous.qualification_wild_card_player_ids
+    )
+    return {
+        "qualification_wild_card_authority_fingerprint": (
+            previous.qualification_wild_card_authority_fingerprint
+        ),
+        "qualification_wild_card_player_ids": q_wc_players,
+        "qualification_wild_card_slot_count": previous.qualification_wild_card_slot_count,
+    }
+
+
+def _validate_v14_q_wc_repair(model: "TournamentDrawInputAuthority") -> None:
+    """Validate post-draw repaired Qualification-WC Draw Input v14 strictly."""
+    qualification_section_capacity(model.capacity)
+    q_wc = model.qualification_wild_card_player_ids
+    if (
+        model.source_kind != "ranking_snapshot"
+        or model.qualification_wild_card_authority_fingerprint is None
+        or not 0 < model.qualification_wild_card_slot_count <= model.capacity.qualification_draw_size
+        or len(q_wc) > model.qualification_wild_card_slot_count
+        or len(set(q_wc)) != len(q_wc)
+        or not set(q_wc) <= set(model.qualification_player_ids)
+        or len(model.qualification_player_ids) > model.capacity.qualification_draw_size
+    ):
+        raise ValueError("Draw Input v14 requires valid Qualification WC repair evidence")
+    if not (
+        model.post_draw_wild_card_repair_fingerprints
+        or model.lucky_loser_placeholder_ids
+        or model.replacement_source_authority_fingerprints
+    ):
+        raise ValueError("Draw Input v14 requires post-draw repair lineage")
+    if model.post_draw_wild_card_repair_fingerprints and model.wild_card_authority_fingerprint is None:
+        raise ValueError("Draw Input v14 post-draw WC repair requires base WC authority")
+    if len(set(model.replacement_source_authority_fingerprints)) != len(
+        model.replacement_source_authority_fingerprints
+    ):
+        raise ValueError("Replacement-source authority lineage cannot contain duplicates")
+    if model.released_wild_card_slot_ordinals:
+        if not model.replacement_source_authority_fingerprints:
+            raise ValueError("Draw Input v14 released WC slots require source authority lineage")
+        if tuple(sorted(set(model.released_wild_card_slot_ordinals))) != model.released_wild_card_slot_ordinals:
+            raise ValueError("Released WC-slot ordinals must be sorted and unique")
+        if any(
+            ordinal < 1 or ordinal > model.capacity.wild_card_slots
+            for ordinal in model.released_wild_card_slot_ordinals
+        ):
+            raise ValueError("Released WC-slot ordinal is outside reserved WC capacity")
+    if len(set(model.released_qualifier_placeholder_ids)) != len(model.released_qualifier_placeholder_ids):
+        raise ValueError("Released Q-placeholder identities must be unique")
+    if not set(model.released_qualifier_placeholder_ids).issubset(set(model.qualifier_placeholder_ids)):
+        raise ValueError("Released Q-placeholder identity is outside frozen Q links")
+    expected_main_occupants = (
+        len(model.direct_main_player_ids)
+        + len(model.wild_card_player_ids)
+        + len(model.qualifier_placeholder_ids)
+        - len(model.released_qualifier_placeholder_ids)
+        + len(model.lucky_loser_placeholder_ids)
+        + model.late_bye_count
+    )
+    if expected_main_occupants != model.capacity.main_draw_size:
+        raise ValueError("Draw Input v14 must preserve full Main physical occupancy")
 
 
 def canonical_classic_seed_count(*, bracket_capacity: int, actual_player_count: int) -> int:
@@ -246,6 +327,8 @@ class TournamentDrawInputAuthority(FrozenInput):
                 or self.qualification_seed_player_ids != self.qualification_player_ids[:self.qualification_seed_count]
             ):
                 raise ValueError("Draw Input v13 requires fully resolved canonical Qualification WC evidence")
+        elif self.schema_version == "tournament_draw_input_authority.v14":
+            _validate_v14_q_wc_repair(self)
         elif (
             self.qualification_wild_card_authority_fingerprint is not None
             or self.qualification_wild_card_player_ids
@@ -369,6 +452,7 @@ class TournamentDrawInputAuthority(FrozenInput):
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v14",
         }:
             if (
                 len(self.main_seed_player_ids)
@@ -458,6 +542,7 @@ class TournamentDrawInputAuthority(FrozenInput):
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v14",
         }:
             if len(self.lucky_loser_player_ids) > len(
                 self.lucky_loser_placeholder_ids
@@ -550,7 +635,7 @@ class TournamentDrawInputAuthority(FrozenInput):
                 raise ValueError(
                     "Replacement fallback Draw Input must preserve full Main physical occupancy"
                 )
-        elif (
+        elif self.schema_version != "tournament_draw_input_authority.v14" and (
             self.replacement_source_authority_fingerprints
             or self.late_bye_count
             or self.released_wild_card_slot_ordinals
@@ -571,6 +656,7 @@ class TournamentDrawInputAuthority(FrozenInput):
             "tournament_draw_input_authority.v10",
             "tournament_draw_input_authority.v12",
             "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
         }:
             expected_main_seeds = canonical_classic_seed_count(
                 bracket_capacity=self.capacity.main_draw_size,
@@ -598,6 +684,7 @@ class TournamentDrawInputAuthority(FrozenInput):
             "tournament_draw_input_authority.v3",
             "tournament_draw_input_authority.v12",
             "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
             "tournament_draw_input_authority.v4",
             "tournament_draw_input_authority.v5",
             "tournament_draw_input_authority.v6",
@@ -605,7 +692,10 @@ class TournamentDrawInputAuthority(FrozenInput):
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
         }:
-            if self.schema_version == "tournament_draw_input_authority.v9":
+            if self.schema_version in {
+                "tournament_draw_input_authority.v9",
+                "tournament_draw_input_authority.v14",
+            }:
                 if (
                     len(self.wild_card_player_ids)
                     + len(self.released_wild_card_slot_ordinals)
@@ -688,6 +778,8 @@ class TournamentDrawInputAuthorityBuilder:
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
         }:
             raise ValueError("Frozen ordinary fallback requires canonical Draw Input")
         direct_count = previous.direct_main_player_ids.count(withdrawn_player_id)
@@ -784,9 +876,13 @@ class TournamentDrawInputAuthorityBuilder:
         )
         return TournamentDrawInputAuthority(
             schema_version=(
-                "tournament_draw_input_authority.v9"
-                if released_wild_card_slot_ordinals
-                else "tournament_draw_input_authority.v8"
+                "tournament_draw_input_authority.v14"
+                if previous.schema_version in Q_WC_DRAW_INPUT_SCHEMAS
+                else (
+                    "tournament_draw_input_authority.v9"
+                    if released_wild_card_slot_ordinals
+                    else "tournament_draw_input_authority.v8"
+                )
             ),
             run_id=previous.run_id,
             branch_id=previous.branch_id,
@@ -809,6 +905,7 @@ class TournamentDrawInputAuthorityBuilder:
             direct_main_player_ids=tuple(direct),
             wild_card_player_ids=tuple(wild_cards),
             qualification_player_ids=previous.qualification_player_ids,
+            **_q_wc_carry_fields(previous),
             qualifier_placeholder_ids=previous.qualifier_placeholder_ids,
             lucky_loser_placeholder_ids=previous.lucky_loser_placeholder_ids,
             lucky_loser_player_ids=previous.lucky_loser_player_ids,
@@ -855,6 +952,8 @@ class TournamentDrawInputAuthorityBuilder:
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
         }:
             raise ValueError(
                 "Source-bound pre-Q promotion requires canonical Draw Input"
@@ -972,9 +1071,13 @@ class TournamentDrawInputAuthorityBuilder:
         released_ordinals = tuple(released_ordinals)
         return TournamentDrawInputAuthority(
             schema_version=(
-                "tournament_draw_input_authority.v9"
-                if released_ordinals
-                else "tournament_draw_input_authority.v8"
+                "tournament_draw_input_authority.v14"
+                if previous.schema_version in Q_WC_DRAW_INPUT_SCHEMAS
+                else (
+                    "tournament_draw_input_authority.v9"
+                    if released_ordinals
+                    else "tournament_draw_input_authority.v8"
+                )
             ),
             run_id=previous.run_id,
             branch_id=previous.branch_id,
@@ -997,6 +1100,10 @@ class TournamentDrawInputAuthorityBuilder:
             direct_main_player_ids=tuple(direct),
             wild_card_player_ids=tuple(wild_cards),
             qualification_player_ids=tuple(qualification_players),
+            **_q_wc_carry_fields(
+                previous,
+                removed_from_q=promoted_player_id if promoted_from_q else None,
+            ),
             qualifier_placeholder_ids=previous.qualifier_placeholder_ids,
             lucky_loser_placeholder_ids=previous.lucky_loser_placeholder_ids,
             lucky_loser_player_ids=previous.lucky_loser_player_ids,
@@ -1037,6 +1144,8 @@ class TournamentDrawInputAuthorityBuilder:
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
         }:
             raise ValueError("Lucky Loser vacancy requires canonical Draw Input")
         direct_count = previous.direct_main_player_ids.count(
@@ -1123,15 +1232,19 @@ class TournamentDrawInputAuthorityBuilder:
         released_ordinals = tuple(released_ordinals)
         return TournamentDrawInputAuthority(
             schema_version=(
-                "tournament_draw_input_authority.v9"
-                if released_ordinals
+                "tournament_draw_input_authority.v14"
+                if previous.schema_version in Q_WC_DRAW_INPUT_SCHEMAS
                 else (
-                    "tournament_draw_input_authority.v8"
-                    if previous.schema_version == "tournament_draw_input_authority.v8"
+                    "tournament_draw_input_authority.v9"
+                    if released_ordinals
                     else (
-                        "tournament_draw_input_authority.v7"
-                        if previous.lucky_loser_player_ids
-                        else "tournament_draw_input_authority.v6"
+                        "tournament_draw_input_authority.v8"
+                        if previous.schema_version == "tournament_draw_input_authority.v8"
+                        else (
+                            "tournament_draw_input_authority.v7"
+                            if previous.lucky_loser_player_ids
+                            else "tournament_draw_input_authority.v6"
+                        )
                     )
                 )
             ),
@@ -1156,6 +1269,7 @@ class TournamentDrawInputAuthorityBuilder:
             direct_main_player_ids=tuple(direct),
             wild_card_player_ids=tuple(wild_cards),
             qualification_player_ids=previous.qualification_player_ids,
+            **_q_wc_carry_fields(previous),
             qualifier_placeholder_ids=previous.qualifier_placeholder_ids,
             lucky_loser_placeholder_ids=(
                 *previous.lucky_loser_placeholder_ids,
@@ -1196,6 +1310,7 @@ class TournamentDrawInputAuthorityBuilder:
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v14",
         }:
             raise ValueError("Lucky Loser fill requires LL Draw Input")
         filled = previous.lucky_loser_player_ids
@@ -1215,12 +1330,16 @@ class TournamentDrawInputAuthorityBuilder:
 
         return TournamentDrawInputAuthority(
             schema_version=(
-                "tournament_draw_input_authority.v9"
-                if previous.schema_version == "tournament_draw_input_authority.v9"
+                "tournament_draw_input_authority.v14"
+                if previous.schema_version in Q_WC_DRAW_INPUT_SCHEMAS
                 else (
-                    "tournament_draw_input_authority.v8"
-                    if previous.schema_version == "tournament_draw_input_authority.v8"
-                    else "tournament_draw_input_authority.v7"
+                    "tournament_draw_input_authority.v9"
+                    if previous.schema_version == "tournament_draw_input_authority.v9"
+                    else (
+                        "tournament_draw_input_authority.v8"
+                        if previous.schema_version == "tournament_draw_input_authority.v8"
+                        else "tournament_draw_input_authority.v7"
+                    )
                 )
             ),
             run_id=previous.run_id,
@@ -1244,6 +1363,7 @@ class TournamentDrawInputAuthorityBuilder:
             direct_main_player_ids=previous.direct_main_player_ids,
             wild_card_player_ids=previous.wild_card_player_ids,
             qualification_player_ids=previous.qualification_player_ids,
+            **_q_wc_carry_fields(previous),
             qualifier_placeholder_ids=previous.qualifier_placeholder_ids,
             lucky_loser_placeholder_ids=previous.lucky_loser_placeholder_ids,
             lucky_loser_player_ids=(*filled, player_id),
@@ -1286,6 +1406,8 @@ class TournamentDrawInputAuthorityBuilder:
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
         }:
             raise ValueError("Post-draw WC repair requires canonical WC Draw Input")
         if previous.wild_card_player_ids.count(withdrawn_player_id) != 1:
@@ -1389,17 +1511,21 @@ class TournamentDrawInputAuthorityBuilder:
         )
         return TournamentDrawInputAuthority(
             schema_version=(
-                previous.schema_version
-                if previous.schema_version in {
-                    "tournament_draw_input_authority.v6",
-                    "tournament_draw_input_authority.v7",
-                    "tournament_draw_input_authority.v8",
-                    "tournament_draw_input_authority.v9",
-                }
+                "tournament_draw_input_authority.v14"
+                if previous.schema_version in Q_WC_DRAW_INPUT_SCHEMAS
                 else (
-                    "tournament_draw_input_authority.v5"
-                    if has_seed_vacancy
-                    else "tournament_draw_input_authority.v4"
+                    previous.schema_version
+                    if previous.schema_version in {
+                        "tournament_draw_input_authority.v6",
+                        "tournament_draw_input_authority.v7",
+                        "tournament_draw_input_authority.v8",
+                        "tournament_draw_input_authority.v9",
+                    }
+                    else (
+                        "tournament_draw_input_authority.v5"
+                        if has_seed_vacancy
+                        else "tournament_draw_input_authority.v4"
+                    )
                 )
             ),
             run_id=previous.run_id,
@@ -1421,6 +1547,10 @@ class TournamentDrawInputAuthorityBuilder:
             direct_main_player_ids=previous.direct_main_player_ids,
             wild_card_player_ids=tuple(wc_players),
             qualification_player_ids=tuple(qualification_players),
+            **_q_wc_carry_fields(
+                previous,
+                removed_from_q=replacement_player_id if replacement_in_q else None,
+            ),
             qualifier_placeholder_ids=previous.qualifier_placeholder_ids,
             lucky_loser_placeholder_ids=previous.lucky_loser_placeholder_ids,
             lucky_loser_player_ids=previous.lucky_loser_player_ids,

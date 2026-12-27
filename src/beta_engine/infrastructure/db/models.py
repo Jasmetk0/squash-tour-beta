@@ -244,6 +244,29 @@ class TournamentWildCardAuthorityModel(Base):
     payload_json: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+class TournamentQualificationWildCardAuthorityModel(Base):
+    """Immutable canonical Qualification WC resolution for one Run/Branch/Event."""
+
+    __tablename__ = "tournament_qualification_wild_card_authorities"
+    __table_args__ = (
+        UniqueConstraint(
+            "run_id",
+            "branch_id",
+            "command_id",
+            name="uq_tournament_q_wild_card_authority_command",
+        ),
+    )
+    run_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    branch_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    event_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    command_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    request_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    authority_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    entry_field_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    field_sequence: Mapped[int] = mapped_column(Integer, nullable=False)
+    payload_json: Mapped[str] = mapped_column(Text, nullable=False)
+
+
 class TournamentGroupRulesPolicyModel(Base):
     """Immutable Run/Branch group-rules policy version effective from one season."""
 

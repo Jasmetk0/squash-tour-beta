@@ -249,75 +249,86 @@ def _player_publication(probe, item, player_id, *, with_source):
     return {**source, "rank": row.rank if row is not None else None, "points": row.points if row is not None else None}
 
 
-def _player_matches(probe, edition_id, player_id):
-    # Read actual matches, independent of awards, BYEs and the size of the draw.
-    # Filter before pagination, including matches beyond the first page of the draw.
+def _entry_rows(probe, edition_id):
+    if edition_id is None:
+        source = ShownEditions(probe) if saved_reader.enabled() else published_entries(probe)[0]
+        return source, lambda row: row, {}
+    published, publication = (shown_entries if saved_reader.enabled() else published_entries)(probe, edition_id)
+    names = _names(probe) if published else {}
+    # Never model or expose private priorities through ordering.
+    source = sorted(published, key=lambda it: (names.get(it["player_id"], "").casefold(), it["player_id"]))
+
+    def applicant(it):
+        return {"player_id": it["player_id"], "display_name": names.get(it["player_id"]),
+                "origin": it["origin"], "status": it["status"]}
+
+    return source, applicant, {"entry_publication": publication}
+
+
+def _confirmed_rows(probe, kind, edition_id, player_id):
+    names = _names(probe)
+    if kind == "results":
+        results = _played(probe, edition_id)["results"]
+        return results, lambda it: {**it, "display_name": names.get(it["player_id"])}, {}
+    if player_id is not None and player_id not in _player_ids(probe, names):
+        raise ValueError("Player is unavailable at this Saved position")
     matches = _played(probe, edition_id)["matches"]
-    return [m for m in matches if player_id in (m["player_a_id"], m["player_b_id"])]
+    if player_id is not None:
+        # Filter actual matches before pagination. No BYEs or inferred wins from ranking points.
+        matches = [m for m in matches if player_id in (m["player_a_id"], m["player_b_id"])]
+
+    def match(it):
+        return {**it, **{key.replace("_id", "_name"): names.get(it[key])
+                        for key in ("player_a_id", "player_b_id", "winner_player_id")}}
+
+    return matches, match, {}
+
+
+def _season_rows(probe):
+    transitions = _members(probe, "tour.transitions", probe.signed.transitions)
+    view = SimpleNamespace(week=probe.signed.week, transitions=(
+        _blob(probe, it, CalendarTourTransition) for it in transitions
+    ))
+    return completed_season_indices(view, saved_final_closure(probe.payload, probe.pointer_id))
+
+
+def _sport_rows(probe, kind, edition_id, player_id, query):
+    """Return a source, its single-row projection and any page metadata.
+
+    Decode expensive authenticated objects only for the slice the caller requested.
+    """
+    if kind in ("entry-editions", "entry-applications"):
+        return _entry_rows(probe, edition_id)
+    if kind == "editions":
+        source = _members(probe, "tour.editions", probe.signed.editions)
+        return source, lambda it: _summary(_blob(probe, it, CalendarEditionAuthority)), {}
+    if kind == "seasons":
+        return _season_rows(probe), lambda it: {"season_index": it}, {}
+    if kind == "players":
+        names = _names(probe)
+        metadata = {"q": query} if query is not None else {}
+        return _roster(probe, names, query), lambda it: {"player_id": it, "display_name": names.get(it)}, metadata
+    if kind == "publications":
+        def publication(it):
+            snapshot = history_lookup.owned(probe, _blob(probe, it, CalendarOfficialRankingSnapshot))
+            return _publication(probe, snapshot)
+        return _rankings(probe), publication, {}
+    if kind in PLAYER_PUBLICATIONS:
+        if player_id not in _player_ids(probe, _names(probe)):
+            raise ValueError("Player is unavailable at this Saved position")
+        with_source = kind == "player-publications"
+        return _rankings(probe)[::-1], lambda it: _player_publication(probe, it, player_id, with_source=with_source), {}
+    return _confirmed_rows(probe, kind, edition_id, player_id)
 
 
 def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=None,
                         offset=0, limit=MAX_ROWS, query=None):
     def project(probe):
-        metadata = {}
-        if player_id is not None:
-            names = _names(probe)
-            if player_id not in _player_ids(probe, names):
-                raise ValueError("Player is unavailable at this Saved position")
-        if kind == "entry-editions":
-            source = ShownEditions(probe) if saved_reader.enabled() else published_entries(probe)[0]
-            project_row = lambda it: it
-        elif kind == "entry-applications":
-            published, publication = (shown_entries if saved_reader.enabled() else published_entries)(probe, edition_id)
-            metadata["entry_publication"] = publication
-            names = _names(probe) if published else {}
-            # Never model or expose private priorities through ordering.
-            source = sorted(published, key=lambda it: (names.get(it["player_id"], "").casefold(), it["player_id"]))
-
-            def project_row(it):
-                return {"player_id": it["player_id"], "display_name": names.get(it["player_id"]),
-                        "origin": it["origin"], "status": it["status"]}
-        elif kind == "editions":
-            source = _members(probe, "tour.editions", probe.signed.editions)
-            project_row = lambda it: _summary(_blob(probe, it, CalendarEditionAuthority))
-        elif kind == "seasons":
-            transitions = _members(probe, "tour.transitions", probe.signed.transitions)
-            view = SimpleNamespace(week=probe.signed.week, transitions=(
-                _blob(probe, it, CalendarTourTransition) for it in transitions
-            ))
-            source = completed_season_indices(view, saved_final_closure(probe.payload, probe.pointer_id))
-            project_row = lambda it: {"season_index": it}
-        elif kind == "players":
-            names = _names(probe)
-            source = _roster(probe, names, query)
-            if query is not None:
-                metadata["q"] = query
-            project_row = lambda it: {"player_id": it, "display_name": names.get(it)}
-        elif kind == "publications":
-            source = _rankings(probe)
-            def project_row(it):
-                snapshot = history_lookup.owned(probe, _blob(probe, it, CalendarOfficialRankingSnapshot))
-                return _publication(probe, snapshot)
-        elif kind in PLAYER_PUBLICATIONS:
-            source = list(reversed(_rankings(probe)))
-
-            def project_row(it):
-                return _player_publication(probe, it, player_id, with_source=kind == "player-publications")
-        else:
-            source = (_player_matches(probe, edition_id, player_id) if kind == "player-matches"
-                      else _played(probe, edition_id)[kind])
-            if player_id is None:
-                names = _names(probe)
-            if kind == "results":
-                def project_row(it):
-                    return {**it, "display_name": names.get(it["player_id"])}
-            else:
-                def project_row(it):
-                    return {**it, **{key.replace("_id", "_name"): names.get(it[key])
-                                    for key in ("player_a_id", "player_b_id", "winner_player_id")}}
+        source, project_row, metadata = _sport_rows(probe, kind, edition_id, player_id, query)
         part, page = _page(len(source), offset, limit)
-        return {"schema_version": "gen2_managed_saved_sport_history.v1", "kind": kind, "edition_id": edition_id, "player_id": player_id,
-                **metadata, **page, "rows": [project_row(it) for it in source[part]]}
+        return {"schema_version": "gen2_managed_saved_sport_history.v1", "kind": kind,
+                "edition_id": edition_id, "player_id": player_id, **metadata, **page,
+                "rows": [project_row(it) for it in source[part]]}
 
     return _revision(runtime, target_id, project)
 

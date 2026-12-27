@@ -2,6 +2,7 @@
 
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from time import perf_counter
 from types import SimpleNamespace
 from urllib.parse import urlencode
 
@@ -23,6 +24,32 @@ def test_saved_search_keeps_distinct_ids_and_unnamed_players():
     assert _roster(probe, names, " simon   cerny ") == ["id-032", "id-035"]
     assert _roster(probe, names, "ID-040") == ["id-040"]
     assert _roster(probe, names, ".*") == []
+
+
+@pytest.mark.smoke
+def test_saved_search_reaches_the_last_fax_roster_page_without_writes(tmp_path, monkeypatch):
+    from tests.api.test_gen2_managed_viewer_entries import _saved_bytes
+
+    monkeypatch.setenv(saved_reader.FLAG, "1")
+    root = tmp_path / "fax-roster"
+    with serve_managed(root) as (client, _, __):
+        run = create(client, "FAX roster", "fax-reference-v03-season-v1", "fax-roster-search")
+        tour = route(run, "calendar-tour")
+        head = call(client, "GET", tour + "/opening-status", 200).json()["saved_head_revision_id"]
+        url = f"{tour}/saved-revisions/{head}/sport-history?kind=players"
+        before = _saved_bytes(root)
+        tail = call(client, "GET", url + "&offset=1020", 200).json()
+        assert tail["total_rows"] == 1040 and len(tail["rows"]) == 20
+        player = tail["rows"][-1]
+        query = urlencode({"q": player["player_id"]})
+        times = []
+        for _ in range(3):
+            start = perf_counter()
+            result = call(client, "GET", url + "&" + query, 200).json()
+            times.append(round((perf_counter() - start) * 1000, 1))
+            assert result["rows"] == [player] and result["root"] == tail["root"]
+        assert _saved_bytes(root) == before
+        print(f"FAX W1 Saved search, 1040 players, kept reader, three HTTP GETs (ms) = {times}")
 
 
 def _check_player_reads(read, saved, early, old_match, leader, matches, breakdown, individual):

@@ -249,3 +249,34 @@ it.each(['valid','foreign player','wrong week','wrong query'])('pins search, pub
   expect(await screen.findByRole('button',{name:'Next page'})).toBeInTheDocument()
   expect(screen.getByRole('searchbox')).toHaveValue('')
 })
+
+it('retains the submitted name on the next page and resets the offset for an empty result', async () => {
+  const requests: [string | null,number][] = []
+  vi.stubGlobal('fetch', (path: string) => {
+    const params = new URL(path,'http://127.0.0.1').searchParams
+    const q = params.get('q')
+    const offset = Number(params.get('offset'))
+    requests.push([q,offset])
+    const total = q === 'Žďár' ? 31 : q ? 0 : 32
+    const rows = Array.from({length:Math.min(30,total-offset)},(_,i) =>
+      ({player_id:'id-' + (i+offset),display_name:'Žďár'}))
+    return new Response(JSON.stringify({...envelope, schema_version:'gen2_managed_saved_sport_history.v1',
+      kind:'players',edition_id:null,player_id:null,q:q ?? undefined,offset,total_rows:total,
+      next_offset:offset+30 < total ? offset+30 : null,rows}),{headers:{'Content-Type':'application/json'}})
+  })
+  localStorage.setItem('squash-engine-language-v1','cs')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Hráči v uloženém světě'}))
+  await user.type(await screen.findByRole('searchbox'),'Žďár{Enter}')
+  expect(await screen.findByText(/Výsledky hledání pro/)).toBeInTheDocument()
+  await user.click(screen.getByRole('button',{name:'Další strana'}))
+  expect(await screen.findByRole('button',{name:'Žďár · id-30'})).toBeInTheDocument()
+  const field = screen.getByRole('searchbox')
+  expect(field).toHaveValue('Žďár')
+  await user.clear(field)
+  await user.type(field,'nikdo{Enter}')
+  expect(await screen.findByText('V této revizi hledání neodpovídá žádný hráč.')).toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:'Předchozí strana'})).not.toBeInTheDocument()
+  expect(requests).toEqual([[null,0],['Žďár',0],['Žďár',30],['nikdo',0]])
+})

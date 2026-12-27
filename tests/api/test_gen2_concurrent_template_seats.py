@@ -119,7 +119,7 @@ def test_existing_bye_is_not_a_vacancy():
         repair.model_copy(update={"seats": (invalid,)}).apply(draw, inputs)
 
 
-def _seat_receipts():
+def _seat_receipts(*, qualifier=False):
     from types import SimpleNamespace
 
     from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
@@ -129,6 +129,12 @@ def _seat_receipts():
 
     request, draw, inputs, repair = _padded_seat_projection()
     seat, = repair.seats
+    if qualifier:
+        section = draw.qualification_brackets[0]
+        placeholder = next(slot for slot in draw.main.slots if slot.placeholder_id == section.section_id)
+        winner = next(s.player_id for s in section.slots if s.player_id and s.player_id != seat.replacement)
+        seat = seat.model_copy(update={"previous": placeholder, "withdrawn": winner})
+        repair = repair.model_copy(update={"seats": (seat,)})
     process = TournamentDrawProcessAuthorityBuilder.build(
         draw=draw, command_id="windows", main_process_window_count=3, qualification_process_window_count=2,
     )
@@ -194,6 +200,42 @@ def test_saved_seats_require_the_same_draw_withdrawals_and_available_replacement
         with pytest.raises(ValueError, match=error):
             verify_receipt(binding, original, altered)
     verify_receipt(binding, original, receipt)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("qualifier", [False, True])
+def test_saved_seats_reject_foreign_and_withdrawn_respondents(qualifier):
+    from beta_engine.experiment_gen2.template_seat_command import verify_receipt
+
+    binding, original, receipt = _seat_receipts(qualifier=qualifier)
+    seat, = binding.main_repair.seats
+    field = binding.draw_input.qualification_player_ids
+    assert (seat.withdrawn in field) is qualifier
+    other = next(pid for pid in field if pid not in (seat.replacement, seat.withdrawn))
+    replies = receipt.request["command"]["data"]["window"]["responses"]
+    replies.insert(0, {"player_id": other, "status": "declined"})
+    verify_receipt(binding, original, receipt)
+    for player in ("outside-this-draw", seat.withdrawn):
+        altered = receipt.model_copy(deep=True)
+        altered.request["command"]["data"]["window"]["responses"][0]["player_id"] = player
+        with pytest.raises(ValueError, match="LL_RECEIPT_MISMATCH"):
+            verify_receipt(binding, original, altered)
+    verify_receipt(binding, original, receipt)
+
+
+@pytest.mark.pr_critical
+def test_saved_response_scope_distinguishes_opening_and_terminal_byes():
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.template_seat_command import _possible_respondents
+
+    def section(*ids):
+        return SimpleNamespace(slots=tuple(SimpleNamespace(player_id=pid) for pid in ids))
+
+    automatic = section("auto", None)
+    contested = section("first-round-bye", None, "a", "b")
+    draw = SimpleNamespace(qualification_brackets=(automatic, contested))
+    assert _possible_respondents(draw) == {"first-round-bye", "a", "b"}
 
 
 def _adopt(tour, request, sources, seeds):

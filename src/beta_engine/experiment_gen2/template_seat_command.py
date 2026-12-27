@@ -119,7 +119,26 @@ def _verify_confirmation(command, repair, event_id, original):
     withdrawals = _chronological_withdrawals(window.withdrawals)
     if tuple(row.player_id for row in withdrawals) != tuple(seat.withdrawn for seat in repair.seats):
         raise ValueError(_RECEIPT_MISMATCH)
-    responses = {row.player_id: row.status for row in window.responses}
-    if (len(responses) != len(window.responses)
-            or any(responses.get(seat.replacement) != "available" for seat in repair.seats)):
+    _verify_responses(window.responses, repair, original)
+
+
+def _possible_respondents(draw):
+    # A sole entrant advances automatically. An opening BYE in a contested
+    # section still allows a later played loss. Replay verifies the actual losses.
+    possible = set()
+    for bracket in draw.qualification_brackets:
+        players = {slot.player_id for slot in bracket.slots if slot.player_id is not None}
+        if len(players) > 1:
+            possible.update(players)
+    return possible
+
+
+def _verify_responses(rows, repair, original):
+    responses = {row.player_id: row.status for row in rows}
+    if len(responses) != len(rows) or not _possible_respondents(original).issuperset(responses):
         raise ValueError(_RECEIPT_MISMATCH)
+    # A withdrawn Main occupant from Q won their section. The same player
+    # cannot also be a losing candidate in this frozen draw.
+    for seat in repair.seats:
+        if seat.withdrawn in responses or responses.get(seat.replacement) != "available":
+            raise ValueError(_RECEIPT_MISMATCH)

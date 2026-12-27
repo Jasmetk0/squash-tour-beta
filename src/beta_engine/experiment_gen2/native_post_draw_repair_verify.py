@@ -1,7 +1,9 @@
 """Cryptographic provenance and chain verification for native L5 post-draw repairs."""
 from __future__ import annotations
 
+import itertools
 import json
+from contextlib import closing
 from dataclasses import dataclass
 from typing import Any
 
@@ -46,24 +48,41 @@ def _is_edition_repair_receipt(rec, edition_id: str, stage: str) -> bool:
     return entry.get("stage") == stage and entry.get("edition_id") == edition_id
 
 
-def _collect_repair_receipts(rt, edition_id: str, stage: str) -> list:
+def _is_week_transition(rec) -> bool:
+    command = rec.request.get("command")
+    return isinstance(command, dict) and command.get("action") in ("transition", "season-transition")
+
+
+def _ordered_repairs(receipts, ctx: RepairVerificationRequest, stage: str) -> list:
+    """Anchor once at the signed Draw and count transitions through the Saved week."""
+    repairs = []
+    week = None
+    for rec in receipts:
+        if rec.command_id == ctx.draw_receipt.command_id:
+            if week is not None:
+                raise G2IntegrityError("Duplicate initial Draw in repair history")
+            week = ctx.spec.draw_week.ordinal
+        elif _is_edition_repair_receipt(rec, ctx.spec.edition_id, stage):
+            saved = rec.result["entry"].get("week")
+            if type(saved) is not int or saved != week:
+                raise G2IntegrityError("Post-draw repair week differs from signed receipt order")
+            repairs.append(rec)
+        elif week is not None and _is_week_transition(rec):
+            week += 1
+    if week != ctx.rt.signed.week.ordinal:
+        raise G2IntegrityError("Post-draw transition history does not reach the Saved week")
+    return repairs
+
+
+def _collect_repair_receipts(ctx: RepairVerificationRequest, stage: str) -> list:
     from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
     from beta_engine.experiment_gen2.history_lookup import read_all
 
+    rt = ctx.rt
     digests = rt.closed["tour.receipts"].element_digests(rt.sink)
-    closed = [
-        rec
-        for text in read_all(rt.sink, digests)
-        if _is_edition_repair_receipt(
-            rec := CalendarTourReceipt.model_validate_json(text), edition_id, stage
-        )
-    ]
-    active = [
-        rec
-        for rec in rt.signed.receipts
-        if _is_edition_repair_receipt(rec, edition_id, stage)
-    ]
-    return closed + active
+    with closing(read_all(rt.sink, digests)) as texts:
+        archived = (CalendarTourReceipt.model_validate_json(text) for text in texts)
+        return _ordered_repairs(itertools.chain(archived, rt.signed.receipts), ctx, stage)
 
 
 def _matches_initial_draw(ctx: RepairVerificationRequest, command_id: str) -> bool:
@@ -274,6 +293,7 @@ def _verify_repair_step(rec, chain: _ChainContext, current_draw: TournamentDrawA
         and _complete_repair(kinds)
         and payload.get("revision_fingerprints") == step_fps
         and payload.get("successor_draw_fingerprint") == current_draw.fingerprint
+        and u_text(rec.result.get("draw")) == u_text(current_draw.model_dump(mode="json"))
     )
     if not summary_ok:
         raise ValueError("Post-draw repair receipt fingerprint summary mismatch")
@@ -301,7 +321,7 @@ def verify_repaired_draw(request: RepairVerificationRequest) -> None:
     from beta_engine.experiment_gen2.native_post_draw_repair import SCHEMA, STAGE
 
     field, initial_draw = _verify_initial_draw_provenance(request)
-    repair_receipts = _collect_repair_receipts(request.rt, request.spec.edition_id, STAGE)
+    repair_receipts = _collect_repair_receipts(request, STAGE)
     if not repair_receipts:
         raise G2IntegrityError("Repaired Portfolio Draw lacks signed post-draw repair receipts")
 

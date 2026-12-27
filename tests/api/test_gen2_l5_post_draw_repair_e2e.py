@@ -58,6 +58,54 @@ def _repair_payload(
 
 
 @pytest.mark.pr_critical
+def test_repair_week_follows_ordered_closed_and_active_receipts(monkeypatch):
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
+    from beta_engine.experiment_gen2 import history_lookup
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+    from beta_engine.experiment_gen2.native_post_draw_repair_verify import (
+        RepairVerificationRequest, _collect_repair_receipts,
+    )
+
+    def receipt(key, action="resolve-live-entry", **entry):
+        return CalendarTourReceipt(
+            command_id=key, request={"command": {"action": action}}, result={"entry": entry},
+        )
+
+    def repair(key, week, edition="edition"):
+        return receipt(key, stage=POST_DRAW_STAGE, edition_id=edition, week=week)
+
+    draw = receipt("draw")
+    first = repair("first", 50)
+    second = repair("second", 52)
+    transition = receipt("next", "transition")
+    season = receipt("next-season", "season-transition")
+    closed = [draw, first, transition, repair("other", 51, "other")]
+    signed = SimpleNamespace(week=SimpleNamespace(ordinal=52), receipts=(season, second))
+    seq = SimpleNamespace(element_digests=lambda sink: range(len(closed)))
+    runtime = SimpleNamespace(signed=signed, sink=object(), closed={"tour.receipts": seq})
+    spec = SimpleNamespace(edition_id="edition", draw_week=SimpleNamespace(ordinal=50))
+    request = RepairVerificationRequest(rt=runtime, pilot=None, spec=spec, binding=None, draw_receipt=draw)
+    monkeypatch.setattr(history_lookup, "read_all", lambda sink, ids: (closed[i].model_dump_json() for i in ids))
+    assert _collect_repair_receipts(request, POST_DRAW_STAGE) == [first, second]
+    for wrong in (True, 52.0, 50, 51, 53, None):
+        signed.receipts = (season, repair("second", wrong))
+        with pytest.raises(G2IntegrityError, match="repair week"):
+            _collect_repair_receipts(request, POST_DRAW_STAGE)
+    signed.receipts = ()
+    with pytest.raises(G2IntegrityError, match="Saved week"):
+        _collect_repair_receipts(request, POST_DRAW_STAGE)
+    signed.receipts = (season, second)
+    closed[:2] = [first, draw]
+    with pytest.raises(G2IntegrityError, match="repair week"):
+        _collect_repair_receipts(request, POST_DRAW_STAGE)
+    closed[:2] = [draw, draw]
+    with pytest.raises(G2IntegrityError, match="Duplicate initial Draw"):
+        _collect_repair_receipts(request, POST_DRAW_STAGE)
+
+
+@pytest.mark.pr_critical
 def test_saved_repair_requires_exact_command_confirmation_and_revision_summary():
     from types import SimpleNamespace
 
@@ -323,6 +371,8 @@ def test_l5_post_draw_post_q_lucky_loser_and_late_main_bye_through_finals(tmp_pa
         assert ll_res["entry"]["repair_kinds"] == ["lucky_loser_vacancy", "lucky_loser_fill"]
         ll_player = ll_res["post_draw_repair"]["revisions"][1]["lucky_loser_fill_authority"]["selected_candidate"]["player_id"]
         assert ll_player in q_players
+        assert ll_res["entry"]["week"] == 8
+        assert ll_res["draw"] == ll_res["post_draw_repair"]["revisions"][-1]["successor_draw"]
         assert ll_res["entry"]["ordinal"] == 1
         assert [(r["sequence"], r["command_id"]) for r in ll_res["post_draw_repair"]["revisions"]] == [
             (1, "repair-a-post-q-ll"), (2, "repair-a-post-q-ll:ll-fill"),
@@ -340,6 +390,8 @@ def test_l5_post_draw_post_q_lucky_loser_and_late_main_bye_through_finals(tmp_pa
         assert bye_res["entry"]["outcome"] == "repaired"
         assert bye_res["entry"]["repair_kinds"] == ["frozen_ordinary_fallback"]
         bye_rev = bye_res["post_draw_repair"]["revisions"][0]
+        assert bye_res["entry"]["week"] == 8
+        assert bye_res["draw"] == bye_rev["successor_draw"]
         assert bye_rev["main_repair_action"] == "frozen_source_bye"
         assert bye_res["entry"]["ordinal"] == bye_rev["sequence"] == 3
         assert bye_rev["successor_draw_input"]["late_bye_count"] == 1

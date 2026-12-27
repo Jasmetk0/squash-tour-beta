@@ -7,6 +7,7 @@ No new ranking, Entry decision, Draw or command is produced.
 from dataclasses import dataclass
 
 from beta_engine.domain.calendar.prestart_week import PrestartWeek, entry_position
+from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.tournaments.entry_ranking_template import EntryRankingTemplate
 from beta_engine.domain.tournaments.prestart_entry import PrestartBinding
 from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
@@ -49,8 +50,8 @@ def _check_slot_confirmation(row, command, intent):
         raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
 
 
-def _check_publication_reference(rankings, edition_id, week, cut, fingerprint):
-    if week < cut:
+def _check_publication_reference(rankings, edition_id, before_cut, fingerprint):
+    if before_cut:
         if edition_id in rankings:
             raise ValueError("SAVED_TEMPLATE_ENTRY_PREMATURE_REFERENCE")
     elif rankings.get(edition_id) != fingerprint:
@@ -89,7 +90,7 @@ def _require_entry_publication(runtime, pilot, spec, fingerprint):
         if position is None:
             raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISMATCH")
         rankings = _check_entry_slot(row, pilot, position, portfolio_fingerprint=owner)
-        _check_publication_reference(rankings, spec.edition_id, position[0], cut, fingerprint)
+        _check_publication_reference(rankings, spec.edition_id, position[0] < cut, fingerprint)
     if pending:
         raise ValueError("SAVED_TEMPLATE_ENTRY_SLOT_MISSING")
 
@@ -98,6 +99,14 @@ def _require_entry_publication(runtime, pilot, spec, fingerprint):
 class VerifiedTemplateDraw:
     publication: TournamentRankingSnapshotAuthority | PrestartBinding
     draw: TournamentDrawAuthority
+
+
+@dataclass(frozen=True, slots=True)
+class _PublicationSource:
+    pilot: portfolio.EntryPortfolio
+    spec: portfolio.GeneralSchedulePortfolioEdition
+    binding: NativeCanonicalDrawBinding
+    expected: RunWeekPosition | PrestartWeek | None
 
 
 def verify_saved_template_publication(
@@ -131,8 +140,9 @@ def verify_saved_template_draw(
         _verify_opening_source(runtime, pilot, spec, binding)
         opening = item.opening_notice.timing
     _, expected = item.resolve_live_dates(candidate.timing_projection)
-    evidence = _verify_publication(runtime, pilot, spec, binding, candidate.timing_projection, expected, opening)
-    _check_publication_policy(runtime, spec, request.entry_ranking, expected, evidence.publication, ranking_policy_sha256)
+    source = _PublicationSource(pilot, spec, binding, expected)
+    evidence = _verify_publication(runtime, source, candidate.timing_projection, opening)
+    _check_publication_policy(runtime, source, request.entry_ranking, evidence.publication, ranking_policy_sha256)
     return evidence
 
 
@@ -160,12 +170,12 @@ def _saved_draw_source(runtime, request, observed):
     return binding, spec, item
 
 
-def _check_publication_policy(runtime, spec, entry_ranking, expected, publication, ranking_policy_sha256):
+def _check_publication_policy(runtime, source: _PublicationSource, entry_ranking, publication, ranking_policy_sha256):
     policy = publication.ranking_snapshot.policy
     if entry_ranking is not None:
-        entry_ranking.require_publication(expected, policy)
+        entry_ranking.require_publication(source.expected, policy)
     if isinstance(publication, PrestartBinding):
-        _require_historical_binding(runtime, spec, entry_ranking, publication)
+        _require_historical_binding(runtime, source.spec, entry_ranking, publication)
     elif policy != effective_policy(runtime.state, publication.ranking_week).ranking:
         raise ValueError("SAVED_TEMPLATE_RANKING_POLICY_MISMATCH")
     if canonical_hash(policy.model_dump(mode="json")) != ranking_policy_sha256:
@@ -200,7 +210,9 @@ def _verified_draw(runtime, edition_id, binding, row):
     return draw
 
 
-def _publication_evidence(runtime, pilot, spec, binding, publication):
+def _publication_evidence(runtime, source: _PublicationSource):
+    pilot, spec = source.pilot, source.spec
+    binding, publication = source.binding, source.expected
     if publication is None or spec.dates()["ranking_publication_week"] != publication:
         raise ValueError("SAVED_TEMPLATE_RANKING_DATE_MISMATCH")
     rankings = {} if isinstance(publication, PrestartWeek) else runtime.rankings_at((publication.ordinal,))
@@ -216,12 +228,21 @@ def _publication_evidence(runtime, pilot, spec, binding, publication):
     return command, draw, authority
 
 
-def _verify_publication(runtime, pilot, spec, binding, timing, publication, opening):
-    command, draw, authority = _publication_evidence(runtime, pilot, spec, binding, publication)
+_PHASE_MISMATCH = "SAVED_TEMPLATE_PHASE_MISMATCH"
+
+
+def _require_phase_timing(spec: portfolio.PhasePortfolioEdition, timing, opening):
+    if timing != spec.phase_timing or opening is not None:
+        raise ValueError(_PHASE_MISMATCH)
+
+
+def _verify_publication(runtime, source: _PublicationSource, timing, opening):
+    command, draw, authority = _publication_evidence(runtime, source)
+    spec, binding = source.spec, source.binding
     if isinstance(spec, portfolio.PhasePortfolioEdition):
-        if (timing != spec.phase_timing or opening is not None or authority.ranking_week != publication
-                or binding.draw_input.committed_by_command_id != command):
-            raise ValueError("SAVED_TEMPLATE_PHASE_MISMATCH")
+        _require_phase_timing(spec, timing, opening)
+        if authority.ranking_week != source.expected or binding.draw_input.committed_by_command_id != command:
+            raise ValueError(_PHASE_MISMATCH)
         return VerifiedTemplateDraw(publication=authority, draw=draw)
     checked = verify_template_ranking_candidate(
         projection=timing, authority=authority, run_id=runtime.run_id, branch_id=runtime.branch_id, opening=opening,

@@ -88,3 +88,38 @@ def test_two_frozen_wc_allocations_and_four_publications_play_to_completion(tmp_
     assert not (main | set(frozen["direct_main_player_ids"])) & set(frozen["qualification_player_ids"])
     assert qualification <= set(frozen["qualification_player_ids"])
     assert frozen["wild_card_authority_fingerprint"] != frozen["qualification_wild_card_authority_fingerprint"]
+
+
+@pytest.mark.pr_critical
+def test_reserved_publication_binds_timing_week_and_draw_command(monkeypatch):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2 import ordinary_template_publication as publication
+
+    doc = compile_native_template_package(reserved(OPEN28, 2))
+    pilot = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope)
+    spec, = pilot.editions
+    week = spec.dates()["ranking_publication_week"]
+    assert week is not None
+    inputs = SimpleNamespace(committed_by_command_id="draw")
+    source = publication._PublicationSource(pilot, spec, SimpleNamespace(draw_input=inputs), week)
+    authority = SimpleNamespace(ranking_week=week)
+    draw = object()
+    monkeypatch.setattr(publication, "_publication_evidence", lambda rt, src: ("draw", draw, authority))
+
+    def verify(timing=spec.phase_timing, opening=None):
+        return publication._verify_publication(None, source, timing, opening)
+
+    assert verify() == publication.VerifiedTemplateDraw(authority, draw)
+    mismatch = "^SAVED_TEMPLATE_PHASE_MISMATCH$"
+    with pytest.raises(ValueError, match=mismatch):
+        verify(timing=None)
+    with pytest.raises(ValueError, match=mismatch):
+        verify(opening=False)
+    authority.ranking_week = None
+    with pytest.raises(ValueError, match=mismatch):
+        verify()
+    authority.ranking_week = week
+    inputs.committed_by_command_id = "other"
+    with pytest.raises(ValueError, match=mismatch):
+        verify()

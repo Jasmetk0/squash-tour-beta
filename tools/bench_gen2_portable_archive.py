@@ -122,6 +122,78 @@ def build_benchmark_career(
         )
 
 
+def _play_opening_cup(rt, pkg: CanonicalPackageDocument, next_rev) -> str:
+    # Play the opening eight-player cup with full rally logs.
+    _step(rt, "create-edition", "b-sched", data=pkg.entities[0].payload)
+    rt.save(next_rev("sched"))
+    _step(rt, "transition", "b-s0-w2")
+    w2_rev = rt.save(next_rev("s0-w2"))["revision_id"]
+    _step(rt, "transition", "b-s0-w3")
+    rt.save(next_rev("s0-w3"))
+
+    # Pick 8 active published professionals deterministically
+    latest_life = rt.lifecycle[max(rt.lifecycle)]
+    active_ids = {p.player_id for p in latest_life.players if p.status == "active"}
+    pros = sorted(r.player_id for r in rt.state.rankings[-1].rows if r.player_id in active_ids)[:8]
+    if len(pros) != 8:
+        raise RuntimeError(f"Expected 8 pros, got {len(pros)}")
+    _step(rt, "submit", "b-sub", edition_id="bench-cup", data={"player_ids": pros})
+    _step(rt, "approve", "b-app", edition_id="bench-cup")
+    _step(rt, "draw", "b-draw", edition_id="bench-cup")
+    rt.save(next_rev("draw"))
+
+    for slot_idx in (1, 2, 3):
+        _step(rt, "next-slot", f"b-play-s{slot_idx}")
+        rt.save(next_rev(f"slot-{slot_idx}"))
+    _step(rt, "confirm-result", "b-confirm", edition_id="bench-cup")
+    rt.save(next_rev("confirm"))
+
+    # Fork A right after the cup confirmation
+    rt.fork("fork-alt-a", "bench-fork-a-root", display_name="Timeline 2")
+    return w2_rev
+
+
+def _complete_primary_seasons(rt, next_rev, seasons: int, weeks_per_season: int) -> int:
+    for season_idx in range(seasons):
+        start_week = 3 if season_idx == 0 else 1
+        for wk in range(start_week + 1, weeks_per_season + 1):
+            _step(rt, "transition", f"b-s{season_idx}-w{wk}")
+            rt.save(next_rev(f"s{season_idx}-w{wk}"))
+        _step(rt, "season-transition", f"b-roll-s{season_idx + 1}")
+        roll_rev = rt.save(next_rev(f"roll-s{season_idx + 1}"))["revision_id"]
+        if season_idx == 1:
+            # Keep the one-week detour as Saved history before restoring the primary.
+            rt.fork("fork-alt-b", "bench-fork-b-root", display_name="Timeline 3")
+            _step(rt, "transition", "b-pre-restore-w2")
+            rt.save(next_rev("pre-restore"))
+            rt.restore(roll_rev, next_rev("restore"))
+    position = rt.state.week
+    if (position.season_index, position.week) != (seasons, 1):
+        raise RuntimeError("Benchmark primary branch did not reach the requested season boundary")
+    return position.season_index
+
+
+def _advance_alternate_branches(store, run_id: str, primary: str, next_rev, weeks_per_season: int) -> None:
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    # Advance the first alternate branch and create its nested fork.
+    with closing(L5Runtime.open(store, run_id, primary, pointer="fork-alt-a", semantic=True)) as rt:
+        for wk in range(4, weeks_per_season + 1):
+            _step(rt, "transition", f"fa-s0-w{wk}")
+            rt.save(next_rev(f"fa-s0-w{wk}"))
+        _step(rt, "season-transition", "fa-roll-s1")
+        rt.save(next_rev("fa-roll-s1"))
+        rt.fork("fork-alt-a2", "bench-fork-a2-root", display_name="Timeline 4")
+        _step(rt, "transition", "fa-s1-w2")
+        rt.save(next_rev("fa-s1-w2"))
+
+    with closing(L5Runtime.open(store, run_id, primary, pointer="fork-alt-a2", semantic=True)) as rt:
+        _step(rt, "transition", "fa2-s1-w2")
+        rt.save(next_rev("fa2-s1-w2"))
+        _step(rt, "transition", "fa2-s1-w3")
+        rt.save(next_rev("fa2-s1-w3"))
+
+
 def _build_benchmark_career_in_env(
     directory: Path,
     *,
@@ -131,6 +203,10 @@ def _build_benchmark_career_in_env(
 ) -> dict[str, Any]:
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
+    if type(seasons) is not int or seasons < 1:
+        raise ValueError("Benchmark requires at least one completed season")
+    if type(weeks_per_season) is not int or weeks_per_season < 3:
+        raise ValueError("Benchmark requires at least three weeks for its opening cup")
     clock = RunCalendar(
         weeks_per_year=weeks_per_season,
         season_start_year_week=2,
@@ -161,66 +237,10 @@ def _build_benchmark_career_in_env(
 
     with closing(L5Store(db_path, run_id=run_id)) as store:
         with closing(L5Runtime.open(store, run_id, primary, semantic=True)) as rt:
-            # Season 0: schedule & play full 8-player ranked cup (7 matches with full rally logs!)
-            _step(rt, "create-edition", "b-sched", data=pkg.entities[0].payload)
-            rt.save(next_rev("sched"))
-            _step(rt, "transition", "b-s0-w2")
-            w2_rev = rt.save(next_rev("s0-w2"))["revision_id"]
-            _step(rt, "transition", "b-s0-w3")
-            rt.save(next_rev("s0-w3"))
+            w2_rev = _play_opening_cup(rt, pkg, next_rev)
+            completed = _complete_primary_seasons(rt, next_rev, seasons, weeks_per_season)
 
-            # Pick 8 active published professionals deterministically
-            latest_life = rt.lifecycle[max(rt.lifecycle)]
-            active_ids = {p.player_id for p in latest_life.players if p.status == "active"}
-            pros = sorted(r.player_id for r in rt.state.rankings[-1].rows if r.player_id in active_ids)[:8]
-            assert len(pros) == 8, f"Expected 8 pros, got {len(pros)}"
-            _step(rt, "submit", "b-sub", edition_id="bench-cup", data={"player_ids": pros})
-            _step(rt, "approve", "b-app", edition_id="bench-cup")
-            _step(rt, "draw", "b-draw", edition_id="bench-cup")
-            rt.save(next_rev("draw"))
-
-            for slot_idx in (1, 2, 3):
-                _step(rt, "next-slot", f"b-play-s{slot_idx}")
-                rt.save(next_rev(f"slot-{slot_idx}"))
-            _step(rt, "confirm-result", "b-confirm", edition_id="bench-cup")
-            rt.save(next_rev("confirm"))
-
-            # Fork A right after the cup confirmation
-            rt.fork("fork-alt-a", "bench-fork-a-root", display_name="Timeline 2")
-
-            # Advance Season 0 remaining weeks & roll over across multiple seasons!
-            for season_idx in range(seasons):
-                start_week = 3 if season_idx == 0 else 1
-                for wk in range(start_week + 1, weeks_per_season + 1):
-                    _step(rt, "transition", f"b-s{season_idx}-w{wk}")
-                    rt.save(next_rev(f"s{season_idx}-w{wk}"))
-                _step(rt, "season-transition", f"b-roll-s{season_idx + 1}")
-                roll_rev = rt.save(next_rev(f"roll-s{season_idx + 1}"))["revision_id"]
-                if season_idx == 1:
-                    # Fork B after Season 1 rollover + create a Restore checkpoint on primary!
-                    rt.fork("fork-alt-b", "bench-fork-b-root", display_name="Timeline 3")
-                    _step(rt, "transition", "b-pre-restore-w2")
-                    rt.save(next_rev("pre-restore"))
-                    rt.restore(roll_rev, next_rev("restore"))
-
-        # Advance fork-alt-a for 1 full season & create a nested fork-alt-a2!
-        with closing(L5Runtime.open(store, run_id, primary, pointer="fork-alt-a", semantic=True)) as rt:
-            for wk in range(4, weeks_per_season + 1):
-                _step(rt, "transition", f"fa-s0-w{wk}")
-                rt.save(next_rev(f"fa-s0-w{wk}"))
-            _step(rt, "season-transition", "fa-roll-s1")
-            rt.save(next_rev("fa-roll-s1"))
-            rt.fork("fork-alt-a2", "bench-fork-a2-root", display_name="Timeline 4")
-            _step(rt, "transition", "fa-s1-w2")
-            rt.save(next_rev("fa-s1-w2"))
-
-        # Advance fork-alt-a2 a couple weeks
-        with closing(L5Runtime.open(store, run_id, primary, pointer="fork-alt-a2", semantic=True)) as rt:
-            _step(rt, "transition", "fa2-s1-w2")
-            rt.save(next_rev("fa2-s1-w2"))
-            _step(rt, "transition", "fa2-s1-w3")
-            rt.save(next_rev("fa2-s1-w3"))
-
+        _advance_alternate_branches(store, run_id, primary, next_rev, weeks_per_season)
         store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         store.db.execute("PRAGMA journal_mode=DELETE")
 
@@ -237,7 +257,7 @@ def _build_benchmark_career_in_env(
         "source_revisions": rev_count,
         "source_blobs": blob_count,
         "source_branches": branch_count,
-        "seasons_completed": seasons,
+        "seasons_completed": completed,
     }
 
 
@@ -260,7 +280,8 @@ def _cold_open_subprocess(db_path: Path, run_id: str, branch_id: str) -> dict[st
         f"    with closing(L5Runtime.open(store, {run_id!r}, sporting, pointer={branch_id!r}, semantic=True)) as rt:\n"
         f"        audit_checkpoint(store, {run_id!r}, rt.head_id, rt.head_root)\n"
         "        elapsed_ms = (time.perf_counter() - t0) * 1000.0\n"
-        "        print(json.dumps({'cold_open_ms': round(elapsed_ms, 2), 'child_peak_rss_kib': peak_rss_kib(), 'head': rt.head_id}))\n"
+        "        print(json.dumps({'cold_open_ms': round(elapsed_ms, 2), 'child_peak_rss_kib': peak_rss_kib(),\n"
+        "                          'head': rt.head_id, 'head_root': rt.head_root}))\n"
     )
     proc = subprocess.run([sys.executable, "-c", script], check=True, capture_output=True, text=True, timeout=120)
     return json.loads(proc.stdout.strip())
@@ -278,6 +299,30 @@ def _top_hotspots(profile: cProfile.Profile, limit: int = 8) -> list[dict[str, A
         }
         for (fn, line, name), (_cc, ncalls, tt, ct, _callers) in ranked
     ]
+
+
+def _require_restored_scope(preview, receipt, target_branch: str, cold) -> None:
+    """A timing belongs to the reviewed branch only if import and cold reopen agree."""
+    for key in ("run_id", "archive_digest", "archive_size_bytes", "primary_branch_id", "revision_count", "blob_count"):
+        if receipt[key] != preview[key]:
+            raise RuntimeError(f"Benchmark import differs from preview for {key}")
+    heads = preview["expected_branch_heads"]
+    if sorted(receipt["restored_branch_ids"]) != sorted(heads):
+        raise RuntimeError("Benchmark import differs from the reviewed branch set")
+    if heads.get(target_branch) != [cold["head"], cold["head_root"]]:
+        raise RuntimeError("Cold reopen differs from the reviewed branch HEAD")
+
+
+def _heap_peak(operation, *args, **kwargs) -> int:
+    if tracemalloc.is_tracing():
+        raise RuntimeError("Benchmark requires exclusive ownership of tracemalloc")
+    gc.collect()
+    tracemalloc.start()
+    try:
+        operation(*args, **kwargs)
+        return tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
 
 
 def _measure_scope(
@@ -302,16 +347,21 @@ def _measure_scope(
 
     gc.collect()
     t0 = time.perf_counter()
-    export_fn(archive_path, preview)
+    exported, _ = export_fn(archive_path, preview)
     export_ms = (time.perf_counter() - t0) * 1000.0
 
     archive_bytes = archive_path.stat().st_size
+    if exported != preview or archive_bytes != preview["archive_size_bytes"] or preview["run_id"] != run_id:
+        raise RuntimeError("Benchmark export differs from the reviewed archive")
+    del exported
 
     gc.collect()
     t0 = time.perf_counter()
     validated = validate_archive_file(archive_path)
     validate_ms = (time.perf_counter() - t0) * 1000.0
-    assert validated["archive_digest"] == preview["archive_digest"]
+    if validated != preview:
+        raise RuntimeError("Benchmark validation differs from the reviewed archive")
+    del validated
 
     gc.collect()
     t0 = time.perf_counter()
@@ -323,36 +373,31 @@ def _measure_scope(
     imported_bytes = imported_path.stat().st_size
     cold = _cold_open_subprocess(imported_path, run_id, target_branch)
 
-    # 2. Separate peak Python heap measurement (tracemalloc) on disposable paths.
-    gc.collect()
-    tracemalloc.start()
-    export_fn(work_dir / f"{scope_name}-mem.sqg2", preview)
-    _, export_heap_peak = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+    _require_restored_scope(preview, imp_receipt, target_branch, cold)
 
-    gc.collect()
-    tracemalloc.start()
-    import_standalone_archive(
-        archive_path, work_dir / f"{scope_name}-mem.sqlite", expected_archive_digest=preview["archive_digest"]
+    # 2. Separate peak Python heap measurement (tracemalloc) on disposable paths.
+    export_heap_peak = _heap_peak(export_fn, work_dir / f"{scope_name}-mem.sqg2", preview)
+    import_heap_peak = _heap_peak(
+        import_standalone_archive,
+        archive_path,
+        work_dir / f"{scope_name}-mem.sqlite",
+        expected_archive_digest=preview["archive_digest"],
     )
-    _, import_heap_peak = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
 
     # 3. Optional cProfile hotspot capture (on separate disposable paths).
-    exp_prof = cProfile.Profile() if profile_ops else None
-    imp_prof = cProfile.Profile() if profile_ops else None
-    if exp_prof:
-        exp_prof.enable()
-        export_fn(work_dir / f"{scope_name}-prof.sqg2", preview)
-        exp_prof.disable()
-    if imp_prof:
-        imp_prof.enable()
-        import_standalone_archive(
-            archive_path, work_dir / f"{scope_name}-prof.sqlite", expected_archive_digest=preview["archive_digest"]
-        )
-        imp_prof.disable()
+    hotspots = {}
+    if profile_ops:
+        with cProfile.Profile() as exp_prof:
+            export_fn(work_dir / f"{scope_name}-prof.sqg2", preview)
+        with cProfile.Profile() as imp_prof:
+            import_standalone_archive(
+                archive_path, work_dir / f"{scope_name}-prof.sqlite", expected_archive_digest=preview["archive_digest"]
+            )
 
-    result: dict[str, Any] = {
+        hotspots["export_hotspots"] = _top_hotspots(exp_prof)
+        hotspots["import_hotspots"] = _top_hotspots(imp_prof)
+
+    return {
         "scope": scope_name,
         "format": preview["format"],
         "archive_digest": preview["archive_digest"],
@@ -373,15 +418,13 @@ def _measure_scope(
         "est_export_temp_disk_bytes": archive_bytes,
         "est_import_temp_disk_bytes": imported_bytes,
         "restored_branch_ids": imp_receipt["restored_branch_ids"],
+        **hotspots,
     }
-    if exp_prof:
-        result["export_hotspots"] = _top_hotspots(exp_prof)
-    if imp_prof:
-        result["import_hotspots"] = _top_hotspots(imp_prof)
-    return result
 
 
 def run_benchmark(*, seasons: int = 4, weeks_per_season: int = 6, population: int = 24) -> dict[str, Any]:
+    if tracemalloc.is_tracing() or sys.getprofile() is not None:
+        raise RuntimeError("Portable benchmark requires an uninstrumented process")
     with TemporaryDirectory(prefix="squash-gen2-portable-bench-") as tmp:
         root = Path(tmp)
         src_dir = root / "source"

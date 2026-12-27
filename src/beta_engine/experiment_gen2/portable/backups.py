@@ -11,12 +11,13 @@ from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, NamedTuple
 from uuid import uuid4
 
 from beta_engine.experiment_gen2.portable.fs_utils import (
     dumps_canonical,
     is_disk_full_error,
+    loads_strict,
     require_closed_sqlite,
     require_disk_headroom,
     sha256_file,
@@ -169,6 +170,56 @@ def _checked_backup_source(backup_root: Path, manifest: dict[str, Any]) -> tuple
     return backup_db, expected_sha
 
 
+def _read_receipt(row: sqlite3.Row) -> dict[str, Any]:
+    raw = row["receipt_json"]
+    if not isinstance(raw, str):
+        fail("storage_corrupt", "Import receipt is not JSON text")
+    try:
+        receipt = loads_strict(raw)
+    except PortableArchiveError as exc:
+        raise PortableArchiveError("storage_corrupt", "Import receipt contains invalid JSON") from exc
+    if not isinstance(receipt, dict) or not receipt:
+        fail("storage_corrupt", "Import receipt must be a non-empty object")
+    # Receipts migrated from v1 have no transaction row. In v2 the two copies
+    # are written from the same serialized payload in one transaction.
+    if row["journal_state"] is not None:
+        _require_committed_receipt(row, receipt)
+    return receipt
+
+
+def _require_committed_receipt(row: sqlite3.Row, receipt: dict[str, Any]) -> None:
+    if row["journal_state"] != "committed" or row["planned_receipt_json"] != row["receipt_json"]:
+        fail("storage_corrupt", "Import receipt disagrees with its transaction")
+    fields = ("command_id", "archive_digest", "preview_fingerprint", "mode")
+    if any(receipt.get(key) != row[key] for key in fields) or receipt.get("display_name") != row["target_display_name"]:
+        fail("storage_corrupt", "Import receipt disagrees with its request")
+
+
+class ReceiptValues(NamedTuple):
+    command_id: str
+    archive_digest: str
+    preview_fingerprint: str
+    mode: str
+    target_display_name: str
+    receipt_json: str
+
+
+def insert_receipt(db: sqlite3.Connection, values: ReceiptValues) -> None:
+    """Insert once under the caller's write lock. Never silently accept a different result."""
+    existing = db.execute(
+        "SELECT command_id, archive_digest, preview_fingerprint, mode, target_display_name, receipt_json "
+        "FROM managed_import_receipt WHERE command_id = ?", (values.command_id,),
+    ).fetchone()
+    if existing is None:
+        db.execute(
+            "INSERT INTO managed_import_receipt("
+            "command_id, archive_digest, preview_fingerprint, mode, target_display_name, receipt_json"
+            ") VALUES (?, ?, ?, ?, ?, ?)", values,
+        )
+    elif tuple(existing) != values:
+        fail("storage_corrupt", "An import receipt already exists with different contents")
+
+
 class ImportReceiptStore:
     """Private sibling SQLite receipt & transaction journal preserving catalogue.sqlite schema v2."""
 
@@ -253,7 +304,9 @@ class ImportReceiptStore:
             return None
         with closing(self.connect()) as db:
             row = db.execute(
-                "SELECT * FROM managed_import_receipt WHERE command_id = ?",
+                "SELECT r.*, t.state AS journal_state, t.planned_receipt_json "
+                "FROM managed_import_receipt AS r LEFT JOIN managed_import_tx AS t USING (command_id) "
+                "WHERE r.command_id = ?",
                 (command_id,),
             ).fetchone()
         if row is None:
@@ -266,7 +319,7 @@ class ImportReceiptStore:
             mode,
         ) or not name_matches:
             fail("command_id_conflict", "Import command_id was already used with different inputs")
-        return json.loads(row["receipt_json"])
+        return _read_receipt(row)
 
     def record(
         self,
@@ -281,19 +334,11 @@ class ImportReceiptStore:
         with closing(self.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                db.execute(
-                    "INSERT OR IGNORE INTO managed_import_receipt("
-                    "command_id, archive_digest, preview_fingerprint, mode, target_display_name, receipt_json"
-                    ") VALUES (?, ?, ?, ?, ?, ?)",
-                    (
-                        command_id,
-                        archive_digest,
-                        preview_fingerprint,
-                        mode,
-                        target_display_name,
-                        json.dumps(receipt, sort_keys=True, separators=(",", ":")),
-                    ),
+                receipt_json = json.dumps(receipt, sort_keys=True, separators=(",", ":"), allow_nan=False)
+                values = ReceiptValues(
+                    command_id, archive_digest, preview_fingerprint, mode, target_display_name, receipt_json,
                 )
+                insert_receipt(db, values)
                 db.execute("COMMIT")
             except BaseException:
                 if db.in_transaction:

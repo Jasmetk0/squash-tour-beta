@@ -15,6 +15,8 @@ from uuid import uuid4
 from beta_engine.experiment_gen2.managed_registry import ManagedRegistry, ManagedRegistryError
 from beta_engine.experiment_gen2.portable.backups import (
     ImportReceiptStore,
+    ReceiptValues,
+    insert_receipt,
     restore_verified_safety_backup,
 )
 from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error, loads_strict, require_closed_sqlite, sha256_file
@@ -153,21 +155,23 @@ class ImportTransactionJournal:
     ) -> None:
         """Atomically persist the idempotent import receipt AND mark the journal tx committed."""
         now = _utc_now()
-        receipt_json = json.dumps(receipt, sort_keys=True, separators=(",", ":"))
+        values = ReceiptValues(
+            command_id, archive_digest, preview_fingerprint, mode, target_display_name,
+            json.dumps(receipt, sort_keys=True, separators=(",", ":"), allow_nan=False),
+        )
         with closing(self._receipts.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                db.execute(
-                    "INSERT OR IGNORE INTO managed_import_receipt("
-                    "command_id, archive_digest, preview_fingerprint, mode, target_display_name, receipt_json"
-                    ") VALUES (?, ?, ?, ?, ?, ?)",
-                    (command_id, archive_digest, preview_fingerprint, mode, target_display_name, receipt_json),
+                changed = db.execute(
+                    "UPDATE managed_import_tx SET state = 'committed', note = ?, updated_at_utc = ? "
+                    "WHERE command_id = ? AND archive_digest = ? AND preview_fingerprint = ? AND mode = ? "
+                    "AND target_display_name = ? AND planned_receipt_json = ? "
+                    "AND state IN ('staged', 'committing', 'committed')",
+                    (note, now, *values),
                 )
-                db.execute(
-                    "UPDATE managed_import_tx SET state = 'committed', planned_receipt_json = ?, "
-                    "note = ?, updated_at_utc = ? WHERE command_id = ?",
-                    (receipt_json, note, now, command_id),
-                )
+                if changed.rowcount != 1:
+                    fail("storage_corrupt", "Import result does not match the reserved transaction")
+                insert_receipt(db, values)
                 db.execute("COMMIT")
             except BaseException:
                 if db.in_transaction:
@@ -188,6 +192,15 @@ class ImportTransactionJournal:
                 if db.in_transaction:
                     db.execute("ROLLBACK")
                 raise
+
+    def require_unpublished(self, command_id: str) -> None:
+        """A pending transaction cannot already have a receipt in this atomic journal."""
+        with closing(self._receipts.connect()) as db:
+            row = db.execute(
+                "SELECT 1 FROM managed_import_receipt WHERE command_id = ?", (command_id,),
+            ).fetchone()
+        if row is not None:
+            fail("storage_corrupt", "Pending import unexpectedly has a published receipt")
 
     def list_pending(self) -> list[dict[str, Any]]:
         if not self._receipts.path.exists():
@@ -445,6 +458,7 @@ def _reconcile_one_tx(
     report: dict[str, Any],
     recovery_fault_hook: Any = None,
 ) -> None:
+    journal.require_unpublished(tx["command_id"])
     if tx["mode"] == "replace_existing":
         _reconcile_replace_tx(
             tx,

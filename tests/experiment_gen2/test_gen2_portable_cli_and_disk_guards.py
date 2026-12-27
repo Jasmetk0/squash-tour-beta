@@ -806,3 +806,63 @@ def test_same_command_is_rechecked_under_lock_after_entering_commit(tmp_path, ma
         receipt = first.import_confirm(raw, **options, progress=interleave)
         assert results == [receipt]
         assert [run.run_id for run in registry.list_runs()] == [preview["run_id"]]
+
+
+@pytest.mark.parametrize("damaged", ["[]", '{"run_id":"other"}', '{"run_id":"a","run_id":"b"}', "{"])
+def test_import_retry_rejects_damaged_receipt_without_changing_career(tmp_path, manual_archive, damaged):
+    _, raw, _ = manual_archive
+    root = tmp_path / "receipt-retry"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="once", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+    receipt = service.import_confirm(raw, **options)
+    path = registry.get_ready_storage_info(receipt["run_id"])["path"]
+    before = path.read_bytes()
+    with closing(service._receipts.connect()) as db:
+        db.execute("UPDATE managed_import_receipt SET receipt_json = ? WHERE command_id = 'once'", (damaged,))
+
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(raw, **options, enter_commit=lambda: pytest.fail("second publication"))
+    assert error.value.code == "storage_corrupt"
+    assert service.journal.get_by_command("once")["state"] == "committed"
+    assert path.read_bytes() == before
+    assert len(registry.list_runs()) == 1
+
+
+def test_receipt_collision_rolls_back_completion_and_blocks_recovery_publication(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "receipt-collision"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    with pytest.raises(_ImportInterrupted):
+        service.import_confirm(
+            raw, command_id="collision", expected_preview_fingerprint=preview["preview_fingerprint"],
+            explicit_confirmation=True, fault_hook=_interrupt_on("after_swap_before_catalogue_commit"),
+        )
+    tx = service.journal.get_by_command("collision")
+    planned = json.loads(tx["planned_receipt_json"])
+    fields = ("command_id", "archive_digest", "preview_fingerprint", "mode", "target_display_name")
+    inputs = {field: tx[field] for field in fields}
+    path = root / "runs" / tx["target_storage_id"] / "career.sqlite"
+    before = path.read_bytes()
+    other = {"run_id": "different"}
+    service._receipts.record(**inputs, receipt=other)
+
+    with pytest.raises(PortableArchiveError) as error:
+        service.journal.finalize_committed(**inputs, receipt=planned)
+    assert error.value.code == "storage_corrupt"
+    assert service.journal.get_by_command("collision")["state"] == "committing"
+    report = service.recover_startup(recover_creations=True)
+    assert report["reconciled_commits"] == []
+    assert report["needs_attention"][0]["command_id"] == "collision"
+    assert service.journal.get_by_command("collision")["state"] == "needs_attention"
+    assert not registry.list_runs()
+    assert path.read_bytes() == before
+    with closing(service._receipts.connect()) as db:
+        stored, = db.execute(
+            "SELECT receipt_json FROM managed_import_receipt WHERE command_id = 'collision'"
+        ).fetchone()
+    assert json.loads(stored) == other

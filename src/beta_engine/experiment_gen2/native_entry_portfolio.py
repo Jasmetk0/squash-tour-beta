@@ -938,7 +938,11 @@ class PortfolioEntryService(CalendarTourService):
         if command.data.get("schema_version") == native_post_draw_repair.SCHEMA:
             if not isinstance(pilot, EntryPortfolio):
                 raise ValueError("Post-draw repair requires the exact owned Portfolio")
-            return native_post_draw_repair.apply_admin(rt, pilot, state, authority, command)
+            return native_post_draw_repair.apply_admin(
+                native_post_draw_repair.ApplyRepairRequest(
+                    rt=rt, pilot=pilot, state=state, authority=authority, command=command
+                )
+            )
         intent = PortfolioCommand.model_validate_json(u_text(command.data))
         if (not isinstance(pilot, EntryPortfolio) or command.edition_id is not None or authority is not None
                 or not due or command.command_id != due["command_id"] or due["data"] != intent.model_dump(mode="json")
@@ -1592,13 +1596,15 @@ def _verify_initial_field(spec, inputs, receipt_row):
 def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None, portfolio_fingerprint=None):
     if binding.post_draw_revision_fingerprints:
         native_post_draw_repair.verify_repaired_draw(
-            rt,
-            pilot,
-            spec,
-            binding,
-            receipt_row,
-            verified_rankings=verified_rankings,
-            portfolio_fingerprint=portfolio_fingerprint,
+            native_post_draw_repair.RepairVerificationRequest(
+                rt=rt,
+                pilot=pilot,
+                spec=spec,
+                binding=binding,
+                draw_receipt=receipt_row,
+                verified_rankings=verified_rankings,
+                portfolio_fingerprint=portfolio_fingerprint,
+            )
         )
         return
     command_id = key(spec.draw_week.ordinal, "draw", edition_id=spec.edition_id)

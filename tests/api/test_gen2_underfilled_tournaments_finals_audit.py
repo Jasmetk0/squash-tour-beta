@@ -240,6 +240,28 @@ def test_http_sqlite_q16_main_wc_promotion_cliff_stalls_draw_with_http_409(tmp_p
     assert career.audit()["head"] == final_head
 
 
+def _play_all_open_slots(tour, prefix: str) -> None:
+    while tour.view()["next_slot"] is not None:
+        slot_num = tour.view()["next_slot"]["number"]
+        tour.step("next-slot", f"{prefix}-{slot_num}")
+        tour.save()
+
+
+def _assert_finals_admission_cancellation(
+    admission: dict[str, Any], cancelled_edition: str, cancelled_is_direct_entry: bool
+) -> None:
+    assert admission["cancelled_source_event_ids"] == [cancelled_edition]
+    participants = admission["selection"]["participants"]
+    if cancelled_is_direct_entry:
+        assert admission["cancelled_direct_entry_event_ids"] == [cancelled_edition]
+        assert admission["direct_winners"] == []
+        assert all(p["qualification_source"] == "race" for p in participants)
+    else:
+        assert "cancelled_direct_entry_event_ids" not in admission
+        assert len(admission["direct_winners"]) == 1
+        assert any(p["qualification_source"] == "direct_entry" for p in participants)
+
+
 @pytest.mark.parametrize(
     ("cancelled_edition", "played_edition", "cancelled_is_direct_entry"),
     [
@@ -259,74 +281,49 @@ def test_http_sqlite_insufficient_applications_allows_finals_and_race_reallocati
         later_season_document(clock, chronological=True),
         edition_biases={cancelled_edition: -100.0, played_edition: 20.0},
     )
-    spec = _read_edition_document(doc.entities, clock, doc.explicit_scope)
-    assert spec.chronological_closure
+    assert _read_edition_document(doc.entities, clock, doc.explicit_scope).chronological_closure
     career = _create_career(
         tmp_path, doc, _CareerSpec(label=f"resilient-{cancelled_edition}", players=72)
     )
 
-    cancelled_receipt = None
     with career.serve() as tour:
+        draw_events = []
         for week in range(1, 9):
-            entries = finish_due(tour, week)
-            for item in entries:
-                if item.get("edition_id") == cancelled_edition and item.get("stage") == "draw":
-                    cancelled_receipt = item
+            draw_events.extend(finish_due(tour, week))
             tour.step("transition", f"open-w{week + 1}")
             tour.save()
-
-        assert cancelled_receipt is not None
+        cancelled_receipt = next(
+            item
+            for item in draw_events
+            if item.get("edition_id") == cancelled_edition and item.get("stage") == "draw"
+        )
         assert cancelled_receipt["outcome"] == "insufficient_applications"
 
-        # Play every slot of the surviving edition and confirm its official result.
-        while tour.view()["next_slot"] is not None:
-            slot_num = tour.view()["next_slot"]["number"]
-            tour.step("next-slot", f"slot-{slot_num}")
-            tour.save()
+        _play_all_open_slots(tour, "slot")
         tour.step("confirm-result", f"confirm-{played_edition}", edition_id=played_edition)
         tour.save()
-
-        # Advance to Finals cutoff week W10 and execute Finals admission + Finals Draw.
         tour.step("transition", "open-w10-cutoff")
-        cutoff = tour.save()
-        assert FINALS_BLOCKER in cutoff["transition_blockers"]
+        assert FINALS_BLOCKER in tour.save()["transition_blockers"]
 
         due_adm = tour.view()["pending_auto_entry"]
         assert due_adm["stage"] == "finals-admission"
         adm_res = tour.step("resolve-live-entry", due_adm["command_id"], data=due_adm["data"])
-        admission = adm_res["entry"]["admission"]
-        assert admission["cancelled_source_event_ids"] == [cancelled_edition]
-        if cancelled_is_direct_entry:
-            assert admission["cancelled_direct_entry_event_ids"] == [cancelled_edition]
-            assert admission["direct_winners"] == []
-            assert all(
-                p["qualification_source"] == "race" for p in admission["selection"]["participants"]
-            )
-        else:
-            assert "cancelled_direct_entry_event_ids" not in admission
-            assert len(admission["direct_winners"]) == 1
-            assert any(
-                p["qualification_source"] == "direct_entry"
-                for p in admission["selection"]["participants"]
-            )
+        _assert_finals_admission_cancellation(
+            adm_res["entry"]["admission"], cancelled_edition, cancelled_is_direct_entry
+        )
         tour.save()
 
         due_draw = tour.view()["pending_auto_entry"]
         assert due_draw["stage"] == "finals-draw"
         tour.step("resolve-live-entry", due_draw["command_id"], data=due_draw["data"])
         tour.save()
-        while tour.view()["next_slot"] is not None:
-            slot_num = tour.view()["next_slot"]["number"]
-            tour.step("next-slot", f"finals-slot-{slot_num}")
-            tour.save()
+        _play_all_open_slots(tour, "finals-slot")
         finals_id = tour.view()["state"]["editions"][0]["edition"]["edition_id"]
         tour.step("confirm-result", "confirm-finals", edition_id=finals_id)
         tour.save()
         tour.step("transition", "open-w11-after-finals")
-        finals_saved = tour.save()
-        finals_head = finals_saved["saved_head_revision_id"]
+        finals_head = tour.save()["saved_head_revision_id"]
 
-    # Cold reopen & independent L5 audit confirm full cryptographic continuity.
     with career.serve() as reopened:
         assert reopened.view()["saved_head_revision_id"] == finals_head
         assert FINALS_BLOCKER not in reopened.view()["transition_blockers"]

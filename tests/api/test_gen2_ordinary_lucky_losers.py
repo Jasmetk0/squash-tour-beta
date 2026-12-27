@@ -129,6 +129,40 @@ def test_saved_qualification_checks_each_played_round_before_ordering_losers(mon
     assert len(calls) == 1
 
 
+@pytest.mark.pr_critical
+def test_frozen_window_rechecks_draft_and_root_after_building_seats():
+    from types import SimpleNamespace as Row
+
+    from beta_engine.experiment_gen2.ordinary_replacement_window import check_window_position
+
+    window, _, _ = _frozen_window_contract()
+    runtime = Row(
+        head_id=window.revision_id, head_root="before", pending=[], sink=Row(pending=[]),
+        store=Row(db=Row(in_transaction=False)), _check_head=lambda: None,
+    )
+    check_window_position(runtime, window, "before")
+    for owner, field, changed, reason in (
+        (runtime, "head_id", "new", "LL_STALE_REVISION"),
+        (runtime, "head_root", "other", "LL_SAVED_HEAD_CHANGED"),
+        (runtime, "pending", ["draft"], "LL_REQUIRES_CLEAN_HEAD"),
+        (runtime.sink, "pending", ["write"], "LL_REQUIRES_CLEAN_HEAD"),
+        (runtime.store.db, "in_transaction", True, "LL_REQUIRES_CLEAN_HEAD"),
+    ):
+        previous = getattr(owner, field)
+        setattr(owner, field, changed)
+        with pytest.raises(ValueError, match=reason):
+            check_window_position(runtime, window, "before")
+        setattr(owner, field, previous)
+    check_window_position(runtime, window, "before")
+
+    def changed_elsewhere():
+        raise RuntimeError("concurrent save")
+
+    runtime._check_head = changed_elsewhere
+    with pytest.raises(RuntimeError, match="concurrent save"):
+        check_window_position(runtime, window, "before")
+
+
 def _selection_for_order(case="ordinary"):
     if case != "ordinary":
         from tests.api.test_gen2_ordinary_template_wild_cards import _reviewed, ReviewedInitialMainWildCards

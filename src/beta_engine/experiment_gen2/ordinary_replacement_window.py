@@ -38,6 +38,7 @@ from beta_engine.experiment_gen2 import native_entry_portfolio
 from beta_engine.experiment_gen2.ledger import u_text
 from beta_engine.experiment_gen2.native_initial_wild_cards import remaining_reviewed_reserves
 from beta_engine.experiment_gen2.ordinary_template_lucky_losers import _saved_qualification
+from beta_engine.experiment_gen2.ordinary_template_publication import saved_review_position
 
 
 class MainWithdrawal(FrozenInput):
@@ -334,6 +335,20 @@ def _project(window, draw, inputs, field, order, start, winners, first, nominati
     return ReplacementPreview(window, tuple(history), topology.fingerprint)
 
 
+def require_future_main(runtime, observed):
+    schedule = observed.schedule
+    if not hasattr(schedule, "calendar") or runtime.state.week.ordinal >= schedule.main[0].week.ordinal:
+        raise ValueError("LL_REQUIRES_FUTURE_MAIN_WEEK")
+
+
+def check_window_position(runtime, window, expected_root):
+    revision, root = saved_review_position(runtime, "LL")
+    if revision != window.revision_id:
+        raise ValueError("LL_STALE_REVISION")
+    if root != expected_root:
+        raise ValueError("LL_SAVED_HEAD_CHANGED")
+
+
 def preview_saved_replacements(runtime, request, observed, *, ranking_policy_sha256, window):
     """Project the first LL window. Main must still be in the future."""
     if runtime.head_id != window.revision_id:
@@ -341,8 +356,8 @@ def preview_saved_replacements(runtime, request, observed, *, ranking_policy_sha
     if observed.draw_input.schema_version not in {"tournament_draw_input_authority.v2",
                                                     "tournament_draw_input_authority.v3"}:
         raise ValueError("LL_DRAW_VERSION_UNSUPPORTED")
-    if not hasattr(observed.schedule, "calendar") or runtime.state.week.ordinal >= observed.schedule.main[0].week.ordinal:
-        raise ValueError("LL_REQUIRES_FUTURE_MAIN_WEEK")
+    require_future_main(runtime, observed)
+    expected_root = runtime.head_root
     verified, order, records = _saved_qualification(runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256)
     if not records:
         raise ValueError("LL_REQUIRES_REAL_QUALIFICATION_START")
@@ -355,7 +370,5 @@ def preview_saved_replacements(runtime, request, observed, *, ranking_policy_sha
     nominations = _main_nominations(receipt, observed.draw_input)
     preview = _project(window, draw, observed.draw_input, field, order, start,
                        _qualifiers(draw, records, order), first, nominations)
-    runtime._check_head()
-    if runtime.head_id != window.revision_id:
-        raise ValueError("LL_STALE_REVISION")
+    check_window_position(runtime, window, expected_root)
     return preview

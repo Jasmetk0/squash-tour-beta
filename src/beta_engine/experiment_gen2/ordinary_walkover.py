@@ -15,7 +15,7 @@ from beta_engine.domain.tournaments.native_cross_week import expected_positions
 from beta_engine.domain.tournaments.point_award_authority import TournamentPlayerPointAwardAuthority
 from beta_engine.domain.tournaments.walkover_authority import TournamentWalkoverAuthority
 from beta_engine.experiment_gen2.ordinary_replacement_window import played_cutoff
-from beta_engine.experiment_gen2.ordinary_template_publication import verify_saved_template_draw
+from beta_engine.experiment_gen2.ordinary_template_publication import saved_review_position, verify_saved_template_draw
 
 
 class RunWalkover(TournamentWalkoverAuthority):
@@ -141,16 +141,12 @@ def _outcome(plan, progress, prior, wo):
 
 
 def preview_saved_walkover(runtime, request, observed, *, ranking_policy_sha256, revision, match_id, withdrawn):
-    if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
-        raise ValueError("WO_REQUIRES_CLEAN_HEAD")
-    runtime._check_head()
-    before = runtime.head_id, runtime.head_root
+    before = saved_review_position(runtime, "WO")
     verified = verify_saved_template_draw(runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256)
     current = runtime.history_edition(verified.draw.event_id)
     if current is None or current.canonical_binding != observed or current.draw != verified.draw:
         raise ValueError("WO_SAVED_DRAW_MISMATCH")
     result = _resolve(runtime, observed, verified.draw, match_id, withdrawn, revision)
-    runtime._check_head()
-    if before != (runtime.head_id, runtime.head_root):
+    if before != saved_review_position(runtime, "WO"):
         raise ValueError("WO_SAVED_HEAD_CHANGED")
     return result

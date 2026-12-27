@@ -7,6 +7,7 @@ from beta_engine.domain.tournaments.lucky_loser_authority import (
     TournamentLuckyLoserQualificationMatchEvidence,
 )
 from beta_engine.domain.tournaments.native_canonical_knockout import native_progress
+from beta_engine.experiment_gen2.ordinary_template_publication import saved_review_position
 from beta_engine.experiment_gen2.saved_lucky_loser_ranking import verify_saved_lucky_loser_ranking
 
 
@@ -89,10 +90,7 @@ def _played_order(draw, ranking, topology, records):
 
 def _saved_qualification(runtime, request, observed, *, ranking_policy_sha256):
     """Use only the original signed tournament ranking and actual Q elimination records."""
-    if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
-        raise ValueError("LL_REQUIRES_CLEAN_HEAD")
-    runtime._check_head()
-    before = runtime.head_id, runtime.head_root
+    before = saved_review_position(runtime, "LL")
     verified, ranking = verify_saved_lucky_loser_ranking(
         runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256,
     )
@@ -102,8 +100,7 @@ def _saved_qualification(runtime, request, observed, *, ranking_policy_sha256):
     plan = authority.canonical_binding.plan(verified.draw)
     records = _qualification_records(runtime, plan, authority)
     order = _played_order(verified.draw, ranking, plan.topology, records)
-    runtime._check_head()
-    if before != (runtime.head_id, runtime.head_root):
+    if before != saved_review_position(runtime, "LL"):
         raise ValueError("LL_SAVED_HEAD_CHANGED")
     return verified, order, records
 

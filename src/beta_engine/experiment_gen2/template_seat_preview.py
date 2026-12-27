@@ -12,7 +12,7 @@ from beta_engine.domain.tournaments.lucky_loser_authority import (
 )
 from beta_engine.domain.tournaments.native_cross_week import expected_positions
 from beta_engine.experiment_gen2.ordinary_replacement_window import (
-    FrozenWindow, _normalize, _qualifiers, _vacancy_proof, played_cutoff,
+    FrozenWindow, _normalize, _qualifiers, _vacancy_proof, check_window_position, played_cutoff, require_future_main,
 )
 from beta_engine.experiment_gen2.ordinary_template_lucky_losers import _saved_qualification
 
@@ -46,8 +46,7 @@ def _require_window(runtime, observed, window):
         raise ValueError("LL_STALE_REVISION")
     if observed.draw_input.schema_version != TEMPLATE_DRAW:
         raise ValueError("LL_TEMPLATE_DRAW_REQUIRED")
-    if not hasattr(observed.schedule, "calendar") or runtime.state.week.ordinal >= observed.schedule.main[0].week.ordinal:
-        raise ValueError("LL_REQUIRES_FUTURE_MAIN_WEEK")
+    require_future_main(runtime, observed)
 
 
 def _seats(window, draw, inputs, order, start, winners):
@@ -67,6 +66,7 @@ def _seats(window, draw, inputs, order, start, winners):
 def preview_template_seats(runtime, request, observed, *, ranking_policy_sha256, window):
     """Map confirmed direct or qualified withdrawals to slots without reseeding or writing."""
     _require_window(runtime, observed, window)
+    expected_root = runtime.head_root
     verified, order, records = _saved_qualification(
         runtime, request, observed, ranking_policy_sha256=ranking_policy_sha256,
     )
@@ -79,7 +79,5 @@ def preview_template_seats(runtime, request, observed, *, ranking_policy_sha256,
                           records, "qualification")
     winners = _qualifiers(draw, records, order)
     seats = tuple(_seats(normalized, draw, observed.draw_input, order, start, winners))
-    runtime._check_head()
-    if runtime.head_id != normalized.revision_id:
-        raise ValueError("LL_STALE_REVISION")
+    check_window_position(runtime, normalized, expected_root)
     return TemplateSeatPreview(normalized, seats)

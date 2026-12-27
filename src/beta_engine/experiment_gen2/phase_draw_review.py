@@ -13,7 +13,7 @@ from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
 from beta_engine.experiment_gen2 import native_qmain
 from beta_engine.experiment_gen2.ordinary_template_package import reviewed_revision_fingerprint
 from beta_engine.experiment_gen2.ordinary_template_publication import (
-    compare_saved_qualification_ranking_reference,
+    compare_saved_qualification_ranking_reference, saved_review_position,
 )
 
 
@@ -83,8 +83,7 @@ def review_saved_phase_draw(runtime, request, binding, *, proposed, policy, rank
             != proof.proposed_qualification_snapshot_fingerprint):
         raise ValueError("PHASE_RANKING_RECEIPT_MISMATCH")
     original, field, candidate, draw = _rebuild(spec, inputs, pubs, _applications(runtime, spec))
-    runtime._check_head()
-    if before != (runtime.head_id, runtime.head_root):
+    if before != saved_review_position(runtime, "SAVED_ENTRY"):
         raise ValueError("SAVED_ENTRY_HEAD_CHANGED")
     return PhaseDrawReview(
         original_plan=proof.source_plan_fingerprint, publications=pubs.fingerprint,

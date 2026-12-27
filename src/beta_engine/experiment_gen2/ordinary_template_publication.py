@@ -322,9 +322,10 @@ def _count_qualification_rank_changes(original, candidate, players):
     return sum(main_ranks.get(pid) != qualification_ranks.get(pid) for pid in players)
 
 
-def _require_clean_head(runtime):
+def saved_review_position(runtime, scope):
+    """Check both the persisted HEAD and the local draft at a review boundary."""
     if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
-        raise ValueError("SAVED_ENTRY_REQUIRES_CLEAN_HEAD")
+        raise ValueError(f"{scope}_REQUIRES_CLEAN_HEAD")
     runtime._check_head()
     return runtime.head_id, runtime.head_root
 
@@ -335,7 +336,7 @@ def compare_saved_qualification_ranking_reference(
     qualification_witness: EntryRankingTemplate | None = None,
 ) -> SavedEntryRankingComparison:
     """Evaluate an in-Run Q ranking alternative without deriving admission or a Draw."""
-    before = _require_clean_head(runtime)
+    before = saved_review_position(runtime, "SAVED_ENTRY")
     binding = NativeCanonicalDrawBinding.model_validate_json(observed.model_dump_json())
     item = _reviewed_edition(request, binding.draw_input.event_id)
     projection = _project_reference_revision(request, item, proposed)
@@ -351,8 +352,7 @@ def compare_saved_qualification_ranking_reference(
         runtime, dates.qualification_ranking_publication, original, qualification_witness,
     )
     changes = _count_qualification_rank_changes(original, candidate, binding.draw_input.qualification_player_ids)
-    runtime._check_head()
-    if before != (runtime.head_id, runtime.head_root):
+    if before != saved_review_position(runtime, "SAVED_ENTRY"):
         raise ValueError("SAVED_ENTRY_HEAD_CHANGED")
     return SavedEntryRankingComparison(
         proposed_timing_ref=projection.edition, source_plan_fingerprint=binding.source_plan_fingerprint,

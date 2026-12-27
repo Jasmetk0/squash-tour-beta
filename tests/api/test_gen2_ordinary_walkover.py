@@ -103,6 +103,34 @@ def test_saved_walkover_needs_one_ready_main_match_with_the_frozen_opponents():
             _require_main_feeders(Row(ready_matches=rows), "final", players)
 
 
+@pytest.mark.pr_critical
+def test_walkover_does_not_publish_a_review_if_an_unsaved_change_appears(monkeypatch):
+    from types import SimpleNamespace as Row
+
+    from beta_engine.experiment_gen2 import ordinary_walkover as wo
+
+    draw = Row(event_id="edition")
+    edition = Row(canonical_binding="binding", draw=draw)
+    runtime = Row(
+        head_id="revision", head_root="root", pending=[], sink=Row(pending=[]),
+        store=Row(db=Row(in_transaction=False)), _check_head=lambda: None,
+        history_edition=lambda eid: edition,
+    )
+
+    def resolve(rt, *args):
+        rt.pending.append("local operation")
+        return object()
+
+    monkeypatch.setattr(wo, "verify_saved_template_draw", lambda *args, **kwargs: Row(draw=draw))
+    monkeypatch.setattr(wo, "_resolve", resolve)
+    with pytest.raises(ValueError, match="WO_REQUIRES_CLEAN_HEAD"):
+        wo.preview_saved_walkover(
+            runtime, None, "binding", ranking_policy_sha256="a" * 64, revision="revision",
+            match_id="final", withdrawn="player",
+        )
+    assert runtime.pending == ["local operation"]
+
+
 @pytest.mark.smoke
 @pytest.mark.parametrize("width", (52, 61))
 def test_saved_main_walkover_and_original_played_control(tmp_path, width):

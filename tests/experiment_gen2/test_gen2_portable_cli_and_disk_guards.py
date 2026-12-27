@@ -746,6 +746,8 @@ def test_export_rechecks_reviewed_metadata_even_when_heads_match(tmp_path, manua
             source, target, display_name="Changed name", progress=lambda stage, i, n: stages.append(stage), **evidence,
         )
     assert error.value.code == "stale_export_preview"
+    if preview["blob_count"]:
+        assert "packaging" in stages
     assert "committing" not in stages
     assert target is None or not target.exists()
     assert not list(tmp_path.glob(".gen2-export-*"))
@@ -770,3 +772,37 @@ def test_managed_stream_and_memory_use_the_same_reviewed_source(tmp_path, manual
     assert stages[-1] == "committing"
     assert receipt == preview
     assert target.read_bytes() == raw
+
+
+@pytest.mark.parametrize("interrupt_winner", [False, True])
+def test_same_command_is_rechecked_under_lock_after_entering_commit(tmp_path, manual_archive, interrupt_winner):
+    _, raw, _ = manual_archive
+    root = tmp_path / "same-command"
+    registry = make_managed_registry(root)
+    first = ManagedPortableArchiveService(registry, root)
+    second = ManagedPortableArchiveService(make_managed_registry(root), root)
+    preview = first.import_preview(raw)
+    options = dict(command_id="shared", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+    results = []
+
+    def interleave(stage, current, _total):
+        if stage != "committing" or current != 0:
+            return
+        if interrupt_winner:
+            with pytest.raises(_ImportInterrupted):
+                second.import_confirm(raw, **options, fault_hook=_interrupt_on("after_journal_before_swap"))
+        else:
+            results.append(second.import_confirm(raw, **options))
+
+    if interrupt_winner:
+        with pytest.raises(PortableArchiveError) as error:
+            first.import_confirm(raw, **options, progress=interleave)
+        assert error.value.code == "command_id_conflict"
+        assert first.journal.get_by_command("shared")["state"] == "committing"
+        assert first.recover_startup()["rolled_back"] == ["shared"]
+        assert not registry.list_runs()
+    else:
+        receipt = first.import_confirm(raw, **options, progress=interleave)
+        assert results == [receipt]
+        assert [run.run_id for run in registry.list_runs()] == [preview["run_id"]]

@@ -96,9 +96,14 @@ def verify_saved_amendments(rt):
         receipt = receipts.get(event.command_id)
         if not receipt or receipt.result != _result(event):
             raise G2IntegrityError("Missing or divergent Best N receipt")
-        command = CalendarTourCommit.model_validate(receipt.request).command
-        data = AmendmentRequest.model_validate_json(json.dumps(command.data))
-        expected = _event(rt.state, command.command_id, data, event.proposed_fingerprint, event.decided_week)
-        if (command.action != "policy" or not data.review.transition or event != expected
-                or command.expected_saved_head != data.review.expected_revision):
-            raise G2IntegrityError("Best N event differs from its confirmed request")
+        _verify_confirmed_amendment(rt.state, event, receipt.request)
+
+
+def _verify_confirmed_amendment(state, event: BestNAmendment, request) -> None:
+    command = CalendarTourCommit.model_validate(request).command
+    data = AmendmentRequest.model_validate_json(json.dumps(command.data))
+    expected = _event(state, command.command_id, data, event.proposed_fingerprint, event.decided_week)
+    witnessed_policy = command.action == "policy" and data.review.transition is not None
+    same_revision = command.expected_saved_head == data.review.expected_revision
+    if not witnessed_policy or event != expected or not same_revision:
+        raise G2IntegrityError("Best N event differs from its confirmed request")

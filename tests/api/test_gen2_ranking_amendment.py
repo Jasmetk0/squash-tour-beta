@@ -163,3 +163,39 @@ def test_admin_cannot_silently_replace_a_pinned_entry_publication(tmp_path):
         error = tour.review("policy", "conflict", data=body, expected=409)
         assert "RANKING_AMENDMENT_PINNED_ENTRY_REFERENCE" in str(error)
         assert tour.view() == before
+
+
+def _amendment_receipt(amendments, state):
+    from types import SimpleNamespace
+
+    position = dict(expected_saved_head="head", expected_checkpoint_fingerprint="a" * 64,
+                    operator_label="admin", audit_reason="review")
+    witness = dict(command=dict(position, command_id="next", action="transition"),
+                   expected_preview_fingerprint="b" * 64)
+    review = dict(expected_revision="head", season_index=0, week=2, best_n=1, transition=witness)
+    body = dict(schema_version="native_best_n_change.v1", review=review, review_fingerprint="c" * 64)
+    data = amendments.AmendmentRequest.model_validate(body)
+    event = amendments._event(state, "change", data, "d" * 64, state.policies[0].effective_week)
+    command = dict(position, command_id="change", action="policy", data=body)
+    request = dict(command=command, expected_preview_fingerprint="e" * 64, explicit_confirmation=True)
+    return event, SimpleNamespace(command_id="change", result=amendments._result(event), request=request)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("field,value", [("expected_saved_head", "other"), ("action", "transition"),
+                                          ("command_id", "unrelated")])
+def test_saved_amendment_requires_its_confirmed_command(monkeypatch, field, value):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2 import native_ranking_amendment as amendments
+    from tests.api.test_gen2_publication_timeline import CLOCK, change
+
+    state = SimpleNamespace(policies=(change(CLOCK, 0, 4),))
+    event, receipt = _amendment_receipt(amendments, state)
+    state.ranking_amendments = (event,)
+    rt = SimpleNamespace(state=state, iter_history_receipts=lambda ids: (receipt,))
+    monkeypatch.setattr(amendments, "_source", lambda runtime: {})
+    amendments.verify_saved_amendments(rt)
+    receipt.request["command"][field] = value
+    with pytest.raises(amendments.G2IntegrityError, match="Best N event differs from its confirmed request"):
+        amendments.verify_saved_amendments(rt)

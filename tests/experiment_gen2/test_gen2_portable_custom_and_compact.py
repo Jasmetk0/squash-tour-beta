@@ -16,6 +16,8 @@ import pytest
 from beta_engine.experiment_gen2.l5_storage_health import inspect_l5_storage
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, L5Store
+from beta_engine.experiment_gen2.manual_history import ManualForkCommand, fork_header
+from beta_engine.experiment_gen2.portable.snapshots import _collect_fork_dependencies, _compute_dependency_closure
 from beta_engine.experiment_gen2.portable_archive import (
     COMPACT_SNAPSHOT_FORMAT,
     COMPACT_SNAPSHOT_SCOPE,
@@ -487,3 +489,35 @@ def test_compact_snapshot_honestly_rejects_qmain_ancestry_editions(tmp_path):
     )
     imported = import_standalone_archive(full_arch, tmp_path / "portfolio-imported.sqlite")
     assert imported["run_id"] == full_prev["run_id"]
+
+
+def test_manual_fork_export_pins_reviewed_head_without_later_source_work():
+    owner = {"branch_id": "main", "sporting_branch_id": "main", "kind": "saved"}
+    target = ("target", "a" * 64, owner)
+    reviewed = ("reviewed", "b" * 64, owner)
+    future = ("later", "c" * 64, owner)
+    command = ManualForkCommand(command_id="fork-1", target_revision_id="target", display_name="Alternative")
+    header = fork_header("run", "main", reviewed[:2], target, command)
+    fork = header["branch_id"]
+    selected = [(header["revision_id"], "d" * 64, header), target]
+    chains = {"main": [future, reviewed, target], fork: selected}
+
+    included = _compute_dependency_closure(chains, "main", {fork})
+    assert included == {"main": [reviewed, target], fork: selected}
+    with pytest.raises(PortableArchiveError) as missing:
+        _compute_dependency_closure({"main": [future, target], fork: selected}, "main", {fork})
+    assert missing.value.code == "missing_dependency"
+
+
+def test_managed_fork_export_requires_parent_on_reviewed_branch():
+    header = {
+        "parent_revision_id": "saved",
+        "fork": {"source_pointer": "owner"},
+        "change_summary": {"managed_fork_receipt": {"reviewed_pointer": "reviewed"}},
+    }
+    owner = [("owner", "saved")]
+    newer = ("newer", "a" * 64, {})
+    parent = ("saved", "b" * 64, {})
+    assert _collect_fork_dependencies(header, {}) == owner
+    assert _collect_fork_dependencies(header, {"reviewed": [newer]}) == owner
+    assert _collect_fork_dependencies(header, {"reviewed": [newer, parent]}) == [*owner, ("reviewed", None)]

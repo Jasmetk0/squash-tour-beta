@@ -182,24 +182,38 @@ def _deduplicate_revisions(
     return ordered, all_headers
 
 
+def _reviewed_pointer(receipt: Any) -> str | None:
+    if not isinstance(receipt, dict):
+        return None
+    pointer = receipt.get("reviewed_pointer")
+    return pointer if isinstance(pointer, str) else None
+
+
+def _manual_review_dependency(receipt: Any) -> tuple[str, str | None] | None:
+    pointer = _reviewed_pointer(receipt)
+    if pointer is None:
+        return None
+    # The reviewed HEAD can be newer than the actual fork target.
+    head = receipt.get("source_head")
+    return pointer, head[0] if isinstance(head, list) and head else None
+
+
 def _collect_fork_dependencies(
     header: dict[str, Any],
     chains: dict[str, list[tuple[str, str, dict[str, Any]]]],
 ) -> list[tuple[str, str | None]]:
     deps: list[tuple[str, str | None]] = []
-    fork_meta = header.get("fork") or {}
-    if isinstance(src_ptr := fork_meta.get("source_pointer"), str) and src_ptr:
-        deps.append((src_ptr, header.get("parent_revision_id")))
+    parent_rid = header.get("parent_revision_id")
+    source = (header.get("fork") or {}).get("source_pointer")
+    if isinstance(source, str) and source:
+        deps.append((source, parent_rid))
     change = header.get("change_summary") or {}
-    m_receipt = change.get("managed_fork_receipt")
-    if isinstance(m_receipt, dict) and isinstance(rev_ptr := m_receipt.get("reviewed_pointer"), str):
-        parent_rid = header.get("parent_revision_id")
-        if rev_ptr in chains and any(r == parent_rid for r, _, _ in chains[rev_ptr]):
-            deps.append((rev_ptr, None))
-    man_receipt = change.get("manual_fork_receipt")
-    if isinstance(man_receipt, dict) and isinstance(rev_ptr := man_receipt.get("reviewed_pointer"), str):
-        src_head = man_receipt.get("source_head")
-        deps.append((rev_ptr, src_head[0] if isinstance(src_head, list) and src_head else None))
+    reviewed = _reviewed_pointer(change.get("managed_fork_receipt"))
+    if reviewed is not None and any(rid == parent_rid for rid, _, _ in chains.get(reviewed, ())):
+        deps.append((reviewed, None))
+    manual = _manual_review_dependency(change.get("manual_fork_receipt"))
+    if manual is not None:
+        deps.append(manual)
     return deps
 
 

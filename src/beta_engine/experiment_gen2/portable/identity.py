@@ -184,19 +184,25 @@ def _summarize_branches(
     return branches
 
 
-def _branch_relation(ex: dict[str, Any] | None, im: dict[str, Any] | None) -> str:
-    if ex is None and im is not None:
-        return "only_in_archive"
-    if im is None and ex is not None:
-        return "only_in_local"
-    assert ex is not None and im is not None
-    if ex["head_root"] == im["head_root"]:
+def _saved_head_relation(local: dict[str, Any], archive: dict[str, Any]) -> str:
+    """Compare authenticated roots, never week, revision count or post-fork sequence."""
+    local_head, archive_head = local["head_root"], archive["head_root"]
+    if local_head == archive_head:
         return "identical"
-    if ex["head_root"] in im["roots"]:
+    if local_head in archive["roots"]:
         return "archive_ahead"
-    if im["head_root"] in ex["roots"]:
+    if archive_head in local["roots"]:
         return "local_ahead"
     return "diverged"
+
+
+def _branch_relation(ex: dict[str, Any] | None, im: dict[str, Any] | None) -> str:
+    if ex is None:
+        assert im is not None  # The caller walks the union of both branch sets.
+        return "only_in_archive"
+    if im is None:
+        return "only_in_local"
+    return _saved_head_relation(ex, im)
 
 
 def _branch_snapshot(row: dict[str, Any] | None) -> dict[str, Any] | None:

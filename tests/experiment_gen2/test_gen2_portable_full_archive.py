@@ -435,6 +435,16 @@ def test_hostile_corrupt_incomplete_and_future_version_archives_rejected(tmp_pat
     assert exc.value.code == "orphan_content"
 
 
+def _assert_archive_advance(diff, branch_id, before, after):
+    row = next(item for item in diff["branches"] if item["branch_id"] == branch_id)
+    assert row["relation"] == "archive_ahead"
+    local, archive = row["local"], row["archive"]
+    assert [local["head_revision_id"], local["head_root"]] == before["expected_branch_heads"][branch_id]
+    assert [archive["head_revision_id"], archive["head_root"]] == after["expected_branch_heads"][branch_id]
+    assert archive["revision_count"] == local["revision_count"] + 1
+    assert "roots" not in local and "roots" not in archive
+
+
 def test_managed_import_conflicts_same_run_id_safety_backup_idempotency_and_rollback(tmp_path):
     """Test name conflicts, same-run_id diff + safety backup + replace, idempotency, and rollback."""
     src_root = tmp_path / "src-managed"
@@ -531,6 +541,7 @@ def test_managed_import_conflicts_same_run_id_safety_backup_idempotency_and_roll
     assert any(c["code"] == "same_run_id" for c in same_preview["conflicts"])
     diff = same_preview["same_run_diff"]
     assert diff["overall_relation"] == "archive_ahead"
+    _assert_archive_advance(diff, run1.branch_id, prev1, prev2)
     assert diff["available_resolutions"]["replace_existing"]["supported"] is True
     assert diff["available_resolutions"]["independent_copy"]["supported"] is True
 
@@ -652,3 +663,44 @@ def test_revision_budget_includes_the_last_newline(monkeypatch):
     with pytest.raises(PortableArchiveError) as error:
         container._serialize_revisions(snapshot)
     assert error.value.code == "archive_too_large"
+
+
+@pytest.mark.parametrize(
+    "local_chain, archive_chain, forward, reverse",
+    [
+        ((), ("a",), "only_in_archive", "only_in_local"),
+        (("a", "b"), ("a", "b"), "identical", "identical"),
+        (("a", "b"), ("a", "b", "c", "d"), "archive_ahead", "local_ahead"),
+        (("a", "b"), ("a", "c"), "diverged", "diverged"),
+        (("a", "b"), ("a", "c", "d"), "diverged", "diverged"),
+        (("a",), ("b",), "diverged", "diverged"),
+    ],
+)
+def test_same_run_branch_relations_follow_saved_heads_in_both_directions(local_chain, archive_chain, forward, reverse):
+    from beta_engine.experiment_gen2.portable.identity import _branch_relation
+
+    def summary(chain):
+        if not chain:
+            return None
+        return {"head_root": chain[-1], "roots": set(chain), "revision_count": len(chain), "week": 2}
+
+    local, archive = summary(local_chain), summary(archive_chain)
+    assert _branch_relation(local, archive) == forward
+    assert _branch_relation(archive, local) == reverse
+
+
+@pytest.mark.parametrize(
+    "relations, expected",
+    [
+        ({"identical"}, "identical"),
+        ({"identical", "only_in_archive", "archive_ahead"}, "archive_ahead"),
+        ({"identical", "only_in_local", "local_ahead"}, "local_ahead"),
+        ({"archive_ahead", "local_ahead"}, "diverged"),
+        ({"only_in_local", "only_in_archive"}, "diverged"),
+        ({"identical", "archive_ahead", "diverged"}, "diverged"),
+    ],
+)
+def test_same_run_comparison_never_privileges_one_branch(relations, expected):
+    from beta_engine.experiment_gen2.portable.identity import _overall_relation
+
+    assert _overall_relation(relations) == expected

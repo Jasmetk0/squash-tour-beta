@@ -139,9 +139,38 @@ The opening review now indexes package entities once per read, preserves
 their order and centralizes v1–v8 archival requirements. The [parent review](https://github.com/Jasmetk0/squash-tour-beta/pull/2458#pullrequestreview-6514244160)
 covers many other files. Do not close the quality gate without a fresh review.
 
-[One Linux diagnostic](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52092606535/job/161074686510)
-pinned ATP at 029a92729f60b4f0f355005613f8e18407225e93. Its contract and
-isolated integration steps passed. Check the job and Draft PR for the
-separate play result. The subsequent Admin review, nine-size projection,
-rollover and restartable test driver require their own verification.
-No workflow changes in the ATP candidate.
+### Pinned Linux run, 27 December 2026
+
+[One completed job](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52092606535/job/161074686510)
+used the [isolated recipe](https://github.com/Jasmetk0/squash-tour-beta/blob/a9ad59a20127c208abe3bbbfeeac564cb9413c57/.github/workflows/atp-vii-isolated.yml)
+with ATP 029a92729f60b4f0f355005613f8e18407225e93, Python 3.12,
+four logical CPUs, 15 GiB reported memory and 86 GB free on the filesystem.
+These are host resources, not peak memory or disk consumption.
+
+* ATP only. 14 focused contracts passed in 4.54 s. The compiled synthetic
+  selection fingerprint was `cc87d25c9c7d88fe5779eec0bd3265b8ea35692d6cb01d53800b43d89a0079e9`.
+  Run `run-ab2b437081f18d72cf65e1ae5903adb8` opened W3 after two repaired /
+  concurrent events with 98 matches and 5,161 rallies. W8 had 157 matches.
+  Three more fields played together at W9–10 with real sample and retained
+  choice checks. W11 cold publication verified 310 distinct matches and
+  16,279 rallies. No player had exceeded Best 15 yet. Replay from the original
+  Saved root passed. The two W1 fields shared the slot, only M28 had repairs.
+  No W11+ play claimed. No SQLite copy left the hosted runner.
+* Disposable backend. Python source digest
+  `2abdb42822afd165e88874370c6d15c058630259155b7f3c4d9149a993c81918`.
+  The archived W52 v3 Full Archive creation, transfer and root audit passed.
+  35 WC and stream checks passed (two stream checks also run on ATP alone).
+  Historical checkpoint.v1 and logical-week.v2 forks and v3 cohort forks at
+  W52 and W61 passed transfer and continuation. A separate ATP-only W9
+  Saved Draw with Q31 was copied through Full Archive and played on the
+  combined backend to W11. 58 matches, 3,049 rallies, root Replay, unchanged
+  source SQLite. No historical season or entire v3 campaign tested.
+* These runs predate the final Admin, quality and restartable driver changes.
+  The original PR build at 0d3539b4 rejected a TypeScript conversion in the
+  preview. The follow-up keeps the narrowed date fields and independently
+  verifies sporting rules. No quality thresholds, test selectors or workflows
+  are changed. See the Draft PR for final-head checks.
+
+Next reproducible milestone is a private staged W15 copy. Verify the M56
+Masters and the first M128 including nomination and reserve evidence, then
+advance in bounded segments to W53 and W58. Keep those directories private.

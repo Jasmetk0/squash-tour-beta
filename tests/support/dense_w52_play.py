@@ -14,6 +14,25 @@ from tests.support.dense_w52 import campaign, preflight
 STOPS = (3, 8, 11, 13, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 53, 58)
 
 
+def _record_matches(matches, played):
+    rallies = 0
+    for match in matches:
+        assert match["match_id"] not in played and match["rally_count"] > 0
+        played.add(match["match_id"])
+        rallies += match["rally_count"]
+    return rallies
+
+
+def _record_results(rows, entrants, awards, eid, completed, target):
+    active = target - 1 - completed < 52
+    for row in rows:
+        pid = row["player_id"]
+        assert pid not in entrants
+        entrants.add(pid)
+        if active:
+            awards[pid].append((row["main_points"] + row["qualification_points"], completed, eid))
+
+
 def _earned(view, items, target, ids):
     awards = defaultdict(list)
     played = set()
@@ -27,16 +46,8 @@ def _earned(view, items, target, ids):
         evidence = view["edition_evidence"][eid]
         if eid not in FIRST:  # the opening verifies its repaired seats and awards before W3
             _verify_awards(item, evidence)
-        for match in evidence["matches"]:
-            assert match["match_id"] not in played and match["rally_count"] > 0
-            played.add(match["match_id"])
-            rallies += match["rally_count"]
-        for row in evidence["results"]:
-            pid = row["player_id"]
-            assert pid not in entrants[completed]
-            entrants[completed].add(pid)
-            if target - 1 - completed < 52:
-                awards[pid].append((row["main_points"] + row["qualification_points"], completed, eid))
+        rallies += _record_matches(evidence["matches"], played)
+        _record_results(evidence["results"], entrants[completed], awards, eid, completed, target)
     assert played == ids
     return awards, rallies
 
@@ -80,29 +91,35 @@ def open_dense(folder, early, request, population):
     return career, saved, ids
 
 
+def _cross_season_reference(saved, start, end, cross, prior):
+    if end == 53:
+        prior = _before_rollover(saved, cross)
+        assert prior
+    if start == 53:
+        assert prior and saved["draw_rankings"][cross] == prior
+    saved["prior_entry"] = prior
+    return prior
+
+
+def _segment_evidence(saved, ids, planned, end, decisions):
+    assert ids.isdisjoint(saved["matches"])
+    ids.update(saved["matches"])
+    assert len(ids) == sum(n for week, n in planned.items() if week < end)
+    for group, rows in saved["joint_decisions"].items():
+        decisions[group].extend(rows)
+
+
 def advance(career, request, planned, saved, ids, decisions, first, stop):
     if first not in STOPS or stop not in STOPS or first >= stop:
         raise ValueError("Invalid dense W52 segment")
     cross, = [item.source.edition_id for item in request.editions
               if item.source.schedule.qualification[0].week.season_index == 1]
     prior = saved.get("prior_entry")
-    for start, end in zip(STOPS, STOPS[1:]):
-        if start < first:
-            continue
-        if start >= stop:
-            break
+    boundaries = STOPS[STOPS.index(first):STOPS.index(stop)+1]
+    for start, end in zip(boundaries, boundaries[1:]):
         saved = _play_segment(career, request, start, end, saved["saved_head_revision_id"])
-        if end == 53:
-            prior = _before_rollover(saved, cross)
-            assert prior
-        if start == 53:
-            assert prior and saved["draw_rankings"][cross] == prior
-        saved["prior_entry"] = prior
-        assert ids.isdisjoint(saved["matches"])
-        ids.update(saved["matches"])
-        assert len(ids) == sum(n for week, n in planned.items() if week < end)
-        for group, rows in saved["joint_decisions"].items():
-            decisions[group].extend(rows)
+        prior = _cross_season_reference(saved, start, end, cross, prior)
+        _segment_evidence(saved, ids, planned, end, decisions)
         _check_choices(request, decisions, end)
         print("Saved", end, "matches", len(ids), saved["saved_head_revision_id"], flush=True)
         if end in (11, 53, stop):

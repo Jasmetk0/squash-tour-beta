@@ -50,17 +50,19 @@ def _major(week):
     return item.model_copy(update={"nominations": base.nominations, "profile": profile})
 
 
+def _week_fields(week, sample):
+    if week in MAJORS:
+        return (_major(week),)
+    if week in MASTERS:
+        return (_ordinary(week, "masters", MASTER, sample),)
+    group = JointEntryChoice(schema_version="synthetic_joint_entry.v1", group_id=f"sites-{week}")
+    return tuple(_ordinary(week, tier, shape, sample, group) for tier, shape in PARALLEL)
+
+
 def _waves():
     sample = phase_request().editions[-1]
     for week in range(9, 52, 2):
-        if week in MAJORS:
-            yield _major(week)
-        elif week in MASTERS:
-            yield _ordinary(week, "masters", MASTER, sample)
-        else:
-            group = JointEntryChoice(schema_version="synthetic_joint_entry.v1", group_id=f"sites-{week}")
-            for tier, shape in PARALLEL:
-                yield _ordinary(week, tier, shape, sample, group)
+        yield from _week_fields(week, sample)
     # Main applications already open in S1 W51. S2 W6 checks expiry of W2.
     yield _ordinary(4, "gold", SHAPE, sample, season=1)
 
@@ -75,8 +77,10 @@ def campaign():
     return early, early.model_copy(update={"editions": ordered, "entry_ranking": periods}), players
 
 
-def preflight(request):
+def preflight(request, *, expected_source=None):
     document = compile_native_template_package(request)
+    if expected_source is not None:
+        assert document.source_fingerprint == expected_source
     specs = _read_edition_document(document.entities, request.calendar, document.explicit_scope).editions
     slots = _planned_slot_counts(specs, ())
     fields = Counter(s.shape.main_entrants for s in specs if s.first_play.season_index == 0)

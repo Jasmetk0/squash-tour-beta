@@ -118,18 +118,24 @@ class _SegmentEvidence:
             row, = [r for r in runtime.state.editions if r.edition.edition_id == eid]
             self.bindings[eid] = row.canonical_binding.model_dump(mode="json")
 
-    def record(self, runtime, week, due, entry, started):
-        assert entry["week"] == week - 1
-        season = runtime.state.week.season_index
+    def _prior_references(self, entry, season, week):
         for eid, fingerprint in entry.get("rankings", {}).items():
             if self.seasons[eid] > season:
                 recorded = self.prior_refs.setdefault(eid, {})
                 assert recorded.setdefault(week, fingerprint) == fingerprint
+
+    def _joint_choices(self, entry):
+        for group, reasons in entry.get("joint_entry_review", {}).items():
+            assert not entry.get("cutoff_attention") and not reasons.get("unresolved")
+            self.joint_decisions[group].append(reasons)
+
+    def record(self, runtime, week, due, entry, started):
+        assert entry["week"] == week - 1
+        season = runtime.state.week.season_index
+        self._prior_references(entry, season, week)
         stage = due["stage"]
         if stage == "decide":
-            for group, reasons in entry.get("joint_entry_review", {}).items():
-                assert not entry.get("cutoff_attention") and not reasons.get("unresolved")
-                self.joint_decisions[group].append(reasons)
+            self._joint_choices(entry)
             self._prior_decisions(entry["portfolio_result"]["applications"], season, week)
         elif stage == "schedule":
             self._schedule(runtime, entry, started)

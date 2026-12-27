@@ -10,7 +10,7 @@ pytestmark = pytest.mark.pr_critical
 
 def test_dense_season_compiles_with_joint_sites_and_prior_season_entry():
     _, request, players = campaign()
-    totals = preflight(request)
+    totals = preflight(request, expected_source="cc87d25c9c7d88fe5779eec0bd3265b8ea35692d6cb01d53800b43d89a0079e9")
     assert players == 384 and len(request.editions) == 44
     groups = Counter(i.profile.joint_entry.group_id for i in request.editions if i.profile.joint_entry)
     assert len(groups) == 9 and set(groups.values()) == {3}

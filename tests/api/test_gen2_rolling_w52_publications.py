@@ -143,17 +143,24 @@ def _advance(career, start, item, prior, snapshots):
     return final, proof
 
 
+def _eligible_points(view, week):
+    # First publication and validity are independent of the current Best N limit.
+    by_player = defaultdict(list)
+    periods = ((FEATURE, 3, 52), (NEIGHBOUR, 3, 52), (BRIDGE, 8, 7), (PADDED, 13, 52), (FULL, 18, 52))
+    for eid, at, validity in periods:
+        if not at <= week < at + validity:
+            continue
+        for row in view["edition_evidence"][eid]["results"]:
+            points = row["main_points"] + row["qualification_points"]
+            by_player[row["player_id"]].append((points, at, eid, validity))
+    return by_player
+
+
 def _ranking(view, week):
     limit = 15 if week < 8 else 1 if week < 10 else 2 if week < 13 else 3
     table = publication(view, limit)
     assert table["week"]["week"] == week
-    by_player = defaultdict(list)
-    for eid, at in ((FEATURE, 3), (NEIGHBOUR, 3), (BRIDGE, 8), (PADDED, 13), (FULL, 18)):
-        validity = 7 if eid == BRIDGE else 52
-        if at <= week < at + validity:
-            for r in view["edition_evidence"][eid]["results"]:
-                points = r["main_points"] + r["qualification_points"]
-                by_player[r["player_id"]].append((points, at, eid, validity))
+    by_player = _eligible_points(view, week)
     retired = {p["player_id"] for p in view["players"] if p["status"] == "retired"}
     assert {r["player_id"] for r in table["rows"] if r["points"]} == by_player.keys()-retired
     for row in table["rows"]:

@@ -24,13 +24,17 @@ def _timing(spec):
     )
 
 
-def validate_joint_groups(editions):
+def _joint_groups(editions):
     """Only explicit groups with coincident starts at distinct venues."""
     groups = defaultdict(list)
     for spec in editions:
         if plan := getattr(spec, "joint_entry", None):
             groups[plan.group_id].append(spec)
-    for members in groups.values():
+    return groups.values()
+
+
+def validate_joint_groups(editions):
+    for members in _joint_groups(editions):
         sites = {s.site_id for s in members}
         if len(members) < 2 or None in sites or len(sites) != len(members):
             raise ValueError("JOINT_ENTRY_DISTINCT_SITES")

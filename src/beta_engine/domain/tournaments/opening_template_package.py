@@ -95,15 +95,16 @@ def _opening_timing(template, dates, clock, initial):
 
 
 def _check_opening_dates(resolved, dates, initial):
-    for key in ("main_close", "qualification_open", "qualification_close", "final_commitment"):
-        if resolved[key].ordinal != getattr(dates, key):
-            raise ValueError("OPENING_TIMING_MISMATCH")
+    keys = ("main_close", "qualification_open", "qualification_close", "final_commitment")
+    if any(resolved[key].ordinal != getattr(dates, key) for key in keys):
+        raise ValueError("OPENING_TIMING_MISMATCH")
     completed = resolved["default_ranking_completed_week"]
     expected = dates.default_ranking_completed_week
     if initial:
-        if completed is not None or expected != -1:
-            raise ValueError("OPENING_TIMING_MISMATCH")
-    elif completed is None or completed.ordinal != expected:
+        matches = completed is None and expected == -1
+    else:
+        matches = completed is not None and completed.ordinal == expected
+    if not matches:
         raise ValueError("OPENING_TIMING_MISMATCH")
 
 

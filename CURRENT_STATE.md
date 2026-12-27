@@ -19,8 +19,9 @@ remain open. The original databases and buuk are unchanged.
 The [Phase VII integration guide](docs/coordination/packages/ATP_NATIVE_PHASE_VII.md)
 separates the dense synthetic 43-event S1 diagnostic, the existing ten-event
 managed recipe and the private ATP 2000 review. The W52 driver checks
-shared slots, explicit Saved checkpoints and independent Replay. The counts
-in the plan are expectations until measured. Keep #2473 separate pending
+shared slots, explicit Saved checkpoints and independent Replay. On 029a9272 the [W11 pilot](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52092606535/job/161074686510)
+verified 310 matches, 16,279 rallies and root Replay. The full dense season
+and later checkpoint driver remain unverified. Keep #2473 separate pending
 resolution of the incompatible v14 Draw Input meanings.
 
 # ATP Earth · 26 December 2026 (Draft / HOLD)

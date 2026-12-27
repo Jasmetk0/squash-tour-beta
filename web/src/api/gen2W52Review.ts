@@ -36,15 +36,18 @@ function validWindow(row: W52Review, index: number) {
 
 function verifiedRules(value: unknown, row: W52Review): Rules {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing W52 rules')
-  const rules = value as Partial<Rules>
   const large = row.main_size === 128
-  const cards = large ? 8 : 0
-  if (rules.main_seeds !== (large ? 32 : 2) || rules.main_byes !== (large ? 0 : 2)
-    || rules.main_wc !== cards || rules.qualification_wc !== cards || rules.decision_slots !== 2
-    || rules.champion_points !== (large && row.qualification >= 52 ? 111 : 100)) {
+  const expected: Rules = large ? {
+    main_seeds: 32, main_byes: 0, main_wc: 8, qualification_wc: 8, decision_slots: 2,
+    champion_points: row.qualification >= 52 ? 111 : 100,
+  } : {
+    main_seeds: 2, main_byes: 2, main_wc: 0, qualification_wc: 0, decision_slots: 2, champion_points: 100,
+  }
+  const supplied = value as Record<string, unknown>
+  if (Object.entries(expected).some(([key, count]) => supplied[key] !== count)) {
     throw new Error('Inconsistent rules for the pinned W52 draw')
   }
-  return rules as Rules
+  return expected
 }
 
 function validField(row: W52Review, index: number) {
@@ -65,7 +68,9 @@ export function readW52Review(members: unknown[], labels: string[]): W52Review[]
       || labels[i] !== `${runWeek(row.qualification)} · Main ${row.main_size}`) {
       throw new Error('Inconsistent W52 review dates or draw sizes')
     }
-    const dates = Object.fromEntries(fields.map(key => [key, row[key]])) as W52Review
+    // Only the separately verified sibling may supply the rules.
+    const dates = {...row}
+    delete dates.rules
     return hasRules ? {...dates, rules: verifiedRules(rules, dates)} : dates
   })
 }

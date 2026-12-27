@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { previewManagedArchiveExport } from '../../api/gen2ManagedArchives'
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ManagedGen2CareerPage, ManagedGen2CatalogPage } from './ManagedGen2Pages'
+import { ManagedPortableExport } from './ManagedPortableExport'
 import { ManagedPortableImport } from './ManagedPortableImport'
 
 const HASH_A = 'a'.repeat(64)
@@ -71,6 +72,34 @@ const exportReview = {
   omitted_branch_ids: [], omitted_areas: [], revision_count: 1, blob_count: 1,
 }
 
+function exportJob(status: string) {
+  return {
+    job_id: 'export-late', kind: 'export', status, stage: status, progress: { percent: 0 },
+    result: status === 'completed' ? exportReview : null, download_ready: status === 'completed',
+  }
+}
+
+function exportPanel(jobs = true, runId = importedTourRun.run_id) {
+  return (
+    <ManagedPortableExport runId={runId} currentBranchId="branch-main" primaryBranchId="branch-main"
+      branches={[]} isManual={false} capability={{ ...portableCap.portable_archives, jobs }} cs={false} />
+  )
+}
+
+async function beginExport(jobs = true) {
+  const panel = render(exportPanel(jobs))
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Preview export' }))
+  await user.click(await screen.findByRole('button', { name: 'Export and save file' }))
+  return { user, ...panel }
+}
+
+function delayedReply() {
+  let reply!: (result: Response) => void
+  const pending = new Promise<Response>(resolve => { reply = resolve })
+  return { pending, reply }
+}
+
 async function cancelBeforeJobId(pollJobId = 'archjob-late') {
   let reply!: (response: Response) => void
   const pending = new Promise<Response>(resolve => { reply = resolve })
@@ -123,6 +152,143 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it.each(['cancelled', 'completed'])('waits for terminal export status %s after a late ID', async terminal => {
+    const { pending, reply } = delayedReply()
+    const cancel = vi.fn()
+    const download = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.endsWith('/export/preview')) return json(exportReview)
+      if (url.endsWith('/jobs/export')) return pending
+      if (url.endsWith('/jobs/export-late/cancel')) {
+        cancel()
+        if (terminal === 'completed') throw new Error('Cancel response lost')
+        return json(exportJob('running'))
+      }
+      if (url.endsWith('/jobs/export-late')) return json(exportJob(terminal))
+      if (url.endsWith('/download')) download()
+      throw new Error('Unexpected URL ' + url)
+    }))
+    const { user } = await beginExport()
+    const button = screen.getByRole('button', { name: 'Cancel operation' })
+    await user.click(button)
+    expect(button).toBeDisabled()
+    expect(screen.queryByText('Export operation was cancelled.')).not.toBeInTheDocument()
+    expect(cancel).not.toHaveBeenCalled()
+    reply(json(exportJob('queued'), 202))
+    const message = terminal === 'cancelled' ? 'Export operation was cancelled.' : 'Export completed on the server. Download skipped.'
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(cancel).toHaveBeenCalledTimes(1)
+    expect(download).not.toHaveBeenCalled()
+    expect(URL.createObjectURL).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Export and save file' })).toBeEnabled()
+  })
+
+  it.each(['wrong ID', 'transport failure'])('releases only the original export after polling fails with %s', async fault => {
+    const cancel = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.endsWith('/export/preview')) return json(exportReview)
+      if (url.endsWith('/jobs/export')) return json(exportJob('running'), 202)
+      if (url.endsWith('/jobs/export-late')) {
+        if (fault === 'transport failure') throw new Error('Status unavailable')
+        return json({ ...exportJob('completed'), job_id: 'another-job' })
+      }
+      if (url.endsWith('/cancel')) {
+        cancel(url)
+        return json(exportJob('cancelled'))
+      }
+      throw new Error('Unexpected URL ' + url)
+    }))
+    await beginExport()
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(fault === 'wrong ID' ? 'does not match' : 'Status unavailable')
+    expect(cancel).toHaveBeenCalledTimes(1)
+    expect(cancel).toHaveBeenCalledWith(expect.stringMatching(/\/jobs\/export-late\/cancel$/))
+    expect(URL.createObjectURL).not.toHaveBeenCalled()
+  })
+
+  it('cancels the late export ID exactly once when moving to another career', async () => {
+    const { pending, reply } = delayedReply()
+    const cancel = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.endsWith('/export/preview')) return json(exportReview)
+      if (url.endsWith('/jobs/export')) return pending
+      if (url.endsWith('/jobs/export-late/cancel')) {
+        cancel()
+        return json(exportJob('cancelled'))
+      }
+      throw new Error('Unexpected URL ' + url)
+    }))
+    const { rerender } = await beginExport()
+    rerender(exportPanel(true, 'another-career'))
+    reply(json(exportJob('running'), 202))
+    await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole('button', { name: 'Export and save file' })).not.toBeInTheDocument()
+    expect(URL.createObjectURL).not.toHaveBeenCalled()
+  })
+
+  it.each([true, false])('discards late download bytes after local cancellation with jobs=%s', async jobs => {
+    const { pending, reply } = delayedReply()
+    const started = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.endsWith('/export/preview')) return json(exportReview)
+      if (url.endsWith('/jobs/export')) return json(exportJob('completed'), 202)
+      if (url.endsWith('/download') || url.endsWith('/archives/export')) {
+        started()
+        return pending
+      }
+      throw new Error('Unexpected URL ' + url)
+    }))
+    const { user } = await beginExport(jobs)
+    await waitFor(() => expect(started).toHaveBeenCalledTimes(1))
+    await user.click(screen.getByRole('button', { name: 'Cancel operation' }))
+    expect(screen.getByText('Local operation stopped.')).toBeInTheDocument()
+    reply(new Response(new Uint8Array(4)))
+    await user.click(screen.getByRole('button', { name: 'Preview export' }))
+    expect(await screen.findByRole('button', { name: 'Export and save file' })).toBeEnabled()
+    expect(URL.createObjectURL).not.toHaveBeenCalled()
+  })
+
+  it.each([true, false])('blocks partial archive bytes with jobs=%s', async jobs => {
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.endsWith('/export/preview')) return json(exportReview)
+      if (url.endsWith('/jobs/export')) return json(exportJob('completed'), 202)
+      return new Response(new Uint8Array(3))
+    }))
+    await beginExport(jobs)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Archive download size differs from preview')
+    expect(URL.createObjectURL).not.toHaveBeenCalled()
+  })
+
+  it.each([{ archive_digest: HASH_B }, { run_id: 'another-career' }, { archive_size_bytes: 8 }])(
+    'blocks an export receipt inconsistent with the preview %j', async changes => {
+      const download = vi.fn()
+      vi.stubGlobal('fetch', vi.fn((url: string) => {
+        if (url.endsWith('/export/preview')) return json(exportReview)
+        if (url.endsWith('/jobs/export')) {
+          return json({ ...exportJob('completed'), result: { ...exportReview, ...changes } }, 202)
+        }
+        download()
+        throw new Error('Unexpected URL ' + url)
+      }))
+      await beginExport()
+      expect(await screen.findByRole('alert')).toHaveTextContent('Export job does not match the reviewed archive')
+      expect(download).not.toHaveBeenCalled()
+    },
+  )
+
+  it.each([
+    { run_id: 'another-career' }, { scope: 'custom_saved_branches' },
+    { primary_branch_id: 'missing' }, { omitted_branch_ids: ['fork-alt'] },
+    { expected_branch_heads: { 'branch-main': ['rev-2', HASH_B] } },
+    { branches: [...exportReview.branches, ...exportReview.branches] },
+  ])('refuses an unrelated or inconsistent preview %j', async changes => {
+    vi.stubGlobal('fetch', vi.fn(() => json({ ...exportReview, ...changes })))
+    render(exportPanel())
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Preview export' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Export preview does not match')
+    expect(screen.queryByRole('button', { name: 'Export and save file' })).not.toBeInTheDocument()
   })
 
   it('accepts a required dependency without treating it as a selected branch', async () => {
@@ -588,7 +754,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
             status: 'completed',
             stage: 'completed',
             progress: { current: 28, total: 28, percent: 100 },
-            result: { archive_digest: HASH_A },
+            result: { run_id: importedTourRun.run_id, archive_digest: HASH_A, archive_size_bytes: 153600 },
             error: null,
             download_ready: true,
             download_filename: 'gen2-custom-career-v1.sqg2',
@@ -597,7 +763,9 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
         )
       }
       if (url.endsWith('/archives/jobs/archjob-exp1/download')) {
-        return new Response(new Uint8Array([80, 75, 5, 6]), {
+        const archive = new Uint8Array(153600)
+        archive.set([80, 75, 5, 6])
+        return new Response(archive, {
           status: 200,
           headers: {
             'Content-Type': 'application/vnd.squash.gen2-archive+zip',

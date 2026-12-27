@@ -17,15 +17,15 @@ import type { VerifiedBranch } from '../../api/gen2ManagedFork'
 import { SectionCard } from '../../components/RunScopedUi'
 
 function triggerBrowserSave(blob: Blob, filename: string): void {
+  const link = document.createElement('a')
   const url = URL.createObjectURL(blob)
   try {
-    const link = document.createElement('a')
     link.href = url
     link.download = filename
     document.body.appendChild(link)
     link.click()
-    link.remove()
   } finally {
+    link.remove()
     URL.revokeObjectURL(url)
   }
 }
@@ -40,7 +40,37 @@ type Props = {
   cs: boolean
 }
 
-export function ManagedPortableExport({
+type ExportOperation = {
+  controller: AbortController
+  awaitingJob: boolean
+  cancelRequested: boolean
+  jobId?: string
+}
+
+function requestCancellation(operation: ExportOperation) {
+  if (operation.cancelRequested) return
+  operation.cancelRequested = true
+  if (operation.jobId) sendCancellation(operation.jobId)
+}
+
+function sendCancellation(id: string) {
+  // Only the terminal poll can confirm cancellation, even if this request fails.
+  void cancelArchiveJob(id).catch(() => undefined)
+}
+
+function requireReviewedExport(job: ArchiveJobSnapshot, preview: ArchiveExportPreview) {
+  const result = job.result
+  if (!job.download_ready || result?.run_id !== preview.run_id
+    || result?.archive_digest !== preview.archive_digest || result?.archive_size_bytes !== preview.archive_size_bytes) {
+    throw new Error('Export job does not match the reviewed archive')
+  }
+}
+
+export function ManagedPortableExport(props: Props): JSX.Element {
+  return <ExportForm key={JSON.stringify([props.runId, props.currentBranchId])} {...props} />
+}
+
+function ExportForm({
   runId,
   currentBranchId,
   primaryBranchId,
@@ -57,8 +87,8 @@ export function ManagedPortableExport({
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string>()
   const [error, setError] = useState<string>()
-  const abortRef = useRef<AbortController | null>(null)
-  const activeJobIdRef = useRef<string | null>(null)
+  const [cancelling, setCancelling] = useState(false)
+  const active = useRef<ExportOperation | null>(null)
 
   const selection = {
     run_id: runId,
@@ -78,9 +108,31 @@ export function ManagedPortableExport({
       }]
 
   useEffect(() => () => {
-    abortRef.current?.abort()
-    if (activeJobIdRef.current) void cancelArchiveJob(activeJobIdRef.current).catch(() => {})
+    const operation = active.current
+    if (!operation) return
+    active.current = null
+    operation.controller.abort()
+    requestCancellation(operation)
   }, [])
+
+  function begin(awaitingJob: boolean): ExportOperation {
+    const operation = { controller: new AbortController(), awaitingJob, cancelRequested: false }
+    active.current = operation
+    setBusy(true)
+    setCancelling(false)
+    setError(undefined)
+    setNotice(undefined)
+    setJob(undefined)
+    return operation
+  }
+
+  function finish(operation: ExportOperation) {
+    if (active.current !== operation) return
+    active.current = null
+    setBusy(false)
+    setCancelling(false)
+    setJob(undefined)
+  }
 
   function resetPreview() {
     setPreview(undefined)
@@ -95,51 +147,63 @@ export function ManagedPortableExport({
     )
   }
 
-  async function handleCancel() {
-    abortRef.current?.abort()
-    abortRef.current = null
-    if (activeJobIdRef.current) {
-      const id = activeJobIdRef.current
-      activeJobIdRef.current = null
-      try {
-        setJob(await cancelArchiveJob(id))
-      } catch {
-        /* best-effort cancel */
-      }
+  function handleCancel() {
+    const operation = active.current
+    if (!operation || operation.cancelRequested) return
+    requestCancellation(operation)
+    if (operation.awaitingJob) {
+      setCancelling(true)
+      setNotice(cs ? 'Čekám na výsledek exportu po žádosti o zrušení.' : 'Waiting for export status after cancellation request.')
+      return
     }
-    setBusy(false)
-    setNotice(cs ? 'Exportní operace byla bezpečně zrušena.' : 'Export operation was safely cancelled.')
+    operation.controller.abort()
+    finish(operation)
+    setNotice(cs ? 'Místní operace byla zastavena.' : 'Local operation stopped.')
   }
 
   async function handlePreview() {
-    if (busy) return
-    const controller = new AbortController()
-    abortRef.current = controller
-    setBusy(true)
-    setError(undefined)
-    setNotice(undefined)
+    if (active.current) return
+    const operation = begin(false)
+    const { signal } = operation.controller
+    setPreview(undefined)
     try {
-      const result = await previewManagedArchiveExport(selection, controller.signal)
-      if (!controller.signal.aborted) setPreview(result)
+      const result = await previewManagedArchiveExport(selection, signal)
+      if (!signal.aborted) setPreview(result)
     } catch (reason) {
-      if (!controller.signal.aborted) {
-        setError(reason instanceof Error ? reason.message : String(reason))
-      }
+      if (!signal.aborted) setError(reason instanceof Error ? reason.message : String(reason))
     } finally {
-      if (abortRef.current === controller) {
-        abortRef.current = null
-        setBusy(false)
-      }
+      finish(operation)
     }
   }
 
+  async function monitorExport(operation: ExportOperation, started: ArchiveJobSnapshot) {
+    const { signal } = operation.controller
+    if (started.status === 'queued' || started.status === 'running') {
+      operation.jobId = started.job_id
+      if (operation.cancelRequested) sendCancellation(started.job_id)
+    }
+    signal.throwIfAborted()
+    const result = await waitForArchiveJob(started, signal, setJob)
+    signal.throwIfAborted()
+    operation.awaitingJob = false
+    delete operation.jobId
+    setJob(undefined)
+    if (result.status === 'cancelled') {
+      setNotice(cs ? 'Exportní operace byla zrušena.' : 'Export operation was cancelled.')
+      return
+    }
+    if (result.status !== 'completed') throw new Error(result.error?.message || 'Export job failed')
+    if (operation.cancelRequested) {
+      setNotice(cs ? 'Server dokončil export. Stažení bylo zrušeno.' : 'Export completed on the server. Download skipped.')
+      return
+    }
+    return result
+  }
+
   async function handleExportSave() {
-    if (!preview || busy) return
-    const controller = new AbortController()
-    abortRef.current = controller
-    setBusy(true)
-    setError(undefined)
-    setNotice(undefined)
+    if (!preview || active.current) return
+    const operation = begin(Boolean(capability.jobs))
+    const { signal } = operation.controller
     const requestPayload = {
       ...selection,
       expected_branch_heads: preview.expected_branch_heads,
@@ -148,25 +212,17 @@ export function ManagedPortableExport({
     try {
       let saved: { blob: Blob; filename: string }
       if (capability.jobs) {
-        const started = await startManagedExportJob(requestPayload, controller.signal)
-        activeJobIdRef.current = started.job_id
-        const finalJob = await waitForArchiveJob(started, controller.signal, setJob)
-        activeJobIdRef.current = null
-        if (finalJob.status === 'cancelled') {
-          setNotice(cs ? 'Exportní operace byla zrušena.' : 'Export operation was cancelled.')
-          return
-        }
-        if (finalJob.status !== 'completed') {
-          throw new Error(finalJob.error?.message || 'Export job failed')
-        }
-        saved = await downloadArchiveJobFile(
-          finalJob.job_id,
-          finalJob.download_filename ?? 'gen2-career.sqg2',
-          controller.signal,
-        )
+        // Keep the acknowledgement observable so a late job can still be cancelled.
+        const started = await startManagedExportJob(requestPayload)
+        const result = await monitorExport(operation, started)
+        if (!result || signal.aborted) return
+        requireReviewedExport(result, preview)
+        saved = await downloadArchiveJobFile(result.job_id, result.download_filename ?? 'gen2-career.sqg2', signal)
       } else {
-        saved = await downloadManagedArchiveExport(requestPayload, controller.signal)
+        saved = await downloadManagedArchiveExport(requestPayload, signal)
       }
+      if (signal.aborted) return
+      if (saved.blob.size !== preview.archive_size_bytes) throw new Error('Archive download size differs from preview')
       triggerBrowserSave(saved.blob, saved.filename)
       setNotice(
         cs
@@ -174,15 +230,14 @@ export function ManagedPortableExport({
           : `Archive saved (${saved.filename}, ${formatArchiveBytes(saved.blob.size)}).`,
       )
     } catch (reason) {
-      if (!controller.signal.aborted) {
+      if (!signal.aborted) {
+        // If polling failed, do not orphan the original job or cancel an unrelated response ID.
+        if (operation.jobId) requestCancellation(operation)
+        setNotice(undefined)
         setError(reason instanceof Error ? reason.message : String(reason))
       }
     } finally {
-      activeJobIdRef.current = null
-      if (abortRef.current === controller) {
-        abortRef.current = null
-        setBusy(false)
-      }
+      finish(operation)
     }
   }
 
@@ -279,8 +334,8 @@ export function ManagedPortableExport({
         {busy && (
           <button
             type="button"
-            disabled={Boolean(job && (job.commit_entered || job.cancellable === false))}
-            onClick={() => { void handleCancel() }}
+            disabled={cancelling}
+            onClick={handleCancel}
           >
             {cs ? 'Zrušit operaci' : 'Cancel operation'}
           </button>

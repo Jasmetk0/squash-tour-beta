@@ -288,7 +288,8 @@ it.each(['valid','foreign player','unranked award'])('shows separately recorded 
   const baseResult = (i:number) => ({
     edition_id:'edition-' + i, name:'Cup ' + i, player_id:pid,
     season_index:0,week:8-i,ranked:true,source_fingerprint:source,
-    stage:'qualification_final',wins:0,losses:1,qualification_points:0,main_points:0,
+    stage:'qualification_final' as string | null,wins:0,losses:1,
+    qualification_points:0 as number | null,main_points:0 as number | null,
   })
   const results = [
     baseResult(0),

@@ -6,6 +6,7 @@ restricted to the requested result page and the existing Saved reader.
 
 import json
 from contextlib import closing
+from operator import attrgetter
 
 from beta_engine.domain.rankings.points import knockout_loss_point_stage
 from beta_engine.experiment_gen2 import history_lookup, saved_reader
@@ -16,14 +17,21 @@ PAGE_SIZE = 4
 _ENTRY_FIELDS = {"edition", "draw", "canonical_binding", "result_confirmed", "tournament_fingerprint", "played_saved_head"}
 
 
-def _draw_players(draw):
-    if draw["schema_version"] == "native_group_draw.v1":
-        return {slot["player_id"] for slot in draw["topology"]["group_slots"]}
+def _brackets(draw):
     if draw["schema_version"] not in ("tournament_draw_authority.v1", "tournament_draw_authority.v2"):
         raise G2IntegrityError("Unsupported Saved draw for player results")
     qualification = [draw["qualification"]] if draw.get("qualification") else draw.get("qualification_sections", [])
-    return {slot["player_id"] for bracket in [draw["main"], *qualification]
-            for slot in bracket["slots"] if slot["entrant_kind"] == "player"}
+    return (draw["main"], *qualification)
+
+
+def _concrete_slots(bracket):
+    return {slot["player_id"] for slot in bracket["slots"] if slot["entrant_kind"] == "player"}
+
+
+def _draw_players(draw):
+    if draw["schema_version"] == "native_group_draw.v1":
+        return {slot["player_id"] for slot in draw["topology"]["group_slots"]}
+    return set().union(*map(_concrete_slots, _brackets(draw)))
 
 
 def _entrants(authority):
@@ -34,20 +42,23 @@ def _entrants(authority):
     return set(source["direct_main_player_ids"]) | set(source.get("wild_card_player_ids", ())) | set(source["qualification_player_ids"])
 
 
-def _entry(authority, player_id, clock, as_of):
-    if not authority["result_confirmed"]:
-        return None
+def _confirmed_summary(authority, clock, as_of):
     edition = authority["edition"]
     week = edition["week"]
     if clock.ordinal(week["season_index"], week["week"]) > as_of:
         raise G2IntegrityError("Confirmed Edition is later than the Saved Tour")
-    if not all(authority[key] for key in ("draw", "tournament_fingerprint", "played_saved_head")):
+    if not all((authority["draw"], authority["tournament_fingerprint"], authority["played_saved_head"])):
         raise G2IntegrityError("Confirmed Edition lacks its frozen draw or terminal source")
-    if player_id not in _entrants(authority):
-        return None
     return {"edition_id": edition["edition_id"], "name": edition["name"],
             "season_index": week["season_index"], "week": week["week"], "ranked": edition["ranked"],
             "source_fingerprint": authority["tournament_fingerprint"]}
+
+
+def _entry(authority, player_id, clock, as_of):
+    if not authority["result_confirmed"]:
+        return None
+    summary = _confirmed_summary(authority, clock, as_of)
+    return summary if player_id in _entrants(authority) else None
 
 
 def _authorities(probe):
@@ -58,15 +69,16 @@ def _authorities(probe):
         yield authority.model_dump(mode="json", include=_ENTRY_FIELDS)
 
 
+def _require_unique(rows, field, message):
+    if len({r[field] for r in rows}) != len(rows):
+        raise G2IntegrityError(message)
+
+
 def _catalogue(probe, player_id):
-    entries = []
     with closing(_authorities(probe)) as authorities:
-        for authority in authorities:
-            row = _entry(authority, player_id, probe.clock, probe.signed.week.ordinal)
-            if row is not None:
-                entries.append(row)
-    if len({r["edition_id"] for r in entries}) != len(entries):
-        raise G2IntegrityError("Duplicate confirmed player Edition")
+        rows = (_entry(authority, player_id, probe.clock, probe.signed.week.ordinal) for authority in authorities)
+        entries = list(filter(None, rows))
+    _require_unique(entries, "edition_id", "Duplicate confirmed player Edition")
     return sorted(entries, key=lambda row: (row["season_index"], row["week"], row["edition_id"]), reverse=True)
 
 
@@ -74,18 +86,28 @@ def player_editions(probe, player_id):
     return saved_reader.shown(probe, ("player-editions", player_id), lambda: _catalogue(probe, player_id))
 
 
+def _node_stage(draw_type, reached, final_round, won):
+    if not won:
+        return knockout_loss_point_stage(draw_type=draw_type, round_number=reached, final_round=final_round)
+    if reached == final_round:
+        return {"main": "champion", "qualification": "qualification_winner"}[draw_type]
+    return None
+
+
 def _bracket_stage(bracket, actual, player_id):
     final_round = max(node.round_number for node in bracket.nodes)
-    for node in sorted(bracket.nodes, key=lambda node: node.round_number, reverse=True):
-        match = actual.get(node.node_id)
-        if match is None:
-            continue
-        if match["winner_player_id"] != player_id:
-            return knockout_loss_point_stage(draw_type=bracket.draw_type, round_number=node.round_number,
-                                             final_round=final_round)
-        if node.round_number == final_round:
-            return "champion" if bracket.draw_type == "main" else "qualification_winner"
-    return None
+    nodes = sorted(bracket.nodes, key=attrgetter("round_number"), reverse=True)
+    stages = (_node_stage(bracket.draw_type, node.round_number, final_round,
+                          actual[node.node_id]["winner_player_id"] == player_id)
+              for node in nodes if node.node_id in actual)
+    return next(filter(None, stages), None)
+
+
+def _main_stage(bracket, actual, player_id):
+    stage = _bracket_stage(bracket, actual, player_id)
+    if stage is not None:
+        return stage
+    return "main_draw_participant" if any(node.node_id in actual for node in bracket.nodes) else None
 
 
 def _actual_stage(authority, matches, player_id):
@@ -94,46 +116,46 @@ def _actual_stage(authority, matches, player_id):
     if authority.canonical_binding is None:
         return None
     actual = {match["match_id"]: match for match in matches}
-    main = authority.draw.main
-    stage = _bracket_stage(main, actual, player_id)
-    if stage is not None:
-        return stage
-    if any(node.node_id in actual for node in main.nodes):
-        return "main_draw_participant"
-    for section in authority.draw.qualification_brackets:
-        stage = _bracket_stage(section, actual, player_id)
-        if stage is not None:
-            return stage
-    return None
+    main = _main_stage(authority.draw.main, actual, player_id)
+    if main is not None:
+        return main
+    stages = (_bracket_stage(section, actual, player_id) for section in authority.draw.qualification_brackets)
+    return next(filter(None, stages), None)
 
 
 def _award_row(rows, player_id):
     awards = [row for row in rows if row["player_id"] == player_id]
-    if len(awards) > 1:
-        raise G2IntegrityError("Duplicate confirmed award for player")
-    return awards[0] if awards else None
+    _require_unique(awards, "player_id", "Duplicate confirmed award for player")
+    return next(iter(awards), None)
 
 
-def _match_counts(matches, player_id):
+def _own_matches(matches, player_id):
     own = [row for row in matches if player_id in (row["player_a_id"], row["player_b_id"])]
-    if len({m["match_id"] for m in own}) != len(own):
-        raise G2IntegrityError("Duplicate confirmed player match")
-    wins = sum(m["winner_player_id"] == player_id for m in own)
-    return own, wins
+    _require_unique(own, "match_id", "Duplicate confirmed player match")
+    return own
+
+
+def _ranked_points(entry, award):
+    if entry["ranked"] and award is not None:
+        return {key: award[key] for key in ("qualification_points", "main_points")}
+    return {"qualification_points": None, "main_points": None}
+
+
+def _confirmed_authority(probe, entry):
+    authority = probe.history_edition(entry["edition_id"])
+    if authority is None:
+        raise G2IntegrityError("Player result lacks the selected confirmed Edition")
+    if (authority.result_confirmed, authority.tournament_fingerprint) != (True, entry["source_fingerprint"]):
+        raise G2IntegrityError("Player result differs from the selected confirmed Edition")
+    return authority
 
 
 def player_result(probe, entry, player_id, played):
-    authority = probe.history_edition(entry["edition_id"])
-    if authority is None or not authority.result_confirmed or authority.tournament_fingerprint != entry["source_fingerprint"]:
-        raise G2IntegrityError("Player result differs from the selected confirmed Edition")
+    authority = _confirmed_authority(probe, entry)
     evidence = played(probe, entry["edition_id"])
-    own, wins = _match_counts(evidence["matches"], player_id)
+    own = _own_matches(evidence["matches"], player_id)
+    wins = sum(m["winner_player_id"] == player_id for m in own)
     award = _award_row(evidence["results"], player_id)
-    if award is not None:
-        stage = award["stage"]
-    else:
-        stage = _actual_stage(authority, own, player_id)
-    ranked_award = award if entry["ranked"] else None
+    stage = award["stage"] if award is not None else _actual_stage(authority, own, player_id)
     return {**entry, "player_id": player_id, "stage": stage, "wins": wins, "losses": len(own) - wins,
-            "main_points": ranked_award["main_points"] if ranked_award else None,
-            "qualification_points": ranked_award["qualification_points"] if ranked_award else None}
+            **_ranked_points(entry, award)}

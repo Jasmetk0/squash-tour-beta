@@ -28,8 +28,6 @@ from beta_engine.infrastructure.db.models import (
     TournamentHybridRankingPolicyAuthorityModel,
     TournamentPureGroupsRankingPolicyAuthorityModel,
     TournamentTopologyAuthorityModel,
-    TournamentQualificationWildCardAuthorityModel,
-    TournamentWildCardAuthorityModel,
     WeekTournamentLockAuthorityModel,
     WorldTourFinalsRaceConfigurationModel,
     WorldTourFinalsRaceSnapshotModel,
@@ -41,7 +39,9 @@ from beta_engine.infrastructure.db.models import (
 from beta_engine.infrastructure.db.tournament_qualification_wild_card_authority import (
     delete_live_wild_card_tables,
     load_and_verify_wild_card_tables,
-    load_live_q_wc_rows,
+    load_live_wild_card_tables,
+    load_saved_wc_component_kwargs,
+    parse_saved_wild_card_maps,
     restore_wild_card_tables,
     serialize_q_wc_row,
     validate_q_wc_rows_shape,
@@ -2098,18 +2098,7 @@ def _component(
         ]
     if include_wild_card_authorities:
         body["wild_card_authorities"] = [
-            {
-                "run_id": row.run_id,
-                "branch_id": row.branch_id,
-                "event_id": row.event_id,
-                "command_id": row.command_id,
-                "request_fingerprint": row.request_fingerprint,
-                "authority_fingerprint": row.authority_fingerprint,
-                "entry_field_fingerprint": row.entry_field_fingerprint,
-                "field_sequence": row.field_sequence,
-                "payload_json": row.payload_json,
-            }
-            for row in wild_card_authorities
+            serialize_q_wc_row(row) for row in wild_card_authorities
         ]
     if include_qualification_wild_card_authorities:
         body["qualification_wild_card_authorities"] = [
@@ -2838,18 +2827,7 @@ def _load(payload, *, run_id, branch_id):
         include_finals_replacement_authorities=(
             "finals_replacement_authorities" in component
         ),
-        wild_card_authorities=[
-            TournamentWildCardAuthorityModel(**value)
-            for value in component.get("wild_card_authorities", [])
-        ],
-        include_wild_card_authorities="wild_card_authorities" in component,
-        qualification_wild_card_authorities=[
-            TournamentQualificationWildCardAuthorityModel(**value)
-            for value in component.get("qualification_wild_card_authorities", [])
-        ],
-        include_qualification_wild_card_authorities=(
-            "qualification_wild_card_authorities" in component
-        ),
+        **load_saved_wc_component_kwargs(component),
         draw_inputs=[
             TournamentDrawInputAuthorityModel(**value)
             for value in component.get("draw_inputs", [])
@@ -3036,9 +3014,6 @@ def _validate_saved_draw_inputs_against_live_dependencies(
     from beta_engine.domain.tournaments.format_authority import (
         TournamentFormatAuthority,
     )
-    from beta_engine.domain.tournaments.wild_card_authority import (
-        TournamentWildCardAuthority,
-    )
     from beta_engine.infrastructure.db.tournament_draw_input_authority import (
         TournamentDrawInputAuthorityStore,
     )
@@ -3054,22 +3029,7 @@ def _validate_saved_draw_inputs_against_live_dependencies(
     for row in entry_rows:
         entry_by_event.setdefault(row.event_id, []).append(row)
 
-    saved_wc_by_event = {
-        value["event_id"]: TournamentWildCardAuthority.model_validate_json(
-            value["payload_json"]
-        )
-        for value in (component or {}).get("wild_card_authorities", [])
-    }
-    from beta_engine.domain.tournaments.qualification_wild_card_authority import (
-        QualificationWildCardAuthority,
-    )
-
-    saved_q_wc_by_event = {
-        value["event_id"]: QualificationWildCardAuthority.model_validate_json(
-            value["payload_json"]
-        )
-        for value in (component or {}).get("qualification_wild_card_authorities", [])
-    }
+    saved_wc_by_event, saved_q_wc_by_event = parse_saved_wild_card_maps(component)
 
     saved_finals_by_event: dict[str, WorldTourFinalsParticipantSelectionSnapshot] = {}
     for value in (component or {}).get("finals_participant_snapshots", []):
@@ -3511,15 +3471,7 @@ def _live_component_with_saved_shape(
         )
         .order_by(TournamentPureGroupsRankingPolicyAuthorityModel.event_id)
     ).all()
-    wild_cards = session.scalars(
-        select(TournamentWildCardAuthorityModel)
-        .where(
-            TournamentWildCardAuthorityModel.run_id == run_id,
-            TournamentWildCardAuthorityModel.branch_id == branch_id,
-        )
-        .order_by(TournamentWildCardAuthorityModel.event_id)
-    ).all()
-    qualification_wild_cards = load_live_q_wc_rows(
+    wild_cards, qualification_wild_cards = load_live_wild_card_tables(
         session, run_id=run_id, branch_id=branch_id
     )
     draw_inputs = session.scalars(

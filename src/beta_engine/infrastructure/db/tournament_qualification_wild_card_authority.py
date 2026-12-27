@@ -124,7 +124,7 @@ def load_live_q_wc_rows(
     return rows
 
 
-def load_and_verify_wild_card_tables(
+def load_live_wild_card_tables(
     session: Session, *, run_id: str, branch_id: str
 ) -> tuple[
     list[TournamentWildCardAuthorityModel],
@@ -140,12 +140,77 @@ def load_and_verify_wild_card_tables(
             .order_by(TournamentWildCardAuthorityModel.event_id)
         ).all()
     )
-    if main_rows:
-        wc_store = TournamentWildCardAuthorityStore(session)
-        for event_id in sorted({row.event_id for row in main_rows}):
-            wc_store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
-    q_rows = load_live_q_wc_rows(session, run_id=run_id, branch_id=branch_id, verify=True)
+    q_rows = load_live_q_wc_rows(session, run_id=run_id, branch_id=branch_id)
     return main_rows, q_rows
+
+
+def _verify_model_events(store, *, run_id: str, branch_id: str, rows) -> None:
+    for event_id in sorted({row.event_id for row in rows}):
+        store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
+
+
+def load_and_verify_wild_card_tables(
+    session: Session, *, run_id: str, branch_id: str
+) -> tuple[
+    list[TournamentWildCardAuthorityModel],
+    list[TournamentQualificationWildCardAuthorityModel],
+]:
+    main_rows, q_rows = load_live_wild_card_tables(
+        session, run_id=run_id, branch_id=branch_id
+    )
+    if main_rows:
+        _verify_model_events(
+            TournamentWildCardAuthorityStore(session),
+            run_id=run_id,
+            branch_id=branch_id,
+            rows=main_rows,
+        )
+    if q_rows:
+        _verify_model_events(
+            TournamentQualificationWildCardAuthorityStore(session),
+            run_id=run_id,
+            branch_id=branch_id,
+            rows=q_rows,
+        )
+    return main_rows, q_rows
+
+
+def load_saved_wc_component_kwargs(component: dict) -> dict:
+    return {
+        "wild_card_authorities": [
+            TournamentWildCardAuthorityModel(**value)
+            for value in component.get("wild_card_authorities", [])
+        ],
+        "include_wild_card_authorities": "wild_card_authorities" in component,
+        "qualification_wild_card_authorities": [
+            TournamentQualificationWildCardAuthorityModel(**value)
+            for value in component.get("qualification_wild_card_authorities", [])
+        ],
+        "include_qualification_wild_card_authorities": (
+            "qualification_wild_card_authorities" in component
+        ),
+    }
+
+
+def parse_saved_wild_card_maps(component: dict | None) -> tuple[dict, dict]:
+    from beta_engine.domain.tournaments.wild_card_authority import (
+        TournamentWildCardAuthority,
+    )
+
+    payload = component or {}
+    main_map = {
+        value["event_id"]: TournamentWildCardAuthority.model_validate_json(
+            value["payload_json"]
+        )
+        for value in payload.get("wild_card_authorities", [])
+    }
+    q_map = {
+        value["event_id"]: QualificationWildCardAuthority.model_validate_json(
+            value["payload_json"]
+        )
+        for value in payload.get("qualification_wild_card_authorities", [])
+    }
+    return main_map, q_map
 
 
 def delete_live_wild_card_tables(

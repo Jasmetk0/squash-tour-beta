@@ -257,16 +257,27 @@ def _play_checkpoint(career, request, record, plan, index):
     return result
 
 
-def advance(dest, previous=None, *, retry_replay=None, managed=False):
+def _check_sources(previous, retry_replay, managed):
     if not __debug__:
         raise RuntimeError("The campaign needs active verification assertions")
     if managed and (previous is not None or retry_replay is not None):
         raise ValueError("Managed creation requires a fresh campaign")
+    if retry_replay is not None and previous is not None:
+        raise ValueError("Choose either a new segment or a Replay retry")
+
+
+def _start_campaign(dest, request, plan, managed):
+    career = _managed_opening(dest, request, plan) if managed else _create(dest, request, players=592)
+    record = {"source": plan["source"], "opening": career.opening, "head": career.root,
+              "week": 1, "matches": []}
+    return career, record, 0
+
+
+def advance(dest, previous=None, *, retry_replay=None, managed=False):
+    _check_sources(previous, retry_replay, managed)
     started = perf_counter()
     request = _campaign()
     plan = preflight(request)
-    if retry_replay is not None and previous is not None:
-        raise ValueError("Choose either a new segment or a Replay retry")
     dest = dest.absolute()
     dest.mkdir(mode=0o700, exist_ok=False)
     if retry_replay is not None:
@@ -274,10 +285,7 @@ def advance(dest, previous=None, *, retry_replay=None, managed=False):
         result = dict(saved_head_revision_id=record["head"], tour_fingerprint=record["tour_fingerprint"])
         return _finish(dest, started, career, request, result, record)
     if previous is None:
-        career = _managed_opening(dest, request, plan) if managed else _create(dest, request, players=592)
-        record = {"source": plan["source"], "opening": career.opening, "head": career.root,
-                  "week": 1, "matches": []}
-        index = 0
+        career, record, index = _start_campaign(dest, request, plan, managed)
     else:
         career, record, index = _copy_checkpoint(previous.absolute(), dest, plan)
     result = _play_checkpoint(career, request, record, plan, index)

@@ -7,6 +7,26 @@ from tests.support.ordinary_campaign_stage import advance, preflight, _campaign,
 
 
 @pytest.mark.pr_critical
+@pytest.mark.parametrize("managed,previous,retry,error", [
+    (True, True, False, "fresh campaign"),
+    (True, False, True, "fresh campaign"),
+    (True, True, True, "fresh campaign"),
+    (False, True, True, "new segment or a Replay retry"),
+])
+def test_conflicting_campaign_sources_fail_before_preflight(tmp_path, monkeypatch, managed, previous, retry, error):
+    from tests.support import ordinary_campaign_stage as stages
+
+    def unexpected_campaign():
+        pytest.fail("Conflicting inputs must be rejected before constructing the campaign")
+
+    monkeypatch.setattr(stages, "_campaign", unexpected_campaign)
+    dest = tmp_path / "unused"
+    with pytest.raises(ValueError, match=error):
+        advance(dest, tmp_path if previous else None, retry_replay=tmp_path if retry else None, managed=managed)
+    assert not dest.exists()
+
+
+@pytest.mark.pr_critical
 def test_eight_big_fields_and_prior_season_entry_compile_together():
     counts = preflight(_campaign())["matches"]
     assert counts[:5] == [0, 0, 112, 127, 248]

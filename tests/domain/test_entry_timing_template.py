@@ -19,7 +19,7 @@ from beta_engine.domain.tournaments.entry_field import (
 )
 from beta_engine.domain.tournaments.entry_timing_template import (
     EntryTimingTemplate, EntryTimingEditionRef, project_entry_timing_template,
-    verify_template_ranking_candidate,
+    resolve_announced_live_entry, verify_template_ranking_candidate,
 )
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
 
@@ -298,6 +298,62 @@ def test_forged_or_blocked_projection_rejects_ranking_candidate():
                     qualification_ranking_publication_before_play_weeks=5))
     with pytest.raises(ValueError,match="ENTRY_TIMING_BLOCKED"):
         check(blocked,a)
+
+
+def _opening_boundary(clock, play_week, *, initial=False):
+    from beta_engine.domain.tournaments.opening_template_package import project_opening_timing
+
+    options = dict(final_commitment_before_play_weeks=5)
+    if initial:
+        options.update(ranking_reference_rule="single-explicit-publication.v1",
+                       main_ranking_publication_before_play_weeks=6)
+    plan = project(make_template(**options), first_play=position(clock, week=play_week))
+    notice = project_opening_timing(
+        template=plan.template, edition=plan.edition,
+        schedule_fingerprint=plan.edition.schedule_fingerprint, first_play=plan.first_play,
+    )
+    return plan, notice
+
+
+@pytest.mark.parametrize("clock", [
+    RunCalendar.earth_default(start_year=2090, season_count=2),
+    RunCalendar.fax_default(start_year=2090, season_count=2),
+], ids=["W52", "W61"])
+def test_opening_main_closing_in_w1_requires_an_explicit_snapshot_without_live_results(clock):
+    plan, notice = _opening_boundary(clock, 7, initial=True)
+    assert plan.nominal_ordinals.main_open == -1
+    assert plan.nominal_ordinals.default_ranking_completed_week == -1
+    timing, publication = resolve_announced_live_entry(plan, notice, archived_main=True)
+    assert timing.main_open == publication == position(clock, week=1)
+    assert timing.main_duration_weeks == 1
+    assert resolve_entry_timing(timing, plan.first_play)["default_ranking_completed_week"] is None
+    changed = plan.nominal_ordinals.model_copy(update={"default_ranking_completed_week": 0})
+    forged = plan.model_copy(update={"nominal_ordinals": changed})
+    with pytest.raises(ValueError, match="^ENTRY_SHARED_TIMING_MISMATCH$"):
+        resolve_announced_live_entry(forged, notice, archived_main=True)
+
+
+def test_opening_without_w1_override_reports_missing_completed_week_before_cutoff_mismatch():
+    clock = RunCalendar.earth_default(start_year=2090, season_count=2)
+    plan, notice = _opening_boundary(clock, 7)
+    bad = plan.nominal_ordinals.model_copy(update={"qualification_open": 3, "main_ranking_publication": 1})
+    for candidate in (plan, plan.model_copy(update={"nominal_ordinals": bad})):
+        with pytest.raises(ValueError, match="^ENTRY_LIVE_COMPLETED_WEEK_REQUIRED$"):
+            resolve_announced_live_entry(candidate, notice, archived_main=True)
+
+
+def test_opening_w2_publication_uses_w1_results_and_checks_timing_before_publication():
+    clock = RunCalendar.fax_default(start_year=2090, season_count=2)
+    plan, notice = _opening_boundary(clock, 8)
+    timing, publication = resolve_announced_live_entry(plan, notice)
+    assert publication == position(clock, week=2)
+    assert resolve_entry_timing(timing, plan.first_play)["default_ranking_completed_week"] == position(clock, week=1)
+    stale = plan.nominal_ordinals.model_copy(update={"main_ranking_publication": 0})
+    both = stale.model_copy(update={"qualification_open": 3})
+    with pytest.raises(ValueError, match="^ENTRY_SHARED_TIMING_MISMATCH$"):
+        resolve_announced_live_entry(plan.model_copy(update={"nominal_ordinals": both}), notice)
+    with pytest.raises(ValueError, match="^ENTRY_SHARED_RANKING_WEEK_MISMATCH$"):
+        resolve_announced_live_entry(plan.model_copy(update={"nominal_ordinals": stale}), notice)
 
 
 def assert_matrix_ordinals(p, ordinal):

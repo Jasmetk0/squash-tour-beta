@@ -152,12 +152,17 @@ def restore_verified_safety_backup(
         sync_path(target_dir, directory=True)
 
 
-def _checked_backup_source(backup_root: Path, manifest: dict[str, Any]) -> tuple[Path, str]:
+def _backup_identity(manifest: dict[str, Any]) -> tuple[str, str]:
     backup_id, expected_sha = manifest.get("backup_id"), manifest.get("database_sha256")
     if not isinstance(backup_id, str) or _BACKUP_ID.fullmatch(backup_id) is None:
         fail("backup_corrupt", "Safety backup has an invalid storage identity")
     if not isinstance(expected_sha, str) or HEX64_RE.fullmatch(expected_sha) is None:
         fail("backup_corrupt", "Safety backup has an invalid database digest")
+    return backup_id, expected_sha
+
+
+def _checked_backup_source(backup_root: Path, manifest: dict[str, Any]) -> tuple[Path, str]:
+    backup_id, expected_sha = _backup_identity(manifest)
     backup_db = backup_root.absolute() / backup_id / "career.sqlite"
     try:
         info = backup_db.lstat()
@@ -204,6 +209,19 @@ def require_receipt_identity(tx: sqlite3.Row | dict[str, Any], receipt: dict[str
     }
     if any(key not in receipt or receipt[key] != tx[column] for key, column in fields.items()):
         fail("storage_corrupt", "Import journal receipt differs from its reserved identities")
+    if tx["mode"] == "replace_existing":
+        _require_replacement_backup(tx, receipt.get("safety_backup"))
+
+
+def _require_replacement_backup(tx: sqlite3.Row | dict[str, Any], backup: Any) -> None:
+    if not isinstance(backup, dict):
+        fail("backup_corrupt", "Replacement receipt has no safety backup")
+    _backup_identity(backup)
+    if backup.get("run_id") != tx["target_run_id"] or backup.get("command_id") != tx["command_id"]:
+        fail("backup_corrupt", "Safety backup belongs to a different replacement")
+    encoded = json.dumps(backup, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    if encoded != tx["safety_backup_json"]:
+        fail("backup_corrupt", "Safety backup differs from the planned receipt")
 
 
 class ReceiptValues(NamedTuple):
@@ -316,7 +334,7 @@ class ImportReceiptStore:
         with closing(self.connect()) as db:
             row = db.execute(
                 "SELECT r.*, t.state AS journal_state, t.planned_receipt_json, "
-                "t.target_run_id, t.sporting_run_id, t.target_branch_id, t.package_key, "
+                "t.target_run_id, t.sporting_run_id, t.target_branch_id, t.package_key, t.safety_backup_json, "
                 "(t.archive_digest = r.archive_digest AND t.preview_fingerprint = r.preview_fingerprint "
                 "AND t.mode = r.mode AND t.target_display_name = r.target_display_name) AS same_request "
                 "FROM managed_import_receipt AS r LEFT JOIN managed_import_tx AS t USING (command_id) "

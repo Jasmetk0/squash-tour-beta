@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -493,3 +494,56 @@ def test_multi_branch_replace_existing_preserves_all_branches_hashes_and_backup(
     replaced_db = reg.open(career.run, career.source).path
     assert preview_full_export(replaced_db)["expected_branch_heads"] == prev_4br["expected_branch_heads"]
     _assert_branches_replay_clean(replaced_db, career.run, sorted(expected_branches))
+
+
+def _interrupt_manual_replacement(root: Path, archive: Path):
+    registry = make_managed_registry(root)
+    career = registry.create(command_id="manual", name="Original", package_key=None)
+    target = registry.open(career.run_id, career.branch_id).path
+    _export_full_file(target, archive)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(archive, mode="replace_existing", target_display_name="Replacement")
+
+    def interrupt(point):
+        if point == "after_journal_before_swap":
+            raise RuntimeError("interrupted replacement")
+
+    with pytest.raises(RuntimeError, match="interrupted replacement"):
+        service.import_confirm(
+            archive, command_id="restore", mode="replace_existing", target_display_name="Replacement",
+            expected_preview_fingerprint=preview["preview_fingerprint"], explicit_confirmation=True,
+            fault_hook=interrupt,
+        )
+    return service, target
+
+
+@pytest.mark.parametrize("damage", ["wrong-command", "missing-digest", "inconsistent-copy"])
+def test_restore_needs_the_verified_backup_of_this_exact_replacement(tmp_path, damage):
+    root = tmp_path / "backup-identity"
+    service, target = _interrupt_manual_replacement(root, tmp_path / "original.sqg2")
+    tx = service.journal.get_by_command("restore")
+    backup = json.loads(tx["safety_backup_json"])
+    planned = json.loads(tx["planned_receipt_json"])
+    source = root / "backups" / backup["backup_id"] / "career.sqlite"
+    original_digest = file_sha256(source)
+    if damage == "wrong-command":
+        backup["command_id"] = "previous-replacement"
+        planned["safety_backup"] = backup
+    elif damage == "missing-digest":
+        del backup["database_sha256"]
+        planned["safety_backup"] = backup
+    else:
+        planned["safety_backup"]["display_name"] = "Unrelated"
+    with closing(service._receipts.connect()) as db:
+        db.execute(
+            "UPDATE managed_import_tx SET safety_backup_json = ?, planned_receipt_json = ? WHERE command_id = ?",
+            (json.dumps(backup, sort_keys=True, separators=(",", ":")),
+             json.dumps(planned, sort_keys=True, separators=(",", ":")), "restore"),
+        )
+    target.write_bytes(b"interrupted write")
+    report = service.recover_startup()
+    assert report["restored_from_backup"] == []
+    assert [row["command_id"] for row in report["needs_attention"]] == ["restore"]
+    assert service.journal.get_by_command("restore")["state"] == "needs_attention"
+    assert target.read_bytes() == b"interrupted write"
+    assert file_sha256(source) == original_digest

@@ -156,6 +156,8 @@ class ImportTransactionJournal:
     ) -> None:
         """Atomically persist the idempotent import receipt AND mark the journal tx committed."""
         now = _utc_now()
+        backup = receipt.get("safety_backup")
+        backup_json = json.dumps(backup, sort_keys=True, separators=(",", ":"), allow_nan=False) if backup else None
         values = ReceiptValues(
             command_id, archive_digest, preview_fingerprint, mode, target_display_name,
             json.dumps(receipt, sort_keys=True, separators=(",", ":"), allow_nan=False),
@@ -168,9 +170,9 @@ class ImportTransactionJournal:
                     "WHERE command_id = ? AND archive_digest = ? AND preview_fingerprint = ? AND mode = ? "
                     "AND target_display_name = ? AND planned_receipt_json = ? "
                     "AND target_run_id = ? AND sporting_run_id = ? AND target_branch_id = ? AND package_key IS ? "
-                    "AND state IN ('staged', 'committing', 'committed')",
+                    "AND safety_backup_json IS ? AND state IN ('staged', 'committing', 'committed')",
                     (note, now, *values, receipt.get("run_id"), receipt.get("sporting_run_id"),
-                     receipt.get("branch_id"), receipt.get("profile_key")),
+                     receipt.get("branch_id"), receipt.get("profile_key"), backup_json),
                 )
                 if changed.rowcount != 1:
                     fail("storage_corrupt", "Import result does not match the reserved transaction")
@@ -378,11 +380,10 @@ def _reconcile_replace_tx(
         return
 
     if tx["safety_backup_json"] is not None:
-        backup = _journal_object(tx["safety_backup_json"], "safety backup")
-        if backup.get("run_id") != tx["target_run_id"]:
-            raise PortableArchiveError("backup_corrupt", "Replacement safety backup belongs to another Run")
-        backup_sha = backup.get("database_sha256")
-        if disk_sha != backup_sha:
+        # A previous recovery can have finished the file swap but not the catalogue.
+        # Validate both recorded copies even when the file already has the backup digest.
+        backup = _planned_receipt(tx)["safety_backup"]
+        if disk_sha != backup["database_sha256"]:
             restore_verified_safety_backup(root / "backups", backup, dest)
         if recovery_fault_hook is not None:
             recovery_fault_hook("after_backup_restore_before_catalogue_restore")

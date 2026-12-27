@@ -284,6 +284,12 @@ def test_multi_season_multi_branch_8_step_e2e_acceptance_for_all_three_scopes(tm
     ({"archive_digest": "b" * 64}, {}, "archive_digest"),
     ({"archive_size_bytes": 4}, {}, "archive_size_bytes"),
     ({"primary_branch_id": "child"}, {}, "primary_branch_id"),
+    ({"viewer_branch_id": "primary"}, {}, "viewer_branch_id"),
+    ({"sporting_run_id": "foreign"}, {}, "sporting_run_id"),
+    ({"mode": "independent_copy"}, {}, "import mode"),
+    ({"archive_size_bytes": 4096.0}, {}, "archive_size_bytes"),
+    ({"revision_count": 3.0}, {}, "revision_count"),
+    ({"blob_count": 5.0}, {}, "blob_count"),
     ({"revision_count": 1}, {}, "revision_count"),
     ({"blob_count": 0}, {}, "blob_count"),
     ({"restored_branch_ids": ["primary", "primary"]}, {}, "branch set"),
@@ -293,11 +299,11 @@ def test_multi_season_multi_branch_8_step_e2e_acceptance_for_all_three_scopes(tm
 def test_benchmark_rejects_unrelated_import_or_cold_reopen(receipt_change, cold_change, reason):
     common = {
         "run_id": "run", "archive_digest": "a" * 64, "archive_size_bytes": 4096,
-        "primary_branch_id": "primary", "revision_count": 3, "blob_count": 5,
+        "primary_branch_id": "primary", "viewer_branch_id": "child", "revision_count": 3, "blob_count": 5,
     }
     heads = {"primary": ["one", "b" * 64], "child": ["two", "c" * 64]}
     preview = {**common, "expected_branch_heads": heads}
-    receipt = {**common, "restored_branch_ids": ["child", "primary"]}
+    receipt = {**common, "restored_branch_ids": ["child", "primary"], "mode": "new", "sporting_run_id": "run"}
     cold = {"head": "two", "head_root": "c" * 64}
     benchmark._require_restored_scope(preview, receipt, "child", cold)
     with pytest.raises(RuntimeError, match=reason):
@@ -353,7 +359,8 @@ def _fixture_preview(seasons=2):
              head_root=heads[bid][1]) for bid, parent in parents.items()
     ]
     preview = dict(run_id="run", primary_branch_id="primary", archive_size_bytes=4, archive_digest="a" * 64,
-                   blob_count=1, format=FULL_ARCHIVE_FORMAT, scope=FULL_ARCHIVE_SCOPE, branches=branches,
+                   blob_count=1, revision_count=12, format=FULL_ARCHIVE_FORMAT, scope=FULL_ARCHIVE_SCOPE,
+                   branches=branches,
                    expected_branch_heads={k: list(v) for k, v in heads.items()}, omitted_branch_ids=[])
     return meta, preview
 
@@ -543,3 +550,45 @@ def test_cold_check_sees_committed_fork_changes_beyond_the_open_snapshot(tmp_pat
             assert writer.branch_head("run", "fork") == before
             expected_drafts = 2 if change == "draft" else 1
             assert writer.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone()[0] == expected_drafts
+
+
+def test_benchmark_compact_import_uses_the_sporting_identity_and_exact_integer_counts():
+    common = {
+        "run_id": "local", "sporting_run_id": "original", "primary_branch_id": "primary",
+        "viewer_branch_id": "primary", "archive_digest": "a" * 64, "archive_size_bytes": 512,
+        "revision_count": 1, "blob_count": 1,
+    }
+    preview = {**common, "expected_branch_heads": {"primary": ["snapshot", "b" * 64]}}
+    receipt = {**common, "restored_branch_ids": ["primary"], "mode": "new"}
+    cold = {"head": "snapshot", "head_root": "b" * 64}
+    benchmark._require_restored_scope(preview, receipt, "primary", cold)
+    with pytest.raises(RuntimeError, match="sporting_run_id"):
+        benchmark._require_restored_scope(preview, dict(receipt, sporting_run_id="local"), "primary", cold)
+    for key in ("revision_count", "blob_count"):
+        with pytest.raises(RuntimeError, match=key):
+            benchmark._require_restored_scope(preview, receipt | {key: True}, "primary", cold)
+        with pytest.raises(RuntimeError, match=key):
+            benchmark._require_restored_scope(preview | {key: True}, receipt, "primary", cold)
+
+
+@pytest.mark.parametrize("stage", ["preview", "export", "validation"])
+def test_benchmark_rejects_numeric_aliases_before_import(tmp_path, monkeypatch, stage):
+    meta, preview = _fixture_preview()
+    malformed = dict(preview, blob_count=True)
+
+    def write(path, reviewed):
+        if stage == "preview":
+            pytest.fail("invalid preview reached export")
+        path.write_bytes(b"abcd")
+        return (malformed if stage == "export" else reviewed), None
+
+    def unexpected_import(*args, **kwargs):
+        pytest.fail("invalid counts reached import")
+
+    monkeypatch.setattr(benchmark, "validate_archive_file", lambda path: malformed)
+    monkeypatch.setattr(benchmark, "import_standalone_archive", unexpected_import)
+    with pytest.raises(RuntimeError, match="blob_count"):
+        benchmark._measure_scope(
+            tmp_path, meta, scope_name="full_run", target_branch="primary",
+            preview_fn=lambda: malformed if stage == "preview" else preview, export_fn=write,
+        )

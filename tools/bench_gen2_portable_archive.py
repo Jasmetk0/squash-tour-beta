@@ -330,10 +330,18 @@ def _require_source_heads(preview, sources, target, scope_name):
         raise RuntimeError("Benchmark selected branch differs from the source HEAD")
 
 
+def _require_archive_counts(data):
+    for key in ("archive_size_bytes", "revision_count", "blob_count"):
+        value = data.get(key)
+        if type(value) is not int or value < (0 if key == "blob_count" else 1):
+            raise RuntimeError(f"Benchmark archive has invalid {key}")
+
+
 def _require_preview_scope(meta, scope_name, target_branch, preview):
     expected_format = _BENCHMARK_FORMATS[scope_name]
     if preview["format"] != expected_format or preview["scope"] != FORMAT_TO_SCOPE[expected_format]:
         raise RuntimeError("Benchmark preview has the wrong archive format or scope")
+    _require_archive_counts(preview)
     primary = meta["primary_branch_id"]
     target = "fork-alt-a2" if scope_name == "custom_branches" else primary
     if target_branch != target or preview["primary_branch_id"] != primary or preview["run_id"] != meta["run_id"]:
@@ -354,9 +362,16 @@ def _require_preview_scope(meta, scope_name, target_branch, preview):
 
 def _require_restored_scope(preview, receipt, target_branch: str, cold) -> None:
     """A timing belongs to the reviewed branch only if import and cold reopen agree."""
-    for key in ("run_id", "archive_digest", "archive_size_bytes", "primary_branch_id", "revision_count", "blob_count"):
-        if receipt[key] != preview[key]:
+    _require_archive_counts(preview)
+    _require_archive_counts(receipt)
+    for key in ("run_id", "archive_digest", "archive_size_bytes", "primary_branch_id",
+                "viewer_branch_id", "revision_count", "blob_count"):
+        if key not in receipt or receipt[key] != preview[key]:
             raise RuntimeError(f"Benchmark import differs from preview for {key}")
+    if receipt.get("mode") != "new":
+        raise RuntimeError("Benchmark requires new import mode")
+    if receipt.get("sporting_run_id") != preview.get("sporting_run_id", preview["run_id"]):
+        raise RuntimeError("Benchmark import differs from preview for sporting_run_id")
     heads = preview["expected_branch_heads"]
     if sorted(receipt["restored_branch_ids"]) != sorted(heads):
         raise RuntimeError("Benchmark import differs from the reviewed branch set")
@@ -404,11 +419,13 @@ def _measure_scope(
     (exported, _), export_time = _timed(export_fn, archive_path, preview)
 
     archive_bytes = archive_path.stat().st_size
+    _require_archive_counts(exported)
     if exported != preview or archive_bytes != preview["archive_size_bytes"] or preview["run_id"] != run_id:
         raise RuntimeError("Benchmark export differs from the reviewed archive")
     del exported
 
     validated, validate_time = _timed(validate_archive_file, archive_path)
+    _require_archive_counts(validated)
     if validated != preview:
         raise RuntimeError("Benchmark validation differs from the reviewed archive")
     del validated

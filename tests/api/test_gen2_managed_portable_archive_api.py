@@ -21,7 +21,7 @@ def test_staged_upload_budget_holds_slots_until_cleanup(tmp_path, monkeypatch):
     import asyncio
     import errno
     from contextlib import closing
-    from threading import BoundedSemaphore
+    from threading import BoundedSemaphore, get_ident
     from types import SimpleNamespace
 
     from fastapi import HTTPException, Request
@@ -53,6 +53,18 @@ def test_staged_upload_budget_holds_slots_until_cleanup(tmp_path, monkeypatch):
                 await archives._stage_archive_upload(deps, request())
             assert full.value.detail["code"] == "storage_full"
         assert not list(tmp_path.iterdir())
+        event_loop_thread = get_ident()
+
+        def creation_failure(*, dir):
+            assert dir == tmp_path
+            assert get_ident() != event_loop_thread
+            raise OSError(errno.ENOSPC, "simulated full volume during creation")
+
+        with monkeypatch.context() as change:
+            change.setattr(archives, "TemporaryFile", creation_failure)
+            with pytest.raises(HTTPException) as full:
+                await archives._stage_archive_upload(deps, request())
+            assert full.value.detail["code"] == "storage_full"
         with closing(await archives._stage_archive_upload(deps, request())) as second:
             assert not second.stream.closed
         assert not list(tmp_path.iterdir())

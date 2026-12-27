@@ -213,7 +213,9 @@ async def _stage_archive_upload(deps: _ArchiveDeps, request: Request) -> _Staged
         _raise_archive_http_error(PortableArchiveError("too_many_archive_jobs", "Archive upload storage is busy"))
     upload: _StagedUpload | None = None
     try:
-        upload = _StagedUpload(TemporaryFile(dir=deps.root), deps.upload_slots)
+        with anyio.CancelScope(shield=True):
+            stream = await anyio.to_thread.run_sync(partial(TemporaryFile, dir=deps.root))
+            upload = _StagedUpload(stream, deps.upload_slots)
         await _stream_upload_to_file(request, upload.stream)
     except BaseException as exc:
         if upload is None:

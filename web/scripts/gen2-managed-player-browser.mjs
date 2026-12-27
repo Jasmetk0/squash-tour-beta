@@ -53,9 +53,9 @@ try {
   await wait('Independent confirmed tournament history', (area, points, count) => {
     const rows = area?.querySelectorAll('[aria-label="Player tournament history"] li')
     if (rows?.length !== 1) return false
-    const text = rows[0].innerText
-    const parts = text.match(/Qualifying: (\d+).*Main draw: (\d+)/)
-    const wins = text.match(/Wins: (\d+).*Losses: (\d+)/)
+    const paragraphs = [...rows[0].querySelectorAll('p')].map(p => p.innerText)
+    const parts = paragraphs.map(text => text.match(/^Awarded points · Qualifying: (\d+) · Main draw: (\d+)$/)).find(Boolean)
+    const wins = paragraphs.map(text => text.match(/^Wins: (\d+) · Losses: (\d+)\b/)).find(Boolean)
     return parts && wins && Number(parts[1])+Number(parts[2]) === points
       && Number(wins[1])+Number(wins[2]) === count
   }, Number(points), Number(count))

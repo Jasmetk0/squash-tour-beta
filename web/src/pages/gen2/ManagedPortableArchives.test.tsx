@@ -79,6 +79,7 @@ const importReview = {
 
 const replaceDiff = {
   run_id: importReview.run_id, local_display_name: 'Local', overall_relation: 'identical', branches: [],
+  local_has_unsaved_draft: false,
   available_resolutions: {
     replace_existing: { supported: true, requires_safety_backup: true, blocked_by_unsaved_draft: false },
     independent_copy: { supported: true },
@@ -554,9 +555,13 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     const request = vi.fn().mockResolvedValueOnce(json(review))
     vi.stubGlobal('fetch', request)
     await expect(previewManagedArchiveImport(file, options)).resolves.toEqual(review)
+    request.mockResolvedValueOnce(json({ ...review, same_run_diff: { ...replaceDiff, local_has_unsaved_draft: true } }))
+    await expect(previewManagedArchiveImport(file, options)).rejects.toThrow('Invalid import preview response')
     for (const change of [{ supported: false }, { requires_safety_backup: false }, { blocked_by_unsaved_draft: true }]) {
       const altered = { ...resolutions, replace_existing: { ...resolutions.replace_existing, ...change } }
-      request.mockResolvedValueOnce(json({ ...review, same_run_diff: { ...replaceDiff, available_resolutions: altered } }))
+      const diff = { ...replaceDiff, local_has_unsaved_draft: altered.replace_existing.blocked_by_unsaved_draft,
+        available_resolutions: altered }
+      request.mockResolvedValueOnce(json({ ...review, same_run_diff: diff }))
       await expect(previewManagedArchiveImport(file, options)).rejects.toThrow('Invalid import preview response')
     }
   })
@@ -569,6 +574,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       can_import: false, conflicts: [{ code: 'sporting_identity_conflict', message: 'Different owner' }],
       same_run_diff: {
         run_id: 'same-local-id', local_display_name: 'Local', overall_relation: 'diverged', branches: [],
+        local_has_unsaved_draft: false,
         available_resolutions: {
           replace_existing: { supported: false, requires_safety_backup: true, blocked_by_unsaved_draft: false },
           independent_copy: { supported: true },

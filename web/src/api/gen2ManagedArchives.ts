@@ -396,7 +396,8 @@ function validRunDiff(value: unknown, runId: string): boolean {
   const { replace_existing: replace, independent_copy: copy } = value.available_resolutions
   return record(copy) && typeof copy.supported === 'boolean'
     && record(replace) && typeof replace.supported === 'boolean'
-    && replace.requires_safety_backup === true && typeof replace.blocked_by_unsaved_draft === 'boolean'
+    && replace.requires_safety_backup === true && typeof value.local_has_unsaved_draft === 'boolean'
+    && replace.blocked_by_unsaved_draft === value.local_has_unsaved_draft
 }
 
 function validImportDecision(preview: ArchiveImportPreview): boolean {

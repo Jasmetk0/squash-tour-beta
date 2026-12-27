@@ -139,6 +139,10 @@ def _authenticated_bytes(digest, body):
                 raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
     except (zlib.error, lzma.LZMAError) as exc:
         raise G2IntegrityError(f"Blob {digest[:12]} does not inflate") from exc
+    return _check_digest(digest, raw)
+
+
+def _check_digest(digest, raw):
     if hashlib.sha256(raw).hexdigest() != digest:
         raise G2IntegrityError(f"Blob {digest[:12]} does not match its digest")
     return raw
@@ -196,6 +200,7 @@ class L5Store:
                 self._require_format()
             self.db.execute("PRAGMA synchronous=FULL")
             self.db.execute("PRAGMA journal_mode=WAL")
+            self._segment_bytes = {}
             self.counters = Counters()
             self.serial_encoding_stats = {}
             if os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
@@ -251,6 +256,7 @@ class L5Store:
         reader = object.__new__(cls)
         reader.path, reader.run_id = path, run_id
         reader.file_identity = identity
+        reader._segment_bytes = {}
         reader.counters = Counters()
         reader.serial_encoding_stats = {}
         reader._compression_level = 6
@@ -272,6 +278,7 @@ class L5Store:
                 if self.dense is not None:
                     self.dense.close()
             finally:
+                self._segment_bytes.clear()
                 self.db.close()
 
     # ------------------------------------------------------------ blobs
@@ -306,8 +313,30 @@ class L5Store:
     def _inflate(self, digest, body):
         return self._inflate_bytes(digest, body).decode()
 
-    def _inflate_bytes(self, digest, body):
+    def _directory_bytes(self, digest, body):
+        """Per connection, up to 3 MiB of payload, plus Python object overhead.
+
+        The marker only controls admission. Callers parse and validate the
+        directory again, including sequence ownership, bounds and continuity.
+        No event model, pending write or parsed JSON is shared.
+        """
+        # SQLite still supplies this row on every read. Only skip decompression
+        # of an identical compressed segment. Authenticate the raw bytes anew.
+        if type(body) is not bytes or len(body) > 1024:
+            return _authenticated_bytes(digest, body)
+        cache = self._segment_bytes
+        raw = cache.get(body)
+        if raw is not None:
+            return _check_digest(digest, raw)
         raw = _authenticated_bytes(digest, body)
+        if len(raw) <= 2048 and b'"kind":"g2.l5.segment.v1"' in raw:
+            if len(cache) >= 1024:
+                cache.clear()
+            cache[body] = raw
+        return raw
+
+    def _inflate_bytes(self, digest, body):
+        raw = self._directory_bytes(digest, body)
         if self._notes_proofs():
             self._note_proof(digest, packed_digest(body))
         self.counters.blobs_read += 1

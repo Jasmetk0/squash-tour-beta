@@ -243,9 +243,10 @@ def _hinted_event_model(text):
     )
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
-    if text.startswith('{"accepted":'):
+    binary = isinstance(text, bytes)
+    if text.startswith(b'{"accepted":' if binary else '{"accepted":'):
         return GlobalSlot
-    if text.startswith('{"advance":'):
+    if text.startswith(b'{"advance":' if binary else '{"advance":'):
         return CalendarNativeSportingWeek
     return None
 
@@ -268,6 +269,9 @@ def decode_checkpoint_event(text, select_model):
     """
     from pydantic import ValidationError
 
+    # The store already proved the UTF-8. Only the canonical prefix is
+    # needed to choose a parser. Keep the historical str dispatcher for
+    # every miss, including the original error messages on invalid JSON.
     model = _hinted_event_model(text)
     if model is not None:
         try:
@@ -278,6 +282,8 @@ def decode_checkpoint_event(text, select_model):
             if ("schema_version" in event.model_fields_set
                     and select_model({"schema_version": event.schema_version}) is model):
                 return event
+    if isinstance(text, bytes):
+        text = text.decode()
     return select_model(json.loads(text)).model_validate_json(text)
 
 

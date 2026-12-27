@@ -62,7 +62,12 @@ def create_with_validated_hash(cls, values: dict, hash_field: str, compute_hash)
         _deferred.reset(token)
     if not marker[1]:
         raise RuntimeError(f"{cls.__name__} validator did not run")
-    return draft.model_copy(update={hash_field: compute_hash(draft)})
+    # This is the engine's private, newly allocated event. Its placeholder
+    # already occupies an explicitly set field. Finish that one field before
+    # publishing the object, without copying its dict and field set per rally,
+    # timeline event and stamina transition. No caller-supplied event is edited.
+    draft.__dict__[hash_field] = compute_hash(draft)
+    return draft
 
 
 def hash_check_deferred(instance) -> bool:

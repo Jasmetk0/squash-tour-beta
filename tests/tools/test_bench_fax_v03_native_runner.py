@@ -225,3 +225,60 @@ def test_runner_two_finals_season_resume_and_exact_saved_totals(tmp_path, monkey
                                     target_ordinal=67, verify_reopen_restore=False)
     assert continuous["saved_state_digest"] == result["saved_state_digest"]
     assert continuous["integrity"]["final_head_root"] == result["integrity"]["final_head_root"]
+
+
+def test_v3_one_portfolio_restarts_and_saves_next_season(tmp_path, monkeypatch):
+    # Synthetic clock and portfolio only. Exercise the real two transitions.
+    clock = RunCalendar(52, 1, 2030, 3)
+    document = synthetic_document(clock)
+    monkeypatch.setattr(bench.RunCalendar, "fax_default", lambda **kw: clock)
+    monkeypatch.setattr(bench, "load_fax_v03_design", lambda: {})
+    monkeypatch.setattr(bench, "build_fax_v03_portfolio_document", lambda *a, **kw: document)
+    db = tmp_path / "rollover.sqlite"
+    config = dict(players=72, seed=802, db_path=db, verbose=False, sport_rng_v3=True, open_next_season=True)
+    with pytest.raises(ValueError, match="outside"):
+        bench.run_benchmark(**config, target_ordinal=105)
+    before = bench.run_benchmark(**config, target_ordinal=103)
+    assert before["integrity"]["final_week"]["week"] == 52
+    after = bench.run_benchmark(**config)
+    integrity = after["integrity"]
+    assert integrity["final_week"]["season_index"] == 2 and integrity["final_week"]["week"] == 1
+    assert integrity["restore_check"]["scope"] == "isolated_sqlite_backup"
+    assert after["finals"] == before["finals"]
+    assert after["config"]["owned_editions"] == 3
+    assert after["sporting_counts"]["finals_matches_played"] == 15
+    owners = json.loads(db.with_suffix(".meta.json").read_text())
+    run, branch = owners["run_id"], owners["branch_id"]
+    from beta_engine.experiment_gen2.l5audit import replay_audit
+
+    with closing(bench.L5Store(db, run_id=run)) as store:
+        with closing(bench.L5Runtime.open(store, run, branch)) as rt:
+            assert rt.ranking_at(103) and rt.ranking_at(104)
+            from tools.rng_v3.fax_reports import _check_counts, _expected_restore
+
+            target = after["finals"]["source_saved_head"]
+            ancestors = dict(rt.ancestors())
+            closing_id = before["integrity"]["final_head_id"]
+            assert closing_id == rt.header["parent_revision_id"]
+            for stage in (before, after):
+                saved = json.loads(json.dumps(stage))
+                head_id = saved["integrity"]["final_head_id"]
+                head = (head_id, ancestors[head_id])
+                recovery = saved["integrity"]["restore_check"]
+                bound = _expected_restore(rt, head, target, ancestors[target])
+                assert {key: recovery[key] for key in bound} == bound
+                _check_counts(saved, dict(ordinary=bench._saved_ordinary_counts(rt, after["finals"]),
+                                          finals=after["finals"]))
+        from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+        from tools.rng_v3.fax_logs import inspect_logs
+
+        checkpoint = audit_checkpoint(store, run, integrity["final_head_id"], integrity["final_head_root"])
+        counts = after["sporting_counts"]
+        logs = inspect_logs(store, run, dict(
+            head=integrity["final_head_id"], root=integrity["final_head_root"],
+            checkpoint=checkpoint, finals=after["finals"],
+            ordinary=(2, 2, counts["ordinary_matches_played"]),
+        ))
+        assert logs["matches"] == counts["persisted_matches_played"]
+        assert logs["timeline_events"] == logs["stamina_transitions"] >= logs["rallies"] > 0
+        assert replay_audit(store, run, branch, from_anchor=False)["head"] == integrity["final_head_id"]

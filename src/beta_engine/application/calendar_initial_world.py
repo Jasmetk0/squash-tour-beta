@@ -6,7 +6,6 @@ from pydantic import Field, model_validator
 
 from beta_engine.application.season_player_bootstrap_service import SeasonActivePlayer
 from beta_engine.domain.calendar.run_calendar import RunCalendar
-from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.calendar.season_weeks import (
     completed_weeks_at_calendar_position,
 )
@@ -15,12 +14,11 @@ from beta_engine.domain.players.calendar_initial_pool import (
     InitialPoolCalendarBasis,
 )
 from beta_engine.domain.players.calendar_lifecycle import (
-    CalendarInitialProfessionalIdentity,
-    CalendarPlayerLifecycleIdentity,
     CalendarPlayerLifecycleState,
 )
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
-from beta_engine.domain.players.turn_pro import opening_turn_pro_tie_break_token
+from beta_engine.core.sport_arithmetic import Numerics
+from beta_engine.domain.players.sport_rng_v3 import selected_stream, world_stream
 from beta_engine.domain.players.turn_pro_model import (
     InitialTurnProEvidence,
     InitialTurnProPlayer,
@@ -86,6 +84,7 @@ class CalendarInitialWorldState(FrozenInput):
     audit_reason: str = Field(min_length=1, max_length=1000)
     adoption_request_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     lifecycle_policy: PlayerLifecyclePolicy
+    numerics: Numerics | None = Field(default=None, exclude_if=lambda v: v is None)
     weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
     entry_result_format: EntryResultFormat | None = Field(default=None, exclude_if=lambda v: v is None)
     # Master v87 only; omitted otherwise so every earlier world keeps its bytes.
@@ -131,6 +130,11 @@ class CalendarInitialWorldState(FrozenInput):
             raise ValueError(
                 "Opening Turn Pro evidence is required exactly under the v87 policy"
             )
+        stream = world_stream(self)
+        if stream and (self.initial_turn_pro is None
+                       or self.initial_turn_pro.seed != stream.seed
+                       or not self.initial_turn_pro.model.uses_self_perception):
+            raise ValueError("Native v3 requires matching opening model, seed and history")
         if self.initial_turn_pro is not None:
             evidence = self.initial_turn_pro
             if evidence.history_branch_id is not None and (
@@ -147,7 +151,7 @@ class CalendarInitialWorldState(FrozenInput):
                 model=evidence.model,
                 seed=evidence.seed,
                 sporting_bootstrap_policy=evidence.sporting_bootstrap_policy,
-                history_branch_id=evidence.history_branch_id,
+                history_branch_id=evidence.history_branch_id, sport_rng=stream,
             )
             if expected != evidence:
                 raise ValueError("Opening Turn Pro evidence differs from its recomputation")
@@ -160,7 +164,7 @@ class CalendarInitialWorldState(FrozenInput):
 
 def initial_turn_pro_evidence(
     *, run_id, run_calendar: RunCalendar, players, model: TurnProModelPolicy, seed,
-    sporting_bootstrap_policy=None, history_branch_id=None,
+    sporting_bootstrap_policy=None, history_branch_id=None, sport_rng=None,
 ) -> InitialTurnProEvidence:
     """Master v87: who had already turned pro before opening Week 1 (pure)."""
     from beta_engine.domain.players.sporting import PlayerSportingBootstrapPolicy
@@ -178,7 +182,7 @@ def initial_turn_pro_evidence(
         if bootstrap is None or model.decision_evidence is None:
             raise ValueError("Weekly Turn Pro requires the recorded self-perception policy")
         decisions = preseason_decisions(
-            PreseasonSource(run_id, history_branch_id, run_calendar, seed),
+            PreseasonSource(run_id, history_branch_id, run_calendar, seed, sport_rng),
             players=players, model=model, bootstrap=bootstrap,
         )
         return InitialTurnProEvidence(
@@ -196,6 +200,7 @@ def initial_turn_pro_evidence(
             policy=model.perception, run_id=run_id, player_id=player.player_id,
             attributes=derive_bootstrap_record(player, bootstrap).attributes,
             seed=seed, week_ordinal=0,
+            stream=sport_rng.player(player.player_id) if sport_rng else None,
             ambition=traits.ambition, professionalism=traits.professionalism,
         )
 
@@ -205,7 +210,7 @@ def initial_turn_pro_evidence(
         seed=seed,
         sporting_bootstrap_policy=None if bootstrap is None else bootstrap.model_dump(mode="json"),
         professional_player_ids=initial_professional_ids(
-            run_id=run_id,
+            run_id=run_id, sport_rng=sport_rng,
             players=tuple(
                 InitialTurnProPlayer(
                     player_id=p.player_id,
@@ -319,6 +324,7 @@ def build_calendar_initial_population(run_id, branch_id, request, pool, *, histo
         adoption_request_fingerprint=request.fingerprint(run_id, branch_id),
         lifecycle_policy=request.lifecycle_policy,
         weekly_rng=getattr(request, "weekly_rng", None),
+        numerics=getattr(request, "numerics", None),
         entry_result_format=getattr(request, "entry_result_format", None),
         initial_turn_pro=(
             initial_turn_pro_evidence(
@@ -327,6 +333,8 @@ def build_calendar_initial_population(run_id, branch_id, request, pool, *, histo
                 players=players,
                 model=default_turn_pro_model_policy(),
                 history_branch_id=history_branch_id,
+                sport_rng=selected_stream(getattr(request, "weekly_rng", None), request.generation.seed,
+                                          getattr(request, "numerics", None)),
                 seed=request.generation.seed,
             )
             if request.lifecycle_policy.requires_turn_pro

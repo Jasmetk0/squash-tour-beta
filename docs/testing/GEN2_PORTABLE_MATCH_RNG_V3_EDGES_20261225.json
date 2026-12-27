@@ -1,0 +1,126 @@
+{
+  "python": "3.12.10",
+  "system": "Windows",
+  "machine": "AMD64",
+  "logit": "64a365ced4162eed61c1331ebcd67378f352f80510298c017036ddc7df31b436",
+  "match_logistic": "7589d167d671271cde1aad9e618a767cc5704aadd3cf654a7eb77bb50eb61c95",
+  "stamina_power": "dc1a28a3730207c55f119c1d4f6e6e6db95d0ea488b29f4818ef1ea6b3ad3323",
+  "hazard": "7fc1131b0b1933538460d0c824f7c285d1c18a06a3b3d252c346b8e59f04edec",
+  "perception_box_muller": "ae305267e5b4cd1f1e19568d682b8afa28a70f1f8c65106d73e1c5b4a00e5d16",
+  "math_fma": null,
+  "uniform_separate": "0x1.62e773de3409ep-2",
+  "uniform_single_rounding": "0x1.62e773de3409dp-2",
+  "less_than_separate": [
+    false,
+    true
+  ],
+  "power_comparison": {
+    "reference": "afd48d96cdae0a65ce50efbb2a1c3822f611f2c6f6b57c374c991f07fdaff362",
+    "different": 6
+  },
+  "decisions": {
+    "host": {
+      "match": {
+        "control": [
+          -2,
+          -1,
+          -1
+        ],
+        "terminal": [
+          0.02,
+          0.20012001,
+          0.20012001,
+          0.20012001,
+          0.98
+        ],
+        "game": [
+          0.56340679,
+          0.51379865
+        ],
+        "penalty": 0.03917478,
+        "recovery": [
+          0.0001,
+          0.0002
+        ]
+      },
+      "W52": {
+        "chance": "0x1.1f194885ab781p-6",
+        "draws": [
+          true,
+          true,
+          false,
+          false
+        ]
+      },
+      "W61": {
+        "chance": "0x1.ea1dec2898da2p-7",
+        "draws": [
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    "reference_log_exp": {
+      "match": {
+        "control": [
+          -2,
+          -2,
+          -1
+        ],
+        "terminal": [
+          0.02,
+          0.20012,
+          0.20012,
+          0.20012001,
+          0.98
+        ],
+        "game": [
+          0.56340679,
+          0.51379865
+        ],
+        "penalty": 0.03917478,
+        "recovery": [
+          0.0001,
+          0.0002
+        ]
+      },
+      "W52": {
+        "chance": "0x1.1f194885ab780p-6",
+        "draws": [
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      "W61": {
+        "chance": "0x1.ea1dec2898da2p-7",
+        "draws": [
+          false,
+          true,
+          false,
+          false
+        ]
+      }
+    },
+    "readiness_host_left_exact": [
+      0.363739937138,
+      0.363739937137,
+      0.363739937138
+    ],
+    "growth": {
+      "52": [
+        101,
+        100,
+        100
+      ],
+      "61": [
+        101,
+        100,
+        100
+      ]
+    }
+  }
+}

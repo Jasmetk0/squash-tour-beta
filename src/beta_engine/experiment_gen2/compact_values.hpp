@@ -26,14 +26,44 @@ inline size_t mix(size_t seed, size_t value) {
 }
 
 struct FloatBits {
-    size_t operator()(PyObject* value) const { return std::hash<std::uint64_t>{}(bits(value)); }
-    bool operator()(PyObject* a, PyObject* b) const { return bits(a) == bits(b); }
-    // The bit pattern keeps 0.0 and -0.0 and every NaN apart.
     static std::uint64_t bits(PyObject* value) {
         const double number = PyFloat_AS_DOUBLE(value);
         std::uint64_t out;
         std::memcpy(&out, &number, sizeof out);
         return out;
+    }
+};
+
+// One pass sees hundreds of thousands of float occurrences. Keep only a
+// pointer per occupied bucket, with the original 64 bits as the exact key.
+// The graph and Pass::owned_ retain every representative until the pass ends.
+class Floats {
+    std::vector<PyObject*> table_;
+    size_t count_ = 0;
+
+    static size_t position(const std::vector<PyObject*>& table, std::uint64_t key) {
+        const size_t mask = table.size() - 1;
+        const std::uint64_t hash = (key ^ (key >> 32)) * 0x9e3779b97f4a7c15ULL;
+        size_t at = static_cast<size_t>(hash ^ (hash >> 32)) & mask;
+        while (table[at] && FloatBits::bits(table[at]) != key) at = (at + 1) & mask;
+        return at;
+    }
+
+public:
+    PyObject* intern(PyObject* value) {
+        if (count_ * 2 >= table_.size()) {
+            std::vector<PyObject*> larger(table_.empty() ? 256 : table_.size() * 2);
+            for (auto* item : table_) {
+                if (item) larger[position(larger, FloatBits::bits(item))] = item;
+            }
+            table_.swap(larger);
+        }
+        auto& entry = table_[position(table_, FloatBits::bits(value))];
+        if (!entry) {
+            entry = value;
+            ++count_;
+        }
+        return entry;
     }
 };
 
@@ -110,7 +140,7 @@ public:
     // The canonical object for `value`, borrowed. `root` keeps its identity.
     PyObject* visit(PyObject* value, bool root = false) {
         PyTypeObject* type = Py_TYPE(value);
-        if (type == &PyFloat_Type) return *floats_.insert(value).first;
+        if (type == &PyFloat_Type) return floats_.intern(value);
         if (type == &PyUnicode_Type) {
             if (PyUnicode_READY(value) < 0 || PyObject_Hash(value) == -1) throw Failed{};
             return *texts_.insert(value).first;
@@ -118,38 +148,21 @@ public:
         if (!PyObject_IS_GC(value)) return value;
         const bool model = PyType_IsSubtype(type, base_);
         if (!model && type != &PyTuple_Type && type != &PyList_Type && type != &PyDict_Type) return value;
-        const auto known = seen_.find(value);
-        if (known != seen_.end()) return known->second;
+        // An unaliased child cannot occur elsewhere. Check before keep()
+        // adds our own reference. Shared containers still use the full map.
+        const bool shared = Py_REFCNT(value) > 1;
+        if (shared) {
+            const auto known = seen_.find(value);
+            if (known != seen_.end()) return known->second;
+        }
         if (++depth_ > kMaxDepth) {
             PyErr_SetString(PyExc_RecursionError, "Model graph is too deep to compact");
             throw Failed{};
         }
         keep(value);
-        PyObject* result = value;
-        if (model) {
-            result = visit_model(value, root);
-        } else if (type == &PyTuple_Type) {
-            for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(value); ++i) {
-                PyObject* item = PyTuple_GET_ITEM(value, i);
-                PyObject* canonical = visit(item);
-                if (canonical != item) {
-                    // An equal immutable value takes the place of its copy.
-                    Py_INCREF(canonical);
-                    PyTuple_SET_ITEM(value, i, canonical);
-                    owned_.push_back(item);
-                }
-            }
-            if (!root && PyTuple_GET_SIZE(value)) result = *tuples_.insert(value).first;
-        } else if (type == &PyList_Type) {
-            // Containers that can change are never merged or rewritten.
-            for (Py_ssize_t i = 0; i < PyList_GET_SIZE(value); ++i) descend(PyList_GET_ITEM(value, i));
-        } else {
-            PyObject *key, *item;
-            Py_ssize_t at = 0;
-            while (PyDict_Next(value, &at, &key, &item)) descend(item);
-        }
+        PyObject* result = model ? visit_model(value, root) : visit_container(value, root);
         if (result != value) ++merged_;
-        seen_.emplace(value, result);
+        if (shared) seen_.emplace(value, result);
         --depth_;
         return result;
     }
@@ -158,6 +171,38 @@ public:
     Py_ssize_t compacted() const { return compacted_; }
 
 private:
+    PyObject* visit_tuple(PyObject* value, bool root) {
+        for (Py_ssize_t i = 0; i < PyTuple_GET_SIZE(value); ++i) {
+            PyObject* item = PyTuple_GET_ITEM(value, i);
+            PyObject* canonical = visit(item);
+            if (canonical == item) continue;
+            // Transfer the tuple's old reference to the pass before replacement.
+            owned_.push_back(item);
+            Py_INCREF(canonical);
+            PyTuple_SET_ITEM(value, i, canonical);
+        }
+        if (root || !PyTuple_GET_SIZE(value)) return value;
+        return *tuples_.insert(value).first;
+    }
+
+    PyObject* visit_container(PyObject* value, bool root) {
+        if (PyTuple_CheckExact(value)) return visit_tuple(value, root);
+        // Containers that can change are never merged or rewritten.
+        if (PyList_CheckExact(value)) descend_list(value);
+        else descend_dict(value);
+        return value;
+    }
+
+    void descend_list(PyObject* value) {
+        for (Py_ssize_t i = 0; i < PyList_GET_SIZE(value); ++i) descend(PyList_GET_ITEM(value, i));
+    }
+
+    void descend_dict(PyObject* value) {
+        PyObject *key, *item;
+        Py_ssize_t at = 0;
+        while (PyDict_Next(value, &at, &key, &item)) descend(item);
+    }
+
     void keep(PyObject* value) {
         owned_.push_back(value);
         Py_INCREF(value);
@@ -205,24 +250,21 @@ private:
     // not smaller. The model class itself cannot serve: pydantic-core creates
     // instances without attributes, and CPython shrinks a table left unused.
     // Only public operations of an ordinary instance are used.
-    PyObject* narrow(PyObject* model, PyObject* fields, PyObject* shape) {
+    PyObject* narrow(PyObject* model, PyObject* fields, PyObject* shape, size_t held) {
         const Py_ssize_t count = PyDict_GET_SIZE(fields);
         PyTypeObject* type = reinterpret_cast<PyTypeObject*>(shape);
         if (count < 1 || count > kMaxSharedNames) return fields;
         PyObject* blank = PyBaseObject_Type.tp_new(type, empty(), nullptr);
         if (!blank) throw Failed{};
-        PyObject *key, *item;
-        Py_ssize_t at = 0;
-        while (PyDict_Next(fields, &at, &key, &item)) {
-            if (PyObject_GenericSetAttr(blank, key, item) < 0) {
-                Py_DECREF(blank);
-                throw Failed{};
-            }
-        }
         PyObject* made = PyObject_GenericGetDict(blank, nullptr);
         Py_DECREF(blank);
         if (!made) throw Failed{};
         owned_.push_back(made);
+        PyObject *key, *item;
+        Py_ssize_t at = 0;
+        while (PyDict_Next(fields, &at, &key, &item)) {
+            if (PyDict_SetItem(made, key, item) < 0) throw Failed{};
+        }
         PyObject *made_key, *made_item;
         Py_ssize_t made_at = 0;
         at = 0;
@@ -231,8 +273,17 @@ private:
             same = PyDict_Next(made, &made_at, &made_key, &made_item) && made_item == item &&
                    (made_key == key || TextValue{}(made_key, key));
         }
-        if (!same || size_of(made) >= size_of(fields)) return fields;
+        if (!same || size_of(made) >= size_of(fields)) {
+            owned_.pop_back();
+            Py_DECREF(made);
+            return fields;
+        }
         if (PyObject_GenericSetDict(model, made, nullptr) < 0) throw Failed{};
+        // Identical values remain owned by made. Keep exactly the dictionary
+        // used for later model comparisons, before publishing a ModelRecord.
+        owned_[held] = made;
+        owned_.pop_back();
+        Py_DECREF(fields);
         ++compacted_;
         return made;
     }
@@ -240,6 +291,7 @@ private:
     PyObject* visit_model(PyObject* model, bool root) {
         PyObject* fields = PyObject_GenericGetDict(model, nullptr);
         if (!fields) throw Failed{};
+        const size_t held = owned_.size();
         owned_.push_back(fields);
         if (!PyDict_CheckExact(fields)) return model;
         PyObject* known = described(Py_TYPE(model));
@@ -271,11 +323,11 @@ private:
             const ModelRecord record{model, fields, names, mix(hash, std::hash<void*>{}(names))};
             const auto entry = models_.find(record);
             if (entry != models_.end()) return entry->model;
-            PyObject* small = narrow(model, fields, shape);
+            PyObject* small = narrow(model, fields, shape, held);
             models_.insert(ModelRecord{model, small, names, record.hash});
             return model;
         }
-        narrow(model, fields, shape);
+        narrow(model, fields, shape, held);
         return model;
     }
 
@@ -288,7 +340,7 @@ private:
     PyTypeObject* base_;
     Py_ssize_t names_, extra_, hidden_;
     PyObject *classes_, *describe_, *sizeof_;
-    std::unordered_set<PyObject*, FloatBits, FloatBits> floats_;
+    Floats floats_;
     std::unordered_set<PyObject*, TextValue, TextValue> texts_;
     std::unordered_set<PyObject*, TupleItems, TupleItems> tuples_;
     std::unordered_set<ModelRecord, ModelContent, ModelContent> models_;

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+from beta_engine.core.sport_arithmetic import total as sum
 from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
@@ -863,14 +864,7 @@ class InitialPlayerPoolGenerator:
         hidden = HiddenCareerTraits(
             potential_ceiling=potential,
             growth_curve=growth_curve,
-            # Personality/career traits are individual in V1; country strength
-            # does not create a national mental or personality bias.
-            professionalism=self._clamp01(0.48 + rng.uniform(-0.22, 0.24)),
-            ambition=self._clamp01(rng.uniform(0.22, 0.88)),
-            travel_tolerance=self._clamp01(rng.uniform(0.18, 0.86)),
-            schedule_aggression=self._clamp01(rng.uniform(0.18, 0.82)),
-            injury_proneness=self._clamp01(rng.uniform(0.08, 0.72)),
-            resilience=self._clamp01(rng.uniform(0.22, 0.90)),
+            **self.personality(rng),
         )
         player_id = f"P-{season_start_year}-{country.code}-{sequence:04d}"
         # Preserve the legacy identity RNG draws even for the opt-in naming
@@ -1144,6 +1138,19 @@ class InitialPlayerPoolGenerator:
             [season, str(seed), *(player.model_dump_json() for player in players)]
         )
         return hashlib.blake2b(material.encode(), digest_size=16).hexdigest()
+
+    @classmethod
+    def personality(cls, rng):
+        return dict(
+            # Personality/career traits are individual in V1; country strength
+            # does not create a national mental or personality bias.
+            professionalism=cls._clamp01(0.48 + rng.uniform(-0.22, 0.24)),
+            ambition=cls._clamp01(rng.uniform(0.22, 0.88)),
+            travel_tolerance=cls._clamp01(rng.uniform(0.18, 0.86)),
+            schedule_aggression=cls._clamp01(rng.uniform(0.18, 0.82)),
+            injury_proneness=cls._clamp01(rng.uniform(0.08, 0.72)),
+            resilience=cls._clamp01(rng.uniform(0.22, 0.90)),
+        )
 
     @staticmethod
     def _clamp01(value: float) -> float:

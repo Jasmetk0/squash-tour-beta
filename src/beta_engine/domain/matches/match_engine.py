@@ -5,11 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from math import exp, log
+from beta_engine.core.sport_arithmetic import exp, log, stamina_power as _power, total as sum
 from typing import ClassVar
 
 from beta_engine.core import DeterministicRng, SeedScope
-from beta_engine.core.rng import match_rng as equivalent_match_rng
+from beta_engine.core.rng import match_rng as equivalent_match_rng, match_rng_source
 from beta_engine.domain.matches.control import RallyCalibrationProfile
 from beta_engine.domain.matches.gameplans import (
     EffectiveMatchGameplanSnapshot,
@@ -243,7 +243,7 @@ class MatchEngine:
             else None
         )
         working_input = MatchWorkingInput(
-            context=context,
+            context=context, sport_rng=getattr(match_rng_source.get(), "sport_rng", None),
             simulation_seed=self.rng.seed.value,
             input_hash=log_anchor_hash or self._default_log_anchor(context),
             timing=timing,
@@ -253,7 +253,8 @@ class MatchEngine:
             rules=rules,
             health=health,
         )
-        match_rng = self.rng.branch(
+        source = equivalent_match_rng(self.rng) if working_input.sport_rng else self.rng
+        match_rng = source.branch(
             SeedScope.MATCH,
             context.match_id,
             player_a.player_id,
@@ -311,6 +312,8 @@ class MatchEngine:
         and sporting helpers as full-match simulation.
         """
 
+        if working_input.sport_rng != getattr(match_rng_source.get(), "sport_rng", None):
+            raise ValueError("Working match requires the recorded sporting contract")
         if self.rng.seed.value != working_input.simulation_seed:
             raise ValueError("working-match engine seed does not match frozen input")
         if state.input_fingerprint != working_input.fingerprint:
@@ -324,7 +327,8 @@ class MatchEngine:
         if tuple(state.sets_won) != (player_a_id, player_b_id):
             raise ValueError("working-match participant order changed")
 
-        match_rng = self.rng.branch(
+        source = equivalent_match_rng(self.rng) if working_input.sport_rng else self.rng
+        match_rng = source.branch(
             SeedScope.MATCH,
             context.match_id,
             player_a_id,
@@ -3351,7 +3355,7 @@ class MatchEngine:
             bar.dimension: round(bar.current / bar.capacity, 8) for bar in state.bars
         }
         nonlinear = {
-            dimension: (1.0 - fills[dimension]) ** 2.2 for dimension in StaminaDimension
+            dimension: _power(1.0 - fills[dimension], 2.2) for dimension in StaminaDimension
         }
         weighted_deficit = (
             nonlinear[StaminaDimension.EXPLOSIVE] * 0.45

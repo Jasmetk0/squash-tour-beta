@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.calendar.season_weeks import age_at_calendar_position
 from beta_engine.domain.players.lifecycle import PlayerLifecyclePolicy
+from beta_engine.domain.players.sport_rng_v3 import SportStream, world_stream
 from beta_engine.domain.players.turn_pro import (
     opening_turn_pro_tie_break_token,
     turn_pro_decisions_by_player,
@@ -35,6 +36,12 @@ class CalendarInitialProfessionalIdentity(CalendarPlayerLifecycleIdentity):
     tie_break_token: str = Field(min_length=1)
 
 
+def _opening_token(run_id, player_id, stream):
+    if stream is not None:
+        return stream.player(player_id).opening_token()
+    return opening_turn_pro_tie_break_token(run_id=run_id, player_id=player_id)
+
+
 class CalendarPlayerLifecycleState(FrozenInput):
     schema_version: Literal["player_lifecycle_calendar_state.v2"] = (
         "player_lifecycle_calendar_state.v2"
@@ -48,6 +55,7 @@ class CalendarPlayerLifecycleState(FrozenInput):
     source_initial_world_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     predecessor_fingerprint: None = None
     policy: PlayerLifecyclePolicy
+    sport_rng: SportStream | None = Field(default=None, exclude_if=lambda v: v is None)
     # Population adoption creates no historical Tour entry or retirement event.
     # Exception (Master v87 only): opening players who had turned pro before Run
     # start carry Tour entry at opening Week 1 from the InitialWorld's evidence.
@@ -85,9 +93,7 @@ class CalendarPlayerLifecycleState(FrozenInput):
                 entry = player.tour_entry_week
                 if (entry.calendar, entry.ordinal) != (self.week.calendar, 0):
                     raise ValueError("Opening professional must enter at opening Week 1")
-                if player.tie_break_token != opening_turn_pro_tie_break_token(
-                    run_id=self.run_id, player_id=player.player_id
-                ):
+                if player.tie_break_token != _opening_token(self.run_id, player.player_id, self.sport_rng):
                     raise ValueError("Opening professional has a foreign tie-break token")
         return self
 
@@ -117,6 +123,7 @@ class CalendarTourLifecycleState(FrozenInput):
     source_initial_world_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     predecessor_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     policy: PlayerLifecyclePolicy
+    sport_rng: SportStream | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def validate_current_population(self):
@@ -148,6 +155,12 @@ class CalendarTourLifecycleState(FrozenInput):
                 raise ValueError(
                     "Native Tour entry requires its stable tie-break token"
                 )
+            if self.sport_rng is not None and player.tour_entry_week is not None:
+                stream = self.sport_rng.player(player.player_id)
+                ordinal = player.tour_entry_week.ordinal
+                expected = stream.entry_token(ordinal) if ordinal else stream.opening_token()
+                if player.tie_break_token != expected:
+                    raise ValueError("Native v3 entry token differs from the effective week")
             for date in (player.retirement_effective_week, player.tour_entry_week):
                 if date and (
                     date.calendar != self.week.calendar
@@ -193,6 +206,9 @@ def advance_calendar_lifecycle(predecessor, target, submissions=(), turn_pro=())
     decisions = turn_pro_decisions_by_player(
         turn_pro, run_id=predecessor.run_id, branch_id=predecessor.branch_id
     )
+    stream = getattr(predecessor, "sport_rng", None)
+    if any(d.sport_rng != stream for d in decisions.values()):
+        raise ValueError("Turn Pro RNG differs from the predecessor")
     known_players = {p.player_id: p for p in predecessor.players}
     if any(
         d.effective_week.ordinal <= target_ordinal and pid not in known_players
@@ -295,7 +311,7 @@ def advance_calendar_lifecycle(predecessor, target, submissions=(), turn_pro=())
         players=tuple(players),
         source_initial_world_fingerprint=predecessor.source_initial_world_fingerprint,
         predecessor_fingerprint=predecessor.fingerprint,
-        policy=predecessor.policy,
+        policy=predecessor.policy, sport_rng=stream,
     )
 
 
@@ -328,6 +344,8 @@ def bootstrap_calendar_lifecycle(world):
         world.initial_turn_pro.professional_player_ids if world.initial_turn_pro else ()
     )
 
+    stream = world_stream(world)
+
     def identity(p):
         common = dict(
             player_id=p.player_id,
@@ -341,9 +359,7 @@ def bootstrap_calendar_lifecycle(world):
         return CalendarInitialProfessionalIdentity(
             **common,
             tour_entry_week=opening,
-            tie_break_token=opening_turn_pro_tie_break_token(
-                run_id=world.run_id, player_id=p.player_id
-            ),
+            tie_break_token=_opening_token(world.run_id, p.player_id, stream),
         )
 
     return CalendarPlayerLifecycleState(
@@ -352,5 +368,5 @@ def bootstrap_calendar_lifecycle(world):
         week=opening,
         players=tuple(identity(p) for p in world.players),
         source_initial_world_fingerprint=world.fingerprint,
-        policy=world.lifecycle_policy,
+        policy=world.lifecycle_policy, sport_rng=stream,
     )

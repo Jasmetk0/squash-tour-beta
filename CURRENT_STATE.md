@@ -1,3 +1,52 @@
+# Generation II morning validation · 27 December 2026 (HOLD)
+
+The [morning validation](docs/testing/GEN2_MORNING_VALIDATION_20261227.md)
+records the reproduced v3 match fixture defect, its correction under
+Python and the native verifier, and the new FAX acceptance checks.
+On the retained FAX 1040 v3 S1 W18 prefix, the physical checkpoint and
+match log inventory passed and root Replay reproduced 258 revisions.
+Synthetic W52 Finals and S2 W1 passed. Full reference FAX Finals and
+S2 W1 remain open on a larger host.
+
+# Generation II native performance and RNG · 26 December 2026 (Draft / HOLD)
+
+The [joint measurements and compatibility review](docs/testing/GEN2_NATIVE_RNG_PERF_20261226.md)
+compare buuk, #2462, #2468 and their combination on matched histories.
+The v3 FAX prefix reached S1 W18 with 1,857 matches. The independent root
+audit through S1 W08 covers 585. Full Finals, S2 W1, rollover Restore and
+root Replay remain open on a larger host. Keep logical-week.v2 as default
+and v3 opt-in. Check CI and CodeScene on the proposed commit before review.
+
+# Generation II RNG v3 independent review · 26 December 2026 (Draft / HOLD)
+
+[Review handoff for #2462](docs/testing/GEN2_RNG_V3_REVIEW_2462.md) records
+the previous Fast CI scope failure, narrow classification fix, 154 focused
+local passes, paired Python measurements and the private S2 W1 acceptance
+procedure. The Run-wide cohort review is read-only. Publishing an extended
+L5 clock and full reference FAX acceptance remain open. Check the exact
+current tip. No change to logical-week.v2 creation or historical careers.
+
+# Gen II RNG v3 integration candidate — 26 December 2026 (Draft / HOLD)
+
+The [integration contract and local evidence](docs/testing/GEN2_RNG_V3_INTEGRATION.md)
+cover explicit native v3 and separately selected arithmetic, authenticated future
+cohorts, W52/W61 ranked Cups through Season Transition, automatic Qualification,
+two-worker play, root Replay, both frozen histories and a two-week FAX sample.
+The follow-up covers retirement, explicit transition seeds, synthetic Finals
+and review of a future cohort epoch. Run-wide L5 extension publication and a
+full reference season remain open. Check the hybrid matrix on the exact PR
+revision. Default creation remains logical-week.v2.
+
+# Gen II slot memory and history costs — 26 December 2026 (Draft / HOLD)
+
+The [Windows comparison against #2421](docs/testing/GEN2_HISTORY_COST_20261226.md)
+covers isolated 1,040-player FAX copies and a later synthetic W52 control.
+Across two pairs, W08–W10 with 502 new matches averaged 84.88 → 82.30 s.
+Opening W12 with 1,222 matches including the benchmark summary averaged
+38.06 → 35.39 s and 1,462 → 1,290 MiB peak process RSS. All six L5 tables
+matched row for row. No storage reduction or full-season acceptance is claimed.
+The baseline, slot-level results, limits and remaining checks are in the report.
+
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 
 The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares

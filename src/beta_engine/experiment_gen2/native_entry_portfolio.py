@@ -875,7 +875,7 @@ def _preferences(rt, life, openings, ordinal):
     from beta_engine.core import DeterministicRng, SeedScope
 
     choices = []
-    profiles = {p.player_id: p for p in rt.world.players}
+    profiles = legacy._profiles(rt, life)
     countries_cache = None
     projection_cache = {}
     date = life.week.calendar_position
@@ -886,7 +886,7 @@ def _preferences(rt, life, openings, ordinal):
         elif event.host_country not in countries_cache:
             countries_cache = legacy._countries(rt, event)
         countries = countries_cache
-        engine = EntryEngine(DeterministicRng(spec.seed), spec.tuning)
+        engine = EntryEngine(DeterministicRng(spec.seed), spec.tuning, legacy.world_stream(rt.world))
         templates = entry_template_from_event_snapshot(event)
         rng = engine.rng.branch(SeedScope.WEEK, date.calendar_year, date.year_week, event.event_id, ordinal)
         perc_key = (spec.seed, spec.perception.model_dump_json())

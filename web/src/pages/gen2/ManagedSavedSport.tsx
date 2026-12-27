@@ -4,11 +4,12 @@ import type {TourView} from '../../api/calendarTour'
 import type {ManagedSavedRow} from '../../api/gen2ManagedTour'
 import {
   inspectPagedRanking, inspectRankingContributions, inspectSavedMatchDetails, inspectSavedSport, MATCH_DETAILS_LIMIT, MATCH_RALLIES_LIMIT,
-  isMatches, isPlayerHistory, type RankingPage, type SavedMatchDetail, type SportFilter, type SportKind, type SportPage,
+  isMatches, sportPageSize, type RankingPage, type SavedMatchDetail, type SportFilter, type SportKind, type SportPage,
 } from '../../api/gen2SavedSport'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {CountedResults, PlayerHistory, PlayerSearch, type Breakdown, type PlayerPublication} from './ManagedPlayerHistory'
+import {ManagedPlayerResults} from './ManagedPlayerResults'
 
 type Mode = Exclude<SportKind,'player-rankings'> | 'ranking'
 type Selection = {
@@ -25,6 +26,7 @@ const labels: Record<Mode, readonly [string, string]> = {
   players: ['Hráči v uloženém světě','Players in Saved world'],
   'player-publications': ['Vývoj oficiálního žebříčku hráče','Player’s Official ranking history'],
   'player-matches': ['Zápasy hráče v turnaji','Player matches in tournament'],
+  'player-results': ['Potvrzená turnajová historie','Confirmed tournament history'],
   seasons: ['Dokončené uložené sezóny','Completed Saved seasons'],
   results: ['Potvrzené výsledky a body','Confirmed results and points'],
   matches: ['Potvrzené zápasy','Confirmed matches'],
@@ -102,7 +104,7 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
         {cs ? 'Zpět' : 'Back'} · {label(selected.back.selected.mode)}</button>}
       {selected.mode === 'players' && <PlayerSearch key={selected.filter?.query ?? ''} cs={cs} busy={busy}
         query={selected.filter?.query} search={query => load({mode:'players',filter:{query}})}/>}
-      {selected.itemName && selected.mode !== 'player-publications' && <p>{selected.itemName}</p>}
+      {selected.itemName && selected.mode !== 'player-publications' && selected.mode !== 'player-results' && <p>{selected.itemName}</p>}
       {selected.page.entryPublication && <p>{cs ? 'Zveřejněno po dokončení slotu' : 'Published after slot'}
         {' '}{selected.page.entryPublication.slot} · S{selected.page.entryPublication.season_index + 1}
         {' · W'}{selected.page.entryPublication.week}
@@ -116,8 +118,14 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
       {isMatches(selected.mode) && <button type="button" disabled={busy || !picked.length} onClick={() => loadDetails(picked)}>
         {cs ? 'Načíst detaily vybraných zápasů' : 'Load selected match details'} ({picked.length}/{MATCH_DETAILS_LIMIT})
       </button>}
-      {selected.mode === 'player-publications' ? <PlayerHistory cs={cs} busy={busy} page={selected.page}
-        playerId={selected.item!} name={selected.itemName!} show={loadContributions}/>
+      {selected.mode === 'player-publications' ? <>
+        <button type="button" disabled={busy} onClick={() => load({mode:'player-results',
+          item:selected.item,itemName:selected.itemName,back:{selected,contributions}})}>{label('player-results')}</button>
+        <PlayerHistory cs={cs} busy={busy} page={selected.page}
+          playerId={selected.item!} name={selected.itemName!} show={loadContributions}/>
+      </> : selected.mode === 'player-results' ? <ManagedPlayerResults cs={cs} busy={busy} page={selected.page}
+        name={selected.itemName!} open={(edition,name) => load({mode:'player-matches',item:edition,
+          itemName:selected.itemName + ' · ' + name,filter:{playerId:selected.item},back:{selected}})}/>
         : selected.mode === 'ranking' ? <table>
         <thead><tr><th scope="col">#</th><th scope="col">{cs ? 'Hráč' : 'Player'}</th><th scope="col">{cs ? 'Body' : 'Points'}</th></tr></thead>
         <tbody>{selected.page.rows.map(r => <tr key={String(r.player_id)}><td>{String(r.rank)}</td><td>{who(r)}</td><td><button type="button" disabled={busy} onClick={() => fromRanking(r)}
@@ -200,7 +208,7 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
         </article>
       })}
       {selected.page.offset > 0 && <button type="button" disabled={busy} onClick={() =>
-        load(selected,Math.max(0,selected.page.offset - (isPlayerHistory(selected.mode) ? 8 : 30)))}>
+        load(selected,Math.max(0,selected.page.offset - sportPageSize(selected.mode)))}>
         {cs ? 'Předchozí strana' : 'Previous page'}</button>}
       {selected.page.next !== null && <button type="button" disabled={busy} onClick={() =>
         load(selected,selected.page.next!)}>

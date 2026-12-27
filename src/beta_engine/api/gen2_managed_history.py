@@ -6,6 +6,7 @@ import unicodedata
 from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
+from beta_engine.api import gen2_saved_player_results as player_results
 from beta_engine.api.gen2_saved_entries import (
     ShownEditions,
     published_entries,
@@ -31,14 +32,15 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 MAX_ROWS = 30
 VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings",
-         "entry-editions", "entry-applications", "player-publications", "player-matches")
+         "entry-editions", "entry-applications", "player-publications", "player-matches", "player-results")
 PLAYER_PUBLICATIONS = ("player-rankings", "player-publications")
+PLAYER_PAGE_LIMITS = dict.fromkeys(PLAYER_PUBLICATIONS, 8) | {"player-results": player_results.PAGE_SIZE}
 EDITION_VIEWS = ("results", "matches", "entry-applications", "player-matches")
 
 
 def _sport_selectors(params):
     kind, edition, player = params.get("kind"), params.get("edition_id"), params.get("player_id")
-    needs_player = kind in PLAYER_PUBLICATIONS or kind == "player-matches"
+    needs_player = kind in PLAYER_PAGE_LIMITS or kind == "player-matches"
     if kind not in VIEWS or (kind in EDITION_VIEWS) != (edition is not None) or needs_player != (player is not None):
         raise ValueError("Invalid history view")
     if edition is not None and not 3 <= len(edition) <= 80:
@@ -71,9 +73,10 @@ def read_options(params, *, view=False):
         raise ValueError("History page limit exceeded")
     if view:
         result.update(_sport_selectors(params))
-        if result["kind"] in PLAYER_PUBLICATIONS:
-            # A row reads one signed publication, not one ranked player.
-            result["limit"] = min(result.get("limit", 8), 8)
+        if result["kind"] in PLAYER_PAGE_LIMITS:
+            # Each row can read one entire publication or confirmed Edition.
+            bound = PLAYER_PAGE_LIMITS[result["kind"]]
+            result["limit"] = min(result.get("limit", bound), bound)
     elif "player_id" in params:
         if not 1 <= len(params["player_id"]) <= 128:
             raise ValueError("Invalid Saved player identity")
@@ -292,6 +295,13 @@ def _season_rows(probe):
     return completed_season_indices(view, saved_final_closure(probe.payload, probe.pointer_id))
 
 
+def _player_result_rows(probe, player_id):
+    if player_id not in _player_ids(probe, _names(probe)):
+        raise ValueError("Player is unavailable at this Saved position")
+    source = player_results.player_editions(probe, player_id)
+    return source, lambda row: player_results.player_result(probe, row, player_id, _played), {}
+
+
 def _sport_rows(probe, kind, edition_id, player_id, query):
     """Return a source, its single-row projection and any page metadata.
 
@@ -318,6 +328,8 @@ def _sport_rows(probe, kind, edition_id, player_id, query):
             raise ValueError("Player is unavailable at this Saved position")
         with_source = kind == "player-publications"
         return _rankings(probe)[::-1], lambda it: _player_publication(probe, it, player_id, with_source=with_source), {}
+    if kind == "player-results":
+        return _player_result_rows(probe, player_id)
     return _confirmed_rows(probe, kind, edition_id, player_id)
 
 
@@ -325,7 +337,7 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
                         offset=0, limit=MAX_ROWS, query=None):
     def project(probe):
         source, project_row, metadata = _sport_rows(probe, kind, edition_id, player_id, query)
-        part, page = _page(len(source), offset, limit)
+        part, page = _page(len(source), offset, min(limit, PLAYER_PAGE_LIMITS.get(kind, limit)))
         return {"schema_version": "gen2_managed_saved_sport_history.v1", "kind": kind,
                 "edition_id": edition_id, "player_id": player_id, **metadata, **page,
                 "rows": [project_row(it) for it in source[part]]}

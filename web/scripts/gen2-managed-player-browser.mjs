@@ -49,6 +49,23 @@ try {
     rows[0].click()
     return true
   },player)
+  await click('Confirmed tournament history')
+  await wait('Independent confirmed tournament history', (area, points, count) => {
+    const rows = area?.querySelectorAll('[aria-label="Player tournament history"] li')
+    if (rows?.length !== 1) return false
+    const text = rows[0].innerText
+    const parts = text.match(/Qualifying: (\d+).*Main draw: (\d+)/)
+    const wins = text.match(/Wins: (\d+).*Losses: (\d+)/)
+    return parts && wins && Number(parts[1])+Number(parts[2]) === points
+      && Number(wins[1])+Number(wins[2]) === count
+  }, Number(points), Number(count))
+  await click('Player matches · Generated synthetic-neutral-w52')
+  await wait('Matches from tournament history', (area, count) =>
+    area?.querySelectorAll('input[type="checkbox"]').length === count, Number(count))
+  await click('Back · Confirmed tournament history')
+  await wait('Tournament history restored', area =>
+    !!area?.querySelector('[aria-label="Player tournament history"]'))
+  await click('Back · Player’s Official ranking history')
   await click('Points breakdown S1 · W4')
   await wait('Earlier publication', area => area?.innerText.includes('No tournaments counted in this publication.'))
   await wait('Saved points after confirmation', (area, points) =>
@@ -70,6 +87,7 @@ try {
 
   const history = reads.filter(url => url.pathname.endsWith('/sport-history'))
   assert(history.some(url => url.searchParams.get('q') === player))
+  assert(history.some(url => url.searchParams.get('kind') === 'player-results' && url.searchParams.get('player_id') === player))
   assert(history.some(url => url.searchParams.get('kind') === 'player-matches' && url.searchParams.get('player_id') === player))
   assert(history.every(url => url.pathname.endsWith('/saved-revisions/' + revision + '/sport-history')))
   assert.deepEqual(writes, [])

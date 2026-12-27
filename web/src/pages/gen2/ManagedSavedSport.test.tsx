@@ -280,3 +280,71 @@ it('retains the submitted name on the next page and resets the offset for an emp
   expect(screen.queryByRole('button',{name:'Předchozí strana'})).not.toBeInTheDocument()
   expect(requests).toEqual([[null,0],['Žďár',0],['Žďár',30],['nikdo',0]])
 })
+
+
+it.each(['valid','foreign player','unranked award'])('shows separately recorded player tournament results (%s)', async scenario => {
+  const pid = 'history-player'
+  const source = 'd'.repeat(64)
+  const baseResult = (i:number) => ({
+    edition_id:'edition-' + i, name:'Cup ' + i, player_id:pid,
+    season_index:0,week:8-i,ranked:true,source_fingerprint:source,
+    stage:'qualification_final',wins:0,losses:1,qualification_points:0,main_points:0,
+  })
+  const results = [
+    baseResult(0),
+    {...baseResult(1), ranked:false, stage:'champion',wins:3,losses:0,main_points:null,qualification_points:null},
+    {...baseResult(2), stage:null,wins:0,losses:0,main_points:null,qualification_points:null},
+    baseResult(3),baseResult(4),
+  ]
+  if (scenario === 'foreign player') results[0] = {...results[0],player_id:'stranger'}
+  if (scenario === 'unranked award') results[1] = {...results[1],main_points:0,qualification_points:0}
+  const network = vi.fn((path:string) => {
+    const params = new URL(path,'http://127.0.0.1').searchParams
+    const kind = params.get('kind')
+    const offset = Number(params.get('offset'))
+    const response = (rows:unknown[], extra:Record<string,unknown> = {}) => new Response(JSON.stringify({
+      ...envelope, schema_version:'gen2_managed_saved_sport_history.v1', offset,
+      next_offset:null,total_rows:rows.length,kind,edition_id:params.get('edition_id'),
+      player_id:params.get('player_id'),rows,...extra,
+    }),{headers:{'Content-Type':'application/json'}})
+    if (kind === 'players') return response([{player_id:pid,display_name:'Simulated history'}])
+    expect(params.get('player_id')).toBe(pid)
+    if (kind === 'player-publications') return response([])
+    if (kind === 'player-matches') {
+      expect(params.get('edition_id')).toBe('edition-1')
+      return response([{...matches[0],player_a_id:pid,winner_player_id:pid}])
+    }
+    expect(kind).toBe('player-results')
+    expect(params.get('limit')).toBe('4')
+    return response(results.slice(offset,offset+4),{total_rows:5,next_offset:offset === 0 ? 4 : null})
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  const click = async (name:string) => user.click(await screen.findByRole('button',{name}))
+  await click('Players in Saved world')
+  await click('Simulated history · history-player')
+  await click('Confirmed tournament history')
+  if (scenario !== 'valid') {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved sport history')
+    expect(screen.queryByText('Cup 1')).not.toBeInTheDocument()
+    return
+  }
+  const history = await screen.findByRole('region',{name:'Player tournament history'})
+  expect(within(history).getByText('Unranked tournament')).toBeInTheDocument()
+  expect(within(history).getByText('Ranking award not recorded')).toBeInTheDocument()
+  expect(within(history).getByText('In draw · no recorded match')).toBeInTheDocument()
+  expect(within(history).queryByRole('button',{name:'Player matches · Cup 2'})).not.toBeInTheDocument()
+  expect(within(history).getAllByText(/Awarded points.*Qualifying: 0.*Main draw: 0/)).toHaveLength(2)
+  await click('Player matches · Cup 1')
+  expect(await screen.findByRole('checkbox')).toBeInTheDocument()
+  await click('Back · Confirmed tournament history')
+  await click('Next page')
+  expect(await screen.findByText('Cup 4')).toBeInTheDocument()
+  await click('Previous page')
+  expect(await screen.findByText('Cup 1')).toBeInTheDocument()
+  await click('Back · Player’s Official ranking history')
+  await click('Back · Players in Saved world')
+  expect(await screen.findByRole('button',{name:'Simulated history · history-player'})).toBeInTheDocument()
+})

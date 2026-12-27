@@ -491,23 +491,31 @@ class TemplateSeedPortfolioEdition(ReviewedQualificationWildCardPortfolioEdition
             raise ValueError("Main-only WC requires identity review")
         if self.forecast_policy is not None:
             raise ValueError("Template seeding requires a reviewed non-forecast field")
-        if self.qualification_seed_rule.qualification_fill_policy and (
-            self.schema_version not in (SEEDED_KIND, SEEDED_PHASE_KIND)
-            or self.availability_policy != CONCRETE_AVAILABILITY
-            or self.wild_card_slots or q or self.main_release or self.main_offer
-        ):
-            raise ValueError("Q_BYES_REQUIRE_LIVE_DIRECT_FIELD")
-        if self.qualification_seed_rule.main_binding is not None:
-            if self.geometry.main_seed_count is not None:
-                raise ValueError("MAIN_SEED_DUPLICATE_SOURCE")
-            self.qualification_seed_rule.main_count(
-                self.shape.standard_main_seeds, entrants=self.shape.main_entrants, wild_cards=self.wild_card_slots,
-            )
+        self._check_qualification_fill(q)
+        self._check_main_seed_binding()
         self.qualification_seed_rule.check_geometry(
             event_id=self.edition_id, sections=self.shape.qualifier_spots,
             players=self.shape.qualification_entrants, wild_cards=len(q.nominees) if q else 0,
         )
         return self
+
+    def _check_qualification_fill(self, qualification_cards) -> None:
+        if not self.qualification_seed_rule.qualification_fill_policy:
+            return
+        live_format = self.schema_version in (SEEDED_KIND, SEEDED_PHASE_KIND)
+        if not live_format or self.availability_policy != CONCRETE_AVAILABILITY:
+            raise ValueError("Q_BYES_REQUIRE_LIVE_DIRECT_FIELD")
+        if any((self.wild_card_slots, qualification_cards, self.main_release, self.main_offer)):
+            raise ValueError("Q_BYES_REQUIRE_LIVE_DIRECT_FIELD")
+
+    def _check_main_seed_binding(self) -> None:
+        if self.qualification_seed_rule.main_binding is None:
+            return
+        if self.geometry.main_seed_count is not None:
+            raise ValueError("MAIN_SEED_DUPLICATE_SOURCE")
+        self.qualification_seed_rule.main_count(
+            self.shape.standard_main_seeds, entrants=self.shape.main_entrants, wild_cards=self.wild_card_slots,
+        )
 
     def source_event(self):
         if self.initial_qualification_wild_cards is None:

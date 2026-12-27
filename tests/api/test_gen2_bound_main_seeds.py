@@ -55,6 +55,21 @@ def test_main_tiers_need_the_selected_revision_and_edition():
 
 
 @pytest.mark.pr_critical
+def test_bound_seed_rule_rejects_a_second_source_after_checking_q_fill():
+    _, spec = _spec(_request_with_tiers(FULL128, 16))
+    geometry = spec.geometry.model_copy(update={"main_seed_count": 32})
+    duplicate = spec.model_copy(update={"geometry": geometry})
+    with pytest.raises(ValueError, match="MAIN_SEED_DUPLICATE_SOURCE"):
+        duplicate.check_reviewed_qualification_wild_cards()
+
+    # With both conflicts present the live direct-field check must still run first.
+    rule = spec.qualification_seed_rule.model_copy(update={"qualification_fill_policy": "initial-byes.v1"})
+    both = duplicate.model_copy(update={"qualification_seed_rule": rule})
+    with pytest.raises(ValueError, match="Q_BYES_REQUIRE_LIVE_DIRECT_FIELD"):
+        both.check_reviewed_qualification_wild_cards()
+
+
+@pytest.mark.pr_critical
 @pytest.mark.parametrize("count", (0, 3, 32, 64))
 def test_reduced_tiers_must_be_complete(count):
     with pytest.raises(ValueError, match="MAIN_SEED_REDUCED_TIERS_REQUIRED"):

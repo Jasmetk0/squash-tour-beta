@@ -196,23 +196,30 @@ class ImportTransactionJournal:
                     db.execute("ROLLBACK")
                 raise
 
-    def require_unpublished(self, command_id: str) -> None:
-        """A pending transaction cannot already have a receipt in this atomic journal."""
-        with closing(self._receipts.connect()) as db:
-            row = db.execute(
-                "SELECT 1 FROM managed_import_receipt WHERE command_id = ?", (command_id,),
-            ).fetchone()
-        if row is not None:
-            fail("storage_corrupt", "Pending import unexpectedly has a published receipt")
-
-    def list_pending(self) -> list[dict[str, Any]]:
+    def recovery_rows(self, command_id: str | None) -> list[dict[str, Any]]:
+        """Read both sides of publication in one snapshot under the portable storage lock."""
         if not self._receipts.path.exists():
             return []
+        query = (
+            "SELECT tx.*, r.command_id IS NOT NULL AS has_receipt FROM managed_import_tx AS tx "
+            "LEFT JOIN managed_import_receipt AS r ON tx.command_id = r.command_id "
+            "WHERE tx.state IN ('staged', 'committing', 'needs_attention') "
+        )
+        params = ()
+        if command_id is not None:
+            query += "AND tx.command_id = ? "
+            params = (command_id,)
         with closing(self._receipts.connect()) as db:
-            rows = db.execute(
-                "SELECT * FROM managed_import_tx WHERE state IN ('staged', 'committing') ORDER BY created_at_utc, tx_id"
-            ).fetchall()
+            rows = db.execute(query + "ORDER BY tx.created_at_utc, tx.tx_id", params).fetchall()
         return [dict(row) for row in rows]
+
+    def list_pending(self) -> list[dict[str, Any]]:
+        pending = []
+        for tx in self.recovery_rows(None):
+            if tx["state"] in ("staged", "committing"):
+                del tx["has_receipt"]
+                pending.append(tx)
+        return pending
 
     def get_by_command(self, command_id: str) -> dict[str, Any] | None:
         if not self._receipts.path.exists():
@@ -455,7 +462,8 @@ def _reconcile_one_tx(
     report: dict[str, Any],
     recovery_fault_hook: Any = None,
 ) -> None:
-    journal.require_unpublished(tx["command_id"])
+    if tx["has_receipt"]:
+        fail("storage_corrupt", "Pending import unexpectedly has a published receipt")
     if tx["mode"] == "replace_existing":
         _reconcile_replace_tx(
             tx,
@@ -489,13 +497,6 @@ def _record_recovery_error(tx, exc, journal, report):
     report["needs_attention"].append(attention)
 
 
-def _pending_transactions(journal: ImportTransactionJournal, command_id: str | None) -> list[dict[str, Any]]:
-    if command_id is None:
-        return journal.list_pending()
-    tx = journal.get_by_command(command_id)
-    return [tx] if tx is not None and tx["state"] in ("staged", "committing") else []
-
-
 def _recover_pending_transactions(
     root: Path,
     registry: ManagedRegistry,
@@ -506,12 +507,17 @@ def _recover_pending_transactions(
     fault_hook: Callable[[str], None] | None,
 ) -> bool:
     try:
-        pending = _pending_transactions(journal, command_id)
+        candidates = journal.recovery_rows(command_id)
     except PortableArchiveError as exc:
         report["needs_attention"].append({"code": exc.code, "reason": "transaction_journal_corrupt_or_unavailable"})
         return False
 
-    for tx in pending:
+    for tx in candidates:
+        if tx["state"] == "needs_attention":
+            report["needs_attention"].append({
+                "command_id": tx["command_id"], "reason": tx["note"] or "unresolved_import",
+            })
+            continue
         try:
             if fault_hook is not None:
                 fault_hook("before_reconcile_tx")

@@ -229,7 +229,8 @@ def test_corrupt_portable_receipt_cannot_be_published_by_creation_recovery(tmp_p
         db.execute("UPDATE managed_import_tx SET planned_receipt_json = '[]' WHERE command_id = ?", (command,))
 
     for _ in range(2):
-        service.recover_startup(recover_creations=True)
+        report = service.recover_startup(recover_creations=True)
+        assert [issue["command_id"] for issue in report["needs_attention"]] == [command]
         assert service._journal.get_by_command(command)["state"] == "needs_attention"
         assert not registry.list_runs()
         assert staged.read_bytes() == before
@@ -860,6 +861,11 @@ def test_receipt_collision_rolls_back_completion_and_blocks_recovery_publication
     assert report["reconciled_commits"] == []
     assert report["needs_attention"][0]["command_id"] == "collision"
     assert service.journal.get_by_command("collision")["state"] == "needs_attention"
+    assert service.journal.list_pending() == []
+    assert service.journal.recovery_rows("unrelated") == []
+    restarted = ManagedPortableArchiveService(make_managed_registry(root), root)
+    repeated = restarted.recover_startup(recovery_fault_hook=lambda stage: pytest.fail(stage))
+    assert repeated["needs_attention"] == report["needs_attention"]
     assert not registry.list_runs()
     assert path.read_bytes() == before
     with closing(service._receipts.connect()) as db:

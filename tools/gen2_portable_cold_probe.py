@@ -30,6 +30,16 @@ def _breakdown(start, configured, located, opened, audited):
     }
 
 
+def require_clean_checkpoint(rt, branch: str, head, checkpoint) -> None:
+    """A fork pointer can legitimately differ from the sporting branch ID."""
+    if rt.pointer_id != branch or tuple(head) != (rt.head_id, rt.head_root):
+        raise RuntimeError("Cold read and audit did not use the same branch HEAD")
+    if rt.pending:
+        raise RuntimeError("Cold read recovered a Working Draft")
+    if (checkpoint["revision_id"], checkpoint["fingerprint"]) != (rt.head_id, rt.cp_fp):
+        raise RuntimeError("Cold read differs from the audited checkpoint")
+
+
 def _probe(database: Path, run_id: str, branch: str) -> dict:
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -50,10 +60,9 @@ def _probe(database: Path, run_id: str, branch: str) -> dict:
         located = sample()
         with closing(L5Runtime.open(store, run_id, sporting, pointer=branch, semantic=True)) as rt:
             opened = sample()
-            audit_checkpoint(store, run_id, rt.head_id, rt.head_root)
+            checkpoint = audit_checkpoint(store, run_id, *head)
             audited = sample()
-            if tuple(head) != (rt.head_id, rt.head_root):
-                raise RuntimeError("Cold read and audit did not use the same branch HEAD")
+            require_clean_checkpoint(rt, branch, head, checkpoint)
             total = elapsed(start, audited)
             return {
                 "cold_open_ms": round(total["wall_ns"] / 1_000_000, 2),

@@ -31,6 +31,7 @@ from beta_engine.experiment_gen2.portable import (
 from tests.support.gen2_portable_support import (
     backup_sqlite,
     cold_reopen_inspect_and_continue,
+    file_sha256,
     run_replay_audit,
 )
 from tools import bench_gen2_portable_archive as benchmark
@@ -391,3 +392,60 @@ def test_benchmark_stops_before_import_on_inconsistent_export(tmp_path, monkeypa
             tmp_path, meta, scope_name="full_run", preview_fn=lambda: preview,
             export_fn=write, target_branch="primary",
         )
+
+
+def test_portable_hash_reads_archive_as_stream(tmp_path, monkeypatch):
+    import hashlib
+
+    path = tmp_path / "source.sqg2"
+    payload = bytes(range(256)) * 2049
+    path.write_bytes(payload)
+
+    def unexpected_materialization(self):
+        pytest.fail(f"Loaded the entire archive into memory: {self}")
+
+    monkeypatch.setattr(Path, "read_bytes", unexpected_materialization)
+    assert file_sha256(path) == hashlib.sha256(payload).hexdigest()
+
+
+@pytest.mark.parametrize("change,reason", [
+    ({"pointer_id": "ancestor"}, "branch HEAD"),
+    ({"head_id": "another"}, "branch HEAD"),
+    ({"head_root": "different"}, "branch HEAD"),
+    ({"pending": ["transition"]}, "Working Draft"),
+    ({"cp_fp": "different"}, "audited checkpoint"),
+])
+def test_cold_continuation_requires_clean_audited_fork(change, reason):
+    from types import SimpleNamespace
+
+    from tools.gen2_portable_cold_probe import require_clean_checkpoint
+
+    rt = SimpleNamespace(
+        branch_id="ancestor", pointer_id="fork", head_id="one", head_root="root", pending=[], cp_fp="fp",
+    )
+    checkpoint = {"revision_id": "one", "fingerprint": "fp"}
+    require_clean_checkpoint(rt, "fork", ("one", "root"), checkpoint)
+    with pytest.raises(RuntimeError, match=reason):
+        require_clean_checkpoint(SimpleNamespace(**(vars(rt) | change)), "fork", ("one", "root"), checkpoint)
+
+
+@pytest.mark.parametrize("anchor,revision,root,reason", [
+    ("used", "one", "root", "Independent replay"),
+    ("not-used", "two", "root", "Independent replay"),
+    ("not-used", "one", "changed", "Branch HEAD"),
+])
+def test_continuation_refuses_unrelated_replay(monkeypatch, anchor, revision, root, reason):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2 import l5audit
+    from tests.support.gen2_portable_continuation import _replay
+
+    store = SimpleNamespace(branch_head=lambda run, pointer: ("one", root))
+
+    def replay(source, run_id, branch_id, *, from_anchor):
+        assert (source, run_id, branch_id, from_anchor) == (store, "run", "fork", False)
+        return {"anchor": anchor, "head": revision}
+
+    monkeypatch.setattr(l5audit, "replay_audit", replay)
+    with pytest.raises(RuntimeError, match=reason):
+        _replay(store, "run", "fork", ("one", "root"))

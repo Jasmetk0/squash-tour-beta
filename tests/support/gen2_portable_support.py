@@ -20,7 +20,8 @@ from beta_engine.experiment_gen2.managed_registry import (
 
 
 def file_sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def backup_sqlite(src: Path, dst: Path) -> Path:
@@ -260,72 +261,13 @@ def cold_reopen_inspect_and_continue(
     expect_compact: bool = False,
 ) -> dict[str, Any]:
     """Run cold reopen, anchor-free replay_audit, continuation + Save in a fresh OS subprocess."""
-    script = (
-        "import json\n"
-        "from contextlib import closing\n"
-        "from pathlib import Path\n"
-        "from beta_engine.application.calendar_tour_service import CalendarTourCommand\n"
-        "from beta_engine.experiment_gen2.internal import configure_internal_runtime\n"
-        "configure_internal_runtime()\n"
-        "from beta_engine.experiment_gen2.l5store import L5Store\n"
-        "from beta_engine.experiment_gen2.runtime_l5 import L5Runtime\n"
-        "from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit\n"
-        f"db = Path({str(db_path)!r})\n"
-        f"run_id, branch_id = {sporting_run_id!r}, {branch_id!r}\n"
-        "with closing(L5Store(db, run_id=run_id)) as store:\n"
-        "    head = store.branch_head(run_id, branch_id)\n"
-        "    hdr = store.read_header(run_id, *head)\n"
-        "    sporting = hdr.get('sporting_branch_id', hdr['branch_id'])\n"
-        "    pre_audit = replay_audit(store, run_id, branch_id, from_anchor=False)\n"
-        "    cp_audit = audit_checkpoint(store, run_id, *head)\n"
-        "    with closing(L5Runtime.open(store, run_id, sporting, pointer=branch_id, semantic=True)) as rt:\n"
-        "        before_week = rt.state.week.model_dump(mode='json')\n"
-        "        before_season_index = rt.state.week.season_index\n"
-        "        before_sealed_transitions = rt.windows['tour.transitions'].base\n"
-        "        before_sealed_rankings = rt.windows['tour.rankings'].base\n"
-        "        before_hot_rollovers = sorted({t.completed_week.season_index for t in rt.state.transitions if t.target_week.season_index > t.completed_week.season_index})\n"
-        "        before_tour_fp = rt.tour_fingerprint\n"
-        "        before_cp_fp = rt.cp_fp\n"
-        "        before_ranking_rows = [r.model_dump(mode='json') for r in rt.state.rankings[-1].rows]\n"
-        "        cmd = CalendarTourCommand(\n"
-        "            action='transition', command_id='e2e-cont-next-week', edition_id=None,\n"
-        "            expected_saved_head=rt.head_id, expected_checkpoint_fingerprint=rt.cp_fp,\n"
-        "            expected_tour_fingerprint=rt.tour_fingerprint, seed=777,\n"
-        "            operator_label='E2E', audit_reason='Post-import E2E continuation', data={},\n"
-        "        )\n"
-        "        prev = rt.preview_payload(cmd)\n"
-        "        rt.execute({'command': cmd.model_dump(mode='json'), 'expected_preview_fingerprint': prev['preview_fingerprint'], 'explicit_confirmation': True})\n"
-        f"        saved = rt.save({continue_rev_id!r})\n"
-        "        after_week = rt.state.week.model_dump(mode='json')\n"
-        "        after_tour_fp = rt.tour_fingerprint\n"
-        "        after_cp_fp = rt.cp_fp\n"
-        "        after_ranking_rows = [r.model_dump(mode='json') for r in rt.state.rankings[-1].rows]\n"
-        "        latest_life = rt.lifecycle[max(rt.lifecycle)]\n"
-        "        after_players = [p.model_dump(mode='json') for p in latest_life.players]\n"
-        "    post_audit = replay_audit(store, run_id, branch_id, from_anchor=False)\n"
-        "print(json.dumps({\n"
-        "    'root_kind': hdr['kind'],\n"
-        "    'pre_audit': pre_audit,\n"
-        "    'cp_audit_events': cp_audit['events'],\n"
-        "    'before_week': before_week,\n"
-        "    'before_season_index': before_season_index,\n"
-        "    'before_sealed_transitions': before_sealed_transitions,\n"
-        "    'before_sealed_rankings': before_sealed_rankings,\n"
-        "    'before_hot_rollovers': before_hot_rollovers,\n"
-        "    'before_tour_fp': before_tour_fp,\n"
-        "    'before_cp_fp': before_cp_fp,\n"
-        "    'before_ranking_rows': before_ranking_rows,\n"
-        "    'saved_head': saved['revision_id'],\n"
-        "    'saved_root': saved['root'],\n"
-        "    'after_week': after_week,\n"
-        "    'after_tour_fp': after_tour_fp,\n"
-        "    'after_cp_fp': after_cp_fp,\n"
-        "    'after_ranking_rows': after_ranking_rows,\n"
-        "    'after_players': after_players,\n"
-        "    'post_audit': post_audit,\n"
-        "}))\n"
+    proc = subprocess.run(
+        [
+            sys.executable, "-m", "tests.support.gen2_portable_continuation",
+            str(db_path), sporting_run_id, branch_id, continue_rev_id,
+        ],
+        check=False, capture_output=True, text=True, timeout=180,
     )
-    proc = subprocess.run([sys.executable, "-c", script], check=False, capture_output=True, text=True, timeout=180)
     if proc.returncode != 0:
         raise AssertionError(
             f"Cold reopen subprocess failed ({proc.returncode}):\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"

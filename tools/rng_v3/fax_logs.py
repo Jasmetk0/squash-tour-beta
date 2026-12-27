@@ -5,6 +5,7 @@ cardinalities here. The physical checkpoint audit and full semantic Replay remai
 mandatory, even when every projected count agrees.
 """
 
+from dataclasses import dataclass, field
 from itertools import chain
 
 from pydantic import BaseModel, Field
@@ -55,13 +56,21 @@ def _records(raw):
     from beta_engine.experiment_gen2.runtime_l5 import GLOBAL_SLOT_SCHEMAS, NATIVE_WEEK_SCHEMA
 
     event = _Event.model_validate_json(raw, strict=True)
-    if event.schema_version in GLOBAL_SLOT_SCHEMAS and not event.matches:
-        return event.accepted
-    if event.schema_version == NATIVE_WEEK_SCHEMA and not (event.matches or event.accepted):
-        return ()
-    if event.schema_version.startswith("calendar_followup_knockout.") and not event.accepted:
-        return event.matches
-    raise ValueError(f"Unexpected checkpoint event: {event.schema_version}")
+    schema = event.schema_version
+    layouts = dict.fromkeys(GLOBAL_SLOT_SCHEMAS, frozenset({"accepted"}))
+    layouts[NATIVE_WEEK_SCHEMA] = frozenset()
+    if schema.startswith("calendar_followup_knockout."):
+        layouts[schema] = frozenset({"matches"})
+
+    message = f"Unexpected checkpoint event: {schema}"
+    allowed = layouts.get(schema)
+    if allowed is None:
+        raise ValueError(message)
+    collections = {"accepted": event.accepted, "matches": event.matches}
+    populated = {name for name, values in collections.items() if values}
+    if populated - allowed:
+        raise ValueError(message)
+    return event.accepted + event.matches
 
 
 def _owned_result(match):
@@ -72,36 +81,35 @@ def _owned_result(match):
     return result
 
 
-def _rally_count(log, timeline):
-    count = len(log.events)
-    if not count or (log.total_rallies, timeline.rally_event_count) != (count, count):
-        raise ValueError("Empty or inconsistent Saved rally log")
-    return count
-
-
 def _counts(match):
     result = _owned_result(match)
-    timeline, stamina = result.timeline_log, result.stamina_log
-    rallies = _rally_count(result.rally_log, timeline)
-    moments = len(timeline.events)
-    if moments < rallies or moments != timeline.total_timeline_events:
+    log, timeline, stamina = result.rally_log, result.timeline_log, result.stamina_log
+    rallies, moments = len(log.events), len(timeline.events)
+    if not 0 < rallies == log.total_rallies == timeline.rally_event_count:
+        raise ValueError("Empty or inconsistent Saved rally log")
+    if not rallies <= moments == timeline.total_timeline_events:
         raise ValueError("Inconsistent Saved timeline")
-    if (len(stamina.transitions), stamina.total_transitions) != (moments, moments):
+    if not moments == len(stamina.transitions) == stamina.total_transitions:
         raise ValueError("Inconsistent Saved stamina log")
     return rallies, moments
 
 
+@dataclass
+class _Inventory:
+    match_ids: set[str] = field(default_factory=set)
+    rallies: int = 0
+    timeline_events: int = 0
+    events: int = 0
 
-def _accumulate(raw, seen):
-    rallies = moments = 0
-    for match in _records(raw):
-        if match.match_id in seen:
-            raise ValueError("Duplicate Saved match ID")
-        seen.add(match.match_id)
-        count, ticks = _counts(match)
-        rallies += count
-        moments += ticks
-    return rallies, moments
+    def add_event(self, raw):
+        for match in _records(raw):
+            if match.match_id in self.match_ids:
+                raise ValueError("Duplicate Saved match ID")
+            rallies, moments = _counts(match)
+            self.match_ids.add(match.match_id)
+            self.rallies += rallies
+            self.timeline_events += moments
+        self.events += 1
 
 
 def _checkpoint_window(store, run, report):
@@ -118,25 +126,18 @@ def _checkpoint_window(store, run, report):
     return seq, part
 
 
-def _inventory(store, digests):
-    seen = set()
-    rallies = moments = events = 0
-    for digest in digests:
-        count, ticks = _accumulate(store.get_utf8_bytes(digest), seen)
-        rallies += count
-        moments += ticks
-        events += 1
-    return seen, rallies, moments, events
-
-
 def inspect_logs(store, run, report):
     seq, part = _checkpoint_window(store, run, report)
-    digests = chain(seq.element_digests(store), part["window"])
-    seen, rallies, moments, events = _inventory(store, digests)
-    if events != report["checkpoint"]["events"] or events != part["count"]:
+    inventory = _Inventory()
+    for digest in chain(seq.element_digests(store), part["window"]):
+        inventory.add_event(store.get_utf8_bytes(digest))
+
+    if not inventory.events == report["checkpoint"]["events"] == part["count"]:
         raise ValueError("Saved event count differs from checkpoint")
     finals = report["finals"]
     ids = finals["played_match_ids"] if finals else []
-    if not seen.issuperset(ids) or len(seen) != report["ordinary"][2] + len(ids):
+    matches = len(inventory.match_ids)
+    if not inventory.match_ids.issuperset(ids) or matches != report["ordinary"][2] + len(ids):
         raise ValueError("Saved match logs differ from the portfolio")
-    return dict(matches=len(seen), rallies=rallies, timeline_events=moments, stamina_transitions=moments)
+    return dict(matches=matches, rallies=inventory.rallies, timeline_events=inventory.timeline_events,
+                stamina_transitions=inventory.timeline_events)

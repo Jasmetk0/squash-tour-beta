@@ -1,8 +1,16 @@
 """Cross-check two retained v3 benchmark reports against one read-only L5 inspection."""
 
+from dataclasses import dataclass
 from math import isfinite
 
 from beta_engine.domain.run_packages import canonical_hash
+
+
+@dataclass(frozen=True)
+class _Stage:
+    position: tuple[int, int, int]
+    head: tuple[str, str]
+    ranking: str
 
 
 def _equal(actual, expected, field):
@@ -70,22 +78,27 @@ def _check_counts(report, inspection):
     _equal(report["saved_state_digest"], digest, "saved_state_digest")
 
 
-def _check_stage(report, inspection, position, expected):
-    season, week, ordinal = position
+def _check_stage(report, inspection, stage, recovery):
+    season, week, ordinal = stage.position
     _equal(report["schema_version"], "fax_v03_full_season_benchmark.v3", "schema")
-    _fields(report["config"], dict(
+    config = report["config"]
+    _fields(config, dict(
         players=1040, seed=2030001, start_year=2030, weeks_per_season=61, offset=37,
         native_finals=True, owned_editions=76, weekly_rng="sport-rng.v3",
         numerics="sport-math.v3.candidate.1", open_next_season=True, target_ordinal=ordinal,
         portfolio_fingerprint=inspection["portfolio_fingerprint"],
     ), "config")
-    if report["config"].get("cohort_target") is not None or report["config"].get("chronological_closure"):
-        raise ValueError("Unexpected FAX benchmark options")
+    if config.get("cohort_target") is not None:
+        raise ValueError("Unexpected FAX benchmark cohort target")
+    if config.get("chronological_closure"):
+        raise ValueError("Unexpected FAX benchmark chronological closure")
     state = report["integrity"]
     _fields(state["final_week"], dict(season_index=season, week=week), "final_week")
-    _fields(state, expected["head"], "integrity")
+    head_id, head_root = stage.head
+    _fields(state, dict(final_head_id=head_id, final_head_root=head_root,
+                        final_ranking_fingerprint=stage.ranking), "integrity")
     _check_counts(report, inspection)
-    _check_restore(report, expected["recovery"])
+    _check_restore(report, recovery)
 
 
 def _rollover_parent(rt):
@@ -98,26 +111,27 @@ def _rollover_parent(rt):
     return parent
 
 
-def _expected_stage(rt, head, ranking, target):
-    return dict(head=dict(final_head_id=head[0], final_head_root=head[1],
-                          final_ranking_fingerprint=ranking),
-                recovery=_expected_restore(rt, head, *target))
-
-
 def check_reports(rt, inspection, closing, opening):
     """Only for the frozen reference. W61 is a rest week with one transition Save."""
     _equal(inspection["scope"], "one-reference-season-and-rollover", "scope")
     _equal(inspection["week"], (2, 1), "week")
     parent = _rollover_parent(rt)
-    target = inspection["finals"]["source_saved_head"]
-    ancestors = dict(rt.ancestors())
-    if not target or target not in ancestors or target in (parent[0], rt.head_id):
-        raise ValueError("Missing pre-Finals ancestor")
     current = (rt.head_id, rt.head_root)
-    restore_target = (target, ancestors[target])
-    _check_stage(closing, inspection, (1, 61, 121),
-                 _expected_stage(rt, parent, inspection["closing_ranking"], restore_target))
-    _check_stage(opening, inspection, (2, 1, 122),
-                 _expected_stage(rt, current, inspection["ranking"], restore_target))
+    lineage = rt.ancestors()
+    _equal(lineage[:2], [current, parent], "rollover lineage")
+    # Only the history strictly before the closing Save can supply the Finals source.
+    older_roots = dict(lineage[2:])
+    target = inspection["finals"]["source_saved_head"]
+    if not target:
+        raise ValueError("Missing pre-Finals ancestor")
+    target_root = older_roots.get(target)
+    if target_root is None:
+        raise ValueError("Missing pre-Finals ancestor")
+
+    closing_stage = _Stage((1, 61, 121), parent, inspection["closing_ranking"])
+    opening_stage = _Stage((2, 1, 122), current, inspection["ranking"])
+    for report, stage in ((closing, closing_stage), (opening, opening_stage)):
+        recovery = _expected_restore(rt, stage.head, target, target_root)
+        _check_stage(report, inspection, stage, recovery)
     return {"closing_head": parent[0], "closing_root": parent[1],
-            "restore_target": target, "restore_target_root": ancestors[target]}
+            "restore_target": target, "restore_target_root": target_root}

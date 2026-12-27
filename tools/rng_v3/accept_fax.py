@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import closing
+from dataclasses import dataclass
 import gc
 import json
 import os
@@ -10,16 +11,34 @@ from pathlib import Path
 from tools import bench_fax_v03_full_season as fax
 
 
+@dataclass(frozen=True)
+class _Scope:
+    name: str
+    season_count: int
+    final_week: tuple[int, int] | None = None
+
+
+_SEASON = _Scope("one-reference-season", 2, (1, 61))
+_ROLLOVER = _Scope("one-reference-season-and-rollover", 3, (2, 1))
+_SCOPES = {
+    # Diagnostic prefixes can belong to either original calendar.
+    (True, False): _Scope("prefix-only", 2),
+    (True, True): _Scope("prefix-only", 3),
+    (False, False): _SEASON,
+    (False, True): _ROLLOVER,
+}
+
+
 def _require(condition, message):
     if not condition:
         raise ValueError(message)
 
 
-def _check_profile(rt, rollover):
+def _check_profile(rt, season_count):
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.experiment_gen2 import native_creation
 
-    clock = RunCalendar.fax_default(start_year=2030, season_count=3 if rollover else 2)
+    clock = RunCalendar.fax_default(start_year=2030, season_count=season_count)
     document = fax.build_fax_v03_portfolio_document(
         fax.load_fax_v03_design(), clock, target_season_index=1, chronological_closure=False)
     pilot = native_creation._read_edition_document(document.entities, clock, document.explicit_scope)
@@ -30,8 +49,7 @@ def _check_profile(rt, rollover):
     _require(command.get("cohort_target") is None, "Use the reference opening without optional additional cohorts")
 
 
-def _check_publication(week, ranking, *, rollover=False):
-    expected = (2, 1) if rollover else (1, 61)
+def _check_publication(week, ranking, expected):
     _require(week == expected, f"Expected season and week {expected}")
     _require(ranking is not None, "Missing published ranking")
 
@@ -55,33 +73,29 @@ def _check_finals(finals):
     _require(len(set(ids)) == 15, "Duplicate Finals match IDs")
 
 
-def _inspect(rt, prefix, rollover):
-    _check_profile(rt, rollover)
+def _inspect(rt, scope):
+    _check_profile(rt, scope.season_count)
     week = rt.state.week
     position = (week.season_index, week.week)
-    both = rollover and not prefix
-    ordinals = (week.ordinal - 1, week.ordinal) if both else (week.ordinal,)
+    rollover = scope is _ROLLOVER
+    ordinals = (week.ordinal - 1, week.ordinal) if rollover else (week.ordinal,)
     rankings = rt.rankings_at(ordinals)
     ranking = rankings.get(week.ordinal)
-    closing_rank = rankings.get(week.ordinal - 1) if both else None
+    closing_rank = rankings.get(week.ordinal - 1) if rollover else None
     finals = fax._saved_finals_summary(rt)
     counts = fax._saved_ordinary_counts(rt, finals)
-    scope = "one-reference-season-and-rollover" if rollover else "one-reference-season"
-    report = dict(scope="prefix-only" if prefix else scope,
-                week=position, head=rt.head_id, root=rt.head_root,
-                portfolio_fingerprint=rt.native_qmain.fingerprint,
-                closing_ranking=closing_rank.fingerprint if closing_rank else None,
-                ordinary=counts, finals=finals, ranking=ranking.fingerprint if ranking else None)
-    if not prefix:
-        _check_full_run(report, rollover)
-    return report
-
-
-def _check_full_run(report, rollover):
-    _check_publication(report["week"], report["ranking"], rollover=rollover)
-    _check_results(report["ordinary"], report["finals"])
+    report = dict(
+        scope=scope.name, week=position, head=rt.head_id, root=rt.head_root,
+        portfolio_fingerprint=rt.native_qmain.fingerprint,
+        closing_ranking=closing_rank.fingerprint if closing_rank else None,
+        ordinary=counts, finals=finals, ranking=ranking.fingerprint if ranking else None,
+    )
+    if scope.final_week is not None:
+        _check_publication(position, report["ranking"], scope.final_week)
+        _check_results(counts, finals)
     if rollover:
         _require(report["closing_ranking"] is not None, "Missing S1 closing ranking")
+    return report
 
 
 def _replay(store, run, branch, expected_head):
@@ -109,11 +123,11 @@ def _configure_inspection():
     fax.configure_internal_runtime()
 
 
-def _inspect_saved(store, owner, mode, reports):
+def _inspect_saved(store, owner, scope, reports):
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     with closing(L5Runtime.open(store, *owner)) as rt:
-        report = _inspect(rt, *mode)
+        report = _inspect(rt, scope)
         if reports is not None:
             from tools.rng_v3.fax_reports import check_reports
 
@@ -121,11 +135,11 @@ def _inspect_saved(store, owner, mode, reports):
     return report
 
 
-def _audit_checkpoint(store, run, report, inventory):
+def _audit_checkpoint(store, run, report, logs):
     from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 
     report["checkpoint"] = audit_checkpoint(store, run, report["head"], report["root"])
-    if inventory:
+    if logs:
         from tools.rng_v3.fax_logs import inspect_logs
 
         report["logs"] = inspect_logs(store, run, report)
@@ -139,25 +153,26 @@ def _owner(database):
 
 
 def accept(database, prefix=False, *, rollover=False, reports=None, logs=False):
-    if reports is not None and (prefix or not rollover):
-        raise ValueError("Paired reports require full rollover acceptance")
+    scope = _SCOPES[bool(prefix), bool(rollover)]
+    if reports is not None:
+        _require(scope is _ROLLOVER, "Paired reports require full rollover acceptance")
+        logs = True
+    checkpoint = scope.final_week is not None or logs
     database = database.absolute()
     owner = _owner(database)
     _configure_inspection()
     from beta_engine.experiment_gen2.l5store import L5Store
 
     stat = database.stat()
-    inventory = logs or reports is not None
     with closing(L5Store.inspection_reader(str(database), owner[0], (stat.st_dev, stat.st_ino))) as store:
         version = store.db.execute("PRAGMA data_version").fetchone()
-        report = _inspect_saved(store, owner, (prefix, rollover), reports)
+        report = _inspect_saved(store, owner, scope, reports)
         gc.collect()
-        if not prefix or inventory:
-            _audit_checkpoint(store, owner[0], report, inventory)
+        if checkpoint:
+            _audit_checkpoint(store, owner[0], report, logs)
         report["audit"] = _replay(store, *owner, report["head"])
         _check_unchanged(store, version, owner, report)
     return report
-
 
 
 if __name__ == "__main__":

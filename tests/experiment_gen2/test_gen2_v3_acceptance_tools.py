@@ -14,17 +14,18 @@ def _finals():
 
 
 def test_publication_requires_the_requested_week_and_ranking():
-    _check_publication((1, 61), "ranking")
-    _check_publication((2, 1), "ranking", rollover=True)
-    for week, ranking, rollover in (
-        ((1, 61), "ranking", True),
-        ((2, 1), "ranking", False),
-        ((0, 3), "ranking", False),
-        ((1, 61), None, False),
-        ((2, 1), None, True),
+    closing, opening = (1, 61), (2, 1)
+    _check_publication(closing, "ranking", closing)
+    _check_publication(opening, "ranking", opening)
+    for week, ranking, expected in (
+        (closing, "ranking", opening),
+        (opening, "ranking", closing),
+        ((0, 3), "ranking", closing),
+        (closing, None, closing),
+        (opening, None, opening),
     ):
         with pytest.raises(ValueError):
-            _check_publication(week, ranking, rollover=rollover)
+            _check_publication(week, ranking, expected)
 
 
 def test_season_gate_rejects_partial_results():

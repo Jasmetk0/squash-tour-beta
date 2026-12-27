@@ -238,7 +238,7 @@ def test_v3_one_portfolio_restarts_and_saves_next_season(tmp_path, monkeypatch):
     config = dict(players=72, seed=802, db_path=db, verbose=False, sport_rng_v3=True, open_next_season=True)
     with pytest.raises(ValueError, match="outside"):
         bench.run_benchmark(**config, target_ordinal=105)
-    before = bench.run_benchmark(**config, target_ordinal=103, verify_reopen_restore=False)
+    before = bench.run_benchmark(**config, target_ordinal=103)
     assert before["integrity"]["final_week"]["week"] == 52
     after = bench.run_benchmark(**config)
     integrity = after["integrity"]
@@ -254,4 +254,31 @@ def test_v3_one_portfolio_restarts_and_saves_next_season(tmp_path, monkeypatch):
     with closing(bench.L5Store(db, run_id=run)) as store:
         with closing(bench.L5Runtime.open(store, run, branch)) as rt:
             assert rt.ranking_at(103) and rt.ranking_at(104)
+            from tools.rng_v3.fax_reports import _check_counts, _expected_restore
+
+            target = after["finals"]["source_saved_head"]
+            ancestors = dict(rt.ancestors())
+            closing_id = before["integrity"]["final_head_id"]
+            assert closing_id == rt.header["parent_revision_id"]
+            for stage in (before, after):
+                saved = json.loads(json.dumps(stage))
+                head_id = saved["integrity"]["final_head_id"]
+                head = (head_id, ancestors[head_id])
+                recovery = saved["integrity"]["restore_check"]
+                bound = _expected_restore(rt, head, target, ancestors[target])
+                assert {key: recovery[key] for key in bound} == bound
+                _check_counts(saved, dict(ordinary=bench._saved_ordinary_counts(rt, after["finals"]),
+                                          finals=after["finals"]))
+        from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+        from tools.rng_v3.fax_logs import inspect_logs
+
+        checkpoint = audit_checkpoint(store, run, integrity["final_head_id"], integrity["final_head_root"])
+        counts = after["sporting_counts"]
+        logs = inspect_logs(store, run, dict(
+            head=integrity["final_head_id"], root=integrity["final_head_root"],
+            checkpoint=checkpoint, finals=after["finals"],
+            ordinary=(2, 2, counts["ordinary_matches_played"]),
+        ))
+        assert logs["matches"] == counts["persisted_matches_played"]
+        assert logs["timeline_events"] == logs["stamina_transitions"] >= logs["rallies"] > 0
         assert replay_audit(store, run, branch, from_anchor=False)["head"] == integrity["final_head_id"]

@@ -73,7 +73,9 @@ def configure_benchmark_runtime() -> None:
     A real benchmark is process-scoped: use a fresh process, not a shared
     pytest collection or an already initialized incompatible engine.
     """
-    os.environ.setdefault("SQUASH_GEN2_CPP_CANONICAL", "on")
+    # An explicit profile must fill its own writer mode, especially fast-verify.
+    if os.environ.get("SQUASH_GEN2_PROFILE") in (None, "", "off"):
+        os.environ.setdefault("SQUASH_GEN2_CPP_CANONICAL", "on")
     configure_internal_runtime()
 
 

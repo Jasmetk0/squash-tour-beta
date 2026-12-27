@@ -5,7 +5,7 @@ import sys
 from contextlib import closing
 from pathlib import Path
 
-from tools.gen2_portable_cold_probe import require_clean_checkpoint
+from tools.gen2_portable_cold_probe import require_clean_checkpoint, require_current_saved_head
 
 
 def _snapshot(rt, prefix):
@@ -78,8 +78,11 @@ def _continue(store, run_id, pointer, revision_id):
     with closing(L5Runtime.open(store, run_id, sporting, pointer=pointer, semantic=True)) as rt:
         require_clean_checkpoint(rt, pointer, head, checkpoint)
         before = _before(rt)
+        require_current_saved_head(store, run_id, pointer, head)
         after = _advance(rt, revision_id)
-    post = _replay(store, run_id, pointer, (after["saved_head"], after["saved_root"]))
+    saved_head = after["saved_head"], after["saved_root"]
+    post = _replay(store, run_id, pointer, saved_head)
+    require_current_saved_head(store, run_id, pointer, saved_head)
     if post["started_at"] != pre["started_at"] or post["revisions"] != pre["revisions"] + 1:
         raise RuntimeError("Continuation did not extend the replayed lineage by one revision")
     return {

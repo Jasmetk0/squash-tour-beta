@@ -42,6 +42,21 @@ def require_clean_checkpoint(rt, branch: str, head, checkpoint) -> None:
         raise RuntimeError("Cold read differs from the audited checkpoint")
 
 
+def require_current_saved_head(store, run_id: str, pointer: str, head) -> None:
+    """Check the final state in one fresh read-only snapshot, outside the timed interval."""
+    with closing(store.fresh_reader()) as reader:
+        reader.assert_same_file()
+        reader.db.execute("BEGIN")
+        if tuple(reader.branch_head(run_id, pointer)) != tuple(head):
+            raise RuntimeError("Branch HEAD changed during cold verification")
+        reader.read_header(run_id, *head)
+        # Draft journals belong to local pointers even when two forks share a sporting owner.
+        draft = reader.db.execute("SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (pointer,))
+        if draft.fetchone() is not None:
+            raise RuntimeError("Cold read found a Working Draft journal")
+        reader.assert_same_file()
+
+
 def _probe(database: Path, run_id: str, branch: str) -> dict:
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -65,6 +80,7 @@ def _probe(database: Path, run_id: str, branch: str) -> dict:
             checkpoint = audit_checkpoint(store, run_id, *head)
             audited = sample()
             require_clean_checkpoint(rt, branch, head, checkpoint)
+            require_current_saved_head(store, run_id, branch, head)
             total = elapsed(start, audited)
             return {
                 "cold_open_ms": round(total["wall_ns"] / 1_000_000, 2),

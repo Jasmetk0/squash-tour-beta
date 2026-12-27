@@ -507,3 +507,39 @@ def test_continuation_refuses_unrelated_replay(monkeypatch, anchor, revision, ro
     monkeypatch.setattr(l5audit, "replay_audit", replay)
     with pytest.raises(RuntimeError, match=reason):
         _replay(store, "run", "fork", ("one", "root"))
+
+
+@pytest.mark.parametrize("change,reason", [("draft", "Working Draft"), ("restore", "Branch HEAD")])
+def test_cold_check_sees_committed_fork_changes_beyond_the_open_snapshot(tmp_path, change, reason):
+    from beta_engine.experiment_gen2.l5store import HEADER_L5, NATIVE_FORK_RESTORE
+    from tools.gen2_portable_cold_probe import require_current_saved_head
+
+    path = tmp_path / "cold-fork.sqlite"
+    # Minimal SQLite branch metadata only. The E2E case above exercises full semantic verification.
+    header = {
+        "format": HEADER_L5, "run_id": "run", "branch_id": "fork", "sporting_branch_id": "owner",
+        "revision_id": "first", "sequence": 1,
+    }
+    insert = "INSERT INTO l5_drafts VALUES (?, 1, 'base', 'parent', 'link', ?)"
+    with closing(L5Store(path, create=True, run_id="run")) as writer:
+        head = ("first", writer.put_revision(header))
+        writer.move_branch("run", "fork", *head)
+        writer.db.execute(insert, ("owner", b"{}"))
+        with closing(writer.fresh_reader()) as reader:
+            reader.db.execute("BEGIN")
+            assert reader.branch_head("run", "fork") == head
+            require_current_saved_head(reader, "run", "fork", head)
+            if change == "draft":
+                writer.db.execute(insert, ("fork", b"{}"))
+            else:
+                restored = dict(header, revision_id="restored", sequence=2, kind=NATIVE_FORK_RESTORE)
+                writer.move_branch("run", "fork", "restored", writer.put_revision(restored), expected=head)
+            # The original snapshot still agrees with the runtime even after the second connection commits.
+            assert reader.branch_head("run", "fork") == head
+            before = writer.branch_head("run", "fork")
+            with pytest.raises(RuntimeError, match=reason):
+                require_current_saved_head(reader, "run", "fork", head)
+            assert reader.db.in_transaction and reader.db.total_changes == 0
+            assert writer.branch_head("run", "fork") == before
+            expected_drafts = 2 if change == "draft" else 1
+            assert writer.db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone()[0] == expected_drafts

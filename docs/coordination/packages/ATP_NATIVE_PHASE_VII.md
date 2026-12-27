@@ -22,3 +22,112 @@ The local executor failed to provision. Record actual hosted results by SHA.
 
 Keep the historical overlay on #2422 separate. No historical input, rights
 clearance, product approval, external distribution or merge is implied.
+
+## Playing the dense synthetic fixture
+
+This diagnostic uses one 384-player W52 career, two decision slots per week,
+a prior publication for the opening pair and a live Best 15 policy. No real
+tournament dates, sport-specific eligibility or production imports. Entry
+opens in advance. Live phased fields bind four dates for Main admission,
+Q admission, Main seeds and Q seeds at Q minus 4, 3, 2 and 1 week respectively.
+The two W1 rosters are explicit synthetic archival inputs. After their Draw
+two players leave one Main, including a qualifier. The first two LL candidates
+are unavailable or decline. Keep the existing Main BYEs intact.
+
+| S1 fixture | Q weeks | Fields | Planned squash matches |
+| --- | --- | ---: | ---: |
+| M28/Q16 plus M32/Q32 | 1 | 2 | 98 |
+| Announced M32/Q32 | 6 | 1 | 59 |
+| Grand Slam M128/Q128, eight WC per phase and reserves | 13, 25, 35, 47 | 4 | 956 |
+| Masters M56/Q28, seven sections, eight Main BYEs | 11, 17, 21, 27, 31, 37, 41, 45, 49 | 9 | 684 |
+| Three sites M32/Q32, M28/Q16 and M28/Q32 | 9, 15, 19, 23, 29, 33, 39, 43, 51 | 27 | 1,377 |
+| Total | 48 weeks of play | 43 | 3,174 |
+
+Main follows Q the next week. Same-slot counts add across sites. The live
+three-site choices reuse synthetic_joint_entry.v1 without named declines.
+The tie-break only uses the interest sample already drawn. Keep zero unresolved
+choices and check protected decisions and disjoint participants. This is a
+high-interest synthetic population. No promise of field fill in ordinary play.
+All full live fields are required by this test. The next S2 W4/5 M32/Q32 adds
+59 matches and checks S1 W2 expiry at S2 W6. The complete plan is 3,233.
+Two complete dense seasons remain a separate goal.
+
+Use a development checkout with locked dependencies. The disposable runner
+plays to an opened absolute week. The second entry point copies a trusted,
+private checkpoint to a new directory before continuation. Use short stages
+and allow room for SQLite backups, complete match evidence and Replay.
+Never pass a user's installed career. These manifests detect accidental
+mismatches and are not an authentication scheme for untrusted input.
+
+```sh
+export PYTHONPATH=.:src
+python -m pytest -q tests/api/test_gen2_dense_w52.py tests/domain/test_opening_template_ownership.py
+python -m tests.support.dense_w52_play --stop 11 --replay
+# Alternatively retain independent stages in new directories.
+python -m tests.support.dense_w52_stage ./s1-w11 --stop 11
+python -m tests.support.dense_w52_stage ./s1-w15 --previous ./s1-w11 --stop 15
+python -m tests.support.dense_w52_stage ./s2-w01 --previous ./s1-w15 --stop 53
+python -m tests.support.dense_w52_stage ./s2-w06 --previous ./s2-w01 --stop 58 --replay
+```
+
+A successful checkpoint is written after a cold read and SQLite quick check.
+Replay writes separate evidence only after reaching the same head from the
+original root. On interruption retry from the preceding completed checkpoint
+into another new directory. A same-week copy with --replay audits a finished
+segment without advancing it. The CLI reports absolute opened week, distinct
+match count, elapsed time and database size. Do not mix segments from different
+careers. The local execution environment still needs to exercise the staged CLI.
+
+## Admin and Viewer
+
+The [optional managed recipe](ATP_NATIVE_PHASE_VI.md) remains the ten-event
+profile. Its preview now reads Main seeds and BYEs, Main and Q wild cards,
+decision slots and Main champion points from the reviewed portfolio. Check
+the second season change from 100 to 111 on the large fields only. An older
+server can omit the entire rules block. Partial or inconsistent rules and
+shifted dates disable just that optional profile. No new mutation or import
+endpoint. The browser test checks the Saved W2 ranking on restart and compares
+the still private S2 event's Entry history with an unknown ID. The dense
+fixture is intentionally absent from the managed list.
+
+## Cross-branch dependencies
+
+[Disposable verification recipe](https://github.com/Jasmetk0/squash-tour-beta/tree/b93e56a9f89b8e160e8845f98782e76082d5c350/tools/atp_compat)
+uses #2472 once, then #2465 and #2471. Keep both native_creation validators
+and calls. Restore the original reviewed Main type on TemplateSeedPortfolioEdition
+to prevent asymmetric widening through inheritance. Retain the PrestartWeek
+and phase checks and verify reserve evidence before returning from nominations.
+
+**Stop before #2473** at 8351b18c7af53bc68537a997a6b52379b2032f01. Both sides
+use tournament_draw_input_authority.v14. ATP requires qualification_seed_rule.
+The other v14 requires post-Draw repair lineage for a Q-WC field. Resolve wire
+ownership before combining. Preserve existing ATP Saved reads, allocate a
+distinct version for the repair with its owner and inventory any existing
+repair snapshots. Test both valid and corrupted historical forms without
+inferring provenance from the most recent default. No duplicated repair logic.
+
+## ATP 2000 to 2026
+
+Use the [private generator on top of #2422](https://github.com/Jasmetk0/squash-tour-beta/blob/d795ee5be58706c90031a3f2764b566725394e33/docs/coordination/packages/ATP_COVERAGE_PHASE_IV.md#phase-vii--private-first-season-review).
+The first 69 candidates have 60 size comparisons in nine groups. Of those,
+42 require individual follow-up. Eight more have unclear geometry and Finals
+needs its own Race, admission and format review. No initial seed component
+has been assigned just from size. Start with the 14 paired-count descriptions
+within M32/Q32. The earlier 23 full-Q records are a different evidence filter.
+
+1. Reconcile planned capacity, actual attendance, dates, W52 conversion and
+   the initial publication. Keep source facts, inferred intervals and unknowns
+   distinct. Do not infer initial BYEs from subsequent absences.
+2. Bind admission, reserves, substitutions, seed layers, round points,
+   mandatory results, expiry and Race to versioned components. Submit only
+   exact private membership lists to Radim. Review exceptions individually.
+3. Rehearse approved 2000 imports through Admin, then 2000 and 2001 together
+   to S3 W1 under Master 31.41. Apply only matching approved versions to
+   the later years, keeping exceptions and rights decisions independent.
+   No historical acceptance, new source collection or redistribution here.
+
+## Quality and verification
+
+The opening review now indexes package entities once per read, preserves
+their order and centralizes v1–v8 archival requirements. The [parent review](https://github.com/Jasmetk0/squash-tour-beta/pull/2458#pullrequestreview-6514244160)
+covers many other files. Do not close the quality gate without a fresh review.

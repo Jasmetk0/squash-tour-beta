@@ -71,16 +71,21 @@ def _check_choices(request, decisions, target):
     print("Verified player decisions through", target, sorted(expected), flush=True)
 
 
-def play(folder, stop, replay):
-    early, request, population = campaign()
-    planned = preflight(request)
+def open_dense(folder, early, request, population):
     career = _create(folder, request, players=population, entry_result="entry_portfolio_result.v2")
     print("Created", career.run, "players", population, flush=True)
     saved, _ = _opening(career, early, request)
     ids = {m["match_id"] for eid in FIRST for m in saved["edition_evidence"][eid]["matches"]}
     assert len(ids) == 98
-    decisions = defaultdict(list)
+    return career, saved, ids
+
+
+def advance(career, request, planned, saved, ids, decisions, first, stop):
+    if first not in STOPS or stop not in STOPS or first >= stop:
+        raise ValueError("Invalid dense W52 segment")
     for start, end in zip(STOPS, STOPS[1:]):
+        if start < first:
+            continue
         if start >= stop:
             break
         saved = _play_segment(career, request, start, end, saved["saved_head_revision_id"])
@@ -93,12 +98,22 @@ def play(folder, stop, replay):
         print("Saved", end, "matches", len(ids), saved["saved_head_revision_id"], flush=True)
         if end in (11, 53, stop):
             _check_publication(career, request.editions, saved, end, ids)
+    return saved
+
+
+def play(folder, stop, replay):
+    early, request, population = campaign()
+    planned = preflight(request)
+    career, saved, ids = open_dense(folder, early, request, population)
+    saved = advance(career, request, planned, saved, ids, defaultdict(list), 3, stop)
     if replay:
         _replay_from_root(career, saved, timeout=14400)
         print("Verified Replay from", career.root, "through", stop, flush=True)
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("Enable assertions for the W52 checks")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stop", type=int, choices=STOPS[1:], default=58)
     parser.add_argument("--replay", action="store_true")

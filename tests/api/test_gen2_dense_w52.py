@@ -29,3 +29,18 @@ def test_dense_schedule_rejects_an_orphan_site():
                      or i.profile.joint_entry.group_id != "sites-9" or i.source.edition_id.endswith("-gold"))
     with pytest.raises(ValueError, match="JOINT_ENTRY_DISTINCT_SITES"):
         preflight(request.model_copy(update={"editions": retained}))
+
+
+def test_dense_checkpoint_cannot_relabel_source_week_or_match_ids():
+    from tests.support.dense_w52_stage import SCHEMA, check_parent
+
+    planned = {1: 1, 2: 1, 6: 1}
+    record = dict(schema=SCHEMA, source="pinned", week=8, saved_root="root", tour_fingerprint="tour",
+                  matches=["a", "b", "c"])
+    check_parent(record, "pinned", planned, 11)
+    check_parent(record, "pinned", planned, 8)
+    for changes in (dict(week=7), dict(week=8.0), dict(week=13), dict(source="other"),
+                    dict(schema="other"), dict(matches=["a", "a", "c"]), dict(matches=["a"]),
+                    dict(saved_root=None), dict(tour_fingerprint=None)):
+        with pytest.raises(ValueError):
+            check_parent(dict(record, **changes), "pinned", planned, 11)

@@ -14,6 +14,15 @@ career was essentially unchanged. One generated career reached W14 and
 stopped at the RAM guard. Late S1, S2, long-run and release acceptance
 remain open. The original databases and buuk are unchanged.
 
+# ATP Earth · 27 December 2026 (Draft / HOLD)
+
+The [Phase VII integration guide](docs/coordination/packages/ATP_NATIVE_PHASE_VII.md)
+separates the dense synthetic 43-event S1 diagnostic, the existing ten-event
+managed recipe and the private ATP 2000 review. The W52 driver checks
+shared slots, explicit Saved checkpoints and independent Replay. The counts
+in the plan are expectations until measured. Keep #2473 separate pending
+resolution of the incompatible v14 Draw Input meanings.
+
 # ATP Earth · 26 December 2026 (Draft / HOLD)
 
 The [W52 operator guide](docs/coordination/packages/ATP_NATIVE_PHASE_VI.md)

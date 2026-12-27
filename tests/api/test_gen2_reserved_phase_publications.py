@@ -96,13 +96,17 @@ def test_reserved_publication_binds_timing_week_and_draw_command(monkeypatch):
 
     from beta_engine.experiment_gen2 import ordinary_template_publication as publication
 
-    doc = compile_native_template_package(reserved(OPEN28, 2))
+    request = reserved(OPEN28, 2)
+    doc = compile_native_template_package(request)
     pilot = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope)
     spec, = pilot.editions
     week = spec.dates()["ranking_publication_week"]
     assert week is not None
     inputs = SimpleNamespace(committed_by_command_id="draw")
-    source = publication._PublicationSource(pilot, spec, SimpleNamespace(draw_input=inputs), week)
+    source = publication._PublicationSource(
+        pilot=pilot, spec=spec, binding=SimpleNamespace(draw_input=inputs),
+        expected=week, entry_ranking=request.entry_ranking,
+    )
     authority = SimpleNamespace(ranking_week=week)
     draw = object()
     monkeypatch.setattr(publication, "_publication_evidence", lambda rt, src: ("draw", draw, authority))

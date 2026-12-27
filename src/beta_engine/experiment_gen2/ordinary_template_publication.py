@@ -101,12 +101,13 @@ class VerifiedTemplateDraw:
     draw: TournamentDrawAuthority
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class _PublicationSource:
     pilot: portfolio.EntryPortfolio
     spec: portfolio.GeneralSchedulePortfolioEdition
     binding: NativeCanonicalDrawBinding
     expected: RunWeekPosition | PrestartWeek | None
+    entry_ranking: EntryRankingTemplate | None
 
 
 def verify_saved_template_publication(
@@ -140,9 +141,11 @@ def verify_saved_template_draw(
         _verify_opening_source(runtime, pilot, spec, binding)
         opening = item.opening_notice.timing
     _, expected = item.resolve_live_dates(candidate.timing_projection)
-    source = _PublicationSource(pilot, spec, binding, expected)
+    source = _PublicationSource(
+        pilot=pilot, spec=spec, binding=binding, expected=expected, entry_ranking=request.entry_ranking,
+    )
     evidence = _verify_publication(runtime, source, candidate.timing_projection, opening)
-    _check_publication_policy(runtime, source, request.entry_ranking, evidence.publication, ranking_policy_sha256)
+    _check_publication_policy(runtime, source, evidence.publication, ranking_policy_sha256)
     return evidence
 
 
@@ -170,7 +173,8 @@ def _saved_draw_source(runtime, request, observed):
     return binding, spec, item
 
 
-def _check_publication_policy(runtime, source: _PublicationSource, entry_ranking, publication, ranking_policy_sha256):
+def _check_publication_policy(runtime, source: _PublicationSource, publication, ranking_policy_sha256):
+    entry_ranking = source.entry_ranking
     policy = publication.ranking_snapshot.policy
     if entry_ranking is not None:
         entry_ranking.require_publication(source.expected, policy)

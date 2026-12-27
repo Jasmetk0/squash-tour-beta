@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { cancelArchiveJob, pollArchiveJob, previewManagedArchiveExport } from '../../api/gen2ManagedArchives'
+import { cancelArchiveJob, pollArchiveJob, previewManagedArchiveExport, previewManagedArchiveImport } from '../../api/gen2ManagedArchives'
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ManagedGen2CareerPage, ManagedGen2CatalogPage } from './ManagedGen2Pages'
 import { ManagedPortableExport } from './ManagedPortableExport'
@@ -72,6 +72,19 @@ const exportReview = {
   omitted_branch_ids: [], omitted_areas: [], revision_count: 1, blob_count: 1,
 }
 
+const importReview = {
+  ...exportReview, mode: 'new', target_display_name: exportReview.display_name,
+  preview_fingerprint: HASH_P, conflicts: [], can_import: true, same_run_diff: null,
+}
+
+const replaceDiff = {
+  run_id: importReview.run_id, local_display_name: 'Local', overall_relation: 'identical', branches: [],
+  available_resolutions: {
+    replace_existing: { supported: true, requires_safety_backup: true, blocked_by_unsaved_draft: false },
+    independent_copy: { supported: true },
+  },
+}
+
 function exportJob(status: string) {
   return {
     job_id: 'export-late', kind: 'export', status, stage: status, progress: { percent: 0 },
@@ -112,9 +125,7 @@ async function cancelBeforeJobId(pollJobId = 'archjob-late') {
   const cancelled = { job_id: 'archjob-late', kind: 'import_confirm', status: 'cancelled', stage: 'cancelled', progress: { percent: 0 } }
   vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
     if (url.includes('/import/preview?')) return json({
-      display_name: 'Delayed', target_display_name: 'Delayed', preview_fingerprint: HASH_P,
-      mode: 'new', archive_digest: HASH_A, run_id: importedTourRun.run_id, archive_size_bytes: 64,
-      branches: [{ branch_id: importedTourRun.branch_id }], conflicts: [], can_import: true,
+      ...importReview, display_name: 'Delayed', target_display_name: 'Delayed', archive_size_bytes: 64,
     })
     if (url.includes('/jobs/import/confirm?')) {
       request.signal = init?.signal
@@ -367,9 +378,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     const onImported = vi.fn()
     vi.stubGlobal('fetch', vi.fn((url: string) => {
       if (url.includes('/import/preview?')) return json({
-        ...importedTourRun, mode: 'new', target_display_name: importedTourRun.display_name,
-        archive_digest: HASH_A, preview_fingerprint: HASH_P, archive_size_bytes: 64,
-        branches: [{ branch_id: importedTourRun.branch_id }], conflicts: [], can_import: true,
+        ...importReview, ...importedTourRun, target_display_name: importedTourRun.display_name, archive_size_bytes: 64,
       })
       if (!url.includes('/import/confirm?')) throw new Error('Unexpected URL ' + url)
       const id = importCommandId(url)
@@ -480,8 +489,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
   it('never enables confirmation when the server previews a different import mode', async () => {
     const onImported = vi.fn()
     vi.stubGlobal('fetch', vi.fn(() => json({
-      mode: 'replace_existing', archive_digest: HASH_A, preview_fingerprint: HASH_P,
-      target_display_name: 'Unexpected mode', branches: [], conflicts: [], can_import: true,
+      ...importReview, mode: 'replace_existing', target_display_name: 'Unexpected mode', same_run_diff: replaceDiff,
     })))
     renderRoute(
       <ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />,
@@ -494,12 +502,47 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     expect(onImported).not.toHaveBeenCalled()
   })
 
+  it.each([
+    { can_import: 'false' }, { can_import: 1 }, { conflicts: undefined }, { conflicts: [null], can_import: false },
+    { conflicts: [{ code: 'same_run_id', message: 'Already present' }] },
+    { preview_fingerprint: 'short' }, { archive_digest: 'wrong' }, { branches: [null] },
+    { expected_branch_heads: { 'branch-main': ['unreviewed', HASH_B] } },
+    { same_run_diff: { run_id: importReview.run_id, branches: [] } },
+  ])('does not present malformed import data for confirmation %j', async changes => {
+    const onImported = vi.fn()
+    vi.stubGlobal('fetch', vi.fn(() => json({ ...importReview, ...changes })))
+    renderRoute(
+      <ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />,
+    )
+    const user = userEvent.setup()
+    await user.upload(screen.getByLabelText('Archive file (.sqg2)'), new File(['archive'], 'bad.sqg2'))
+    await user.click(screen.getByRole('button', { name: 'Validate archive' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid import preview response')
+    expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it('requires an eligible local career and safety backup to confirm replacement', async () => {
+    const file = new File(['archive'], 'restore.sqg2')
+    const options = { mode: 'replace_existing' as const }
+    const review = { ...importReview, ...options, same_run_diff: replaceDiff }
+    const resolutions = replaceDiff.available_resolutions
+    const request = vi.fn().mockResolvedValueOnce(json(review))
+    vi.stubGlobal('fetch', request)
+    await expect(previewManagedArchiveImport(file, options)).resolves.toEqual(review)
+    for (const change of [{ supported: false }, { requires_safety_backup: false }, { blocked_by_unsaved_draft: true }]) {
+      const altered = { ...resolutions, replace_existing: { ...resolutions.replace_existing, ...change } }
+      request.mockResolvedValueOnce(json({ ...review, same_run_diff: { ...replaceDiff, available_resolutions: altered } }))
+      await expect(previewManagedArchiveImport(file, options)).rejects.toThrow('Invalid import preview response')
+    }
+  })
+
   it('only offers a separate copy when a local ID has another sporting owner', async () => {
     const onImported = vi.fn()
     vi.stubGlobal('fetch', vi.fn(() => json({
-      mode: 'new', archive_digest: HASH_A, preview_fingerprint: HASH_P,
+      ...importReview, run_id: 'same-local-id',
       display_name: 'Archive', target_display_name: 'Archive', archive_size_bytes: 64,
-      branches: [], can_import: false, conflicts: [{ code: 'sporting_identity_conflict', message: 'Different owner' }],
+      can_import: false, conflicts: [{ code: 'sporting_identity_conflict', message: 'Different owner' }],
       same_run_diff: {
         run_id: 'same-local-id', local_display_name: 'Local', overall_relation: 'diverged', branches: [],
         available_resolutions: {
@@ -867,7 +910,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       if (url.includes('/archives/import/preview')) {
         return json({
           format: 'gen2_l5_full_archive.v1',
-          scope: 'full_run',
+          scope: 'full_saved_run',
           archive_digest: HASH_A,
           archive_size_bytes: 51200,
           run_id: 'run-tx',

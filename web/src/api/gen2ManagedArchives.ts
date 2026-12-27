@@ -212,14 +212,14 @@ function matchesExportSelection(preview: ArchiveExportPreview, input: ArchiveExp
   return selected.size === 0
 }
 
-function matchesExportHeads(preview: ArchiveExportPreview): boolean {
+function matchesArchiveHeads(preview: ArchiveExportPreview): boolean {
   const heads = preview.expected_branch_heads
   if (!record(heads) || !Array.isArray(preview.branches) || !preview.branches.length) return false
   const remaining = new Set(Object.keys(heads))
   if (!remaining.has(preview.primary_branch_id)) return false
   if (preview.omitted_branch_ids.some(id => typeof id !== 'string' || remaining.has(id))) return false
   for (const branch of preview.branches) {
-    if (!record(branch) || typeof branch.branch_id !== 'string' || !remaining.delete(branch.branch_id)) return false
+    if (!record(branch) || !archiveText(branch.branch_id) || !remaining.delete(branch.branch_id)) return false
     const pair = heads[branch.branch_id]
     if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !pair[0]) return false
     if (pair[0] !== branch.head_revision_id || pair[1] !== branch.head_root || !isArchiveHash(pair[1])) return false
@@ -242,7 +242,7 @@ export async function previewManagedArchiveExport(
     throw new Error('Invalid export preview response')
   }
   const preview = value as unknown as ArchiveExportPreview
-  if (!matchesExportHeads(preview) || !matchesExportSelection(preview, payload)) {
+  if (!matchesArchiveHeads(preview) || !matchesExportSelection(preview, payload)) {
     throw new Error('Export preview does not match the requested career or branches')
   }
   return preview
@@ -373,6 +373,55 @@ function buildImportConfirmParams(options: ImportConfirmOptions): string {
   return params.toString()
 }
 
+function validConflict(value: unknown): boolean {
+  return record(value) && archiveText(value.code) && archiveText(value.message)
+    && (value.suggested_display_name == null || archiveText(value.suggested_display_name))
+}
+
+function validCount(value: unknown): boolean {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+}
+
+function validDiffBranch(value: unknown): boolean {
+  if (!record(value) || !archiveText(value.branch_id) || !archiveText(value.relation)) return false
+  return [value.local, value.archive].every(side => side === null
+    || (record(side) && archiveText(side.head_revision_id) && validCount(side.revision_count)))
+}
+
+function validRunDiff(value: unknown, runId: string): boolean {
+  if (value == null) return true
+  if (!record(value) || value.run_id !== runId || !archiveText(value.local_display_name)
+    || !archiveText(value.overall_relation) || !Array.isArray(value.branches)
+    || !value.branches.every(validDiffBranch) || !record(value.available_resolutions)) return false
+  const { replace_existing: replace, independent_copy: copy } = value.available_resolutions
+  return record(copy) && typeof copy.supported === 'boolean'
+    && record(replace) && typeof replace.supported === 'boolean'
+    && replace.requires_safety_backup === true && typeof replace.blocked_by_unsaved_draft === 'boolean'
+}
+
+function validImportDecision(preview: ArchiveImportPreview): boolean {
+  const { can_import: allowed, conflicts, same_run_diff: diff } = preview
+  if (!Array.isArray(conflicts) || !conflicts.every(validConflict) || allowed !== (conflicts.length === 0)) return false
+  if (!validRunDiff(diff, preview.run_id)) return false
+  if (!allowed) return true
+  if (preview.mode === 'new') return !diff
+  if (preview.mode === 'independent_copy') return !diff || diff.available_resolutions.independent_copy.supported
+  const replace = diff?.available_resolutions.replace_existing
+  return replace?.supported === true && !replace.blocked_by_unsaved_draft
+}
+
+function validImportPreview(preview: ArchiveImportPreview): boolean {
+  if (!archiveText(preview.run_id) || !archiveText(preview.display_name) || !archiveText(preview.target_display_name)
+    || (preview.sporting_run_id !== undefined && !archiveText(preview.sporting_run_id))
+    || (preview.suggested_display_name != null && !archiveText(preview.suggested_display_name))) return false
+  return isArchiveHash(preview.preview_fingerprint) && isArchiveHash(preview.archive_digest)
+    && Object.values(exportContracts).some(([format, scope]) => preview.format === format && preview.scope === scope)
+    && validCount(preview.archive_size_bytes) && preview.archive_size_bytes > 0
+    && validCount(preview.revision_count) && preview.revision_count > 0
+    && validCount(preview.blob_count) && preview.blob_count > 0
+    && Array.isArray(preview.omitted_branch_ids) && matchesArchiveHeads(preview) && validImportDecision(preview)
+}
+
 export async function previewManagedArchiveImport(
   file: Blob,
   options: { mode: ImportMode; targetDisplayName?: string },
@@ -381,11 +430,11 @@ export async function previewManagedArchiveImport(
   const params = new URLSearchParams({ mode: options.mode })
   if (options.targetDisplayName?.trim()) params.set('target_display_name', options.targetDisplayName.trim())
   const value = await uploadArchivePost(`${ARCHIVE_ROOT}/import/preview?${params.toString()}`, file, signal)
-  if (!record(value) || value.mode !== options.mode || typeof value.preview_fingerprint !== 'string'
-      || typeof value.archive_digest !== 'string' || !Array.isArray(value.branches)) {
+  const preview = value as ArchiveImportPreview
+  if (!record(value) || value.mode !== options.mode || !validImportPreview(preview)) {
     throw new Error('Invalid import preview response')
   }
-  return value as unknown as ArchiveImportPreview
+  return preview
 }
 
 export async function confirmManagedArchiveImport(

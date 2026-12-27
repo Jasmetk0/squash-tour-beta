@@ -321,3 +321,26 @@ def test_v1_historical_parsing_validation_and_fingerprints_unchanged():
     assert detail == {}
     verify_wc_reserve_evidence(detail, spec_v1, field, main_a, q_a)
 
+
+@pytest.mark.parametrize("lane", ["main", "qualification"])
+def test_opt_in_v2_stays_on_reviewed_v7_v8_without_widening_atp_templates(lane):
+    from pydantic import TypeAdapter, ValidationError
+
+    from beta_engine.experiment_gen2 import native_portfolio_editions as editions
+
+    raw = ReviewedInitialWildCardFieldPositionsV2(
+        nominees=(1,), max_reserve_count=0, operator_label="Synthetic", audit_reason="Boundary check",
+    ).model_dump_json()
+
+    def parse(model):
+        field = model.model_fields[f"reviewed_initial_{lane}_wild_cards"]
+        return TypeAdapter(field.annotation).validate_json(raw)
+
+    for model in (editions.ReviewedQualificationWildCardPortfolioEdition, editions.ReviewedFaxV03PortfolioEdition):
+        assert isinstance(parse(model), ReviewedInitialWildCardFieldPositionsV2)
+    for model in (
+        editions.TemplateSeedPortfolioEdition, editions.SeededOpeningPortfolioEdition,
+        editions.SeededPhasePortfolioEdition, editions.ReservedPhasePortfolioEdition,
+    ):
+        with pytest.raises(ValidationError):
+            parse(model)

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Literal
 
+from beta_engine.domain.tournaments.frozen_main_seats import FrozenMainSeats
+
 from pydantic import Field, model_validator
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
@@ -18,7 +20,7 @@ from beta_engine.domain.players.calendar_continuation_match import (
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.canonical_records import dumped_hash
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_SOURCES
+from beta_engine.domain.tournaments.configured_qmain import CONFIGURED_SOURCES, CROSS_SOURCE_SCHEMA
 from beta_engine.domain.tournaments.canonical_knockout_topology import (
     CanonicalTournamentTopologyProjection,
     project_canonical_draw_nodes,
@@ -38,6 +40,13 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
     source_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     calendar: RunCalendar
     topology: CanonicalTournamentTopologyProjection
+    main_repair: FrozenMainSeats | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @property
+    def effective_draw(self):
+        if self.main_repair is None:
+            return self.source.draw
+        return self.main_repair.apply(self.source.draw, self.source.draw_input)
 
     @model_validator(mode="after")
     def validate_frozen_draw(self) -> CanonicalKnockoutFeederPlan:
@@ -51,6 +60,10 @@ class CanonicalKnockoutFeederPlan(FrozenInput):
             self.source_fingerprint,
             lambda: _feeder_source_facts(source_text, self.source_fingerprint),
         )
+        if self.main_repair is not None:
+            if self.source.schema_version != CROSS_SOURCE_SCHEMA:
+                raise ValueError("LL_REQUIRES_CROSS_WEEK_BINDING")
+            topology = project_canonical_draw_nodes(draw=self.effective_draw)
         if self.topology != topology:
             raise ValueError("Frozen feeder topology differs from its canonical Draw")
         year = int(season.split("/")[0])
@@ -156,9 +169,11 @@ def project_knockout_progress(
     owner, source, seed, players and chronological dependencies, not calibration.
     """
     plan.validate_frozen_draw()
+    if plan.main_repair is not None:
+        plan.main_repair.verify_played(plan.source.draw, matches)
     year = int(str(plan.source.source_event.season).split("/")[0])
     return _project_draw_progress(
-        plan=plan, draw=plan.source.draw, source_season_index=year-plan.calendar.start_year,
+        plan=plan, draw=plan.effective_draw, source_season_index=year-plan.calendar.start_year,
         matches=matches, runtime_calendar=runtime_calendar,
     )
 

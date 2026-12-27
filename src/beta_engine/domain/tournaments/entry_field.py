@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Iterable, Literal
+from typing import TYPE_CHECKING, Iterable, Literal
+
+if TYPE_CHECKING:
+    from beta_engine.domain.tournaments.phase_rankings import EntryPublications
 
 from pydantic import Field, model_validator
 
@@ -15,6 +18,15 @@ from beta_engine.domain.tournaments.bracket_diagnostics import (
 from beta_engine.domain.tournaments.ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthority,
 )
+
+
+def _entry_publications(authority):
+    from beta_engine.domain.tournaments.phase_rankings import EntryPublications
+
+    if isinstance(authority, EntryPublications):
+        checked = EntryPublications.model_validate_json(authority.model_dump_json())
+        return checked, checked.main, checked.qualification
+    return authority, authority, authority
 
 
 EntryWindow = Literal["main", "qualification"]
@@ -135,11 +147,24 @@ class TournamentEntryFieldCapacity(FrozenInput):
         )
 
 
+class MainReservationStamp(FrozenInput):
+    """Pin the reviewed allocation and distinguish reserved entrants from ranking admissions."""
+    projection_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    assigned_player_ids: tuple[str, ...] = Field(max_length=128)
+
+    @model_validator(mode="after")
+    def check_assigned(self):
+        if self.assigned_player_ids != tuple(sorted(set(self.assigned_player_ids))):
+            raise ValueError("MAIN_RESERVATION_STAMP_ORDER")
+        return self
+
+
 class TournamentEntryField(FrozenInput):
     schema_version: Literal[
         "tournament_entry_field.v1",
         "tournament_entry_field.v2",
         "tournament_entry_field.v3",
+        "tournament_entry_field.v4",
     ] = "tournament_entry_field.v1"
     run_id: str = Field(min_length=1)
     branch_id: str = Field(min_length=1)
@@ -182,6 +207,8 @@ class TournamentEntryField(FrozenInput):
         exclude_if=lambda value: not value,
     )
     applications_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+    # Direct to Main includes assigned places, but never WC or Q winners.
+    main_reservation: MainReservationStamp | None = Field(default=None, exclude_if=lambda value: value is None)
     direct_main_player_ids: tuple[str, ...] = ()
     qualification_player_ids: tuple[str, ...] = ()
     below_qualification_cut_player_ids: tuple[str, ...] = ()
@@ -192,6 +219,13 @@ class TournamentEntryField(FrozenInput):
 
     @model_validator(mode="after")
     def validate_partition(self) -> "TournamentEntryField":
+        if (self.schema_version == "tournament_entry_field.v4") != (self.main_reservation is not None):
+            raise ValueError("MAIN_RESERVATION_FIELD_VERSION")
+        if self.main_reservation is not None and (
+            self.source_kind != "ranking_applications"
+            or not set(self.main_reservation.assigned_player_ids).issubset(self.direct_main_player_ids)
+        ):
+            raise ValueError("MAIN_RESERVATION_FIELD_SCOPE")
         partitions = (
             self.direct_main_player_ids,
             self.qualification_player_ids,
@@ -356,14 +390,21 @@ class TournamentEntryFieldResolver:
     def build_initial(
         cls,
         *,
-        authority: TournamentRankingSnapshotAuthority,
+        authority: TournamentRankingSnapshotAuthority | EntryPublications,
         applications: Iterable[TournamentEntryApplication],
         capacity: TournamentEntryFieldCapacity,
     ) -> TournamentEntryField:
+        return cls._initial_field(authority, applications, capacity, None)
+
+    @classmethod
+    def _initial_field(cls, authority, applications, capacity, reservation):
+        authority, main, qualifying = _entry_publications(authority)
         apps = cls._canonical_applications(authority, applications)
         applications_fp = cls._applications_fingerprint(apps)
         eligible = tuple(app for app in apps if app.eligible)
-        cls._validate_nr_tokens(authority, eligible)
+        cls._validate_nr_tokens(main, eligible)
+        if qualifying is not main:
+            cls._validate_nr_tokens(qualifying, eligible)
 
         main_window = tuple(
             app for app in eligible if app.entry_window == "main"
@@ -371,12 +412,11 @@ class TournamentEntryFieldResolver:
         qualification_window = tuple(
             app for app in eligible if app.entry_window == "qualification"
         )
-        ordered_main = cls._ranked(authority, main_window)
-        direct = ordered_main[: capacity.direct_main_slots]
-        remaining_main = ordered_main[capacity.direct_main_slots :]
+        ordered_main = cls._ranked(main, main_window)
+        direct, remaining_main = cls._main_cut(ordered_main, capacity.direct_main_slots, reservation)
 
         qualification_pool = cls._ranked(
-            authority, (*remaining_main, *qualification_window)
+            qualifying, (*remaining_main, *qualification_window)
         )
         qualification = qualification_pool[: capacity.qualification_draw_size]
         below_qualification_cut = qualification_pool[capacity.qualification_draw_size :]
@@ -386,6 +426,8 @@ class TournamentEntryFieldResolver:
             branch_id=authority.branch_id,
             event_id=authority.event_id,
             mode="initial",
+            schema_version="tournament_entry_field.v4" if reservation else "tournament_entry_field.v1",
+            main_reservation=reservation,
             capacity=capacity,
             tournament_ranking_authority_fingerprint=authority.fingerprint,
             ranking_snapshot_fingerprint=authority.ranking_snapshot_fingerprint,
@@ -398,6 +440,15 @@ class TournamentEntryFieldResolver:
                 app.player_id for app in below_qualification_cut
             ),
         )
+
+    @staticmethod
+    def _main_cut(ordered, slots, reservation):
+        if reservation is None or not reservation.assigned_player_ids:
+            return ordered[:slots], ordered[slots:]
+        assigned = set(reservation.assigned_player_ids)
+        admitted = assigned.union(app.player_id for app in ordered[:slots - len(assigned)])
+        return (tuple(app for app in ordered if app.player_id in admitted),
+                tuple(app for app in ordered if app.player_id not in admitted))
 
     @classmethod
     def build_from_finals_participant_selection(
@@ -507,20 +558,25 @@ class TournamentEntryFieldResolver:
     def repair_pre_draw(
         cls,
         *,
-        authority: TournamentRankingSnapshotAuthority,
+        authority: TournamentRankingSnapshotAuthority | EntryPublications,
         applications: Iterable[TournamentEntryApplication],
         previous: TournamentEntryField,
         withdrawn_player_ids: Iterable[str],
     ) -> TournamentEntryField:
+        authority, main, qualifying = _entry_publications(authority)
         apps = cls._canonical_applications(authority, applications)
         applications_fp = cls._applications_fingerprint(apps)
+        if previous.main_reservation is not None or previous.schema_version == "tournament_entry_field.v4":
+            previous = TournamentEntryField.model_validate_json(previous.model_dump_json())
         cls._validate_previous(
             authority=authority,
             previous=previous,
             applications_fingerprint=applications_fp,
         )
         eligible = tuple(app for app in apps if app.eligible)
-        cls._validate_nr_tokens(authority, eligible)
+        cls._validate_nr_tokens(main, eligible)
+        if qualifying is not main:
+            cls._validate_nr_tokens(qualifying, eligible)
         apps_by_player = {app.player_id: app for app in eligible}
 
         active_before = set(
@@ -546,6 +602,10 @@ class TournamentEntryFieldResolver:
         if not newly_withdrawn:
             return previous
 
+        if previous.main_reservation and set(newly_withdrawn).intersection(
+            previous.main_reservation.assigned_player_ids,
+        ):
+            raise ValueError("MAIN_RESERVATION_WITHDRAWAL_REQUIRES_REVIEW")
         withdrawn = already_withdrawn | set(newly_withdrawn)
         previous_main = set(previous.direct_main_player_ids)
         withdrawn_from_main = sum(
@@ -557,7 +617,7 @@ class TournamentEntryFieldResolver:
             if player_id not in withdrawn
         ]
         candidate_pool = cls._ranked(
-            authority,
+            qualifying,
             tuple(
                 apps_by_player[player_id]
                 for player_id in (
@@ -574,12 +634,14 @@ class TournamentEntryFieldResolver:
         qualification = remaining[:qualification_target]
         below_qualification_cut = remaining[qualification_target:]
 
-        direct = cls._ranked(authority, (*surviving_main, *promoted))
+        direct = cls._ranked(main, (*surviving_main, *promoted))
         return TournamentEntryField(
             run_id=authority.run_id,
             branch_id=authority.branch_id,
             event_id=authority.event_id,
             mode="pre_draw_repair",
+            schema_version="tournament_entry_field.v4" if previous.main_reservation else "tournament_entry_field.v1",
+            main_reservation=previous.main_reservation,
             capacity=previous.capacity,
             tournament_ranking_authority_fingerprint=authority.fingerprint,
             ranking_snapshot_fingerprint=authority.ranking_snapshot_fingerprint,
@@ -595,9 +657,21 @@ class TournamentEntryFieldResolver:
             base_field_fingerprint=previous.fingerprint,
         )
 
+    @classmethod
+    def review_main_priority(
+        cls, *, authority: TournamentRankingSnapshotAuthority,
+        applications: Iterable[TournamentEntryApplication],
+    ) -> tuple[tuple[str, ...], str]:
+        """Eligible Main order before any seat allocation, and identity of the complete application set."""
+        apps = cls._canonical_applications(authority, applications)
+        eligible = tuple(app for app in apps if app.eligible)
+        cls._validate_nr_tokens(authority, eligible)
+        ranked = cls._ranked(authority, (app for app in eligible if app.entry_window == "main"))
+        return tuple(app.player_id for app in ranked), cls._applications_fingerprint(apps)
+
     @staticmethod
     def _canonical_applications(
-        authority: TournamentRankingSnapshotAuthority,
+        authority: TournamentRankingSnapshotAuthority | EntryPublications,
         applications: Iterable[TournamentEntryApplication],
     ) -> tuple[TournamentEntryApplication, ...]:
         apps = tuple(
@@ -669,7 +743,7 @@ class TournamentEntryFieldResolver:
     @staticmethod
     def _validate_previous(
         *,
-        authority: TournamentRankingSnapshotAuthority,
+        authority: TournamentRankingSnapshotAuthority | EntryPublications,
         previous: TournamentEntryField,
         applications_fingerprint: str,
     ) -> None:

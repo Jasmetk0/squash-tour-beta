@@ -55,7 +55,7 @@ from beta_engine.domain.tournaments.ranking_snapshot_authority import (
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.tournaments.opening_main import public_opening_notices
 from beta_engine.domain.tournaments.prestart_entry import canonical_announcement_week
-from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA, PADDED_BINDING_SCHEMA
+from beta_engine.domain.tournaments.configured_qmain import BINDING_SCHEMA, CONFIGURED_BINDINGS, CROSS_BINDING_SCHEMA, PADDED_BINDING_SCHEMA, saved_result_validity
 from beta_engine.domain.tournaments.native_canonical_knockout import (
     NativeCanonicalDrawBinding, is_canonical_edition,
     saved_ranked_point_table, validate_ranked_publication_week,
@@ -170,6 +170,15 @@ def required_stages(size):
     return ("champion",) + tuple(
         names.get(n, f"round{n}") for n in (2**i for i in range(1, size.bit_length()))
     )
+
+
+class BestNAmendment(FrozenInput):
+    command_id: str = Field(min_length=1, max_length=100)
+    decided_week: RunWeekPosition
+    effective_week: RunWeekPosition
+    ranking: OfficialRankingPolicy
+    review_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
+    proposed_fingerprint: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
 class CalendarTourPolicy(FrozenInput):
@@ -304,7 +313,7 @@ class CalendarEditionAuthority(FrozenInput):
                     raise ValueError("Cross-week Edition must name its exact Main completion week")
             elif event.duration_in_season_weeks != 1 or event.start_season_week != event.season_week or event.end_season_week != event.season_week:
                 raise ValueError("Canonical native v4 requires an explicit same-week source; multi-week execution requires its own version")
-            if (self.edition.name, self.edition.start_slot, self.edition.simulation_seed, self.edition.validity_weeks) != (event.event_name, binding.start_slot, binding.draw_input.draw_seed, binding.calendar.weeks_per_year):
+            if (self.edition.name, self.edition.start_slot, self.edition.simulation_seed, self.edition.validity_weeks) != (event.event_name, binding.start_slot, binding.draw_input.draw_seed, saved_result_validity(binding)):
                 raise ValueError("Canonical Edition changes its frozen name/schedule/seed/validity")
             if (self.edition.edition_id, self.edition.main_entrant_count, self.edition.week.calendar,
                 self.edition.week.week, self.created_saved_head, self.played_saved_head,
@@ -690,9 +699,15 @@ class CalendarTourState(FrozenInput):
 
 
 def effective_policy(state, week):
-    return next(
+    base = next(
         p for p in reversed(state.policies) if p.effective_week.ordinal <= week.ordinal
     )
+    for change in reversed(getattr(state, "ranking_amendments", ())):
+        if change.effective_week.ordinal <= base.effective_week.ordinal:
+            break
+        if change.effective_week.ordinal <= week.ordinal:
+            return base.model_copy(update={"effective_week": change.effective_week, "ranking": change.ranking})
+    return base
 
 
 def parse_tour_json(raw):

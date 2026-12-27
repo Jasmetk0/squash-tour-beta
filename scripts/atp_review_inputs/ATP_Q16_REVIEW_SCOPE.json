@@ -1,0 +1,79 @@
+{
+  "schema": "qualification-seeding-review-scope.v1",
+  "status": "draft-evidence-only",
+  "approval": false,
+  "distribution": false,
+  "components": [
+    {
+      "id": "q16-main28-seed-layers",
+      "revision": 1,
+      "policy": "template-count.v2",
+      "qualification_seed_count": 8,
+      "qualification_sections": [4, 4, 4, 4],
+      "main_entrants": 28,
+      "main_physical_capacity": 32,
+      "main_seed_count": 8
+    },
+    {
+      "id": "q16-main32-seed-layers",
+      "revision": 1,
+      "policy": "template-count.v2",
+      "qualification_seed_count": 8,
+      "qualification_sections": [4, 4, 4, 4],
+      "main_entrants": 32,
+      "main_physical_capacity": 32,
+      "main_seed_count": 8
+    }
+  ],
+  "sources": [
+    {
+      "year": 2016,
+      "profiles": 66,
+      "commit": "8dee98ddddfde226ea81526375872ab2bb790b46",
+      "main28": [],
+      "main32": [1, 6, 8, 18, 20, 29, 30, 49, 50, 52, 62, 64]
+    },
+    {
+      "year": 2020,
+      "profiles": 32,
+      "commit": "bab814eecb8d4c58b2ab57f85cc6dc0d8eef38e2",
+      "main28": [5],
+      "main32": [1, 13, 15, 19, 25, 27, 31, 32]
+    },
+    {
+      "year": 2022,
+      "profiles": 69,
+      "commit": "9597949e303f6de6448af0fc6164411bc193e5b5",
+      "main28": [3, 7, 12, 15, 16, 17, 18, 21, 23, 32, 33, 35, 36, 37, 38, 42, 43, 46, 47, 53, 56, 57, 58, 59, 60, 62, 63, 64],
+      "main32": [1, 4, 19, 30, 31, 41, 52, 55, 65]
+    },
+    {
+      "year": 2023,
+      "profiles": 66,
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "main28": [3, 7, 8, 14, 18, 19, 20, 21, 24, 25, 35, 39, 40, 42, 43, 47, 48, 56, 57, 61],
+      "main32": [1, 2, 22, 31, 52, 53, 55]
+    },
+    {
+      "year": 2024,
+      "profiles": 66,
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "main28": [],
+      "main32": [1, 23, 54, 56]
+    },
+    {
+      "year": 2025,
+      "profiles": 61,
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "main28": [2, 3, 5, 8, 10, 12, 13, 14, 16, 19, 22, 23, 28, 31, 32, 33, 35, 36, 37, 39, 40, 41, 44, 52, 53, 55, 56, 58],
+      "main32": [1, 7, 9, 20, 21, 29, 30, 45, 48, 49, 51, 57, 59]
+    },
+    {
+      "year": 2026,
+      "profiles": 59,
+      "commit": "c1e8a67fdb71a31e709ccbd631cd9e32a13df1d8",
+      "main28": [2, 3, 5, 8, 11, 12, 13, 15, 18, 21, 22, 23, 28, 31, 33, 35, 36, 37, 39, 40, 43, 50, 51, 53, 54, 56],
+      "main32": [1, 7, 9, 17, 19, 20, 29, 30, 44, 46, 47, 49, 55, 57]
+    }
+  ]
+}

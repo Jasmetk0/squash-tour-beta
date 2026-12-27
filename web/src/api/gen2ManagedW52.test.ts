@@ -1,0 +1,165 @@
+import {afterEach, describe, expect, it, vi} from 'vitest'
+
+import {runWeek} from './gen2W52Review'
+import {atpSeasonId, managedCapability, readW52Season} from './gen2Managed'
+
+const ids = [
+  'synthetic-large-0-1', 'synthetic-padded-0', 'synthetic-large-0-2', 'synthetic-large-0-3', 'synthetic-large-0-4',
+  'synthetic-large-1-1', 'synthetic-padded-1', 'synthetic-large-1-2', 'synthetic-large-1-3', 'synthetic-large-1-4',
+]
+const fixture = {
+  id: atpSeasonId, label: 'Synthetic W52', kind: 'tour', edition_id: 'entry-portfolio',
+  source_fingerprint: '6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77',
+  auto_entry: true, entry_portfolio: true,
+  edition_portfolio: ids.map(edition_id => ({edition_id, label: edition_id})),
+}
+
+describe('server-owned synthetic W52 package', () => {
+  it('only enables automatic Entry for the exact portfolio', () => {
+    const profile = readW52Season(fixture)
+    expect(profile.auto_entry).toBe(true)
+    expect(profile.entry_count).toBe(0)
+    expect(profile.entryPortfolio?.map(row => row.edition_id)).toEqual(ids)
+  })
+  it.each([
+    {id: 'foreign'}, {source_fingerprint: '1'.repeat(64)}, {auto_entry: false},
+    {edition_portfolio: fixture.edition_portfolio.slice(1)},
+    {edition_portfolio: [...fixture.edition_portfolio].reverse()},
+    {edition_portfolio: Array(10).fill(fixture.edition_portfolio[0])},
+  ])('rejects a changed profile', patch => {
+    expect(() => readW52Season({...fixture, ...patch})).toThrow()
+  })
+})
+
+describe('optional W52 discovery', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  const portfolio = {...fixture, id: 'existing-portfolio', edition_portfolio: fixture.edition_portfolio.slice(0, 2)}
+  const manual = {kind: 'manual', label: 'Empty', id: 'manual-v1'}
+
+  it('does not probe an unrelated manual-only catalogue', async () => {
+    const get = vi.fn().mockResolvedValueOnce(Response.json({enabled: true, profiles: [manual]}))
+    vi.stubGlobal('fetch', get)
+    expect(await managedCapability()).toMatchObject({profiles: [manual]})
+    expect(get).toHaveBeenCalledTimes(1)
+  })
+
+  function serve(profile: Response | (() => Response)) {
+    const catalogue = {enabled: true, profiles: [manual, portfolio]}
+    const get = vi.fn().mockResolvedValueOnce(Response.json(catalogue))
+      .mockImplementationOnce(async () => typeof profile === 'function' ? profile() : profile)
+    vi.stubGlobal('fetch', get)
+    return get
+  }
+
+  it('preserves the default on a server without the opt-in recipe', async () => {
+    const get = serve(new Response(null, {status: 404}))
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id])
+    expect(get).toHaveBeenLastCalledWith('/admin/gen2/profiles/' + atpSeasonId,
+      expect.objectContaining({method: 'GET', credentials: 'same-origin'}))
+  })
+
+  it.each([() => new Response(null, {status: 503}),
+    () => Response.json({...fixture, source_fingerprint: '0'.repeat(64)}),
+    () => Response.json({...fixture, edition_portfolio: []}),
+  ])('isolates an unavailable or stale W52 recipe from unrelated careers', async response => {
+    serve(response())
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id])
+  })
+
+  it('propagates cancellation instead of reporting an absent season', async () => {
+    const controller = new AbortController()
+    serve(() => {
+      controller.abort()
+      throw new DOMException('Aborted', 'AbortError')
+    })
+    await expect(managedCapability(controller.signal)).rejects.toMatchObject({name: 'AbortError'})
+  })
+
+  it('appends the pinned synthetic trial after the original options', async () => {
+    serve(Response.json(fixture))
+    expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id, atpSeasonId])
+  })
+})
+
+function calendar() {
+  const starts = [8, 14, 19, 32, 49, 55, 66, 71, 84, 101]
+  const edition_portfolio = starts.map((q, i) => {
+    const small = i % 5 === 1
+    const main_size = small ? 6 : 128
+    return {edition_id: ids[i], label: `${runWeek(q)} · Main ${main_size}`, w52_review: {
+      main_open:q-5, main_close:q-4, ranking:q-4, qualification_close:q-3, draw:q-1,
+      qualification:q, main_start:q+1, main_end:q+(i % 5 === 4 ? 2 : 1),
+      qualification_size:small ? 6 : i === 9 ? 192 : 128,
+      qualifier_spots:small ? 2 : i === 9 ? 24 : 16, main_size,
+    }}
+  })
+  return {...fixture, edition_portfolio}
+}
+
+describe('W52 calendar in the creation review', () => {
+  it('distinguishes prior-season entry, Q and a Main that ends in W52', () => {
+    const rows = readW52Season(calendar()).w52Review!
+    expect(runWeek(rows[5].main_open)).toBe('S1 W51')
+    expect(runWeek(rows[5].ranking)).toBe('S1 W52')
+    expect(runWeek(rows[5].qualification_close)).toBe('S2 W01')
+    expect(runWeek(rows[9].main_end)).toBe('S2 W52')
+    expect(readW52Season(fixture).w52Review).toBeUndefined()
+  })
+
+  it.each([{main_end: 104}, {qualification_size:128}, {ranking:101}, {draw:101},
+    {main_start:102.5}, {qualifier_spots:16}, {main_open:null}])('rejects inconsistent dates or size %o', patch => {
+    const value = calendar()
+    Object.assign(value.edition_portfolio[9].w52_review, patch)
+    expect(() => readW52Season(value)).toThrow()
+  })
+
+  it('does not present a partial schedule as complete', () => {
+    const value = calendar()
+    Reflect.deleteProperty(value.edition_portfolio[5], 'w52_review')
+    expect(() => readW52Season(value)).toThrow()
+  })
+})
+
+function reviewed() {
+  const edition_portfolio = calendar().edition_portfolio.map((member, i) => {
+    const large = member.w52_review.main_size === 128
+    return {...member, w52_rules: {
+      main_seeds: large ? 32 : 2, main_byes: large ? 0 : 2,
+      main_wc: large ? 8 : 0, qualification_wc: large ? 8 : 0, decision_slots: 2,
+      champion_points: large && i >= 5 ? 111 : 100,
+    }}
+  })
+  return {...fixture, edition_portfolio}
+}
+
+describe('frozen W52 sporting rules', () => {
+  it('distinguishes padded fields and the S2 award revision', () => {
+    const rows = readW52Season(reviewed()).w52Review!
+    expect(rows[1].rules).toMatchObject({main_byes: 2, main_wc: 0})
+    expect(rows[5].rules).toMatchObject({qualification_wc: 8, champion_points: 111})
+    expect(rows[6].rules?.champion_points).toBe(100)
+  })
+
+  it.each([{main_wc: 0}, {main_seeds: 16}, {qualification_wc: 7}, {decision_slots: '2'},
+    {main_byes: -1}, {champion_points: 100}])('rejects a changed S2 rule %o', patch => {
+    const profile = reviewed()
+    Object.assign(profile.edition_portfolio[5].w52_rules, patch)
+    expect(() => readW52Season(profile)).toThrow()
+  })
+
+  it('rejects partial rules, and ignores injected rules on date-only servers', () => {
+    const profile = reviewed()
+    Reflect.deleteProperty(profile.edition_portfolio[1], 'w52_rules')
+    expect(() => readW52Season(profile)).toThrow()
+    const older = calendar()
+    Object.assign(older.edition_portfolio[1].w52_review, {rules: {main_wc: 99}})
+    expect(readW52Season(older).w52Review![1].rules).toBeUndefined()
+  })
+
+  it('rejects plausible but shifted entry dates on the same fingerprint', () => {
+    const profile = calendar()
+    profile.edition_portfolio[0].w52_review.main_open--
+    expect(() => readW52Season(profile)).toThrow()
+  })
+})

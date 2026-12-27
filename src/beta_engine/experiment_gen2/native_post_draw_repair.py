@@ -695,6 +695,8 @@ def _resolve_target_edition_and_slot(rt, pilot, state, authority, command, inten
     target = next((row for row in state.editions if row.edition.edition_id == spec.edition_id), None)
     if target is None or target.canonical_binding is None or target.draw is None or target.result_confirmed:
         raise ValueError("Post-draw repair requires a drawn, unconfirmed active Edition")
+    if target.canonical_binding.main_repair is not None:
+        raise ValueError("Post-draw repair cannot replace a confirmed template seat repair")
     matching_main = [slot for slot in target.draw.main.slots if slot.player_id == intent.withdrawn_player_id]
     if len(matching_main) != 1:
         raise ValueError("Withdrawn player is not active in the current Main Draw")

@@ -12,7 +12,7 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.configured_qmain import (
     CONFIGURED_SOURCES, CONFIGURED_TEMPLATES_BY_SOURCE, configured_geometry_from_event,
-    reviewed_qualification_wild_card_slots,
+    reviewed_qualification_wild_card_slots, qualification_seed_rule_from_event,
 )
 from beta_engine.domain.tournaments.draw_authority import (
     TournamentDrawAuthority,
@@ -20,7 +20,7 @@ from beta_engine.domain.tournaments.draw_authority import (
     _build_nodes,
 )
 from beta_engine.domain.tournaments.draw_input_authority import (
-    TournamentDrawInputAuthority,
+    TEMPLATE_DRAW, TournamentDrawInputAuthority,
 )
 from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldCapacity
 from beta_engine.domain.tournaments.fax_reference_bracket_topology import (
@@ -182,6 +182,7 @@ class FaxReferencePlayerDraw(FrozenInput):
         if self.draw_input.event_id != topology.source_event_id:
             raise ValueError("FAX Draw Input references another source Edition")
         q_wc_slots = reviewed_qualification_wild_card_slots(self.source_event) if configured else 0
+        rule = None
         if synthetic or configured:
             capacity = TournamentEntryFieldCapacity.for_main_entrant_count(
                 main_entrant_count=topology.main.source_main_entrants,
@@ -189,14 +190,18 @@ class FaxReferencePlayerDraw(FrozenInput):
                 qualifier_spots=self.source_event.qualifier_spots,
                 wild_card_slots=topology.main.wild_card_slots,
             )
+            rule = qualification_seed_rule_from_event(self.source_event) if configured else None
+            if self.draw_input.qualification_seed_rule != rule:
+                raise ValueError("Q_SEED_DRAW_SOURCE_MISMATCH")
+            input_schema = (
+                TEMPLATE_DRAW if rule is not None else
+                "tournament_draw_input_authority.v13" if q_wc_slots else
+                configured_geometry_from_event(self.source_event).draw_input_schema if configured else
+                "tournament_draw_input_authority.v3"
+            )
             if self.draw_input.qualification_wild_card_slot_count != q_wc_slots:
                 raise ValueError("Native Q/Main Draw Input changes reviewed Qualification WC capacity")
             if not self.post_draw_revision_fingerprints:
-                input_schema = (
-                    "tournament_draw_input_authority.v13" if q_wc_slots else
-                    configured_geometry_from_event(self.source_event).draw_input_schema if configured else
-                    "tournament_draw_input_authority.v3"
-                )
                 if self.draw_input.schema_version != input_schema or self.draw_input.main_seed_count != self.source_event.seeds_count:
                     raise ValueError("Native Q/Main requires its exact seeding and versioned initial Draw Input")
         else:
@@ -224,13 +229,15 @@ class FaxReferencePlayerDraw(FrozenInput):
                 expected_algorithm=expected_algorithm,
             )
             return self
+        count = len(self.draw_input.qualification_player_ids)
+        expected = self.source_event.qualification_draw_size
+        with_initial_byes = rule is not None and count < expected and rule.accepts_field(count, expected)
         if (
             len(self.draw_input.direct_main_player_ids)
             != topology.main.direct_main_slots
             or len(self.draw_input.wild_card_player_ids)
             != topology.main.wild_card_slots
-            or len(self.draw_input.qualification_player_ids)
-            != self.source_event.qualification_draw_size
+            or (count != expected and not with_initial_byes)
         ):
             raise ValueError(
                 "FAX initial Draw requires the complete real source-sized field"
@@ -238,7 +245,9 @@ class FaxReferencePlayerDraw(FrozenInput):
         if finals and self.draw_input.main_seed_count != self.source_event.seeds_count:
             raise ValueError("Finals Draw Input changes source seed count")
         allowed_initial = {"tournament_draw_input_authority.v3", "tournament_draw_input_authority.v12"}
-        if configured and q_wc_slots:
+        if configured and input_schema == TEMPLATE_DRAW:
+            allowed_initial.add(TEMPLATE_DRAW)
+        elif configured and q_wc_slots:
             allowed_initial.add("tournament_draw_input_authority.v13")
         if not finals and self.draw_input.schema_version not in allowed_initial:
             raise ValueError(
@@ -280,7 +289,9 @@ class FaxReferencePlayerDraw(FrozenInput):
                 bracket.section_id != section_id
                 or bracket.nodes != nodes
                 or (single and bracket.bracket_size != section.bracket_capacity)
-                or len(bracket.bye_slot_indexes) != section.unplaced_byes
+                # Initial attendance BYEs are checked by the exact replay above.
+                # Physical padding is still fixed by the nominal section topology.
+                or (not with_initial_byes and len(bracket.bye_slot_indexes) != section.unplaced_byes)
             ):
                 raise ValueError(
                     "FAX Qualification Draw changes source section topology/BYEs"

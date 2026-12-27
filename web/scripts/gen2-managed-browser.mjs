@@ -223,6 +223,40 @@ try {
     await text('Provisional application')
     await text('Applied in Main Entry window')
     assert.deepEqual(observed, [])
+  } else if (phase === 'tour-atp-create' || phase === 'tour-atp-reopen') {
+    if (phase === 'tour-atp-create') {
+      await text('No native careers.')
+      await fill('Run name', name)
+      await choose('Career configuration', 'ATP Earth · W52 · 2 seasons (synthetic)')
+      await click('button', 'Review career creation')
+      await text('Two 52-week seasons')
+      await click('summary', 'Qualification weeks and Main draw sizes')
+      await text('S2 W50 · Main 128')
+      await text('Main seeds 32 · Main BYEs 0 · Wild cards (Main / Q) 8 / 8')
+      await text('Main seeds 2 · Main BYEs 2 · Wild cards (Main / Q) 0 / 0')
+      await text('Entry decision slots per week 2 · Main champion points 111')
+      await text('Main entry S1 W51 – S1 W52 · Qualification closes S2 W01')
+      await text('Ranking publication S1 W52 · Draw S2 W03')
+      await text('Qualification S2 W50 (192 places, advancing 24) · Main draw S2 W51 – S2 W52')
+      assert.deepEqual(observed, ['/admin/gen2/runs/preview'])
+      await click('button', 'Confirm career creation')
+      await click('a', 'Open newly created career')
+      await text('Reviewed automatic Editions')
+      for (const action of ['Schedule reviewed portfolio Editions', 'Advance week']) {
+        await click('button', 'Review: ' + action)
+        await click('button', 'Execute tournament command')
+        await text('Command executed in the Working Draft.')
+        await click('button', 'Save tournament career')
+        await text(action === 'Advance week' ? 'S1 · W2 · Saved' : 'S1 · W1 · Saved')
+      }
+    } else await click('a', 'Open ' + name)
+    await text('S1 · W2 · Saved')
+    await choose('Selected Edition', 'S2 W50 · Main 128')
+    await browser.until('ten scheduled events and the selected second-season finale', () => expr(() =>
+      [...document.querySelectorAll('select')].some(control =>
+        control.options.length === 10 && control.value === 'synthetic-large-1-4')), 20000)
+    assert(await expr(() => !document.body.innerText.includes('Played matches:')))
+    if (phase.endsWith('reopen')) assert.deepEqual(observed, [])
   } else if (['tour-entry-availability', 'tour-entry-portfolio-create', 'tour-entry-portfolio', 'tour-entry-portfolio-reopen'].includes(phase)) {
     const availability = phase === 'tour-entry-availability'
     const execute = async action => {
@@ -751,7 +785,7 @@ try {
   }))
   assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork|manual-branch)-[a-f0-9]+$/)
   if (withdrawn) result.withdrawn = withdrawn.player_id
-  assert(result.saved && (result.result || ['manual-recover','tour-auto-entry-defer'].includes(phase)))
+  assert(result.saved && (result.result || ['manual-recover','tour-auto-entry-defer','tour-atp-create','tour-atp-reopen'].includes(phase)))
   console.log(JSON.stringify({...result, writes: observed.length}))
 } finally {
   await browser.close()

@@ -19,7 +19,7 @@ from beta_engine.domain.tournaments.configured_qmain import (
     PADDED_TEMPLATE, SOURCE_SCHEMA, TEMPLATE, ConfiguredQMainGeometry, PaddedConfiguredQMainGeometry,
 )
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
-from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthorityBuilder
+from beta_engine.domain.tournaments.draw_input_authority import TEMPLATE_DRAW, TournamentDrawInputAuthorityBuilder
 from beta_engine.domain.tournaments.entry_field import (
     TournamentEntryApplication,
     TournamentEntryFieldCapacity,
@@ -58,6 +58,7 @@ NATIVE_QMAIN_BINDINGS = CONFIGURED_BINDINGS | {BINDING}
 class NativeQMainSpec(FrozenInput):
     configured: ClassVar[bool] = False
     allows_prior_season_announcement: ClassVar[bool] = False
+    requires_opening_notice: ClassVar[bool] = False
     cross_week: ClassVar[bool] = False
     source_schema: ClassVar[str] = "native_synthetic_qmain_player_draw.v1"
     binding_schema: ClassVar[str] = BINDING
@@ -79,12 +80,12 @@ class NativeQMainSpec(FrozenInput):
         validate_ranked_publication_week(self.week, configured=self.configured)
         if (
             self.announcement_week.calendar != self.week.calendar
-            or (
+            or (not self.requires_opening_notice and (
                 not 0 < self.announcement_week.ordinal < self.week.ordinal
                 if self.allows_prior_season_announcement
                 else (self.announcement_week.season_index != self.week.season_index
                       or not 1 < self.announcement_week.week < self.week.week)
-            )
+            ))
         ):
             raise ValueError("Synthetic Q/Main needs a future announcement in its exact Run season")
         schedule = self.schedule()
@@ -129,7 +130,7 @@ class NativeQMainSpec(FrozenInput):
             qualification_draw_size=shape.qualification_entrants,
             qualifier_spots=shape.qualifier_spots,
             byes=shape.main_byes,
-            seeds_count=shape.standard_main_seeds,
+            seeds_count=_main_seeds(self),
             ranking_status="ranked",
             ranking_configuration_legacy=False,
             ranking_points_table=dict(self.point_table),
@@ -663,6 +664,7 @@ def verify_live_sources(runtime, pilot, chain):
     # this value across Saved heads or use it to bypass per-Edition checks.
     portfolio_fingerprint = pilot.fingerprint if isinstance(pilot, native_entry_portfolio.EntryPortfolio) else None
     if isinstance(pilot, native_entry_portfolio.EntryPortfolio):
+        native_entry_portfolio.verify_opening_notices(runtime, pilot, portfolio_fingerprint)
         native_entry_portfolio.verify_finals_reservation_presence(
             runtime, pilot, chain, portfolio_fingerprint=portfolio_fingerprint,
         )
@@ -724,6 +726,13 @@ def verify_live_sources(runtime, pilot, chain):
                 drawn = {a.edition.edition_id for a in authorities if a.canonical_binding is not None}
                 # A Draw is only compared with the week and the fingerprint of its
                 # ranking. Do not hold the player lists of every past season for that.
+                # Archived publications are checked against the opening notice.
+                # Never ask the live history reader for a negative week.
+                drawn.difference_update(
+                    entry.edition_id for entry in pilot.editions
+                    if isinstance(entry, native_entry_portfolio.OpeningPortfolioEdition)
+                    and entry.dates()["ranking_publication_week"].ordinal < 0
+                )
                 portfolio_rankings = runtime.rankings_at(
                     (entry.dates()["ranking_publication_week"].ordinal
                      for entry in pilot.editions if entry.edition_id in drawn),
@@ -859,29 +868,54 @@ def build_field(spec, ranking, applications):
     )
 
 
-def bind_draw(runtime, spec, command, ranking, field, *, wild_card_authority=None, qualification_wild_card_authority=None):
-    schedule, shape = spec.schedule(), spec.shape
-    inputs = TournamentDrawInputAuthorityBuilder.build(
-        authority=ranking, field=field, field_sequence=1, command_id=command.command_id,
-        draw_seed=spec.seed, schema_version=("tournament_draw_input_authority.v13" if qualification_wild_card_authority is not None else shape.draw_input_schema),
-        main_seed_count=shape.standard_main_seeds, qualification_seed_count=None, wild_card_authority=wild_card_authority,
+def _main_seeds(spec):
+    shape = spec.shape
+    rule = getattr(spec, "qualification_seed_rule", None)
+    if rule is None:
+        return shape.standard_main_seeds
+    return rule.main_count(shape.standard_main_seeds, entrants=shape.main_entrants, wild_cards=spec.wild_card_slots)
+
+
+def build_draw_inputs(spec, command_id, ranking, field, wild_card_authority=None, qualification_wild_card_authority=None):
+    shape = spec.shape
+    rule = getattr(spec, "qualification_seed_rule", None)
+    schema = "tournament_draw_input_authority.v13" if qualification_wild_card_authority is not None else shape.draw_input_schema
+    return TournamentDrawInputAuthorityBuilder.build(
+        authority=ranking, field=field, field_sequence=1, command_id=command_id,
+        draw_seed=spec.seed, schema_version=TEMPLATE_DRAW if rule is not None else schema,
+        qualification_seed_rule=rule,
+        main_seed_count=_main_seeds(spec), qualification_seed_count=None, wild_card_authority=wild_card_authority,
         qualification_wild_card_authority=qualification_wild_card_authority,
     )
-    draw = TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command.command_id)
+
+
+def make_draw_source(spec, command_id, inputs, package_fingerprint):
+    return FaxReferencePlayerDraw(
+        schema_version=spec.source_schema, run_package_state_fingerprint=package_fingerprint,
+        calendar_projection_fingerprint=spec.fingerprint, source_event=spec.source_event(), draw_input=inputs,
+        draw=TournamentDrawAuthorityBuilder.build(draw_input=inputs, command_id=command_id),
+    )
+
+
+def bind_draw(runtime, spec, command, ranking, field, *, wild_card_authority=None,
+              qualification_wild_card_authority=None, original=None):
+    package = runtime.cp.competition_root.package_fingerprint
+    source_id = original.draw.generated_by_command_id if original is not None else command.command_id
+    inputs = build_draw_inputs(spec, source_id, ranking, field, wild_card_authority, qualification_wild_card_authority)
+    source = original if original is not None else make_draw_source(spec, source_id, inputs, package)
+    if (source.draw_input != inputs or source.source_event != spec.source_event()
+            or source.calendar_projection_fingerprint != spec.fingerprint
+            or source.run_package_state_fingerprint != package):
+        raise G2IntegrityError("Original Draw differs from the owned Entry or Package")
     plan = freeze_knockout_feeder_plan(
-        source=FaxReferencePlayerDraw(
-            schema_version=spec.source_schema,
-            run_package_state_fingerprint=runtime.cp.competition_root.package_fingerprint,
-            calendar_projection_fingerprint=spec.fingerprint,
-            source_event=spec.source_event(), draw_input=inputs, draw=draw,
-        ),
+        source=source,
         source_saved_revision_id=runtime.head_id, source_saved_content_hash=runtime.head_root,
         calendar=spec.week.calendar,
     )
-    binding = NativeCanonicalDrawBinding.from_plan(plan, schedule)
+    binding = NativeCanonicalDrawBinding.from_plan(plan, spec.schedule())
     adopted = edition_from_saved_plan(plan, binding, spec.week, spec.announcement_week, command.command_id)
     return adopted, {
         "adopted_source_plan_fingerprint": plan.fingerprint,
         "approved_field": field.model_dump(mode="json"),
-        "draw": draw.model_dump(mode="json"),
+        "draw": source.draw.model_dump(mode="json"),
     }

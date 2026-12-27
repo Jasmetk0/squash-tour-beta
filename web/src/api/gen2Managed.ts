@@ -1,3 +1,5 @@
+import {readW52Review, type W52Review} from './gen2W52Review'
+
 /** The opt-in managed Admin talks only to its own loopback origin.
  * Do not use the stock API base (or fall back to stock when this surface fails).
  */
@@ -13,7 +15,7 @@ type CampaignMember = {edition_id:string; label:string; entry_count:number; adop
 type CampaignWindow = {template:string; review_week:number; season_index:number; editions:CampaignMember[]}
 type PortfolioEdition = {edition_id:string; label:string}
 export type TourProfile = { id: string; label: string; kind: 'tour'; edition_id: string; entry_count: number;
-  adoption_schema: string; campaign?:CampaignWindow[]; auto_entry?:true; entryPortfolio?:PortfolioEdition[] }
+  adoption_schema: string; campaign?:CampaignWindow[]; auto_entry?:true; entryPortfolio?:PortfolioEdition[]; w52Review?:W52Review[] }
 
 export type PortableArchivesCapability = {
   full_run: boolean
@@ -93,6 +95,46 @@ export async function managedRequest(path: string, body?: unknown, signal?: Abor
 export const managedCapabilityKey = ['managed-gen2-capability'] as const
 export const managedRunsKey = ['managed-gen2-runs'] as const
 export const managedPendingKey = ['managed-gen2-pending-creation'] as const
+
+export const atpSeasonId = 'synthetic-w52-atp-two-seasons-v1'
+const atpSource = '6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77'
+
+export function readW52Season(value: unknown): TourProfile {
+  if (!record(value) || value.id !== atpSeasonId || value.source_fingerprint !== atpSource) {
+    throw new Error('Unrecognized synthetic W52 revision')
+  }
+  const profile = readManagedProfile(value)
+  const expected = [0, 1].flatMap(s => [
+    `synthetic-large-${s}-1`, `synthetic-padded-${s}`, ...[2, 3, 4].map(n => `synthetic-large-${s}-${n}`),
+  ])
+  if (profile.kind !== 'tour' || profile.entryPortfolio?.length !== expected.length
+    || profile.entryPortfolio.some((item, index) => item.edition_id !== expected[index])) {
+    throw new Error('Inconsistent synthetic W52 calendar')
+  }
+  if (!Array.isArray(value.edition_portfolio)) throw new Error('Missing W52 portfolio')
+  const rows = readW52Review(value.edition_portfolio, profile.entryPortfolio.map(item => item.label))
+  return rows ? {...profile, w52Review: rows} : profile
+}
+
+async function optionalW52Season(signal?: AbortSignal): Promise<TourProfile | undefined> {
+  try {
+    return readW52Season(await managedRequest(root + '/profiles/' + atpSeasonId, undefined, signal))
+  } catch (error) {
+    // A missing or unverified optional recipe must not lock users out of
+    // unrelated careers. Preserve request cancellation for the caller.
+    if (signal?.aborted) throw error
+    return undefined
+  }
+}
+
+async function creationProfiles(catalogue: unknown[], signal?: AbortSignal): Promise<ManagedProfile[]> {
+  const profiles = catalogue.map(readManagedProfile)
+  if (!profiles.length || profiles.some(item => item.id === atpSeasonId)) return []
+  // Probe only servers that already expose automatic multi-edition Entry.
+  if (!profiles.some(item => item.kind === 'tour' && item.entryPortfolio)) return profiles
+  const season = await optionalW52Season(signal)
+  return season ? [...profiles, season] : profiles
+}
 
 function readManagedProfile(profile: unknown): ManagedProfile {
   if (!record(profile) || !identity(profile.id) || !text(profile.label)
@@ -189,7 +231,7 @@ export async function managedCapability(signal?: AbortSignal): Promise<ManagedCa
   try {
     const value = await managedRequest(root + '/capabilities', undefined, signal)
     if (!record(value) || value.enabled !== true || !Array.isArray(value.profiles)) return null
-    const profiles: ManagedProfile[] = value.profiles.map(readManagedProfile)
+    const profiles = await creationProfiles(value.profiles, signal)
     if (!profiles.length || new Set(profiles.map(item => item.id)).size !== profiles.length) return null
     const portableArchives = readPortableArchivesCapability(value.portable_archives)
     return { enabled: true, profiles, ...(value.manual_history === true ? {manual_history:true} : {}),

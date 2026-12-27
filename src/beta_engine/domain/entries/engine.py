@@ -160,6 +160,21 @@ class EntryEngine:
         template: TournamentTemplate,
         event_rng: DeterministicRng,
     ) -> EntryDecision:
+        decision, _ = self.sample_entry(
+            player=player, player_country=player_country, event=event, template=template, event_rng=event_rng,
+        )
+        return decision
+
+    def sample_entry(
+        self,
+        *,
+        player: Player,
+        player_country: Country,
+        event: CalendarEvent,
+        template: TournamentTemplate,
+        event_rng: DeterministicRng,
+    ) -> tuple[EntryDecision, float]:
+        """Expose the single existing interest sample to an opted-in joint decision."""
         return self._decide(
             player=player, event_id=event.event_id, week=event.week, event_rng=event_rng,
             strength_score=self._tournament_strength(template),
@@ -176,12 +191,13 @@ class EntryEngine:
         Omit both travel-distance and travel-tolerance terms. This is not a
         claim of zero distance or a resolved travel obligation.
         """
-        return self._decide(
+        decision, _ = self._decide(
             player=player, event_id=event_id, week=week, event_rng=event_rng,
             strength_score=self._strength_for(tour_level, category),
             prestige_score=self._prestige_for(tour_level, category),
             travel_score=None,
         )
+        return decision
 
     def _decide(self, *, player, event_id, week, event_rng, strength_score,
                 prestige_score, travel_score):
@@ -227,7 +243,7 @@ class EntryEngine:
             travel_score=round(travel_score, 6) if travel_score is not None else None,
             quality_score=round(quality_score, 6),
             prestige_score=round(prestige_score, 6),
-        )
+        ), roll
 
     def _entry_from_decision(
         self,

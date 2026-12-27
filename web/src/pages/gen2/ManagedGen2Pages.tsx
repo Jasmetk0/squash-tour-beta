@@ -1,3 +1,4 @@
+import { ManagedW52Review } from './ManagedW52Review'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -5,7 +6,7 @@ import { Link, useParams } from 'react-router-dom'
 import {
   cancelManagedRunReservation, confirmManagedRun, importedProfileFor, listManagedPending, listManagedRuns, managedBranchPage, managedCapability,
   managedCapabilityKey, managedPage, managedPendingKey, managedRunsKey, previewManagedRun,
-  isFaxReference, isManagedPlanKey, managedPlanProfile, managedExistingPortfolioProfile, managedPortfolioProfileId,
+  atpSeasonId, isFaxReference, isManagedPlanKey, managedPlanProfile, managedExistingPortfolioProfile, managedPortfolioProfileId,
   type CreateConfirm, type ManagedProfile, type ManagedRun,
 } from '../../api/gen2Managed'
 import {inspectManagedBranches, managedBranchesKey} from '../../api/gen2ManagedFork'
@@ -120,7 +121,9 @@ function CreateCareer({profiles, authoring, created}: {profiles: ManagedProfile[
       }}>
         {!profile && !editingPlan && profileId && <option value={profileId} disabled>{reviewedProfile?.label
           ?? (cs ? 'Konfigurace není dostupná' : 'Configuration unavailable')}</option>}
-        {profiles.map(item => <option value={item.id} key={item.id}>{item.label}</option>)}
+        {profiles.map(item => <option value={item.id} key={item.id}>
+          {cs && item.id === atpSeasonId ? 'ATP Earth · W52 · 2 syntetické sezóny' : item.label}
+        </option>)}
         {authoring && <option value={plannerId}>{cs ? 'Sestavit ověřený kalendář' : 'Compose a reviewed calendar'}</option>}
       </select>
       {editingPlan && <>
@@ -158,6 +161,22 @@ function CreateCareer({profiles, authoring, created}: {profiles: ManagedProfile[
           : cs ? 'Izolovaná syntetická konfigurace, nikoliv historický balíček.' : 'Isolated synthetic configuration, not a historical package.'}</p>
         : <p>{cs ? 'Požadavek nelze zopakovat, dokud není tato konfigurace dostupná.'
           : 'This request cannot be retried while its configuration is unavailable.'}</p>}
+      {reviewedProfile?.kind === 'tour' && reviewedProfile.id === atpSeasonId && <section>
+        <h3>{cs ? 'Dvě sezóny po 52 týdnech' : 'Two 52-week seasons'}</h3>
+        <p>{cs
+          ? '592 hráčů, 8 velkých pavouků a 2 menší turnaje. V kvalifikaci posledního velkého turnaje je 192 míst. Třetí sezóna začíná bez dalších naplánovaných turnajů.'
+          : '592 players, 8 large draws and 2 smaller events. The final large qualifier has 192 places. Season 3 opens with no further events scheduled.'}</p>
+        <details>
+          <summary>{cs ? 'Termíny kvalifikací a velikosti hlavních pavouků' : 'Qualification weeks and Main draw sizes'}</summary>
+          <ol>{reviewedProfile.entryPortfolio?.map((item, index) => {
+            const row = reviewedProfile.w52Review?.[index]
+            return <li key={item.edition_id}>
+              <strong>{item.label}</strong>
+              {row && <ManagedW52Review row={row} cs={cs} />}
+            </li>
+          })}</ol>
+        </details>
+      </section>}
       {reviewedProfile?.kind === 'tour' && reviewedProfile.campaign && <ul>
         {reviewedProfile.campaign.map(window => <li key={window.editions[0].edition_id}>
           S{window.season_index + 1} · W{window.review_week} · {window.template}

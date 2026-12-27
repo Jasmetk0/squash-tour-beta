@@ -1,6 +1,6 @@
 import type { TourCommand, TourPreview, TourSaveReceipt, TourView, TourWeek } from '../../api/calendarTour'
 
-export type Scope = { runId: string; branchId: string }
+export type Scope = { runId: string; branchId: string; rankingOnly?: boolean }
 export type Identity = {
   run_id: string
   branch_id: string
@@ -23,6 +23,7 @@ export type Edition = { edition_id: string; name: string; week: TourWeek }
 type WindowData = Pick<TourView, 'saved' | 'next_slot' | 'transition_blockers' | 'season_transition_blockers'> & {
   history_mode: 'parallel' | 'serial'
   cooperative_history?: boolean
+  current_best_n?: number
   players: Array<TourView['players'][number] & { age: number }>
   leaders: Array<{ player_id: string; points: number; rank: number }>
   week: TourWeek
@@ -37,7 +38,7 @@ type WindowData = Pick<TourView, 'saved' | 'next_slot' | 'transition_blockers' |
 }
 export type Active = Envelope<WindowData>
 export type Action = 'resolve-live-entry' | 'adopt-saved-draw' | 'next-slot' |
-  'next-match' | 'confirm-result' | 'transition' | 'season-transition'
+  'next-match' | 'confirm-result' | 'transition' | 'season-transition' | 'policy'
 export type Command = Omit<TourCommand, 'action'> & { action: Action }
 type Participant = {
   player_id: string; race_rank: number; race_points: number
@@ -116,7 +117,8 @@ export function checkRead<T>(view: Envelope<T>, scope: Scope, verification: stri
   return view.data
 }
 export async function active(scope: Scope, signal: AbortSignal): Promise<Active> {
-  const view: Active = await request(branchPath(scope) + '/calendar-tour/v2/active', signal)
+  const path = scope.rankingOnly ? '/calendar-tour/ranking-policy/window' : '/calendar-tour/v2/active'
+  const view: Active = await request(branchPath(scope) + path, signal)
   const data = checkRead(view, scope, 'active_window_only')
   if (!['serial','parallel'].includes(data.history_mode) || typeof data.saved !== 'boolean' ||
     !data.week || !Number.isInteger(data.closed_edition_count) || data.closed_edition_count < 0 ||
@@ -139,7 +141,7 @@ export async function adoption(scope: Scope, current: Active, eventId: string, s
   if (candidates.length !== 1) throw Error('Missing or ambiguous Saved Draw')
   return candidates[0]
 }
-function post(scope: Scope, current: Active, action: string, payload: unknown, signal: AbortSignal) {
+export function post(scope: Scope, current: Active, action: string, payload: unknown, signal: AbortSignal) {
   return request(branchPath(scope) + '/calendar-tour/' + action, signal, payload, current.snapshot)
 }
 export async function preview(scope: Scope, current: Active, command: Command, signal: AbortSignal) {

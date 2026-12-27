@@ -152,6 +152,33 @@ career was essentially unchanged. One generated career reached W14 and
 stopped at the RAM guard. Late S1, S2, long-run and release acceptance
 remain open. The original databases and buuk are unchanged.
 
+# ATP Earth · 27 December 2026 (Draft / HOLD)
+
+The [Phase VII integration guide](docs/coordination/packages/ATP_NATIVE_PHASE_VII.md)
+separates the dense synthetic 43-event S1 diagnostic, the existing ten-event
+managed recipe and the private ATP 2000 review. The W52 driver checks
+shared slots, explicit Saved checkpoints and independent Replay. On 029a9272 the [W11 pilot](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52092606535/job/161074686510)
+verified 310 matches, 16,279 rallies and root Replay. The full dense season
+and later checkpoint driver remain unverified. Keep #2473 separate pending
+resolution of the incompatible v14 Draw Input meanings.
+
+# ATP Earth · 26 December 2026 (Draft / HOLD)
+
+The [W52 operator guide](docs/coordination/packages/ATP_NATIVE_PHASE_VI.md)
+identifies a server-owned synthetic two-season profile, the staged native
+campaign and their separate verification boundaries. Use [#2458](https://github.com/Jasmetk0/squash-tour-beta/pull/2458)
+for per-revision evidence. Historical acceptance and distribution rights remain open.
+
+The [concurrent opening pilot](docs/coordination/packages/ATP_NATIVE_CONCURRENT_OPENING.md)
+adds explicit synthetic lists to the pre-Run Draw. It depends on #2458 and
+preserves the count-based inputs used by earlier careers. Treat simultaneous
+W1 fields as a separate exercise from the two-season campaign. The same
+shared replacement path preserves existing Main BYEs when a player or a
+qualifier is replaced after Q. The [W18 regression](docs/coordination/packages/ATP_NATIVE_CONCURRENT_OPENING.md#five-editions-through-w18)
+adds three live fields, dated admission and seed lists, changes in Best N
+and a seven-week result. The managed W52 creation review separately shows
+Entry and ranking dates and Main round spans from the compiled portfolio.
+
 # Gen II Admin opening — 21 December 2026 (Draft / HOLD)
 
 The [#2350 Admin projection measurements](docs/testing/GEN2_ADMIN_2350.md)

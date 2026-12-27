@@ -1,4 +1,4 @@
-"""Domain regression tests for tournament_draw_input_authority.v13 -> v14 draw repair."""
+"""Domain regression tests for tournament_draw_input_authority.v13 -> q_wc_repair.v1 draw repair."""
 
 from __future__ import annotations
 
@@ -87,6 +87,9 @@ def test_v13_q_wc_holder_promoted_via_rwc_uses_q_wc_below_cut_pool_across_q_phas
         qualification_full_redraw_reseed=(q_window == 1),
     )
     assert successor_input.schema_version == "tournament_draw_input_authority.q_wc_repair.v1"
+    relabelled = successor_input.model_copy(update={"schema_version": "tournament_draw_input_authority.v14"})
+    with pytest.raises(ValueError, match="Q_SEED_RULE_REQUIRED"):
+        TournamentDrawInputAuthority.model_validate_json(relabelled.model_dump_json())
     assert successor_input.qualification_wild_card_authority_fingerprint == fx.q_wc.fingerprint
     assert successor_input.qualification_wild_card_slot_count == 2
     assert successor_input.qualification_wild_card_player_ids == ("P16",)
@@ -140,7 +143,7 @@ def test_v13_zero_below_cut_q_rwc_promotion_emits_approved_v4_q_bye():
     assert repair.qualification_backfill_ordinal is None
 
 
-def test_v14_rejects_missing_lineage_or_missing_q_wc_authority():
+def test_q_wc_repair_rejects_missing_lineage_or_missing_q_wc_authority():
     import json
 
     fx = build_v13_domain_fixture()

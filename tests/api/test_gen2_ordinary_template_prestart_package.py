@@ -111,6 +111,19 @@ def test_saved_prestart_requires_original_provenance_types(value):
     require_saved_history_document(document, state)
 
 
+@pytest.mark.parametrize("duplicate_first", [False, True])
+def test_saved_prestart_rejects_duplicate_source_even_with_distinct_local_ids(duplicate_first):
+    from beta_engine.domain.tournaments.prestart_template_package import require_saved_history_document
+
+    document, state = _reviewed_history()
+    entity, = state.entities
+    duplicate = entity.model_copy(update={"run_local_id": 271})
+    rows = (duplicate, entity) if duplicate_first else (entity, duplicate)
+    with pytest.raises(ValueError, match="PRESTART_SAVED_ROSTER_MISMATCH"):
+        require_saved_history_document(document, state.model_copy(update={"entities": rows}))
+    require_saved_history_document(document, state)
+
+
 @pytest.mark.parametrize("value", [False, 0.0, -0.0])
 def test_saved_prestart_checks_nested_content_but_allows_remapped_local_ids(value):
     from beta_engine.domain.tournaments.prestart_template_package import require_saved_history_document

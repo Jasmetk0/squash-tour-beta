@@ -175,7 +175,15 @@ def _require_saved_record(actual, wanted):
 def require_saved_history_document(document, state):
     expected = snapshot_new_run_packages((document,), state.run_id, state.branch_id)
     _require_saved_version(document, state, expected)
-    rows = {e.source_entity_id: e for e in state.entities if e.source_package_id == document.package_id}
+    # Callers can pass a copied state without re-running the package validator.
+    # A dict comprehension would silently discard an earlier duplicate record.
+    rows = {}
+    for entity in state.entities:
+        if entity.source_package_id != document.package_id:
+            continue
+        if entity.source_entity_id in rows:
+            raise ValueError("PRESTART_SAVED_ROSTER_MISMATCH")
+        rows[entity.source_entity_id] = entity
     if len(rows) != len(expected.entities):
         raise ValueError("PRESTART_SAVED_ROSTER_MISMATCH")
     for wanted in expected.entities:

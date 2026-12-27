@@ -39,7 +39,9 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
   const [file, setFile] = useState<File | null>(null)
   const [mode, setMode] = useState<ImportMode>('new')
   const [targetName, setTargetName] = useState('')
-  const [preview, setPreview] = useState<ArchiveImportPreview>()
+  // Repeating confirmation after a lost response must query the original command.
+  const [review, setReview] = useState<{ preview: ArchiveImportPreview; commandId: string }>()
+  const preview = review?.preview
   const [replaceConfirmed, setReplaceConfirmed] = useState(false)
   const [receipt, setReceipt] = useState<ArchiveImportReceipt>()
   const [job, setJob] = useState<ArchiveJobSnapshot>()
@@ -69,7 +71,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setFile(next)
     setMode('new')
     setTargetName('')
-    setPreview(undefined)
+    setReview(undefined)
     setReplaceConfirmed(false)
     setReceipt(undefined)
     updateJob(undefined)
@@ -125,6 +127,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setNotice(undefined)
     setReceipt(undefined)
     setReplaceConfirmed(false)
+    setReview(undefined)
     updateJob(undefined)
     try {
       const result = await previewManagedArchiveImport(
@@ -134,12 +137,11 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       )
       if (!controller.signal.aborted) {
         setMode(nextMode)
-        setPreview(result)
+        setReview({ preview: result, commandId: newCommandId() })
         setTargetName(result.suggested_display_name ?? result.target_display_name)
       }
     } catch (reason) {
       if (!controller.signal.aborted) {
-        setPreview(undefined)
         setError(reason instanceof Error ? reason.message : String(reason))
       }
     } finally {
@@ -178,7 +180,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
   }
 
   async function handleConfirm() {
-    if (!file || !preview || !preview.can_import || busy) return
+    if (!file || !review || !preview?.can_import || busy) return
     if (mode === 'replace_existing' && !replaceConfirmed) return
     const controller = new AbortController()
     abortRef.current = controller
@@ -188,7 +190,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     setReceipt(undefined)
     updateJob(undefined)
     const options = {
-      commandId: newCommandId(),
+      commandId: review.commandId,
       expectedPreviewFingerprint: preview.preview_fingerprint,
       mode,
       targetDisplayName: preview.target_display_name,
@@ -211,7 +213,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       }
       if (controller.signal.aborted) return
       setReceipt(confirmed)
-      setPreview(undefined)
+      setReview(undefined)
       setNotice(undefined)
       onImported(confirmed)
     } catch (reason) {
@@ -260,7 +262,7 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
           placeholder={cs ? 'Výchozí název z archivu' : 'Default name from archive'}
           onChange={event => {
             setTargetName(event.target.value)
-            setPreview(undefined)
+            setReview(undefined)
           }}
         />
       </div>

@@ -34,6 +34,12 @@ const importedTourRun = {
   status: 'ready',
 }
 
+function importCommandId(url: string): string {
+  const id = new URL(url, 'http://localhost').searchParams.get('command_id')
+  if (!id) throw new Error('Missing import command ID')
+  return id
+}
+
 function json(value: unknown, status = 200) {
   return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } })
 }
@@ -103,6 +109,49 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it.each([true, false])('reuses the reviewed command after a lost reply with jobs=%s', async jobs => {
+    const ids: string[] = []
+    const onImported = vi.fn()
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.includes('/import/preview?')) return json({
+        ...importedTourRun, mode: 'new', target_display_name: importedTourRun.display_name,
+        archive_digest: HASH_A, preview_fingerprint: HASH_P, archive_size_bytes: 64,
+        branches: [{ branch_id: importedTourRun.branch_id }], conflicts: [], can_import: true,
+      })
+      if (!url.includes('/import/confirm?')) throw new Error('Unexpected URL ' + url)
+      const id = importCommandId(url)
+      ids.push(id)
+      if (ids.length < 3) return Promise.reject(new TypeError('Lost confirmation response'))
+      const result = {
+        ...importedTourRun, command_id: id, mode: 'new', preview_fingerprint: HASH_P, archive_digest: HASH_A,
+        sporting_run_id: importedTourRun.run_id, restored_branch_ids: [importedTourRun.branch_id],
+      }
+      return jobs ? json({
+        job_id: 'retried', kind: 'import_confirm', status: 'completed', result,
+        stage: 'completed', progress: { percent: 100 },
+      }, 202) : json(result)
+    }))
+    renderRoute(
+      <ManagedPortableImport cs={false} capability={{ ...portableCap.portable_archives, jobs }} onImported={onImported} />,
+    )
+    const user = userEvent.setup()
+    await user.upload(screen.getByLabelText('Archive file (.sqg2)'), new File(['archive'], 'retry.sqg2'))
+    const validate = screen.getByRole('button', { name: 'Validate archive' })
+    await user.click(validate)
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await user.click(await screen.findByRole('button', { name: 'Confirm career import' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent('Lost confirmation response')
+      expect(onImported).not.toHaveBeenCalled()
+    }
+    expect(ids).toHaveLength(2)
+    expect(ids[1]).toBe(ids[0])
+    await user.click(validate)
+    await user.click(await screen.findByRole('button', { name: 'Confirm career import' }))
+    await waitFor(() => expect(onImported).toHaveBeenCalledTimes(1))
+    expect(ids).toHaveLength(3)
+    expect(ids[2]).not.toBe(ids[0])
   })
 
   it('waits for the import job ID and confirmed cancellation before allowing a retry', async () => {

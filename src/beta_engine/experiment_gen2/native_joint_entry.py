@@ -81,6 +81,18 @@ def _preferred(rows, samples):
     return keep, "sample" if len(keep) == 1 else "unresolved"
 
 
+def _reviewed_choices(key, position, rows, keep, samples):
+    evidence = sorted((r.edition_id, r.evidence, r.interested, r.score, samples[r.key]) for r in rows)
+    proof = canonical_hash(["synthetic_joint_entry.v1", key, position, sorted(keep), evidence])
+    return {
+        row.key: row.model_copy(update={
+            "interested": row.interested and row.edition_id in keep,
+            "evidence": canonical_hash([row.evidence, proof]),
+        })
+        for row in rows
+    }
+
+
 def choose_joint_entries(frozen, menus, choices, samples):
     if not menus:
         return choices, {}
@@ -94,14 +106,6 @@ def choose_joint_entries(frozen, menus, choices, samples):
     for key, rows in by_player.items():
         keep, reason = (protected[key], "protected") if key in protected else _preferred(rows, samples)
         counts[key[1]][reason] += 1
-        proof = canonical_hash([
-            "synthetic_joint_entry.v1", key, frozen.position, sorted(keep),
-            sorted((r.edition_id, r.evidence, r.interested, r.score, samples[r.key]) for r in rows),
-        ])
-        for row in rows:
-            edits[row.key] = row.model_copy(update={
-                "interested": row.interested and row.edition_id in keep,
-                "evidence": canonical_hash([row.evidence, proof]),
-            })
+        edits.update(_reviewed_choices(key, frozen.position, rows, keep, samples))
     summary = {group: dict(sorted(values.items())) for group, values in sorted(counts.items())}
     return tuple(edits.get(row.key, row) for row in choices), summary

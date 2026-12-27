@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import Field, StrictInt, model_validator
 
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
 from beta_engine.application.calendar_tour_service import CalendarTourService
 from beta_engine.application.native_entry_validation import NativeEntryResolution
 from beta_engine.application.native_entry_portfolio_slot import (
@@ -20,7 +21,9 @@ from beta_engine.domain.entries.engine import EntryEngine
 from beta_engine.domain.entries.models import EntryTarget
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
-from beta_engine.domain.tournaments.calendar_tour import CalendarEditionAuthority
+from beta_engine.domain.tournaments.calendar_tour import (
+    CalendarEditionAuthority, CalendarTourState,
+)
 from beta_engine.experiment_gen2 import native_phase_rankings
 from beta_engine.domain.tournaments.edition_entry_timing import PrestartEntryTiming, entry_window_at
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
@@ -913,6 +916,15 @@ def _preferences(rt, life, openings, ordinal, *, menus, samples):
     return tuple(sorted(choices, key=lambda row: row.key))
 
 
+@dataclass(frozen=True, slots=True)
+class _PortfolioExecution:
+    state: CalendarTourState
+    command: CalendarTourCommand
+    intent: PortfolioCommand
+    result: dict[str, object]
+    info: dict[str, object]
+
+
 class PortfolioEntryService(CalendarTourService):
     def __init__(self, runtime):
         super().__init__(None)
@@ -951,128 +963,165 @@ class PortfolioEntryService(CalendarTourService):
         result = {"command_id": command.command_id, "action": command.action, "manual_save_required": True}
         info = {"portfolio": pilot.fingerprint, "stage": intent.stage, "week": state.week.ordinal,
                 "ordinal": intent.ordinal}
+        execution = _PortfolioExecution(state, command, intent, result, info)
         if intent.stage == "schedule":
-            planned = tuple(CalendarEditionAuthority(
-                edition=(spec.planned_edition(run_id=state.run_id, branch_id=state.branch_id,
-                                              command_id=command.command_id)
-                         if isinstance(spec, NativeFinalsReservation) else _planned_edition(spec)),
-                created_command_id=command.command_id, created_saved_head=rt.head_id,
-            ) for spec in pilot.schedule_sources() if not isinstance(spec, OpeningPortfolioEdition))
-            # Historical notices cannot be represented by an unbound planned
-            # Edition. The normal canonical Draw will adopt each one exactly once.
-            facts = _schedule_facts(rt, pilot)
-            if facts["opening_notices"]:
-                info.update(facts)
-            if pilot.finals is not None:
-                info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
-            elif pilot.finals_reservations:
-                info["finals_reservation_fingerprints"] = {
-                    spec.edition_id: spec.fingerprint for spec in pilot.all_finals}
-
-            if pilot.chronological_closure:
-                info["portfolio_order_policy"] = CHRONOLOGICAL_ORDER
-                info["scheduled_edition_ids"] = [row.edition.edition_id for row in planned]
-            return state.model_copy(update={"editions": (*state.editions, *planned)}), {**result, "entry": info}
+            return self._apply_schedule(execution)
         if intent.stage == "finals-admission":
-            from beta_engine.experiment_gen2 import native_finals_admission
-
-            rt._check_head()
-            admission = native_finals_admission.build(
-                rt, pilot, spec=pilot.finals_at_cutoff(state.week),
-                command_id=command.command_id, source_saved_head=rt.head_id,
-            )
-            info["admission"] = admission.model_dump(mode="json")
-            info["admission_fingerprint"] = admission.fingerprint
-            return state, {**result, "entry": info}
+            return self._apply_finals_admission(execution)
         if intent.stage == "finals-draw":
-            from beta_engine.experiment_gen2 import native_finals_draw
-
-            spec = pilot.finals_at_cutoff(state.week)
-            if spec is None or state.week != spec.cutoff_week or state.slot_cursor:
-                raise ValueError("Finals Draw requires the clean exact Saved cutoff")
-            admission_id = key(spec.cutoff_week.ordinal, "finals-admission")
-            admission = native_finals_draw.read_admission(receipt(rt, admission_id), pilot, admission_id, spec=spec)
-            planned = next((a for a in state.editions if a.edition.edition_id == spec.edition_id), None)
-            if planned is None or planned.draw is not None:
-                raise ValueError("Finals Draw requires the exact unplayed reservation")
-            verify_planned_finals(rt, pilot, planned)
-            verify_finals_publication(state, pilot, spec=spec)
-            drawn = native_finals_draw.build(planned, spec, admission, admission_id=admission_id,
-                                            command_id=command.command_id, source_saved_head=rt.head_id)
-            participants = set(drawn.field.direct_main_player_ids)
-            for other in state.editions:
-                source = native_qmain.owned_edition(pilot, other.edition.edition_id)
-                if source is not None and other.canonical_binding is not None and not other.result_confirmed:
-                    _check_finals_overlap(spec, participants, source, native_qmain._draw_participants(other.canonical_binding))
-            info.update(native_finals_draw.result_info(admission, drawn))
-            return state.model_copy(update={"editions": tuple(drawn if a is planned else a for a in state.editions)}), {
-                **result, "entry": info, "draw": drawn.draw.model_dump(mode="json"),
-            }
+            return self._apply_finals_draw(execution)
         life, _ = rt._native_inputs()
         if (not life.policy.requires_turn_pro or life.week != state.week
                 or (life.run_id, life.branch_id, life.fingerprint) != (state.run_id, state.branch_id, state.lifecycle_fingerprint)):
             raise G2IntegrityError("Portfolio lifecycle does not own this Saved week")
-        # Preview and Execute each bind their own exact package. Reuse only
-        # this application's fingerprint, never a proof from a prior command.
-        fingerprint = info["portfolio"]
         if intent.stage == "decide":
-            position = (life.week.ordinal, intent.ordinal)
-            if intent.ordinal == 1:
-                # No manual lock can precede the first slot of a week, so only
-                # the retained applications of the earlier slot are needed.
-                previous = None
-                previous_apps, occupied = _previous_carry(rt, pilot, position, portfolio_fingerprint=fingerprint)
-            else:
-                previous = _previous(rt, pilot, position, portfolio_fingerprint=fingerprint)
-                previous_apps, occupied = _carried(rt, previous) if previous else ((), ())
-            closed_history = None
-            if entry_evidence.result_format(rt) is not None:
-                previous_apps, *closed_history = close_entry_lists(
-                    previous_apps, occupied, _closed_editions(pilot, life.week.ordinal))
-            active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
-                           if intent.ordinal <= edition.decision_slots_per_week)
-            if not _entry_notices(rt, pilot, state, (spec for spec, _ in active), fingerprint):
-                raise ValueError("Entry Portfolio requires actual Saved public announcements")
-            menus = joint_menus(active, position)
-            samples = {}
-            choices = _preferences(rt, life, active, intent.ordinal, menus=menus, samples=samples)
-            forecast = None
-            if intent.schema_version == FORECAST_SCHEMA:
-                from beta_engine.experiment_gen2.entry_forecast_context import (
-                    forecast_choices,
-                )
+            return self._apply_entry_decision(execution, life)
+        return self._apply_ordinary_draw(execution, life)
 
-                choices, forecast = forecast_choices(rt, life, active, intent.ordinal, choices, pilot.forecast_policy)
-            schedules = tuple(_entry_schedule(spec) for spec, _ in active)
-            eligible = tuple(c.key for c in choices)
-            prior, lock_proof = native_entry_lock.apply_to_slot(
-                rt, pilot, position, previous, previous_apps, command.command_id, eligible,
+    def _apply_schedule(self, execution):
+        rt = self.runtime
+        pilot = rt.native_qmain
+        state, command = execution.state, execution.command
+        result, info = execution.result, execution.info
+        planned = tuple(CalendarEditionAuthority(
+            edition=(spec.planned_edition(run_id=state.run_id, branch_id=state.branch_id,
+                                          command_id=command.command_id)
+                     if isinstance(spec, NativeFinalsReservation) else _planned_edition(spec)),
+            created_command_id=command.command_id, created_saved_head=rt.head_id,
+        ) for spec in pilot.schedule_sources() if not isinstance(spec, OpeningPortfolioEdition))
+        # Historical notices cannot be represented by an unbound planned
+        # Edition. The normal canonical Draw will adopt each one exactly once.
+        facts = _schedule_facts(rt, pilot)
+        if facts["opening_notices"]:
+            info.update(facts)
+        if pilot.finals is not None:
+            info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
+        elif pilot.finals_reservations:
+            info["finals_reservation_fingerprints"] = {
+                spec.edition_id: spec.fingerprint for spec in pilot.all_finals}
+
+        if pilot.chronological_closure:
+            info["portfolio_order_policy"] = CHRONOLOGICAL_ORDER
+            info["scheduled_edition_ids"] = [row.edition.edition_id for row in planned]
+        return state.model_copy(update={"editions": (*state.editions, *planned)}), {**result, "entry": info}
+
+    def _apply_finals_admission(self, execution):
+        rt = self.runtime
+        pilot = rt.native_qmain
+        state, command = execution.state, execution.command
+        result, info = execution.result, execution.info
+        from beta_engine.experiment_gen2 import native_finals_admission
+
+        rt._check_head()
+        admission = native_finals_admission.build(
+            rt, pilot, spec=pilot.finals_at_cutoff(state.week),
+            command_id=command.command_id, source_saved_head=rt.head_id,
+        )
+        info["admission"] = admission.model_dump(mode="json")
+        info["admission_fingerprint"] = admission.fingerprint
+        return state, {**result, "entry": info}
+
+    def _apply_finals_draw(self, execution):
+        rt = self.runtime
+        pilot = rt.native_qmain
+        state, command = execution.state, execution.command
+        result, info = execution.result, execution.info
+        from beta_engine.experiment_gen2 import native_finals_draw
+
+        spec = pilot.finals_at_cutoff(state.week)
+        if spec is None or state.week != spec.cutoff_week or state.slot_cursor:
+            raise ValueError("Finals Draw requires the clean exact Saved cutoff")
+        admission_id = key(spec.cutoff_week.ordinal, "finals-admission")
+        admission = native_finals_draw.read_admission(receipt(rt, admission_id), pilot, admission_id, spec=spec)
+        planned = next((a for a in state.editions if a.edition.edition_id == spec.edition_id), None)
+        if planned is None or planned.draw is not None:
+            raise ValueError("Finals Draw requires the exact unplayed reservation")
+        verify_planned_finals(rt, pilot, planned)
+        verify_finals_publication(state, pilot, spec=spec)
+        drawn = native_finals_draw.build(planned, spec, admission, admission_id=admission_id,
+                                        command_id=command.command_id, source_saved_head=rt.head_id)
+        participants = set(drawn.field.direct_main_player_ids)
+        for other in state.editions:
+            source = native_qmain.owned_edition(pilot, other.edition.edition_id)
+            if source is not None and other.canonical_binding is not None and not other.result_confirmed:
+                _check_finals_overlap(spec, participants, source, native_qmain._draw_participants(other.canonical_binding))
+        info.update(native_finals_draw.result_info(admission, drawn))
+        return state.model_copy(update={"editions": tuple(drawn if a is planned else a for a in state.editions)}), {
+            **result, "entry": info, "draw": drawn.draw.model_dump(mode="json"),
+        }
+
+    def _apply_entry_decision(self, execution, life):
+        rt = self.runtime
+        pilot = rt.native_qmain
+        state, command = execution.state, execution.command
+        result, info = execution.result, execution.info
+        intent = execution.intent
+        fingerprint = info["portfolio"]
+        position = (life.week.ordinal, intent.ordinal)
+        if intent.ordinal == 1:
+            # No manual lock can precede the first slot of a week, so only
+            # the retained applications of the earlier slot are needed.
+            previous = None
+            previous_apps, occupied = _previous_carry(rt, pilot, position, portfolio_fingerprint=fingerprint)
+        else:
+            previous = _previous(rt, pilot, position, portfolio_fingerprint=fingerprint)
+            previous_apps, occupied = _carried(rt, previous) if previous else ((), ())
+        closed_history = None
+        if entry_evidence.result_format(rt) is not None:
+            previous_apps, *closed_history = close_entry_lists(
+                previous_apps, occupied, _closed_editions(pilot, life.week.ordinal))
+        active = tuple((edition, window) for edition, window in _windows(pilot, life.week)
+                       if intent.ordinal <= edition.decision_slots_per_week)
+        if not _entry_notices(rt, pilot, state, (spec for spec, _ in active), fingerprint):
+            raise ValueError("Entry Portfolio requires actual Saved public announcements")
+        menus = joint_menus(active, position)
+        samples = {}
+        choices = _preferences(rt, life, active, intent.ordinal, menus=menus, samples=samples)
+        forecast = None
+        if intent.schema_version == FORECAST_SCHEMA:
+            from beta_engine.experiment_gen2.entry_forecast_context import (
+                forecast_choices,
             )
-            frozen = freeze_calendar_entry_slot(
-                life, schedules, slot=intent.ordinal, public_ids=(spec.edition_id for spec, _ in active),
-                prior=prior, closed_history=closed_history,
-            )
-            choices = apply_declines(active, frozen, choices)
-            choices, review = choose_joint_entries(frozen, menus, choices, samples)
-            if review:
-                info["joint_entry_review"] = review
-            policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
-            resolved = resolve_native_portfolio_slot(
-                life, frozen, choices,
-                context=(USE_FROZEN_FINGERPRINT if forecast is None else canonical_hash([frozen.fingerprint, forecast])),
-                policy_id=policy_id,
-            )
-            changed, resolution = resolved.portfolio, resolved.resolution
-            rankings = {spec.edition_id: _snapshot(rt, spec).fingerprint for spec, window in active
-                        if life.week.ordinal >= spec.dates()["main_close"].ordinal}
-            native_phase_rankings.record_cutoffs(rt, active, position, command.command_id, info)
-            if pilot.editions[0].availability_policy == CONCRETE_AVAILABILITY:
-                info.update(_review_cutoffs(rt, pilot, state, life, frozen.position, changed.applications,
-                                            resolution, command.command_id))
-            return state, {**result, "entry": {**info, "portfolio_result": changed.model_dump(mode="json"),
-                                              "resolution": resolution.model_dump(mode="json"), "rankings": rankings,
-                                              **({"forecast": forecast} if forecast is not None else {}),
-                                              **({"manual_lock_fingerprint": lock_proof} if lock_proof else {})}}
+
+            choices, forecast = forecast_choices(rt, life, active, intent.ordinal, choices, pilot.forecast_policy)
+        schedules = tuple(_entry_schedule(spec) for spec, _ in active)
+        eligible = tuple(c.key for c in choices)
+        prior, lock_proof = native_entry_lock.apply_to_slot(
+            rt, pilot, position, previous, previous_apps, command.command_id, eligible,
+        )
+        frozen = freeze_calendar_entry_slot(
+            life, schedules, slot=intent.ordinal, public_ids=(spec.edition_id for spec, _ in active),
+            prior=prior, closed_history=closed_history,
+        )
+        choices = apply_declines(active, frozen, choices)
+        choices, review = choose_joint_entries(frozen, menus, choices, samples)
+        if review:
+            info["joint_entry_review"] = review
+        policy_id = FORECAST_POLICY if intent.schema_version == FORECAST_SCHEMA else POLICY
+        resolved = resolve_native_portfolio_slot(
+            life, frozen, choices,
+            context=(USE_FROZEN_FINGERPRINT if forecast is None else canonical_hash([frozen.fingerprint, forecast])),
+            policy_id=policy_id,
+        )
+        changed, resolution = resolved.portfolio, resolved.resolution
+        rankings = {spec.edition_id: _snapshot(rt, spec).fingerprint for spec, window in active
+                    if life.week.ordinal >= spec.dates()["main_close"].ordinal}
+        native_phase_rankings.record_cutoffs(rt, active, position, command.command_id, info)
+        if pilot.editions[0].availability_policy == CONCRETE_AVAILABILITY:
+            info.update(_review_cutoffs(rt, pilot, state, life, frozen.position, changed.applications,
+                                        resolution, command.command_id))
+        return state, {**result, "entry": {**info, "portfolio_result": changed.model_dump(mode="json"),
+                                          "resolution": resolution.model_dump(mode="json"), "rankings": rankings,
+                                          **({"forecast": forecast} if forecast is not None else {}),
+                                          **({"manual_lock_fingerprint": lock_proof} if lock_proof else {})}}
+
+    def _apply_ordinary_draw(self, execution, life):
+        rt = self.runtime
+        pilot = rt.native_qmain
+        state, command = execution.state, execution.command
+        result, info = execution.result, execution.info
+        intent = execution.intent
+        fingerprint = info["portfolio"]
         previous_apps, _ = _previous_carry(rt, pilot, (life.week.ordinal, 1), portfolio_fingerprint=fingerprint)
         spec = next(e for e in pilot.editions if e.edition_id == intent.edition_id)
         snapshot, ranking, field = _build_field(rt, pilot, spec, state, life, previous_apps, command.command_id,

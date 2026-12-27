@@ -29,25 +29,29 @@ def test_both_neighbours_of_decimal_boundaries(places, monkeypatch):
         assert native.round_places(0.125, places).hex() == 0.125.hex()
 
 
+def _assert_rounding_neighbours(native, boundary, sign, places):
+    for neighbour in (math.nextafter(boundary, 0), boundary, math.nextafter(boundary, math.inf)):
+        value = sign * neighbour
+        expected = round(value, places).hex()
+        raw = native.round_places(value, places)
+        assert raw is None or raw.hex() == expected
+        assert sport_arithmetic.round_places(value, places).hex() == expected
+
+
 @pytest.mark.parametrize("places", [3, 4, 8])
-def test_exact_ties_binary_exponents_and_native_cutoff(places, monkeypatch):
+@pytest.mark.parametrize("sign", [-1, 1])
+def test_exact_ties_binary_exponents_and_native_cutoff(places, sign, monkeypatch):
     native = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
     monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
     monkeypatch.setenv("SQUASH_GEN2_NATIVE", "1")
     ties = [math.ldexp(2 * n + 1., -places - 1) for n in range(64)]
     powers = [math.ldexp(1., n) for n in range(-1074, 24)]
     with active_match_rng():
-        for sign in (-1, 1):
-            for tie in ties:
-                assert native.round_places(sign * tie, places) is None
-            assert native.round_places(sign * 1e7, places) is None
-            for mid in (*ties, *powers, 1e7):
-                for v in (math.nextafter(mid, 0), mid, math.nextafter(mid, math.inf)):
-                    value = sign * v
-                    expected = round(value, places).hex()
-                    raw = native.round_places(value, places)
-                    assert raw is None or raw.hex() == expected
-                    assert sport_arithmetic.round_places(value, places).hex() == expected
+        for tie in ties:
+            assert native.round_places(sign * tie, places) is None
+        assert native.round_places(sign * 1e7, places) is None
+        for boundary in (*ties, *powers, 1e7):
+            _assert_rounding_neighbours(native, boundary, sign, places)
 
 
 def test_match_rounding_keeps_python_types_and_unsupported_precision(monkeypatch):

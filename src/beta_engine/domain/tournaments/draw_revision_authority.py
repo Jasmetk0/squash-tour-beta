@@ -582,15 +582,17 @@ class TournamentDrawRevision(FrozenInput):
                         "WC Lucky Loser source authority scope mismatch"
                     )
                 if (
-                    self.successor_draw_input.schema_version
-                    != "tournament_draw_input_authority.v9"
+                    self.successor_draw_input.schema_version not in {
+                        "tournament_draw_input_authority.v9",
+                        "tournament_draw_input_authority.v14",
+                    }
                     or not self.successor_draw_input.released_wild_card_slot_ordinals
                     or not self.successor_draw_input.replacement_source_authority_fingerprints
                     or self.successor_draw_input.replacement_source_authority_fingerprints[-1]
                     != source.fingerprint
                 ):
                     raise ValueError(
-                        "WC Lucky Loser revision lacks Draw Input v9 source lineage"
+                        "WC Lucky Loser revision lacks Draw Input v9/v14 source lineage"
                     )
             elif source is not None:
                 raise ValueError(
@@ -642,13 +644,15 @@ class TournamentDrawRevision(FrozenInput):
             if (
                 self.schema_version == "tournament_draw_revision.v12"
                 and (
-                    self.successor_draw_input.schema_version
-                    != "tournament_draw_input_authority.v9"
+                    self.successor_draw_input.schema_version not in {
+                        "tournament_draw_input_authority.v9",
+                        "tournament_draw_input_authority.v14",
+                    }
                     or not self.successor_draw_input.released_wild_card_slot_ordinals
                 )
             ):
                 raise ValueError(
-                    "WC-release fallback revision requires Draw Input v9 lineage"
+                    "WC-release fallback revision requires Draw Input v9/v14 lineage"
                 )
             if authority is None:
                 raise ValueError("Frozen ordinary fallback lacks source authority")
@@ -1696,8 +1700,10 @@ class TournamentDrawRevisionBuilder:
                     "WC Lucky Loser source does not bind to frozen physical vacancy"
                 )
             if (
-                successor_draw_input.schema_version
-                != "tournament_draw_input_authority.v9"
+                successor_draw_input.schema_version not in {
+                    "tournament_draw_input_authority.v9",
+                    "tournament_draw_input_authority.v14",
+                }
                 or not successor_draw_input.released_wild_card_slot_ordinals
                 or successor_draw_input.replacement_source_authority_fingerprints[-1]
                 != source.fingerprint
@@ -1959,8 +1965,10 @@ class TournamentDrawRevisionBuilder:
             released_wild_card_slot = template.entry_status == "wild_card"
         if released_wild_card_slot:
             if (
-                successor_draw_input.schema_version
-                != "tournament_draw_input_authority.v9"
+                successor_draw_input.schema_version not in {
+                    "tournament_draw_input_authority.v9",
+                    "tournament_draw_input_authority.v14",
+                }
                 or not successor_draw_input.released_wild_card_slot_ordinals
                 or authority.withdrawn_player_id
                 in successor_draw_input.wild_card_player_ids

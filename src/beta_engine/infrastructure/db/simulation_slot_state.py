@@ -28,6 +28,7 @@ from beta_engine.infrastructure.db.models import (
     TournamentHybridRankingPolicyAuthorityModel,
     TournamentPureGroupsRankingPolicyAuthorityModel,
     TournamentTopologyAuthorityModel,
+    TournamentQualificationWildCardAuthorityModel,
     TournamentWildCardAuthorityModel,
     WeekTournamentLockAuthorityModel,
     WorldTourFinalsRaceConfigurationModel,
@@ -36,6 +37,14 @@ from beta_engine.infrastructure.db.models import (
     WorldTourFinalsParticipantSelectionSnapshotModel,
     WorldTourFinalsEffectiveParticipantStateModel,
     WorldTourFinalsReplacementAuthorityModel,
+)
+from beta_engine.infrastructure.db.tournament_qualification_wild_card_authority import (
+    delete_live_q_wc_rows,
+    load_live_q_wc_rows,
+    restore_q_wc_rows,
+    serialize_q_wc_row,
+    validate_q_wc_rows_shape,
+    verify_restored_q_wc_rows,
 )
 
 COMPONENT_KEY = "simulation_slot_match_state"
@@ -1718,6 +1727,8 @@ def _component(
     include_finals_replacement_authorities=False,
     wild_card_authorities=(),
     include_wild_card_authorities=False,
+    qualification_wild_card_authorities=(),
+    include_qualification_wild_card_authorities=False,
     draw_inputs=(),
     include_draw_inputs=True,
     draw_authorities=(),
@@ -1769,6 +1780,7 @@ def _component(
         finals_race_snapshots,
     )
     _validate_wild_card_rows_shape(wild_card_authorities)
+    validate_q_wc_rows_shape(qualification_wild_card_authorities)
     _validate_draw_input_rows_shape(draw_inputs)
     _validate_draw_authority_rows_shape(draw_authorities)
     _validate_draw_process_rows_shape(draw_process_authorities)
@@ -2097,6 +2109,10 @@ def _component(
                 "payload_json": row.payload_json,
             }
             for row in wild_card_authorities
+        ]
+    if include_qualification_wild_card_authorities:
+        body["qualification_wild_card_authorities"] = [
+            serialize_q_wc_row(row) for row in qualification_wild_card_authorities
         ]
     if include_draw_inputs:
         body["draw_inputs"] = [
@@ -2501,6 +2517,9 @@ def capture_saved_simulation_slots(session, payload, *, run_id, branch_id):
         wc_store = TournamentWildCardAuthorityStore(session)
         for event_id in sorted({row.event_id for row in wild_card_authorities}):
             wc_store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
+    qualification_wild_card_authorities = load_live_q_wc_rows(
+        session, run_id=run_id, branch_id=branch_id, verify=True
+    )
     draw_inputs = session.scalars(
         select(TournamentDrawInputAuthorityModel)
         .where(
@@ -2613,6 +2632,7 @@ def capture_saved_simulation_slots(session, payload, *, run_id, branch_id):
         or hybrid_ranking_policies
         or pure_groups_ranking_policies
         or wild_card_authorities
+        or qualification_wild_card_authorities
         or draw_inputs
         or draw_authorities
         or draw_process_authorities
@@ -2667,6 +2687,10 @@ def capture_saved_simulation_slots(session, payload, *, run_id, branch_id):
             ),
             wild_card_authorities=wild_card_authorities,
             include_wild_card_authorities=bool(wild_card_authorities),
+            qualification_wild_card_authorities=qualification_wild_card_authorities,
+            include_qualification_wild_card_authorities=bool(
+                qualification_wild_card_authorities
+            ),
             draw_inputs=draw_inputs,
             include_draw_inputs=bool(draw_inputs),
             draw_authorities=draw_authorities,
@@ -2707,6 +2731,7 @@ def _load(payload, *, run_id, branch_id):
         "finals_effective_states",
         "finals_replacement_authorities",
         "wild_card_authorities",
+        "qualification_wild_card_authorities",
         "draw_inputs",
         "draw_authorities",
         "draw_process_authorities",
@@ -2831,6 +2856,13 @@ def _load(payload, *, run_id, branch_id):
             for value in component.get("wild_card_authorities", [])
         ],
         include_wild_card_authorities="wild_card_authorities" in component,
+        qualification_wild_card_authorities=[
+            TournamentQualificationWildCardAuthorityModel(**value)
+            for value in component.get("qualification_wild_card_authorities", [])
+        ],
+        include_qualification_wild_card_authorities=(
+            "qualification_wild_card_authorities" in component
+        ),
         draw_inputs=[
             TournamentDrawInputAuthorityModel(**value)
             for value in component.get("draw_inputs", [])
@@ -2886,6 +2918,7 @@ def _load(payload, *, run_id, branch_id):
                 "finals_effective_states",
                 "finals_replacement_authorities",
                 "wild_card_authorities",
+                "qualification_wild_card_authorities",
                 "draw_inputs",
                 "draw_authorities",
                 "draw_process_authorities",
@@ -3040,6 +3073,16 @@ def _validate_saved_draw_inputs_against_live_dependencies(
         )
         for value in (component or {}).get("wild_card_authorities", [])
     }
+    from beta_engine.domain.tournaments.qualification_wild_card_authority import (
+        QualificationWildCardAuthority,
+    )
+
+    saved_q_wc_by_event = {
+        value["event_id"]: QualificationWildCardAuthority.model_validate_json(
+            value["payload_json"]
+        )
+        for value in (component or {}).get("qualification_wild_card_authorities", [])
+    }
 
     saved_finals_by_event: dict[str, WorldTourFinalsParticipantSelectionSnapshot] = {}
     for value in (component or {}).get("finals_participant_snapshots", []):
@@ -3144,6 +3187,11 @@ def _validate_saved_draw_inputs_against_live_dependencies(
             field=fields[-1],
             field_sequence=len(fields),
             wild_card_authority=saved_wc_by_event.get(row.event_id),
+            qualification_wild_card_authority=(
+                saved_q_wc_by_event.get(row.event_id)
+                if committed.schema_version == "tournament_draw_input_authority.v13"
+                else None
+            ),
         )
 
 
@@ -3484,6 +3532,9 @@ def _live_component_with_saved_shape(
         )
         .order_by(TournamentWildCardAuthorityModel.event_id)
     ).all()
+    qualification_wild_cards = load_live_q_wc_rows(
+        session, run_id=run_id, branch_id=branch_id
+    )
     draw_inputs = session.scalars(
         select(TournamentDrawInputAuthorityModel)
         .where(
@@ -3610,6 +3661,10 @@ def _live_component_with_saved_shape(
         ),
         wild_card_authorities=wild_cards,
         include_wild_card_authorities="wild_card_authorities" in shape_hint,
+        qualification_wild_card_authorities=qualification_wild_cards,
+        include_qualification_wild_card_authorities=(
+            "qualification_wild_card_authorities" in shape_hint
+        ),
         draw_inputs=draw_inputs,
         include_draw_inputs="draw_inputs" in shape_hint,
         draw_authorities=draws,
@@ -3973,6 +4028,9 @@ def restore_saved_simulation_slots(
         wc_store = TournamentWildCardAuthorityStore(session)
         for event_id in sorted({row.event_id for row in live_wild_card_authorities}):
             wc_store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
+    live_qualification_wild_card_authorities = load_live_q_wc_rows(
+        session, run_id=run_id, branch_id=branch_id, verify=True
+    )
     live_draw_inputs = session.scalars(
         select(TournamentDrawInputAuthorityModel)
         .where(
@@ -4164,6 +4222,14 @@ def restore_saved_simulation_slots(
                 bool(live_wild_card_authorities)
                 or bool(expected is not None and "wild_card_authorities" in expected)
             ),
+            qualification_wild_card_authorities=live_qualification_wild_card_authorities,
+            include_qualification_wild_card_authorities=(
+                bool(live_qualification_wild_card_authorities)
+                or bool(
+                    expected is not None
+                    and "qualification_wild_card_authorities" in expected
+                )
+            ),
             draw_inputs=live_draw_inputs,
             include_draw_inputs=(
                 bool(live_draw_inputs)
@@ -4209,6 +4275,7 @@ def restore_saved_simulation_slots(
         or live_hybrid_ranking_policies
         or live_pure_groups_ranking_policies
         or live_wild_card_authorities
+        or live_qualification_wild_card_authorities
         or live_draw_inputs
         or live_draw_authorities
         or live_draw_process_authorities
@@ -4295,6 +4362,7 @@ def restore_saved_simulation_slots(
             TournamentWildCardAuthorityModel.branch_id == branch_id,
         )
     )
+    delete_live_q_wc_rows(session, run_id=run_id, branch_id=branch_id)
     session.execute(
         delete(TournamentDrawInputAuthorityModel).where(
             TournamentDrawInputAuthorityModel.run_id == run_id,
@@ -4440,6 +4508,12 @@ def restore_saved_simulation_slots(
         session.add(TournamentPureGroupsRankingPolicyAuthorityModel(**value))
     for value in (target or {}).get("wild_card_authorities", []):
         session.add(TournamentWildCardAuthorityModel(**value))
+    restore_q_wc_rows(
+        session,
+        run_id=run_id,
+        branch_id=branch_id,
+        values=(target or {}).get("qualification_wild_card_authorities", []),
+    )
     for value in (target or {}).get("draw_inputs", []):
         session.add(TournamentDrawInputAuthorityModel(**value))
     for value in (target or {}).get("draw_authorities", []):
@@ -4599,6 +4673,12 @@ def restore_saved_simulation_slots(
         wc_store = TournamentWildCardAuthorityStore(session)
         for event_id in sorted({value["event_id"] for value in target_wild_cards}):
             wc_store.get(run_id=run_id, branch_id=branch_id, event_id=event_id)
+    verify_restored_q_wc_rows(
+        session,
+        run_id=run_id,
+        branch_id=branch_id,
+        values=(target or {}).get("qualification_wild_card_authorities", []),
+    )
     target_draw_inputs = (target or {}).get("draw_inputs", [])
     if target_draw_inputs:
         from beta_engine.infrastructure.db.tournament_draw_input_authority import (

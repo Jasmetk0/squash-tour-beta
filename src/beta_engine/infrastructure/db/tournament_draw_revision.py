@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from beta_engine.domain.tournaments.draw_input_authority import (
+    Q_WC_DRAW_INPUT_SCHEMAS,
     TournamentDrawInputAuthorityBuilder,
 )
 from beta_engine.domain.tournaments.draw_revision_authority import (
@@ -53,6 +54,9 @@ from beta_engine.infrastructure.db.tournament_ranking_snapshot_authority import 
 )
 from beta_engine.infrastructure.db.tournament_replacement_cutoff_authority import (
     TournamentPlayerReplacementCutoffAuthorityStore,
+)
+from beta_engine.infrastructure.db.tournament_qualification_wild_card_authority import (
+    TournamentQualificationWildCardAuthorityStore,
 )
 from beta_engine.infrastructure.db.tournament_wild_card_authority import (
     TournamentWildCardAuthorityStore,
@@ -763,6 +767,15 @@ class TournamentDrawRevisionStore:
                     raise ValueError(
                         "Frozen WC repair references missing base WC authority"
                     )
+                q_wc = (
+                    TournamentQualificationWildCardAuthorityStore(self.session).get(
+                        run_id=run_id,
+                        branch_id=branch_id,
+                        event_id=event_id,
+                    )
+                    if previous_draw_input.schema_version in Q_WC_DRAW_INPUT_SCHEMAS
+                    else None
+                )
                 rebuilt_wc = TournamentPostDrawWildCardRepairAuthorityBuilder.build(
                     predecessor=predecessor,
                     predecessor_draw_input=previous_draw_input,
@@ -773,6 +786,7 @@ class TournamentDrawRevisionStore:
                     replacement_cutoff_authority=(
                         authority.replacement_cutoff_authority
                     ),
+                    qualification_wild_card_authority=q_wc,
                 )
                 if rebuilt_wc != authority:
                     raise ValueError(
@@ -2720,6 +2734,15 @@ class TournamentDrawRevisionStore:
             withdrawn_player_ids=(withdrawn_player_id,),
         )[0]
         unavailable = tuple(sorted(set(unavailable_reserve_player_ids)))
+        q_wc = (
+            TournamentQualificationWildCardAuthorityStore(self.session).get(
+                run_id=run_id,
+                branch_id=branch_id,
+                event_id=event_id,
+            )
+            if previous_input.schema_version in Q_WC_DRAW_INPUT_SCHEMAS
+            else None
+        )
         try:
             wc_repair = TournamentPostDrawWildCardRepairAuthorityBuilder.build(
                 predecessor=predecessor,
@@ -2729,6 +2752,7 @@ class TournamentDrawRevisionStore:
                 withdrawn_player_id=withdrawn_player_id,
                 unavailable_player_ids=unavailable,
                 replacement_cutoff_authority=cutoff,
+                qualification_wild_card_authority=q_wc,
             )
         except ValueError as exc:
             raise TournamentDrawRevisionConflict(str(exc)) from exc

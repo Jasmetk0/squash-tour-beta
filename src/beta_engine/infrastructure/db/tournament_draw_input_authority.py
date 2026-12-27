@@ -31,6 +31,9 @@ from beta_engine.infrastructure.db.tournament_format_authority import (
 from beta_engine.infrastructure.db.tournament_ranking_snapshot_authority import (
     TournamentRankingSnapshotAuthorityStore,
 )
+from beta_engine.infrastructure.db.tournament_qualification_wild_card_authority import (
+    TournamentQualificationWildCardAuthorityStore,
+)
 from beta_engine.infrastructure.db.tournament_wild_card_authority import (
     TournamentWildCardAuthorityStore,
 )
@@ -78,6 +81,7 @@ class TournamentDrawInputAuthorityStore:
         field_sequence: int,
         ranking_authority=None,
         wild_card_authority=None,
+        qualification_wild_card_authority=None,
         finals_selection=None,
         finals_effective_state=None,
         format_authority=None,
@@ -190,6 +194,7 @@ class TournamentDrawInputAuthorityStore:
                 qualification_seed_count=committed.qualification_seed_count,
                 schema_version=committed.schema_version,
                 wild_card_authority=wild_card_authority,
+                qualification_wild_card_authority=qualification_wild_card_authority,
             )
             expected_request = cls._request(
                 ranking_authority_fingerprint=ranking_authority.fingerprint,
@@ -199,6 +204,9 @@ class TournamentDrawInputAuthorityStore:
                 main_seed_count=committed.main_seed_count,
                 qualification_seed_count=committed.qualification_seed_count,
                 wild_card_authority_fingerprint=committed.wild_card_authority_fingerprint,
+                qualification_wild_card_authority_fingerprint=(
+                    committed.qualification_wild_card_authority_fingerprint
+                ),
             )
 
         if rebuilt != committed:
@@ -288,12 +296,22 @@ class TournamentDrawInputAuthorityStore:
             if field.capacity.wild_card_slots
             else None
         )
+        qualification_wild_card_authority = (
+            TournamentQualificationWildCardAuthorityStore(self.session).get(
+                run_id=row.run_id,
+                branch_id=row.branch_id,
+                event_id=row.event_id,
+            )
+            if committed.schema_version == "tournament_draw_input_authority.v13"
+            else None
+        )
         return self.validate_row(
             row,
             field=field,
             field_sequence=len(history),
             ranking_authority=ranking_authority,
             wild_card_authority=wild_card_authority,
+            qualification_wild_card_authority=qualification_wild_card_authority,
         )
 
     @staticmethod
@@ -306,8 +324,9 @@ class TournamentDrawInputAuthorityStore:
         main_seed_count: int,
         qualification_seed_count: int,
         wild_card_authority_fingerprint: str | None = None,
+        qualification_wild_card_authority_fingerprint: str | None = None,
     ) -> dict:
-        return {
+        payload = {
             "ranking_authority_fingerprint": ranking_authority_fingerprint,
             "entry_field_fingerprint": entry_field_fingerprint,
             "field_sequence": field_sequence,
@@ -316,6 +335,11 @@ class TournamentDrawInputAuthorityStore:
             "qualification_seed_count": qualification_seed_count,
             "wild_card_authority_fingerprint": wild_card_authority_fingerprint,
         }
+        if qualification_wild_card_authority_fingerprint is not None:
+            payload["qualification_wild_card_authority_fingerprint"] = (
+                qualification_wild_card_authority_fingerprint
+            )
+        return payload
 
     @staticmethod
     def _finals_request(
@@ -479,9 +503,23 @@ class TournamentDrawInputAuthorityStore:
                 if field.capacity.wild_card_slots
                 else None
             )
+            qualification_wild_card_authority = (
+                TournamentQualificationWildCardAuthorityStore(self.session).get(
+                    run_id=run_id,
+                    branch_id=branch_id,
+                    event_id=event_id,
+                )
+            )
+            if (
+                qualification_wild_card_authority is not None
+                and requires_padded_qualification_sections(field.capacity)
+            ):
+                raise ValueError(
+                    "Qualification WC Draw Input v13 requires canonical binary Qualification sections"
+                )
 
-            # Non-binary Q admission sizes use v12 without expanding the Entry cut.
-            # Historical binary sections retain v3 (WC) / v2 (no WC) byte semantics.
+            # Qualification WC uses v13; non-binary Q admission uses v12;
+            # historical binary sections retain v3 (WC) / v2 (no WC) byte semantics.
             proposed = TournamentDrawInputAuthorityBuilder.build(
                 authority=ranking_authority,
                 field=field,
@@ -491,13 +529,16 @@ class TournamentDrawInputAuthorityStore:
                 main_seed_count=main_seed_count,
                 qualification_seed_count=qualification_seed_count,
                 schema_version=(
-                    "tournament_draw_input_authority.v12"
+                    "tournament_draw_input_authority.v13"
+                    if qualification_wild_card_authority is not None
+                    else "tournament_draw_input_authority.v12"
                     if requires_padded_qualification_sections(field.capacity)
                     else "tournament_draw_input_authority.v3"
                     if field.capacity.wild_card_slots
                     else "tournament_draw_input_authority.v2"
                 ),
                 wild_card_authority=wild_card_authority,
+                qualification_wild_card_authority=qualification_wild_card_authority,
             )
             request = self._request(
                 ranking_authority_fingerprint=ranking_authority.fingerprint,
@@ -507,6 +548,9 @@ class TournamentDrawInputAuthorityStore:
                 main_seed_count=proposed.main_seed_count,
                 qualification_seed_count=proposed.qualification_seed_count,
                 wild_card_authority_fingerprint=proposed.wild_card_authority_fingerprint,
+                qualification_wild_card_authority_fingerprint=(
+                    proposed.qualification_wild_card_authority_fingerprint
+                ),
             )
 
         request_fp = _request_fingerprint(request)

@@ -166,6 +166,7 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
         withdrawn_player_id: str,
         unavailable_player_ids: tuple[str, ...],
         replacement_cutoff_authority: TournamentPlayerReplacementCutoffAuthority,
+        qualification_wild_card_authority=None,
     ) -> TournamentPostDrawWildCardRepairAuthority:
         scope = (predecessor.run_id, predecessor.branch_id, predecessor.event_id)
         if (
@@ -198,17 +199,39 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
         }:
             raise ValueError("Post-draw RWC repair requires canonical WC Draw Input")
+        is_q_wc_input = predecessor_draw_input.schema_version in {
+            "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.v14",
+        }
+        if is_q_wc_input:
+            if (
+                qualification_wild_card_authority is None
+                or (
+                    qualification_wild_card_authority.run_id,
+                    qualification_wild_card_authority.branch_id,
+                    qualification_wild_card_authority.event_id,
+                )
+                != scope
+                or qualification_wild_card_authority.fingerprint
+                != predecessor_draw_input.qualification_wild_card_authority_fingerprint
+            ):
+                raise ValueError(
+                    "Post-draw RWC repair on Q-WC Draw Input requires matching Qualification WC authority"
+                )
+        elif qualification_wild_card_authority is not None:
+            raise ValueError(
+                "Non-Q-WC post-draw RWC repair cannot carry Qualification WC authority"
+            )
 
         wc_players = predecessor_draw_input.wild_card_player_ids
         if wc_players.count(withdrawn_player_id) != 1:
             raise ValueError("RWC repair withdrawal is not an active WC holder")
         compact_wildcard_index = wc_players.index(withdrawn_player_id)
-        if (
-            predecessor_draw_input.schema_version
-            == "tournament_draw_input_authority.v9"
-        ):
+        if predecessor_draw_input.released_wild_card_slot_ordinals:
             released_ordinals = set(
                 predecessor_draw_input.released_wild_card_slot_ordinals
             )
@@ -303,10 +326,12 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
             vacated_qualification_seed_number = qualification_slot.seed_number
 
             active_players = main_players | qualification_players
-            for ordinal, candidate in enumerate(
-                base_wild_card_authority.adjusted_below_qualification_cut_player_ids,
-                start=1,
-            ):
+            below_cut_pool = (
+                qualification_wild_card_authority.below_cut_player_ids
+                if qualification_wild_card_authority is not None
+                else base_wild_card_authority.adjusted_below_qualification_cut_player_ids
+            )
+            for ordinal, candidate in enumerate(below_cut_pool, start=1):
                 if candidate in unavailable or candidate in active_players:
                     continue
                 qualification_backfill_player_id = candidate

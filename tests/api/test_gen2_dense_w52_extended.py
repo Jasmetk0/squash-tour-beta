@@ -1,11 +1,15 @@
 """Opt-in extension of the private W52 campaign. No play in preflight."""
 from collections import Counter
+from copy import deepcopy
 
 import pytest
 
 from beta_engine.domain.run_packages import canonical_hash
+from tests.api.test_gen2_ordinary_template_package import _create, _entry
+from tests.api.test_gen2_ordinary_template_seed_execution import _resolve_draw, _seeded
+from tests.api.test_gen2_ordinary_template_wild_cards import OPEN28
 from tests.support.dense_w52 import campaign, preflight
-from tests.support.dense_w52_draws import _check_major, _check_masters
+from tests.support.dense_w52_draws import _check_identity, _check_major, _check_masters
 from tests.support.dense_w52_play import TWO_SEASON_STOPS
 from tests.support.dense_w52_stage import SCHEMA, check_parent
 
@@ -79,3 +83,44 @@ def test_major_requires_actual_reserves_in_both_lists():
         altered["slots"][0]["source"] = "wc"
         with pytest.raises(AssertionError):
             _check_major(raw, {**receipt, key: altered})
+
+
+def test_receipt_requires_saved_players_even_when_bracket_counts_match(tmp_path):
+    request = _seeded(OPEN28, with_wc=True, count=8, q_slots=2)
+    career = _create(tmp_path, request, players=96)
+    with career.serve() as tour:
+        _entry(tour)
+        _, draw, saved = _resolve_draw(tour, OPEN28, 2)
+    row, = saved["state"]["editions"]
+    raw = row["canonical_binding"]["draw_input"]
+    _check_identity(raw, draw)
+
+    # Keep every position, seed number, status and field size intact.
+    for phase in ("main", "qualification"):
+        changed = deepcopy(draw)
+        brackets = [changed["main"]] if phase == "main" else changed["qualification_sections"]
+        seeds = [s for group in brackets for s in group["slots"] if s.get("seed_number")]
+        a, b = seeds[0], seeds[-1]
+        a["player_id"], b["player_id"] = b["player_id"], a["player_id"]
+        with pytest.raises(AssertionError, match="seed identity"):
+            _check_identity(raw, changed)
+
+    changed = deepcopy(draw)
+    players = [s for group in changed["qualification_sections"] for s in group["slots"]]
+    wild = next(s for s in players if s.get("entry_status") == "wild_card")
+    other = next(s for s in players if not s.get("entry_status"))
+    other["entry_status"] = wild.pop("entry_status")
+    with pytest.raises(AssertionError, match="wild card identity"):
+        _check_identity(raw, changed)
+
+    changed = deepcopy(draw)
+    player = next(s for s in changed["main"]["slots"] if s.get("player_id") and not s.get("seed_number"))
+    player["player_id"] = raw["qualification_player_ids"][0]
+    with pytest.raises(AssertionError, match="field membership"):
+        _check_identity(raw, changed)
+
+    fingerprint = draw["draw_input_fingerprint"]
+    changed = ("1" if fingerprint[0] == "0" else "0") + fingerprint[1:]
+    with pytest.raises(AssertionError, match="draw commitment"):
+        _check_identity(raw, dict(draw, draw_input_fingerprint=changed))
+    _check_identity(raw, draw)

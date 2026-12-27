@@ -1,6 +1,40 @@
 """Check Draw receipts against the saved source for the private W52 campaigns."""
+import json
+
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
+from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
 from tests.api.test_gen2_ordinary_template_full_fields import _allocation
 from tests.support.ordinary_campaign_stage import _verify_major_inputs
+
+
+def _check_players(slots, players, seeds, wild_cards):
+    """Check individual identities, including global seed numbers across Q sections."""
+    entrants = [slot for slot in slots if slot.entrant_kind == "player"]
+    assert sorted(slot.player_id for slot in entrants) == sorted(players), "field membership"
+    seeded = sorted((slot.seed_number, slot.player_id) for slot in entrants if slot.seed_number is not None)
+    assert seeded == list(enumerate(seeds, 1)), "seed identity"
+    cards = sorted(slot.player_id for slot in entrants if slot.entry_status == "wild_card")
+    assert cards == sorted(wild_cards), "wild card identity"
+    assert all(slot.entry_status in (None, "wild_card") for slot in entrants)
+
+
+def _check_identity(raw, payload):
+    """Compare the original receipt to the Saved commitment, before any later replacements."""
+    frozen = TournamentDrawInputAuthority.model_validate_json(json.dumps(raw))
+    draw = TournamentDrawAuthority.model_validate_json(json.dumps(payload))
+    assert (draw.run_id, draw.branch_id, draw.event_id) == (frozen.run_id, frozen.branch_id, frozen.event_id)
+    assert draw.draw_input_fingerprint == frozen.fingerprint, "draw commitment"
+    main = draw.main.slots
+    assert not any(slot.entrant_kind == "lucky_loser_placeholder" for slot in main)
+    places = [slot.placeholder_id for slot in main if slot.entrant_kind == "qualifier_placeholder"]
+    assert sorted(places) == sorted(frozen.qualifier_placeholder_ids), "qualifier identity"
+    assert len(draw.main.bye_slot_indexes) == frozen.capacity.bye_slots
+    _check_players(main, frozen.direct_main_player_ids + frozen.wild_card_player_ids,
+                   frozen.main_seed_player_ids, frozen.wild_card_player_ids)
+    qualifying = [slot for group in draw.qualification_brackets for slot in group.slots]
+    assert all(slot.entrant_kind in ("player", "bye") for slot in qualifying)
+    _check_players(qualifying, frozen.qualification_player_ids, frozen.qualification_seed_player_ids,
+                   frozen.qualification_wild_card_player_ids)
 
 
 def _check_brackets(draw, seeds, byes, sections, width):
@@ -34,6 +68,7 @@ def _check_major(raw, receipt):
 
 
 def check_draws(saved):
+    assert saved["draw_receipts"].keys() == saved["draw_rankings"].keys()
     for eid, ranking in saved["draw_rankings"].items():
         receipt = saved["draw_receipts"][eid]
         binding = receipt["binding"]
@@ -42,6 +77,7 @@ def check_draws(saved):
         # publication alone is only the full reference for the major.
         assert raw["event_id"] == eid
         assert receipt["adopted_source_plan_fingerprint"] == binding["source_plan_fingerprint"]
+        _check_identity(raw, receipt["draw"])
         if eid.endswith("-masters"):
             _check_masters(raw, receipt)
             print("Verified M56/Q28 and eight Main BYEs", eid, flush=True)

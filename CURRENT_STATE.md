@@ -1,3 +1,43 @@
+# Gen II central integration candidate · 27 December 2026 · local HOLD
+
+[Coordination and per-commit results](https://github.com/Jasmetk0/squash-tour-beta/issues/2476)
+remain separate from owner acceptance. Local branch `codex/central-2476` starts
+at remote buuk `c0adda32e6f395b9d2a374657316fba438ca16db` (#2421).
+Review adjacent checkpoints with first-parent diffs. The merge parents retain
+the original commits, including earlier consolidated work.
+
+| Checkpoint | Included scope | Local commit |
+| --- | --- | --- |
+| 1 | #2455 test harness only | `654140b7f3cb2bc62be7a563be002f9aaafb4a01` |
+| 2 | #2472, both quality fixes and Deep Performance I–II | `4c8fea2d5e80eac924ff5be015b7f343ef522746` |
+| 3a | #2477 resilience including #2471 and #2473 | `2719a0a2cb5bcdbd24299a8841faba16cc9624f0` |
+| 3b | #2465 plus hardening, Compact origin and RNG validation | `79aa60e9e3628023108bdc9b628e36fa0fce9cc9` |
+| 4 | #2474 with separate draw authorities | `507ce5249c9bf720758f13e4e64c00fac61fbb21` |
+| 4 review | Cross-week ownership, updated test doubles and lint cleanup | `2972308a6ab2d1f132b045c7a27f30f0efe512d4` |
+| 5 | #2475 through stage 2 only | `c791e8b1d107b1c7ace4d8e72b8325c0eb88cbae` |
+
+The first local selections passed 14 harness cases, 208 RNG and history cases
+plus four frontend cases, and 54 resilience cases on their respective commits.
+The first extra scheduling review at 507ce5249 failed two of 113 cases because
+the test doubles omitted repair metadata. The expanded review at 2972308a6
+passed 155 cases. These selections overlap. See #2476 for the separate
+Portable, ATP and combined-head evidence. Earlier measurements below belong
+to their source candidates.
+
+The default remains logical-week.v2. Historical checkpoint.v1 and explicit
+sport-rng.v3 retain their own paths. Dynamic WC reserves remain opt-in for
+reviewed v7/v8. ATP template v14 and q_wc_repair.v1 have separate validation.
+No mixed template-seat and post-draw repair chain is authorized. The Saved
+player slice reads confirmed results in Admin. Stages 3–5 stay on the
+handover ref. #2452 and #2466 await separate owner decisions. The unverified
+ATP roster follow-up, private historical mapping and diagnostic workflows
+are outside this candidate.
+
+Local checks leave hosted quality and security review, production-size archive
+recovery, independent full regression, real W52 packages and eight Slams,
+reference FAX W61 and 25 seasons open. Preserve the release and data rights
+gates. No change to calibration, Master v90 or release approval.
+
 # Gen II Portable Careers v1 security and quality — 27 December 2026 (Draft / HOLD)
 
 The [local quality and security review](docs/testing/GEN2_PORTABLE_V1_QUALITY_20261227.md)

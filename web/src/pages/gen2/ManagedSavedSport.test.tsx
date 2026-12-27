@@ -170,3 +170,82 @@ it.each([false,true])('renders only the public fields in a Saved Entry list (pri
   }
   expect(screen.queryByText('PRIVATE_SENTINEL')).not.toBeInTheDocument()
 })
+
+it.each(['valid','foreign player','wrong week','wrong query'])('pins search, publication and played matches (%s)', async scenario => {
+  const pid = 'first-id'
+  const edition = 'cup-2026'
+  const fingerprint = 'c'.repeat(64)
+  const week = {season_index:1,week:2}
+  const network = vi.fn((path:string, init?:RequestInit) => {
+    expect(init?.method).toBe('GET')
+    const url = new URL(path,'http://127.0.0.1')
+    const params = url.searchParams
+    const kind = params.get('kind')
+    const response = (rows:unknown[], extra:Record<string,unknown> = {}) => new Response(JSON.stringify({
+      ...envelope, schema_version:'gen2_managed_saved_sport_history.v1', offset:0,
+      next_offset:null, total_rows:rows.length, kind, edition_id:params.get('edition_id'),
+      player_id:params.get('player_id'), rows, ...extra,
+    }),{headers:{'Content-Type':'application/json'}})
+    if (kind === 'players') {
+      const q = params.get('q')
+      if (!q) return response(Array.from({length:30},(_,i) => ({player_id:'other-'+i,display_name:null})),
+        {total_rows:31,next_offset:30})
+      expect(q).toBe('Cerny')
+      return response([{player_id:pid,display_name:'Černý'}],{q:scenario === 'wrong query' ? 'Other' : q})
+    }
+    expect(params.get('player_id')).toBe(pid)
+    if (kind === 'player-publications') {
+      expect(params.get('limit')).toBe('8')
+      return response([{...week,ordinal:53,fingerprint,rank:2,points:25},
+        {...week,week:1,ordinal:52,fingerprint:'e'.repeat(64),rank:null,points:null}])
+    }
+    if (kind === 'player-matches') {
+      expect(params.get('edition_id')).toBe(edition)
+      return response([{...matches[0],player_b_id:scenario === 'foreign player' ? 'stranger' : pid}])
+    }
+    expect(url.pathname.endsWith('/ranking')).toBe(true)
+    expect(params.get('ordinal')).toBe('53')
+    return response([{edition_id:edition,completed_week:{season_index:1,week:1},qualification_points:5,main_points:20}],{
+      schema_version:'gen2_managed_saved_ranking_contributions.v1',
+      ranking_week:scenario === 'wrong week' ? {...week,week:1} : week,
+      ranking_fingerprint:fingerprint,disciplinary_zero_count:0,rank:2,points:25,
+    })
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  const click = async (name:string) => user.click(await screen.findByRole('button',{name}))
+  await click('Players in Saved world')
+  await user.type(await screen.findByRole('searchbox'),'Cerny')
+  await click('Search players')
+  if (scenario === 'wrong query') {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved sport history')
+    expect(screen.queryByText(/Černý/)).not.toBeInTheDocument()
+    return
+  }
+  await click('Černý · first-id')
+  expect(await screen.findByText('Not ranked')).toBeInTheDocument()
+  expect(screen.queryByRole('button',{name:'Points breakdown S2 · W1'})).not.toBeInTheDocument()
+  await click('Points breakdown S2 · W2')
+  if (scenario === 'wrong week') {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved ranking points breakdown')
+    expect(screen.queryByText(/cup-2026/)).not.toBeInTheDocument()
+    return
+  }
+  await click('Player matches · cup-2026')
+  if (scenario === 'foreign player') {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved sport history')
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+    return
+  }
+  expect(await screen.findByRole('checkbox')).toBeInTheDocument()
+  await click('Back · Player’s Official ranking history')
+  expect(screen.getByRole('region',{name:'Counted points breakdown'})).toHaveTextContent('cup-2026')
+  await click('Back · Players in Saved world')
+  expect(screen.getByRole('searchbox')).toHaveValue('Cerny')
+  expect(network).toHaveBeenCalledTimes(5)
+  await click('Clear filter')
+  expect(await screen.findByRole('button',{name:'Next page'})).toBeInTheDocument()
+  expect(screen.getByRole('searchbox')).toHaveValue('')
+})

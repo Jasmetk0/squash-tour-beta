@@ -2,6 +2,7 @@
 
 import json
 import re
+import unicodedata
 from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
@@ -30,12 +31,34 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 MAX_ROWS = 30
 VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings",
-         "entry-editions", "entry-applications")
+         "entry-editions", "entry-applications", "player-publications", "player-matches")
+PLAYER_PUBLICATIONS = ("player-rankings", "player-publications")
+EDITION_VIEWS = ("results", "matches", "entry-applications", "player-matches")
+
+
+def _sport_selectors(params):
+    kind, edition, player = params.get("kind"), params.get("edition_id"), params.get("player_id")
+    needs_player = kind in PLAYER_PUBLICATIONS or kind == "player-matches"
+    if kind not in VIEWS or (kind in EDITION_VIEWS) != (edition is not None) or needs_player != (player is not None):
+        raise ValueError("Invalid history view")
+    if edition is not None and not 3 <= len(edition) <= 80:
+        raise ValueError("Invalid Saved Edition identity")
+    if player is not None and not 1 <= len(player) <= 128:
+        raise ValueError("Invalid Saved player identity")
+    selected = {"kind": kind, "edition_id": edition, "player_id": player}
+    if "q" in params:
+        query = params["q"]
+        if not 1 <= len(query) <= 128 or not query.isprintable() or not _search_key(query):
+            raise ValueError("Invalid Saved player search")
+        selected["query"] = query
+    return selected
 
 
 def read_options(params, *, view=False):
     """Reject ambiguous/repeated selectors before doing any historical work."""
     allowed = {"offset", "limit", *(("kind", "edition_id", "player_id") if view else ("ordinal", "player_id"))}
+    if view and params.get("kind") == "players":
+        allowed.add("q")
     if set(params) - allowed or any(len(params.getlist(key)) != 1 for key in params):
         raise ValueError("Invalid history selectors")
     result = {}
@@ -47,18 +70,10 @@ def read_options(params, *, view=False):
     if not 1 <= result.get("limit", MAX_ROWS) <= MAX_ROWS:
         raise ValueError("History page limit exceeded")
     if view:
-        kind, edition, player = params.get("kind"), params.get("edition_id"), params.get("player_id")
-        if (kind not in VIEWS or ((kind in ("results", "matches", "entry-applications")) != (edition is not None))
-                or ((kind == "player-rankings") != (player is not None))):
-            raise ValueError("Invalid history view")
-        if edition is not None and not 3 <= len(edition) <= 80:
-            raise ValueError("Invalid Saved Edition identity")
-        if player is not None and not 1 <= len(player) <= 128:
-            raise ValueError("Invalid Saved player identity")
-        if kind == "player-rankings":
+        result.update(_sport_selectors(params))
+        if result["kind"] in PLAYER_PUBLICATIONS:
             # A row reads one signed publication, not one ranked player.
             result["limit"] = min(result.get("limit", 8), 8)
-        result.update(kind=kind, edition_id=edition, player_id=player)
     elif "player_id" in params:
         if not 1 <= len(params["player_id"]) <= 128:
             raise ValueError("Invalid Saved player identity")
@@ -202,9 +217,53 @@ def _read_played(probe, edition_id):
     raise G2IntegrityError("Confirmed Edition has no authenticated result")
 
 
-def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=None, offset=0, limit=MAX_ROWS):
+def _search_key(value):
+    # Display and identity stay exact. Only comparison folds case, spaces and accents.
+    folded = unicodedata.normalize("NFD", value.casefold())
+    return " ".join("".join(c for c in folded if not unicodedata.combining(c)).split())
+
+
+def _roster(probe, names, query):
+    ids = _player_ids(probe, names)
+    if query is None:
+        return ids
+    needle = _search_key(query)
+    return [pid for pid in ids if needle in _search_key(pid) or needle in _search_key(names.get(pid) or "")]
+
+
+def _publication(probe, snapshot):
+    week = snapshot.week
+    ordinal = probe.clock.ordinal(week.season_index, week.week)
+    if ordinal > probe.signed.week.ordinal:
+        raise G2IntegrityError("Ranking publication is later than the Saved Tour")
+    return {"ordinal": ordinal, "season_index": week.season_index, "week": week.week,
+            "fingerprint": snapshot.fingerprint}
+
+
+def _player_publication(probe, item, player_id, *, with_source):
+    snapshot = history_lookup.owned(probe, _blob(probe, item, CalendarOfficialRankingSnapshot))
+    source = _publication(probe, snapshot) if with_source else {
+        "season_index": snapshot.week.season_index, "week": snapshot.week.week,
+    }
+    row = next((r for r in snapshot.rows if r.player_id == player_id), None)
+    return {**source, "rank": row.rank if row is not None else None, "points": row.points if row is not None else None}
+
+
+def _player_matches(probe, edition_id, player_id):
+    # Read actual matches, independent of awards, BYEs and the size of the draw.
+    # Filter before pagination, including matches beyond the first page of the draw.
+    matches = _played(probe, edition_id)["matches"]
+    return [m for m in matches if player_id in (m["player_a_id"], m["player_b_id"])]
+
+
+def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=None,
+                        offset=0, limit=MAX_ROWS, query=None):
     def project(probe):
         metadata = {}
+        if player_id is not None:
+            names = _names(probe)
+            if player_id not in _player_ids(probe, names):
+                raise ValueError("Player is unavailable at this Saved position")
         if kind == "entry-editions":
             source = ShownEditions(probe) if saved_reader.enabled() else published_entries(probe)[0]
             project_row = lambda it: it
@@ -230,27 +289,25 @@ def saved_sport_history(runtime, target_id, *, kind, edition_id=None, player_id=
             project_row = lambda it: {"season_index": it}
         elif kind == "players":
             names = _names(probe)
-            source = _player_ids(probe, names)
+            source = _roster(probe, names, query)
+            if query is not None:
+                metadata["q"] = query
             project_row = lambda it: {"player_id": it, "display_name": names.get(it)}
         elif kind == "publications":
             source = _rankings(probe)
             def project_row(it):
                 snapshot = history_lookup.owned(probe, _blob(probe, it, CalendarOfficialRankingSnapshot))
-                return {"ordinal": probe.clock.ordinal(snapshot.week.season_index, snapshot.week.week), "season_index": snapshot.week.season_index,
-                        "week": snapshot.week.week, "fingerprint": snapshot.fingerprint}
-        elif kind == "player-rankings":
-            if player_id not in _player_ids(probe, _names(probe)):
-                raise ValueError("Player is unavailable at this Saved position")
+                return _publication(probe, snapshot)
+        elif kind in PLAYER_PUBLICATIONS:
             source = list(reversed(_rankings(probe)))
 
             def project_row(it):
-                snapshot = history_lookup.owned(probe, _blob(probe, it, CalendarOfficialRankingSnapshot))
-                row = next((r for r in snapshot.rows if r.player_id == player_id), None)
-                return {"season_index": snapshot.week.season_index, "week": snapshot.week.week,
-                        "rank": row.rank if row is not None else None, "points": row.points if row is not None else None}
+                return _player_publication(probe, it, player_id, with_source=kind == "player-publications")
         else:
-            source = _played(probe, edition_id)[kind]
-            names = _names(probe)
+            source = (_player_matches(probe, edition_id, player_id) if kind == "player-matches"
+                      else _played(probe, edition_id)[kind])
+            if player_id is None:
+                names = _names(probe)
             if kind == "results":
                 def project_row(it):
                     return {**it, "display_name": names.get(it["player_id"])}

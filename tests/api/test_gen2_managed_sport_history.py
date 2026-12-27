@@ -2,16 +2,65 @@
 
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 from urllib.parse import urlencode
 
 import pytest
 
+from beta_engine.api.gen2_managed_history import _roster
 from beta_engine.experiment_gen2 import saved_reader
 from tests.support.gen2_http import run_cli, save_request
 from tests.support.gen2_managed import call, create, route, serve_managed
 
 POS = "X-Gen2-Managed-Snapshot"
 EDITION = "synthetic-neutral-w52"
+
+
+def test_saved_search_keeps_distinct_ids_and_unnamed_players():
+    probe = SimpleNamespace(cp=SimpleNamespace(players=[SimpleNamespace(player_id="id-040")]))
+    names = {f"id-{n:03}": "Other" for n in range(39)}
+    names.update({"id-032": "Šimon Černý", "id-035": "Šimon Černý"})
+    assert _roster(probe, names, " simon   cerny ") == ["id-032", "id-035"]
+    assert _roster(probe, names, "ID-040") == ["id-040"]
+    assert _roster(probe, names, ".*") == []
+
+
+def _check_player_reads(read, saved, early, old_match, leader, matches, breakdown, individual):
+    pid = leader["player_id"]
+    roster = read(saved, "/sport-history?kind=players")
+    last = roster["rows"][-1]
+    query = last["player_id"].upper()
+    result = read(saved, "/sport-history?kind=players&limit=1&" + urlencode({"q": query}))
+    assert result["rows"] == [last] and result["q"] == query and result["root"] == roster["root"]
+    assert result["total_rows"] == 1 and result["next_offset"] is None
+    missing = read(saved, "/sport-history?kind=players&q=nonexistent-player")
+    assert missing["rows"] == [] and missing["total_rows"] == 0
+    for invalid in ("players&q=", "players&q=%20", "players&q=a&q=b", "players&q=" + "a" * 129,
+                    "seasons&q=a", "player-publications", "player-matches&player_id=a",
+                    "player-publications&player_id=a&edition_id=aaa", "player-matches&edition_id=aaa"):
+        read(saved, "/sport-history?kind=" + invalid, 422)
+    history = "/sport-history?" + urlencode({"kind": "player-publications", "player_id": pid})
+    profile = read(saved, history + "&limit=2")
+    assert profile["next_offset"] == 2 and profile["total_rows"] == 5
+    assert profile["rows"][0] == {**individual["rows"][0], "ordinal": 4,
+                                  "fingerprint": breakdown["ranking_fingerprint"]}
+    previous = profile["rows"][1]
+    assert previous["ordinal"] == 3 and previous["points"] == 0
+    assert previous["fingerprint"] == read(saved, "/ranking?ordinal=3")["ranking_fingerprint"]
+    assert [r["week"] for r in read(saved, history + "&offset=2")["rows"]] == [3, 2, 1]
+    assert [r["week"] for r in read(early, history)["rows"]] == [1]
+    selected = "/sport-history?" + urlencode({"kind": "player-matches", "player_id": pid, "edition_id": EDITION})
+    expected = [m for m in matches if pid in (m["player_a_id"], m["player_b_id"])]
+    assert 0 < len(expected) < len(matches)
+    played = read(saved, selected)
+    assert played["rows"] == expected and played["total_rows"] == len(expected)
+    assert read(saved, selected + "&limit=1")["rows"] == expected[:1]
+    read(saved, selected + "&offset=" + str(len(expected)), 409)
+    read(old_match, selected, 409)  # Saved slot, still no confirmed tournament.
+    read(early, selected, 409)
+    read(saved, "/sport-history?kind=player-publications&player_id=foreign-player", 409)
+    read(saved, f"/sport-history?kind=player-matches&edition_id={EDITION}&player_id=foreign-player", 409)
+    return history, selected, played
 
 
 def _change(client, url, key, action, *, data=None, edition_id=None, save=True):
@@ -161,6 +210,9 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert individual["rows"][1]["week"] == 4 and individual["rows"][1]["points"] == 0
         read(saved, "/sport-history?kind=player-rankings&player_id=foreign-player", 409)
 
+        player_history, player_matches, played = _check_player_reads(
+            read, saved, early, old_match, leader, matches, breakdown, individual,
+        )
         snapshot = call(client, "GET", url, 200).headers[POS]
         proof = call(client, "POST", url + "/fork/preview", 200, snapshot=snapshot, data={
             "command_id": "match-history-fork", "display_name": "Historický fork", "target_revision_id": first_slot_id,
@@ -174,6 +226,9 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
         read(fork_history + final_id, params(later_id), 409)
         read(fork_history + final_id, contributions_query, 409)
+        read(fork_history + final_id, player_history, 409)
+        read(fork_history + final_id, player_matches, 409)
+        assert read(fork_history + first_slot_id, player_history)["rows"][0]["week"] == 4
         assert not read(fork_history + first_slot_id, contributions_query)["rows"]
         fork_snapshot = call(client, "GET", fork_url, 200).headers[POS]
         restore_at = fork_history + initial["saved_head_revision_id"]
@@ -184,18 +239,26 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(fork_history + restored, params(first_id), 409)
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
         read(fork_history + restored, contributions_query, 409)
+        read(fork_history + restored, player_matches, 409)
+        assert read(fork_history + restored, player_history)["rows"] == read(early, player_history)["rows"]
         assert read(saved, contributions_query) == breakdown
 
         stranger = create(client, "Izolovaná kariéra", "synthetic-w52-w4-v1", "another-tour")
         foreign_revision = f"{route(stranger, 'calendar-tour')}/saved-revisions/{final_id}"
         read(foreign_revision, "/ranking", 409)
         read(foreign_revision, contributions_query, 409)
+        read(foreign_revision, player_matches, 409)
+        read(foreign_revision, player_history, 409)
         assert _change(client, url, "dirty-w6", "transition", save=False)["state"]["week"]["week"] == 6
         assert read(saved, "/ranking?limit=3") == later_first
+        assert read(saved, player_matches) == played
+        assert read(saved, player_history)["total_rows"] == 5
 
     with serve_managed(root) as (client, _, __):
         assert call(client, "GET", saved + "/ranking?limit=3", 200).json() == later_first
         assert read(saved, params(later_id, first_id)) == batch
+        assert read(saved, player_matches) == played
+        assert read(saved, player_history)["rows"][0]["fingerprint"] == breakdown["ranking_fingerprint"]
         assert read(saved, contributions_query) == breakdown
         with ThreadPoolExecutor(max_workers=2) as pool:
             parent_read = pool.submit(read, saved, params(later_id, first_id))

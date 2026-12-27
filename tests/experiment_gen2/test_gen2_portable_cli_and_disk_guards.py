@@ -133,6 +133,53 @@ def test_large_member_stream_preserves_imported_blob_bytes(tmp_path, manual_arch
     assert stored_blobs(target) == stored_blobs(source)
 
 
+@pytest.mark.parametrize("required,present,code", [
+    ({"a", "b"}, {"a"}, "missing_dependency"),
+    ({"a"}, {"a", "b"}, "orphan_content"),
+    ({"a"}, {"b"}, "missing_dependency"),
+])
+def test_staged_blob_mismatch_prioritizes_missing_dependencies(required, present, code):
+    from beta_engine.experiment_gen2.portable.staging import _verify_staged_blobs
+
+    refs = SimpleNamespace(walk=lambda store, cancel_check: (required, set()))
+    manifest = SimpleNamespace(blobs=[SimpleNamespace(digest=value) for value in present])
+    with pytest.raises(PortableArchiveError) as error:
+        _verify_staged_blobs(None, manifest, refs, None)
+    assert error.value.code == code
+
+
+def test_cancel_after_blob_walk_prevents_branch_verification_and_publication(tmp_path, manual_archive, monkeypatch):
+    from threading import Event
+
+    from beta_engine.experiment_gen2.portable import staging
+    from beta_engine.experiment_gen2.portable.blobs import BlobReferences
+
+    _, raw, preview = manual_archive
+    target = tmp_path / "cancelled.sqlite"
+    cancelled = Event()
+    stages = []
+    walk = BlobReferences.walk
+
+    def cancel_after_walk(self, store, *, cancel_check=None):
+        result = walk(self, store, cancel_check=cancel_check)
+        cancelled.set()
+        return result
+
+    with monkeypatch.context() as patch:
+        patch.setattr(BlobReferences, "walk", cancel_after_walk)
+        with pytest.raises(PortableArchiveError) as error:
+            import_standalone_archive(
+                raw, target, progress=lambda stage, current, total: stages.append(stage), cancel_check=cancelled.is_set,
+            )
+    assert cancelled.is_set()
+    assert error.value.code == "operation_cancelled"
+    assert "verifying_runtime" not in stages and "committing" not in stages
+    assert not target.exists()
+    assert not list(tmp_path.glob(".gen2-import-*"))
+    assert not staging._RUNTIME_VALIDATION_SLOT.locked()
+    assert import_standalone_archive(raw, target)["archive_digest"] == preview["archive_digest"]
+
+
 class _ImportInterrupted(BaseException):
     pass
 

@@ -264,15 +264,7 @@ def _stage_large_blob(
         return verify_packed_blob_stream(digest, copy_chunks(), cancel_check=cancel_check)
 
 
-def _verify_staged_runtime(
-    staging_sqlite: Path,
-    manifest: PortableArchiveManifest,
-    references: BlobReferences,
-    *,
-    progress: ProgressCallback | None,
-    cancel_check: CancelCheck | None,
-) -> None:
-    sporting_run_id = manifest.effective_sporting_run_id
+def _verify_staged_health(staging_sqlite: Path, sporting_run_id: str) -> None:
     # Skip duplicate full SQLite integrity_check here; the authoritative final
     # PRAGMA integrity_check runs below right after journal_mode=DELETE.
     health = inspect_l5_storage(staging_sqlite, integrity="none", verify_blobs=False, run_id=sporting_run_id)
@@ -282,15 +274,37 @@ def _verify_staged_runtime(
     if health["revisions"]["verified_reachable"] != health["revisions"]["total_rows"]:
         fail("orphan_content", "Archive contains unreachable orphan revisions")
 
+
+def _verify_staged_blobs(
+    store: L5Store,
+    manifest: PortableArchiveManifest,
+    references: BlobReferences,
+    cancel_check: CancelCheck | None,
+) -> None:
+    # Keep temporary validation sets out of the subsequent per-branch runtime audit.
+    reachable = references.walk(store, cancel_check=cancel_check)[0]
+    present = {blob.digest for blob in manifest.blobs}
+    if not reachable.issubset(present):
+        fail("missing_dependency", "Staged L5 store has missing blob dependencies")
+    if len(present) != len(reachable):
+        fail("orphan_content", "Archive contains unreferenced orphan blobs")
+
+
+def _verify_staged_runtime(
+    staging_sqlite: Path,
+    manifest: PortableArchiveManifest,
+    references: BlobReferences,
+    *,
+    progress: ProgressCallback | None,
+    cancel_check: CancelCheck | None,
+) -> None:
+    sporting_run_id = manifest.effective_sporting_run_id
+    _verify_staged_health(staging_sqlite, sporting_run_id)
+
     total_branches = len(manifest.branches)
     try:
         with configured_l5_verification_env(), closing(L5Store(staging_sqlite, run_id=sporting_run_id)) as store:
-            reachable_set, _ = references.walk(store, cancel_check=cancel_check)
-            present_blobs = {blob.digest for blob in manifest.blobs}
-            if reachable_set - present_blobs:
-                fail("missing_dependency", "Staged L5 store has missing blob dependencies")
-            if present_blobs - reachable_set:
-                fail("orphan_content", "Archive contains unreferenced orphan blobs")
+            _verify_staged_blobs(store, manifest, references, cancel_check)
 
             for idx, branch in enumerate(manifest.branches, start=1):
                 check_cancelled(cancel_check)

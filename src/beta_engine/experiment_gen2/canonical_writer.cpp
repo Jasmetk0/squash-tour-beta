@@ -382,6 +382,8 @@ PyObject* enable_math(PyObject* self, PyObject*) {
 }
 
 PyMethodDef methods[] = {
+    {"round_places", reinterpret_cast<PyCFunction>(reinterpret_cast<void (*)()>(sport_math::round_places)),
+     METH_FASTCALL, "CPython decimal rounding for match values, or None to defer to Python."},
     {"enable_sport_math", enable_math, METH_NOARGS, "Bind optional sport-math.v3 tables."},
     {"match_rng", gen2_rng::match_rng, METH_O, "Compiled equivalent of DeterministicRng(seed), or None."},
     {"model_plan", gen2_json::compile_model_plans, METH_VARARGS, "Compile a class plan for encode_model."},

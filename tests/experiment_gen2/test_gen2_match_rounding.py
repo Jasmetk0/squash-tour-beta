@@ -1,0 +1,64 @@
+"""Bit-exact match rounding, including values where scaling loses precision."""
+
+import math
+from types import SimpleNamespace
+
+import pytest
+
+from beta_engine.core import sport_arithmetic
+from beta_engine.experiment_gen2 import native_math
+from beta_engine.experiment_gen2.match_rng import active_match_rng
+
+
+@pytest.mark.parametrize("places", [3, 4, 8])
+def test_both_neighbours_of_decimal_boundaries(places, monkeypatch):
+    monkeypatch.setenv("SQUASH_GEN2_NATIVE", "1")
+    native = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "on")
+    scale = 10 ** places
+    with active_match_rng():
+        assert native_math.match_rounder(replay=False) is native.round_places
+        for n in (*range(512), 10**6, 10**12, 10**14):
+            mid = (n + 0.5) / scale
+            for value in (mid, math.nextafter(mid, 0), math.nextafter(mid, math.inf)):
+                for signed in (value, -value):
+                    assert sport_arithmetic.round_places(signed, places).hex() == round(signed, places).hex()
+        for value in (0., -0., 5e-324, -5e-324, 1e7, 1e100, math.inf, -math.inf, math.nan):
+            assert sport_arithmetic.round_places(value, places).hex() == round(value, places).hex()
+        assert native.round_places(2 ** (-places - 1), places) is None
+        assert native.round_places(0.125, places).hex() == 0.125.hex()
+
+
+def test_match_rounding_keeps_python_types_and_unsupported_precision(monkeypatch):
+    monkeypatch.setenv("SQUASH_GEN2_NATIVE", "1")
+    native = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "verify")
+    with active_match_rng():
+        for arg, places in [(1, 4), (True, 8), (1.25, 1), (12.3, -1), (1.1, 2**80)]:
+            assert native.round_places(arg, places) is None
+            assert repr(sport_arithmetic.round_places(arg, places)) == repr(round(arg, places))
+
+
+def test_replay_and_nested_scope_restore_reference_even_on_failure(monkeypatch):
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "verify")
+    broken = SimpleNamespace(round_places=lambda *_: 0.0)
+    monkeypatch.setattr(native_math, "native_module", lambda: broken)
+    with pytest.raises(ArithmeticError):
+        with active_match_rng():
+            with active_match_rng(replay=True):
+                assert sport_arithmetic.round_places(-0.0, 3).hex() == "-0x0.0p+0"
+            sport_arithmetic.round_places(-0.0, 3)
+    assert sport_arithmetic.round_places(1.0, 4) == 1.0
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", "off")
+    assert native_math.match_rounder(replay=False) is round
+
+
+@pytest.mark.parametrize("mode", ["on", "verify"])
+def test_full_matches_preserve_every_logged_value(monkeypatch, mode):
+    from tests.experiment_gen2.test_gen2_match_rng import outputs
+
+    monkeypatch.setenv("SQUASH_GEN2_CPP_CANONICAL", mode)
+    with active_match_rng(replay=True):
+        expected = outputs()
+    with active_match_rng():
+        assert outputs() == expected

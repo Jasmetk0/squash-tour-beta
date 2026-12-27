@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from beta_engine.core.sport_arithmetic import stamina_power as _power
+from beta_engine.core.sport_arithmetic import round_places, stamina_power as _power
 from typing import TYPE_CHECKING, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 
 def _round(value: float) -> float:
-    return round(value, 4)
+    return round_places(value, 4)
 
 
 def _clamp(value: float, minimum: float, maximum: float) -> float:

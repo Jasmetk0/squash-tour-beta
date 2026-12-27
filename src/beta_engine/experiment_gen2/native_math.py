@@ -82,3 +82,15 @@ def accelerator(stream, *, replay):
         return _checked(native_module(), mode == "verify")
     except (ImportError, AttributeError, ArithmeticError, TypeError, ValueError, RuntimeError, OSError):
         return None
+
+
+def match_rounder(*, replay):
+    """Accelerate only within a native step. Replay always uses CPython."""
+    mode = os.environ.get("SQUASH_GEN2_CPP_CANONICAL")
+    if replay or mode not in ("on", "verify"):
+        return round
+    try:
+        fast = native_module().round_places
+    except (ImportError, AttributeError, OSError):
+        return round
+    return _guard(fast, round, True) if mode == "verify" else fast

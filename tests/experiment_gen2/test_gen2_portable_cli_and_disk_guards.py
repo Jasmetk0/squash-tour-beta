@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import errno
 import io
 import json
 import shutil
+import sqlite3
 import subprocess
 import sys
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from threading import Barrier
 
 import pytest
 
@@ -68,6 +72,222 @@ def test_standalone_publication_preserves_a_target_created_at_commit(tmp_path, m
     assert error.value.code == "destination_exists"
     assert target.read_bytes() == b"created by a concurrent operation"
     assert source.read_bytes() == before
+
+
+@pytest.mark.parametrize("operation", ["export", "import"])
+def test_unsupported_publication_preserves_source_and_leaves_no_target(
+    tmp_path, manual_archive, monkeypatch, operation
+):
+    from beta_engine.experiment_gen2.portable import standalone
+
+    source, raw, preview = manual_archive
+    before = source.read_bytes()
+    target = tmp_path / "unsupported-destination"
+
+    def unsupported(staged, destination):
+        assert staged.is_file() and destination == target
+        raise OSError(errno.ENOTSUP, "filesystem has no create-only primitive")
+
+    monkeypatch.setattr(standalone, "_create_only", unsupported)
+    with pytest.raises(PortableArchiveError) as error:
+        if operation == "import":
+            import_standalone_archive(raw, target)
+        else:
+            export_full_archive(
+                source, target,
+                expected_branch_heads=preview["expected_branch_heads"],
+                expected_archive_digest=preview["archive_digest"],
+            )
+    assert error.value.code == "publication_unsupported"
+    assert not target.exists()
+    assert not list(tmp_path.glob(".gen2-*"))
+    assert source.read_bytes() == before
+
+
+def test_import_refuses_a_sidecar_created_at_commit(tmp_path, manual_archive):
+    source, raw, _ = manual_archive
+    before = source.read_bytes()
+    target = tmp_path / "imported.sqlite"
+    sidecar = tmp_path / "imported.sqlite-wal"
+
+    def create_sidecar(stage, _current, _total):
+        if stage == "committing":
+            sidecar.write_bytes(b"concurrent sidecar")
+
+    with pytest.raises(PortableArchiveError) as error:
+        import_standalone_archive(raw, target, progress=create_sidecar)
+    assert error.value.code == "destination_exists"
+    assert not target.exists()
+    assert sidecar.read_bytes() == b"concurrent sidecar"
+    assert source.read_bytes() == before
+
+
+def test_directory_sync_failure_after_publication_leaves_verified_file(tmp_path, manual_archive, monkeypatch):
+    from beta_engine.experiment_gen2.portable import standalone
+
+    source, raw, preview = manual_archive
+    before = source.read_bytes()
+    target = tmp_path / "published.sqlite"
+    sync = standalone.sync_path
+
+    def fail_after_publication(path, *, directory=False):
+        if directory and target.is_file():
+            raise OSError(errno.EIO, "directory could not be synced")
+        return sync(path, directory=directory)
+
+    monkeypatch.setattr(standalone, "sync_path", fail_after_publication)
+    with pytest.raises(PortableArchiveError) as error:
+        import_standalone_archive(raw, target)
+    assert error.value.code == "publication_sync_failed"
+    with closing(L5Store(target, run_id=preview["run_id"])) as store:
+        assert store.db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+    assert source.read_bytes() == before
+
+
+def test_v1_zip_directory_budget_applies_to_reader_and_writer(manual_archive, monkeypatch):
+    from beta_engine.experiment_gen2.portable import archive_reader, container
+
+    source, raw, _ = manual_archive
+    monkeypatch.setattr(archive_reader, "MAX_ZIP_DIRECTORY_BYTES", 128)
+    monkeypatch.setattr(container, "MAX_ZIP_DIRECTORY_BYTES", 128)
+    for action, value in ((validate_archive_file, raw), (preview_full_export, source)):
+        with pytest.raises(PortableArchiveError, match="ZIP directory") as error:
+            action(value)
+        assert error.value.code == "archive_too_large"
+
+
+def test_concurrent_new_import_accepts_same_identity_only_once(tmp_path, manual_archive):
+    source, raw, preview = manual_archive
+    before = source.read_bytes()
+    root = tmp_path / "racing-install"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    at_commit = Barrier(2, timeout=30)
+
+    def wait_on_commit(stage, current, _total):
+        if stage == "committing" and current == 0:
+            at_commit.wait()
+
+    def confirm(name):
+        reviewed = service.import_preview(raw, target_display_name=name)
+        try:
+            return service.import_confirm(
+                raw, command_id=name, target_display_name=name,
+                expected_preview_fingerprint=reviewed["preview_fingerprint"],
+                explicit_confirmation=True, progress=wait_on_commit,
+            )["run_id"]
+        except PortableArchiveError as exc:
+            return exc.code
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        results = list(workers.map(confirm, ("first-import", "second-import")))
+
+    assert sorted(results) == sorted([preview["run_id"], "same_run_id"])
+    assert len(registry.list_runs()) == len(list((root / "runs").glob("*/career.sqlite"))) == 1
+    assert source.read_bytes() == before
+
+
+def test_unreadable_recovery_target_stays_pending_until_retry(tmp_path, manual_archive, monkeypatch):
+    from beta_engine.experiment_gen2.portable import tx_journal
+
+    class Interrupted(BaseException):
+        pass
+
+    _, raw, _ = manual_archive
+    root = tmp_path / "recover-install"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    decision = {
+        "command_id": "read-retry",
+        "expected_preview_fingerprint": preview["preview_fingerprint"],
+        "explicit_confirmation": True,
+    }
+
+    def crash(stage):
+        if stage == "after_swap_before_catalogue_commit":
+            raise Interrupted
+
+    with pytest.raises(Interrupted):
+        service.import_confirm(raw, **decision, fault_hook=crash)
+    published, = (root / "runs").glob("*/career.sqlite")
+    before = published.read_bytes()
+
+    def unavailable(path):
+        assert path == published
+        raise PermissionError(errno.EACCES, "career file is temporarily busy")
+
+    with monkeypatch.context() as change:
+        change.setattr(tx_journal, "sha256_file", unavailable)
+        with pytest.raises(PortableArchiveError) as error:
+            service.import_confirm(raw, **decision)
+        assert error.value.code == "storage_unavailable"
+    assert service.journal.get_by_command("read-retry")["state"] == "committing"
+    assert published.read_bytes() == before
+    receipt = service.import_confirm(raw, **decision)
+    assert receipt["run_id"] == preview["run_id"]
+    assert service.journal.get_by_command("read-retry")["state"] == "committed"
+    assert published.read_bytes() == before
+
+
+def test_managed_replace_preserves_a_sidecar_created_at_commit(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "replacement-install"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    service.import_confirm(
+        raw, command_id="first", expected_preview_fingerprint=preview["preview_fingerprint"],
+        explicit_confirmation=True,
+    )
+    target, = (root / "runs").glob("*/career.sqlite")
+    before = target.read_bytes()
+    sidecar = target.with_name("career.sqlite-wal")
+    replacement = service.import_preview(raw, mode="replace_existing")
+
+    def create_sidecar(stage):
+        if stage == "after_journal_before_swap":
+            sidecar.write_bytes(b"sidecar from a concurrent database owner")
+
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(
+            raw, command_id="replacement",
+            expected_preview_fingerprint=replacement["preview_fingerprint"],
+            explicit_confirmation=True, mode="replace_existing", fault_hook=create_sidecar,
+        )
+    assert error.value.code == "storage_unavailable"
+    assert target.read_bytes() == before
+    assert sidecar.read_bytes() == b"sidecar from a concurrent database owner"
+
+
+def test_managed_replace_cannot_checkpoint_a_database_with_an_active_reader(tmp_path, manual_archive):
+    _, raw, _ = manual_archive
+    root = tmp_path / "active-reader-install"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    initial = service.import_preview(raw)
+    service.import_confirm(
+        raw, command_id="first", expected_preview_fingerprint=initial["preview_fingerprint"],
+        explicit_confirmation=True,
+    )
+    target, = (root / "runs").glob("*/career.sqlite")
+    with closing(sqlite3.connect(target)) as reader:
+        assert reader.execute("PRAGMA journal_mode=WAL").fetchone() == ("wal",)
+        reader.execute("BEGIN")
+        saved = reader.execute("SELECT * FROM l5_revisions").fetchall()
+        replacement = service.import_preview(raw, mode="replace_existing")
+        decision = {
+            "command_id": "replace-after-close",
+            "expected_preview_fingerprint": replacement["preview_fingerprint"],
+            "explicit_confirmation": True,
+            "mode": "replace_existing",
+        }
+        with pytest.raises(PortableArchiveError) as error:
+            service.import_confirm(raw, **decision)
+        assert error.value.code == "storage_unavailable"
+        assert reader.execute("SELECT * FROM l5_revisions").fetchall() == saved
+        assert target.with_name("career.sqlite-wal").is_file()
+    assert service.import_confirm(raw, **decision)["run_id"] == initial["run_id"]
 
 
 @pytest.mark.parametrize(

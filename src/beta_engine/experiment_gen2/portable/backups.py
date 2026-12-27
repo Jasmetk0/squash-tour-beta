@@ -15,6 +15,7 @@ from uuid import uuid4
 from beta_engine.experiment_gen2.portable.fs_utils import (
     dumps_canonical,
     is_disk_full_error,
+    require_closed_sqlite,
     require_disk_headroom,
     sha256_file,
     sync_path,
@@ -27,7 +28,6 @@ from beta_engine.experiment_gen2.portable.models import (
 
 _RECEIPTS_APP_ID = 0x47524931  # GRI1
 _RECEIPTS_SCHEMA_VERSION = 2
-_SIDECAR_SUFFIXES = ("-journal", "-wal", "-shm")
 _RECEIPTS_TABLE = """
 CREATE TABLE IF NOT EXISTS managed_import_receipt (
     command_id TEXT PRIMARY KEY NOT NULL,
@@ -149,10 +149,8 @@ def restore_verified_safety_backup(
         if copied_sha != expected_sha:
             fail("backup_restore_failed", "Restored safety backup copy failed SHA-256 verification")
         sync_path(restored)
-        for suffix in _SIDECAR_SUFFIXES:
-            sidecar = target_sqlite.with_name(target_sqlite.name + suffix)
-            if sidecar.exists():
-                sidecar.unlink()
+        require_closed_sqlite(target_sqlite)
+        sync_path(target_dir, directory=True)
         os.replace(restored, target_sqlite)
         sync_path(target_dir, directory=True)
 

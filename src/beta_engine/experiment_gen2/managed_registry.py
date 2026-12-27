@@ -177,6 +177,11 @@ def _file(path: Path, *, require_main: bool = False) -> os.stat_result | None:
     return main
 
 
+def _require_no_sidecars(path: Path) -> None:
+    if any(_stat(path.with_name(path.name + suffix)) is not None for suffix in _SUFFIXES[1:]):
+        raise ManagedStorageError("Close the career database before replacing its SQLite file")
+
+
 def _sync(path: Path, *, directory: bool = False) -> None:
     if directory and os.name != "posix":
         # Ordinary process restart is supported; portable directory fsync is not.
@@ -711,10 +716,12 @@ class ManagedRegistry:
         *,
         command_id: str,
         staged_path: Path,
+        expected_run_id: str,
         after_file_swap: Callable[[], None] | None = None,
     ) -> ManagedRun:
         """Phase 2+3 of crash-safe import: place staged file in reserved home and commit ready row."""
         command_id = _key(command_id)
+        expected_run_id = _key(expected_run_id)
         staged = Path(staged_path).absolute()
         with self._transaction() as db:
             row = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
@@ -725,9 +732,15 @@ class ManagedRegistry:
             home = self._home(row)
             dest = home / "career.sqlite"
             if row["state"] == "ready":
+                if row["run_id"] != expected_run_id:
+                    raise ManagedConflictError("Reserved import belongs to another Run")
                 _directory(home)
                 self._verified(dest, row)
                 return self._run(row)
+            if db.execute(
+                "SELECT 1 FROM managed_run WHERE run_id = ? AND state = 'ready'", (expected_run_id,)
+            ).fetchone() is not None:
+                raise ManagedConflictError("Import Run identity is already registered")
             _mkdir_private(home)
             if _file(dest) is None:
                 if _file(staged, require_main=True) is None or any(
@@ -850,6 +863,7 @@ class ManagedRegistry:
         return self.publish_reserved_import(
             command_id=command_id,
             staged_path=staged,
+            expected_run_id=verified.run_id,
             after_file_swap=after_file_swap,
         )
 
@@ -889,10 +903,8 @@ class ManagedRegistry:
                 raise ManagedConflictError("Replacement display name conflicts with another local Run") from exc
             before_swap(dest, row["display_name"])
             _sync(staged)
-            for suffix in _SUFFIXES[1:]:
-                sidecar = dest.with_name(dest.name + suffix)
-                if sidecar.exists():
-                    sidecar.unlink()
+            _require_no_sidecars(dest)
+            _sync(home, directory=True)
             os.replace(staged, dest)
             _sync(home, directory=True)
             if after_file_swap is not None:

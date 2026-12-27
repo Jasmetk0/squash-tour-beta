@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import io
+import lzma
 import os
 import stat
 import zipfile
+import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -22,6 +24,7 @@ from beta_engine.experiment_gen2.portable.models import (
     FORMAT_TO_SCOPE,
     MAX_METADATA_MEMBER_BYTES,
     MAX_SINGLE_BLOB_BYTES,
+    MAX_ZIP_DIRECTORY_BYTES,
     STREAM_CHUNK_BYTES,
     SUPPORTED_FORMATS,
     CancelCheck,
@@ -34,6 +37,29 @@ from beta_engine.experiment_gen2.portable.models import (
 
 _METADATA_MEMBERS = frozenset({"meta.json", "branches.json", "revisions.jsonl"})
 _TUPLE_FIELDS = ("branches", "omitted_branch_ids", "omitted_areas", "entries", "blobs")
+
+
+class _ZipDirectoryReader:
+    """Bound ZIP directory reads before ZipFile builds its in-memory index."""
+
+    def __init__(self, source: BinaryIO, size: int):
+        self._source = source
+        self._size = size
+        self._reading_directory = True
+        self.seek = source.seek
+        self.tell = source.tell
+        self.seekable = source.seekable
+
+    def read(self, size: int = -1) -> bytes:
+        requested = self._size - self.tell() if size < 0 else size
+        if self._reading_directory and requested > MAX_ZIP_DIRECTORY_BYTES:
+            fail("archive_too_large", "ZIP directory exceeds its size budget")
+        return self._source.read(size)
+
+    def open(self) -> zipfile.ZipFile:
+        result = zipfile.ZipFile(self)
+        self._reading_directory = False
+        return result
 
 
 def _member_limit(path: str) -> int:
@@ -97,7 +123,8 @@ def _verified_member_chunks(
                 yield chunk
     except PortableArchiveError:
         raise
-    except (zipfile.BadZipFile, NotImplementedError, OSError, RuntimeError, ValueError) as exc:
+    except (zipfile.BadZipFile, zlib.error, lzma.LZMAError, EOFError, NotImplementedError,
+            OSError, RuntimeError, ValueError) as exc:
         raise PortableArchiveError("corrupt_archive", f"Failed reading archive member {info.filename!r}") from exc
     if expected is not None and (size != expected.size or hasher.hexdigest() != expected.sha256):
         fail("hash_mismatch", f"Archive member {info.filename!r} failed size or digest verification")
@@ -214,7 +241,9 @@ def open_archive(
             fail("archive_too_large", "Archive exceeds supported size budget")
         digest = _digest_stream(source, size, cancel_check) if include_digest else ""
         try:
-            zf = zipfile.ZipFile(source)
+            zf = _ZipDirectoryReader(source, size).open()
+        except PortableArchiveError:
+            raise
         except (zipfile.BadZipFile, OSError, ValueError) as exc:
             raise PortableArchiveError("corrupt_archive", "File is not a valid portable archive ZIP") from exc
         with zf:

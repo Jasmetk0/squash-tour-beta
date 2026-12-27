@@ -18,38 +18,31 @@ from beta_engine.experiment_gen2.portable.standalone import (
 )
 
 
-def _run_export_cli(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict[str, Any]:
-    mode = args.mode
+def _export_operations(args: argparse.Namespace, parser: argparse.ArgumentParser):
     branches = args.branches or []
-    if mode == "compact_snapshot" and len(branches) > 1:
+    if args.mode == "full_run":
+        return preview_full_export, export_full_archive, {}
+    if args.mode == "custom_branches":
+        return preview_custom_export, export_custom_archive, {"selected_branch_ids": branches}
+    if len(branches) > 1:
         parser.error("compact_snapshot accepts at most one --branch")
+    return preview_compact_snapshot, export_compact_snapshot, {"branch_id": branches[0] if branches else None}
 
-    common = {"display_name": args.display_name, "profile_key": args.profile_key}
-    if mode == "full_run":
-        preview = preview_full_export(args.database, **common)
-    elif mode == "custom_branches":
-        preview = preview_custom_export(args.database, selected_branch_ids=branches, **common)
-    else:
-        preview = preview_compact_snapshot(args.database, branch_id=branches[0] if branches else None, **common)
 
+def _run_export_cli(args: argparse.Namespace, parser: argparse.ArgumentParser) -> dict[str, Any]:
+    preview_export, write_export, selection = _export_operations(args, parser)
+    options = dict(display_name=args.display_name, profile_key=args.profile_key, **selection)
+    preview = preview_export(args.database, **options)
     if args.confirm_digest is None:
         return {**preview, "preview_only": True}
     if args.output is None:
         parser.error("export-archive --confirm-digest requires an OUTPUT path")
-
-    export_kwargs = {
-        **common,
-        "expected_branch_heads": preview["expected_branch_heads"],
-        "expected_archive_digest": args.confirm_digest,
-    }
-    if mode == "full_run":
-        receipt, _ = export_full_archive(args.database, args.output, **export_kwargs)
-    elif mode == "custom_branches":
-        receipt, _ = export_custom_archive(args.database, args.output, selected_branch_ids=branches, **export_kwargs)
-    else:
-        receipt, _ = export_compact_snapshot(
-            args.database, args.output, branch_id=branches[0] if branches else None, **export_kwargs
-        )
+    receipt, _ = write_export(
+        args.database, args.output,
+        expected_branch_heads=preview["expected_branch_heads"],
+        expected_archive_digest=args.confirm_digest,
+        **options,
+    )
     return {**receipt, "preview_only": False}
 
 

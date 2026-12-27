@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -76,6 +77,30 @@ def sync_path(path: Path, *, directory: bool = False) -> None:
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def _sqlite_sidecars(path: Path) -> tuple[Path, ...]:
+    candidates = (path.with_name(path.name + suffix) for suffix in ("-journal", "-wal", "-shm"))
+    return tuple(sidecar for sidecar in candidates if sidecar.exists() or sidecar.is_symlink())
+
+
+def require_closed_sqlite(path: Path) -> None:
+    if _sqlite_sidecars(path):
+        fail("storage_unavailable", "Career still has SQLite sidecars; close its database before publication")
+
+
+def checkpoint_before_replacement(path: Path) -> None:
+    """Let SQLite safely clear existing sidecars before reviewing a replacement target."""
+    if not _sqlite_sidecars(path):
+        return
+    try:
+        with closing(sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=0)) as db:
+            mode = db.execute("PRAGMA journal_mode=DELETE").fetchone()
+    except sqlite3.Error as exc:
+        raise PortableArchiveError("storage_unavailable", "Cannot close the target SQLite journal safely") from exc
+    if mode != ("delete",):
+        fail("storage_unavailable", "Cannot close the target SQLite journal safely")
+    require_closed_sqlite(path)
 
 
 def _existing_parent(path: Path) -> Path:

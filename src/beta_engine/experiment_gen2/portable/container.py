@@ -21,6 +21,7 @@ from beta_engine.experiment_gen2.portable.models import (
     DEFAULT_MAX_ARCHIVE_BYTES,
     MAX_METADATA_MEMBER_BYTES,
     MAX_SINGLE_BLOB_BYTES,
+    MAX_ZIP_DIRECTORY_BYTES,
     MINIMUM_ENGINE,
     ZIP_DATE,
     CancelCheck,
@@ -103,6 +104,8 @@ class _MemberWindowHashStream(io.RawIOBase):
         self._buf.clear()
 
     def finalize(self) -> tuple[int, str]:
+        if len(self._buf) > MAX_ZIP_DIRECTORY_BYTES:
+            fail("archive_too_large", "ZIP directory exceeds its size budget")
         self.commit_window()
         if self._sink is not None:
             self._sink.flush()

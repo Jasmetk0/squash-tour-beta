@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import errno
 import io
 import os
 from collections.abc import Sequence
@@ -58,17 +59,45 @@ def _preview_from_snapshot(
 
 
 def _publish_fresh_file(staged: Path, destination: Path) -> None:
-    sync_path(staged)
     try:
-        # Both paths are on the destination volume. Publication fails atomically
-        # if another operation created the destination after the initial check.
-        if os.name == "nt":
-            os.rename(staged, destination)
-        else:
-            os.link(staged, destination)
+        sync_path(staged)
+        # Check directory sync before creating a visible name.
+        sync_path(destination.parent, directory=True)
+        _create_only(staged, destination)
     except FileExistsError as exc:
         raise PortableArchiveError("destination_exists", f"Destination already exists: {destination.name}") from exc
-    sync_path(destination.parent, directory=True)
+    except OSError as exc:
+        if is_disk_full_error(exc):
+            raise PortableArchiveError("storage_full", "Insufficient disk space for archive publication") from exc
+        if exc.errno in {errno.ENOTSUP, errno.EOPNOTSUPP, errno.EPERM, errno.EXDEV, errno.ENOSYS, errno.EINVAL}:
+            raise PortableArchiveError(
+                "publication_unsupported", "Destination storage does not support safe create-only publication"
+            ) from exc
+        raise PortableArchiveError("storage_unavailable", "Cannot publish the archive on destination storage") from exc
+    try:
+        sync_path(destination.parent, directory=True)
+    except OSError as exc:
+        # Another process can already own an open handle to the completed file.
+        # Leave it in place and surface the durability uncertainty.
+        raise PortableArchiveError(
+            "publication_sync_failed", f"Published {destination.name}, but could not confirm directory durability"
+        ) from exc
+
+
+def _create_only(staged: Path, destination: Path) -> None:
+    # Staging and destination are on the same volume. Both primitives refuse
+    # to replace an existing destination, including a concurrently created one.
+    if os.name == "nt":
+        os.rename(staged, destination)
+    else:
+        os.link(staged, destination)
+
+
+def _require_unused_import_target(target: Path) -> None:
+    for suffix in ("", "-journal", "-wal", "-shm"):
+        candidate = target.with_name(target.name + suffix)
+        if candidate.exists() or candidate.is_symlink():
+            fail("destination_exists", f"Import target already exists: {candidate.name}")
 
 
 def _export_from_snapshot(
@@ -314,10 +343,7 @@ def import_standalone_archive(
 ) -> dict[str, Any]:
     """Cold-import a verified archive atomically into a fresh SQLite target path."""
     target = Path(target_sqlite).absolute()
-    for suffix in ("", "-journal", "-wal", "-shm"):
-        candidate = target.with_name(target.name + suffix)
-        if candidate.exists() or candidate.is_symlink():
-            fail("destination_exists", f"Import target already exists: {candidate.name}")
+    _require_unused_import_target(target)
     target.parent.mkdir(parents=True, exist_ok=True)
 
     with TemporaryDirectory(prefix=".gen2-import-", dir=target.parent) as temp:
@@ -349,6 +375,7 @@ def import_standalone_archive(
 
         check_cancelled(cancel_check)
         report_progress(progress, "committing", 1, 1)
+        _require_unused_import_target(target)
         _publish_fresh_file(staged, target)
 
     return {

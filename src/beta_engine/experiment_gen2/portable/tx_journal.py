@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import stat
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,7 +16,7 @@ from beta_engine.experiment_gen2.portable.backups import (
     ImportReceiptStore,
     restore_verified_safety_backup,
 )
-from beta_engine.experiment_gen2.portable.fs_utils import sha256_file
+from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error, require_closed_sqlite, sha256_file
 from beta_engine.experiment_gen2.portable.models import PortableArchiveError
 
 IMPORT_TX_SCHEMA = "gen2_portable_import_tx.v1"
@@ -33,13 +34,15 @@ def _utc_now() -> str:
     return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 
-def _safe_sha256(path: Path) -> str | None:
-    if not path.is_file():
-        return None
+def _target_sha256(path: Path) -> str | None:
+    require_closed_sqlite(path)
     try:
-        return sha256_file(path)[1]
-    except OSError:
+        info = path.lstat()
+    except FileNotFoundError:
         return None
+    if not stat.S_ISREG(info.st_mode):
+        raise PortableArchiveError("storage_corrupt", "Recovery target is not a regular career file")
+    return sha256_file(path)[1]
 
 
 def _cleanup_ephemeral_path(path_text: str | None, *, root: Path) -> bool:
@@ -213,9 +216,11 @@ def _reconcile_new_committed(
     journal: ImportTransactionJournal,
     report: dict[str, Any],
 ) -> None:
-    ready_runs = {r.run_id for r in registry.list_runs()}
-    if tx["target_run_id"] not in ready_runs:
-        registry.publish_reserved_import(command_id=tx["registry_command_id"], staged_path=dest)
+    registry.publish_reserved_import(
+        command_id=tx["registry_command_id"],
+        staged_path=dest,
+        expected_run_id=tx["target_run_id"],
+    )
     journal.finalize_committed(
         command_id=tx["command_id"],
         archive_digest=tx["archive_digest"],
@@ -256,7 +261,7 @@ def _reconcile_new_or_copy_tx(
     report: dict[str, Any],
 ) -> None:
     dest = root / "runs" / tx["target_storage_id"] / "career.sqlite"
-    disk_sha = _safe_sha256(dest)
+    disk_sha = _target_sha256(dest)
     if disk_sha == tx["staged_sha256"]:
         planned = json.loads(tx["planned_receipt_json"])
         _reconcile_new_committed(tx, dest, planned, root=root, registry=registry, journal=journal, report=report)
@@ -279,7 +284,7 @@ def _reconcile_replace_tx(
 ) -> None:
     storage_id = tx["target_storage_id"]
     dest = root / "runs" / storage_id / "career.sqlite"
-    disk_sha = _safe_sha256(dest)
+    disk_sha = _target_sha256(dest)
     planned = json.loads(tx["planned_receipt_json"])
     backup = json.loads(tx["safety_backup_json"]) if tx["safety_backup_json"] else None
 
@@ -397,6 +402,22 @@ def _reconcile_one_tx(
         recovery_fault_hook("after_reconcile_tx")
 
 
+def _record_recovery_error(tx, exc, journal, report):
+    transient = isinstance(exc, OSError) or (
+        isinstance(exc, PortableArchiveError) and exc.code in {"storage_full", "storage_unavailable"}
+    )
+    attention = {"command_id": tx["command_id"], "reason": str(exc)}
+    if transient:
+        attention["code"] = (
+            "storage_full"
+            if is_disk_full_error(exc) or getattr(exc, "code", None) == "storage_full"
+            else "storage_unavailable"
+        )
+    else:
+        journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
+    report["needs_attention"].append(attention)
+
+
 def recover_portable_storage(
     root: Path,
     registry: Any,
@@ -449,8 +470,7 @@ def recover_portable_storage(
                     recovery_fault_hook=recovery_fault_hook,
                 )
             except (ManagedRegistryError, PortableArchiveError, OSError, ValueError) as exc:
-                journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
-                report["needs_attention"].append({"command_id": tx["command_id"], "reason": str(exc)})
+                _record_recovery_error(tx, exc, journal, report)
 
         if retry_command_id is None:
             report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(resolved_root, active_job_dirs=active_job_dirs)

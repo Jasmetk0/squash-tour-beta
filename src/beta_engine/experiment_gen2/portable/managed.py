@@ -15,7 +15,12 @@ from beta_engine.experiment_gen2.portable.backups import (
     create_verified_safety_backup,
 )
 from beta_engine.experiment_gen2.portable.container import preview_dict
-from beta_engine.experiment_gen2.portable.fs_utils import sha256_bytes, sha256_file
+from beta_engine.experiment_gen2.portable.fs_utils import (
+    checkpoint_before_replacement,
+    require_closed_sqlite,
+    sha256_bytes,
+    sha256_file,
+)
 from beta_engine.experiment_gen2.portable.identity import (
     allocate_independent_copy_run_id,
     build_independent_copy_provenance,
@@ -448,6 +453,8 @@ class ManagedPortableArchiveService:
         _clean_name, staged_abs, verified = self._registry._prepare_staged_import(
             name=chosen_name, package_key=profile_key, staged_path=staging
         )
+        if any(run.run_id == verified.run_id for run in self._registry.list_runs()):
+            fail("same_run_id", "A concurrent import already registered this Run")
         staged_sha = sha256_file(staged_abs)[1]
         reg_cmd = f"import-{command_id}"
         _invoke_fault(fault_hook, "before_journal")
@@ -492,7 +499,8 @@ class ManagedPortableArchiveService:
         try:
             if already is None:
                 self._registry.publish_reserved_import(
-                    command_id=reg_cmd, staged_path=staged_abs, after_file_swap=swap_hook
+                    command_id=reg_cmd, staged_path=staged_abs, expected_run_id=verified.run_id,
+                    after_file_swap=swap_hook,
                 )
         except BaseException:
             # Roll back unpublished reservation ONLY if career.sqlite was never swapped to disk.
@@ -535,6 +543,7 @@ class ManagedPortableArchiveService:
         staged_sha = sha256_file(staged_abs)[1]
         storage_info = self._registry.get_ready_storage_info(manifest.run_id)
         existing_path = Path(str(storage_info["path"]))
+        checkpoint_before_replacement(existing_path)
         expected_local_heads = preview["same_run_diff"]["local_branch_heads"]
 
         live_summary = read_existing_run_summary(existing_path, manifest.effective_sporting_run_id)
@@ -595,6 +604,7 @@ class ManagedPortableArchiveService:
         _invoke_fault(fault_hook, "after_journal_before_swap")
 
         def verify_unchanged_before_swap(dest_path: Path, _existing_name: str) -> None:
+            require_closed_sqlite(dest_path)
             if sha256_file(dest_path)[1] != previous_sha:
                 fail("stale_import_preview", "Existing local career changed after safety backup; aborting replace")
 
@@ -625,9 +635,16 @@ class ManagedPortableArchiveService:
 
     def _reconcile_if_pending(self, command_id: str) -> None:
         tx = self._journal.get_by_command(command_id)
-        if tx is not None and tx["state"] in ("staged", "committing"):
+        if tx is None:
+            return
+        if tx["state"] == "needs_attention":
+            fail("storage_corrupt", "The earlier import needs recovery attention")
+        if tx["state"] in ("staged", "committing"):
             # Requests can be preparing archives while an earlier command is retried.
-            recover_portable_storage(self._root, self._registry, self._journal, retry_command_id=command_id)
+            report = recover_portable_storage(self._root, self._registry, self._journal, retry_command_id=command_id)
+            if report["needs_attention"]:
+                issue = report["needs_attention"][0]
+                fail(issue.get("code", "storage_corrupt"), "The earlier import could not be reconciled")
 
     def import_confirm(
         self,

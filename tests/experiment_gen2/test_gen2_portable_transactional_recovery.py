@@ -398,12 +398,17 @@ def test_bounded_archive_job_queue(tmp_path: Path):
 
         b1 = mgr.start("import_preview", blocker)
         b2 = mgr.start("import_preview", blocker)
-        b3 = mgr.start("import_preview", lambda _ctx: {"queued": True})
+        finalized = []
+        b3 = mgr.start(
+            "import_preview", lambda _ctx: {"queued": True}, on_finalize=lambda: finalized.append("queued")
+        )
         assert mgr.get(b3["job_id"])["status"] == "queued"
         with pytest.raises(PortableArchiveError) as full_exc:
             mgr.start("import_preview", lambda _ctx: {"overflow": True})
         assert full_exc.value.code == "too_many_archive_jobs"
         assert mgr.cancel(b3["job_id"])["status"] == "cancelled"
+        assert mgr.cancel(b3["job_id"])["status"] == "cancelled"
+        assert finalized == ["queued"]
         hold_slot.set()
         for jid in (b1["job_id"], b2["job_id"]):
             assert _wait_job_done(mgr, jid)["status"] == "completed"
@@ -679,3 +684,69 @@ def test_cleanup_skips_linked_job_parent(tmp_path: Path):
         pytest.skip("This Windows account lacks the privilege to create symbolic links")
     assert _cleanup_stale_ephemeral_dirs(root, active_job_dirs=frozenset()) == []
     assert (retained / "job").is_dir()
+
+
+def test_late_cancellation_exception_never_reports_a_rolled_back_commit(tmp_path):
+    manager = PortableArchiveJobManager(tmp_path)
+
+    def commit(ctx):
+        assert ctx.enter_commit()
+        raise PortableArchiveError("operation_cancelled", "late cancellation")
+
+    try:
+        job = manager.start("import_confirm", commit)
+        done = _wait_job_done(manager, job["job_id"])
+        assert done["commit_entered"] and not done["cancellable"]
+        assert done["status"] == "failed"
+        assert done["error"]["code"] == "archive_failed"
+        assert manager.cancel(job["job_id"]) == done
+    finally:
+        manager.close()
+
+
+def test_shutdown_keeps_another_managers_completed_download(tmp_path):
+    exporter = PortableArchiveJobManager(tmp_path)
+    other = PortableArchiveJobManager(tmp_path)
+
+    def export(ctx):
+        destination = ctx.workdir / "export.sqg2"
+        destination.write_bytes(b"still available")
+        return {"_download_path": str(destination)}
+
+    try:
+        job = exporter.start("export", export)
+        assert _wait_job_done(exporter, job["job_id"])["download_ready"]
+        other.close()
+        stream, _, _ = exporter.open_download_stream(job["job_id"])
+        with closing(stream):
+            assert b"".join(stream) == b"still available"
+    finally:
+        other.close()
+        exporter.close()
+    assert not (tmp_path / ".archive-jobs").exists()
+
+
+def test_worker_finishing_after_close_timeout_releases_its_own_workdir(tmp_path):
+    manager = PortableArchiveJobManager(tmp_path)
+    entered, finish = threading.Event(), threading.Event()
+
+    def commit(ctx):
+        assert ctx.enter_commit()
+        entered.set()
+        assert finish.wait(timeout=10)
+        return {"published": True}
+
+    job = manager.start("import_confirm", commit)
+    try:
+        assert entered.wait(timeout=10)
+        worker = manager._threads[job["job_id"]]
+        manager.close(timeout=0.1)
+        assert manager.get(job["job_id"])["commit_entered"]
+        assert worker.is_alive()
+    finally:
+        finish.set()
+    worker.join(timeout=10)
+    assert not worker.is_alive()
+    assert not (tmp_path / ".archive-jobs").exists()
+    with pytest.raises(KeyError):
+        manager.get(job["job_id"])

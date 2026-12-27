@@ -245,12 +245,12 @@ class PortableArchiveJobManager:
             self._cleanup_job_dir_locked(job)
 
     def _finish_error_locked(self, job: _ArchiveJob, exc: BaseException) -> None:
-        if isinstance(exc, PortableArchiveError) and (
-            exc.code == "operation_cancelled" or ((not job.commit_entered) and job.cancel_event.is_set())
+        if isinstance(exc, PortableArchiveError) and not job.commit_entered and (
+            exc.code == "operation_cancelled" or job.cancel_event.is_set()
         ):
             job.status = "cancelled"
             job.stage = "cancelled"
-        elif isinstance(exc, PortableArchiveError):
+        elif isinstance(exc, PortableArchiveError) and exc.code != "operation_cancelled":
             job.status = "failed"
             job.stage = "failed"
             job.error_code = exc.code
@@ -278,7 +278,11 @@ class PortableArchiveJobManager:
                 with self._lock:
                     self._active_count -= 1
                     self._threads.pop(job.job_id, None)
-                    self._dispatch_locked()
+                    if self._closing:
+                        # close() may already have returned after its bounded join.
+                        self._sweep_after_shutdown_locked()
+                    else:
+                        self._dispatch_locked()
 
     def start(
         self,
@@ -323,35 +327,35 @@ class PortableArchiveJobManager:
                 raise KeyError(job_id)
             return job.to_public()
 
+    @staticmethod
+    def _request_cancel_locked(job: _ArchiveJob) -> None:
+        if job.status == "completed":
+            fail("cancel_already_completed", "Operation has already completed and cannot be cancelled")
+        if job.status in ("cancelled", "failed"):
+            return
+        if job.commit_entered:
+            fail(
+                "cancel_past_commit_point",
+                "Operation has passed the commit boundary and can no longer be cancelled",
+            )
+        job.cancel_event.set()
+        job.cancel_requested = True
+
     def cancel(self, job_id: str) -> dict[str, Any]:
-        finalize_now: _ArchiveJob | None = None
         with self._lock:
             job = self._jobs.get(job_id)
             if job is None:
                 raise KeyError(job_id)
-            if job.status == "completed":
-                fail("cancel_already_completed", "Operation has already completed and cannot be cancelled")
-            if job.status in ("cancelled", "failed"):
+            self._request_cancel_locked(job)
+            if job.status != "queued":
                 return job.to_public()
-            if job.commit_entered:
-                fail(
-                    "cancel_past_commit_point",
-                    "Operation has passed the commit boundary and can no longer be cancelled",
-                )
-            job.cancel_event.set()
-            job.cancel_requested = True
-            if job.status == "queued":
-                try:
-                    self._queue.remove(job)
-                except ValueError:
-                    pass
-                job.status = "cancelled"
-                job.stage = "cancelled"
-                self._cleanup_job_dir_locked(job)
-                finalize_now = job
+            # Dispatch and dequeue share this lock. Only queued jobs need synchronous finalization.
+            self._queue.remove(job)
+            job.status = "cancelled"
+            job.stage = "cancelled"
+            self._cleanup_job_dir_locked(job)
             snapshot = job.to_public()
-        if finalize_now is not None:
-            self._run_finalize_once(finalize_now)
+        self._run_finalize_once(job)
         return snapshot
 
     def _download_job_locked(self, job_id: str) -> _ArchiveJob:
@@ -427,7 +431,11 @@ class PortableArchiveJobManager:
                 self._jobs.pop(job.job_id, None)
         self._order = [jid for jid in self._order if jid in self._jobs]
         if not self._jobs and not remaining_active_downloads:
-            shutil.rmtree(self._root, ignore_errors=True)
+            # A second manager may still own downloads under the shared parent.
+            try:
+                self._root.rmdir()
+            except OSError:
+                pass
 
     def close(self, *, timeout: float = 10.0) -> None:
         """Gracefully drain/cancel jobs on shutdown without interrupting an in-commit write or active download."""

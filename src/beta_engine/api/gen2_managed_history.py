@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
 from beta_engine.api import gen2_saved_player_results as player_results
+from beta_engine.api.gen2_saved_open_matches import player_open_matches
 from beta_engine.api.gen2_saved_entries import (
     ShownEditions,
     published_entries,
@@ -32,9 +33,9 @@ from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError
 
 MAX_ROWS = 30
 VIEWS = ("editions", "seasons", "players", "results", "matches", "publications", "player-rankings",
-         "entry-editions", "entry-applications", "player-publications", "player-matches", "player-results")
+         "entry-editions", "entry-applications", "player-publications", "player-matches", "player-results", "player-open-matches")
 PLAYER_PUBLICATIONS = ("player-rankings", "player-publications")
-PLAYER_PAGE_LIMITS = dict.fromkeys(PLAYER_PUBLICATIONS, 8) | {"player-results": player_results.PAGE_SIZE}
+PLAYER_PAGE_LIMITS = dict.fromkeys(PLAYER_PUBLICATIONS, 8) | {"player-results": player_results.PAGE_SIZE, "player-open-matches": MAX_ROWS}
 EDITION_VIEWS = ("results", "matches", "entry-applications", "player-matches")
 
 
@@ -268,6 +269,11 @@ def _entry_rows(probe, edition_id):
     return source, applicant, {"entry_publication": publication}
 
 
+def _named_match(it, names):
+    return {**it, **{key.replace("_id", "_name"): names.get(it[key])
+                    for key in ("player_a_id", "player_b_id", "winner_player_id")}}
+
+
 def _confirmed_rows(probe, kind, edition_id, player_id):
     names = _names(probe)
     if kind == "results":
@@ -280,11 +286,7 @@ def _confirmed_rows(probe, kind, edition_id, player_id):
         # Filter actual matches before pagination. No BYEs or inferred wins from ranking points.
         matches = [m for m in matches if player_id in (m["player_a_id"], m["player_b_id"])]
 
-    def match(it):
-        return {**it, **{key.replace("_id", "_name"): names.get(it[key])
-                        for key in ("player_a_id", "player_b_id", "winner_player_id")}}
-
-    return matches, match, {}
+    return matches, lambda it: _named_match(it, names), {}
 
 
 def _season_rows(probe):
@@ -300,6 +302,13 @@ def _player_result_rows(probe, player_id):
         raise ValueError("Player is unavailable at this Saved position")
     source = player_results.player_editions(probe, player_id)
     return source, lambda row: player_results.player_result(probe, row, player_id, _played), {}
+
+
+def _open_match_rows(probe, player_id):
+    names = _names(probe)
+    if player_id not in _player_ids(probe, names):
+        raise ValueError("Player is unavailable at this Saved position")
+    return player_open_matches(probe, player_id), lambda it: _named_match(it, names), {}
 
 
 def _sport_rows(probe, kind, edition_id, player_id, query):
@@ -330,6 +339,8 @@ def _sport_rows(probe, kind, edition_id, player_id, query):
         return _rankings(probe)[::-1], lambda it: _player_publication(probe, it, player_id, with_source=with_source), {}
     if kind == "player-results":
         return _player_result_rows(probe, player_id)
+    if kind == "player-open-matches":
+        return _open_match_rows(probe, player_id)
     return _confirmed_rows(probe, kind, edition_id, player_id)
 
 

@@ -3,7 +3,7 @@ import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen
 import type {ManagedSavedRow} from './gen2ManagedTour'
 
 export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches'
-  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-results' | 'entry-editions' | 'entry-applications'
+  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-open-matches' | 'player-results' | 'entry-editions' | 'entry-applications'
 type EntryPublication = {season_index:number; week:number; slot:number; draw_outcome:null|'drawn'|'insufficient_applications'}
 export type SportPage = {rows: Record<string, unknown>[], offset: number, next: number | null, total: number;
   entryPublication?: EntryPublication}
@@ -34,7 +34,7 @@ function path(view: TourView, row: ManagedSavedRow, leaf: string) {
 }
 
 export const isPlayerHistory = (kind: string) => kind === 'player-rankings' || kind === 'player-publications'
-export const isMatches = (kind: string) => kind === 'matches' || kind === 'player-matches'
+export const isMatches = (kind: string) => kind === 'matches' || kind === 'player-matches' || kind === 'player-open-matches'
 
 const publicationRow = (r: Record<string,unknown>) =>
   int(r.ordinal) && int(r.season_index) && int(r.week,1) && digest(r.fingerprint)
@@ -73,18 +73,20 @@ const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
   'player-results': resultRow,
   matches: matchRow,
   'player-matches': matchRow,
+  'player-open-matches': r => matchRow(r) && string(r.edition_id) && string(r.edition_name)
+    && int(r.season_index) && int(r.week,1) && int(r.slot,1),
 }
 
 export type SportFilter = {query?: string; playerId?: string}
 export const sportPageSize = (kind: string) => kind === 'player-results' ? 4 : isPlayerHistory(kind) ? 8 : 30
-const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results'
+const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results' || kind === 'player-open-matches'
 function exactPlayerResults(rows: SportPage['rows'], playerId?: string) {
   return new Set(rows.map(r => r.edition_id)).size === rows.length && rows.every(r => r.player_id === playerId)
 }
 
 function checkPlayerPage(kind: SportKind, rows: SportPage['rows'], playerId?: string) {
   if (kind === 'players') return new Set(rows.map(r => r.player_id)).size === rows.length
-  if (kind === 'player-matches') return new Set(rows.map(r => r.match_id)).size === rows.length
+  if (kind === 'player-matches' || kind === 'player-open-matches') return new Set(rows.map(r => r.match_id)).size === rows.length
     && rows.every(r => r.player_a_id === playerId || r.player_b_id === playerId)
   if (kind === 'player-publications') return rows.every((r,i) => i === 0 || Number(r.ordinal) < Number(rows[i-1].ordinal))
   return kind !== 'player-results' || exactPlayerResults(rows,playerId)

@@ -237,6 +237,23 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         old_match = f"{url}/saved-revisions/{first_slot_id}"
         first_details = read(old_match, params(first_id))["matches"]
         assert first_details == batch["matches"][1:]
+        open_player = first_details[0]["player_a_id"]
+        open_query = "/sport-history?" + urlencode({"kind": "player-open-matches", "player_id": open_player})
+        from tests.api.test_gen2_managed_viewer_entries import _saved_bytes
+
+        before_open = _saved_bytes(root)
+        open_page = read(old_match, open_query)
+        assert _saved_bytes(root) == before_open
+        assert open_page["total_rows"] == 1
+        (open_row,) = open_page["rows"]
+        assert open_row == by_match[first_id] | {
+            "edition_id": EDITION, "edition_name": f"Generated {EDITION}", "season_index": 0, "week": 4,
+        }
+        assert read(early, open_query)["rows"] == []
+        assert read(saved, open_query)["rows"] == []
+        read(old_match, open_query + "&offset=1", 409)
+        read(old_match, "/sport-history?kind=player-open-matches&player_id=foreign-player", 409)
+        read(old_match, "/sport-history?kind=player-open-matches", 422)
         read(old_match, params(first_id, later_id), 409)
         read(early, params(first_id), 409)
         results = read(saved, f"/sport-history?kind=results&edition_id={EDITION}")["rows"]
@@ -296,6 +313,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         fork_url = route(fork, "calendar-tour")
         fork_history = f"{fork_url}/saved-revisions/"
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
+        assert read(fork_history + first_slot_id, open_query)["rows"] == open_page["rows"]
         read(fork_history + final_id, params(later_id), 409)
         read(fork_history + final_id, contributions_query, 409)
         read(fork_history + final_id, player_history, 409)
@@ -315,6 +333,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(fork_history + restored, contributions_query, 409)
         read(fork_history + restored, player_matches, 409)
         assert read(fork_history + restored, result_query)["rows"] == []
+        assert read(fork_history + restored, open_query)["rows"] == []
         assert read(fork_history + restored, player_history)["rows"] == read(early, player_history)["rows"]
         assert read(saved, contributions_query) == breakdown
 
@@ -325,11 +344,13 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(foreign_revision, player_matches, 409)
         read(foreign_revision, player_history, 409)
         read(foreign_revision, result_query, 409)
+        read(foreign_revision, open_query, 409)
         assert _change(client, url, "dirty-w6", "transition", save=False)["state"]["week"]["week"] == 6
         assert read(saved, "/ranking?limit=3") == later_first
         assert read(saved, player_matches) == played
         assert read(saved, player_history)["total_rows"] == 5
         assert read(saved, result_query) == result_page
+        assert read(old_match, open_query) == open_page
 
     with serve_managed(root) as (client, _, __):
         assert call(client, "GET", saved + "/ranking?limit=3", 200).json() == later_first

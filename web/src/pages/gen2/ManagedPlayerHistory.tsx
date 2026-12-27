@@ -42,7 +42,7 @@ export function PlayerHistory({cs,busy,page,playerId,name,show}: Controls & {
         const stamp = 'S' + (season+1) + ' · W' + week
         return <tr key={String(r.ordinal)}>
           <th scope="row">{stamp}</th>
-          {r.rank === null ? <td colSpan={2}>{cs ? 'Mimo žebříček' : 'Not ranked'}</td>
+          {r.rank === null ? <td colSpan={2}>{cs ? 'V této publikaci není uveden' : 'Not listed in this publication'}</td>
             : <><td>#{String(r.rank)}</td><td>
               <button type="button" disabled={busy} aria-label={(cs ? 'Rozpis bodů' : 'Points breakdown') + ' ' + stamp}
                 onClick={() => show({name, playerId, season, week, ordinal:Number(r.ordinal),

@@ -225,7 +225,7 @@ it.each(['valid','foreign player','wrong week','wrong query'])('pins search, pub
     return
   }
   await click('Černý · first-id')
-  expect(await screen.findByText('Not ranked')).toBeInTheDocument()
+  expect(await screen.findByText('Not listed in this publication')).toBeInTheDocument()
   expect(screen.queryByRole('button',{name:'Points breakdown S2 · W1'})).not.toBeInTheDocument()
   await click('Points breakdown S2 · W2')
   if (scenario === 'wrong week') {

@@ -18,7 +18,7 @@ def week(n):
     return RunWeekPosition(calendar=fixture_clock(), season_index=0, week=n)
 
 
-def example(size=6):
+def example(size=6, *, ids=None):
     capacity = 1 << (size-1).bit_length()
     template = make_template(main_entrants=size, direct_main_entrants=size, main_byes=capacity-size,
                              main_wild_cards=0, qualification_sections=(), qualification_seeds=0,
@@ -31,7 +31,8 @@ def example(size=6):
         schema_version="direct-main-entry.v1", edition=ref, schedule=schedule, open_week=week(2),
         close_week=week(3), draw_week=week(4), publication=week(3), decision_slots_per_week=2,
     )
-    ids = tuple(f"p{i}" for i in range(size+2))
+    if ids is None:
+        ids = tuple(f"p{i}" for i in range(size+2))
     submissions = tuple(TournamentApplicationSubmissionAuthority(
         schema_version="tournament_application_submission_authority.v2", run_id="run", branch_id="branch",
         event_id=ref.edition_id, application_id=f"app-{pid}", player_id=pid, entry_window="main",
@@ -83,6 +84,29 @@ def test_ranked_single_window_draw_plays_only_real_matches(size, byes):
     assert play(output.draw, schedule, output.active) == (size-1, byes)
     args["submissions"] = tuple(reversed(args["submissions"]))
     assert build_main_only_draw(**args) == output
+
+
+@pytest.mark.pr_critical
+def test_main_only_repair_does_not_split_a_single_id_into_other_players():
+    # All three identifiers exist, and two alternates make either repair possible.
+    args = example(ids=("a", "b", "ab", "p3", "p4", "p5", "p6", "p7"))
+    args.pop("withdrawals")
+    for scalar in ("ab", "", b"ab", bytearray(b"ab")):
+        with pytest.raises(ValueError, match="Pre-draw withdrawal requires a collection"):
+            build_main_only_draw(**args, withdrawals=scalar)
+
+    for invalid in (("a", None), (1,), ("",), (["a"],)):
+        with pytest.raises(ValueError, match="non-empty player IDs"):
+            build_main_only_draw(**args, withdrawals=invalid)
+
+    single = build_main_only_draw(**args, withdrawals=("ab",))
+    assert single.active.withdrawn_player_ids == ("ab",)
+    assert single.active.direct_main_player_ids == ("a", "b", "p3", "p4", "p5", "p6")
+    pair = build_main_only_draw(**args, withdrawals=("a", "b"))
+    assert pair.active.withdrawn_player_ids == ("a", "b")
+    assert pair.active.direct_main_player_ids == ("ab", "p3", "p4", "p5", "p6", "p7")
+    assert build_main_only_draw(**args, withdrawals=iter(("b", "a"))) == pair
+    assert build_main_only_draw(**args, withdrawals=["a", "b", "a"]) == pair
 
 
 @pytest.mark.pr_critical

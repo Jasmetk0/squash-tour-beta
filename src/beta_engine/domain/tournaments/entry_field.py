@@ -29,6 +29,19 @@ def _entry_publications(authority):
     return authority, authority, authority
 
 
+def _withdrawal_ids(values: Iterable[str]) -> tuple[str, ...]:
+    # The IDs "a", "b", and "ab" can all exist in a single field. A scalar
+    # must never be treated as an iterable of separate player IDs.
+    if isinstance(values, (str, bytes, bytearray)):
+        raise ValueError("Pre-draw withdrawal requires a collection of player IDs")
+    unique = set()
+    for player_id in values:
+        if not isinstance(player_id, str) or not player_id:
+            raise ValueError("Pre-draw withdrawal requires non-empty player IDs")
+        unique.add(player_id)
+    return tuple(sorted(unique))
+
+
 EntryWindow = Literal["main", "qualification"]
 FieldResolutionMode = Literal["initial", "pre_draw_repair"]
 EntryFieldGeometry = Literal["classic_bracket", "fixed_participant_field"]
@@ -585,7 +598,7 @@ class TournamentEntryFieldResolver:
             + previous.below_qualification_cut_player_ids
         )
         already_withdrawn = set(previous.withdrawn_player_ids)
-        requested = tuple(sorted(set(withdrawn_player_ids)))
+        requested = _withdrawal_ids(withdrawn_player_ids)
         unknown = [
             player_id
             for player_id in requested

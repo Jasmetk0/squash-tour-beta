@@ -88,6 +88,17 @@ def test_two_entry_cuts_seed_tables_and_repair(clock, season, week):
     assert field.model_dump_json() == original
 
 
+def test_phase_repair_never_splits_a_player_id_across_main_and_qualification():
+    ranking = example().entry
+    apps, field = cut(ranking)
+    before = field.fingerprint
+    with pytest.raises(ValueError, match="Pre-draw withdrawal requires a collection"):
+        TournamentEntryFieldResolver.repair_pre_draw(
+            authority=ranking, applications=apps, previous=field, withdrawn_player_ids="DG",
+        )
+    assert field.fingerprint == before
+
+
 def test_revalidate_role_date_scope_and_immutable_policy():
     d = example()
     _, field = cut(d.entry)

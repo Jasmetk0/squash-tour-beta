@@ -54,6 +54,19 @@ def test_exact_ties_binary_exponents_and_native_cutoff(places, sign, monkeypatch
             _assert_rounding_neighbours(native, boundary, sign, places)
 
 
+def test_rounding_scale_accepts_exact_supported_integers_only():
+    native = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
+
+    class Precision(int):
+        pass
+
+    for precision in (True, 3.0, Precision(4), 2**80, -(2**80), 0, 2, 5, 7, 9):
+        assert native.round_places(1.0, precision) is None
+    for places in (3, 4, 8):
+        result = native.round_places(-1.234567891, places)
+        assert result.hex() == round(-1.234567891, places).hex()
+
+
 def test_match_rounding_keeps_python_types_and_unsupported_precision(monkeypatch):
     monkeypatch.setenv("SQUASH_GEN2_NATIVE", "1")
     native = pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")

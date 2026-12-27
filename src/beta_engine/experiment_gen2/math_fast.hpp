@@ -279,14 +279,26 @@ static bool install(PyObject*) { return true; }
 #include <cstdint>
 
 namespace sport_math {
-inline PyObject* round_places(PyObject*, PyObject* const* args, Py_ssize_t count) {
-    if (count != 2 || !PyFloat_CheckExact(args[0]) || !PyLong_CheckExact(args[1])) Py_RETURN_NONE;
+// Zero requests the Python reference path, including for integers outside C long.
+inline double match_rounding_scale(PyObject* precision) {
+    if (!PyLong_CheckExact(precision)) return 0.;
     int overflow = 0;
-    const long places = PyLong_AsLongAndOverflow(args[1], &overflow);
-    if (overflow || (places != 3 && places != 4 && places != 8)) Py_RETURN_NONE;
+    const long places = PyLong_AsLongAndOverflow(precision, &overflow);
+    if (overflow) return 0.;
+    switch (places) {
+        case 3: return 1e3;
+        case 4: return 1e4;
+        case 8: return 1e8;
+        default: return 0.;
+    }
+}
+
+inline PyObject* round_places(PyObject*, PyObject* const* args, Py_ssize_t count) {
+    if (count != 2 || !PyFloat_CheckExact(args[0])) Py_RETURN_NONE;
+    const double scale = match_rounding_scale(args[1]);
+    if (scale == 0.) Py_RETURN_NONE;
     const double value = PyFloat_AS_DOUBLE(args[0]);
     if (!(std::abs(value) < 1e7) || std::fegetround() != FE_TONEAREST) Py_RETURN_NONE;
-    const double scale = places == 8 ? 1e8 : (places == 4 ? 1e4 : 1e3);
     const double scaled = std::abs(value) * scale;
     // Every half-integer in range is representable. Rounding the product
     // can land on such a boundary but cannot cross it. In the ambiguous

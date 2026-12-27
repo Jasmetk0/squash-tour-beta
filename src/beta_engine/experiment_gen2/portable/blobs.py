@@ -104,25 +104,13 @@ def _collect_one_header_digests(
         direct.update(d for d in steps if isinstance(d, str))
 
 
-def _collect_manual_match_refs(manual_state: Any, referenced: set[str]) -> None:
-    refs = manual_state.get("match_refs") if isinstance(manual_state, dict) else None
+def _collect_manual_match_refs(manual_state: dict[str, Any], referenced: set[str]) -> None:
+    refs = manual_state.get("match_refs")
     if not isinstance(refs, list):
         return
     for item in refs:
         if isinstance(item, dict) and isinstance(item.get("digest"), str):
             referenced.add(item["digest"])
-
-
-def _walk_manual_states(
-    store: L5Store,
-    manual_states: set[str],
-    referenced: set[str],
-    authenticated: set[str],
-) -> None:
-    for ms_digest in sorted(manual_states):
-        manual_state = store.get_json(ms_digest)
-        authenticated.add(ms_digest)
-        _collect_manual_match_refs(manual_state, referenced)
 
 
 def _collect_manifest_window_digests(manifest: dict[str, Any], referenced: set[str]) -> None:
@@ -134,34 +122,9 @@ def _collect_manifest_window_digests(manifest: dict[str, Any], referenced: set[s
             referenced.update(d for d in part["window"] if isinstance(d, str))
 
 
-def _walk_manifests(
-    store: L5Store,
-    manifests: set[str],
-    referenced: set[str],
-    authenticated: set[str],
-) -> None:
-    for manifest_digest in sorted(manifests):
-        manifest = store.get_json(manifest_digest)
-        authenticated.add(manifest_digest)
-        for key in ("root_tour", "root_cp"):
-            if isinstance(val := manifest.get(key), str):
-                referenced.add(val)
-        _collect_manifest_window_digests(manifest, referenced)
-
-
-def _walk_manual_and_manifests(
-    store: L5Store,
-    manual_states: set[str],
-    manifests: set[str],
-    referenced: set[str],
-    authenticated: set[str],
-) -> None:
-    _walk_manual_states(store, manual_states, referenced, authenticated)
-    _walk_manifests(store, manifests, referenced, authenticated)
-
-
 def _closed_digests(document: dict[str, Any], field: str, label: str) -> list[str]:
-    values = document.get(field, [])
+    # Summary pages and tail may be absent. A page or segment must declare its children.
+    values = document.get(field, [] if field in ("pages", "tail") else None)
     if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
         fail("invalid_closed_sequence", f"Closed {label} has an invalid {field} list")
     return values
@@ -174,28 +137,46 @@ def _is_existing_digest(store: L5Store, value: Any) -> bool:
 
 
 @dataclass(slots=True)
-class _ClosedHistory:
+class _BlobWalk:
     store: L5Store
     referenced: set[str]
     authenticated: set[str]
+    cancel_check: CancelCheck | None
     processed: dict[str, tuple[str, str]] = field(default_factory=dict)
 
-    def walk_summary(self, digest: str, cancel_check: CancelCheck | None) -> None:
-        summary = self.store.get_json(digest)
+    def _metadata(self, digest: str) -> dict[str, Any]:
+        check_cancelled(self.cancel_check)
+        document = self.store.get_json(digest)
+        if not isinstance(document, dict):
+            fail("corrupt_source_blob", f"Metadata blob {digest[:12]} must be a JSON object")
         self.authenticated.add(digest)
+        return document
+
+    def walk_components(self, manual_states: set[str], manifests: set[str]) -> None:
+        for digest in sorted(manual_states):
+            _collect_manual_match_refs(self._metadata(digest), self.referenced)
+        for digest in sorted(manifests):
+            manifest = self._metadata(digest)
+            for key in ("root_tour", "root_cp"):
+                if isinstance(val := manifest.get(key), str):
+                    self.referenced.add(val)
+            _collect_manifest_window_digests(manifest, self.referenced)
+
+    def walk_summary(self, digest: str) -> None:
+        summary = self._metadata(digest)
         state_digest = summary.get("state")
         if _is_existing_digest(self.store, state_digest):
             self.referenced.add(state_digest)
-        closed = summary.get("closed")
-        if isinstance(closed, dict):
-            for name, sequence in closed.items():
-                self._walk_sequence(name, sequence, cancel_check)
+        closed = summary.get("closed", {})
+        if not isinstance(closed, dict):
+            fail("invalid_closed_sequence", "Closed history must be a JSON object")
+        for name, sequence in closed.items():
+            self._walk_sequence(name, sequence)
 
-    def _walk_sequence(self, name: str, sequence: Any, cancel_check: CancelCheck | None) -> None:
+    def _walk_sequence(self, name: str, sequence: Any) -> None:
         if not isinstance(sequence, dict):
             fail("invalid_closed_sequence", f"Closed sequence {name} is malformed")
         for digest in _closed_digests(sequence, "pages", name):
-            check_cancelled(cancel_check)
             page = self._visit(digest, "g2.l5.page.v1", name)
             if page is not None:
                 self._walk_segments(_closed_digests(page, "segments", digest[:12]), name)
@@ -208,6 +189,7 @@ class _ClosedHistory:
                 self.referenced.update(_closed_digests(segment, "elements", digest[:12]))
 
     def _visit(self, digest: str, kind: str, name: str) -> dict[str, Any] | None:
+        check_cancelled(self.cancel_check)
         expected = (kind, name)
         if digest in self.processed:
             if self.processed[digest] != expected:
@@ -242,11 +224,11 @@ class BlobReferences:
     ) -> tuple[set[str], set[str]]:
         referenced = set(self.direct)
         authenticated: set[str] = set()
-        _walk_manual_and_manifests(store, self.manual_states, self.manifests, referenced, authenticated)
-        history = _ClosedHistory(store, referenced, authenticated)
+        walk = _BlobWalk(store, referenced, authenticated, cancel_check)
+        walk.walk_components(self.manual_states, self.manifests)
         for digest in sorted(self.summaries):
-            check_cancelled(cancel_check)
-            history.walk_summary(digest, cancel_check)
+            walk.walk_summary(digest)
+        check_cancelled(cancel_check)
         return referenced, authenticated
 
 
@@ -259,6 +241,7 @@ def collect_reachable_blobs(
     """Walk the exact authenticated Merkle DAG reachable from ``headers``."""
     references = BlobReferences()
     for header in headers:
+        check_cancelled(cancel_check)
         references.add_header(header)
     referenced, authenticated = references.walk(store, cancel_check=cancel_check)
     return tuple(sorted(referenced)), authenticated

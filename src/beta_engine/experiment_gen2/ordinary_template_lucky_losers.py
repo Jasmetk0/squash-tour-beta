@@ -10,9 +10,20 @@ from beta_engine.domain.tournaments.native_canonical_knockout import native_prog
 from beta_engine.experiment_gen2.saved_lucky_loser_ranking import verify_saved_lucky_loser_ranking
 
 
-def _qualification_records(runtime, plan, draw):
-    nodes = {node.node_id for bracket in draw.qualification_brackets for node in bracket.nodes}
-    ids = tuple(p.match_id for p in plan.topology.plans if p.match_id in nodes)
+def _qualification_weeks(authority):
+    # A legacy one-week schedule stores slot numbers. Cross-week rounds
+    # carry the frozen Run week, which can differ from the Main week.
+    rounds = authority.canonical_binding.schedule.qualification
+    weeks = tuple(authority.edition.week if isinstance(pos, int) else pos.week for pos in rounds)
+    return {
+        node.node_id: weeks[node.round_number - 1].ordinal
+        for bracket in authority.draw.qualification_brackets for node in bracket.nodes
+    }
+
+
+def _qualification_records(runtime, plan, authority):
+    weeks = _qualification_weeks(authority)
+    ids = tuple(p.match_id for p in plan.topology.plans if p.match_id in weeks)
     try:
         records = tuple(
             match for i in range(0, len(ids), 64)
@@ -20,8 +31,15 @@ def _qualification_records(runtime, plan, draw):
         )
     except KeyError as exc:
         raise ValueError("LL_REQUIRES_ALL_PLAYED_QUALIFICATION_MATCHES") from exc
+    if tuple(m.match_id for m in records) != ids:
+        raise ValueError("LL_REQUIRES_ALL_PLAYED_QUALIFICATION_MATCHES")
+    # native_progress checks calendar compatibility (including extensions),
+    # ownership and feeder order, but cannot infer the edition's round weeks.
+    if any(m.week.ordinal != weeks[m.match_id] for m in records):
+        raise ValueError("LL_QUALIFICATION_WEEK_MISMATCH")
     progress = native_progress(plan, records)
-    if progress.main_blocked_by_qualification or len(progress.qualification_winners) != len(draw.qualification_brackets):
+    sections = authority.draw.qualification_brackets
+    if progress.main_blocked_by_qualification or len(progress.qualification_winners) != len(sections):
         raise ValueError("LL_INCOMPLETE_QUALIFICATION")
     return records
 
@@ -82,7 +100,7 @@ def _saved_qualification(runtime, request, observed, *, ranking_policy_sha256):
     if authority is None or authority.canonical_binding != observed or authority.draw != verified.draw:
         raise ValueError("LL_SAVED_DRAW_MISMATCH")
     plan = authority.canonical_binding.plan(verified.draw)
-    records = _qualification_records(runtime, plan, verified.draw)
+    records = _qualification_records(runtime, plan, authority)
     order = _played_order(verified.draw, ranking, plan.topology, records)
     runtime._check_head()
     if before != (runtime.head_id, runtime.head_root):

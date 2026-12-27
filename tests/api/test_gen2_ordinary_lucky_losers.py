@@ -84,6 +84,51 @@ def test_frozen_window_reports_draw_and_order_mismatches_before_ambiguous_eviden
         _normalize(window.model_copy(update=invalid), draw, order)
 
 
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("cross_week", [True, False])
+def test_saved_qualification_checks_each_played_round_before_ordering_losers(monkeypatch, cross_week):
+    from types import SimpleNamespace as Row
+
+    from beta_engine.experiment_gen2 import ordinary_template_lucky_losers as ll
+
+    opening, last, main = (Row(ordinal=day) for day in (4, 5, 6))
+    rounds = (Row(week=opening), Row(week=last)) if cross_week else (1, 2)
+    schedule = Row(qualification=rounds)
+    section = Row(nodes=(
+        Row(node_id="bye", round_number=1), Row(node_id="q1", round_number=1), Row(node_id="q2", round_number=2),
+    ))
+    authority = Row(
+        edition=Row(week=main), canonical_binding=Row(schedule=schedule),
+        draw=Row(qualification_brackets=(section,)),
+    )
+    plan = Row(topology=Row(plans=(Row(match_id="q1"), Row(match_id="q2"), Row(match_id="main"))))
+    played = (Row(match_id="q1", week=opening if cross_week else main),
+              Row(match_id="q2", week=last if cross_week else main))
+    reads = []
+    calls = []
+
+    def read(ids):
+        reads.append(ids)
+        return played
+
+    def progress(actual, records):
+        calls.append((actual, records))
+        return Row(main_blocked_by_qualification=False, qualification_winners=("winner",))
+
+    monkeypatch.setattr(ll, "native_progress", progress)
+    runtime = Row(match_details=read)
+    assert ll._qualification_records(runtime, plan, authority) == played
+    assert reads == [("q1", "q2")]
+    assert calls == [(plan, played)]
+    played[0].week = last
+    with pytest.raises(ValueError, match="LL_QUALIFICATION_WEEK_MISMATCH"):
+        ll._qualification_records(runtime, plan, authority)
+    runtime.match_details = lambda ids: played[1:]
+    with pytest.raises(ValueError, match="LL_REQUIRES_ALL_PLAYED_QUALIFICATION_MATCHES"):
+        ll._qualification_records(runtime, plan, authority)
+    assert len(calls) == 1
+
+
 def _selection_for_order(case="ordinary"):
     if case != "ordinary":
         from tests.api.test_gen2_ordinary_template_wild_cards import _reviewed, ReviewedInitialMainWildCards

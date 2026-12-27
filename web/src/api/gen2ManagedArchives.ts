@@ -217,12 +217,19 @@ export async function downloadManagedArchiveExport(
   }
 }
 
+function acceptedArchiveJob(value: unknown, kind: ArchiveJobSnapshot['kind']): ArchiveJobSnapshot {
+  if (!record(value) || value.kind !== kind || typeof value.job_id !== 'string' || !value.job_id.trim()) {
+    throw new Error('Invalid archive job acknowledgement')
+  }
+  return value as unknown as ArchiveJobSnapshot
+}
+
 export async function startManagedExportJob(
   payload: ArchiveExportConfirmation,
   signal?: AbortSignal,
 ): Promise<ArchiveJobSnapshot> {
   const value = await managedRequest(ARCHIVE_ROOT + '/jobs/export', payload, signal)
-  return value as unknown as ArchiveJobSnapshot
+  return acceptedArchiveJob(value, 'export')
 }
 
 export async function downloadArchiveJobFile(
@@ -292,7 +299,11 @@ export async function previewManagedArchiveImport(
   const params = new URLSearchParams({ mode: options.mode })
   if (options.targetDisplayName?.trim()) params.set('target_display_name', options.targetDisplayName.trim())
   const value = await uploadArchivePost(`${ARCHIVE_ROOT}/import/preview?${params.toString()}`, file, signal)
-  return value as ArchiveImportPreview
+  if (!record(value) || value.mode !== options.mode || typeof value.preview_fingerprint !== 'string'
+      || typeof value.archive_digest !== 'string' || !Array.isArray(value.branches)) {
+    throw new Error('Invalid import preview response')
+  }
+  return value as unknown as ArchiveImportPreview
 }
 
 export async function confirmManagedArchiveImport(
@@ -362,5 +373,5 @@ export async function startManagedImportConfirmJob(
     file,
     signal,
   )
-  return value as ArchiveJobSnapshot
+  return acceptedArchiveJob(value, 'import_confirm')
 }

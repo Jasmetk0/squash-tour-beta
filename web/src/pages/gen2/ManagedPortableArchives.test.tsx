@@ -65,7 +65,7 @@ async function cancelBeforeJobId(pollJobId = 'archjob-late') {
   const onImported = vi.fn()
   const cancel = vi.fn()
   const request: { signal?: AbortSignal | null; commandId?: string } = {}
-  const cancelled = { job_id: 'archjob-late', status: 'cancelled', stage: 'cancelled', progress: { percent: 0 } }
+  const cancelled = { job_id: 'archjob-late', kind: 'import_confirm', status: 'cancelled', stage: 'cancelled', progress: { percent: 0 } }
   vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
     if (url.includes('/import/preview?')) return json({
       display_name: 'Delayed', target_display_name: 'Delayed', preview_fingerprint: HASH_P,
@@ -77,8 +77,8 @@ async function cancelBeforeJobId(pollJobId = 'archjob-late') {
       request.commandId = importCommandId(url)
       return pending
     }
-    if (url.endsWith('/jobs/archjob-late/cancel')) {
-      cancel()
+    if (url.endsWith('/cancel')) {
+      cancel(url)
       return json(cancelled)
     }
     if (url.endsWith('/jobs/archjob-late')) return json({ ...cancelled, job_id: pollJobId })
@@ -158,9 +158,10 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
 
   it('waits for the import job ID and confirmed cancellation before allowing a retry', async () => {
     const { reply, onImported, cancel } = await cancelBeforeJobId()
-    reply(json({ job_id: 'archjob-late', status: 'queued', stage: 'queued', progress: { percent: 0 } }, 202))
+    reply(json({ job_id: 'archjob-late', kind: 'import_confirm', status: 'queued', stage: 'queued', progress: { percent: 0 } }, 202))
     expect(await screen.findByText('Import was safely cancelled.')).toBeInTheDocument()
     expect(cancel).toHaveBeenCalledTimes(1)
+    expect(cancel).toHaveBeenCalledWith(expect.stringMatching(/\/jobs\/archjob-late\/cancel$/))
     expect(onImported).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Confirm career import' })).toBeEnabled()
   })
@@ -169,15 +170,16 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     const { reply, onImported, cancel, unmount, request } = await cancelBeforeJobId()
     unmount()
     expect(request.signal?.aborted).not.toBe(true)
-    reply(json({ job_id: 'archjob-late', status: 'queued', stage: 'queued', progress: { percent: 0 } }, 202))
+    reply(json({ job_id: 'archjob-late', kind: 'import_confirm', status: 'queued', stage: 'queued', progress: { percent: 0 } }, 202))
     await waitFor(() => expect(cancel).toHaveBeenCalledTimes(1))
+    expect(cancel).toHaveBeenCalledWith(expect.stringMatching(/\/jobs\/archjob-late\/cancel$/))
     expect(onImported).not.toHaveBeenCalled()
   })
 
   it('honors completion if publication won the race with a pending cancellation', async () => {
     const { reply, onImported, cancel, request } = await cancelBeforeJobId()
     reply(json({
-      job_id: 'archjob-late', status: 'completed', stage: 'completed', progress: { percent: 100 },
+      job_id: 'archjob-late', kind: 'import_confirm', status: 'completed', stage: 'completed', progress: { percent: 100 },
       commit_entered: true, result: {
         ...importedTourRun, mode: 'new', display_name: 'Delayed', command_id: request.commandId,
         preview_fingerprint: HASH_P, archive_digest: HASH_A, sporting_run_id: importedTourRun.run_id,
@@ -203,7 +205,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
   ])('does not announce success for an unrelated receipt %j', async difference => {
     const { reply, onImported, request } = await cancelBeforeJobId()
     reply(json({
-      job_id: 'archjob-late', status: 'completed', stage: 'completed', progress: { percent: 100 },
+      job_id: 'archjob-late', kind: 'import_confirm', status: 'completed', stage: 'completed', progress: { percent: 100 },
       commit_entered: true, result: {
         ...importedTourRun, mode: 'new', display_name: 'Delayed', command_id: request.commandId,
         preview_fingerprint: HASH_P, archive_digest: HASH_A, sporting_run_id: importedTourRun.run_id,
@@ -215,9 +217,37 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     expect(screen.queryByRole('link', { name: 'Open imported career' })).not.toBeInTheDocument()
   })
 
+  it.each([
+    { job_id: 'another-task', kind: 'export' },
+    { job_id: ' ', kind: 'import_confirm' },
+  ])('does not cancel an invalid import acknowledgement %j', async acknowledgement => {
+    const { reply, onImported, cancel } = await cancelBeforeJobId()
+    reply(json({ ...acknowledgement, status: 'queued', stage: 'queued', progress: { percent: 0 } }, 202))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid archive job acknowledgement')
+    expect(cancel).not.toHaveBeenCalled()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it('never enables confirmation when the server previews a different import mode', async () => {
+    const onImported = vi.fn()
+    vi.stubGlobal('fetch', vi.fn(() => json({
+      mode: 'replace_existing', archive_digest: HASH_A, preview_fingerprint: HASH_P,
+      target_display_name: 'Unexpected mode', branches: [], conflicts: [], can_import: true,
+    })))
+    renderRoute(
+      <ManagedPortableImport cs={false} capability={portableCap.portable_archives} onImported={onImported} />,
+    )
+    const user = userEvent.setup()
+    await user.upload(screen.getByLabelText('Archive file (.sqg2)'), new File(['archive'], 'wrong-mode.sqg2'))
+    await user.click(screen.getByRole('button', { name: 'Validate archive' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid import preview response')
+    expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
   it('refuses to follow a different job returned by polling', async () => {
     const { reply, onImported } = await cancelBeforeJobId('different-id')
-    reply(json({ job_id: 'archjob-late', status: 'running', stage: 'validating', progress: { percent: 1 } }, 202))
+    reply(json({ job_id: 'archjob-late', kind: 'import_confirm', status: 'running', stage: 'validating', progress: { percent: 1 } }, 202))
     expect(await screen.findByRole('alert')).toHaveTextContent('Archive job response does not match')
     expect(screen.queryByText('Import was safely cancelled.')).not.toBeInTheDocument()
     expect(onImported).not.toHaveBeenCalled()

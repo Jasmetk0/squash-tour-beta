@@ -76,7 +76,7 @@ original root. On interruption retry from the preceding completed checkpoint
 into another new directory. A same-week copy with --replay audits a finished
 segment without advancing it. The CLI reports absolute opened week, distinct
 match count, elapsed time and database size. Do not mix segments from different
-careers. The local execution environment still needs to exercise the staged CLI.
+careers. The staged CLI still needs a local execution with checkpoint restoration.
 
 ## Admin and Viewer
 
@@ -98,8 +98,9 @@ and calls. Restore the original reviewed Main type on TemplateSeedPortfolioEditi
 to prevent asymmetric widening through inheritance. Retain the PrestartWeek
 and phase checks and verify reserve evidence before returning from nominations.
 
-**Stop before #2473** at 8351b18c7af53bc68537a997a6b52379b2032f01. Both sides
-use tournament_draw_input_authority.v14. ATP requires qualification_seed_rule.
+**Stop before #2473** at 8351b18c7af53bc68537a997a6b52379b2032f01. The follow-up at
+52dd182f2978ddaee85f3df762fc1624724f474c changed two database files only.
+Both sides use tournament_draw_input_authority.v14. ATP requires qualification_seed_rule.
 The other v14 requires post-Draw repair lineage for a Q-WC field. Resolve wire
 ownership before combining. Preserve existing ATP Saved reads, allocate a
 distinct version for the repair with its owner and inventory any existing
@@ -109,6 +110,12 @@ inferring provenance from the most recent default. No duplicated repair logic.
 ## ATP 2000 to 2026
 
 Use the [private generator on top of #2422](https://github.com/Jasmetk0/squash-tour-beta/blob/d795ee5be58706c90031a3f2764b566725394e33/docs/coordination/packages/ATP_COVERAGE_PHASE_IV.md#phase-vii--private-first-season-review).
+The independent nine-size compilation test in tests/api/test_gen2_dense_w52.py
+places all nine nominal sizes on one invented calendar, with one dated phase
+policy, six physical award tables, equal sections and direct admissions. It
+also exercises a 16-seed M128 proposal. All section counts and choices there
+are synthetic assumptions. No raw fields or roster from the map enter the test.
+
 The first 69 candidates have 60 size comparisons in nine groups. Of those,
 42 require individual follow-up. Eight more have unclear geometry and Finals
 needs its own Race, admission and format review. No initial seed component
@@ -131,3 +138,10 @@ within M32/Q32. The earlier 23 full-Q records are a different evidence filter.
 The opening review now indexes package entities once per read, preserves
 their order and centralizes v1–v8 archival requirements. The [parent review](https://github.com/Jasmetk0/squash-tour-beta/pull/2458#pullrequestreview-6514244160)
 covers many other files. Do not close the quality gate without a fresh review.
+
+[One Linux diagnostic](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52092606535/job/161074686510)
+pinned ATP at 029a92729f60b4f0f355005613f8e18407225e93. Its contract and
+isolated integration steps passed. Check the job and Draft PR for the
+separate play result. The subsequent Admin review, nine-size projection,
+rollover and restartable test driver require their own verification.
+No workflow changes in the ATP candidate.

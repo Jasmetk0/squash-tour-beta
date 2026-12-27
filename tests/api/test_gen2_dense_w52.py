@@ -68,3 +68,52 @@ def test_checkpoint_frame_must_match_owner_week_and_calendar():
     for wrong_record in (dict(record, week=1), dict(record, opening=dict(calendar={}))):
         with pytest.raises(ValueError, match="Saved Run boundary"):
             _check_saved_boundary(career, wrong_record, frame)
+
+
+# Independent synthetic projections. Nominal M/Q sizes do not establish how
+# many sections existed, how many players attended, or the real seed policy.
+SIZES = ((32, 16), (32, 32), (48, 24), (48, 48), (56, 28), (56, 56),
+         (64, 32), (96, 48), (128, 128))
+
+
+def _projection(main, qualifying, week, sample):
+    from tests.api.test_gen2_ordinary_template_package import (
+        CLOCK, _selection, _source, award_template, format_template,
+    )
+
+    capacity = 1 << (main - 1).bit_length()
+    sections = main // 8
+    width = qualifying // sections
+    reduced = main == 128
+    seeds = 16 if reduced else capacity // 4
+    shape = (main, main - sections, 0, sections, width, seeds, 2*sections, capacity, width)
+    scope = f"synthetic:projection-{main}-{qualifying}"
+    fmt = format_template(shape, template_id=scope, revision=2 if reduced else 1,
+                          qualification_seed_policy="template-count.v2",
+                          main_seed_policy="template-count.v1" if reduced else None)
+    award = award_template(shape).model_copy(update={"template_id": f"synthetic:points-{capacity}-{width}"})
+    source = _source(CLOCK, shape, event=f"synthetic-screen-{week:02d}", week=week)
+    item = _selection(source, shape, format_template=fmt, award_template=award,
+                      timing_template=sample.components.timing_template)
+    return item.model_copy(update={"phase_policy": sample.phase_policy})
+
+
+def test_nine_size_families_share_one_dated_policy_in_one_package():
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+    from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+    from tests.api.test_gen2_ordinary_template_package import CLOCK, _request
+    from tests.api.test_gen2_phase_publications import phase_request
+
+    sample = phase_request().editions[-1]
+    items = tuple(_projection(m, q, 9 + 4*i, sample) for i, (m, q) in enumerate(SIZES))
+    document = compile_native_template_package(_request(*items))
+    graph = _read_edition_document(document.entities, CLOCK, document.explicit_scope)
+    assert len({i.components.award_template.fingerprint for i in items}) == 6
+    for spec, item, (m, q) in zip(graph.editions, items, SIZES, strict=True):
+        assert (spec.shape.main_entrants, spec.shape.qualification_entrants) == (m, q)
+        assert spec.phase_policy == sample.phase_policy
+        rule = spec.qualification_seed_rule
+        assert rule.format_fingerprint == item.components.format_template.fingerprint
+        assert rule.seed_count == m // 4
+        expected = 16 if m == 128 else spec.shape.main_capacity // 4
+        assert rule.main_count(spec.shape.standard_main_seeds, entrants=m, wild_cards=0) == expected

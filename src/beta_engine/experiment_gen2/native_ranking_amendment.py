@@ -6,13 +6,16 @@ from pydantic import Field
 
 from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.calendar_tour import BestNAmendment, effective_policy
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
-from beta_engine.experiment_gen2.ranking_change_review import RankingChangeReview, proposed_policy, review_change
+from beta_engine.experiment_gen2.ranking_change_review import (
+    RankingChangeReview, matches_transition, proposed_policy, review_change,
+)
 
 
 class AmendmentRequest(FrozenInput):
@@ -94,16 +97,29 @@ def verify_saved_amendments(rt):
     receipts = {receipt.command_id: receipt for receipt in rt.iter_history_receipts(ids)}
     for event in events:
         receipt = receipts.get(event.command_id)
-        if not receipt or receipt.result != _result(event):
+        expected = _result(event)
+        if not receipt or receipt.result != expected or canonical_bytes(receipt.result) != canonical_bytes(expected):
             raise G2IntegrityError("Missing or divergent Best N receipt")
         _verify_confirmed_amendment(rt.state, event, receipt.request)
+
+
+def _same_publication(event, command, review):
+    witness = review.transition
+    if witness is None or witness.command.command_id == command.command_id:
+        return False
+    if event.effective_week.ordinal != event.decided_week.ordinal + 1:
+        return False
+    return matches_transition(
+        witness.command, event.effective_week, command.expected_saved_head,
+        command.expected_tour_fingerprint, command.expected_checkpoint_fingerprint,
+    )
 
 
 def _verify_confirmed_amendment(state, event: BestNAmendment, request) -> None:
     command = CalendarTourCommit.model_validate(request).command
     data = AmendmentRequest.model_validate_json(json.dumps(command.data))
     expected = _event(state, command.command_id, data, event.proposed_fingerprint, event.decided_week)
-    witnessed_policy = command.action == "policy" and data.review.transition is not None
+    policy = command.action == "policy" and command.edition_id is None
     same_revision = command.expected_saved_head == data.review.expected_revision
-    if not witnessed_policy or event != expected or not same_revision:
+    if not policy or event != expected or not same_revision or not _same_publication(event, command, data.review):
         raise G2IntegrityError("Best N event differs from its confirmed request")

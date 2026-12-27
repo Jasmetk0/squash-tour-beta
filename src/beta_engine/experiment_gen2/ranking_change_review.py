@@ -120,15 +120,21 @@ def review_change(runtime, request, *, in_step=False):
     return {**details, "review_fingerprint": canonical_hash(details)}
 
 
+def matches_transition(cmd, target, head, tour_fingerprint, checkpoint_fingerprint):
+    """The reviewed transition and its policy must start at the same Saved position."""
+    action = "season-transition" if target.week == 1 else "transition"
+    return (
+        cmd.action == action and cmd.edition_id is None and not cmd.data
+        and cmd.expected_saved_head == head
+        and cmd.expected_tour_fingerprint == tour_fingerprint
+        and cmd.expected_checkpoint_fingerprint == checkpoint_fingerprint
+    )
+
+
 def _require_transition_command(runtime, target, cmd):
     if target.ordinal != runtime.state.week.ordinal + 1:
         raise ValueError("RANKING_PROJECTION_NEXT_PUBLICATION_ONLY")
-    action = "season-transition" if target.week == 1 else "transition"
-    if cmd.action != action or cmd.edition_id is not None or cmd.data:
-        raise ValueError("RANKING_PROJECTION_TRANSITION_MISMATCH")
-    if (cmd.expected_saved_head != runtime.head_id
-            or cmd.expected_tour_fingerprint != runtime.tour_fingerprint
-            or cmd.expected_checkpoint_fingerprint != runtime.cp_fp):
+    if not matches_transition(cmd, target, runtime.head_id, runtime.tour_fingerprint, runtime.cp_fp):
         raise ValueError("RANKING_PROJECTION_TRANSITION_MISMATCH")
 
 

@@ -181,10 +181,7 @@ def _amendment_receipt(amendments, state):
     return event, SimpleNamespace(command_id="change", result=amendments._result(event), request=request)
 
 
-@pytest.mark.pr_critical
-@pytest.mark.parametrize("field,value", [("expected_saved_head", "other"), ("action", "transition"),
-                                          ("command_id", "unrelated"), ("transition", None)])
-def test_saved_amendment_requires_its_confirmed_command(monkeypatch, field, value):
+def _verified_amendment(monkeypatch):
     from types import SimpleNamespace
 
     from beta_engine.experiment_gen2 import native_ranking_amendment as amendments
@@ -196,8 +193,53 @@ def test_saved_amendment_requires_its_confirmed_command(monkeypatch, field, valu
     rt = SimpleNamespace(state=state, iter_history_receipts=lambda ids: (receipt,))
     monkeypatch.setattr(amendments, "_source", lambda runtime: {})
     amendments.verify_saved_amendments(rt)
+    return amendments, rt, receipt
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("field,value", [("expected_saved_head", "other"), ("action", "transition"),
+                                          ("command_id", "unrelated"), ("transition", None)])
+def test_saved_amendment_requires_its_confirmed_command(monkeypatch, field, value):
+    amendments, rt, receipt = _verified_amendment(monkeypatch)
     command = receipt.request["command"]
     target = command["data"]["review"] if field == "transition" else command
     target[field] = value
     with pytest.raises(amendments.G2IntegrityError, match="Best N event differs from its confirmed request"):
+        amendments.verify_saved_amendments(rt)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("field,value", [
+    ("command_id", "change"), ("action", "season-transition"), ("edition_id", "foreign"),
+    ("data", {"unexpected": True}), ("expected_saved_head", "other"),
+    ("expected_checkpoint_fingerprint", "f" * 64), ("expected_tour_fingerprint", "f" * 64),
+])
+def test_saved_best_n_requires_the_same_transition_position(monkeypatch, field, value):
+    amendments, rt, receipt = _verified_amendment(monkeypatch)
+    witness = receipt.request["command"]["data"]["review"]["transition"]["command"]
+    witness[field] = value
+    with pytest.raises(amendments.G2IntegrityError, match="Best N event differs"):
+        amendments.verify_saved_amendments(rt)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("value", [True, 1.0])
+def test_saved_best_n_rejects_numeric_aliases_in_the_result(monkeypatch, value):
+    amendments, rt, receipt = _verified_amendment(monkeypatch)
+    receipt.result["amendment"]["ranking"]["best_n"] = value
+    with pytest.raises(amendments.G2IntegrityError, match="divergent Best N receipt"):
+        amendments.verify_saved_amendments(rt)
+
+
+@pytest.mark.pr_critical
+def test_saved_best_n_cannot_skip_a_publication_even_if_event_and_request_agree(monkeypatch):
+    amendments, rt, receipt = _verified_amendment(monkeypatch)
+    prior, = rt.state.ranking_amendments
+    body = receipt.request["command"]["data"]
+    body["review"]["week"] = 3
+    data = amendments.AmendmentRequest.model_validate(body)
+    changed = amendments._event(rt.state, prior.command_id, data, prior.proposed_fingerprint, prior.decided_week)
+    rt.state.ranking_amendments = (changed,)
+    receipt.result = amendments._result(changed)
+    with pytest.raises(amendments.G2IntegrityError, match="Best N event differs"):
         amendments.verify_saved_amendments(rt)

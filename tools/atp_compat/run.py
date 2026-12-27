@@ -11,12 +11,13 @@ import time
 HERE = Path(__file__).resolve().parent
 PINS = {
     "base": "c0adda32e6f395b9d2a374657316fba438ca16db",
-    "rng": "a0e3a8deecc2ba62b44f85ac36e0601bc693529b",
+    "rng": "c84d7bbdb32b3c7f199e4beac3f922ac76e44c33",
     "port": "6392255dce98df0253a33aac64770eef6419a1e2",
     "wc": "e58230cadc415890d3933dd73429f54d79fd4e76",
     "night": "cb57c43469df0fa353aaba56705e214290db8adb",
 }
 RNG_TESTS = (
+    "tests/experiment_gen2/test_gen2_v3_contracts.py",
     "tests/support/gen2_legacy_rng.py",
     "tests/experiment_gen2/test_gen2_legacy_saved_rng.py",
     "tests/experiment_gen2/test_gen2_sport_rng_v3.py",
@@ -92,6 +93,8 @@ def run(args, tmp):
     step("WC and both edition boundaries", HERE / "reserves.py", required=True)
     install_inputs(work, args.transfers)
     pytest = ("-m", "pytest", "-vv", "--tb=short", "--durations=4")
+    step("Signed fixture after advancing the parent", *pytest,
+         "tests/experiment_gen2/test_gen2_v3_contracts.py::test_used_parent_does_not_change_frozen_v3_fixture")
     step("Archived ATP v3 import", *pytest, TRANSFER + "::test_w52_v3_archived_main_transfer")
     step("WC lifecycle and stream boundary", *pytest, *WC_TESTS)
     if saved:

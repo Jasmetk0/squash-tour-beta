@@ -270,6 +270,11 @@ jobs:
               assert not dest.exists()
               dest.parent.mkdir(parents=True,exist_ok=True)
               shutil.copyfile(path,dest)
+          for f in (root/"managed_registry.py",wc):
+              data=f.read_bytes()
+              assert data.endswith(b"\n\n")
+              f.write_bytes(data.rstrip(b"\n")+b"\n")
+              print("Normalized trailing blank lines on disposable tree",f)
           subprocess.run(["git","diff","--check","--",str(root)],check=True)
           import hashlib
           digest=hashlib.sha256()

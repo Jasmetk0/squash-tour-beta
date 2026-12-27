@@ -1,0 +1,205 @@
+name: ATP Phase VII Masters and Slams
+on:
+  push:
+    branches: ['verification/atp-vii-masters-20261227']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONPATH: .:src
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Reserve teardown time
+        run: echo "DEADLINE=$(( $(date +%s) + 6960 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 132d7935f6b4ae2b1631c0391ae08b63914d57c3
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Resources and locked backend
+        run: |
+          nproc
+          free -h
+          df -h .
+          test "$(git rev-parse HEAD)" = "132d7935f6b4ae2b1631c0391ae08b63914d57c3"
+          python -m pip install --only-binary=:all: --require-hashes -r .github/requirements/fast-ci-linux.lock.txt
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: c0adda32e6f395b9d2a374657316fba438ca16db
+          path: .checks/base
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: c84d7bbdb32b3c7f199e4beac3f922ac76e44c33
+          path: .checks/rng
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tests/support/gen2_legacy_rng.py
+            /tests/fixtures/gen2_legacy_rng/
+            /tests/experiment_gen2/test_gen2_legacy_saved_rng.py
+            /tests/experiment_gen2/test_gen2_sport_rng_v3.py
+            /tests/experiment_gen2/test_gen2_v3_contracts.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 6392255dce98df0253a33aac64770eef6419a1e2
+          path: .checks/port
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tests/support/gen2_portable_support.py
+            /tests/api/test_gen2_managed_portable_9step_e2e_api.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: e58230cadc415890d3933dd73429f54d79fd4e76
+          path: .checks/wc
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tests/api/test_gen2_wc_reserve_authority_v2_e2e.py
+            /tests/experiment_gen2/test_gen2_wc_reserve_authority_v2_boundaries.py
+            /tests/experiment_gen2/test_gen2_wc_reserve_authority_v2_lifecycle.py
+            /tests/support/wc_reserve_authority_support.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: cb57c43469df0fa353aaba56705e214290db8adb
+          path: .checks/night
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/rng_v3/accept_transfer.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          ref: 5a9e4f37c4de88580e218c0113d7cbfc127997b5
+          path: .checks/diag
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/atp_compat/
+      - name: Saved Draw, root Replay, used RNG parent and historical transfers
+        run: timeout -k 15s 900s python -u .checks/diag/tools/atp_compat/run.py --atp 132d7935f6b4ae2b1631c0391ae08b63914d57c3 --saved --transfers
+      - name: Opening and concurrent sites through W11
+        if: ${{ !cancelled() }}
+        id: w11
+        run: |
+          /usr/bin/time -v timeout -k 15s 1450s python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w11" --stop 11
+      - name: Restore W11 and complete Masters
+        id: w13
+        if: ${{ !cancelled() && steps.w11.outcome == 'success' }}
+        run: |
+          /usr/bin/time -v timeout -k 15s 1100s python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w13" --previous "$RUNNER_TEMP/w11" --stop 13
+      - name: Restore W13, complete first major and replay from creation
+        id: w15
+        if: ${{ !cancelled() && steps.w13.outcome == 'success' }}
+        run: |
+          /usr/bin/time -v timeout -k 15s 2300s python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w15" --previous "$RUNNER_TEMP/w13" --stop 15 --replay
+      - name: Measure remaining budget
+        if: ${{ !cancelled() && steps.w15.outcome == 'success' }}
+        run: |
+          df -h .
+          free -h
+          du -h "$RUNNER_TEMP"/w{11,13,15}
+          echo "AVAILABLE=$(( DEADLINE - $(date +%s) ))" >> "$GITHUB_ENV"
+      - name: Restore W15 and open linear week 23
+        id: w23
+        if: ${{ !cancelled() && steps.w15.outcome == 'success' && fromJSON(env.AVAILABLE || '0') > 850 }}
+        run: |
+          parent="$RUNNER_TEMP/w15"
+          avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          size=$(stat -c %s "$parent/career.sqlite")
+          test "$avail" -gt "$(( 2*size + 1073741824 ))"
+          /usr/bin/time -v timeout -k 15s "$(( DEADLINE - $(date +%s) ))s" python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w23" --previous "$parent" --stop 23
+          echo "AVAILABLE=$(( DEADLINE - $(date +%s) ))" >> "$GITHUB_ENV"
+      - name: Restore W23 and open linear week 27
+        id: w27
+        if: ${{ !cancelled() && steps.w23.outcome == 'success' && fromJSON(env.AVAILABLE || '0') > 800 }}
+        run: |
+          parent="$RUNNER_TEMP/w23"
+          avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          size=$(stat -c %s "$parent/career.sqlite")
+          test "$avail" -gt "$(( 2*size + 1073741824 ))"
+          /usr/bin/time -v timeout -k 15s "$(( DEADLINE - $(date +%s) ))s" python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w27" --previous "$parent" --stop 27
+          echo "AVAILABLE=$(( DEADLINE - $(date +%s) ))" >> "$GITHUB_ENV"
+      - name: Restore W27 and open linear week 35
+        id: w35
+        if: ${{ !cancelled() && steps.w27.outcome == 'success' && fromJSON(env.AVAILABLE || '0') > 1050 }}
+        run: |
+          parent="$RUNNER_TEMP/w27"
+          avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          size=$(stat -c %s "$parent/career.sqlite")
+          test "$avail" -gt "$(( 2*size + 1073741824 ))"
+          /usr/bin/time -v timeout -k 15s "$(( DEADLINE - $(date +%s) ))s" python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w35" --previous "$parent" --stop 35
+          echo "AVAILABLE=$(( DEADLINE - $(date +%s) ))" >> "$GITHUB_ENV"
+      - name: Restore W35 and open linear week 39
+        id: w39
+        if: ${{ !cancelled() && steps.w35.outcome == 'success' && fromJSON(env.AVAILABLE || '0') > 900 }}
+        run: |
+          parent="$RUNNER_TEMP/w35"
+          avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          size=$(stat -c %s "$parent/career.sqlite")
+          test "$avail" -gt "$(( 2*size + 1073741824 ))"
+          /usr/bin/time -v timeout -k 15s "$(( DEADLINE - $(date +%s) ))s" python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w39" --previous "$parent" --stop 39
+          echo "AVAILABLE=$(( DEADLINE - $(date +%s) ))" >> "$GITHUB_ENV"
+      - name: Restore W39 and open linear week 47
+        id: w47
+        if: ${{ !cancelled() && steps.w39.outcome == 'success' && fromJSON(env.AVAILABLE || '0') > 1250 }}
+        run: |
+          parent="$RUNNER_TEMP/w39"
+          avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          size=$(stat -c %s "$parent/career.sqlite")
+          test "$avail" -gt "$(( 2*size + 1073741824 ))"
+          /usr/bin/time -v timeout -k 15s "$(( DEADLINE - $(date +%s) ))s" python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w47" --previous "$parent" --stop 47
+          echo "AVAILABLE=$(( DEADLINE - $(date +%s) ))" >> "$GITHUB_ENV"
+      - name: Restore W47 and open linear week 53
+        id: w53
+        if: ${{ !cancelled() && steps.w47.outcome == 'success' && fromJSON(env.AVAILABLE || '0') > 1200 }}
+        run: |
+          parent="$RUNNER_TEMP/w47"
+          avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          size=$(stat -c %s "$parent/career.sqlite")
+          test "$avail" -gt "$(( 2*size + 1073741824 ))"
+          /usr/bin/time -v timeout -k 15s "$(( DEADLINE - $(date +%s) ))s" python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w53" --previous "$parent" --stop 53
+          echo "AVAILABLE=$(( DEADLINE - $(date +%s) ))" >> "$GITHUB_ENV"
+      - name: Restore W53 and open linear week 58
+        id: w58
+        if: ${{ !cancelled() && steps.w53.outcome == 'success' && fromJSON(env.AVAILABLE || '0') > 480 }}
+        run: |
+          parent="$RUNNER_TEMP/w53"
+          avail=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          size=$(stat -c %s "$parent/career.sqlite")
+          test "$avail" -gt "$(( 2*size + 1073741824 ))"
+          /usr/bin/time -v timeout -k 15s "$(( DEADLINE - $(date +%s) ))s" python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/w58" --previous "$parent" --stop 58
+          echo "AVAILABLE=$(( DEADLINE - $(date +%s) ))" >> "$GITHUB_ENV"
+      - name: Replay full career on a fresh copy if budget allows
+        if: ${{ !cancelled() && steps.w58.outcome == 'success' && fromJSON(env.AVAILABLE || '0') > 2000 }}
+        run: |
+          /usr/bin/time -v timeout -k 15s "$(( DEADLINE - $(date +%s) ))s" python -u -m tests.support.dense_w52_stage "$RUNNER_TEMP/audit" --previous "$RUNNER_TEMP/w58" --stop 58 --replay
+      - name: Report only written checkpoints
+        if: ${{ !cancelled() }}
+        run: |
+          df -h .
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          for p in sorted(Path(os.environ["RUNNER_TEMP"]).glob("w[0-9]*/checkpoint.json")):
+              c = json.loads(p.read_bytes())
+              print("Checkpoint", c["week"], len(c["matches"]), c["head"], c["saved_root"], c["tour_fingerprint"], "replayed", (p.parent / "replay.json").exists())
+          PY

@@ -4,16 +4,14 @@ from __future__ import annotations
 
 import gc
 import sqlite3
-import zipfile
+from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 from typing import Any
 
 from beta_engine.experiment_gen2.l5_storage_health import inspect_l5_storage
-from beta_engine.experiment_gen2.l5_storage_health_blobs import inflate_blob
 from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 from beta_engine.experiment_gen2.l5store import (
-    COMPACT_SNAPSHOT_BASE,
     EMPTY_SCHEMA,
     FAX_SETUP_SCHEMA,
     FORMAT_L5,
@@ -23,11 +21,8 @@ from beta_engine.experiment_gen2.l5store import (
     is_native_fork_header,
 )
 from beta_engine.experiment_gen2.ledger import G2ConflictError, G2IntegrityError, u_text
-from beta_engine.experiment_gen2.portable.blobs import collect_reachable_blobs
-from beta_engine.experiment_gen2.portable.container import (
-    open_and_parse_manifest,
-    read_bounded_member,
-)
+from beta_engine.experiment_gen2.portable.archive_reader import OpenArchive, open_archive
+from beta_engine.experiment_gen2.portable.blobs import BlobReferences
 from beta_engine.experiment_gen2.portable.fs_utils import (
     is_disk_full_error,
     loads_strict,
@@ -37,15 +32,13 @@ from beta_engine.experiment_gen2.portable.identity import (
     parse_independent_copy_provenance,
     write_independent_copy_meta,
 )
+from beta_engine.experiment_gen2.portable.manifest_review import verify_saved_branch_metadata
 from beta_engine.experiment_gen2.portable.models import (
-    COMPACT_SNAPSHOT_FORMAT,
     DEFAULT_MAX_ARCHIVE_BYTES,
-    MAX_METADATA_MEMBER_BYTES,
-    MAX_SINGLE_BLOB_BYTES,
     MIN_FREE_DISK_FLOOR,
     CancelCheck,
     IndependentCopyProvenance,
-    ManifestEntry,
+    ManifestBranchEntry,
     PortableArchiveError,
     PortableArchiveManifest,
     ProgressCallback,
@@ -53,31 +46,12 @@ from beta_engine.experiment_gen2.portable.models import (
     fail,
     report_progress,
 )
+from beta_engine.experiment_gen2.portable.packed_blob import verify_packed_blob
 from beta_engine.experiment_gen2.portable.runtime_env import (
     configured_l5_verification_env,
 )
 
 _ALLOWED_META_KEYS = frozenset({"format", "run_id", "revision_offset", "local_run_id", "independent_copy_provenance"})
-
-
-def _read_member_checked(
-    zf: zipfile.ZipFile,
-    infos: dict[str, zipfile.ZipInfo],
-    entries_by_path: dict[str, ManifestEntry],
-    path: str,
-    max_bytes: int,
-) -> bytes:
-    entry = entries_by_path.get(path)
-    if entry is None:
-        fail("missing_dependency", f"Archive manifest is missing required member {path!r}")
-    try:
-        return read_bounded_member(
-            zf, infos[path], max_bytes, expected_size=entry.size, expected_sha256=entry.sha256
-        )
-    except PortableArchiveError:
-        raise
-    except (zipfile.BadZipFile, OSError, RuntimeError, ValueError) as exc:
-        raise PortableArchiveError("corrupt_archive", f"Failed reading archive member {path!r}") from exc
 
 
 def _validate_meta_and_branches(
@@ -178,40 +152,38 @@ def _parse_one_revision_line(
     return (rid, bid, seq, root, header_text.encode("utf-8")), header_obj
 
 
-def _parse_revisions(
-    revisions_raw: bytes,
-    manifest: PortableArchiveManifest,
-) -> tuple[list[tuple[str, str, int, str, bytes]], list[dict[str, Any]]]:
-    sporting_run_id = manifest.effective_sporting_run_id
-    rev_rows: list[tuple[str, str, int, str, bytes]] = []
-    rev_headers: list[dict[str, Any]] = []
+def _revision_rows(
+    archive: OpenArchive,
+    references: BlobReferences,
+    cancel_check: CancelCheck | None,
+) -> Iterator[tuple[str, str, int, str, bytes]]:
+    sporting_run_id = archive.manifest.effective_sporting_run_id
     seen_rids: set[str] = set()
-    for line in revisions_raw.splitlines():
+    for index, line in enumerate(archive.revision_lines()):
+        if index % 64 == 0:
+            check_cancelled(cancel_check)
         if not line.strip():
             continue
         row, header_obj = _parse_one_revision_line(line, sporting_run_id, seen_rids)
-        rev_rows.append(row)
-        rev_headers.append(header_obj)
-    if len(rev_rows) != manifest.revision_count:
+        references.add_header(header_obj)
+        yield row
+    if len(seen_rids) != archive.manifest.revision_count:
         fail("invalid_manifest", "Archive revision count differs from manifest")
-    return rev_rows, rev_headers
 
 
 def _stage_sqlite_from_zip(
-    zf: zipfile.ZipFile,
-    infos: dict[str, zipfile.ZipInfo],
-    entries_by_path: dict[str, ManifestEntry],
-    manifest: PortableArchiveManifest,
-    rev_rows: list[tuple[str, str, int, str, bytes]],
+    archive: OpenArchive,
+    references: BlobReferences,
     copy_provenance: IndependentCopyProvenance | None,
     staging_sqlite: Path,
-    archive_size: int,
     *,
     progress: ProgressCallback | None,
     cancel_check: CancelCheck | None,
 ) -> None:
+    manifest = archive.manifest
     sporting_run_id = manifest.effective_sporting_run_id
-    require_disk_headroom(staging_sqlite.parent, archive_size * 2 + MIN_FREE_DISK_FLOOR)
+    declared_bytes = sum(entry.size for entry in archive.entries.values())
+    require_disk_headroom(staging_sqlite.parent, max(archive.size * 2, declared_bytes) + MIN_FREE_DISK_FLOOR)
     try:
         with closing(L5Store(staging_sqlite, create=True, run_id=sporting_run_id)) as store:
             # Private disposable staging DB: avoid doubling temp disk writes via WAL during bulk load,
@@ -225,21 +197,19 @@ def _stage_sqlite_from_zip(
                 write_independent_copy_meta(store.db, copy_provenance)
             store.db.executemany(
                 "INSERT INTO l5_revisions(revision_id, branch_id, sequence, root, header) VALUES (?,?,?,?,?)",
-                rev_rows,
+                _revision_rows(archive, references, cancel_check),
             )
             store.db.executemany(
                 "INSERT INTO l5_branches(branch_id, head_revision_id, head_root) VALUES (?,?,?)",
                 [(b.branch_id, b.head_revision_id, b.head_root) for b in manifest.branches],
             )
-            _stream_verified_blobs_into_store(
-                store, zf, infos, entries_by_path, manifest, progress=progress, cancel_check=cancel_check
-            )
+            _stream_verified_blobs_into_store(store, archive, progress=progress, cancel_check=cancel_check)
             store.db.execute("COMMIT")
             store.db.execute("PRAGMA journal_mode=DELETE")
             store.db.execute("PRAGMA synchronous=FULL")
     except PortableArchiveError:
         raise
-    except BaseException as exc:
+    except (OSError, sqlite3.Error) as exc:
         if is_disk_full_error(exc):
             raise PortableArchiveError("storage_full", "Insufficient disk space while staging import") from exc
         raise PortableArchiveError("corrupt_archive", f"Failed staging L5 database: {exc}") from exc
@@ -247,44 +217,33 @@ def _stage_sqlite_from_zip(
 
 def _stream_verified_blobs_into_store(
     store: L5Store,
-    zf: zipfile.ZipFile,
-    infos: dict[str, zipfile.ZipInfo],
-    entries_by_path: dict[str, ManifestEntry],
-    manifest: PortableArchiveManifest,
+    archive: OpenArchive,
     *,
     progress: ProgressCallback | None,
     cancel_check: CancelCheck | None,
 ) -> None:
-    total = len(manifest.blobs)
-    batch: list[tuple[str, bytes]] = []
-    for idx, blob_spec in enumerate(manifest.blobs, start=1):
+    total = len(archive.manifest.blobs)
+    for idx, blob_spec in enumerate(archive.manifest.blobs, start=1):
         if idx % 64 == 1:
             check_cancelled(cancel_check)
         member_path = f"blobs/{blob_spec.digest}"
-        entry = entries_by_path[member_path]
+        entry = archive.entries[member_path]
         if entry.size != blob_spec.packed_size or entry.sha256 != blob_spec.packed_sha256:
             fail("hash_mismatch", f"Blob {blob_spec.digest[:12]} packed hash mismatch")
-        body = _read_member_checked(zf, infos, entries_by_path, member_path, MAX_SINGLE_BLOB_BYTES)
-        codec, _, err = inflate_blob(blob_spec.digest, body)
-        if err is not None:
-            fail("hash_mismatch", f"Blob {blob_spec.digest[:12]} failed integrity verification: {err}")
+        body = archive.read_member(member_path)
+        codec = verify_packed_blob(blob_spec.digest, body, cancel_check=cancel_check)
         if codec != blob_spec.codec:
             fail("corrupt_archive", f"Blob {blob_spec.digest[:12]} codec mismatch")
-        batch.append((blob_spec.digest, body))
-        if len(batch) >= 256:
-            store.db.executemany("INSERT INTO l5_blobs(digest, body) VALUES (?,?)", batch)
-            batch.clear()
+        store.db.execute("INSERT INTO l5_blobs(digest, body) VALUES (?,?)", (blob_spec.digest, body))
+        del body
+        if idx % 256 == 0 or idx == total:
             report_progress(progress, "staging_l5", idx, total)
-    if batch:
-        store.db.executemany("INSERT INTO l5_blobs(digest, body) VALUES (?,?)", batch)
-        report_progress(progress, "staging_l5", total, total)
 
 
 def _verify_staged_runtime(
     staging_sqlite: Path,
     manifest: PortableArchiveManifest,
-    rev_headers: list[dict[str, Any]],
-    present_blobs: set[str],
+    references: BlobReferences,
     *,
     progress: ProgressCallback | None,
     cancel_check: CancelCheck | None,
@@ -302,8 +261,8 @@ def _verify_staged_runtime(
     total_branches = len(manifest.branches)
     try:
         with configured_l5_verification_env(), closing(L5Store(staging_sqlite, run_id=sporting_run_id)) as store:
-            reachable_digests, _ = collect_reachable_blobs(store, rev_headers, cancel_check=cancel_check)
-            reachable_set = set(reachable_digests)
+            reachable_set, _ = references.walk(store, cancel_check=cancel_check)
+            present_blobs = {blob.digest for blob in manifest.blobs}
             if reachable_set - present_blobs:
                 fail("missing_dependency", "Staged L5 store has missing blob dependencies")
             if present_blobs - reachable_set:
@@ -330,17 +289,12 @@ def _verify_one_branch(
     store: L5Store,
     manifest: PortableArchiveManifest,
     sporting_run_id: str,
-    branch: Any,
+    branch: ManifestBranchEntry,
 ) -> None:
     chain = store.authenticated_lineage(
         sporting_run_id, branch.branch_id, expected_head=(branch.head_revision_id, branch.head_root)
     )
-    if len(chain) != branch.revision_count:
-        fail("invalid_manifest", f"Branch {branch.branch_id} revision count differs from manifest")
-    if manifest.format == COMPACT_SNAPSHOT_FORMAT and (
-        len(chain) != 1 or chain[0][2].get("kind") != COMPACT_SNAPSHOT_BASE
-    ):
-        fail("invalid_manifest", "Compact snapshot archive must contain a single compact snapshot base revision")
+    verify_saved_branch_metadata(store, manifest, branch, chain)
 
     if manifest.payload_schema_version == EMPTY_SCHEMA:
         from beta_engine.experiment_gen2.native_empty import ManualRuntime
@@ -359,7 +313,6 @@ def _verify_one_branch(
         if rt.pending or rt.head_id != branch.head_revision_id or rt.head_root != branch.head_root:
             fail("corrupt_archive", f"Branch {branch.branch_id} opened at unexpected HEAD")
         verified_head_id, verified_head_root = rt.head_id, rt.head_root
-    # Release L5Runtime memory before auditing checkpoint blobs so their peaks do not stack.
     gc.collect()
     audit_checkpoint(store, sporting_run_id, verified_head_id, verified_head_root)
 
@@ -375,49 +328,28 @@ def verify_and_stage_l5(
     """Verify every archive byte, reconstruct an isolated L5 DB, and deep-verify it."""
     check_cancelled(cancel_check)
     report_progress(progress, "verifying_archive", 0, 1)
-    zf, manifest, archive_digest, size, infos = open_and_parse_manifest(
-        archive_source, max_archive_bytes=max_archive_bytes
-    )
-    entries_by_path = {entry.path: entry for entry in manifest.entries}
-    blobs_by_digest = {b.digest: b for b in manifest.blobs}
-    if len(blobs_by_digest) != len(manifest.blobs):
-        zf.close()
-        fail("invalid_manifest", "Archive manifest declares duplicate blob digests")
-
-    try:
-        meta_obj = loads_strict(_read_member_checked(zf, infos, entries_by_path, "meta.json", MAX_METADATA_MEMBER_BYTES))
-        branches_obj = loads_strict(
-            _read_member_checked(zf, infos, entries_by_path, "branches.json", MAX_METADATA_MEMBER_BYTES)
-        )
-        revisions_raw = _read_member_checked(zf, infos, entries_by_path, "revisions.jsonl", MAX_METADATA_MEMBER_BYTES)
-        copy_prov = _validate_meta_and_branches(meta_obj, branches_obj, manifest)
-        rev_rows, rev_headers = _parse_revisions(revisions_raw, manifest)
-
-        blob_paths = {p for p in entries_by_path if p.startswith("blobs/")}
-        expected_blob_paths = {f"blobs/{b.digest}" for b in manifest.blobs}
-        if blob_paths != expected_blob_paths or len(entries_by_path) != 3 + len(manifest.blobs):
-            fail("invalid_manifest", "Archive member inventory disagrees with manifest blob index")
-
-        _stage_sqlite_from_zip(
-            zf,
-            infos,
-            entries_by_path,
+    references = BlobReferences()
+    with open_archive(archive_source, max_archive_bytes=max_archive_bytes, cancel_check=cancel_check) as archive:
+        manifest, archive_digest, size = archive.manifest, archive.digest, archive.size
+        copy_prov = _validate_meta_and_branches(
+            loads_strict(archive.read_member("meta.json")),
+            loads_strict(archive.read_member("branches.json")),
             manifest,
-            rev_rows,
+        )
+        _stage_sqlite_from_zip(
+            archive,
+            references,
             copy_prov,
             staging_sqlite,
-            size,
             progress=progress,
             cancel_check=cancel_check,
         )
-    finally:
-        zf.close()
+    del archive
 
     _verify_staged_runtime(
         staging_sqlite,
         manifest,
-        rev_headers,
-        set(blobs_by_digest),
+        references,
         progress=progress,
         cancel_check=cancel_check,
     )

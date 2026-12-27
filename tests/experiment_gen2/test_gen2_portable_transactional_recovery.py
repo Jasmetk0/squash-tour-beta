@@ -180,6 +180,10 @@ def test_transactional_crash_recovery_across_all_fault_points_and_scopes(tmp_pat
     # Direct retry WITHOUT calling recover_startup() first must still reconcile & return receipt!
     reg4 = make_managed_registry(root)
     svc4 = ManagedPortableArchiveService(reg4, root)
+    active_upload = root / ".gen2-job-up-concurrent"
+    active_upload.mkdir()
+    uploaded_file = active_upload / "upload.sqg2"
+    uploaded_file.write_bytes(b"another operation is still uploading")
     copy_rec = svc4.import_confirm(
         archives["custom"],
         command_id="tx-post-cat-copy",
@@ -188,6 +192,7 @@ def test_transactional_crash_recovery_across_all_fault_points_and_scopes(tmp_pat
         mode="independent_copy",
         target_display_name="Custom Copy Crash",
     )
+    assert uploaded_file.read_bytes() == b"another operation is still uploading"
     assert copy_rec["run_id"] != orig_run_id
     assert copy_rec["sporting_run_id"] == orig_run_id
     opened_copy = reg4.open(copy_rec["run_id"], primary)
@@ -452,6 +457,27 @@ def test_download_refcount_and_graceful_shutdown(tmp_path: Path):
 
     rest = b"".join(stream)
     assert hashlib.sha256(first_chunk + rest).hexdigest() == expected_sha
+    assert not (tmp_path / ".archive-jobs").exists()
+
+
+def test_unstarted_download_releases_workdir_on_close(tmp_path):
+    manager = PortableArchiveJobManager(tmp_path, max_retained=1)
+
+    def export(ctx):
+        destination = ctx.workdir / "export.sqg2"
+        destination.write_bytes(b"download")
+        return {"_download_path": str(destination)}
+
+    job = manager.start("export", export)
+    assert _wait_job_done(manager, job["job_id"])["status"] == "completed"
+    stream, _, _ = manager.open_download_stream(job["job_id"])
+    with pytest.raises(PortableArchiveError) as error:
+        manager.start("export", export)
+    assert error.value.code == "too_many_archive_jobs"
+    manager.close()
+    stream.close()
+    stream.close()
+    assert not (tmp_path / ".archive-jobs").exists()
 
 
 def test_http_concurrent_leases_and_real_subprocess_sigkill_crash_recovery(tmp_path: Path):

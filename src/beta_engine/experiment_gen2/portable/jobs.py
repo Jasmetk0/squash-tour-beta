@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import threading
 from collections import deque
@@ -10,7 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import mkdtemp
 from time import monotonic
-from typing import Any, Literal
+from typing import Any, BinaryIO, Literal
 from uuid import uuid4
 
 from beta_engine.experiment_gen2.portable.models import (
@@ -91,6 +92,35 @@ class _ArchiveJob:
         }
 
 
+class ArchiveDownload(Iterator[bytes]):
+    """Own the file and its job lease even before the first response byte."""
+
+    def __init__(self, handle: BinaryIO, release: Callable[[], None]) -> None:
+        self._handle = handle
+        self._release: Callable[[], None] | None = release
+
+    def __next__(self) -> bytes:
+        if self._release is None:
+            raise StopIteration
+        try:
+            chunk = self._handle.read(STREAM_CHUNK_BYTES)
+        except OSError:
+            self.close()
+            raise
+        if not chunk:
+            self.close()
+            raise StopIteration
+        return chunk
+
+    def close(self) -> None:
+        release, self._release = self._release, None
+        if release is not None:
+            try:
+                self._handle.close()
+            finally:
+                release()
+
+
 class PortableArchiveJobManager:
     """Bounded single-operator job tracker with commit-point cancel guard & download refcounting."""
 
@@ -135,18 +165,18 @@ class PortableArchiveJobManager:
         if callback is not None:
             callback()
 
-    def _prune_old_locked(self) -> None:
-        idx = 0
-        while len(self._order) > self._max_retained and idx < len(self._order):
-            oldest_id = self._order[idx]
-            oldest = self._jobs.get(oldest_id)
-            if oldest is not None and (oldest.status in ("queued", "running") or oldest.active_downloads > 0):
-                idx += 1
+    def _make_room_locked(self) -> None:
+        if len(self._order) < self._max_retained:
+            return
+        for job_id in self._order:
+            job = self._jobs[job_id]
+            if job.status in ("queued", "running") or job.active_downloads:
                 continue
-            self._order.pop(idx)
-            if oldest is not None:
-                self._cleanup_job_dir_locked(oldest)
-                self._jobs.pop(oldest_id, None)
+            self._cleanup_job_dir_locked(job)
+            self._jobs.pop(job_id)
+            self._order.remove(job_id)
+            return
+        fail("too_many_archive_jobs", "Archive job storage is full while operations or downloads are active")
 
     def _dispatch_locked(self) -> None:
         while not self._closing and self._active_count < self._max_concurrent and self._queue:
@@ -233,15 +263,17 @@ class PortableArchiveJobManager:
             outcome = job.runner(ctx)
             with self._lock:
                 self._finish_success_locked(job, outcome)
-        except (PortableArchiveError, OSError, ValueError, RuntimeError, LookupError) as exc:
+        except Exception as exc:
             with self._lock:
                 self._finish_error_locked(job, exc)
         finally:
-            self._run_finalize_once(job)
-            with self._lock:
-                self._active_count = max(0, self._active_count - 1)
-                self._threads.pop(job.job_id, None)
-                self._dispatch_locked()
+            try:
+                self._run_finalize_once(job)
+            finally:
+                with self._lock:
+                    self._active_count -= 1
+                    self._threads.pop(job.job_id, None)
+                    self._dispatch_locked()
 
     def start(
         self,
@@ -261,6 +293,7 @@ class PortableArchiveJobManager:
                     f"Archive job queue is full ({self._max_concurrent} running, {self._max_queued} queued); "
                     "wait for an active job to finish or cancel one first",
                 )
+            self._make_room_locked()
             self._root.mkdir(mode=0o700, exist_ok=True)
             job_id = f"archjob-{uuid4().hex[:20]}"
             workdir = Path(mkdtemp(prefix=f"{job_id}-", dir=self._root))
@@ -272,7 +305,6 @@ class PortableArchiveJobManager:
                 download_filename=download_filename,
                 on_finalize=on_finalize,
             )
-            self._prune_old_locked()
             self._jobs[job_id] = job
             self._order.append(job_id)
             self._queue.append(job)
@@ -317,44 +349,41 @@ class PortableArchiveJobManager:
             self._run_finalize_once(finalize_now)
         return snapshot
 
-    def open_download_stream(self, job_id: str) -> tuple[Iterator[bytes], str, int]:
+    def _download_job_locked(self, job_id: str) -> _ArchiveJob:
+        job = self._jobs.get(job_id)
+        if job is None or job.status != "completed" or job.pending_cleanup or job.download_path is None:
+            raise KeyError(job_id)
+        return job
+
+    def _release_download(self, job: _ArchiveJob) -> None:
+        with self._lock:
+            job.active_downloads -= 1
+            if self._closing:
+                self._sweep_after_shutdown_locked()
+            elif job.pending_cleanup and job.active_downloads == 0:
+                self._cleanup_job_dir_locked(job)
+
+    def open_download_stream(self, job_id: str) -> tuple[ArchiveDownload, str, int]:
         """Atomically acquire a refcounted download handle safe against pruning or shutdown."""
         with self._lock:
-            job = self._jobs.get(job_id)
-            if (
-                job is None
-                or job.status != "completed"
-                or job.pending_cleanup
-                or job.download_path is None
-                or not job.download_path.is_file()
-            ):
-                raise KeyError(job_id)
-            handle = job.download_path.open("rb")
+            job = self._download_job_locked(job_id)
             try:
-                size = job.download_path.stat().st_size
-            except BaseException:
+                handle = job.download_path.open("rb")
+            except FileNotFoundError as exc:
+                raise KeyError(job_id) from exc
+            try:
+                size = os.fstat(handle.fileno()).st_size
+            except OSError:
                 handle.close()
                 raise
             job.active_downloads += 1
             filename = job.download_filename or "gen2-archive.sqg2"
-
-        def stream() -> Iterator[bytes]:
-            try:
-                with handle:
-                    while chunk := handle.read(STREAM_CHUNK_BYTES):
-                        yield chunk
-            finally:
-                with self._lock:
-                    job.active_downloads = max(0, job.active_downloads - 1)
-                    if job.pending_cleanup and job.active_downloads == 0:
-                        self._cleanup_job_dir_locked(job)
-
-        return stream(), filename, size
+        return ArchiveDownload(handle, lambda: self._release_download(job)), filename, size
 
     def download_info(self, job_id: str) -> tuple[Path, str]:
         with self._lock:
-            job = self._jobs.get(job_id)
-            if job is None or job.status != "completed" or job.download_path is None or not job.download_path.is_file():
+            job = self._download_job_locked(job_id)
+            if not job.download_path.is_file():
                 raise KeyError(job_id)
             return job.download_path, job.download_filename or "gen2-archive.sqg2"
 

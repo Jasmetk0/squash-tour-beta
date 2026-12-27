@@ -160,6 +160,9 @@ def test_managed_admin_http_custom_and_compact_export_import_and_post_compact_fo
         )
         assert c_conf["profile_key"] == profiles.IMPORTED_NATIVE
         assert c_conf["branch_id"] == fork_keep
+        viewer_url = f"/viewer/gen2/runs/{run['run_id']}/ranking"
+        compact_ranking = call(client, "GET", viewer_url, 200).json()
+        assert compact_ranking["viewer_branch_id"] == fork_keep
 
         c_view = call(client, "GET", fork_keep_url, 200).json()
         assert c_view["tour_fingerprint"] == orig_keep_view["tour_fingerprint"]
@@ -184,3 +187,4 @@ def test_managed_admin_http_custom_and_compact_export_import_and_post_compact_fo
         )
         post_dir = call(client, "GET", f"/admin/gen2/runs/{run['run_id']}/branches", 200).json()
         assert {b["branch_id"] for b in post_dir["branches"]} == {fork_keep, post_compact_fork}
+        assert call(client, "GET", viewer_url, 200).json()["viewer_branch_id"] == fork_keep

@@ -17,6 +17,7 @@ import anyio
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.types import Receive, Scope, Send
 
 from beta_engine.experiment_gen2.managed_registry import (
     ManagedConflictError,
@@ -35,6 +36,7 @@ from beta_engine.experiment_gen2.portable import (
     PortableArchiveJobManager,
     peek_archive_run_id,
 )
+from beta_engine.experiment_gen2.portable.jobs import ArchiveDownload
 from beta_engine.experiment_gen2.portable.models import STREAM_CHUNK_BYTES
 
 ID = r"[A-Za-z0-9_-]{1,128}"
@@ -295,7 +297,7 @@ async def _acquire_replace_lease(
     owner: str,
 ) -> str:
     """Resolve target run_id from manifest, acquire exclusive lease, and close active runtime safely."""
-    target_run_id = peek_archive_run_id(upload_path)
+    target_run_id = await anyio.to_thread.run_sync(peek_archive_run_id, upload_path)
     async with deps.app.state.lock:
         if deps.has_live_draft(target_run_id):
             raise PortableArchiveError(
@@ -588,7 +590,7 @@ def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
             stream, filename, size = deps.jobs.open_download_stream(job_id)
         except KeyError as exc:
             raise HTTPException(404, {"code": "download_unavailable", "message": "Archive download is unavailable"}) from exc
-        return StreamingResponse(
+        return _ArchiveDownloadResponse(
             stream,
             media_type=ARCHIVE_MEDIA_TYPE,
             headers={
@@ -596,6 +598,19 @@ def _register_job_archive_routes(deps: _ArchiveDeps) -> None:
                 "Content-Length": str(size),
             },
         )
+
+
+class _ArchiveDownloadResponse(StreamingResponse):
+    def __init__(self, stream: ArchiveDownload, **kwargs: Any) -> None:
+        super().__init__(stream, **kwargs)
+        self._stream = stream
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            with anyio.CancelScope(shield=True):
+                await anyio.to_thread.run_sync(self._stream.close)
 
 
 def _has_live_draft_for_app(app: FastAPI, run_id: str) -> bool:

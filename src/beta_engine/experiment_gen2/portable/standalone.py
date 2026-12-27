@@ -57,6 +57,20 @@ def _preview_from_snapshot(
     return preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size)
 
 
+def _publish_fresh_file(staged: Path, destination: Path) -> None:
+    sync_path(staged)
+    try:
+        # Both paths are on the destination volume. Publication fails atomically
+        # if another operation created the destination after the initial check.
+        if os.name == "nt":
+            os.rename(staged, destination)
+        else:
+            os.link(staged, destination)
+    except FileExistsError as exc:
+        raise PortableArchiveError("destination_exists", f"Destination already exists: {destination.name}") from exc
+    sync_path(destination.parent, directory=True)
+
+
 def _export_from_snapshot(
     source_path: Path,
     snapshot: SourceSnapshot,
@@ -93,9 +107,7 @@ def _export_from_snapshot(
                 fail("stale_export_preview", "Archive content changed since export preview; review again")
             check_cancelled(cancel_check)
             report_progress(progress, "committing", 1, 1)
-            sync_path(staged)
-            os.replace(staged, dest)
-            sync_path(dest.parent, directory=True)
+            _publish_fresh_file(staged, dest)
         return preview_dict(manifest, archive_digest=archive_digest, archive_size_bytes=size), None
 
     buffer = io.BytesIO()
@@ -337,9 +349,7 @@ def import_standalone_archive(
 
         check_cancelled(cancel_check)
         report_progress(progress, "committing", 1, 1)
-        sync_path(staged)
-        os.replace(staged, target)
-        sync_path(target.parent, directory=True)
+        _publish_fresh_file(staged, target)
 
     return {
         "schema_version": "gen2_portable_import_receipt.v1",

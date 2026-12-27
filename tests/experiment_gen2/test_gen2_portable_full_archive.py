@@ -609,8 +609,9 @@ def test_export_enforces_reader_member_limits_before_compression(monkeypatch, na
 def test_full_export_budget_includes_directory_and_leaves_no_published_file(tmp_path, monkeypatch):
     from beta_engine.experiment_gen2.portable import container
 
-    career, _ = _build_played_multi_branch_career(tmp_path)
-    source = career.database
+    registry = _make_registry(tmp_path / "source")
+    created = registry.create(command_id="create-budget-probe", name="Budget Probe", package_key=None)
+    source = registry.open(created.run_id, created.branch_id).path
     before = _file_sha(source)
     preview = preview_full_export(source)
     budget = preview["archive_size_bytes"]

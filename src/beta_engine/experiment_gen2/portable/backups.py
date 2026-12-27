@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -229,7 +230,7 @@ class ImportReceiptStore:
         self,
         *,
         command_id: str,
-        archive_digest: str,
+        archive_digest: str | Callable[[], str],
         preview_fingerprint: str,
         mode: str,
         target_display_name: str | None,
@@ -243,9 +244,10 @@ class ImportReceiptStore:
             ).fetchone()
         if row is None:
             return None
+        actual_digest = archive_digest() if callable(archive_digest) else archive_digest
         name_matches = target_display_name is None or row["target_display_name"] == target_display_name
         if (row["archive_digest"], row["preview_fingerprint"], row["mode"]) != (
-            archive_digest,
+            actual_digest,
             preview_fingerprint,
             mode,
         ) or not name_matches:

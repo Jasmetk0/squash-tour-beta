@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
+from contextlib import closing
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from beta_engine.domain.run_containers import INITIAL_BRANCH_DISPLAY_NAME
@@ -101,18 +104,6 @@ def _collect_one_header_digests(
         direct.update(d for d in steps if isinstance(d, str))
 
 
-def _collect_header_direct_digests(
-    headers: list[dict[str, Any]],
-) -> tuple[set[str], set[str], set[str], set[str]]:
-    direct: set[str] = set()
-    summaries: set[str] = set()
-    manifests: set[str] = set()
-    manual_states: set[str] = set()
-    for header in headers:
-        _collect_one_header_digests(header, direct, summaries, manifests, manual_states)
-    return direct, summaries, manifests, manual_states
-
-
 def _collect_manual_match_refs(manual_state: Any, referenced: set[str]) -> None:
     refs = manual_state.get("match_refs") if isinstance(manual_state, dict) else None
     if not isinstance(refs, list):
@@ -169,71 +160,11 @@ def _walk_manual_and_manifests(
     _walk_manifests(store, manifests, referenced, authenticated)
 
 
-def _load_cached_closed_blob(
-    store: L5Store,
-    digest: str,
-    expected_kind: str,
-    seq_name: str,
-    authenticated: set[str],
-    cache: dict[str, dict[str, Any]],
-    label: str,
-) -> dict[str, Any]:
-    blob = cache.get(digest)
-    if blob is not None:
-        return blob
-    blob = store.get_json(digest)
-    authenticated.add(digest)
-    if (blob.get("kind"), blob.get("seq")) != (expected_kind, seq_name):
-        fail("invalid_closed_sequence", f"Closed {label} {digest[:12]} has foreign kind/seq")
-    cache[digest] = blob
-    return blob
-
-
-def _extract_string_digests(values: Any, error_msg: str) -> list[str]:
-    result: list[str] = []
-    for item in values:
-        if not isinstance(item, str):
-            fail("invalid_closed_sequence", error_msg)
-        result.append(item)
-    return result
-
-
-def _walk_closed_sequence(
-    store: L5Store,
-    seq_name: str,
-    seq_data: Any,
-    referenced: set[str],
-    authenticated: set[str],
-    parsed_pages: dict[str, dict[str, Any]],
-    parsed_segments: dict[str, dict[str, Any]],
-) -> None:
-    if not isinstance(seq_data, dict):
-        fail("invalid_closed_sequence", f"Closed sequence {seq_name} is malformed")
-    seg_digests: list[str] = []
-    for page_digest in _extract_string_digests(
-        seq_data.get("pages", []), f"Closed sequence {seq_name} has invalid page digest"
-    ):
-        referenced.add(page_digest)
-        page = _load_cached_closed_blob(
-            store, page_digest, "g2.l5.page.v1", seq_name, authenticated, parsed_pages, "page"
-        )
-        page_segs = _extract_string_digests(
-            page.get("segments", []), f"Closed page {page_digest[:12]} has invalid segment digest"
-        )
-        referenced.update(page_segs)
-        seg_digests.extend(page_segs)
-
-    tail_segs = _extract_string_digests(
-        seq_data.get("tail", []), f"Closed tail for {seq_name} has invalid segment digest"
-    )
-    referenced.update(tail_segs)
-    seg_digests.extend(tail_segs)
-
-    for seg_digest in seg_digests:
-        seg = _load_cached_closed_blob(
-            store, seg_digest, "g2.l5.segment.v1", seq_name, authenticated, parsed_segments, "segment"
-        )
-        referenced.update(d for d in seg.get("elements", []) if isinstance(d, str))
+def _closed_digests(document: dict[str, Any], field: str, label: str) -> list[str]:
+    values = document.get(field, [])
+    if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
+        fail("invalid_closed_sequence", f"Closed {label} has an invalid {field} list")
+    return values
 
 
 def _is_existing_digest(store: L5Store, value: Any) -> bool:
@@ -242,46 +173,113 @@ def _is_existing_digest(store: L5Store, value: Any) -> bool:
     return bool(HEX64_RE.fullmatch(value)) and store.has_blob(value)
 
 
-def _walk_one_summary(
-    store: L5Store,
-    summary_digest: str,
-    referenced: set[str],
-    authenticated: set[str],
-    parsed_pages: dict[str, dict[str, Any]],
-    parsed_segments: dict[str, dict[str, Any]],
-) -> None:
-    summary = store.get_json(summary_digest)
-    authenticated.add(summary_digest)
-    state_digest = summary.get("state")
-    if _is_existing_digest(store, state_digest):
-        referenced.add(state_digest)
-    closed = summary.get("closed")
-    if not isinstance(closed, dict):
-        return
-    for seq_name, seq_data in closed.items():
-        _walk_closed_sequence(
-            store, seq_name, seq_data, referenced, authenticated, parsed_pages, parsed_segments
-        )
+@dataclass(slots=True)
+class _ClosedHistory:
+    store: L5Store
+    referenced: set[str]
+    authenticated: set[str]
+    processed: dict[str, tuple[str, str]] = field(default_factory=dict)
+
+    def walk_summary(self, digest: str, cancel_check: CancelCheck | None) -> None:
+        summary = self.store.get_json(digest)
+        self.authenticated.add(digest)
+        state_digest = summary.get("state")
+        if _is_existing_digest(self.store, state_digest):
+            self.referenced.add(state_digest)
+        closed = summary.get("closed")
+        if isinstance(closed, dict):
+            for name, sequence in closed.items():
+                self._walk_sequence(name, sequence, cancel_check)
+
+    def _walk_sequence(self, name: str, sequence: Any, cancel_check: CancelCheck | None) -> None:
+        if not isinstance(sequence, dict):
+            fail("invalid_closed_sequence", f"Closed sequence {name} is malformed")
+        for digest in _closed_digests(sequence, "pages", name):
+            check_cancelled(cancel_check)
+            page = self._visit(digest, "g2.l5.page.v1", name)
+            if page is not None:
+                self._walk_segments(_closed_digests(page, "segments", digest[:12]), name)
+        self._walk_segments(_closed_digests(sequence, "tail", name), name)
+
+    def _walk_segments(self, digests: list[str], name: str) -> None:
+        for digest in digests:
+            segment = self._visit(digest, "g2.l5.segment.v1", name)
+            if segment is not None:
+                self.referenced.update(_closed_digests(segment, "elements", digest[:12]))
+
+    def _visit(self, digest: str, kind: str, name: str) -> dict[str, Any] | None:
+        expected = (kind, name)
+        if digest in self.processed:
+            if self.processed[digest] != expected:
+                fail("invalid_closed_sequence", f"Closed blob {digest[:12]} has foreign kind/seq")
+            return None
+        blob = self.store.get_json(digest)
+        if not isinstance(blob, dict) or (blob.get("kind"), blob.get("seq")) != expected:
+            fail("invalid_closed_sequence", f"Closed blob {digest[:12]} has foreign kind/seq")
+        self.referenced.add(digest)
+        self.authenticated.add(digest)
+        self.processed[digest] = expected
+        return blob
+
+
+@dataclass(slots=True)
+class BlobReferences:
+    """Keep only digests needed for the graph walk while consuming revisions."""
+
+    direct: set[str] = field(default_factory=set)
+    summaries: set[str] = field(default_factory=set)
+    manifests: set[str] = field(default_factory=set)
+    manual_states: set[str] = field(default_factory=set)
+
+    def add_header(self, header: dict[str, Any]) -> None:
+        _collect_one_header_digests(header, self.direct, self.summaries, self.manifests, self.manual_states)
+
+    def walk(
+        self,
+        store: L5Store,
+        *,
+        cancel_check: CancelCheck | None = None,
+    ) -> tuple[set[str], set[str]]:
+        referenced = set(self.direct)
+        authenticated: set[str] = set()
+        _walk_manual_and_manifests(store, self.manual_states, self.manifests, referenced, authenticated)
+        history = _ClosedHistory(store, referenced, authenticated)
+        for digest in sorted(self.summaries):
+            check_cancelled(cancel_check)
+            history.walk_summary(digest, cancel_check)
+        return referenced, authenticated
 
 
 def collect_reachable_blobs(
     store: L5Store,
-    headers: list[dict[str, Any]],
+    headers: Iterable[dict[str, Any]],
     *,
     cancel_check: CancelCheck | None = None,
 ) -> tuple[tuple[str, ...], set[str]]:
     """Walk the exact authenticated Merkle DAG reachable from ``headers``."""
-    direct, summaries, manifests, manual_states = _collect_header_direct_digests(headers)
-    referenced = set(direct)
-    authenticated: set[str] = set()
-    _walk_manual_and_manifests(store, manual_states, manifests, referenced, authenticated)
-
-    parsed_pages: dict[str, dict[str, Any]] = {}
-    parsed_segments: dict[str, dict[str, Any]] = {}
-    for summary_digest in sorted(summaries):
-        check_cancelled(cancel_check)
-        _walk_one_summary(store, summary_digest, referenced, authenticated, parsed_pages, parsed_segments)
+    references = BlobReferences()
+    for header in headers:
+        references.add_header(header)
+    referenced, authenticated = references.walk(store, cancel_check=cancel_check)
     return tuple(sorted(referenced)), authenticated
+
+
+def iter_source_blobs(
+    store: L5Store, digests: tuple[str, ...] | list[str], *, max_bytes: int
+) -> Iterator[tuple[str, bytes | None]]:
+    """Read ordered packed bodies one row at a time for a sorted digest batch."""
+    marks = ",".join("?" * len(digests))
+    with closing(store.db.execute(
+        f"SELECT digest, CASE WHEN length(body) <= ? THEN body END FROM l5_blobs "
+        f"WHERE digest IN ({marks}) ORDER BY digest",
+        (max_bytes, *digests),
+    )) as rows:
+        for expected in digests:
+            row = rows.fetchone()
+            if row is None or row[0] != expected:
+                fail("missing_dependency", f"Reachable blob {expected[:12]} is missing from source store")
+            yield row
+            del row
 
 
 def verify_source_blobs(

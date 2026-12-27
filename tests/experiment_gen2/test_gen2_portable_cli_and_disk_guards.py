@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import io
+import json
 import shutil
 import subprocess
 import sys
+import zipfile
 from contextlib import closing
 
 import pytest
@@ -17,6 +20,7 @@ from beta_engine.experiment_gen2.portable_archive import (
     export_full_archive,
     import_standalone_archive,
     preview_full_export,
+    validate_archive_file,
 )
 from tests.support.gen2_http import run_cli
 from tests.support.gen2_native import NativeScenario
@@ -25,8 +29,70 @@ from tests.support.gen2_portable_support import make_managed_registry
 pytestmark = pytest.mark.pr_critical
 
 
+@pytest.fixture
+def manual_archive(tmp_path):
+    root = tmp_path / "source"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    created = registry.create(command_id="create-manual", name="Portable Manual", package_key=None)
+    source = registry.open(created.run_id, created.branch_id).path
+    preview = service.export_preview(created.run_id)
+    _, raw = service.export_bytes(
+        created.run_id,
+        expected_branch_heads=preview["expected_branch_heads"],
+        expected_archive_digest=preview["archive_digest"],
+    )
+    return source, raw, preview
+
+
+@pytest.mark.parametrize("operation", ["export", "import"])
+def test_standalone_publication_preserves_a_target_created_at_commit(tmp_path, manual_archive, operation):
+    source, raw, preview = manual_archive
+    target = tmp_path / "concurrent-target"
+    before = source.read_bytes()
+
+    def create_target(stage, _current, _total):
+        if stage == "committing":
+            target.write_bytes(b"created by a concurrent operation")
+
+    with pytest.raises(PortableArchiveError, match="already exists") as error:
+        if operation == "import":
+            import_standalone_archive(raw, target, progress=create_target)
+        else:
+            export_full_archive(
+                source, target,
+                expected_branch_heads=preview["expected_branch_heads"],
+                expected_archive_digest=preview["archive_digest"],
+                progress=create_target,
+            )
+    assert error.value.code == "destination_exists"
+    assert target.read_bytes() == b"created by a concurrent operation"
+    assert source.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "field,replacement",
+    [("run_calendar", {}), ("package_provenance", {}), ("rng_contract", {}), ("blob_count", 10000)],
+)
+def test_import_preview_rejects_metadata_that_disagrees_with_saved_state(manual_archive, field, replacement):
+    _, raw, preview = manual_archive
+    assert validate_archive_file(raw) == preview
+    rewritten = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(raw)) as original, zipfile.ZipFile(rewritten, "w") as archive:
+        for info in original.infolist():
+            contents = original.read(info)
+            if info.filename == "manifest.json":
+                manifest = json.loads(contents)
+                manifest[field] = replacement
+                contents = json.dumps(manifest).encode()
+            archive.writestr(info, contents)
+    with pytest.raises(PortableArchiveError, match=field) as error:
+        validate_archive_file(rewritten.getvalue())
+    assert error.value.code == "invalid_manifest"
+
+
 def test_disk_full_during_export_and_import_fails_closed_without_corrupting_target(tmp_path, monkeypatch):
-    """Low free space and OS RLIMIT_FSIZE fail closed without publishing partial files."""
+    """Low free space fails closed without publishing partial files."""
     scenario = NativeScenario(name="Disk Guard Career", population=8, seed=802, year=2030, width=52, offset=1, seasons=2)
     career = scenario.create(tmp_path / "disk-src.sqlite")
     preview = preview_full_export(career.database)
@@ -54,8 +120,13 @@ def test_disk_full_during_export_and_import_fails_closed_without_corrupting_targ
         import_standalone_archive(archive_path, tmp_path / "no-space.sqlite")
     assert exc_imp.value.code == "storage_full"
     assert not (tmp_path / "no-space.sqlite").exists()
-    monkeypatch.undo()
 
+
+def test_sqlite_write_limit_during_import_leaves_no_partial_file(tmp_path, manual_archive):
+    pytest.importorskip("resource")
+    _, raw, _ = manual_archive
+    archive_path = tmp_path / "disk-ok.sqg2"
+    archive_path.write_bytes(raw)
     target_db = tmp_path / "rlimit-target.sqlite"
     script = (
         "import resource, sys\n"

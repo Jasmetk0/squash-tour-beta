@@ -404,6 +404,7 @@ def recover_portable_storage(
     *,
     active_job_dirs: frozenset[Path] = frozenset(),
     recovery_fault_hook: Any = None,
+    retry_command_id: str | None = None,
 ) -> dict[str, Any]:
     """Idempotent, cross-process-locked startup crash recovery for portable imports & staging dirs.
 
@@ -425,7 +426,11 @@ def recover_portable_storage(
     }
     with portable_storage_lock(resolved_root):
         try:
-            pending = journal.list_pending()
+            if retry_command_id is None:
+                pending = journal.list_pending()
+            else:
+                tx = journal.get_by_command(retry_command_id)
+                pending = [tx] if tx is not None and tx["state"] in ("staged", "committing") else []
         except PortableArchiveError as exc:
             report["needs_attention"].append({"code": exc.code, "reason": "transaction_journal_corrupt_or_unavailable"})
             report["storage_audit"] = registry.audit_storage_consistency()
@@ -447,6 +452,7 @@ def recover_portable_storage(
                 journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
                 report["needs_attention"].append({"command_id": tx["command_id"], "reason": str(exc)})
 
-        report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(resolved_root, active_job_dirs=active_job_dirs)
-        report["storage_audit"] = registry.audit_storage_consistency()
+        if retry_command_id is None:
+            report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(resolved_root, active_job_dirs=active_job_dirs)
+            report["storage_audit"] = registry.audit_storage_consistency()
     return report

@@ -64,7 +64,10 @@ def _normalize_target_name(target_display_name: str | None, fallback: str) -> st
         raise PortableArchiveError("invalid_display_name", str(exc)) from exc
 
 
-def _fast_archive_digest(archive_source: Path | bytes) -> str:
+def _receipt_archive_digest(archive_source: Path | bytes, max_archive_bytes: int) -> str:
+    size = archive_source.stat().st_size if isinstance(archive_source, Path) else len(archive_source)
+    if size > max_archive_bytes:
+        fail("archive_too_large", "Archive exceeds supported size budget")
     if isinstance(archive_source, Path):
         return sha256_file(archive_source.resolve(strict=True))[1]
     return sha256_bytes(archive_source)
@@ -623,7 +626,8 @@ class ManagedPortableArchiveService:
     def _reconcile_if_pending(self, command_id: str) -> None:
         tx = self._journal.get_by_command(command_id)
         if tx is not None and tx["state"] in ("staged", "committing"):
-            self.recover_startup()
+            # Requests can be preparing archives while an earlier command is retried.
+            recover_portable_storage(self._root, self._registry, self._journal, retry_command_id=command_id)
 
     def import_confirm(
         self,
@@ -650,11 +654,10 @@ class ManagedPortableArchiveService:
             fail("invalid_preview_fingerprint", "Invalid expected_preview_fingerprint")
 
         self._reconcile_if_pending(command_id)
-        fast_digest = _fast_archive_digest(archive_source)
         norm_target = _normalize_target_name(target_display_name, "") if target_display_name is not None else None
         if prior := self._receipts.lookup(
             command_id=command_id,
-            archive_digest=fast_digest,
+            archive_digest=lambda: _receipt_archive_digest(archive_source, max_archive_bytes),
             preview_fingerprint=expected_preview_fingerprint,
             mode=mode,
             target_display_name=norm_target,
@@ -715,6 +718,14 @@ class ManagedPortableArchiveService:
                 manifest, chosen_name, is_independent_copy=mode == "independent_copy"
             )
             with portable_storage_lock(self._root):
+                if prior := self._receipts.lookup(
+                    command_id=command_id,
+                    archive_digest=preview["archive_digest"],
+                    preview_fingerprint=expected_preview_fingerprint,
+                    mode=mode,
+                    target_display_name=chosen_name,
+                ):
+                    return prior
                 if mode == "replace_existing":
                     receipt = self._commit_replace_existing(
                         manifest,

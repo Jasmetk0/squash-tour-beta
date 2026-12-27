@@ -5,7 +5,7 @@ from beta_engine.experiment_gen2.portable.backups import (
     create_verified_safety_backup,
     restore_verified_safety_backup,
 )
-from beta_engine.experiment_gen2.portable.container import peek_archive_run_id
+from beta_engine.experiment_gen2.portable.archive_reader import peek_archive_run_id
 from beta_engine.experiment_gen2.portable.coordinator import (
     CAREER_BUSY_PUBLIC_MESSAGE,
     CareerBusyError,

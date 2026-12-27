@@ -195,6 +195,15 @@ jobs:
               return text[text.index(start):text.index(end,text.index(start))]
 
           # Compare the patch against the untouched common base and the current ATP stack.
+          wc=root/"native_initial_wild_cards.py"
+          # Keep the existing pre-season decision date logic exactly.
+          src=(other/wc).read_text()
+          pre="from beta_engine.domain.calendar.prestart_week import PrestartWeek\n"
+          assert pre in wc.read_text()
+          src=edit(src,"from beta_engine.domain.rankings.official import",pre+"from beta_engine.domain.rankings.official import")
+          date=section(wc.read_text(),"        decision_week=week if", "        decision_slot_ordinal=1,")+'        decision_slot_ordinal=1,'
+          src=edit(src,'        decision_week=RankingWeek(season_index=week.season_index, week=week.week), decision_slot_ordinal=1,',date)
+          wc.write_text(src)
           ep=root/"native_entry_portfolio.py"
           moved=root/"native_portfolio_editions.py"
           incoming=(other/ep).read_text()
@@ -253,15 +262,6 @@ jobs:
           guard=section(incoming,"    try:\n        verify_wc_reserve_evidence(","def finals_admission_blocker").rstrip()
           code=edit(code,"    return wild_cards, q_wc\n",guard+"\n    return wild_cards, q_wc\n")
           ep.write_text(code)
-          wc=root/"native_initial_wild_cards.py"
-          # Keep the existing pre-season decision date logic exactly.
-          src=(other/wc).read_text()
-          pre="from beta_engine.domain.calendar.prestart_week import PrestartWeek\n"
-          assert pre in wc.read_text()
-          src=edit(src,"from beta_engine.domain.rankings.official import",pre+"from beta_engine.domain.rankings.official import")
-          date=section(wc.read_text(),"        decision_week=week if", "        decision_slot_ordinal=1,")+'        decision_slot_ordinal=1,'
-          src=edit(src,'        decision_week=RankingWeek(season_index=week.season_index, week=week.week), decision_slot_ordinal=1,',date)
-          wc.write_text(src)
           fax=root/"native_fax_v03_season.py"
           assert fax.read_bytes()==(base/fax).read_bytes()
           shutil.copyfile(other/fax,fax)

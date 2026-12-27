@@ -120,3 +120,46 @@ describe('W52 calendar in the creation review', () => {
     expect(() => readW52Season(value)).toThrow()
   })
 })
+
+function reviewed() {
+  const edition_portfolio = calendar().edition_portfolio.map((member, i) => {
+    const large = member.w52_review.main_size === 128
+    return {...member, w52_rules: {
+      main_seeds: large ? 32 : 2, main_byes: large ? 0 : 2,
+      main_wc: large ? 8 : 0, qualification_wc: large ? 8 : 0, decision_slots: 2,
+      champion_points: large && i >= 5 ? 111 : 100,
+    }}
+  })
+  return {...fixture, edition_portfolio}
+}
+
+describe('frozen W52 sporting rules', () => {
+  it('distinguishes padded fields and the S2 award revision', () => {
+    const rows = readW52Season(reviewed()).w52Review!
+    expect(rows[1].rules).toMatchObject({main_byes: 2, main_wc: 0})
+    expect(rows[5].rules).toMatchObject({qualification_wc: 8, champion_points: 111})
+    expect(rows[6].rules?.champion_points).toBe(100)
+  })
+
+  it.each([{main_wc: 0}, {main_seeds: 16}, {qualification_wc: 7}, {decision_slots: '2'},
+    {main_byes: -1}, {champion_points: 100}])('rejects a changed S2 rule %o', patch => {
+    const profile = reviewed()
+    Object.assign(profile.edition_portfolio[5].w52_rules, patch)
+    expect(() => readW52Season(profile)).toThrow()
+  })
+
+  it('rejects partial rules, and ignores injected rules on date-only servers', () => {
+    const profile = reviewed()
+    Reflect.deleteProperty(profile.edition_portfolio[1], 'w52_rules')
+    expect(() => readW52Season(profile)).toThrow()
+    const older = calendar()
+    Object.assign(older.edition_portfolio[1].w52_review, {rules: {main_wc: 99}})
+    expect(readW52Season(older).w52Review![1].rules).toBeUndefined()
+  })
+
+  it('rejects plausible but shifted entry dates on the same fingerprint', () => {
+    const profile = calendar()
+    profile.edition_portfolio[0].w52_review.main_open--
+    expect(() => readW52Season(profile)).toThrow()
+  })
+})

@@ -32,6 +32,16 @@ def test_managed_w52_entry_review_uses_the_run_calendar():
 
     profile = managed_profiles.resolve_profile(KEY).capability()
     events = {item["edition_id"]: item["w52_review"] for item in profile["edition_portfolio"]}
+    rules = {item["edition_id"]: item["w52_rules"] for item in profile["edition_portfolio"]}
+    assert rules["synthetic-large-0-1"] == {
+        "main_seeds": 32, "main_byes": 0, "main_wc": 8, "qualification_wc": 8,
+        "decision_slots": 2, "champion_points": 100,
+    }
+    assert rules["synthetic-padded-1"] == {
+        "main_seeds": 2, "main_byes": 2, "main_wc": 0, "qualification_wc": 0,
+        "decision_slots": 2, "champion_points": 100,
+    }
+    assert rules["synthetic-large-1-4"]["champion_points"] == 111
     assert len(events) == 10
     assert events["synthetic-large-1-1"] == {
         "main_open": 50, "main_close": 51, "ranking": 51, "qualification_close": 52,
@@ -102,4 +112,20 @@ def test_managed_atp_review_save_and_restart(tmp_path):
     with serve_managed(root, web=True) as (client, base, _):
         after = browser(base, "tour-atp-reopen")
         assert after["saved"] == created["saved"] and after["writes"] == 0
+        _check_saved_viewer(client, run, before)
         assert call(client, "GET", route(run, "calendar-tour"), 200).json()["tour_fingerprint"] == before["tour_fingerprint"]
+
+
+def _check_saved_viewer(client, run, before):
+    """The Admin can select the last S2 event. Public W2 readers cannot discover its entries."""
+    viewer = f"/viewer/gen2/runs/{run['run_id']}"
+    ranking = call(client, "GET", viewer + "/ranking", 200).json()
+    assert ranking["revision_id"] == before["saved_head_revision_id"]
+    assert ranking["viewer_branch_id"] == run["branch_id"]
+    assert ranking["ranking_week"] == {"season_index": 0, "week": 2}
+    history = viewer + "/entry-history?edition_id="
+    future = "synthetic-large-1-4"
+    hidden = call(client, "GET", history + future, 200).json()
+    unknown = call(client, "GET", history + "unknown-edition", 200).json()
+    assert hidden == {**unknown, "edition_id": future}
+    assert hidden["rows"] == []

@@ -344,6 +344,19 @@ def _season_dates(spec):
     }
 
 
+def _season_rules(spec):
+    """Only frozen portfolio fields. No player list or decision from a future Draw."""
+    return {
+        "main_seeds": spec.shape.standard_main_seeds,
+        "main_byes": spec.shape.main_capacity - spec.shape.main_entrants,
+        "main_wc": spec.wild_card_slots,
+        "qualification_wc": len(spec.initial_qualification_wild_cards.nominees)
+        if spec.initial_qualification_wild_cards else 0,
+        "decision_slots": spec.decision_slots_per_week,
+        "champion_points": spec.point_table["champion"],
+    }
+
+
 def _season_capability(profile):
     document = package(profile)
     graph = _read_edition_document(document.entities, profile.clock, document.explicit_scope)
@@ -351,7 +364,8 @@ def _season_capability(profile):
     for spec in sorted(graph.editions, key=lambda e: e.first_play.ordinal):
         start = spec.first_play
         label = f"S{start.season_index+1} W{start.week:02d} · Main {spec.shape.main_entrants}"
-        members.append({"edition_id": spec.edition_id, "label": label, "w52_review": _season_dates(spec)})
+        members.append({"edition_id": spec.edition_id, "label": label, "w52_review": _season_dates(spec),
+                        "w52_rules": _season_rules(spec)})
     return {"id": profile.key, "kind": "tour", "label": profile.label, "edition_id": profile.edition_id,
             "auto_entry": True, "entry_portfolio": True, "source_fingerprint": document.source_fingerprint,
             "edition_portfolio": members}

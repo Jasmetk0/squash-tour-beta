@@ -1,4 +1,16 @@
-# Gen II Portable Careers v1 — 27 December 2026 (Draft / HOLD)
+# Gen II Portable Careers v1 final review — 27 December 2026 (Draft / HOLD)
+
+The [final local review](docs/testing/GEN2_PORTABLE_V1_FINAL_REVIEW_20261227.md)
+covers code `a43aab39a`. Windows passed 66 backend tests with one POSIX-only
+skip. The separate composition with #2472 at `64c328ab2` passed four transfer
+cases covering RNG v3 W52 and W61, legacy RNG histories, independent sporting
+identity, Restore, continuation and root Replay. Full export of the copied FAX
+W18 career (98,911 rallies) took 10.98 s and peaked at 85.61 MiB RSS. W13 and W18
+validation both reached the shared-host RAM guard before import. Exact-head
+CodeScene and CI, POSIX disk-failure evidence, and representative validation
+and import resource evidence are integration gates.
+
+# Gen II Portable Careers v1 hardening — 27 December 2026 (Draft / HOLD)
 
 The [local hardening report](docs/testing/GEN2_PORTABLE_V1_HARDENING_20261227.md)
 covers code commit `b736e0767` over #2465 and the nightly v1 writer limits.

@@ -124,3 +124,81 @@ def _check_history(career, before, prior, end):
         assert publication(tour.view(), 3) == publication(end, 3)
     assert career.audit(branch=branch)["head"] == restored["saved_head_revision_id"]
     assert career.audit()["head"] == end["saved_head_revision_id"]
+
+
+def _boundary_plan():
+    from types import SimpleNamespace
+
+    from beta_engine.domain.tournaments.calendar_tour_bootstrap import initial_tour
+    from beta_engine.experiment_gen2.native_creation import _read_edition_document
+    from beta_engine.experiment_gen2.native_ranking_plan import preview_plan
+
+    rules = plan(change(CLOCK, 0, 4), change(CLOCK, 51, 2), change(CLOCK, 52, 1), change(CLOCK, 155, 3))
+    request = selection().model_copy(update={"ranking_timeline": rules})
+    document = compile_native_template_package(request)
+    portfolio = _read_edition_document(document.entities, CLOCK, document.explicit_scope)
+    compiled, review = preview_plan(document, portfolio, CLOCK)
+    assert compiled == rules
+    first = rules.changes[0].effective_week
+    cp = SimpleNamespace(run_id="run", branch_id="branch", week=first, fingerprint="a"*64)
+    root = initial_tour(CLOCK, cp, SimpleNamespace(fingerprint="b"*64), first, timeline=compiled)
+    return document, portfolio, root, review
+
+
+@pytest.mark.pr_critical
+def test_ranking_plan_binds_first_last_and_season_boundary_publications():
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+    from beta_engine.experiment_gen2.native_ranking_plan import verify_plan
+
+    document, portfolio, root, review = _boundary_plan()
+    assert [row.effective_week.ordinal for row in root.policies] == [0, 51, 52, 155]
+    assert root.rankings[0].policy.best_n == 4
+    assert [(r["publication"], r["previous_best_n"], r["policy"]["best_n"], r["mid_season"])
+            for r in review["official_changes"]] == [
+        (0, 15, 4, False), (51, 4, 2, True), (52, 2, 1, False), (155, 1, 3, True),
+    ]
+    origin = {"ranking_review": review}
+    verify_plan(document, portfolio, root, origin)
+    missing = root.model_copy(update={"policies": root.policies[:-1]})
+    with pytest.raises(G2IntegrityError, match="Official publication plan differs"):
+        verify_plan(document, portfolio, missing, origin)
+
+
+@pytest.mark.pr_critical
+def test_ranking_plan_rejects_type_changes_even_where_python_values_compare_equal():
+    from copy import deepcopy
+
+    from beta_engine.domain.run_packages import canonical_hash
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+    from beta_engine.experiment_gen2.native_ranking_plan import verify_plan
+
+    document, portfolio, root, review = _boundary_plan()
+    for section, key, replacement in (
+        ("official_changes", "publication", False),
+        ("official_changes", "mid_season", 0),
+        ("nonannual_results", "weeks", 3.0),
+    ):
+        changed = deepcopy(review)
+        changed[section][0][key] = replacement
+        assert changed == review
+        assert canonical_hash(changed) != canonical_hash(review)
+        with pytest.raises(G2IntegrityError, match="Official ranking review differs"):
+            verify_plan(document, portfolio, root, {"ranking_review": changed})
+    verify_plan(document, portfolio, root, {"ranking_review": review})
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("field", ["main_close_declines", "joint_entry", "main_binding", "qualification_fill_policy"])
+def test_ranking_preview_requires_selection_for_declared_entry_options(field):
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.native_ranking_plan import preview_plan
+
+    document = SimpleNamespace(provenance={})
+    row = SimpleNamespace(qualification_seed_rule=SimpleNamespace())
+    portfolio = SimpleNamespace(editions=(row,))
+    assert preview_plan(document, portfolio, CLOCK) == (None, {})
+    owner = row if field in ("main_close_declines", "joint_entry") else row.qualification_seed_rule
+    setattr(owner, field, {})
+    with pytest.raises(ValueError, match="^OPENING_PACKAGE_SELECTION_REQUIRED$"):
+        preview_plan(document, portfolio, CLOCK)

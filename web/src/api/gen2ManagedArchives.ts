@@ -84,6 +84,7 @@ export type ArchiveImportPreview = ArchiveExportPreview & {
 
 export type ArchiveImportReceipt = {
   command_id: string
+  preview_fingerprint: string
   mode: ImportMode
   archive_digest: string
   run_id: string
@@ -99,6 +100,36 @@ export type ArchiveImportReceipt = {
     sporting_run_id: string
     rng_identity_policy: string
   } | null
+}
+
+function matchesImportOwner(receipt: ArchiveImportReceipt, preview: ArchiveImportPreview): boolean {
+  const owner = preview.sporting_run_id ?? preview.run_id
+  if (!receipt.run_id || receipt.sporting_run_id !== owner) return false
+  if (preview.mode !== 'independent_copy') return receipt.run_id === preview.run_id
+  const copy = receipt.independent_copy_provenance
+  return receipt.run_id !== preview.run_id && receipt.run_id !== owner
+    && copy?.local_run_id === receipt.run_id && copy.sporting_run_id === owner
+}
+
+function matchesImportBranches(receipt: ArchiveImportReceipt, preview: ArchiveImportPreview): boolean {
+  const restored = receipt.restored_branch_ids
+  if (!Array.isArray(restored) || restored.length !== preview.branches.length) return false
+  const ids = new Set(restored)
+  return ids.size === restored.length && ids.has(receipt.branch_id)
+    && preview.branches.every(branch => ids.has(branch.branch_id))
+}
+
+export function matchesImportReview(
+  receipt: ArchiveImportReceipt,
+  preview: ArchiveImportPreview,
+  commandId: string,
+): boolean {
+  if (!receipt || receipt.command_id !== commandId || receipt.mode !== preview.mode) return false
+  if (receipt.preview_fingerprint !== preview.preview_fingerprint) return false
+  if (receipt.archive_digest !== preview.archive_digest) return false
+  if (preview.mode === 'replace_existing' && !receipt.safety_backup?.backup_id) return false
+  return receipt.display_name === preview.target_display_name
+    && matchesImportOwner(receipt, preview) && matchesImportBranches(receipt, preview)
 }
 
 export type ArchiveJobSnapshot = {
@@ -293,7 +324,11 @@ export async function waitForArchiveJob(
     signal.throwIfAborted()
     await new Promise(resolve => window.setTimeout(resolve, 150))
     signal.throwIfAborted()
-    current = await pollArchiveJob(current.job_id, signal)
+    current = await pollArchiveJob(initial.job_id, signal)
+    signal.throwIfAborted()
+    if (current.job_id !== initial.job_id || current.kind !== initial.kind) {
+      throw new Error('Archive job response does not match the requested operation')
+    }
     onUpdate(current)
   }
   return current

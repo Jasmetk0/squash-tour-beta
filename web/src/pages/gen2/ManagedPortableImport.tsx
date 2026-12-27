@@ -8,6 +8,7 @@ import {
   cancelArchiveJob,
   confirmManagedArchiveImport,
   formatArchiveBytes,
+  matchesImportReview,
   previewManagedArchiveImport,
   startManagedImportConfirmJob,
   waitForArchiveJob,
@@ -93,7 +94,9 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       const id = activeJobIdRef.current
       try {
         const cancelled = await cancelArchiveJob(id)
-        if (activeJobIdRef.current === id && cancelled.status !== 'cancelled') updateJob(cancelled)
+        if (activeJobIdRef.current === id && cancelled.job_id === id && cancelled.status !== 'cancelled') {
+          updateJob(cancelled)
+        }
       } catch (reason) {
         if (activeJobIdRef.current !== id) return
         if (
@@ -212,6 +215,11 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
         confirmed = await confirmManagedArchiveImport(file, options, controller.signal)
       }
       if (controller.signal.aborted) return
+      if (!matchesImportReview(confirmed, preview, options.commandId)) {
+        throw new Error(cs
+          ? 'Potvrzení importu neodpovídá ověřenému archivu. Před dalším importem zkontrolujte seznam kariér.'
+          : 'The receipt does not match the reviewed import. Check the career list before importing again.')
+      }
       setReceipt(confirmed)
       setReview(undefined)
       setNotice(undefined)

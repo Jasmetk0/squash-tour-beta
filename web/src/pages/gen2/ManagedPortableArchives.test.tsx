@@ -59,27 +59,29 @@ function renderRoute(element: JSX.Element, path = '/admin/gen2') {
   )
 }
 
-async function cancelBeforeJobId() {
+async function cancelBeforeJobId(pollJobId = 'archjob-late') {
   let reply!: (response: Response) => void
   const pending = new Promise<Response>(resolve => { reply = resolve })
   const onImported = vi.fn()
   const cancel = vi.fn()
-  const request: { signal?: AbortSignal | null } = {}
+  const request: { signal?: AbortSignal | null; commandId?: string } = {}
   const cancelled = { job_id: 'archjob-late', status: 'cancelled', stage: 'cancelled', progress: { percent: 0 } }
   vi.stubGlobal('fetch', vi.fn((url: string, init?: RequestInit) => {
     if (url.includes('/import/preview?')) return json({
       display_name: 'Delayed', target_display_name: 'Delayed', preview_fingerprint: HASH_P,
-      archive_size_bytes: 64, branches: [], conflicts: [], can_import: true,
+      mode: 'new', archive_digest: HASH_A, run_id: importedTourRun.run_id, archive_size_bytes: 64,
+      branches: [{ branch_id: importedTourRun.branch_id }], conflicts: [], can_import: true,
     })
     if (url.includes('/jobs/import/confirm?')) {
       request.signal = init?.signal
+      request.commandId = importCommandId(url)
       return pending
     }
     if (url.endsWith('/jobs/archjob-late/cancel')) {
       cancel()
       return json(cancelled)
     }
-    if (url.endsWith('/jobs/archjob-late')) return json(cancelled)
+    if (url.endsWith('/jobs/archjob-late')) return json({ ...cancelled, job_id: pollJobId })
     throw new Error('Unexpected URL ' + url)
   }))
   const { unmount } = renderRoute(
@@ -173,15 +175,52 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
   })
 
   it('honors completion if publication won the race with a pending cancellation', async () => {
-    const { reply, onImported, cancel } = await cancelBeforeJobId()
+    const { reply, onImported, cancel, request } = await cancelBeforeJobId()
     reply(json({
       job_id: 'archjob-late', status: 'completed', stage: 'completed', progress: { percent: 100 },
-      commit_entered: true, result: { ...importedTourRun, mode: 'new' },
+      commit_entered: true, result: {
+        ...importedTourRun, mode: 'new', display_name: 'Delayed', command_id: request.commandId,
+        preview_fingerprint: HASH_P, archive_digest: HASH_A, sporting_run_id: importedTourRun.run_id,
+        restored_branch_ids: [importedTourRun.branch_id],
+      },
     }, 202))
     await screen.findByRole('link', { name: 'Open imported career' })
     expect(cancel).not.toHaveBeenCalled()
     expect(onImported).toHaveBeenCalledTimes(1)
     expect(screen.queryByText('Import was safely cancelled.')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    { command_id: 'another-command' },
+    { preview_fingerprint: HASH_B },
+    { archive_digest: HASH_B },
+    { run_id: 'another-run' },
+    { sporting_run_id: 'another-owner' },
+    { branch_id: 'not-restored' },
+    { restored_branch_ids: ['other'] },
+    { mode: 'replace_existing' },
+    { display_name: 'Unexpected target' },
+  ])('does not announce success for an unrelated receipt %j', async difference => {
+    const { reply, onImported, request } = await cancelBeforeJobId()
+    reply(json({
+      job_id: 'archjob-late', status: 'completed', stage: 'completed', progress: { percent: 100 },
+      commit_entered: true, result: {
+        ...importedTourRun, mode: 'new', display_name: 'Delayed', command_id: request.commandId,
+        preview_fingerprint: HASH_P, archive_digest: HASH_A, sporting_run_id: importedTourRun.run_id,
+        restored_branch_ids: [importedTourRun.branch_id], ...difference,
+      },
+    }, 202))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The receipt does not match')
+    expect(onImported).not.toHaveBeenCalled()
+    expect(screen.queryByRole('link', { name: 'Open imported career' })).not.toBeInTheDocument()
+  })
+
+  it('refuses to follow a different job returned by polling', async () => {
+    const { reply, onImported } = await cancelBeforeJobId('different-id')
+    reply(json({ job_id: 'archjob-late', status: 'running', stage: 'validating', progress: { percent: 1 } }, 202))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Archive job response does not match')
+    expect(screen.queryByText('Import was safely cancelled.')).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
   })
 
   it('does not render portable archive panels when backend does not advertise portable_archives', async () => {
@@ -307,7 +346,8 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
             stage: 'completed',
             progress: { current: 1, total: 1, percent: 100 },
             result: {
-              command_id: 'cmd-1',
+              command_id: importCommandId(url),
+              preview_fingerprint: HASH_P,
               mode: 'independent_copy',
               archive_digest: HASH_A,
               run_id: 'run-copy-111',
@@ -493,6 +533,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
 
   it.each(['commit boundary', 'transport failure'])('still shows the receipt after cancellation hits %s', async failure => {
     let pollCount = 0
+    let submittedId = ''
     const mockFetch = vi.fn((url: string) => {
       if (url.endsWith('/capabilities')) return json(portableCap)
       if (url.endsWith('/runs')) return json({ runs: [] })
@@ -536,6 +577,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
         })
       }
       if (url.includes('/archives/jobs/import/confirm')) {
+        submittedId = importCommandId(url)
         return json(
           {
             job_id: 'archjob-tx1',
@@ -591,7 +633,9 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
           commit_entered: true,
           progress: { current: 1, total: 1, percent: 100 },
           result: {
-            command_id: 'cmd-tx1',
+            command_id: submittedId,
+            preview_fingerprint: HASH_P,
+            sporting_run_id: 'run-tx',
             mode: 'new',
             archive_digest: HASH_A,
             run_id: 'run-tx',

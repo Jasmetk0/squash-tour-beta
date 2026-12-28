@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import pytest
 
@@ -107,14 +107,14 @@ def _export_via_job_and_download(client, run_id: str) -> tuple[dict[str, Any], b
     return preview, raw
 
 
-def _import_via_job(
-    client,
-    raw: bytes,
-    *,
-    mode: str,
-    command_id: str,
-    target_display_name: str,
-) -> dict[str, Any]:
+class _ImportTarget(NamedTuple):
+    mode: str
+    command_id: str
+    target_display_name: str
+
+
+def _import_via_job(client, raw: bytes, target: _ImportTarget) -> dict[str, Any]:
+    mode, command_id, target_display_name = target
     _, prev = upload_archive_http(
         client,
         "/admin/gen2/archives/import/preview",
@@ -141,8 +141,7 @@ def _import_via_job(
     return done["result"]
 
 
-def _fork_via_admin(client, run_id: str, branch_id: str, fork_name: str, command_id: str) -> dict[str, Any]:
-    base = f"/admin/gen2/runs/{run_id}/branches/{branch_id}/calendar-tour"
+def _fork_via_admin(client, base: str, fork_name: str, command_id: str) -> dict[str, Any]:
     inspected = call(client, "GET", base, 200)
     snap = inspected.headers["X-Gen2-Managed-Snapshot"]
     view = inspected.json()
@@ -166,12 +165,35 @@ def _fork_via_admin(client, run_id: str, branch_id: str, fork_name: str, command
     ).json()
 
 
+class _SourceArchives(NamedTuple):
+    run_id: str
+    branch_id: str
+    head: str
+    first: bytes
+    second: bytes
+
+
+class _Reexports(NamedTuple):
+    fork_id: str
+    head: str
+    player_count: int
+    original: bytes
+    copy_archive: bytes
+
+
 def test_full_nine_step_managed_admin_and_viewer_acceptance(tmp_path: Path):
     """Execute the complete 9-step operator lifecycle across separate installations and restarts."""
     src_root = tmp_path / "install-source"
     dst_root = tmp_path / "install-target"
     re_root = tmp_path / "install-reimport"
 
+    source = _prepare_archives(src_root)
+    copy_run_id = _import_copy_and_replace(dst_root, source)
+    exported = _restart_and_reexport(dst_root, source, copy_run_id)
+    _check_reimport(re_root, source, copy_run_id, exported)
+
+
+def _prepare_archives(src_root: Path) -> _SourceArchives:
     # Steps 1 & 2: Open career in source installation, advance + Save, Export & download archive v1.
     with serve_managed(src_root) as (src_client, _origin, _):
         created = _create_managed_tour(src_client, "Acceptance Tour", "acc-create-1")
@@ -185,7 +207,11 @@ def test_full_nine_step_managed_admin_and_viewer_acceptance(tmp_path: Path):
         v2_saved = _advance_and_save_http(src_client, src_base)
         v2_head = v2_saved["saved_revision"]["revision_id"]
         _prev_v2, archive_v2 = _export_via_job_and_download(src_client, orig_run_id)
+    return _SourceArchives(orig_run_id, orig_branch, v2_head, archive_v1, archive_v2)
 
+
+def _import_copy_and_replace(dst_root: Path, source: _SourceArchives) -> str:
+    orig_run_id, archive_v1, archive_v2 = source.run_id, source.first, source.second
     # Steps 3, 4 & 5: Import into separate installation -> Independent Copy -> Backup & Replace Existing.
     with serve_managed(dst_root) as (dst_client, _origin, _):
         # Verify clear, safe error message on invalid/corrupt archive upload (no internal path leak!).
@@ -198,17 +224,13 @@ def test_full_nine_step_managed_admin_and_viewer_acceptance(tmp_path: Path):
 
         # Step 3: Fresh import into separate empty installation.
         imp_v1 = _import_via_job(
-            dst_client, archive_v1, mode="new", command_id="acc-imp-v1", target_display_name="Acceptance Tour"
+            dst_client, archive_v1, _ImportTarget("new", "acc-imp-v1", "Acceptance Tour"),
         )
         assert imp_v1["run_id"] == orig_run_id
 
         # Step 4: Independent Copy (same archive -> distinct local run_id, immutable sporting_run_id).
         copy_rec = _import_via_job(
-            dst_client,
-            archive_v1,
-            mode="independent_copy",
-            command_id="acc-copy-v1",
-            target_display_name="Acceptance Tour (Copy)",
+            dst_client, archive_v1, _ImportTarget("independent_copy", "acc-copy-v1", "Acceptance Tour (Copy)"),
         )
         copy_run_id = copy_rec["run_id"]
         assert copy_run_id != orig_run_id
@@ -218,11 +240,7 @@ def test_full_nine_step_managed_admin_and_viewer_acceptance(tmp_path: Path):
         # Step 5: Backup & Replace Existing with archive v2.
         assert len(list((dst_root / "runs").glob("*/career.sqlite"))) == 2
         rep_rec = _import_via_job(
-            dst_client,
-            archive_v2,
-            mode="replace_existing",
-            command_id="acc-replace-v2",
-            target_display_name="Acceptance Tour",
+            dst_client, archive_v2, _ImportTarget("replace_existing", "acc-replace-v2", "Acceptance Tour"),
         )
         backup = rep_rec["safety_backup"]
         assert backup is not None
@@ -230,7 +248,11 @@ def test_full_nine_step_managed_admin_and_viewer_acceptance(tmp_path: Path):
         assert backup_db.is_file()
         assert file_sha256(backup_db) == backup["database_sha256"]
         assert inspect_l5_storage(backup_db, integrity="full", verify_blobs=True, run_id=orig_run_id)["integrity"]["ok"]
+    return copy_run_id
 
+
+def _restart_and_reexport(dst_root: Path, source: _SourceArchives, copy_run_id: str) -> _Reexports:
+    orig_run_id, orig_branch, v2_head = source.run_id, source.branch_id, source.head
     # Step 6: Cold app restart -> automatic startup recovery -> Steps 7, 8 & 9!
     with serve_managed(dst_root) as (dst_restarted, _origin, _):
         listed = call(dst_restarted, "GET", "/admin/gen2/runs", 200).json()["runs"]
@@ -241,7 +263,7 @@ def test_full_nine_step_managed_admin_and_viewer_acceptance(tmp_path: Path):
         assert call(dst_restarted, "GET", dst_base, 200).json()["saved_head_revision_id"] == v2_head
         after_step7 = _advance_and_save_http(dst_restarted, dst_base)
         post_restart_head = after_step7["saved_revision"]["revision_id"]
-        forked = _fork_via_admin(dst_restarted, orig_run_id, orig_branch, "Post-Restart Branch", "acc-fork-1")
+        forked = _fork_via_admin(dst_restarted, dst_base, "Post-Restart Branch", "acc-fork-1")
         fork_branch_id = forked["branch_id"]
 
         br_list = call(dst_restarted, "GET", f"/admin/gen2/runs/{orig_run_id}/branches", 200).json()["branches"]
@@ -262,15 +284,20 @@ def test_full_nine_step_managed_admin_and_viewer_acceptance(tmp_path: Path):
         assert len(re_prev["branches"]) == 2
         copy_prev, copy_archive = _export_via_job_and_download(dst_restarted, copy_run_id)
         assert copy_prev["sporting_run_id"] == orig_run_id
+    return _Reexports(fork_branch_id, post_restart_head, v_orig["total_rows"], re_archive, copy_archive)
 
+
+def _check_reimport(re_root: Path, source: _SourceArchives, copy_run_id: str, exported: _Reexports):
+    orig_run_id, orig_branch = source.run_id, source.branch_id
+    fork_branch_id, post_restart_head, player_count, re_archive, copy_archive = exported
     # Step 9b: Re-import both archives into a clean 3rd installation & verify Viewer + Admin parity!
     with serve_managed(re_root) as (re_client, _origin, _):
         re_imp = _import_via_job(
-            re_client, re_archive, mode="new", command_id="acc-reimp-1", target_display_name="Reimported Tour"
+            re_client, re_archive, _ImportTarget("new", "acc-reimp-1", "Reimported Tour"),
         )
         assert set(re_imp["restored_branch_ids"]) == {orig_branch, fork_branch_id}
         re_copy = _import_via_job(
-            re_client, copy_archive, mode="new", command_id="acc-reimp-copy", target_display_name="Reimported Copy"
+            re_client, copy_archive, _ImportTarget("new", "acc-reimp-copy", "Reimported Copy"),
         )
         assert re_copy["run_id"] == copy_run_id
         assert re_copy["sporting_run_id"] == orig_run_id
@@ -279,5 +306,5 @@ def test_full_nine_step_managed_admin_and_viewer_acceptance(tmp_path: Path):
         ).json()
         assert re_view["saved_head_revision_id"] == post_restart_head
         re_viewer = call(re_client, "GET", f"/viewer/gen2/runs/{orig_run_id}/players", 200).json()
-        assert re_viewer["total_rows"] == v_orig["total_rows"]
+        assert re_viewer["total_rows"] == player_count
         assert re_viewer["revision_id"] == post_restart_head

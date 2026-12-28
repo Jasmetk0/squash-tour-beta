@@ -136,6 +136,17 @@ jobs:
               - 'docs/testing/GEN2_SPORT_MATH_V3_20261225.json'
               - 'docs/testing/results/gen2_rng_v3_2462.json'
               - 'docs/testing/results/gen2_history_cost_20261226.json'
+              # Reviewed pilot configuration and acceptance evidence require the critical matrix.
+              - '.codescene/custom-quality-gates.json'
+              - 'docs/testing/results/gen2_p0_2478_quality/2478-codescene-unscored-delta.json'
+              - 'docs/testing/results/gen2_p0_2478_quality/2478-codescene-unscored-review.json'
+              - 'docs/testing/results/gen2_p0_2478_quality/codescene-unscored-paths.csv'
+              - 'docs/testing/results/gen2_p0_2478_quality/fdbda8dc-quality-review.csv'
+              - 'docs/testing/results/gen2_p0_2478_quality/fdbda8dc-vs-buuk.json'
+              - 'docs/testing/results/gen2_p0_2478_quality/gen2-quality-github-ruleset.proposed.json'
+              - 'docs/testing/results/gen2_p0_2478_quality/p0-2478-prior-linux-incomplete-22.txt'
+              - 'docs/testing/results/gen2_p0_2478_quality/p0-2478-required-358.txt'
+              - 'docs/testing/results/gen2_p0_2478_quality/p0-quality-dispositions.csv'
               # Exact historical #2257 evidence inputs. Never a docs-only exemption.
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/SHA256SUMS'
               - 'docs/diagnostics/test_suite22_overnight/frontend-proof/deletion-cli.json'

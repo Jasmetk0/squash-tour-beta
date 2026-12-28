@@ -63,12 +63,15 @@ class OrdinaryKnockoutTemplate(FrozenInput):
         # A complete bracket can protect a smaller number of full seed tiers.
         count = self.main_seeds
         self._require_main_seed_source()
-        if self.main_byes or self.other_main_reserved or self.revision < 2:
-            raise ValueError("MAIN_SEED_FULL_REVISION_REQUIRED")
-        if count < 2 or count & (count - 1) or count >= self.main_entrants // 4:
+        self._require_full_main_revision()
+        if not 2 <= count < self.main_entrants // 4 or count.bit_count() != 1:
             raise ValueError("MAIN_SEED_REDUCED_TIERS_REQUIRED")
         if count > self.direct_main_entrants + self.main_wild_cards:
             raise ValueError("MAIN_SEED_POOL_TOO_SMALL")
+
+    def _require_full_main_revision(self) -> None:
+        if (self.main_byes, self.other_main_reserved) != (0, 0) or self.revision < 2:
+            raise ValueError("MAIN_SEED_FULL_REVISION_REQUIRED")
 
     def _require_main_seed_source(self):
         if self.qualification_seed_policy != "template-count.v2" or not self.qualification_sections:

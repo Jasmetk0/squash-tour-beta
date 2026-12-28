@@ -61,12 +61,17 @@ def project_opening_timing(*, template, edition, schedule_fingerprint, first_pla
     return timing
 
 
-def _uses_initial_publication(plan):
+def _require_live_opening_reference(plan):
     dates = plan.nominal_ordinals
     if plan.blockers != ("PRESTART_BINDING_REQUIRED",) or dates.announcement >= 0:
         raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
     if dates.main_ranking_publication < 0 or dates.first_operation != dates.main_open:
         raise ValueError("OPENING_STANDARD_LIVE_REFERENCE_REQUIRED")
+    return dates
+
+
+def _uses_initial_publication(plan):
+    dates = _require_live_opening_reference(plan)
     rule = plan.template.ranking_reference_rule
     if rule == "single-main-close.v1":
         return False
@@ -99,13 +104,14 @@ def _check_opening_dates(resolved, dates, initial):
     if any(resolved[key].ordinal != getattr(dates, key) for key in keys):
         raise ValueError("OPENING_TIMING_MISMATCH")
     completed = resolved["default_ranking_completed_week"]
-    expected = dates.default_ranking_completed_week
-    if initial:
-        matches = completed is None and expected == -1
-    else:
-        matches = completed is not None and completed.ordinal == expected
-    if not matches:
+    if not _matches_completed_week(completed, dates.default_ranking_completed_week, initial):
         raise ValueError("OPENING_TIMING_MISMATCH")
+
+
+def _matches_completed_week(completed, expected, initial):
+    if initial:
+        return completed is None and expected == -1
+    return completed is not None and completed.ordinal == expected
 
 
 def _review(selected, state, lifecycle):

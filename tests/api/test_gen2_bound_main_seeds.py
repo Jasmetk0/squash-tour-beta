@@ -70,10 +70,18 @@ def test_bound_seed_rule_rejects_a_second_source_after_checking_q_fill():
 
 
 @pytest.mark.pr_critical
-@pytest.mark.parametrize("count", (0, 3, 32, 64))
+@pytest.mark.parametrize("count", (0, 1, 3, 31, 32, 64))
 def test_reduced_tiers_must_be_complete(count):
     with pytest.raises(ValueError, match="MAIN_SEED_REDUCED_TIERS_REQUIRED"):
         _request_with_tiers(FULL128, count)
+
+
+@pytest.mark.pr_critical
+def test_smallest_complete_main_tier_still_requires_full_revision():
+    tiers = dict(main_seeds=2, main_seed_policy="template-count.v1", qualification_seed_policy="template-count.v2")
+    assert format_template(FULL128, revision=2, **tiers).main_seeds == 2
+    with pytest.raises(ValueError, match="MAIN_SEED_FULL_REVISION_REQUIRED"):
+        format_template(FULL128, revision=1, **tiers)
 
 
 def _assert_main_tiers(binding, draw, count):

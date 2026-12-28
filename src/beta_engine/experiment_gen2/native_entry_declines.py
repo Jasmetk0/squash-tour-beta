@@ -67,14 +67,18 @@ def apply_declines(active, frozen, choices):
         return choices
     retained = {a.key for a in frozen.applications if a.status != "withdrawn"}
 
-    def decide(choice):
-        plan = due.get(choice.edition_id)
-        if plan is None or choice.player_id not in plan[1]:
-            return choice
-        if frozen.position > plan[0] and choice.key in retained:
-            return choice
-        evidence = canonical_hash(["synthetic_main_close_declines.v1", choice.key,
-                                   plan[0], frozen.position, choice.evidence])
-        return choice.model_copy(update={"interested": False, "evidence": evidence})
+    return tuple(_apply_choice(choice, due, frozen.position, retained) for choice in choices)
 
-    return tuple(decide(choice) for choice in choices)
+
+def _apply_choice(choice, due, position, retained):
+    plan = due.get(choice.edition_id)
+    if plan is None:
+        return choice
+    close, declined = plan
+    if choice.player_id not in declined:
+        return choice
+    if position > close and choice.key in retained:
+        return choice
+    evidence = canonical_hash(["synthetic_main_close_declines.v1", choice.key,
+                               close, position, choice.evidence])
+    return choice.model_copy(update={"interested": False, "evidence": evidence})

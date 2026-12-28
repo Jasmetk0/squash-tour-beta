@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 // BEGIN portable core
 // Offline review packet planning only. No package writes or approval authority.
@@ -134,6 +135,42 @@ function buildReviewPlan(input, sha256) {
   });
   return {schema:SCHEMA, status:"REVIEW_METADATA_ONLY",scope,roster_sha256:rosterDigest,coverage,
     template_packets:templatePackets,exception_packets:exceptionPackets,unresolved};
+}
+
+// Audit exact bytes in a caller-supplied local content-addressed store. This
+// is intentionally separate from packet construction and owner decisions.
+function verifyReviewArtifacts(input, readArtifact, hashBytes, sha256) {
+  buildReviewPlan(input,sha256); // strict schema, identity and roster validation first
+  const referenced=new Map(), byRole=new Map();
+  function add(hash,role) {
+    if (!referenced.has(hash)) referenced.set(hash,0);
+    referenced.set(hash,referenced.get(hash)+1);
+    byRole.set(role,(byRole.get(role)??0)+1);
+  }
+  for (const template of input.templates) {
+    add(template.template_sha256,"template");
+    for (const key of COMPONENTS) add(template.components[key],"component:"+key);
+  }
+  for (const binding of input.bindings) {
+    add(binding.evidence_sha256,binding.state+":evidence");
+    if (binding.state!=="review_candidate") continue;
+    add(binding.binding_sha256,"edition-binding");
+    for (const exception of binding.exceptions) {
+      add(exception.change_sha256,"exception-change");
+      add(exception.evidence_sha256,"exception-evidence");
+    }
+  }
+  for (const hash of [...referenced.keys()].sort(byId)) {
+    let bytes;
+    try { bytes=readArtifact(hash); }
+    catch { fail("artifact unavailable: "+hash); }
+    if (!(bytes instanceof Uint8Array)) fail("artifact bytes required: "+hash);
+    if (hashBytes(bytes)!==hash) fail("artifact SHA-256 mismatch: "+hash);
+  }
+  return {status:"ARTIFACT_BYTES_VERIFIED_ONLY",artifact_count:referenced.size,
+    reference_count:[...referenced.values()].reduce((a,b)=>a+b,0),
+    references_by_role:Object.fromEntries([...byRole].sort(([a],[b])=>byId(a,b))),
+    approval_authority:false,runtime_verified:false,rights_verified:false};
 }
 
 // Only compares content references. It does NOT authenticate a decision, authorize a
@@ -1202,6 +1239,11 @@ function openingProposal(index,input,sha256) {
   const expected=buildReviewPlan(openingReviewInput(index,sha256),sha256);
   const plan=buildReviewPlan(input,sha256);
   requirePin(plan.roster_sha256===expected.roster_sha256 && plan.coverage[0].not_held===0);
+  // A candidate may supply a complete replacement binding. An edition still
+  // blocked must retain the exact pinned research evidence and triage reasons.
+  const blocked=new Map(expected.unresolved.map(row=>[row.id,row]));
+  requirePin(plan.unresolved.every(row=>blocked.has(row.id) &&
+    canonical(row)===canonical(blocked.get(row.id))));
   return plan;
 }
 
@@ -1443,7 +1485,7 @@ function attachReview(result, plan, expectedRoster=PINS.roster) {
 
 // END portable core
 // BEGIN portable tests
-function runSelfTests(sha256) {
+function runSelfTests(sha256,hashBytes) {
   const tests=[];
   const check=(name,fn)=>{try { if(fn()!==true) throw Error("assertion failed");tests.push({name,pass:true}); }catch(e){tests.push({name,pass:false,error:String(e)});}};
   const reject=(name,fn,pattern)=>check(name,()=>{try{fn();}catch(e){return String(e).includes(pattern);}return false;});
@@ -1845,6 +1887,18 @@ function runSelfTests(sha256) {
       p.exception_packets.length===1 && p.exception_packets[0].payload.edition_id==="e2" &&
       p.exception_packets[0].payload.template_packet_sha256===p.template_packets[0].digest;
   });
+  reject("opening blocked evidence cannot be replaced",()=>localPlan(input=>{
+    input.bindings[0].evidence_sha256=h("unrelated");
+  }),"Coverage evidence");
+  reject("opening blocked triage cannot be replaced",()=>localPlan(input=>{
+    input.bindings[0].reason_codes=["unrelated"];
+  }),"Coverage evidence");
+  reject("opening blocked triage cannot be removed",()=>localPlan(input=>{
+    input.bindings[0].reason_codes.pop();
+  }),"Coverage evidence");
+  check("opening blocked triage order is immaterial",()=>localPlan(input=>{
+    input.bindings[0].reason_codes.reverse();
+  }).coverage[0].blocked===3);
   reject("same-size substituted roster",()=>localPlan(input=>{
     input.expected_editions[1].id=input.bindings[1].edition_id="substitute";
   }),"Coverage evidence");
@@ -1858,6 +1912,64 @@ function runSelfTests(sha256) {
     [...paths,"--review-2000","other"]),"Coverage evidence");
   check("opening review path without global review",()=>coverageInputs(
     [...paths,"--review-2000","other","--profiles-2000","source"]).options.get("--review-2000")==="other");
+  // Synthetic exact byte store; no external/historical source is required.
+  const byteStore=()=>{
+    const store=new Map();
+    const add=bytes=>{const hash=hashBytes(bytes);store.set(hash,bytes);return hash;};
+    const input=fixture();
+    const ascii=text=>Uint8Array.from(text,c=>c.charCodeAt(0));
+    const binary=add(Uint8Array.from([0,255,1,128,10]));
+    const shared=add(ascii("shared artifact"));
+    for (const template of input.templates) {
+      template.template_sha256=shared;
+      for (const key of COMPONENTS) template.components[key]=shared;
+    }
+    for (const binding of input.bindings) {
+      binding.evidence_sha256=shared;
+      if (binding.state!=="review_candidate") continue;
+      binding.binding_sha256=binary;
+      for (const ex of binding.exceptions) {
+        ex.change_sha256=add(ascii("exception change"));
+        ex.evidence_sha256=add(ascii("exception evidence"));
+      }
+    }
+    return {input,store,binary,shared};
+  };
+  function byteAudit(change=()=>{}) {
+    const f=byteStore();change(f);
+    return verifyReviewArtifacts(f.input,hash=>{
+      if(!f.store.has(hash))throw Error("missing");
+      return f.store.get(hash);
+    },hashBytes,sha256);
+  }
+  check("artifact audit deduplicates reads, counts references and preserves status",()=>{
+    const f=byteStore(),seen=new Set();
+    const result=verifyReviewArtifacts(f.input,hash=>{
+      if(seen.has(hash))throw Error("duplicate read");
+      seen.add(hash);return f.store.get(hash);
+    },hashBytes,sha256);
+    return result.artifact_count===4 && seen.size===4 && result.reference_count===26 &&
+      result.references_by_role["component:ranking"]===2 &&
+      result.references_by_role["blocked:evidence"]===1 &&
+      result.references_by_role["not_held:evidence"]===1 &&
+      result.status==="ARTIFACT_BYTES_VERIFIED_ONLY" && !result.approval_authority &&
+      !result.rights_verified && !result.runtime_verified;
+  });
+  reject("missing artifact fails closed",()=>byteAudit(f=>f.store.delete(f.shared)),"artifact unavailable");
+  reject("different bytes fail closed",()=>byteAudit(f=>f.store.set(f.binary,Uint8Array.from([0,255,2,128,10]))),"artifact SHA-256 mismatch");
+  reject("text is not byte evidence",()=>byteAudit(f=>f.store.set(f.binary,"not bytes")),"artifact bytes required");
+  reject("bad roster is rejected before artifact access",()=>{
+    const f=byteStore();f.input.bindings.pop();
+    verifyReviewArtifacts(f.input,()=>{throw Error("unexpected access");},hashBytes,sha256);
+  },"missing edition");
+  check("artifact audit for blocked-only inventory is not approval",()=>{
+    const f=byteStore();
+    f.input.templates=[];
+    f.input.bindings=f.input.bindings.map(b=>({edition_id:b.edition_id,state:"blocked",
+      evidence_sha256:f.shared,reason_codes:["review-only"]}));
+    const r=verifyReviewArtifacts(f.input,hash=>f.store.get(hash),hashBytes,sha256);
+    return r.artifact_count===1 && r.reference_count===5 && !r.approval_authority;
+  });
   const plan=()=>buildReviewPlan(fixture(),sha256);
   const alter=fn=>{const f=fixture();fn(f);return buildReviewPlan(f,sha256);};
   const base=plan();
@@ -1958,15 +2070,19 @@ function runSelfTests(sha256) {
 // END portable tests
 
 const sha256 = value => createHash("sha256").update(value, "utf8").digest("hex");
+const hashBytes = bytes => createHash("sha256").update(bytes).digest("hex");
 const read = path => readFileSync(path,"utf8");
 const [mode, ...args] = process.argv.slice(2);
 try {
   let result;
   if (mode==="--self-test" && !args.length) {
-    result=runSelfTests(sha256);
+    result=runSelfTests(sha256,hashBytes);
     if(result.passed!==result.total)process.exitCode=1;
   } else if(mode==="plan" && args.length===1) {
     result=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
+  } else if(mode==="verify-artifacts" && args.length===2) {
+    const input=parseReviewJson(read(args[0]));
+    result=verifyReviewArtifacts(input,hash=>readFileSync(join(args[1],hash)),hashBytes,sha256);
   } else if(mode==="compare" && args.length===2) {
     const plan=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
     result=compareReviewReferences(plan,parseReviewJson(read(args[1])));
@@ -1997,7 +2113,7 @@ try {
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT]]");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | verify-artifacts INPUT.json DIRECTORY | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT]]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

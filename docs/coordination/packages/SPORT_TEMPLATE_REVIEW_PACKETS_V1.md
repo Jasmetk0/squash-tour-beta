@@ -61,3 +61,45 @@ Diagnostic scope digest: `6b00f37c9669516341504d1897de40dc33cc89bd89e182d89bf277
 
 - **68/68** named connector-side V8 assertions passed with an independent injected SHA-256 reference implementation (including known hash vectors, negative input/JSON tests, dependency and exact scope invalidation, exception separation, 27-year / 1,728-edition synthetic scale and ATP roster-adapter checks). The shipped CLI uses Node's standard crypto, not the reference implementation. The actual existing-calendar diagnostic also executed in V8. Local executor provisioning failed; Node CLI itself, Python tests, real match play, import, persistence and Gen II acceptance **not executed**. No assertion is a sporting test.
 - Next: use the already scoped modern pilot queue #2258. Start with one common knockout template shape (Stuttgart 2024 technical reference), use real existing engine-format, ranking and entry contracts, independently materialize the resolved profiles and prove exact compiler digests with rights-safe synthetic fixtures. Only then feed a reviewed batch into this planner. Expand to category transitions, 2007 round-robin/hybrid, 2020–22 ranking/calendar revisions, Grand Slams and 2026. No unsupported default or "one shape = one complete policy". Separate rights and actual native W52 play remain blockers; no merge or activation.
+
+
+## Artifact byte check and opening-season provenance (28 December 2026)
+
+The `verify-artifacts` mode is an independent, offline check of actual artifact
+bytes instead of only the digest syntax used by the review planner:
+
+```sh
+node docs/coordination/packages/sport_template_review.mjs --self-test
+node docs/coordination/packages/sport_template_review.mjs verify-artifacts INPUT.json PRIVATE_CONTENT_STORE
+```
+
+Use a dedicated **private**, trusted local directory. Each file has the exact
+lowercase SHA-256 digest as its basename (no extension); store the exact bytes
+from which that digest was computed. Do not copy data into the repository.
+The check first validates the ordinary input schema, roster and bindings, then
+hashes each unique declared artifact once, including all declared templates
+(even unused ones), all seven components, candidate edition bindings, each
+edition's evidence (including blocked and not-held entries), and each
+exception's change and evidence artifacts. A missing file, non-byte input or
+digest mismatch fails closed. No newline, encoding or JSON normalization is
+performed by this mode; an artifact using canonical JSON must already be
+materialized as the exact canonical bytes used to compute its digest.
+
+A successful report has status `ARTIFACT_BYTES_VERIFIED_ONLY`, counts physical
+distinct artifacts and logical references separately, and does not authenticate
+an owner decision, establish sporting correctness or source rights, or run the
+engine. It also does not prove that the correct artifact was chosen or all
+necessary historical exceptions were disclosed. No bytes are emitted and no
+files are written. A valid input with all editions blocked must not be mistaken
+for acceptance. Node filesystem execution is pending while the executor is
+unavailable.
+
+For `--review-2000`, a still-blocked row must exactly preserve its pinned
+evidence digest and unresolved reason codes. Reordering the same reason codes
+is permitted. Only a complete candidate binding may replace the pinned
+blocked row; source verification and independent owner approval still apply.
+
+Validation at this revision: 189/189 original portable assertions and
+199/199 after the additions in isolated V8 using an independent SHA-256
+implementation (three standard vectors checked). No Node CLI, Python/pytest,
+production engine, build or hosted CI executed.

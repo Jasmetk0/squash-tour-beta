@@ -82,12 +82,15 @@ class CareerOperationCoordinator:
         with self._lock:
             if _held_by_other(self._exclusive, run_id, owner):
                 raise CareerBusyError("Career is already locked by an in-progress replacement")
-            if self._reads.get(run_id):
-                raise CareerBusyError("Career is currently being read; wait before replacing it")
-            if self._shared.get(run_id):
-                raise CareerBusyError("Career is currently being exported; wait before replacing it")
-            if run_id in self._writers:
-                raise CareerBusyError("Career has an active Admin write in progress; retry shortly")
+            # Keep conflict reporting in acquisition order while inspecting one locked snapshot.
+            blockers = (
+                (self._reads.get(run_id), "Career is currently being read; wait before replacing it"),
+                (self._shared.get(run_id), "Career is currently being exported; wait before replacing it"),
+                (run_id in self._writers, "Career has an active Admin write in progress; retry shortly"),
+            )
+            for blocked, message in blockers:
+                if blocked:
+                    raise CareerBusyError(message)
             _retain(self._exclusive, run_id, owner)
 
     def release_exclusive(self, run_id: str, owner: str) -> None:

@@ -64,14 +64,18 @@ class _ArchiveJob:
     finalized: bool = False
     cancel_event: threading.Event = field(default_factory=threading.Event)
 
+    def mark_cancelled(self) -> None:
+        self.status = "cancelled"
+        self.stage = "cancelled"
+
+    def downloadable_path(self) -> Path | None:
+        if self.status != "completed" or self.pending_cleanup:
+            return None
+        return self.download_path
+
     def to_public(self) -> dict[str, Any]:
         cancellable = self.status in ("queued", "running") and not self.commit_entered
-        download_ready = (
-            self.status == "completed"
-            and not self.pending_cleanup
-            and self.download_path is not None
-            and self.download_path.is_file()
-        )
+        download_path = self.downloadable_path()
         return {
             "job_id": self.job_id,
             "kind": self.kind,
@@ -91,7 +95,7 @@ class _ArchiveJob:
                 if self.error_code is not None
                 else None
             ),
-            "download_ready": download_ready,
+            "download_ready": download_path is not None and download_path.is_file(),
             "download_filename": self.download_filename,
         }
 
@@ -190,8 +194,7 @@ class PortableArchiveJobManager:
 
     def _start_worker_locked(self, job: _ArchiveJob) -> bool:
         if job.cancel_event.is_set():
-            job.status = "cancelled"
-            job.stage = "cancelled"
+            job.mark_cancelled()
             self._cleanup_job_dir_locked(job)
             return False
         try:
@@ -208,7 +211,9 @@ class PortableArchiveJobManager:
 
     def _dispatch_locked(self) -> list[_ArchiveJob]:
         unstarted = []
-        while not self._closing and self._active_count < self._max_concurrent and self._queue:
+        while self._queue:
+            if self._closing or self._active_count >= self._max_concurrent:
+                break
             job = self._queue.popleft()
             if job.status == "queued" and not self._start_worker_locked(job):
                 self._track_workerless_finalization_locked(job)
@@ -266,8 +271,7 @@ class PortableArchiveJobManager:
     def _finish_success_locked(self, job: _ArchiveJob, outcome: dict[str, Any]) -> None:
         # Once commit_entered is True, an already-published commit is NEVER marked cancelled.
         if (not job.commit_entered) and job.cancel_event.is_set():
-            job.status = "cancelled"
-            job.stage = "cancelled"
+            job.mark_cancelled()
             self._cleanup_job_dir_locked(job)
             return
         out_file = outcome.pop("_download_path", None)
@@ -280,21 +284,21 @@ class PortableArchiveJobManager:
             self._cleanup_job_dir_locked(job)
 
     def _finish_error_locked(self, job: _ArchiveJob, exc: BaseException) -> None:
-        if isinstance(exc, PortableArchiveError) and not job.commit_entered and (
-            exc.code == "operation_cancelled" or job.cancel_event.is_set()
-        ):
-            job.status = "cancelled"
-            job.stage = "cancelled"
-        elif isinstance(exc, PortableArchiveError) and exc.code != "operation_cancelled":
-            job.status = "failed"
-            job.stage = "failed"
-            job.error_code = exc.code
-            job.error_message = str(exc)
-        else:
-            job.status = "failed"
-            job.stage = "failed"
-            job.error_code = "archive_failed"
-            job.error_message = "Archive operation failed due to a storage or runtime error"
+        code = "archive_failed"
+        message = "Archive operation failed due to a storage or runtime error"
+        if isinstance(exc, PortableArchiveError):
+            reported_cancel = exc.code == "operation_cancelled"
+            requested_cancel = reported_cancel or job.cancel_event.is_set()
+            if not job.commit_entered and requested_cancel:
+                job.mark_cancelled()
+                self._cleanup_job_dir_locked(job)
+                return
+            if not reported_cancel:
+                code, message = exc.code, str(exc)
+        job.status = "failed"
+        job.stage = "failed"
+        job.error_code = code
+        job.error_message = message
         self._cleanup_job_dir_locked(job)
 
     def _run_worker(self, job: _ArchiveJob) -> None:
@@ -406,8 +410,7 @@ class PortableArchiveJobManager:
                 return job.to_public()
             # Dispatch and dequeue share this lock. Only queued jobs need synchronous finalization.
             self._queue.remove(job)
-            job.status = "cancelled"
-            job.stage = "cancelled"
+            job.mark_cancelled()
             self._cleanup_job_dir_locked(job)
             snapshot = job.to_public()
             self._track_workerless_finalization_locked(job)
@@ -416,7 +419,7 @@ class PortableArchiveJobManager:
 
     def _download_job_locked(self, job_id: str) -> _ArchiveJob:
         job = self._jobs.get(job_id)
-        if job is None or job.status != "completed" or job.pending_cleanup or job.download_path is None:
+        if job is None or job.downloadable_path() is None:
             raise KeyError(job_id)
         return job
 
@@ -467,8 +470,7 @@ class PortableArchiveJobManager:
         while self._queue:
             qjob = self._queue.popleft()
             qjob.cancel_event.set()
-            qjob.status = "cancelled"
-            qjob.stage = "cancelled"
+            qjob.mark_cancelled()
             self._track_workerless_finalization_locked(qjob)
             queued_to_finalize.append(qjob)
         for job in self._jobs.values():

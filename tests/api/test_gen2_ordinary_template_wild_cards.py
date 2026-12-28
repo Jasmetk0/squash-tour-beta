@@ -26,6 +26,27 @@ OPEN28 = SHAPES[0]
 OPEN32 = (32, 25, 3, 4, 4, 8, 4, 32, 4)
 
 
+def test_saved_draw_without_main_nomination_rejects_unreviewed_reserves():
+    from types import SimpleNamespace
+
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+    from beta_engine.experiment_gen2.native_entry_portfolio import _verify_draw_nominations
+
+    spec = SimpleNamespace(initial_main_wild_cards=None, initial_qualification_wild_cards=None)
+    binding = SimpleNamespace(draw_input=SimpleNamespace(
+        wild_card_authority_fingerprint=None, qualification_wild_card_authority_fingerprint=None,
+    ))
+    receipt = SimpleNamespace(result={})
+    assert _verify_draw_nominations(spec, binding, receipt, "draw") == (None, None)
+    for result in (
+        {"initial_wild_card_authority": None}, {"initial_wild_card_authority": {}},
+        {"initial_rwc_available_player_ids": None}, {"initial_rwc_available_player_ids": ["extra"]},
+    ):
+        receipt.result = result
+        with pytest.raises(G2IntegrityError, match="no reviewed WC/RWC configuration"):
+            _verify_draw_nominations(spec, binding, receipt, "draw")
+
+
 def _positions(nominees, reserve=(), unavailable=()):
     return ReviewedInitialWildCardFieldPositions(
         nominees=nominees, reserve_order=reserve, explicitly_unavailable=unavailable,

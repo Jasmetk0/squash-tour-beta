@@ -1734,24 +1734,31 @@ def verify_draw(rt, pilot, spec, binding, receipt_row, *, verified_rankings=None
         _verify_initial_field(spec, binding.draw_input, receipt_row)
 
 
-def _verify_draw_nominations(spec, binding, receipt_row, command_id):
-    field = wild_cards = q_wc = None
-    if spec.initial_main_wild_cards is not None:
-        try:
-            field = TournamentEntryField.model_validate_json(u_text(receipt_row.result["approved_field"]))
-            wild_cards = initial_wild_cards(spec, field, command_id)
-            if (
-                field.fingerprint != binding.draw_input.entry_field_fingerprint
-                or wild_cards.fingerprint != binding.draw_input.wild_card_authority_fingerprint
-                or receipt_row.result.get("initial_wild_card_authority") != wild_cards.model_dump(mode="json")
-                or receipt_row.result.get("initial_rwc_available_player_ids") != remaining_reviewed_reserves(field, wild_cards)
-            ):
-                raise ValueError("WC authority differs")
-        except (ValueError, KeyError) as exc:
-            raise G2IntegrityError("Portfolio Draw differs from its signed WC/RWC scope") from exc
-    elif binding.draw_input.wild_card_authority_fingerprint is not None:
-        raise G2IntegrityError("Portfolio Draw has no reviewed WC/RWC configuration")
+def _verify_main_nominations(spec, inputs, result, command_id):
+    if spec.initial_main_wild_cards is None:
+        if (inputs.wild_card_authority_fingerprint is not None
+                or "initial_wild_card_authority" in result or "initial_rwc_available_player_ids" in result):
+            raise G2IntegrityError("Portfolio Draw has no reviewed WC/RWC configuration")
+        return None, None
 
+    try:
+        field = TournamentEntryField.model_validate_json(u_text(result["approved_field"]))
+        wild_cards = initial_wild_cards(spec, field, command_id)
+        if (
+            field.fingerprint != inputs.entry_field_fingerprint
+            or wild_cards.fingerprint != inputs.wild_card_authority_fingerprint
+            or result.get("initial_wild_card_authority") != wild_cards.model_dump(mode="json")
+            or result.get("initial_rwc_available_player_ids") != remaining_reviewed_reserves(field, wild_cards)
+        ):
+            raise ValueError("WC authority differs")
+        return field, wild_cards
+    except (ValueError, KeyError) as exc:
+        raise G2IntegrityError("Portfolio Draw differs from its signed WC/RWC scope") from exc
+
+
+def _verify_draw_nominations(spec, binding, receipt_row, command_id):
+    field, wild_cards = _verify_main_nominations(spec, binding.draw_input, receipt_row.result, command_id)
+    q_wc = None
     if spec.initial_qualification_wild_cards is not None:
         try:
             if field is None:

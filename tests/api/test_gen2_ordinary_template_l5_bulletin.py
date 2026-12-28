@@ -8,7 +8,7 @@ from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.tournaments.opening_template_package import project_opening_timing
 from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource, checked_opening_source
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
-from beta_engine.experiment_gen2.ordinary_template_notices import _visible_ids
+from beta_engine.experiment_gen2.ordinary_template_notices import _NoticeCut, _visible_ids
 from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
 from tests.api.test_gen2_native_entry_portfolio import finish_due
 from tests.api.test_gen2_ordinary_template_package import (
@@ -56,9 +56,9 @@ def test_opening_notice_only_unlocks_a_live_window(week):
     weeks = {EVENT: spec.announcement_week}
     repeated = SimpleNamespace(public_event={"announced_edition_ids": [EVENT]})
     with pytest.raises(ValueError, match="historical announcement"):
-        _visible_ids(weeks, [repeated], {}, current=first, as_of=first, opening_ids={EVENT})
+        _visible_ids(weeks, [repeated], {}, _NoticeCut(first, first, {EVENT}))
     with pytest.raises(ValueError, match="historical announcement"):
-        _visible_ids(weeks, [], {}, current=first, as_of=first)
+        _visible_ids(weeks, [], {}, _NoticeCut(first, first))
 
 
 def test_draw_source_requires_the_exact_announcement_week():

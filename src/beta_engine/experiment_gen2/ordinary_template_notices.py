@@ -1,5 +1,7 @@
 """Audit public visibility of ordinary package editions at a Saved Run week."""
 from collections import defaultdict
+from collections.abc import Collection
+from dataclasses import dataclass
 from types import SimpleNamespace
 
 from beta_engine.application.calendar_announcement_batch import CalendarAnnouncementBatch
@@ -25,7 +27,14 @@ def _announcement_events(weeks, transitions):
     return events
 
 
-def _visible_ids(weeks, transitions, rankings, *, current, as_of, opening_ids=()):
+@dataclass(frozen=True, slots=True)
+class _NoticeCut:
+    current: RunWeekPosition
+    as_of: RunWeekPosition
+    opening_ids: Collection[str] = ()
+
+
+def _visible_ids(weeks, transitions, rankings, cut: _NoticeCut):
     """Group by expected week, including wrong-week witnesses for validation."""
     groups = defaultdict(list)
     for eid, week in weeks.items():
@@ -34,18 +43,18 @@ def _visible_ids(weeks, transitions, rankings, *, current, as_of, opening_ids=()
     visible = []
     for ordinal, ids in sorted(groups.items()):
         if ordinal < 0:
-            if events[ordinal] or not set(ids).issubset(opening_ids):
+            if events[ordinal] or not set(ids).issubset(cut.opening_ids):
                 raise ValueError("Missing or repeated historical announcement")
             visible.extend(sorted(ids))
             continue
         batch = CalendarAnnouncementBatch(weeks[ids[0]], tuple(sorted(ids)))
         snapshot = rankings.get(ordinal)
         state = SimpleNamespace(
-            week=current, transitions=events[ordinal], rankings=() if snapshot is None else (snapshot,),
+            week=cut.current, transitions=events[ordinal], rankings=() if snapshot is None else (snapshot,),
         )
         # Check every due publication even when querying an earlier cut.
-        published = batch.public_ids(state, as_of=current)
-        if ordinal <= as_of.ordinal:
+        published = batch.public_ids(state, as_of=cut.current)
+        if ordinal <= cut.as_of.ordinal:
             visible.extend(published)
     return tuple(visible)
 
@@ -100,7 +109,7 @@ def saved_template_announcements(runtime, request: NativeTemplatePackage, *, as_
         verify_opening_notices(runtime, runtime.native_qmain, runtime.native_qmain.fingerprint)
     due = {w.ordinal for w in weeks.values() if 0 <= w.ordinal <= current.ordinal}
     snapshots = runtime.rankings_at(due) if due else {}
-    visible = _visible_ids(weeks, records, snapshots, current=current, as_of=as_of, opening_ids=opening)
+    visible = _visible_ids(weeks, records, snapshots, _NoticeCut(current, as_of, opening))
     if before != _notice_position(runtime):
         raise ValueError("TEMPLATE_NOTICE_SAVED_HEAD_CHANGED")
     return visible

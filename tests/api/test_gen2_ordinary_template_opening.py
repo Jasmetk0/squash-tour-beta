@@ -1,4 +1,6 @@
 """Cross the opening boundary with a real reviewed Calendar, native Tour and cold SQLite."""
+from typing import NamedTuple
+
 import pytest
 
 from beta_engine.application.native_entry_validation import field_applications
@@ -216,9 +218,21 @@ def test_native_opening_saved_publication_at_policy_change(tmp_path, monkeypatch
         assert dump(path) == before
 
 
+class _OpeningDates(NamedTuple):
+    main_duration: int
+    qualification_duration: int
+    first_play: int
+    main_close: int
+
+
 @pytest.mark.parametrize("clock", [CLOCK, RunCalendar(61, 37, 2000, 3)])
-@pytest.mark.parametrize("main,q,first,cut", [(3, 1, 5, 1), (3, 2, 5, 1), (4, 2, 6, 2), (1, 2, 6, 0)])
-def test_explicit_durations_preserve_publication_and_completed_data(clock, main, q, first, cut):
+@pytest.mark.parametrize(
+    "case",
+    [_OpeningDates(3, 1, 5, 1), _OpeningDates(3, 2, 5, 1), _OpeningDates(4, 2, 6, 2), _OpeningDates(1, 2, 6, 0)],
+    ids=["3-1-5-1", "3-2-5-1", "4-2-6-2", "1-2-6-0"],
+)
+def test_explicit_durations_preserve_publication_and_completed_data(clock, case):
+    main, q, first, cut = case
     play = entry_position(clock, first)
     lead = first - cut + main - 1
     template = _template(

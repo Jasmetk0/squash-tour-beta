@@ -234,18 +234,18 @@ def _require_phase_timing(spec: portfolio.PhasePortfolioEdition, timing, opening
 def _verify_publication(runtime, source: _PublicationSource, timing, opening):
     command, draw, authority = _publication_evidence(runtime, source)
     spec, binding = source.spec, source.binding
+    inputs = binding.draw_input
     if isinstance(spec, portfolio.PhasePortfolioEdition):
         _require_phase_timing(spec, timing, opening)
-        if authority.ranking_week != source.expected or binding.draw_input.committed_by_command_id != command:
+        if authority.ranking_week != source.expected or inputs.committed_by_command_id != command:
             raise ValueError(_PHASE_MISMATCH)
         return VerifiedTemplateDraw(publication=authority, draw=draw)
     checked = verify_template_ranking_candidate(
         projection=timing, authority=authority, run_id=runtime.run_id, branch_id=runtime.branch_id, opening=opening,
         archived_main=bool(opening and spec.opening_notice.archived_main),
     )
-    inputs = binding.draw_input
-    if (inputs.committed_by_command_id != portfolio.draw_source_command(spec, command)
-            or inputs.tournament_ranking_authority_fingerprint != checked.fingerprint):
+    expected_binding = portfolio.draw_source_command(spec, command), checked.fingerprint
+    if (inputs.committed_by_command_id, inputs.tournament_ranking_authority_fingerprint) != expected_binding:
         raise ValueError("SAVED_TEMPLATE_RANKING_AUTHORITY_MISMATCH")
     return VerifiedTemplateDraw(publication=checked, draw=draw)
 

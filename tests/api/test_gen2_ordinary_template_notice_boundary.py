@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from beta_engine.domain.calendar.prestart_week import entry_position
-from beta_engine.experiment_gen2.ordinary_template_notices import _visible_ids
+from beta_engine.experiment_gen2.ordinary_template_notices import _NoticeCut, _visible_ids
 from tests.api.test_gen2_ordinary_template_best_n import _play_segment
 from tests.api.test_gen2_ordinary_template_full_fields import _check_awards
 from tests.api.test_gen2_ordinary_template_package import (
@@ -157,8 +157,8 @@ def test_opening_batch_rejects_bad_history_even_after_archiving(failure):
     rankings = {52: SimpleNamespace(week=first, fingerprint="actual")}
     weeks = {SECOND: first, FIRST: first}
     records = [transition]
-    assert _visible_ids(weeks, records, rankings, current=first, as_of=previous) == ()
-    assert _visible_ids(weeks, records, rankings, current=first, as_of=first) == (FIRST, SECOND)
+    assert _visible_ids(weeks, records, rankings, _NoticeCut(first, previous)) == ()
+    assert _visible_ids(weeks, records, rankings, _NoticeCut(first, first)) == (FIRST, SECOND)
     if failure == "partial":
         event["announced_edition_ids"] = [FIRST]
     elif failure == "duplicate":
@@ -176,7 +176,7 @@ def test_opening_batch_rejects_bad_history_even_after_archiving(failure):
     else:
         records.clear()
     with pytest.raises(ValueError, match="announcement"):
-        _visible_ids(weeks, records, rankings, current=first, as_of=first)
+        _visible_ids(weeks, records, rankings, _NoticeCut(first, first))
 
 
 @pytest.mark.pr_critical

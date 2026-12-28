@@ -2,7 +2,9 @@
 
 [Matice](README.md) · [Kód 0cd7334f](https://github.com/Jasmetk0/squash-tour-beta/commit/0cd7334f7c01d7bd09928fc8d9245760233f3aa3) · [Master v90](https://github.com/Jasmetk0/squash-tour-beta/blob/0cd7334f7c01d7bd09928fc8d9245760233f3aa3/SQUASH_ENGINE_MASTER_VISION.md) · [Dřívější audit](https://github.com/Jasmetk0/squash-tour-beta/tree/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit)
 
-**Stav HOLD.** Toto je rejstřík rozhodnutí a závislostí pro kontrolu produktu. [Původních 19 ID akceptace](gates.md) a jejich stav zůstávají beze změny. Ze 318 textových řádků §31 má 276 vazby na 949 různých ID. Zbylých 42 představuje kontext, postup rozhodování, nadpisy tabulek či časové poznámky. Celkem je 1 262 vazeb. Každé ID se v inventuře nadále počítá jednou.
+[Verze losu a dědění hodnot](contracts.md) rozepisují PAQ-093, PAQ-075 a PAQ-072. Při dohledávání PAQ-075 mají přednost přímé záznamy MA-03-0442 až MA-03-0480. Příklad losu ukazuje, proč za jedinou potvrzenou opravu mohou vzniknout dvě technické revize.
+
+**Stav HOLD.** Toto je rejstřík rozhodnutí a závislostí pro kontrolu produktu. [Původních 19 ID akceptace](gates.md) a jejich stav zůstávají beze změny. Ze 318 textových řádků §31 má 276 vazby na 961 různých ID. Zbylých 42 představuje kontext, postup rozhodování, nadpisy tabulek či časové poznámky. Celkem je 1 273 vazeb. Každé ID se v inventuře nadále počítá jednou.
 
 U všech 157 PAQ je zachován původní název a typ. 116 PA0 a 41 PA1 jsou úrovně v Masteru. Produktových otázek je 75, technických 32, obsahových 13, kalibračních 37. Toto rozlišení se nemění podle výsledku testů. PA0 a PA1 nelze zaměňovat za prioritu opravy P0 a P1. Stav rozhodnutí v textu otázky může být upřesněn později. Vazba na dílčí důkaz sama neuzavírá ani otázku, ani akceptaci.
 
@@ -180,7 +182,7 @@ Dotaz na PAQ vrací přesné znění otázky i odpovědi v Masteru, vybrané nav
 | PAQ | Úroveň | Otázka | Dále | Vazby |
 |---|---|---|---|---:|
 | [PAQ-074](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/SQUASH_ENGINE_MASTER_VISION.md#L5994) | PA0 · TECH | Jaká minimální pole potřebují Competition System, Tour, Category, Series, Edition Plan a Edition? | — | 5 |
-| [PAQ-075](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/SQUASH_ENGINE_MASTER_VISION.md#L5995) | PA0 · PRODUCT | Jaká je úplná pre-alpha hierarchie dědění a nejbližšího povoleného override? | — | 5 |
+| [PAQ-075](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/SQUASH_ENGINE_MASTER_VISION.md#L5995) | PA0 · PRODUCT | Jaká je úplná pre-alpha hierarchie dědění a nejbližšího povoleného override? | — | 16 |
 | [PAQ-076](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/SQUASH_ENGINE_MASTER_VISION.md#L5996) | PA0 · TECH | Které akce materializují Inherited Plan a co se stane při konfliktu během materializace? | — | 5 |
 | [PAQ-077](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/SQUASH_ENGINE_MASTER_VISION.md#L5997) | PA0 · PRODUCT | Jak se validují a číslují více Editions stejné Series v jedné sezoně ve všech edge cases? | — | 5 |
 | [PAQ-078](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/SQUASH_ENGINE_MASTER_VISION.md#L5998) | PA0 · PRODUCT | Jaká je minimální úplná přechodová matice hlavního, komponentního a Public Stage lifecycle Edition? | — | 5 |

@@ -161,8 +161,8 @@ def activate_native_fork_draft(path, **scope):
                 raise G2IntegrityError("Native migration root differs")
             store.move_branch(head.run_id, head.branch_id, head.revision_id, root)
             _fault("native_fork_activate_before_commit")
-            store.assert_same_file()
             report = _report(base, GENESIS, None)
+            store.assert_same_file()
             db.execute("COMMIT")
             return report
         except BaseException:
@@ -178,7 +178,9 @@ def inspect_native_fork_draft(path, *, expected_tail, **scope):
         store.db.execute("BEGIN")
         base = _verified_base(store, scope)
         tail, event, _ = _row(store, base, expected_tail=expected_tail)
-        return _report(base, tail, event)
+        report = _report(base, tail, event)
+        store.assert_same_file()
+        return report
 
 
 def execute_native_fork_draft(path, request_json, *, expected_tail, **scope):
@@ -199,6 +201,7 @@ def execute_native_fork_draft(path, request_json, *, expected_tail, **scope):
             if existing is not None:
                 if expected_tail in (GENESIS, tail) and request.matches_request(existing["request"]):
                     report = _report(base, tail, existing)
+                    store.assert_same_file()
                     db.execute("COMMIT")
                     return report
                 raise G2ConflictError("Native pending command conflicts; Save the reviewed draft first")
@@ -212,8 +215,8 @@ def execute_native_fork_draft(path, request_json, *, expected_tail, **scope):
             db.execute("INSERT INTO l5_drafts VALUES (?,?,?,?,?,?)",
                        (head.branch_id, 1, root, tail, link, raw.encode("utf-8")))
             _fault("native_fork_draft_before_commit")
-            store.assert_same_file()
             report = _report(base, link, event)
+            store.assert_same_file()
             db.execute("COMMIT")
             return report
         except BaseException:

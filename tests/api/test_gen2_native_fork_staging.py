@@ -1,6 +1,7 @@
 """Stage and cold-reopen genuine nested native fork inputs in Gen II physical storage."""
 from contextlib import closing
 import json
+import os
 from pathlib import Path
 import shutil
 import sqlite3
@@ -50,6 +51,37 @@ def read_private_cli(*args, check=True):
         process = run_cli(*args, "--report-file", report, check=check)
         assert not process.stdout
         return json.loads(report.read_text(encoding="utf-8")) if check else process
+
+
+def _check_database_replacement_during_draft_report(path, scope, request, tail, monkeypatch):
+    from beta_engine.experiment_gen2 import native_fork_draft
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    original_report = native_fork_draft._report
+    for operation in ("inspect", "retry"):
+        active = path.with_name(f"draft-{operation}-active.sqlite")
+        incoming = path.with_name(f"draft-{operation}-incoming.sqlite")
+        shutil.copyfile(path, active)
+        shutil.copyfile(path, incoming)
+        previous_file = active.stat().st_ino
+        incoming_file = incoming.stat().st_ino
+
+        def replace_before_return(*args):
+            report = original_report(*args)
+            os.replace(incoming, active)
+            return report
+
+        with monkeypatch.context() as fault:
+            fault.setattr(native_fork_draft, "_report", replace_before_return)
+            with pytest.raises(G2ConflictError, match="store file was replaced"):
+                if operation == "inspect":
+                    inspect_native_fork_draft(active, expected_tail=tail, **scope)
+                else:
+                    execute_native_fork_draft(active, json.dumps(request), expected_tail=tail, **scope)
+        assert active.stat().st_ino == incoming_file != previous_file
+        with closing(sqlite3.connect(active)) as db:
+            assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (1,)
+            assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (1,)
 
 
 def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_path, monkeypatch):
@@ -419,6 +451,8 @@ with closing(L5Store(sys.argv[1], run_id="run")) as store:
                              "--expected-tail", link)
     assert cold == durable
     assert execute_draft(commit) == durable
+    if os.name == "posix":  # Windows cannot replace the open SQLite file.
+        _check_database_replacement_during_draft_report(draftdb, scope, commit, link, monkeypatch)
     with pytest.raises(ValueError, match="pending command conflicts"):
         execute_draft(dict(commit, expected_preview_fingerprint="0" * 64))
     with pytest.raises(ValueError, match="tail differs"):

@@ -46,6 +46,7 @@ def split(raw):
     require(value.startswith(PREFIX), "unknown slot shape")
     decoder = json.JSONDecoder()
     pos = len(PREFIX)
+    require(not value.startswith("]", pos), "empty accepted list needs no split")
     ids, records = set(), []
     while True:
         row, stop = decoder.raw_decode(value, pos)

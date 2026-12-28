@@ -1,7 +1,71 @@
 {
+  "capacity": {
+    "v1ManifestLowerBound": {
+      "bytesPerBlob": 355,
+      "at400kMiB": 135.4217529296875,
+      "maxBlobsBeforeOtherFields": 189039
+    },
+    "mainDBGiB": [
+      0.091,
+      0.793,
+      1.526,
+      2.262,
+      2.996,
+      3.736,
+      4.478,
+      5.218,
+      5.956,
+      6.696,
+      7.436,
+      8.167,
+      8.896,
+      9.616,
+      10.333,
+      11.046,
+      11.756,
+      12.467,
+      13.174
+    ],
+    "blobTableFractionAt18": 0.994297,
+    "meanGrowthMiB": 744.298,
+    "scenarios": [
+      {
+        "seasons": 25,
+        "lowMeanHighGiB": [
+          18.089,
+          18.262,
+          18.37
+        ]
+      },
+      {
+        "seasons": 50,
+        "lowMeanHighGiB": [
+          35.643,
+          36.434,
+          36.924
+        ]
+      },
+      {
+        "seasons": 100,
+        "lowMeanHighGiB": [
+          70.75,
+          72.776,
+          74.034
+        ]
+      },
+      {
+        "seasons": 250,
+        "lowMeanHighGiB": [
+          176.072,
+          181.805,
+          185.361
+        ]
+      }
+    ]
+  },
   "slots": {
     "wholeBytes": 327087,
-    "scalarRowsBytes": 5805,
+    "scalarRowsBytes": 6125,
     "playerMatches": 10,
     "out": [
       {
@@ -69,7 +133,7 @@
         "extraDetail": 1
       }
     ],
-    "rejected": 15
+    "rejected": 21
   },
   "epochs": {
     "cases": [

@@ -11,7 +11,7 @@ function slots() {
       ({tick:j, point:(i+j)%2, stamina:[100-j,98-j], time:j*15, marker:"trace-"+i+"-"+j}))
   }));
   function summary(r) {
-    return {id:r.id,players:r.players,state:r.state,points:r.rallies.length,
+    return {id:r.id,players:r.players,state:r.state,rallyCount:r.rallies.length,
       elapsed:r.rallies.at(-1)?.time ?? 0};
   }
   const whole = json({accepted:records,authorities:["draw"]});
@@ -66,9 +66,9 @@ function slots() {
     loc.set("m1",loc.get("m2"));
     reject(()=>load(["m1"]),"detached");
     loc.set("m1",original);
-    rows[1].points++;
+    rows[1].rallyCount++;
     reject(()=>load(["m1"]),"detached");
-    rows[1].points--;
+    rows[1].rallyCount--;
     data[0] += " ";
     reject(()=>load(["m0"]),"bad block");
   }
@@ -133,13 +133,17 @@ function seals() {
     return body;
   }
   function audit(head) {
-    let {count, index, span} = get(head), parent = 0;
+    const {count, index, span, checkpoint} = get(head);
+    assert(Number.isSafeInteger(count) && count>0 && span===2**Math.ceil(Math.log2(count)), "bad span");
+    let parent = 0;
     for (let i = 0; i < count; i++) {
       const row = find(index, span, i);
       assert(row.previous === parent && row.season === i, "bad history");
       detail(row);
       parent = ids.get(JSON.stringify(row));
     }
+    const last = get(checkpoint);
+    assert(last.closed === parent && last.season === count - 1, "detached checkpoint");
   }
   const samples = [];
   for (let i = 0; i < 250; i++) {
@@ -154,6 +158,8 @@ function seals() {
     const head = put({count:i+1,index:tree,span:width,checkpoint:put({season:i,closed:leaf})});
     // Enrollment models successful independent validation.
     audit(head);
+    const bad = put({...get(head), checkpoint:put({season:i,closed:0})});
+    reject(()=>audit(bad), "detached checkpoint");
     trusted = {head,ctx:JSON.stringify(context)};
     reads = 0;
     const first = open(head, context, 0);
@@ -421,8 +427,57 @@ function coverage() {
   return {compact:compact.restore,recent:recent.restore,required:recent.witness.length,refused};
 }
 
+function capacity() {
+  // Published AGGREGATE rows. See README for the two jobs with identical roots.
+  // season, main DB bytes, blob table bytes, all table bytes, blobs, revisions, matches, active
+  const rows = [
+    [0,97832960,99586048,100024320,3016,68,0,1033],
+    [1,851755008,849850368,854708224,6478,635,5258,1022],
+    [2,1638023168,1628753920,1638014976,9941,1202,10516,1016],
+    [3,2429059072,2415349760,2429050880,13404,1769,15774,1008],
+    [4,3217285120,3201998848,3220217856,16866,2336,21032,1002],
+    [5,4011352064,3991547904,4014280704,20329,2903,26290,993],
+    [6,4808265728,4784095232,4811243520,23793,3470,31548,984],
+    [7,5603209216,5574443008,5606125568,27254,4037,36806,974],
+    [8,6394994688,6361821184,6397886464,30717,4604,42064,969],
+    [9,7190241280,7152590848,7193128960,34181,5171,47322,964],
+    [10,7984570368,7942447104,7987458048,37644,5738,52580,958],
+    [11,8769089536,8722481152,8771932160,41107,6305,57838,922],
+    [12,9551863808,9497866240,9551855616,44571,6872,63096,885],
+    [13,10324688896,10266214400,10324680704,48032,7439,68354,860],
+    [14,11094958080,11032117248,11094949888,51495,8006,73612,832],
+    [15,11860828160,11793518592,11860819968,54959,8573,78870,754],
+    [16,12623085568,12551323648,12623077376,58422,9140,84128,729],
+    [17,13386088448,13309861888,13386080256,61883,9707,89386,692],
+    [18,14145990656,14065303552,14145982464,65347,10274,94644,659]
+  ];
+  // Minimum ASCII overhead for the two v1 manifest records, before commas,
+  // other members or longer actual packed sizes. Excludes ZIP directory.
+  const hash = "0".repeat(64);
+  const perBlob = JSON.stringify({path:"blobs/"+hash,size:1,sha256:hash}).length +
+    JSON.stringify({digest:hash,codec:"xz",packed_size:1,packed_sha256:hash}).length;
+  const last = rows.at(-1);
+  const increments = rows.slice(1).map((row,i)=>row[1]-rows[i][1]);
+  const average = (last[1]-rows[0][1])/last[0];
+  const gib = bytes=>Number((bytes/2**30).toFixed(3));
+  return {
+    v1ManifestLowerBound: {
+      bytesPerBlob:perBlob, at400kMiB:400000*perBlob/2**20,
+      maxBlobsBeforeOtherFields:Math.floor(2**26/perBlob)
+    },
+    mainDBGiB: rows.map(row=>gib(row[1])),
+    blobTableFractionAt18:Number((last[2]/last[3]).toFixed(6)),
+    meanGrowthMiB:Number((average/2**20).toFixed(3)),
+    scenarios:[25,50,100,250].map(seasons=>({
+      seasons,
+      lowMeanHighGiB:[Math.min(...increments), average, Math.max(...increments)]
+        .map(delta=>gib(last[1]+(seasons-last[0])*delta))
+    }))
+  };
+}
+
 function run() {
-  return {slots: slots(), seals: seals(), epochs: epochs(), portable: portable(), coverage: coverage()};
+  return {capacity: capacity(), slots: slots(), seals: seals(), epochs: epochs(), portable: portable(), coverage: coverage()};
 }
 
 console.log(JSON.stringify(run(), null, 2));

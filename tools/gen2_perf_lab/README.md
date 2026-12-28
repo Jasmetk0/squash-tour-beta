@@ -1,4 +1,4 @@
-# Deep Performance Laboratory · blocks 1–2 · HOLD
+# Deep Performance Laboratory · blocks 1–3 · HOLD
 
 Anchor `0320f71255990451645d081be006a4d7ee0c7156`, 28 December 2026.
 Tooling only. No engine selection, RNG, sporting model, native build source, storage,
@@ -270,3 +270,108 @@ for. An observer set retains already seen IDs and the runner retains weekly rows
 Use `observer_match_ids` and observed weeks when interpreting memory trends.
 Compare like harnesses. The time, logical traffic and heap effects of the
 instrumentation changes are unmeasured pending Python execution.
+
+
+## Block 3 · RNG attribution and Cup control
+
+Offline checks and replay of archived **measurements**, from this checkout.
+
+```sh
+node tools/gen2_perf_lab/rng_test.mjs
+node tools/gen2_perf_lab/cup_test.mjs
+node tools/gen2_perf_lab/cli.mjs rng docs/testing/GEN2_PORTABLE_MATCH_RNG_V3_20261225.json
+node tools/gen2_perf_lab/cli.mjs rng docs/testing/GEN2_PORTABLE_MATCH_RNG_V3_PAIRED_20261225.json
+node tools/gen2_perf_lab/cli.mjs cup docs/testing/GEN2_RNG_V3_LOCAL_20261225.json
+```
+
+[The old runner](../rng_v3/benchmark.py) times the real match path with directly
+injected factories. Its native module is the standalone experiment. The legacy
+and v3 draws led to 353 and 315 rallies respectively. The reader withholds all
+main paired deltas in this case. The optional one-match word implementation
+control is separate. The previous-v3 and candidate-v3 file has a common full
+match digest and 315 rallies on both backends. Within each backend, align the
+two arrays by repetition, infer A-first for even indices and B-first for odd
+indices from the runner, and compute the median of 100 × (B−A)/A elapsed time.
+Backend runs are sequential and do not form Python vs C++ pairs. Recorded
+median rates are checked for consistency with the raw durations.
+
+Historical Windows AMD64, Python 3.12.10, word acceleration enabled. Six pairs
+per row. Negative values mean less elapsed time. Each match sample covers five
+BO5 fixtures and one BO3 fixture including snapshot and result dump.
+
+| Archive metric | Paired median | A first | B first | B lower |
+| --- | ---: | ---: | ---: | ---: |
+| Python derive | −14.72% | −15.34% | −13.67% | 6/6 |
+| Native derive | −48.74% | −47.88% | −49.60% | 6/6 |
+| Native integer | +0.43% | +0.92% | −0.84% | 2/6 |
+| Native segment batch | −0.23% | −0.01% | −0.45% | 4/6 |
+| Python matches | −2.29% | −2.75% | −1.83% | 4/6 |
+| Native matches | −3.52% | −2.20% | −4.83% | 5/6 |
+
+Native match pairs range from −30.77% to +7.12%. The range of medians after
+dropping any single pair is −4.83% to −2.20%. This measures sensitivity only.
+Order is confounded with repetition and microbenchmark seed parity. No confidence
+interval, gating threshold or attribution of match savings to derive follows.
+The archived reports omit source revisions. No performance number here is a new
+measurement of 0320f712. Prioritize direct match attribution over another derive
+rewrite.
+
+### Short dispatch probe pending Python execution
+
+Use the verified production build in a fresh disposable lab checkout. Set D to
+a new private output directory. Capture git HEAD, clean status, build record,
+interpreter and host details with the raw report. Use assertions enabled.
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0
+python tools/build_gen2_canonical.py --check
+python -m pytest -q tests/experiment_gen2/test_perf_lab_dispatch.py
+python -m tools.gen2_perf_lab.match_dispatch > "$D/dispatch.json"
+node tools/gen2_perf_lab/cli.mjs rng "$D/dispatch.json"
+```
+
+Stop on any error. The probe selects the sport-rng.v3 stream with root 803 and
+candidate arithmetic in both arms. Both use Python sport arithmetic and rounding.
+A uses PortableRngV3 with the recorded word acceleration setting, B uses the
+verified production extension. The untimed verify pass observes all six fixture
+seeds at MatchEngine dispatch, checks their branches and runs both generators.
+Each backend gets a warmup. Six alternating pairs follow in the same interpreter.
+The timer covers the six production_match calls. It excludes scope setup and
+verification. Every pass checks the digest over complete results and nonempty
+rally, timeline and stamina evidence for each match. The output holds one
+common witness. The offline reader cannot re-authenticate absent raw events.
+This isolates the match RNG switch. It excludes the slot runtime, storage,
+worker scheduling and independent Replay. The old injected digest is inapplicable.
+
+### Cup cross-check
+
+[career_trial](../rng_v3/career_trial.py) creates three matches and three
+separate processes for creation, cold open plus play, and audit. The short form
+has eight saves, five weekly steps and 15 Replay steps. The reader also accepts
+existing W52 and W61 season evidence, isolated by width and horizon. It checks
+the pinned COHORT_SPORT projection and equal final player digests. The projection
+omits owner-specific hash links. Audit belongs to the producing runner. File
+size is the main SQLite file at audit time. Peak RSS is cumulative within each
+stage process. Phase times exclude gaps and cannot be summed into end-to-end
+latency. Worker children are absent from reported CPU and peak RSS.
+
+With a verified build and a new D, a focused short control for later execution
+is below. Omit the season flag. Run one comparison at a time.
+
+```sh
+set -e
+python -c 'import sys; sys.exit(int(not __debug__))'
+for mode in python native native python; do
+  python -m tools.rng_v3.career_trial --width 61 --mode "$mode"
+done > "$D/cup.jsonl"
+node tools/gen2_perf_lab/cli.mjs cup "$D/cup.jsonl"
+```
+
+Python vs native toggles multiple features including RNG, math and canonical
+writing. For worker verification overhead use native workers workers native.
+Workers run in verify mode. Child readiness waits occur outside slot timing.
+Keep both paired wall changes and the raw CPU, RSS and byte counts. A single
+pair or the historical archive yields absolute observations only. In the archived
+W61 native and worker-verify cases the two-slot totals were 0.3692 and 0.6214 s,
+with equal sporting and player witnesses and 5,718,016 bytes each. One sample
+with verification cannot decide production parallelism. No long run is authorized.

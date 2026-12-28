@@ -202,3 +202,28 @@ def test_projection_binds_the_transition_to_the_next_season_and_saved_inputs():
             _require_transition_command(runtime, target, command.model_copy(update=invalid))
     with pytest.raises(ValueError, match="^RANKING_PROJECTION_NEXT_PUBLICATION_ONLY$"):
         _require_transition_command(runtime, change(CLOCK, 53, 4).effective_week, command)
+
+
+@pytest.mark.pr_critical
+def test_ranking_panel_only_accepts_publications_and_reviewed_policy():
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand
+    from beta_engine.experiment_gen2.ranking_window import require_ranking_action
+
+    def command(action, edition_id=None, data=None):
+        return CalendarTourCommand(
+            action=action, command_id="ranking", expected_saved_head="saved",
+            expected_checkpoint_fingerprint="e"*64, operator_label="Admin", audit_reason="Panel",
+            edition_id=edition_id, data={} if data is None else data,
+        )
+
+    policy = {"schema_version": "native_best_n_change.v1"}
+    require_ranking_action(command("policy", data=policy))
+    for action in ("transition", "season-transition"):
+        require_ranking_action(command(action))
+    for action, edition, data in (
+        ("transition", "extra", {}), ("season-transition", None, policy),
+        ("policy", None, {}), ("policy", None, {"schema_version": "native_best_n_change.v2"}),
+        ("draw", None, {}),
+    ):
+        with pytest.raises(ValueError, match="The ranking panel supports only"):
+            require_ranking_action(command(action, edition, data))

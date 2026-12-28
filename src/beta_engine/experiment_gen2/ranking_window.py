@@ -6,8 +6,10 @@ from beta_engine.experiment_gen2.native_ranking_amendment import _source
 def require_ranking_action(command):
     if command.action == "policy" and command.data.get("schema_version") == "native_best_n_change.v1":
         return
-    if command.action not in {"transition", "season-transition"} or command.edition_id is not None or command.data:
-        raise ValueError("The ranking panel supports only a reviewed Best N change or publication")
+    if command.action in {"transition", "season-transition"}:
+        if command.edition_id is None and not command.data:
+            return
+    raise ValueError("The ranking panel supports only a reviewed Best N change or publication")
 
 
 def open_window(rt):

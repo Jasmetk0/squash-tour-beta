@@ -90,9 +90,11 @@ def _nominations(sections):
     return NativeNominationReview(main=places(121-sections), qualification=places(sections*8-7, (1,)))
 
 
-def _edition(clock, season, week, key, sections):
+def _edition(start: RunWeekPosition, key, sections):
+    season = start.season_index
     large = sections != 2
-    source = ScheduledEditionInput(edition_id=key, schedule=_schedule(clock, season, week, large))
+    schedule = _schedule(start.calendar, season, start.week, large)
+    source = ScheduledEditionInput(edition_id=key, schedule=schedule)
     parts = OrdinaryEditionTemplateComponents(
         format_template=_geometry(sections), award_template=_awards(season, large), timing_template=_timing(),
     )
@@ -113,8 +115,10 @@ def selection(clock):
     for season in range(2):
         for number, week in enumerate((4 if season else 9, 20, 33, 50), 1):
             sections = 24 if (season, number) == (1, 4) else 16
-            items.append(_edition(clock, season, week, f"synthetic-large-{season}-{number}", sections))
-        items.append(_edition(clock, season, 15, f"synthetic-padded-{season}", 2))
+            start = RunWeekPosition(calendar=clock, season_index=season, week=week)
+            items.append(_edition(start, f"synthetic-large-{season}-{number}", sections))
+        padded = RunWeekPosition(calendar=clock, season_index=season, week=15)
+        items.append(_edition(padded, f"synthetic-padded-{season}", 2))
     return NativeTemplatePackage(
         package_id="synthetic-ordinary", revision=1, calendar=clock,
         editions=tuple(sorted(items, key=lambda i: i.source.edition_id)),

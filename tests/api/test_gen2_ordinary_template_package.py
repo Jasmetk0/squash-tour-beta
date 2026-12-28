@@ -264,11 +264,7 @@ def test_saved_package_is_checked_against_an_independent_selection(tamper):
         verify_saved_template_selection(request, saved)
 
 
-def _inspect(career, pointer, request, view, *bindings, group_formats=(), edition_ids=None, seed_review=None,
-             notice_cuts=None, expected_entry_policies=None):
-    if edition_ids is None:
-        edition_ids = tuple(item.source.edition_id for item in request.editions)
-    assert set(edition_ids) <= {item.source.edition_id for item in request.editions}
+def _expected_matches(view, edition_ids, bindings, group_formats):
     matches = [m for eid in edition_ids for m in view["edition_evidence"][eid]["matches"]]
     assert len({m["match_id"] for m in matches}) == len(matches)
     assert len(bindings) == len(edition_ids)
@@ -277,6 +273,15 @@ def _inspect(career, pointer, request, view, *bindings, group_formats=(), editio
     for mid, best_of in group_formats:
         assert mid not in expected
         expected[mid] = (None, None, best_of)
+    return expected
+
+
+def _inspect(career, pointer, request, view, *bindings, group_formats=(), edition_ids=None, seed_review=None,
+             notice_cuts=None, expected_entry_policies=None):
+    if edition_ids is None:
+        edition_ids = tuple(item.source.edition_id for item in request.editions)
+    assert set(edition_ids) <= {item.source.edition_id for item in request.editions}
+    expected = _expected_matches(view, edition_ids, bindings, group_formats)
     data = {
         "selection": request.model_dump_json(),
         "bindings": bindings,

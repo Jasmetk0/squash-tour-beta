@@ -99,8 +99,9 @@ class _SegmentEvidence:
     def _prior_decisions(self, applications, season, week):
         for app in applications:
             eid = app["edition_id"]
-            if (app["origin"] == "main" and app["status"] != "withdrawn"
-                    and app["origin_position"][0] == week - 1 and self.seasons[eid] > season):
+            if app["origin"] != "main" or app["status"] == "withdrawn":
+                continue
+            if app["origin_position"][0] == week - 1 and self.seasons[eid] > season:
                 self.prior_main[eid][week].add(app["application_id"])
 
     def _schedule(self, runtime, entry, started):

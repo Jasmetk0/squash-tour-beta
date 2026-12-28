@@ -68,6 +68,19 @@ def test_native_w52_27_season_roster_can_create_restart_and_play_without_early_e
           f"matches=11 rallies={rallies} saved_selection=54 replay=1")
 
 
+def _check_second_season_ranking(view, scheduled, matches):
+    cut, counted = _assert_best_fifteen(view, scheduled, matches, clock=HORIZON, target=104)
+    assert not cut
+    assert counted == {item.source.edition_id for serial, item in scheduled.items() if 52 < serial <= 104}
+
+
+def _check_unopened_editions(view, completed):
+    future = [row for row in view["state"]["editions"] if row["edition"]["edition_id"] not in completed]
+    assert len(future) == 50 and all(row.get("canonical_binding") is None for row in future)
+    last, = [row["edition"] for row in future if row["edition"]["edition_id"] == "synthetic-template-year-27-2"]
+    assert last["week"]["season_index"] == 26 and last["point_table"]["champion"] == 111
+
+
 def test_native_w52_27_season_roster_retains_future_editions_after_two_full_seasons(tmp_path):
     request = _roster()
     career = _create(tmp_path, request)
@@ -89,13 +102,8 @@ def test_native_w52_27_season_roster_retains_future_editions_after_two_full_seas
         assert view["tour_fingerprint"] == second["tour_fingerprint"]
         assert not view.get("pending_auto_entry")
         assert {e["edition_id"] for e in view["entry_portfolio"]["edition_lists"]} == completed
-        cut, counted = _assert_best_fifteen(view, scheduled, matches, clock=HORIZON, target=104)
-        assert not cut
-        assert counted == {item.source.edition_id for serial, item in scheduled.items() if 52 < serial <= 104}
-        future = [row for row in view["state"]["editions"] if row["edition"]["edition_id"] not in completed]
-        assert len(future) == 50 and all(row.get("canonical_binding") is None for row in future)
-        last, = [row["edition"] for row in future if row["edition"]["edition_id"] == "synthetic-template-year-27-2"]
-        assert last["week"]["season_index"] == 26 and last["point_table"]["champion"] == 111
+        _check_second_season_ranking(view, scheduled, matches)
+        _check_unopened_editions(view, completed)
     _replay_from_root(career, second)
     print("W52 synthetic horizon=27 scheduled_editions=54 seasons_completed=2 opened=S3W1 "
           "played_editions=4 matches=44 unopened_editions=50 replay=1")

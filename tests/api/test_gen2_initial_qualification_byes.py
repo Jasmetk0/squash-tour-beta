@@ -130,6 +130,26 @@ def _draw(tour, retained):
     return bindings
 
 
+def _check_partial_field(view, eid, binding, checked):
+    raw = binding["draw_input"]
+    admitted = set(raw["direct_main_player_ids"] + raw["qualification_player_ids"])
+    evidence = view["edition_evidence"][eid]
+    matches = evidence["matches"]
+    assert len(matches) == len(admitted)-1 and all(m["rally_count"] > 0 for m in matches)
+    assert admitted == {m[k] for m in matches for k in ("player_a_id", "player_b_id")}
+    checked.update(m["match_id"] for m in matches)
+    assert len(evidence["results"]) == len(admitted)
+    assert {r["player_id"] for r in evidence["results"]} == admitted
+    return evidence
+
+
+def _check_partial_ranking(view, ranking, awards, bindings):
+    retired = {row["player_id"] for row in view["players"] if row["status"] == "retired"}
+    assert {row["player_id"] for row in ranking["rows"] if row["points"] > 0} == awards.keys() - retired
+    _, counted = _check_counted_results(ranking, awards, CLOCK)
+    assert counted == set(bindings)
+
+
 def _check_partial_publication(view, bindings, played):
     ranking = view["state"]["rankings"][-1]
     assert ranking["week"] == {"season_index": 0, "week": 11}
@@ -137,24 +157,13 @@ def _check_partial_publication(view, bindings, played):
     awards = defaultdict(list)
     checked = set()
     for eid, binding in bindings.items():
-        raw = binding["draw_input"]
-        admitted = set(raw["direct_main_player_ids"] + raw["qualification_player_ids"])
-        evidence = view["edition_evidence"][eid]
-        matches = evidence["matches"]
-        assert len(matches) == len(admitted)-1 and all(m["rally_count"] > 0 for m in matches)
-        assert admitted == {m[k] for m in matches for k in ("player_a_id", "player_b_id")}
-        checked.update(m["match_id"] for m in matches)
-        assert len(evidence["results"]) == len(admitted)
-        assert {r["player_id"] for r in evidence["results"]} == admitted
+        evidence = _check_partial_field(view, eid, binding, checked)
         for row in evidence["results"]:
             score = row["main_points"] + row["qualification_points"]
             assert score > 0
             awards[row["player_id"]].append((score, 10, eid))
     assert checked == played
-    retired = {row["player_id"] for row in view["players"] if row["status"] == "retired"}
-    assert {row["player_id"] for row in ranking["rows"] if row["points"] > 0} == awards.keys() - retired
-    _, counted = _check_counted_results(ranking, awards, CLOCK)
-    assert counted == set(bindings)
+    _check_partial_ranking(view, ranking, awards, bindings)
 
 
 def _verify(view, bindings, q, main):

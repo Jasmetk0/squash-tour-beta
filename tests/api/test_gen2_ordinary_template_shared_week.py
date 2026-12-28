@@ -79,15 +79,15 @@ def _two_venue_template_request():
     return _request(left, right).model_copy(update={"availability_policy": CONCRETE_AVAILABILITY}), transfer
 
 
-def test_template_reviewed_transfer_enables_two_native_editions_at_separate_venues(tmp_path):
-    request, transfer = _two_venue_template_request()
-    left, right = request.editions
+def _check_transfer_binding(request, transfer):
     package = compile_native_template_package(request)
     native = _read_edition_document(package.entities, CLOCK, package.explicit_scope)
     assert native.editions[-1].reviewed_transfers == (transfer,)
     assert "reviewed_transfers" not in request.editions[0].model_dump(mode="json")
     assert "reviewed_transfers" not in package.entities[0].payload
 
+
+def _reject_shifted_transfer(request, left, right, transfer):
     bad = right.model_copy(update={
         "reviewed_transfers": (transfer.model_copy(update={"after_position": (8, 4)}),),
     })
@@ -96,20 +96,33 @@ def test_template_reviewed_transfer_enables_two_native_editions_at_separate_venu
     with pytest.raises(ValueError, match="Reviewed transfer does not match the owned venues and full schedule interval"):
         compile_native_template_package(bad_request)
 
+
+def _review_transfers(tour, notes, transfer):
+    for week in range(1, 9):
+        for entry in finish_due(tour, week):
+            notes.extend(entry.get("commitment_review", []))
+        tour.step("transition", f"open-w{week+1}")
+        tour.save()
+    accepted = [note for note in notes if note["kind"] == "reviewed_separate_venue_transfer"]
+    assert accepted and all(note["transfer"] == transfer.model_dump(mode="json") for note in accepted)
+    shared = max(note["players_in_both_fields"] for note in accepted)
+    assert shared > 0
+    return shared
+
+
+def test_template_reviewed_transfer_enables_two_native_editions_at_separate_venues(tmp_path):
+    request, transfer = _two_venue_template_request()
+    left, right = request.editions
+    _check_transfer_binding(request, transfer)
+
+    _reject_shifted_transfer(request, left, right, transfer)
+
     career = _create(tmp_path, request, players=96)
     rounds_a = (*left.source.schedule.qualification, *left.source.schedule.main)
     rounds_b = (*right.source.schedule.qualification, *right.source.schedule.main)
     notes = []
     with career.serve() as tour:
-        for week in range(1, 9):
-            for entry in finish_due(tour, week):
-                notes.extend(entry.get("commitment_review", []))
-            tour.step("transition", f"open-w{week+1}")
-            tour.save()
-        accepted = [note for note in notes if note["kind"] == "reviewed_separate_venue_transfer"]
-        assert accepted and all(note["transfer"] == transfer.model_dump(mode="json") for note in accepted)
-        shared = max(note["players_in_both_fields"] for note in accepted)
-        assert shared > 0
+        shared = _review_transfers(tour, notes, transfer)
         matches_a = _play(tour, rounds_a)
         middle = tour.view()
 

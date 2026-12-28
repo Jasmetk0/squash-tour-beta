@@ -78,7 +78,7 @@ def test_opening_transfer_cannot_be_substituted_after_review():
         compile_native_template_package(_request(original, later))
 
 
-def _entry(tour):
+def _play_opening_weeks(tour):
     assert _public(tour.view()) == {EARLY}
     weeks = {}
     for week in range(1, 6):
@@ -90,6 +90,10 @@ def _entry(tour):
         assert _public(saved) == {EARLY, LATER}
         announced = saved["state"]["transitions"][-1]["public_event"].get("announced_edition_ids", [])
         assert announced == ([LATER] if week == 1 else [])
+    return weeks
+
+
+def _check_opening_references(weeks):
     assert [len(rows) for rows in weeks.values()] == [1, 2, 2, 2, 2]
     for week, expected in ((2, set()), (3, {EARLY}), (4, {EARLY, LATER}), (5, {LATER})):
         assert all(set(row["rankings"]) == expected for row in weeks[week])
@@ -98,6 +102,12 @@ def _entry(tour):
     assert weeks[3][-1]["rankings"][EARLY] == refs[EARLY]
     assert weeks[5][-1]["rankings"][LATER] == refs[LATER]
     assert weeks[4][-1]["final_commitment_fields"][EARLY]["qualification_wc_allocation_pending"] == 2
+    return refs
+
+
+def _entry(tour):
+    weeks = _play_opening_weeks(tour)
+    refs = _check_opening_references(weeks)
     attention = [note for rows in weeks.values() for row in rows for note in row.get("cutoff_attention", [])]
     return refs, attention
 

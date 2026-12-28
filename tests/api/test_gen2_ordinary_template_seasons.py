@@ -89,9 +89,7 @@ def _play_and_publish(tour, item):
     return tour.save(), opened["state"]["rankings"][-1]
 
 
-def _check_results(view, previous, second_id, retired_points):
-    evidence = view["edition_evidence"]
-    assert evidence[EVENT] == previous
+def _edition_totals(evidence, second_id):
     matches, points = set(), Counter()
     for eid, count, champion in ((EVENT, 11, 100), (second_id, 9, 111)):
         rows = evidence[eid]
@@ -103,6 +101,13 @@ def _check_results(view, previous, second_id, retired_points):
         for row in rows["results"]:
             points[row["player_id"]] += row["main_points"] + row["qualification_points"]
     assert len(matches) == 20
+    return points
+
+
+def _check_results(view, previous, second_id, retired_points):
+    evidence = view["edition_evidence"]
+    assert evidence[EVENT] == previous
+    points = _edition_totals(evidence, second_id)
     latest = view["state"]["rankings"][-1]["rows"]
     # A retirement removes the player from the current official ranking,
     # never from the signed evidence above. Derive eligibility from the

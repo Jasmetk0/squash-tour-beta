@@ -104,6 +104,39 @@ def test_ranked_finals_keep_each_native_race_separate_after_a_season_transition(
           "races=2 year_two_best1=1 group_best_of=3,5 replay=2 restore=1 fork=1")
 
 
+def _check_active_finals(active_view, short):
+    rankings = active_view["state"]["rankings"][-1]
+    assert rankings["week"] == {"season_index": 0, "week": 13}
+    points = {
+        (row["player_id"], result["edition_id"]): result for row in rankings["rows"]
+        for result in row["counted_results"]
+    }
+    finals_before = [r for (_, eid), r in points.items() if eid == short.edition_id]
+    assert finals_before and any(r["main_points"] > 0 for r in finals_before)
+    assert all(r["first_publication_week"] == {"season_index": 0, "week": 12}
+               and r["validity_weeks"] == 2 for r in finals_before)
+    ordinary_before = {pid: r for (pid, eid), r in points.items() if eid == EVENT}
+    assert ordinary_before and all(r["validity_weeks"] == 52 for r in ordinary_before.values())
+    return ordinary_before
+
+
+def _check_remaining_points(view, ordinary_before):
+    rankings = view["state"]["rankings"][-1]
+    assert rankings["week"] == {"season_index": 0, "week": 14}
+    active_players = {row["player_id"] for row in rankings["rows"]}
+    ordinary_after = {row["player_id"]: r for row in rankings["rows"] for r in row["counted_results"]
+                      if r["edition_id"] == EVENT}
+    assert ordinary_after == {pid: r for pid, r in ordinary_before.items() if pid in active_players}
+    assert all(r["edition_id"] == EVENT for row in rankings["rows"] for r in row["counted_results"])
+
+
+def _check_expired_finals(view, short, active_view):
+    statuses = [r["status"] for results in view["contributions"].values() for r in results
+                if r["edition_id"] == short.edition_id]
+    assert len(statuses) == 8 and set(statuses) == {"expired"}
+    assert view["edition_evidence"] == active_view["edition_evidence"]
+
+
 def test_w52_ranked_finals_keep_authored_expiry_across_cold_read_restore_and_replay(tmp_path):
     request = _mixed()
     short = request.finals[0].model_copy(update={"validity_weeks": 2})
@@ -114,35 +147,15 @@ def test_w52_ranked_finals_keep_authored_expiry_across_cold_read_restore_and_rep
     with career.serve() as tour:
         active_view = tour.view()
         assert active_view["saved_head_revision_id"] == active["saved_head_revision_id"]
-        rankings = active_view["state"]["rankings"][-1]
-        assert rankings["week"] == {"season_index": 0, "week": 13}
-        points = {
-            (row["player_id"], result["edition_id"]): result for row in rankings["rows"]
-            for result in row["counted_results"]
-        }
-        finals_before = [r for (_, eid), r in points.items() if eid == short.edition_id]
-        assert finals_before and any(r["main_points"] > 0 for r in finals_before)
-        assert all(r["first_publication_week"] == {"season_index": 0, "week": 12}
-                   and r["validity_weeks"] == 2 for r in finals_before)
-        ordinary_before = {pid: r for (pid, eid), r in points.items() if eid == EVENT}
-        assert ordinary_before and all(r["validity_weeks"] == 52 for r in ordinary_before.values())
+        ordinary_before = _check_active_finals(active_view, short)
 
     expired = _play_segment(career, request, 13, 14, active["saved_head_revision_id"])
     assert not expired["matches"]
     with career.serve() as tour:
         view = tour.view()
         assert view["saved_head_revision_id"] == expired["saved_head_revision_id"]
-        rankings = view["state"]["rankings"][-1]
-        assert rankings["week"] == {"season_index": 0, "week": 14}
-        active_players = {row["player_id"] for row in rankings["rows"]}
-        ordinary_after = {row["player_id"]: r for row in rankings["rows"] for r in row["counted_results"]
-                          if r["edition_id"] == EVENT}
-        assert ordinary_after == {pid: r for pid, r in ordinary_before.items() if pid in active_players}
-        assert all(r["edition_id"] == EVENT for row in rankings["rows"] for r in row["counted_results"])
-        statuses = [r["status"] for results in view["contributions"].values() for r in results
-                    if r["edition_id"] == short.edition_id]
-        assert len(statuses) == 8 and set(statuses) == {"expired"}
-        assert view["edition_evidence"] == active_view["edition_evidence"]
+        _check_remaining_points(view, ordinary_before)
+        _check_expired_finals(view, short, active_view)
     _replay_from_root(career, expired)
 
     branch = "finals-expiry-review"

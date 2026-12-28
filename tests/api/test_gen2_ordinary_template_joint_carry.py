@@ -115,10 +115,7 @@ def _originals(rows):
     return by_key
 
 
-def _joint_entry(tour, applicants):
-    applicants.update(_visible(tour))
-    assert len(applicants[EARLY]) == 6 and len(applicants[LATER]) == 5
-    assert applicants[LATER] < applicants[EARLY]
+def _play_joint_entry_slots(tour):
     slots = []
     for week in range(1, 6):
         rows = finish_due(tour, week)
@@ -129,14 +126,17 @@ def _joint_entry(tour, applicants):
         slots.extend(rows)
         tour.step("transition", f"open-w{week+1}")
         tour.save()
-    assert all(not row["rankings"] for row in slots[:4])
-    refs = slots[4]["rankings"]
-    assert set(refs) == {EARLY, LATER}
-    assert all(row["rankings"] == refs for row in slots[4:])
+    return slots
+
+
+def _check_joint_origins(slots, applicants):
     initial = _originals(slots[0]["portfolio_result"]["applications"])
     assert set(initial) == {(eid, pid) for eid, pids in applicants.items() for pid in pids}
     for row in slots:
         assert _originals(row["portfolio_result"]["applications"]) == initial
+
+
+def _check_joint_cutoffs(slots, refs):
     cut = slots[5]["main_cutoff"]
     final = slots[-1]["final_commitment_fields"]
     for eid, size in ((EARLY, 21), (LATER, 28)):
@@ -144,6 +144,19 @@ def _joint_entry(tour, applicants):
         assert len(cut[eid]["selected_main"]) == len(final[eid]["selected_main"]) == size
     assert final[EARLY]["qualification_wc_allocation_pending"] == 2
     assert len(final[LATER]["selected_qualification"]) == 16
+
+
+def _joint_entry(tour, applicants):
+    applicants.update(_visible(tour))
+    assert len(applicants[EARLY]) == 6 and len(applicants[LATER]) == 5
+    assert applicants[LATER] < applicants[EARLY]
+    slots = _play_joint_entry_slots(tour)
+    assert all(not row["rankings"] for row in slots[:4])
+    refs = slots[4]["rankings"]
+    assert set(refs) == {EARLY, LATER}
+    assert all(row["rankings"] == refs for row in slots[4:])
+    _check_joint_origins(slots, applicants)
+    _check_joint_cutoffs(slots, refs)
     print("W52 joint 11 archived applications, 5 dual entrants, 10 live slots, W3 cut, W5 final", flush=True)
     return refs, [note for row in slots for note in row.get("cutoff_attention", [])]
 

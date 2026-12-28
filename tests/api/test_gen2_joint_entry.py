@@ -141,6 +141,42 @@ def _active(rows):
             for eid in EVENTS}
 
 
+def _joint_cutoff(tour):
+    for week in range(1, 5):
+        finish_due(tour, week)
+        _next(tour, week+1)
+    first, last = finish_due(tour, 5)
+    assert "joint_entry_review" not in first
+    review = last["joint_entry_review"]["live"]
+    assert review.get("sample", 0) > 0 and not review.get("unresolved")
+    print("Joint decision reasons", review, flush=True)
+    return first, last
+
+
+def _check_independent_choices(first, last):
+    before = _active(first["portfolio_result"]["applications"])
+    common = set.intersection(*before.values())
+    after = _active(last["portfolio_result"]["applications"])
+    assert len(common) >= 180 and not last["cutoff_attention"]
+    assert sum(map(len, after.values())) == len(set.union(*after.values()))
+    assert common <= set.union(*after.values())
+    accepted = {eid: set(last["main_cutoff"][eid]["selected_main"]) for eid in EVENTS}
+    assert all(len(accepted[eid]) == 28 and accepted[eid] <= after[eid] for eid in EVENTS)
+    print("W5 common", len(common), "independent choices", list(map(len, after.values())), flush=True)
+    return accepted
+
+
+def _check_joint_draws(tour, cut, accepted):
+    # A new eligible player may still join Q. Do not prescribe who can enter.
+    allowed = {eid: {p["player_id"] for p in cut["players"]} for eid in EVENTS}
+    proofs = _draw(tour, allowed)
+    for eid, proof in zip(EVENTS, proofs, strict=True):
+        raw = proof["draw_input"]
+        assert set(raw["direct_main_player_ids"]) == accepted[eid]
+        assert len(raw["main_seed_player_ids"]) == 8
+    return proofs
+
+
 @pytest.mark.smoke
 def test_live_joint_decisions_without_rosters(tmp_path):
     request = _joint()
@@ -150,33 +186,12 @@ def test_live_joint_decisions_without_rosters(tmp_path):
     assert [m["joint_entry"]["group_id"] for m in members] == ["live"]*3
     schedule = request.editions[0].source.schedule
     with career.serve() as tour:
-        for week in range(1, 5):
-            finish_due(tour, week)
-            _next(tour, week+1)
-        first, last = finish_due(tour, 5)
-        assert "joint_entry_review" not in first
-        review = last["joint_entry_review"]["live"]
-        assert review.get("sample", 0) > 0 and not review.get("unresolved")
-        print("Joint decision reasons", review, flush=True)
-        before = _active(first["portfolio_result"]["applications"])
-        common = set.intersection(*before.values())
-        after = _active(last["portfolio_result"]["applications"])
-        assert len(common) >= 180 and not last["cutoff_attention"]
-        assert sum(map(len, after.values())) == len(set.union(*after.values()))
-        assert common <= set.union(*after.values())
-        accepted = {eid: set(last["main_cutoff"][eid]["selected_main"]) for eid in EVENTS}
-        assert all(len(accepted[eid]) == 28 and accepted[eid] <= after[eid] for eid in EVENTS)
-        print("W5 common", len(common), "independent choices", list(map(len, after.values())), flush=True)
+        first, last = _joint_cutoff(tour)
+        accepted = _check_independent_choices(first, last)
         cut = _next(tour, 6)
     with career.serve() as tour:
         assert tour.view()["tour_fingerprint"] == cut["tour_fingerprint"]
-        # A new eligible player may still join Q. Do not prescribe who can enter.
-        allowed = {eid: {p["player_id"] for p in cut["players"]} for eid in EVENTS}
-        proofs = _draw(tour, allowed)
-        for eid, proof in zip(EVENTS, proofs, strict=True):
-            raw = proof["draw_input"]
-            assert set(raw["direct_main_player_ids"]) == accepted[eid]
-            assert len(raw["main_seed_player_ids"]) == 8
+        proofs = _check_joint_draws(tour, cut, accepted)
         _next(tour, 9)
         finish_due(tour, 9)
         q = _play(tour, schedule.qualification)

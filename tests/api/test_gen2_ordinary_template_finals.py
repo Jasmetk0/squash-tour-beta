@@ -97,7 +97,7 @@ def test_ordinary_approval_cannot_certify_finals_in_the_mixed_package():
         )
 
 
-def _played_feeder(tour, edition):
+def _advance_to_feeder_draw(tour):
     # Both editions are announced together. Only the feeder accepts Entry.
     references = set()
     for week in range(1, 8):
@@ -116,8 +116,9 @@ def _played_feeder(tour, edition):
             ids = saved["state"]["transitions"][-1]["public_event"]["announced_edition_ids"]
             assert set(ids) == {EVENT, "synthetic-finals"}
     assert len(references) == 1
-    drawn = _draw(tour)
-    binding, = [r["canonical_binding"] for r in drawn["state"]["editions"] if r["edition"]["edition_id"] == EVENT]
+
+
+def _play_and_publish_feeder(tour, edition):
     played = {}
     for phase, rounds in (("q", edition.source.schedule.qualification), ("main", edition.source.schedule.main)):
         tour.step("transition", f"open-{phase}")
@@ -127,6 +128,14 @@ def _played_feeder(tour, edition):
     tour.save()
     tour.step("transition", "publish-feeder-open-finals-cut")
     cut = tour.save()
+    return played, cut
+
+
+def _played_feeder(tour, edition):
+    _advance_to_feeder_draw(tour)
+    drawn = _draw(tour)
+    binding, = [r["canonical_binding"] for r in drawn["state"]["editions"] if r["edition"]["edition_id"] == EVENT]
+    played, cut = _play_and_publish_feeder(tour, edition)
     assert [len(r) for r in played["q"]] == [4, 2]
     _published_results(cut, played["main"])
     return cut, binding

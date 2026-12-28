@@ -40,6 +40,20 @@ def _expected_policy(item, prior, expected_policies):
     return policy
 
 
+def _check_ranking_history(runtime, result, binding, prior):
+    # Deliberately compare with a real later publication, never an invented ranking.
+    if prior:
+        assert result.ranking_week == prior.effective
+        assert result.ranking_snapshot == prior.bind(runtime.run_id, runtime.branch_id)
+        assert result.fingerprint == binding.draw_input.tournament_ranking_authority_fingerprint
+    later = runtime.ranking_at(max(0, result.ranking_week.ordinal + 1))
+    assert later.fingerprint != result.ranking_snapshot_fingerprint
+    if result.ranking_week.ordinal == 9:
+        assert not any(row.points for row in result.ranking_snapshot.rows)
+        assert any(row.points for row in later.rows)
+    return later
+
+
 def _publication(runtime, selection, raw, expected_policies=None):
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
@@ -65,16 +79,7 @@ def _publication(runtime, selection, raw, expected_policies=None):
         assert result.ranking_snapshot_fingerprint == binding.draw_input.ranking_snapshot_fingerprint
     else:
         _check_role_snapshots(runtime, item, result, binding.draw_input)
-    # Deliberately compare with a real later publication, never an invented ranking.
-    if prior:
-        assert result.ranking_week == prior.effective
-        assert result.ranking_snapshot == prior.bind(runtime.run_id, runtime.branch_id)
-        assert result.fingerprint == binding.draw_input.tournament_ranking_authority_fingerprint
-    later = runtime.ranking_at(max(0, result.ranking_week.ordinal + 1))
-    assert later.fingerprint != result.ranking_snapshot_fingerprint
-    if result.ranking_week.ordinal == 9:
-        assert not any(row.points for row in result.ranking_snapshot.rows)
-        assert any(row.points for row in later.rows)
+    later = _check_ranking_history(runtime, result, binding, prior)
     changed = binding.draw_input.model_copy(update={"ranking_snapshot_fingerprint": later.fingerprint})
     from beta_engine.experiment_gen2.ledger import G2IntegrityError
 

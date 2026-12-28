@@ -142,7 +142,9 @@ def test_w52_prior_season_draw_and_opening_world_event(tmp_path):
 
 
 @pytest.mark.pr_critical
-@pytest.mark.parametrize("failure", ["partial", "duplicate", "wrong_week", "wrong_kind", "ranking", "absent"])
+@pytest.mark.parametrize("failure", [
+    "partial", "duplicate", "wrong_week", "wrong_kind", "ranking", "absent", "boolean_week", "float_season",
+])
 def test_opening_batch_rejects_bad_history_even_after_archiving(failure):
     previous, first = (entry_position(CLOCK, n) for n in (51, 52))
     event = {
@@ -167,7 +169,53 @@ def test_opening_batch_rejects_bad_history_even_after_archiving(failure):
         event["kind"] = "week_transition_completed"
     elif failure == "ranking":
         rankings[52].fingerprint = "different"
+    elif failure == "boolean_week":
+        event["week"]["week"] = True
+    elif failure == "float_season":
+        event["week"]["season_index"] = 1.0
     else:
         records.clear()
     with pytest.raises(ValueError, match="announcement"):
         _visible_ids(weeks, records, rankings, current=first, as_of=first)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("change", ["pending", "saved", "journal", "other_pointer"])
+def test_notice_read_rechecks_saved_position_before_return(tmp_path, monkeypatch, change):
+    from contextlib import closing
+    import sqlite3
+
+    from beta_engine.experiment_gen2 import ordinary_template_notices as notices
+
+    week = entry_position(CLOCK, 1)
+    signed = SimpleNamespace(week=week, transitions=())
+    path = tmp_path / "notice.sqlite"
+    with closing(sqlite3.connect(path, isolation_level=None)) as reader, closing(
+        sqlite3.connect(path, isolation_level=None)
+    ) as writer:
+        reader.execute("CREATE TABLE l5_drafts(branch_id TEXT)")
+        runtime = SimpleNamespace(
+            signed=signed, state=signed, clock=CLOCK, pointer_id="fork", branch_id="owner",
+            head_id="revision", head_root="root", pending=[], sink=SimpleNamespace(pending={}),
+            store=SimpleNamespace(db=reader, assert_same_file=lambda: None),
+            _check_head=lambda: None, _replay=False, _replaying_draft=False,
+        )
+
+        def load_records(*args):
+            if change == "pending":
+                runtime.pending.append("draft")
+            elif change == "saved":
+                runtime.head_id = "next"
+            else:
+                pointer = "fork" if change == "journal" else "owner"
+                writer.execute("INSERT INTO l5_drafts VALUES (?)", (pointer,))
+            return ()
+
+        monkeypatch.setattr(notices, "_notice_weeks", lambda *args: {})
+        monkeypatch.setattr(notices, "_records", load_records)
+        request = SimpleNamespace(editions=())
+        if change == "other_pointer":
+            assert notices.saved_template_announcements(runtime, request, as_of=week) == ()
+        else:
+            with pytest.raises(ValueError, match="TEMPLATE_NOTICE_"):
+                notices.saved_template_announcements(runtime, request, as_of=week)

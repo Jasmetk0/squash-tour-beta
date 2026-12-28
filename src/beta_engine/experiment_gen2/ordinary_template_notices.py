@@ -50,12 +50,23 @@ def _visible_ids(weeks, transitions, rankings, *, current, as_of, opening_ids=()
     return tuple(visible)
 
 
-def _notice_cut(runtime, as_of):
-    history_lookup.check_history_head(runtime)
-    current = runtime.signed.week
+def _notice_position(runtime):
     if runtime.pending or runtime.state != runtime.signed:
         raise ValueError("TEMPLATE_NOTICE_CLEAN_SAVED_REQUIRED")
-    if not isinstance(as_of, RunWeekPosition) or as_of.calendar != runtime.clock or as_of.ordinal > current.ordinal:
+    if getattr(runtime, "_historical_decode_anchor", None) is not None:
+        # A private ancestor is authenticated against its anchor, not today's draft.
+        history_lookup.check_history_head(runtime)
+        return runtime.head_id, runtime.head_root
+    from beta_engine.experiment_gen2.ordinary_template_publication import saved_review_position
+
+    return saved_review_position(runtime, "TEMPLATE_NOTICE")
+
+
+def _notice_cut(runtime, as_of):
+    current = runtime.signed.week
+    if not isinstance(as_of, RunWeekPosition) or as_of.calendar != runtime.clock:
+        raise ValueError("TEMPLATE_NOTICE_INVALID_CUT")
+    if as_of.ordinal > current.ordinal:
         raise ValueError("TEMPLATE_NOTICE_INVALID_CUT")
     return current
 
@@ -78,6 +89,7 @@ def saved_template_announcements(runtime, request: NativeTemplatePackage, *, as_
     publishes a notice nor makes any Entry decision. Closed history and live
     records share the same World Event and Official snapshot checks.
     """
+    before = _notice_position(runtime)
     current = _notice_cut(runtime, as_of)
     weeks = _notice_weeks(runtime, request)
     records = _records(runtime, "tour.transitions", runtime.signed.transitions, CalendarTourTransition)
@@ -89,5 +101,6 @@ def saved_template_announcements(runtime, request: NativeTemplatePackage, *, as_
     due = {w.ordinal for w in weeks.values() if 0 <= w.ordinal <= current.ordinal}
     snapshots = runtime.rankings_at(due) if due else {}
     visible = _visible_ids(weeks, records, snapshots, current=current, as_of=as_of, opening_ids=opening)
-    history_lookup.check_history_head(runtime)
+    if before != _notice_position(runtime):
+        raise ValueError("TEMPLATE_NOTICE_SAVED_HEAD_CHANGED")
     return visible

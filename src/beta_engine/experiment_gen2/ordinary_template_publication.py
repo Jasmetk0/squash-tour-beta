@@ -322,13 +322,32 @@ def _count_qualification_rank_changes(original, candidate, players):
     return sum(main_ranks.get(pid) != qualification_ranks.get(pid) for pid in players)
 
 
+def _check_persisted_review_position(runtime, scope):
+    db = runtime.store.db
+    before = db.execute("PRAGMA data_version").fetchone()
+    runtime._check_head()
+    draft = db.execute(
+        "SELECT 1 FROM l5_drafts WHERE branch_id=? LIMIT 1", (runtime.pointer_id,),
+    ).fetchone()
+    after = db.execute("PRAGMA data_version").fetchone()
+    runtime.store.assert_same_file()
+    if draft is not None:
+        raise ValueError(f"{scope}_REQUIRES_CLEAN_HEAD")
+    if before != after:
+        raise ValueError(f"{scope}_SAVED_HEAD_CHANGED")
+
+
 def saved_review_position(runtime, scope):
-    """Check both the persisted HEAD and the local draft at a review boundary."""
+    """Check both the persisted HEAD and the draft at a review boundary."""
     if runtime.pending or runtime.sink.pending or runtime.store.db.in_transaction:
         raise ValueError(f"{scope}_REQUIRES_CLEAN_HEAD")
-    runtime._check_head()
+    if runtime._replay or runtime._replaying_draft:
+        # Use the authenticated historical input, even if the currently
+        # opened database also contains Working Draft rows on this pointer.
+        runtime._check_head()
+    else:
+        _check_persisted_review_position(runtime, scope)
     return runtime.head_id, runtime.head_root
-
 
 def compare_saved_qualification_ranking_reference(
     runtime, request: NativeTemplatePackage, observed: NativeCanonicalDrawBinding, *,

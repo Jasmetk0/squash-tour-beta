@@ -138,7 +138,13 @@ def test_frozen_window_rechecks_draft_and_root_after_building_seats():
     window, _, _ = _frozen_window_contract()
     runtime = Row(
         head_id=window.revision_id, head_root="before", pending=[], sink=Row(pending=[]),
-        store=Row(db=Row(in_transaction=False)), _check_head=lambda: None,
+        pointer_id="local", _replay=False, _replaying_draft=False, _check_head=lambda: None,
+        store=Row(
+            db=Row(in_transaction=False, execute=lambda sql, *args: Row(
+                fetchone=lambda: (1,) if sql == "PRAGMA data_version" else None,
+            )),
+            assert_same_file=lambda: None,
+        ),
     )
     check_window_position(runtime, window, "before")
     for owner, field, changed, reason in (

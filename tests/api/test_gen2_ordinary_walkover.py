@@ -104,31 +104,47 @@ def test_saved_walkover_needs_one_ready_main_match_with_the_frozen_opponents():
 
 
 @pytest.mark.pr_critical
-def test_walkover_does_not_publish_a_review_if_an_unsaved_change_appears(monkeypatch):
+@pytest.mark.parametrize("concurrent", [False, True])
+def test_walkover_does_not_publish_a_review_if_an_unsaved_change_appears(tmp_path, monkeypatch, concurrent):
+    import sqlite3
     from types import SimpleNamespace as Row
 
     from beta_engine.experiment_gen2 import ordinary_walkover as wo
 
     draw = Row(event_id="edition")
     edition = Row(canonical_binding="binding", draw=draw)
-    runtime = Row(
-        head_id="revision", head_root="root", pending=[], sink=Row(pending=[]),
-        store=Row(db=Row(in_transaction=False)), _check_head=lambda: None,
-        history_edition=lambda eid: edition,
-    )
-
-    def resolve(rt, *args):
-        rt.pending.append("local operation")
-        return object()
-
-    monkeypatch.setattr(wo, "verify_saved_template_draw", lambda *args, **kwargs: Row(draw=draw))
-    monkeypatch.setattr(wo, "_resolve", resolve)
-    with pytest.raises(ValueError, match="WO_REQUIRES_CLEAN_HEAD"):
-        wo.preview_saved_walkover(
-            runtime, None, "binding", ranking_policy_sha256="a" * 64, revision="revision",
-            match_id="final", withdrawn="player",
+    path = tmp_path / "drafts.sqlite"
+    with closing(sqlite3.connect(path, isolation_level=None)) as reader, closing(
+        sqlite3.connect(path, isolation_level=None),
+    ) as writer:
+        writer.execute("CREATE TABLE l5_drafts (branch_id TEXT NOT NULL)")
+        # An unrelated local pointer, even with the Run's original sporting
+        # Branch ID, does not make this Fork's Saved position dirty.
+        writer.execute("INSERT INTO l5_drafts VALUES (?)", ("sporting",))
+        runtime = Row(
+            head_id="revision", head_root="root", pending=[], sink=Row(pending=[]),
+            pointer_id="fork", branch_id="sporting", _replay=False, _replaying_draft=False,
+            store=Row(db=reader, assert_same_file=lambda: None), _check_head=lambda: None,
+            history_edition=lambda eid: edition,
         )
-    assert runtime.pending == ["local operation"]
+
+        def resolve(rt, *args):
+            if concurrent:
+                writer.execute("INSERT INTO l5_drafts VALUES (?)", (rt.pointer_id,))
+            else:
+                rt.pending.append("local operation")
+            return object()
+
+        monkeypatch.setattr(wo, "verify_saved_template_draw", lambda *args, **kwargs: Row(draw=draw))
+        monkeypatch.setattr(wo, "_resolve", resolve)
+        with pytest.raises(ValueError, match="WO_REQUIRES_CLEAN_HEAD"):
+            wo.preview_saved_walkover(
+                runtime, None, "binding", ranking_policy_sha256="a" * 64, revision="revision",
+                match_id="final", withdrawn="player",
+            )
+        assert runtime.pending == ([] if concurrent else ["local operation"])
+        count, = reader.execute("SELECT COUNT(*) FROM l5_drafts WHERE branch_id='fork'").fetchone()
+        assert count == int(concurrent)
 
 
 @pytest.mark.smoke

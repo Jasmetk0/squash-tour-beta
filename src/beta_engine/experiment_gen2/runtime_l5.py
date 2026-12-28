@@ -2108,15 +2108,20 @@ class L5Runtime(L2Runtime):
 
     def _repeat_draft(self, requests):
         """Execute the journaled requests again; on a failure return it and keep only the Saved HEAD."""
-        for request in requests:
-            try:
-                self.execute(request, journal=False)
-            except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
-                self._load_head(semantic=self._semantic)
-                return exc
-        return None
+        self._replaying_draft = True
+        try:
+            for request in requests:
+                try:
+                    self.execute(request, journal=False)
+                except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
+                    self._load_head(semantic=self._semantic)
+                    return exc
+            return None
+        finally:
+            self._replaying_draft = False
 
     _replay = False
+    _replaying_draft = False  # only while re-executing the authenticated Working Draft
     replayed_admission = None  # see native_finals_admission.replayed
     earlier_finals_rule = False  # only while _recover_draft repeats an unsaved admission
     _absent_matches = ()

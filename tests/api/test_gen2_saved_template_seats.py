@@ -106,7 +106,15 @@ def _commit(career, data):
         wrong = dict(data, preview_fingerprint="e"*64)
         tour.review("resolve-live-entry", "wrong-ll", data=wrong, expected=409)
         response = tour.step("resolve-live-entry", "repair-main", data=data)
-        assert not tour.view()["saved"]
+        dirty = tour.view()
+        assert not dirty["saved"]
+    # Recover the exact confirmed command from SQLite while its draft row
+    # still exists. Independent Saved replay is exercised after publication.
+    with career.serve() as tour:
+        recovered = tour.view()
+        assert not recovered["saved"]
+        assert recovered["saved_head_revision_id"] == dirty["saved_head_revision_id"]
+        assert recovered["tour_fingerprint"] == dirty["tour_fingerprint"]
         saved = tour.save()
         row, = saved["state"]["editions"]
         repair = row["canonical_binding"]["main_repair"]

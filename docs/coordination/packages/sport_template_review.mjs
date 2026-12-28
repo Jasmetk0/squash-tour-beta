@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { auditOpeningSourceEvidence, runOpeningSourceEvidenceTests } from "./opening_source_evidence.mjs";
+import { auditOpeningGeometryEvidence, runOpeningGeometryEvidenceTests } from "./opening_geometry_evidence.mjs";
 
 // BEGIN portable core
 // Offline review packet planning only. No package writes or approval authority.
@@ -1331,7 +1332,7 @@ function openingProposal(index,input,sha256) {
   return plan;
 }
 
-function openingReview(report, load, digest, sourceEvidence) {
+function openingReview(report, load, digest, sourceEvidence, geometryEvidence) {
   const season=report.editions.filter(r=>r.year===2000);
   const ordinary=season.filter(r=>!["grand_slam","atp_finals","next_gen_finals"].includes(r.category));
   requirePin(season.length===69 && ordinary.length===64);
@@ -1364,6 +1365,7 @@ function openingReview(report, load, digest, sourceEvidence) {
     seed_screen,
     size_review,component_review,
     ...(sourceEvidence===undefined?{}:{source_evidence_review:sourceEvidence(component_review,files)}),
+    ...(geometryEvidence===undefined?{}:{geometry_evidence_review:geometryEvidence(size_review,files)}),
     short_screen:openingShortScreen(files,groups.short_review),
     comparator:{scope:"synthetic-balanced-draw-and-play-only",main:32,sections:4,width:8,
       min_entrants:16,max_entrants:32,tested_commit:"d299a0989ca25108a767b4540dcf1bba16ca1bef",
@@ -2244,8 +2246,10 @@ try {
   if (mode==="--self-test" && !args.length) {
     result=runSelfTests(sha256,hashBytes);
     const evidenceTests=runOpeningSourceEvidenceTests(sha256,fingerprint,publishedDay);
-    result={passed:result.passed+evidenceTests.passed,total:result.total+evidenceTests.total,
-      tests:[...result.tests,...evidenceTests.tests]};
+    const geometryTests=runOpeningGeometryEvidenceTests(sha256,fingerprint,openingPair,openingGateMarkers);
+    result={passed:result.passed+evidenceTests.passed+geometryTests.passed,
+      total:result.total+evidenceTests.total+geometryTests.total,
+      tests:[...result.tests,...evidenceTests.tests,...geometryTests.tests]};
     if(result.passed!==result.total)process.exitCode=1;
   } else if(mode==="plan" && args.length===1) {
     result=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
@@ -2275,6 +2279,12 @@ try {
         (study,files)=>{
           const evidence=auditOpeningSourceEvidence(study,files,atp,PINS.inputs[0],sha256,fingerprint,publishedDay);
           requirePin(fingerprint(evidence,sha256)==="25841e408686aed1ab754c86997739cca7b576ad211ffa173cbc979f48228d69");
+          return evidence;
+        },(index,files)=>{
+          const evidence=auditOpeningGeometryEvidence(index,files,
+            "1551efbe9883d9b511ddb6b5d6868db662425e1d0d8394fa9d270efd1493840d",
+            sha256,fingerprint,openingPair,openingGateMarkers);
+          requirePin(fingerprint(evidence,sha256)==="b569071e297c6cda15b94b52489986863eae85683ab9f0bcf8fc860374fcdc66");
           return evidence;
         });
       const index=result.opening_qualification_review.size_review;

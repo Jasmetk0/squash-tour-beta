@@ -357,3 +357,94 @@ only rights-cleared policy inputs, separating per-edition exceptions from
 common formal rules; extend the same research routing to other frozen geometry
 groups only with explicit source scope. Do not generate full packets from
 these partial research objects.
+
+## Checkpoint 4 — seven additional ordinary geometry cohorts (2000)
+
+**Research-only; no historical approval.** The new standalone
+`opening_geometry_evidence.mjs` routes evidence for the 20 members not in the
+M32/Q32 or Slam size cohorts. It operates only on the already-pinned 69-edition
+opening index (SHA-256 `1551efbe9883d9b511ddb6b5d6868db662425e1d0d8394fa9d270efd1493840d`)
+and existing 64 normalized ordinary profiles. Exact source SHA-256, stable
+edition ID, original batch digest, category membership, recomputed pair,
+source gates, unique adjacent Main/Q physical lines and line anchors are
+checked separately. The complete private report fingerprint is
+`b569071e297c6cda15b94b52489986863eae85683ab9f0bcf8fc860374fcdc66`.
+No additional source collection. Do not commit generated rows or raw profiles.
+
+| Paired size route | Members | Existing source categories |
+|---|---:|---|
+| M32/Q16 | 3 | International Gold 3 |
+| M48/Q24 | 4 | International Gold 2, Masters Series 2 |
+| M48/Q48 | 1 | International 1 |
+| M56/Q28 | 4 | International Gold 4 |
+| M56/Q56 | 1 | International 1 |
+| M64/Q32 | 6 | Masters Series 6 |
+| M96/Q48 | 1 | Masters Series 1 |
+| Total | 20 | International 2, International Gold 9, Masters Series 9 |
+
+These are pair projections from the frozen source grammar, not approved field
+sizes. One profile has explicit 64-grid / 56-player wording. This is presented
+as a distinct projection relation rather than silently treating either number
+as nominal field or verified attendance. The 48/24 cohort spans two categories;
+identical size must not become identical ranking, award or entry authority.
+Physical grid wording, attendance wording, BYEs and seed language remain
+separate evidence routes. Extra D lines have individual hashes and do not
+become Main/Q role evidence.
+
+| Edition-level wording present | Main | Q |
+|---|---:|---:|
+| Attendance | 18 | 18 |
+| Grid | 14 | 19 |
+| BYE | 20 | 19 |
+| Explicit zero-BYE wording | 9 | 15 |
+| Seed wording | 20 | 20 |
+| Seed-position wording | 12 | 15 |
+| Section wording | 0 | 20 |
+| Substitution wording | 6 | 3 |
+| Uncertainty wording | 3 | 3 |
+
+Markers can overlap; absence is not zero, presence is not approval, position
+is not actual seeded participant, and no inferred capacity, attendance, seed
+count, BYE distribution, Q advancement or historical policy is produced.
+All 20 I/D source markers are plain-check; T is 3 plain-check / 17 unresolved;
+H/E/R/B/P are 20/20 unresolved each; Z is 4 plain-check / 16 qualified-check.
+15 members have additional nonempty D-line anchors. All seven component gates,
+nominal slots, seed policy, complete template and historical edition credit
+remain unresolved/zero. Combined with checkpoint 3, 34 distinct ordinary
+profiles now have specialized evidence routing; **not 34 verified editions**.
+The 69-edition opening input remains 69 blocked, with zero template/exception
+packets. Global 1,743 candidate keys preserved. No production changes.
+
+Validation: parent 239/239 portable checks + 21 new = **260/260** passing.
+Independent agent checked the complete 69-file source directory by its Git
+blob identities and independently reproduced the seven groups and wording
+counts. In isolated V8 we executed the actual CLI dispatch with in-memory
+file/hash/process adapters (not actual Node FS); all four pinned inputs plus
+64 normalized profiles passed the existing pins, new report pin, and exact
+byte-for-byte regression of the prior opening report when the new field was
+removed. The SHA adapter was checked against three standard vectors. No
+Python, runtime simulation, W52, actual Node process/FS or hosted CI ran:
+executor remains unavailable. Reproduce using the existing `coverage-atp ...
+--profiles-2000 DIRECTORY` and `--self-test` on a disposable checkout.
+
+### Next multi-season review queue (read-only audit, not a new tool yet)
+
+A parallel read-only audit independently joined the pinned ATP calendar to
+its parent `config/reference_packages/atp_tour_1990_2026/seasons_1990_2026.json`
+at `fa4cd02dc5227768f75b3d12d3501a40ded30a68` (parent normalized SHA-256
+`0f7c524c8f0f4a6b9e4cf731d318b53422d0b14b9a2ddb8373db24c2bd7c4639`).
+It found 1,660 active historical memberships (1,636 dated + 24 explicitly
+not held), zero observed parent/calendar category or membership discrepancies;
+109 series, 58 with category changes over the observed dated series history.
+Of 1,551 adjacent observed parent membership pairs, 34 have year gaps;
+1,517 are consecutive years, including 37 with at least one explicitly not-held
+member and 1,480 dated-to-dated. The latter contain 72 observed category changes
+(57 across 2008–2009; 15 within an era), 1,408 unchanged. These observations
+are not claims of complete source history or approval of sporting rules.
+Priority next slice: optional pinned parent-roster and category-transition
+metadata diagnostic, preserve categories even on explicit exclusions, no gap
+bridging or inferred cancellation, separate cross-era/within-era and provisional
+2026; no category inheritance by series. Retain the existing upstream canonical
+calendar check as separate. Existing historical award/ranking and shared
+Entry/Race blocker remains open as of current #2476 review; coordinator has
+not approved a resolution. No runtime changes in this branch.

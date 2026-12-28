@@ -154,3 +154,22 @@ slots/points. No historical credit, nominal admission, planned Q, complete
 award or ranking-policy credit; no changes to approval gates or plan/compare
 semantics. `--self-test` includes the 24 module assertions, 239 total. See
 `ATP_PACKAGE_ACCEPTANCE_HANDOFF_20261228.md` for counts and remaining blocks.
+
+### Additional ordinary geometry evidence (checkpoint 4)
+
+The same private `coverage-atp ... --profiles-2000 DIRECTORY` invocation
+now also returns `opening_qualification_review.geometry_evidence_review`.
+It is an exact seven-cohort, 20-member research-only report tied to the
+pinned opening index and normalized source files. A separate module checks
+unique batch and membership identities, exact category distribution and
+recomputed pairs, and hashes original physical Main/Q lines and other
+structure lines without returning raw wording. All marker values are
+`present-wording` or `not-captured`; neither represents an authoritative
+field, seed, attendance, BYE or policy value. The leading size and pair
+projection are separate (including the explicit 64-grid/56-player wording).
+Category membership is preserved alongside geometry; no cross-category or
+cross-edition rule propagation. Complete output fingerprint pinned in CLI.
+Do not publish generated per-edition output or use this report as template
+or exception references. Zero historical, component, nominal-slot and seed
+policy credit; unchanged `plan`/approval inputs and semantics. 21 added
+portable checks, 260 total. Details and aggregate counts in the handoff.

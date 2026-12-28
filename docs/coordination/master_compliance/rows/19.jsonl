@@ -1,65 +1,65 @@
-{"id":"MA-19-0001","source":"3880","label":"Prize money evidence a výpočet jako budoucí engine schopnost","auditLine":48,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0002","source":"3880","label":"Měny, částky a využití Edition konfigurovatelné","auditLine":49,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0003","source":"3884","label":"Úplná, částečná či nenakonfigurovaná prize tabulka povolena","auditLine":50,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0004","source":"3884","label":"Chybějící prize neblokuje notice, entry, draw ani play","auditLine":51,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0005","source":"3884","label":"Úplná finanční konfigurace povinná v některé pozdější verzi","auditLine":52,"oldC":"UNDECIDED","review":null}
-{"id":"MA-19-0006","source":"3886","label":"Známé prize se vypočítá, vyplatí a historicky uloží","auditLine":53,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0007","source":"3886","label":"Hráč výplaty, totals per season a career","auditLine":54,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0008","source":"3888","label":"Missing = Unknown/not configured, nikdy automatická payout nula","auditLine":55,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0009","source":"3888","label":"Partial table známé payouts, neznámé zůstanou null a pool incomplete/unknown","auditLine":56,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0010","source":"3888","label":"AI ignoruje unknown amount, neinterpretuje jako nula","auditLine":57,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0011","source":"3890","label":"Stage známá částka na hráče, ne stage aggregate","auditLine":58,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0012","source":"3890","label":"Strictly increasing známé hodnoty Q→Main i mezi unknown stages","auditLine":59,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0013","source":"3890","label":"Pokud obě známé nejnižší Main payout > nejvyšší Q payout","auditLine":60,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0014","source":"3892","label":"Prize pool z počtu hráčů ve stages × částka, Q i MD","auditLine":61,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0015","source":"3892","label":"Žádná druhá nezávislá autoritativní aggregate suma","auditLine":62,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0016","source":"3894","label":"Q loser payout svého konečného Q stage","auditLine":63,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0017","source":"3894","label":"Qualifier a LL v MD pouze jeden payout dle skutečného MD stage, bez přičtení Q","auditLine":64,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0018","source":"3900","label":"Abandoned po startu vyřazení zachovají payout stage","auditLine":65,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0019","source":"3900","label":"Abandoned aktivní hráči loser payout nejvyššího dosaženého fyzického stage","auditLine":66,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0020","source":"3900","label":"Bez platného winner žádný winner payout","auditLine":67,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0021","source":"3902","label":"Žádný plat hráčů","auditLine":68,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0022","source":"3904","label":"Neodečítat travel/ubytování/turnajové výdaje","auditLine":69,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0023","source":"3906","label":"Budoucí bonusy mimo současný rozsah","auditLine":70,"oldC":"UNDECIDED","review":null}
-{"id":"MA-19-0024","source":"3908","label":"Známá výplata uložena v original Edition měně","auditLine":71,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0025","source":"3910","label":"Globální reporting currency kdykoliv volit","auditLine":72,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0026","source":"3910","label":"Reporting pouze display, nepřepisuje original amount/currency","auditLine":73,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0027","source":"3912","label":"Historický week-specific exchange rate výplaty","auditLine":74,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0028","source":"3912","label":"Run-editable weekly FX rate table","auditLine":75,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0029","source":"3914","label":"Viewer payout originální + přepočet v závorce","auditLine":76,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0030","source":"3914","label":"Sezonní/career primárně reporting currency","auditLine":77,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0031","source":"3916","label":"Přesné částky, FX zdroj, base currency, rounding, inflace otevřené","auditLine":78,"oldC":"UNDECIDED","review":null}
-{"id":"MA-19-0032","source":"3918","label":"Prize výplaty a sums nejsou release gate PA, absence neblokuje","auditLine":79,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0033","source":"3918","label":"Financial Level PA bere missing prize jako unknown vstup","auditLine":80,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0034","source":"3922","label":"Dynamický Financial Level 0–10 pro každého hráče","auditLine":81,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0035","source":"3922","label":"Není money účet/balance/měna/platy/smlouvy/rozpočet","auditLine":82,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0036","source":"3924","label":"Význam 0 minimální, 10 téměř neomezené zázemí; mezistupně/distribuce k testu","auditLine":83,"oldC":"UNDECIDED","review":null}
-{"id":"MA-19-0037","source":"3926","label":"Odhad z family, club/federation, Elite Support, standing, úspěch a známé prize","auditLine":84,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0038","source":"3926","label":"Prize může zvýšit level, není podmínkou, neznámé není nula","auditLine":85,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0039","source":"3926","label":"Vysvětlitelné zdroje odhadu nejsou finanční účet","auditLine":86,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0040","source":"3928","label":"Country Elite Support posouvá pravděpodobnostní distribuci, nikoli pevnou individuální hodnotu","auditLine":87,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0041","source":"3928","label":"Strong family/club support může převážit slabý country support a naopak","auditLine":88,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0042","source":"3930","label":"Každý Week Transition vyhodnotí level","auditLine":89,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0043","source":"3930","label":"Pomalý běžný vývoj, ne skok po obyčejné výhře/nákladném turnaji","auditLine":90,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0044","source":"3930","label":"Nová významná podpora rychlejší růst, ztráta/absence/long load pomalý pokles","auditLine":91,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0045","source":"3932","label":"FAX výchozí distribuce štědřejší než kopie tenisu","auditLine":92,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0046","source":"3932","label":"TOP1000 vysoká pravděpodobnost běžného Tour zajištění, ne absolutní garance","auditLine":93,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0047","source":"3934","label":"Ligový squash jen world explanation, žádná simulace/entity/income/log","auditLine":94,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-19-0048","source":"3936","label":"Finance primárně soft AI factor travel/tournament/prep/equip/recovery/health","auditLine":95,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0049","source":"3936","label":"Hard block pouze extrémní resource mismatch bez podpory","auditLine":96,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0050","source":"3936","label":"Exact soft/hard thresholds a váhy otevřené","auditLine":97,"oldC":"UNDECIDED","review":null}
-{"id":"MA-19-0051","source":"3938","label":"Malé verzované účinky, snadno vypnutelné, percent units","auditLine":98,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0052","source":"3940","label":"Mírná prevention injury/illness","auditLine":99,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0053","source":"3941","label":"Mírně lepší At Risk detection","auditLine":100,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0054","source":"3942","label":"Mírně lepší hojení/recovery","auditLine":101,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0055","source":"3943","label":"Lepší access quality prep/equipment/travel/health care","auditLine":102,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0056","source":"3945","label":"Inborn susceptibility/recovery separate, finance nepřepisují biologii","auditLine":103,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0057","source":"3947","label":"Žádný obecný performance bonus ani double count","auditLine":104,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0058","source":"3947","label":"Během match jen slabý Resource Recovery Modifier při game/medical break","auditLine":105,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-19-0059","source":"3947","label":"Nikdy po každé rally a jen jednou v recovery","auditLine":106,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0060","source":"3947","label":"Same attributes/states/prep/recovery inputs, mimo povolený recovery rozdíl finance nedává bonus","auditLine":107,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0061","source":"3949","label":"Počáteční distribuce, update, přesné váhy/thresholds/modifiers otevřené","auditLine":108,"oldC":"UNDECIDED","review":null}
-{"id":"MA-19-0062","source":"3896","label":"Payout podle skutečného finishing stage nezávisle na ranking unlock","auditLine":122,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0063","source":"3896","label":"Po BYE/late placement, první played loss/RET payout skutečného kola","auditLine":123,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0064","source":"3896","label":"W/O progression odemyká payout dosaženého kola bez played/H2H win","auditLine":124,"oldC":"PARTIAL","review":null}
-{"id":"MA-19-0065","source":"3898","label":"Nahrazený před prvním skutečným zápasem bez payout","auditLine":125,"oldC":"PARTIAL","review":null}
+{"id":"MA-19-0001","source":"3880","label":"Prize money evidence a výpočet jako budoucí engine schopnost","auditLine":48,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0002","source":"3880","label":"Měny, částky a využití Edition konfigurovatelné","auditLine":49,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0003","source":"3884","label":"Úplná, částečná či nenakonfigurovaná prize tabulka povolena","auditLine":50,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b-stock","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0004","source":"3884","label":"Chybějící prize neblokuje notice, entry, draw ani play","auditLine":51,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0005","source":"3884","label":"Úplná finanční konfigurace povinná v některé pozdější verzi","auditLine":52,"oldC":"UNDECIDED","review":{"ref":"career","status":"U","key":"PRIZE","priority":"PO"}}
+{"id":"MA-19-0006","source":"3886","label":"Známé prize se vypočítá, vyplatí a historicky uloží","auditLine":53,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0007","source":"3886","label":"Hráč výplaty, totals per season a career","auditLine":54,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"CURRENCY","priority":"P2"}}
+{"id":"MA-19-0008","source":"3888","label":"Missing = Unknown/not configured, nikdy automatická payout nula","auditLine":55,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b-stock","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0009","source":"3888","label":"Partial table známé payouts, neznámé zůstanou null a pool incomplete/unknown","auditLine":56,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0010","source":"3888","label":"AI ignoruje unknown amount, neinterpretuje jako nula","auditLine":57,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0011","source":"3890","label":"Stage známá částka na hráče, ne stage aggregate","auditLine":58,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b-stock","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0012","source":"3890","label":"Strictly increasing známé hodnoty Q→Main i mezi unknown stages","auditLine":59,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b-stock","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0013","source":"3890","label":"Pokud obě známé nejnižší Main payout > nejvyšší Q payout","auditLine":60,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b-stock","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0014","source":"3892","label":"Prize pool z počtu hráčů ve stages × částka, Q i MD","auditLine":61,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0015","source":"3892","label":"Žádná druhá nezávislá autoritativní aggregate suma","auditLine":62,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0016","source":"3894","label":"Q loser payout svého konečného Q stage","auditLine":63,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b-stock","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0017","source":"3894","label":"Qualifier a LL v MD pouze jeden payout dle skutečného MD stage, bez přičtení Q","auditLine":64,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b-stock","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0018","source":"3900","label":"Abandoned po startu vyřazení zachovají payout stage","auditLine":65,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0019","source":"3900","label":"Abandoned aktivní hráči loser payout nejvyššího dosaženého fyzického stage","auditLine":66,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0020","source":"3900","label":"Bez platného winner žádný winner payout","auditLine":67,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0021","source":"3902","label":"Žádný plat hráčů","auditLine":68,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0022","source":"3904","label":"Neodečítat travel/ubytování/turnajové výdaje","auditLine":69,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0023","source":"3906","label":"Budoucí bonusy mimo současný rozsah","auditLine":70,"oldC":"UNDECIDED","review":{"ref":"career","status":"U","key":"PRIZE","priority":"PO"}}
+{"id":"MA-19-0024","source":"3908","label":"Známá výplata uložena v original Edition měně","auditLine":71,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b-stock","key":"CURRENCY","priority":"P2"}}
+{"id":"MA-19-0025","source":"3910","label":"Globální reporting currency kdykoliv volit","auditLine":72,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"CURRENCY","priority":"P2"}}
+{"id":"MA-19-0026","source":"3910","label":"Reporting pouze display, nepřepisuje original amount/currency","auditLine":73,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"CURRENCY","priority":"P2"}}
+{"id":"MA-19-0027","source":"3912","label":"Historický week-specific exchange rate výplaty","auditLine":74,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"CURRENCY","priority":"P2"}}
+{"id":"MA-19-0028","source":"3912","label":"Run-editable weekly FX rate table","auditLine":75,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"CURRENCY","priority":"P2"}}
+{"id":"MA-19-0029","source":"3914","label":"Viewer payout originální + přepočet v závorce","auditLine":76,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"CURRENCY","priority":"P2"}}
+{"id":"MA-19-0030","source":"3914","label":"Sezonní/career primárně reporting currency","auditLine":77,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"CURRENCY","priority":"P2"}}
+{"id":"MA-19-0031","source":"3916","label":"Přesné částky, FX zdroj, base currency, rounding, inflace otevřené","auditLine":78,"oldC":"UNDECIDED","review":{"ref":"career","status":"U","key":"CURRENCY","priority":"PO"}}
+{"id":"MA-19-0032","source":"3918,6027,6238","label":"Prize výplaty a sums nejsou release gate PA, absence neblokuje","auditLine":79,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"CURRENCY","priority":"P2"},"oldSource":"3918"}
+{"id":"MA-19-0033","source":"3918","label":"Financial Level PA bere missing prize jako unknown vstup","auditLine":80,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0034","source":"3922,5635,6232","label":"Dynamický Financial Level 0–10 pro každého hráče","auditLine":81,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"},"oldSource":"3922"}
+{"id":"MA-19-0035","source":"3922","label":"Není money účet/balance/měna/platy/smlouvy/rozpočet","auditLine":82,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0036","source":"3924","label":"Význam 0 minimální, 10 téměř neomezené zázemí; mezistupně/distribuce k testu","auditLine":83,"oldC":"UNDECIDED","review":{"ref":"career","status":"U","key":"FINANCE","priority":"PO"}}
+{"id":"MA-19-0037","source":"3926","label":"Odhad z family, club/federation, Elite Support, standing, úspěch a známé prize","auditLine":84,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0038","source":"3926","label":"Prize může zvýšit level, není podmínkou, neznámé není nula","auditLine":85,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0039","source":"3926","label":"Vysvětlitelné zdroje odhadu nejsou finanční účet","auditLine":86,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0040","source":"3928","label":"Country Elite Support posouvá pravděpodobnostní distribuci, nikoli pevnou individuální hodnotu","auditLine":87,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0041","source":"3928","label":"Strong family/club support může převážit slabý country support a naopak","auditLine":88,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0042","source":"3930,5636","label":"Každý Week Transition vyhodnotí level","auditLine":89,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"},"oldSource":"3930"}
+{"id":"MA-19-0043","source":"3930","label":"Pomalý běžný vývoj, ne skok po obyčejné výhře/nákladném turnaji","auditLine":90,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0044","source":"3930","label":"Nová významná podpora rychlejší růst, ztráta/absence/long load pomalý pokles","auditLine":91,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0045","source":"3932","label":"FAX výchozí distribuce štědřejší než kopie tenisu","auditLine":92,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0046","source":"3932","label":"TOP1000 vysoká pravděpodobnost běžného Tour zajištění, ne absolutní garance","auditLine":93,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0047","source":"3934","label":"Ligový squash jen world explanation, žádná simulace/entity/income/log","auditLine":94,"oldC":"IMPLEMENTED","review":{"ref":"career","status":"I-b","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0048","source":"3936,5637","label":"Finance primárně soft AI factor travel/tournament/prep/equip/recovery/health","auditLine":95,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"},"oldSource":"3936"}
+{"id":"MA-19-0049","source":"3936","label":"Hard block pouze extrémní resource mismatch bez podpory","auditLine":96,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"FINANCE","priority":"P1"}}
+{"id":"MA-19-0050","source":"3936","label":"Exact soft/hard thresholds a váhy otevřené","auditLine":97,"oldC":"UNDECIDED","review":{"ref":"career","status":"U","key":"RECOVERY","priority":"PO"}}
+{"id":"MA-19-0051","source":"3938","label":"Malé verzované účinky, snadno vypnutelné, percent units","auditLine":98,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0052","source":"3940","label":"Mírná prevention injury/illness","auditLine":99,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0053","source":"3941","label":"Mírně lepší At Risk detection","auditLine":100,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0054","source":"3942","label":"Mírně lepší hojení/recovery","auditLine":101,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0055","source":"3943","label":"Lepší access quality prep/equipment/travel/health care","auditLine":102,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0056","source":"3945","label":"Inborn susceptibility/recovery separate, finance nepřepisují biologii","auditLine":103,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0057","source":"3947","label":"Žádný obecný performance bonus ani double count","auditLine":104,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0058","source":"3947,5638","label":"Během match jen slabý Resource Recovery Modifier při game/medical break","auditLine":105,"oldC":"NOT IMPLEMENTED","review":{"ref":"career","status":"N","key":"RECOVERY","priority":"P2"},"oldSource":"3947"}
+{"id":"MA-19-0059","source":"3947","label":"Nikdy po každé rally a jen jednou v recovery","auditLine":106,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0060","source":"3947","label":"Same attributes/states/prep/recovery inputs, mimo povolený recovery rozdíl finance nedává bonus","auditLine":107,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"RECOVERY","priority":"P2"}}
+{"id":"MA-19-0061","source":"3949,6130","label":"Počáteční distribuce, update, přesné váhy/thresholds/modifiers otevřené","auditLine":108,"oldC":"UNDECIDED","review":{"ref":"career","status":"U","key":"RECOVERY","priority":"PO"},"oldSource":"3949"}
+{"id":"MA-19-0062","source":"3896","label":"Payout podle skutečného finishing stage nezávisle na ranking unlock","auditLine":122,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0063","source":"3896","label":"Po BYE/late placement, první played loss/RET payout skutečného kola","auditLine":123,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0064","source":"3896","label":"W/O progression odemyká payout dosaženého kola bez played/H2H win","auditLine":124,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}
+{"id":"MA-19-0065","source":"3898","label":"Nahrazený před prvním skutečným zápasem bez payout","auditLine":125,"oldC":"PARTIAL","review":{"ref":"career","status":"P","key":"PRIZE","priority":"P2"}}

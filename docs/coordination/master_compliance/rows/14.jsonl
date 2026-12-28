@@ -1,77 +1,77 @@
-{"id":"MA-14-0001","source":"2559","label":"Competition System, Tour a Category lze dodat Category Package","auditLine":42,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0002","source":"2559","label":"Admin může Competition System vytvořit ručně","auditLine":43,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0003","source":"2559","label":"Admin může Tour vytvořit ručně","auditLine":44,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0004","source":"2559","label":"Admin může Category vytvořit ručně","auditLine":45,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0005","source":"2559","label":"Hierarchie a číselné identity dle §4.6","auditLine":46,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0006","source":"2561","label":"Kategorie může historicky vznikat","auditLine":47,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0007","source":"2561","label":"Kategorie může historicky měnit konfiguraci","auditLine":48,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0008","source":"2561","label":"Kategorie může být deaktivována","auditLine":49,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0009","source":"2561","label":"Kategorie může být nahrazena","auditLine":50,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0010","source":"2561","label":"Celý systém se může změnit od nové sezony","auditLine":51,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0011","source":"2561","label":"Použitou Category nelze tvrdě smazat z historie","auditLine":52,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0012","source":"2563","label":"Stable category_id","auditLine":53,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0013","source":"2563","label":"Reaktivovat tutéž historickou Category pod stejným ID","auditLine":54,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0014","source":"2563","label":"Nová Category stejného názvu nové ID","auditLine":55,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0015","source":"2565","label":"Sezonní Category právě jeden Competition System","auditLine":56,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0016","source":"2565","label":"Nejvýše jedna Tour","auditLine":57,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0017","source":"2565","label":"display_order sezonní","auditLine":58,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0018","source":"2565","label":"tier_rank sezonní a volitelný","auditLine":59,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0019","source":"2565","label":"Obě hodnoty děděné a měnitelné bez přepisu historie","auditLine":60,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0020","source":"2565","label":"Tier srovnatelný pouze mezi sourozenci","auditLine":61,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0021","source":"2565","label":"Speciální nesrovnatelná Category tier=null","auditLine":62,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0022","source":"2567","label":"Běžná změna systému účinná od nové sezony","auditLine":63,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0023","source":"2567","label":"Simulace systémovou změnu pouze mezi sezonami","auditLine":64,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0024","source":"2569","label":"Výjimečná změna od konkrétního weeku","auditLine":65,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0025","source":"2569","label":"Výjimka má strong warning a impact preview","auditLine":66,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0026","source":"2569","label":"Výjimka zachová historii a regeneruje dotčenou budoucnost","auditLine":67,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0027","source":"2571","label":"Pravidla Category lze měnit mezi sezonami","auditLine":68,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0028","source":"2575","label":"Sezonní body měnitelné","auditLine":69,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0029","source":"2576","label":"Sezonní prize money měnitelné","auditLine":70,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0030","source":"2577","label":"Sezonní MD velikost měnitelná","auditLine":71,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0031","source":"2578","label":"Sezonní Q velikost/formát měnitelné","auditLine":72,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0032","source":"2579","label":"Další sezonní parametry měnitelné","auditLine":73,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0033","source":"2581","label":"Tabulka vždy Category × season","auditLine":74,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0034","source":"2581","label":"Ranked Edition převezme tabulku své sezony","auditLine":75,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0035","source":"2583","label":"Nová sezona přebere bezprostředně předchozí tabulku","auditLine":76,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0036","source":"2583","label":"Nová sezona samostatně upravitelná","auditLine":77,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0037","source":"2583","label":"Nová sezonní editace nemění starou tabulku","auditLine":78,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0038","source":"2583","label":"Nová sezonní editace nemění staré výsledky","auditLine":79,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0039","source":"2583","label":"Nová sezonní editace nemění staré ranking snapshoty","auditLine":80,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0040","source":"2585","label":"Prize-money tabulky časově měnitelné u Runů s penězi","auditLine":81,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0041","source":"2587","label":"Výjimečné změny MD/Q velikostí mezi sezonami","auditLine":82,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0042","source":"2589","label":"Category barvy/badges/stickery prozatímní","auditLine":83,"oldC":"UNDECIDED","review":null}
-{"id":"MA-14-0043","source":"2591","label":"Turnajové logo nepotřebné v současné verzi","auditLine":84,"oldC":"UNDECIDED","review":null}
-{"id":"MA-14-0044","source":"2593","label":"Přesná reprezentace deaktivace, UX a hranice identity otevřené","auditLine":85,"oldC":"UNDECIDED","review":null}
-{"id":"MA-14-0045","source":"2599–2608","label":"World Tour katalog WC, Finals, Diamond, Emerald, Platinum, Gold, Silver, Bronze","auditLine":86,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0046","source":"2610–2617","label":"Elite test katalog Copper/Cobalt/Iron/Nickel/Tin/Zinc","auditLine":87,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0047","source":"2619–2631","label":"Challenger test katalog 100–40 uvedené kategorie","auditLine":88,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0048","source":"2633–2639","label":"Development test katalog ISD Future 25–5","auditLine":89,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0049","source":"2641","label":"Katalog oficiálního testu nelze zobecnit jako invariant","auditLine":90,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0050","source":"2643","label":"Přesné hierarchie, points/money/formáty/draw kalibrace otevřené","auditLine":91,"oldC":"UNDECIDED","review":null}
-{"id":"MA-14-0051","source":"2647","label":"World Tour celá včetně zápasů","auditLine":92,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0052","source":"2647 D06","label":"Platný novější FAX reference 75 běžných + Finals = 76","auditLine":93,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0053","source":"2647","label":"80 World Tour edic původní oddělený historický scénář","auditLine":94,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0054","source":"2647","label":"Nižší Tour v PA nemusí plně zápas po zápase","auditLine":95,"oldC":"UNDECIDED","review":null}
-{"id":"MA-14-0055","source":"2649","label":"Nižší turnaj automaticky souhrnný výsledek","auditLine":96,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0056","source":"2649","label":"Souhrn uchová účastníky","auditLine":97,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0057","source":"2649","label":"Souhrn uchová konečná umístění/stage","auditLine":98,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0058","source":"2649","label":"Souhrn uchová body","auditLine":99,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0059","source":"2649","label":"Souhrn uchová titul","auditLine":100,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0060","source":"2649","label":"Souhrn uchová případné prize money","auditLine":101,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0061","source":"2649","label":"Výsledek vstupuje do společného rankingu","auditLine":102,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0062","source":"2649","label":"Výsledek vstupuje do hráčské historie","auditLine":103,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0063","source":"2649","label":"Přiměřené zatížení a travel/časové důsledky","auditLine":104,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0064","source":"2649","label":"Obsazenost podle dosažených kol/dnů","auditLine":105,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0065","source":"2649","label":"Admin smí souhrn auditovaně upravit","auditLine":106,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0066","source":"2649","label":"Přesná matematika/schema souhrnu otevřené","auditLine":107,"oldC":"UNDECIDED","review":null}
-{"id":"MA-14-0067","source":"2651","label":"Označit původ souhrnného výsledku","auditLine":108,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0068","source":"2651","label":"Souhrn nevytváří smyšlené zápasy","auditLine":109,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0069","source":"2651","label":"Nevytváří smyšlené rally/skóre","auditLine":110,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0070","source":"2651","label":"Nevytváří smyšlené H2H","auditLine":111,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0071","source":"2651","label":"Sportovní/bodové/finanční následky bez dvojího započtení","auditLine":112,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0072","source":"2651","label":"Plná/souhrnná simulace konfigurovaná dle Runu","auditLine":113,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-14-0073","source":"2653","label":"Tournament Lab může plně testovat Elite","auditLine":114,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0074","source":"2653","label":"Tournament Lab může plně testovat nižší/vymyšlený turnaj","auditLine":115,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0075","source":"2653","label":"Tournament Lab může testovat nestandardní formát","auditLine":116,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0076","source":"2653","label":"Individuální MS a Finals v pre-alpha","auditLine":117,"oldC":"PARTIAL","review":null}
-{"id":"MA-14-0077","source":"2653","label":"Olympiáda/týmy/junioři neblokují první akceptaci","auditLine":118,"oldC":"UNDECIDED","review":null}
+{"id":"MA-14-0001","source":"2559,2555","label":"Competition System, Tour a Category lze dodat Category Package","auditLine":42,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"},"oldSource":"2559"}
+{"id":"MA-14-0002","source":"2559","label":"Admin může Competition System vytvořit ručně","auditLine":43,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0003","source":"2559","label":"Admin může Tour vytvořit ručně","auditLine":44,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0004","source":"2559","label":"Admin může Category vytvořit ručně","auditLine":45,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0005","source":"2559","label":"Hierarchie a číselné identity dle §4.6","auditLine":46,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0006","source":"2561","label":"Kategorie může historicky vznikat","auditLine":47,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0007","source":"2561","label":"Kategorie může historicky měnit konfiguraci","auditLine":48,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0008","source":"2561","label":"Kategorie může být deaktivována","auditLine":49,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0009","source":"2561","label":"Kategorie může být nahrazena","auditLine":50,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0010","source":"2561","label":"Celý systém se může změnit od nové sezony","auditLine":51,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0011","source":"2561","label":"Použitou Category nelze tvrdě smazat z historie","auditLine":52,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0012","source":"2563","label":"Stable category_id","auditLine":53,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0013","source":"2563","label":"Reaktivovat tutéž historickou Category pod stejným ID","auditLine":54,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0014","source":"2563","label":"Nová Category stejného názvu nové ID","auditLine":55,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0015","source":"2565","label":"Sezonní Category právě jeden Competition System","auditLine":56,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0016","source":"2565","label":"Nejvýše jedna Tour","auditLine":57,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0017","source":"2565","label":"display_order sezonní","auditLine":58,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0018","source":"2565","label":"tier_rank sezonní a volitelný","auditLine":59,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0019","source":"2565","label":"Obě hodnoty děděné a měnitelné bez přepisu historie","auditLine":60,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0020","source":"2565","label":"Tier srovnatelný pouze mezi sourozenci","auditLine":61,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0021","source":"2565","label":"Speciální nesrovnatelná Category tier=null","auditLine":62,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0022","source":"2567","label":"Běžná změna systému účinná od nové sezony","auditLine":63,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0023","source":"2567","label":"Simulace systémovou změnu pouze mezi sezonami","auditLine":64,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0024","source":"2569","label":"Výjimečná změna od konkrétního weeku","auditLine":65,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0025","source":"2569","label":"Výjimka má strong warning a impact preview","auditLine":66,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0026","source":"2569","label":"Výjimka zachová historii a regeneruje dotčenou budoucnost","auditLine":67,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATEGORIES","priority":"P1"}}
+{"id":"MA-14-0027","source":"2571","label":"Pravidla Category lze měnit mezi sezonami","auditLine":68,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0028","source":"2575,2573","label":"Sezonní body měnitelné","auditLine":69,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"},"oldSource":"2575"}
+{"id":"MA-14-0029","source":"2576","label":"Sezonní prize money měnitelné","auditLine":70,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0030","source":"2577","label":"Sezonní MD velikost měnitelná","auditLine":71,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0031","source":"2578","label":"Sezonní Q velikost/formát měnitelné","auditLine":72,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0032","source":"2579","label":"Další sezonní parametry měnitelné","auditLine":73,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0033","source":"2581","label":"Tabulka vždy Category × season","auditLine":74,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0034","source":"2581","label":"Ranked Edition převezme tabulku své sezony","auditLine":75,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0035","source":"2583","label":"Nová sezona přebere bezprostředně předchozí tabulku","auditLine":76,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"I-b-stock","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0036","source":"2583","label":"Nová sezona samostatně upravitelná","auditLine":77,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"I-b-stock","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0037","source":"2583","label":"Nová sezonní editace nemění starou tabulku","auditLine":78,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"I-b-stock","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0038","source":"2583","label":"Nová sezonní editace nemění staré výsledky","auditLine":79,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0039","source":"2583","label":"Nová sezonní editace nemění staré ranking snapshoty","auditLine":80,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0040","source":"2585","label":"Prize-money tabulky časově měnitelné u Runů s penězi","auditLine":81,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0041","source":"2587","label":"Výjimečné změny MD/Q velikostí mezi sezonami","auditLine":82,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"POINTS","priority":"P1"}}
+{"id":"MA-14-0042","source":"2589","label":"Category barvy/badges/stickery prozatímní","auditLine":83,"oldC":"UNDECIDED","review":{"ref":"tournaments","status":"U","key":"CATALOG","priority":"PO"}}
+{"id":"MA-14-0043","source":"2591","label":"Turnajové logo nepotřebné v současné verzi","auditLine":84,"oldC":"UNDECIDED","review":{"ref":"tournaments","status":"U","key":"CATALOG","priority":"PO"}}
+{"id":"MA-14-0044","source":"2593","label":"Přesná reprezentace deaktivace, UX a hranice identity otevřené","auditLine":85,"oldC":"UNDECIDED","review":{"ref":"tournaments","status":"U","key":"CATALOG","priority":"PO"}}
+{"id":"MA-14-0045","source":"2599–2608,2597","label":"World Tour katalog WC, Finals, Diamond, Emerald, Platinum, Gold, Silver, Bronze","auditLine":86,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"I-b","key":"CATALOG","priority":"P2"},"oldSource":"2599–2608"}
+{"id":"MA-14-0046","source":"2610–2617","label":"Elite test katalog Copper/Cobalt/Iron/Nickel/Tin/Zinc","auditLine":87,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"N","key":"CATALOG","priority":"P2"}}
+{"id":"MA-14-0047","source":"2619–2631","label":"Challenger test katalog 100–40 uvedené kategorie","auditLine":88,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"N","key":"CATALOG","priority":"P2"}}
+{"id":"MA-14-0048","source":"2633–2639","label":"Development test katalog ISD Future 25–5","auditLine":89,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"N","key":"CATALOG","priority":"P2"}}
+{"id":"MA-14-0049","source":"2641","label":"Katalog oficiálního testu nelze zobecnit jako invariant","auditLine":90,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"CATALOG","priority":"P2"}}
+{"id":"MA-14-0050","source":"2643","label":"Přesné hierarchie, points/money/formáty/draw kalibrace otevřené","auditLine":91,"oldC":"UNDECIDED","review":{"ref":"tournaments","status":"U","key":"CATALOG","priority":"PO"}}
+{"id":"MA-14-0051","source":"2647","label":"World Tour celá včetně zápasů","auditLine":92,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"FAX","priority":"P1"}}
+{"id":"MA-14-0052","source":"2647 D06","label":"Platný novější FAX reference 75 běžných + Finals = 76","auditLine":93,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"I-b","key":"FAX","priority":"P1"}}
+{"id":"MA-14-0053","source":"2647","label":"80 World Tour edic původní oddělený historický scénář","auditLine":94,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"FAX","priority":"P1"}}
+{"id":"MA-14-0054","source":"2647","label":"Nižší Tour v PA nemusí plně zápas po zápase","auditLine":95,"oldC":"UNDECIDED","review":{"ref":"tournaments","status":"U","key":"FAX","priority":"PO"}}
+{"id":"MA-14-0055","source":"2649","label":"Nižší turnaj automaticky souhrnný výsledek","auditLine":96,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0056","source":"2649","label":"Souhrn uchová účastníky","auditLine":97,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0057","source":"2649","label":"Souhrn uchová konečná umístění/stage","auditLine":98,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0058","source":"2649","label":"Souhrn uchová body","auditLine":99,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0059","source":"2649","label":"Souhrn uchová titul","auditLine":100,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0060","source":"2649","label":"Souhrn uchová případné prize money","auditLine":101,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0061","source":"2649","label":"Výsledek vstupuje do společného rankingu","auditLine":102,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0062","source":"2649","label":"Výsledek vstupuje do hráčské historie","auditLine":103,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0063","source":"2649","label":"Přiměřené zatížení a travel/časové důsledky","auditLine":104,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0064","source":"2649","label":"Obsazenost podle dosažených kol/dnů","auditLine":105,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0065","source":"2649","label":"Admin smí souhrn auditovaně upravit","auditLine":106,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0066","source":"2649","label":"Přesná matematika/schema souhrnu otevřené","auditLine":107,"oldC":"UNDECIDED","review":{"ref":"tournaments","status":"U","key":"LOWER","priority":"PO"}}
+{"id":"MA-14-0067","source":"2651","label":"Označit původ souhrnného výsledku","auditLine":108,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0068","source":"2651","label":"Souhrn nevytváří smyšlené zápasy","auditLine":109,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0069","source":"2651","label":"Nevytváří smyšlené rally/skóre","auditLine":110,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0070","source":"2651","label":"Nevytváří smyšlené H2H","auditLine":111,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0071","source":"2651","label":"Sportovní/bodové/finanční následky bez dvojího započtení","auditLine":112,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0072","source":"2651","label":"Plná/souhrnná simulace konfigurovaná dle Runu","auditLine":113,"oldC":"NOT IMPLEMENTED","review":{"ref":"tournaments","status":"N","key":"LOWER","priority":"P1"}}
+{"id":"MA-14-0073","source":"2653","label":"Tournament Lab může plně testovat Elite","auditLine":114,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"LAB","priority":"P2"}}
+{"id":"MA-14-0074","source":"2653","label":"Tournament Lab může plně testovat nižší/vymyšlený turnaj","auditLine":115,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"LAB","priority":"P2"}}
+{"id":"MA-14-0075","source":"2653","label":"Tournament Lab může testovat nestandardní formát","auditLine":116,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"LAB","priority":"P2"}}
+{"id":"MA-14-0076","source":"2653","label":"Individuální MS a Finals v pre-alpha","auditLine":117,"oldC":"PARTIAL","review":{"ref":"tournaments","status":"P","key":"LAB","priority":"P2"}}
+{"id":"MA-14-0077","source":"2653","label":"Olympiáda/týmy/junioři neblokují první akceptaci","auditLine":118,"oldC":"UNDECIDED","review":{"ref":"tournaments","status":"U","key":"LAB","priority":"PO"}}

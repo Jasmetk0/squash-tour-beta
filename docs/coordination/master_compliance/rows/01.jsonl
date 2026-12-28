@@ -1,93 +1,93 @@
-{"id":"MA-01-0001","source":"265","label":"Dlouhodobě simulovat profesionální svět FAX · §17, §31.41","auditLine":19,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0002","source":"265","label":"Spravovat tento svět v průběhu historie · §2–3, §25","auditLine":20,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0003","source":"267","label":"Generovat země · §4.3, §5.1","auditLine":21,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0004","source":"267","label":"Generovat populaci zemí · §5.1–2","auditLine":22,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0005","source":"267","label":"Generovat po sobě jdoucí hráčské ročníky · §9.2, §9.8","auditLine":23,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0006","source":"268","label":"Rozvíjet celé hráčské kariéry · §11–12, §21.5","auditLine":24,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0007","source":"269","label":"Propojit turnajový kalendář se simulací · §6, §13.3","auditLine":25,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0008","source":"269","label":"Zpracovat přihlášky do turnajů · §9.2, §15.1","auditLine":26,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0009","source":"269","label":"Losovat startovní pole · §15.2–5","auditLine":27,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0010","source":"269","label":"Odehrát kvalifikaci s návazností na hlavní soutěž · §15.5–8","auditLine":28,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0011","source":"270","label":"Odehrát individuální zápas v Runu · §16–17, §31.41","auditLine":29,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-01-0012","source":"270","label":"Simulovat celé kolo jako zvolený rozsah · §17.1","auditLine":30,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0013","source":"270","label":"Simulovat turnaj do uzavření · §17.2, §26.1","auditLine":31,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0014","source":"270","label":"Simulovat týden do přechodu · §6.5–6, §17","auditLine":32,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0015","source":"270","label":"Odehrát sezonu včetně jejího uzavření · §6.8, §31.41","auditLine":33,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0016","source":"270","label":"Simulovat celou padesátiletou historii · §31.37, §31.41","auditLine":34,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0017","source":"271","label":"Vést žebříčky · §18","auditLine":35,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0018","source":"271","label":"Vést statistiky · §21.1","auditLine":36,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0019","source":"271","label":"Vést rekordy · §21.3, §31.41","auditLine":37,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0020","source":"271","label":"Vést vzájemnou bilanci H2H · §21.2, §26.3","auditLine":38,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0021","source":"271","label":"Vést ocenění · §21.4","auditLine":39,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0022","source":"272","label":"Oddělit alternativní průběhy pomocí Runů · §3","auditLine":40,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0023","source":"272","label":"Oddělit alternativní průběhy větvemi · §7.1–4","auditLine":41,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0024","source":"272","label":"Umožnit alternativní průběh z checkpointu · §7.3, §7.7","auditLine":42,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0025","source":"273","label":"Poskytnout pracovní prostředí Adminu · §2.3, §27","auditLine":43,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0026","source":"274","label":"Zachovat ve Vieweru historickou pravdu · §6.3, §13.9","auditLine":44,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0027","source":"274","label":"Ve Vieweru povolit pouze čtení · §2.2, §7.2","auditLine":45,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0028","source":"274","label":"Nabídnout více fiktivních veřejných webů · §23.5, §27.10","auditLine":46,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0029","source":"274","label":"Sdílet mezi těmito weby data stejného Runu a času · §23.5, M5437","auditLine":47,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0030","source":"274","label":"Vést MSA jako hlavní oficiální web · §23.4–6","auditLine":48,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0031","source":"276","label":"Zapojit výsledek zápasu do světa a historie · §16.4, §21","auditLine":49,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0032","source":"280,282","label":"Omezit simulovaný sport na mužský squash i u převzatých světů · M5262, L7","auditLine":57,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0033","source":"284,306","label":"Vyloučit ženský squash · M5262","auditLine":58,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0034","source":"284,306","label":"Vyloučit WSA i při rozporu se staršími dokumenty · §14","auditLine":59,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0035","source":"280,286","label":"Hrát jednotlivé zápasy jako dvouhru · M5262, §16","auditLine":60,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0036","source":"286,307","label":"Nepodporovat čtyřhru · M5262","auditLine":61,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0037","source":"280","label":"Nenutit konkrétní soutěže Official Runu ostatním Runům · M226, M5260","auditLine":62,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0038","source":"280","label":"Nevnucovat ostatním Runům týmové a kontinentální formáty · M226, M5260","auditLine":63,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0039","source":"288","label":"V Official Runu pořádat mužský Team World Championship · M4796–98, M5878","auditLine":64,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0040","source":"288","label":"V Official Runu pořádat mužské týmové mistrovství každého kontinentu · M4852, M5878","auditLine":65,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0041","source":"288","label":"Sestavit týmové duely ze samostatných dvouher · §26.3–4","auditLine":66,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0042","source":"290","label":"TWC má přesně šest pozic dvouher v mezistátním duelu · M4800, M4830–34","auditLine":67,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0043","source":"290","label":"Každou dvouhru TWC hrát BO5 · M4800","auditLine":68,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0044","source":"290","label":"Hrát každý game TWC do 11 · M4800","auditLine":69,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0045","source":"290","label":"Game TWC vyžaduje náskok dvou bodů · M4800","auditLine":70,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0046","source":"292","label":"Při 3:3 nejdříve použít rozdíl setů ze všech šesti · M4834, M4838–40","auditLine":71,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0047","source":"292","label":"Teprve při rovnosti setů použít rozdíl míčů ze všech šesti · M4834, M4841","auditLine":72,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0048","source":"292","label":"Při úplné shodě rozhodne vítěz dvouhry jedniček · M4816, M4842","auditLine":73,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0049","source":"292,294","label":"Neodvozovat pořadí odehrání automaticky od #6 k #1 · M4846","auditLine":74,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0050","source":"294","label":"Formát celého týmového turnaje · M4844–46, skupiny a play-off","auditLine":75,"oldC":"UNDECIDED","review":null}
-{"id":"MA-01-0051","source":"294","label":"Počet účastnických zemí · M4844–46, 32/48 je starší návrh","auditLine":76,"oldC":"UNDECIDED","review":null}
-{"id":"MA-01-0052","source":"294","label":"Kvalifikace týmů · M4844–46, nevzít individuální výchozí pravidlo","auditLine":77,"oldC":"UNDECIDED","review":null}
-{"id":"MA-01-0053","source":"294","label":"Konkrétní kalendářní týdny · M4844–46, lichý rok už určen M4798","auditLine":78,"oldC":"UNDECIDED","review":null}
-{"id":"MA-01-0054","source":"294","label":"Časové pořadí šesti dvouher · M4844–46, nezaměnit se sestavou M4816","auditLine":79,"oldC":"UNDECIDED","review":null}
-{"id":"MA-01-0055","source":"298","label":"Cílit na jednoho uživatele · M5264","auditLine":89,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0056","source":"300","label":"Nevytvářet uživatelské účty · M5264","auditLine":90,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0057","source":"300","label":"Nezavádět uživatelské role · M5264, §2","auditLine":91,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0058","source":"300","label":"Nevyžadovat přihlášení uživatele · M5264","auditLine":92,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0059","source":"308,318","label":"Trenér – vyloučit jako samostatnou entitu · §11, M318","auditLine":100,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0060","source":"308,318","label":"Trenér – vyloučit jako samostatný bonus · §11, M318","auditLine":101,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0061","source":"308,318","label":"Trenér – vyloučit jako simulovaný vztah · §11, M318","auditLine":102,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0062","source":"308,318","label":"Podpůrný tým – vyloučit jako samostatnou entitu · §11, M318","auditLine":103,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0063","source":"308,318","label":"Podpůrný tým – vyloučit jako samostatný bonus · §11, M318","auditLine":104,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0064","source":"308,318","label":"Podpůrný tým – vyloučit jako simulovaný vztah · §11, M318","auditLine":105,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0065","source":"308,318","label":"Agent hráče – vyloučit jako samostatnou entitu · §11, M318","auditLine":106,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0066","source":"308,318","label":"Agent hráče – vyloučit jako samostatný bonus · §11, M318","auditLine":107,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0067","source":"308,318","label":"Agent hráče – vyloučit jako simulovaný vztah · §11, M318","auditLine":108,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0068","source":"308,318","label":"Tréninkové centrum – vyloučit jako samostatnou entitu · §11, M318","auditLine":109,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0069","source":"308,318","label":"Tréninkové centrum – vyloučit jako samostatný bonus · §11, M318","auditLine":110,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0070","source":"308,318","label":"Tréninkové centrum – vyloučit jako simulovaný vztah · §11, M318","auditLine":111,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0071","source":"318","label":"Výluka připouští abstraktní vývoj bez samostatné infrastruktury · §11","auditLine":112,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0072","source":"318","label":"Výluka připouští abstraktní tréninkový vliv bez samostatné infrastruktury · §11","auditLine":113,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0073","source":"318","label":"Výluka připouští abstraktní přípravu hráče bez samostatné infrastruktury · §11","auditLine":114,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0074","source":"309","label":"Vyloučit osobní sponzory · §19.2","auditLine":115,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0075","source":"309","label":"Vyloučit smlouvy se značkami · M3922","auditLine":116,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0076","source":"310","label":"Nezavádět platy hráčů · M3922","auditLine":117,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0077","source":"311","label":"Neodečítat cestovní náklady · §5.5, M3922","auditLine":118,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0078","source":"311","label":"Neodečítat ubytování · §19.2","auditLine":119,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0079","source":"311","label":"Neodečítat náklady turnajů · §19.2","auditLine":120,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0080","source":"312,320","label":"Nevést přesný osobní peněžní účet · M3922","auditLine":121,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0081","source":"312","label":"Nevést měny na účtu hráče · §19.1, M4911","auditLine":122,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0082","source":"312","label":"Nevést rozpočet hráče · §19.2","auditLine":123,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0083","source":"312","label":"Nevést pravidelné příjmy · M3922, M3934","auditLine":124,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0084","source":"312","label":"Nevést položkové výdaje · M3922","auditLine":125,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0085","source":"313","label":"Nezobrazovat hráčské fotografie · M1835–37","auditLine":126,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0086","source":"313","label":"Nepřidávat AI avatary hráčů · M1835–37","auditLine":127,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0087","source":"314","label":"Nesimulovat návštěvnost turnajů · §13.5","auditLine":128,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0088","source":"315","label":"Nezavádět samostatný juniorský ranking · §18, M5383","auditLine":129,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0089","source":"316","label":"Nepovažovat detailní dny každého týdne za schválenou součást modelu · §6.6–7","auditLine":130,"oldC":"PARTIAL","review":null}
-{"id":"MA-01-0090","source":"320","label":"Připustit Financial Level 0–10 jako hrubý odhad zázemí · M3922–26, M6130","auditLine":131,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-01-0091","source":"320","label":"Neinterpretovat Financial Level jako peněžní částku · M3922","auditLine":132,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0092","source":"320","label":"Neodvozovat z Financial Levelu simulovaný cash-flow · M3922–26","auditLine":133,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-01-0093","source":"322","label":"Nevázat současný základ na možné vzdálené funkce · M318, M1837, M5383","auditLine":134,"oldC":"PARTIAL","review":null}
+{"id":"MA-01-0001","source":"265,6282,6373,6414,D06","label":"Dlouhodobě simulovat profesionální svět FAX · §17, §31.41","auditLine":19,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"},"oldSource":"265"}
+{"id":"MA-01-0002","source":"265","label":"Spravovat tento svět v průběhu historie · §2–3, §25","auditLine":20,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0003","source":"267","label":"Generovat země · §4.3, §5.1","auditLine":21,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0004","source":"267","label":"Generovat populaci zemí · §5.1–2","auditLine":22,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0005","source":"267","label":"Generovat po sobě jdoucí hráčské ročníky · §9.2, §9.8","auditLine":23,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0006","source":"268","label":"Rozvíjet celé hráčské kariéry · §11–12, §21.5","auditLine":24,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0007","source":"269,D01","label":"Propojit turnajový kalendář se simulací · §6, §13.3","auditLine":25,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"},"oldSource":"269"}
+{"id":"MA-01-0008","source":"269","label":"Zpracovat přihlášky do turnajů · §9.2, §15.1","auditLine":26,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0009","source":"269","label":"Losovat startovní pole · §15.2–5","auditLine":27,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0010","source":"269","label":"Odehrát kvalifikaci s návazností na hlavní soutěž · §15.5–8","auditLine":28,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0011","source":"270","label":"Odehrát individuální zápas v Runu · §16–17, §31.41","auditLine":29,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"scope","status":"I-b","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0012","source":"270","label":"Simulovat celé kolo jako zvolený rozsah · §17.1","auditLine":30,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0013","source":"270","label":"Simulovat turnaj do uzavření · §17.2, §26.1","auditLine":31,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0014","source":"270","label":"Simulovat týden do přechodu · §6.5–6, §17","auditLine":32,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0015","source":"270","label":"Odehrát sezonu včetně jejího uzavření · §6.8, §31.41","auditLine":33,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0016","source":"270","label":"Simulovat celou padesátiletou historii · §31.37, §31.41","auditLine":34,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0017","source":"271","label":"Vést žebříčky · §18","auditLine":35,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0018","source":"271","label":"Vést statistiky · §21.1","auditLine":36,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0019","source":"271","label":"Vést rekordy · §21.3, §31.41","auditLine":37,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0020","source":"271","label":"Vést vzájemnou bilanci H2H · §21.2, §26.3","auditLine":38,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0021","source":"271","label":"Vést ocenění · §21.4","auditLine":39,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0022","source":"272","label":"Oddělit alternativní průběhy pomocí Runů · §3","auditLine":40,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0023","source":"272","label":"Oddělit alternativní průběhy větvemi · §7.1–4","auditLine":41,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0024","source":"272","label":"Umožnit alternativní průběh z checkpointu · §7.3, §7.7","auditLine":42,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0025","source":"273","label":"Poskytnout pracovní prostředí Adminu · §2.3, §27","auditLine":43,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-01-0026","source":"274","label":"Zachovat ve Vieweru historickou pravdu · §6.3, §13.9","auditLine":44,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0027","source":"274","label":"Ve Vieweru povolit pouze čtení · §2.2, §7.2","auditLine":45,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0028","source":"274","label":"Nabídnout více fiktivních veřejných webů · §23.5, §27.10","auditLine":46,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0029","source":"274","label":"Sdílet mezi těmito weby data stejného Runu a času · §23.5, M5437","auditLine":47,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0030","source":"274","label":"Vést MSA jako hlavní oficiální web · §23.4–6","auditLine":48,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0031","source":"276","label":"Zapojit výsledek zápasu do světa a historie · §16.4, §21","auditLine":49,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0032","source":"280,282","label":"Omezit simulovaný sport na mužský squash i u převzatých světů · M5262, L7","auditLine":57,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0033","source":"284,306,304","label":"Vyloučit ženský squash · M5262","auditLine":58,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"SPORT","priority":"P1"},"oldSource":"284,306"}
+{"id":"MA-01-0034","source":"284,306","label":"Vyloučit WSA i při rozporu se staršími dokumenty · §14","auditLine":59,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0035","source":"280,286","label":"Hrát jednotlivé zápasy jako dvouhru · M5262, §16","auditLine":60,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0036","source":"286,307","label":"Nepodporovat čtyřhru · M5262","auditLine":61,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"SPORT","priority":"P1"}}
+{"id":"MA-01-0037","source":"280","label":"Nenutit konkrétní soutěže Official Runu ostatním Runům · M226, M5260","auditLine":62,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0038","source":"280","label":"Nevnucovat ostatním Runům týmové a kontinentální formáty · M226, M5260","auditLine":63,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0039","source":"288","label":"V Official Runu pořádat mužský Team World Championship · M4796–98, M5878","auditLine":64,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0040","source":"288","label":"V Official Runu pořádat mužské týmové mistrovství každého kontinentu · M4852, M5878","auditLine":65,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0041","source":"288","label":"Sestavit týmové duely ze samostatných dvouher · §26.3–4","auditLine":66,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0042","source":"290","label":"TWC má přesně šest pozic dvouher v mezistátním duelu · M4800, M4830–34","auditLine":67,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0043","source":"290","label":"Každou dvouhru TWC hrát BO5 · M4800","auditLine":68,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0044","source":"290","label":"Hrát každý game TWC do 11 · M4800","auditLine":69,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0045","source":"290","label":"Game TWC vyžaduje náskok dvou bodů · M4800","auditLine":70,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0046","source":"292","label":"Při 3:3 nejdříve použít rozdíl setů ze všech šesti · M4834, M4838–40","auditLine":71,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0047","source":"292","label":"Teprve při rovnosti setů použít rozdíl míčů ze všech šesti · M4834, M4841","auditLine":72,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0048","source":"292","label":"Při úplné shodě rozhodne vítěz dvouhry jedniček · M4816, M4842","auditLine":73,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0049","source":"292,294","label":"Neodvozovat pořadí odehrání automaticky od #6 k #1 · M4846","auditLine":74,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-01-0050","source":"294","label":"Formát celého týmového turnaje · M4844–46, skupiny a play-off","auditLine":75,"oldC":"UNDECIDED","review":{"ref":"scope","status":"U","key":"TEAM","priority":"PO"}}
+{"id":"MA-01-0051","source":"294","label":"Počet účastnických zemí · M4844–46, 32/48 je starší návrh","auditLine":76,"oldC":"UNDECIDED","review":{"ref":"scope","status":"U","key":"TEAM","priority":"PO"}}
+{"id":"MA-01-0052","source":"294","label":"Kvalifikace týmů · M4844–46, nevzít individuální výchozí pravidlo","auditLine":77,"oldC":"UNDECIDED","review":{"ref":"scope","status":"U","key":"TEAM","priority":"PO"}}
+{"id":"MA-01-0053","source":"294","label":"Konkrétní kalendářní týdny · M4844–46, lichý rok už určen M4798","auditLine":78,"oldC":"UNDECIDED","review":{"ref":"scope","status":"U","key":"TEAM","priority":"PO"}}
+{"id":"MA-01-0054","source":"294","label":"Časové pořadí šesti dvouher · M4844–46, nezaměnit se sestavou M4816","auditLine":79,"oldC":"UNDECIDED","review":{"ref":"scope","status":"U","key":"TEAM","priority":"PO"}}
+{"id":"MA-01-0055","source":"298","label":"Cílit na jednoho uživatele · M5264","auditLine":89,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0056","source":"300","label":"Nevytvářet uživatelské účty · M5264","auditLine":90,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0057","source":"300","label":"Nezavádět uživatelské role · M5264, §2","auditLine":91,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0058","source":"300","label":"Nevyžadovat přihlášení uživatele · M5264","auditLine":92,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0059","source":"308,318,304","label":"Trenér – vyloučit jako samostatnou entitu · §11, M318","auditLine":100,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"},"oldSource":"308,318"}
+{"id":"MA-01-0060","source":"308,318","label":"Trenér – vyloučit jako samostatný bonus · §11, M318","auditLine":101,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0061","source":"308,318","label":"Trenér – vyloučit jako simulovaný vztah · §11, M318","auditLine":102,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0062","source":"308,318","label":"Podpůrný tým – vyloučit jako samostatnou entitu · §11, M318","auditLine":103,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0063","source":"308,318","label":"Podpůrný tým – vyloučit jako samostatný bonus · §11, M318","auditLine":104,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0064","source":"308,318","label":"Podpůrný tým – vyloučit jako simulovaný vztah · §11, M318","auditLine":105,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0065","source":"308,318","label":"Agent hráče – vyloučit jako samostatnou entitu · §11, M318","auditLine":106,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0066","source":"308,318","label":"Agent hráče – vyloučit jako samostatný bonus · §11, M318","auditLine":107,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0067","source":"308,318","label":"Agent hráče – vyloučit jako simulovaný vztah · §11, M318","auditLine":108,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0068","source":"308,318","label":"Tréninkové centrum – vyloučit jako samostatnou entitu · §11, M318","auditLine":109,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0069","source":"308,318","label":"Tréninkové centrum – vyloučit jako samostatný bonus · §11, M318","auditLine":110,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0070","source":"308,318","label":"Tréninkové centrum – vyloučit jako simulovaný vztah · §11, M318","auditLine":111,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0071","source":"318","label":"Výluka připouští abstraktní vývoj bez samostatné infrastruktury · §11","auditLine":112,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0072","source":"318","label":"Výluka připouští abstraktní tréninkový vliv bez samostatné infrastruktury · §11","auditLine":113,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0073","source":"318","label":"Výluka připouští abstraktní přípravu hráče bez samostatné infrastruktury · §11","auditLine":114,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0074","source":"309","label":"Vyloučit osobní sponzory · §19.2","auditLine":115,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0075","source":"309","label":"Vyloučit smlouvy se značkami · M3922","auditLine":116,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0076","source":"310","label":"Nezavádět platy hráčů · M3922","auditLine":117,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0077","source":"311","label":"Neodečítat cestovní náklady · §5.5, M3922","auditLine":118,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0078","source":"311","label":"Neodečítat ubytování · §19.2","auditLine":119,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0079","source":"311","label":"Neodečítat náklady turnajů · §19.2","auditLine":120,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0080","source":"312,320","label":"Nevést přesný osobní peněžní účet · M3922","auditLine":121,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0081","source":"312","label":"Nevést měny na účtu hráče · §19.1, M4911","auditLine":122,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0082","source":"312","label":"Nevést rozpočet hráče · §19.2","auditLine":123,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0083","source":"312","label":"Nevést pravidelné příjmy · M3922, M3934","auditLine":124,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0084","source":"312","label":"Nevést položkové výdaje · M3922","auditLine":125,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0085","source":"313","label":"Nezobrazovat hráčské fotografie · M1835–37","auditLine":126,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0086","source":"313","label":"Nepřidávat AI avatary hráčů · M1835–37","auditLine":127,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0087","source":"314","label":"Nesimulovat návštěvnost turnajů · §13.5","auditLine":128,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0088","source":"315","label":"Nezavádět samostatný juniorský ranking · §18, M5383","auditLine":129,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0089","source":"316","label":"Nepovažovat detailní dny každého týdne za schválenou součást modelu · §6.6–7","auditLine":130,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0090","source":"320","label":"Připustit Financial Level 0–10 jako hrubý odhad zázemí · M3922–26, M6130","auditLine":131,"oldC":"NOT IMPLEMENTED","review":{"ref":"scope","status":"N","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0091","source":"320","label":"Neinterpretovat Financial Level jako peněžní částku · M3922","auditLine":132,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0092","source":"320","label":"Neodvozovat z Financial Levelu simulovaný cash-flow · M3922–26","auditLine":133,"oldC":"IMPLEMENTED","review":{"ref":"scope","status":"I-b","key":"EXCLUSIONS","priority":"P1"}}
+{"id":"MA-01-0093","source":"322","label":"Nevázat současný základ na možné vzdálené funkce · M318, M1837, M5383","auditLine":134,"oldC":"PARTIAL","review":{"ref":"scope","status":"P","key":"EXCLUSIONS","priority":"P1"}}

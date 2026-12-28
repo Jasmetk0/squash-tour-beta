@@ -1,150 +1,150 @@
-{"id":"MA-05-0001","source":"891","label":"Population mechanism engine, specific data and six rating values World Package/Run default.","auditLine":54,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0002","source":"895","label":"Každá Official FAX země má populaci 1955–2050; datová úplnost oddělená od fallback.","auditLine":55,"oldC":"INCORRECT","review":null}
-{"id":"MA-05-0003","source":"897","label":"Při generování průběžného intake populace roku narození, ne aktuálního roku.","auditLine":56,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0004","source":"897","label":"Počáteční pool používá birth cohort populační vážení.","auditLine":57,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0005","source":"897","label":"Annual Talent Preview používá populaci roku narození i při rozdílném scalar.","auditLine":58,"oldC":"INCORRECT","review":null}
-{"id":"MA-05-0006","source":"899","label":"Každá země má vlastní vlajku.","auditLine":59,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0007","source":"899","label":"Vlajka u země/hráče/soutěže v Admin i Viewer.","auditLine":60,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0008","source":"899","label":"Přesný styl a historická změna vlajky otevřené.","auditLine":61,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0009","source":"901","label":"Zadaná populace, nikoli generování demografické řady.","auditLine":62,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0010","source":"901","label":"Při absent exact roku použije nejbližší dostupný.","auditLine":63,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0011","source":"901","label":"Výslovná source year a flag fallback dostupné v intake receipt.","auditLine":64,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0012","source":"901","label":"Chybějící rok není nula ani vymyšlený růst.","auditLine":65,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0013","source":"901","label":"Bez jakékoli populace doplnění pouze operaci, která ji potřebuje.","auditLine":66,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0014","source":"901","label":"Deterministický dohledatelný nearest tie.","auditLine":67,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0015","source":"905","label":"Změny populace nemění již vytvořené hráče.","auditLine":68,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0016","source":"905","label":"Změna generačních parametrů nemění již vytvořené hráče.","auditLine":69,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0017","source":"907","label":"Změny ovlivní jen budoucí generování.","auditLine":70,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0018","source":"909","label":"Výrazně upozornit na nesoulad existujícího ročníku s novým modelem.","auditLine":71,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0019","source":"909","label":"Typy varování, počet, přepočet otevřené.","auditLine":72,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0020","source":"913","label":"Šest oddělených authorovaných country ratings.","auditLine":73,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0021","source":"913","label":"Nová authorovaná 1–10 škála.","auditLine":74,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0022","source":"913","label":"Nejvýše jedno desetinné místo v authorovaném vstupu.","auditLine":75,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0023","source":"915","label":"Popularity jako účast, ne sledovanost.","auditLine":76,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0024","source":"916","label":"Access jako praktický přístup ke sportu.","auditLine":77,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0025","source":"917","label":"Development Quality jako rozvoj a identifikace talentu.","auditLine":78,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0026","source":"918","label":"Competition Quality jako příležitost ke kvalitní soutěži.","auditLine":79,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0027","source":"919","label":"Elite Support jako převod elitního juniora k profesionálům.","auditLine":80,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0028","source":"920","label":"Tradition jako kontinuita a kultura.","auditLine":81,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0029","source":"922","label":"Změna škály nemění sémantiku ratingu.","auditLine":82,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0030","source":"922","label":"API/editory/import/export jednotný versioned rating interpretation.","auditLine":83,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0031","source":"922","label":"Staré 1–5 se tiše nepovažují za nové 1–10.","auditLine":84,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0032","source":"922","label":"Historické snapshots nepřepisovat při změně škály.","auditLine":85,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0033","source":"922","label":"Explicitní testovaná normalizace se zachováním reprodukovatelnosti.","auditLine":86,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0034","source":"922","label":"Kalibrace účinků otevřená.","auditLine":87,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0035","source":"924","label":"Vnitřní chybějící rok každého ratingu interpolován lineárně.","auditLine":88,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0036","source":"924","label":"1990 4 a 2000 6 dávají 1995 hodnotu 5.","auditLine":89,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0037","source":"924","label":"Mimo interval nearest hodnota bez extrapolovaného trendu.","auditLine":90,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0038","source":"924","label":"UI/provenance odliší explicit, linear a jednostranný fallback.","auditLine":91,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0039","source":"924","label":"Source years/values součást effective rating provenance.","auditLine":92,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0040","source":"924","label":"Ruční edit dopočteného roku vytvoří nový explicit anchor.","auditLine":93,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0041","source":"924","label":"Explicitní verzovaná reprezentace a rounding odvozených hodnot.","auditLine":94,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0042","source":"924","label":"Starší Saved/replay nepřepisovat na nový resolver.","auditLine":95,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0043","source":"926","label":"Tradition jen mírná podpora pipeline, ne silný přímý bonus OVR.","auditLine":96,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0044","source":"926","label":"Přesné relativní váhy otevřené.","auditLine":97,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0045","source":"928","label":"Competition Quality authorované odděleně od Competitive Depth.","auditLine":98,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0046","source":"928","label":"Competitive Depth z existujících hráčů/competition v dané branchi a čase.","auditLine":99,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0047","source":"930","label":"Faktická Population Timeline odděleně od ratingů.","auditLine":100,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0048","source":"930","label":"Area a Region jako fakta, ne rating.","auditLine":101,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0049","source":"930","label":"Travel Region a Timezone Area nezávislé faktické vrstvy (dále §5.5).","auditLine":102,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0050","source":"930","label":"Court Count není PA authorovaný vstup/editor nového balíčku.","auditLine":103,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0051","source":"930","label":"Legacy Court Count jen kompatibilita, bez simulation effect.","auditLine":104,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0052","source":"930","label":"Access základem squash availability.","auditLine":105,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0053","source":"930","label":"Budoucí Court Count použití vyžaduje návrh.","auditLine":106,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0054","source":"932","label":"Effective Squash Pool odvozený, ne nezávislý ruční rating.","auditLine":107,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0055","source":"932","label":"Talent Discovery Rate odvozený, ne ručně uložený rating.","auditLine":108,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0056","source":"932","label":"Professional Conversion Rate odvozený, ne ručně uložený rating.","auditLine":109,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0057","source":"932","label":"Current Country Strength odvozený, ne ručně uložený rating.","auditLine":110,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0058","source":"932","label":"Každý derivát respektuje čas, branch a model version.","auditLine":111,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0059","source":"934","label":"Země neurčuje vrozenou distribuci talentu a potenciálový strop.","auditLine":112,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0060","source":"934","label":"Země nedává national technical/mental bias ani national style DNA.","auditLine":113,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0061","source":"934","label":"Nenulová možnost L+ pro malou/slabší zemi v průběžném intake.","auditLine":114,"oldC":"INCORRECT","review":null}
-{"id":"MA-05-0062","source":"934","label":"Země ovlivňuje sampling populace a participation.","auditLine":115,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0063","source":"934","label":"Země ovlivňuje discovery, development, competitive opportunity a pro conversion.","auditLine":116,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0064","source":"934","label":"Silnější squash svět vytváří kvalitní hráče díky pipeline, ne národní genetice.","auditLine":117,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0065","source":"938","label":"Population→Popularity→Access→Pool pipeline.","auditLine":118,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0066","source":"938","label":"Globální náhodná vrozená rarity z poolu.","auditLine":119,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0067","source":"938","label":"Discovery→Development→Competition→Elite Support→Pro pipeline, samostatné mechanismy.","auditLine":120,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0068","source":"940","label":"Velká populace nezaručí nejlepšího hráče, více příležitostí ne větší talent jednotlivce.","auditLine":121,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0069","source":"942","label":"Váhy/vzorce/konverze/baseline pool size a kalibrace country otevřené.","auditLine":122,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0070","source":"942","label":"Autonomní rating vývoj a zpětné vazby odloženy.","auditLine":123,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0071","source":"942","label":"Národní style DNA zatím nepoužívat.","auditLine":124,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0072","source":"944","label":"Talent Preview/Intake zvolený rok, očekávaný počet podle zemí.","auditLine":125,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0073","source":"944","label":"Rozdělení potential/quality bands a pravděpodobnosti.","auditLine":126,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0074","source":"944","label":"Variabilita skutečného počtu a rarity ročníku z různých seedů.","auditLine":127,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0075","source":"944","label":"Žádná zaručená jedna osoba malé země v každém roce.","auditLine":128,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0076","source":"944","label":"Po skutečném generování porovnat očekávání a actual stejných ročníků.","auditLine":129,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0077","source":"944","label":"Očekávání není známý výsledek stejného seedu přejmenovaný na expected.","auditLine":130,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0078","source":"944","label":"Preview birth-year population a Country Model V1.","auditLine":131,"oldC":"INCORRECT","review":null}
-{"id":"MA-05-0079","source":"944","label":"Šest ratingů sampling a development/conversion, ne national innate potential.","auditLine":132,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0080","source":"944","label":"Empirické ladění distribuce/quality bands vs Potential OVR otevřené.","auditLine":133,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0081","source":"946","label":"Authored country ratings se autonomně nemění podle sportovních úspěchů.","auditLine":134,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0082","source":"946","label":"Použijí se historicky účinné ratingy včetně explicit Admin změn.","auditLine":135,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0083","source":"946","label":"Intake a country strength se mění s daty, vývojem, deterministic randomness.","auditLine":136,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0084","source":"946","label":"Automatický vývoj ratingů později, sampling development kalibrace otevřená.","auditLine":137,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0085","source":"950","label":"Hromadný import zemí CSV do editovatelné lokální autority.","auditLine":181,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0086","source":"950","label":"Hromadný import populační timeline z CSV.","auditLine":182,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0087","source":"950","label":"Import XLSX zemí/populace.","auditLine":183,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0088","source":"950","label":"Import výhradně editovatelných lokálních Runů/balíčků.","auditLine":184,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0089","source":"952","label":"Import nepřepisuje built-in/read-only World Package.","auditLine":185,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0090","source":"952","label":"Import nepřepisuje built-in GitHub Run.","auditLine":186,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0091","source":"954","label":"Povinný první preview každého importu.","auditLine":187,"oldC":"INCORRECT","review":null}
-{"id":"MA-05-0092","source":"956","label":"Preview zobrazí plánované změny včetně odstranění.","auditLine":188,"oldC":"INCORRECT","review":null}
-{"id":"MA-05-0093","source":"957","label":"Preview ukáže nalezené chyby.","auditLine":189,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0094","source":"958","label":"Preview varování a problematické řádky.","auditLine":190,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0095","source":"960","label":"Zápis až po výslovném potvrzení svázaném s plánem.","auditLine":191,"oldC":"INCORRECT","review":null}
-{"id":"MA-05-0096","source":"962","label":"Oddělený staging před potvrzením.","auditLine":192,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0097","source":"962","label":"Dry run nezmění balíček (přímý CSV service).","auditLine":193,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0098","source":"962","label":"Preview platných, platných s warning a chybných řádků.","auditLine":194,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0099","source":"966","label":"Chyba přesný řádek a sloupec.","auditLine":195,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0100","source":"967","label":"Chyba zadaná problematická hodnota.","auditLine":196,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0101","source":"968","label":"Chyba důvod neplatnosti.","auditLine":197,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0102","source":"969","label":"Chyba očekávaný formát/rozsah/vazbu.","auditLine":198,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0103","source":"970","label":"Chyba příklad správného zápisu.","auditLine":199,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0104","source":"971","label":"Chyba doporučený způsob opravy.","auditLine":200,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0105","source":"973","label":"Oprava buňky v preview a opakovaná validace bez nového upload.","auditLine":201,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0106","source":"975","label":"Jednoznačné technické opravy jednotlivě/hromadně nabízené Adminem.","auditLine":202,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0107","source":"975","label":"Žádná tichá změna významu a explicit confirm.","auditLine":203,"oldC":"INCORRECT","review":null}
-{"id":"MA-05-0108","source":"977","label":"Hard errors blokují standardní import.","auditLine":204,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0109","source":"977","label":"Explicit import jen platných při splněných referencích.","auditLine":205,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0110","source":"977","label":"Neplatný partial import vysvětlí konkrétní vazby.","auditLine":206,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0111","source":"979","label":"Atomický potvrzený zápis schváleného výsledku.","auditLine":207,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0112","source":"979","label":"Jedna potvrzená importní dávka jeden auditní záznam.","auditLine":208,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0113","source":"979","label":"Jedna dávka jeden Undo krok.","auditLine":209,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0114","source":"979","label":"Chybné či přeskočené řádky zachované v error přehledu.","auditLine":210,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0115","source":"981","label":"Libovolné mapování sloupců, úplné doménové validace a design editoru otevřené.","auditLine":211,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0116","source":"985","label":"Podporované vnitřní oblasti země mohou být přiřazeny do obou vrstev.","auditLine":212,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0117","source":"987","label":"Travel Region pro fyzickou cestovní vzdálenost/náročnost.","auditLine":213,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0118","source":"988","label":"Timezone Area pro biologický posun a jet lag.","auditLine":214,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0119","source":"990","label":"Fyzicky dlouhý přesun může být malý timezone posun a naopak.","auditLine":215,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0120","source":"990","label":"Turnaj přebírá obě hodnoty z hostitelské oblasti/venue.","auditLine":216,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0121","source":"992","label":"Vzdálenost ne v km, hrubý počet Travel Region přechodů.","auditLine":217,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0122","source":"992","label":"Počet oblastí World Package, ne globální konstanta.","auditLine":218,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0123","source":"994","label":"První a poslední timezone oblast sousedí.","auditLine":219,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0124","source":"994","label":"Nejkratší posun po ring.","auditLine":220,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0125","source":"994","label":"Směr cesty se uchová v displacement.","auditLine":221,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-05-0126","source":"994","label":"Biologicky odlišný východ/západ, možnost vyšší east load.","auditLine":222,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0127","source":"996","label":"Jet lag podle posledního známého turnaje/zápasu a odstupu.","auditLine":223,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0128","source":"996","label":"S delším odstupem slábne až do nuly.","auditLine":224,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0129","source":"996","label":"Neznámá minulá poloha = aklimatizovaný.","auditLine":225,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0130","source":"996","label":"Přesný časový práh slábnutí otevřený.","auditLine":226,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0131","source":"998","label":"Každý proveditelný inter-edition transfer automaticky Low/Medium/High Travel Load.","auditLine":227,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0132","source":"998","label":"Travel Load z hrubé vzdálenosti a času mezi posledním/prvním slotem.","auditLine":228,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0133","source":"998","label":"Travel Load není permanentní player attribute ani 4. stamina bar.","auditLine":229,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0134","source":"998","label":"Jednotlivé lety se v první verzi nesimulují.","auditLine":230,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0135","source":"1002","label":"Krátkodobý Travel Load přidá Fatigue.","auditLine":231,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0136","source":"1003","label":"Travel Load omezí recovery.","auditLine":232,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0137","source":"1004","label":"Travel Load sníží start všech tří stamina bars.","auditLine":233,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0138","source":"1005","label":"Travel Load přechodný, odeznívá restem.","auditLine":234,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0139","source":"1006","label":"Travel Load sám nepřepisuje trvalé attributes.","auditLine":235,"oldC":"PARTIAL","review":null}
-{"id":"MA-05-0140","source":"1008","label":"Fyzický Travel Load a biologický jet lag oddělené vrstvy.","auditLine":236,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0141","source":"1008","label":"Hodnoty, hranice, decay a dopad kalibrace později.","auditLine":237,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0142","source":"1010","label":"Prozatímní dvě oddělené individuální predispozice.","auditLine":238,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0143","source":"1012","label":"Jet Lag Resistance.","auditLine":239,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0144","source":"1013","label":"Travel Resilience.","auditLine":240,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0145","source":"1015","label":"Vysoká predispozice neznamená bezchybnou reakci.","auditLine":241,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-05-0146","source":"1015","label":"Publicity, stochastic relation to form/fatigue/recovery později.","auditLine":242,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0147","source":"1017","label":"Přesné prahy/vzorce, směry, travel topology, síla, detail flights/visa otevřené.","auditLine":243,"oldC":"UNDECIDED","review":null}
-{"id":"MA-05-0148","source":"1019","label":"Origin Area/Home Base/current location, return home, multi-base a AI pobytu odložené.","auditLine":244,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0149","source":"1021","label":"Bez automatického sportovního domácího bonusu pouze podle národnosti a host country.","auditLine":245,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-05-0150","source":"1021","label":"Budoucí individuálně pozitivní/negativní home effect nerozhodnutý.","auditLine":246,"oldC":"UNDECIDED","review":null}
+{"id":"MA-05-0001","source":"891","label":"Population mechanism engine, specific data and six rating values World Package/Run default.","auditLine":54,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0002","source":"895","label":"Každá Official FAX země má populaci 1955–2050; datová úplnost oddělená od fallback.","auditLine":55,"oldC":"INCORRECT","review":{"ref":"countries","status":"X","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0003","source":"897","label":"Při generování průběžného intake populace roku narození, ne aktuálního roku.","auditLine":56,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0004","source":"897","label":"Počáteční pool používá birth cohort populační vážení.","auditLine":57,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0005","source":"897","label":"Annual Talent Preview používá populaci roku narození i při rozdílném scalar.","auditLine":58,"oldC":"INCORRECT","review":{"ref":"countries","status":"X","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0006","source":"899","label":"Každá země má vlastní vlajku.","auditLine":59,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0007","source":"899","label":"Vlajka u země/hráče/soutěže v Admin i Viewer.","auditLine":60,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0008","source":"899","label":"Přesný styl a historická změna vlajky otevřené.","auditLine":61,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"POPULATION","priority":"PO"}}
+{"id":"MA-05-0009","source":"901","label":"Zadaná populace, nikoli generování demografické řady.","auditLine":62,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0010","source":"901","label":"Při absent exact roku použije nejbližší dostupný.","auditLine":63,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0011","source":"901","label":"Výslovná source year a flag fallback dostupné v intake receipt.","auditLine":64,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0012","source":"901","label":"Chybějící rok není nula ani vymyšlený růst.","auditLine":65,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0013","source":"901","label":"Bez jakékoli populace doplnění pouze operaci, která ji potřebuje.","auditLine":66,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0014","source":"901","label":"Deterministický dohledatelný nearest tie.","auditLine":67,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0015","source":"905","label":"Změny populace nemění již vytvořené hráče.","auditLine":68,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0016","source":"905","label":"Změna generačních parametrů nemění již vytvořené hráče.","auditLine":69,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0017","source":"907","label":"Změny ovlivní jen budoucí generování.","auditLine":70,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0018","source":"909","label":"Výrazně upozornit na nesoulad existujícího ročníku s novým modelem.","auditLine":71,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"POPULATION","priority":"P1"}}
+{"id":"MA-05-0019","source":"909","label":"Typy varování, počet, přepočet otevřené.","auditLine":72,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"POPULATION","priority":"PO"}}
+{"id":"MA-05-0020","source":"913","label":"Šest oddělených authorovaných country ratings.","auditLine":73,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0021","source":"913","label":"Nová authorovaná 1–10 škála.","auditLine":74,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0022","source":"913","label":"Nejvýše jedno desetinné místo v authorovaném vstupu.","auditLine":75,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0023","source":"915","label":"Popularity jako účast, ne sledovanost.","auditLine":76,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0024","source":"916","label":"Access jako praktický přístup ke sportu.","auditLine":77,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0025","source":"917","label":"Development Quality jako rozvoj a identifikace talentu.","auditLine":78,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0026","source":"918","label":"Competition Quality jako příležitost ke kvalitní soutěži.","auditLine":79,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0027","source":"919","label":"Elite Support jako převod elitního juniora k profesionálům.","auditLine":80,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0028","source":"920","label":"Tradition jako kontinuita a kultura.","auditLine":81,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0029","source":"922","label":"Změna škály nemění sémantiku ratingu.","auditLine":82,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0030","source":"922","label":"API/editory/import/export jednotný versioned rating interpretation.","auditLine":83,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0031","source":"922","label":"Staré 1–5 se tiše nepovažují za nové 1–10.","auditLine":84,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0032","source":"922","label":"Historické snapshots nepřepisovat při změně škály.","auditLine":85,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0033","source":"922","label":"Explicitní testovaná normalizace se zachováním reprodukovatelnosti.","auditLine":86,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0034","source":"922","label":"Kalibrace účinků otevřená.","auditLine":87,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"RATING","priority":"PO"}}
+{"id":"MA-05-0035","source":"924","label":"Vnitřní chybějící rok každého ratingu interpolován lineárně.","auditLine":88,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0036","source":"924","label":"1990 4 a 2000 6 dávají 1995 hodnotu 5.","auditLine":89,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0037","source":"924","label":"Mimo interval nearest hodnota bez extrapolovaného trendu.","auditLine":90,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0038","source":"924","label":"UI/provenance odliší explicit, linear a jednostranný fallback.","auditLine":91,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0039","source":"924","label":"Source years/values součást effective rating provenance.","auditLine":92,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0040","source":"924","label":"Ruční edit dopočteného roku vytvoří nový explicit anchor.","auditLine":93,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0041","source":"924","label":"Explicitní verzovaná reprezentace a rounding odvozených hodnot.","auditLine":94,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0042","source":"924","label":"Starší Saved/replay nepřepisovat na nový resolver.","auditLine":95,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0043","source":"926","label":"Tradition jen mírná podpora pipeline, ne silný přímý bonus OVR.","auditLine":96,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0044","source":"926","label":"Přesné relativní váhy otevřené.","auditLine":97,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"RATING","priority":"PO"}}
+{"id":"MA-05-0045","source":"928","label":"Competition Quality authorované odděleně od Competitive Depth.","auditLine":98,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0046","source":"928","label":"Competitive Depth z existujících hráčů/competition v dané branchi a čase.","auditLine":99,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0047","source":"930","label":"Faktická Population Timeline odděleně od ratingů.","auditLine":100,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0048","source":"930","label":"Area a Region jako fakta, ne rating.","auditLine":101,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0049","source":"930","label":"Travel Region a Timezone Area nezávislé faktické vrstvy (dále §5.5).","auditLine":102,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0050","source":"930","label":"Court Count není PA authorovaný vstup/editor nového balíčku.","auditLine":103,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0051","source":"930","label":"Legacy Court Count jen kompatibilita, bez simulation effect.","auditLine":104,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0052","source":"930","label":"Access základem squash availability.","auditLine":105,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0053","source":"930","label":"Budoucí Court Count použití vyžaduje návrh.","auditLine":106,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"RATING","priority":"PO"}}
+{"id":"MA-05-0054","source":"932","label":"Effective Squash Pool odvozený, ne nezávislý ruční rating.","auditLine":107,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0055","source":"932","label":"Talent Discovery Rate odvozený, ne ručně uložený rating.","auditLine":108,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0056","source":"932","label":"Professional Conversion Rate odvozený, ne ručně uložený rating.","auditLine":109,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0057","source":"932","label":"Current Country Strength odvozený, ne ručně uložený rating.","auditLine":110,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0058","source":"932","label":"Každý derivát respektuje čas, branch a model version.","auditLine":111,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"RATING","priority":"P1"}}
+{"id":"MA-05-0059","source":"934","label":"Země neurčuje vrozenou distribuci talentu a potenciálový strop.","auditLine":112,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0060","source":"934","label":"Země nedává national technical/mental bias ani national style DNA.","auditLine":113,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0061","source":"934","label":"Nenulová možnost L+ pro malou/slabší zemi v průběžném intake.","auditLine":114,"oldC":"INCORRECT","review":{"ref":"countries","status":"X","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0062","source":"934","label":"Země ovlivňuje sampling populace a participation.","auditLine":115,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0063","source":"934","label":"Země ovlivňuje discovery, development, competitive opportunity a pro conversion.","auditLine":116,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0064","source":"934","label":"Silnější squash svět vytváří kvalitní hráče díky pipeline, ne národní genetice.","auditLine":117,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0065","source":"938,936","label":"Population→Popularity→Access→Pool pipeline.","auditLine":118,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TALENT","priority":"P1"},"oldSource":"938"}
+{"id":"MA-05-0066","source":"938","label":"Globální náhodná vrozená rarity z poolu.","auditLine":119,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0067","source":"938","label":"Discovery→Development→Competition→Elite Support→Pro pipeline, samostatné mechanismy.","auditLine":120,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0068","source":"940","label":"Velká populace nezaručí nejlepšího hráče, více příležitostí ne větší talent jednotlivce.","auditLine":121,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0069","source":"942","label":"Váhy/vzorce/konverze/baseline pool size a kalibrace country otevřené.","auditLine":122,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TALENT","priority":"PO"}}
+{"id":"MA-05-0070","source":"942","label":"Autonomní rating vývoj a zpětné vazby odloženy.","auditLine":123,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TALENT","priority":"PO"}}
+{"id":"MA-05-0071","source":"942","label":"Národní style DNA zatím nepoužívat.","auditLine":124,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0072","source":"944","label":"Talent Preview/Intake zvolený rok, očekávaný počet podle zemí.","auditLine":125,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0073","source":"944","label":"Rozdělení potential/quality bands a pravděpodobnosti.","auditLine":126,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0074","source":"944","label":"Variabilita skutečného počtu a rarity ročníku z různých seedů.","auditLine":127,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0075","source":"944","label":"Žádná zaručená jedna osoba malé země v každém roce.","auditLine":128,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0076","source":"944","label":"Po skutečném generování porovnat očekávání a actual stejných ročníků.","auditLine":129,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0077","source":"944","label":"Očekávání není známý výsledek stejného seedu přejmenovaný na expected.","auditLine":130,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0078","source":"944","label":"Preview birth-year population a Country Model V1.","auditLine":131,"oldC":"INCORRECT","review":{"ref":"countries","status":"X","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0079","source":"944","label":"Šest ratingů sampling a development/conversion, ne national innate potential.","auditLine":132,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0080","source":"944","label":"Empirické ladění distribuce/quality bands vs Potential OVR otevřené.","auditLine":133,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TALENT","priority":"PO"}}
+{"id":"MA-05-0081","source":"946","label":"Authored country ratings se autonomně nemění podle sportovních úspěchů.","auditLine":134,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0082","source":"946","label":"Použijí se historicky účinné ratingy včetně explicit Admin změn.","auditLine":135,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0083","source":"946","label":"Intake a country strength se mění s daty, vývojem, deterministic randomness.","auditLine":136,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TALENT","priority":"P1"}}
+{"id":"MA-05-0084","source":"946","label":"Automatický vývoj ratingů později, sampling development kalibrace otevřená.","auditLine":137,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TALENT","priority":"PO"}}
+{"id":"MA-05-0085","source":"950","label":"Hromadný import zemí CSV do editovatelné lokální autority.","auditLine":181,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0086","source":"950","label":"Hromadný import populační timeline z CSV.","auditLine":182,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0087","source":"950","label":"Import XLSX zemí/populace.","auditLine":183,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0088","source":"950","label":"Import výhradně editovatelných lokálních Runů/balíčků.","auditLine":184,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0089","source":"952","label":"Import nepřepisuje built-in/read-only World Package.","auditLine":185,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b-stock","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0090","source":"952","label":"Import nepřepisuje built-in GitHub Run.","auditLine":186,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0091","source":"954","label":"Povinný první preview každého importu.","auditLine":187,"oldC":"INCORRECT","review":{"ref":"countries","status":"X","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0092","source":"956","label":"Preview zobrazí plánované změny včetně odstranění.","auditLine":188,"oldC":"INCORRECT","review":{"ref":"countries","status":"X","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0093","source":"957","label":"Preview ukáže nalezené chyby.","auditLine":189,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b-stock","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0094","source":"958","label":"Preview varování a problematické řádky.","auditLine":190,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0095","source":"960","label":"Zápis až po výslovném potvrzení svázaném s plánem.","auditLine":191,"oldC":"INCORRECT","review":{"ref":"countries","status":"X","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0096","source":"962","label":"Oddělený staging před potvrzením.","auditLine":192,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0097","source":"962","label":"Dry run nezmění balíček (přímý CSV service).","auditLine":193,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b-stock","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0098","source":"962","label":"Preview platných, platných s warning a chybných řádků.","auditLine":194,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0099","source":"966,964","label":"Chyba přesný řádek a sloupec.","auditLine":195,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"},"oldSource":"966"}
+{"id":"MA-05-0100","source":"967","label":"Chyba zadaná problematická hodnota.","auditLine":196,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0101","source":"968","label":"Chyba důvod neplatnosti.","auditLine":197,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b-stock","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0102","source":"969","label":"Chyba očekávaný formát/rozsah/vazbu.","auditLine":198,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0103","source":"970","label":"Chyba příklad správného zápisu.","auditLine":199,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0104","source":"971","label":"Chyba doporučený způsob opravy.","auditLine":200,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0105","source":"973","label":"Oprava buňky v preview a opakovaná validace bez nového upload.","auditLine":201,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0106","source":"975","label":"Jednoznačné technické opravy jednotlivě/hromadně nabízené Adminem.","auditLine":202,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0107","source":"975","label":"Žádná tichá změna významu a explicit confirm.","auditLine":203,"oldC":"INCORRECT","review":{"ref":"countries","status":"X","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0108","source":"977","label":"Hard errors blokují standardní import.","auditLine":204,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b-stock","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0109","source":"977","label":"Explicit import jen platných při splněných referencích.","auditLine":205,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0110","source":"977","label":"Neplatný partial import vysvětlí konkrétní vazby.","auditLine":206,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0111","source":"979","label":"Atomický potvrzený zápis schváleného výsledku.","auditLine":207,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0112","source":"979","label":"Jedna potvrzená importní dávka jeden auditní záznam.","auditLine":208,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0113","source":"979","label":"Jedna dávka jeden Undo krok.","auditLine":209,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0114","source":"979","label":"Chybné či přeskočené řádky zachované v error přehledu.","auditLine":210,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"IMPORT","priority":"P0"}}
+{"id":"MA-05-0115","source":"981","label":"Libovolné mapování sloupců, úplné doménové validace a design editoru otevřené.","auditLine":211,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"IMPORT","priority":"PO"}}
+{"id":"MA-05-0116","source":"985","label":"Podporované vnitřní oblasti země mohou být přiřazeny do obou vrstev.","auditLine":212,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0117","source":"987","label":"Travel Region pro fyzickou cestovní vzdálenost/náročnost.","auditLine":213,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0118","source":"988","label":"Timezone Area pro biologický posun a jet lag.","auditLine":214,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0119","source":"990","label":"Fyzicky dlouhý přesun může být malý timezone posun a naopak.","auditLine":215,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0120","source":"990","label":"Turnaj přebírá obě hodnoty z hostitelské oblasti/venue.","auditLine":216,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0121","source":"992","label":"Vzdálenost ne v km, hrubý počet Travel Region přechodů.","auditLine":217,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0122","source":"992","label":"Počet oblastí World Package, ne globální konstanta.","auditLine":218,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0123","source":"994","label":"První a poslední timezone oblast sousedí.","auditLine":219,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0124","source":"994","label":"Nejkratší posun po ring.","auditLine":220,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0125","source":"994","label":"Směr cesty se uchová v displacement.","auditLine":221,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"countries","status":"I-b","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0126","source":"994","label":"Biologicky odlišný východ/západ, možnost vyšší east load.","auditLine":222,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0127","source":"996","label":"Jet lag podle posledního známého turnaje/zápasu a odstupu.","auditLine":223,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0128","source":"996","label":"S delším odstupem slábne až do nuly.","auditLine":224,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0129","source":"996","label":"Neznámá minulá poloha = aklimatizovaný.","auditLine":225,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0130","source":"996","label":"Přesný časový práh slábnutí otevřený.","auditLine":226,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TRAVEL","priority":"PO"}}
+{"id":"MA-05-0131","source":"998","label":"Každý proveditelný inter-edition transfer automaticky Low/Medium/High Travel Load.","auditLine":227,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0132","source":"998","label":"Travel Load z hrubé vzdálenosti a času mezi posledním/prvním slotem.","auditLine":228,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0133","source":"998","label":"Travel Load není permanentní player attribute ani 4. stamina bar.","auditLine":229,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0134","source":"998","label":"Jednotlivé lety se v první verzi nesimulují.","auditLine":230,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0135","source":"1002,1000","label":"Krátkodobý Travel Load přidá Fatigue.","auditLine":231,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"},"oldSource":"1002"}
+{"id":"MA-05-0136","source":"1003","label":"Travel Load omezí recovery.","auditLine":232,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0137","source":"1004","label":"Travel Load sníží start všech tří stamina bars.","auditLine":233,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0138","source":"1005","label":"Travel Load přechodný, odeznívá restem.","auditLine":234,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0139","source":"1006","label":"Travel Load sám nepřepisuje trvalé attributes.","auditLine":235,"oldC":"PARTIAL","review":{"ref":"countries","status":"P","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0140","source":"1008","label":"Fyzický Travel Load a biologický jet lag oddělené vrstvy.","auditLine":236,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0141","source":"1008","label":"Hodnoty, hranice, decay a dopad kalibrace později.","auditLine":237,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TRAVEL","priority":"PO"}}
+{"id":"MA-05-0142","source":"1010","label":"Prozatímní dvě oddělené individuální predispozice.","auditLine":238,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0143","source":"1012","label":"Jet Lag Resistance.","auditLine":239,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0144","source":"1013","label":"Travel Resilience.","auditLine":240,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0145","source":"1015","label":"Vysoká predispozice neznamená bezchybnou reakci.","auditLine":241,"oldC":"NOT IMPLEMENTED","review":{"ref":"countries","status":"N","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0146","source":"1015","label":"Publicity, stochastic relation to form/fatigue/recovery později.","auditLine":242,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TRAVEL","priority":"PO"}}
+{"id":"MA-05-0147","source":"1017","label":"Přesné prahy/vzorce, směry, travel topology, síla, detail flights/visa otevřené.","auditLine":243,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TRAVEL","priority":"PO"}}
+{"id":"MA-05-0148","source":"1019","label":"Origin Area/Home Base/current location, return home, multi-base a AI pobytu odložené.","auditLine":244,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0149","source":"1021","label":"Bez automatického sportovního domácího bonusu pouze podle národnosti a host country.","auditLine":245,"oldC":"IMPLEMENTED","review":{"ref":"countries","status":"I-b","key":"TRAVEL","priority":"P1"}}
+{"id":"MA-05-0150","source":"1021","label":"Budoucí individuálně pozitivní/negativní home effect nerozhodnutý.","auditLine":246,"oldC":"UNDECIDED","review":{"ref":"countries","status":"U","key":"TRAVEL","priority":"PO"}}

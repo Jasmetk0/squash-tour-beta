@@ -1,132 +1,132 @@
-{"id":"MA-26-0001","source":"4758","label":"Soutěže jsou konfigurovaným obsahem Official Runu, ne povinné ve všech světech.","auditLine":33,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0002","source":"4758","label":"Jiný Run smí měnit jejich názvy, cykly, formát a kvalifikace.","auditLine":34,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0003","source":"4764","label":"Official PA obsahuje individuální sezonní Finals.","auditLine":35,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0004","source":"4764","label":"Finals je běžná Tournament Edition, nikoli oddělená sportovní autorita.","auditLine":36,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0005","source":"4764","label":"Kapacitu určuje Edition.","auditLine":37,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0006","source":"4764","label":"Kalendář určuje Edition.","auditLine":38,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0007","source":"4764","label":"Přihlašovací týdny a uzávěrky patří běžnému Edition workflow.","auditLine":39,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0008","source":"4764","label":"Formát není univerzální pevná osmička.","auditLine":40,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0009","source":"4764","label":"Race kvalifikace a přímé vstupy vedou do MD bez kvalifikačního pavouku.","auditLine":41,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0010","source":"4764","label":"Pouze schválené obecné turnajové formáty.","auditLine":42,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0011","source":"4766","label":"Season config určuje Best N Race.","auditLine":43,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0012","source":"4766","label":"Season config vybere způsobilé kategorie.","auditLine":44,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0013","source":"4766","label":"Výchozí FAX zahrnuje jen bodované individuální World Tour.","auditLine":45,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0014","source":"4766","label":"World Championship v nejvyšší Tour zahrnut.","auditLine":46,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0015","source":"4766","label":"Elite/Challenger/Development a týmové soutěže mimo FAX Race.","auditLine":47,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0016","source":"4766","label":"Výsledky patří do stejné sezony.","auditLine":48,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0017","source":"4766","label":"Race zachová skutečně přidělené ranking body.","auditLine":49,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0018","source":"4766","label":"Finals nemění zpětně vlastní cutoff Race.","auditLine":50,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0019","source":"4766","label":"Jiné sezony/Run mají vlastní scope.","auditLine":51,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0020","source":"4766","label":"Změny nepřepisují starší Race snapshots.","auditLine":52,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0021","source":"4768","label":"Admin vybere poslední publikovaný WT ranking před Finals.","auditLine":53,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0022","source":"4768","label":"Publikace spustí pevný dohledatelný Race snapshot.","auditLine":54,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0023","source":"4768","label":"Jen způsobilé dokončené a publikované bodované výsledky k cutoff.","auditLine":55,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0024","source":"4768","label":"Snapshot určuje účast a náhradníky.","auditLine":56,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0025","source":"4768","label":"Snapshot určuje nasazení.","auditLine":57,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0026","source":"4768","label":"Official Ranking je časová hranice, nikoli náhrada Race pořadí.","auditLine":58,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0027","source":"4768","label":"Pozdější ranking/výsledky automaticky nemění potvrzenou účast.","auditLine":59,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0028","source":"4768","label":"Pozdější ranking/výsledky automaticky nemění potvrzený los.","auditLine":60,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0029","source":"4768","label":"Locks, přihlášky a korekce v běžném Edition workflow.","auditLine":61,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0030","source":"4770","label":"Admin může vybrat konkrétní přímý champion event.","auditLine":62,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0031","source":"4770","label":"Admin může definovat pravidla výběru přímých vítězství.","auditLine":63,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0032","source":"4770","label":"Diamond/MS není univerzální mandatory seznam.","auditLine":64,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0033","source":"4770","label":"Možné odlišné direct slots striktně menší než capacity.","auditLine":65,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0034","source":"4770","label":"Více vítězství jednoho hráče znamená pouze jedno místo.","auditLine":66,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0035","source":"4770","label":"Duplicitní přímý vstup nepřechází na finalistu ani jiného hráče.","auditLine":67,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0036","source":"4770","label":"Zbylá místa se plní v pořadí Race.","auditLine":68,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0037","source":"4770","label":"Direct entry nezlepšuje nasazení.","auditLine":69,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0038","source":"4770","label":"Seed všech selected výhradně podle Race.","auditLine":70,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0039","source":"4772","label":"První tie-break součet Best N.","auditLine":71,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0040","source":"4772","label":"Dále lexikografický nejvyšší jednotlivý výsledek, postupně další.","auditLine":72,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0041","source":"4772","label":"Úplná shoda jednou uložený deterministic token.","auditLine":73,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0042","source":"4772","label":"Bez výhody minulého ročníku nebo Official Ranking order.","auditLine":74,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0043","source":"4772","label":"Vlastní pořadí a veřejné průběžné pořadí v Adminu.","auditLine":75,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0044","source":"4772","label":"Budoucí Viewer respektuje historickou hranici bez future leak.","auditLine":76,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0045","source":"4774","label":"Kvalifikovaní mají povinnou účast.","auditLine":77,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0046","source":"4774","label":"Odstoupení vyžaduje uvedený důvod.","auditLine":78,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0047","source":"4774","label":"Nevzniká automatický trest ani definitivní katalog omluv.","auditLine":79,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0048","source":"4774","label":"Vacancy i po direct entrant nabídne další Race kandidát.","auditLine":80,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0049","source":"4774","label":"Kandidát musí být způsobilý a dostupný.","auditLine":81,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0050","source":"4774","label":"Náhradník před přijetím nemá povinnou účast.","auditLine":82,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0051","source":"4774","label":"Náhradník smí odmítnout bez sankce.","auditLine":83,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0052","source":"4774","label":"Odmítnutí pokračuje dalším v Race.","auditLine":84,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0053","source":"4774","label":"Přijetí potvrzuje účast a další odstoupení běžnými pravidly.","auditLine":85,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-26-0054","source":"4774","label":"Předběžná oznámení rezerv jsou otevřená.","auditLine":86,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0055","source":"4774","label":"Počet formálně vedených rezerv je otevřený.","auditLine":87,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0056","source":"4776","label":"Automatická příprava účastníků podle schválené konfigurace.","auditLine":88,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0057","source":"4776","label":"Automatická příprava losu stejně jako u ostatních turnajů.","auditLine":89,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0058","source":"4776","label":"Explicitní ruční změna účasti a náhradníků.","auditLine":90,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0059","source":"4776","label":"Explicitní ruční změna seedů a losu.","auditLine":91,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0060","source":"4776","label":"Nestandardní zásah viditelný, auditovaný.","auditLine":92,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0061","source":"4776","label":"Validace kapacity, uzávěrek a návazností.","auditLine":93,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0062","source":"4776","label":"Kontrola odehraných výsledků a běžná history/branch repair.","auditLine":94,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0063","source":"4776","label":"Bez tichého přepisu locked/played historie.","auditLine":95,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0064","source":"4778","label":"Finals obecné Skupiny/Skupiny+pavouk/Pavouk.","auditLine":96,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0065","source":"4778","label":"Navazující KO vychází z dosaženého pořadí ve skupině.","auditLine":97,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0066","source":"4778","label":"Předem určené křížení bez nového Race reseed.","auditLine":98,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0067","source":"4780","label":"Finals vlastní konfigurovaná Official Ranking point table.","auditLine":99,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0068","source":"4780","label":"Hybrid má samostatnou phase tabulku group wins a KO stage.","auditLine":100,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0069","source":"4780","label":"Jeden agregovaný turnajový výsledek v Best N.","auditLine":101,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0070","source":"4780","label":"Group table points nejsou Official Ranking points.","auditLine":102,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0071","source":"4780","label":"Explicitní kombinace nepřičítá dvakrát stejnou odměnu.","auditLine":103,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0072","source":"4780","label":"Konkrétní kombinace exceptional results zůstává otevřená.","auditLine":104,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0073","source":"4782","label":"Pevná osmička, ladder a dva čtyřčlenné group jako univerzální pravidlo nahrazeny; D06 konkrétní konfigurace může být 8.","auditLine":105,"oldC":"SUPERSEDED","review":null}
-{"id":"MA-26-0074","source":"4784","label":"Finals capacity, Best N, značka a čísla table: původně otevřeno; D06 konkrétní reference, ne invariant.","auditLine":106,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0075","source":"4784","label":"Sankce neodůvodněného withdrawal a reserve workflow otevřené.","auditLine":107,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0076","source":"4788","label":"Individuální MS součást první PA jako Tour event.","auditLine":108,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0077","source":"4788","label":"MS KO s kvalifikací sdílí společný engine.","auditLine":109,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0078","source":"4790","label":"Default MD128 pro Official Run.","auditLine":110,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0079","source":"4790","label":"Q kapacita a uspořádání mohou měnit mezi ročníky.","auditLine":111,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0080","source":"4790","label":"Bez národních kvót pro individuální MS.","auditLine":112,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0081","source":"4792","label":"W48–50 a vysoká tabulka starší návrh, ne invariant.","auditLine":113,"oldC":"SUPERSEDED","review":null}
-{"id":"MA-26-0082","source":"4796","label":"Mužský Team WC je budoucí obsah Official Runu mimo PA.","auditLine":114,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0083","source":"4798","label":"Team WC každý lichý kalendářní rok.","auditLine":115,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0084","source":"4800","label":"Mezistátní duel přesně šest individuálních zápasů.","auditLine":116,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0085","source":"4800","label":"Každý BO5, do 11, rozdíl dvou.","auditLine":117,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0086","source":"4804","label":"Jediný neměnný ranking snapshot pro celý Team WC.","auditLine":118,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0087","source":"4804","label":"Poslední dokončený Official MSA ranking před roster lockem.","auditLine":119,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0088","source":"4804","label":"Pozdější ranking nemění soupisky ani pozice.","auditLine":120,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0089","source":"4806","label":"Neklasifikovaný hráč k locku nesmí být nominován ani později nahrazen.","auditLine":121,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0090","source":"4808","label":"Pouze platné Country sporting representation k locku a daná země.","auditLine":122,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0091","source":"4808","label":"World a FAX Neutral nelze nominovat, nemají vlastní tým.","auditLine":123,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0092","source":"4808","label":"World Select pouze samostatná exhibice mimo Team WC statistiky.","auditLine":124,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0093","source":"4810","label":"Roster capacity děděná/override pro každou team Edition.","auditLine":125,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0094","source":"4810","label":"Validace kapacity podle konkrétního formátu, ne globální minimum.","auditLine":126,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0095","source":"4812","label":"Roster lock week konfigurovatelný s default poslední dokončený week.","auditLine":127,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0096","source":"4812","label":"Ranking snapshot k roster lock dohledatelný Adminem.","auditLine":128,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0097","source":"4814","label":"Výběr až šesti dostupných hráčů z uzamčené soupisky pro duel.","auditLine":129,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0098","source":"4814","label":"Sestavu mezi duely lze měnit.","auditLine":130,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0099","source":"4816","label":"Engine řadí šestici podle pevného snapshotu, ne takticky.","auditLine":131,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0100","source":"4816","label":"#1 proti #1 až #6 proti #6.","auditLine":132,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0101","source":"4820","label":"Náhrada po lock pouze doložená vážná událost, ne taktika/form/ranking.","auditLine":133,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0102","source":"4822","label":"Každou náhradu jednotlivě schvaluje FAX.","auditLine":134,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0103","source":"4822","label":"Replacement splní representation a je klasifikován už v snapshotu.","auditLine":135,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0104","source":"4824","label":"Trvalá náhrada jedna za jednoho, původní hráč se nevrátí.","auditLine":136,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0105","source":"4824","label":"Roster nikdy nepřekročí kapacitu.","auditLine":137,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0106","source":"4826","label":"Bez pevného počtu náhrad, individuální rare approval.","auditLine":138,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0107","source":"4830","label":"Neúplná sestava obsadí nejvyšší místa podle snapshotu.","auditLine":139,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0108","source":"4830","label":"Chybí nejnižší pozice, např. #6 W/O.","auditLine":140,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0109","source":"4832","label":"Technické W/O nevytváří individuální win/loss/H2H/duration.","auditLine":141,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0110","source":"4834","label":"Týmový tie-break technické W/O 3:0 sety a 33:0 míče.","auditLine":142,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0111","source":"4834","label":"W/O viditelný, ne played match.","auditLine":143,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0112","source":"4836","label":"Budoucí pokuta za neúplnou sestavu, nezavádět ekonomiku nyní.","auditLine":144,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0113","source":"4840","label":"Při 3:3 rozhodne set difference všech šesti.","auditLine":145,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0114","source":"4841","label":"Druhý tie-break point difference.","auditLine":146,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0115","source":"4842","label":"Při úplné shodě vítěz #1 singles.","auditLine":147,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0116","source":"4844","label":"W23–24, 32/48 field starší nezávazný návrh; biennial zachován samostatně.","auditLine":148,"oldC":"SUPERSEDED","review":null}
-{"id":"MA-26-0117","source":"4846","label":"Počet zemí, kvalifikace, formát, týdny, roster cap, důkazy a workflow otevřené.","auditLine":149,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0118","source":"4846","label":"Pořadí šest dvouher otevřené, povinně #6→#1 odmítnuto.","auditLine":150,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0119","source":"4850","label":"Official individuální continental championship pro každý kontinent.","auditLine":151,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0120","source":"4852","label":"Official týmové continental championship pro každý kontinent.","auditLine":152,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0121","source":"4854","label":"Bez univerzální periodicity; Run Series/Edition konfigurovatelná historie.","auditLine":153,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0122","source":"4856","label":"Periodicitou rozhoduje tvorba obsahu, ne nové engine pravidlo.","auditLine":154,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0123","source":"4858","label":"Formát, kvalifikace, field, roster, body, week, tie-break otevřené.","auditLine":155,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0124","source":"4862","label":"Národní MS jako postupně rozšiřovaný obsah Official Runu.","auditLine":156,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0125","source":"4864","label":"Prozatím největší země, později menší.","auditLine":157,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0126","source":"4866","label":"Seznam zemí, termíny, eligibility, formát, kapacita, body, prize a kalendář otevřené.","auditLine":158,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0127","source":"4870","label":"Klubový/ligový squash až později.","auditLine":159,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0128","source":"4872","label":"Starší návrh týmová remíza neimplikuje remízu dvouhry.","auditLine":160,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0129","source":"4876","label":"Olympijské hry součást budoucí veřejné simulace Official Runu.","auditLine":161,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-26-0130","source":"4876","label":"Stejný Match Engine a Scores, statistik a Match Replay.","auditLine":162,"oldC":"PARTIAL","review":null}
-{"id":"MA-26-0131","source":"4878","label":"Olympijská periodicita, eligibility, kvalifikace, data, formát, field, body, značka otevřené.","auditLine":163,"oldC":"UNDECIDED","review":null}
-{"id":"MA-26-0132","source":"4878","label":"Olympiáda není nucena ve všech Run.","auditLine":164,"oldC":"PARTIAL","review":null}
+{"id":"MA-26-0001","source":"4758,4760,6084","label":"Soutěže jsou konfigurovaným obsahem Official Runu, ne povinné ve všech světech.","auditLine":33,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"},"oldSource":"4758"}
+{"id":"MA-26-0002","source":"4758,4760","label":"Jiný Run smí měnit jejich názvy, cykly, formát a kvalifikace.","auditLine":34,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"},"oldSource":"4758"}
+{"id":"MA-26-0003","source":"4764","label":"Official PA obsahuje individuální sezonní Finals.","auditLine":35,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0004","source":"4764","label":"Finals je běžná Tournament Edition, nikoli oddělená sportovní autorita.","auditLine":36,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0005","source":"4764","label":"Kapacitu určuje Edition.","auditLine":37,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0006","source":"4764","label":"Kalendář určuje Edition.","auditLine":38,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0007","source":"4764","label":"Přihlašovací týdny a uzávěrky patří běžnému Edition workflow.","auditLine":39,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0008","source":"4764","label":"Formát není univerzální pevná osmička.","auditLine":40,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0009","source":"4764","label":"Race kvalifikace a přímé vstupy vedou do MD bez kvalifikačního pavouku.","auditLine":41,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0010","source":"4764","label":"Pouze schválené obecné turnajové formáty.","auditLine":42,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0011","source":"4766,5172","label":"Season config určuje Best N Race.","auditLine":43,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"},"oldSource":"4766"}
+{"id":"MA-26-0012","source":"4766","label":"Season config vybere způsobilé kategorie.","auditLine":44,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0013","source":"4766","label":"Výchozí FAX zahrnuje jen bodované individuální World Tour.","auditLine":45,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0014","source":"4766","label":"World Championship v nejvyšší Tour zahrnut.","auditLine":46,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0015","source":"4766","label":"Elite/Challenger/Development a týmové soutěže mimo FAX Race.","auditLine":47,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0016","source":"4766","label":"Výsledky patří do stejné sezony.","auditLine":48,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0017","source":"4766","label":"Race zachová skutečně přidělené ranking body.","auditLine":49,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0018","source":"4766","label":"Finals nemění zpětně vlastní cutoff Race.","auditLine":50,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0019","source":"4766","label":"Jiné sezony/Run mají vlastní scope.","auditLine":51,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0020","source":"4766","label":"Změny nepřepisují starší Race snapshots.","auditLine":52,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0021","source":"4768","label":"Admin vybere poslední publikovaný WT ranking před Finals.","auditLine":53,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0022","source":"4768","label":"Publikace spustí pevný dohledatelný Race snapshot.","auditLine":54,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0023","source":"4768","label":"Jen způsobilé dokončené a publikované bodované výsledky k cutoff.","auditLine":55,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0024","source":"4768","label":"Snapshot určuje účast a náhradníky.","auditLine":56,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0025","source":"4768","label":"Snapshot určuje nasazení.","auditLine":57,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0026","source":"4768","label":"Official Ranking je časová hranice, nikoli náhrada Race pořadí.","auditLine":58,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0027","source":"4768","label":"Pozdější ranking/výsledky automaticky nemění potvrzenou účast.","auditLine":59,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0028","source":"4768","label":"Pozdější ranking/výsledky automaticky nemění potvrzený los.","auditLine":60,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0029","source":"4768","label":"Locks, přihlášky a korekce v běžném Edition workflow.","auditLine":61,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0030","source":"4770","label":"Admin může vybrat konkrétní přímý champion event.","auditLine":62,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RACE","priority":"P0"}}
+{"id":"MA-26-0031","source":"4770","label":"Admin může definovat pravidla výběru přímých vítězství.","auditLine":63,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0032","source":"4770","label":"Diamond/MS není univerzální mandatory seznam.","auditLine":64,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0033","source":"4770","label":"Možné odlišné direct slots striktně menší než capacity.","auditLine":65,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0034","source":"4770","label":"Více vítězství jednoho hráče znamená pouze jedno místo.","auditLine":66,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0035","source":"4770","label":"Duplicitní přímý vstup nepřechází na finalistu ani jiného hráče.","auditLine":67,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0036","source":"4770","label":"Zbylá místa se plní v pořadí Race.","auditLine":68,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0037","source":"4770","label":"Direct entry nezlepšuje nasazení.","auditLine":69,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0038","source":"4770","label":"Seed všech selected výhradně podle Race.","auditLine":70,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0039","source":"4772","label":"První tie-break součet Best N.","auditLine":71,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0040","source":"4772","label":"Dále lexikografický nejvyšší jednotlivý výsledek, postupně další.","auditLine":72,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0041","source":"4772","label":"Úplná shoda jednou uložený deterministic token.","auditLine":73,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0042","source":"4772","label":"Bez výhody minulého ročníku nebo Official Ranking order.","auditLine":74,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0043","source":"4772","label":"Vlastní pořadí a veřejné průběžné pořadí v Adminu.","auditLine":75,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0044","source":"4772","label":"Budoucí Viewer respektuje historickou hranici bez future leak.","auditLine":76,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0045","source":"4774","label":"Kvalifikovaní mají povinnou účast.","auditLine":77,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0046","source":"4774","label":"Odstoupení vyžaduje uvedený důvod.","auditLine":78,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0047","source":"4774","label":"Nevzniká automatický trest ani definitivní katalog omluv.","auditLine":79,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0048","source":"4774","label":"Vacancy i po direct entrant nabídne další Race kandidát.","auditLine":80,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0049","source":"4774","label":"Kandidát musí být způsobilý a dostupný.","auditLine":81,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0050","source":"4774","label":"Náhradník před přijetím nemá povinnou účast.","auditLine":82,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0051","source":"4774","label":"Náhradník smí odmítnout bez sankce.","auditLine":83,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0052","source":"4774","label":"Odmítnutí pokračuje dalším v Race.","auditLine":84,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0053","source":"4774","label":"Přijetí potvrzuje účast a další odstoupení běžnými pravidly.","auditLine":85,"oldC":"IMPLEMENTED","review":{"ref":"championships","status":"I-b","key":"RESERVES","priority":"P1"}}
+{"id":"MA-26-0054","source":"4774","label":"Předběžná oznámení rezerv jsou otevřená.","auditLine":86,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"RESERVES","priority":"PO"}}
+{"id":"MA-26-0055","source":"4774","label":"Počet formálně vedených rezerv je otevřený.","auditLine":87,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"RESERVES","priority":"PO"}}
+{"id":"MA-26-0056","source":"4776","label":"Automatická příprava účastníků podle schválené konfigurace.","auditLine":88,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0057","source":"4776","label":"Automatická příprava losu stejně jako u ostatních turnajů.","auditLine":89,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0058","source":"4776","label":"Explicitní ruční změna účasti a náhradníků.","auditLine":90,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0059","source":"4776","label":"Explicitní ruční změna seedů a losu.","auditLine":91,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0060","source":"4776","label":"Nestandardní zásah viditelný, auditovaný.","auditLine":92,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0061","source":"4776","label":"Validace kapacity, uzávěrek a návazností.","auditLine":93,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0062","source":"4776","label":"Kontrola odehraných výsledků a běžná history/branch repair.","auditLine":94,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0063","source":"4776","label":"Bez tichého přepisu locked/played historie.","auditLine":95,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0064","source":"4778","label":"Finals obecné Skupiny/Skupiny+pavouk/Pavouk.","auditLine":96,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"EDITION","priority":"P1"}}
+{"id":"MA-26-0065","source":"4778","label":"Navazující KO vychází z dosaženého pořadí ve skupině.","auditLine":97,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"POINTS","priority":"P0"}}
+{"id":"MA-26-0066","source":"4778","label":"Předem určené křížení bez nového Race reseed.","auditLine":98,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"POINTS","priority":"P0"}}
+{"id":"MA-26-0067","source":"4780","label":"Finals vlastní konfigurovaná Official Ranking point table.","auditLine":99,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"POINTS","priority":"P0"}}
+{"id":"MA-26-0068","source":"4780","label":"Hybrid má samostatnou phase tabulku group wins a KO stage.","auditLine":100,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"POINTS","priority":"P0"}}
+{"id":"MA-26-0069","source":"4780","label":"Jeden agregovaný turnajový výsledek v Best N.","auditLine":101,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"POINTS","priority":"P0"}}
+{"id":"MA-26-0070","source":"4780","label":"Group table points nejsou Official Ranking points.","auditLine":102,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"POINTS","priority":"P0"}}
+{"id":"MA-26-0071","source":"4780","label":"Explicitní kombinace nepřičítá dvakrát stejnou odměnu.","auditLine":103,"oldC":"PARTIAL","review":{"ref":"championships","status":"I-b","key":"POINTS","priority":"P0"}}
+{"id":"MA-26-0072","source":"4780","label":"Konkrétní kombinace exceptional results zůstává otevřená.","auditLine":104,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"POINTS","priority":"PO"}}
+{"id":"MA-26-0073","source":"4782","label":"Pevná osmička, ladder a dva čtyřčlenné group jako univerzální pravidlo nahrazeny; D06 konkrétní konfigurace může být 8.","auditLine":105,"oldC":"SUPERSEDED","review":{"ref":"championships","status":"S","key":"POINTS","priority":"P0"}}
+{"id":"MA-26-0074","source":"4784","label":"Finals capacity, Best N, značka a čísla table: původně otevřeno; D06 konkrétní reference, ne invariant.","auditLine":106,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"POINTS","priority":"PO"}}
+{"id":"MA-26-0075","source":"4784","label":"Sankce neodůvodněného withdrawal a reserve workflow otevřené.","auditLine":107,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"POINTS","priority":"PO"}}
+{"id":"MA-26-0076","source":"4788,5878,6201","label":"Individuální MS součást první PA jako Tour event.","auditLine":108,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"WORLD","priority":"P1"},"oldSource":"4788"}
+{"id":"MA-26-0077","source":"4788","label":"MS KO s kvalifikací sdílí společný engine.","auditLine":109,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-26-0078","source":"4790","label":"Default MD128 pro Official Run.","auditLine":110,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-26-0079","source":"4790","label":"Q kapacita a uspořádání mohou měnit mezi ročníky.","auditLine":111,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-26-0080","source":"4790","label":"Bez národních kvót pro individuální MS.","auditLine":112,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"WORLD","priority":"P1"}}
+{"id":"MA-26-0081","source":"4792","label":"W48–50 a vysoká tabulka starší návrh, ne invariant.","auditLine":113,"oldC":"SUPERSEDED","review":{"ref":"championships","status":"S","key":"WORLD","priority":"P1"}}
+{"id":"MA-26-0082","source":"4796","label":"Mužský Team WC je budoucí obsah Official Runu mimo PA.","auditLine":114,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0083","source":"4798","label":"Team WC každý lichý kalendářní rok.","auditLine":115,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0084","source":"4800","label":"Mezistátní duel přesně šest individuálních zápasů.","auditLine":116,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0085","source":"4800","label":"Každý BO5, do 11, rozdíl dvou.","auditLine":117,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0086","source":"4804","label":"Jediný neměnný ranking snapshot pro celý Team WC.","auditLine":118,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0087","source":"4804","label":"Poslední dokončený Official MSA ranking před roster lockem.","auditLine":119,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0088","source":"4804","label":"Pozdější ranking nemění soupisky ani pozice.","auditLine":120,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0089","source":"4806","label":"Neklasifikovaný hráč k locku nesmí být nominován ani později nahrazen.","auditLine":121,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0090","source":"4808","label":"Pouze platné Country sporting representation k locku a daná země.","auditLine":122,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0091","source":"4808","label":"World a FAX Neutral nelze nominovat, nemají vlastní tým.","auditLine":123,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0092","source":"4808","label":"World Select pouze samostatná exhibice mimo Team WC statistiky.","auditLine":124,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0093","source":"4810","label":"Roster capacity děděná/override pro každou team Edition.","auditLine":125,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0094","source":"4810","label":"Validace kapacity podle konkrétního formátu, ne globální minimum.","auditLine":126,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0095","source":"4812","label":"Roster lock week konfigurovatelný s default poslední dokončený week.","auditLine":127,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0096","source":"4812","label":"Ranking snapshot k roster lock dohledatelný Adminem.","auditLine":128,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0097","source":"4814","label":"Výběr až šesti dostupných hráčů z uzamčené soupisky pro duel.","auditLine":129,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0098","source":"4814","label":"Sestavu mezi duely lze měnit.","auditLine":130,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0099","source":"4816","label":"Engine řadí šestici podle pevného snapshotu, ne takticky.","auditLine":131,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0100","source":"4816","label":"#1 proti #1 až #6 proti #6.","auditLine":132,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0101","source":"4820","label":"Náhrada po lock pouze doložená vážná událost, ne taktika/form/ranking.","auditLine":133,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0102","source":"4822","label":"Každou náhradu jednotlivě schvaluje FAX.","auditLine":134,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0103","source":"4822","label":"Replacement splní representation a je klasifikován už v snapshotu.","auditLine":135,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0104","source":"4824","label":"Trvalá náhrada jedna za jednoho, původní hráč se nevrátí.","auditLine":136,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0105","source":"4824","label":"Roster nikdy nepřekročí kapacitu.","auditLine":137,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0106","source":"4826","label":"Bez pevného počtu náhrad, individuální rare approval.","auditLine":138,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0107","source":"4830","label":"Neúplná sestava obsadí nejvyšší místa podle snapshotu.","auditLine":139,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0108","source":"4830","label":"Chybí nejnižší pozice, např. #6 W/O.","auditLine":140,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0109","source":"4832","label":"Technické W/O nevytváří individuální win/loss/H2H/duration.","auditLine":141,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0110","source":"4834","label":"Týmový tie-break technické W/O 3:0 sety a 33:0 míče.","auditLine":142,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0111","source":"4834","label":"W/O viditelný, ne played match.","auditLine":143,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0112","source":"4836","label":"Budoucí pokuta za neúplnou sestavu, nezavádět ekonomiku nyní.","auditLine":144,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0113","source":"4840,4838","label":"Při 3:3 rozhodne set difference všech šesti.","auditLine":145,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"},"oldSource":"4840"}
+{"id":"MA-26-0114","source":"4841,4838","label":"Druhý tie-break point difference.","auditLine":146,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"},"oldSource":"4841"}
+{"id":"MA-26-0115","source":"4842,4838","label":"Při úplné shodě vítěz #1 singles.","auditLine":147,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"TEAM","priority":"P2"},"oldSource":"4842"}
+{"id":"MA-26-0116","source":"4844","label":"W23–24, 32/48 field starší nezávazný návrh; biennial zachován samostatně.","auditLine":148,"oldC":"SUPERSEDED","review":{"ref":"championships","status":"S","key":"TEAM","priority":"P2"}}
+{"id":"MA-26-0117","source":"4846","label":"Počet zemí, kvalifikace, formát, týdny, roster cap, důkazy a workflow otevřené.","auditLine":149,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"TEAM","priority":"PO"}}
+{"id":"MA-26-0118","source":"4846","label":"Pořadí šest dvouher otevřené, povinně #6→#1 odmítnuto.","auditLine":150,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"TEAM","priority":"PO"}}
+{"id":"MA-26-0119","source":"4850","label":"Official individuální continental championship pro každý kontinent.","auditLine":151,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0120","source":"4852","label":"Official týmové continental championship pro každý kontinent.","auditLine":152,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0121","source":"4854","label":"Bez univerzální periodicity; Run Series/Edition konfigurovatelná historie.","auditLine":153,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0122","source":"4856","label":"Periodicitou rozhoduje tvorba obsahu, ne nové engine pravidlo.","auditLine":154,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0123","source":"4858","label":"Formát, kvalifikace, field, roster, body, week, tie-break otevřené.","auditLine":155,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"OTHER","priority":"PO"}}
+{"id":"MA-26-0124","source":"4862","label":"Národní MS jako postupně rozšiřovaný obsah Official Runu.","auditLine":156,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0125","source":"4864","label":"Prozatím největší země, později menší.","auditLine":157,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0126","source":"4866","label":"Seznam zemí, termíny, eligibility, formát, kapacita, body, prize a kalendář otevřené.","auditLine":158,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"OTHER","priority":"PO"}}
+{"id":"MA-26-0127","source":"4870","label":"Klubový/ligový squash až později.","auditLine":159,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0128","source":"4872","label":"Starší návrh týmová remíza neimplikuje remízu dvouhry.","auditLine":160,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"OTHER","priority":"PO"}}
+{"id":"MA-26-0129","source":"4876","label":"Olympijské hry součást budoucí veřejné simulace Official Runu.","auditLine":161,"oldC":"NOT IMPLEMENTED","review":{"ref":"championships","status":"N","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0130","source":"4876","label":"Stejný Match Engine a Scores, statistik a Match Replay.","auditLine":162,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"OTHER","priority":"P2"}}
+{"id":"MA-26-0131","source":"4878","label":"Olympijská periodicita, eligibility, kvalifikace, data, formát, field, body, značka otevřené.","auditLine":163,"oldC":"UNDECIDED","review":{"ref":"championships","status":"U","key":"OTHER","priority":"PO"}}
+{"id":"MA-26-0132","source":"4878,5828","label":"Olympiáda není nucena ve všech Run.","auditLine":164,"oldC":"PARTIAL","review":{"ref":"championships","status":"P","key":"OTHER","priority":"P2"},"oldSource":"4878"}

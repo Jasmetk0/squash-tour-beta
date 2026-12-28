@@ -6,8 +6,8 @@ import { strict as assert } from "node:assert"
 function inspect(master, files, meta, query) {
   const lines = master.replace(/\r\n/g, "\n").split("\n")
   const rows = new Map()
-  const coverage = new Set()
-  const tally = {rows: 0, prior: 0, review: 0, profiles: 0, time: 0, matches: 0, simulation: 0, tournaments: 0, entries: 0, career: 0, players: 0, pending: 0, undecidedC: 0, supersededC: 0}
+  const reverse = new Map()
+  const tally = {rows: 0, prior: 0, review: 0, profiles: 0, time: 0, matches: 0, simulation: 0, tournaments: 0, entries: 0, career: 0, players: 0, scope: 0, countries: 0, generation: 0, forecast: 0, championships: 0, gates: 0, pending: 0, undecidedC: 0, supersededC: 0}
   const chapter = {}
   let n = 0
   for (const [i, line] of lines.entries()) {
@@ -15,7 +15,7 @@ function inspect(master, files, meta, query) {
     if (heading) n = Number(heading[1])
     chapter[n] ??= {title: heading?.[2] ?? "Preambule", ids: 0, recent: 0, gaps: []}
   }
-  function expand(source) {
+  function expand(source, id) {
     const result = []
     for (const token of source.split(/[ ,/]+/)) {
       if (token === "Q2188") continue
@@ -33,7 +33,10 @@ function inspect(master, files, meta, query) {
         const value = ext ? ext.lines[i] : lines[i - 1]
         if (typeof value !== "string") throw Error("Missing source " + source)
         excerpt.push(value)
-        if (!ext) coverage.add(i)
+        if (!ext) {
+          if (!reverse.has(i)) reverse.set(i, new Set())
+          reverse.get(i).add(id)
+        }
       }
       if (!excerpt.join("").trim()) throw Error("Blank locator " + source)
       const anchor = "#L" + lo + (hi === lo ? "" : "-L" + hi)
@@ -52,15 +55,15 @@ function inspect(master, files, meta, query) {
       if (!label || !oldC || !Number.isInteger(auditLine) || auditLine < 1)
         throw Error("Incomplete row " + id)
       const detail = chapter[Number(code)]
-      const authority = expand(source)
+      const authority = expand(source, id)
       const original = meta.repo + "/blob/" + meta.audit + "/docs/coordination/master_audit/chapter_" + code + ".md#L" + auditLine
       let evidence = null
       if (review === null) tally.pending++
       else {
         const pin = meta.reviews[review.ref]
         if (!pin || !review.status || !review.key) throw Error("Broken evidence " + id)
-        if (review.ref === "review" || review.ref === "profiles" || review.ref === "time" || review.ref === "matches" || review.ref === "simulation" ||
-            review.ref === "tournaments" || review.ref === "entries" || review.ref === "career" || review.ref === "players") {
+        if (["review", "profiles", "time", "matches", "simulation", "tournaments", "entries", "career",
+             "players", "scope", "countries", "generation", "forecast", "championships", "gates"].includes(review.ref)) {
           if (!review.priority) throw Error("Missing priority " + id)
           tally[review.ref]++
           evidence = {pin, file: review.ref + ".md", group: review.key}
@@ -81,8 +84,24 @@ function inspect(master, files, meta, query) {
   for (const [i, line] of lines.entries()) {
     const head = /^# (\d+)\. /.exec(line)
     if (head) n = Number(head[1])
-    if (line.trim() && !/^(?:#|---\s*$)/.test(line) && !coverage.has(i + 1))
+    if (line.trim() && !/^(?:#|---\s*$)/.test(line) && !reverse.has(i + 1))
       chapter[n].gaps.push(i + 1)
+  }
+  for (const [key, ids] of Object.entries(meta.related ?? {})) {
+    if (!/^[1-9]\d*$/.test(key) || !lines[Number(key) - 1]?.trim() ||
+        !Array.isArray(ids) || !ids.length || ids.some(id => !rows.has(id)) || new Set(ids).size !== ids.length)
+      throw Error("Invalid related IDs for Master line " + key)
+  }
+  if (typeof query === "string" && /^M\d+$/.test(query)) {
+    const line = Number(query.slice(1))
+    if (line < 1 || line > lines.length) throw Error("Invalid Master line " + query)
+    return {
+      line,
+      url: meta.repo + "/blob/" + meta.master + "/SQUASH_ENGINE_MASTER_VISION.md#L" + line,
+      text: lines[line - 1],
+      direct: [...(reverse.get(line) ?? [])].sort(),
+      related: meta.related?.[line] ?? [],
+    }
   }
   if (query === "--gaps") return chapter
   if (query) {
@@ -100,6 +119,6 @@ const master = read("../../../SQUASH_ENGINE_MASTER_VISION.md").replace(/\r\n/g, 
 const blob = createHash("sha1").update("blob " + Buffer.byteLength(master) + "\0").update(master).digest("hex")
 assert.equal(blob, "d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c", "Master changed; review locators before updating this pin")
 const result = inspect(master, files, meta)
-assert.deepEqual(result, {rows: 6147, prior: 1001, review: 916, profiles: 471, time: 484, matches: 186, simulation: 259, tournaments: 328, entries: 336, career: 130, players: 919, pending: 1117, undecidedC: 541, supersededC: 9})
+assert.deepEqual(result, {rows: 6147, prior: 1001, review: 916, profiles: 471, time: 484, matches: 186, simulation: 259, tournaments: 328, entries: 336, career: 130, players: 919, scope: 93, countries: 162, generation: 542, forecast: 169, championships: 132, gates: 19, pending: 0, undecidedC: 541, supersededC: 9})
 const query = process.argv[2]
 console.log(JSON.stringify(query ? inspect(master, files, meta, query) : result, null, 2))

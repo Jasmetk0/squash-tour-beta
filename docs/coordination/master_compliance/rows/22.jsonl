@@ -1,169 +1,169 @@
-{"id":"MA-22-0001","source":"4082","label":"Silný směr Absolute Prediction interní skutečný/skrytý stav snapshotu.","auditLine":22,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0002","source":"4083","label":"Silný směr Viewer Prediction pouze tehdy oprávněně známá data.","auditLine":23,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0003","source":"4085","label":"Absolute jako modelová podmíněná pravděpodobnost, nikoli neomylná realita.","auditLine":24,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0004","source":"4085","label":"Počet vzorků zlepšuje statistickou nejistotu, ne correctness kalibrace.","auditLine":25,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0005","source":"4087","label":"Predikce jasně označená odděleně od skutečného výsledku.","auditLine":26,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0006","source":"4087","label":"Veřejný výstup nesmí odhalit skrytou formu/zdraví/atributy/talenty.","auditLine":27,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0007","source":"4093","label":"p jako přirozená pravděpodobnost/četnost události.","auditLine":28,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0008","source":"4094","label":"δ směrová vzdálenost od typické oblasti −1..+1.","auditLine":29,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0009","source":"4095","label":"α velikost bez směru 0..1, není p ani pouhé 1−p.","auditLine":30,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0010","source":"4097","label":"Referenční distribuce ze simulací, bez předpokladu Gaussu.","auditLine":31,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0011","source":"4097","label":"Matematické α/δ, normalizace a robustní odhad otevřené.","auditLine":32,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0012","source":"4099","label":"Stejný odchylkový koncept zápas/turnaj/sezona/země/talent i další.","auditLine":33,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0013","source":"4099","label":"Více opačných subjektových výkyvů nesmí agregovat falešnou nulu.","auditLine":34,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0014","source":"4101","label":"Pracovní player-relative znaménko a match surprise konvence (silný směr).","auditLine":35,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0015","source":"4103","label":"Referenční distribuce pevně vázaná předudálostním snapshotem.","auditLine":36,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0016","source":"4103","label":"Nula δ/α typická oblast ne nutně jedno exact score; modus odděleně.","auditLine":37,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0017","source":"4105","label":"Název, definice nuly/vrcholů, agregace, znaménka a symetrie otevřené.","auditLine":38,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0018","source":"4109","label":"Forecast z konkrétního podporovaného Saved bodu, match to Run end.","auditLine":39,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0019","source":"4109","label":"Každý pokus plně časově platné systémy skrz horizont.","auditLine":40,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0020","source":"4113","label":"Forecast neprovádí source Run/Branch/time/history mutations.","auditLine":41,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0021","source":"4114","label":"Žádné sample výsledky, rank, fatigue & players do source skutečné branche.","auditLine":42,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0022","source":"4115","label":"Forecast neovlivní seed/RNG skutečné budoucnosti.","auditLine":43,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0023","source":"4116","label":"Forecast samples nejsou automaticky materialized Candidate branches.","auditLine":44,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0024","source":"4117","label":"Uchovává kompaktní aggregated report + metadata, ne každý svět.","auditLine":45,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0025","source":"4119","label":"Candidate branches skutečné pokračovatelné alternativní linie, oddělené od samples.","auditLine":46,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0026","source":"4121","label":"Vybraný sample deterministic reconstruction + confirm materialization new branch.","auditLine":47,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0027","source":"4121","label":"Materializace jednoho sample nemění původní report.","auditLine":48,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0028","source":"4125","label":"Uživatelský sample count od malého k velmi velkému, ne malé arbitrary product cap.","auditLine":49,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0029","source":"4125","label":"Dopředu čas/zátěž/místo estimate a warning extrémních úloh.","auditLine":50,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0030","source":"4127","label":"Target Accuracy režim postupně do zadané přesnosti.","auditLine":51,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0031","source":"4127","label":"Report sample count, uncertainty/confidence interval, convergence, model version.","auditLine":52,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0032","source":"4127","label":"Long Forecast Task Center background, bezpečné pause/stop.","auditLine":53,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0033","source":"4129","label":"Průběžná batch precision a stability více po sobě jdoucích dávek.","auditLine":54,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0034","source":"4129","label":"Nulové výskyty neprezentovat jako jistých 0%; upper bound/uncertainty.","auditLine":55,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0035","source":"4129","label":"Přesné batch size, stability tests a prahy otevřené.","auditLine":56,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0036","source":"4131","label":"Stopping kontrolují výslovně primární metriky.","auditLine":57,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0037","source":"4131","label":"Vzácná vedlejší metrika vlastní count/interval a low precision, ne hold indefinitely.","auditLine":58,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0038","source":"4131","label":"Názvy a hodnoty sample accuracy profilů otevřené.","auditLine":59,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0039","source":"4133","label":"Stejný model/input/scenario dovolí Add samples bez zahození.","auditLine":60,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0040","source":"4133","label":"Změna relevantního vstupu nový oddělený report/scenario bez incompatible merge.","auditLine":61,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0041","source":"4135","label":"Reopen session po pause/done, Add X Samples jen s dostupnými přesnými vstupy.","auditLine":62,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0042","source":"4135","label":"Real pilot benchmark odhad času/RAM/workspace.","auditLine":63,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0043","source":"4137","label":"Absolute Forecast používá časově platný model a rules/detail Runu.","auditLine":64,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0044","source":"4137","label":"Bez skrytého zjednodušení; Report Detail jen output agregace, ne sport model.","auditLine":65,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0045","source":"4137","label":"Fast Estimate samostatně označený.","auditLine":66,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0046","source":"4139","label":"Samples průběžně agregované; compact report source identity/model/seed/metrics.","auditLine":67,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0047","source":"4139","label":"Report size podle metric cardinality, nikoli sample count.","auditLine":68,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0048","source":"4141","label":"Temporary RAM/disk estimate; bezpečné uvolnění po stop/finish.","auditLine":69,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0049","source":"4141","label":"Histogram/convergence limited; no full virtual worlds.","auditLine":70,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0050","source":"4141","label":"Dostatečné statistiky a continuation/cache/storage policy otevřené.","auditLine":71,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0051","source":"4143","label":"New question in horizon exact stored tags nebo deterministic replay sample IDs.","auditLine":72,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0052","source":"4143","label":"Prodloužení týchž vzorků z původního horizontu, ne default full endpoints.","auditLine":73,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0053","source":"4145","label":"Compact vs Reusable storage direction, konkretizace otevřená.","auditLine":74,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0054","source":"4149","label":"Hypothetical overrides do izolovaných forecastů, ne zdrojové branche.","auditLine":75,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0055","source":"4149","label":"Porovnání 2+ scénářů pomocí probabilities a percentage-point differences.","auditLine":76,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0056","source":"4151","label":"Report source Run/branch/week, scope, overrides, version/detail, count, uncertainty/time.","auditLine":77,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0057","source":"4151","label":"Datový format, dedup/retence/Compare States vztah otevřené.","auditLine":78,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0058","source":"4155","label":"Forecast Market dlouhá predikční otázka z libovolného podporovaného Saved bodu.","auditLine":79,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0059","source":"4157","label":"Otázky budoucí #1, Team WC, Finals, titul a vzácný talent (příklady).","auditLine":80,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0060","source":"4163","label":"Fair modelová pravděpodobnost a fair odds bez marže, uncertainty.","auditLine":81,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0061","source":"4165","label":"Absolute Probability ze skutečného interního stavu.","auditLine":82,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0062","source":"4166","label":"Public Probability z oprávněně známých/odhadovaných informací.","auditLine":83,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0063","source":"4167","label":"Bookmaker Odds separate model with margin.","auditLine":84,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0064","source":"4168","label":"Případná simulovaná Market Probability odděleně (později).","auditLine":85,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0065","source":"4170","label":"Nemíchat vrstvy a nevystavovat Absolute hráčské AI (viz PAQ111 a §2).","auditLine":86,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0066","source":"4172","label":"Historické snapshoty pravděpodobností otázky a multi-candidate graf, event markers.","auditLine":87,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0067","source":"4172","label":"Resolution100/0 až skutečný stav; historický Viewer pouze tehdy public points.","auditLine":88,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0068","source":"4174","label":"První ruční výpočet a pozdější auto trigger/week refresh.","auditLine":89,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0069","source":"4174","label":"Původní snapshot vstup/model beze změny při novější version.","auditLine":90,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0070","source":"4176","label":"Viewer public predikční stránka, Admin overlay vrstev (budoucí).","auditLine":91,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0071","source":"4178","label":"Vzorce, kalibrace, rare events, confidence, Other/canceled/resolution otevřené.","auditLine":92,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0072","source":"4182","label":"Future Lock jako povinná condition, ne měkký Conditional lock.","auditLine":93,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0073","source":"4186","label":"Locked Forecast feasibility/probability/forcing preview bez source mutation.","auditLine":94,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0074","source":"4187","label":"Po ověření skutečná Locked branch sim samostatnou akcí, report immutable.","auditLine":95,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0075","source":"4189","label":"Minulý lock re-sim od earliest affected point a původní future recoverable.","auditLine":96,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0076","source":"4189","label":"Present/future lock effective point či průběžná feasibility kontrola.","auditLine":97,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0077","source":"4191","label":"Locks/provenance jen Admin, Viewer až skutečně public facts.","auditLine":98,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0078","source":"4191","label":"Hráčská AI nezískává znalost locked future.","auditLine":99,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0079","source":"4193","label":"Fulfilled lock přestane omezovat další simulaci, zachová historii.","auditLine":100,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0080","source":"4193","label":"Edit/delete lifecycle fulfilled/unfulfilled otevřený.","auditLine":101,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0081","source":"4197","label":"Vynucovat pouze explicit zadanou část a zbytek přirozeně.","auditLine":102,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0082","source":"4197","label":"Match winner / score / set scores detail, později broader locks.","auditLine":103,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0083","source":"4197","label":"Tournament entry/matchup/round/title; ranking/career/country/intake locks.","auditLine":104,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0084","source":"4199","label":"Range a aggregate conditions pro lock.","auditLine":105,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0085","source":"4199","label":"Konfliktní winner vs exact scores validovat.","auditLine":106,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0086","source":"4199","label":"Full field/operator catalog editor otevřený.","auditLine":107,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0087","source":"4205","label":"Feasibility snapshot Boolean vs compatibility probability across worlds.","auditLine":108,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0088","source":"4206","label":"Natural Absolute Probability oddělená od lock.","auditLine":109,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0089","source":"4207","label":"Forcing Cost/Natural Rarity samostatný význam; matematika otevřená.","auditLine":110,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0090","source":"4209","label":"Pracovní rozklad P(E)=P(C)×P(E∣C), lock řízený compatibility not natural luck.","auditLine":111,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0091","source":"4211","label":"Feasibility/title funnel plus conditional on entry, health/entry/rank paths.","auditLine":112,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0092","source":"4213","label":"Locked matchup respektuje actual eligibility/seeding/bracket round (ne náhodný bypass).","auditLine":113,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0093","source":"4213","label":"Lock skutečného match vs pouze kompatibilní potenciální cesta.","auditLine":114,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0094","source":"4215","label":"Low natural chance ≠ blocker; low feasibility warning, impossible conflict.","auditLine":115,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0095","source":"4219","label":"Více locků jeden společný order-independent contract.","auditLine":116,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0096","source":"4219","label":"Joint probability/feasibility a most restrictive lock.","auditLine":117,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0097","source":"4221","label":"Rare vs difficult vs impossible distinction, severity/source and repair choices; no silent change.","auditLine":118,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0098","source":"4221","label":"Přesné prahy warning/critical otevřené.","auditLine":119,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0099","source":"4223","label":"Conflict Fork pouze běžný směr, ne silný: dvě candidate branches ze safe point.","auditLine":120,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0100","source":"4225","label":"Lock Path zachová lock, omit/minimally adjust conflicts (návrh).","auditLine":121,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0101","source":"4226","label":"Change Path zachová změnu do bezpečného bodu před porušením lock (návrh).","auditLine":122,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0102","source":"4228","label":"Porovnání a zachování jedné/obou/žádné, ne exponential fork explosion.","auditLine":123,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0103","source":"4228","label":"Trigger/retention/multi-conflict/promotion otevřené.","auditLine":124,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0104","source":"4230","label":"Conflict Fork není materializace všech forecast sample worlds.","auditLine":125,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0105","source":"4234","label":"Scenario Direction běžný směr, transparentně mění pravděpodobnosti bez guarantees.","auditLine":126,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0106","source":"4236","label":"Direction nesmí být vydán za přirozený Absolute nezměněného modelu.","auditLine":127,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0107","source":"4238","label":"Manual rivalry sama budoucnost nesměruje; Direction bez porušení entry/seeding.","auditLine":128,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0108","source":"4240","label":"Direction period/intensity/allowed systems/composition/relations/name otevřené.","auditLine":129,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0109","source":"4244","label":"Future Forecast Session 256-bit master_seed bezpečně vytvořen automaticky.","auditLine":150,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0110","source":"4244","label":"Advanced zobrazení/kopie/ruční seed při kompatibilním vytvoření.","auditLine":151,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0111","source":"4246","label":"Stabilní sample_index, child stream master seed/index/namespace/version.","auditLine":152,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0112","source":"4246","label":"Uchovat rozsah indexů/fingerprint/version, ne miliardy samostatných seedů.","auditLine":153,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0113","source":"4250","label":"Repeat Exactly přes stejný sample identity a sim relevant inputs.","auditLine":154,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0114","source":"4251","label":"New Random Run nový master_seed a nová množina sample worlds.","auditLine":155,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0115","source":"4253","label":"Nezávislé náhodné proudy s zanedbatelnou collision chance.","auditLine":156,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0116","source":"4253","label":"Přírodně stejné výsledky různých samples započítat oba, ne dedup sport outcomes.","auditLine":157,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-22-0117","source":"4255","label":"Exact reproduce stejný source snapshot, model/algo a sim-relevant inputs (užší Forecast scope).","auditLine":158,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0118","source":"4255","label":"Seed samotný při změně dat/verze nezaručí stejný výsledek.","auditLine":159,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-22-0119","source":"4255","label":"Forecast-specific derive algo, cross-platform/retention verze otevřené.","auditLine":160,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0120","source":"4259","label":"Adaptive Visualizer podle question type auto-default, kompatibilní přepnutí.","auditLine":161,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0121","source":"4259","label":"Jeden sample = skutečný virtuální scenario, různě vizuálně kódovaný.","auditLine":162,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0122","source":"4263","label":"Small sample jako kuličky jednotlivých worlds (pracovní landscape).","auditLine":163,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0123","source":"4264","label":"Osa X pracovní δ, přesné znaménko a typická oblast otevřené.","auditLine":164,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0124","source":"4265","label":"Exact modal score jako separate marker, ne definice celé typické oblasti.","auditLine":165,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0125","source":"4266","label":"Oddělující boundary A/B a vzdálenost od nuly.","auditLine":166,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0126","source":"4267","label":"Stacked sample density a barva/odstín pro winner a set score.","auditLine":167,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0127","source":"4268","label":"Velký sample histogram/density/reprezentativní vizuální výběr, stats všechny samples.","auditLine":168,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0128","source":"4270","label":"Žádné umělé Gaussian transform; truthful asymmetry/multimodality.","auditLine":169,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0129","source":"4270","label":"Provisional axis během výpočtu, final report uchová axis definition.","auditLine":170,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0130","source":"4272","label":"Adaptive tournament winner/round distributions, ranking heatmap, time curve, country×potential.","auditLine":171,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0131","source":"4272","label":"Graph library/axis/animation/performance/manual switching otevřené.","auditLine":172,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0132","source":"4276","label":"Sample tags/aggregates dle Report Detail (winner, round, matchup, upset, country, rank).","auditLine":173,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0133","source":"4278","label":"Highlight zachová plnou distribuci s vybranými označenými samples.","auditLine":174,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0134","source":"4279","label":"Focus filtrovaná distribuce s novými conditional probabilities.","auditLine":175,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0135","source":"4281","label":"Filtr count, statistical uncertainty a reliability mark.","auditLine":176,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0136","source":"4281","label":"Continue until X matching scenarios při malém subsetu.","auditLine":177,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0137","source":"4285","label":"Natural Sampling přirozeně měří absolute occurrence.","auditLine":178,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0138","source":"4286","label":"Rare Event Accelerator explicit valid weighted method, transparentně usměrněný.","auditLine":179,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0139","source":"4288","label":"Accelerator nikdy potichu, preview úspora/omezení/interpretace.","auditLine":180,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0140","source":"4288","label":"Nesměšovat usměrněné a přirozené vzorky jako equally likely.","auditLine":181,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0141","source":"4288","label":"Separate child Conditional Forecast propojený a vizuálně odlišný.","auditLine":182,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0142","source":"4288","label":"Weighted count/ESS a uncertainty, combine pouze statisticky validně.","auditLine":183,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0143","source":"4290","label":"Accelerator sampling, ne Future Lock/Direction ani změna skutečné branche.","auditLine":184,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0144","source":"4290","label":"Filter builder, podmínky, weights/ESS/stopping/compatibility detail otevřený.","auditLine":185,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0145","source":"4292","label":"Create Branch from Selection z vyfiltrované množiny, reprezentativní vzorek.","auditLine":186,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0146","source":"4292","label":"Admin preview a explicit confirmation před materializací selection.","auditLine":187,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0147","source":"4296","label":"Hover rychlý souhrn, click Scenario Inspector timeline/results/draw/ranks/player states.","auditLine":188,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0148","source":"4296","label":"Při agregované hustotě nabídnout konkrétní typické/extrémní/reprezentativní sample.","auditLine":189,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0149","source":"4298","label":"Reconstruct sample identity/source/master seed/sample index/version, ne ukládat všechny světy.","auditLine":190,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0150","source":"4298","label":"Při chybějící source version/dependency hard honest error, ne fiktivní náhrada.","auditLine":191,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0151","source":"4300","label":"Create Branch from Scenario v libovolném podporovaném bodě, default horizon end.","auditLine":192,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0152","source":"4300","label":"Deterministic reconstruct history a persist Forecast Session/sample/seed/model/source provenance.","auditLine":193,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0153","source":"4304","label":"Continue This Scenario po materializaci zachová stream pro already calculated future.","auditLine":194,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0154","source":"4305","label":"Fork From This Point přebírá jen stav, vlastní nezávislá budoucí random stream.","auditLine":195,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0155","source":"4307","label":"Pin Scenario bez okamžité materializace branch.","auditLine":196,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0156","source":"4307","label":"Pin name/notes/tags, compare, pozdější materializace.","auditLine":197,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0157","source":"4307","label":"Pin lightweight source/session/index/seed/fingerprint + summary.","auditLine":198,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0158","source":"4309","label":"Pinned scenarios v original Forecast Session i společné Run page, filter/compare/branch.","auditLine":199,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0159","source":"4309","label":"Při delete zdrojů nabídnout dependent pins list + zrušení/materialization/branch.","auditLine":200,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-22-0160","source":"4309","label":"Retention, page names, archive format a migration behavior otevřené.","auditLine":201,"oldC":"UNDECIDED","review":null}
-{"id":"MA-22-0161","source":"4313","label":"Why This Scenario compares selected world vs expected distribution and contributing factors.","auditLine":202,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0162","source":"4313","label":"Distinguish estimated influence from actual counterfactual, no fake cause certainty.","auditLine":203,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0163","source":"4317","label":"Quick Counterfactual jeden podobný replay s intervention.","auditLine":204,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0164","source":"4318","label":"Statistical Counterfactual více paired simulations se stejnými source/seeds, distributions+uncertainty.","auditLine":205,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0165","source":"4320","label":"Interventions Remove/Replace/Adjust/Reverse/Neutralize/Redraw a valid feasibility before apply.","auditLine":206,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0166","source":"4320","label":"Pin/compare/original/materialize counterfactual result.","auditLine":207,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0167","source":"4322","label":"Causal boundary: před intervention celá history shodná, přesná změna, odtud re-sim affected states.","auditLine":208,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0168","source":"4322","label":"Původní future se uměle nezachová bez explicit samostatných locků.","auditLine":209,"oldC":"PARTIAL","review":null}
-{"id":"MA-22-0169","source":"4324","label":"Causal model, random stream pairing divergence, interventions, confidence/performance/UI otevřené.","auditLine":210,"oldC":"UNDECIDED","review":null}
+{"id":"MA-22-0001","source":"4082,4076,4080","label":"Silný směr Absolute Prediction interní skutečný/skrytý stav snapshotu.","auditLine":22,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PUBLIC","priority":"P0"},"oldSource":"4082"}
+{"id":"MA-22-0002","source":"4083","label":"Silný směr Viewer Prediction pouze tehdy oprávněně známá data.","auditLine":23,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PUBLIC","priority":"P0"}}
+{"id":"MA-22-0003","source":"4085","label":"Absolute jako modelová podmíněná pravděpodobnost, nikoli neomylná realita.","auditLine":24,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PUBLIC","priority":"P0"}}
+{"id":"MA-22-0004","source":"4085","label":"Počet vzorků zlepšuje statistickou nejistotu, ne correctness kalibrace.","auditLine":25,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PUBLIC","priority":"P0"}}
+{"id":"MA-22-0005","source":"4087","label":"Predikce jasně označená odděleně od skutečného výsledku.","auditLine":26,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PUBLIC","priority":"P0"}}
+{"id":"MA-22-0006","source":"4087","label":"Veřejný výstup nesmí odhalit skrytou formu/zdraví/atributy/talenty.","auditLine":27,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PUBLIC","priority":"P0"}}
+{"id":"MA-22-0007","source":"4093,4091","label":"p jako přirozená pravděpodobnost/četnost události.","auditLine":28,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"METRICS","priority":"P2"},"oldSource":"4093"}
+{"id":"MA-22-0008","source":"4094","label":"δ směrová vzdálenost od typické oblasti −1..+1.","auditLine":29,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"METRICS","priority":"P2"}}
+{"id":"MA-22-0009","source":"4095","label":"α velikost bez směru 0..1, není p ani pouhé 1−p.","auditLine":30,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"METRICS","priority":"P2"}}
+{"id":"MA-22-0010","source":"4097","label":"Referenční distribuce ze simulací, bez předpokladu Gaussu.","auditLine":31,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"METRICS","priority":"P2"}}
+{"id":"MA-22-0011","source":"4097","label":"Matematické α/δ, normalizace a robustní odhad otevřené.","auditLine":32,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"METRICS","priority":"PO"}}
+{"id":"MA-22-0012","source":"4099","label":"Stejný odchylkový koncept zápas/turnaj/sezona/země/talent i další.","auditLine":33,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"METRICS","priority":"P2"}}
+{"id":"MA-22-0013","source":"4099","label":"Více opačných subjektových výkyvů nesmí agregovat falešnou nulu.","auditLine":34,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"METRICS","priority":"P2"}}
+{"id":"MA-22-0014","source":"4101","label":"Pracovní player-relative znaménko a match surprise konvence (silný směr).","auditLine":35,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"METRICS","priority":"PO"}}
+{"id":"MA-22-0015","source":"4103","label":"Referenční distribuce pevně vázaná předudálostním snapshotem.","auditLine":36,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"METRICS","priority":"P2"}}
+{"id":"MA-22-0016","source":"4103","label":"Nula δ/α typická oblast ne nutně jedno exact score; modus odděleně.","auditLine":37,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"METRICS","priority":"PO"}}
+{"id":"MA-22-0017","source":"4105","label":"Název, definice nuly/vrcholů, agregace, znaménka a symetrie otevřené.","auditLine":38,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"METRICS","priority":"PO"}}
+{"id":"MA-22-0018","source":"4109","label":"Forecast z konkrétního podporovaného Saved bodu, match to Run end.","auditLine":39,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0019","source":"4109","label":"Každý pokus plně časově platné systémy skrz horizont.","auditLine":40,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0020","source":"4113,4111","label":"Forecast neprovádí source Run/Branch/time/history mutations.","auditLine":41,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"ISOLATION","priority":"P0"},"oldSource":"4113"}
+{"id":"MA-22-0021","source":"4114","label":"Žádné sample výsledky, rank, fatigue & players do source skutečné branche.","auditLine":42,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0022","source":"4115","label":"Forecast neovlivní seed/RNG skutečné budoucnosti.","auditLine":43,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0023","source":"4116","label":"Forecast samples nejsou automaticky materialized Candidate branches.","auditLine":44,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0024","source":"4117","label":"Uchovává kompaktní aggregated report + metadata, ne každý svět.","auditLine":45,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0025","source":"4119","label":"Candidate branches skutečné pokračovatelné alternativní linie, oddělené od samples.","auditLine":46,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0026","source":"4121","label":"Vybraný sample deterministic reconstruction + confirm materialization new branch.","auditLine":47,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0027","source":"4121","label":"Materializace jednoho sample nemění původní report.","auditLine":48,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"ISOLATION","priority":"P0"}}
+{"id":"MA-22-0028","source":"4125","label":"Uživatelský sample count od malého k velmi velkému, ne malé arbitrary product cap.","auditLine":49,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0029","source":"4125","label":"Dopředu čas/zátěž/místo estimate a warning extrémních úloh.","auditLine":50,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0030","source":"4127","label":"Target Accuracy režim postupně do zadané přesnosti.","auditLine":51,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0031","source":"4127","label":"Report sample count, uncertainty/confidence interval, convergence, model version.","auditLine":52,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0032","source":"4127","label":"Long Forecast Task Center background, bezpečné pause/stop.","auditLine":53,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0033","source":"4129","label":"Průběžná batch precision a stability více po sobě jdoucích dávek.","auditLine":54,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0034","source":"4129","label":"Nulové výskyty neprezentovat jako jistých 0%; upper bound/uncertainty.","auditLine":55,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0035","source":"4129","label":"Přesné batch size, stability tests a prahy otevřené.","auditLine":56,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"SAMPLES","priority":"PO"}}
+{"id":"MA-22-0036","source":"4131","label":"Stopping kontrolují výslovně primární metriky.","auditLine":57,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0037","source":"4131","label":"Vzácná vedlejší metrika vlastní count/interval a low precision, ne hold indefinitely.","auditLine":58,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0038","source":"4131","label":"Názvy a hodnoty sample accuracy profilů otevřené.","auditLine":59,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"SAMPLES","priority":"PO"}}
+{"id":"MA-22-0039","source":"4133","label":"Stejný model/input/scenario dovolí Add samples bez zahození.","auditLine":60,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0040","source":"4133","label":"Změna relevantního vstupu nový oddělený report/scenario bez incompatible merge.","auditLine":61,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0041","source":"4135","label":"Reopen session po pause/done, Add X Samples jen s dostupnými přesnými vstupy.","auditLine":62,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0042","source":"4135","label":"Real pilot benchmark odhad času/RAM/workspace.","auditLine":63,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0043","source":"4137","label":"Absolute Forecast používá časově platný model a rules/detail Runu.","auditLine":64,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0044","source":"4137","label":"Bez skrytého zjednodušení; Report Detail jen output agregace, ne sport model.","auditLine":65,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0045","source":"4137","label":"Fast Estimate samostatně označený.","auditLine":66,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0046","source":"4139","label":"Samples průběžně agregované; compact report source identity/model/seed/metrics.","auditLine":67,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0047","source":"4139","label":"Report size podle metric cardinality, nikoli sample count.","auditLine":68,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0048","source":"4141","label":"Temporary RAM/disk estimate; bezpečné uvolnění po stop/finish.","auditLine":69,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0049","source":"4141","label":"Histogram/convergence limited; no full virtual worlds.","auditLine":70,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0050","source":"4141","label":"Dostatečné statistiky a continuation/cache/storage policy otevřené.","auditLine":71,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"SAMPLES","priority":"PO"}}
+{"id":"MA-22-0051","source":"4143","label":"New question in horizon exact stored tags nebo deterministic replay sample IDs.","auditLine":72,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0052","source":"4143","label":"Prodloužení týchž vzorků z původního horizontu, ne default full endpoints.","auditLine":73,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SAMPLES","priority":"P2"}}
+{"id":"MA-22-0053","source":"4145","label":"Compact vs Reusable storage direction, konkretizace otevřená.","auditLine":74,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"SAMPLES","priority":"PO"}}
+{"id":"MA-22-0054","source":"4149","label":"Hypothetical overrides do izolovaných forecastů, ne zdrojové branche.","auditLine":75,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0055","source":"4149","label":"Porovnání 2+ scénářů pomocí probabilities a percentage-point differences.","auditLine":76,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0056","source":"4151","label":"Report source Run/branch/week, scope, overrides, version/detail, count, uncertainty/time.","auditLine":77,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0057","source":"4151","label":"Datový format, dedup/retence/Compare States vztah otevřené.","auditLine":78,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"PAIR","priority":"PO"}}
+{"id":"MA-22-0058","source":"4155","label":"Forecast Market dlouhá predikční otázka z libovolného podporovaného Saved bodu.","auditLine":79,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0059","source":"4157,4158–4161","label":"Otázky budoucí #1, Team WC, Finals, titul a vzácný talent (příklady).","auditLine":80,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"MARKET","priority":"P2"},"oldSource":"4157"}
+{"id":"MA-22-0060","source":"4163","label":"Fair modelová pravděpodobnost a fair odds bez marže, uncertainty.","auditLine":81,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0061","source":"4165","label":"Absolute Probability ze skutečného interního stavu.","auditLine":82,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0062","source":"4166","label":"Public Probability z oprávněně známých/odhadovaných informací.","auditLine":83,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0063","source":"4167","label":"Bookmaker Odds separate model with margin.","auditLine":84,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0064","source":"4168","label":"Případná simulovaná Market Probability odděleně (později).","auditLine":85,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0065","source":"4170","label":"Nemíchat vrstvy a nevystavovat Absolute hráčské AI (viz PAQ111 a §2).","auditLine":86,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0066","source":"4172","label":"Historické snapshoty pravděpodobností otázky a multi-candidate graf, event markers.","auditLine":87,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0067","source":"4172","label":"Resolution100/0 až skutečný stav; historický Viewer pouze tehdy public points.","auditLine":88,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0068","source":"4174","label":"První ruční výpočet a pozdější auto trigger/week refresh.","auditLine":89,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0069","source":"4174","label":"Původní snapshot vstup/model beze změny při novější version.","auditLine":90,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0070","source":"4176","label":"Viewer public predikční stránka, Admin overlay vrstev (budoucí).","auditLine":91,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"MARKET","priority":"P2"}}
+{"id":"MA-22-0071","source":"4178","label":"Vzorce, kalibrace, rare events, confidence, Other/canceled/resolution otevřené.","auditLine":92,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"MARKET","priority":"PO"}}
+{"id":"MA-22-0072","source":"4182","label":"Future Lock jako povinná condition, ne měkký Conditional lock.","auditLine":93,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0073","source":"4186,4184","label":"Locked Forecast feasibility/probability/forcing preview bez source mutation.","auditLine":94,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"},"oldSource":"4186"}
+{"id":"MA-22-0074","source":"4187","label":"Po ověření skutečná Locked branch sim samostatnou akcí, report immutable.","auditLine":95,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0075","source":"4189","label":"Minulý lock re-sim od earliest affected point a původní future recoverable.","auditLine":96,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0076","source":"4189","label":"Present/future lock effective point či průběžná feasibility kontrola.","auditLine":97,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0077","source":"4191","label":"Locks/provenance jen Admin, Viewer až skutečně public facts.","auditLine":98,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0078","source":"4191","label":"Hráčská AI nezískává znalost locked future.","auditLine":99,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0079","source":"4193","label":"Fulfilled lock přestane omezovat další simulaci, zachová historii.","auditLine":100,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0080","source":"4193","label":"Edit/delete lifecycle fulfilled/unfulfilled otevřený.","auditLine":101,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"LOCK","priority":"PO"}}
+{"id":"MA-22-0081","source":"4197","label":"Vynucovat pouze explicit zadanou část a zbytek přirozeně.","auditLine":102,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0082","source":"4197","label":"Match winner / score / set scores detail, později broader locks.","auditLine":103,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0083","source":"4197","label":"Tournament entry/matchup/round/title; ranking/career/country/intake locks.","auditLine":104,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0084","source":"4199","label":"Range a aggregate conditions pro lock.","auditLine":105,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0085","source":"4199","label":"Konfliktní winner vs exact scores validovat.","auditLine":106,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0086","source":"4199","label":"Full field/operator catalog editor otevřený.","auditLine":107,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"LOCK","priority":"PO"}}
+{"id":"MA-22-0087","source":"4205,4203","label":"Feasibility snapshot Boolean vs compatibility probability across worlds.","auditLine":108,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"},"oldSource":"4205"}
+{"id":"MA-22-0088","source":"4206","label":"Natural Absolute Probability oddělená od lock.","auditLine":109,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0089","source":"4207","label":"Forcing Cost/Natural Rarity samostatný význam; matematika otevřená.","auditLine":110,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"LOCK","priority":"PO"}}
+{"id":"MA-22-0090","source":"4209","label":"Pracovní rozklad P(E)=P(C)×P(E∣C), lock řízený compatibility not natural luck.","auditLine":111,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0091","source":"4211","label":"Feasibility/title funnel plus conditional on entry, health/entry/rank paths.","auditLine":112,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0092","source":"4213","label":"Locked matchup respektuje actual eligibility/seeding/bracket round (ne náhodný bypass).","auditLine":113,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0093","source":"4213","label":"Lock skutečného match vs pouze kompatibilní potenciální cesta.","auditLine":114,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0094","source":"4215","label":"Low natural chance ≠ blocker; low feasibility warning, impossible conflict.","auditLine":115,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0095","source":"4219","label":"Více locků jeden společný order-independent contract.","auditLine":116,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0096","source":"4219","label":"Joint probability/feasibility a most restrictive lock.","auditLine":117,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0097","source":"4221","label":"Rare vs difficult vs impossible distinction, severity/source and repair choices; no silent change.","auditLine":118,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0098","source":"4221","label":"Přesné prahy warning/critical otevřené.","auditLine":119,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"LOCK","priority":"PO"}}
+{"id":"MA-22-0099","source":"4223","label":"Conflict Fork pouze běžný směr, ne silný: dvě candidate branches ze safe point.","auditLine":120,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0100","source":"4225","label":"Lock Path zachová lock, omit/minimally adjust conflicts (návrh).","auditLine":121,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0101","source":"4226","label":"Change Path zachová změnu do bezpečného bodu před porušením lock (návrh).","auditLine":122,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0102","source":"4228","label":"Porovnání a zachování jedné/obou/žádné, ne exponential fork explosion.","auditLine":123,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0103","source":"4228","label":"Trigger/retention/multi-conflict/promotion otevřené.","auditLine":124,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"LOCK","priority":"PO"}}
+{"id":"MA-22-0104","source":"4230","label":"Conflict Fork není materializace všech forecast sample worlds.","auditLine":125,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"LOCK","priority":"P2"}}
+{"id":"MA-22-0105","source":"4234","label":"Scenario Direction běžný směr, transparentně mění pravděpodobnosti bez guarantees.","auditLine":126,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"DIRECTION","priority":"P2"}}
+{"id":"MA-22-0106","source":"4236","label":"Direction nesmí být vydán za přirozený Absolute nezměněného modelu.","auditLine":127,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"DIRECTION","priority":"P2"}}
+{"id":"MA-22-0107","source":"4238","label":"Manual rivalry sama budoucnost nesměruje; Direction bez porušení entry/seeding.","auditLine":128,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"DIRECTION","priority":"P2"}}
+{"id":"MA-22-0108","source":"4240","label":"Direction period/intensity/allowed systems/composition/relations/name otevřené.","auditLine":129,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"DIRECTION","priority":"PO"}}
+{"id":"MA-22-0109","source":"4244","label":"Future Forecast Session 256-bit master_seed bezpečně vytvořen automaticky.","auditLine":150,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0110","source":"4244","label":"Advanced zobrazení/kopie/ruční seed při kompatibilním vytvoření.","auditLine":151,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0111","source":"4246","label":"Stabilní sample_index, child stream master seed/index/namespace/version.","auditLine":152,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0112","source":"4246","label":"Uchovat rozsah indexů/fingerprint/version, ne miliardy samostatných seedů.","auditLine":153,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0113","source":"4250,4248","label":"Repeat Exactly přes stejný sample identity a sim relevant inputs.","auditLine":154,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SEEDS","priority":"P2"},"oldSource":"4250"}
+{"id":"MA-22-0114","source":"4251","label":"New Random Run nový master_seed a nová množina sample worlds.","auditLine":155,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0115","source":"4253","label":"Nezávislé náhodné proudy s zanedbatelnou collision chance.","auditLine":156,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0116","source":"4253","label":"Přírodně stejné výsledky různých samples započítat oba, ne dedup sport outcomes.","auditLine":157,"oldC":"IMPLEMENTED","review":{"ref":"forecast","status":"I-b","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0117","source":"4255","label":"Exact reproduce stejný source snapshot, model/algo a sim-relevant inputs (užší Forecast scope).","auditLine":158,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0118","source":"4255","label":"Seed samotný při změně dat/verze nezaručí stejný výsledek.","auditLine":159,"oldC":"IMPLEMENTED","review":{"ref":"forecast","status":"I-b","key":"SEEDS","priority":"P2"}}
+{"id":"MA-22-0119","source":"4255","label":"Forecast-specific derive algo, cross-platform/retention verze otevřené.","auditLine":160,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"SEEDS","priority":"PO"}}
+{"id":"MA-22-0120","source":"4259","label":"Adaptive Visualizer podle question type auto-default, kompatibilní přepnutí.","auditLine":161,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0121","source":"4259","label":"Jeden sample = skutečný virtuální scenario, různě vizuálně kódovaný.","auditLine":162,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0122","source":"4263,4261","label":"Small sample jako kuličky jednotlivých worlds (pracovní landscape).","auditLine":163,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"},"oldSource":"4263"}
+{"id":"MA-22-0123","source":"4264","label":"Osa X pracovní δ, přesné znaménko a typická oblast otevřené.","auditLine":164,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"VIEW","priority":"PO"}}
+{"id":"MA-22-0124","source":"4265","label":"Exact modal score jako separate marker, ne definice celé typické oblasti.","auditLine":165,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0125","source":"4266","label":"Oddělující boundary A/B a vzdálenost od nuly.","auditLine":166,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0126","source":"4267","label":"Stacked sample density a barva/odstín pro winner a set score.","auditLine":167,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0127","source":"4268","label":"Velký sample histogram/density/reprezentativní vizuální výběr, stats všechny samples.","auditLine":168,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0128","source":"4270","label":"Žádné umělé Gaussian transform; truthful asymmetry/multimodality.","auditLine":169,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0129","source":"4270","label":"Provisional axis během výpočtu, final report uchová axis definition.","auditLine":170,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0130","source":"4272","label":"Adaptive tournament winner/round distributions, ranking heatmap, time curve, country×potential.","auditLine":171,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0131","source":"4272","label":"Graph library/axis/animation/performance/manual switching otevřené.","auditLine":172,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"VIEW","priority":"PO"}}
+{"id":"MA-22-0132","source":"4276","label":"Sample tags/aggregates dle Report Detail (winner, round, matchup, upset, country, rank).","auditLine":173,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0133","source":"4278","label":"Highlight zachová plnou distribuci s vybranými označenými samples.","auditLine":174,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0134","source":"4279","label":"Focus filtrovaná distribuce s novými conditional probabilities.","auditLine":175,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0135","source":"4281","label":"Filtr count, statistical uncertainty a reliability mark.","auditLine":176,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0136","source":"4281","label":"Continue until X matching scenarios při malém subsetu.","auditLine":177,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0137","source":"4285,4283","label":"Natural Sampling přirozeně měří absolute occurrence.","auditLine":178,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"},"oldSource":"4285"}
+{"id":"MA-22-0138","source":"4286","label":"Rare Event Accelerator explicit valid weighted method, transparentně usměrněný.","auditLine":179,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0139","source":"4288","label":"Accelerator nikdy potichu, preview úspora/omezení/interpretace.","auditLine":180,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0140","source":"4288","label":"Nesměšovat usměrněné a přirozené vzorky jako equally likely.","auditLine":181,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0141","source":"4288","label":"Separate child Conditional Forecast propojený a vizuálně odlišný.","auditLine":182,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0142","source":"4288","label":"Weighted count/ESS a uncertainty, combine pouze statisticky validně.","auditLine":183,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0143","source":"4290","label":"Accelerator sampling, ne Future Lock/Direction ani změna skutečné branche.","auditLine":184,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0144","source":"4290","label":"Filter builder, podmínky, weights/ESS/stopping/compatibility detail otevřený.","auditLine":185,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"VIEW","priority":"PO"}}
+{"id":"MA-22-0145","source":"4292","label":"Create Branch from Selection z vyfiltrované množiny, reprezentativní vzorek.","auditLine":186,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0146","source":"4292","label":"Admin preview a explicit confirmation před materializací selection.","auditLine":187,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"VIEW","priority":"P2"}}
+{"id":"MA-22-0147","source":"4296","label":"Hover rychlý souhrn, click Scenario Inspector timeline/results/draw/ranks/player states.","auditLine":188,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0148","source":"4296","label":"Při agregované hustotě nabídnout konkrétní typické/extrémní/reprezentativní sample.","auditLine":189,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0149","source":"4298","label":"Reconstruct sample identity/source/master seed/sample index/version, ne ukládat všechny světy.","auditLine":190,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0150","source":"4298","label":"Při chybějící source version/dependency hard honest error, ne fiktivní náhrada.","auditLine":191,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0151","source":"4300","label":"Create Branch from Scenario v libovolném podporovaném bodě, default horizon end.","auditLine":192,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0152","source":"4300","label":"Deterministic reconstruct history a persist Forecast Session/sample/seed/model/source provenance.","auditLine":193,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0153","source":"4304,4302","label":"Continue This Scenario po materializaci zachová stream pro already calculated future.","auditLine":194,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SCENARIO","priority":"P2"},"oldSource":"4304"}
+{"id":"MA-22-0154","source":"4305","label":"Fork From This Point přebírá jen stav, vlastní nezávislá budoucí random stream.","auditLine":195,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0155","source":"4307","label":"Pin Scenario bez okamžité materializace branch.","auditLine":196,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0156","source":"4307","label":"Pin name/notes/tags, compare, pozdější materializace.","auditLine":197,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0157","source":"4307","label":"Pin lightweight source/session/index/seed/fingerprint + summary.","auditLine":198,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0158","source":"4309","label":"Pinned scenarios v original Forecast Session i společné Run page, filter/compare/branch.","auditLine":199,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0159","source":"4309","label":"Při delete zdrojů nabídnout dependent pins list + zrušení/materialization/branch.","auditLine":200,"oldC":"NOT IMPLEMENTED","review":{"ref":"forecast","status":"N","key":"SCENARIO","priority":"P2"}}
+{"id":"MA-22-0160","source":"4309","label":"Retention, page names, archive format a migration behavior otevřené.","auditLine":201,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"SCENARIO","priority":"PO"}}
+{"id":"MA-22-0161","source":"4313","label":"Why This Scenario compares selected world vs expected distribution and contributing factors.","auditLine":202,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0162","source":"4313","label":"Distinguish estimated influence from actual counterfactual, no fake cause certainty.","auditLine":203,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0163","source":"4317,4315","label":"Quick Counterfactual jeden podobný replay s intervention.","auditLine":204,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"},"oldSource":"4317"}
+{"id":"MA-22-0164","source":"4318","label":"Statistical Counterfactual více paired simulations se stejnými source/seeds, distributions+uncertainty.","auditLine":205,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0165","source":"4320","label":"Interventions Remove/Replace/Adjust/Reverse/Neutralize/Redraw a valid feasibility before apply.","auditLine":206,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0166","source":"4320","label":"Pin/compare/original/materialize counterfactual result.","auditLine":207,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0167","source":"4322","label":"Causal boundary: před intervention celá history shodná, přesná změna, odtud re-sim affected states.","auditLine":208,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0168","source":"4322","label":"Původní future se uměle nezachová bez explicit samostatných locků.","auditLine":209,"oldC":"PARTIAL","review":{"ref":"forecast","status":"P","key":"PAIR","priority":"P2"}}
+{"id":"MA-22-0169","source":"4324","label":"Causal model, random stream pairing divergence, interventions, confidence/performance/UI otevřené.","auditLine":210,"oldC":"UNDECIDED","review":{"ref":"forecast","status":"U","key":"PAIR","priority":"PO"}}

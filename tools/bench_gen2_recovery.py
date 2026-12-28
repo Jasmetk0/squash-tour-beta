@@ -57,6 +57,16 @@ def _stats(profile):
         "_closed_week",
         "_decode_event",
         "inspect",
+        "ranking_input",
+        "closed_result_texts",
+        "_suffix",
+        "verify_summary",
+        "_decode_components",
+        "_decoded_event_bytes",
+        "iter_utf8_bytes",
+        "get_blobs",
+        "_verify_ancestor",
+        "fork",
         "validate_origin",
         "check_head",
         "audit_checkpoint",
@@ -141,6 +151,55 @@ def _identity(rt):
     }
 
 
+def _io():
+    """Linux process I/O. Physical transfers and logical traffic are different."""
+    try:
+        lines = Path("/proc/self/io").read_text().splitlines()
+    except OSError:
+        return {}
+    fields = {"read_bytes", "write_bytes", "rchar", "wchar"}
+    counters = {}
+    for line in lines:
+        key, _, value = line.partition(":")
+        if key in fields:
+            counters[key] = int(value)
+    return counters
+
+
+def _retention(db, run_id, branch, expected):
+    """Three identical open/close cycles. No heap snapshots or payloads are exported."""
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    def cycle():
+        with closing(L5Store(db, run_id=run_id)) as store:
+            with closing(L5Runtime.open(store, run_id, branch)) as reader:
+                if reader.pending or (reader.head_id, reader.head_root) != expected:
+                    raise ValueError("Repeated open drift")
+                return {"window": len(reader.cp.events), "closed": reader.closed["cp.events"].base,
+                        "digests": len(reader._digests), "rss_open_kib": _rss(),
+                        "traced_open_bytes": tracemalloc.get_traced_memory()[0]}
+
+    if tracemalloc.is_tracing():
+        raise ValueError("Use a fresh worker without an existing trace")
+    gc.collect()
+    rows = []
+    baseline = _rss()
+    tracemalloc.start(1)
+    try:
+        for _ in range(3):
+            tracemalloc.reset_peak()
+            row = cycle()
+            gc.collect()
+            live, peak = tracemalloc.get_traced_memory()
+            rows.append({**row, "traced_after_gc_bytes": live, "traced_peak_bytes": peak,
+                         "tracer_bytes": tracemalloc.get_tracemalloc_memory(),
+                         "frozen_objects": gc.get_freeze_count(), "rss_after_gc_kib": _rss()})
+    finally:
+        tracemalloc.stop()
+    return {"start_kib": baseline, "cycles": rows}
+
+
 async def run(args, db):
     bench.configure_benchmark_runtime()
     from beta_engine.api.gen2_admin import _restore_review, create_gen2_admin_app
@@ -174,6 +233,13 @@ async def run(args, db):
         },
     )
     report = {"mode": args.mode, "samples": samples, "identity": identity}
+    if args.mode == "retention":
+        if args.replay or getattr(args, "fork", False):
+            raise ValueError("Retention requires a separate worker")
+        report["retention"] = _retention(db, run_id, branch, (head, root))
+        if _digest(source) != digest:
+            raise ValueError("Source changed")
+        return report
     active = None
     counts = Counter()
 
@@ -188,12 +254,15 @@ async def run(args, db):
     def measure(name):
         sample = samples[name] = {"start_kib": _rss()}
         before = counters()
+        io_before = _io()
         with _diagnostics(args.mode, sample, counts):
             cpu, wall = time.process_time(), time.perf_counter()
             yield
             sample.update(
                 wall=time.perf_counter() - wall, cpu=time.process_time() - cpu
             )
+        io_after = _io()
+        sample["process_io"] = {k: io_after[k] - io_before[k] for k in io_before.keys() & io_after.keys()}
         sample.update(
             rss_kib=_rss(),
             peak_kib=peak_rss_kib(),
@@ -201,11 +270,11 @@ async def run(args, db):
         )
 
     @asynccontextmanager
-    async def opened(name):
+    async def opened(name, *, pointer=None):
         nonlocal active
         with measure(name):
             store = L5Store(db, run_id=run_id)
-            active = L5Runtime.open(store, run_id, branch)
+            active = L5Runtime.open(store, run_id, branch, pointer=pointer)
         with closing(store), closing(active):
             if active.pending or active._native_writer is None:
                 raise ValueError("Expected clean native runtime")
@@ -309,6 +378,23 @@ async def run(args, db):
     async with opened("reopen") as rt:
         if _identity(rt) != identity["restored"]:
             raise ValueError("Restore restart drift")
+        if getattr(args, "fork", False):
+            with measure("fork"):
+                fork = rt.fork("perf-child", "perf-fork-head")
+            if _identity(rt) != identity["restored"]:
+                raise ValueError("Fork changed the source")
+    del rt
+    if getattr(args, "fork", False):
+        gc.collect()
+        async with opened("fork_open", pointer="perf-child") as child:
+            state = _identity(child)
+            parent = identity["restored"]
+            if (state["head"] != [fork["revision_id"], fork["root"]]
+                    or child.header["steps"] != []
+                    or list(child.ancestors()[1]) != parent["head"]
+                    or any(state[k] != parent[k] for k in ("checkpoint", "tour", "ranking", "components"))):
+                raise ValueError("Fork restart drift")
+            identity["fork"] = state
     if _digest(source) != digest:
         raise ValueError("Source changed")
     return report
@@ -318,8 +404,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--age", type=int, default=9)
-    parser.add_argument("--mode", choices=("profile", "alloc", "time"), default="time")
+    parser.add_argument("--mode", choices=("profile", "alloc", "time", "retention"), default="time")
     parser.add_argument("--replay", action="store_true")
+    parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")
     with tempfile.TemporaryDirectory() as tmp:
         print(
             json.dumps(

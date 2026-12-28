@@ -378,7 +378,7 @@ def http16():
 
 
 def run_scenario(name, repeats):
-    import resource
+    from unittest.mock import patch
 
     from beta_engine.domain.matches import MatchEngine
 
@@ -393,7 +393,13 @@ def run_scenario(name, repeats):
             engine["seconds"] += time.perf_counter() - started
             engine["calls"] += 1
 
-    MatchEngine.simulate = timed
+    with patch.object(MatchEngine, "simulate", timed):
+        return _measure_scenario(name, repeats, engine)
+
+
+def _measure_scenario(name, repeats, engine):
+    import resource
+
     walls, cpus, fingerprints = [], [], []
     for _ in range(repeats):
         engine["seconds"], engine["calls"] = 0.0, 0

@@ -1,0 +1,76 @@
+import {readFileSync} from "node:fs";
+import {endurance, recovery} from "./compare.mjs";
+
+function regressionTests(archive) {
+  let passed = 0;
+  function expect(ok) {
+    if (!ok) throw new Error("Assertion " + (passed + 1));
+    passed++;
+  }
+  function rejects(fn) {
+    try { fn(); } catch { expect(true); return; }
+    throw new Error("Expected rejection");
+  }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  // Old archive has one shared identity per case. This exercises the parser,
+  // not independent verification of the original four measurements.
+  const cases = [];
+  for (const {legs} of Object.values(archive.series)) {
+    for (const [key, samples] of Object.entries(legs)) {
+      cases.push(archive.order.map(k => ({mode: "time", identity: archive.identities[key], samples: samples[k]})));
+    }
+  }
+  expect(cases.length === 20);
+  for (const reports of cases) expect(recovery(reports).metrics.ready_wall_s.b > 0);
+  const one = cases[0];
+  function bad(edit) {
+    const copy = clone(one);
+    edit(copy[1]);
+    rejects(() => recovery(copy));
+  }
+  bad(x => { x.identity.target[1] = "0".repeat(64); });
+  bad(x => { x.mode = "profile"; });
+  bad(x => { delete x.samples.inspect; });
+  bad(x => { x.samples.fresh.wall = NaN; });
+  bad(x => { x.samples.reopen.cpu = -1; });
+  bad(x => { x.samples.fresh.process_io = {rchar: 1}; });
+  const extended = clone(one);
+  for (const r of extended) {
+    r.identity.fork = {...r.identity.restored, head: ["forked", "a".repeat(64)]};
+    r.identity.replay = {head: r.identity.source.head[0], revisions: 39, anchor: "not-used"};
+    r.samples.fork = r.samples.fork_open = r.samples.replay = r.samples.reopen;
+  }
+  expect(recovery(extended).metrics.fork_wall_s.a > 0);
+  for (const r of extended) r.identity.replay.anchor = "short";
+  rejects(() => recovery(extended));
+
+  function week(ordinal) {
+    return {ordinal, season: Math.floor(ordinal / 61), week: ordinal % 61 + 1,
+      matches: 3, finals_matches: 1, rallies: 222, entries: 0, draws: 0, slots: 1, confirmed: 0,
+      finals_admissions: 0, finals_draws: 0, finals_confirmed: 0, head_id: "r" + ordinal,
+      head_root: "b".repeat(64), rss_kb: 10 + ordinal, wall_s: 6, cpu_total_s: 4, preview_s: 1,
+      execute_s: 2, save_s: 1, entry_s: 0, draw_s: 0, slot_s: 4, confirm_s: 0, transition_s: 1,
+      serial_delta: {bytes: 10}, runtime: {active_editions_len: 1},
+      db_bytes: 4096, wal_bytes: 1024, shm_bytes: 512};
+  }
+  const lines = rows => rows.map(x => JSON.stringify(x)).join("\n");
+  const stream = lines(Array.from({length: 62}, (_, i) => week(i + 61)));
+  const [full, part] = endurance([stream]);
+  expect(full.full && !part.full && full.metrics.slot_s_per_match === 1);
+  expect(full.metrics.other_s === 61 && full.metrics.rss_change_kib === 60);
+  expect(full.metrics.footprint_end_bytes === 5632 && part.metrics.writer_bytes === 10);
+  const a = lines([week(1)]);
+  const b = lines([{...week(1), save_s: 1.5}]);
+  const diff = endurance([a, b, b, a])[0].metrics;
+  expect(diff.save_s.pct === 50 && diff.save_s.direction === "both_higher");
+  expect(diff.draw_s.pct === null && diff.draw_s.direction === "mixed_or_tied");
+  rejects(() => endurance([lines([week(1), week(1)])]));
+  rejects(() => endurance([lines([week(1), week(3)])]));
+  rejects(() => endurance([a, b, a, stream]));
+  rejects(() => endurance([a, b, a, lines([{...week(1), head_root: "c".repeat(64)}])]));
+  rejects(() => endurance([lines([{...week(1), rallies: 0}])]));
+  return passed;
+}
+
+const path = new URL("../../docs/testing/results/gen2_recovery_2348.json", import.meta.url);
+console.log(regressionTests(JSON.parse(readFileSync(path, "utf8"))), "checks passed");

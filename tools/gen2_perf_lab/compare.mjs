@@ -1,0 +1,158 @@
+// Offline only. Input order is A1 B1 B2 A2, a separate process per leg.
+const required = ["fresh", "inspect", "same", "checkpoint", "history", "preview",
+  "confirm", "persistence", "restore", "reopen"];
+const phases = ["entry_s", "draw_s", "slot_s", "confirm_s", "transition_s"];
+const counts = ["matches", "finals_matches", "rallies", "entries", "draws", "slots",
+  "confirmed", "finals_admissions", "finals_draws", "finals_confirmed"];
+
+function check(ok, message) {
+  if (!ok) throw new Error(message);
+}
+
+function number(x, name, integer = false) {
+  check(Number.isFinite(x) && x >= 0 && (!integer || Number.isSafeInteger(x)), name);
+  return x;
+}
+
+function digest(value) {
+  return typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+}
+
+function canonical(x) {
+  if (Array.isArray(x)) return "[" + x.map(canonical).join(",") + "]";
+  if (x !== null && typeof x === "object") {
+    return "{" + Object.keys(x).sort().map(k => JSON.stringify(k) + ":" + canonical(x[k])).join(",") + "}";
+  }
+  return JSON.stringify(x);
+}
+
+function paired(values) {
+  check(values.length === 4, "Expected four ordered legs");
+  const [a1, b1, b2, a2] = values;
+  const a = (a1 + a2) / 2;
+  const b = (b1 + b2) / 2;
+  const direction = b1 > a1 && b2 > a2 ? "both_higher" :
+    b1 < a1 && b2 < a2 ? "both_lower" : "mixed_or_tied";
+  return {a, b, delta: b - a, pct: a === 0 ? null : 100 * (b - a) / a,
+    aSpread: Math.abs(a1 - a2), bSpread: Math.abs(b1 - b2), direction};
+}
+
+function compare(rows) {
+  const keys = Object.keys(rows[0]);
+  return Object.fromEntries(keys.map(k => [k, paired(rows.map(row => row[k]))]));
+}
+
+function recovery(reports) {
+  check(reports.length === 4, "Need A1 B1 B2 A2");
+  const ref = reports[0].identity;
+  const keys = [...required];
+  if (ref.replay) keys.push("replay");
+  if (ref.fork) keys.push("fork", "fork_open");
+  const ioKeys = ["read_bytes", "write_bytes", "rchar", "wchar"];
+  const withIO = reports.some(r => Object.keys(r.samples.fresh.process_io ?? {}).length > 0);
+  const rows = reports.map(({identity: id, samples, mode}) => {
+    check(mode === "time" && canonical(id) === canonical(ref), "Diagnostic run or different identity");
+    check(digest(id.input) && digest(id.target[1]) && digest(id.audit.fingerprint) &&
+      id.audit.fingerprint === id.source.checkpoint && id.audit.revision_id === id.source.head[0],
+      "Invalid input or checkpoint audit");
+    for (const state of [id.source, id.restored]) {
+      check([state.head[1], state.ranking, state.lineage, state.checkpoint, state.tour].every(digest),
+        "Incomplete Saved identity");
+    }
+    if (id.replay) {
+      check(id.replay.anchor === "not-used" && id.replay.head === id.source.head[0] &&
+        Number.isSafeInteger(id.replay.revisions) && id.replay.revisions > 0, "Invalid Replay");
+    }
+    if (id.fork) {
+      check(digest(id.fork.head[1]) && id.fork.checkpoint === id.restored.checkpoint &&
+        id.fork.tour === id.restored.tour && id.fork.ranking === id.restored.ranking, "Invalid Fork");
+    }
+    check(canonical(Object.keys(samples).sort()) === canonical([...keys].sort()), "Unexpected phases");
+    const result = {};
+    let peak = 0;
+    for (const k of keys) {
+      const row = samples[k];
+      for (const field of ["wall", "cpu"]) result[k + "_" + field + "_s"] = number(row[field], k);
+      if (k === "persistence") continue;
+      if (withIO) {
+        for (const field of ioKeys) {
+          result[k + "_io_" + field] = number(row.process_io?.[field], k + ": " + field, true);
+        }
+      }
+      peak = Math.max(peak, number(row.peak_kib, k, true));
+      result[k + "_rss_delta_kib"] = number(row.rss_kib, k, true) - number(row.start_kib, k, true);
+    }
+    result.ready_wall_s = result.fresh_wall_s + result.inspect_wall_s;
+    result.process_peak_kib = peak;
+    return result;
+  });
+  return {input: ref.input, ordinal: ref.source.ordinal, metrics: compare(rows)};
+}
+
+function weeks(source) {
+  const rows = source.trim().split(/\r?\n/).map(line => JSON.parse(line));
+  for (const [i, row] of rows.entries()) {
+    for (const k of [...counts, "ordinal", "week", "season", "rss_kb", "db_bytes", "wal_bytes", "shm_bytes"])
+      number(row[k], k, true);
+    for (const k of [...phases, "wall_s", "cpu_total_s", "preview_s", "execute_s", "save_s"])
+      number(row[k], k);
+    check(typeof row.head_id === "string" && row.head_id.length && digest(row.head_root), "Missing head");
+    check(row.week >= 1 && row.week <= 61 && row.ordinal === 61 * row.season + row.week - 1,
+      "Expected FAX W61");
+    check(i === 0 || row.ordinal === rows[i-1].ordinal + 1, "Duplicate, unordered or missing week");
+    check(row.matches + row.finals_matches === 0 ? row.rallies === 0 : row.rallies > 0, "Rally coverage");
+    check(row.rss_kb > 0 && row.db_bytes > 0, "Missing RSS or DB sample");
+  }
+  return rows;
+}
+
+function seasonMetrics(rows) {
+  const first = rows[0], last = rows.at(-1);
+  const sum = k => rows.reduce((v, row) => v + row[k], 0);
+  const out = {};
+  for (const k of [...counts, ...phases, "wall_s", "cpu_total_s", "preview_s", "execute_s", "save_s"])
+    out[k] = sum(k);
+  out.other_s = out.wall_s - phases.reduce((total, k) => total + out[k], 0);
+  out.played = out.matches + out.finals_matches;
+  if (out.played) out.slot_s_per_match = out.slot_s / out.played;
+  if (out.rallies) out.slot_s_per_rally = out.slot_s / out.rallies;
+  out.writer_bytes = rows.reduce((v, r) => v + number(r.serial_delta.bytes ?? 0, "bytes", true), 0);
+  out.writer_calls = rows.reduce((v, r) => v + number(r.serial_delta.calls ?? 0, "calls", true), 0);
+  out.writer_fallbacks = rows.reduce((v, r) => v + number(r.serial_delta.fallback ?? 0, "fallback", true), 0);
+  out.active_editions_max = Math.max(...rows.map(r => number(r.runtime.active_editions_len, "editions", true)));
+  out.rss_end_kib = last.rss_kb;
+  out.rss_max_sample_kib = Math.max(...rows.map(r => r.rss_kb));
+  out.rss_change_kib = last.rss_kb - first.rss_kb;
+  out.db_end_bytes = last.db_bytes;
+  out.wal_end_bytes = last.wal_bytes;
+  out.wal_max_bytes = Math.max(...rows.map(r => r.wal_bytes));
+  const footprint = r => r.db_bytes + r.wal_bytes + r.shm_bytes;
+  out.footprint_end_bytes = footprint(last);
+  out.footprint_change_bytes = footprint(last) - footprint(first);
+  return out;
+}
+
+function endurance(sources) {
+  check([1, 4].includes(sources.length), "Need one JSONL stream or four ordered streams");
+  const data = sources.map(weeks);
+  const first = data[0];
+  const fields = ["ordinal", "head_id", "head_root", ...counts];
+  for (const leg of data.slice(1)) {
+    check(leg.length === first.length, "Different week coverage");
+    leg.forEach((row, i) => check(fields.every(k => row[k] === first[i][k]),
+      "Saved or workload divergence at " + first[i].ordinal));
+  }
+  const groups = [];
+  for (let i = 0; i < first.length;) {
+    const start = first[i];
+    let end = i + 1;
+    while (end < first.length && first[end].season === start.season) end++;
+    const rows = data.map(leg => seasonMetrics(leg.slice(i, end)));
+    groups.push({season: start.season, from: start.week, through: first[end-1].week,
+      full: end - i === 61, metrics: rows.length === 1 ? rows[0] : compare(rows)});
+    i = end;
+  }
+  return groups;
+}
+
+export {endurance, recovery};

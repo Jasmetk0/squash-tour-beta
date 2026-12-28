@@ -1154,7 +1154,10 @@ def test_shutdown_waits_for_another_call_to_release_queued_upload(tmp_path, monk
     assert not (tmp_path / ".archive-jobs").exists()
 
 
-def test_recovery_reports_published_career_whose_database_is_missing(tmp_path, manual_archive):
+@pytest.mark.parametrize("terminal_busy", [False, True])
+def test_recovery_reports_published_career_whose_database_is_missing(
+    tmp_path, manual_archive, monkeypatch, terminal_busy,
+):
     _, raw, _ = manual_archive
     root = tmp_path / "lost-publication"
     registry = make_managed_registry(root)
@@ -1169,6 +1172,19 @@ def test_recovery_reports_published_career_whose_database_is_missing(tmp_path, m
     registry.open(run.run_id, run.branch_id).path.unlink()
 
     reopened = ManagedPortableArchiveService(make_managed_registry(root), root)
+    if terminal_busy:
+        def storage_busy(*_args, **_kwargs):
+            error = sqlite3.OperationalError("simulated journal SQL failure")
+            error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+            raise error
+
+        with monkeypatch.context() as fault:
+            fault.setattr(reopened.journal, "mark_terminal", storage_busy)
+            blocked = reopened.recover_startup()
+        assert [row["code"] for row in blocked["needs_attention"]] == ["storage_unavailable"]
+        assert blocked["rolled_back"] == blocked["reconciled_commits"] == []
+        assert reopened.journal.get_by_command("missing-storage")["state"] == "committing"
+
     for _ in range(2):
         report = reopened.recover_startup()
         assert report["rolled_back"] == report["reconciled_commits"] == []
@@ -1215,3 +1231,63 @@ def test_import_remains_recoverable_when_publication_and_cleanup_both_fail(tmp_p
     assert report["needs_attention"] == []
     receipt = reopened.import_confirm(raw, **{**options, "command_id": "retry-fresh"})
     assert receipt["run_id"] == preview["run_id"]
+
+
+@pytest.mark.parametrize(
+    ("operation", "wrapped", "sqlite_code", "report_code"),
+    [
+        ("finalize_committed", False, sqlite3.SQLITE_BUSY, "storage_unavailable"),
+        ("finalize_committed", True, sqlite3.SQLITE_LOCKED_SHAREDCACHE, "storage_unavailable"),
+        ("finalize_committed", False, sqlite3.SQLITE_FULL, "storage_full"),
+        ("recovery_rows", True, sqlite3.SQLITE_BUSY, "storage_unavailable"),
+        ("recover_unfinished_creations", False, sqlite3.SQLITE_LOCKED, "storage_unavailable"),
+    ],
+)
+def test_recovery_retries_transient_receipt_journal_errors(
+    tmp_path, manual_archive, monkeypatch, operation, wrapped, sqlite_code, report_code,
+):
+    _, raw, _ = manual_archive
+    root = tmp_path / "receipt-retry"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="receipt-retry", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+    with pytest.raises(_ImportInterrupted):
+        service.import_confirm(raw, **options, fault_hook=_interrupt_on("after_catalogue_before_receipt"))
+    run, = registry.list_runs()
+    assert run.run_id == preview["run_id"]
+
+    def storage_failure(*_args, **_kwargs):
+        error = sqlite3.OperationalError("simulated journal SQL failure")
+        error.sqlite_errorcode = sqlite_code
+        if wrapped:
+            raise PortableArchiveError("storage_corrupt", "journal verification interrupted") from error
+        raise error
+
+    reopened = ManagedPortableArchiveService(make_managed_registry(root), root)
+    with monkeypatch.context() as fault:
+        fault.setattr(reopened.journal, operation, storage_failure)
+        blocked = reopened.recover_startup(recover_creations=True)
+        if operation == "finalize_committed":
+            with pytest.raises(PortableArchiveError) as error:
+                reopened.import_confirm(raw, **options)
+            assert error.value.code == report_code
+    assert [row["code"] for row in blocked["needs_attention"]] == [report_code]
+    assert blocked["rolled_back"] == []
+    if operation != "recover_unfinished_creations":
+        assert blocked["reconciled_commits"] == []
+        assert reopened.journal.get_by_command("receipt-retry")["state"] == "committing"
+        assert reopened._receipts.lookup(
+            command_id="receipt-retry", archive_digest=preview["archive_digest"],
+            preview_fingerprint=preview["preview_fingerprint"], mode="new", target_display_name=None,
+        ) is None
+        recovered = reopened.recover_startup(recover_creations=True)
+        assert recovered["reconciled_commits"] == ["receipt-retry"]
+        assert recovered["needs_attention"] == []
+    else:
+        assert blocked["reconciled_commits"] == ["receipt-retry"]
+    receipt = reopened.import_confirm(raw, **options)
+    assert receipt["run_id"] == run.run_id
+    assert reopened.journal.get_by_command("receipt-retry")["state"] == "committed"
+    assert [row.run_id for row in registry.list_runs()] == [run.run_id]

@@ -473,26 +473,37 @@ def _reconcile_one_tx(
         recovery_fault_hook("after_reconcile_tx")
 
 
+def _recovery_storage_code(exc: Exception) -> str | None:
+    underlying = exc
+    if isinstance(exc, (ManagedRegistryError, PortableArchiveError)) and exc.__cause__ is not None:
+        underlying = exc.__cause__
+    if is_disk_full_error(underlying):
+        return "storage_full"
+    if isinstance(exc, PortableArchiveError) and exc.code in {"storage_full", "storage_unavailable"}:
+        return exc.code
+    if isinstance(underlying, OSError):
+        return "storage_unavailable"
+    if isinstance(underlying, sqlite3.Error):
+        code = getattr(underlying, "sqlite_errorcode", None)
+        if isinstance(code, int) and (code & 0xFF) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
+            return "storage_unavailable"
+    return None
+
+
 def _record_recovery_error(tx, exc, journal, report):
-    cause = exc.__cause__ if isinstance(exc, ManagedRegistryError) else None
-    sqlite_code = getattr(cause, "sqlite_errorcode", 0) & 255 if isinstance(cause, sqlite3.Error) else 0
-    wrapped_disk_full = cause is not None and is_disk_full_error(cause)
-    transient = (
-        isinstance(exc, OSError)
-        or isinstance(cause, OSError)
-        or wrapped_disk_full
-        or sqlite_code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
-        or (isinstance(exc, PortableArchiveError) and exc.code in {"storage_full", "storage_unavailable"})
-    )
+    code = _recovery_storage_code(exc)
+    if code is None:
+        if isinstance(exc, sqlite3.Error):
+            raise exc
+        try:
+            journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
+        except (PortableArchiveError, sqlite3.Error, OSError) as mark_error:
+            code = _recovery_storage_code(mark_error)
+            if code is None:
+                raise
     attention = {"command_id": tx["command_id"], "reason": str(exc)}
-    if transient:
-        attention["code"] = (
-            "storage_full"
-            if wrapped_disk_full or is_disk_full_error(exc) or getattr(exc, "code", None) == "storage_full"
-            else "storage_unavailable"
-        )
-    else:
-        journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
+    if code is not None:
+        attention["code"] = code
     report["needs_attention"].append(attention)
 
 
@@ -507,8 +518,9 @@ def _recover_pending_transactions(
 ) -> bool:
     try:
         candidates = journal.recovery_rows(command_id)
-    except PortableArchiveError as exc:
-        report["needs_attention"].append({"code": exc.code, "reason": "transaction_journal_corrupt_or_unavailable"})
+    except (PortableArchiveError, sqlite3.Error, OSError) as exc:
+        code = _recovery_storage_code(exc) or getattr(exc, "code", "storage_corrupt")
+        report["needs_attention"].append({"code": code, "reason": "transaction_journal_corrupt_or_unavailable"})
         return False
 
     for tx in candidates:
@@ -523,7 +535,7 @@ def _recover_pending_transactions(
             _reconcile_one_tx(
                 tx, root=root, registry=registry, journal=journal, report=report, recovery_fault_hook=fault_hook,
             )
-        except (ManagedRegistryError, PortableArchiveError, OSError, ValueError) as exc:
+        except (ManagedRegistryError, PortableArchiveError, OSError, ValueError, sqlite3.Error) as exc:
             _record_recovery_error(tx, exc, journal, report)
     return True
 
@@ -541,8 +553,9 @@ def _finish_startup_recovery(
     if recover_creations:
         try:
             journal.recover_unfinished_creations(registry)
-        except PortableArchiveError as exc:
-            report["needs_attention"].append({"code": exc.code, "reason": "creation_recovery_journal_unavailable"})
+        except (PortableArchiveError, sqlite3.Error, OSError) as exc:
+            code = _recovery_storage_code(exc) or getattr(exc, "code", "storage_corrupt")
+            report["needs_attention"].append({"code": code, "reason": "creation_recovery_journal_unavailable"})
 
 
 def recover_portable_storage(

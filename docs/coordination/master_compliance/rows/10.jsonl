@@ -1,273 +1,273 @@
-{"id":"MA-10-0001","source":"1706,1712,1716","label":"Stabilní neměnné systémové player_id přes celou kariéru","auditLine":38,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0002","source":"1706,1792,1802","label":"Historicky správný profil podle vybraného okamžiku · M1965","auditLine":39,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0003","source":"1706","label":"Engine ukládá proměnlivé hodnoty s časovou platností","auditLine":40,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0004","source":"1706","label":"Rozlišit rozsah Player Policy konkrétního Runu od invariantů enginu","auditLine":41,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0005","source":"1710","label":"Stejné zobrazované jméno smějí mít dva různí hráči","auditLine":42,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-10-0006","source":"1712,1716","label":"Odlišit jmenovce jedinečným interním ID v témže uloženém seznamu","auditLine":43,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-10-0007","source":"1717","label":"V jádře samostatné given_name","auditLine":44,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0008","source":"1717","label":"V jádře samostatné family_name","auditLine":45,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0009","source":"1717","label":"Zobrazované jméno složit z obou polí · dočasná konvence M1654","auditLine":46,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0010","source":"1718","label":"Uložit rok narození","auditLine":47,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0011","source":"1718","label":"Uložit týden narození podle W","auditLine":48,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0012","source":"1719,1774","label":"Stabilní origin_country_id zachová původ populace","auditLine":49,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0013","source":"1719,1774","label":"Oddělit původ od veřejné reprezentace","auditLine":50,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0014","source":"1720,1774","label":"Neprázdná sportovní identita","auditLine":51,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0015","source":"1720,1774","label":"Časově verzovaná Sporting Representation","auditLine":52,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0016","source":"1721,1744","label":"Uložit dominantní ruku","auditLine":53,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0017","source":"1722,1750","label":"Uložit výšku","auditLine":54,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0018","source":"1722,1750","label":"Uložit hmotnost","auditLine":55,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0019","source":"1723","label":"Lifecycle status","auditLine":56,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0020","source":"1723","label":"Uložit týden účinnosti statusu","auditLine":57,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0021","source":"1724","label":"Původ vytvoření Generated","auditLine":58,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0022","source":"1724","label":"Původ vytvoření Manual","auditLine":59,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0023","source":"1724","label":"Původ vytvoření Imported","auditLine":60,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0024","source":"1725","label":"Stabilní rankingový tie-break token","auditLine":61,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0025","source":"1726","label":"Vyžadovat všech 57 aktivních atributů v simulačním jádře","auditLine":62,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0026","source":"1726","label":"Potential OVR","auditLine":63,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0027","source":"1726","label":"Typ vývoje","auditLine":64,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0028","source":"1726","label":"Aktuální sportovní stavy nutné pro konkrétní simulaci","auditLine":65,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0029","source":"1728","label":"Přezdívka není povinná","auditLine":66,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-10-0030","source":"1728","label":"Fotografie není povinná · viz 10.4","auditLine":67,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-10-0031","source":"1728","label":"Ostatní doplňkové údaje včetně médií jsou volitelné","auditLine":68,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0032","source":"1728,1760","label":"Neukládat hometown v současné verzi","auditLine":69,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0033","source":"1728","label":"Dovolit neúplný profil jako Draft","auditLine":70,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0034","source":"1728","label":"Blokovat pouze operaci závislou na chybějícím údaji · PAQ-034","auditLine":71,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0035","source":"1728","label":"Takové blokování označit červeně","auditLine":72,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0036","source":"1730","label":"Bez shody použít jako popisek pouze jméno","auditLine":78,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0037","source":"1730,1732","label":"Přidat k popisku všech jmenovců v seznamu reprezentaci","auditLine":79,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0038","source":"1730,1732","label":"Současně rok narození","auditLine":80,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0039","source":"1730,1733","label":"Až při přetrvávající shodě přidat birth_year_week","auditLine":81,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0040","source":"1730,1734","label":"Poslední rozlišení krátkým veřejným diskriminátorem","auditLine":82,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0041","source":"1734","label":"Diskriminátor stabilně odvodit z player_id","auditLine":83,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0042","source":"1736","label":"Globální hledání vždy uvádí Sporting Representation","auditLine":84,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0043","source":"1736","label":"Globální hledání vždy uvádí rok narození","auditLine":85,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0044","source":"1736","label":"Admin může zobrazit celé player_id","auditLine":86,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0045","source":"1736","label":"Viewer běžně nepotřebuje celé ID · nejde o zákaz jeho přenosu","auditLine":87,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0046","source":"1736","label":"Profil identifikován player_id","auditLine":88,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-10-0047","source":"1736","label":"Odkazy na profil cílit podle player_id","auditLine":89,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0048","source":"1736","label":"Trvalá URL používá player_id","auditLine":90,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0049","source":"1736","label":"Přejmenování nevytváří nového hráče","auditLine":91,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0050","source":"1736,1800","label":"Změna reprezentace zachová stejné ID","auditLine":92,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0051","source":"1738","label":"Přidělit přezdívku","auditLine":93,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0052","source":"1740","label":"Odložený způsob generování přezdívek","auditLine":94,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0053","source":"1740","label":"Odložené zobrazování přezdívek","auditLine":95,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0054","source":"1744,1746","label":"Podporovat praváka","auditLine":101,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0055","source":"1744,1747","label":"Podporovat leváka","auditLine":102,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0056","source":"1744,1748","label":"Podporovat obourukého","auditLine":103,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0057","source":"1722,1752","label":"Časově proměnlivá výška","auditLine":104,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0058","source":"1722,1752","label":"Časově proměnlivá hmotnost","auditLine":105,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0059","source":"1752","label":"Změny výšky hlavně při juniorském růstu a dospívání","auditLine":106,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0060","source":"1752","label":"Změny hmotnosti po celou kariéru","auditLine":107,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0061","source":"1754","label":"Přesná růstová křivka","auditLine":108,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0062","source":"1754","label":"Přesná hmotnostní křivka","auditLine":109,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0063","source":"1754","label":"Intervaly změn výšky","auditLine":110,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0064","source":"1754","label":"Intervaly změn hmotnosti","auditLine":111,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0065","source":"1754","label":"Rozsah výšky","auditLine":112,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0066","source":"1754","label":"Rozsah hmotnosti","auditLine":113,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0067","source":"1754","label":"Vazba na věk","auditLine":114,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0068","source":"1754","label":"Vazba na vývoj","auditLine":115,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0069","source":"1754","label":"Vazba na zdraví","auditLine":116,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0070","source":"1754","label":"Vazba na trénink","auditLine":117,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0071","source":"1756","label":"~Výška ovlivňuje schopnosti","auditLine":118,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0072","source":"1756","label":"~Hmotnost ovlivňuje schopnosti","auditLine":119,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0073","source":"1756","label":"~Výška ovlivňuje herní styl","auditLine":120,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0074","source":"1756","label":"~Hmotnost ovlivňuje herní styl","auditLine":121,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0075","source":"1756","label":"~Výška ovlivňuje gameplan","auditLine":122,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0076","source":"1756","label":"~Hmotnost ovlivňuje gameplan","auditLine":123,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0077","source":"1756","label":"~Vyšší hráč není automaticky lepší","auditLine":124,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0078","source":"1756","label":"~Těžší hráč není automaticky lepší","auditLine":125,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0079","source":"1756","label":"Přesné výhody a nevýhody výšky","auditLine":126,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0080","source":"1756","label":"Přesné výhody a nevýhody hmotnosti","auditLine":127,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0081","source":"1756","label":"Matematické vazby na hru · M5806","auditLine":128,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0082","source":"1758","label":"Viewer ukazuje tehdejší výšku","auditLine":129,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0083","source":"1758","label":"Viewer ukazuje tehdejší hmotnost","auditLine":130,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0084","source":"1758","label":"Viewer ukazuje platnou dominantní ruku · M4371","auditLine":131,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0085","source":"1758","label":"Nevydávat dnešní či budoucí fyzické hodnoty za minulé","auditLine":132,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0086","source":"1762,1764","label":"Zobrazení v celých letech","auditLine":138,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0087","source":"1762,1765","label":"Zobrazení let a týdnů od narozenin","auditLine":139,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0088","source":"1762,1766","label":"Desetinný věk","auditLine":140,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0089","source":"1762,1768","label":"Globální přepnutí režimu","auditLine":141,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0090","source":"1768","label":"Výchozí zobrazení v celých letech","auditLine":142,"oldC":"IMPLEMENTED & VERIFIED","review":null}
-{"id":"MA-10-0091","source":"1768","label":"Uložit globální preferenci","auditLine":143,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0092","source":"1768","label":"Použít vybranou preferenci ve všech výpisech Vieweru","auditLine":144,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0093","source":"1770","label":"Desetinná část z uplynulých týdnů od narozenin dělených skutečným W","auditLine":145,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0094","source":"1770","label":"Přičíst ji k celým rokům","auditLine":146,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0095","source":"1770","label":"Zobrazit nejvýše tři desetinná místa","auditLine":147,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0096","source":"1770","label":"Odstranit zbytečné koncové nuly","auditLine":148,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0097","source":"1770","label":"Zaokrouhlit na nejbližší tisícinu","auditLine":149,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0098","source":"1774,1800","label":"Platnost reprezentace od konkrétního effective weeku","auditLine":155,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0099","source":"1774","label":"V každém okamžiku právě jeden ze tří povolených typů","auditLine":156,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0100","source":"1778","label":"Country odkazuje na existující zemi","auditLine":157,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0101","source":"1778","label":"Zobrazit její kód","auditLine":158,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0102","source":"1778","label":"Zobrazit její vlajku na profilu","auditLine":159,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0103","source":"1779,1784","label":"World jako sportovní identita bez konkrétní země","auditLine":160,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0104","source":"1779","label":"Zobrazit kód WRL pro World","auditLine":161,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0105","source":"1779","label":"Zobrazit symbol zeměkoule","auditLine":162,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0106","source":"1780,1788","label":"FAX Neutral jako dočasný regulátorem uložený či schválený status","auditLine":163,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0107","source":"1780","label":"Zobrazit kód NTL pro FAX Neutral","auditLine":164,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0108","source":"1780","label":"Zobrazit neutrální znak FAX","auditLine":165,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0109","source":"1782","label":"World nesmí být Country","auditLine":166,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0110","source":"1782","label":"World bez populace","auditLine":167,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0111","source":"1782","label":"World bez území","auditLine":168,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0112","source":"1782","label":"World bez Country Modelu","auditLine":169,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0113","source":"1782","label":"World bez národní federace","auditLine":170,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0114","source":"1782","label":"World nesmí mít country_id","auditLine":171,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0115","source":"1782","label":"FAX Neutral nesmí být Country","auditLine":172,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0116","source":"1782","label":"Chybějící hodnota se nesmí převést na World","auditLine":173,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0117","source":"1782","label":"Chybějící hodnota se nesmí převést na FAX Neutral","auditLine":174,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0118","source":"1782","label":"Unknown se nesmí převést na World","auditLine":175,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0119","source":"1782","label":"Unknown se nesmí převést na FAX Neutral","auditLine":176,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0120","source":"1782","label":"Chybějící reprezentace je validační chyba při potřebě simulovat","auditLine":177,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0121","source":"1782","label":"Neznámá reprezentace je validační chyba při potřebě simulovat","auditLine":178,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0122","source":"1784","label":"World začíná dobrovolnou volbou","auditLine":184,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0123","source":"1784","label":"Uložený důvod Personal Global Identity","auditLine":185,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0124","source":"1784","label":"Důvod No National Affiliation","auditLine":186,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0125","source":"1784","label":"Důvod Stateless or Displaced","auditLine":187,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0126","source":"1784","label":"Důvod No Recognised Federation","auditLine":188,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0127","source":"1784","label":"Ručně vytvořený hráč může začít jako World","auditLine":189,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0128","source":"1784","label":"Velmi vzácná žádost AI o World","auditLine":190,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0129","source":"1784","label":"FAX vždy schvaluje začátek World","auditLine":191,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0130","source":"1784","label":"FAX určuje týden účinnosti World","auditLine":192,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0131","source":"1784,1829","label":"Přesná pravděpodobnost a kalibrace žádosti AI o World","auditLine":193,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0132","source":"1786","label":"Bez dosavadního závazného startu lze World od schváleného týdne","auditLine":194,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0133","source":"1786","label":"Se startem vyčkat před World zbývající část 122 týdnů od posledního závazného startu","auditLine":195,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0134","source":"1786","label":"Country → World spotřebuje jednu dobrovolnou změnu","auditLine":196,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0135","source":"1786","label":"World → Country spotřebuje jednu dobrovolnou změnu","auditLine":197,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0136","source":"1786","label":"Zákaz obcházení limitu přes World","auditLine":198,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0137","source":"1788","label":"FAX Neutral při suspendaci federace","auditLine":199,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0138","source":"1788","label":"FAX Neutral ze sankčních důvodů","auditLine":200,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0139","source":"1788","label":"FAX Neutral z důvodu integrity","auditLine":201,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0140","source":"1788","label":"Jiný výslovně odůvodněný regulační důvod","auditLine":202,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0141","source":"1784,1788","label":"Neutral není volba hráče","auditLine":203,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0142","source":"1784,1788","label":"Odlišit dobrovolný World od nucené neutrality","auditLine":204,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0143","source":"1788","label":"Neutral nespotřebuje dobrovolnou změnu","auditLine":205,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0144","source":"1788","label":"Po skončení obnovit stále platnou Country","auditLine":206,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0145","source":"1788","label":"Případně obnovit stále platnou World","auditLine":207,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0146","source":"1788","label":"Současně schválená jiná účinná změna má přednost","auditLine":208,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0147","source":"1790","label":"Individuální MSA Tour dostupná pod World","auditLine":214,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0148","source":"1790","label":"Individuální MSA Tour dostupná pod Neutral","auditLine":215,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0149","source":"1790","label":"Rovné postavení World v rankingu","auditLine":216,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0150","source":"1790","label":"Rovné postavení Neutral v rankingu","auditLine":217,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0151","source":"1790","label":"Stejné body World","auditLine":218,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0152","source":"1790","label":"Stejné body Neutral","auditLine":219,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0153","source":"1790","label":"Stejné prize money World","auditLine":220,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0154","source":"1790","label":"Stejné prize money Neutral","auditLine":221,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0155","source":"1790","label":"Stejné tituly World","auditLine":222,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0156","source":"1790","label":"Stejné tituly Neutral","auditLine":223,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0157","source":"1790","label":"Stejné osobní rekordy World","auditLine":224,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0158","source":"1790","label":"Stejné osobní rekordy Neutral","auditLine":225,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0159","source":"1790,4808","label":"World nelze nominovat za národní tým k roster locku","auditLine":226,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0160","source":"1790,4808","label":"Neutral nelze nominovat za národní tým k roster locku","auditLine":227,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0161","source":"1790,4808","label":"Z těchto hráčů nevzniká automatický světový tým","auditLine":228,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0162","source":"1790,4808","label":"Pokud vznikne World Select, pouze samostatná exhibice","auditLine":229,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0163","source":"1790,4808","label":"World Select netvoří zemi","auditLine":230,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0164","source":"1790,4808","label":"World Select se nesmí účastnit Team World Championship","auditLine":231,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0165","source":"1790,4808","label":"World Select bez vlivu na stav ani statistiky šampionátu","auditLine":232,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0166","source":"1792,1801","label":"Každý start nese vlastní snapshot tehdejší reprezentace","auditLine":233,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0167","source":"1792,1801","label":"Každý výsledek nese vlastní snapshot tehdejší reprezentace","auditLine":234,"oldC":"INCORRECT","review":null}
-{"id":"MA-10-0168","source":"1792,1801","label":"Změna nezmění minulé vlajky","auditLine":235,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0169","source":"1792,1801","label":"Změna nezmění minulé symboly","auditLine":236,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0170","source":"1792,1801","label":"Změna nepřepíše minulé výsledky","auditLine":237,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0171","source":"1792","label":"Změna nepřepíše statistiky","auditLine":238,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0172","source":"1792,1806","label":"Výsledky World nepatří žádné zemi","auditLine":239,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0173","source":"1792,1806","label":"Umožnit oddělený součet za World","auditLine":240,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0174","source":"1792","label":"Umožnit současnou analytiku World podle původu","auditLine":241,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0175","source":"1794","label":"Změnit zemi v průběhu kariéry · cíl po první pre-alpha","auditLine":242,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0176","source":"1794","label":"Uložit změnu země historicky","auditLine":243,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0177","source":"1796","label":"Změny země velmi výjimečné","auditLine":244,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0178","source":"1798,1801","label":"~Nepřepisovat staré losy","auditLine":250,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0179","source":"1798,1802","label":"~Viewer ukazuje historickou reprezentaci v zadaném týdnu","auditLine":251,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0180","source":"1798,1802","label":"~Na aktuálním profilu současnou reprezentaci","auditLine":252,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0181","source":"1798,1802","label":"~Profil zpřístupní historii reprezentací","auditLine":253,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0182","source":"1803","label":"~Jedna souvislá kariéra včetně zápasů","auditLine":254,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0183","source":"1803","label":"~Neoddělovat kariérní tituly","auditLine":255,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0184","source":"1803","label":"~Neoddělovat osobní rekordy","auditLine":256,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0185","source":"1803","label":"~Zachovat ostatní individuální statistiky","auditLine":257,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0186","source":"1803","label":"~Možnost celkového zobrazení kariéry","auditLine":258,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0187","source":"1803","label":"~Možnost rozdělení podle tehdejší reprezentace","auditLine":259,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0188","source":"1804","label":"~Platné rankingové body se nevynulují","auditLine":260,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0189","source":"1804","label":"~Body pokračují se stejným hráčem","auditLine":261,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0190","source":"1804","label":"~Neměnit historické rankingové snapshoty","auditLine":262,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0191","source":"1805","label":"~Týmové starty zůstávají tehdejší zemi","auditLine":263,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0192","source":"1805","label":"~Týmové tituly zůstávají tehdejší zemi","auditLine":264,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0193","source":"1805","label":"~Týmové medaile zůstávají tehdejší zemi","auditLine":265,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0194","source":"1806","label":"~V individuální statistice země jen tehdy platný typ Country","auditLine":266,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0195","source":"1806","label":"~Neutral nepatří dnešní zemi","auditLine":267,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0196","source":"1806","label":"~Neutral nepatří původové zemi","auditLine":268,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0197","source":"1808","label":"~Běžná změna vyžaduje občanství nové země","auditLine":269,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0198","source":"1808","label":"~Současně alespoň jedna skutečná vazba","auditLine":270,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0199","source":"1808","label":"~Uznat narození hráče v nové zemi","auditLine":271,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0200","source":"1808","label":"~Uznat narození alespoň jednoho rodiče v nové zemi","auditLine":272,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0201","source":"1808","label":"~Uznat skutečný pobyt alespoň pět let","auditLine":273,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0202","source":"1808","label":"~Samotná vyšší šance na nominaci nestačí","auditLine":274,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0203","source":"1808","label":"~Mimořádná nesportovní situace umožňuje zvláštní eligibility posouzenou FAX","auditLine":275,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0204","source":"1808","label":"~Výjimka z eligibility automaticky nepromíjí čekání","auditLine":276,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0205","source":"1810","label":"~Povolit jednu běžnou dobrovolnou změnu za kariéru","auditLine":277,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0206","source":"1810","label":"~Druhá změna jen výjimečně rozhodnutím FAX","auditLine":278,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0207","source":"1810","label":"~Alternativou je vědomý ruční override Admina","auditLine":279,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0208","source":"1812","label":"Nyní bez detailní simulace stěhování","auditLine":280,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0209","source":"1812","label":"Bez detailní simulace rodičů","auditLine":281,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0210","source":"1812","label":"Bez podrobné pobytové historie","auditLine":282,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0211","source":"1812","label":"Bez detailního pasového řízení","auditLine":283,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0212","source":"1812","label":"Velmi vzácná abstraktní událost získání eligibility","auditLine":284,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0213","source":"1812","label":"Velmi vzácná abstraktní událost získání občanství","auditLine":285,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0214","source":"1812","label":"Uložit nejméně důvod události","auditLine":286,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0215","source":"1812","label":"Uložit týden události","auditLine":287,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0216","source":"1812","label":"Případné budoucí rozšíření modelu migrace a životní historie","auditLine":288,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0217","source":"1814","label":"~Standardní čekání přesně 122 týdnů","auditLine":294,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0218","source":"1814,1825","label":"~Počítat od posledního skutečného závazného oficiálního startu za starou zemi","auditLine":295,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0219","source":"1814","label":"~Zahrnout závazné mezistátní utkání","auditLine":296,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0220","source":"1814","label":"~Vlajka na individuální MSA Tour není takovým startem","auditLine":297,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0221","source":"1816,1818","label":"~Hráč nemusí přijmout nominaci staré země","auditLine":298,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0222","source":"1816,1818","label":"~Nemusí za ni nastoupit","auditLine":299,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0223","source":"1816,1819","label":"~Možnost dále hrát všechny individuální turnaje MSA Tour","auditLine":300,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0224","source":"1816,1819,1823","label":"~Do účinnosti stará země","auditLine":301,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0225","source":"1816,1819","label":"~Do účinnosti stará vlajka","auditLine":302,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0226","source":"1816,1820","label":"~Ještě nesmí nastoupit v závazné soutěži za novou zemi","auditLine":303,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0227","source":"1816,1821","label":"~Nový závazný start za starou zemi posune rozhodný týden","auditLine":304,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0228","source":"1816,1821","label":"~Spustí znovu plnou 122týdenní lhůtu","auditLine":305,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0229","source":"1823","label":"~Ke změně je třeba individuální výslovný souhlas FAX","auditLine":306,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0230","source":"1823","label":"~Samotné vypršení čekání nemá účinek","auditLine":307,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0231","source":"1823","label":"~Účinnost až od určeného týdne","auditLine":308,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0232","source":"1825","label":"~Žádost kdykoli po získání eligibility včetně čekání","auditLine":309,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0233","source":"1825","label":"~Podmíněné předběžné schválení FAX","auditLine":310,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0234","source":"1825","label":"~Stanovit budoucí týden účinnosti","auditLine":311,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0235","source":"1825","label":"~Neodvozovat lhůtu od žádosti","auditLine":312,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0236","source":"1825","label":"~Po uplynutí lze s výslovným souhlasem okamžitě","auditLine":313,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0237","source":"1827","label":"~Simulovat více kroků při extrémní vzácnosti","auditLine":314,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0238","source":"1827","label":"~Velmi nízká šance, že oprávněný hráč začne uvažovat o změně","auditLine":315,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0239","source":"1827","label":"~Velmi nízká šance podání žádosti","auditLine":316,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0240","source":"1827","label":"~Rozhodnutí FAX podle pravidel a konkrétních důvodů","auditLine":317,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0241","source":"1827","label":"~Bez nevysvětleného náhodného verdiktu","auditLine":318,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0242","source":"1829","label":"Doklady k eligibility","auditLine":319,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0243","source":"1829","label":"Ověření eligibility","auditLine":320,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0244","source":"1829","label":"Číselné pravděpodobnosti a jejich kalibrace mimo žádost o World","auditLine":321,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0245","source":"1829","label":"Juniorské výjimky","auditLine":322,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0246","source":"1829","label":"Taxonomie dalších mimořádných nesportovních situací","auditLine":323,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0247","source":"1829","label":"Úplný automatický postup","auditLine":324,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0248","source":"1829","label":"Úplný ruční postup","auditLine":325,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0249","source":"1829","label":"Důvody zamítnutí","auditLine":326,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0250","source":"1829","label":"Přesné podmínky druhé změny","auditLine":327,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0251","source":"1829","label":"Detailní Admin UX","auditLine":328,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0252","source":"1829","label":"Zda a kdy FAX smí lhůtu Country ↔ Country zkrátit","auditLine":329,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0253","source":"1829","label":"Zda a kdy ji smí prominout","auditLine":330,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0254","source":"1794,6089","label":"Počáteční reprezentovaná země přípustná · PAQ-143","auditLine":336,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0255","source":"1794,6089","label":"Pozdější přestup Country → Country v první verzi odmítnout","auditLine":337,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0256","source":"1794,6089","label":"Odmítnout srozumitelně","auditLine":338,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0257","source":"1794,6089","label":"Odmítnout atomicky","auditLine":339,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0258","source":"1794,6089","label":"Identita při odmítnutí beze změny","auditLine":340,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0259","source":"1794,6089","label":"Historie beze změny","auditLine":341,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0260","source":"1794,6089","label":"Eligibility beze změny","auditLine":342,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0261","source":"1831","label":"MSA Tour je společný profesionální okruh","auditLine":343,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0262","source":"1831","label":"World Tour je jeho součástí","auditLine":344,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0263","source":"1831","label":"Elite Tour je jeho součástí","auditLine":345,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0264","source":"1831","label":"Challenger Tour je jeho součástí","auditLine":346,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0265","source":"1831","label":"Development Tour je jeho součástí","auditLine":347,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-10-0266","source":"1831","label":"Hráč není trvale přiřazen jedné úrovni","auditLine":348,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0267","source":"1831","label":"Může nastupovat napříč úrovněmi podle pravidel turnajů","auditLine":349,"oldC":"PARTIAL","review":null}
-{"id":"MA-10-0268","source":"1835","label":"Hráči nyní bez fotografií","auditLine":355,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0269","source":"1835","label":"Hráči nyní bez AI avatarů","auditLine":356,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-10-0270","source":"1837","label":"Možné pozdější portréty po dosažení konzistentní podoby stejného hráče","auditLine":357,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0271","source":"1730,5809","label":"Přesná vizuální stylizace rozlišení","auditLine":363,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0272","source":"1730,5809","label":"Responzivní zkracování","auditLine":364,"oldC":"UNDECIDED","review":null}
-{"id":"MA-10-0273","source":"1730,5809","label":"Lokalizace rozlišení","auditLine":365,"oldC":"UNDECIDED","review":null}
+{"id":"MA-10-0001","source":"1706,1712,1716","label":"Stabilní neměnné systémové player_id přes celou kariéru","auditLine":38,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0002","source":"1706,1792,1802","label":"Historicky správný profil podle vybraného okamžiku · M1965","auditLine":39,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0003","source":"1706","label":"Engine ukládá proměnlivé hodnoty s časovou platností","auditLine":40,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0004","source":"1706","label":"Rozlišit rozsah Player Policy konkrétního Runu od invariantů enginu","auditLine":41,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0005","source":"1710","label":"Stejné zobrazované jméno smějí mít dva různí hráči","auditLine":42,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0006","source":"1712,1716","label":"Odlišit jmenovce jedinečným interním ID v témže uloženém seznamu","auditLine":43,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0007","source":"1717,1714","label":"V jádře samostatné given_name","auditLine":44,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"CORE","priority":"P1"},"oldSource":"1717"}
+{"id":"MA-10-0008","source":"1717","label":"V jádře samostatné family_name","auditLine":45,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0009","source":"1717","label":"Zobrazované jméno složit z obou polí · dočasná konvence M1654","auditLine":46,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0010","source":"1718","label":"Uložit rok narození","auditLine":47,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0011","source":"1718","label":"Uložit týden narození podle W","auditLine":48,"oldC":"PARTIAL","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0012","source":"1719,1774","label":"Stabilní origin_country_id zachová původ populace","auditLine":49,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0013","source":"1719,1774","label":"Oddělit původ od veřejné reprezentace","auditLine":50,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0014","source":"1720,1774","label":"Neprázdná sportovní identita","auditLine":51,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0015","source":"1720,1774","label":"Časově verzovaná Sporting Representation","auditLine":52,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0016","source":"1721,1744","label":"Uložit dominantní ruku","auditLine":53,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0017","source":"1722,1750","label":"Uložit výšku","auditLine":54,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0018","source":"1722,1750","label":"Uložit hmotnost","auditLine":55,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0019","source":"1723","label":"Lifecycle status","auditLine":56,"oldC":"PARTIAL","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0020","source":"1723","label":"Uložit týden účinnosti statusu","auditLine":57,"oldC":"PARTIAL","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0021","source":"1724","label":"Původ vytvoření Generated","auditLine":58,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0022","source":"1724","label":"Původ vytvoření Manual","auditLine":59,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0023","source":"1724","label":"Původ vytvoření Imported","auditLine":60,"oldC":"PARTIAL","review":{"ref":"profiles","status":"N","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0024","source":"1725","label":"Stabilní rankingový tie-break token","auditLine":61,"oldC":"PARTIAL","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0025","source":"1726","label":"Vyžadovat všech 57 aktivních atributů v simulačním jádře","auditLine":62,"oldC":"INCORRECT","review":{"ref":"profiles","status":"I-b-Tour / X-Manual","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0026","source":"1726","label":"Potential OVR","auditLine":63,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0027","source":"1726","label":"Typ vývoje","auditLine":64,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0028","source":"1726","label":"Aktuální sportovní stavy nutné pro konkrétní simulaci","auditLine":65,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0029","source":"1728","label":"Přezdívka není povinná","auditLine":66,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0030","source":"1728","label":"Fotografie není povinná · viz 10.4","auditLine":67,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0031","source":"1728","label":"Ostatní doplňkové údaje včetně médií jsou volitelné","auditLine":68,"oldC":"PARTIAL","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0032","source":"1728,1760","label":"Neukládat hometown v současné verzi","auditLine":69,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0033","source":"1728","label":"Dovolit neúplný profil jako Draft","auditLine":70,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0034","source":"1728","label":"Blokovat pouze operaci závislou na chybějícím údaji · PAQ-034","auditLine":71,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0035","source":"1728","label":"Takové blokování označit červeně","auditLine":72,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"CORE","priority":"P1"}}
+{"id":"MA-10-0036","source":"1730","label":"Bez shody použít jako popisek pouze jméno","auditLine":78,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0037","source":"1730,1732","label":"Přidat k popisku všech jmenovců v seznamu reprezentaci","auditLine":79,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0038","source":"1730,1732","label":"Současně rok narození","auditLine":80,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0039","source":"1730,1733","label":"Až při přetrvávající shodě přidat birth_year_week","auditLine":81,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0040","source":"1730,1734","label":"Poslední rozlišení krátkým veřejným diskriminátorem","auditLine":82,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0041","source":"1734","label":"Diskriminátor stabilně odvodit z player_id","auditLine":83,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0042","source":"1736","label":"Globální hledání vždy uvádí Sporting Representation","auditLine":84,"oldC":"PARTIAL","review":{"ref":"profiles","status":"N","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0043","source":"1736","label":"Globální hledání vždy uvádí rok narození","auditLine":85,"oldC":"INCORRECT","review":{"ref":"profiles","status":"N","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0044","source":"1736","label":"Admin může zobrazit celé player_id","auditLine":86,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0045","source":"1736","label":"Viewer běžně nepotřebuje celé ID · nejde o zákaz jeho přenosu","auditLine":87,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0046","source":"1736","label":"Profil identifikován player_id","auditLine":88,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"profiles","status":"I-b","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0047","source":"1736","label":"Odkazy na profil cílit podle player_id","auditLine":89,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0048","source":"1736","label":"Trvalá URL používá player_id","auditLine":90,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0049","source":"1736","label":"Přejmenování nevytváří nového hráče","auditLine":91,"oldC":"PARTIAL","review":{"ref":"profiles","status":"I-b","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0050","source":"1736,1800","label":"Změna reprezentace zachová stejné ID","auditLine":92,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"NAMES","priority":"P1"}}
+{"id":"MA-10-0051","source":"1738","label":"Přidělit přezdívku","auditLine":93,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0052","source":"1740","label":"Odložený způsob generování přezdívek","auditLine":94,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0053","source":"1740","label":"Odložené zobrazování přezdívek","auditLine":95,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0054","source":"1744,1746","label":"Podporovat praváka","auditLine":101,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0055","source":"1744,1747","label":"Podporovat leváka","auditLine":102,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0056","source":"1744,1748","label":"Podporovat obourukého","auditLine":103,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0057","source":"1722,1752","label":"Časově proměnlivá výška","auditLine":104,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0058","source":"1722,1752","label":"Časově proměnlivá hmotnost","auditLine":105,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0059","source":"1752","label":"Změny výšky hlavně při juniorském růstu a dospívání","auditLine":106,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0060","source":"1752","label":"Změny hmotnosti po celou kariéru","auditLine":107,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0061","source":"1754","label":"Přesná růstová křivka","auditLine":108,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0062","source":"1754","label":"Přesná hmotnostní křivka","auditLine":109,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0063","source":"1754","label":"Intervaly změn výšky","auditLine":110,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0064","source":"1754","label":"Intervaly změn hmotnosti","auditLine":111,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0065","source":"1754","label":"Rozsah výšky","auditLine":112,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0066","source":"1754","label":"Rozsah hmotnosti","auditLine":113,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0067","source":"1754","label":"Vazba na věk","auditLine":114,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0068","source":"1754","label":"Vazba na vývoj","auditLine":115,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0069","source":"1754","label":"Vazba na zdraví","auditLine":116,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0070","source":"1754","label":"Vazba na trénink","auditLine":117,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0071","source":"1756","label":"~Výška ovlivňuje schopnosti","auditLine":118,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0072","source":"1756","label":"~Hmotnost ovlivňuje schopnosti","auditLine":119,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0073","source":"1756","label":"~Výška ovlivňuje herní styl","auditLine":120,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0074","source":"1756","label":"~Hmotnost ovlivňuje herní styl","auditLine":121,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0075","source":"1756","label":"~Výška ovlivňuje gameplan","auditLine":122,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0076","source":"1756","label":"~Hmotnost ovlivňuje gameplan","auditLine":123,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0077","source":"1756","label":"~Vyšší hráč není automaticky lepší","auditLine":124,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0078","source":"1756","label":"~Těžší hráč není automaticky lepší","auditLine":125,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0079","source":"1756","label":"Přesné výhody a nevýhody výšky","auditLine":126,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0080","source":"1756","label":"Přesné výhody a nevýhody hmotnosti","auditLine":127,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0081","source":"1756","label":"Matematické vazby na hru · M5806","auditLine":128,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"BODY","priority":"PO"}}
+{"id":"MA-10-0082","source":"1758","label":"Viewer ukazuje tehdejší výšku","auditLine":129,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0083","source":"1758","label":"Viewer ukazuje tehdejší hmotnost","auditLine":130,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0084","source":"1758","label":"Viewer ukazuje platnou dominantní ruku · M4371","auditLine":131,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0085","source":"1758","label":"Nevydávat dnešní či budoucí fyzické hodnoty za minulé","auditLine":132,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0086","source":"1762,1764","label":"Zobrazení v celých letech","auditLine":138,"oldC":"PARTIAL","review":{"ref":"profiles","status":"I-b","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0087","source":"1762,1765","label":"Zobrazení let a týdnů od narozenin","auditLine":139,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0088","source":"1762,1766","label":"Desetinný věk","auditLine":140,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0089","source":"1762,1768","label":"Globální přepnutí režimu","auditLine":141,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0090","source":"1768","label":"Výchozí zobrazení v celých letech","auditLine":142,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"profiles","status":"I-b","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0091","source":"1768","label":"Uložit globální preferenci","auditLine":143,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0092","source":"1768","label":"Použít vybranou preferenci ve všech výpisech Vieweru","auditLine":144,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0093","source":"1770","label":"Desetinná část z uplynulých týdnů od narozenin dělených skutečným W","auditLine":145,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0094","source":"1770","label":"Přičíst ji k celým rokům","auditLine":146,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0095","source":"1770","label":"Zobrazit nejvýše tři desetinná místa","auditLine":147,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0096","source":"1770","label":"Odstranit zbytečné koncové nuly","auditLine":148,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0097","source":"1770","label":"Zaokrouhlit na nejbližší tisícinu","auditLine":149,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"BODY","priority":"P2"}}
+{"id":"MA-10-0098","source":"1774,1800","label":"Platnost reprezentace od konkrétního effective weeku","auditLine":155,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P2"}}
+{"id":"MA-10-0099","source":"1774","label":"V každém okamžiku právě jeden ze tří povolených typů","auditLine":156,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"REP","priority":"P1"}}
+{"id":"MA-10-0100","source":"1778,1776–1777","label":"Country odkazuje na existující zemi","auditLine":157,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"REP","priority":"P1"},"oldSource":"1778"}
+{"id":"MA-10-0101","source":"1778","label":"Zobrazit její kód","auditLine":158,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0102","source":"1778","label":"Zobrazit její vlajku na profilu","auditLine":159,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0103","source":"1779,1784","label":"World jako sportovní identita bez konkrétní země","auditLine":160,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0104","source":"1779","label":"Zobrazit kód WRL pro World","auditLine":161,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0105","source":"1779","label":"Zobrazit symbol zeměkoule","auditLine":162,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0106","source":"1780,1788","label":"FAX Neutral jako dočasný regulátorem uložený či schválený status","auditLine":163,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0107","source":"1780","label":"Zobrazit kód NTL pro FAX Neutral","auditLine":164,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0108","source":"1780","label":"Zobrazit neutrální znak FAX","auditLine":165,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0109","source":"1782","label":"World nesmí být Country","auditLine":166,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0110","source":"1782","label":"World bez populace","auditLine":167,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0111","source":"1782","label":"World bez území","auditLine":168,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0112","source":"1782","label":"World bez Country Modelu","auditLine":169,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0113","source":"1782","label":"World bez národní federace","auditLine":170,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0114","source":"1782","label":"World nesmí mít country_id","auditLine":171,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0115","source":"1782","label":"FAX Neutral nesmí být Country","auditLine":172,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0116","source":"1782","label":"Chybějící hodnota se nesmí převést na World","auditLine":173,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0117","source":"1782","label":"Chybějící hodnota se nesmí převést na FAX Neutral","auditLine":174,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0118","source":"1782","label":"Unknown se nesmí převést na World","auditLine":175,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0119","source":"1782","label":"Unknown se nesmí převést na FAX Neutral","auditLine":176,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0120","source":"1782","label":"Chybějící reprezentace je validační chyba při potřebě simulovat","auditLine":177,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0121","source":"1782","label":"Neznámá reprezentace je validační chyba při potřebě simulovat","auditLine":178,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0122","source":"1784","label":"World začíná dobrovolnou volbou","auditLine":184,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0123","source":"1784","label":"Uložený důvod Personal Global Identity","auditLine":185,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0124","source":"1784","label":"Důvod No National Affiliation","auditLine":186,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0125","source":"1784","label":"Důvod Stateless or Displaced","auditLine":187,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0126","source":"1784","label":"Důvod No Recognised Federation","auditLine":188,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0127","source":"1784","label":"Ručně vytvořený hráč může začít jako World","auditLine":189,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0128","source":"1784","label":"Velmi vzácná žádost AI o World","auditLine":190,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0129","source":"1784","label":"FAX vždy schvaluje začátek World","auditLine":191,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0130","source":"1784","label":"FAX určuje týden účinnosti World","auditLine":192,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0131","source":"1784,1829","label":"Přesná pravděpodobnost a kalibrace žádosti AI o World","auditLine":193,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"REP","priority":"PO"}}
+{"id":"MA-10-0132","source":"1786","label":"Bez dosavadního závazného startu lze World od schváleného týdne","auditLine":194,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0133","source":"1786","label":"Se startem vyčkat před World zbývající část 122 týdnů od posledního závazného startu","auditLine":195,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0134","source":"1786","label":"Country → World spotřebuje jednu dobrovolnou změnu","auditLine":196,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0135","source":"1786","label":"World → Country spotřebuje jednu dobrovolnou změnu","auditLine":197,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0136","source":"1786","label":"Zákaz obcházení limitu přes World","auditLine":198,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0137","source":"1788","label":"FAX Neutral při suspendaci federace","auditLine":199,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0138","source":"1788","label":"FAX Neutral ze sankčních důvodů","auditLine":200,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0139","source":"1788","label":"FAX Neutral z důvodu integrity","auditLine":201,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0140","source":"1788","label":"Jiný výslovně odůvodněný regulační důvod","auditLine":202,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0141","source":"1784,1788","label":"Neutral není volba hráče","auditLine":203,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0142","source":"1784,1788","label":"Odlišit dobrovolný World od nucené neutrality","auditLine":204,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0143","source":"1788","label":"Neutral nespotřebuje dobrovolnou změnu","auditLine":205,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0144","source":"1788","label":"Po skončení obnovit stále platnou Country","auditLine":206,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0145","source":"1788","label":"Případně obnovit stále platnou World","auditLine":207,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0146","source":"1788","label":"Současně schválená jiná účinná změna má přednost","auditLine":208,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0147","source":"1790","label":"Individuální MSA Tour dostupná pod World","auditLine":214,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0148","source":"1790","label":"Individuální MSA Tour dostupná pod Neutral","auditLine":215,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0149","source":"1790","label":"Rovné postavení World v rankingu","auditLine":216,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0150","source":"1790","label":"Rovné postavení Neutral v rankingu","auditLine":217,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0151","source":"1790","label":"Stejné body World","auditLine":218,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0152","source":"1790","label":"Stejné body Neutral","auditLine":219,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0153","source":"1790","label":"Stejné prize money World","auditLine":220,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0154","source":"1790","label":"Stejné prize money Neutral","auditLine":221,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0155","source":"1790","label":"Stejné tituly World","auditLine":222,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0156","source":"1790","label":"Stejné tituly Neutral","auditLine":223,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0157","source":"1790","label":"Stejné osobní rekordy World","auditLine":224,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0158","source":"1790","label":"Stejné osobní rekordy Neutral","auditLine":225,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"REP","priority":"P1"}}
+{"id":"MA-10-0159","source":"1790,4808","label":"World nelze nominovat za národní tým k roster locku","auditLine":226,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0160","source":"1790,4808","label":"Neutral nelze nominovat za národní tým k roster locku","auditLine":227,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0161","source":"1790,4808","label":"Z těchto hráčů nevzniká automatický světový tým","auditLine":228,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0162","source":"1790,4808","label":"Pokud vznikne World Select, pouze samostatná exhibice","auditLine":229,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0163","source":"1790,4808","label":"World Select netvoří zemi","auditLine":230,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0164","source":"1790,4808","label":"World Select se nesmí účastnit Team World Championship","auditLine":231,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0165","source":"1790,4808","label":"World Select bez vlivu na stav ani statistiky šampionátu","auditLine":232,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"REP","priority":"P1"}}
+{"id":"MA-10-0166","source":"1792,1801","label":"Každý start nese vlastní snapshot tehdejší reprezentace","auditLine":233,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"SNAPSHOT","priority":"P0"}}
+{"id":"MA-10-0167","source":"1792,1801","label":"Každý výsledek nese vlastní snapshot tehdejší reprezentace","auditLine":234,"oldC":"INCORRECT","review":{"ref":"profiles","status":"X","key":"SNAPSHOT","priority":"P0"}}
+{"id":"MA-10-0168","source":"1792,1801","label":"Změna nezmění minulé vlajky","auditLine":235,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"SNAPSHOT","priority":"P0"}}
+{"id":"MA-10-0169","source":"1792,1801","label":"Změna nezmění minulé symboly","auditLine":236,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"SNAPSHOT","priority":"P0"}}
+{"id":"MA-10-0170","source":"1792,1801","label":"Změna nepřepíše minulé výsledky","auditLine":237,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"SNAPSHOT","priority":"P0"}}
+{"id":"MA-10-0171","source":"1792","label":"Změna nepřepíše statistiky","auditLine":238,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"SNAPSHOT","priority":"P0"}}
+{"id":"MA-10-0172","source":"1792,1806","label":"Výsledky World nepatří žádné zemi","auditLine":239,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0173","source":"1792,1806","label":"Umožnit oddělený součet za World","auditLine":240,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0174","source":"1792","label":"Umožnit současnou analytiku World podle původu","auditLine":241,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0175","source":"1794","label":"Změnit zemi v průběhu kariéry · cíl po první pre-alpha","auditLine":242,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0176","source":"1794","label":"Uložit změnu země historicky","auditLine":243,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0177","source":"1796","label":"Změny země velmi výjimečné","auditLine":244,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0178","source":"1798,1801","label":"~Nepřepisovat staré losy","auditLine":250,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0179","source":"1798,1802","label":"~Viewer ukazuje historickou reprezentaci v zadaném týdnu","auditLine":251,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0180","source":"1798,1802","label":"~Na aktuálním profilu současnou reprezentaci","auditLine":252,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0181","source":"1798,1802","label":"~Profil zpřístupní historii reprezentací","auditLine":253,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0182","source":"1803","label":"~Jedna souvislá kariéra včetně zápasů","auditLine":254,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0183","source":"1803","label":"~Neoddělovat kariérní tituly","auditLine":255,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0184","source":"1803","label":"~Neoddělovat osobní rekordy","auditLine":256,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0185","source":"1803","label":"~Zachovat ostatní individuální statistiky","auditLine":257,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0186","source":"1803","label":"~Možnost celkového zobrazení kariéry","auditLine":258,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0187","source":"1803","label":"~Možnost rozdělení podle tehdejší reprezentace","auditLine":259,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0188","source":"1804","label":"~Platné rankingové body se nevynulují","auditLine":260,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0189","source":"1804","label":"~Body pokračují se stejným hráčem","auditLine":261,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0190","source":"1804","label":"~Neměnit historické rankingové snapshoty","auditLine":262,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0191","source":"1805","label":"~Týmové starty zůstávají tehdejší zemi","auditLine":263,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0192","source":"1805","label":"~Týmové tituly zůstávají tehdejší zemi","auditLine":264,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0193","source":"1805","label":"~Týmové medaile zůstávají tehdejší zemi","auditLine":265,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0194","source":"1806","label":"~V individuální statistice země jen tehdy platný typ Country","auditLine":266,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0195","source":"1806","label":"~Neutral nepatří dnešní zemi","auditLine":267,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0196","source":"1806","label":"~Neutral nepatří původové zemi","auditLine":268,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0197","source":"1808","label":"~Běžná změna vyžaduje občanství nové země","auditLine":269,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0198","source":"1808","label":"~Současně alespoň jedna skutečná vazba","auditLine":270,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0199","source":"1808","label":"~Uznat narození hráče v nové zemi","auditLine":271,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0200","source":"1808","label":"~Uznat narození alespoň jednoho rodiče v nové zemi","auditLine":272,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0201","source":"1808","label":"~Uznat skutečný pobyt alespoň pět let","auditLine":273,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0202","source":"1808","label":"~Samotná vyšší šance na nominaci nestačí","auditLine":274,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0203","source":"1808","label":"~Mimořádná nesportovní situace umožňuje zvláštní eligibility posouzenou FAX","auditLine":275,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0204","source":"1808","label":"~Výjimka z eligibility automaticky nepromíjí čekání","auditLine":276,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0205","source":"1810","label":"~Povolit jednu běžnou dobrovolnou změnu za kariéru","auditLine":277,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0206","source":"1810","label":"~Druhá změna jen výjimečně rozhodnutím FAX","auditLine":278,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0207","source":"1810","label":"~Alternativou je vědomý ruční override Admina","auditLine":279,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0208","source":"1812","label":"Nyní bez detailní simulace stěhování","auditLine":280,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0209","source":"1812","label":"Bez detailní simulace rodičů","auditLine":281,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0210","source":"1812","label":"Bez podrobné pobytové historie","auditLine":282,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0211","source":"1812","label":"Bez detailního pasového řízení","auditLine":283,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0212","source":"1812","label":"Velmi vzácná abstraktní událost získání eligibility","auditLine":284,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0213","source":"1812","label":"Velmi vzácná abstraktní událost získání občanství","auditLine":285,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0214","source":"1812","label":"Uložit nejméně důvod události","auditLine":286,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0215","source":"1812","label":"Uložit týden události","auditLine":287,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0216","source":"1812","label":"Případné budoucí rozšíření modelu migrace a životní historie","auditLine":288,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0217","source":"1814","label":"~Standardní čekání přesně 122 týdnů","auditLine":294,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0218","source":"1814,1825","label":"~Počítat od posledního skutečného závazného oficiálního startu za starou zemi","auditLine":295,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0219","source":"1814","label":"~Zahrnout závazné mezistátní utkání","auditLine":296,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0220","source":"1814","label":"~Vlajka na individuální MSA Tour není takovým startem","auditLine":297,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0221","source":"1816,1818","label":"~Hráč nemusí přijmout nominaci staré země","auditLine":298,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0222","source":"1816,1818","label":"~Nemusí za ni nastoupit","auditLine":299,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0223","source":"1816,1819","label":"~Možnost dále hrát všechny individuální turnaje MSA Tour","auditLine":300,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0224","source":"1816,1819,1823","label":"~Do účinnosti stará země","auditLine":301,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0225","source":"1816,1819","label":"~Do účinnosti stará vlajka","auditLine":302,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0226","source":"1816,1820","label":"~Ještě nesmí nastoupit v závazné soutěži za novou zemi","auditLine":303,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0227","source":"1816,1821","label":"~Nový závazný start za starou zemi posune rozhodný týden","auditLine":304,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0228","source":"1816,1821","label":"~Spustí znovu plnou 122týdenní lhůtu","auditLine":305,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0229","source":"1823","label":"~Ke změně je třeba individuální výslovný souhlas FAX","auditLine":306,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0230","source":"1823","label":"~Samotné vypršení čekání nemá účinek","auditLine":307,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0231","source":"1823","label":"~Účinnost až od určeného týdne","auditLine":308,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0232","source":"1825","label":"~Žádost kdykoli po získání eligibility včetně čekání","auditLine":309,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0233","source":"1825","label":"~Podmíněné předběžné schválení FAX","auditLine":310,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0234","source":"1825","label":"~Stanovit budoucí týden účinnosti","auditLine":311,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0235","source":"1825","label":"~Neodvozovat lhůtu od žádosti","auditLine":312,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0236","source":"1825","label":"~Po uplynutí lze s výslovným souhlasem okamžitě","auditLine":313,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0237","source":"1827","label":"~Simulovat více kroků při extrémní vzácnosti","auditLine":314,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0238","source":"1827","label":"~Velmi nízká šance, že oprávněný hráč začne uvažovat o změně","auditLine":315,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0239","source":"1827","label":"~Velmi nízká šance podání žádosti","auditLine":316,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0240","source":"1827","label":"~Rozhodnutí FAX podle pravidel a konkrétních důvodů","auditLine":317,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0241","source":"1827","label":"~Bez nevysvětleného náhodného verdiktu","auditLine":318,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"MOVE","priority":"P2"}}
+{"id":"MA-10-0242","source":"1829","label":"Doklady k eligibility","auditLine":319,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0243","source":"1829","label":"Ověření eligibility","auditLine":320,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0244","source":"1829","label":"Číselné pravděpodobnosti a jejich kalibrace mimo žádost o World","auditLine":321,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0245","source":"1829","label":"Juniorské výjimky","auditLine":322,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0246","source":"1829","label":"Taxonomie dalších mimořádných nesportovních situací","auditLine":323,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0247","source":"1829","label":"Úplný automatický postup","auditLine":324,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0248","source":"1829","label":"Úplný ruční postup","auditLine":325,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0249","source":"1829","label":"Důvody zamítnutí","auditLine":326,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0250","source":"1829","label":"Přesné podmínky druhé změny","auditLine":327,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0251","source":"1829","label":"Detailní Admin UX","auditLine":328,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0252","source":"1829","label":"Zda a kdy FAX smí lhůtu Country ↔ Country zkrátit","auditLine":329,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0253","source":"1829","label":"Zda a kdy ji smí prominout","auditLine":330,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MOVE","priority":"PO"}}
+{"id":"MA-10-0254","source":"1794,6089","label":"Počáteční reprezentovaná země přípustná · PAQ-143","auditLine":336,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"PA143","priority":"P1"}}
+{"id":"MA-10-0255","source":"1794,6089","label":"Pozdější přestup Country → Country v první verzi odmítnout","auditLine":337,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"PA143","priority":"P1"}}
+{"id":"MA-10-0256","source":"1794,6089","label":"Odmítnout srozumitelně","auditLine":338,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"PA143","priority":"P1"}}
+{"id":"MA-10-0257","source":"1794,6089","label":"Odmítnout atomicky","auditLine":339,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"PA143","priority":"P1"}}
+{"id":"MA-10-0258","source":"1794,6089","label":"Identita při odmítnutí beze změny","auditLine":340,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"PA143","priority":"P1"}}
+{"id":"MA-10-0259","source":"1794,6089","label":"Historie beze změny","auditLine":341,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"PA143","priority":"P1"}}
+{"id":"MA-10-0260","source":"1794,6089","label":"Eligibility beze změny","auditLine":342,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"PA143","priority":"P1"}}
+{"id":"MA-10-0261","source":"1831","label":"MSA Tour je společný profesionální okruh","auditLine":343,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"LEVEL","priority":"P2"}}
+{"id":"MA-10-0262","source":"1831","label":"World Tour je jeho součástí","auditLine":344,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"LEVEL","priority":"P2"}}
+{"id":"MA-10-0263","source":"1831","label":"Elite Tour je jeho součástí","auditLine":345,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"LEVEL","priority":"P2"}}
+{"id":"MA-10-0264","source":"1831","label":"Challenger Tour je jeho součástí","auditLine":346,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"LEVEL","priority":"P2"}}
+{"id":"MA-10-0265","source":"1831","label":"Development Tour je jeho součástí","auditLine":347,"oldC":"NOT IMPLEMENTED","review":{"ref":"profiles","status":"N","key":"LEVEL","priority":"P2"}}
+{"id":"MA-10-0266","source":"1831","label":"Hráč není trvale přiřazen jedné úrovni","auditLine":348,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"LEVEL","priority":"P2"}}
+{"id":"MA-10-0267","source":"1831","label":"Může nastupovat napříč úrovněmi podle pravidel turnajů","auditLine":349,"oldC":"PARTIAL","review":{"ref":"profiles","status":"P","key":"LEVEL","priority":"P2"}}
+{"id":"MA-10-0268","source":"1835","label":"Hráči nyní bez fotografií","auditLine":355,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"MEDIA","priority":"P2"}}
+{"id":"MA-10-0269","source":"1835","label":"Hráči nyní bez AI avatarů","auditLine":356,"oldC":"IMPLEMENTED","review":{"ref":"profiles","status":"I-b","key":"MEDIA","priority":"P2"}}
+{"id":"MA-10-0270","source":"1837","label":"Možné pozdější portréty po dosažení konzistentní podoby stejného hráče","auditLine":357,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MEDIA","priority":"PO"}}
+{"id":"MA-10-0271","source":"1730,5809","label":"Přesná vizuální stylizace rozlišení","auditLine":363,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MEDIA","priority":"PO"}}
+{"id":"MA-10-0272","source":"1730,5809","label":"Responzivní zkracování","auditLine":364,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MEDIA","priority":"PO"}}
+{"id":"MA-10-0273","source":"1730,5809","label":"Lokalizace rozlišení","auditLine":365,"oldC":"UNDECIDED","review":{"ref":"profiles","status":"U","key":"MEDIA","priority":"PO"}}

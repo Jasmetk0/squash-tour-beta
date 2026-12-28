@@ -14,7 +14,7 @@
 {"id":"MA-23-0014","source":"4345","label":"Search najde pre-Tour prospect","auditLine":50,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
 {"id":"MA-23-0015","source":"4345","label":"Search otevře juniorský profil","auditLine":51,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
 {"id":"MA-23-0016","source":"4347","label":"Admin search i neveřejné objekty a stránky","auditLine":52,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
-{"id":"MA-23-0017","source":"4349","label":"Viewer Ctrl+K aktivuje tentýž navbarový input","auditLine":53,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0017","source":"4349,4945","label":"Viewer Ctrl+K aktivuje tentýž navbarový input","auditLine":53,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"},"oldSource":"4349"}
 {"id":"MA-23-0018","source":"4349","label":"Admin Ctrl+K aktivuje tentýž navbarový input","auditLine":54,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
 {"id":"MA-23-0019","source":"4353","label":"Retired profil trvale dostupný","auditLine":55,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P1"}}
 {"id":"MA-23-0020","source":"4355","label":"Omezený profil existuje před vstupem","auditLine":56,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P1"}}
@@ -56,16 +56,16 @@
 {"id":"MA-23-0056","source":"4400","label":"Juniorská sekce trvale; po vstupu default profi overview","auditLine":92,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
 {"id":"MA-23-0057","source":"4402","label":"Starší profil neukáže pozdější profi sekce/juniorské výsledky","auditLine":93,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0/P2"}}
 {"id":"MA-23-0058","source":"4404","label":"Přesný název statusu a layout a souhrnné statistiky","auditLine":94,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
-{"id":"MA-23-0059","source":"4408","label":"Stálý vodorovný MSA navbar, ne Admin sidebar","auditLine":95,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0059","source":"4408,4999","label":"Stálý vodorovný MSA navbar, ne Admin sidebar","auditLine":95,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"},"oldSource":"4408"}
 {"id":"MA-23-0060","source":"4408","label":"Hover dropdown kategorií","auditLine":96,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
 {"id":"MA-23-0061","source":"4408","label":"Stejná nabídka kliknutím","auditLine":97,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
 {"id":"MA-23-0062","source":"4408","label":"Stejná nabídka klávesnicí","auditLine":98,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
 {"id":"MA-23-0063","source":"4410–4427","label":"Přesný strom kategorií, pořadí a starší návrhy","auditLine":99,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
-{"id":"MA-23-0064","source":"4431","label":"Více samostatných veřejných webů nad read-only kontextem","auditLine":100,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0064","source":"4431,5001","label":"Více samostatných veřejných webů nad read-only kontextem","auditLine":100,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"},"oldSource":"4431"}
 {"id":"MA-23-0065","source":"4433","label":"MSA samostatný oficiální sportovní web","auditLine":101,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
 {"id":"MA-23-0066","source":"4433","label":"Další weby jejich seznam a funkce","auditLine":102,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
-{"id":"MA-23-0067","source":"4435","label":"Společné Viewer logo otevírá seznam webů Runu","auditLine":103,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
-{"id":"MA-23-0068","source":"4435","label":"Logo otevřeného webu otevírá jeho Home se stejným kontextem","auditLine":104,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V1 · P2"}}
+{"id":"MA-23-0067","source":"4435,5023,5025","label":"Společné Viewer logo otevírá seznam webů Runu","auditLine":103,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"},"oldSource":"4435"}
+{"id":"MA-23-0068","source":"4435,5026,5028","label":"Logo otevřeného webu otevírá jeho Home se stejným kontextem","auditLine":104,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V1 · P2"},"oldSource":"4435"}
 {"id":"MA-23-0069","source":"4437","label":"Globální Run, week, mode zachovat mezi veřejnými weby","auditLine":105,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V1 · P2"}}
 {"id":"MA-23-0070","source":"4441","label":"Živá historická MSA Home dle vybraného weeku","auditLine":106,"oldC":"INCORRECT","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
 {"id":"MA-23-0071","source":"4443","label":"Historické právě probíhající/nejbližší turnaje","auditLine":107,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}

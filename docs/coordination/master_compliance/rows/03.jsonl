@@ -356,7 +356,7 @@
 {"id":"MA-03-0356","source":"569","label":"Nevybírat potichu jednu z akcí","auditLine":441,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"P","key":"R9 P1/P2"}}
 {"id":"MA-03-0357","source":"571","label":"Viewer vždy na Viewer Branch daného Runu","auditLine":442,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"P","key":"R9 P1/P2"}}
 {"id":"MA-03-0358","source":"571","label":"Jinou Viewer Branch smí určit pouze Admin","auditLine":443,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
-{"id":"MA-03-0359","source":"573","label":"Při změně módu nejprve hledat přesnou stránku či objekt","auditLine":444,"oldC":"INCORRECT","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
+{"id":"MA-03-0359","source":"573,5007","label":"Při změně módu nejprve hledat přesnou stránku či objekt","auditLine":444,"oldC":"INCORRECT","review":{"ref":8147956829,"status":"N","key":"R10 P2"},"oldSource":"573"}
 {"id":"MA-03-0360","source":"573","label":"Přenést Run","auditLine":445,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"P","key":"R10 P2"}}
 {"id":"MA-03-0361","source":"573","label":"Přenést sezonu","auditLine":446,"oldC":"INCORRECT","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
 {"id":"MA-03-0362","source":"573","label":"Přenést týden","auditLine":447,"oldC":"INCORRECT","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
@@ -372,7 +372,7 @@
 {"id":"MA-03-0372","source":"575","label":"Z jiné branche použít stávající Viewer Branch","auditLine":457,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"P","key":"R10 P0/P2"}}
 {"id":"MA-03-0373","source":"575","label":"Hledat tam stejný objekt","auditLine":458,"oldC":"NOT IMPLEMENTED","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
 {"id":"MA-03-0374","source":"575","label":"Hledat odpovídající čas","auditLine":459,"oldC":"NOT IMPLEMENTED","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
-{"id":"MA-03-0375","source":"577","label":"Chybějící protějšek nahradit nejbližším přehledem","auditLine":460,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
+{"id":"MA-03-0375","source":"577,5009","label":"Chybějící protějšek nahradit nejbližším přehledem","auditLine":460,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"N","key":"R10 P2"},"oldSource":"577"}
 {"id":"MA-03-0376","source":"577","label":"Stejně postupovat pro neveřejný cíl v daném týdnu","auditLine":461,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
 {"id":"MA-03-0377","source":"577","label":"Vysvětlit nepřenesený kontext","auditLine":462,"oldC":"NOT IMPLEMENTED","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}
 {"id":"MA-03-0378","source":"577","label":"Hlavní stránku MSA použít až poslední","auditLine":463,"oldC":"PARTIAL","review":{"ref":8147956829,"status":"N","key":"R10 P2"}}

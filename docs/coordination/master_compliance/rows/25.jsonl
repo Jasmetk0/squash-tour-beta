@@ -114,7 +114,7 @@
 {"id":"MA-25-0114","source":"4729","label":"Critical červený vykřičník + text, scoped blocker nebo safe-pause.","auditLine":172,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
 {"id":"MA-25-0115","source":"4731","label":"Admin ukáže cause, impact a valid repair možnosti.","auditLine":173,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
 {"id":"MA-25-0116","source":"4733","oldSource":"4734","label":"Barva není jediný nositel, icon + text + vysvětlení.","auditLine":174,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
-{"id":"MA-25-0117","source":"4735","label":"Notification Center bell na každé Admin stránce.","auditLine":175,"oldC":"NOT IMPLEMENTED","review":{"ref":8147883365,"status":"N","key":"E3 P1/P2"}}
+{"id":"MA-25-0117","source":"4735,4947","label":"Notification Center bell na každé Admin stránce.","auditLine":175,"oldC":"NOT IMPLEMENTED","review":{"ref":8147883365,"status":"N","key":"E3 P1/P2"},"oldSource":"4735"}
 {"id":"MA-25-0118","source":"4735","label":"Scope aktuální branch/Run/all Runs/packages, disabled absence context.","auditLine":176,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P stock / N Managed","key":"E3 P2"}}
 {"id":"MA-25-0119","source":"4737","label":"Viewer neobsahuje technické Admin warnings/audit/internal validation.","auditLine":177,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E4 P0"}}
 {"id":"MA-25-0120","source":"4737","label":"Veřejné události podle as-of veřejného World log bez future leak.","auditLine":178,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E4 P0"}}

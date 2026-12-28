@@ -1,4 +1,4 @@
-# Deep Performance Laboratory · blocks 1–4 · HOLD
+# Deep Performance Laboratory · blocks 1–5 · HOLD
 
 Anchor `0320f71255990451645d081be006a4d7ee0c7156`, 28 December 2026.
 Tooling only. No engine selection, RNG, sporting model, native build source, storage,
@@ -71,6 +71,7 @@ export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0 BETA_ENGINE_MATCH_WORKERS=0
 export SQUASH_GEN2_SLOT_WORKERS=1 SQUASH_GEN2_MATCH_WORKERS=0
 export SQUASH_GEN2_ARCHIVE_READERS=0 SQUASH_GEN2_MAX_READERS=1
 export SQUASH_GEN2_PROFILE=fast
+export SQUASH_COMPILED_CANONICAL=off
 python tools/build_gen2_canonical.py --check || python tools/build_gen2_canonical.py
 python tools/build_gen2_canonical.py --check
 python -m pytest -q tests/experiment_gen2/test_perf_lab_*.py tests/experiment_gen2/test_closed_ranking.py
@@ -466,3 +467,103 @@ Keep raw reports. If effects reverse with order or overlap run variation, treat
 them as unresolved. Recheck a reproducible gain on real slots with independent
 Replay before any integration. A reduction in call count alone cannot qualify.
 No new match timing or acceptance decision is recorded here.
+
+
+## Block 5 · who serializes the history?
+
+Recompute the archived breakdown from the lab root. These commands read
+existing JSON only. No career generation or network access.
+
+```sh
+R=docs/testing/results/gen2_recovery_2348.json
+H=docs/testing/results/gen2_admin_2350.json
+node tools/gen2_perf_lab/test.mjs
+node tools/gen2_perf_lab/cli.mjs encoding "$R"
+node tools/gen2_perf_lab/cli.mjs encoding "$R" "$H"
+```
+
+[Recovery #2348](../../docs/testing/GEN2_RECOVERY_2348.md) has profiles at
+three comparable W11 depths for the same synthetic 72-player W52 Run.
+These are the final B arm, fef139a5. The W61 control and the timing-only
+ordinal 114 are excluded. The ordinal 10 profile ran an additional Replay
+before Restore, so this comparison stops at the preceding history audit.
+Each row describes only the first direct Admin inspection after startup.
+
+| Ordinal | Closed checkpoint events | _decode_event calls | model_validate_json | model_dump | SQLite body bytes | L5 logical read bytes | Writer bytes |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 22 | 22 | 74 | 7,356 | 3,190,929 | 25,612,304 | 26,616,292 |
+| 62 | 87 | 87 | 230 | 14,653 | 10,165,815 | 73,900,717 | 52,868,868 |
+| 166 | 217 | 217 | 542 | 29,933 | 24,396,967 | 172,365,855 | 108,628,405 |
+
+The number of decodes tracked the number of closed events exactly. This is
+consistent with traversal of closed history. Counts alone cannot identify
+which events were decoded or whether any were repeated. cProfile times
+include child calls and profiler overhead. Never sum them or use them as
+clean wall times. SQLite body bytes count returned BLOBs including rereads.
+Neither that count nor writer traffic measures physical disk I/O.
+
+The [#2350 data](../../docs/testing/results/gen2_admin_2350.json) use the
+same ordinal 166 inputs and the same A source tree as #2348 final B. Keep
+the HTTP timings separate. The second command checks the input digests
+and joins each arm's cProfile counters with its own clean measurements.
+The two archives retain shared witnesses per case, so this cannot repeat
+the original per-leg validation.
+
+| HTTP first response | Mean A s | Mean B s | A writer bytes | B writer bytes | Logical bytes read in either arm |
+|---|---:|---:|---:|---:|---:|
+| 72 players | 16.261 | 11.908 | 108,628,405 | 143,071,776 | 172,365,855 |
+| 160 players | 17.810 | 12.044 | 116,081,108 | 153,330,215 | 294,338,801 |
+
+Both B pairs were faster even though the writer reported more bytes.
+The writer can cover a different share of work in each build. Reject a
+byte-only regression gate. These historical comparisons do not predict
+performance of 0320f712 or the current on-demand history path.
+
+### Short live control pending Python execution
+
+Use the W11 fixture, verified build, environment and probe function above.
+Keep one worker, the same source, and the same history mode across the
+three processes. Capture host and build metadata separately. Use fresh
+output names. No Replay, season or real save is needed.
+
+```sh
+set -e
+for mode in time profile encoding; do
+  probe "$A" --mode "$mode" > "$D/recovery-$mode.json"
+done
+node tools/gen2_perf_lab/cli.mjs encoding "$D/recovery-time.json" \
+  "$D/recovery-profile.json" "$D/recovery-encoding.json"
+```
+
+Only time supplies wall measurements. The reader rejects differing saved
+identities, phases, writer context, binary hash or logical traffic. Diagnose
+unexpected variation before comparing runs. The counter for persistence
+is already inside Restore. Profiled functions are reported by call site.
+Missing functions mean unavailable evidence. The report does not infer a
+zero time. cProfile observes its own thread.
+
+Encoding is a separate instrumented process. It wraps the original event
+hash functions and LocalWriter methods for each measured phase, leaving
+all original checks active. A per-kind LRU of 4,096 completed digest strings
+records the previous measured phase. Hits indicate repeated digest values
+within the phase or across phases. Eviction makes this a lower bound. Equal
+digests do not authorize bypassing validation or reusing mutable objects.
+The observer stores neither event objects nor payloads, and exports counts
+only. LocalWriter attempts include model refusals that generic fallback
+statistics miss. A refusal may lead to another writer call. Do not add the
+two attempt counts to estimate unique records. These hooks see process
+threads and stores, excluding child processes. They distort CPU and RSS.
+
+### Match profiler controls
+
+The benchmark now releases previous outputs after fingerprinting and uses
+the portable peak RSS helper. The Unix sampler checks fingerprints and
+engine call counts across warmup, CPU and optional heap runs. It reports
+empty passes as errors, includes heap-only and GC-only phases, and releases
+its signal handler, timer and callback even on exceptions. Use a fresh
+process. Disable other profilers. The standalone process writer is chosen
+by SQUASH_COMPILED_CANONICAL independently of the Gen II step writer.
+The process writer is reported after warmup. Labels describe Python stack
+boundaries. They cannot resolve CPU inside a native function. Sampling
+includes benchmark fingerprinting, which has its own phase and is excluded
+from the benchmark's inner wall timer. Prior phase labels are not comparable.

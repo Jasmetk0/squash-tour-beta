@@ -265,7 +265,31 @@ function encodingPhase(controls, profile, observed) {
   return {...result, encoding: e};
 }
 
+function adminEncoding(book, admin) {
+  check(book.sources.final.src === admin.sources.A.src &&
+    admin.sources.B.commit === "e9a7f92daa49483af54d4f27fdf0ce587c1f0cdc", "Expected #2350");
+  const cases = ["career166", "wide166"].map(key => {
+    const id = admin.identities[key];
+    check(id.ordinal === 166 && id.players === (key === "career166" ? 72 : 160) &&
+      digest(id.input) && id.input === book.identities[id.players + "-166"].input, "Input drift");
+    const {legs} = admin.series.final[key];
+    const stages = {};
+    for (const phase of ["first", "repeat", "reopened", "restored"]) {
+      const [status, bytes, body, projection] = id.responses[phase];
+      check(status === 200 && number(bytes, phase, true) > 0 && digest(body) && digest(projection),
+        "Incomplete HTTP witness");
+      const sample = arm => encodingPhase([legs[arm+"1"].samples[phase], legs[arm+"2"].samples[phase]],
+        admin.diagnostics["prof"+arm+"-"+key][phase]);
+      const a = sample("A"), b = sample("B");
+      stages[phase] = {a, b, wall: paired([a.clean_wall_s[0], ...b.clean_wall_s, a.clean_wall_s[1]])};
+    }
+    return {input: id.input, players: id.players, stages};
+  });
+  return {scope: "archived_HTTP_shared_identity", a: admin.sources.A.commit, b: admin.sources.B.commit, cases};
+}
+
 function encoding(reports) {
+  if (reports.length === 2 && reports[0].sources) return adminEncoding(...reports);
   if (reports.length === 1) {
     // #2348 stores one common identity per input. The first profile also ran
     // Replay before Restore. Use only the earlier phases common to all depths.
@@ -292,6 +316,10 @@ function encoding(reports) {
   }
   recoveryRows(reports, ["time", "profile", "encoding"]);
   const [clean, profile, probe] = reports;
+  const context = clean.writer_context;
+  check(digest(context?.binary) && typeof context.python === "string" && context.python.length &&
+    [context.models, context.verify, context.deferred].every(v => typeof v === "boolean") &&
+    reports.every(r => canonical(r.writer_context) === canonical(context)), "Inconsistent writer context");
   const stages = {};
   // Python writes sorted keys. Replay precedes Restore. Persistence is nested.
   const order = ["fresh", "inspect", "same", "checkpoint", "history", "replay",
@@ -310,7 +338,7 @@ function encoding(reports) {
       sizes[kind] = total - h.evictions;
     }
   }
-  return {scope: "recovery_diagnostics", input: clean.identity.input, ordinal: clean.identity.source.ordinal, stages};
+  return {scope: "recovery_diagnostics", writer_context: context, input: clean.identity.input, ordinal: clean.identity.source.ordinal, stages};
 }
 
 export {encoding, endurance, overview, recovery};

@@ -6,6 +6,7 @@ import cProfile
 import gc
 import hashlib
 import json
+import platform
 import pstats
 import re
 import shutil
@@ -466,6 +467,13 @@ async def run(args, db):
             active._check_head()
         else:
             identity["history_on_demand"] = any(r.name == "closed_history" for r in app.routes)
+        if args.mode in ("time", "profile", "encoding"):
+            writer = active._native_writer
+            report["writer_context"] = {
+                "models": writer.models is not None, "verify": writer.verify,
+                "deferred": "deferred_history" in view, "python": platform.python_version(),
+            }
+            del writer
         identity["source"] = _identity(active)
         identity["players"] = len(active.world.players)
         identity["events"] = [active.closed["cp.events"].base, len(active.cp.events)]
@@ -564,6 +572,10 @@ async def run(args, db):
             identity["fork"] = state
     if _digest(source) != digest:
         raise ValueError("Source changed")
+    if "writer_context" in report:
+        from beta_engine.experiment_gen2.native_module import native_module
+
+        report["writer_context"]["binary"] = _digest(Path(native_module().__file__))
     return report
 
 

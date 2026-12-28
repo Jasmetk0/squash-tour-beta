@@ -124,6 +124,7 @@ def test_profile_rejects_drift_and_reports_heap_only_phases(monkeypatch, capsys)
     monkeypatch.setattr(phases.PhaseSampler, "__enter__", start)
     monkeypatch.setattr(phases.PhaseSampler, "__exit__", lambda *args: None)
     monkeypatch.setattr(bench, "run_scenario", lambda *_: report)
+    monkeypatch.setattr(phases, "_writer_info", lambda: {"active": False})
     phases.main(["single", "--json"])
     data = json.loads(capsys.readouterr().out)
     rows = {r["phase"]: r for r in data["phases"]}

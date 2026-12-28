@@ -28,6 +28,7 @@ import collections
 import gc
 import json
 import math
+import os
 import signal
 import sys
 import time
@@ -186,6 +187,18 @@ def _check_pass(control, report, sampler):
         raise RuntimeError("No samples collected. Use a longer scenario or shorter interval.")
 
 
+def _writer_info():
+    from beta_engine.domain.canonical_records import PROCESS_WRITER_SETTING, current_writer
+
+    writer = current_writer()
+    return {
+        "requested": os.getenv(PROCESS_WRITER_SETTING) or "off",
+        "active": writer is not None,
+        "models": getattr(writer, "models", None) is not None,
+        "verify": bool(getattr(writer, "verify", False)),
+    }
+
+
 def main(argv=None):
     from scripts import benchmark_match_engine as bench
 
@@ -198,6 +211,7 @@ def main(argv=None):
     if not math.isfinite(args.interval) or args.interval < 0.000001:
         parser.error("--interval must be finite and at least one microsecond")
     control = bench.run_scenario(args.scenario, 1)  # warm imports/schemas outside the sample
+    writer = _writer_info()
     # Pass 1: CPU and GC without tracemalloc (which would distort CPU shares).
     cpu = time.process_time()
     with PhaseSampler(args.interval, False) as sampler:
@@ -233,7 +247,7 @@ def main(argv=None):
         "scenario": args.scenario, "cpu_seconds": round(cpu, 3), "samples": total,
         "fingerprint": report["fingerprint"], "phases": rows,
         "engine_calls": report["engine_calls_last"], "interval_s": args.interval,
-        "skipped_samples": sampler.skipped,
+        "skipped_samples": sampler.skipped, "process_writer": writer,
         "heap_samples": None if alloc_sampler is None else sum(alloc_sampler.samples.values()),
         "skipped_heap_samples": None if alloc_sampler is None else alloc_sampler.skipped,
     }

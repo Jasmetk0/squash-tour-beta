@@ -1,7 +1,7 @@
 import {readFileSync} from "node:fs";
 import {encoding, endurance, overview, recovery} from "./compare.mjs";
 
-function regressionTests(archive) {
+function regressionTests(archive, admin) {
   let passed = 0;
   function expect(ok) {
     if (!ok) throw new Error("Assertion " + (passed + 1));
@@ -123,6 +123,17 @@ function regressionTests(archive) {
     expect(row.stages.inspect.clean_wall_s.length === 2);
     expect(!("restore" in row.stages));
   }
+  const http = encoding([archive, admin]).cases;
+  expect(http.length === 2);
+  for (const {stages} of http) {
+    expect(stages.first.wall.direction === "both_lower");
+    expect(stages.first.b.store_writer_bytes > stages.first.a.store_writer_bytes);
+    expect(stages.first.a.logical_read_bytes === stages.first.b.logical_read_bytes);
+    expect(stages.reopened.b.logical_read_bytes > stages.repeat.b.logical_read_bytes);
+  }
+  const changedAdmin = clone(admin);
+  changedAdmin.identities.career166.input = "a".repeat(64);
+  rejects(() => encoding([archive, changedAdmin]));
   const drifted = clone(archive);
   drifted.diagnostics.profile["72-62"].B.inspect.counters.bytes++;
   rejects(() => encoding([drifted]));
@@ -131,6 +142,7 @@ function regressionTests(archive) {
   const legs = archive.series.final.legs[key];
   const triple = ["time", "profile", "encoding"].map((mode, i) => ({
     mode, identity: archive.identities[key],
+    writer_context: {models: false, verify: false, deferred: false, python: "test", binary: "f".repeat(64)},
     samples: [legs.B1, archive.diagnostics.profile[key].B, clone(legs.B2)][i],
   }));
   for (const [phase, row] of Object.entries(triple[2].samples)) {
@@ -153,6 +165,8 @@ function regressionTests(archive) {
   rejects(() => encoding([triple[1], triple[0], triple[2]]));
   for (const edit of [
     r => r[2].identity.source.ordinal++,
+    r => r[2].writer_context.deferred = true,
+    r => r[1].writer_context.binary = "e".repeat(64),
     r => r[1].samples.inspect.counters.bytes_read++,
     r => delete r[2].samples.reopen.encoding,
     r => r[2].samples.fresh.encoding.capacity_per_kind--,
@@ -175,4 +189,5 @@ function regressionTests(archive) {
 }
 
 const path = new URL("../../docs/testing/results/gen2_recovery_2348.json", import.meta.url);
-console.log(regressionTests(JSON.parse(readFileSync(path, "utf8"))), "checks passed");
+const admin = new URL("../../docs/testing/results/gen2_admin_2350.json", import.meta.url);
+console.log(regressionTests(...[path, admin].map(p => JSON.parse(readFileSync(p, "utf8")))), "checks passed");

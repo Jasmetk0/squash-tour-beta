@@ -168,4 +168,40 @@ function endurance(sources) {
   return groups;
 }
 
-export {endurance, recovery};
+function overview(reports) {
+  check(reports.length === 4, "Need A1 B1 B2 A2");
+  const ref = reports[0].identity;
+  check(digest(ref.input) && digest(ref.source.head[1]) && digest(ref.visible.projection) &&
+    ref.visible.editions > 0 && ref.visible.omitted_counts.length === 2, "Incomplete projection identity");
+  let seasonCount;
+  const details = [];
+  const rows = reports.map(({mode, identity, deferred, samples}, i) => {
+    check(mode === "overview" && canonical(identity) === canonical(ref), "Different Saved input or visible history");
+    check(deferred === (i === 1 || i === 2), "Expected eager, deferred, deferred, eager");
+    const count = Object.keys(samples).length - (deferred ? 3 : 2);
+    check(deferred ? count > 0 : count === 0, "Invalid overview phase count");
+    const seasons = Array.from({length: count}, (_, n) => samples["season_" + n]);
+    const initial = [samples.fresh, samples.inspect];
+    const expanded = [...initial, ...seasons];
+    const sum = (parts, field) => parts.reduce((v, sample) => v + number(sample[field], field), 0);
+    const traffic = parts => parts.reduce((v, sample) =>
+      v + number(sample.counters.bytes_read ?? 0, "L5 bytes", true), 0);
+    if (deferred) {
+      seasonCount ??= count;
+      check(seasonCount === count, "Different number of seasons");
+      details.push({first_detail_s: sum(seasons.slice(0, 1), "wall"),
+        all_details_s: sum(seasons, "wall"), repeat_detail_s: sum([samples.repeat_detail], "wall"),
+        detail_read_bytes: traffic(seasons)});
+    }
+    return {
+      open_s: sum([samples.fresh], "wall"), overview_s: sum([samples.inspect], "wall"),
+      ready_s: sum(initial, "wall"), expanded_s: sum(expanded, "wall"),
+      ready_cpu_s: sum(initial, "cpu"), expanded_cpu_s: sum(expanded, "cpu"),
+      overview_read_bytes: traffic([samples.inspect]), expanded_read_bytes: traffic(expanded),
+    };
+  });
+  return {input: ref.input, projection: ref.visible.projection, editions: ref.visible.editions,
+    seasons: seasonCount, metrics: compare(rows), deferred_details: details};
+}
+
+export {endurance, overview, recovery};

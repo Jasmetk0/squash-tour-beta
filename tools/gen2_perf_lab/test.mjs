@@ -1,5 +1,5 @@
 import {readFileSync} from "node:fs";
-import {endurance, recovery} from "./compare.mjs";
+import {endurance, overview, recovery} from "./compare.mjs";
 
 function regressionTests(archive) {
   let passed = 0;
@@ -77,6 +77,32 @@ function regressionTests(archive) {
   expect(!setup.changeFromPrevious && !first.changeFromPrevious && !part.changeFromPrevious);
   expect(next.changeFromPrevious.rss_end_kib === 61);
   expect(endurance([history, history, history, history])[2].changeFromPrevious.rallies.b === 0);
+  const panel = one.map(({identity}, i) => {
+    const deferred = i === 1 || i === 2;
+    const sample = wall => ({wall, cpu: wall, counters: {bytes_read: 10}});
+    const samples = {fresh: sample(2), inspect: sample(deferred ? 1 : 7)};
+    if (deferred) Object.assign(samples, {season_0: sample(3), season_1: sample(4), repeat_detail: sample(0.5)});
+    const visible = {projection: "d".repeat(64), editions: 3, omitted_counts: [5, 1]};
+    return {mode: "overview", identity: {...identity, visible}, deferred, samples};
+  });
+  const result = overview(panel);
+  expect(result.metrics.ready_s.a === 9 && result.metrics.ready_s.b === 3);
+  expect(result.metrics.expanded_s.b === 10 && result.deferred_details[0].all_details_s === 7);
+  expect(result.metrics.expanded_read_bytes.b === 40 && result.deferred_details[1].repeat_detail_s === 0.5);
+  rejects(() => overview(panel.slice(0, 3)));
+  rejects(() => overview([...panel].sort((a, b) => Number(a.deferred) - Number(b.deferred))));
+  for (const edit of [
+    r => { r.identity.visible.projection = "0".repeat(64); },
+    r => { r.identity.visible.omitted_counts[0]++; },
+    r => { delete r.samples.season_1; },
+    r => { r.samples.inspect.wall = -1; },
+    r => { r.mode = "profile"; },
+    r => { r.samples.season_1 = r.samples.season_0; delete r.samples.season_0; },
+  ]) {
+    const changed = clone(panel);
+    edit(changed[1]);
+    rejects(() => overview(changed));
+  }
   return passed;
 }
 

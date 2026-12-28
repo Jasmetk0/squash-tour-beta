@@ -133,6 +133,16 @@ def _stats_delta(prev: dict[str, Any], curr: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _latest_continuations(checkpoint):
+    """Reverse of GlobalCompetitionCheckpoint.played_continuations without the full tuple."""
+    from beta_engine.domain.tournaments.calendar_global_slots import CalendarNativeSportingWeek, GlobalSlot
+
+    for event in reversed(checkpoint.events):
+        if not isinstance(event, CalendarNativeSportingWeek):
+            yield from reversed(event.accepted if isinstance(event, GlobalSlot) else event.matches)
+    yield from reversed(checkpoint.competition_root.played_continuations)
+
+
 def _count_new_rallies(rt: Any, known_match_ids: set[str], expected_ids: set[str]) -> int:
     """Count rallies for newly played matches in the active window without DB I/O."""
     from tools.rng_v3.fax_logs import _counts
@@ -141,9 +151,8 @@ def _count_new_rallies(rt: Any, known_match_ids: set[str], expected_ids: set[str
         raise ValueError("Repeated played match in slot telemetry")
     total = 0
     # Scan from the end because a slot's newly played matches are appended.
-    cont = rt.cp.played_continuations
     remaining = set(expected_ids)
-    for item in reversed(cont):
+    for item in _latest_continuations(rt.cp):
         mid = item.match_id
         if mid in remaining:
             remaining.remove(mid)
@@ -169,7 +178,7 @@ def _runtime_introspection(rt: Any) -> dict[str, Any]:
     return {
         "ranking_cache_len": len(ranking_cache) if ranking_cache is not None else None,
         "active_editions_len": len(rt.state.editions),
-        "played_cont_len": len(rt.cp.played_continuations),
+        "played_cont_len": rt.cp.played_continuation_count,
         "slot_enc_present": slot_enc is not None,
         "gc_counts": list(gc.get_count()),
     }
@@ -194,19 +203,54 @@ def _native_writer_status() -> dict[str, Any]:
     return info
 
 
+def _check_destinations(db, json_out, jsonl_out):
+    if db.is_symlink():
+        raise ValueError("Use an independent benchmark database")
+    for output in (json_out, jsonl_out):
+        base._check_json_destination(output, db)
+    if json_out.resolve() == jsonl_out.resolve():
+        raise ValueError("Separate weekly and summary destinations required")
+
+
+def _verified_replay(store, run_id, branch_id, expected):
+    """Time replay alone, verifying the same source and complete scope separately."""
+    from beta_engine.experiment_gen2.l5audit import replay_audit
+
+    store.assert_same_file()
+    version = store.db.execute("PRAGMA data_version").fetchone()
+    if tuple(store.branch_head(run_id, branch_id)) != expected:
+        raise ValueError("Saved HEAD changed before Replay")
+    started = time.perf_counter()
+    proof = replay_audit(store, run_id, branch_id, from_anchor=False)
+    elapsed = time.perf_counter() - started
+    lineage = store.authenticated_lineage(run_id, branch_id, expected_head=expected)
+    steps = sum(len(lineage[i][2]["steps"]) for i in range(len(lineage) - 1))
+    store.assert_same_file()
+    if (store.db.execute("PRAGMA data_version").fetchone() != version
+            or proof["head"] != expected[0] or proof["anchor"] != "not-used"
+            or proof["started_at"] != lineage[-1][0]
+            or proof["revisions"] != len(lineage) - 1
+            or proof["steps"] != steps):
+        raise ValueError("Incomplete Replay or changed benchmark source")
+    return elapsed, proof
+
+
 def _cmd_run(args: argparse.Namespace) -> int:
     wall_start = time.perf_counter()
     cpu_u0, cpu_s0 = _cpu_times()
     started_utc = _utc_now()
     stop_after = _parse_utc(args.stop_after_utc) if args.stop_after_utc else None
 
+    if args.restore_target_rev is not None and (
+        not args.restore_target_rev.strip() or not args.verify_reopen or not args.verify_restore
+    ):
+        raise ValueError("Explicit Restore target requires reopening and Restore")
+    if args.full_replay_audit and not args.verify_reopen:
+        raise ValueError("Full Replay requires reopening the measured input")
+    _check_destinations(args.db, args.json_out, args.jsonl_out)
     db: Path = args.db.resolve()
     jsonl_out: Path = args.jsonl_out.resolve()
     json_out: Path = args.json_out.resolve()
-
-    base._check_json_destination(json_out, db)
-    if base._path_present(jsonl_out):
-        raise FileExistsError(f"JSONL output already exists: {jsonl_out}")
     jsonl_out.parent.mkdir(parents=True, exist_ok=True)
     json_out.parent.mkdir(parents=True, exist_ok=True)
     db.parent.mkdir(parents=True, exist_ok=True)
@@ -225,7 +269,6 @@ def _cmd_run(args: argparse.Namespace) -> int:
     from beta_engine.domain.calendar.run_calendar import RunCalendar
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.experiment_gen2 import native_creation, native_entry_portfolio
-    from beta_engine.experiment_gen2.l5audit import audit_checkpoint, replay_audit
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.native_fax_v03_season import (
         build_fax_v03_multi_season_portfolio_document,
@@ -299,6 +342,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 if rt.state.week.ordinal > target_ordinal:
                     raise ValueError(f"Saved ordinal {rt.state.week.ordinal} exceeds target {target_ordinal}")
 
+                initial_head = (rt.head_id, rt.head_root)
+                initial_ordinal = rt.state.week.ordinal
+                weekly_rng = getattr(rt.world, "weekly_rng", None)
+                numerics = getattr(rt.world, "numerics", None)
                 rev_seq = int(rt.head_id.split("-")[-1]) if rt.head_id.startswith("rev-") else 0
                 prev_serial_stats = dict(store.serial_encoding_stats)
                 known_match_ids: set[str] = set()
@@ -472,6 +519,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
                         "head_root": rt.head_root,
                         "serial_delta": serial_delta,
                         "runtime": _runtime_introspection(rt),
+                        "observer_match_ids": len(known_match_ids),
                     }
                     week_metrics.append(wm)
                     jlog.write(json.dumps(wm) + "\n")
@@ -497,7 +545,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
                 final_ranking = rt.ranking_at(rt.state.week.ordinal)
                 final_ranking_fp = final_ranking.fingerprint if final_ranking is not None else None
                 serial_stats = dict(store.serial_encoding_stats)
-                l5_runtime_timings = dict(getattr(rt, "timings", {}))
+                l5_runtime_timings = dict(rt.timers)
                 finals_summary = tuple({
                     **base._saved_finals_summary(rt, spec=spec),
                     "season_index": spec.week.season_index,
@@ -524,46 +572,43 @@ def _cmd_run(args: argparse.Namespace) -> int:
                     if not 0 <= observed <= sporting_counts[field]:
                         raise ValueError(f"Session Finals telemetry exceeds Saved counts for {field}")
                     sporting_counts["session_" + field] = observed
+                sporting_counts["diagnostic_finals_matches_played_this_session"] = (
+                    sporting_counts["session_finals_matches_played"]
+                )
                 saved_summary_s = time.perf_counter() - t_summary0
 
             db_bytes_before = _file_size(db)
             wal_bytes_before = _file_size(wal_path)
             t_chk0 = time.perf_counter()
-            store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchall()
+            busy, _, _ = store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+            if busy:
+                raise RuntimeError("Busy WAL checkpoint, cannot report a settled database size")
             wal_checkpoint_s = time.perf_counter() - t_chk0
             db_bytes_after = _file_size(db)
             wal_bytes_after = _file_size(wal_path)
 
-    cold_reopen_s = 0.0
-    audit_s = 0.0
-    replay_audit_s = 0.0
-    replay_audit_result: dict[str, Any] | None = None
-    if args.verify_reopen:
-        t_reopen0 = time.perf_counter()
-        with (
-            closing(L5Store(db, run_id=run_id)) as store2,
-            closing(L5Runtime.open(store2, run_id, branch_id)) as rt2,
-        ):
-            cold_reopen_s = time.perf_counter() - t_reopen0
-            assert rt2.head_id == final_head_id, f"Reopen head_id mismatch: {rt2.head_id} != {final_head_id}"
-            assert rt2.head_root == final_head_root, f"Reopen head_root mismatch"
-            t_aud0 = time.perf_counter()
-            audit_checkpoint(store2, run_id, rt2.head_id, rt2.head_root)
-            audit_s = time.perf_counter() - t_aud0
-
-            restore_target = args.restore_target_rev or pre_finals_rev_id
-            if args.verify_restore and restore_target is not None and restore_target != final_head_id:
-                restore_check = base._restore_on_copy(
-                    store2, run_id, branch_id, final_head_id, final_head_root,
-                    restore_target, f"rev-restore-{rev_seq + 1:06d}",
+    # Close does not release a still-reachable checkpoint. Keep the three
+    # semantic decodes separate, as in the main FAX runner.
+    del rt, store
+    res = ns = ed_auth = final_ranking = None
+    cold_reopen_s = audit_s = replay_audit_s = 0.0
+    replay_audit_result = None
+    verified = args.verify_reopen and status == "completed"
+    if verified:
+        target = (args.restore_target_rev or pre_finals_rev_id) if args.verify_restore else None
+        if args.restore_target_rev is not None and target == final_head_id:
+            raise ValueError("Explicit Restore target must precede the measured HEAD")
+        gc.collect()
+        cold_reopen_s, audit_s, restore_check = base._verify_saved_recovery(
+            db, run_id, branch_id, final_head_id, final_head_root,
+            target, f"rev-restore-{rev_seq + 1:06d}",
+        )
+        if args.full_replay_audit:
+            gc.collect()
+            with closing(L5Store(db, run_id=run_id)) as replay_store:
+                replay_audit_s, replay_audit_result = _verified_replay(
+                    replay_store, run_id, branch_id, (final_head_id, final_head_root)
                 )
-                rt2._check_head()
-
-            if args.full_replay_audit:
-                t_rep0 = time.perf_counter()
-                rep = replay_audit(store2, run_id, branch_id, from_anchor=False)
-                replay_audit_s = time.perf_counter() - t_rep0
-                replay_audit_result = rep
 
     total_wall_s = time.perf_counter() - wall_start
     cpu_u1, cpu_s1 = _cpu_times()
@@ -593,6 +638,10 @@ def _cmd_run(args: argparse.Namespace) -> int:
             "portfolio_fingerprint": pilot.fingerprint,
             "owned_editions": len(doc.entities),
             "target_ordinal": target_ordinal,
+            "initial_ordinal": initial_ordinal,
+            "initial_head": initial_head,
+            "weekly_rng": weekly_rng,
+            "numerics": numerics,
             "cpp_canonical": os.environ.get("SQUASH_GEN2_CPP_CANONICAL"),
             "slot_workers_requested": os.environ.get("SQUASH_GEN2_SLOT_WORKERS", "1"),
             "python_version": sys.version,
@@ -633,7 +682,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
             "final_week": final_week,
             "final_ranking_fingerprint": final_ranking_fp,
             "restore_check": restore_check,
-            "replay_audit_ok": replay_audit_result.get("ok") if isinstance(replay_audit_result, dict) else None,
+            "reopen_verified": verified,
+            "restore_requested": args.verify_reopen and args.verify_restore,
+            "restore_status": ("verified" if restore_check is not None else
+                               "no_prior_target" if verified and args.verify_restore else
+                               "stopped" if status != "completed" else "disabled"),
+            "replay_requested": args.full_replay_audit,
+            "replay_audit_ok": True if replay_audit_result is not None else None,
+            "replay_proof": replay_audit_result,
         },
         **finals_evidence,
         "session_by_season": base._season_session_metrics(week_metrics),
@@ -657,7 +713,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         f"db={db_bytes_after/1048576:.1f}MiB reopen={cold_reopen_s:.2f}s audit={audit_s:.2f}s",
         flush=True,
     )
-    return 0
+    return 0 if status == "completed" else 2
 
 
 def _load_jsonl_by_ordinal(paths: list[Path]) -> dict[int, dict[str, Any]]:
@@ -667,8 +723,35 @@ def _load_jsonl_by_ordinal(paths: list[Path]) -> dict[int, dict[str, Any]]:
             if not line.strip():
                 continue
             row = json.loads(line)
-            rows[int(row["ordinal"])] = row
+            ordinal = row["ordinal"]
+            if type(ordinal) is not int or ordinal < 0 or (rows and ordinal != next(reversed(rows)) + 1):
+                raise ValueError("Invalid, duplicate, skipped or unordered weekly ordinal")
+            if (row["season"], row["week"]) != (ordinal // 61, ordinal % 61 + 1):
+                raise ValueError("Expected FAX W61 calendar")
+            rows[ordinal] = row
+    if not rows:
+        raise ValueError("Missing weekly observations")
     return rows
+
+
+def _check_weekly_end(rows, report):
+    end = next(reversed(rows))
+    final = report["integrity"]
+    config = report["config"]
+    # A resumed run may supply contiguous files for earlier sessions too.
+    if (end + 1 != config["target_ordinal"]
+            or rows[end]["head_id"] != final["final_head_id"]
+            or rows[end]["head_root"] != final["final_head_root"]
+            or not 0 < report["weeks_observed"] <= len(rows)):
+        raise ValueError("Weekly coverage does not reach the reported Saved result")
+    start = config.get("initial_ordinal")
+    if start is not None and end + 1 - start != report["weeks_observed"]:
+        raise ValueError("Reported interval does not match the observed week count")
+    if start is not None and start - 1 in rows:
+        previous = rows[start - 1]
+        if [previous["head_id"], previous["head_root"]] != config["initial_head"]:
+            raise ValueError("Resume point differs from previous weekly HEAD")
+
 
 
 def _cmd_compare(args: argparse.Namespace) -> int:
@@ -685,6 +768,20 @@ def _cmd_compare(args: argparse.Namespace) -> int:
             "b": val_b,
         })
 
+    if bool(args.jsonl_a) != bool(args.jsonl_b):
+        raise ValueError("Provide both weekly streams or neither")
+    if any(r["status"] != "completed" for r in (rep_a, rep_b)):
+        raise ValueError("Stopped runs cannot establish completed parity")
+    for report in (rep_a, rep_b):
+        evidence = report["integrity"]
+        if evidence.get("replay_requested") and evidence.get("replay_audit_ok") is not True:
+            raise ValueError("Missing requested Replay evidence")
+    for field in ("reopen_verified", "restore_status", "replay_requested", "replay_audit_ok", "replay_proof"):
+        check(f"integrity.{field}", rep_a["integrity"].get(field), rep_b["integrity"].get(field))
+    for field in ("weekly_rng", "numerics", "target_ordinal"):
+        if (field in rep_a["config"]) != (field in rep_b["config"]):
+            raise ValueError(f"Different configuration coverage for {field}")
+        check(f"config.{field}", rep_a["config"].get(field), rep_b["config"].get(field))
     check("config.portfolio_fingerprint", rep_a["config"]["portfolio_fingerprint"], rep_b["config"]["portfolio_fingerprint"])
     check("config.players", rep_a["config"]["players"], rep_b["config"]["players"])
     check("config.seed", rep_a["config"]["seed"], rep_b["config"]["seed"])
@@ -713,12 +810,20 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     if args.jsonl_a and args.jsonl_b:
         wa = _load_jsonl_by_ordinal(args.jsonl_a)
         wb = _load_jsonl_by_ordinal(args.jsonl_b)
-        common = sorted(set(wa) & set(wb))
+        _check_weekly_end(wa, rep_a)
+        _check_weekly_end(wb, rep_b)
+        if wa.keys() != wb.keys():
+            raise ValueError("Weekly streams cover different intervals")
+        common = sorted(wa)
         weekly_compared = len(common)
         for o in common:
-            if wa[o]["head_root"] != wb[o]["head_root"] or wa[o]["head_id"] != wb[o]["head_id"]:
+            fields = ("head_root", "head_id", "matches", "rallies", "slots", "confirmed",
+                      "entries", "draws", "finals_matches", "finals_draws", "finals_admissions", "finals_confirmed")
+            different = [key for key in fields if wa[o][key] != wb[o][key]]
+            if different:
                 first_divergence = {
                     "ordinal": o,
+                    "different_fields": different,
                     "season": wa[o]["season"],
                     "week": wa[o]["week"],
                     "a_head_id": wa[o]["head_id"],
@@ -744,7 +849,8 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     }
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+        with args.out.open("x", encoding="utf-8") as destination:
+            json.dump(result, destination, indent=2)
     print(json.dumps(result, indent=2))
     return 0 if all_match else 2
 

@@ -209,6 +209,70 @@ def _retention(db, run_id, branch, expected):
     return {"start_kib": baseline, "cycles": [dict(zip(fields, b, strict=True)) for b in buffers]}
 
 
+def _body(value):
+    return json.loads(value.body) if hasattr(value, "body") else value
+
+
+def _fingerprint(value):
+    data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(data.encode("ascii")).hexdigest()
+
+
+def _add_projection(view, part, season, evidence, contributions):
+    position = ("run_id", "branch_id", "saved_head_revision_id", "draft_version",
+                "checkpoint_fingerprint", "tour_fingerprint")
+    if (part["schema_version"] != "gen2_closed_history.v1" or part["editions"] != season["editions"]
+            or any(view[k] != part[k] for k in position)):
+        raise ValueError("Mixed Saved position or catalogue drift")
+    ids = [row["edition_id"] for row in season["editions"]]
+    if (len(set(ids)) != len(ids) or set(ids) != part["edition_evidence"].keys()
+            or evidence.keys() & part["edition_evidence"].keys()):
+        raise ValueError("Overlapping or missing Edition evidence")
+    evidence.update(part["edition_evidence"])
+    for player, results in part["contributions"].items():
+        contributions.setdefault(player, []).extend(results)
+
+
+async def _overview(app, view, measure):
+    """Compare visible evidence, never export raw responses. Use the same Saved source."""
+    details = next((r.endpoint for r in app.routes if r.name == "closed_history"), None)
+    deferred = view.get("deferred_history")
+    if details is not None and not deferred:
+        raise ValueError("Need a Saved input with closed Editions for this experiment")
+    if deferred and (details is None or deferred["schema_version"] != "gen2_deferred_history.v2"
+                     or deferred["complete"] or not deferred["seasons"]):
+        raise ValueError("Invalid deferred catalogue")
+    evidence = dict(view["edition_evidence"])
+    contributions = {key: list(rows) for key, rows in view["contributions"].items()}
+    state = dict(view["state"])
+    if deferred:
+        omitted = [deferred["receipts"], deferred["earlier_rankings"]]
+        first_digest = None
+        for index, season in enumerate(deferred["seasons"]):
+            with measure(f"season_{index}"):
+                data = await details(edition_id=None, season_index=season["season_index"])
+            part = _body(data)
+            _add_projection(view, part, season, evidence, contributions)
+            if index == 0:
+                first_digest = _fingerprint(part)
+            del data, part
+        first = deferred["seasons"][0]
+        with measure("repeat_detail"):
+            again = await details(edition_id=None, season_index=first["season_index"])
+        repeat = _body(again)
+        if _fingerprint(repeat) != first_digest:
+            raise ValueError("Repeated detail drift")
+    else:
+        omitted = [len(state.pop("receipts")), max(0, len(state["rankings"]) - 1)]
+        state["rankings"] = state["rankings"][-1:]
+    for rows in contributions.values():
+        rows.sort(key=lambda row: row["source_fingerprint"])
+    merged = {**view, "state": state, "edition_evidence": evidence, "contributions": contributions}
+    merged.pop("deferred_history", None)
+    return {"projection": _fingerprint(merged), "omitted_counts": omitted, "editions": len(evidence),
+            "contribution_rows": sum(map(len, contributions.values()))}
+
+
 async def run(args, db):
     bench.configure_benchmark_runtime()
     from beta_engine.api.gen2_admin import _restore_review, create_gen2_admin_app
@@ -242,6 +306,8 @@ async def run(args, db):
         },
     )
     report = {"mode": args.mode, "samples": samples, "identity": identity}
+    if args.mode == "overview" and (args.replay or getattr(args, "fork", False)):
+        raise ValueError("Overview requires a separate worker")
     if args.mode == "retention":
         if args.replay or getattr(args, "fork", False):
             raise ValueError("Retention requires a separate worker")
@@ -312,6 +378,12 @@ async def run(args, db):
             view = json.loads(view.body)
         if not view["saved"] or view["saved_head_revision_id"] != head:
             raise ValueError("Admin projection is not usable")
+        if args.mode == "overview":
+            identity["visible"] = await _overview(app, view, measure)
+            report["deferred"] = "deferred_history" in view
+            active._check_head()
+        else:
+            identity["history_on_demand"] = any(r.name == "closed_history" for r in app.routes)
         identity["source"] = _identity(active)
         identity["players"] = len(active.world.players)
         identity["events"] = [active.closed["cp.events"].base, len(active.cp.events)]
@@ -321,6 +393,10 @@ async def run(args, db):
     del app, lifespan, inspect, view
     gc.collect()
 
+    if args.mode == "overview":
+        if _digest(source) != digest:
+            raise ValueError("Source changed")
+        return report
     async with opened("same") as rt:
         if _identity(rt) != identity["source"]:
             raise ValueError("Restart drift")
@@ -413,7 +489,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--age", type=int, default=9)
-    parser.add_argument("--mode", choices=("profile", "alloc", "time", "retention"), default="time")
+    parser.add_argument("--mode", choices=("profile", "alloc", "time", "retention", "overview"), default="time")
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")
     with tempfile.TemporaryDirectory() as tmp:

@@ -18,7 +18,7 @@ def played(mid):
 
 
 def runtime(*matches):
-    return Record(cp=Record(played_continuations=matches))
+    return Record(cp=Record(events=(), competition_root=Record(played_continuations=matches)))
 
 
 def test_counters_reject_partial_and_repeated_slots():

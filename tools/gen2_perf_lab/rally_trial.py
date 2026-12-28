@@ -87,6 +87,7 @@ def trial(leg, native):
         with dispatch.active_match_rng(stream=stream):
             witness, counters = _observe(cases, variant)
         expected = {key: witness[key] for key in ("digest", "logs")}
+        dispatch._time(cases, stream, module, expected)  # Warm the restored, uninstrumented method.
         samples = [dispatch._time(cases, stream, module, expected) for _ in range(3)]
     return {
         "schema": "lab.rally.v1", "leg": leg, "engine_blob": BLOBS[variant],

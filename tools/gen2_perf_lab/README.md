@@ -1,4 +1,4 @@
-# Deep Performance Laboratory · blocks 1–3 · HOLD
+# Deep Performance Laboratory · blocks 1–4 · HOLD
 
 Anchor `0320f71255990451645d081be006a4d7ee0c7156`, 28 December 2026.
 Tooling only. No engine selection, RNG, sporting model, native build source, storage,
@@ -9,9 +9,9 @@ Use disposable checkouts and fresh processes. No long run or CI is authorized he
 
 [Phase I](../../docs/testing/GEN2_DEEP_PERFORMANCE_20261227.md) observed 21.15 s of
 match work inside 24.13 s of profiled W05 slot applications. The control rallies
-already have some native batching. Inspect `_simulate_hidden_control_rally` for repeated
-logit work on an immutable input. Count segment calls and fallback frequency before
-trying one local scalar. Keep full-output fingerprints, float order and all RNG draws.
+already have some native batching. Block 4 isolates repeated logit work in
+`_simulate_hidden_control_rally` and measures the number of Python log lookups.
+Keep full-output fingerprints, float order and all RNG draws.
 Use the same sporting stream on both sides. Do not compare legacy wall per match
 with v3 wall per match. Reject the previously inconclusive direct-mapped writer and
 decoded batch trials unless new attribution changes the question.
@@ -375,3 +375,94 @@ pair or the historical archive yields absolute observations only. In the archive
 W61 native and worker-verify cases the two-slot totals were 0.3692 and 0.6214 s,
 with equal sporting and player witnesses and 5,718,016 bytes each. One sample
 with verification cannot decide production parallelism. No long run is authorized.
+
+
+## Block 4 · one logit per controlled rally · unmeasured
+
+The [patch](rally_logit.patch) stays outside src. Apply only to a disposable
+lab twin. It reuses the already clamped logit for the opening, every segment
+and both possible terminal paths. Only a rally reaching the loop computes
+the division by 3.5. All subsequent arithmetic retains its original order.
+The optional helper arguments preserve independent callers and handle a valid
+zero using an explicit None check. No value survives the rally. The same
+probability on another rally may execute under a different math policy.
+
+For R controlled rallies and S total segments the current code calls
+`_probability_logit` once at opening, S times across all loops and once at
+termination per rally, for 2R + S calls. The trial uses R. The count excludes
+any historical rallies without a control trace. The offline audit reader refuses
+partial coverage. The legacy fixture checks exercise the counting logic only.
+
+```sh
+node tools/gen2_perf_lab/rally_test.mjs
+node tools/gen2_perf_lab/cli.mjs rally docs/rally_diagnostics_v2_600.json
+```
+
+Projecting these call sites on the [historical V2 audit](../../docs/RALLY_DIAGNOSTICS_V2.md)
+from a1a8b9b gives 37,700 rallies, 2,767 opening closures and 181,563 segments
+across six cohorts of 100 matches. That projects to 256,963 vs 37,700 logit
+calls, 219,263 fewer (85.33%). Two independent small archived fixtures contain
+12 traces and 69 segments, yielding 93 vs 12 calls. Do not combine the corpora.
+These counts carry no timing claim. Python v3 already caches 1,024 logarithms.
+The change adds keyword passing and conditional checks. It may lose on time.
+
+### Short paired experiment
+
+Run from the clean isolated lab branch with the repository dependencies,
+Python 3.12 and Node 20. Both worktrees use exactly the same lab HEAD, whose
+src tree must equal 0320f712. The second gets only the patch. The driver
+checks the imported engine path and both Git blob IDs. Use a fresh private
+directory and leave failed evidence for diagnosis. No CI or season simulation.
+
+```bash
+set -euo pipefail
+A=$(git rev-parse --show-toplevel)
+D=$(mktemp -d)
+B="$D/candidate"
+git worktree add --detach "$B" HEAD
+git -C "$B" apply --check tools/gen2_perf_lab/rally_logit.patch
+git -C "$B" apply tools/gen2_perf_lab/rally_logit.patch
+for tree in "$A" "$B"; do
+  (cd "$tree"
+   export PYTHONPATH="$tree/src:$tree" PYTHONHASHSEED=0
+   python -m pytest -q -o addopts= tests/experiment_gen2/test_perf_lab_rally.py \
+     tests/domain/test_rally_control.py::test_segment_24_is_a_contextual_forced_terminal \
+     tests/domain/test_rally_control.py::test_control_trace_tampering_is_rejected_before_replay
+   python -m pytest -q -o addopts= tests/domain/test_match_engine_performance_equivalence.py -k byte_identical)
+done
+run_rally_block() {
+  local name=$1 leg tree
+  shift
+  mkdir "$D/$name"
+  for leg in A1 B1 B2 A2; do
+    tree=$A
+    if [[ $leg == B* ]]; then tree=$B; fi
+    (cd "$tree"
+     PYTHONPATH="$tree/src:$tree" PYTHONHASHSEED=0 \
+       python -m tools.gen2_perf_lab.rally_trial "$leg" "$@") > "$D/$name/$leg.json"
+  done
+  node "$A/tools/gen2_perf_lab/cli.mjs" rally "$D/$name"/{A1,B1,B2,A2}.json
+}
+run_rally_block python
+```
+
+For a separate native block first verify the identical trusted production build
+in both disposable trees with `python tools/build_gen2_canonical.py --check`.
+The build must support accelerated sport arithmetic and v3 RNG. In the same
+shell use `run_rally_block native --native`. A missing accelerator fails the
+trial. An individual operation may still fall back to Python.
+
+Each leg checks the six-fixture v3 corpus. An instrumented warmup compares
+the ordered logit arguments to all traced probabilities and counts hits and
+misses in numerics_v3.log inside those calls only. Native calls bypassing this
+cache are absent from both counters. A clean discarded pass warms the restored
+method. Three clean samples then time snapshot, simulation and complete result
+dump. Every repetition must exactly match the complete warmup digest and log
+counts. The comparator requires agreement across all legs, including binary
+identity where applicable, and reports both paired wall and CPU changes from
+leg medians alongside within-leg ranges and between-leg spreads.
+
+Keep raw reports. If effects reverse with order or overlap run variation, treat
+them as unresolved. Recheck a reproducible gain on real slots with independent
+Replay before any integration. A reduction in call count alone cannot qualify.
+No new match timing or acceptance decision is recorded here.

@@ -201,12 +201,38 @@ def test_pending_import_requires_matching_archive_before_recovery(tmp_path, manu
                    explicit_confirmation=True)
     with pytest.raises(_ImportInterrupted):
         service.import_confirm(raw, **options, fault_hook=_interrupt_on("after_swap_before_catalogue_commit"))
+    def unexpected_commit():
+        pytest.fail("Retry entered the commit boundary")
+
     with pytest.raises(PortableArchiveError) as error:
-        service.import_confirm(b"different upload", **options)
+        service.import_confirm(b"different upload", **options, enter_commit=unexpected_commit)
     assert error.value.code == "command_id_conflict"
-    assert service._journal.get_by_command(options["command_id"])["state"] == "committing"
+    pending = service.journal.get_by_command(options["command_id"])
+    assert pending["state"] == "committing"
+
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(raw, **options, cancel_check=lambda: True, enter_commit=unexpected_commit)
+    assert error.value.code == "operation_cancelled"
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(raw, **options, enter_commit=lambda: False)
+    assert error.value.code == "operation_cancelled"
+    assert service.journal.get_by_command(options["command_id"]) == pending
+    assert service._receipts.lookup(
+        command_id=options["command_id"], archive_digest=preview["archive_digest"],
+        preview_fingerprint=preview["preview_fingerprint"], mode="new", target_display_name=None,
+    ) is None
     assert not registry.list_runs()
-    assert service.import_confirm(raw, **options)["run_id"] == preview["run_id"]
+
+    gates = []
+
+    def approve_commit():
+        gates.append(True)
+        return True
+
+    receipt = service.import_confirm(raw, **options, enter_commit=approve_commit)
+    assert receipt["run_id"] == preview["run_id"]
+    assert gates == [True]
+    assert service.import_confirm(raw, **options, enter_commit=unexpected_commit) == receipt
     assert len(registry.list_runs()) == 1
 
 

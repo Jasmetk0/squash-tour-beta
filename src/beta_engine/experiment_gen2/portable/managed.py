@@ -637,6 +637,7 @@ class ManagedPortableArchiveService:
         mode: ImportMode,
         target_name: str | None,
         replacement_guard: ReplacementGuard | None,
+        begin_commit: Callable[[], None],
     ) -> dict[str, Any] | None:
         tx = self._journal.get_by_command(command_id)
         if tx is None:
@@ -649,6 +650,8 @@ class ManagedPortableArchiveService:
             target_name is not None and tx["target_display_name"] != target_name
         ) or tx["archive_digest"] != read_digest():
             fail("command_id_conflict", "Import command_id was already used with different inputs")
+        # Recovery can publish the Run and its receipt as part of this retry.
+        begin_commit()
         with _replacement_context(mode, tx["target_run_id"], replacement_guard):
             report = recover_portable_storage(self._root, self._registry, self._journal, retry_command_id=command_id)
         if report["needs_attention"]:
@@ -686,9 +689,14 @@ class ManagedPortableArchiveService:
         def read_digest() -> str:
             return archive_input_digest(archive_source, max_archive_bytes)
 
+        def begin_commit() -> None:
+            check_cancelled(cancel_check)
+            if enter_commit is not None and not enter_commit():
+                fail("operation_cancelled", "Archive operation was cancelled before commit boundary")
+
         previous_tx = self._reconcile_if_pending(
             command_id, read_digest=read_digest, fingerprint=expected_preview_fingerprint,
-            mode=mode, target_name=norm_target, replacement_guard=replacement_guard,
+            mode=mode, target_name=norm_target, replacement_guard=replacement_guard, begin_commit=begin_commit,
         )
         if prior := self._receipts.lookup(
             command_id=command_id,
@@ -727,9 +735,7 @@ class ManagedPortableArchiveService:
             profile_key = resolve_import_profile_key(
                 manifest, chosen_name, is_independent_copy=mode == "independent_copy"
             )
-            check_cancelled(cancel_check)
-            if enter_commit is not None and not enter_commit():
-                fail("operation_cancelled", "Archive operation was cancelled before commit boundary")
+            begin_commit()
             report_progress(progress, "committing", 0, 1)
             with _replacement_context(mode, manifest.run_id, replacement_guard), portable_storage_lock(self._root):
                 if prior := self._receipts.lookup(

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { auditOpeningSourceEvidence, runOpeningSourceEvidenceTests } from "./opening_source_evidence.mjs";
 import { auditOpeningGeometryEvidence, runOpeningGeometryEvidenceTests } from "./opening_geometry_evidence.mjs";
 import { auditAtpParentRoster, verifyAtpParentRosterOverlay, runAtpParentRosterEvidenceTests } from "./atp_parent_roster_evidence.mjs";
+import { buildW52ReferenceReview, runW52ReferenceReviewTests } from "./w52_reference_review.mjs";
 
 // BEGIN portable core
 // Offline review packet planning only. No package writes or approval authority.
@@ -929,11 +930,12 @@ function coverageInputs(args) {
   const paths = [...args], options = new Map();
   while (paths.length>=6 && paths.at(-2).startsWith("--")) {
     const [option,path]=paths.splice(-2);
-    requirePin(["--crosswalk","--admission","--profiles-2000","--review-2000","--parent-roster"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
+    requirePin(["--crosswalk","--admission","--profiles-2000","--review-2000","--parent-roster","--w52-reference"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
     options.set(option,path);
   }
   requirePin([4,5].includes(paths.length) && paths.every(p=>!p.startsWith("--")));
   if (options.has("--review-2000")) requirePin(options.has("--profiles-2000") && paths.length===4);
+  if (options.has("--w52-reference")) requirePin(options.has("--parent-roster") && options.get("--w52-reference")==="2000-2001");
   return {paths,options};
 }
 
@@ -1959,6 +1961,10 @@ function runSelfTests(sha256,hashBytes) {
   });
   check("old coverage invocation",()=>coverageInputs([...paths,"review"]).paths.length===5);
   check("parent roster path",()=>coverageInputs([...paths,"--parent-roster","parent"]).options.get("--parent-roster")==="parent");
+  check("W52 reference selection with parent",()=>coverageInputs([...paths,"--w52-reference","2000-2001","--parent-roster","p"]).options.get("--w52-reference")==="2000-2001");
+  reject("W52 reference requires parent",()=>coverageInputs([...paths,"--w52-reference","2000-2001"]),"Coverage evidence");
+  reject("W52 reference refuses unknown selection",()=>coverageInputs([...paths,"--parent-roster","p","--w52-reference","2001-2002"]),"Coverage evidence");
+  reject("duplicate W52 reference",()=>coverageInputs([...paths,"--parent-roster","p","--w52-reference","2000-2001","--w52-reference","2000-2001"]),"Coverage evidence");
   check("parent roster with opening options",()=>coverageInputs([...paths,"--parent-roster","p","--review-2000","r","--profiles-2000","source"]).options.size===3);
   reject("duplicate parent roster path",()=>coverageInputs([...paths,"--parent-roster","p","--parent-roster","q"]),"Coverage evidence");
   reject("missing parent roster path",()=>coverageInputs([...paths,"--parent-roster"]),"Coverage evidence");
@@ -2253,9 +2259,10 @@ try {
     const evidenceTests=runOpeningSourceEvidenceTests(sha256,fingerprint,publishedDay);
     const geometryTests=runOpeningGeometryEvidenceTests(sha256,fingerprint,openingPair,openingGateMarkers);
     const parentTests=runAtpParentRosterEvidenceTests(sha256,fingerprint,parseReviewJson,publishedDay);
-    result={passed:result.passed+evidenceTests.passed+geometryTests.passed+parentTests.passed,
-      total:result.total+evidenceTests.total+geometryTests.total+parentTests.total,
-      tests:[...result.tests,...evidenceTests.tests,...geometryTests.tests,...parentTests.tests]};
+    const w52Tests=runW52ReferenceReviewTests(sha256,fingerprint,publishedDay);
+    result={passed:result.passed+evidenceTests.passed+geometryTests.passed+parentTests.passed+w52Tests.passed,
+      total:result.total+evidenceTests.total+geometryTests.total+parentTests.total+w52Tests.total,
+      tests:[...result.tests,...evidenceTests.tests,...geometryTests.tests,...parentTests.tests,...w52Tests.tests]};
     if(result.passed!==result.total)process.exitCode=1;
   } else if(mode==="plan" && args.length===1) {
     result=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
@@ -2311,10 +2318,16 @@ try {
       result.parent_roster_overlay=verifyAtpParentRosterOverlay(evidence,result,independentNotHeld,sha256,fingerprint);
       result.parent_roster_evidence=evidence;
     }
+    if(options.has("--w52-reference")){
+      const evidence=buildW52ReferenceReview(result,atp,parseReviewJson(s),PINS.inputs[0],PINS.inputs[1],
+        sha256,fingerprint,publishedDay,options.get("--w52-reference"));
+      requirePin(fingerprint(evidence,sha256)==="a945cedbaf43a2b582a9def3addcdb780b50772ef84e15db90a43ca0ab36ae51");
+      result.w52_reference_review=evidence;
+    }
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | verify-artifacts INPUT.json DIRECTORY | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT]] [--parent-roster PARENT.json]");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | verify-artifacts INPUT.json DIRECTORY | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT]] [--parent-roster PARENT.json] [--w52-reference 2000-2001]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

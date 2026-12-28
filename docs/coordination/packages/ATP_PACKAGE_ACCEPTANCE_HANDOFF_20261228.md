@@ -570,3 +570,138 @@ records, never mechanical ISO→Run mapping. Keep 2000–01 first two-season
 acceptance plan and historical category/award/entry/qualification component
 review separate. Coordinator has not approved any Entry/Race resolution or
 new historical category rule in #2476; shared scalar award blocker persists.
+
+## Checkpoint 6 — W52 source exception routes and first acceptance reference
+
+**REVIEW_ONLY / BLOCKED.** The selected first historic milestone is 2000–01,
+not the 27-year acceptance target. No new sporting clock, shared compiler,
+round scheduler, calendar mutation or slot plan was implemented. Existing
+reference contracts already provide source-only ATP projection and explicit
+Run preview: `docs/ATP_EARTH_WEEK_MAPPING_V1.md`,
+`src/beta_engine/application/atp_earth_week_mapping.py`,
+`atp_earth_run_calendar_preview.py`, and the separate
+`atp_qualification_week_projection.py` at common baseline 0320f712… (also
+reviewed at current coordinator ddfd9ecb). V1 accepts reviewed 5–8 day unique
+majority week, 9–14 day two touched weeks, three touched weeks review-only;
+source ISO W53 is a single explicit source-only exception, never a Run week.
+Source finish is separate from projected occupancy, not sporting result/point
+closure. The native preview requires explicit W52 clock/horizon/offset, refuses
+W61 and noncontiguous/out-of-horizon unless reporting conflict. Server-current
+source preview is not an immutable Saved Package; the distinct saved-source
+preview verifies the immutable applied snapshot. Neither grants sporting
+execution readiness. Do not duplicate those mechanisms. The separate Q
+projection requires actual Q date evidence, retains conflict without partial
+phase execution, and must not infer Q from ATP event dates or Main.
+
+New optional `--w52-reference 2000-2001` requires the existing checked
+`--parent-roster PARENT.json` option and pinned coverage sources. The new
+standalone `w52_reference_review.mjs` routes exact ATP/GS candidate IDs and
+exclusion union, verifies source intervals and ISO labels, retains original
+source states and separate Slam alternate-window/Q evidence and source offset
+labels. No source-to-Run conversion or sporting approval is performed. The
+complete private report digest is
+`a945cedbaf43a2b582a9def3addcdb780b50772ef84e15db90a43ca0ab36ae51`.
+Generated per-edition rows must remain private. All 1,743 candidates and 25
+source exclusions remain unchanged. No new collection, source data or runtime
+files committed.
+
+| Selected specific source review route | Members (overlaps possible) |
+|---|---:|
+| ATP source interval outside civil season-label year | 22 |
+| ATP source ISO W53 | 1 |
+| ATP three touched ISO weeks | 3 |
+| ATP Finals separate-window source label | 1 |
+| ATP 2026 provisional | 56 |
+| **Distinct ATP priority members** | **82** |
+| Slam three touched Main ISO weeks | 19 |
+| Slam unreviewed Main | 4 |
+| Slam Main-window source offset 37 split | 5 |
+| Slam alternate actual-final evidence | 7 |
+| Slam separate original published Q interval | 2 |
+| Slam Q/Main shared source ISO week | 5 |
+| **Distinct Slam priority members** | **32** |
+| **Distinct combined priority routes** | **114** |
+
+Additional non-priority flagged rows (26) are retained separately; flags are
+not additive. All 1,743 candidates require independently approved explicit
+sporting plans, not just 114. ATP calendar is published event-window evidence,
+not a Main/Q split; 1,636 dated ATP rows touch 1/2/3 source ISO weeks in
+1,321/312/3 cases. Cross-ISO-year source intervals (10) differ from outside
+civil-label-year cases (22); do not infer Run season split from either.
+Among Slams, 103 played Main-window source rows (84 touch two, 19 three ISO
+weeks), four 2026 unreviewed (not the ATP provisional status), and one
+cancelled. Stored source projection at offset 37 contains five Main-window
+splits; offset 1 none. These are stored source labels, not actual Run slots.
+Seven alternate actual-final records are distinct from the archive Main
+window; all seven change touched week span, five change offset-37 split
+flag. Neither source can silently replace the other as planned Main slots.
+Eight detailed Slam Q records 2024/25 are four observed-endpoints and four
+schedule-and-closure, all not imported/not previewed; Q precedes Main in
+civil dates but five share an ISO week. Two separate original published Q
+windows differ from the other Q source endpoints. Zero planned slot credit.
+The report's eight Q-source rows refer **only to these pinned two calendar
+inputs**, not all prior research or profiles. Parallel read-only audit found
+19 modern ordinary ATP canonical sporting profiles with separate verified Q
+source dates (2024/25) in `squash_sporting_profiles_v1.json` at 0320; that
+source is not loaded by this option. Do not infer missing Q or no Q from
+absence of date evidence, particularly for 2000–01.
+
+### Exact first reference scenario (no execution or approval)
+
+`scenario.roster_sha256 = 45fd7e85d5fe8124eeb19d9c65fa8a3fa615b2833682582e4b701fe2dd74595d`.
+138 exact candidates = 130 ATP Tour inc. two Finals + eight Grand Slams;
+69 per source year; 127 ATP one-source-ISO-week/3 two-source-ISO-week windows,
+8 Slam two-week Main windows. The particular priority flags above are absent
+in this cohort; this **does not** resolve calendar, qualification, rankings or
+entry gates. No explicit Q interval supplied by these two calendar inputs
+for these 138; other pre-existing evidence may require review. The private
+manifest gives exact membership, source hash routes, all nine mandatory gate
+categories and blocked status of every sporting schedule. The proposed test
+clock is W52, offset 1, start year 2000, horizon three seasons: complete 104
+weekly transitions, land on absolute week 105 / S3 W1. This is a proposed test
+configuration, not a historically approved calendar. Required actual stages:
+immutable approved source/template+edition package, actual Admin import +
+explicit Save at S1 W1, S1 W52 closure / Save S2 W1 / shutdown / cold reopen,
+second full season and S3 W1, every exact edition and all eight Slams actually
+played plus unique results/rally histories, Q→Main slot transfer, entry and
+withdrawal/bye evidence, approved awards and Official/Race publication,
+immutable same saved lineage and original-root Replay with result/ranking/
+history integrity. No synthetic match count assumed. Actual execution SHA
+and receipts remain pending coordinator selection; no claim that prior jobs
+validate today's head. Existing required release matrix gate
+`atp_w52_eight_slams` is a gap / blocked; no release-adapter promotion or
+modification.
+
+Reference-only reproduction on a disposable checkout of the shared candidate
+(with actual project environment and no installed career):
+
+```sh
+PYTHONPATH=src python -m scripts.audit_atp_calendar_full_roster --check
+PYTHONPATH=src python -m scripts.audit_atp_earth_week_mapping_v1 --check
+python scripts/preview_atp_earth_run_calendar_v1.py --year 2000 --year 2001 --run-start-year 2000 --run-seasons 3 --run-offset 1 --json
+PYTHONPATH=.:src python -m pytest -q tests/domain/test_atp_earth_week_mapping_v1.py tests/application/test_atp_earth_run_calendar_preview.py tests/api/test_atp_saved_run_week_preview_api.py tests/api/test_atp_reference_calendar_run_packages.py tests/api/test_atp_reference_run_packages.py
+```
+The CLI preview is illustrative and covers 130 ATP source events, not eight
+Slams or actual play. Existing prior synthetic evidence is not historic:
+#2458 comment 8092888082, job 51937880260/160581517279 at 64f58bd3…, 1,986
+matches/10 synthetic events with S3W1 and original-root Replay; #2467 comment
+8106071975/job 52016901478/160831951790 at 5b7fb4d8…, 611 matches, 104
+transitions, root Replay, not actual historical 138 editions. #2474 extended
+phase had last W47 checkpoint, later gate stages skipped. These are retained
+as reproduction leads, not current-head acceptance. Historical source rights,
+exact template+list approval, individual exceptions and shared Entry/Race
+award contract remain unresolved.
+
+Validation this slice: 305 prior + 4 CLI argument + 26 new module checks =
+**335/335** passed. Independent read-only agents reproduced source counts,
+priority union, alternate/Q/offset distinctions and shared report/acceptance
+contracts. Actual CLI dispatch with in-memory V8 hash/files/process adapters
+on the five pinned inputs and original 64-profile corpus produced exact
+W52 report fingerprint; previous entire coverage report byte-identical after
+removing the one new field. Three standard SHA-256 vectors checked. No actual
+Node process/FS, Python, W52, CI: executor provisioning failed again. Reproduce
+with checkpoint 5 private invocation plus `--w52-reference 2000-2001`, then
+`--self-test` separately. Next: review the actual unresolved 2000 ordinary
+profile admission/qualification/award and 2000–01 Slam format/entry evidence
+into fully materialized seven components (where permitted); do not fabricate
+slot maps or approve whole seasons just from source calendars.

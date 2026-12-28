@@ -198,3 +198,23 @@ slots. Zero approval/component/Run credit. 41 new module assertions plus
 reproduction. Existing behavior and plan/compare semantics stay unchanged
 without this option. Do not commit generated per-edition output or source
 material.
+
+### W52 reference review option (checkpoint 6)
+
+Append `--w52-reference 2000-2001` to the private coverage command with the
+already verified `--parent-roster PARENT.json`. The selection is deliberately
+fixed to the first two-season acceptance milestone. Existing shared Python
+W52 mapping, native Run preview and qualification projection retain their
+authority; the optional `w52_reference_review` object is an independent
+research-only routing and blocked reference manifest, not another clock or
+calendar compiler. It verifies pinned source membership/category, exclusion
+union and source ISO interval labels, preserves ATP source-only event window
+vs Slam Main/Q and alternate actual-final/published Q evidence, and distinguishes
+stored source-offset projections from actual W52 slots. The 114 distinct
+specific priority routes do not waive mandatory plans for other candidates;
+all 138 exact milestone rows remain blocked, target 104 transitions into S3 W1,
+with no runtime receipts. Generated output is private; no slot/approval or
+runtime credit. Exact private report and scenario roster separately hashed.
+No change to the previous report without the option, or approval/release-gate
+semantics. Four new CLI-argument and 26 module assertions, 335 total. See
+handoff for exact source references, commands and scope limits.

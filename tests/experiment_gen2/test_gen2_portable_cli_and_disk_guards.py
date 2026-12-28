@@ -1317,3 +1317,41 @@ def test_recovery_retries_transient_receipt_journal_errors(
     assert receipt["run_id"] == run.run_id
     assert reopened.journal.get_by_command("receipt-retry")["state"] == "committed"
     assert [row.run_id for row in registry.list_runs()] == [run.run_id]
+
+
+def test_import_retry_reports_a_locked_receipt_database_as_unavailable(tmp_path, manual_archive, monkeypatch):
+    _, raw, _ = manual_archive
+    root = tmp_path / "receipt-journal-lock"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="locked-journal", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+    with pytest.raises(_ImportInterrupted):
+        service.import_confirm(raw, **options, fault_hook=_interrupt_on("after_swap_before_catalogue_commit"))
+    pending = service.journal.get_by_command("locked-journal")
+    assert pending["state"] == "committing"
+
+    path = service._receipts.path
+    connect = sqlite3.connect
+
+    def without_wait(database, *args, **kwargs):
+        if database == path:
+            kwargs["timeout"] = 0
+        return connect(database, *args, **kwargs)
+
+    with closing(connect(path, isolation_level=None)) as lock:
+        assert lock.execute("PRAGMA journal_mode = DELETE").fetchone() == ("delete",)
+        lock.execute("BEGIN EXCLUSIVE")
+        with monkeypatch.context() as fault:
+            fault.setattr(sqlite3, "connect", without_wait)
+            with pytest.raises(PortableArchiveError) as error:
+                service.import_confirm(raw, **options, enter_commit=lambda: pytest.fail("entered commit"))
+            assert error.value.code == "storage_unavailable"
+        assert not registry.list_runs()
+
+    assert service.journal.get_by_command("locked-journal") == pending
+    receipt = service.import_confirm(raw, **options)
+    assert receipt["run_id"] == preview["run_id"]
+    assert service.import_confirm(raw, **options) == receipt
+    assert [row.run_id for row in registry.list_runs()] == [receipt["run_id"]]

@@ -7,8 +7,8 @@ import os
 import re
 import sqlite3
 import stat
-from collections.abc import Callable
-from contextlib import closing
+from collections.abc import Callable, Iterator
+from contextlib import closing, contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any, NamedTuple
@@ -21,6 +21,7 @@ from beta_engine.experiment_gen2.portable.fs_utils import (
     require_closed_sqlite,
     require_disk_headroom,
     sha256_file,
+    storage_io_error_code,
     sync_path,
 )
 from beta_engine.experiment_gen2.portable.models import (
@@ -279,7 +280,8 @@ class ImportReceiptStore:
             db = sqlite3.connect(self._path, timeout=15, isolation_level=None)
         except sqlite3.Error as exc:
             raise PortableArchiveError(
-                "storage_corrupt", "Managed import transaction journal is unavailable or corrupt"
+                storage_io_error_code(exc) or "storage_corrupt",
+                "Managed import transaction journal is unavailable or corrupt",
             ) from exc
         db.row_factory = sqlite3.Row
         try:
@@ -297,11 +299,22 @@ class ImportReceiptStore:
         except sqlite3.Error as exc:
             db.close()
             raise PortableArchiveError(
-                "storage_corrupt", "Managed import transaction journal failed integrity verification"
+                storage_io_error_code(exc) or "storage_corrupt",
+                "Managed import transaction journal failed integrity verification",
             ) from exc
         except BaseException:
             db.close()
             raise
+
+    @contextmanager
+    def read_connection(self) -> Iterator[sqlite3.Connection]:
+        try:
+            with closing(self.connect()) as db:
+                yield db
+        except sqlite3.Error as exc:
+            raise PortableArchiveError(
+                storage_io_error_code(exc) or "storage_corrupt", "Cannot read the managed import transaction journal"
+            ) from exc
 
     @staticmethod
     def _schema_version(db: sqlite3.Connection) -> int:
@@ -346,7 +359,7 @@ class ImportReceiptStore:
     ) -> dict[str, Any] | None:
         if not self._path.exists():
             return None
-        with closing(self.connect()) as db:
+        with self.read_connection() as db:
             row = db.execute(
                 "SELECT r.*, t.state AS journal_state, t.planned_receipt_json, "
                 "t.target_run_id, t.sporting_run_id, t.target_branch_id, t.package_key, t.safety_backup_json, "

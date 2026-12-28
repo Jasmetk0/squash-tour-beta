@@ -132,3 +132,16 @@ def is_disk_full_error(exc: BaseException) -> bool:
             token in text for token in ("disk is full", "disk i/o error", "file too large", "full")
         )
     return False
+
+
+def storage_io_error_code(exc: BaseException) -> str | None:
+    """Classify retryable file and SQLite failures without masking integrity errors."""
+    if is_disk_full_error(exc):
+        return "storage_full"
+    if isinstance(exc, OSError):
+        return "storage_unavailable"
+    if isinstance(exc, sqlite3.Error):
+        code = getattr(exc, "sqlite_errorcode", None)
+        if isinstance(code, int) and (code & 0xFF) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
+            return "storage_unavailable"
+    return None

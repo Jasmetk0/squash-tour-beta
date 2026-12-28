@@ -22,7 +22,7 @@ from beta_engine.experiment_gen2.portable.backups import (
     require_receipt_identity,
     restore_verified_safety_backup,
 )
-from beta_engine.experiment_gen2.portable.fs_utils import is_disk_full_error, require_closed_sqlite, sha256_file
+from beta_engine.experiment_gen2.portable.fs_utils import require_closed_sqlite, sha256_file, storage_io_error_code
 from beta_engine.experiment_gen2.portable.models import PortableArchiveError, fail
 
 IMPORT_TX_SCHEMA = "gen2_portable_import_tx.v1"
@@ -213,7 +213,7 @@ class ImportTransactionJournal:
         if command_id is not None:
             query += "AND tx.command_id = ? "
             params = (command_id,)
-        with closing(self._receipts.connect()) as db:
+        with self._receipts.read_connection() as db:
             rows = db.execute(query + "ORDER BY tx.created_at_utc, tx.tx_id", params).fetchall()
         return [dict(row) for row in rows]
 
@@ -228,7 +228,7 @@ class ImportTransactionJournal:
     def get_by_command(self, command_id: str) -> dict[str, Any] | None:
         if not self._receipts.path.exists():
             return None
-        with closing(self._receipts.connect()) as db:
+        with self._receipts.read_connection() as db:
             row = db.execute(
                 "SELECT * FROM managed_import_tx WHERE command_id = ?",
                 (command_id,),
@@ -241,7 +241,7 @@ class ImportTransactionJournal:
         if not self._receipts.path.exists():
             registry.recover()
             return
-        with closing(self._receipts.connect()) as db:
+        with self._receipts.read_connection() as db:
             reservations = db.execute(
                 "SELECT registry_command_id, target_storage_id FROM managed_import_tx "
                 "WHERE mode != 'replace_existing'"
@@ -477,17 +477,12 @@ def _recovery_storage_code(exc: Exception) -> str | None:
     underlying = exc
     if isinstance(exc, (ManagedRegistryError, PortableArchiveError)) and exc.__cause__ is not None:
         underlying = exc.__cause__
-    if is_disk_full_error(underlying):
-        return "storage_full"
-    if isinstance(exc, PortableArchiveError) and exc.code in {"storage_full", "storage_unavailable"}:
+    code = storage_io_error_code(underlying)
+    if code != "storage_full" and isinstance(exc, PortableArchiveError) and exc.code in {
+        "storage_full", "storage_unavailable",
+    }:
         return exc.code
-    if isinstance(underlying, OSError):
-        return "storage_unavailable"
-    if isinstance(underlying, sqlite3.Error):
-        code = getattr(underlying, "sqlite_errorcode", None)
-        if isinstance(code, int) and (code & 0xFF) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}:
-            return "storage_unavailable"
-    return None
+    return code
 
 
 def _record_recovery_error(tx, exc, journal, report):

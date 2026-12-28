@@ -41,6 +41,21 @@ def test_invalid_source_profile_is_rejected(patch):
         ATPSportingProfile.model_validate_json(json.dumps(payload))
 
 
+def test_group_profile_uses_the_finishing_season_across_new_year():
+    payload = {
+        **source_profile(),
+        "occurrence_id": "atp_2025_test_group",
+        "source_start_date": "2024-12-29",
+        "source_end_date": "2025-01-05",
+    }
+    profile = ATPSportingProfile.model_validate_json(json.dumps(payload))
+    assert profile.model_dump(mode="json") == payload
+    with pytest.raises(ValueError, match="source year mismatch"):
+        ATPSportingProfile.model_validate_json(json.dumps({
+            **payload, "occurrence_id": "atp_2024_test_group",
+        }))
+
+
 def test_source_order_and_fingerprints_are_reproducible():
     source = build_atp_sporting_package()
     assert source == build_atp_sporting_package()

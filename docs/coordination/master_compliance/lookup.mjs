@@ -181,6 +181,31 @@ function inspect(master, files, meta, query) {
       decisions: (decisions[line] ?? []).map(id => ({id, source: meta.decisions[id]})),
     }
   }
+  // OQ is a topic, not a verdict on each individual requirement.
+  const topics = meta.openQuestions
+  const topicsByLine = new Map()
+  for (const [i, text] of lines.entries()) {
+    const line = i + 1
+    if (line < 5781 || line > 5864 || !/^\d+\. /.test(text)) continue
+    const n = topicsByLine.size + 1
+    const id = "OQ-" + String(n).padStart(3, "0")
+    const row = topics[id]
+    if (!text.startsWith(n + ". ") || row?.line !== line ||
+        !Array.isArray(row.links) || !row.links.length ||
+        row.links.some(key => !rows.has(key)) || new Set(row.links).size !== row.links.length ||
+        !Array.isArray(row.paq) || row.paq.some(key => !questions.has(key)) ||
+        new Set(row.paq).size !== row.paq.length) throw Error("Invalid OQ " + id)
+    topicsByLine.set(line, id)
+  }
+  if (topicsByLine.size !== 69 || Object.keys(topics).length !== 69) throw Error("Invalid OQ count")
+  const topic = id => ({id, ...topics[id], ...sourceLine(topics[id].line)})
+  const topicsFor = (field, key) => [...topicsByLine.values()].filter(id => topics[id][field].includes(key))
+  if (query === "--oq") return [...topicsByLine.values()].map(topic)
+  if (Object.hasOwn(topics, query)) {
+    const item = topic(query)
+    return {...item, records: item.links.map(id => rows.get(id)),
+      questions: item.paq.map(id => ({id, ...sourceLine(questions.get(id).line)}))}
+  }
   if (query === "--summaries") return [...byLine.keys()].map(summary)
   if (summaries.has(query)) {
     const line = summaries.get(query)
@@ -192,6 +217,7 @@ function inspect(master, files, meta, query) {
   if (questions.has(query)) {
     const q = questions.get(query)
     return {...q, ...sourceLine(q.line), ...acceptance(q.line),
+      topics: topicsFor("paq", query),
       records: idsFor(gate.index[q.line]).map(id => rows.get(id))}
   }
   if (typeof query === "string" && /^M\d+$/.test(query)) {
@@ -202,6 +228,7 @@ function inspect(master, files, meta, query) {
       url: meta.repo + "/blob/" + meta.master + "/SQUASH_ENGINE_MASTER_VISION.md#L" + line,
       text: lines[line - 1],
       direct: [...(reverse.get(line) ?? [])].sort(),
+      ...(topicsByLine.has(line) ? {topic: topic(topicsByLine.get(line))} : {}),
       ...(byLine.has(line) ? {summary: summary(line)} : {}),
       related: meta.related?.[line] ?? [],
       ...(gateLines.has(line) ? {acceptance: acceptance(line)} : {}),
@@ -212,7 +239,7 @@ function inspect(master, files, meta, query) {
     if (!rows.has(query)) throw Error("Unknown ID " + query)
     const section31 = [...gateLines].filter(line => idsFor(gate.index[line]).includes(query))
     const restatements = [...byLine.keys()].filter(line => index[line].includes(query)).map(summary)
-    return {...rows.get(query), section31, restatements}
+    return {...rows.get(query), section31, restatements, topics: topicsFor("links", query)}
   }
   return tally
 }

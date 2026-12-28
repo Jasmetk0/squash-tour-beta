@@ -8,6 +8,8 @@ Pokrýváme dosud přidělená ID. [Původní rozpis](https://github.com/Jasmetk
 
 ## Akceptace první pre-alphy
 
+[Otevřené okruhy §30](questions.md) spojují všech 69 OQ s existujícími požadavky. U každého tématu je třeba oddělit odložené podrobnosti od platného rozhodnutí.
+
 [Souhrny a pracovní pravidla](summaries.md) propojují 411 bodů §28 a 88 bodů §29 s 1 611 různými MA-ID. Obsahují i rozdíly v termínech pro Saved Views, historii, rekonstrukci, pozastavení a výběrový Save.
 
 [Verze losu a dědění hodnot](contracts.md) rozepisují PAQ-093, PAQ-075 a PAQ-072. Při dohledávání PAQ-075 mají přednost přímé záznamy MA-03-0442 až MA-03-0480. Příklad losu ukazuje, proč za jedinou potvrzenou opravu mohou vzniknout dvě technické revize.
@@ -38,6 +40,8 @@ node docs/coordination/master_compliance/lookup.mjs --paq
 node docs/coordination/master_compliance/lookup.mjs S28.191
 node docs/coordination/master_compliance/lookup.mjs S29.19
 node docs/coordination/master_compliance/lookup.mjs --summaries
+node docs/coordination/master_compliance/lookup.mjs OQ-037
+node docs/coordination/master_compliance/lookup.mjs --oq
 node docs/coordination/master_compliance/lookup.mjs --gaps
 ```
 
@@ -106,6 +110,6 @@ Sloupec Kontroly počítá neprázdné review včetně otevřených otázek. Odk
 
 ## Další postup
 
-1. Navázat otevřenými okruhy §30 a oddělit v nich již rozhodnuté části. Ověřit oznámení edic, skutkový základ Replay a předzápasového srovnání, výběr nezávislé skupiny a správný stav po zastavení simulace. V §21 zůstal bez přímé citace rozsah a úvod výčtu. V §4 zůstalo osm kontextových řádků včetně hlaviček a úvodu k rozdělení Series a Calendar. Porovnat dílčí požadavky s §31 a doložit i mezery uvnitř již citovaných vět.
+1. Rozdělit složené povinnosti v §13 a §15, zejména číslování edic M5340 a přerušení M5544 až M5552. Ověřit oznámení edic, skutkový základ Replay a předzápasového srovnání, výběr nezávislé skupiny a správný stav po zastavení simulace. V §21 zůstal bez přímé citace rozsah a úvod výčtu. V §4 zůstalo osm kontextových řádků včetně hlaviček a úvodu k rozdělení Series a Calendar. Porovnat dílčí požadavky s §31 a doložit i mezery uvnitř již citovaných vět.
 2. S koordinátorem historie před změnou sdílených modulů vyjasnit MA-07-0055/0057/0088. U dlouhé kariéry ověřit obnovu po restartu, střídání větví, časově správné statistiky a nulové čtení budoucnosti ve Vieweru.
 3. Po dokončení rozkladu připravovat malé samostatné produktové větve. Schválený záměr mírného dlouhodobého růstu aktivní populace je podklad pro budoucí kalibrační etapu. Bez nové míry růstu, změny atributů, hráčského rozvoje nebo demografie.

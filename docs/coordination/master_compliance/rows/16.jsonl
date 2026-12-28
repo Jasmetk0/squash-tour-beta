@@ -1,130 +1,130 @@
-{"id":"MA-16-0001","source":"3137","label":"Formát podle soutěže a kola jako obecná schopnost, ne pevný jednotný formát","auditLine":78,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0002","source":"3141","label":"Oficiální fallback atomický BO5 do11 o2","auditLine":79,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0003","source":"3141","label":"Bez povoleného override přímo tento fallback bez skrytých meziúrovní","auditLine":80,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0004","source":"3143","label":"Edition-level override celého formátu","auditLine":81,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0005","source":"3143","label":"Phase override celého formátu","auditLine":82,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0006","source":"3143","label":"Round override celého formátu","auditLine":83,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0007","source":"3143","label":"Nejbližší povolený override vítězí","auditLine":84,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0008","source":"3143","label":"Nedědit podčásti odděleně","auditLine":85,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0009","source":"3143","label":"Admin efektivní formát a přesný zdroj","auditLine":86,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0010","source":"3145","label":"Materializace přesného formátu a provenance do konkrétního zápasu","auditLine":87,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0011","source":"3145","label":"Explicitní oprava před první rally, důvod a Audit Log","auditLine":88,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0012","source":"3145","label":"Od první rally format locked","auditLine":89,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0013","source":"3145","label":"Pozdější edit rodiče nepřepisuje rozehraný ani historický zápas","auditLine":90,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0014","source":"3145","label":"Historická varianta vyžaduje branch/regeneraci","auditLine":91,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0015","source":"3149","label":"Individuální odehraný zápas bez remízy","auditLine":92,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0016","source":"3151–3159","label":"Vítěz nebo platný nenormální status, žádný není remíza","auditLine":93,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0017","source":"3163","label":"Start je první skutečně odehraný míček","auditLine":94,"oldC":"INCORRECT","review":null}
-{"id":"MA-16-0018","source":"3167","label":"RET po zahájení je odehraný zápas","auditLine":95,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0019","source":"3169","label":"RET winner soupeř, loser odstoupivší","auditLine":96,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0020","source":"3170","label":"RET počítán H2H a zápasové bilance","auditLine":97,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0021","source":"3171","label":"RET pouze skutečně skóre a RET marker","auditLine":98,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0022","source":"3172","label":"RET set/point stats jen skutečně odehrané","auditLine":99,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0023","source":"3173","label":"RET uměle nedoplňovat neodehraný zbytek","auditLine":100,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0024","source":"3177","label":"W/O zápas vůbec nezačne","auditLine":101,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0025","source":"3179","label":"W/O soupeř postupuje","auditLine":102,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0026","source":"3180","label":"W/O nevytvoří hraný zápas","auditLine":103,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0027","source":"3181","label":"W/O nezapisuje zápasovou výhru/prohru","auditLine":104,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0028","source":"3182","label":"W/O nezapisuje H2H","auditLine":105,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0029","source":"3183","label":"Finishing stage, ranking a prize odděleně od bilance","auditLine":106,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0030","source":"3187","label":"W/O dosažení dalšího kola, rankingová výjimka proti BYE","auditLine":107,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0031","source":"3187","label":"Prize podle finishing stage i přes W/O","auditLine":108,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0032","source":"3193","label":"Zahájené DQ = oficiální výhra/prohra, H2H a bilance","auditLine":109,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0033","source":"3195","label":"DQ stage/standard body/prize před disciplinárním forfeitem","auditLine":110,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0034","source":"3195","label":"Může odebrat body/prize oddělenou policy","auditLine":111,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0035","source":"3195","label":"Detail sazeb forfeitu otevřený","auditLine":112,"oldC":"UNDECIDED","review":null}
-{"id":"MA-16-0036","source":"3197","label":"DQ před startem = W/O postup, bez výhry/prohry/H2H","auditLine":113,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0037","source":"3197","label":"DQ před startem nula ranking z celé edice","auditLine":114,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0038","source":"3197","label":"DQ před startem nula prize z celé edice","auditLine":115,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0039","source":"3201","label":"Externě ukončený zahájený match bez výsledku jako ABN/No Contest","auditLine":116,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0040","source":"3203","label":"ABN bez winner/loser a H2H/win/loss","auditLine":117,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0041","source":"3204","label":"ABN exact partial score","auditLine":118,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0042","source":"3204","label":"ABN uchová skutečný elapsed time/rally log","auditLine":119,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0043","source":"3204","label":"ABN uchová fyzické následky","auditLine":120,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0044","source":"3205","label":"Dočasný Suspended, ABN až formální rozhodnutí nekračovat","auditLine":121,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0045","source":"3206","label":"Budoucí nezahájený zápas zrušené části není ABN nebo H2H","auditLine":122,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0046","source":"3208","label":"Při obnově suspended health neschopnost = RET","auditLine":123,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0047","source":"3208","label":"Neodůvodněné odmítnutí/no-show při obnově = Default, ne ABN","auditLine":124,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0048","source":"3212","label":"Povinná reason category pro RET","auditLine":125,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0049","source":"3212","label":"Povinná reason category pro W/O","auditLine":126,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0050","source":"3212","label":"Povinná reason category pro DQ a ABN","auditLine":127,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0051","source":"3212","label":"Volitelná detailní poznámka nenormálního výsledku","auditLine":128,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0052","source":"3214–3216","label":"RET Admin kontextové kódy injury/illness/unfit/other","auditLine":129,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0053","source":"3217","label":"W/O Admin kódy injury/illness/personal/travel-visa/no-show/unfit/other","auditLine":130,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0054","source":"3218","label":"DQ Admin kódy conduct/rules/manipulation/other","auditLine":131,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0055","source":"3219","label":"ABN Admin kódy technical/court-venue/safety/force majeure/other","auditLine":132,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0056","source":"3221","label":"Pevné kódy, jiné s vlastním textem","auditLine":133,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0057","source":"3223","label":"Viewer default zobrazí důvod a Admin interní poznámku","auditLine":134,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0058","source":"3225","label":"Automatický RET/W/O","auditLine":135,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0059","source":"3225","label":"Ruční RET/W/O","auditLine":136,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0060","source":"3225","label":"Automatické DQ/ABN vzácně, pravděpodobnosti nastavitelné","auditLine":137,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0061","source":"3225","label":"Admin ruční DQ/ABN","auditLine":138,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0062","source":"3227","label":"Přesné probabilities, vazby na health/conduct, sazby a Default/DQ otevřené","auditLine":139,"oldC":"UNDECIDED","review":null}
-{"id":"MA-16-0063","source":"3231","label":"Přesné skóre jednotlivých setů","auditLine":140,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0064","source":"3233","label":"Každý skutečně zahájený zápas celkovou dobu trvání v sekundách","auditLine":141,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0065","source":"3233","label":"Viewer a Admin čitelně minuty/hodiny","auditLine":142,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0066","source":"3235","label":"W/O duration null, nevzniká odehraný zápas","auditLine":143,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0067","source":"3235","label":"RET skutečně odehraný čas do ukončení","auditLine":144,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0068","source":"3235","label":"DQ nebo ABN po zahájení pouze skutečný čas","auditLine":145,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0069","source":"3235","label":"Technický týmový W/O stejně bez individuální doby","auditLine":146,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0070","source":"3237","label":"Před rally immutable input snapshot","auditLine":147,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0071","source":"3237","label":"Oba hráči a autoritativní vstupní stavy","auditLine":148,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0072","source":"3237","label":"Effective format snapshot včetně původu","auditLine":149,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0073","source":"3237","label":"Aktivní gameplany jako frozen input","auditLine":150,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0074","source":"3237","label":"Sportovní konfigurace a verze modelu","auditLine":151,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0075","source":"3237","label":"Seed/version provenance","auditLine":152,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0076","source":"3237–3239","label":"Každá dokončená rally atomický immutable event s výsledkem a příčinou","auditLine":153,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0077","source":"3240","label":"Skóre před a po, server","auditLine":154,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0078","source":"3241","label":"Skutečný elapsed time a vzniklé stavové změny","auditLine":155,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0079","source":"3242","label":"Rally seed nebo reprodukční provenance","auditLine":156,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0080","source":"3243","label":"Kompaktní úplný post-rally state pro obnovu","auditLine":157,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0081","source":"3245","label":"Snapshot po každé rally","auditLine":158,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0082","source":"3245","label":"Atomický commit, pád zahodí nedokončenou rally","auditLine":159,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0083","source":"3245","label":"Pokračování z posledního úplného snapshotu bez napůl uloženého","auditLine":160,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0084","source":"3247","label":"Rally Events ověřitelné hash chain","auditLine":161,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0085","source":"3247","label":"Final match_log_hash","auditLine":162,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0086","source":"3247","label":"RET uchová všechny dokončené rally","auditLine":163,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0087","source":"3247","label":"DQ/ABN uchová všechny dokončené rally","auditLine":164,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0088","source":"3247","label":"W/O prázdný/žádný rally log","auditLine":165,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0089","source":"3247","label":"Step Back/Forward čtou uložené event/snapshoty, nikoli RNG","auditLine":166,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0090","source":"3247","label":"Viewer Replay z historických event/snapshotů bez RNG/modelu","auditLine":167,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0091","source":"3249–3251","label":"Kompaktní záznam s jedním primárním terminálním triggerem","auditLine":168,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0092","source":"3252","label":"Pravidlový kontext obsahuje potřebná fakta","auditLine":169,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0093","source":"3253","label":"Původní a finální call při rozdílu","auditLine":170,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0094","source":"3254","label":"Seřazené score mutations či replay","auditLine":171,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0095","source":"3255","label":"Clean Winner / Forced Error / Unforced Error / Official Award / Neutral Replay","auditLine":172,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0096","source":"3256","label":"Vedlejší incidenty a následky health, conduct, time, pokračování","auditLine":173,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0097","source":"3258","label":"Celý minimální katalog přesných jedenácti triggerů","auditLine":174,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0098","source":"3258","label":"GOOD_RETURN_UNANSWERED, SERVE_FAULT, RETURN_DOWN/OUT/NOT_UP","auditLine":175,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0099","source":"3258","label":"INTERFERENCE_STOP, BALL_HIT_PLAYER","auditLine":176,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0100","source":"3258","label":"BALL_COURT_OR_EXTERNAL_STOP a typ přerušení","auditLine":177,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0101","source":"3258","label":"PROCEDURAL_OR_OFFICIAL_STOP, HEALTH_STOP, CONDUCT_STOP runtime","auditLine":178,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0102","source":"3258","label":"Tin/foot fault/wet court/broken ball/health subtype","auditLine":179,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0103","source":"3258","label":"Illegal strike ne vlastní trigger; neplatný return NOT_UP / serve FAULT","auditLine":180,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0104","source":"3260","label":"Oddělit attribution od triggeru i od call","auditLine":181,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0105","source":"3260","label":"RETURN_DOWN/OUT/NOT_UP může forced/unforced podle kontextu","auditLine":182,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0106","source":"3260","label":"GOOD_RETURN_UNANSWERED může clean winner","auditLine":183,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0107","source":"3260","label":"No Let/Yes Let/Stroke jsou resolution","auditLine":184,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0108","source":"3262","label":"Jeden trigger a více side incidents","auditLine":185,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0109","source":"3262","label":"Pozdní zranění neruší vzniklý sportovní výsledek","auditLine":186,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0110","source":"3262","label":"Následný conduct může přidat změnu skóre","auditLine":187,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0111","source":"3262","label":"Score mutations seřazené, běžná jedna, replay žádná","auditLine":188,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0112","source":"3264","label":"Rally délka, odhad úderů","auditLine":189,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0113","source":"3264","label":"Tři stamina stavy obou hráčů po každé rally","auditLine":190,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0114","source":"3264","label":"Bez povinné per-shot trajektorie a mikrostavu","auditLine":191,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0115","source":"3266","label":"Autoritativní elapsed čas mezi rally (do kontaktu podání)","auditLine":192,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0116","source":"3266","label":"Mezera role hráčů, restart intents, dominantní důvod","auditLine":193,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0117","source":"3266","label":"Prompt nebo conduct dopad mezery","auditLine":194,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0118","source":"3266","label":"Jeden výsledný elapsed, ne součet readiness","auditLine":195,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0119","source":"3266","label":"Každý game break jedna skutečná časová událost","auditLine":196,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0120","source":"3266","label":"Zdravotní pauza délka a pokračovat/RET","auditLine":197,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-16-0121","source":"3268","label":"External Interruption v živé rally s důvodem, časem a Yes Let","auditLine":198,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0122","source":"3268","label":"Opakovaná rally po external interruption bez změny skóre","auditLine":199,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0123","source":"3270","label":"Detailnější statistiky nad existujícím logem později","auditLine":200,"oldC":"UNDECIDED","review":null}
-{"id":"MA-16-0124","source":"3272","label":"Doba zápasu součet rally a skutečných událostí (vč. health)","auditLine":201,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0125","source":"3272","label":"Délka/shot count odvozeny ze skrytého průběhu","auditLine":202,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0126","source":"3274","label":"Délka, shots, zátěž společně opening + 0–24 segmentů + terminál","auditLine":203,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-16-0127","source":"3274","label":"Verzované provizorní benchmarky §17.8.1","auditLine":204,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0128","source":"3276","label":"Finální distribuce, parametry, thresholds a detail interruption model otevřený","auditLine":205,"oldC":"UNDECIDED","review":null}
-{"id":"MA-16-0129","source":"3276","label":"Readiness model, individualita a taktické zrychlení/zpomalení","auditLine":206,"oldC":"PARTIAL","review":null}
-{"id":"MA-16-0130","source":"3276","label":"Zákaz double count oddělený od otevřené kalibrace","auditLine":207,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-16-0001","source":"3137","label":"Formát podle soutěže a kola jako obecná schopnost, ne pevný jednotný formát","auditLine":78,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0002","source":"3141","label":"Oficiální fallback atomický BO5 do11 o2","auditLine":79,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0003","source":"3141","label":"Bez povoleného override přímo tento fallback bez skrytých meziúrovní","auditLine":80,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0004","source":"3143","label":"Edition-level override celého formátu","auditLine":81,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0005","source":"3143","label":"Phase override celého formátu","auditLine":82,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0006","source":"3143","label":"Round override celého formátu","auditLine":83,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0007","source":"3143","label":"Nejbližší povolený override vítězí","auditLine":84,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0008","source":"3143","label":"Nedědit podčásti odděleně","auditLine":85,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0009","source":"3143","label":"Admin efektivní formát a přesný zdroj","auditLine":86,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0010","source":"3145","label":"Materializace přesného formátu a provenance do konkrétního zápasu","auditLine":87,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0011","source":"3145","label":"Explicitní oprava před první rally, důvod a Audit Log","auditLine":88,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0012","source":"3145","label":"Od první rally format locked","auditLine":89,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0013","source":"3145","label":"Pozdější edit rodiče nepřepisuje rozehraný ani historický zápas","auditLine":90,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0014","source":"3145","label":"Historická varianta vyžaduje branch/regeneraci","auditLine":91,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"FORMAT","priority":"P1"}}
+{"id":"MA-16-0015","source":"3149","label":"Individuální odehraný zápas bez remízy","auditLine":92,"oldC":"PARTIAL","review":{"ref":"matches","status":"I-b","key":"RET","priority":"P0"}}
+{"id":"MA-16-0016","source":"3151–3159","label":"Vítěz nebo platný nenormální status, žádný není remíza","auditLine":93,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RET","priority":"P0"}}
+{"id":"MA-16-0017","source":"3163","label":"Start je první skutečně odehraný míček","auditLine":94,"oldC":"INCORRECT","review":{"ref":"matches","status":"X","key":"RET","priority":"P0"}}
+{"id":"MA-16-0018","source":"3167","label":"RET po zahájení je odehraný zápas","auditLine":95,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RET","priority":"P0"}}
+{"id":"MA-16-0019","source":"3169","label":"RET winner soupeř, loser odstoupivší","auditLine":96,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"RET","priority":"P0"}}
+{"id":"MA-16-0020","source":"3170","label":"RET počítán H2H a zápasové bilance","auditLine":97,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RET","priority":"P0"}}
+{"id":"MA-16-0021","source":"3171","label":"RET pouze skutečně skóre a RET marker","auditLine":98,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RET","priority":"P0"}}
+{"id":"MA-16-0022","source":"3172","label":"RET set/point stats jen skutečně odehrané","auditLine":99,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RET","priority":"P0"}}
+{"id":"MA-16-0023","source":"3173","label":"RET uměle nedoplňovat neodehraný zbytek","auditLine":100,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RET","priority":"P0"}}
+{"id":"MA-16-0024","source":"3177","label":"W/O zápas vůbec nezačne","auditLine":101,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"WALKOVER","priority":"P1"}}
+{"id":"MA-16-0025","source":"3179,3185","label":"W/O soupeř postupuje","auditLine":102,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"WALKOVER","priority":"P1"},"oldSource":"3179"}
+{"id":"MA-16-0026","source":"3180","label":"W/O nevytvoří hraný zápas","auditLine":103,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"WALKOVER","priority":"P1"}}
+{"id":"MA-16-0027","source":"3181","label":"W/O nezapisuje zápasovou výhru/prohru","auditLine":104,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"WALKOVER","priority":"P1"}}
+{"id":"MA-16-0028","source":"3182,3189","label":"W/O nezapisuje H2H","auditLine":105,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"WALKOVER","priority":"P1"},"oldSource":"3182"}
+{"id":"MA-16-0029","source":"3183","label":"Finishing stage, ranking a prize odděleně od bilance","auditLine":106,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"WALKOVER","priority":"P1"}}
+{"id":"MA-16-0030","source":"3187","label":"W/O dosažení dalšího kola, rankingová výjimka proti BYE","auditLine":107,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"WALKOVER","priority":"P1"}}
+{"id":"MA-16-0031","source":"3187","label":"Prize podle finishing stage i přes W/O","auditLine":108,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"WALKOVER","priority":"P1"}}
+{"id":"MA-16-0032","source":"3193","label":"Zahájené DQ = oficiální výhra/prohra, H2H a bilance","auditLine":109,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0033","source":"3195","label":"DQ stage/standard body/prize před disciplinárním forfeitem","auditLine":110,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0034","source":"3195","label":"Může odebrat body/prize oddělenou policy","auditLine":111,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0035","source":"3195","label":"Detail sazeb forfeitu otevřený","auditLine":112,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"OUTCOMES","priority":"PO"}}
+{"id":"MA-16-0036","source":"3197","label":"DQ před startem = W/O postup, bez výhry/prohry/H2H","auditLine":113,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0037","source":"3197","label":"DQ před startem nula ranking z celé edice","auditLine":114,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0038","source":"3197","label":"DQ před startem nula prize z celé edice","auditLine":115,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0039","source":"3201","label":"Externě ukončený zahájený match bez výsledku jako ABN/No Contest","auditLine":116,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0040","source":"3203","label":"ABN bez winner/loser a H2H/win/loss","auditLine":117,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0041","source":"3204","label":"ABN exact partial score","auditLine":118,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0042","source":"3204","label":"ABN uchová skutečný elapsed time/rally log","auditLine":119,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0043","source":"3204","label":"ABN uchová fyzické následky","auditLine":120,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0044","source":"3205","label":"Dočasný Suspended, ABN až formální rozhodnutí nekračovat","auditLine":121,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0045","source":"3206","label":"Budoucí nezahájený zápas zrušené části není ABN nebo H2H","auditLine":122,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0046","source":"3208","label":"Při obnově suspended health neschopnost = RET","auditLine":123,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0047","source":"3208","label":"Neodůvodněné odmítnutí/no-show při obnově = Default, ne ABN","auditLine":124,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0048","source":"3212","label":"Povinná reason category pro RET","auditLine":125,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0049","source":"3212","label":"Povinná reason category pro W/O","auditLine":126,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0050","source":"3212","label":"Povinná reason category pro DQ a ABN","auditLine":127,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0051","source":"3212","label":"Volitelná detailní poznámka nenormálního výsledku","auditLine":128,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0052","source":"3214–3216","label":"RET Admin kontextové kódy injury/illness/unfit/other","auditLine":129,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0053","source":"3217","label":"W/O Admin kódy injury/illness/personal/travel-visa/no-show/unfit/other","auditLine":130,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0054","source":"3218","label":"DQ Admin kódy conduct/rules/manipulation/other","auditLine":131,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0055","source":"3219","label":"ABN Admin kódy technical/court-venue/safety/force majeure/other","auditLine":132,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0056","source":"3221","label":"Pevné kódy, jiné s vlastním textem","auditLine":133,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0057","source":"3223","label":"Viewer default zobrazí důvod a Admin interní poznámku","auditLine":134,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0058","source":"3225","label":"Automatický RET/W/O","auditLine":135,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0059","source":"3225","label":"Ruční RET/W/O","auditLine":136,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0060","source":"3225","label":"Automatické DQ/ABN vzácně, pravděpodobnosti nastavitelné","auditLine":137,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0061","source":"3225","label":"Admin ruční DQ/ABN","auditLine":138,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"OUTCOMES","priority":"P1"}}
+{"id":"MA-16-0062","source":"3227","label":"Přesné probabilities, vazby na health/conduct, sazby a Default/DQ otevřené","auditLine":139,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"OUTCOMES","priority":"PO"}}
+{"id":"MA-16-0063","source":"3231","label":"Přesné skóre jednotlivých setů","auditLine":140,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"DURATION","priority":"P1"}}
+{"id":"MA-16-0064","source":"3233","label":"Každý skutečně zahájený zápas celkovou dobu trvání v sekundách","auditLine":141,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"DURATION","priority":"P1"}}
+{"id":"MA-16-0065","source":"3233","label":"Viewer a Admin čitelně minuty/hodiny","auditLine":142,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"DURATION","priority":"P1"}}
+{"id":"MA-16-0066","source":"3235","label":"W/O duration null, nevzniká odehraný zápas","auditLine":143,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"DURATION","priority":"P1"}}
+{"id":"MA-16-0067","source":"3235","label":"RET skutečně odehraný čas do ukončení","auditLine":144,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"DURATION","priority":"P1"}}
+{"id":"MA-16-0068","source":"3235","label":"DQ nebo ABN po zahájení pouze skutečný čas","auditLine":145,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"DURATION","priority":"P1"}}
+{"id":"MA-16-0069","source":"3235","label":"Technický týmový W/O stejně bez individuální doby","auditLine":146,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"DURATION","priority":"P1"}}
+{"id":"MA-16-0070","source":"3237","label":"Před rally immutable input snapshot","auditLine":147,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0071","source":"3237","label":"Oba hráči a autoritativní vstupní stavy","auditLine":148,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0072","source":"3237","label":"Effective format snapshot včetně původu","auditLine":149,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0073","source":"3237","label":"Aktivní gameplany jako frozen input","auditLine":150,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0074","source":"3237","label":"Sportovní konfigurace a verze modelu","auditLine":151,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0075","source":"3237","label":"Seed/version provenance","auditLine":152,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0076","source":"3237–3239","label":"Každá dokončená rally atomický immutable event s výsledkem a příčinou","auditLine":153,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0077","source":"3240","label":"Skóre před a po, server","auditLine":154,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0078","source":"3241","label":"Skutečný elapsed time a vzniklé stavové změny","auditLine":155,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0079","source":"3242","label":"Rally seed nebo reprodukční provenance","auditLine":156,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0080","source":"3243","label":"Kompaktní úplný post-rally state pro obnovu","auditLine":157,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0081","source":"3245","label":"Snapshot po každé rally","auditLine":158,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0082","source":"3245","label":"Atomický commit, pád zahodí nedokončenou rally","auditLine":159,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0083","source":"3245","label":"Pokračování z posledního úplného snapshotu bez napůl uloženého","auditLine":160,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0084","source":"3247","label":"Rally Events ověřitelné hash chain","auditLine":161,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0085","source":"3247","label":"Final match_log_hash","auditLine":162,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0086","source":"3247","label":"RET uchová všechny dokončené rally","auditLine":163,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0087","source":"3247","label":"DQ/ABN uchová všechny dokončené rally","auditLine":164,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0088","source":"3247","label":"W/O prázdný/žádný rally log","auditLine":165,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"EVENTS","priority":"P0"}}
+{"id":"MA-16-0089","source":"3247","label":"Step Back/Forward čtou uložené event/snapshoty, nikoli RNG","auditLine":166,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"REPLAY","priority":"P1"}}
+{"id":"MA-16-0090","source":"3247","label":"Viewer Replay z historických event/snapshotů bez RNG/modelu","auditLine":167,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"REPLAY","priority":"P1"}}
+{"id":"MA-16-0091","source":"3249–3251","label":"Kompaktní záznam s jedním primárním terminálním triggerem","auditLine":168,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0092","source":"3252","label":"Pravidlový kontext obsahuje potřebná fakta","auditLine":169,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0093","source":"3253","label":"Původní a finální call při rozdílu","auditLine":170,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0094","source":"3254","label":"Seřazené score mutations či replay","auditLine":171,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0095","source":"3255","label":"Clean Winner / Forced Error / Unforced Error / Official Award / Neutral Replay","auditLine":172,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0096","source":"3256","label":"Vedlejší incidenty a následky health, conduct, time, pokračování","auditLine":173,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0097","source":"3258","label":"Celý minimální katalog přesných jedenácti triggerů","auditLine":174,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0098","source":"3258","label":"GOOD_RETURN_UNANSWERED, SERVE_FAULT, RETURN_DOWN/OUT/NOT_UP","auditLine":175,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0099","source":"3258","label":"INTERFERENCE_STOP, BALL_HIT_PLAYER","auditLine":176,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0100","source":"3258","label":"BALL_COURT_OR_EXTERNAL_STOP a typ přerušení","auditLine":177,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0101","source":"3258","label":"PROCEDURAL_OR_OFFICIAL_STOP, HEALTH_STOP, CONDUCT_STOP runtime","auditLine":178,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0102","source":"3258","label":"Tin/foot fault/wet court/broken ball/health subtype","auditLine":179,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0103","source":"3258","label":"Illegal strike ne vlastní trigger; neplatný return NOT_UP / serve FAULT","auditLine":180,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0104","source":"3260","label":"Oddělit attribution od triggeru i od call","auditLine":181,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0105","source":"3260","label":"RETURN_DOWN/OUT/NOT_UP může forced/unforced podle kontextu","auditLine":182,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0106","source":"3260","label":"GOOD_RETURN_UNANSWERED může clean winner","auditLine":183,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0107","source":"3260","label":"No Let/Yes Let/Stroke jsou resolution","auditLine":184,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0108","source":"3262","label":"Jeden trigger a více side incidents","auditLine":185,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0109","source":"3262","label":"Pozdní zranění neruší vzniklý sportovní výsledek","auditLine":186,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0110","source":"3262","label":"Následný conduct může přidat změnu skóre","auditLine":187,"oldC":"PARTIAL","review":{"ref":"matches","status":"X-v6","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0111","source":"3262","label":"Score mutations seřazené, běžná jedna, replay žádná","auditLine":188,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"CALLS","priority":"P1"}}
+{"id":"MA-16-0112","source":"3264","label":"Rally délka, odhad úderů","auditLine":189,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0113","source":"3264","label":"Tři stamina stavy obou hráčů po každé rally","auditLine":190,"oldC":"PARTIAL","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0114","source":"3264","label":"Bez povinné per-shot trajektorie a mikrostavu","auditLine":191,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0115","source":"3266","label":"Autoritativní elapsed čas mezi rally (do kontaktu podání)","auditLine":192,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0116","source":"3266","label":"Mezera role hráčů, restart intents, dominantní důvod","auditLine":193,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0117","source":"3266","label":"Prompt nebo conduct dopad mezery","auditLine":194,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0118","source":"3266","label":"Jeden výsledný elapsed, ne součet readiness","auditLine":195,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0119","source":"3266","label":"Každý game break jedna skutečná časová událost","auditLine":196,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0120","source":"3266","label":"Zdravotní pauza délka a pokračovat/RET","auditLine":197,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0121","source":"3268","label":"External Interruption v živé rally s důvodem, časem a Yes Let","auditLine":198,"oldC":"PARTIAL","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0122","source":"3268","label":"Opakovaná rally po external interruption bez změny skóre","auditLine":199,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0123","source":"3270","label":"Detailnější statistiky nad existujícím logem později","auditLine":200,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"TIMELINE","priority":"PO"}}
+{"id":"MA-16-0124","source":"3272","label":"Doba zápasu součet rally a skutečných událostí (vč. health)","auditLine":201,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0125","source":"3272","label":"Délka/shot count odvozeny ze skrytého průběhu","auditLine":202,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0126","source":"3274","label":"Délka, shots, zátěž společně opening + 0–24 segmentů + terminál","auditLine":203,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0127","source":"3274","label":"Verzované provizorní benchmarky §17.8.1","auditLine":204,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0128","source":"3276","label":"Finální distribuce, parametry, thresholds a detail interruption model otevřený","auditLine":205,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"TIMELINE","priority":"PO"}}
+{"id":"MA-16-0129","source":"3276","label":"Readiness model, individualita a taktické zrychlení/zpomalení","auditLine":206,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TIMELINE","priority":"P1"}}
+{"id":"MA-16-0130","source":"3276","label":"Zákaz double count oddělený od otevřené kalibrace","auditLine":207,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b","key":"TIMELINE","priority":"P1"}}

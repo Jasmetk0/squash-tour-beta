@@ -257,59 +257,59 @@
 {"id":"MA-17-0257","source":"3564","label":"Intent může selhat a oba hráči těží ze stejného času individuálně","auditLine":358,"oldC":"PARTIAL","review":null}
 {"id":"MA-17-0258","source":"3566","label":"Žádný magický přímý bonus za restart intent","auditLine":359,"oldC":"IMPLEMENTED","review":null}
 {"id":"MA-17-0259","source":"3566","label":"Účinek přes recovery/readiness a krátkodobý rhythm disruption","auditLine":360,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0260","source":"3566","label":"Rhythm závisí na expectation/adaptability/Focus/Composure/Self Control a slábne","auditLine":361,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0261","source":"3568","label":"Rozlišit přirozeně delší reset versus time-wasting","auditLine":362,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0262","source":"3568","label":"Verzovaný conduct resolver objektivní evidence a zásahy, ne čtení myšlenek","auditLine":363,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0263","source":"3568","label":"Tempo eskalace none→prompt→Warning→Stroke a mutations","auditLine":364,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0264","source":"3570","label":"Review/court-clean/ball/medical/procedure samostatné časové události","auditLine":365,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0265","source":"3570","label":"Po objective delay nepřipočíst novou plnou interval/recovery podruhé","auditLine":366,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0266","source":"3572","label":"Pracovní běžná mezera 8–18s, mean kolem13","auditLine":367,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0267","source":"3572","label":"Krátká 5–9s, fyzický reset 15–25s, >30s objective/call nikoli hard cap","auditLine":368,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0268","source":"3574","label":"Kalibrační provenance 392 gap sample omezený a directive bez univerzálního cap","auditLine":369,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0269","source":"3576","label":"Referee errors/profiles/VAR/higher conduct/geometry odloženy","auditLine":370,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0270","source":"3578","label":"Přesné transition matrix, sampling, pravděpodobnosti a conduct prahy otevřeny","auditLine":371,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0271","source":"3582","label":"Game break i podporované zdravotní přestávky mezi rally","auditLine":372,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0272","source":"3582","label":"Stamina recovery elapsed-based bez resetu","auditLine":373,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0273","source":"3586","label":"Ruční výsledek Match Reconstruction, zdánlivá fakta hard constraints","auditLine":374,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0274","source":"3586","label":"Více skutečných validních full-match průběhů namísto hrubého dopočtu","auditLine":375,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0275","source":"3588","label":"Admin nastaví počet kandidátů pro každou rekonstrukci","auditLine":376,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0276","source":"3588","label":"Všechny splní hard facts, mohou se lišit time/rallies/performance/stamina","auditLine":377,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0277","source":"3590","label":"Nevybrané kandidáty preview nikdy nemění formu/stamina/health/stats/history","auditLine":378,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0278","source":"3590","label":"Explicitní výběr jednoho kandidáta commit s právě vlastními následky","auditLine":379,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0279","source":"3592","label":"Builder přesné hodnoty/ranges/min/max rozsáhlého podporovaného katalogu","auditLine":380,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0280","source":"3592","label":"Vedle score/winner může constraint duration/forma/výkon","auditLine":381,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0281","source":"3592","label":"Úplný katalog proměnných otevřený","auditLine":382,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0282","source":"3594","label":"Pre-match Form samostatně zadaná","auditLine":383,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0283","source":"3594","label":"Match Performance samostatný constraint","auditLine":384,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0284","source":"3594","label":"Post-match Form odvozená až z vybraného průběhu","auditLine":385,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0285","source":"3596","label":"Společná prevalidace všech podmínek před hledáním","auditLine":386,"oldC":"INCORRECT","review":null}
-{"id":"MA-17-0286","source":"3596","label":"Orange/red vysvětlení cause/impact/fix, hard error blokuje jen operační scope","auditLine":387,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0287","source":"3596","label":"Přesné náročnostní/pravděpodobnostní warning thresholds otevřeny","auditLine":388,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0288","source":"3598","label":"Společný kompaktní přehled X kandidátů","auditLine":389,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0289","source":"3598","label":"Read-only detail s rally/timeline/stamina/form/health/decisions","auditLine":390,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0290","source":"3598","label":"Otevření detailu necommitne","auditLine":391,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0291","source":"3600","label":"Řaditelný seznam, default v pořadí nalezení","auditLine":392,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0292","source":"3600","label":"Další řazení p/alpha/time/performance a katalog otevřené","auditLine":393,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0293","source":"3602","label":"Významová editace nepřepisuje existing path, nová explicitní generate constraint","auditLine":394,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0294","source":"3602","label":"Původní preview historie k porovnání do potvrzení","auditLine":395,"oldC":"INCORRECT","review":null}
-{"id":"MA-17-0295","source":"3604","label":"Po potvrzení jen selected v autoritativní historii","auditLine":396,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0296","source":"3604","label":"Ostatní preview zahodit, samostatné uložení pouze explicitní","auditLine":397,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0297","source":"3606","label":"Průběžný progres a warning během hledání","auditLine":398,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0298","source":"3606","label":"Neforce, hard facts nezměnit; commit validního kandidáta","auditLine":399,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-17-0299","source":"3606","label":"Nenalezení v omezeném search není důkaz nemožnosti","auditLine":400,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-17-0300","source":"3606","label":"Forcing/fail-search policy otevřená (v71/v73)","auditLine":401,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0301","source":"3610","label":"p přirozená probability/frequency odlišná od delta/alpha","auditLine":402,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0302","source":"3611","label":"delta −1..+1 směr a vzdálenost od typické distribuce","auditLine":403,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0303","source":"3612","label":"alpha 0..1 magnitude, odlišná od p","auditLine":404,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0304","source":"3614","label":"Reference simulation distribution nenutit do Gaussu","auditLine":405,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0305","source":"3614","label":"Normalizace delta/alpha/multidimension/multimodal otevřená","auditLine":406,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0306","source":"3616","label":"Pracovní default 10, není pevný produktový count","auditLine":407,"oldC":"IMPLEMENTED","review":null}
-{"id":"MA-17-0307","source":"3618","label":"Pamatuje naposled zvolený candidate count jako user default","auditLine":408,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0308","source":"3620","label":"Směr Validate/Calculate Probability/Generate Matching Scenarios oddělené","auditLine":409,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0309","source":"3620","label":"k/N, interval uncertainty, nulový nález ne důkaz nulové probability","auditLine":410,"oldC":"PARTIAL","review":null}
-{"id":"MA-17-0310","source":"3620","label":"Počet simulací/rare event/stat architecture otevřená","auditLine":411,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0311","source":"3622","label":"Směr early stop nevratně failnuté constraints a stále v denominatoru","auditLine":412,"oldC":"NOT IMPLEMENTED","review":null}
-{"id":"MA-17-0312","source":"3622","label":"Probability/candidate/landscape passes otevřené","auditLine":413,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0313","source":"3624","label":"Trvalá session přes zavření není povinná v PA","auditLine":414,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0314","source":"3626","label":"Kompaktní karta přesný obsah otevřený","auditLine":415,"oldC":"UNDECIDED","review":null}
-{"id":"MA-17-0315","source":"3628","label":"Další katalog, forcing, nearest-distance, probabilities, budgets, preview retention a UI detaily otevřené","auditLine":416,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0260","source":"3566","label":"Rhythm závisí na expectation/adaptability/Focus/Composure/Self Control a slábne","auditLine":361,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0261","source":"3568","label":"Rozlišit přirozeně delší reset versus time-wasting","auditLine":362,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0262","source":"3568","label":"Verzovaný conduct resolver objektivní evidence a zásahy, ne čtení myšlenek","auditLine":363,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0263","source":"3568","label":"Tempo eskalace none→prompt→Warning→Stroke a mutations","auditLine":364,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0264","source":"3570","label":"Review/court-clean/ball/medical/procedure samostatné časové události","auditLine":365,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0265","source":"3570","label":"Po objective delay nepřipočíst novou plnou interval/recovery podruhé","auditLine":366,"oldC":"PARTIAL","review":{"ref":"matches","status":"I-b","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0266","source":"3572","label":"Pracovní běžná mezera 8–18s, mean kolem13","auditLine":367,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0267","source":"3572","label":"Krátká 5–9s, fyzický reset 15–25s, >30s objective/call nikoli hard cap","auditLine":368,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0268","source":"3574","label":"Kalibrační provenance 392 gap sample omezený a directive bez univerzálního cap","auditLine":369,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"TEMPO","priority":"PO"}}
+{"id":"MA-17-0269","source":"3576","label":"Referee errors/profiles/VAR/higher conduct/geometry odloženy","auditLine":370,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"TEMPO","priority":"PO"}}
+{"id":"MA-17-0270","source":"3578","label":"Přesné transition matrix, sampling, pravděpodobnosti a conduct prahy otevřeny","auditLine":371,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"TEMPO","priority":"PO"}}
+{"id":"MA-17-0271","source":"3582","label":"Game break i podporované zdravotní přestávky mezi rally","auditLine":372,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0272","source":"3582","label":"Stamina recovery elapsed-based bez resetu","auditLine":373,"oldC":"PARTIAL","review":{"ref":"matches","status":"I-b","key":"TEMPO","priority":"P2"}}
+{"id":"MA-17-0273","source":"3586","label":"Ruční výsledek Match Reconstruction, zdánlivá fakta hard constraints","auditLine":374,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0274","source":"3586","label":"Více skutečných validních full-match průběhů namísto hrubého dopočtu","auditLine":375,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0275","source":"3588","label":"Admin nastaví počet kandidátů pro každou rekonstrukci","auditLine":376,"oldC":"PARTIAL","review":{"ref":"matches","status":"I-b-stock","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0276","source":"3588","label":"Všechny splní hard facts, mohou se lišit time/rallies/performance/stamina","auditLine":377,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0277","source":"3590","label":"Nevybrané kandidáty preview nikdy nemění formu/stamina/health/stats/history","auditLine":378,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0278","source":"3590","label":"Explicitní výběr jednoho kandidáta commit s právě vlastními následky","auditLine":379,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0279","source":"3592","label":"Builder přesné hodnoty/ranges/min/max rozsáhlého podporovaného katalogu","auditLine":380,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0280","source":"3592","label":"Vedle score/winner může constraint duration/forma/výkon","auditLine":381,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0281","source":"3592","label":"Úplný katalog proměnných otevřený","auditLine":382,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"RECONSTRUCTION","priority":"PO"}}
+{"id":"MA-17-0282","source":"3594","label":"Pre-match Form samostatně zadaná","auditLine":383,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0283","source":"3594","label":"Match Performance samostatný constraint","auditLine":384,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0284","source":"3594","label":"Post-match Form odvozená až z vybraného průběhu","auditLine":385,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"RECONSTRUCTION","priority":"P1"}}
+{"id":"MA-17-0285","source":"3596","label":"Společná prevalidace všech podmínek před hledáním","auditLine":386,"oldC":"INCORRECT","review":{"ref":"matches","status":"X-stock","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0286","source":"3596","label":"Orange/red vysvětlení cause/impact/fix, hard error blokuje jen operační scope","auditLine":387,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0287","source":"3596","label":"Přesné náročnostní/pravděpodobnostní warning thresholds otevřeny","auditLine":388,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PREVIEW","priority":"PO"}}
+{"id":"MA-17-0288","source":"3598","label":"Společný kompaktní přehled X kandidátů","auditLine":389,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0289","source":"3598","label":"Read-only detail s rally/timeline/stamina/form/health/decisions","auditLine":390,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0290","source":"3598","label":"Otevření detailu necommitne","auditLine":391,"oldC":"PARTIAL","review":{"ref":"matches","status":"I-b-stock","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0291","source":"3600","label":"Řaditelný seznam, default v pořadí nalezení","auditLine":392,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0292","source":"3600","label":"Další řazení p/alpha/time/performance a katalog otevřené","auditLine":393,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PREVIEW","priority":"PO"}}
+{"id":"MA-17-0293","source":"3602","label":"Významová editace nepřepisuje existing path, nová explicitní generate constraint","auditLine":394,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0294","source":"3602","label":"Původní preview historie k porovnání do potvrzení","auditLine":395,"oldC":"INCORRECT","review":{"ref":"matches","status":"X-stock","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0295","source":"3604","label":"Po potvrzení jen selected v autoritativní historii","auditLine":396,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0296","source":"3604","label":"Ostatní preview zahodit, samostatné uložení pouze explicitní","auditLine":397,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0297","source":"3606","label":"Průběžný progres a warning během hledání","auditLine":398,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0298","source":"3606","label":"Neforce, hard facts nezměnit; commit validního kandidáta","auditLine":399,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b-stock","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0299","source":"3606","label":"Nenalezení v omezeném search není důkaz nemožnosti","auditLine":400,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b-stock","key":"PREVIEW","priority":"P1"}}
+{"id":"MA-17-0300","source":"3606","label":"Forcing/fail-search policy otevřená (v71/v73)","auditLine":401,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PREVIEW","priority":"PO"}}
+{"id":"MA-17-0301","source":"3610,3608","label":"p přirozená probability/frequency odlišná od delta/alpha","auditLine":402,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PROBABILITY","priority":"P2"},"oldSource":"3610"}
+{"id":"MA-17-0302","source":"3611","label":"delta −1..+1 směr a vzdálenost od typické distribuce","auditLine":403,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"PROBABILITY","priority":"P2"}}
+{"id":"MA-17-0303","source":"3612","label":"alpha 0..1 magnitude, odlišná od p","auditLine":404,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"PROBABILITY","priority":"P2"}}
+{"id":"MA-17-0304","source":"3614","label":"Reference simulation distribution nenutit do Gaussu","auditLine":405,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PROBABILITY","priority":"P2"}}
+{"id":"MA-17-0305","source":"3614","label":"Normalizace delta/alpha/multidimension/multimodal otevřená","auditLine":406,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PROBABILITY","priority":"PO"}}
+{"id":"MA-17-0306","source":"3616","label":"Pracovní default 10, není pevný produktový count","auditLine":407,"oldC":"IMPLEMENTED","review":{"ref":"matches","status":"I-b-stock","key":"PROBABILITY","priority":"P2"}}
+{"id":"MA-17-0307","source":"3618","label":"Pamatuje naposled zvolený candidate count jako user default","auditLine":408,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"PROBABILITY","priority":"P2"}}
+{"id":"MA-17-0308","source":"3620","label":"Směr Validate/Calculate Probability/Generate Matching Scenarios oddělené","auditLine":409,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PROBABILITY","priority":"P2"}}
+{"id":"MA-17-0309","source":"3620","label":"k/N, interval uncertainty, nulový nález ne důkaz nulové probability","auditLine":410,"oldC":"PARTIAL","review":{"ref":"matches","status":"P","key":"PROBABILITY","priority":"P2"}}
+{"id":"MA-17-0310","source":"3620","label":"Počet simulací/rare event/stat architecture otevřená","auditLine":411,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PROBABILITY","priority":"PO"}}
+{"id":"MA-17-0311","source":"3622","label":"Směr early stop nevratně failnuté constraints a stále v denominatoru","auditLine":412,"oldC":"NOT IMPLEMENTED","review":{"ref":"matches","status":"N","key":"PROBABILITY","priority":"P2"}}
+{"id":"MA-17-0312","source":"3622","label":"Probability/candidate/landscape passes otevřené","auditLine":413,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PROBABILITY","priority":"PO"}}
+{"id":"MA-17-0313","source":"3624","label":"Trvalá session přes zavření není povinná v PA","auditLine":414,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PROBABILITY","priority":"PO"}}
+{"id":"MA-17-0314","source":"3626","label":"Kompaktní karta přesný obsah otevřený","auditLine":415,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PROBABILITY","priority":"PO"}}
+{"id":"MA-17-0315","source":"3628","label":"Další katalog, forcing, nearest-distance, probabilities, budgets, preview retention a UI detaily otevřené","auditLine":416,"oldC":"UNDECIDED","review":{"ref":"matches","status":"U","key":"PROBABILITY","priority":"PO"}}

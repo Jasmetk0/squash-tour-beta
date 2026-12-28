@@ -6,7 +6,7 @@ import pytest
 
 from beta_engine.domain.calendar.prestart_week import entry_position
 from beta_engine.domain.tournaments.opening_template_package import project_opening_timing
-from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource
+from beta_engine.domain.tournaments.ordinary_opening_notice import OpeningNoticeSource, checked_opening_source
 from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.ordinary_template_notices import _visible_ids
 from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
@@ -61,6 +61,24 @@ def test_opening_notice_only_unlocks_a_live_window(week):
         _visible_ids(weeks, [], {}, current=first, as_of=first)
 
 
+def test_draw_source_requires_the_exact_announcement_week():
+    doc = compile_native_template_package(_request(_opening()))
+    pilot = _read_edition_document(doc.entities, CLOCK, doc.explicit_scope)
+    spec, = pilot.editions
+    event = spec.source_event()
+    schedule = spec.schedule()
+    assert checked_opening_source(event, schedule) == spec.opening_notice
+    overrides = event.event_level_overrides
+    week = overrides["native_announcement_week"]
+    changed = {**week, "year_week": float(week["year_week"])}
+    assert changed == week and type(week["year_week"]) is int
+    altered = event.model_copy(update={
+        "event_level_overrides": {**overrides, "native_announcement_week": changed},
+    })
+    with pytest.raises(ValueError, match="Opening notice differs from the native schedule"):
+        checked_opening_source(altered, schedule)
+
+
 @pytest.mark.parametrize("change", ["profile", "event", "timing", "earlier"])
 def test_opening_notice_rejects_foreign_or_unavailable_facts(change):
     item = _opening()
@@ -78,7 +96,8 @@ def test_opening_notice_rejects_foreign_or_unavailable_facts(change):
         compile_native_template_package(_request(item.model_copy(update={"opening_notice": notice})))
 
 
-def _entry_after_notice(tour, *, play, main_lead=5, main_duration=2, qualification_duration=1):
+def _entry_after_notice(tour, *, play, main_lead=5, durations=(2, 1)):
+    main_duration, qualification_duration = durations
     assert tour.view()["entry_portfolio"]["edition_lists"] == [
         {"edition_id": EVENT, "applications": [], "draw_outcome": None},
     ]
@@ -230,6 +249,6 @@ def test_native_three_main_two_qualification_weeks(tmp_path):
     assert request.publication_for(item) == entry_position(CLOCK, 2)
     _play_template_career(
         tmp_path, request,
-        entry=partial(_entry_after_notice, play=7, main_lead=6, main_duration=3, qualification_duration=2),
+        entry=partial(_entry_after_notice, play=7, main_lead=6, durations=(3, 2)),
         notice_cuts=[[0, [EVENT]], [2, [EVENT]], [7, [EVENT]]],
     )

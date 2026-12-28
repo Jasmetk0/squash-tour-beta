@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from beta_engine.domain.calendar.prestart_week import PrestartWeek
+from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.prestart_history import Digest
 from beta_engine.domain.tournaments.edition_entry_timing import PrestartEntryTiming, resolve_entry_timing
 from beta_engine.domain.rankings.official import FrozenInput, OfficialRankingPolicy
@@ -268,7 +269,9 @@ def checked_opening_source(event, schedule):
     source = _notice_from_event(event)
     if source.event_id != event.event_id or overrides.get(GENERAL_GEOMETRY_KEY) != GENERAL_GEOMETRY_VERSION:
         raise ValueError("Opening notice differs from the native schedule")
-    if overrides.get("native_announcement_week") != source.timing.announcement.model_dump(mode="json"):
+    # Python equality conflates integer dates with floats and booleans in nested JSON.
+    expected = source.timing.announcement.model_dump(mode="json")
+    if canonical_bytes(overrides.get("native_announcement_week")) != canonical_bytes(expected):
         raise ValueError("Opening notice differs from the native schedule")
     if (source.timing.main_open.ordinal < 0) != bool(source.archived_main):
         raise ValueError("Opening notice differs from the native schedule")

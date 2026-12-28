@@ -166,7 +166,8 @@ def activate_native_fork_draft(path, **scope):
             db.execute("COMMIT")
             return report
         except BaseException:
-            db.execute("ROLLBACK")
+            if db.in_transaction:
+                db.execute("ROLLBACK")
             raise
 
 
@@ -220,5 +221,6 @@ def execute_native_fork_draft(path, request_json, *, expected_tail, **scope):
             db.execute("COMMIT")
             return report
         except BaseException:
-            db.execute("ROLLBACK")
+            if db.in_transaction:
+                db.execute("ROLLBACK")
             raise

@@ -84,6 +84,55 @@ def _check_database_replacement_during_draft_report(path, scope, request, tail, 
             assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (1,)
 
 
+def _check_chain_replacement_during_report(path, scope, request, monkeypatch):
+    from beta_engine.experiment_gen2 import native_fork_chain
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+
+    original = native_fork_chain._draft_report
+    for operation in ("inspect", "append"):
+        active = path.with_name(f"chain-{operation}-active.sqlite")
+        incoming = path.with_name(f"chain-{operation}-incoming.sqlite")
+        shutil.copyfile(path, active)
+        shutil.copyfile(path, incoming)
+
+        def replace_before_return(*args):
+            report = original(*args)
+            os.replace(incoming, active)
+            return report
+
+        with monkeypatch.context() as fault:
+            fault.setattr(native_fork_chain, "_draft_report", replace_before_return)
+            with pytest.raises(G2ConflictError, match="store file was replaced"):
+                if operation == "inspect":
+                    inspect_native_chain(active, expected_tail=GENESIS, **scope)
+                else:
+                    execute_native_chain_next_match(active, json.dumps(request), expected_tail=GENESIS, **scope)
+        assert not incoming.exists()
+        assert _digest(active) == _digest(path)
+
+
+def _check_sqlite_rollback(monkeypatch, table, write):
+    original = L5Store.assert_same_file
+
+    def inject(store):
+        original(store)
+        if table == "revisions":
+            store.db.execute(
+                "CREATE TEMP TRIGGER abort_save BEFORE INSERT ON main.l5_revisions "
+                "BEGIN SELECT RAISE(ROLLBACK, 'write aborted'); END"
+            )
+        else:
+            store.db.execute(
+                "CREATE TEMP TRIGGER abort_save BEFORE INSERT ON main.l5_drafts "
+                "BEGIN SELECT RAISE(ROLLBACK, 'write aborted'); END"
+            )
+
+    with monkeypatch.context() as fault:
+        fault.setattr(L5Store, "assert_same_file", inject)
+        with pytest.raises(sqlite3.IntegrityError, match="write aborted"):
+            write()
+
+
 def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_path, monkeypatch):
     monkeypatch.setenv(ENVIRONMENT_VARIABLE, "saved_v2")
     source, target, rejected, corrupt = (tmp_path / name for name in (
@@ -387,6 +436,7 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
         fault.setenv("G2_FAULT", "native_fork_activate_before_commit")
         with pytest.raises(RuntimeError, match="native_fork_activate_before_commit"):
             activate_native_fork_draft(draftdb, **scope)
+    _check_sqlite_rollback(monkeypatch, "revisions", lambda: activate_native_fork_draft(draftdb, **scope))
     assert open_staged_fork(draftdb, **scope).fingerprint == expected_cp
     activated = json.loads(run_cli("activate-native-fork-draft", draftdb, *args, "--root", root).stdout)
     assert activated["saved_head"] == nested_head and activated["draft_version"] == clean_version
@@ -428,6 +478,7 @@ with closing(L5Store(sys.argv[1], run_id="run")) as store:
         fault.setenv("G2_FAULT", "native_fork_draft_before_commit")
         with pytest.raises(RuntimeError, match="native_fork_draft_before_commit"):
             execute_draft(commit)
+    _check_sqlite_rollback(monkeypatch, "drafts", lambda: execute_draft(commit))
     with closing(sqlite3.connect(draftdb)) as db:
         assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
         assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (1,)
@@ -793,6 +844,8 @@ restore_native_fork_saved(sys.argv[1], **json.loads(sys.argv[2]), **json.loads(s
         with pytest.raises(RuntimeError, match="native_chain_draft_before_commit"):
             execute_chain(continued_commit)
     assert inspect_native_chain(chain_db, expected_tail=GENESIS, **chain_args, **scope)["verified_revisions"] == 3
+    if os.name == "posix":
+        _check_chain_replacement_during_report(chain_db, {**scope, **chain_args}, continued_commit, monkeypatch)
     request_file.write_text(json.dumps(continued_commit), encoding="utf-8")
     chain_draft = read_private_cli("execute-native-chain-next-match", chain_db, *args, "--root", root,
                                     *chain_cli, "--expected-tail", GENESIS, "--command-file", request_file)

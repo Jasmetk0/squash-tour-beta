@@ -54,23 +54,18 @@ def _target_sha256(path: Path) -> str | None:
 
 
 def _cleanup_ephemeral_path(path_text: str | None, *, root: Path) -> bool:
-    """Remove only an explicitly ephemeral staging directory under root; never touch runs/ or backups/pre-import-*."""
-    if not path_text:
+    """Only import-confirm staging belongs to the journal. Job cleanup needs the live job set."""
+    if not isinstance(path_text, str) or not path_text:
         return False
-    resolved_root = root.resolve(strict=False)
-    target = Path(path_text).absolute()
     try:
-        rel = target.relative_to(resolved_root)
-    except ValueError:
+        target = Path(path_text)
+        prefix = ".gen2-imp-confirm-"
+        if target.parent != root.resolve() or not target.name.startswith(prefix) or target.name == prefix:
+            return False
+        return _is_direct_directory(target) and _remove_temp_directory(target)
+    except (OSError, ValueError, RuntimeError):
+        # An invalid path or a failed cleanup cannot undo a published receipt.
         return False
-    if not rel.parts or ".." in rel.parts or target.resolve(strict=False) != target:
-        return False
-    if not any(rel.parts[0].startswith(p) for p in (*_EPHEMERAL_ROOT_PREFIXES, ".archive-jobs")):
-        return False
-    if target.exists():
-        shutil.rmtree(target, ignore_errors=True)
-        return True
-    return False
 
 
 class ImportTransactionJournal:

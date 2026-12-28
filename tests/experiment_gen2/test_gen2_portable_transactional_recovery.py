@@ -37,7 +37,7 @@ from beta_engine.experiment_gen2.portable.backups import ImportReceiptStore
 from beta_engine.experiment_gen2.portable.runtime_env import (
     configured_l5_verification_env,
 )
-from beta_engine.experiment_gen2.portable.tx_journal import _cleanup_stale_ephemeral_dirs
+from beta_engine.experiment_gen2.portable.tx_journal import _cleanup_ephemeral_path, _cleanup_stale_ephemeral_dirs
 from tests.api.test_gen2_managed_admin import call, serve_managed
 from tests.support.gen2_http import save_request
 from tests.support.gen2_portable_support import (
@@ -631,6 +631,27 @@ def test_http_concurrent_leases_and_real_subprocess_sigkill_crash_recovery(tmp_p
     _assert_all_branches_replay_clean(
         opened_final.path, orig_run_id, [b["branch_id"] for b in prev["branches"]]
     )
+
+
+def test_journal_cleanup_only_removes_direct_confirmation_staging(tmp_path, monkeypatch):
+    root = tmp_path.resolve()
+    live = root / ".archive-jobs" / "active"
+    live.mkdir(parents=True)
+    (live / "upload").write_bytes(b"unfinished")
+    stage = root / ".gen2-imp-confirm-staging"
+    nested = stage / "nested"
+    nested.mkdir(parents=True)
+    other = root / ".archive-jobs-other"
+    other.mkdir()
+    for path in (live.parent, live, other, nested, root / ".gen2-imp-confirm-invalid\x00"):
+        assert not _cleanup_ephemeral_path(str(path), root=root)
+    assert (live / "upload").read_bytes() == b"unfinished"
+    assert other.is_dir() and nested.is_dir()
+    with monkeypatch.context() as patch:
+        patch.setattr(shutil, "rmtree", lambda path, ignore_errors: None)
+        assert not _cleanup_ephemeral_path(str(stage), root=root)
+    assert _cleanup_ephemeral_path(str(stage), root=root)
+    assert not stage.exists()
 
 
 def test_startup_cleanup_preserves_active_jobs_and_reports_only_matching_directories(tmp_path: Path):

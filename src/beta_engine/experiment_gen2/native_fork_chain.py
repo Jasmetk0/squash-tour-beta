@@ -379,8 +379,9 @@ def inspect_native_chain(path, *, expected_current_head, expected_current_root, 
         store.db.execute("BEGIN")
         state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
         steps, _ = _pending_chain(store, state, expected_tail=expected_tail)
+        output = _draft_report(state, report, steps)
         store.assert_same_file()
-        return _draft_report(state, report, steps)
+        return output
 
 
 def read_native_chain_projection(path, *, expected_current_head, expected_current_root, expected_tail,
@@ -552,8 +553,8 @@ def _execute_native_chain(path, request_json, *, required_action, expected_curre
             db.execute("INSERT INTO l5_drafts VALUES (?,?,?,?,?,?)",
                        (previous.branch_id, seq, parent_root, parent, link, raw.encode("utf-8")))
             _fault("native_chain_draft_before_commit")
-            store.assert_same_file()
             output = _draft_report(state, report, [*steps, (link, event)])
+            store.assert_same_file()
             db.execute("COMMIT")
             return output
         except BaseException:

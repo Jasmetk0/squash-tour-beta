@@ -1,4 +1,4 @@
-# Deep Performance Laboratory · blocks 1–5 · HOLD
+# Deep Performance Laboratory · blocks 1–6 · HOLD
 
 Anchor `0320f71255990451645d081be006a4d7ee0c7156`, 28 December 2026.
 Tooling only. No engine selection, RNG, sporting model, native build source, storage,
@@ -148,8 +148,8 @@ write_bytes are kernel storage counters, affected by caching. Missing I/O is
 unavailable, never a zero. SQL tracing only covers connections created while
 profiling. cProfile timings overlap and omit other threads.
 
-Retention uses a separate worker, three open/close cycles on a fixed copied input,
-one trace spanning cycles and explicit GC after close. Examine live traced bytes,
+The retention worker traces three open/close cycles on one private copy, with
+explicit GC after close. Block 6 adds a separate untraced RSS worker. Examine live traced bytes,
 tracer overhead, frozen objects, RSS and window counts together. The collector,
 interpreter and trace itself perturb the measurement. Growing RSS alone is not
 evidence of retained Python objects. This test does not measure continuous play.
@@ -567,3 +567,75 @@ The process writer is reported after warmup. Labels describe Python stack
 boundaries. They cannot resolve CPU inside a native function. Sampling
 includes benchmark fingerprinting, which has its own phase and is excluded
 from the benchmark's inner wall timer. Prior phase labels are not comparable.
+
+## Block 6 · memory after closing a career
+
+Run the offline checks and inspect the older #2348 archive from the repository root.
+
+```sh
+node tools/gen2_perf_lab/memory_test.mjs
+node tools/gen2_perf_lab/cli.mjs memory docs/testing/results/gen2_recovery_2348.json
+```
+
+Historical final build `fef139a58e0b465b76a5b03f97e88ba1737f4462`. Each endpoint
+uses the mean of clean B1 and B2. Peak covers the entire recovery worker.
+RSS after Restore is sampled before releasing that runtime. Units are MiB.
+
+| Calendar | Players | Ordinals | Closed events | Window events | Input | Peak | RSS after Restore |
+|---|---:|---|---|---|---|---|---|
+| W52 | 72 | 10 → 166 | 22 → 217 | 1 → 1 | 3.85 → 32.47 | 237.1 → 242.1 | 213.0 → 231.7 |
+| W52 | 160 | 10 → 166 | 22 → 217 | 1 → 1 | 5.59 → 53.79 | 258.1 → 267.8 | 227.2 → 252.3 |
+| W61 | 72 | 22 → 42 | 7 → 7 | 31 → 71 | 6.01 → 12.89 | 666.2 → 1372.3 | 579.0 → 1184.7 |
+
+Stratify by window and calendar before using career age. Match volume, event
+composition and calendar differ. These observations cannot establish causation
+or a leak. Separate allocation diagnostics cover two inputs only. Their live
+bytes count traced allocations remaining at the end of one phase, before GC.
+No timing or memory target for the current candidate follows from this archive.
+
+### Short post-close experiment pending execution
+
+From the lab checkout with the Linux environment and native build above, use
+fresh CPython 3.12 processes. Keep `--first-slot` on the generator. The default
+generator is long. This option stops after saving the first slot with a played
+match, excludes walkovers and checks rally, timeline and stamina counts and
+ownership. It fails if no such slot occurs before W11. Only generated offline
+copies belong here.
+
+```sh
+set -e
+D=$(mktemp -d)
+python tools/build_gen2_canonical.py --check
+python -m pytest -q -o addopts= tests/experiment_gen2/test_perf_lab_retention.py
+python -m tools.make_gen2_recovery_depth "$D/slot" --players 72 --first-slot
+for mode in retention-rss retention
+do
+    python -m tools.bench_gen2_recovery "$D/slot/first-slot.sqlite" --mode "$mode" > "$D/$mode.json"
+    python -m tools.bench_gen2_recovery "$D/slot/first-slot.sqlite" --mode "$mode" --release-links > "$D/$mode-release.json"
+done
+node tools/gen2_perf_lab/cli.mjs memory "$D/retention-rss.json" "$D/retention.json" \
+    "$D/retention-rss-release.json" "$D/retention-release.json"
+```
+
+Each worker opens the same Saved head three times on a private copy. The first
+two reports alone suffice for the normal case. In the other workers the probe
+clears `cp_hash` and `receipt_ids` only after closing the disposable runtime.
+These hold a bound method and a runtime reference. Historical readers already
+clear both links. This test cannot establish that clearing them is safe for
+every owner or for a borrowed heap.
+
+* Compare RSS in KiB from the untraced worker with Python allocation trends
+  in bytes from the traced worker. Keep the tracer's own memory separate.
+  The observer retains small weakref tuples. Cycle one includes warmup.
+* Check `observer` before interpreting a missing log. The probe samples one
+  in-memory match and the last event without requesting historical detail.
+  Absent and unsupported objects supply no lifetime evidence.
+* Weakrefs are checked after leaving both contexts with automatic GC paused,
+  after explicit collection and at the end of the three cycles. A runtime
+  alive only at close suggests delayed collection. A survivor after GC
+  warrants an ownership audit. RSS alone cannot identify the retained graph.
+* Reject drift in source, binary, head, fingerprints, windows, settings and
+  coverage. Require a clean worker with GC enabled, no existing trace or
+  frozen heap, and no remaining frozen objects after collection. Inspect
+  cycle 3 minus 2 as a diagnostic only. Repeat independently before drawing
+  conclusions about steady state. This does not exercise continuous play.

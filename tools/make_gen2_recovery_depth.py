@@ -34,7 +34,21 @@ def _document(clock):
     return CanonicalPackageDocument.model_validate({**raw, "entities": rows})
 
 
-def generate(directory, players=72, *, last=166):
+def _played_slot(runtime, result):
+    from tools.bench_fax_endurance import _count_new_rallies
+
+    walkovers = set(result["impact"].get("walkover_match_ids", ()))
+    played = [mid for mid in result["match_ids"] if mid not in walkovers]
+    if len(set(played)) != len(played):
+        raise ValueError("Repeated match ID in slot")
+    if not played:
+        return False
+    if _count_new_rallies(runtime, set(), set(played)) <= 0:
+        raise ValueError("Expected a slot with rallies")
+    return True
+
+
+def generate(directory, players=72, *, last=166, first_slot=False):
     directory.mkdir()
     bench.configure_benchmark_runtime()
     from beta_engine.application.calendar_global_slot_service import slot_inspection
@@ -73,10 +87,13 @@ def generate(directory, players=72, *, last=166):
                 rt, action, command, save_id=f"rev-{seq:06d}", timers={}, **kwargs
             )
 
-        for ordinal in range(last + 1):
+        # A separate tiny lifetime fixture must stop even if the schedule changes.
+        for ordinal in range((min(last, 10) if first_slot else last) + 1):
             week = rt.state.week
             if week.ordinal != ordinal:
                 raise ValueError("Incomplete history prefix")
+            if first_slot and week.week == 11:
+                break
             if week.week == 11:
                 print(ordinal, rt.head_id, rt.head_root, flush=True)
                 with closing(sqlite3.connect(directory / f"{ordinal}.sqlite")) as dest:
@@ -88,7 +105,13 @@ def generate(directory, players=72, *, last=166):
                 if due["stage"] == "draw" and result["entry"]["outcome"] != "drawn":
                     raise ValueError("Control field failed to draw")
             while (slot := slot_inspection(rt.state, rt.cp)) and slot.get("remaining"):
-                step("next-slot", f"slot-o{ordinal}-s{slot['number']}-{seq + 1}")
+                result = step("next-slot", f"slot-o{ordinal}-s{slot['number']}-{seq + 1}")
+                if first_slot and _played_slot(rt, result):
+                    with closing(sqlite3.connect(directory / "first-slot.sqlite")) as dest:
+                        store.db.backup(dest)
+                    print(ordinal, rt.head_id, rt.head_root, flush=True)
+                    return
+                del result
             for row in rt.state.editions:
                 if (
                     row.draw is not None
@@ -106,11 +129,14 @@ def generate(directory, players=72, *, last=166):
                 else "transition"
             )
             step(action, f"{action}-o{ordinal}")
+        if first_slot:
+            raise ValueError("No played slot before the short fixture limit")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--players", type=int, default=72)
+    parser.add_argument("--first-slot", action="store_true", help="Stop at first played slot before W11")
     args = parser.parse_args()
-    generate(args.directory, args.players)
+    generate(args.directory, args.players, first_slot=args.first_slot)

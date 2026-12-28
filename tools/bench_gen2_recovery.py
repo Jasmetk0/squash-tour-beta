@@ -253,8 +253,15 @@ _WATCH = ("runtime", "store", "checkpoint", "tour", "last_event", "match_result"
 def _watch(reader, store):
     """No detail requests. Observe only objects already inside the current window."""
     events = reader.cp.events
-    match = next((item for event in events for item in (getattr(event, "accepted", ()) or ())), None)
-    result = match.result if match is not None else None
+    result = next((
+        item.result for event in reversed(events)
+        for item in (getattr(event, "accepted", ()) or getattr(event, "matches", ()) or ())
+        if getattr(item, "result", None) is not None
+    ), None)
+    if result is None:
+        root = getattr(reader.cp, "competition_root", None)
+        result = next((item.result for item in reversed(getattr(root, "played_continuations", ()))
+                       if getattr(item, "result", None) is not None), None)
     targets = (reader, store, reader.cp, reader.state, events[-1] if events else None,
                result, getattr(result, "rally_log", None), getattr(result, "timeline_log", None),
                getattr(result, "stamina_log", None))
@@ -679,7 +686,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--age", type=int, default=9)
-    parser.add_argument("--mode", choices=("profile", "encoding", "alloc", "time", "retention", "retention-rss", "overview"), default="time")
+    modes = ("profile", "encoding", "alloc", "time", "retention", "retention-rss", "overview")
+    parser.add_argument("--mode", choices=modes, default="time")
     parser.add_argument("--release-links", action="store_true", help="Disposable post-close control")
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")

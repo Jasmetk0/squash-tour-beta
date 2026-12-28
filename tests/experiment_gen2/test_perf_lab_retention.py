@@ -98,3 +98,38 @@ def test_restore_drift_and_foreign_freeze_rejected(held, monkeypatch):
     monkeypatch.setattr(gc, "get_freeze_count", lambda: 5)
     with pytest.raises(ValueError, match="fresh worker"):
         run()
+
+
+def test_legacy_match_container_and_absent_logs():
+    reader = Owner(Store(None, "run"))
+    item = Node(result=Node(rally_log=Node(), timeline_log=None, stamina_log=()))
+    reader.cp.events = [Node(matches=[item])]
+    watched = dict(zip(probe._WATCH, probe._watch(reader, reader.store), strict=True))
+    assert watched["match_result"]() is item.result
+    assert watched["rally_log"]() is item.result.rally_log
+    assert watched["timeline_log"] is None
+    assert watched["stamina_log"] is False
+
+
+def test_first_slot_requires_complete_match_evidence():
+    from tools.make_gen2_recovery_depth import _played_slot
+
+    match = Node(match_id="m", result=Node(
+        match_id="m",
+        rally_log=Node(match_id="m", total_rallies=1, events=[1]),
+        timeline_log=Node(match_id="m", total_timeline_events=1, rally_event_count=1, events=[1]),
+        stamina_log=Node(match_id="m", total_transitions=1, transitions=[1]),
+    ))
+    runtime = Node(cp=Node(events=(), competition_root=Node(played_continuations=[match])))
+    owner = Owner(Store(None, "run"))
+    owner.cp = runtime.cp
+    refs = dict(zip(probe._WATCH, probe._watch(owner, owner.store), strict=True))
+    assert refs["match_result"]() is match.result
+    assert refs["last_event"] is None
+    assert not _played_slot(runtime, {"impact": {"walkover_match_ids": ["m"]}, "match_ids": ["m"]})
+    assert _played_slot(runtime, {"impact": {}, "match_ids": ["m"]})
+    with pytest.raises(ValueError, match="Repeated"):
+        _played_slot(runtime, {"impact": {}, "match_ids": ["m", "m"]})
+    match.result.timeline_log = None
+    with pytest.raises(ValueError, match="Missing"):
+        _played_slot(runtime, {"impact": {}, "match_ids": ["m"]})

@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import date
 from hashlib import sha256
 from pathlib import Path
+from sys import float_info
 
 if __package__:
     from .critical_split_policy import approved_split_modules
@@ -273,7 +274,8 @@ def check_stream(summary, digest, phases):
 
 
 def valid_seconds(value):
-    return type(value) in (float, int) and 0 <= value < float("inf")
+    # The producer accumulates durations in floats, even for integral JSON values.
+    return type(value) in (float, int) and 0 <= value <= float_info.max
 
 
 def collect_timing(row, elapsed):

@@ -894,7 +894,9 @@ def test_module_counts_and_durations_must_match_the_trace(matrix, index, value):
         run_matrix(matrix.parent)
 
 
-@pytest.mark.parametrize("duration", [None, False, -0.5, "1.5", 0.5])
+@pytest.mark.parametrize("duration", [
+    None, False, -0.5, "1.5", 0.5, pytest.param(10**400, id="not-representable-as-float"),
+])
 def test_rehashed_phase_duration_cannot_disagree_with_module_total(matrix, duration):
     summary, rows = timed_trace(matrix)
     rows[1]["seconds"] = duration

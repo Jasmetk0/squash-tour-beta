@@ -24,6 +24,7 @@ from beta_engine.experiment_gen2.portable.fs_utils import (
     sha256_file,
 )
 from beta_engine.experiment_gen2.portable.identity import (
+    CopyIdentitySeed,
     allocate_independent_copy_run_id,
     build_independent_copy_provenance,
     compare_same_run,
@@ -91,10 +92,8 @@ class _ImportReview:
         if mode == "independent_copy":
             digest = self.preview["archive_digest"]
             local_run_id = allocate_independent_copy_run_id(
-                command_id=command_id,
-                archive_digest=digest,
-                preview_fingerprint=self.preview["preview_fingerprint"],
-                existing_ids=self.existing_run_ids | {self.manifest.run_id, self.manifest.effective_sporting_run_id},
+                CopyIdentitySeed(command_id, digest, self.preview["preview_fingerprint"]),
+                self.existing_run_ids | {self.manifest.run_id, self.manifest.effective_sporting_run_id},
             )
             provenance = build_independent_copy_provenance(self.manifest, archive_digest=digest, local_run_id=local_run_id)
             attach_independent_copy_to_staged_db(staging, provenance)

@@ -9,7 +9,7 @@ import stat
 import zipfile
 import zlib
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from typing import BinaryIO
 
@@ -40,6 +40,7 @@ from beta_engine.experiment_gen2.portable.models import (
     fail,
 )
 
+_MANIFEST_MEMBER = "manifest.json"
 _METADATA_MEMBERS = frozenset({"meta.json", "branches.json", "revisions.jsonl"})
 _TUPLE_FIELDS = ("branches", "omitted_branch_ids", "omitted_areas", "entries", "blobs")
 
@@ -81,18 +82,15 @@ class OpenArchive:
     digest: str
 
     def read_member(self, path: str) -> bytes:
-        entry = self.entries[path]
-        return _read_bounded_member(self.zip_file, self.members[path], _member_limit(path), expected=entry)
+        return _read_bounded_member(self.zip_file, self.members[path], expected=self.entries[path])
 
     def member_chunks(self, path: str) -> Iterator[bytes]:
-        return _verified_member_chunks(
-            self.zip_file, self.members[path], _member_limit(path), expected=self.entries[path],
-        )
+        return _verified_member_chunks(self.zip_file, self.members[path], self.entries[path])
 
     def revision_lines(self) -> Iterator[bytes]:
         path = "revisions.jsonl"
         for raw in _verified_member_chunks(
-            self.zip_file, self.members[path], MAX_METADATA_MEMBER_BYTES, expected=self.entries[path], lines=True,
+            self.zip_file, self.members[path], self.entries[path], lines=True,
         ):
             yield from raw.splitlines() if b"\r" in raw else (raw,)
 
@@ -100,44 +98,63 @@ class OpenArchive:
 def _read_bounded_member(
     zf: zipfile.ZipFile,
     info: zipfile.ZipInfo,
-    limit: int,
     *,
     expected: ManifestEntry | None = None,
 ) -> bytes:
     output = io.BytesIO()
-    output.writelines(_verified_member_chunks(zf, info, limit, expected=expected))
+    output.writelines(_verified_member_chunks(zf, info, expected))
     return output.getvalue()
+
+
+@contextmanager
+def _open_member(zf: zipfile.ZipFile, info: zipfile.ZipInfo):
+    try:
+        with zf.open(info) as member:
+            yield member
+    except PortableArchiveError:
+        raise
+    except (zipfile.BadZipFile, zlib.error, lzma.LZMAError, EOFError,
+            OSError, RuntimeError, ValueError) as exc:
+        raise PortableArchiveError("corrupt_archive", f"Failed reading archive member {info.filename!r}") from exc
+
+
+def _bounded_chunks(zf: zipfile.ZipFile, info: zipfile.ZipInfo, *, lines: bool) -> Iterator[bytes]:
+    limit = _member_limit(info.filename)
+    if info.file_size > limit:
+        fail("archive_too_large", f"Archive member {info.filename!r} exceeds size limit")
+    size = 0
+    with _open_member(zf, info) as member:
+        chunks = member if lines else iter(lambda: member.read(STREAM_CHUNK_BYTES), b"")
+        for chunk in chunks:
+            size += len(chunk)
+            if size > limit:
+                fail("archive_too_large", f"Archive member {info.filename!r} exceeded its size limit")
+            yield chunk
+
+
+def _authenticate_chunks(chunks: Iterator[bytes], expected: ManifestEntry, name: str) -> Iterator[bytes]:
+    size = 0
+    hasher = hashlib.sha256()
+    for chunk in chunks:
+        size += len(chunk)
+        hasher.update(chunk)
+        yield chunk
+    if (size, hasher.hexdigest()) != (expected.size, expected.sha256):
+        fail("hash_mismatch", f"Archive member {name!r} failed size or digest verification")
 
 
 def _verified_member_chunks(
     zf: zipfile.ZipFile,
     info: zipfile.ZipInfo,
-    limit: int,
-    *,
     expected: ManifestEntry | None,
+    *,
     lines: bool = False,
 ) -> Iterator[bytes]:
-    if info.file_size > limit:
-        fail("archive_too_large", f"Archive member {info.filename!r} exceeds size limit")
-    size = 0
-    hasher = hashlib.sha256() if expected is not None else None
-    try:
-        with zf.open(info) as member:
-            chunks = member if lines else iter(lambda: member.read(STREAM_CHUNK_BYTES), b"")
-            for chunk in chunks:
-                size += len(chunk)
-                if size > limit:
-                    fail("archive_too_large", f"Archive member {info.filename!r} exceeded its size limit")
-                if hasher is not None:
-                    hasher.update(chunk)
-                yield chunk
-    except PortableArchiveError:
-        raise
-    except (zipfile.BadZipFile, zlib.error, lzma.LZMAError, EOFError, NotImplementedError,
-            OSError, RuntimeError, ValueError) as exc:
-        raise PortableArchiveError("corrupt_archive", f"Failed reading archive member {info.filename!r}") from exc
-    if expected is not None and (size != expected.size or hasher.hexdigest() != expected.sha256):
-        fail("hash_mismatch", f"Archive member {info.filename!r} failed size or digest verification")
+    with closing(_bounded_chunks(zf, info, lines=lines)) as chunks:
+        if expected is None:
+            yield from chunks
+        else:
+            yield from _authenticate_chunks(chunks, expected, info.filename)
 
 
 def _read_zip_inventory(zf: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
@@ -148,7 +165,7 @@ def _read_zip_inventory(zf: zipfile.ZipFile) -> dict[str, zipfile.ZipInfo]:
         if name in members:
             fail("corrupt_archive", f"Duplicate archive member: {name!r}")
         members[name] = info
-    if "manifest.json" not in members:
+    if _MANIFEST_MEMBER not in members:
         fail("invalid_manifest", "Archive is missing manifest.json")
     return members
 
@@ -164,10 +181,7 @@ def _require_safe_member(info: zipfile.ZipInfo) -> None:
         fail("unsafe_archive_path", "Archive member must describe a regular file")
 
 
-def _read_manifest(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> PortableArchiveManifest:
-    data = loads_strict(_read_bounded_member(zf, info, MAX_METADATA_MEMBER_BYTES))
-    if not isinstance(data, dict):
-        fail("invalid_manifest", "Archive manifest must be a JSON object")
+def _require_supported_format(data: dict) -> None:
     fmt = data.get("format")
     if not isinstance(fmt, str) or fmt not in SUPPORTED_FORMATS:
         min_engine = data.get("minimum_engine") or "unknown"
@@ -176,6 +190,13 @@ def _read_manifest(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> PortableArchiv
             f"Unsupported archive format {fmt!r} (minimum required engine: {min_engine!r}); "
             "partial loading or silent downgrade is refused",
         )
+
+
+def _read_manifest(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> PortableArchiveManifest:
+    data = loads_strict(_read_bounded_member(zf, info))
+    if not isinstance(data, dict):
+        fail("invalid_manifest", "Archive manifest must be a JSON object")
+    _require_supported_format(data)
     for field in _TUPLE_FIELDS:
         if isinstance(data.get(field), list):
             data[field] = tuple(data[field])
@@ -187,10 +208,10 @@ def _read_manifest(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> PortableArchiv
 
 def _verify_compact_scope(manifest: PortableArchiveManifest) -> None:
     source = manifest.compact_source
-    if len(manifest.branches) != 1 or manifest.revision_count != 1 or source is None:
+    if (len(manifest.branches), manifest.revision_count) != (1, 1) or source is None:
         fail("invalid_manifest", "Compact snapshot manifest must contain exactly one branch and one revision")
     branch = manifest.branches[0]
-    if branch.role != "selected" or branch.parent_branch_id is not None or branch.from_revision_id is not None:
+    if (branch.role, branch.parent_branch_id, branch.from_revision_id) != ("selected", None, None):
         fail("invalid_manifest", "Compact snapshot must start at one selected branch without a live parent")
     _verify_compact_omissions(source, manifest.revision_offset)
 
@@ -199,10 +220,22 @@ def _verify_compact_omissions(source: dict, revision_offset: int | None) -> None
     if source.get("includes_prior_saved_revisions", False) is not False:
         fail("invalid_manifest", "Compact snapshot cannot include prior Saved revisions")
     dropped = source.get("dropped_revision_count", 0)
-    if isinstance(dropped, bool) or not isinstance(dropped, int) or dropped < 0:
+    valid_count_type = isinstance(dropped, int) and not isinstance(dropped, bool)
+    if not valid_count_type or dropped < 0:
         fail("invalid_manifest", "Invalid number of omitted Saved revisions")
     if revision_offset is not None and dropped > revision_offset:
         fail("invalid_manifest", "Omitted revision count exceeds the compact revision offset")
+
+
+def _verify_full_scope(manifest: PortableArchiveManifest, roles: set[str]) -> None:
+    has_omissions = manifest.omitted_branch_ids or "unselected_branches" in manifest.omitted_areas
+    if has_omissions or roles != {"included"}:
+        fail("invalid_manifest", "Full archive cannot declare a partial branch selection")
+
+
+def _verify_custom_roles(roles: set[str]) -> None:
+    if "selected" not in roles or "included" in roles:
+        fail("invalid_manifest", "Custom archive requires a selection and its dependencies")
 
 
 def _verify_history_scope(manifest: PortableArchiveManifest) -> None:
@@ -210,10 +243,9 @@ def _verify_history_scope(manifest: PortableArchiveManifest) -> None:
         fail("invalid_manifest", "Non-compact archive manifest must not carry compact_source")
     roles = {branch.role for branch in manifest.branches}
     if manifest.format == FULL_ARCHIVE_FORMAT:
-        if manifest.omitted_branch_ids or "unselected_branches" in manifest.omitted_areas or roles != {"included"}:
-            fail("invalid_manifest", "Full archive cannot declare a partial branch selection")
-    elif manifest.format == CUSTOM_ARCHIVE_FORMAT and ("selected" not in roles or "included" in roles):
-        fail("invalid_manifest", "Custom archive requires a selection and its dependencies")
+        _verify_full_scope(manifest, roles)
+    if manifest.format == CUSTOM_ARCHIVE_FORMAT:
+        _verify_custom_roles(roles)
 
 
 def _verify_scope(manifest: PortableArchiveManifest) -> None:
@@ -223,7 +255,10 @@ def _verify_scope(manifest: PortableArchiveManifest) -> None:
         _verify_compact_scope(manifest)
     else:
         _verify_history_scope(manifest)
+    _verify_branch_inventory(manifest)
 
+
+def _verify_branch_inventory(manifest: PortableArchiveManifest) -> None:
     branch_ids = {entry.branch_id for entry in manifest.branches}
     if len(branch_ids) != len(manifest.branches):
         fail("invalid_manifest", "Archive manifest declares duplicate branch ids")
@@ -241,7 +276,7 @@ def _verify_inventory(
     entries = {entry.path: entry for entry in manifest.entries}
     if len(entries) != len(manifest.entries):
         fail("invalid_manifest", "Archive manifest declares duplicate entry paths")
-    _verify_zip_index(entries.keys() | {"manifest.json"}, members)
+    _verify_zip_index(entries.keys() | {_MANIFEST_MEMBER}, members)
     _verify_declared_blobs(manifest, entries)
     _verify_member_sizes(entries, members)
     return entries
@@ -288,7 +323,7 @@ def open_archive(
             raise PortableArchiveError("corrupt_archive", "File is not a valid portable archive ZIP") from exc
         with zf:
             members = _read_zip_inventory(zf)
-            manifest = _read_manifest(zf, members["manifest.json"])
+            manifest = _read_manifest(zf, members[_MANIFEST_MEMBER])
             _verify_scope(manifest)
             entries = _verify_inventory(manifest, members)
             yield OpenArchive(zf, manifest, members, entries, size, digest)

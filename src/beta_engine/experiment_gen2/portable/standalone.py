@@ -22,6 +22,7 @@ from beta_engine.experiment_gen2.portable.fs_utils import (
     sync_path,
 )
 from beta_engine.experiment_gen2.portable.identity import (
+    CopyIdentitySeed,
     allocate_independent_copy_run_id,
     build_independent_copy_provenance,
 )
@@ -365,10 +366,8 @@ def import_standalone_archive(
         effective_local_id = manifest.run_id
         if mode == "independent_copy":
             effective_local_id = allocate_independent_copy_run_id(
-                command_id=f"standalone-{target.name}",
-                archive_digest=archive_digest,
-                preview_fingerprint=archive_digest,
-                existing_ids={manifest.run_id, manifest.effective_sporting_run_id},
+                CopyIdentitySeed(f"standalone-{target.name}", archive_digest, archive_digest),
+                {manifest.run_id, manifest.effective_sporting_run_id},
                 explicit_local_run_id=local_run_id,
             )
             copy_prov = build_independent_copy_provenance(

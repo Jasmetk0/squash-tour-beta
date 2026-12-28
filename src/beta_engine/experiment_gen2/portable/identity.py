@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import sqlite3
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -82,20 +83,28 @@ def _validate_explicit_local_run_id(local_run_id: str, existing_ids: set[str]) -
     return local_run_id
 
 
+@dataclass(frozen=True, slots=True)
+class CopyIdentitySeed:
+    command_id: str
+    archive_digest: str
+    preview_fingerprint: str
+
+    def candidate(self, attempt: int) -> str:
+        seed = [INDEPENDENT_COPY_SCHEMA, self.command_id, self.archive_digest, self.preview_fingerprint, attempt]
+        return f"run-copy-{canonical_hash(seed)[:24]}"
+
+
 def allocate_independent_copy_run_id(
-    *,
-    command_id: str,
-    archive_digest: str,
-    preview_fingerprint: str,
+    seed: CopyIdentitySeed,
     existing_ids: set[str],
+    *,
     explicit_local_run_id: str | None = None,
 ) -> str:
     """Allocate a deterministic, collision-free local_run_id for independent_copy."""
     if explicit_local_run_id is not None:
         return _validate_explicit_local_run_id(explicit_local_run_id, existing_ids)
     for attempt in range(1000):
-        seed = [INDEPENDENT_COPY_SCHEMA, command_id, archive_digest, preview_fingerprint, attempt]
-        candidate = f"run-copy-{canonical_hash(seed)[:24]}"
+        candidate = seed.candidate(attempt)
         if candidate not in existing_ids:
             return candidate
     fail("local_run_id_conflict", "Unable to allocate a unique local_run_id for independent copy")
@@ -291,7 +300,8 @@ def resolve_import_profile_key(
 
     if manifest.payload_schema_version == EMPTY_SCHEMA:
         return IMPORTED_MANUAL_PROFILE_KEY
-    if manifest.format == COMPACT_SNAPSHOT_FORMAT or is_independent_copy or manifest.independent_copy_provenance:
+    has_copy_provenance = is_independent_copy or manifest.independent_copy_provenance is not None
+    if manifest.format == COMPACT_SNAPSHOT_FORMAT or has_copy_provenance:
         return IMPORTED_NATIVE_PROFILE_KEY
     if manifest.profile_key and target_display_name == manifest.display_name:
         try:

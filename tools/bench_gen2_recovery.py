@@ -14,9 +14,10 @@ import tempfile
 import time
 import tracemalloc
 from array import array
-from collections import Counter
-from contextlib import asynccontextmanager, closing, contextmanager
+from collections import Counter, OrderedDict
+from contextlib import ExitStack, asynccontextmanager, closing, contextmanager
 from pathlib import Path
+from threading import Lock
 from unittest.mock import patch
 
 from tools import bench_fax_v03_full_season as bench
@@ -54,6 +55,14 @@ def _stats(profile):
         "model_validate_json",
         "_validate_tour",
         "model_dump",
+        "model_sha256",
+        "canonical_sha256",
+        "validate_rally_log_result",
+        "validate_event",
+        "validate_event_hash",
+        "validate_transition",
+        "_event_hash",
+        "_transition_hash",
         "verify_saved",
         "_closed_week",
         "_decode_event",
@@ -83,6 +92,73 @@ def _stats(profile):
         for (path, line, name), (_, calls, own, total, _) in rows.items()
         if name in names or (path, line, name) in selected
     }
+
+
+class _EncodingProbe:
+    """Diagnostic only. Store recent digest strings, never events or payloads."""
+
+    def __init__(self, limit=4096):
+        self.limit = limit
+        self.recent = {key: OrderedDict() for key in ("rally", "timeline", "stamina")}
+        self.lock = Lock()
+
+    def observe(self, phase, kind, value, counts):
+        with self.lock:
+            recent = self.recent[kind]
+            previous = recent.pop(value, None)
+            counts["calls"] += 1
+            if previous is not None:
+                counts["same_phase" if previous == phase else "earlier_phase"] += 1
+            recent[value] = phase
+            if len(recent) > self.limit:
+                recent.popitem(last=False)
+                counts["evictions"] += 1
+
+    def _hash(self, cls, method, kind, phase, counts):
+        original = vars(cls)[method].__func__
+
+        def measured(owner, *args, **kwargs):
+            result = original(owner, *args, **kwargs)
+            self.observe(phase, kind, result, counts)
+            return result
+
+        return classmethod(measured)
+
+    def _writer(self, original, counts):
+        def measured(writer, *args, **kwargs):
+            raw = original(writer, *args, **kwargs)
+            with self.lock:
+                counts["attempts"] += 1
+                if raw is None:
+                    counts["misses"] += 1
+                else:
+                    counts["bytes"] += len(raw)
+            return raw
+
+        return measured
+
+    @contextmanager
+    def phase(self, name, sample):
+        from beta_engine.domain.matches.rallies import RallyEvent
+        from beta_engine.domain.matches.stamina import StaminaTransition
+        from beta_engine.domain.matches.timeline import MatchTimelineEventBase
+        from beta_engine.experiment_gen2.native_encoding import LocalWriter
+
+        events = {key: Counter(calls=0, same_phase=0, earlier_phase=0, evictions=0)
+                  for key in self.recent}
+        writers = {key: Counter(attempts=0, misses=0, bytes=0) for key in ("model", "generic")}
+        with ExitStack() as stack:
+            for cls, method, kind in (
+                (RallyEvent, "_event_hash", "rally"),
+                (MatchTimelineEventBase, "_event_hash", "timeline"),
+                (StaminaTransition, "_transition_hash", "stamina"),
+            ):
+                stack.enter_context(patch.object(cls, method, self._hash(cls, method, kind, name, events[kind])))
+            for method, kind in (("model", "model"), ("__call__", "generic")):
+                replacement = self._writer(getattr(LocalWriter, method), writers[kind])
+                stack.enter_context(patch.object(LocalWriter, method, replacement))
+            yield
+        sample["encoding"] = {"capacity_per_kind": self.limit, "hashes": events, "writers": writers}
 
 
 @contextmanager
@@ -317,6 +393,7 @@ async def run(args, db):
         return report
     active = None
     counts = Counter()
+    encoding = _EncodingProbe() if args.mode == "encoding" else None
 
     def counters():
         if active is None:
@@ -330,7 +407,8 @@ async def run(args, db):
         sample = samples[name] = {"start_kib": _rss()}
         before = counters()
         io_before = _io()
-        with _diagnostics(args.mode, sample, counts):
+        diagnostics = encoding.phase(name, sample) if encoding else _diagnostics(args.mode, sample, counts)
+        with diagnostics:
             cpu, wall = time.process_time(), time.perf_counter()
             yield
             sample.update(
@@ -493,7 +571,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--age", type=int, default=9)
-    parser.add_argument("--mode", choices=("profile", "alloc", "time", "retention", "overview"), default="time")
+    parser.add_argument("--mode", choices=("profile", "encoding", "alloc", "time", "retention", "overview"), default="time")
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")
     with tempfile.TemporaryDirectory() as tmp:

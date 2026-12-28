@@ -44,14 +44,20 @@ function compare(rows) {
 
 function recovery(reports) {
   check(reports.length === 4, "Need A1 B1 B2 A2");
+  const rows = recoveryRows(reports, ["time", "time", "time", "time"]);
+  return {input: reports[0].identity.input, ordinal: reports[0].identity.source.ordinal, metrics: compare(rows)};
+}
+
+function recoveryRows(reports, modes) {
+  check(reports.length === modes.length, "Unexpected report count");
   const ref = reports[0].identity;
   const keys = [...required];
   if (ref.replay) keys.push("replay");
   if (ref.fork) keys.push("fork", "fork_open");
   const ioKeys = ["read_bytes", "write_bytes", "rchar", "wchar"];
   const withIO = reports.some(r => Object.values(r.samples).some(s => Object.keys(s.process_io ?? {}).length > 0));
-  const rows = reports.map(({identity: id, samples, mode}) => {
-    check(mode === "time" && canonical(id) === canonical(ref), "Diagnostic run or different identity");
+  const rows = reports.map(({identity: id, samples, mode}, i) => {
+    check(mode === modes[i] && canonical(id) === canonical(ref), "Diagnostic run or different identity");
     check(digest(id.input) && digest(id.target[1]) && digest(id.audit.fingerprint) &&
       id.audit.fingerprint === id.source.checkpoint && id.audit.revision_id === id.source.head[0],
       "Invalid input or checkpoint audit");
@@ -86,7 +92,7 @@ function recovery(reports) {
     result.process_peak_kib = peak;
     return result;
   });
-  return {input: ref.input, ordinal: ref.source.ordinal, metrics: compare(rows)};
+  return rows;
 }
 
 function weeks(source) {
@@ -212,4 +218,82 @@ function overview(reports) {
     seasons: indices, metrics: compare(rows), deferred_details: details};
 }
 
-export {endurance, overview, recovery};
+// Keep uninstrumented wall samples separate from cProfile calls and writer diagnostics.
+function encodingPhase(controls, profile, observed) {
+  const count = v => number(v, "Invalid counter", true);
+  const counters = profile.counters;
+  for (const sample of [...controls, ...(observed ? [observed] : [])]) {
+    for (const key of ["bytes_read", "blobs_read", "calls", "bytes", "models", "fallback"]) {
+      check(count(sample.counters[key] ?? 0) === count(counters[key] ?? 0), "Traffic changed: " + key);
+    }
+  }
+  const functions = {};
+  for (const name of ["model_validate_json", "model_dump", "_decode_event", "validate_event",
+      "validate_event_hash", "validate_transition", "validate_rally_log_result", "model_sha256",
+      "canonical_sha256", "_event_hash", "_transition_hash"]) {
+    const rows = Object.entries(profile.profile).filter(([key]) => key.endsWith(":" + name));
+    if (!rows.length) continue;
+    // Keep distinct call sites separate. Inclusive times overlap.
+    for (const [site, data] of rows) {
+      check(Array.isArray(data) && data.length === 3 && count(data[0]) > 0, "Invalid profile");
+      functions[site] = {calls: data[0], own_s: number(data[1], site), inclusive_s: number(data[2], site)};
+    }
+  }
+  const result = {clean_wall_s: controls.map(r => number(r.wall, "time")),
+    logical_read_bytes: count(counters.bytes_read ?? 0), sqlite_body_bytes: count(profile.packed_bytes ?? 0),
+    store_writer_bytes: count(counters.bytes ?? 0), store_writer_calls: count(counters.calls ?? 0), functions};
+  if (!observed) return result;
+  const e = observed.encoding;
+  check(e?.capacity_per_kind === 4096, "Missing or incompatible hash observer");
+  for (const kind of ["rally", "timeline", "stamina"]) {
+    const h = e.hashes[kind];
+    const repeats = count(h.same_phase) + count(h.earlier_phase);
+    check(repeats + count(h.evictions) <= count(h.calls), "Impossible repeat count");
+  }
+  for (const kind of ["model", "generic"]) {
+    const w = e.writers[kind];
+    const accepted = count(w.attempts) - count(w.misses);
+    check(accepted >= 0 && (accepted ? count(w.bytes) >= accepted : count(w.bytes) === 0),
+      "Impossible writer traffic");
+  }
+  check(e.writers.model.bytes + e.writers.generic.bytes >= result.store_writer_bytes,
+    "Store bytes missing from process writer probe");
+  return {...result, encoding: e};
+}
+
+function encoding(reports) {
+  if (reports.length === 1) {
+    // #2348 stores one common identity per input. The first profile also ran
+    // Replay before Restore. Use only the earlier phases common to all depths.
+    const book = reports[0];
+    const commit = book.sources.final.commit;
+    check(commit === "fef139a58e0b465b76a5b03f97e88ba1737f4462" &&
+      book.series.final.B === "final" && book.order.join() === "A1,B1,B2,A2", "Expected #2348 final");
+    const cases = [10, 62, 166].map(ordinal => {
+      const key = "72-" + ordinal;
+      const id = book.identities[key];
+      const legs = book.series.final.legs[key];
+      check(id.source.ordinal === ordinal && id.players === 72 &&
+        id.run === book.identities["72-10"].run, "Mixed career");
+      const controls = [legs.B1, legs.B2];
+      recoveryRows(controls.map(samples => ({mode: "time", identity: id, samples})), ["time", "time"]);
+      const profile = book.diagnostics.profile[key].B;
+      const stages = {};
+      for (const phase of ["fresh", "inspect", "same", "checkpoint", "history"]) {
+        stages[phase] = encodingPhase(controls.map(c => c[phase]), profile[phase]);
+      }
+      return {ordinal, input: id.input, db_bytes: number(id.size, "DB size", true), closed_events: number(id.events[0], "closed events", true), stages};
+    });
+    return {scope: "archived_W52_shared_identity", commit, cases};
+  }
+  recoveryRows(reports, ["time", "profile", "encoding"]);
+  const [clean, profile, probe] = reports;
+  const stages = {};
+  for (const key of Object.keys(clean.samples)) {
+    if (key === "persistence") continue; // Nested inside Restore.
+    stages[key] = encodingPhase([clean.samples[key]], profile.samples[key], probe.samples[key]);
+  }
+  return {scope: "recovery_diagnostics", input: clean.identity.input, ordinal: clean.identity.source.ordinal, stages};
+}
+
+export {encoding, endurance, overview, recovery};

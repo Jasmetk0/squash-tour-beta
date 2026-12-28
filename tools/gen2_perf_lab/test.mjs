@@ -1,5 +1,5 @@
 import {readFileSync} from "node:fs";
-import {endurance, overview, recovery} from "./compare.mjs";
+import {encoding, endurance, overview, recovery} from "./compare.mjs";
 
 function regressionTests(archive) {
   let passed = 0;
@@ -113,6 +113,59 @@ function regressionTests(archive) {
   const invalid = clone(panel);
   for (const r of invalid) r.identity.visible.contribution_rows = -1;
   rejects(() => overview(invalid));
+  const depths = encoding([archive]).cases;
+  expect(depths.map(r => r.ordinal).join() === "10,62,166");
+  expect(depths.map(r => r.stages.inspect.store_writer_bytes).join() === "26616292,52868868,108628405");
+  for (const row of depths) {
+    const calls = Object.entries(row.stages.inspect.functions)
+      .find(([k]) => k.endsWith(":_decode_event"))[1].calls;
+    expect(calls === row.closed_events);
+    expect(row.stages.inspect.clean_wall_s.length === 2);
+    expect(!("restore" in row.stages));
+  }
+  const drifted = clone(archive);
+  drifted.diagnostics.profile["72-62"].B.inspect.counters.bytes++;
+  rejects(() => encoding([drifted]));
+  // Real controls and profile, synthetic hash counters for the new mode.
+  const key = "72-62";
+  const legs = archive.series.final.legs[key];
+  const triple = ["time", "profile", "encoding"].map((mode, i) => ({
+    mode, identity: archive.identities[key],
+    samples: [legs.B1, archive.diagnostics.profile[key].B, clone(legs.B2)][i],
+  }));
+  for (const [phase, row] of Object.entries(triple[2].samples)) {
+    if (phase === "persistence") continue;
+    const hashes = {};
+    for (const kind of ["rally", "timeline", "stamina"]) {
+      hashes[kind] = {calls: 3, same_phase: 1, earlier_phase: 0, evictions: 0};
+    }
+    row.encoding = {capacity_per_kind: 4096, hashes, writers: {
+      model: {attempts: 1, misses: 1, bytes: 0},
+      generic: {attempts: row.counters.calls ?? 0, misses: 0, bytes: row.counters.bytes ?? 0},
+    }};
+  }
+  const output = encoding(triple);
+  expect(output.stages.inspect.clean_wall_s[0] === legs.B1.inspect.wall);
+  expect(output.stages.fresh.encoding.hashes.rally.calls === 3);
+  expect(!("persistence" in output.stages));
+  rejects(() => recovery([...triple, triple[0]]));
+  rejects(() => encoding(triple.slice(0, 2)));
+  rejects(() => encoding([triple[1], triple[0], triple[2]]));
+  for (const edit of [
+    r => r[2].identity.source.ordinal++,
+    r => r[1].samples.inspect.counters.bytes_read++,
+    r => delete r[2].samples.reopen.encoding,
+    r => r[2].samples.fresh.encoding.capacity_per_kind--,
+    r => r[2].samples.fresh.encoding.hashes.timeline.same_phase = 4,
+    r => r[2].samples.fresh.encoding.hashes.rally.earlier_phase = -1,
+    r => r[2].samples.inspect.encoding.writers.model.misses++,
+    r => r[2].samples.inspect.encoding.writers.generic.bytes--,
+    r => r[1].samples.inspect.profile["main.py:472:model_dump"][0] = 0,
+  ]) {
+    const changed = clone(triple);
+    edit(changed);
+    rejects(() => encoding(changed));
+  }
   return passed;
 }
 

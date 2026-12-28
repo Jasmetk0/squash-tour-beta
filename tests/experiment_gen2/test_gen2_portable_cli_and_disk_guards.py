@@ -191,6 +191,59 @@ def _interrupt_on(point):
     return hook
 
 
+@pytest.mark.parametrize(("mode", "label"), [("new", "Imported"), ("independent_copy", "Copy")])
+def test_preview_respects_unpublished_names_until_cancel(tmp_path, manual_archive, mode, label):
+    _, raw, _ = manual_archive
+    root = tmp_path / "reserved-names"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    initial = service.import_preview(raw, mode=mode)
+    assert initial["can_import"]
+    for key, name, review in (("held", "Portable Manual", None),
+                              ("alternate", f"Portable Manual ({label} 1)", "a" * 64)):
+        registry.reserve_imported_storage(command_id=key, name=name, package_key=None, review_fingerprint=review)
+    assert registry.list_runs() == ()
+    blocked = service.import_preview(raw, mode=mode)
+    assert not blocked["can_import"]
+    assert [c["code"] for c in blocked["conflicts"]] == ["display_name_conflict"]
+    assert blocked["suggested_display_name"] == f"Portable Manual ({label} 2)"
+    with pytest.raises(PortableArchiveError) as error:
+        service.import_confirm(
+            raw, command_id="stale", mode=mode, explicit_confirmation=True,
+            expected_preview_fingerprint=initial["preview_fingerprint"],
+        )
+    assert error.value.code == "stale_import_preview"
+    assert service.journal.get_by_command("stale") is None
+    registry.cancel("held")
+    allowed = service.import_preview(raw, mode=mode)
+    assert allowed["can_import"] and allowed["suggested_display_name"] is None
+    assert allowed["preview_fingerprint"] == initial["preview_fingerprint"]
+    assert registry.list_runs() == ()
+
+
+def test_same_command_resumes_a_reservation_before_journal_write(tmp_path, manual_archive, monkeypatch):
+    _, raw, _ = manual_archive
+    root = tmp_path / "pre-journal"
+    registry = make_managed_registry(root)
+    service = ManagedPortableArchiveService(registry, root)
+    preview = service.import_preview(raw)
+    options = dict(command_id="resume", expected_preview_fingerprint=preview["preview_fingerprint"],
+                   explicit_confirmation=True)
+
+    def interrupted(**kwargs):
+        raise _ImportInterrupted()
+
+    with monkeypatch.context() as patch:
+        patch.setattr(service.journal, "begin_commit", interrupted)
+        with pytest.raises(_ImportInterrupted):
+            service.import_confirm(raw, **options)
+    assert service.journal.get_by_command("resume") is None
+    assert not service.import_preview(raw)["can_import"]
+    receipt = service.import_confirm(raw, **options)
+    assert [run.run_id for run in registry.list_runs()] == [receipt["run_id"]]
+    assert service.import_confirm(raw, **options) == receipt
+
+
 def test_pending_import_requires_matching_archive_before_recovery(tmp_path, manual_archive):
     _, raw, _ = manual_archive
     root = tmp_path / "pending-install"

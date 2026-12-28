@@ -421,6 +421,22 @@ class ManagedRegistry:
             ).fetchall()
         return tuple(self._run(row) for row in rows)
 
+    def _import_catalogue(self, resuming_command: str | None) -> tuple[tuple[ManagedRun, ...], set[str]]:
+        """Read ready runs and all reserved names from the same catalogue snapshot."""
+        with self._connection() as db:
+            rows = db.execute(
+                "SELECT state, command_id, display_name, run_id, branch_id, package_key "
+                "FROM managed_run WHERE state IN ('creating', 'ready') ORDER BY display_name, run_id"
+            ).fetchall()
+        ready = tuple(self._run(row) for row in rows if row["state"] == "ready")
+        # A retry may own an unpublished reservation from before the journal write.
+        # reserve_imported_storage still checks the exact name, package and review.
+        reserved = {
+            row["display_name"] for row in rows
+            if row["state"] == "creating" and row["command_id"] != resuming_command
+        }
+        return ready, reserved
+
     def list_pending(self) -> tuple[ManagedPending, ...]:
         """Read exact pinned creation reservations without opening any Run."""
         with self._connection() as db:

@@ -313,18 +313,13 @@ class ManagedPortableArchiveService:
             )
         return conflicts, same_run_diff
 
+    @staticmethod
     def _check_name_conflict(
-        self,
-        existing_runs: Sequence[Any],
+        existing_names: set[str],
         manifest: PortableArchiveManifest,
         mode: ImportMode,
         chosen_name: str,
     ) -> tuple[dict[str, Any] | None, str | None]:
-        existing_names = (
-            {r.display_name for r in existing_runs}
-            if mode == "independent_copy"
-            else {r.display_name for r in existing_runs if r.run_id != manifest.run_id}
-        )
         if chosen_name not in existing_names:
             return None, None
         label = "Copy" if mode == "independent_copy" else "Imported"
@@ -343,12 +338,17 @@ class ManagedPortableArchiveService:
         *,
         mode: ImportMode,
         chosen_name: str,
+        resuming_command: str | None,
     ) -> tuple[list[dict[str, Any]], dict[str, Any] | None, str | None, set[str]]:
-        existing_runs = self._registry.list_runs()
+        existing_runs, occupied = self._registry._import_catalogue(resuming_command)
         existing_ids = {r.run_id for r in existing_runs}
         existing_same_id = next((r for r in existing_runs if r.run_id == manifest.run_id), None)
         conflicts, same_run_diff = self._check_same_run_conflicts(existing_same_id, manifest, staging_sqlite, mode)
-        name_conflict, suggested_name = self._check_name_conflict(existing_runs, manifest, mode, chosen_name)
+        occupied.update(
+            run.display_name for run in existing_runs
+            if mode == "independent_copy" or run.run_id != manifest.run_id
+        )
+        name_conflict, suggested_name = self._check_name_conflict(occupied, manifest, mode, chosen_name)
         if name_conflict is not None:
             conflicts.append(name_conflict)
         return conflicts, same_run_diff, suggested_name, existing_ids
@@ -363,6 +363,7 @@ class ManagedPortableArchiveService:
         max_archive_bytes: int,
         progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        resuming_command: str | None = None,
     ) -> _ImportReview:
         manifest, archive_digest, size = verify_and_stage_l5(
             archive_source,
@@ -378,6 +379,7 @@ class ManagedPortableArchiveService:
             staging_sqlite,
             mode=mode,
             chosen_name=chosen_name,
+            resuming_command=resuming_command,
         )
         can_import = not conflicts
         preview_fp = canonical_hash(
@@ -718,6 +720,7 @@ class ManagedPortableArchiveService:
                 max_archive_bytes=max_archive_bytes,
                 progress=progress,
                 cancel_check=cancel_check,
+                resuming_command=None if mode == "replace_existing" else f"import-{command_id}",
             )
             manifest, preview, chosen_name = review.manifest, review.preview, review.display_name
             if prior := self._receipts.lookup(

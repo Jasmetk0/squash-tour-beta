@@ -1,0 +1,14 @@
+{
+  "journal": "delete",
+  "schedules": [
+    "extend",
+    "fork",
+    "restore",
+    "play",
+    "draft",
+    "identical",
+    "held-reader",
+    "disconnect"
+  ],
+  "finalDigest": "66a4146f8c391fe46ba270611d822a00fe5d6c366a82e15b20e5688ac614ac64"
+}

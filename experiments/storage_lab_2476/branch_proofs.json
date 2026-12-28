@@ -1,0 +1,78 @@
+{
+  "source": "404909cec2d9ff64d4065f7a46c64b711f1a0311beca2ff6cf75539a11a2a33b",
+  "report": [
+    {
+      "branch": "A",
+      "missing": [
+        "B",
+        "C",
+        "D"
+      ],
+      "spine": 15,
+      "excluded": 19,
+      "backup": 0,
+      "fullBodies": 16823,
+      "selectedBodies": 7495,
+      "ledgerBytes": 9644,
+      "envelopeBytes": 18352,
+      "negative": 19,
+      "publicationPin": "f18ba0c9631eba38a7bd39e08b75019a1985553b9720a43280cf6dee11bbab22",
+      "head": "f7775957691a501fe513781fb13354270e561e773049ba877ab1754b717f9f8d"
+    },
+    {
+      "branch": "B",
+      "missing": [
+        "A",
+        "C",
+        "D"
+      ],
+      "spine": 8,
+      "excluded": 26,
+      "backup": 0,
+      "fullBodies": 16823,
+      "selectedBodies": 3589,
+      "ledgerBytes": 9644,
+      "envelopeBytes": 13956,
+      "negative": 19,
+      "publicationPin": "f18ba0c9631eba38a7bd39e08b75019a1985553b9720a43280cf6dee11bbab22",
+      "head": "7c563637c9a725224de6fc972d32edfbb957f7504f3cd6d7178ec4b0703ebeca"
+    },
+    {
+      "branch": "C",
+      "missing": [
+        "A",
+        "B",
+        "D"
+      ],
+      "spine": 9,
+      "excluded": 25,
+      "backup": 1,
+      "fullBodies": 16823,
+      "selectedBodies": 4435,
+      "ledgerBytes": 9644,
+      "envelopeBytes": 15082,
+      "negative": 19,
+      "publicationPin": "f18ba0c9631eba38a7bd39e08b75019a1985553b9720a43280cf6dee11bbab22",
+      "head": "884c1f84116f45fd2e14c8992bd5266d1e18ea48a2056ac8df3d55b7bde7b442"
+    },
+    {
+      "branch": "D",
+      "missing": [
+        "A",
+        "B",
+        "C"
+      ],
+      "spine": 7,
+      "excluded": 27,
+      "backup": 0,
+      "fullBodies": 16823,
+      "selectedBodies": 3328,
+      "ledgerBytes": 9644,
+      "envelopeBytes": 13625,
+      "negative": 23,
+      "publicationPin": "f18ba0c9631eba38a7bd39e08b75019a1985553b9720a43280cf6dee11bbab22",
+      "head": "6ac8e158e149fd0c66522b2aa6559a3e49c8844f80eb868ab4cd126b07c56a6d"
+    }
+  ],
+  "refusals": 84
+}

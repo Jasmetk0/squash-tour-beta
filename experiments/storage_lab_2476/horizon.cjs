@@ -1,7 +1,7 @@
 "use strict";
 // Disposable SQL experiment. No engine imports, user paths or production schemas.
 // Driver: all(sql,...args) => tuples, run(sql,...args), reopen(), close().
-function experiment(create, sha256) {
+function experiment(create, sha256, visit) {
   const json=JSON.stringify, parse=JSON.parse, same=(x,y)=>json(x)===json(y);
   const check=(v,why)=>{ if(!v) throw Error(why); };
   const hash=(tag,...values)=>sha256(json([tag,...values]));
@@ -261,7 +261,7 @@ function experiment(create, sha256) {
           same([...live].sort(([x],[y])=>x<y?-1:x>y?1:0),db.all("SELECT branch,root FROM heads ORDER BY branch")),"final heads");
     return {batches,edges};
   }
-  function scenario(c,full) {
+  function scenario(c,full,inspect) {
     let db=init(c),pin=seal(db),serial=0;
     const genesis=head(db,"A"),initial=inventory(db),commands=[];
     const plan=(...action)=>preview(db,"cmd-"+(serial+1),action);
@@ -455,6 +455,7 @@ function experiment(create, sha256) {
       for(const command of commands) save(rebuilt,c,command,seal(rebuilt));
       check(same(rows(db),rows(rebuilt)) && seal(rebuilt)===pin,"root replay");
     } finally {rebuilt.close();}
+    if(inspect) inspect({db,c,pin,genesis,commands});
     const counts=rows(db).map(([name,rs])=>[name,rs.length]);
     const fingerprint=pin;
     db.close();
@@ -489,11 +490,13 @@ function experiment(create, sha256) {
     db.close();
     return {branches:n,writes:cuts,receiptBytes,revisionBytes};
   }
+  if(visit) return visit({init,clock,head,save,preview,seal,scenario,auditBatches,hash,read,rev,chain,open,play});
   const scaleResults=[1,4,16,64,256].map(scale);
   const scenarios=[scenario(clock(61,37),true),scenario(clock(52,1),false),scenario(clock(3,2),false)];
   return {edge,scenarios,scaleResults,expectedExceptions,sqliteFullCases:1};
 }
 module.exports=experiment;
+module.exports.nodeDriver=nodeDriver;
 
 // Native reproduction, Node 22.13+ with node:sqlite. No path arguments.
 function nodeDriver() {

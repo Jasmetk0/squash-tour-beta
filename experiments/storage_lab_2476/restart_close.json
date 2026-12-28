@@ -1,0 +1,15 @@
+{
+  "method": "connection-close",
+  "cuts": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "finalDigest": "66a4146f8c391fe46ba270611d822a00fe5d6c366a82e15b20e5688ac614ac64"
+}

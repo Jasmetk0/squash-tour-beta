@@ -103,3 +103,34 @@ Validation at this revision: 189/189 original portable assertions and
 199/199 after the additions in isolated V8 using an independent SHA-256
 implementation (three standard vectors checked). No Node CLI, Python/pytest,
 production engine, build or hosted CI executed.
+
+
+## Opening 2000 paired-count component research (checkpoint 2)
+
+The existing `coverage-atp ... --profiles-2000 PRIVATE_PROFILES`
+command also emits `opening_qualification_review.component_review`. Run
+the exact pinned offline procedure in `ATP_COVERAGE_PHASE_IV.md`; it reads
+the original 64 ordinary profile files and checks their normalized corpus
+digest before deriving the 14-member research group. Keep all generated
+output private.
+
+The diagnostic output contains one `research-scope` packet (exact sorted
+members, original source hashes and source gate markers, whole opening index
+and size-batch fingerprints, synthetic comparator) and two separately
+versioned `research-component` packets for format and seeding, each linked to
+that scope. Each packet digest is SHA-256 of its canonical payload, not the
+pretty-printed output wrapper. The complete v1 report is pinned. The
+seven-component queue distinguishes two partial-research components from
+five blocked components; **zero complete production components are claimed**.
+Canonical artifacts intentionally carry no reviewed admission assumptions,
+historical seed-placement choice, dates, ranking or points table. A
+plain/qualified source marker is not a sporting or rights approval.
+
+No changes to `plan`/`compare`/`verify-artifacts` semantics: these research
+packets must not be used as template or exception references. They are
+associations with research evidence only. A complete later proposal needs
+seven independently materialized full components (not these partial hashes),
+all binding/evidence/exception artifacts, separate rights and owner review.
+`opening_review_input` still has all 69 original bindings blocked. See
+`ATP_PACKAGE_ACCEPTANCE_HANDOFF_20261228.md` for aggregate coverage and
+the next queues. Retain the old programmatic result fields unchanged.

@@ -1062,6 +1062,14 @@ function openingSeedSignal(text) {
   return "review";
 }
 
+const OPENING_SEED_COMPARATOR={
+  main:32,qualification:32,main_seeds:8,qualification_seeds:8,
+  sections:4,width:8,scope:"synthetic-field-comparison-only",
+  tested_commit:"bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f",
+  runner:"cb0cd77e1857afc608cc6aa9c2950d4bb7aa5626",
+  job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51983799402/job/160726119254"
+};
+
 function openingSeedScreen(report, files, fullKeys) {
   const groups={paired_counts:[],position_wording:[],review:[]};
   const peak={};
@@ -1081,11 +1089,7 @@ function openingSeedScreen(report, files, fullKeys) {
   return {schema:"opening-seed-screen.v1",status:"REVIEW_ONLY",groups,
     paired_counts_peak:peak,season:share(report.editions.filter(r=>r.year===2000).length),
     all_seasons:share(report.editions.length),historical_edition_credit:0,
-    comparator:{main:32,qualification:32,main_seeds:8,qualification_seeds:8,
-      sections:4,width:8,scope:"synthetic-field-comparison-only",
-      tested_commit:"bb4a48b67b5b7b721e4ed91523160a93ac3e6b1f",
-      runner:"cb0cd77e1857afc608cc6aa9c2950d4bb7aa5626",
-      job:"https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51983799402/job/160726119254"}};
+    comparator:{...OPENING_SEED_COMPARATOR}};
 }
 
 // Restricted to the digest-checked short-field queue. This is a comparison
@@ -1222,6 +1226,85 @@ function openingSizeReview(report,files,groups,seedScreen,sha256) {
   return index;
 }
 
+// The original research gate markers are not component approval. Retain their
+// distinct meanings and fail closed on an unfamiliar marker or header layout.
+const OPENING_GATE_NAMES=["I","T","H","E","D","R","B","P","Z"];
+function openingGateMarkers(text) {
+  const marker=text.split("\n",1)[0].match(/^<!-- tennis-profile (.+) -->$/);
+  requirePin(marker);
+  const columns=parseReviewJson(marker[1]).coverage.split("|").map(s=>s.trim());
+  requirePin(columns.length===14 && columns[0]==="" && columns[13]==="" &&
+    columns[1]==="2000" && columns[12]==="ROZPRACOVÁNO");
+  const values={"✓":"plain-check","✓*":"qualified-check","?":"unresolved"};
+  return Object.fromEntries(OPENING_GATE_NAMES.map((name,i)=>{
+    requirePin(Object.hasOwn(values,columns[i+3]));
+    return [name,values[columns[i+3]]];
+  }));
+}
+
+// A research-only bundle for the 14 positive paired-count descriptions. This
+// is NOT a complete OrdinaryKnockoutTemplate: entry allocations, rule
+// identities and all production component/binding digests remain unresolved.
+function openingPairedComponentStudy(index,seedScreen,files,sha256) {
+  const batches=index.batches.filter(p=>p.payload.id==="size-m32-q32");
+  requirePin(batches.length===1 && canonical(seedScreen.comparator)===canonical(OPENING_SEED_COMPARATOR));
+  const batch=batches[0];
+  requirePin(batch.digest===fingerprint(batch.payload,sha256));
+  const selected=batch.payload.members.filter(row=>row.signal==="paired_counts")
+    .sort((a,b)=>byId(a.edition_id,b.edition_id));
+  const ids=selected.map(row=>row.edition_id);
+  const reported=seedScreen.groups.paired_counts;
+  requirePin(ids.length===14 && new Set(ids).size===14 &&
+    reported.length===14 && canonical([...reported].sort(byId))===canonical(ids));
+  const sources=new Map();
+  for(const [name,text] of files) unique(sources,name,text,"paired-profile file");
+  const members=selected.map(row=>{
+    const key=/^atp_2000_([a-z0-9_]+)$/.exec(row.edition_id);
+    requirePin(key && row.category==="atp_international_series" &&
+      canonical(row.pair)===canonical([32,32]));
+    const text=sources.get(key[1]+".md");
+    requirePin(typeof text==="string" && sha256(text)===row.source_sha256 &&
+      openingSeedSignal(text)==="paired_counts");
+    return {edition_id:row.edition_id,source_sha256:digest(row.source_sha256,"paired source"),
+      source_state:"work-in-progress",gates:openingGateMarkers(text)};
+  });
+  const scope=packet("research-scope",{version:"opening-2000-m32-q32.v1",season:2000,
+    opening_index_sha256:fingerprint(index,sha256),size_batch_sha256:batch.digest,
+    profile_source:OPENING_PROFILES,members,synthetic_comparator:{...OPENING_SEED_COMPARATOR}},sha256);
+  const component=(name,observations,unresolved)=>packet("research-component",{
+    version:"opening-2000-m32-q32."+name+".v1",scope_sha256:scope.digest,
+    component:name,status:"RESEARCH_ONLY",observations,unresolved},sha256);
+  const artifacts=[
+    component("format",{main_nominal:32,main_reported_occupancy:32,
+      qualification_nominal:32,qualification_reported_occupancy:32,
+      reported_main_byes:0,reported_qualification_byes:0,
+      qualification_sections:[8,8,8,8],evidence:"paired-structure-wording"},[
+      "initial-field-vs-observed-attendance","advancement-and-section-rules",
+      "direct-wc-and-other-reservations","withdrawal-and-replacement-geometry",
+      "squash-match-format-and-historical-adaptation"]),
+    component("seeding",{reported_main_seed_count:8,reported_qualification_seed_count:8,
+      evidence:"paired-count-wording"},[
+      "historical-main-seed-rule","historical-q-seed-rule",
+      "placement-layers-and-reallocation","ranking-publications-and-cutoffs"])
+  ];
+  const gates=Object.fromEntries(OPENING_GATE_NAMES.map(g=>[g,
+    Object.fromEntries(["plain-check","qualified-check","unresolved"].map(s=>[
+      s,members.filter(m=>m.gates[g]===s).length]))]));
+  const queue=[
+    {component:"format",state:"partial-research",needs:artifacts[0].payload.unresolved},
+    {component:"seeding",state:"partial-research",needs:artifacts[1].payload.unresolved},
+    {component:"entry",state:"blocked",needs:["nominal-da-wc-q-pr-se-ll-quotas","cutoffs-eligibility-and-release","reserve-and-replacement-policy"]},
+    {component:"calendar",state:"blocked",needs:["planned-q-and-main-intervals","round-slots","explicit-w52-and-run-boundary-mapping"]},
+    {component:"award",state:"blocked",needs:["main-and-q-stage-points","race-vs-entry-awards","bonuses-and-inapplicable-vs-zero"]},
+    {component:"ranking",state:"blocked",needs:["dated-entry-and-race-policy","mandatory-results-and-bonuses","expiry-transition-and-tiebreaks"]},
+    {component:"compiler",state:"blocked",needs:["historical-package-intake-contract","resolved-component-artifacts","actual-import-play-save-replay-verification"]}
+  ];
+  return {schema:"opening-paired-component-research.v1",status:"REVIEW_ONLY",
+    private_output:"required",scope,artifacts,gates,queue,
+    complete_template_components:0,historical_edition_credit:0,
+    external_gates:["source-rights","independent-evidence-review","owner-approval","historical-runtime-acceptance"]};
+}
+
 // Start with an entirely blocked roster. Only an explicit local proposal can
 // supply template components, candidate evidence, bindings and exceptions.
 function openingReviewInput(index,sha256) {
@@ -1271,10 +1354,14 @@ function openingReview(report, load, digest) {
     groups.short_review.length===short.size && groups.occupancy_open.length===4 &&
     groups.other_or_unresolved.length===28);
   const seed_screen=openingSeedScreen(report,files,groups.reported_full);
+  const size_review=openingSizeReview(report,files,groups,seed_screen,digest);
+  const component_review=openingPairedComponentStudy(size_review,seed_screen,files,digest);
+  // Pin v1's complete private component-study output, not merely its counts.
+  requirePin(fingerprint(component_review,digest)==="9c2040fe3dd9f387c44026762d2c7376f41c64a8ba44791ef90daf587703f5e5");
   return {schema:"opening-qualification-review.v1",status:"REVIEW_ONLY",source:OPENING_PROFILES,
     season:2000,season_denominator:season.length,ordinary_denominator:ordinary.length,groups,
     seed_screen,
-    size_review:openingSizeReview(report,files,groups,seed_screen,digest),
+    size_review,component_review,
     short_screen:openingShortScreen(files,groups.short_review),
     comparator:{scope:"synthetic-balanced-draw-and-play-only",main:32,sections:4,width:8,
       min_entrants:16,max_entrants:32,tested_commit:"d299a0989ca25108a767b4540dcf1bba16ca1bef",
@@ -1752,6 +1839,83 @@ function runSelfTests(sha256,hashBytes) {
     paired.replace("32/32","32 míst"))===null);
   check("partial gate and uncertainty are not affirmative",()=>openingSeedSignal(
     paired.replace("✓","?"))===null && openingSeedSignal(paired+"?")==="review");
+  function pairedStudyFixture() {
+    const rows=[],files=[];
+    for(let i=0;i<14;i++){
+      const label="synthetic_"+i;
+      const metadata=JSON.stringify({coverage:"| 2000 | "+label+" | ✓ | ? | ? | ? | ✓ | ? | ? | ? | ✓* | ROZPRACOVÁNO |"});
+      const text=paired.replace(/^<!-- tennis-profile .+ -->/, "<!-- tennis-profile "+metadata+" -->");
+      rows.push({edition_id:"atp_2000_"+label,category:"atp_international_series",
+        pair:[32,32],signal:"paired_counts",source_sha256:sha256(text)});
+      files.push([label+".md",text]);
+    }
+    rows.push({edition_id:"atp_2000_position",category:"atp_international_series",
+      pair:[32,32],signal:"position_wording",source_sha256:sha256("position only")});
+    const screen={groups:{paired_counts:rows.slice(0,14).map(r=>r.edition_id)},
+      comparator:{...OPENING_SEED_COMPARATOR}};
+    return {rows,files,screen};
+  }
+  function pairedStudy(change=()=>{}) {
+    const f=pairedStudyFixture();change(f);
+    return openingPairedComponentStudy(sizeIndex(f.rows),f.screen,f.files,sha256);
+  }
+  check("paired study exact 14 only, no complete component",()=>{
+    const r=pairedStudy();
+    return r.scope.payload.members.length===14 && !r.scope.payload.members.some(m=>m.edition_id.endsWith("position")) &&
+      r.artifacts.length===2 && r.artifacts.every(p=>p.payload.kind==="research-component" &&
+        p.payload.scope_sha256===r.scope.digest && p.digest===fingerprint(p.payload,sha256)) &&
+      r.artifacts[0].payload.observations.qualification_sections.join(",")==="8,8,8,8" &&
+      r.artifacts[1].payload.observations.reported_qualification_seed_count===8 &&
+      r.complete_template_components===0 && r.historical_edition_credit===0 &&
+      r.queue.length===7 && r.queue.filter(x=>x.state==="blocked").length===5;
+  });
+  check("paired study source marker meanings are preserved",()=>{
+    const r=pairedStudy();return r.gates.I["plain-check"]===14 &&
+      r.gates.D["plain-check"]===14 && r.gates.T.unresolved===14 &&
+      r.gates.Z["qualified-check"]===14 && r.gates.Z["plain-check"]===0;
+  });
+  check("paired study input ordering immaterial",()=>canonical(pairedStudy())===
+    canonical(pairedStudy(f=>{f.rows.reverse();f.files.reverse();f.screen.groups.paired_counts.reverse();})));
+  reject("paired study same-count substitution",()=>pairedStudy(f=>{
+    f.screen.groups.paired_counts[0]="atp_2000_position";
+  }),"Coverage evidence");
+  reject("paired study omitted member",()=>pairedStudy(f=>f.rows.shift()),"Coverage evidence");
+  reject("paired study duplicate member",()=>pairedStudy(f=>{
+    f.screen.groups.paired_counts[0]=f.screen.groups.paired_counts[1];
+  }),"Coverage evidence");
+  reject("paired study changed source bytes",()=>pairedStudy(f=>{
+    f.files[0][1]+="\nchanged";
+  }),"Coverage evidence");
+  reject("paired study source cannot be omitted",()=>pairedStudy(f=>f.files.shift()),"Coverage evidence");
+  reject("paired study duplicate source name",()=>pairedStudy(f=>f.files.push(f.files[0])),"duplicate");
+  reject("paired study changed geometry",()=>pairedStudy(f=>{f.rows[0].pair=[32,16];}),"Coverage evidence");
+  reject("paired study changed source seed role",()=>pairedStudy(f=>{
+    f.files[0][1]=f.files[0][1].replace("8 nasazených","osm seedových pozic");
+    f.rows[0].source_sha256=sha256(f.files[0][1]);
+  }),"Coverage evidence");
+  reject("paired study wrong comparator",()=>pairedStudy(f=>{f.screen.comparator.main_seeds=16;}),"Coverage evidence");
+  reject("paired study rejects unknown gate mark",()=>pairedStudy(f=>{
+    f.files[0][1]=f.files[0][1].replace(" | ? |"," | unknown |");
+    f.rows[0].source_sha256=sha256(f.files[0][1]);
+  }),"Coverage evidence");
+  check("paired study changed verified source changes scope and both artifact hashes",()=>{
+    const a=pairedStudy(),b=pairedStudy(f=>{
+      f.files[0][1]=f.files[0][1].replace(" | ✓* |"," | ✓ |");
+      f.rows[0].source_sha256=sha256(f.files[0][1]);
+    });
+    return a.scope.digest!==b.scope.digest && a.artifacts.every((p,i)=>p.digest!==b.artifacts[i].digest);
+  });
+  reject("paired research artifact cannot be an approval reference",()=>{
+    const r=pairedStudy();return compareReviewReferences({template_packets:[],exception_packets:[]},
+      [{kind:r.artifacts[0].payload.kind,digest:r.artifacts[0].digest}]);
+  },"unknown kind");
+  check("paired research never promotes original roster",()=>{
+    const f=pairedStudyFixture(),index=sizeIndex(f.rows);
+    openingPairedComponentStudy(index,f.screen,f.files,sha256);
+    const plan=buildReviewPlan(openingReviewInput(index,sha256),sha256);
+    return plan.coverage[0].blocked===15 && plan.template_packets.length===0 &&
+      plan.exception_packets.length===0;
+  });
   const shortProfile=syntheticProfile("32 pozic. Skutečně 26 hráčů.");
   check("actual Q attendance separated from nominal capacity",()=>
     openingShortSignal(shortProfile)?.players===26 && openingShortSignal(paired)===null &&

@@ -150,3 +150,130 @@ resource approval. Compile/preflight is not game play. The staged 384-player
 synthetic diagnostic's first-season 43 editions/3,174 matches and one S2
 edition/59 matches (3,233 total) are not a two-complete-season acceptance.
 Full release acceptance remains Master v90 and newer owner requirements.
+
+
+## Checkpoint 2 — opening-year common geometry (28 December 2026)
+
+This is the next metadata-only slice on `review/atp-earth-evidence-20261228`,
+parent `fa094f357d296244fffea3101a85250856243302`. The joint candidate
+has advanced independently from `0320f712` to
+`21c902b27ac6a370290ae9a699485558298fff4d` (three commits in the shared
+entry/fork/Portable areas); no shared mechanism changes are made here.
+
+### Actual pinned-input audit
+
+Read the 64 ordinary profiles from `f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3`;
+every fetched blob identity matched its directory entry. Reproduced the exact
+normalized 64-file pin through the existing planner and re-ran the original
+four-input roster/seed diagnostic with the exact source revisions described in
+`ATP_COVERAGE_PHASE_IV.md`. This is connector-side V8 over already recorded
+inputs, not new external source collection or new production history.
+
+From the 69 opening-year candidates, 23 ordinary profiles report full Q32.
+Their structural count wording routes partition into 14 paired-count
+descriptions, four seed-position-only cases, and five manual reviews.
+The 14 are in the same source category, but do not inherit an identical rule
+merely from category or geometry. All 14 source records remain in progress.
+
+| Original gate markers of the 14 | Plain check | Qualified | Unresolved |
+|---|---:|---:|---:|
+| I (identity) | 14 | 0 | 0 |
+| D (draw structure) | 14 | 0 | 0 |
+| T, H, E, R, B, P (each) | 0 | 0 | 14 |
+| Z (source/evidence marker) | 2 | 12 | 0 |
+
+An independent review joined all 14 described Main date ranges to the pinned
+calendar records, with 14 matches. That verifies a source join, not the
+planned Q/Main slot mapping; six profiles have interval-like Q wording and
+eight need follow-up under that conservative scan. H and T remain unresolved.
+
+An independent conservative wording review found numeric Main WC markers of
+three in ten profiles, two in one, absent/unclear in three; 13 mention four Q
+players, three mention one LL, and one mentions one PR. These are reported
+field observations, not the nominal allocation, entry rule, cutoff, or final
+approved capacity. No shared direct/WC/LL/PR/SE rule follows.
+
+Ten of 14 award sections contain slash-delimited six-value vectors. At least
+three distinct candidate Race sequences appear in eight profiles with a
+Race-only vector line. Seven have Entry/Race same-line candidate sequences;
+these subsets overlap. Ten mention a Q bonus number. No profile establishes
+all three Q-round awards in the strict scan; all fourteen B marks stay
+unresolved. Do not copy one point vector to every edition or infer historical
+Entry scaling. Keep Race and Entry accounting, qualification awards and
+bonus/result eligibility separate. Existing source references do not establish
+permissions or exact complete source bytes; Z is not a rights clearance.
+
+### Two shared research components, zero complete templates
+
+New `component_review` in the existing private `--profiles-2000` output
+contains a canonical `research-scope` packet tied to the exact full research
+index, size batch, 14 source hashes and gate markers. It emits two distinct
+`research-component` packets, format and seeding, and a seven-component
+review queue. Both are **partial research**, not complete production
+components. Neither is accepted by `compareReviewReferences` as a template
+or exception reference.
+
+The common reported geometry is M32/Q32, no BYEs, four Q sections of eight
+and eight reported seeds in each phase. A four-independent-section, full
+single-elimination synthetic model would play 31 Main + 28 Q = 59 matches;
+that is a conditional model comparator, not observed historical match counts
+or a claim about historical advancement/seed placement. Entry fields and
+rules remain unresolved. Existing classic and explicit count rules can
+mechanically represent eight seeds, but historical rule identity/version,
+layers and placement still need evidence. The complete production
+`OrdinaryKnockoutTemplate` requires direct entrants, WC, other reservations,
+Q WC and Q seeding rule; use no synthetic default to fill them.
+
+Prior synthetic evidence: the comparator from job
+[51983799402/160726119254](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51983799402/job/160726119254)
+reached W18 with 255 distinct matches and 13,918 rallies on its own pinned
+test tree. Other independent live joint-entry and underfilled-Q tests are
+not historical acceptance. Native v2/ATP v14 count-rule support must retain
+its versioning; a historical seed-rule choice still requires review.
+
+Verified private output (hashes of metadata, not copies of historical
+records or third-party source files):
+
+- Scope: `d8b82c9d62beb512feb25bbde17139251c406d1ca609914cd3ac9a378ae8d6ff`
+- Format research: `50db727ecf21c65823de14f8a9ed01822b3b42a2b8ad09f12dd3e44f213fd929`
+- Seeding research: `8a52bedbe91057cddaca666c20da15a4068d8517a4f7a2a7cb03220851a86dd1`
+- Complete v1 study digest: `9c2040fe3dd9f387c44026762d2c7376f41c64a8ba44791ef90daf587703f5e5`
+
+Pin the entire v1 study output, not merely counts. Do not commit generated
+per-edition output or source contents. A later source or policy change
+requires a new version/review; no partial study may be used as a reviewed
+production template or a complete compiler artefact. The exact existing
+69-edition roster still has **69 blocked, 0 template packets, 0 exceptions**.
+
+### Remaining work for the 14
+
+1. Entry: independently reconcile nominal capacity, direct entry and reserved
+   places, eligible participants, deadlines, WC/Q/LL/PR/SE and releases for
+   each edition. No automatic assumption from appearance in a draw.
+2. Calendar: keep source season/ISO observations distinct from explicit
+   approved W52 Main and Q positions, stage slots and cross-season handling.
+3. Award and ranking: reconcile historical Race versus Entry calculations,
+   Q rounds/bonuses, mandatory counting, expiry, 1999→2000 opening carry,
+   tiebreak and Finals eligibility. Existing 2000 research open items
+   00-O01–O06 (#2028) route these questions; unclear data stays blocked.
+4. Format and seeding: convert the research geometry to a complete
+   immutable version only after corroboration of actual planned admission,
+   advancement, initial BYEs and seed-policy identity/placement. Squash
+   adaptation must be explicit, not imported tennis scoring.
+5. Compile and acceptance: only after the seven complete, exact component
+   artifacts and reviewable edition bindings exist. The production compiler
+   intake contract must be coordinated; historical import and Save/reopen/
+   Replay are independent tests. Source rights and owner review remain
+   separate gates.
+
+### Verification
+
+Parent: 199/199 portable assertions. This slice: 215/215, 16 new covering
+exact membership, wrong/substituted/duplicate/omitted member or source,
+changed source/geometry/seed role or comparator, gate meaning, stable
+ordering, hash invalidation, refusal of research packets as approval
+references and unchanged blocked roster. Existing private planner output
+outside the new `component_review` object was byte-identical after JSON
+serialization on the actual pinned corpus. Both new artifacts and the full
+v1 scope are fingerprinted. No Node CLI/filesystem, Python, actual runtime
+or hosted CI was executed because the executor remains unavailable.

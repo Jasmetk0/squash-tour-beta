@@ -19,9 +19,13 @@ export function runWeek(ordinal: number) {
 
 type ReviewMember = {w52_review?: unknown; w52_rules?: unknown}
 
+function reviewObject(value: unknown, error: string): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(error)
+  return value as Record<string, unknown>
+}
+
 function reviewMember(value: unknown): ReviewMember {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid W52 member')
-  return value as ReviewMember
+  return reviewObject(value, 'Invalid W52 member')
 }
 
 // This reader is exclusive to the frozen two-season v1 source.
@@ -40,8 +44,7 @@ function expectedDates(index: number): W52Review {
 }
 
 function verifiedDates(value: unknown, dates: W52Review): W52Review {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing W52 dates')
-  const supplied = value as Record<string, unknown>
+  const supplied = reviewObject(value, 'Missing W52 dates')
   if (fields.some(key => !Number.isSafeInteger(supplied[key]) || supplied[key] !== dates[key])) {
     throw new Error('Inconsistent W52 review dates or draw sizes')
   }
@@ -49,28 +52,27 @@ function verifiedDates(value: unknown, dates: W52Review): W52Review {
   return dates
 }
 
-function verifiedRules(value: unknown, row: W52Review): Rules {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing W52 rules')
-  const large = row.main_size === 128
-  const expected: Rules = large ? {
-    main_seeds: 32, main_byes: 0, main_wc: 8, qualification_wc: 8, decision_slots: 2,
-    champion_points: row.qualification >= 52 ? 111 : 100,
-  } : {
-    main_seeds: 2, main_byes: 2, main_wc: 0, qualification_wc: 0, decision_slots: 2, champion_points: 100,
+function expectedRules(row: W52Review): Rules {
+  if (row.main_size === 128) {
+    return {
+      main_seeds: 32, main_byes: 0, main_wc: 8, qualification_wc: 8, decision_slots: 2,
+      champion_points: row.qualification >= 52 ? 111 : 100,
+    }
   }
-  const supplied = value as Record<string, unknown>
+  return {main_seeds: 2, main_byes: 2, main_wc: 0, qualification_wc: 0, decision_slots: 2, champion_points: 100}
+}
+
+function verifiedRules(value: unknown, row: W52Review): Rules {
+  const supplied = reviewObject(value, 'Missing W52 rules')
+  const expected = expectedRules(row)
   if (Object.entries(expected).some(([key, count]) => supplied[key] !== count)) {
     throw new Error('Inconsistent rules for the pinned W52 draw')
   }
   return expected
 }
 
-export function readW52Review(members: unknown[], labels: string[]): W52Review[] | undefined {
-  if (members.length !== starts.length || labels.length !== starts.length) {
-    throw new Error('Incomplete W52 calendar')
-  }
-  const source = Array.from(members, reviewMember)
-  const dates = starts.map((_, index) => {
+function datesForLabels(labels: string[]): W52Review[] {
+  return starts.map((_, index) => {
     const row = expectedDates(index)
     if (Math.floor(row.qualification / 52) !== Math.floor(index / 5)
       || labels[index] !== `${runWeek(row.qualification)} · Main ${row.main_size}`) {
@@ -78,6 +80,14 @@ export function readW52Review(members: unknown[], labels: string[]): W52Review[]
     }
     return row
   })
+}
+
+export function readW52Review(members: unknown[], labels: string[]): W52Review[] | undefined {
+  if (members.length !== starts.length || labels.length !== starts.length) {
+    throw new Error('Incomplete W52 calendar')
+  }
+  const source = Array.from(members, reviewMember)
+  const dates = datesForLabels(labels)
   const hasRules = source.some(member => member.w52_rules !== undefined)
   // Older servers sent labels alone, or dates without sporting rules.
   if (!hasRules && source.every(member => member.w52_review === undefined)) return undefined

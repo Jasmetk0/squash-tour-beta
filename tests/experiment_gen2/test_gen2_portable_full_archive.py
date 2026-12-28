@@ -38,6 +38,20 @@ from tests.support.gen2_portable_support import (
 from tests.support.gen2_portable_support import (
     run_replay_audit,
 )
+# Keep the audited pytest node IDs for these cases.
+from tests.experiment_gen2.gen2_portable_writer_limits_checks import (
+    test_export_enforces_reader_member_limits_before_compression as test_export_enforces_reader_member_limits_before_compression,
+    test_export_never_finalizes_after_a_short_write as test_export_never_finalizes_after_a_short_write,
+    test_full_export_budget_includes_directory_and_leaves_no_published_file as test_full_export_budget_includes_directory_and_leaves_no_published_file,
+    test_revision_budget_includes_the_last_newline as test_revision_budget_includes_the_last_newline,
+    test_stream_export_never_truncates_its_source as test_stream_export_never_truncates_its_source,
+)
+from tests.experiment_gen2.gen2_portable_closed_history_checks import (
+    test_archive_cancel_before_next_closed_segment_and_retry as test_archive_cancel_before_next_closed_segment_and_retry,
+    test_archive_cancel_between_component_reads_preserves_retry as test_archive_cancel_between_component_reads_preserves_retry,
+    test_closed_history_requires_explicit_child_lists as test_closed_history_requires_explicit_child_lists,
+    test_graph_rejects_non_object_metadata_with_a_structured_error as test_graph_rejects_non_object_metadata_with_a_structured_error,
+)
 
 pytestmark = pytest.mark.pr_critical
 
@@ -622,105 +636,6 @@ def test_managed_import_conflicts_same_run_id_safety_backup_idempotency_and_roll
         assert tour.view()["state"]["week"]["week"] == 3
 
 
-
-@pytest.mark.parametrize("name", ["meta.json", "branches.json", "revisions.jsonl", "manifest.json", "blobs/" + "a" * 64])
-def test_export_enforces_reader_member_limits_before_compression(monkeypatch, name):
-    from beta_engine.experiment_gen2.portable import container
-
-    monkeypatch.setattr(container, "MAX_METADATA_MEMBER_BYTES", 128)
-    monkeypatch.setattr(container, "MAX_SINGLE_BLOB_BYTES", 256)
-    limit = 256 if name.startswith("blobs/") else 128
-    with zipfile.ZipFile(io.BytesIO(), "w") as archive:
-        with pytest.raises(PortableArchiveError) as error:
-            container.write_zip_member(archive, name, b"a" * (limit + 1))
-        assert error.value.code == "archive_too_large"
-        assert not archive.infolist()
-        container.write_zip_member(archive, name, b"a" * limit)
-        assert archive.getinfo(name).file_size == limit
-        expected = zipfile.ZIP_STORED if name.startswith("blobs/") else zipfile.ZIP_DEFLATED
-        assert archive.getinfo(name).compress_type == expected
-
-
-@pytest.mark.parametrize("directory", [False, True])
-def test_export_never_finalizes_after_a_short_write(directory):
-    from beta_engine.experiment_gen2.portable.container import _MemberWindowHashStream
-
-    class ShortSink(io.BytesIO):
-        def write(self, data):
-            return super().write(data[:-1])
-
-    sink = ShortSink()
-    stream = _MemberWindowHashStream(sink)
-    stream.write(b"payload")
-    with pytest.raises(PortableArchiveError) as error:
-        if directory:
-            stream.finalize()
-        else:
-            stream.commit_window()
-    assert error.value.code == "storage_unavailable"
-    with pytest.raises(PortableArchiveError, match="Cannot resume"):
-        stream.finalize()
-    assert sink.getvalue() == b"payloa"
-
-
-def test_stream_export_never_truncates_its_source(tmp_path):
-    from beta_engine.experiment_gen2.portable.container import write_archive_stream
-
-    source = tmp_path / "career.sqlite"
-    source.write_bytes(b"untouched")
-    with pytest.raises(FileExistsError):
-        write_archive_stream(source, None, source)
-    assert source.read_bytes() == b"untouched"
-
-
-def test_full_export_budget_includes_directory_and_leaves_no_published_file(tmp_path, monkeypatch):
-    from beta_engine.experiment_gen2.portable import container
-
-    registry = _make_registry(tmp_path / "source")
-    created = registry.create(command_id="create-budget-probe", name="Budget Probe", package_key=None)
-    source = registry.open(created.run_id, created.branch_id).path
-    before = _file_sha(source)
-    preview = preview_full_export(source)
-    budget = preview["archive_size_bytes"]
-    destination = tmp_path / "bounded.sqg2"
-    evidence = dict(expected_branch_heads=preview["expected_branch_heads"],
-                    expected_archive_digest=preview["archive_digest"])
-    monkeypatch.setattr(container, "DEFAULT_MAX_ARCHIVE_BYTES", budget - 1)
-    with pytest.raises(PortableArchiveError) as error:
-        preview_full_export(source)
-    assert error.value.code == "archive_too_large"
-    with pytest.raises(PortableArchiveError) as error:
-        export_full_archive(source, destination, **evidence)
-    assert error.value.code == "archive_too_large"
-    assert not destination.exists()
-    assert not list(tmp_path.glob(".gen2-export-*"))
-    assert _file_sha(source) == before
-
-    monkeypatch.setattr(container, "DEFAULT_MAX_ARCHIVE_BYTES", budget)
-    assert preview_full_export(source) == preview
-    receipt, raw = export_full_archive(source, destination, **evidence)
-    assert raw is None and receipt == preview
-    assert destination.stat().st_size == budget
-    assert _file_sha(destination) == preview["archive_digest"]
-    assert _file_sha(source) == before
-
-
-def test_revision_budget_includes_the_last_newline(monkeypatch):
-    from types import SimpleNamespace
-    from beta_engine.experiment_gen2.portable import container
-
-    snapshot = SimpleNamespace(revisions=[("one", "branch", 1, "a" * 64, "{}"),
-                                         ("two", "branch", 2, "b" * 64, "{}")])
-    data = container._serialize_revisions(snapshot)
-    assert data.endswith(b"\n") and data.count(b"\n") == 2
-    monkeypatch.setattr(container, "MAX_METADATA_MEMBER_BYTES", len(data))
-    assert container._serialize_revisions(snapshot) == data
-    monkeypatch.setattr(container, "MAX_METADATA_MEMBER_BYTES", len(data) - 1)
-    with pytest.raises(PortableArchiveError) as error:
-        container._serialize_revisions(snapshot)
-    assert error.value.code == "archive_too_large"
-
-
 @pytest.mark.parametrize(
     "local_chain, archive_chain, forward, reverse",
     [
@@ -760,91 +675,3 @@ def test_same_run_comparison_never_privileges_one_branch(relations, expected):
     from beta_engine.experiment_gen2.portable.identity import _overall_relation
 
     assert _overall_relation(relations) == expected
-
-
-def _packed_document(store, document):
-    return store.put_blob(json.dumps(document, sort_keys=True, separators=(",", ":")))
-
-
-@pytest.mark.parametrize("kind, field, location", [
-    ("g2.l5.page.v1", "segments", "pages"),
-    ("g2.l5.segment.v1", "elements", "tail"),
-])
-def test_closed_history_requires_explicit_child_lists(tmp_path, kind, field, location):
-    from beta_engine.experiment_gen2.portable.blobs import collect_reachable_blobs
-
-    with closing(L5Store(tmp_path / "incomplete.sqlite", create=True)) as store:
-        node = _packed_document(store, {"kind": kind, "seq": "tour.matches", "start": 0})
-        closed = {"tour.matches": {location: [node], "base": 1}}
-        summary = _packed_document(store, {"closed": closed})
-        with pytest.raises(PortableArchiveError, match=field) as error:
-            collect_reachable_blobs(store, [{"summary": summary}])
-        assert error.value.code == "invalid_closed_sequence"
-
-
-@pytest.mark.parametrize("source, code", [
-    ("summary", "corrupt_source_blob"),
-    ("manifest", "corrupt_source_blob"),
-    ("manual", "corrupt_source_blob"),
-    ("closed", "invalid_closed_sequence"),
-])
-def test_graph_rejects_non_object_metadata_with_a_structured_error(tmp_path, source, code):
-    from beta_engine.experiment_gen2.l5_storage_health_types import MANIFEST_KEYS
-    from beta_engine.experiment_gen2.portable.blobs import collect_reachable_blobs
-
-    with closing(L5Store(tmp_path / "wrong-shape.sqlite", create=True)) as store:
-        digest = _packed_document(store, {"closed": []} if source == "closed" else [])
-        header = {
-            "closed": {"summary": digest},
-            "summary": {"summary": digest},
-            "manifest": {"components": {MANIFEST_KEYS[0]: digest}},
-            "manual": {"components": {"manual_standalone": digest}},
-        }[source]
-        with pytest.raises(PortableArchiveError) as error:
-            collect_reachable_blobs(store, [header])
-        assert error.value.code == code
-
-
-@pytest.mark.parametrize("source", ["manifest", "manual"])
-def test_archive_cancel_between_component_reads_preserves_retry(tmp_path, source):
-    from beta_engine.experiment_gen2.l5_storage_health_types import MANIFEST_KEYS
-    from beta_engine.experiment_gen2.portable.blobs import collect_reachable_blobs
-
-    with closing(L5Store(tmp_path / "components.sqlite", create=True)) as store:
-        members = [_packed_document(store, {"match": index}) for index in range(2)]
-        if source == "manual":
-            key = "manual_standalone"
-            documents = [{"match_refs": [{"digest": member}]} for member in members]
-        else:
-            key = MANIFEST_KEYS[0]
-            documents = [{"seqs": {"tour.matches": {"window": [member]}}} for member in members]
-        metadata = [_packed_document(store, document) for document in documents]
-        headers = [{"components": {key: digest}} for digest in metadata]
-        with pytest.raises(PortableArchiveError) as error:
-            collect_reachable_blobs(store, headers, cancel_check=lambda: store.counters.blobs_read >= 1)
-        assert error.value.code == "operation_cancelled"
-        assert store.counters.blobs_read == 1
-        reachable, authenticated = collect_reachable_blobs(store, reversed(headers))
-        assert reachable == tuple(sorted(members + metadata))
-        assert authenticated == set(metadata)
-
-
-@pytest.mark.parametrize("page_size, reads", [(64, 2), (2, 3)])
-def test_archive_cancel_before_next_closed_segment_and_retry(tmp_path, monkeypatch, page_size, reads):
-    from beta_engine.experiment_gen2 import l5store
-    from beta_engine.experiment_gen2.portable.blobs import collect_reachable_blobs
-
-    monkeypatch.setattr(l5store, "PAGE", page_size)
-    with closing(L5Store(tmp_path / "closed.sqlite", create=True)) as store:
-        sequence = l5store.ClosedSeq("tour.matches")
-        members = [_packed_document(store, {"match": index}) for index in range(2)]
-        segments = [sequence.append(store, [digest], [], start=i) for i, digest in enumerate(members)]
-        summary = _packed_document(store, {"closed": {sequence.name: sequence.to_json()}})
-        headers = [{"summary": summary}]
-        with pytest.raises(PortableArchiveError) as error:
-            collect_reachable_blobs(store, headers, cancel_check=lambda: store.counters.blobs_read >= reads)
-        assert error.value.code == "operation_cancelled"
-        assert store.counters.blobs_read == reads  # summary, optional page, first segment
-        reachable, authenticated = collect_reachable_blobs(store, headers)
-        assert reachable == tuple(sorted([summary, *sequence.pages, *segments, *members]))
-        assert authenticated == {summary, *sequence.pages, *segments}

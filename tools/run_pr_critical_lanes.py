@@ -108,27 +108,36 @@ def wait_partition(process, check_cancelled):
             continue
 
 
+def _launch_partitions(partitions, telemetry, reference, check_cancelled, cleanup, running):
+    for partition in partitions:
+        if check_cancelled is not None:
+            check_cancelled()
+        path = telemetry / f"partition-{partition}.log"
+        with path.open("wb") as log:
+            process = start(partition, telemetry, reference, log)
+            cleanup.callback(stop_unfinished, process)
+            running[partition] = path, process
+
+
+def _show_partition_logs(running, codes):
+    complete = True
+    for partition, (path, _) in running.items():
+        if not show_log(partition, path, codes.get(partition, "none")):
+            complete = False
+    return complete
+
+
 def run_partitions(partitions, telemetry, reference, *, check_cancelled=None):
     running = {}
     codes = {}
     try:
         with ExitStack() as cleanup:
-            for partition in partitions:
-                if check_cancelled is not None:
-                    check_cancelled()
-                path = telemetry / f"partition-{partition}.log"
-                with path.open("wb") as log:
-                    process = start(partition, telemetry, reference, log)
-                    cleanup.callback(stop_unfinished, process)
-                    running[partition] = path, process
+            _launch_partitions(partitions, telemetry, reference, check_cancelled, cleanup, running)
             for partition, (_, process) in running.items():
                 codes[partition] = wait_partition(process, check_cancelled)
     finally:
         # Even a partial launch must stop all writers before reading any log.
-        logs_complete = True
-        for partition, (path, _) in running.items():
-            if not show_log(partition, path, codes.get(partition, "none")):
-                logs_complete = False
+        logs_complete = _show_partition_logs(running, codes)
     if not logs_complete:
         raise OSError("Incomplete critical partition logs")
     return codes

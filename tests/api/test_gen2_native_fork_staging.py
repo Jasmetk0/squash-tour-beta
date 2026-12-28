@@ -2,20 +2,18 @@
 from contextlib import closing
 import json
 import os
-from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 
 import pytest
 
-from beta_engine.application.native_fork_runtime_reducer import source_inputs, tour_fingerprint
+from beta_engine.application.native_fork_runtime_reducer import source_inputs
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import L5Store
-from beta_engine.experiment_gen2.native_fork_staging import _get_record, _restore_scope, open_staged_fork, prepare_staged_next_match
+from beta_engine.experiment_gen2.native_fork_staging import _get_record, open_staged_fork
 from beta_engine.experiment_gen2.ledger import GENESIS, draft_link_of, sha, u_text
 from beta_engine.experiment_gen2.native_fork_draft import (
     activate_native_fork_draft, execute_native_fork_draft, inspect_native_fork_draft,
@@ -28,109 +26,26 @@ from beta_engine.experiment_gen2.native_fork_chain import (
     inspect_native_chain, execute_native_chain_next_match, save_native_chain_draft,
     preview_native_chain_restore, restore_native_chain,
 )
-from beta_engine.infrastructure.db.models import BranchRevisionAuditEventModel, BranchSavedRevisionCheckpointModel
 from beta_engine.infrastructure.db.native_fork_runtime_state import load_runtime, native_read_proof_scope
 from beta_engine.infrastructure.db.saved_v2_hooks import ENVIRONMENT_VARIABLE
 from tests.api.test_calendar_global_slots import ready
 from tests.api.test_calendar_tour_flow import command, execute, inspect, save_tour
 from tests.api.test_gen2_admin_restore import _digest
-from tests.api.test_gen2_internal import invoke
 from tests.api.test_native_fork_public_continuation import Tour, fork
-from tests.api.test_saved_revision_history_api import ApiServer, _request
+from tests.api.test_saved_revision_history_api import ApiServer
+from tests.api.gen2_native_fork_staging_checks import (
+    _check_chain_replacement_during_report,
+    _check_database_replacement_during_draft_report,
+    _check_sqlite_rollback,
+    check_legacy_staging,
+    read_private_cli as read_private_cli,
+    run_cli as run_cli,
+)
+from tests.api.gen2_native_fork_stock_oracle import (
+    continue_stock, execute_and_save_stock, restore_stock_base, restore_stock_successor,
+)
 
 pytestmark = pytest.mark.smoke
-
-
-def run_cli(*args, check=True):
-    return subprocess.run(invoke(*args), capture_output=True, text=True, check=check, timeout=120)
-
-
-def read_private_cli(*args, check=True):
-    with TemporaryDirectory(dir=args[1].parent) as directory:
-        report = Path(directory) / "report.json"
-        process = run_cli(*args, "--report-file", report, check=check)
-        assert not process.stdout
-        return json.loads(report.read_text(encoding="utf-8")) if check else process
-
-
-def _check_database_replacement_during_draft_report(path, scope, request, tail, monkeypatch):
-    from beta_engine.experiment_gen2 import native_fork_draft
-    from beta_engine.experiment_gen2.ledger import G2ConflictError
-
-    original_report = native_fork_draft._report
-    for operation in ("inspect", "retry"):
-        active = path.with_name(f"draft-{operation}-active.sqlite")
-        incoming = path.with_name(f"draft-{operation}-incoming.sqlite")
-        shutil.copyfile(path, active)
-        shutil.copyfile(path, incoming)
-        previous_file = active.stat().st_ino
-        incoming_file = incoming.stat().st_ino
-
-        def replace_before_return(*args):
-            report = original_report(*args)
-            os.replace(incoming, active)
-            return report
-
-        with monkeypatch.context() as fault:
-            fault.setattr(native_fork_draft, "_report", replace_before_return)
-            with pytest.raises(G2ConflictError, match="store file was replaced"):
-                if operation == "inspect":
-                    inspect_native_fork_draft(active, expected_tail=tail, **scope)
-                else:
-                    execute_native_fork_draft(active, json.dumps(request), expected_tail=tail, **scope)
-        assert active.stat().st_ino == incoming_file != previous_file
-        with closing(sqlite3.connect(active)) as db:
-            assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (1,)
-            assert db.execute("SELECT COUNT(*) FROM l5_revisions").fetchone() == (1,)
-
-
-def _check_chain_replacement_during_report(path, scope, request, monkeypatch):
-    from beta_engine.experiment_gen2 import native_fork_chain
-    from beta_engine.experiment_gen2.ledger import G2ConflictError
-
-    original = native_fork_chain._draft_report
-    for operation in ("inspect", "append"):
-        active = path.with_name(f"chain-{operation}-active.sqlite")
-        incoming = path.with_name(f"chain-{operation}-incoming.sqlite")
-        shutil.copyfile(path, active)
-        shutil.copyfile(path, incoming)
-
-        def replace_before_return(*args):
-            report = original(*args)
-            os.replace(incoming, active)
-            return report
-
-        with monkeypatch.context() as fault:
-            fault.setattr(native_fork_chain, "_draft_report", replace_before_return)
-            with pytest.raises(G2ConflictError, match="store file was replaced"):
-                if operation == "inspect":
-                    inspect_native_chain(active, expected_tail=GENESIS, **scope)
-                else:
-                    execute_native_chain_next_match(active, json.dumps(request), expected_tail=GENESIS, **scope)
-        assert not incoming.exists()
-        assert _digest(active) == _digest(path)
-
-
-def _check_sqlite_rollback(monkeypatch, table, write):
-    original = L5Store.assert_same_file
-
-    def inject(store):
-        original(store)
-        if table == "revisions":
-            store.db.execute(
-                "CREATE TEMP TRIGGER abort_save BEFORE INSERT ON main.l5_revisions "
-                "BEGIN SELECT RAISE(ROLLBACK, 'write aborted'); END"
-            )
-        else:
-            store.db.execute(
-                "CREATE TEMP TRIGGER abort_save BEFORE INSERT ON main.l5_drafts "
-                "BEGIN SELECT RAISE(ROLLBACK, 'write aborted'); END"
-            )
-
-    with monkeypatch.context() as fault:
-        fault.setattr(L5Store, "assert_same_file", inject)
-        with pytest.raises(sqlite3.IntegrityError, match="write aborted"):
-            write()
 
 
 def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_path, monkeypatch):
@@ -243,33 +158,10 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
         return read_private_cli("prepare-staged-fork", target, *args, "--root", root,
                        "--command-file", request_file, check=check)
 
-    # Reconstruct the prior input-only manifest shape on a separate synthetic
-    # copy. Old v1 staging remains readable but cannot invent a draft version.
-    legacy = tmp_path / "legacy-v1-inputs.sqlite"
-    shutil.copyfile(target, legacy)
-    with closing(L5Store(legacy, run_id="run")) as store:
-        legacy_manifest = {k: v for k, v in manifest.items() if k not in {"clean_draft_version", "restore_scope"}}
-        legacy_manifest["schema_version"] = "g2.l5.stock_native_fork_inputs.v1"
-        legacy_root = store.put_blob(u_text(legacy_manifest))
-    legacy_scope = {"run_id": "run", "branch_id": nested_id, "expected_head": nested_head,
-                    "expected_content_hash": record.content_hash, "expected_root": legacy_root}
-    assert open_staged_fork(legacy, **legacy_scope).fingerprint == expected_cp
-    with pytest.raises(ValueError, match="anchored clean draft version v2"):
-        prepare_staged_next_match(legacy, json.dumps(next_command), **legacy_scope)
-
-    prepared = prepare_from_staging(next_command)
-    # Old v2 bundles still support exactly the previous preparation behavior,
-    # but cannot claim the actual stock draft identity required for Restore.
-    legacy_v2 = tmp_path / "legacy-v2-inputs.sqlite"
-    shutil.copyfile(target, legacy_v2)
-    with closing(L5Store(legacy_v2, run_id="run")) as store:
-        v2_manifest = {k: v for k, v in manifest.items() if k != "restore_scope"}
-        v2_manifest["schema_version"] = "g2.l5.stock_native_fork_inputs.v2"
-        v2_root = store.put_blob(u_text(v2_manifest))
-    assert prepare_staged_next_match(legacy_v2, json.dumps(next_command),
-                                     **{**legacy_scope, "expected_root": v2_root}) == prepared
-    with pytest.raises(ValueError, match="anchored stock draft identity v3"):
-        _restore_scope(record, v2_manifest)
+    prepared = check_legacy_staging(
+        tmp_path, target, manifest, nested_id, nested_head, record, expected_cp,
+        next_command, prepare_from_staging,
+    )
     assert prepared["playable"] is False and prepared["persisted"] is False
     assert prepared["clean_draft_version"] == clean_version
     assert prepared["matches"][:-1] == expected_matches
@@ -287,141 +179,24 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
     # sporting authority on the separate stock oracle. This is NOT a Gen II Save.
     with ApiServer(database_url=f"sqlite:///{oracle}") as server:
         tour = Tour(server, nested_id)
-        assert tour.view()["draft_version"] == clean_version
-        status, stock_preview = _request("POST", tour.url + "/preview", next_command)
-        assert status == 200 and stock_preview == prepared["preview"]
-        for invalid in (stale, collision):
-            code, _ = _request("POST", tour.url + "/preview", invalid)
-            assert 400 <= code < 500
-        commit = {"command": next_command, "expected_preview_fingerprint": stock_preview["preview_fingerprint"],
-                  "explicit_confirmation": True}
-        status, result = _request("POST", tour.url + "/execute", commit)
-        assert status == 201 and result == prepared["result"]
-        view = tour.view()
-        assert view["draft_version"] == clean_version + 1 and not view["saved"]
-        assert view["checkpoint_fingerprint"] == prepared["candidate_checkpoint_fingerprint"]
-        save_status, stock_save = _request("POST", tour.url + "/save", {
-            "expected_draft_version": view["draft_version"],
-            "expected_calendar_tour_fingerprint": view["tour_fingerprint"],
-        })
-        assert save_status == 201, stock_save
-        saved = stock_save["saved_revision"]
-        stock_saved_view = tour.view()
-        assert stock_saved_view["saved"] and stock_saved_view["saved_head_revision_id"] == saved["revision_id"]
-        assert stock_saved_view["draft_version"] == clean_version + 2
-        stock_repo = server.app.state.runtime.repository
-        stock_record = stock_repo.get_branch_saved_revision(revision_id=saved["revision_id"])
-        signed = load_runtime(stock_record.payload)
-        assert signed.journal[:-1] == original_runtime.journal
-        assert signed.journal[-1].request == commit and signed.journal[-1].result == result
-        assert signed.journal[-1].draft_version_before == clean_version
-        assert signed.tour.receipts[:-1] == original_runtime.tour.receipts
-        receipt = signed.tour.receipts[-1]
-        assert receipt.command_id == next_command["command_id"]
-        assert receipt.request == commit and receipt.result == result
-        before_confirmation = signed.model_copy(update={
-            "journal": original_runtime.journal,
-            "tour": signed.tour.model_copy(update={"receipts": signed.tour.receipts[:-1]}),
-        })
-        assert before_confirmation.tour.fingerprint == prepared["candidate_tour_fingerprint"]
-        assert before_confirmation.fingerprint == prepared["candidate_runtime_fingerprint"]
-        assert view["tour_fingerprint"] == tour_fingerprint(signed, clean_version + 1)
-        with stock_repo._session_factory() as session, native_read_proof_scope():
-            stock_cp = source_inputs(stock_record, stock_repo, session).checkpoint
-            stock_matches = [{"match_id": m.match_id, "branch_id": m.branch_id,
-                              "content_hash": canonical_hash(m.model_dump(mode="json"))}
-                             for m in stock_cp.played_continuations]
-        assert stock_matches == prepared["matches"]
-        assert manifest["restore_scope"]["draft_id"] == stock_save["working_draft"]["draft_id"]
-        assert manifest["restore_scope"]["viewer_branch_id"] == stock_save["viewer_branch_id"]
-        # Actual independent production HTTP preflight and Restore on the
-        # stock ORACLE only, after capturing the previously verified Save.
-        restore_url = server.base_url + f"/run-containers/run/branches/{nested_id}/saved-revisions/{nested_head}"
-        restore_status, stock_restore_review = _request("GET", restore_url + "/restore-preflight")
-        assert restore_status == 200 and stock_restore_review["can_restore"], stock_restore_review
-        restore_status, stock_restored = _request("POST", restore_url + "/restore", {
-            "expected_head_saved_revision_id": stock_restore_review["saved_head_revision_id"],
-            "expected_draft_version": stock_restore_review["draft_version"],
-            "expected_current_viewer_branch_id": stock_restore_review["current_viewer_branch_id"],
-            "explicit_confirmation": True,
-        })
-        assert restore_status == 201, stock_restored
-        stock_restored_view = tour.view()
-        restored_revision = stock_restored["saved_revision"]
-        assert stock_restored_view["saved_head_revision_id"] == restored_revision["revision_id"]
-        assert stock_restored_view["saved"] and stock_restored_view["draft_version"] == clean_version + 3
-        restored_stock_record = stock_repo.get_branch_saved_revision(revision_id=restored_revision["revision_id"])
-        assert load_runtime(restored_stock_record.payload).fingerprint == original_runtime.fingerprint
-        # Restore HTTP returns the checkpoint projection and audit ID. Read the
-        # actual rows on the disposable oracle for full deterministic equality.
-        with stock_repo._session_factory() as session:
-            audit_row = session.get(BranchRevisionAuditEventModel, stock_restored["audit_event_id"])
-            checkpoint_row = session.get(BranchSavedRevisionCheckpointModel, stock_restored["safety_checkpoint"]["checkpoint_id"])
-            assert audit_row is not None and checkpoint_row is not None
-            stock_restore_audit = {key: getattr(audit_row, key) for key in (
-                "audit_event_id", "run_id", "branch_id", "saved_revision_id", "event_kind")}
-            stock_restore_audit["payload"] = json.loads(audit_row.payload_json)
-            stock_restore_checkpoint = {key: getattr(checkpoint_row, key) for key in (
-                "checkpoint_id", "run_id", "branch_id", "saved_revision_id", "target_saved_revision_id",
-                "restore_saved_revision_id", "kind", "draft_id", "draft_version", "viewer_branch_id",
-                "content_hash_algorithm", "content_hash")}
-            assert {k: stock_restore_checkpoint[k] for k in stock_restored["safety_checkpoint"]} == stock_restored["safety_checkpoint"]
-
-        # An independent second stock HTTP cycle from the restored Saved HEAD.
-        continued_command = command(stock_restored_view, "next-match", name="after-restored-next-match")
-        status, continued_preview = _request("POST", tour.url + "/preview", continued_command)
-        assert status == 200, continued_preview
-        continued_commit = {"command": continued_command,
-                            "expected_preview_fingerprint": continued_preview["preview_fingerprint"],
-                            "explicit_confirmation": True}
-        status, continued_result = _request("POST", tour.url + "/execute", continued_commit)
-        assert status == 201, continued_result
-        continued_view = tour.view()
-        assert continued_view["draft_version"] == clean_version + 4 and not continued_view["saved"]
-        status, continued_stock_save = _request("POST", tour.url + "/save", {
-            "expected_draft_version": continued_view["draft_version"],
-            "expected_calendar_tour_fingerprint": continued_view["tour_fingerprint"],
-        })
-        assert status == 201, continued_stock_save
-        continued_saved = continued_stock_save["saved_revision"]
-        continued_saved_view = tour.view()
-        assert continued_saved_view["saved"] and continued_saved_view["draft_version"] == clean_version + 5
-        continued_record = stock_repo.get_branch_saved_revision(revision_id=continued_saved["revision_id"])
-        continued_signed = load_runtime(continued_record.payload)
-        with stock_repo._session_factory() as session, native_read_proof_scope():
-            continued_cp = source_inputs(continued_record, stock_repo, session).checkpoint
-            continued_matches = [{"match_id": m.match_id, "branch_id": m.branch_id,
-                                  "content_hash": canonical_hash(m.model_dump(mode="json"))}
-                                 for m in continued_cp.played_continuations]
-        assert continued_matches[:-1] == expected_matches and len(continued_matches) == 4
-
-        # Restore an earlier postmigration native Saved revision, not the
-        # original migration base. The oracle keeps all intervening history.
-        later_restore_url = server.base_url + f"/run-containers/run/branches/{nested_id}/saved-revisions/{saved['revision_id']}"
-        status, later_review = _request("GET", later_restore_url + "/restore-preflight")
-        assert status == 200 and later_review["can_restore"], later_review
-        status, later_restore = _request("POST", later_restore_url + "/restore", {
-            "expected_head_saved_revision_id": later_review["saved_head_revision_id"],
-            "expected_draft_version": later_review["draft_version"],
-            "expected_current_viewer_branch_id": later_review["current_viewer_branch_id"],
-            "explicit_confirmation": True,
-        })
-        assert status == 201, later_restore
-        later_view = tour.view()
-        later_revision = later_restore["saved_revision"]
-        assert later_view["saved"] and later_view["draft_version"] == clean_version + 6
-        later_record = stock_repo.get_branch_saved_revision(revision_id=later_revision["revision_id"])
-        assert load_runtime(later_record.payload).fingerprint == signed.fingerprint
-        with stock_repo._session_factory() as session:
-            later_audit_row = session.get(BranchRevisionAuditEventModel, later_restore["audit_event_id"])
-            later_cp_row = session.get(BranchSavedRevisionCheckpointModel, later_restore["safety_checkpoint"]["checkpoint_id"])
-            later_audit = {key: getattr(later_audit_row, key) for key in (
-                "audit_event_id", "run_id", "branch_id", "saved_revision_id", "event_kind")}
-            later_audit["payload"] = json.loads(later_audit_row.payload_json)
-            later_checkpoint = {key: getattr(later_cp_row, key) for key in (
-                "checkpoint_id", "run_id", "branch_id", "saved_revision_id", "target_saved_revision_id",
-                "restore_saved_revision_id", "kind", "draft_id", "draft_version", "viewer_branch_id",
-                "content_hash_algorithm", "content_hash")}
+        commit, result, view, stock_save, saved, stock_saved_view, stock_record, signed, stock_matches = (
+            execute_and_save_stock(
+                server, tour, clean_version, next_command, stale, collision, prepared, original_runtime, manifest,
+            )
+        )
+        (stock_restore_review, stock_restored, stock_restored_view, restored_revision,
+         restored_stock_record, stock_restore_audit, stock_restore_checkpoint) = restore_stock_base(
+            server, tour, nested_id, nested_head, clean_version, original_runtime,
+        )
+        (continued_command, continued_preview, continued_commit, continued_result, continued_view,
+         continued_stock_save, continued_saved, continued_saved_view, continued_record,
+         continued_signed, continued_matches) = continue_stock(
+            server, tour, stock_restored_view, clean_version, expected_matches,
+        )
+        (later_review, later_restore, later_view, later_revision, later_record,
+         later_audit, later_checkpoint) = restore_stock_successor(
+            server, tour, nested_id, saved, clean_version, signed,
+        )
     assert _digest(target) == staged_digest and _digest(moved) == original_digest
     with pytest.raises(ValueError, match="does not own"):
         check_store(target, "run", nested_id)

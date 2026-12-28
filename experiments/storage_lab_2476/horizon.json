@@ -1,0 +1,183 @@
+{
+  "edge": {
+    "start": 61,
+    "finalCalendarYear": 2147483648
+  },
+  "scenarios": [
+    {
+      "calendar": {
+        "W": 61,
+        "O": 37,
+        "Y": 2000,
+        "version": "run_calendar.v1"
+      },
+      "report": [
+        {
+          "n": 50,
+          "ordinal": 3049,
+          "trace": "e8539e4747897b4dd1ea017700a8a6df5499dfd7eb4febeacd0bf47f330a2be5"
+        },
+        {
+          "n": 100,
+          "ordinal": 6099,
+          "trace": "02c94c2b9784c45faa4c0abc4ce75b8c6256d1e8deb9542fe52dbf6155356c12"
+        },
+        {
+          "n": 250,
+          "ordinal": 15249,
+          "trace": "8764cf9cf581eec07052c931bf3cac565b9cf6b35193381a7f9eb6ced7ca0e0f"
+        }
+      ],
+      "counts": [
+        [
+          "meta",
+          1
+        ],
+        [
+          "heads",
+          4
+        ],
+        [
+          "epochs",
+          6
+        ],
+        [
+          "rev",
+          33
+        ],
+        [
+          "safety",
+          1
+        ],
+        [
+          "receipts",
+          21
+        ],
+        [
+          "audit",
+          21
+        ]
+      ],
+      "commandCount": 21,
+      "faults": 29,
+      "fingerprint": "ec8e699b39f788c8befc0a289fb053b704c1b80e2804be86b85bf10dd2d1abd1"
+    },
+    {
+      "calendar": {
+        "W": 52,
+        "O": 1,
+        "Y": 2000,
+        "version": "run_calendar.v1"
+      },
+      "report": [
+        {
+          "n": 50,
+          "ordinal": 2599,
+          "trace": "63b421651df70152a73a81f5898d9946d9303d957ac8f1e160e21bbf8eeffca5"
+        },
+        {
+          "n": 100,
+          "ordinal": 5199,
+          "trace": "861d1f6110a2c63c5a2cdf03d941f148ccf6b70354972368a9988be0e39d77c1"
+        },
+        {
+          "n": 250,
+          "ordinal": 12999,
+          "trace": "7aa31f2ed4a0641e2fe9c1432cae9dd9c022447ebd8016c843b3a5aef2efe442"
+        }
+      ],
+      "counts": [
+        [
+          "meta",
+          1
+        ],
+        [
+          "heads",
+          4
+        ],
+        [
+          "epochs",
+          6
+        ],
+        [
+          "rev",
+          33
+        ],
+        [
+          "safety",
+          1
+        ],
+        [
+          "receipts",
+          21
+        ],
+        [
+          "audit",
+          21
+        ]
+      ],
+      "commandCount": 21,
+      "faults": 0,
+      "fingerprint": "9fc1db4ac5fba69e5ecbefe000936c7655efa53f74f0e73754405086ce615973"
+    },
+    {
+      "calendar": {
+        "W": 3,
+        "O": 2,
+        "Y": 2000,
+        "version": "run_calendar.v1"
+      },
+      "report": [
+        {
+          "n": 50,
+          "ordinal": 149,
+          "trace": "2727bc2b086cdba97f3c34ab7df9c2a7310cb684850d07e7b5eeae3d1efe0e69"
+        },
+        {
+          "n": 100,
+          "ordinal": 299,
+          "trace": "bdae84876790d4841388121c24ac0f75a96a4fb7bbaab72ce33c8bcf1f925b44"
+        },
+        {
+          "n": 250,
+          "ordinal": 749,
+          "trace": "86ae2a73a08f90d0f683c0bbfec8821a3736962f5e31912a5478941382fb535f"
+        }
+      ],
+      "counts": [
+        [
+          "meta",
+          1
+        ],
+        [
+          "heads",
+          4
+        ],
+        [
+          "epochs",
+          6
+        ],
+        [
+          "rev",
+          33
+        ],
+        [
+          "safety",
+          1
+        ],
+        [
+          "receipts",
+          21
+        ],
+        [
+          "audit",
+          21
+        ]
+      ],
+      "commandCount": 21,
+      "faults": 0,
+      "fingerprint": "1af81a5cd42488edb8f540ae32477dc2f757ad4893854c70967881dedf699f80"
+    }
+  ],
+  "rejected": 82
+}

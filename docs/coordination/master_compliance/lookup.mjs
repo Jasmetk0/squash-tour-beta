@@ -7,7 +7,7 @@ function inspect(master, files, meta, query) {
   const lines = master.replace(/\r\n/g, "\n").split("\n")
   const rows = new Map()
   const coverage = new Set()
-  const tally = {rows: 0, prior: 0, review: 0, profiles: 0, time: 0, matches: 0, pending: 0, undecidedC: 0, supersededC: 0}
+  const tally = {rows: 0, prior: 0, review: 0, profiles: 0, time: 0, matches: 0, simulation: 0, pending: 0, undecidedC: 0, supersededC: 0}
   const chapter = {}
   let n = 0
   for (const [i, line] of lines.entries()) {
@@ -59,7 +59,7 @@ function inspect(master, files, meta, query) {
       else {
         const pin = meta.reviews[review.ref]
         if (!pin || !review.status || !review.key) throw Error("Broken evidence " + id)
-        if (review.ref === "review" || review.ref === "profiles" || review.ref === "time" || review.ref === "matches") {
+        if (review.ref === "review" || review.ref === "profiles" || review.ref === "time" || review.ref === "matches" || review.ref === "simulation") {
           if (!review.priority) throw Error("Missing priority " + id)
           tally[review.ref]++
           evidence = {pin, file: review.ref + ".md", group: review.key}
@@ -99,6 +99,6 @@ const master = read("../../../SQUASH_ENGINE_MASTER_VISION.md").replace(/\r\n/g, 
 const blob = createHash("sha1").update("blob " + Buffer.byteLength(master) + "\0").update(master).digest("hex")
 assert.equal(blob, "d06f5a96c7dde3f322270f3f9d94c0ddfaeed15c", "Master changed; review locators before updating this pin")
 const result = inspect(master, files, meta)
-assert.deepEqual(result, {rows: 6147, prior: 1001, review: 916, profiles: 471, time: 484, matches: 186, pending: 3089, undecidedC: 541, supersededC: 9})
+assert.deepEqual(result, {rows: 6147, prior: 1001, review: 916, profiles: 471, time: 484, matches: 186, simulation: 259, pending: 2830, undecidedC: 541, supersededC: 9})
 const query = process.argv[2]
 console.log(JSON.stringify(query ? inspect(master, files, meta, query) : result, null, 2))

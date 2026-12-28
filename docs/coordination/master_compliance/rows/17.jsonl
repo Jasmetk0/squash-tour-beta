@@ -1,0 +1,315 @@
+{"id":"MA-17-0001","source":"3282","label":"Simulace právě účinných Run policy a historické konfigurace","auditLine":48,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0002","source":"3288","label":"Next Match jako běžný Admin rozsah","auditLine":49,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0003","source":"3289","label":"Next Slot jako běžný Admin rozsah","auditLine":50,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0004","source":"3290","label":"Next Round","auditLine":51,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0005","source":"3291","label":"Next Tournament","auditLine":52,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0006","source":"3292","label":"Next Week","auditLine":53,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0007","source":"3293","label":"Next Season","auditLine":54,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0008","source":"3294","label":"Full Simulation","auditLine":55,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0009","source":"3295–3298","label":"Další předvolby/custom přesný katalog otevřený","auditLine":56,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0010","source":"3300","label":"Next Slot jen nejbližší neuzavřený slot","auditLine":57,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0011","source":"3300","label":"Dokončení pouze zbývajících událostí po vybraných zápasech","auditLine":58,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0012","source":"3300","label":"Slot uzavřen po validním dokončení","auditLine":59,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0013","source":"3302","label":"Next Match default první unresolved ve stabilním technickém pořadí","auditLine":60,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0014","source":"3302","label":"Rozbalovací nabídka selectable unresolved v globálním slotu","auditLine":61,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0015","source":"3302","label":"Vybrat konkrétní nezablokovaný zápas","auditLine":62,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0016","source":"3302","label":"Pořadí nezávislých zápasů nemění společné vstupy/pravděpodobnosti","auditLine":63,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0017","source":"3302","label":"Nesmí přeskočit nesplněné dependency","auditLine":64,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0018","source":"3302","label":"Detail pořadí/layout odložený","auditLine":65,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0019","source":"3304","label":"Bez jednoho globálního Start Run, operace podle vlastních vstupů","auditLine":66,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0020","source":"3304","label":"Samostatný zápas prvních hráčů ještě bez celé kariéry","auditLine":67,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0021","source":"3306","label":"Hierarchická matice scope a skutečných závislostí","auditLine":68,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0022","source":"3306","label":"Širší akce dědí všechny obsažené prerequisites","auditLine":69,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0023","source":"3306","label":"Červená uvnitř scope blokuje bulk, ne validní nezávislý zápas","auditLine":70,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0024","source":"3310","label":"Rally/game/rest: účastníci, formát, skóre, živé states, model/random state","auditLine":71,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0025","source":"3311","label":"Next Match: účastníci/feedery, formát, placement, states a schedule","auditLine":72,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0026","source":"3312","label":"Next Slot: slot-start prerequisites všech nezpracovaných povinných událostí","auditLine":73,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0027","source":"3313","label":"Next Round: field/draw, participants, format, schedule a všechny zápasy","auditLine":74,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0028","source":"3314","label":"Next Tournament: Edition, field/draw/schedule/body a match prerequisites","auditLine":75,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0029","source":"3315","label":"Next Week: všechny povinné události a valid transition","auditLine":76,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0030","source":"3316","label":"Next Season/Full Simulation progresivní validace přicházejícího horizontu","auditLine":77,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0031","source":"3317","label":"Custom scope sjednocení prerequisites výběru a časového rozsahu","auditLine":78,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0032","source":"3319","label":"Budoucí ranked bez bodů blokuje jen příslušnou širší akci","auditLine":79,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0033","source":"3323","label":"Next Rally právě jedna kompletní rally","auditLine":80,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0034","source":"3324","label":"Simulate Game dokončí právě rozehraný game/set","auditLine":81,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0035","source":"3325","label":"Rest of Match dokončí zbytek zápasu","auditLine":82,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0036","source":"3327","label":"Vše navazuje na přesný aktuální pracovní stav","auditLine":83,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0037","source":"3327","label":"Krokový režim běžný Run","auditLine":84,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0038","source":"3327","label":"Krokový režim Match Test Lab","auditLine":85,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0039","source":"3329","label":"Automatický návratový bod před Game i Rest","auditLine":86,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0040","source":"3329","label":"Všechny dočasné body v lokální timeline","auditLine":87,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0041","source":"3329","label":"Návrat k bodu a alternativní průběh, předchozí alternativy dostupné","auditLine":88,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0042","source":"3329","label":"Retence po opuštění/potvrzení otevřená","auditLine":89,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0043","source":"3331","label":"Admin krokový detail kontroly/tlaku/úsilí","auditLine":90,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0044","source":"3331","label":"Terminální incident, call, délka/údery a stamina detail v Admin","auditLine":91,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0045","source":"3333","label":"Auto Play nemění sportovní logiku/pravděpodobnosti","auditLine":92,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0046","source":"3333","label":"Auto Play postup po rally a rychlé zobrazení","auditLine":93,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0047","source":"3333","label":"Auto Play přeskočení na konec game/zápasu","auditLine":94,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0048","source":"3333","label":"Auto Play kdykoliv pauza","auditLine":95,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0049","source":"3333","label":"Auto Play zastaví na game konci","auditLine":96,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0050","source":"3333","label":"Auto Play zastaví při health/exception","auditLine":97,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0051","source":"3335","label":"Admin před rally přepíše úsilí či gameplan v běžném Runu","auditLine":98,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0052","source":"3335","label":"Totéž v Match Test Labu","auditLine":99,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0053","source":"3335","label":"Jednorázový override další rally, poté AI smí změnit","auditLine":100,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0054","source":"3335","label":"Zámek platí do odemčení v zápase","auditLine":101,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0055","source":"3335","label":"Čas/původ audit manual zásahu","auditLine":102,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0056","source":"3335","label":"Override ovlivní jen další skutečný Match Engine a následky","auditLine":103,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0057","source":"3335","label":"Zpětný zásah přes alternativní cestu/branch, nikoli edit Replay","auditLine":104,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0058","source":"3339","label":"Pracovní směr: zápasy počítat až na řadě","auditLine":105,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0059","source":"3341","label":"Přesná hranice předgenerace otevřená","auditLine":106,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0060","source":"3345","label":"Novější bezpečná pause dle §27.23, není okamžitá mid-match","auditLine":107,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0061","source":"3347","label":"Před větší simulací rozsah + potvrzení","auditLine":108,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0062","source":"3349","label":"Delší práce postupně s načítáním stavu","auditLine":109,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0063","source":"3351","label":"Safe stop dokončí právě počítaný individuální zápas a uchová draft","auditLine":110,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0064","source":"3353","label":"Okamžitá mid-match pause zmrazí interní výpočet a přesně resume","auditLine":111,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0065","source":"3353","label":"Částečný zápas se nestane výsledkem ani Viewer publikací","auditLine":112,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0066","source":"3355","label":"Uzamčená branch během okamžité pause","auditLine":113,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0067","source":"3355","label":"Safe stop po okamžité pause obnoví pouze dokončení rozpracovaného zápasu","auditLine":114,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0068","source":"3359","label":"Live current season/week","auditLine":115,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0069","source":"3360","label":"Live zpracovaný tournament/round/match","auditLine":116,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0070","source":"3361","label":"Celkový průběh","auditLine":117,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0071","source":"3362","label":"Rychlost simulace","auditLine":118,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0072","source":"3363","label":"ETA","auditLine":119,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0073","source":"3364","label":"Live feed důležitých momentů","auditLine":120,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0074","source":"3366","label":"Feed není náhrada World Event Log / Notification Center","auditLine":121,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0075","source":"3368","label":"Plánovaný stop po match/round/tournament/week/season či konzistentním bodě","auditLine":122,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0076","source":"3370","label":"Změnit či zrušit plánovaný stop před dosažením","auditLine":123,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0077","source":"3370","label":"Bez předčasného stopu doběhne původní cíl","auditLine":124,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0078","source":"3370","label":"Task Center ukáže původní target, stop a právě zpracovanou část","auditLine":125,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0079","source":"3372","label":"Po W následuje W1 jen při povoleném scope a validním Season Transition","auditLine":126,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0080","source":"3374","label":"Vlastní transakční hranice pro kauzálně propojený batch","auditLine":127,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0081","source":"3374","label":"Kandidáti staging, zvalidovat celý batch před commit","auditLine":128,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0082","source":"3374","label":"Chyba uvnitř batchu nesmí ponechat částečný zápis","auditLine":129,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0083","source":"3374","label":"Nezávislé skupiny slotu mohou samostatně commitnout","auditLine":130,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0084","source":"3376–3378","label":"Souhrn důležitých událostí po ukončení dle scope","auditLine":131,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0085","source":"3380","label":"Soukromý neblokující digest výsledků/rekordů/překvapení","auditLine":132,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0086","source":"3380","label":"Digest orange/red a Future Locks s odkazy","auditLine":133,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0087","source":"3380","label":"Dismiss/reopen/continue bez potvrzení, ne Viewer článek","auditLine":134,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0088","source":"3382","label":"Detail feed, momenty a ETA metoda otevřené","auditLine":135,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0089","source":"3384","label":"Technický formát/latence immediate pause a nejjemnější stop granularity otevřené","auditLine":136,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0090","source":"3388","label":"Stejný Saved stav, policy, model, seed, příkaz → stejné zápasy/rally","auditLine":137,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0091","source":"3388","label":"Nová alternativa explicitně nový zaznamenaný seed","auditLine":138,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0092","source":"3388","label":"Retry/resume téže operace zachová seed","auditLine":139,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0093","source":"3390","label":"Změna vstupů/modelu nemá garantovanou stejnou simulaci","auditLine":140,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0094","source":"3390","label":"Cross-platform/hardware/verze není automaticky garantována","auditLine":141,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0095","source":"3390","label":"Candidate scheduling nezmění výsledek téhož kandidáta","auditLine":142,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0096","source":"3392","label":"Stejná neúspěšná operace, stejný candidate","auditLine":143,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0097","source":"3392","label":"Oprava lokální chyby nepřelosuje nezávislé výsledky","auditLine":144,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0098","source":"3394","label":"Automatický/redraw draw seed uložen","auditLine":145,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0099","source":"3394","label":"Stejný seed a vstupy/algo verze → stejný los","auditLine":146,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0100","source":"3396","label":"Draw seed separátní od Match Engine RNG","auditLine":147,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0101","source":"3400","label":"Zavření browser karty engine pokračuje","auditLine":148,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0102","source":"3400","label":"Reconnect bez automatického restartu po zániku procesu","auditLine":149,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0103","source":"3402","label":"Task Center stav/progress/result dlouhých simulací","auditLine":150,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0104","source":"3402","label":"Task Center import/export/validation úloh","auditLine":151,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0105","source":"3406","label":"Viewer dostupný během Full Simulation","auditLine":152,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0106","source":"3407","label":"Simulovaná branch read-only v Adminu během úlohy","auditLine":153,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0107","source":"3408","label":"Úpravy jiných Runů během úlohy","auditLine":154,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0108","source":"3410","label":"Zamčená source branch a relevantní shared data","auditLine":155,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0109","source":"3410","label":"Viewer poslední Saved Viewer Branch, ne průběžný draft","auditLine":156,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0110","source":"3412","label":"Jemné shared/run-local zámky, nezávislá branch upravitelná","auditLine":157,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0111","source":"3412","label":"Přesná matice locků otevřená","auditLine":158,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0112","source":"3414","label":"Konfliktní editace nikdy nemění vstupy running úlohy","auditLine":159,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0113","source":"3414","label":"Admin nabídne fork z vhodného Saved pointu, safe stop, cancel","auditLine":160,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0114","source":"3416","label":"Čekající návrh konfliktní editace, revalidate po skončení","auditLine":161,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0115","source":"3416","label":"Fronta a concurrency detail otevřený","auditLine":162,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0116","source":"3418","label":"Po dokončení uvolnění locků, draft k revizi a ruční Save","auditLine":163,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0117","source":"3420–3424","label":"Nativní hlavní okno: pokračovat na pozadí, safe stop+Recovery Draft, nezavírat","auditLine":164,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0118","source":"3426","label":"Windows tray stav/progress/otevřít Task Center a systémový alert","auditLine":165,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0119","source":"3426","label":"Ukončit engine jako samostatná akce s bezpečnými možnostmi","auditLine":166,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0120","source":"3428","label":"Znovuotevření aplikace reconnect k úloze nebo stopped result","auditLine":167,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0121","source":"3428","label":"Pád/PC shutdown použije poslední bezpečný stav a Recovery Draft","auditLine":168,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0122","source":"3428","label":"Typy automatického resume po restartu odloženy","auditLine":169,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0123","source":"3432","label":"Nejvýše jedna běžná autoritativní Run simulace současně v PA","auditLine":170,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0124","source":"3432","label":"Lab batching samostatný (není výjimka pro běžný Run)","auditLine":171,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0125","source":"3436","label":"Candidate Auto schedule z hardware, mimo povinnou PA concurrency","auditLine":172,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0126","source":"3437","label":"Candidate Sequential","auditLine":173,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0127","source":"3438","label":"Candidate Lockstep by Week","auditLine":174,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0128","source":"3439","label":"Candidate Lockstep by Season","auditLine":175,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0129","source":"3441","label":"Candidate concurrency 1/2/4/Auto a queue","auditLine":176,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0130","source":"3443","label":"Candidate scheduling mění jen pořadí/čas/zdroje, sportovní výsledky stejné","auditLine":177,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0131","source":"3447","label":"Auto a Intervene stejný engine a scope, Auto provádí podporované AI volby","auditLine":178,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0132","source":"3447","label":"Intervene pozastaví na vybraném decision pointu, volba či AI","auditLine":179,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0133","source":"3449","label":"Filtr hráči/turnaje/typy/stop podmínky","auditLine":180,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0134","source":"3449","label":"Ostatní volby automaticky, při pause lze filtr změnit/vypnout","auditLine":181,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0135","source":"3449","label":"Branch uchová intervenční nastavení po zavření","auditLine":182,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0136","source":"3449","label":"Přesný katalog, četnost a UI otevřeny","auditLine":183,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0137","source":"3451","label":"Pending volba, skutečné podklady a AI kontext uchovány po restartu","auditLine":184,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0138","source":"3451","label":"Engine bez uživatele pending volbu neudělá","auditLine":185,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0139","source":"3451","label":"Read/restart nemění nabídku a nespotřebuje sportovní RNG","auditLine":186,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0140","source":"3451","label":"Změna relevantních vstupů zneplatní nabídku","auditLine":187,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0141","source":"3451","label":"Filter/navigace samy nemění podklady","auditLine":188,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0142","source":"3453","label":"Intervene ponechávající AI volbu stejný sportovní výsledek jako Auto","auditLine":189,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0143","source":"3453","label":"Pause/read/explain nerandomizuje současné události","auditLine":190,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0144","source":"3453","label":"Současné volby čtou stejný pre-slot snapshot","auditLine":191,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0145","source":"3455","label":"Override konkrétní rozhodnutí, ne automaticky preference/osobnost","auditLine":192,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0146","source":"3455","label":"Skutečné kauzální následky ovlivní další rozhodnutí","auditLine":193,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0147","source":"3455","label":"Trvalá změna profilu explicitní samostatný zásah","auditLine":194,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0148","source":"3459","label":"Skutečně zvažované možnosti, důvody, informace v době volby","auditLine":195,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0149","source":"3459","label":"Volba/původ AI či Admin dohledatelný","auditLine":196,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0150","source":"3459","label":"Explain ze skutečného výpočtu, ne generativní příběh","auditLine":197,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0151","source":"3459","label":"Historie filtry hráč/turnaj/typ/čas/zachovaný kontext","auditLine":198,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0152","source":"3459","label":"Novější AI nepřepočítá historické vysvětlení","auditLine":199,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0153","source":"3461","label":"Nabídka seřazená podle pravděpodobné volby tehdejší AI","auditLine":200,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0154","source":"3461","label":"Pro/proti a context realism","auditLine":201,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0155","source":"3461","label":"Pokud model probability není, pouze relative score/order (ne falešné procento)","auditLine":202,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0156","source":"3461","label":"Pravděpodobnost AI volby není pravděpodobnost výhry","auditLine":203,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0157","source":"3463","label":"Yellow/orange/red realism warning s kalibrací","auditLine":204,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0158","source":"3463","label":"Nerealistická ale proveditelná červená volba potvrditelná s auditem","auditLine":205,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0159","source":"3463","label":"Fyzicky/technicky nemožná akce blokuje právě dotčenou operaci","auditLine":206,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0160","source":"3463","label":"UI odlišuje překonatelné varování od tvrdé chyby","auditLine":207,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0161","source":"3465","label":"Player vs omniscient Admin přepínač mimo PA","auditLine":208,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0162","source":"3465","label":"Podporovaná AI situace kopie do odpovídajícího Labu vyžadována v81","auditLine":209,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0163","source":"3465","label":"AI pořadí a rozhodnutí jen oprávněné tehdejší informace","auditLine":210,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0164","source":"3469","label":"První funkční verze smí být jednodušší; další detail dlouhodobý cíl","auditLine":265,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0165","source":"3471","label":"Každý Run verzovaný simulation detail profil","auditLine":266,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0166","source":"3471","label":"Úroveň určuje skutečně používané modely/výpočty","auditLine":267,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0167","source":"3471","label":"Použitý profil a verze zachovány pro historii","auditLine":268,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0168","source":"3473","label":"Směr zjednodušení bulk a odložení nepotřebné analytiky","auditLine":269,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0169","source":"3475","label":"Přesné profily, hierarchie, cache a scope override otevřeny","auditLine":270,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0170","source":"3479","label":"Výsledek z reálných vstupů obou hráčů, ne OVR/ranking comparison","auditLine":271,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0171","source":"3481","label":"Jednotlivé atributy skutečně použity dle kontextu, ne pouze OVR","auditLine":272,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0172","source":"3481","label":"Forma, únava, zdraví, styl, gameplan, matchup, adaptace a náhoda","auditLine":273,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0173","source":"3483","label":"AI volba omezeným odhadem, fyzické provedení samostatná vrstva","auditLine":274,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0174","source":"3483","label":"Správná taktická volba negarantuje realizaci, chybný odhad mění taktiku","auditLine":275,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0175","source":"3489–3491","label":"Rally Setup server/box, volba podání/return a počáteční stav","auditLine":276,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0176","source":"3492","label":"Control/Pressure Development skryté kontroly, tlak/effort/workload","auditLine":277,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0177","source":"3493","label":"Terminal Incident jako fyzický event ukončení/přerušení","auditLine":278,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0178","source":"3494","label":"Official Resolution a consequences samostatně","auditLine":279,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0179","source":"3496","label":"Pět stavů strong/slight A, neutral, slight/strong B","auditLine":280,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0180","source":"3496","label":"Více transitions dle skills/style/gameplan/stav/effort/RNG","auditLine":281,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0181","source":"3498","label":"Lokální setrvačnost, obvykle stay nebo posun o 1","auditLine":282,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0182","source":"3498","label":"Dva a více kroků významný zlom, přímá reversal vzácně","auditLine":283,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0183","source":"3498","label":"Relevantní attributes/style/gameplan/fatigue/physical/mental mění získání a udržení","auditLine":284,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0184","source":"3498","label":"Není vynuceno střídání hráčů, malá náhoda","auditLine":285,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0185","source":"3498","label":"Přesná transition matrix kalibrace otevřená","auditLine":286,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0186","source":"3500","label":"Opening ukončení 0 segmentů, 1–2 odhadované shots","auditLine":287,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0187","source":"3500","label":"Převážně 1–10 control segments (pracovní acceptance)","auditLine":288,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0188","source":"3500","label":"Closure pressure roste po 10 a 24 tvrdý strop","auditLine":289,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0189","source":"3500","label":"Na stropu kontextový terminal, ne mechanický 50:50","auditLine":290,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0190","source":"3500","label":"Segment sportovní fáze, nikoli jeden shot","auditLine":291,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0191","source":"3504","label":"Setup skóre, server, box, efektivní pravidla","auditLine":292,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0192","source":"3505","label":"Setup čas/recovery předchozí rally","auditLine":293,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0193","source":"3506","label":"Setup relevantní jednotlivé attributes, Form a Match Sharpness","auditLine":294,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0194","source":"3507","label":"Setup Fatigue, aktivní Health omezení","auditLine":295,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0195","source":"3507","label":"Setup tři physical a dva mental bary","auditLine":296,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0196","source":"3508","label":"Setup style/matchup/gameplan/effort/serve-return volba","auditLine":297,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0197","source":"3509","label":"Tlak aktuálního gamu/zápasu","auditLine":298,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0198","source":"3510","label":"Model identity/verze RNG potřebná pro přesný replay","auditLine":299,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0199","source":"3512","label":"Každý abstraktní kontext vlastní vážené individuální Primary attributes","auditLine":300,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0200","source":"3512","label":"Supporting attributes stabilita/kvalita","auditLine":301,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0201","source":"3512","label":"Constraint attributes omezí provedení při zjevné slabině","auditLine":302,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0202","source":"3512","label":"Různé sportovní úlohy aktivují různé kombinace skills","auditLine":303,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0203","source":"3512","label":"Fyzický/mentální stav až na provedení relevantní aktivity","auditLine":304,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0204","source":"3512","label":"Kauzální vstup/následek nikdy dvakrát v témž výpočtu","auditLine":305,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0205","source":"3514","label":"OVR/rank bez opakovaného přímého bonusu","auditLine":306,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0206","source":"3514","label":"Travel Load/Financial Level bez opakovaného přímého bonusu","auditLine":307,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0207","source":"3514","label":"Financial delší přestávka pouze recovery dle §19.2","auditLine":308,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0208","source":"3516","label":"Control/pressure interní, není OVR/Surprise Score nebo default public stat","auditLine":309,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0209","source":"3518","label":"V každém segmentu jednotlivý vývoj a load pro oba hráče","auditLine":310,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0210","source":"3520","label":"Stejný shot count může různý čas/workload dle kontextu","auditLine":311,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0211","source":"3520","label":"2–5 shots per segment pouze aproximace, ne invariant","auditLine":312,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0212","source":"3522","label":"Verzovaný RallyCalibrationProfile pro soutěž/cohort a model","auditLine":313,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0213","source":"3522","label":"Profil opening-end, shot/pace dist, closure a tail","auditLine":314,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0214","source":"3522","label":"Profil medián/percentile/korelace, ne nezávislé post-hoc hodnoty","auditLine":315,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0215","source":"3522","label":"Kontext skills/style/retrieval/gameplan/matchup/score/fatigue posouvá model","auditLine":316,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0216","source":"3524","label":"Pracovní mužský elite median 11–13 a P75 19–23","auditLine":317,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0217","source":"3524","label":"Ne univerzální cíl každého hráče nebo zápasu","auditLine":318,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0218","source":"3526","label":"2016 benchmark jen historická kontrola, moderní P95 neuzamčeno","auditLine":319,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0219","source":"3526","label":"Extrémy nad 100 shots velmi vzácně možné","auditLine":320,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0220","source":"3526","label":"Nový kalibrační profil/version nemění starou rally","auditLine":321,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0221","source":"3530","label":"Setup server a service box uložen","auditLine":322,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0222","source":"3530","label":"AI volí safe/normal/aggressive podání","auditLine":323,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0223","source":"3530","label":"Safe sníží fault a tlak, aggressive zvyšuje obojí, normal mezi","auditLine":324,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0224","source":"3530","label":"Přesné probabilities podání otevřené","auditLine":325,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0225","source":"3532","label":"Bez obecného server bonusu, serve×return opening state","auditLine":326,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0226","source":"3532","label":"Běžný opening nejvýše slight, strong/direct konec vzácné","auditLine":327,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0227","source":"3532","label":"Serve modifier jen opening, získaná kontrola smí přetrvat","auditLine":328,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0228","source":"3532","label":"Silnější efekt podání proti slabému returnu","auditLine":329,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0229","source":"3538","label":"Terminal actor/subtype, situační fakta a dostupné terminal shot metadata","auditLine":330,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0230","source":"3538","label":"Rules 2025 V1.2.2 a verzovaný resolver / historická provenance","auditLine":331,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0231","source":"3540","label":"Interference podle tlaku, pohybu, clearing; rozhodčí správný","auditLine":332,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0232","source":"3542","label":"No Let pro no interference/unplayable/self-created path","auditLine":333,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0233","source":"3543","label":"Yes Let pro skutečnou interference, good return, přiměřený clearing","auditLine":334,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0234","source":"3544","label":"Stroke pro nedostatečný clearing, blocked swing, winning return prevented","auditLine":335,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0235","source":"3546","label":"Facts view/direct access/reasonable swing/front wall","auditLine":336,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0236","source":"3546","label":"Facts good/winning return, clearing/striker effort/path","auditLine":337,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0237","source":"3546","label":"Facts minimal, played-through, excessive swing, turning, further attempt","auditLine":338,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0238","source":"3548","label":"Pravdivá nezávislá situační fakta nejprve, deterministický call","auditLine":339,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0239","source":"3548","label":"Initial a final call stejný, oddělené fieldy, bez náhodné chyby","auditLine":340,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0240","source":"3548","label":"Budoucí review nemění ground truth","auditLine":341,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0241","source":"3550","label":"BallHit: striker/non-striker, inbound/outbound, good/winning, direct/via wall","auditLine":342,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0242","source":"3550","label":"BallHit: first/further attempt, turning, deliberate interception","auditLine":343,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0243","source":"3552","label":"Po dokončené rally external incident neruší bod","auditLine":344,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0244","source":"3552","label":"Player-caused incident podle jeho vlastních pravidel, ne external","auditLine":345,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0245","source":"3554","label":"Časová hranice short interruption→Suspended otevřená","auditLine":346,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0246","source":"3560","label":"Server/receiver readiness z individuální workload, health, physical/mental state, role","auditLine":347,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0247","source":"3560","label":"Official/court readiness pouze skutečné objektivní/procedural překážky","auditLine":348,"oldC":"INCORRECT","review":null}
+{"id":"MA-17-0248","source":"3560","label":"Stejný max elapsed interval pro oba individuálně účinné recovery jednou","auditLine":349,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0249","source":"3562","label":"Odvozený stabilní individuální Between-Rally Restart Profile","auditLine":350,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0250","source":"3562","label":"Zvlášť serve a return tendency","auditLine":351,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0251","source":"3562","label":"Odvození individuality/mental/tactical/style/variation seed, není 58. atribut","auditLine":352,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0252","source":"3562","label":"Restart preference jiná osa než vnitřní Tempo","auditLine":353,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0253","source":"3564","label":"AI před další rally role-specific accelerate/natural/delay","auditLine":354,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0254","source":"3564","label":"Taktika zrychlit recovery limit/momentum, zpomalit own reset/momentum disruption","auditLine":355,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0255","source":"3564","label":"Rozhodnutí z nedokonalého odhadu únavy obou, preferencí, minulosti a skóre","auditLine":356,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0256","source":"3564","label":"Gameplan, mental state, vzorec, prompts/penalties zohledněny","auditLine":357,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0257","source":"3564","label":"Intent může selhat a oba hráči těží ze stejného času individuálně","auditLine":358,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0258","source":"3566","label":"Žádný magický přímý bonus za restart intent","auditLine":359,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0259","source":"3566","label":"Účinek přes recovery/readiness a krátkodobý rhythm disruption","auditLine":360,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0260","source":"3566","label":"Rhythm závisí na expectation/adaptability/Focus/Composure/Self Control a slábne","auditLine":361,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0261","source":"3568","label":"Rozlišit přirozeně delší reset versus time-wasting","auditLine":362,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0262","source":"3568","label":"Verzovaný conduct resolver objektivní evidence a zásahy, ne čtení myšlenek","auditLine":363,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0263","source":"3568","label":"Tempo eskalace none→prompt→Warning→Stroke a mutations","auditLine":364,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0264","source":"3570","label":"Review/court-clean/ball/medical/procedure samostatné časové události","auditLine":365,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0265","source":"3570","label":"Po objective delay nepřipočíst novou plnou interval/recovery podruhé","auditLine":366,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0266","source":"3572","label":"Pracovní běžná mezera 8–18s, mean kolem13","auditLine":367,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0267","source":"3572","label":"Krátká 5–9s, fyzický reset 15–25s, >30s objective/call nikoli hard cap","auditLine":368,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0268","source":"3574","label":"Kalibrační provenance 392 gap sample omezený a directive bez univerzálního cap","auditLine":369,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0269","source":"3576","label":"Referee errors/profiles/VAR/higher conduct/geometry odloženy","auditLine":370,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0270","source":"3578","label":"Přesné transition matrix, sampling, pravděpodobnosti a conduct prahy otevřeny","auditLine":371,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0271","source":"3582","label":"Game break i podporované zdravotní přestávky mezi rally","auditLine":372,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0272","source":"3582","label":"Stamina recovery elapsed-based bez resetu","auditLine":373,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0273","source":"3586","label":"Ruční výsledek Match Reconstruction, zdánlivá fakta hard constraints","auditLine":374,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0274","source":"3586","label":"Více skutečných validních full-match průběhů namísto hrubého dopočtu","auditLine":375,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0275","source":"3588","label":"Admin nastaví počet kandidátů pro každou rekonstrukci","auditLine":376,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0276","source":"3588","label":"Všechny splní hard facts, mohou se lišit time/rallies/performance/stamina","auditLine":377,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0277","source":"3590","label":"Nevybrané kandidáty preview nikdy nemění formu/stamina/health/stats/history","auditLine":378,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0278","source":"3590","label":"Explicitní výběr jednoho kandidáta commit s právě vlastními následky","auditLine":379,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0279","source":"3592","label":"Builder přesné hodnoty/ranges/min/max rozsáhlého podporovaného katalogu","auditLine":380,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0280","source":"3592","label":"Vedle score/winner může constraint duration/forma/výkon","auditLine":381,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0281","source":"3592","label":"Úplný katalog proměnných otevřený","auditLine":382,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0282","source":"3594","label":"Pre-match Form samostatně zadaná","auditLine":383,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0283","source":"3594","label":"Match Performance samostatný constraint","auditLine":384,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0284","source":"3594","label":"Post-match Form odvozená až z vybraného průběhu","auditLine":385,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0285","source":"3596","label":"Společná prevalidace všech podmínek před hledáním","auditLine":386,"oldC":"INCORRECT","review":null}
+{"id":"MA-17-0286","source":"3596","label":"Orange/red vysvětlení cause/impact/fix, hard error blokuje jen operační scope","auditLine":387,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0287","source":"3596","label":"Přesné náročnostní/pravděpodobnostní warning thresholds otevřeny","auditLine":388,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0288","source":"3598","label":"Společný kompaktní přehled X kandidátů","auditLine":389,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0289","source":"3598","label":"Read-only detail s rally/timeline/stamina/form/health/decisions","auditLine":390,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0290","source":"3598","label":"Otevření detailu necommitne","auditLine":391,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0291","source":"3600","label":"Řaditelný seznam, default v pořadí nalezení","auditLine":392,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0292","source":"3600","label":"Další řazení p/alpha/time/performance a katalog otevřené","auditLine":393,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0293","source":"3602","label":"Významová editace nepřepisuje existing path, nová explicitní generate constraint","auditLine":394,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0294","source":"3602","label":"Původní preview historie k porovnání do potvrzení","auditLine":395,"oldC":"INCORRECT","review":null}
+{"id":"MA-17-0295","source":"3604","label":"Po potvrzení jen selected v autoritativní historii","auditLine":396,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0296","source":"3604","label":"Ostatní preview zahodit, samostatné uložení pouze explicitní","auditLine":397,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0297","source":"3606","label":"Průběžný progres a warning během hledání","auditLine":398,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0298","source":"3606","label":"Neforce, hard facts nezměnit; commit validního kandidáta","auditLine":399,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0299","source":"3606","label":"Nenalezení v omezeném search není důkaz nemožnosti","auditLine":400,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0300","source":"3606","label":"Forcing/fail-search policy otevřená (v71/v73)","auditLine":401,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0301","source":"3610","label":"p přirozená probability/frequency odlišná od delta/alpha","auditLine":402,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0302","source":"3611","label":"delta −1..+1 směr a vzdálenost od typické distribuce","auditLine":403,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0303","source":"3612","label":"alpha 0..1 magnitude, odlišná od p","auditLine":404,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0304","source":"3614","label":"Reference simulation distribution nenutit do Gaussu","auditLine":405,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0305","source":"3614","label":"Normalizace delta/alpha/multidimension/multimodal otevřená","auditLine":406,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0306","source":"3616","label":"Pracovní default 10, není pevný produktový count","auditLine":407,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-17-0307","source":"3618","label":"Pamatuje naposled zvolený candidate count jako user default","auditLine":408,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0308","source":"3620","label":"Směr Validate/Calculate Probability/Generate Matching Scenarios oddělené","auditLine":409,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0309","source":"3620","label":"k/N, interval uncertainty, nulový nález ne důkaz nulové probability","auditLine":410,"oldC":"PARTIAL","review":null}
+{"id":"MA-17-0310","source":"3620","label":"Počet simulací/rare event/stat architecture otevřená","auditLine":411,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0311","source":"3622","label":"Směr early stop nevratně failnuté constraints a stále v denominatoru","auditLine":412,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-17-0312","source":"3622","label":"Probability/candidate/landscape passes otevřené","auditLine":413,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0313","source":"3624","label":"Trvalá session přes zavření není povinná v PA","auditLine":414,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0314","source":"3626","label":"Kompaktní karta přesný obsah otevřený","auditLine":415,"oldC":"UNDECIDED","review":null}
+{"id":"MA-17-0315","source":"3628","label":"Další katalog, forcing, nearest-distance, probabilities, budgets, preview retention a UI detaily otevřené","auditLine":416,"oldC":"UNDECIDED","review":null}

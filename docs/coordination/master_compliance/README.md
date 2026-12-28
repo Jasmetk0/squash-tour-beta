@@ -1,0 +1,76 @@
+# Squash Engine · pracovní matice Masteru v90
+
+[Evidence #2479](https://github.com/Jasmetk0/squash-tour-beta/issues/2479) · [Předání #2476](https://github.com/Jasmetk0/squash-tour-beta/issues/2476) · [Nová kontrola §3, §4 a §7](review.md) · [Registr autorit](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/source_registry.md) · [Původní audit](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/README.md)
+
+**6 147 různých ID ze starší inventury.** Z toho 1 001 má kontrolu v jedenácti komentářích #2479 a dalších 916 má [statickou kontrolu](review.md) na [9b1623a4](https://github.com/Jasmetk0/squash-tour-beta/commit/9b1623a47dee9ba4704b027d2206407cb098b256). U 4 230 ID zůstává pouze historické hodnocení. Hodnocení na různých revizích nelze sčítat jako ověření jednoho kandidáta. U 541 položek měl historický kandidát stav UNDECIDED, u 9 SUPERSEDED. Zbývajících 5 597 tvořilo tehdejší účinnou množinu.
+
+Pokrýváme dosud přidělená ID. [Původní rozpis](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_index.md) má úplný rozklad jen u osmi kapitol. Jeden řádek může obsahovat více povinností. Míru splnění celého Masteru z těchto počtů nelze odvodit. Tato větev nemění produkt, uložené kariéry, schválené specifikace ani žádný společný kandidát.
+
+## Jak dohledat konkrétní požadavek
+
+V kořeni tohoto checkoutu lze v Node.js bez instalace balíčků spustit
+
+```sh
+node docs/coordination/master_compliance/lookup.mjs
+node docs/coordination/master_compliance/lookup.mjs MA-07-0088
+node docs/coordination/master_compliance/lookup.mjs MA-25-0139
+node docs/coordination/master_compliance/lookup.mjs --gaps
+```
+
+První příkaz ověří blob Masteru, řádky a součty. Dotaz na ID vypíše doslovný zdroj včetně URL, původní řádek s klíči k důkazům a novější stanovisko, pokud existuje. Přepínač --gaps vrátí čísla řádků bez přímého odkazu v poli source. Vynechá prázdné řádky, nadpisy a vodorovné oddělovače. Zahrnuje záhlaví tabulek, historii, souhrny a možné aliasy. Nulový počet mezer nezaručuje úplný rozklad. Před přidáním ID vždy hledat stejnou povinnost jinde.
+
+- **Autorita.** [AGENTS.md](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/AGENTS.md), novější výslovná rozhodnutí vlastníka a [Master v90](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/SQUASH_ENGINE_MASTER_VISION.md) mají přednost před stavem programu. #2466 je oddělený návrh. #2475 není automaticky součástí tohoto kandidáta. Rozhodnutí, směry, odklady a otevřené otázky zůstávají oddělené. [sources.json](sources.json) uchovává revize, registr D01–D09 a přesné externí řádky Q2188 a D09. M s číslem v poznámkách označuje řádek v90.
+- **Řádek.** label je stručný popis. source odkazuje na doslovné znění. Čárka nebo lomítko odděluje různé řádky, pomlčka rozsah včetně krajů. auditLine ukazuje na kapitolu v [a550d5ff](https://github.com/Jasmetk0/squash-tour-beta/commit/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa). oldC je hodnocení [ae7f7309](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). review = null znamená bez nové kontroly. Číselný ref odkazuje na příslušný komentář #2479 a jeho vlastní legendu, kde je i priorita. Při ref = review se key čte v [review.md](review.md).
+- **Nové stavy.** I-b označuje implementaci v popsaném omezeném rozsahu, P částečnou, N chybějící v dané cestě, X rozpor, U nerozhodnuto a ? nedostatek důkazů. stock-only má důkazy jen pro starší cestu, C-only pouze pro historický audit. Přípony Tour, Manual a stock omezují závěr na danou implementaci. genericManagedUI = N se týká obecné interaktivní operace, přesto mohou existovat dílčí datové mechanismy. Žádné nové označení VERIFIED. P0 znamená nejprve prověřit shodu historie nebo překážku vydání, P1 běžný tok a P2 následné rozšíření. PO vyžaduje rozhodnutí pouze před závislou prací.
+- **Opravy citací.** U 25 položek je původní odkaz v oldSource. Osm prázdných cílů se týkalo MA-13-0233, MA-25-0068, MA-25-0116 a MA-27-0076 až 0080. Upřesněno bylo i pořadí dalších předvoleb oznámení. Zbývající změny doplňují kontext včetně M4031/4032/4037, M4612–4621 a M4663. Doplňková citace nerozšiřuje automaticky důkaz implementace.
+- **Novější kandidát.** [Rozdíl k 670d411e](https://github.com/Jasmetk0/squash-tour-beta/compare/9b1623a47dee9ba4704b027d2206407cb098b256...670d411e6b2c225ba69e86a44f9604d2f5f3254a) obsahuje tři commity. Na novějším stromu byly beze změny nalezeny celé úseky původního runtime_l5.py L2294–2352 a L2375–2410 a l5store.py L747–771 a L819–826. Závěry FORK a RESTORE o identitě a samostatném checkpointu tím zůstávají relevantní. Změny práce s transakcemi a rezervací názvů při importu potřebují samostatnou kontrolu. Bez plošného přenosu hodnocení.
+
+## Přehled po kapitolách
+
+Sloupec Kontroly počítá neprázdné review včetně otevřených otázek. Odkaz na čísle kapitoly vede k původním modulům, testům a historickým závěrům. Odkaz na počtu ID vede k pracovním datům.
+
+| § | Oblast | ID | Kontroly | Bez přímé citace (řádky) |
+|---|---|---:|---:|---:|
+| [0](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_00.md) | Preambule | 0 | 0 | 144 |
+| [1](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_01.md) | Hlavní vize a rozsah produktu | [93](rows/01.jsonl) | 0 | 1 |
+| [2](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_02.md) | Viewer a Admin mód | [218](rows/02.jsonl) | 0 | 0 |
+| [3](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_03.md) | Run model | [480](rows/03.jsonl) | 480 | 0 |
+| [4](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_04.md) | Packages a jejich skládání | [368](rows/04.jsonl) | 368 | 8 |
+| [5](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_05.md) | Země, populace a generování talentu | [150](rows/05.jsonl) | 0 | 3 |
+| [6](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_06.md) | Čas, sezony a aktuální bod historie | [266](rows/06.jsonl) | 0 | 6 |
+| [7](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_07.md) | Branch a checkpoint model | [349](rows/07.jsonl) | 349 | 0 |
+| [8](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_08.md) | Ukládání a ochrana neuložené práce | [87](rows/08.jsonl) | 87 | 0 |
+| [9](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_09.md) | Generování hráčů | [542](rows/09.jsonl) | 0 | 0 |
+| [10](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_10.md) | Hráčský profil a identita | [273](rows/10.jsonl) | 0 | 3 |
+| [11](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_11.md) | Schopnosti, potenciál, vývoj a hráčská AI | [919](rows/11.jsonl) | 0 | 4 |
+| [12](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_12.md) | Věk, stárnutí a retirement | [45](rows/12.jsonl) | 0 | 0 |
+| [13](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_13.md) | Turnaje, identity a kalendář | [251](rows/13.jsonl) | 0 | 15 |
+| [14](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_14.md) | Turnajové kategorie a sezonní pravidla | [77](rows/14.jsonl) | 0 | 3 |
+| [15](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_15.md) | Přihlášky, kvalifikace a losy | [336](rows/15.jsonl) | 0 | 17 |
+| [16](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_16.md) | Formát a výsledek zápasu | [130](rows/16.jsonl) | 0 | 2 |
+| [17](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_17.md) | Simulační model a rozsahy simulace | [315](rows/17.jsonl) | 0 | 13 |
+| [18](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_18.md) | Rankingy | [148](rows/18.jsonl) | 148 | 10 |
+| [19](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_19.md) | Prize money a finance | [65](rows/19.jsonl) | 0 | 0 |
+| [20](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_20.md) | Disciplína a doping | [20](rows/20.jsonl) | 0 | 2 |
+| [21](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_21.md) | Statistiky, H2H, historie a ocenění | [73](rows/21.jsonl) | 73 | 2 |
+| [22](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_22.md) | Predikce | [169](rows/22.jsonl) | 0 | 15 |
+| [23](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_23.md) | Viewer navigace a stránky | [106](rows/23.jsonl) | 106 | 8 |
+| [24](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_24.md) | Export, import a přenositelnost | [68](rows/24.jsonl) | 68 | 5 |
+| [25](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_25.md) | Audit, bezpečné mutace a validace | [148](rows/25.jsonl) | 148 | 5 |
+| [26](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_26.md) | Velké samostatné soutěže | [132](rows/26.jsonl) | 0 | 2 |
+| [27](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_27.md) | Design a UX | [288](rows/27.jsonl) | 90 | 33 |
+| [28](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_28.md) | Přehled nyní pevně rozhodnutých základů | 0 | 0 | 413 |
+| [29](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_29.md) | Prozatímní pracovní pravidla | 0 | 0 | 89 |
+| [30](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_30.md) | Hlavní otevřené a odložené otázky | [12](rows/30.jsonl) | 0 | 71 |
+| [31](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_31.md) | Rozhodovací brána první pre-alpha verze | [19](rows/31.jsonl) | 0 | 300 |
+| [32](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_32.md) | Procentuální audit stavu specifikace | 0 | 0 | 92 |
+| [33](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_33.md) | Zásady pro další rozhodování | 0 | 0 | 16 |
+| [34](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_34.md) | Definice produktu jednou větou | 0 | 0 | 1 |
+| [35](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_35.md) | Ověřený stav implementace | 0 | 0 | 384 |
+| [36](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_36.md) | AI-Assisted Development / Development Operating Model | 0 | 0 | 22 |
+
+## Další postup
+
+1. Doplnit §10 a §27 pro hráčské profily a skutečnou cestu ze Saved výsledku, oddělit #2475. V §21 zůstal bez přímé citace rozsah a úvod výčtu. V §4 zůstalo osm kontextových řádků včetně hlaviček a úvodu k rozdělení Series a Calendar. Porovnat dílčí požadavky s §31 a doložit i mezery uvnitř již citovaných vět.
+2. S koordinátorem historie před změnou sdílených modulů vyjasnit MA-07-0055/0057/0088. U dlouhé kariéry ověřit obnovu po restartu, střídání větví, časově správné statistiky a nulové čtení budoucnosti ve Vieweru.
+3. Po dokončení rozkladu připravovat malé samostatné produktové větve. Schválený záměr mírného dlouhodobého růstu aktivní populace je podklad pro budoucí kalibrační etapu. Bez nové míry růstu, změny atributů, hráčského rozvoje nebo demografie.

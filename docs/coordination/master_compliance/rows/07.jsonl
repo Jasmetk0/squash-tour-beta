@@ -1,0 +1,349 @@
+{"id":"MA-07-0001","source":"1262","label":"Samostatná časová linie uvnitř Runu","auditLine":32,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0002","source":"1264","label":"Vlastní kalendář bez dalšího Runu","auditLine":33,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0003","source":"1264","label":"Vlastní edice turnajů","auditLine":34,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0004","source":"1264","label":"Vlastní účastníci","auditLine":35,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0005","source":"1264","label":"Vlastní losy","auditLine":36,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0006","source":"1264","label":"Vlastní výsledky","auditLine":37,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0007","source":"1264","label":"Vlastní rankingy","auditLine":38,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0008","source":"1264","label":"Vlastní statistiky","auditLine":39,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0009","source":"1264","label":"Vlastní stav populace hráčů","auditLine":40,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0010","source":"1264","label":"Jiné atributy hráče bez nového Runu","auditLine":41,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0011","source":"1264","label":"Vlastní forma","auditLine":42,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0012","source":"1264","label":"Vlastní únava","auditLine":43,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0013","source":"1264","label":"Vlastní zdraví","auditLine":44,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0014","source":"1264","label":"Pozdější pravidla jen v dané větvi","auditLine":45,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0015","source":"1264","label":"Pozdější konfigurace jen v dané větvi","auditLine":46,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0016","source":"1264","label":"Jiný vývoj světa bez nového Runu","auditLine":47,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0017","source":"1266","label":"Shodné run_id","auditLine":48,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0018","source":"1266","label":"Jedinečné branch_id","auditLine":49,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0019","source":"1266","label":"Jediné fyzické uložení společné minulosti","auditLine":50,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0020","source":"1266","label":"Větev ukládá vlastní rozdíly proti základu","auditLine":51,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0021","source":"1266","label":"Stejný hráč si mezi větvemi ponechá player_id","auditLine":52,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0022","source":"1266","label":"Verzovat stav hráče podle větve","auditLine":53,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0023","source":"1266","label":"Verzovat stav hráče podle weeku","auditLine":54,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0024","source":"1268","label":"Rovnocenná historie běžných větví","auditLine":55,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0025","source":"1268","label":"Rovnocenná možnost další simulace","auditLine":56,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0026","source":"1268,1284","label":"Viewer neurčuje vítěze ani vyšší sportovní význam","auditLine":57,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0027","source":"1268,1284","label":"Viewer nepřidává simulační prioritu","auditLine":58,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0028","source":"1268,1284","label":"Viewer nepřidává technickou prioritu","auditLine":59,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0029","source":"1270","label":"Prozatímní neomezený počet větví","auditLine":60,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"BRANCH","priority":"PO"}}
+{"id":"MA-07-0030","source":"1272","label":"V témže Runu vyloučit duplicitní jména","auditLine":61,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0031","source":"1274","label":"Automaticky pojmenovat první větev Timeline 1","auditLine":62,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0032","source":"1274","label":"Předvyplnit první volné Timeline N v daném Runu","auditLine":63,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0033","source":"1274","label":"Dovolit vlastní unikátní jméno před vytvořením","auditLine":64,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0034","source":"1274","label":"Bez náhrady uložit nabídnuté jméno","auditLine":65,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"BRANCH","priority":"P1"}}
+{"id":"MA-07-0035","source":"1274","label":"Rozhodnout citlivost na velikost písmen","auditLine":66,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"BRANCH","priority":"PO"}}
+{"id":"MA-07-0036","source":"1274","label":"Určit ovládání pozdějšího přejmenování","auditLine":67,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"BRANCH","priority":"PO"}}
+{"id":"MA-07-0037","source":"1276","label":"Nevyžadovat popis větve","auditLine":68,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0038","source":"1280","label":"Nepřetržitě právě jedna Viewer Branch na Run","auditLine":76,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0039","source":"1282","label":"Už při atomickém založení vybrat jedinou počáteční větev","auditLine":77,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0040","source":"1282","label":"Navázat ji přímo na první Saved Revision","auditLine":78,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0041","source":"1284","label":"Označení vybírá jen uloženou linii daného Runu pro čtení","auditLine":79,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0042","source":"1284","label":"Porovnávat nezávisle na označení","auditLine":80,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0043","source":"1284","label":"Pokračovat i mimo Viewer Branch","auditLine":81,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0044","source":"1284","label":"Zpřístupnit archivní historii nezávisle na označení","auditLine":82,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0045","source":"1284","label":"Zpřístupnit další Admin operace bez zvláštního privilegia Viewer Branch","auditLine":83,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0046","source":"1286","label":"Archivaci zvolené větve podmínit předchozí volbou jiné aktivní větve","auditLine":84,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0047","source":"1286","label":"Technický ukazatel pojmenovat viewer_branch_id místo official_branch_id","auditLine":85,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0048","source":"1288,1445","label":"Změnu označení vést jako neuloženou Admin změnu","auditLine":86,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0049","source":"1288,1445","label":"Přepnout až po potvrzeném Save","auditLine":87,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0050","source":"1288,1445","label":"Rozpracované označení nesmí změnit Viewer","auditLine":88,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"PUBLIC","priority":"P1"}}
+{"id":"MA-07-0051","source":"1288,1441","label":"Číst poslední platný uložený stav cíle, i když se liší od revize editora","auditLine":89,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0052","source":"1288,1441","label":"Nepropustit ostatní data Working Draftu","auditLine":90,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0053","source":"1292,1298","label":"Založit větev z každého podporovaného uloženého bodu","auditLine":98,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0054","source":"1294","label":"Sdílet neměnnou historii včetně vybraného bodu","auditLine":99,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0055","source":"1294","label":"Počáteční uložený HEAD je přesně vybraná revize","auditLine":100,"oldC":"INCORRECT","review":{"ref":"review","status":"X-Tour / I-b-Manual","key":"FORK","priority":"P0"}}
+{"id":"MA-07-0056","source":"1294","label":"Vlastní čistý Working Draft","auditLine":101,"oldC":"PARTIAL","review":{"ref":"review","status":"I-b","key":"FORK","priority":"P0"}}
+{"id":"MA-07-0057","source":"1294","label":"Základ draftu je přesně vybraná revize","auditLine":102,"oldC":"INCORRECT","review":{"ref":"review","status":"X-Tour / I-b-Manual","key":"FORK","priority":"P0"}}
+{"id":"MA-07-0058","source":"1294,1266","label":"Při založení nekopírovat společnou historii","auditLine":103,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0059","source":"1294","label":"Nevytvářet při tom nový checkpoint","auditLine":104,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0060","source":"1294","label":"Neměnit přitom výběr Viewer Branch","auditLine":105,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0061","source":"1296","label":"Založit větev uprostřed turnaje","auditLine":106,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0062","source":"1296","label":"Založit ji po konkrétním zápase","auditLine":107,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0063","source":"1298,1302","label":"Kdykoli pojmenovat ruční záložku podporovaného bodu","auditLine":108,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0064","source":"1298","label":"Připravit automatický technický bod obnovy","auditLine":109,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0065","source":"1298","label":"Otevřít platný uložený bod bez předchozího checkpointu","auditLine":110,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0066","source":"1298","label":"Obnovit jej bez předchozího checkpointu","auditLine":111,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0067","source":"1298","label":"Vytvořit z něj větev bez předchozího checkpointu","auditLine":112,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0068","source":"1300","label":"Uložený bod před zápasem","auditLine":113,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0069","source":"1300","label":"Uložený bod po zápase","auditLine":114,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0070","source":"1300","label":"Uložený bod před kolem","auditLine":115,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0071","source":"1300","label":"Uložený bod po kole","auditLine":116,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0072","source":"1300","label":"Uložený bod před turnajem","auditLine":117,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0073","source":"1300","label":"Uložený bod po turnaji","auditLine":118,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0074","source":"1300","label":"Uložený bod před weekem","auditLine":119,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0075","source":"1300","label":"Uložený bod po weeku","auditLine":120,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0076","source":"1300","label":"Uložený bod před sezonou","auditLine":121,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0077","source":"1300","label":"Uložený bod po sezoně","auditLine":122,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"FORK","priority":"P1"}}
+{"id":"MA-07-0078","source":"1300","label":"Uložený bod před importem","auditLine":123,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0079","source":"1300","label":"Uložený bod po importu","auditLine":124,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0080","source":"1300","label":"Uložený bod před ruční změnou","auditLine":125,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0081","source":"1300","label":"Uložený bod po ruční změně","auditLine":126,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0082","source":"1300","label":"Na vyžádání připravit checkpoint nebo rekonstruovat stav z autoritativní historie","auditLine":127,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0083","source":"1300","label":"Uvnitř počítané neuložené události připustit návrat jen při skutečně uloženém mezistavu dané úrovně detailu","auditLine":128,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0084","source":"1302,1308","label":"Bez automatického checkpointu jen kvůli každému zápasu","auditLine":129,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0085","source":"1302,1308","label":"Bez automatického checkpointu jen kvůli každému weeku","auditLine":130,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0086","source":"1302,1308","label":"Bez automatického checkpointu jen kvůli každé sezoně","auditLine":131,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0087","source":"1304,1308","label":"Automatické bezpečnostní checkpointy pouze před rizikem ztráty či náhrady stavu nebo budoucnosti","auditLine":132,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0088","source":"1304,1385","label":"Před obnovou starší verze automaticky založit samostatný obnovitelný checkpoint dosavadního stavu","auditLine":133,"oldC":"INCORRECT","review":{"ref":"review","status":"X-Tour / I-b-Manual","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0089","source":"1304","label":"Ochrana před regenerací minulosti","auditLine":134,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0090","source":"1304","label":"Ochrana před tvrdým přelosováním","auditLine":135,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0091","source":"1304","label":"Ochrana před obnovou importované verze existujícího Runu","auditLine":136,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0092","source":"1306","label":"Převést neuložené změny do nové větve z draftu","auditLine":137,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0093","source":"1306","label":"Původní větev ponechat na poslední Saved Revision","auditLine":138,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0094","source":"1306","label":"Začít na stejném uloženém základu","auditLine":139,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0095","source":"1306","label":"Převzít práci do odděleného draftu","auditLine":140,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0096","source":"1306","label":"Do historie převést až potvrzeným Save","auditLine":141,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P0"}}
+{"id":"MA-07-0097","source":"1308","label":"Uzavřít katalog rizikových operací","auditLine":142,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"RESTORE","priority":"PO"}}
+{"id":"MA-07-0098","source":"1308","label":"Zvolit technický formát bodu bezpečného pro odvětvení","auditLine":143,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"RESTORE","priority":"PO"}}
+{"id":"MA-07-0099","source":"1312","label":"Před zásahem do odehrané minulosti vyžádat potvrzení","auditLine":151,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P1"}}
+{"id":"MA-07-0100","source":"1314","label":"Nabídnout novou větev právě z dotčeného bodu","auditLine":152,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P1"}}
+{"id":"MA-07-0101","source":"1314","label":"Při této volbě zachovat původní budoucnost","auditLine":153,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P1"}}
+{"id":"MA-07-0102","source":"1315","label":"Nabídnout smazání navazující budoucnosti současné větve od bodu","auditLine":154,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"RESTORE","priority":"P1"}}
+{"id":"MA-07-0103","source":"1315","label":"Po smazání ji přegenerovat","auditLine":155,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P1"}}
+{"id":"MA-07-0104","source":"1316","label":"Nabídnout zrušení zásahu","auditLine":156,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P1"}}
+{"id":"MA-07-0105","source":"1318","label":"Nenechat neplatnou budoucnost potichu působit jako platnou","auditLine":157,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"RESTORE","priority":"P1"}}
+{"id":"MA-07-0106","source":"1320,1322","label":"Při změně hráče v odehraném zápase nabídnout vynulování dotčených zápasů","auditLine":158,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0107","source":"1320,1322","label":"U vynulování umožnit odstranění budoucnosti","auditLine":159,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0108","source":"1320,1322","label":"U vynulování umožnit regeneraci budoucnosti","auditLine":160,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0109","source":"1320,1323","label":"Alternativně vědomě zachovat a převést na náhradníka skóre","auditLine":161,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0110","source":"1320,1323","label":"Alternativně vědomě zachovat a převést na náhradníka výhry","auditLine":162,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0111","source":"1320,1323","label":"Alternativně vědomě zachovat a převést na náhradníka prohry","auditLine":163,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0112","source":"1320,1323","label":"Alternativně vědomě zachovat a převést na náhradníka postup","auditLine":164,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0113","source":"1325","label":"Při převodu automaticky nahradit hráče ve všech jeho dalších zápasech téhož turnaje","auditLine":165,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0114","source":"1325","label":"Při převodu přepočítat H2H","auditLine":166,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0115","source":"1325","label":"Při převodu přepočítat statistiky","auditLine":167,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0116","source":"1325","label":"Při převodu přepočítat rankingové dopady","auditLine":168,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0117","source":"1325","label":"Při převodu přepočítat prize money","auditLine":169,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0118","source":"1325","label":"Při převodu přepočítat ostatní odvozená data","auditLine":170,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0119","source":"1327","label":"Do volby strategie ukazovat červený kritický stav","auditLine":171,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0120","source":"1327","label":"Vypsat všechny dopady","auditLine":172,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0121","source":"1327","label":"Silně doporučit regeneraci od změny","auditLine":173,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0122","source":"1327","label":"Vždy nabídnout novou větev","auditLine":174,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0123","source":"1327","label":"Nevynucovat novou větev","auditLine":175,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0124","source":"1327","label":"Vyžádat výslovné potvrzení podporované strategie","auditLine":176,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0125","source":"1327","label":"Dokončit jen po úspěšné validaci výsledku","auditLine":177,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0126","source":"1329","label":"U velké změny atributu nabídnout okamžitou změnu","auditLine":178,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0127","source":"1329","label":"U okamžité změny oranžově varovat","auditLine":179,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0128","source":"1329","label":"Nabídnout dopočet historického vývoje","auditLine":180,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0129","source":"1329","label":"Pro dopočet umožnit novou větev","auditLine":181,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0130","source":"1329","label":"Pro dopočet umožnit regeneraci současné větve od vybraného dřívějšího bodu","auditLine":182,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0131","source":"1329","label":"Rozložit změnu po uvěřitelné vývojové cestě","auditLine":183,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0132","source":"1329","label":"V cílovém weeku přesně dosáhnout požadované hodnoty","auditLine":184,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0133","source":"1331,1333","label":"Přirozená regenerace dovoluje změnu kauzálně navazujících výsledků","auditLine":185,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0134","source":"1331,1333","label":"Přirozená regenerace dovoluje změnu navazující historie","auditLine":186,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0135","source":"1334","label":"Přesný režim uzamkne celý potřebný soutěžní skelet","auditLine":187,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0136","source":"1334","label":"Uzamkne všechna oficiální výsledková fakta včetně dalších nad minimum M1337","auditLine":188,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0137","source":"1335","label":"Podobná historie chrání vybraná základní fakta","auditLine":189,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0138","source":"1335","label":"Minimalizuje odchylky v povolených měkkých cílech","auditLine":190,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0139","source":"1337","label":"Přesný režim pevně zachová přihlášky","auditLine":191,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0140","source":"1337","label":"Přesný režim pevně zachová účast","auditLine":192,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0141","source":"1337","label":"Přesný režim pevně zachová odhlášení","auditLine":193,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0142","source":"1337","label":"Přesný režim pevně zachová los","auditLine":194,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0143","source":"1337","label":"Přesný režim pevně zachová soupeře","auditLine":195,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0144","source":"1337","label":"Přesný režim pevně zachová vítěze","auditLine":196,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0145","source":"1337","label":"Přesný režim pevně zachová RET","auditLine":197,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0146","source":"1337","label":"Přesný režim pevně zachová W/O","auditLine":198,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0147","source":"1337","label":"Přesný režim pevně zachová ABN","auditLine":199,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0148","source":"1337","label":"Přesný režim pevně zachová celkové skóre","auditLine":200,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0149","source":"1337","label":"Přesný režim pevně zachová přesná skóre jednotlivých gamů","auditLine":201,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0150","source":"1337","label":"Přesný režim pevně zachová postup","auditLine":202,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0151","source":"1337","label":"Přesný režim pevně zachová body","auditLine":203,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0152","source":"1337","label":"Přesný režim pevně zachová rankingy odvozené z bodů","auditLine":204,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0153","source":"1337","label":"Cíl podobnosti přesného režimu · délka zápasu","auditLine":205,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0154","source":"1337","label":"Cíl podobnosti přesného režimu · odhad rally","auditLine":206,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0155","source":"1337","label":"Cíl podobnosti přesného režimu · odhad úderů","auditLine":207,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0156","source":"1337","label":"Cíl podobnosti přesného režimu · Form","auditLine":208,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0157","source":"1337","label":"Cíl podobnosti přesného režimu · první stamina bar","auditLine":209,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0158","source":"1337","label":"Cíl podobnosti přesného režimu · druhý stamina bar","auditLine":210,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0159","source":"1337","label":"Cíl podobnosti přesného režimu · třetí stamina bar","auditLine":211,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0160","source":"1337","label":"Cíl podobnosti přesného režimu · Fatigue","auditLine":212,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0161","source":"1337","label":"Cíl podobnosti přesného režimu · Health","auditLine":213,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0162","source":"1337","label":"Cíl podobnosti přesného režimu · další navazující stavy","auditLine":214,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0163","source":"1337","label":"Oficiální fakta mají absolutní přednost","auditLine":215,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0164","source":"1337","label":"Minimalizovat souhrnnou odchylku měkkých cílů","auditLine":216,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0165","source":"1337","label":"Vypsat každou skutečnou odchylku","auditLine":217,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0166","source":"1339","label":"Nabídnout více kandidátních cest","auditLine":218,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0167","source":"1339","label":"Měnit počáteční week mezi kandidáty","auditLine":219,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0168","source":"1339","label":"Měnit průběh mezi kandidáty","auditLine":220,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0169","source":"1339","label":"Řadit podle realističnosti","auditLine":221,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0170","source":"1339","label":"Zohlednit v pořadí zachování historie","auditLine":222,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0171","source":"1339","label":"Povolit pevný počáteční week","auditLine":223,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0172","source":"1339","label":"Povolit rozsah počátečních weeků","auditLine":224,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0173","source":"1339","label":"Před potvrzením ukázat proveditelnost","auditLine":225,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0174","source":"1339","label":"Před potvrzením ukázat odhad realističnosti","auditLine":226,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0175","source":"1339","label":"Před potvrzením ukázat dostupné p","auditLine":227,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0176","source":"1339","label":"Před potvrzením ukázat dostupné α","auditLine":228,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0177","source":"1339","label":"Před potvrzením ukázat počet vzorků nebo nejistotu","auditLine":229,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0178","source":"1339","label":"Před potvrzením ukázat nejproblematičtější zápasy","auditLine":230,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0179","source":"1339","label":"Určit přesné vzorce pro cesty","auditLine":231,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"HIST","priority":"PO"}}
+{"id":"MA-07-0180","source":"1339","label":"Kalibrovat hodnocení cest","auditLine":232,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"HIST","priority":"PO"}}
+{"id":"MA-07-0181","source":"1341","label":"Zakázat účelové kličkování atributů bez sportovní příčiny","auditLine":233,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0182","source":"1341","label":"Připustit přirozený růst","auditLine":234,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0183","source":"1341","label":"Připustit přirozený pokles","auditLine":235,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0184","source":"1341","label":"Připustit plateau","auditLine":236,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0185","source":"1341","label":"Jako faktor vývoje zohlednit věk","auditLine":237,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0186","source":"1341","label":"Jako faktor vývoje zohlednit trénink","auditLine":238,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0187","source":"1341","label":"Jako faktor vývoje zohlednit vytížení","auditLine":239,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0188","source":"1341","label":"Jako faktor vývoje zohlednit zdraví","auditLine":240,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0189","source":"1341","label":"Jako faktor vývoje zohlednit náhodnost","auditLine":241,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0190","source":"1341","label":"Použít vývojovou ochranu při běžné simulaci","auditLine":242,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0191","source":"1341","label":"Použít tutéž ochranu při rekonstrukci","auditLine":243,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0192","source":"1341","label":"Oranžově označit extrémní ještě možný vývoj","auditLine":244,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0193","source":"1341","label":"Červeně označit překročení absolutního limitu","auditLine":245,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0194","source":"1341","label":"Změnu nad limitem zablokovat","auditLine":246,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0195","source":"1341","label":"Nepřipustit ani ruční vynucení nad limitem","auditLine":247,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0196","source":"1341","label":"Kalibrovat číselné meze vývoje","auditLine":248,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"HIST","priority":"PO"}}
+{"id":"MA-07-0197","source":"1343","label":"Později samostatně nastavit rozsah regenerace","auditLine":249,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0198","source":"1343","label":"Později samostatně nastavit míru zachování","auditLine":250,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"HIST","priority":"P2"}}
+{"id":"MA-07-0199","source":"1343","label":"Stanovit úplný katalog kombinací","auditLine":251,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"HIST","priority":"PO"}}
+{"id":"MA-07-0200","source":"1343","label":"Určit výchozí kombinace","auditLine":252,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"HIST","priority":"PO"}}
+{"id":"MA-07-0201","source":"1347","label":"Archivovat větev","auditLine":260,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0202","source":"1347","label":"V archivu zachovat její historii","auditLine":261,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0203","source":"1347","label":"V archivu zachovat checkpointy","auditLine":262,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0204","source":"1349","label":"Každý archivovaný objekt lze znovu aktivovat","auditLine":263,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0205","source":"1351","label":"Aktivní důležitý objekt nejprve archivovat","auditLine":264,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0206","source":"1351","label":"Trvalé mazání povolit pouze z archivu","auditLine":265,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0207","source":"1351","label":"Před trvalým smazáním získat výslovné potvrzení","auditLine":266,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0208","source":"1355","label":"Z téhož uloženého platného bodu ručně spouštět další scénáře se stejným počátkem","auditLine":274,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0209","source":"1355","label":"Podle potřeby automaticky připravit technický checkpoint pro kandidáty","auditLine":275,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0210","source":"1355","label":"Nevyžadovat předem pojmenovaný checkpoint pro kandidáty","auditLine":276,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0211","source":"1355","label":"Každé simulaci jiný náhodný seed","auditLine":277,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0212","source":"1355","label":"Pro každý výsledek samostatná Candidate Branch","auditLine":278,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0213","source":"1355","label":"Kandidáty ponechat v témže Runu","auditLine":279,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0214","source":"1355","label":"Nezměnit zdrojovou větev","auditLine":280,"oldC":"PARTIAL","review":{"ref":"review","status":"C-only","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0215","source":"1357","label":"Uživatel nastaví počet kandidátů","auditLine":281,"oldC":"PARTIAL","review":{"ref":"review","status":"C-only","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0216","source":"1357","label":"Před startem odhadnout čas","auditLine":282,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0217","source":"1357","label":"Před startem odhadnout úložiště","auditLine":283,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0218","source":"1359","label":"Po dokončení nikoho automaticky nevybrat","auditLine":284,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0219","source":"1359","label":"Po dokončení nikoho automaticky nesmazat","auditLine":285,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0220","source":"1361","label":"Každého kandidáta lze zachovat jako běžnou větev","auditLine":286,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0221","source":"1362","label":"Každého kandidáta lze nastavit jako Viewer Branch","auditLine":287,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0222","source":"1363","label":"Každého kandidáta lze dále simulovat","auditLine":288,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0223","source":"1364","label":"Každého kandidáta lze archivovat","auditLine":289,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0224","source":"1365","label":"Každého kandidáta lze odstranit","auditLine":290,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0225","source":"1367","label":"Dokončený kandidát se nejprve uchová dočasně a obnovitelně","auditLine":291,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0226","source":"1367","label":"Přežije běžný pád","auditLine":292,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0227","source":"1367","label":"Přežije zavření aplikace","auditLine":293,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0228","source":"1367","label":"Bez automatické publikace do Vieweru","auditLine":294,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0229","source":"1367","label":"Bez automatické kanonické změny Runu","auditLine":295,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0230","source":"1367","label":"Pro běžnou větev vyžadovat výslovné zachování","auditLine":296,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0231","source":"1367","label":"Pro běžnou větev vyžadovat i Save","auditLine":297,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0232","source":"1369","label":"Výjimku z ručního ukládání omezit na ochranu náročného výpočtu, bez náhrady Save","auditLine":298,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"ALT","priority":"P2"}}
+{"id":"MA-07-0233","source":"1302,1373","label":"Po každém Save automaticky obnovitelná verze Runu","auditLine":306,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0234","source":"1302,1373","label":"Současně obnovitelný stav dotčené větve","auditLine":307,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0235","source":"1302,1373","label":"Obnovitelnost i při malé změně","auditLine":308,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0236","source":"1375","label":"Automaticky sestavit stručný souhrn změn","auditLine":309,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0237","source":"1375","label":"Povolit vlastní název verze","auditLine":310,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0238","source":"1375","label":"Povolit vlastní poznámku","auditLine":311,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0239","source":"1375","label":"Bez názvu Save neblokovat","auditLine":312,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0240","source":"1375","label":"Bez poznámky Save neblokovat","auditLine":313,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0241","source":"1377,1379","label":"Otevřít starší verzi nejdříve v read-only náhledu","auditLine":314,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0242","source":"1377,1379","label":"Umožnit pouze prohlížení","auditLine":315,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0243","source":"1380","label":"Z náhledu nabídnout novou větev","auditLine":316,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0244","source":"1381","label":"Z náhledu nabídnout obnovu současné větve s výrazným potvrzením","auditLine":317,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0245","source":"1383","label":"Pouhým otevřením nic nepřepsat","auditLine":318,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0246","source":"1385","label":"Zachovat možnost návratu do stavu bezprostředně před obnovou","auditLine":319,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0247","source":"1387","label":"Nevytvářet úplnou fyzickou kopii Runu na každou verzi","auditLine":320,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0248","source":"1387","label":"Sdílet minulost mezi verzemi","auditLine":321,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0249","source":"1387","label":"Ukládat rozdílově","auditLine":322,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0250","source":"1387","label":"Deduplikovat","auditLine":323,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0251","source":"1387","label":"Komprimovat bezztrátově","auditLine":324,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"SWITCH","priority":"P1"}}
+{"id":"MA-07-0252","source":"1387","label":"Vybrat algoritmus až podle skutečné velikosti a rychlosti enginu","auditLine":325,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"SWITCH","priority":"PO"}}
+{"id":"MA-07-0253","source":"1387","label":"Kalibrovat jej na měření fungujícího enginu","auditLine":326,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"SWITCH","priority":"PO"}}
+{"id":"MA-07-0254","source":"1391,1393","label":"Porovnat dvě podporované větve","auditLine":334,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0255","source":"1391,1393","label":"Porovnat dvě podporované uložené verze","auditLine":335,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0256","source":"1391","label":"Porovnat dva checkpointy","auditLine":336,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0257","source":"1391,1404","label":"Umět omezit zobrazení na rozdíly","auditLine":337,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0258","source":"1391,1404","label":"Rozdíly zobrazit jako výchozí","auditLine":338,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0259","source":"1393","label":"Zahrnout další změněné objekty nad doménové minimum","auditLine":339,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0260","source":"1395,1397,1400","label":"Při rozdílném čase nabídnout společný zvolený week","auditLine":340,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0261","source":"1395,1397,1400","label":"Doporučit společný week jako výchozí","auditLine":341,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0262","source":"1398,1400","label":"Nabídnout režim přesně zvolených bodů v jejich vlastních weecích","auditLine":342,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0263","source":"1398,1400","label":"V tomto režimu výrazně označit rozdíl časů","auditLine":343,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0264","source":"1398,1400","label":"Oddělit pouhý běh času od divergence větví","auditLine":344,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0265","source":"1402","label":"Stanovit přesné filtry","auditLine":345,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0266","source":"1402","label":"Stanovit agregace","auditLine":346,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0267","source":"1402","label":"Stanovit pravidla rozlišení časového vývoje od divergence","auditLine":347,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0268","source":"1402","label":"Navrhnout detail obrazovky","auditLine":348,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0269","source":"1393,1404","label":"Ukázat rozdíly hráče pro atributy","auditLine":349,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0270","source":"1393,1404","label":"Ukázat rozdíly hráče pro potenciál","auditLine":350,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0271","source":"1393,1404","label":"Ukázat rozdíly hráče pro formu","auditLine":351,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0272","source":"1393,1404","label":"Ukázat rozdíly hráče pro únavu","auditLine":352,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0273","source":"1393,1404","label":"Ukázat rozdíly hráče pro zdraví","auditLine":353,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0274","source":"1393,1404","label":"Ukázat rozdíly hráče pro kariérní stav","auditLine":354,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0275","source":"1393,1404","label":"Ukázat rozdíly turnajů","auditLine":355,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0276","source":"1404","label":"Ukázat rozdíly účastníků","auditLine":356,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0277","source":"1393,1404","label":"Ukázat rozdíly publikovaných výsledků","auditLine":357,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0278","source":"1393,1404","label":"Ukázat rozdíly vítězů","auditLine":358,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0279","source":"1393,1404","label":"Ukázat rozdíly rankingových bodů","auditLine":359,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0280","source":"1393,1404","label":"Ukázat rozdíly pořadí","auditLine":360,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0281","source":"1393,1404","label":"Ukázat rozdíly účinných pravidel","auditLine":361,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0282","source":"1393,1404","label":"Ukázat rozdíly nastavení","auditLine":362,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0283","source":"1404","label":"Otevřít podklad rozdílu","auditLine":363,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0284","source":"1404","label":"Umožnit různé weeky","auditLine":364,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0285","source":"1404","label":"Jasně označit čas obou stavů","auditLine":365,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0286","source":"1404","label":"Nevyžadovat automatické kauzální vysvětlení","auditLine":366,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"I-b","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0287","source":"1404","label":"Doladit úrovně po funkčním porovnání, tři úrovně nejsou schválené","auditLine":367,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0288","source":"1404","label":"Doladit seznam položek","auditLine":368,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0289","source":"1404","label":"Doladit ovládání","auditLine":369,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0290","source":"1406","label":"Porovnat podporované uložené stavy různých Runů","auditLine":370,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0291","source":"1406","label":"Zachovat viditelný Runový původ","auditLine":371,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0292","source":"1406","label":"Nespojovat identity podle podobného jména","auditLine":372,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0293","source":"1406","label":"Zachovat viditelný čas mezi Runy","auditLine":373,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0294","source":"1406","label":"Zviditelnit rozdíly konfigurací","auditLine":374,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0295","source":"1406","label":"Nezmapovatelné objekty označit jako nesrovnatelné nebo jednostranné","auditLine":375,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0296","source":"1406","label":"Nikdy tiše nespárovat nezmapovatelné objekty","auditLine":376,"oldC":"PARTIAL","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0297","source":"1406","label":"Při porovnání neměnit uložená ID","auditLine":377,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":"review","status":"N","key":"COMPARE","priority":"P2"}}
+{"id":"MA-07-0298","source":"1406","label":"Zvolit technické mapování identit mezi Runy","auditLine":378,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"COMPARE","priority":"PO"}}
+{"id":"MA-07-0299","source":"1410","label":"Centrální interaktivní Historie Runu v Adminu","auditLine":386,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0300","source":"1412","label":"Propojit mapu všech větví s historií","auditLine":387,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0301","source":"1413","label":"Navázat detailní časovou osu na vybranou větev v mapě","auditLine":388,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0302","source":"1415","label":"Na mapě zobrazit jméno","auditLine":389,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0303","source":"1415","label":"Na mapě zobrazit vztah k ostatním větvím","auditLine":390,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0304","source":"1412,1415","label":"Na mapě zobrazit bod odvětvení","auditLine":391,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0305","source":"1415","label":"Na mapě zobrazit dosažený week","auditLine":392,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0306","source":"1415","label":"Na mapě zobrazit relevantní stav","auditLine":393,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0307","source":"1412,1415","label":"Jasným odznakem označit vybranou Viewer Branch","auditLine":394,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0308","source":"1415","label":"Na mapě nezvýhodnit Viewer Branch hodnotově ani sportovně","auditLine":395,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0309","source":"1415","label":"Topologii odvodit od reálného původu","auditLine":396,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0310","source":"1415","label":"Topologii odvodit od reálných bodů divergence","auditLine":397,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0311","source":"1417","label":"V detailu procházet sezony","auditLine":398,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0312","source":"1417","label":"V detailu procházet weeky","auditLine":399,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0313","source":"1417","label":"V detailu procházet turnaje","auditLine":400,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0314","source":"1417","label":"V detailu procházet kola","auditLine":401,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0315","source":"1417","label":"V detailu procházet zápasy","auditLine":402,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0316","source":"1417","label":"V detailu procházet simulace","auditLine":403,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0317","source":"1417","label":"V detailu procházet importy","auditLine":404,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0318","source":"1417","label":"V detailu procházet ruční změny","auditLine":405,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0319","source":"1417","label":"V detailu procházet checkpointy","auditLine":406,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0320","source":"1417","label":"Kliknutím na bod otevřít read-only náhled","auditLine":407,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0321","source":"1417","label":"Podle kontextu nabídnout vytvoření větve","auditLine":408,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0322","source":"1417","label":"Podle kontextu nabídnout bezpečnou obnovu současné větve","auditLine":409,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0323","source":"1417","label":"Podle kontextu nabídnout porovnání","auditLine":410,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"N","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0324","source":"1419","label":"Nezobrazit všechny zápasy najednou","auditLine":411,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"I-b","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0325","source":"1419","label":"Použít úrovně přiblížení","auditLine":412,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0326","source":"1419","label":"Umožnit sbalení","auditLine":413,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0327","source":"1419","label":"Odlehčit mapu přesunem detailu do vybrané větve","auditLine":414,"oldC":"IMPLEMENTED","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0328","source":"1419","label":"Zachovat čitelnost u dlouhé historie s mnoha větvemi","auditLine":415,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"MAP","priority":"P2"}}
+{"id":"MA-07-0329","source":"1421","label":"Určit přesné rozložení grafu","auditLine":416,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"XFER","priority":"PO"}}
+{"id":"MA-07-0330","source":"1421","label":"Určit orientaci","auditLine":417,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"XFER","priority":"PO"}}
+{"id":"MA-07-0331","source":"1421","label":"Určit jemné chování zoomu","auditLine":418,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"XFER","priority":"PO"}}
+{"id":"MA-07-0332","source":"1421","label":"Určit seskupování technických bodů","auditLine":419,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"XFER","priority":"PO"}}
+{"id":"MA-07-0333","source":"1421","label":"Stanovit filtry mapy","auditLine":420,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"XFER","priority":"PO"}}
+{"id":"MA-07-0334","source":"1421","label":"Stanovit barvy","auditLine":421,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"XFER","priority":"PO"}}
+{"id":"MA-07-0335","source":"1421","label":"Stanovit výkon pro extrémní počet větví","auditLine":422,"oldC":"UNDECIDED","review":{"ref":"review","status":"U","key":"XFER","priority":"PO"}}
+{"id":"MA-07-0336","source":"1425","label":"Zakázat automatické sloučení kauzálně odlišných historií","auditLine":430,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0337","source":"1425,1427","label":"Nesmíchat výsledky zápasů ani při přenosu změny","auditLine":431,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0338","source":"1425,1427","label":"Nesmíchat rankingy ani při přenosu změny","auditLine":432,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0339","source":"1425,1427","label":"Nesmíchat stav hráčů ani při přenosu změny","auditLine":433,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0340","source":"1425,1427","label":"Nesmíchat únavu ani při přenosu změny","auditLine":434,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0341","source":"1425,1427","label":"Nesmíchat zdraví ani při přenosu změny","auditLine":435,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0342","source":"1425,1427","label":"Nesmíchat navazující události ani při přenosu změny","auditLine":436,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0343","source":"1425,1427","label":"Nesmíchat statistiky ani při přenosu změny","auditLine":437,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0344","source":"1425,1427","label":"Nesmíchat simulovanou budoucnost ani při přenosu změny","auditLine":438,"oldC":"PARTIAL","review":{"ref":"review","status":"P","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0345","source":"1427","label":"V principu přenést kompatibilní nastavení","auditLine":439,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0346","source":"1427","label":"V principu přenést jednotlivou ruční změnu","auditLine":440,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0347","source":"1427","label":"Přenos vést jako novou výslovnou operaci","auditLine":441,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0348","source":"1427","label":"Před přenosem vyžadovat preview","auditLine":442,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"XFER","priority":"P1"}}
+{"id":"MA-07-0349","source":"1427","label":"Přenos validovat","auditLine":443,"oldC":"NOT IMPLEMENTED","review":{"ref":"review","status":"N","key":"XFER","priority":"P1"}}

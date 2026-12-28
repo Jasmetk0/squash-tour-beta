@@ -1,0 +1,106 @@
+{"id":"MA-23-0001","source":"4332","label":"Viewer viditelný navbarový globální Search","auditLine":37,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P1/P2"}}
+{"id":"MA-23-0002","source":"4332","label":"Admin viditelný navbarový globální Search","auditLine":38,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P1/P2"}}
+{"id":"MA-23-0003","source":"4336","label":"Search hráči","auditLine":39,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V1 · P1/P2"}}
+{"id":"MA-23-0004","source":"4337","label":"Search turnaje","auditLine":40,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V1 · P1/P2"}}
+{"id":"MA-23-0005","source":"4338","label":"Search země","auditLine":41,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V1 · P1/P2"}}
+{"id":"MA-23-0006","source":"4339","label":"Search zápasy","auditLine":42,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0007","source":"4341","label":"Series hledat současný název jako Series","auditLine":43,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0008","source":"4341","label":"Series vyhledat všechny uložené historické názvy","auditLine":44,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0009","source":"4341","label":"Series výsledek vede na společnou historii","auditLine":45,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0010","source":"4343","label":"Search respektuje Run","auditLine":46,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V2 · P1"}}
+{"id":"MA-23-0011","source":"4343","label":"Search respektuje Viewer Branch","auditLine":47,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V2 · P1"}}
+{"id":"MA-23-0012","source":"4343","label":"Search respektuje vybraný week","auditLine":48,"oldC":"INCORRECT","review":{"ref":8147547754,"status":"P","key":"V2 · P1"}}
+{"id":"MA-23-0013","source":"4343","label":"Search nezveřejní budoucí/neohlášené údaje","auditLine":49,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V2 · P0"}}
+{"id":"MA-23-0014","source":"4345","label":"Search najde pre-Tour prospect","auditLine":50,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
+{"id":"MA-23-0015","source":"4345","label":"Search otevře juniorský profil","auditLine":51,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
+{"id":"MA-23-0016","source":"4347","label":"Admin search i neveřejné objekty a stránky","auditLine":52,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0017","source":"4349","label":"Viewer Ctrl+K aktivuje tentýž navbarový input","auditLine":53,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0018","source":"4349","label":"Admin Ctrl+K aktivuje tentýž navbarový input","auditLine":54,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0019","source":"4353","label":"Retired profil trvale dostupný","auditLine":55,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P1"}}
+{"id":"MA-23-0020","source":"4355","label":"Omezený profil existuje před vstupem","auditLine":56,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P1"}}
+{"id":"MA-23-0021","source":"4355","label":"Po vstupu pokračuje tentýž profil","auditLine":57,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P1"}}
+{"id":"MA-23-0022","source":"4357","label":"Historický věk odpovídá vybranému weeku","auditLine":58,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P1"}}
+{"id":"MA-23-0023","source":"4357","label":"Historický status odpovídá vybranému weeku","auditLine":59,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P1"}}
+{"id":"MA-23-0024","source":"4357","label":"Historická výška/ostatní měnící se fyzické hodnoty přesný week","auditLine":60,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0025","source":"4357","label":"Historický profil nezveřejní budoucí změny","auditLine":61,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0"}}
+{"id":"MA-23-0026","source":"4359","label":"Cílový overview hráče","auditLine":62,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V4 · P1"}}
+{"id":"MA-23-0027","source":"4359","label":"Cílový ranking a jeho historie","auditLine":63,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V4 · P1"}}
+{"id":"MA-23-0028","source":"4359","label":"Cílové výsledky a tituly","auditLine":64,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V4 · P1"}}
+{"id":"MA-23-0029","source":"4359","label":"Cílové statistiky a H2H","auditLine":65,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V4 · P1/P2"}}
+{"id":"MA-23-0030","source":"4359","label":"Cílová sezonní timeline","auditLine":66,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V4 · P1/P2"}}
+{"id":"MA-23-0031","source":"4359","label":"Cílové milestones a records","auditLine":67,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V4 · P1/P2"}}
+{"id":"MA-23-0032","source":"4365","label":"Juniorský profil jméno","auditLine":68,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
+{"id":"MA-23-0033","source":"4366","label":"Juniorský profil země a vlajka","auditLine":69,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
+{"id":"MA-23-0034","source":"4367","label":"Juniorský profil věk","auditLine":70,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
+{"id":"MA-23-0035","source":"4368","label":"Juniorský profil birth_year a birth_year_week bez přesného dne","auditLine":71,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0036","source":"4369","label":"Juniorský profil výška","auditLine":72,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0037","source":"4370","label":"Juniorský profil hmotnost","auditLine":73,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0038","source":"4371","label":"Juniorský profil dominantní ruka","auditLine":74,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0039","source":"4372","label":"Juniorský profil status","auditLine":75,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
+{"id":"MA-23-0040","source":"4374","label":"Portrét pouze placeholder nebo žádný","auditLine":76,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
+{"id":"MA-23-0041","source":"4378","label":"Pre-Tour profil skrývá Tour ranking a body (ne nuly)","auditLine":77,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0/P2"}}
+{"id":"MA-23-0042","source":"4379","label":"Pre-Tour profil skrývá profi bilanci a tituly","auditLine":78,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0/P2"}}
+{"id":"MA-23-0043","source":"4380","label":"Pre-Tour profil skrývá prize money","auditLine":79,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0/P2"}}
+{"id":"MA-23-0044","source":"4381","label":"Pre-Tour profil skrývá profi formu","auditLine":80,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0/P2"}}
+{"id":"MA-23-0045","source":"4382","label":"Pre-Tour profil skrývá Tour H2H","auditLine":81,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0/P2"}}
+{"id":"MA-23-0046","source":"4383","label":"Pre-Tour profil skrývá ostatní profi statistiky","auditLine":82,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0/P2"}}
+{"id":"MA-23-0047","source":"4385","label":"Pre-Tour neukazuje plánovaný ani predikovaný vstup ani podmínky","auditLine":83,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"I-b","key":"V3 · P0 guard"}}
+{"id":"MA-23-0048","source":"4389","label":"Juniorské WC výsledky ročníků","auditLine":84,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0049","source":"4390","label":"Juniorské WC odehrané zápasy a bilance","auditLine":85,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0050","source":"4391","label":"Juniorské WC počet účastí","auditLine":86,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0051","source":"4392","label":"Juniorské WC nejlepší výsledek","auditLine":87,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0052","source":"4393","label":"Juniorské WC tituly","auditLine":88,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0053","source":"4394","label":"Juniorské WC ostatní výhradně z této soutěže","auditLine":89,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0054","source":"4396","label":"Juniorská sekce existuje i bez účasti, přizná prázdný stav","auditLine":90,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0055","source":"4398","label":"Stabilní URL player_id napříč statusy","auditLine":91,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P2"}}
+{"id":"MA-23-0056","source":"4400","label":"Juniorská sekce trvale; po vstupu default profi overview","auditLine":92,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V3 · P2"}}
+{"id":"MA-23-0057","source":"4402","label":"Starší profil neukáže pozdější profi sekce/juniorské výsledky","auditLine":93,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V3 · P0/P2"}}
+{"id":"MA-23-0058","source":"4404","label":"Přesný název statusu a layout a souhrnné statistiky","auditLine":94,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
+{"id":"MA-23-0059","source":"4408","label":"Stálý vodorovný MSA navbar, ne Admin sidebar","auditLine":95,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0060","source":"4408","label":"Hover dropdown kategorií","auditLine":96,"oldC":"IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0061","source":"4408","label":"Stejná nabídka kliknutím","auditLine":97,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0062","source":"4408","label":"Stejná nabídka klávesnicí","auditLine":98,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0063","source":"4410–4427","label":"Přesný strom kategorií, pořadí a starší návrhy","auditLine":99,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
+{"id":"MA-23-0064","source":"4431","label":"Více samostatných veřejných webů nad read-only kontextem","auditLine":100,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0065","source":"4433","label":"MSA samostatný oficiální sportovní web","auditLine":101,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0066","source":"4433","label":"Další weby jejich seznam a funkce","auditLine":102,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
+{"id":"MA-23-0067","source":"4435","label":"Společné Viewer logo otevírá seznam webů Runu","auditLine":103,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V1 · P2"}}
+{"id":"MA-23-0068","source":"4435","label":"Logo otevřeného webu otevírá jeho Home se stejným kontextem","auditLine":104,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V1 · P2"}}
+{"id":"MA-23-0069","source":"4437","label":"Globální Run, week, mode zachovat mezi veřejnými weby","auditLine":105,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V1 · P2"}}
+{"id":"MA-23-0070","source":"4441","label":"Živá historická MSA Home dle vybraného weeku","auditLine":106,"oldC":"INCORRECT","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0071","source":"4443","label":"Historické právě probíhající/nejbližší turnaje","auditLine":107,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0072","source":"4443","label":"Historické čerstvé výsledky","auditLine":108,"oldC":"INCORRECT","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0073","source":"4443","label":"Historické ranking leaders","auditLine":109,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0074","source":"4443","label":"Historické další public summaries bez pozdějších výsledků","auditLine":110,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0075","source":"4445","label":"Automatické veřejné News","auditLine":111,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0076","source":"4445","label":"News odvozena jen z konkrétních public World Event Log událostí","auditLine":112,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0077","source":"4445","label":"News nevymýšlí události či důvody a budoucnost","auditLine":113,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0078","source":"4447","label":"Admin upraví veřejné podání, skrývá, prioritizuje bez přepsání World Event","auditLine":114,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V5 · P2"}}
+{"id":"MA-23-0079","source":"4449–4451","label":"News page, archiv, filtry, layout, šablony, redakční workflow a skladba Home","auditLine":115,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
+{"id":"MA-23-0080","source":"4465","label":"Oblíbené hvězdička hráč a země","auditLine":116,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P1/P2"}}
+{"id":"MA-23-0081","source":"4465","label":"Oblíbené hvězdička turnaje a Series","auditLine":117,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P1/P2"}}
+{"id":"MA-23-0082","source":"4465","label":"Oblíbené hvězdička sezony, stránky a další podporované objekty","auditLine":118,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P1/P2"}}
+{"id":"MA-23-0083","source":"4467","label":"Jeden globální panel oblíbených v obou režimech skupiny dle Run","auditLine":119,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P1/P2"}}
+{"id":"MA-23-0084","source":"4467","label":"Admin follow neovlivní výpočet a stop jen volitelným pravidlem","auditLine":120,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P1/P2"}}
+{"id":"MA-23-0085","source":"4469","label":"Automatická nedávná historie v obou režimech","auditLine":121,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P1/P2"}}
+{"id":"MA-23-0086","source":"4469","label":"Otevření nedávného objektu a vymazání historie","auditLine":122,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P1/P2"}}
+{"id":"MA-23-0087","source":"4471","label":"Pojmenovaný Saved View filtr+řazení","auditLine":123,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P2"}}
+{"id":"MA-23-0088","source":"4473","label":"Saved View skrýt a obnovit ve správci","auditLine":124,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P2"}}
+{"id":"MA-23-0089","source":"4475","label":"Nekompatibilní Saved View skrytý v rychlé nabídce, vysvětlen ve správci","auditLine":125,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P2"}}
+{"id":"MA-23-0090","source":"4477","label":"Prozatím globální napříč Runy","auditLine":126,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V6 · P2"}}
+{"id":"MA-23-0091","source":"4479","label":"Přesná organizace, počet, řazení a další zkratky","auditLine":127,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
+{"id":"MA-23-0092","source":"4483","label":"Základní samostatný Scores web","auditLine":128,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V7 · P2"}}
+{"id":"MA-23-0093","source":"4483","label":"Scores seznam veřejných simulovaných zápasů","auditLine":129,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V7 · P2"}}
+{"id":"MA-23-0094","source":"4483","label":"Scores výsledky a podporované veřejné statistiky","auditLine":130,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V7 · P2"}}
+{"id":"MA-23-0095","source":"4483","label":"Scores vstup do Match Replay","auditLine":131,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V7 · P2"}}
+{"id":"MA-23-0096","source":"4483","label":"Kurzy a skutečné live zveřejnění mimo tento základ","auditLine":132,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}
+{"id":"MA-23-0097","source":"4485","label":"Public Replay postupně původní score, causes, duration, povolené stavy a události","auditLine":133,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V7 · P1/P2"}}
+{"id":"MA-23-0098","source":"4485","label":"Viewer pouze veřejné sportovní informace, Admin interní existující detaily","auditLine":134,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V7 · P1/P2"}}
+{"id":"MA-23-0099","source":"4485","label":"Replay stejný po změně enginu, match_log_hash a existující integrita","auditLine":135,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V7 · P1/P2"}}
+{"id":"MA-23-0100","source":"4487","label":"Scores celá detailně simulovaná veřejná Tour","auditLine":136,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V7 · P2"}}
+{"id":"MA-23-0101","source":"4487","label":"Scores juniorské WC, olympiáda, budoucí veřejné soutěže","auditLine":137,"oldC":"NOT IMPLEMENTED","review":{"ref":8147547754,"status":"N","key":"V7 · P2"}}
+{"id":"MA-23-0102","source":"4489","label":"PA uložená časová osa a krok dopředu/dozadu","auditLine":138,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V8 · P1 PA"}}
+{"id":"MA-23-0103","source":"4489","label":"PA Replay původní skóre","auditLine":139,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"P","key":"V8 · P1 PA"}}
+{"id":"MA-23-0104","source":"4489","label":"PA Replay uložené události včetně health/time","auditLine":140,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V8 · P1 PA"}}
+{"id":"MA-23-0105","source":"4489","label":"PA Replay zaznamenané fyzické/mentální stavy","auditLine":141,"oldC":"PARTIAL","review":{"ref":8147547754,"status":"N","key":"V8 · P1 PA"}}
+{"id":"MA-23-0106","source":"4489","label":"Odložené Scores layout, třídění, filtry, katalog statistik, pokročilé replay/animace","auditLine":142,"oldC":"UNDECIDED","review":{"ref":8147547754,"status":"U","key":"V0 · —"}}

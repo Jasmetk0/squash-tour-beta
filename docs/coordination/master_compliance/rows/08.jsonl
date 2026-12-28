@@ -1,0 +1,87 @@
+{"id":"MA-08-0001","source":"1435","label":"Poskytnout ruční tlačítko Uložit","auditLine":32,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"I","key":"S1 P0/P1"}}
+{"id":"MA-08-0002","source":"1437","label":"Při vzniku Runu atomicky založit první Saved Revision","auditLine":33,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":8147595057,"status":"I (old I&V)","key":"S1 P0/P1"}}
+{"id":"MA-08-0003","source":"1437","label":"V téže operaci vytvořit čistý Working Draft","auditLine":34,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":8147595057,"status":"I (old I&V)","key":"S1 P0/P1"}}
+{"id":"MA-08-0004","source":"1437","label":"Omezit bootstrap výjimku jen na vznik Runu","auditLine":35,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0005","source":"1437","label":"Pozdější změny stavu ponechat do výslovného Save v draftu","auditLine":36,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0006","source":"1437","label":"Pozdější ruční editace do výslovného Save v draftu","auditLine":37,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0007","source":"1437,1439","label":"Neuložit automaticky ani dokončenou simulaci","auditLine":38,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0008","source":"1437,1439","label":"Její výsledky vést jako změny až do ručního Save","auditLine":39,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0009","source":"1441,1443","label":"Výchozí Viewer čte pouze poslední uložený stav i při další simulaci","auditLine":40,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0010","source":"1441","label":"Nezobrazit neuložené změny","auditLine":41,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0011","source":"1441","label":"Nezobrazit neuložené výsledky simulace","auditLine":42,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0012","source":"1443","label":"Spustit validní simulaci i z neuloženého draftu aktivní větve","auditLine":43,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0013","source":"1443","label":"Výsledky takové simulace ponechat v témže draftu","auditLine":44,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0014","source":"1443","label":"Při zahození draftu zahodit všechny simulované následky jeho neuložených vstupů","auditLine":45,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S1 P0/P1"}}
+{"id":"MA-08-0015","source":"1445","label":"Save vybrané větve zpřístupní uložený stav Vieweru automaticky","auditLine":46,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0016","source":"1445","label":"Nevyžadovat zvláštní Publikovat","auditLine":47,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0017","source":"1447","label":"Trvale dostupné SAVE v Adminu","auditLine":48,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S1 P0/P1"}}
+{"id":"MA-08-0018","source":"1447","label":"Bez změn tlačítko deaktivovat","auditLine":49,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"I","key":"S1 P0/P1"}}
+{"id":"MA-08-0019","source":"1447","label":"Při změnách v povoleném stavu aktivovat","auditLine":50,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"I","key":"S1 P0/P1"}}
+{"id":"MA-08-0020","source":"1447","label":"Při změnách tlačítko zvýraznit","auditLine":51,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S1 P0/P1"}}
+{"id":"MA-08-0021","source":"1447","label":"Po kliknutí nejprve ukázat krátký srozumitelný diff","auditLine":52,"oldC":"INCORRECT","review":{"ref":8147595057,"status":"X","key":"S2 P1"}}
+{"id":"MA-08-0022","source":"1447","label":"Vytvořit Saved Revision až po potvrzení uživatele","auditLine":53,"oldC":"INCORRECT","review":{"ref":8147595057,"status":"X","key":"S2 P1"}}
+{"id":"MA-08-0023","source":"1447","label":"Po potvrzení vytvořit auditní událost","auditLine":54,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S2 P1"}}
+{"id":"MA-08-0024","source":"1447","label":"Určit vizuální styl","auditLine":55,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0025","source":"1447","label":"Určit polohu tlačítka","auditLine":56,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0026","source":"1447","label":"Určit animaci","auditLine":57,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0027","source":"1449","label":"Výchozí Save zahrne všechny společně bezpečně zapisovatelné změny aktuální relace","auditLine":58,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0028","source":"1451","label":"Umožnit výběr celých srozumitelných logických balíčků","auditLine":59,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0029","source":"1451","label":"Nedovolit vybírat jednotlivé interní řádky DB","auditLine":60,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0030","source":"1451","label":"Předem ukázat obsah balíčku","auditLine":61,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0031","source":"1451","label":"Předem ukázat dopad balíčku","auditLine":62,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0032","source":"1453","label":"Nutnou neuloženou závislost automaticky přidat, nebo přesně vysvětlit neoddělitelnost","auditLine":63,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0033","source":"1453","label":"Zakázat nevalidní částečný Save","auditLine":64,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0034","source":"1453","label":"Nevybrané změny zachovat v neuloženém draftu","auditLine":65,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0035","source":"1455","label":"Červená chyba v zamýšleném celku blokuje běžný Save","auditLine":66,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0036","source":"1455","label":"Výběrově povolit nezávislý validní balíček i při červené chybě jinde","auditLine":67,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0037","source":"1455","label":"Vadný balíček ponechat neuložený","auditLine":68,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0038","source":"1455","label":"Vše závislé na vadném balíčku ponechat neuložené","auditLine":69,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0039","source":"1455","label":"Zabránit obejití červené chyby rozdělením práce","auditLine":70,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0040","source":"1455","label":"Neblokovat bez důvodu prokazatelně nezávislou platnou práci","auditLine":71,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0041","source":"1457","label":"Potvrzený úplný Save je atomický","auditLine":72,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0042","source":"1457","label":"Vytvoří jedinou obnovitelnou verzi uloženého rozsahu","auditLine":73,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0043","source":"1457","label":"Zaznamená odpovídající auditní událost přesně pro uložený rozsah","auditLine":74,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0044","source":"1457","label":"Potvrzený výběrový Save je atomický","auditLine":75,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0045","source":"1457","label":"Výběrový Save vytvoří jedinou obnovitelnou verzi uložené části","auditLine":76,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0046","source":"1457","label":"Výběrový Save zaznamená auditní událost jen pro skutečně uloženou část","auditLine":77,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S3 P2 except atomicity P0"}}
+{"id":"MA-08-0047","source":"1461","label":"S neuloženými změnami varovat při odchodu","auditLine":85,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0048","source":"1461","label":"Varovat při přepnutí Runu","auditLine":86,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0049","source":"1461","label":"Varovat při změně kontextu","auditLine":87,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0050","source":"1461","label":"Varovat při zavření stránky","auditLine":88,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0051","source":"1463","label":"Příklad volby · uložit a pokračovat přímo z výzvy","auditLine":89,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S4 P1"}}
+{"id":"MA-08-0052","source":"1464","label":"Příklad volby · odejít bez uložení","auditLine":90,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0053","source":"1465","label":"Příklad volby · zůstat na stránce","auditLine":91,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0054","source":"1467","label":"Po pádu automaticky zachovat neuloženou práci","auditLine":92,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0055","source":"1467","label":"Po nechtěném zavření automaticky zachovat neuloženou práci","auditLine":93,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0056","source":"1467","label":"Recovery Draft oddělit jako dočasný stav","auditLine":94,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0057","source":"1467","label":"Nevydávat jej za uložení Runu","auditLine":95,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0058","source":"1467","label":"Nepřepsat poslední uložený stav","auditLine":96,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0059","source":"1467","label":"Nezveřejnit automaticky do Vieweru","auditLine":97,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S4 P1"}}
+{"id":"MA-08-0060","source":"1469,1471","label":"Při dalším spuštění nabídnout volbu obnovy práce jako neuložené","auditLine":98,"oldC":"INCORRECT","review":{"ref":8147595057,"status":"X","key":"S5 P0/P1"}}
+{"id":"MA-08-0061","source":"1469,1472","label":"Před obnovou nabídnout samostatný read-only náhled","auditLine":99,"oldC":"INCORRECT","review":{"ref":8147595057,"status":"X","key":"S5 P0/P1"}}
+{"id":"MA-08-0062","source":"1469,1473","label":"Nabídnout vědomé zahození Recovery Draftu","auditLine":100,"oldC":"INCORRECT","review":{"ref":8147595057,"status":"X","key":"S5 P0/P1"}}
+{"id":"MA-08-0063","source":"1475","label":"Pouhá přítomnost recovery dat nezmění kanonický stav Runu","auditLine":101,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S5 P0/P1"}}
+{"id":"MA-08-0064","source":"1475","label":"Viewer za přítomnosti recovery dat dál čte poslední skutečně uložený stav","auditLine":102,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"I","key":"S5 P0/P1"}}
+{"id":"MA-08-0065","source":"1477","label":"Určit dobu uchování Recovery Draftů","auditLine":103,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0066","source":"1477","label":"Určit velikostní omezení","auditLine":104,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0067","source":"1477","label":"Určit postup při více pádech","auditLine":105,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0068","source":"1477","label":"Určit vztah k novější pracovní relaci","auditLine":106,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0069","source":"1477","label":"Určit technické spojení s dočasnými Candidate Branches","auditLine":107,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0070","source":"1481","label":"Potvrzenou hromadnou operaci držet až do Save jako jediný krok Undo","auditLine":115,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S6 P1/P2"}}
+{"id":"MA-08-0071","source":"1481","label":"Příklad · více Tournament Editions vrátit najednou bez jednotlivých oprav","auditLine":116,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S6 P1/P2"}}
+{"id":"MA-08-0072","source":"1483","label":"Vícekrokové Undo v aktuální pracovní relaci","auditLine":117,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S6 P1/P2"}}
+{"id":"MA-08-0073","source":"1483","label":"Vícekrokové Redo v aktuální pracovní relaci","auditLine":118,"oldC":"NOT IMPLEMENTED","review":{"ref":8147595057,"status":"N","key":"S6 P1/P2"}}
+{"id":"MA-08-0074","source":"1483","label":"Vrátit jednotlivé rozpracované editace","auditLine":119,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S6 P1/P2"}}
+{"id":"MA-08-0075","source":"1483","label":"Vrátit rozpracované operace","auditLine":120,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S6 P1/P2"}}
+{"id":"MA-08-0076","source":"1483","label":"Oddělit relaci Undo od trvalé historie Runu","auditLine":121,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S6 P1/P2"}}
+{"id":"MA-08-0077","source":"1485","label":"Po ukončení relace není zaručeno neomezené Ctrl+Z","auditLine":122,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"I","key":"S6 P1/P2"}}
+{"id":"MA-08-0078","source":"1485","label":"Po návratu na starší stav není zaručeno neomezené Ctrl+Z","auditLine":123,"oldC":"IMPLEMENTED","review":{"ref":8147595057,"status":"I","key":"S6 P1/P2"}}
+{"id":"MA-08-0079","source":"1485","label":"Dlouhodobý návrat přes verze a checkpointy","auditLine":124,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S6 P1/P2"}}
+{"id":"MA-08-0080","source":"1485","label":"Prohlížení starší historie přes uložené body","auditLine":125,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S6 P1/P2"}}
+{"id":"MA-08-0081","source":"1485","label":"Dlouhodobá obnova přes verze a checkpointy","auditLine":126,"oldC":"PARTIAL","review":{"ref":8147595057,"status":"P","key":"S6 P1/P2"}}
+{"id":"MA-08-0082","source":"1487","label":"Určit počet kroků v relaci","auditLine":127,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0083","source":"1487","label":"Určit dobu jejich retence","auditLine":128,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0084","source":"1487","label":"Navrhnout klávesové zkratky","auditLine":129,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0085","source":"1487","label":"Rozhodnout slučování rychlých editací","auditLine":130,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0086","source":"1487","label":"Určit chování Undo při částečném Save","auditLine":131,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}
+{"id":"MA-08-0087","source":"1487","label":"Určit chování Redo při částečném Save","auditLine":132,"oldC":"UNDECIDED","review":{"ref":8147595057,"status":"U","key":"S0 —"}}

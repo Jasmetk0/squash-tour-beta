@@ -1,0 +1,20 @@
+{"id":"MA-20-0001","source":"3955","label":"Discipline/doping policy konkrétního Runu","auditLine":22,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0002","source":"3959","label":"Disciplinární tresty, start bans a suspendace","auditLine":23,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0003","source":"3961","label":"Pozdní entry conflict / wrongful late WD / no-show může odečet/Disciplinary Zero nebo combination","auditLine":24,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0004","source":"3961","label":"Nezávislé skládání více samostatných provinění","auditLine":25,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0005","source":"3961","label":"Přesné sankce/částky/délky X otevřené","auditLine":26,"oldC":"UNDECIDED","review":null}
+{"id":"MA-20-0006","source":"3965","label":"Start injured/ill či pozdější disclosure sama není discipline case","auditLine":27,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0007","source":"3965","label":"Základ jen health a sport effects","auditLine":28,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0008","source":"3965","label":"Podvod/tanking/safety/nonpublic health misuse pozdější vrstva","auditLine":29,"oldC":"UNDECIDED","review":null}
+{"id":"MA-20-0009","source":"3969","label":"Důvody, sazby, effective/expiry, evidence, appeal a public historické zobrazení otevřené","auditLine":30,"oldC":"UNDECIDED","review":null}
+{"id":"MA-20-0010","source":"3971","label":"Automatické rozpoznání entry commitment konfliktů","auditLine":31,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0011","source":"3971","label":"Automatické vyšetření relevantních suspicious průběhů","auditLine":32,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-20-0012","source":"3971","label":"Běžný známý případ uložená policy, reason/result záznam","auditLine":33,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0013","source":"3971","label":"Nejednoznačný/nepokrytý případ může žádat Admin decision","auditLine":34,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0014","source":"3971","label":"Preferovaný samostatný běh bez každé ruční potvrzovací drobnosti","auditLine":35,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0015","source":"3971","label":"Rychlé resolution, suspicious rapid loss/transfers a serious no-show odlišné","auditLine":36,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0016","source":"3971","label":"Run/season jiné historicky uložené sanction policies","auditLine":37,"oldC":"PARTIAL","review":null}
+{"id":"MA-20-0017","source":"3971","label":"Engine AI deterministický model, ne externí LLM svévolně měnící výsledky","auditLine":38,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-20-0018","source":"3973","label":"Doping není release gate PA, běžná disciplína zůstává","auditLine":39,"oldC":"UNDECIDED","review":null}
+{"id":"MA-20-0019","source":"3977","label":"Budoucí dopingové případy a následné tresty","auditLine":40,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-20-0020","source":"3979","label":"Generace, typ, evidence, annulment, prize reclaim/rank/public detail otevřené","auditLine":41,"oldC":"UNDECIDED","review":null}

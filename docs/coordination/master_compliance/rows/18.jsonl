@@ -1,0 +1,148 @@
+{"id":"MA-18-0001","source":"3638","label":"Official Ranking se aktualizuje týdně","auditLine":79,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0002","source":"3640","label":"Nový snapshot při transition vždy i při shodě pořadí/bodů","auditLine":80,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0003","source":"3642","label":"Autoritativní ranking source až po úplném turnaji nebo formálním abandoned","auditLine":81,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0004","source":"3642","label":"Suspended neaktivuje body","auditLine":82,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0005","source":"3644","label":"První Official snapshot až následující week po konci","auditLine":83,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0006","source":"3644","label":"Žádný mezistav Official s připsanými body uprostřed weeku","auditLine":84,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0007","source":"3646","label":"Samostatný Week Transition vytvoří snapshot před interními sloty","auditLine":85,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0008","source":"3648","label":"Vypočtené body, rank, snapshot přímo read-only","auditLine":86,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0009","source":"3648","label":"Admin může přímo zadat disciplinární ranking event","auditLine":87,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0010","source":"3648","label":"Oprava skrze výsledek/status/policy/cause, ne přepis bodů přímo","auditLine":88,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0011","source":"3650","label":"Pozdní oprava ne mění dřívější snapshot, effective week nového","auditLine":89,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0012","source":"3650","label":"Historická alternativa jen branch/regenerace","auditLine":90,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R1 P0"}}
+{"id":"MA-18-0013","source":"3652–3654","label":"Ranked Edition má kompletní předem zveřejněnou bodovou tabulku pro Official/BestN","auditLine":91,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0014","source":"3655","label":"Unranked nula ranking bodů a mimo Best N","auditLine":92,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R2 P1"}}
+{"id":"MA-18-0015","source":"3655","label":"Unranked plnohodnotné ostatní sportovní následky","auditLine":93,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0016","source":"3656","label":"Ranked default, Unranked výslovný, nezávislé na category","auditLine":94,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0017","source":"3657","label":"Package Unranked Only nelze Edition override","auditLine":95,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0018","source":"3659","label":"Unranked stamina/fatigue/health/injury/form/development","auditLine":96,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0019","source":"3659","label":"Unranked titles/history/stats/records/H2H","auditLine":97,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0020","source":"3659","label":"Unranked AI počítá bodový přínos nula","auditLine":98,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0021","source":"3659","label":"Unranked AI prestiž/prize/title/representation motivace","auditLine":99,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0022","source":"3661","label":"Odebrání Ranked statusu po konci ne přepis historie/tehdejší AI","auditLine":100,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0023","source":"3661","label":"Od effective bodu nové snapshoty body vyloučí transparentně","auditLine":101,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R2 P1"}}
+{"id":"MA-18-0024","source":"3663","label":"Abandoned jen skutečně odemčený stage při ukončení","auditLine":102,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R2 P1"}}
+{"id":"MA-18-0025","source":"3663","label":"Bez dokončeného finále nikdo automaticky champion points (i udělen titul)","auditLine":103,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R2 P1"}}
+{"id":"MA-18-0026","source":"3665","label":"Q+MD jedné Ranked Edition jeden výsledek a právě 1 Best N místo","auditLine":104,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R3 P1"}}
+{"id":"MA-18-0027","source":"3667","label":"Jedna Q složka dle konečného Q stage","auditLine":105,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R3 P1"}}
+{"id":"MA-18-0028","source":"3668","label":"Jedna Main složka dle konečného MD stage","auditLine":106,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R3 P1"}}
+{"id":"MA-18-0029","source":"3670","label":"Nekumulovat body za jednotlivé výhry/kola, jen nejvzdálenější stage v každé složce","auditLine":107,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R3 P1"}}
+{"id":"MA-18-0030","source":"3670","label":"Sečíst Q a MD složku","auditLine":108,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R3 P1"}}
+{"id":"MA-18-0031","source":"3672","label":"Úspěšný qualifier i LL zachová skutečné Q body k MD","auditLine":109,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R3 P1"}}
+{"id":"MA-18-0032","source":"3672","label":"Qualified hodnota > neúspěšný kvalifikant/LL","auditLine":110,"oldC":"INCORRECT","review":{"ref":8147575622,"status":"X","key":"R3 P1"}}
+{"id":"MA-18-0033","source":"3672","label":"Q loser bez MD má jen Q složku","auditLine":111,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R3 P1"}}
+{"id":"MA-18-0034","source":"3676","label":"Publikovaná tabulka je actual AI vstup pro porovnání turnajů","auditLine":112,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R3 P1"}}
+{"id":"MA-18-0035","source":"3676","label":"Chybějící/incomplete point table pouze neverejný Admin Draft","auditLine":113,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R3 P1"}}
+{"id":"MA-18-0036","source":"3676","label":"Prize money není náhrada ani další ranking publikace blocker","auditLine":114,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R3 P1"}}
+{"id":"MA-18-0037","source":"3678","label":"Přesné číselné tabulky kategorií/kol otevřené","auditLine":115,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R3 P1"}}
+{"id":"MA-18-0038","source":"3682","label":"Výchozí validity W celého Run roku, od prvního Official weeku","auditLine":116,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R4 P0"}}
+{"id":"MA-18-0039","source":"3684","label":"Výjimečný Edition validity override uložit a výrazně upozornit","auditLine":117,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R4 P0"}}
+{"id":"MA-18-0040","source":"3684","label":"Odhad 0.1% výjimek není závazný algoritmus","auditLine":118,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R4 P0"}}
+{"id":"MA-18-0041","source":"3686","label":"Official S1 Best15 default, nikoli pevně všude","auditLine":119,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R4 P0"}}
+{"id":"MA-18-0042","source":"3688","label":"Další sezona návrh efektivního BestN předchozí","auditLine":120,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R4 P0"}}
+{"id":"MA-18-0043","source":"3688","label":"Samostatný sezonní BestN override + historická policy","auditLine":121,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R4 P0"}}
+{"id":"MA-18-0044","source":"3690","label":"Žádný povinný turnaj, výběr nejvyšších platných výsledků","auditLine":122,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R4 P0"}}
+{"id":"MA-18-0045","source":"3692","label":"Disciplinary Zero povinná dočasná položka zabírá 1 BestN","auditLine":123,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"N (native)","key":"R5 P0/P1"}}
+{"id":"MA-18-0046","source":"3692","label":"Délka X dle závažnosti a ruční Admin override","auditLine":124,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"N (native)","key":"R5 P0/P1"}}
+{"id":"MA-18-0047","source":"3692","label":"Po vlastní expiraci automaticky odstraněna nezávisle na Edition validity","auditLine":125,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"N (native)","key":"R5 P0/P1"}}
+{"id":"MA-18-0048","source":"3694","label":"Více zeros nezávisle složeny","auditLine":126,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"N (native)","key":"R5 P0/P1"}}
+{"id":"MA-18-0049","source":"3694","label":"Samostatné effective a expiry, každá vlastní slot","auditLine":127,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"N (native)","key":"R5 P0/P1"}}
+{"id":"MA-18-0050","source":"3694","label":"Exact timing, délka dle policy a odečet bodů otevřené","auditLine":128,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R5 P0/P1"}}
+{"id":"MA-18-0051","source":"3696","label":"Každá sezona vlastní editovatelná pravidla vč. BestN","auditLine":129,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R6 P1"}}
+{"id":"MA-18-0052","source":"3696","label":"Mid-season edit s warning a impact","auditLine":130,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R6 P1"}}
+{"id":"MA-18-0053","source":"3698","label":"Pracovní směr propagace do budoucích inheriting sezon, override chráněn","auditLine":131,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R6 P1"}}
+{"id":"MA-18-0054","source":"3698","label":"Materializace/preview a prepared plan detail otevřený","auditLine":132,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R6 P1"}}
+{"id":"MA-18-0055","source":"3702","label":"Od zvoleného weeku dál, starší official zachovány","auditLine":133,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R6 P1"}}
+{"id":"MA-18-0056","source":"3703","label":"Zpětně určit první affected state a ukázat dopady rank/entry/seed/draw/results/stats","auditLine":134,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R6 P1"}}
+{"id":"MA-18-0057","source":"3705","label":"Zpětná změna přes branch/regeneraci od bodu, new branch doporučena","auditLine":135,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R6 P1"}}
+{"id":"MA-18-0058","source":"3707","label":"Jedinečné pozice bez shared places","auditLine":136,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R7 P0/P2"}}
+{"id":"MA-18-0059","source":"3711","label":"Tie first ordered result points profile","auditLine":137,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R7 P0/P2"}}
+{"id":"MA-18-0060","source":"3712","label":"Tie next profile stáří, přednost novějším","auditLine":138,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R7 P0/P2"}}
+{"id":"MA-18-0061","source":"3713","label":"Tie předchozí Official rank","auditLine":139,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R7 P0/P2"}}
+{"id":"MA-18-0062","source":"3714","label":"Tie uložený stable token, ne RNG při zobrazení","auditLine":140,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R7 P0/P2"}}
+{"id":"MA-18-0063","source":"3716","label":"Zero-point dříve ranked před new bez previous","auditLine":141,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R7 P0/P2"}}
+{"id":"MA-18-0064","source":"3716","label":"Oba noví zero-order podle uloženého tokenu, ne DB pořadí","auditLine":142,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R7 P0/P2"}}
+{"id":"MA-18-0065","source":"3718","label":"Tie-break součást verzované season Ranking Policy","auditLine":143,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R7 P0/P2"}}
+{"id":"MA-18-0066","source":"3718","label":"Snapshot uchová skutečné pořadí i policy, bez zpětného přepisu","auditLine":144,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R7 P0/P2"}}
+{"id":"MA-18-0067","source":"3720","label":"Viewer/Admin vysvětlí rozhodující tie-break vrstvu","auditLine":145,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R7 P0/P2"}}
+{"id":"MA-18-0068","source":"3722","label":"BestN whole integer min1","auditLine":146,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R7 P0/P2"}}
+{"id":"MA-18-0069","source":"3722","label":"10–18 bez warning, mimo pásmo advisory yellow/orange/red roste","auditLine":147,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R7 P0/P2"}}
+{"id":"MA-18-0070","source":"3722","label":"Red advisory není hard block pro valid N","auditLine":148,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R7 P0/P2"}}
+{"id":"MA-18-0071","source":"3722","label":"Přesné warning barvy/práhy otevřeny","auditLine":149,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R7 P0/P2"}}
+{"id":"MA-18-0072","source":"3726","label":"Oficiální klasifikace všech Tour-entered ne-retired včetně nulových/inactive","auditLine":150,"oldC":"IMPLEMENTED","review":{"ref":8147575622,"status":"I","key":"R8 P1/P2"}}
+{"id":"MA-18-0073","source":"3728","label":"Samostatný junior ranking není nyní povinný","auditLine":151,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R8 P1/P2"}}
+{"id":"MA-18-0074","source":"3730","label":"Juniorský filtr Tour players podle stejných MSA bodů","auditLine":152,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R8 P1/P2"}}
+{"id":"MA-18-0075","source":"3730","label":"Pre-Tour prospecti mimo ranking, samostatná sekce","auditLine":153,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R8 P1/P2"}}
+{"id":"MA-18-0076","source":"3732","label":"Retired v aktuálním rankingu není, historický profil/snapshots zůstávají","auditLine":154,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R8 P1/P2"}}
+{"id":"MA-18-0077","source":"3734","label":"Starší poslední turnaj ≥30 týdnu vizuálně odlišit","auditLine":155,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R8 P1/P2"}}
+{"id":"MA-18-0078","source":"3736","label":"Toto není automatický Inactive lifecycle status","auditLine":156,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R8 P1/P2"}}
+{"id":"MA-18-0079","source":"3738","label":"PR vedle skutečného rank, actual rank jediný Official","auditLine":157,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R8 P1/P2"}}
+{"id":"MA-18-0080","source":"3742","label":"PR je temporary entry value bez ranking points/falešného Official ranku","auditLine":158,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0081","source":"3744","label":"Health nárok injury/illness podle účinné PR policy","auditLine":159,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0082","source":"3744","label":"Ostatní závažné nedobrovolné překážky explicitně Admin","auditLine":160,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0083","source":"3744","label":"Dobrovolná pauza nebo disciplinary ban nezakládají PR","auditLine":161,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0084","source":"3744","label":"PR entry ano, seeding/LL jen actual TRS","auditLine":162,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R9 P1"}}
+{"id":"MA-18-0085","source":"3744","label":"Přesný timing a některé detaily případů otevřeny","auditLine":163,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R9 P1"}}
+{"id":"MA-18-0086","source":"3752","label":"Official default 30 qualifying weeks absence, policy-specific","auditLine":164,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0087","source":"3754","label":"Počítat jen týdny skutečně unable play kvůli schválené překážce","auditLine":165,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0088","source":"3756","label":"Neúspěšný návrat stejné příčiny nepřepíše nasbíranou absenci","auditLine":166,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0089","source":"3756","label":"Týdny pokusu o návrat do absence nepočítat","auditLine":167,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0090","source":"3756","label":"Nezneužít pravidlo pro střídání dobrovolné pauzy a hraní","auditLine":168,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0091","source":"3758","label":"Taxonomie, evidence, max failed returns a mezera otevřené","auditLine":169,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R9 P1"}}
+{"id":"MA-18-0092","source":"3762–3765","label":"Sezonní editovatelná PR policy s min absence a calculation window","auditLine":170,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0093","source":"3766","label":"Korekce/zaokrouhlení nastavení","auditLine":171,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0094","source":"3767","label":"Použití dle absence v policy","auditLine":172,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0095","source":"3768","label":"Policy entry purposes v povoleném scope (ne blanket seeding override)","auditLine":173,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0096","source":"3769","label":"Activation/expiry a povolené kategorie","auditLine":174,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0097","source":"3770","label":"Consumption, tie, vztah k actual ranking v policy","auditLine":175,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0098","source":"3772","label":"PR Case od začátku uznané absence i před kvalifikací","auditLine":176,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0099","source":"3774","label":"PR Case immutable snapshot původní policy","auditLine":177,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0100","source":"3776","label":"Nový case nová policy; zpětný edit preview/fork/regenerate","auditLine":178,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0101","source":"3780–3790","label":"Pracovní výpočet průměru prvních15 official ranků, ×1.10 a ceil horší","auditLine":179,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0102","source":"3792","label":"Window se neposouvá při testovacím návratu, skutečné výsledky uvnitř","auditLine":180,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0103","source":"3794","label":"Final kalibrace hodnoty PR otevřená","auditLine":181,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R9 P1"}}
+{"id":"MA-18-0104","source":"3800–3804","label":"Official default tiers 30–45→8,46–60→10,61+→12 uses","auditLine":182,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"},"oldSource":"3801–3804"}
+{"id":"MA-18-0105","source":"3806","label":"Tiers configurable sezonní policy, konkrétní case fixed","auditLine":183,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0106","source":"3808","label":"Přihláška samotná nespotřebuje PR, pouze přijetí právě díky PR","auditLine":184,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0107","source":"3810","label":"Pokud actual rank stačí, PR nespáleno","auditLine":185,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0108","source":"3811","label":"Withdrawal před decision cutoff bez consumption","auditLine":186,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0109","source":"3812","label":"Late WD/WO/no-show po acceptance přes PR use spálí","auditLine":187,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0110","source":"3813","label":"Nejvýše jeden use za Edition i Q→MD","auditLine":188,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0111","source":"3815","label":"PR spotřeba Final Commitment Deadline či pozdější definite replacement acceptance","auditLine":189,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0112","source":"3815","label":"Omluvené late WD nevrací use automaticky; discipline separátně","auditLine":190,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0113","source":"3817","label":"Skutečný ranking přednost při stejném entry ranku","auditLine":191,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0114","source":"3819","label":"AI strategic PR podle turnaje/actual rank/remaining/expiry/health/calendar","auditLine":192,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0115","source":"3819","label":"Admin override konkrétní PR rozhodnutí","auditLine":193,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0116","source":"3821","label":"Aktivovat prvním návratovým turnajem do 183 weeks default","auditLine":194,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0117","source":"3821","label":"Po neaktivaci do deadline PR zanikne, běžný návrat možný","auditLine":195,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0118","source":"3823","label":"Pracovní post-return validity 61 weeks i normal/WC acceptance","auditLine":196,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0119","source":"3823","label":"PR vyčerpáním uses skončí dřív","auditLine":197,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0120","source":"3825","label":"Official default World Tour/Elite ordinary individual","auditLine":198,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0121","source":"3825","label":"Default vyloučeny WC/Finals/team/continental/Challenger/Development","auditLine":199,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0122","source":"3825","label":"Povolený competition seznam historicky konfigurovatelný","auditLine":200,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0123","source":"3827","label":"Přesná taxonomie, health prahy, kalibrace hodnoty otevřené","auditLine":201,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R9 P1"}}
+{"id":"MA-18-0124","source":"3829","label":"Relapse stejného zranění původní PR Case se snapshotem","auditLine":202,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0125","source":"3829","label":"Pokus o návrat neobnovuje uses","auditLine":203,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0126","source":"3829","label":"Nezávislé injury nový case s vlastním nárokem; nejistota k review","auditLine":204,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0127","source":"3831","label":"Více PR Cases současně nezávislý value/expiry/uses/policy","auditLine":205,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0128","source":"3831","label":"Jedna přihláška/Edition zvolí jeden case, ne součet","auditLine":206,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0129","source":"3831","label":"Consumption jen vybraného case","auditLine":207,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0130","source":"3833","label":"PA timing/continuation/concurrency fixed default, později policy","auditLine":208,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R9 P1"}}
+{"id":"MA-18-0131","source":"3839","label":"Historie #1, career-high, týdny #1 a year-end #1","auditLine":209,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P / L5 gap","key":"R10 P0/P1"}}
+{"id":"MA-18-0132","source":"3845","label":"Samostatný Season Closing každý rok vč. výsledků W","auditLine":210,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P / L5 gap","key":"R10 P0/P1"}}
+{"id":"MA-18-0133","source":"3845","label":"Odcházející policy, odlišný od nového Official W1","auditLine":211,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P / L5 gap","key":"R10 P0/P1"}}
+{"id":"MA-18-0134","source":"3847","label":"Closing navázaný na Season Closure Marker a sezonní summary","auditLine":212,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P / L5 gap","key":"R10 P0/P1"}}
+{"id":"MA-18-0135","source":"3847","label":"Closing není entry/seeding/AI input","auditLine":213,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P / L5 gap","key":"R10 P0/P1"}}
+{"id":"MA-18-0136","source":"3847","label":"Closing pouze season summary, ne default seznam Leaderboards","auditLine":214,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P / L5 gap","key":"R10 P0/P1"}}
+{"id":"MA-18-0137","source":"3853","label":"Official default pohled Ranking page","auditLine":215,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R11 P2"}}
+{"id":"MA-18-0138","source":"3854","label":"Live podle dokončených uložených výsledků aktuálního weeku (pozdější scope)","auditLine":216,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R11 P2"}}
+{"id":"MA-18-0139","source":"3856","label":"Live přepne Viewer na nejnovější Saved Viewer Branch stav (pozdější)","auditLine":217,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R11 P2"}}
+{"id":"MA-18-0140","source":"3858","label":"Live historii neukládat, odvodit z posledního Official a Saved výsledků/current expiry","auditLine":218,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R11 P2"}}
+{"id":"MA-18-0141","source":"3858","label":"Live cache případná, ne authority","auditLine":219,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R11 P2"}}
+{"id":"MA-18-0142","source":"3860","label":"Přesný Live výpočet a intra-week expiring/ongoing otevřené","auditLine":220,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R11 P2"}}
+{"id":"MA-18-0143","source":"3862","label":"Live není povinný v PA, UI nesmí falešný live výpočet nabízet","auditLine":221,"oldC":"PARTIAL","review":{"ref":8147575622,"status":"P","key":"R11 P2"}}
+{"id":"MA-18-0144","source":"3866","label":"Country Ranking budoucí cílová funkce","auditLine":222,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R12 P2"}}
+{"id":"MA-18-0145","source":"3868","label":"Výpočet Country Ranking otevřený","auditLine":223,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R12 P2"}}
+{"id":"MA-18-0146","source":"3870","label":"Starší návrh ostatních ranků potvrdit zvlášť, Race viz §26","auditLine":224,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R12 P2"}}
+{"id":"MA-18-0147","source":"3872","label":"Budoucí FAX Game veřejný rating odvozený z veřejných výkonů, ne interní OVR","auditLine":225,"oldC":"NOT IMPLEMENTED","review":{"ref":8147575622,"status":"N","key":"R12 P2"}}
+{"id":"MA-18-0148","source":"3874","label":"Název/perioda/atributy/vzorec/UI budoucího webu otevřené","auditLine":226,"oldC":"UNDECIDED","review":{"ref":8147575622,"status":"U","key":"R12 P2"}}

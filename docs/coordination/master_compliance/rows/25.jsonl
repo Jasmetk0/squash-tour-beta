@@ -1,0 +1,148 @@
+{"id":"MA-25-0001","source":"4584,4708","label":"Samostatný Admin Audit Log for confirmed manual/system change history.","auditLine":32,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"},"oldSource":"4584"}
+{"id":"MA-25-0002","source":"4584","label":"Audit records what changed, operation identity and provenance.","auditLine":33,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0003","source":"4584","label":"Audit log nezaměňovat s World Event/Task Center/Notification.","auditLine":34,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0004","source":"4586","label":"Bezztrátová komprese nebo explicit user archive/cleanup auditů.","auditLine":35,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0005","source":"4586","label":"Bez tichého odstranění auditní historie.","auditLine":36,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0006","source":"4586","label":"Přesný retention model otevřený.","auditLine":37,"oldC":"UNDECIDED","review":{"ref":8147911239,"status":"U","key":"O1 P1/P2"}}
+{"id":"MA-25-0007","source":"4588,4590","label":"Každý potvrzený ruční draw change interně zaznamenán.","auditLine":38,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P1"},"oldSource":"4590"}
+{"id":"MA-25-0008","source":"4591","label":"Důvod/poznámka draw change volitelné.","auditLine":39,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P1"}}
+{"id":"MA-25-0009","source":"4592","label":"Jednotlivý nepotvrzený preview pohyb nemusí do permanent audit.","auditLine":40,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P1"}}
+{"id":"MA-25-0010","source":"4593","label":"Výchozí draw zobrazení současný los.","auditLine":41,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P1"}}
+{"id":"MA-25-0011","source":"4594","label":"Samostatná historie draw a porovnání previous draw.","auditLine":42,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P1"}}
+{"id":"MA-25-0012","source":"4596","label":"Uchovat kompletní draw history; žádný silent thinning.","auditLine":43,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P1"}}
+{"id":"MA-25-0013","source":"4598","label":"Relevantní data/change records nesou provenance.","auditLine":44,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0014","source":"4598","label":"Admin může původ zobrazit a filtrovat.","auditLine":45,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0015","source":"4600","label":"Built-in source identifikace.","auditLine":46,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0016","source":"4601","label":"Generated/Simulated source identifikace.","auditLine":47,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0017","source":"4602","label":"Imported source identifikace.","auditLine":48,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0018","source":"4603","label":"Manual create/edit source identifikace.","auditLine":49,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0019","source":"4604","label":"Regenerated source identifikace.","auditLine":50,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0020","source":"4606","label":"Jednotný dohledatelný provenance mechanismus, ne několik neslučitelných labelů.","auditLine":51,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O1 P1/P2"}}
+{"id":"MA-25-0021","source":"4608","label":"Taxonomie, multisource a inheritance provenance otevřené.","auditLine":52,"oldC":"UNDECIDED","review":{"ref":8147911239,"status":"U","key":"O1 P1/P2"}}
+{"id":"MA-25-0022","source":"4612–4621","label":"Nebezpečné operace clear impact preview, explicit confirm.","auditLine":53,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"},"oldSource":"4612"}
+{"id":"MA-25-0023","source":"4623","label":"Failure nesmí zanechat poloviční nebo skrytě nekonzistentní stav.","auditLine":54,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0024","source":"4625","label":"Obecný Admin override může přepsat sport policy/AI/automatic decision.","auditLine":55,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0025","source":"4625","label":"Override nemůže obejít referenční/logickou integritu.","auditLine":56,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0026","source":"4625","label":"Vzájemně závislé změny v jednom impact preview.","auditLine":57,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0027","source":"4625","label":"Jediný atomický Manual Override, all-or-none.","auditLine":58,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0028","source":"4625","label":"Override uchová Run/Branch/time provenance a Audit Log.","auditLine":59,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0029","source":"4627","label":"Při konfliktech nevybírat skrytě jednu stranu.","auditLine":60,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0030","source":"4627","label":"Všechny proveditelné logicky/datově bezpečné možnosti s impact.","auditLine":61,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0031","source":"4627","label":"Neproveditelné možnosti přesně vysvětlit.","auditLine":62,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O2 P0/P1"}}
+{"id":"MA-25-0032","source":"4631","label":"Bez globální umělé kvóty Runu/branche/revision count/history.","auditLine":63,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0033","source":"4631","label":"Jediný disk size limit dostupné úložiště, bez auto mazání z interního prahu.","auditLine":64,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0034","source":"4633","label":"Rozdílové history údaje/deduplikace společné minulosti.","auditLine":65,"oldC":"IMPLEMENTED","review":{"ref":8147911239,"status":"I-b","key":"O3 P0/P1"}}
+{"id":"MA-25-0035","source":"4633","label":"Bezztrátová komprese historie.","auditLine":66,"oldC":"IMPLEMENTED","review":{"ref":8147911239,"status":"I-b","key":"O3 P0/P1"}}
+{"id":"MA-25-0036","source":"4633","label":"Snapshoty jen z důvodu výkonu, ne bezdůvodná full duplication každý Save.","auditLine":67,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0037","source":"4635","label":"Admin fyzicky zabrané místo minimum celý engine.","auditLine":68,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0038","source":"4635","label":"Admin fyzické místo každý Run.","auditLine":69,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0039","source":"4635","label":"Admin fyzické místo každá branch.","auditLine":70,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0040","source":"4635","label":"Admin fyzické místo významné data areas.","auditLine":71,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0041","source":"4637","label":"Branch own unique footprint.","auditLine":72,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O3 P0/P1"}}
+{"id":"MA-25-0042","source":"4638","label":"Branch shared common/other branch footprint.","auditLine":73,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O3 P0/P1"}}
+{"id":"MA-25-0043","source":"4639","label":"Skutečně reclaimable size při branch delete odhad.","auditLine":74,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O3 P0/P1"}}
+{"id":"MA-25-0044","source":"4641","label":"Součty fyzických velikostí nekombinují společná data vícekrát.","auditLine":75,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0045","source":"4643","label":"Startup oranžové neblokující storage warning.","auditLine":76,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0046","source":"4643","label":"Central storage overview low space/high consumption warning.","auditLine":77,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0047","source":"4643","label":"Bezpečné komprese/export/archive/delete/cleanup návrhy a freed estimate.","auditLine":78,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0048","source":"4645","label":"Named checkpoints a fork origins nesmazány v general cleanup.","auditLine":79,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0049","source":"4645","label":"Lossy delete jen explicit selected + confirmation.","auditLine":80,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0050","source":"4645","label":"Automaticky maximálně lossless optimization.","auditLine":81,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0051","source":"4647","label":"Operation-specific odhad temporary/permanent space a rollback reserve před Save.","auditLine":82,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0052","source":"4647","label":"Operation-specific prostorový odhad před simulací.","auditLine":83,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0053","source":"4647","label":"Operation-specific prostorový odhad před import/export.","auditLine":84,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0054","source":"4647","label":"Při nedostatku zablokovat jen dotčenou operaci, ukázat required/free.","auditLine":85,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0055","source":"4647","label":"Při nízkém ale dostatečném prostoru warning a pokračování.","auditLine":86,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O3 P0/P1"}}
+{"id":"MA-25-0056","source":"4649","label":"Číselné prahy, odhad přesnosti, algorithm, snapshot interval a reserve calibration otevřené.","auditLine":87,"oldC":"UNDECIDED","review":{"ref":8147911239,"status":"U","key":"O3 P0/P1"}}
+{"id":"MA-25-0057","source":"4653","label":"Run automatická souhrnná validita Valid/Warnings/Errors.","auditLine":88,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0058","source":"4655","label":"Valid data, pro konkrétní simulaci vlastní prerequisites.","auditLine":89,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0059","source":"4656","label":"Warnings neblokující oranžová, pokračovat s případným upozorněním.","auditLine":90,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0060","source":"4657","label":"Errors souhrn, dopad podle objektů a akce (ne globální zákaz).","auditLine":91,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0061","source":"4659","label":"Přepočet validity po změně/importu/Restore a těsně před simulací.","auditLine":92,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0062","source":"4659","label":"Uživatel nemůže přímo nastavit validitu.","auditLine":93,"oldC":"IMPLEMENTED","review":{"ref":8147911239,"status":"I-b","key":"O4 P0/P1"}}
+{"id":"MA-25-0063","source":"4661","label":"Blokace pouze dotčených operation scopes nezávisle na unrelated errors.","auditLine":94,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0064","source":"4665","label":"Neúplný budoucí calendar neblokuje nezávislý validní standalone zápas.","auditLine":95,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0065","source":"4665","label":"Před akcí konkrétní scoped blockers, oddělené unrelated warnings/errors.","auditLine":96,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0066","source":"4667","label":"Ostatní turnaje při chybě jedné Edition nedotčené.","auditLine":97,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O4 P0/P1"}}
+{"id":"MA-25-0067","source":"4669","label":"Úplná dependency matice, severity propagation a UX detail otevřené.","auditLine":98,"oldC":"UNDECIDED","review":{"ref":8147911239,"status":"U","key":"O4 P0/P1"}}
+{"id":"MA-25-0068","source":"4673","oldSource":"4674","label":"Osobní poznámky nepoužívá herní AI; explicitní AI diagnostic inclusion §27.23.","auditLine":126,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0069","source":"4675,4677","label":"Osobní poznámky podporované objekty Run.","auditLine":127,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"},"oldSource":"4675"}
+{"id":"MA-25-0070","source":"4678","label":"Poznámka k branch/checkpointu.","auditLine":128,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0071","source":"4679","label":"Poznámka k season/week.","auditLine":129,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0072","source":"4680","label":"Poznámka k player.","auditLine":130,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0073","source":"4681","label":"Poznámka k Series/Edition.","auditLine":131,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0074","source":"4682","label":"Poznámka k zápasu.","auditLine":132,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0075","source":"4683","label":"Poznámka k dalším podporovaným objektům.","auditLine":133,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0076","source":"4685","label":"Text, barva, symbol osobní poznámky.","auditLine":134,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0077","source":"4685","label":"Poznámka Admin-only, nemění validity ani simulation.","auditLine":135,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0078","source":"4685","label":"Osobní značka nerozehrává automatické warning/critical značení.","auditLine":136,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0079","source":"4687","label":"Run notes společné všem branches.","auditLine":137,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0080","source":"4687","label":"Branch notes snapshot při Fork, později nezávislé.","auditLine":138,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0081","source":"4689","label":"Active/Resolved; resolved hidden default, filter a edit history.","auditLine":139,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O5 P2"}}
+{"id":"MA-25-0082","source":"4691","label":"Reminders k week a automatická pause odloženy.","auditLine":140,"oldC":"UNDECIDED","review":{"ref":8147911239,"status":"U","key":"O5 P2"}}
+{"id":"MA-25-0083","source":"4695","label":"Bulk edit společných podporovaných polí hráčů s preview.","auditLine":141,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0084","source":"4695","label":"Bulk edit společných podporovaných tournament polí s preview.","auditLine":142,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0085","source":"4695","label":"Validace jednotlivých objektů a návazností, blok má konkrétní důvod.","auditLine":143,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0086","source":"4695","label":"Opravit zadání nebo zrušit; explicitní nezávislá validní podmnožina.","auditLine":144,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0087","source":"4695","label":"Žádné tiché přeskočení; související změny jeden atomický celek.","auditLine":145,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0088","source":"4695","label":"Běžná bulk edit nepřepisuje minulou historii.","auditLine":146,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0089","source":"4695","label":"Přesný katalog bulk polí a UI otevřené.","auditLine":147,"oldC":"UNDECIDED","review":{"ref":8147911239,"status":"U","key":"O6 P1/P2"}}
+{"id":"MA-25-0090","source":"4697","label":"Duplikace hráče jako nová identita z voleného profilu.","auditLine":148,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O6 P1/P2"}}
+{"id":"MA-25-0091","source":"4697","label":"Duplikace turnaje jako nová identita z voleného nastavení.","auditLine":149,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O6 P1/P2"}}
+{"id":"MA-25-0092","source":"4697","label":"Preview přenášených a chybějících vstupů.","auditLine":150,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O6 P1/P2"}}
+{"id":"MA-25-0093","source":"4697","label":"Duplikace nepřenáší zápasy/výsledky/kariérní historii.","auditLine":151,"oldC":"NOT IMPLEMENTED","review":{"ref":8147911239,"status":"N","key":"O6 P1/P2"}}
+{"id":"MA-25-0094","source":"4697","label":"Series vs Edition model při duplikaci zachován, může být další ročník téže Series.","auditLine":152,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0095","source":"4699","label":"Vlastní znovupoužitelná šablona formát/nasazení/okna.","auditLine":153,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0096","source":"4699","label":"Nová Edition vlastní editovatelná immutable source copy, template update ji nepřepíše.","auditLine":154,"oldC":"PARTIAL","review":{"ref":8147911239,"status":"P","key":"O6 P1/P2"}}
+{"id":"MA-25-0097","source":"4699","label":"Template bez automatického přenosu účastníků/výsledků/historie.","auditLine":155,"oldC":"IMPLEMENTED","review":{"ref":8147911239,"status":"I-b","key":"O6 P1/P2"}}
+{"id":"MA-25-0098","source":"4699","label":"Template nevytváří nový neodsouhlasený Package typ.","auditLine":156,"oldC":"IMPLEMENTED","review":{"ref":8147911239,"status":"I-b","key":"O6 P1/P2"}}
+{"id":"MA-25-0099","source":"4703","label":"Čtyři samostatné vrstvy World Event/Audit/Task/Notification.","auditLine":157,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E1 P1/P2"}}
+{"id":"MA-25-0100","source":"4707","label":"World Event Log skutečných sportovních událostí a pravidel.","auditLine":158,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E1 P1/P2"}}
+{"id":"MA-25-0101","source":"4709","label":"Task Center simulation/forecast/import/export/validation stav a výsledek.","auditLine":159,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E1 P1/P2"}}
+{"id":"MA-25-0102","source":"4710","label":"Notification jako pozornost, odkazy ke zdrojovým událostem/úlohám/validation.","auditLine":160,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E1 P1/P2"}}
+{"id":"MA-25-0103","source":"4712","label":"World Event Log trvalá chronologická fakta, ne dočasná schránka.","auditLine":161,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E1 P1/P2"}}
+{"id":"MA-25-0104","source":"4712","label":"World Event dohledá vznik současného stavu a related entities/time.","auditLine":162,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E1 P1/P2"}}
+{"id":"MA-25-0105","source":"4712","label":"Podporovaný Saved historical preview/compare/restore/fork event link.","auditLine":163,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E1 P1/P2"}}
+{"id":"MA-25-0106","source":"4714","label":"Read/hide/remove attention nesmaže source World/audit/task/validation fact.","auditLine":164,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"P (I-stock)","key":"E2 P1/P2"}}
+{"id":"MA-25-0107","source":"4718","label":"Automatické systémové upozornění conflict/invalid/Future Locks/failed sim/storage.","auditLine":165,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0108","source":"4719","label":"Watchlist player/country/tournament/branch a volba triggers.","auditLine":166,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0109","source":"4721","label":"Opakující související notices rozbalitelná karta s count.","auditLine":167,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0110","source":"4721","label":"Critical jednotlivě a neschované ve summary.","auditLine":168,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0111","source":"4723","label":"Jednotná severity v celém Adminu napříč subsystémy.","auditLine":169,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0112","source":"4727","label":"Information modrá i + text a neblokující.","auditLine":170,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0113","source":"4728","label":"Warning oranžový vykřičník + text, pokračovat.","auditLine":171,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0114","source":"4729","label":"Critical červený vykřičník + text, scoped blocker nebo safe-pause.","auditLine":172,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0115","source":"4731","label":"Admin ukáže cause, impact a valid repair možnosti.","auditLine":173,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0116","source":"4733","oldSource":"4734","label":"Barva není jediný nositel, icon + text + vysvětlení.","auditLine":174,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E3 P1"}}
+{"id":"MA-25-0117","source":"4735","label":"Notification Center bell na každé Admin stránce.","auditLine":175,"oldC":"NOT IMPLEMENTED","review":{"ref":8147883365,"status":"N","key":"E3 P1/P2"}}
+{"id":"MA-25-0118","source":"4735","label":"Scope aktuální branch/Run/all Runs/packages, disabled absence context.","auditLine":176,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P stock / N Managed","key":"E3 P2"}}
+{"id":"MA-25-0119","source":"4737","label":"Viewer neobsahuje technické Admin warnings/audit/internal validation.","auditLine":177,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E4 P0"}}
+{"id":"MA-25-0120","source":"4737","label":"Veřejné události podle as-of veřejného World log bez future leak.","auditLine":178,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E4 P0"}}
+{"id":"MA-25-0121","source":"4739","label":"Viewer zpráva presentation source-linked, edit nezmění world fact/match/rank/state.","auditLine":179,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E4 P2"}}
+{"id":"MA-25-0122","source":"4739","label":"Private Admin digest může technické tasks/locks/validity.","auditLine":180,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E4 P2"}}
+{"id":"MA-25-0123","source":"4739","label":"Soukromá technická data nesmí přes news do public MSA bez public source.","auditLine":181,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E4 P2"}}
+{"id":"MA-25-0124","source":"4741","label":"Prozatímní oddělené Viewer/Admin News Importance Score + editor priority/pin/hide.","auditLine":182,"oldC":"NOT IMPLEMENTED","review":{"ref":8147883365,"status":"N","key":"E4 P2"}}
+{"id":"MA-25-0125","source":"4743","label":"Taxonomie, publicity, trigger catalog, grouping, thresholds, badges, text templates & storage otvorené.","auditLine":183,"oldC":"UNDECIDED","review":{"ref":8147883365,"status":"U","key":"E0 —"}}
+{"id":"MA-25-0126","source":"4749","label":"Followed player ordinary milestones alerts; career facts všem.","auditLine":184,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P stock / N Managed","key":"E2 P2"}}
+{"id":"MA-25-0127","source":"4749","label":"Mute/unfollow/reading nemaže historická fakta.","auditLine":185,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"P (I-stock)","key":"E2 P2"}}
+{"id":"MA-25-0128","source":"4749","label":"Milestones existující watchlist, ne druhý souběžný watchlist.","auditLine":186,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P stock / N Managed","key":"E2 P2"}}
+{"id":"MA-25-0129","source":"4749","label":"Following/notifications nemění sporting decisions ani nezastaví simulaci.","auditLine":187,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"P (I-stock)","key":"E2 P2"}}
+{"id":"MA-25-0130","source":"4751","label":"Country follow společné úspěchy země.","auditLine":188,"oldC":"NOT IMPLEMENTED","review":{"ref":8147883365,"status":"N","key":"E2 P2"}}
+{"id":"MA-25-0131","source":"4751","label":"Country follow významné úspěchy domácí špičky a exceptional others.","auditLine":189,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P stock / N Managed","key":"E2 P2"}}
+{"id":"MA-25-0132","source":"4751","label":"Ne každý osobní milestone každého reprezentanta.","auditLine":190,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"I-stock / N Managed","key":"E2 P2"}}
+{"id":"MA-25-0133","source":"4751","label":"Domácí špičku vybírá dynamicky z vývoje, ne pevný ruční seznam.","auditLine":191,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"I-stock / N Managed","key":"E2 P2"}}
+{"id":"MA-25-0134","source":"4751","label":"Individual player follow nezávislý na domestic rank.","auditLine":192,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"I-stock / N Managed","key":"E2 P2"}}
+{"id":"MA-25-0135","source":"4751","label":"Přesné country prahy otevřené.","auditLine":193,"oldC":"UNDECIDED","review":{"ref":8147883365,"status":"U","key":"E0 —"}}
+{"id":"MA-25-0136","source":"4753","label":"Související milestones ve skupinové kartě, zdroj každého detailu zachován.","auditLine":194,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"P (I-stock)","key":"E2 P2"}}
+{"id":"MA-25-0137","source":"4753","label":"Deduplikace faktů vyhovujících více pravidlům.","auditLine":195,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"P (I-stock)","key":"E2 P2"}}
+{"id":"MA-25-0138","source":"4753","label":"Konkrétní windows/key/order/importance implementační detail, ne RNG/stop.","auditLine":196,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"P (I-stock)","key":"E2 P2"}}
+{"id":"MA-25-0139","source":"D09","label":"Nastavit později dosud chybějící parametry při setup/edit Edition.","auditLine":197,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E5 P1"}}
+{"id":"MA-25-0140","source":"D09","label":"Bezpečně explicit Save privátní incomplete Draft s platnou identity.","auditLine":198,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E5 P1"}}
+{"id":"MA-25-0141","source":"D09","label":"Odložené údaje také jiné podporované configuration objekty.","auditLine":199,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E5 P1"}}
+{"id":"MA-25-0142","source":"D09","label":"Rozlišovat missing required, optional unknown a invalid entry.","auditLine":200,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"I-b","key":"E5 P0/P1"}}
+{"id":"MA-25-0143","source":"D09","label":"Neznámá hodnota se nevymýšlí jako 0 ani default bez evidence.","auditLine":201,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"I-b","key":"E5 P0/P1"}}
+{"id":"MA-25-0144","source":"D09","label":"Relevantní incomplete Draft hidden pro Viewer i hráčské AI a scope zachován.","auditLine":202,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"I-b","key":"E5 P0/P1"}}
+{"id":"MA-25-0145","source":"D09","label":"Připomínka se váže na stávající validation/Notification, ne parallel log.","auditLine":203,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E5 P1"}}
+{"id":"MA-25-0146","source":"D09","label":"Skrytí attention source issue neřeší; dependency operation stop, konkrétní oprava.","auditLine":204,"oldC":"IMPLEMENTED","review":{"ref":8147883365,"status":"I-b","key":"E5 P0/P1"}}
+{"id":"MA-25-0147","source":"D09","label":"Doporučený společný incomplete marker, direct repair, dedup/auto resolve.","auditLine":205,"oldC":"PARTIAL","review":{"ref":8147883365,"status":"P","key":"E5 P1"}}
+{"id":"MA-25-0148","source":"D09","label":"Přesné reminder interval/snooze/escalation threshold otevřené.","auditLine":206,"oldC":"UNDECIDED","review":{"ref":8147883365,"status":"U","key":"E0 —"}}

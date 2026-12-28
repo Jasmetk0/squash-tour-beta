@@ -1,0 +1,266 @@
+{"id":"MA-06-0001","source":"1031","label":"Čas vyjádřen rokem a týdnem bez civilních dnů","auditLine":54,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-06-0002","source":"1031","label":"Year Week platný dle Run W","auditLine":55,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0003","source":"1031","label":"Season Week platný dle Run W","auditLine":56,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0004","source":"1033","label":"Dopředná transformace Y+floor(k/W), 1+k mod W","auditLine":57,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0005","source":"1033","label":"Inverzní převod podle téhož W/O","auditLine":58,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0006","source":"1033","label":"Absolutní týdenní vzdálenost ze stejného clocku","auditLine":59,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0007","source":"1033","label":"Bez globálních konstant v časových spotřebitelích","auditLine":60,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0008","source":"1035","label":"FAX výchozí W61","auditLine":61,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0009","source":"1035","label":"FAX výchozí O37","auditLine":62,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0010","source":"1037","label":"FAX SW1 -> Y2000/W37","auditLine":63,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0011","source":"1038","label":"FAX SW25 -> Y2000/W61","auditLine":64,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0012","source":"1039","label":"FAX SW26 -> Y2001/W1","auditLine":65,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0013","source":"1040","label":"FAX SW61 -> Y2001/W36","auditLine":66,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0014","source":"1042","label":"Uložit birth_year","auditLine":67,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0015","source":"1042","label":"Uložit birth_year_week","auditLine":68,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0016","source":"1042","label":"Platnost narození dle Run clocku","auditLine":69,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0017","source":"1042","label":"Sezonu a SW narození dopočítat z identity","auditLine":70,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0018","source":"1042","label":"Nepoužívat přesné datum narození","auditLine":71,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0019","source":"1042","label":"Import identity bez skryté změny pořadí/datu narození","auditLine":72,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0020","source":"1042","label":"Import identity bez skryté změny věku","auditLine":73,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0021","source":"1042","label":"Transformace identity viditelná a potvrzená nebo nekompatibilní","auditLine":74,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0022","source":"1046","label":"Viewer libovolný dokončený vygenerovaný week","auditLine":75,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0023","source":"1048","label":"Viewer právě probíhající aktuální week","auditLine":76,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0024","source":"1048","label":"Aktuální week ukáže dokončené uložené zápasy/kola/turnaje","auditLine":77,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0025","source":"1048","label":"Nedokončené části označit ongoing/pending","auditLine":78,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0026","source":"1050","label":"Budoucí nezahájený week nelze otevřít jako Viewer stav","auditLine":79,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0027","source":"1052","label":"Dokončený week reprezentuje stav před dalším weekem","auditLine":80,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0028","source":"1052","label":"Výsledky/ranking/statistiky/záznamy do konce týdne","auditLine":81,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0029","source":"1054","label":"Week bez turnaje/zápasu zpracovat","auditLine":82,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0030","source":"1054","label":"Prázdný week stárnutí podle birth week","auditLine":83,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0031","source":"1054","label":"Prázdný week vznik nových 15letých prospectů","auditLine":84,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0032","source":"1054","label":"Prázdný week vývoj hráčů","auditLine":85,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0033","source":"1054","label":"Prázdný week nový Official snapshot i beze změny pořadí","auditLine":86,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0034","source":"1058–1067","label":"Historický Viewer nezobrazuje pozdější výsledky/vygenerované informace","auditLine":87,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0035","source":"1060–1065","label":"Historický ranking k vybranému týdnu","auditLine":88,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0036","source":"1060–1065","label":"Historické statistiky k vybranému týdnu","auditLine":89,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0037","source":"1060–1065","label":"Historické H2H k vybranému týdnu","auditLine":90,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0038","source":"1060–1065","label":"Historický profil k vybranému týdnu","auditLine":91,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0039","source":"1069","label":"Výchozí nejnovější uložený bod Viewer Branch","auditLine":92,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0040","source":"1069","label":"Historický week volený ručně","auditLine":93,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0041","source":"1071","label":"Budoucí Edition viditelná pouze pokud tehdy oznámena","auditLine":94,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0042","source":"1071","label":"Ukázat jen tehdy známé veřejné údaje","auditLine":95,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0043","source":"1071","label":"Neukázat interní plán/neoznámené změny/později odvozená data","auditLine":96,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0044","source":"1071","label":"Přesný layout veřejných budoucích detailů odložený","auditLine":97,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0045","source":"1075","label":"Společný season/week ovladač na každé Run stránce","auditLine":98,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0046","source":"1075","label":"Globální stránky bez Runu žádný ovladač","auditLine":99,"oldC":"INCORRECT","review":null}
+{"id":"MA-06-0047","source":"1075","label":"Kompaktní popisek respektuje formát","auditLine":100,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0048","source":"1077","label":"Ovladač pouze prohlížení, bez mutace/přepočtu","auditLine":101,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0049","source":"1079","label":"Výběr sezon a 1..W podle Run clocku","auditLine":102,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0050","source":"1079","label":"Označit skutečný aktuální bod","auditLine":103,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0051","source":"1079","label":"Významové stavy dostupných weeků","auditLine":104,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0052","source":"1079","label":"Viewer povolí jen veřejně dostupné body","auditLine":105,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0053","source":"1079","label":"Admin může do podporovaného budoucího plánování bez simulace","auditLine":106,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0054","source":"1083","label":"Viewer nejnovější PRESENT, starší PAST","auditLine":107,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0055","source":"1084","label":"Admin PRESENT aktuální, PAST starší, FUTURE plán","auditLine":108,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0056","source":"1086","label":"Kliknutím PAST/FUTURE návrat prohlížení do PRESENT","auditLine":109,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0057","source":"1088–1094","label":"Viewer volba Roční/Sezonní/Obojí","auditLine":110,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0058","source":"1094","label":"Formát nemění historický bod ani data","auditLine":111,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0059","source":"1096","label":"Výchozí Viewer Roční","auditLine":112,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0060","source":"1096","label":"Uložit globální preferenci Viewer formátu","auditLine":113,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0061","source":"1098","label":"PA Admin primárně sezona+SW","auditLine":114,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0062","source":"1098","label":"PA Admin sekundárně rok+YW, není třeba duplikovat","auditLine":115,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0063","source":"1098","label":"Kalendář/plánování sezonní i roční pohled","auditLine":116,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0064","source":"1102","label":"Samostatný automatický Week Transition","auditLine":117,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0065","source":"1102","label":"Week Transition není Simulation Slot ani se do nich počítá","auditLine":118,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0066","source":"1104","label":"Transition staging před validací a jediným commitem","auditLine":119,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0067","source":"1104","label":"Pozdní chyba nepropustí částečný development/recovery/lifecycle/body/ranking","auditLine":120,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0068","source":"1108","label":"Preflight ověří uzavření dokončovaného týdne/prerequisites","auditLine":121,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0069","source":"1108","label":"Izolovaný kandidátní stav","auditLine":122,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0070","source":"1109","label":"Development podle policy dokončeného týdne","auditLine":123,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0071","source":"1109","label":"Použije konečnou Form před návratem k normálu","auditLine":124,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-06-0072","source":"1110","label":"Form se vrací dle mezi-týdenní policy","auditLine":125,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0073","source":"1110","label":"Případný decay Match Sharpness dle odchozí policy","auditLine":126,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-06-0074","source":"1110","label":"Recovery Fatigue dle odchozí policy","auditLine":127,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0075","source":"1110","label":"Průběžné hojení zdraví","auditLine":128,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0076","source":"1110","label":"Žádný reset krátkodobých stavů","auditLine":129,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0077","source":"1111","label":"Nové konfigurace/policy aktivovat až po odchozím update","auditLine":130,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0078","source":"1112","label":"Narozeniny při otevření cílového W","auditLine":131,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0079","source":"1112","label":"Noví 15letí prospecti při otevření cílového W","auditLine":132,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0080","source":"1112","label":"Další lifecycle změny při otevření W","auditLine":133,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0081","source":"1113","label":"Expirace starých výsledků atomicky","auditLine":134,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0082","source":"1113","label":"Aktivace splatných výsledků","auditLine":135,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0083","source":"1113","label":"Účinné disciplinární a korekční události","auditLine":136,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0084","source":"1114","label":"Právě jeden Official Ranking pro cílový W podle účinné policy","auditLine":137,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0085","source":"1115","label":"Vznik veřejných událostí a počátečního stavu","auditLine":138,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0086","source":"1116","label":"Závěrečná validace a commit, jinak nic","auditLine":139,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0087","source":"1118","label":"Zveřejnit až po úspěšném commitu, žádné candidate do Vieweru/Logu","auditLine":140,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0088","source":"1120","label":"Jediné týdenní vyhodnocení Financial Levelu","auditLine":141,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0089","source":"1120","label":"Přesné umístění Financial Level v rámci vrstev otevřené","auditLine":142,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0090","source":"1122","label":"Development update všech evidovaných hráčů","auditLine":143,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0091","source":"1122","label":"Měnitelné sportovní hodnoty se mohou změnit či zůstat","auditLine":144,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0092","source":"1124","label":"Nevzít budoucí události do development","auditLine":145,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0093","source":"1124","label":"Nové hodnoty účinné otevřením dalšího W","auditLine":146,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0094","source":"1124","label":"První současné události čtou společný nový stav","auditLine":147,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0095","source":"1126","label":"Policy W21 neovlivní development W20, projeví se W22","auditLine":148,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0096","source":"1126","label":"Ranking policy W21 již v Official W21","auditLine":149,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0097","source":"1126","label":"Dřívější bodová hodnota zachována podle pravidel vzniku","auditLine":150,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0098","source":"1128","label":"Recompute z autoritativních výsledků/platnosti/policy/korekcí","auditLine":151,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0099","source":"1128","label":"Nesouhlas snapshotu blokuje celý transition","auditLine":152,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0100","source":"1128","label":"Snapshot/points nelze ručně přepsat jako primární data","auditLine":153,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0101","source":"1130","label":"Krátkodobé stavy se mění i uvnitř weeku","auditLine":154,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0102","source":"1130","label":"Matematika a pořadí nezávislých podkroků odložené","auditLine":155,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0103","source":"1134","label":"Week obsahuje chronologicky uspořádané sloty","auditLine":156,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0104","source":"1134","label":"Jedna společná slotová osa světa/branche","auditLine":157,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0105","source":"1134","label":"Počet slotů od skutečné potřeby, ne fixní","auditLine":158,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0106","source":"1136","label":"Simulation Slot se nezaměňuje za fyzický/Q/seed slot","auditLine":159,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0107","source":"1138","label":"Souběžné události z různých turnajů ve slotu","auditLine":160,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0108","source":"1138","label":"Souběžné události stejný freeze slot-start snapshot","auditLine":161,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0109","source":"1138","label":"Výsledek jedné nemění vstupy jiné ve stejném slotu","auditLine":162,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0110","source":"1138","label":"Technické pořadí výpočtu nezvýhodňuje hráče","auditLine":163,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0111","source":"1140","label":"Los před svými zápasy","auditLine":164,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0112","source":"1140","label":"Feeder dříve než další kolo","auditLine":165,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0113","source":"1140","label":"Kvalifikace před potřebnými částmi main draw","auditLine":166,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0114","source":"1140","label":"Closure turnaje před návaznou operací","auditLine":167,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0115","source":"1140","label":"Přesný scheduler/katalog typů zaležitostí otevřen","auditLine":168,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0116","source":"1142","label":"Další slot až po všech povinných událostech","auditLine":169,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0117","source":"1142","label":"Konečný stav může být W/O","auditLine":170,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0118","source":"1142","label":"Konečný stav může být zrušení/přesunutí","auditLine":171,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0119","source":"1144","label":"Atomická jednotka událost nebo kauzální/konfliktní skupina","auditLine":172,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0120","source":"1144","label":"Uložená nezávislá skupina přežije chybu jiné skupiny","auditLine":173,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0121","source":"1144","label":"Nevyřešené skupiny stále slot-start snapshot","auditLine":174,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0122","source":"1150","label":"Pouze už účinné změny při Slot-Start Activation","auditLine":175,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0123","source":"1151","label":"Freeze ověří prerequisites a splatné události","auditLine":176,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0124","source":"1152","label":"Výpočet staging bez přímého autoritativního zápisu","auditLine":177,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0125","source":"1153","label":"Konfliktní skupina společně vyřešena","auditLine":178,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0126","source":"1154","label":"Validovaný batch atomicky commit a nezávislé již potvrzené zachovány","auditLine":179,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0127","source":"1155","label":"Publish jen od již úspěšného commitu","auditLine":180,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0128","source":"1156","label":"Close Slot pouze po terminálních povinných událostech","auditLine":181,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0129","source":"1158","label":"Entry rozhodnutí stejný snapshot, atomický field batch","auditLine":182,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0130","source":"1158","label":"Los z field až v následujícím slotu","auditLine":183,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0131","source":"1160","label":"Sdílený zdroj/konflikt jeden atomický batch","auditLine":184,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0132","source":"1162","label":"Po skupině aktualizovat jen její vlastní výsledky/H2H","auditLine":185,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0133","source":"1162","label":"Agregát čeká na celý relevantní batch","auditLine":186,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0134","source":"1162","label":"Známý feeder okamžitě doplnit, neznámý placeholder","auditLine":187,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0135","source":"1162","label":"Navazující zápas vyžaduje prerequisites a uzavření slotu","auditLine":188,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0136","source":"1164","label":"Retry stejných vstupů/modelu zachová seed i kandidátní výsledek","auditLine":189,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0137","source":"1164","label":"Nový seed jen relevantní změna či Resimulate","auditLine":190,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0138","source":"1164","label":"Hotové nezávislé skupiny při retry znovu neházet","auditLine":191,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0139","source":"1166","label":"Žádné přesné hodiny, jedna autoritativní osa","auditLine":192,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0140","source":"1168","label":"Procesní okno účinné na konkrétní slot hranici","auditLine":193,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0141","source":"1170","label":"Match Day Slot na jeden či více po sobě jdoucích globálních slotů","auditLine":194,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0142","source":"1170","label":"Pořadí zápasů dne určuje závislost","auditLine":195,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0143","source":"1170","label":"Pozdější zápas hráče v pozdějším slotu, čte fatigue/health","auditLine":196,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0144","source":"1170","label":"Další Match Day až po vyřešení potřebných předchozích zápasů","auditLine":197,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0145","source":"1172","label":"Globální scheduler topologicky respektuje dependencies","auditLine":198,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0146","source":"1172","label":"Nezávislé turnaje mohou sdílet slot, závislý až později","auditLine":199,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0147","source":"1176","label":"Procesní okna mohou být sloty či jejich skupiny","auditLine":200,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0148","source":"1176","label":"Změny dostupnosti, přihlášení/odhlášení v oknech","auditLine":201,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0149","source":"1178","label":"Dřívější Q/MD okna před Redraw Cutoff dovolují celý redraw","auditLine":202,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0150","source":"1179","label":"Předposlední Q/MD okno Redraw Cutoff, seed cascade","auditLine":203,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0151","source":"1180","label":"Poslední Q/MD okno Draw Freeze, jen přímá náhrada slotu","auditLine":204,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0152","source":"1182","label":"Main Entry Window a Qualification Entry Window měřené ve weecích","auditLine":205,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0153","source":"1182","label":"Přihlašovací fáze nejsou jedno interní okno","auditLine":206,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0154","source":"1184","label":"AI smí měnit přihlášky v každém skutečném entry decision slotu","auditLine":207,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0155","source":"1184","label":"Každé okno mapovat k hranici globálního slotu","auditLine":208,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0156","source":"1186","label":"Počet/názvy/délky časných oken, pravděpodobnosti otevřené","auditLine":209,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0157","source":"1190","label":"Season Transition z W na W1, nikoli další nezávislé hodiny","auditLine":210,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0158","source":"1190","label":"Season Transition zahrnuje běžné týdenní operace i closure","auditLine":211,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0159","source":"1192","label":"Všechny povinné události a závislosti terminální","auditLine":212,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0160","source":"1192","label":"Neuzavřené finále či prerequisite zablokují přechod","auditLine":213,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0161","source":"1192","label":"Červená chyba označí přesně blokující objekt","auditLine":214,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0162","source":"1192","label":"Turnaj se nesmí přeskočit při closure","auditLine":215,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0163","source":"1194","label":"Edition nesmí překročit Season W→W1","auditLine":216,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0164","source":"1194","label":"Nepovolit potvrzení ani uložení přeshraničního plánu","auditLine":217,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0165","source":"1196","label":"Atomicky aktivovat časově verzované policy nové sezony","auditLine":218,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0166","source":"1196","label":"Atomicky aktivovat Category a formát nové sezony","auditLine":219,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0167","source":"1196","label":"Dokončenou sezonu nepřepočítat pozdější policy","auditLine":220,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0168","source":"1196","label":"Zpětná změna skrze history/branch workflow","auditLine":221,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0169","source":"1198","label":"Předvyplnit body pokračujících Category z minulé sezony","auditLine":222,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0170","source":"1198","label":"Tabulka nové sezony upravitelná bez změny staré","auditLine":223,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0171","source":"1200","label":"Žádný univerzální reset světa/hráčů","auditLine":224,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0172","source":"1200","label":"Reset pouze season-scoped Race či čítačů","auditLine":225,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0173","source":"1200","label":"Zachovat výsledky a platnost rankingu","auditLine":226,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0174","source":"1200","label":"Zachovat atributy/formu/únavu/zdraví/lifecycle","auditLine":227,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0175","source":"1200","label":"Zachovat rivality a kontinuální stavy","auditLine":228,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0176","source":"1202","label":"Season statistiky zmrazit před resetem","auditLine":229,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0177","source":"1202","label":"Kariérní statistiky bez resetu","auditLine":230,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0178","source":"1202","label":"Disciplinární postih pokračuje přes hranici","auditLine":231,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0179","source":"1204","label":"Lehký Season Closure Marker, ne další úplný svět","auditLine":232,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0180","source":"1204","label":"Marker označí sezonu, branch a konečný uložený bod","auditLine":233,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0181","source":"1204","label":"Marker odkazuje na Season Closing Ranking","auditLine":234,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0182","source":"1204","label":"Marker uchová verze pravidel","auditLine":235,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0183","source":"1204","label":"Výsledky/statistiky/stavy z existující historie","auditLine":236,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0184","source":"1208","label":"Season staging ověří úplnost W a zákaz přeshraniční Edition","auditLine":237,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0185","source":"1209","label":"Closing Ranking podle odcházející policy včetně W","auditLine":238,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0186","source":"1210","label":"Zmrazit season summary a Closure Marker","auditLine":239,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0187","source":"1211","label":"Development a Between Week podle odcházející policy","auditLine":240,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0188","source":"1212","label":"Aktivovat novou policy a výslovně season-scoped reset","auditLine":241,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0189","source":"1213","label":"Narozeniny/lifecycle/prospecti při W1","auditLine":242,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0190","source":"1214","label":"Official Ranking W1 podle nové policy","auditLine":243,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0191","source":"1215","label":"Vznik veřejných událostí a nového stavu","auditLine":244,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0192","source":"1216","label":"Zvalidovat a atomicky commit, jinak nic","auditLine":245,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0193","source":"1218","label":"Poslední sezona Completed po closure a validaci","auditLine":246,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0194","source":"1218","label":"Na poslední hranici neotevírat W1 ani další sezonu","auditLine":247,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0195","source":"1218","label":"Neprovést development/recovery pro neexistující další W","auditLine":248,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-06-0196","source":"1218","label":"Nevytvářet Official Ranking další sezony","auditLine":249,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0197","source":"1220","label":"Budoucí vzdálená neúplnost neblokuje přechod","auditLine":250,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0198","source":"1220","label":"Materializovat plány nové sezony podle prerequisites","auditLine":251,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0199","source":"1222","label":"Schéma markeru a detailní season scope/UX odloženy","auditLine":252,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0200","source":"1228","label":"Jeden týden pro age/development = 1/W roku","auditLine":253,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0201","source":"1228","label":"Earth 52 a FAX 61 každý jeden rok věku","auditLine":254,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0202","source":"1228","label":"Více týdnů neznamená nechtěně více ročního development","auditLine":255,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0203","source":"1230","label":"Společná age křivka, individuální odlišnosti","auditLine":256,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0204","source":"1230","label":"Roční trénink nenásobit W","auditLine":257,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0205","source":"1230","label":"Historicky verzovaný model a korektní jednotky","auditLine":258,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0206","source":"1230","label":"Akutní zátěž/explicitní týdenní pravidla nedělit plošně W","auditLine":259,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0207","source":"1232","label":"Default platnost bodů W týdnů s výslovným override","auditLine":260,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0208","source":"1232","label":"Default entry lhůty týdny stejné napříč W","auditLine":261,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0209","source":"1232","label":"Default disciplinární trest v týdnech stejné napříč W","auditLine":262,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0210","source":"1232","label":"Neměnit bodové přidělení/okamžik první publikace","auditLine":263,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0211","source":"1232","label":"Zvláštní PR politika rozhoduje o vlastní jednotce","auditLine":264,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0212","source":"1234","label":"Vývojové koeficienty/kalibrace/deload otevřené","auditLine":265,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0213","source":"1234","label":"Kalendář nemůže přidat národní DNA ani obcházet potenciál","auditLine":266,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0214","source":"1238","label":"Prodloužení rozšíří horizont všech branchí téhož Runu","auditLine":267,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0215","source":"1238","label":"Nemění aktuální bod ani minulost","auditLine":268,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0216","source":"1238","label":"Nemění pevný W/O","auditLine":269,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0217","source":"1238","label":"Samo nevytvoří sportovní hráče/výsledky/edice","auditLine":270,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0218","source":"1238","label":"Plánování lazy inherited plans","auditLine":271,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0219","source":"1240","label":"Běžící/pozastavená úloha zachová původní cíl po prodloužení","auditLine":272,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-06-0220","source":"1240","label":"Změna cíle pouze explicitní akcí","auditLine":273,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0221","source":"1240","label":"Terminální úloha se neotevře a nespustí","auditLine":274,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0222","source":"1240","label":"Další simulace novým příkazem","auditLine":275,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0223","source":"1240","label":"Neterminální pozastavená úloha jen explicitní resume","auditLine":276,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0224","source":"1242","label":"Prodloužení auditované validované metadata","auditLine":277,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0225","source":"1242","label":"Prodloužení chrání read-only zdroje","auditLine":278,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0226","source":"1242","label":"Prodloužení používá očekávanou přesnou verzi","auditLine":279,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0227","source":"1242","label":"Prodloužení nesmí závodit se simulací","auditLine":280,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0228","source":"1242","label":"Staré revize, fingerprinty a tehdejší rozsah neměnné","auditLine":281,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0229","source":"1242","label":"Staré Closure Markers/rankingy/příkazy neměnné","auditLine":282,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0230","source":"1242","label":"Completed explicitně otevře novou sezonu","auditLine":283,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0231","source":"1242","label":"Prodloužení Completed nezopakuje closure/body/development/recovery","auditLine":284,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0232","source":"1242","label":"Metadata extension neznamená implicitní sportovní Save/resume","auditLine":285,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0233","source":"1246","label":"Balíček poskytne kalendář/předvolbu nového Runu","auditLine":286,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0234","source":"1246","label":"Zkopírování vytvoří nezávislý snapshot s provenance","auditLine":287,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0235","source":"1246","label":"Earth balíček nepřepne rozehraný FAX clock","auditLine":288,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0236","source":"1248","label":"Konfliktní termíny a návaznosti viditelné před confirm","auditLine":289,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0237","source":"1248","label":"Week 58 nelze přímo importovat do W52 bez review","auditLine":290,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-06-0238","source":"1248","label":"Admin může vybrat platný nový termín","auditLine":291,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0239","source":"1248","label":"Admin může vynechat postiženou položku","auditLine":292,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0240","source":"1248","label":"Znovu validovat závislosti entry a Q","auditLine":293,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0241","source":"1248","label":"Nezávislý validní výběr může pokračovat","auditLine":294,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0242","source":"1248","label":"Žádný skrytý modulo převod/ořez/poměrové roztažení","auditLine":295,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-06-0243","source":"1248","label":"Nevyřešený konflikt blokuje jen relevantní operaci/skupinu","auditLine":296,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0244","source":"1248","label":"Provázaný batch zůstává atomický","auditLine":297,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0245","source":"1248","label":"Přesný původní→nový náhled před výslovným souhlasem","auditLine":298,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0246","source":"1248","label":"Efektivní datum po potvrzení odpovídá cílovému clocku","auditLine":299,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0247","source":"1248","label":"Run-owned kalendářní projekce rozliší zdrojový i efektivní clock","auditLine":300,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0248","source":"1252","label":"Starý Run zachová původní W/O/rozsah","auditLine":301,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0249","source":"1252","label":"Nenačítat původní Run s novým Earth defaultem","auditLine":302,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0250","source":"1252","label":"Nepřepsat původní revize","auditLine":303,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0251","source":"1252","label":"Replay zachová původní význam","auditLine":304,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0252","source":"1252","label":"Chybějící metadata explicitní kompatibilní legacy cesta","auditLine":305,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0253","source":"1252","label":"Vadné přítomné metadata nevydávat za chybějící","auditLine":306,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-06-0254","source":"1254","label":"Časové operace používají Run clock v domain/persistence/bootstrap","auditLine":307,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0255","source":"1254","label":"Birth/age/generation/development prověřit podle W/O","auditLine":308,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0256","source":"1254","label":"Roční World data z mapovaného Year ne index+2000","auditLine":309,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0257","source":"1254","label":"Interpolation/fallback populace a ratingu nezměněny","auditLine":310,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0258","source":"1254","label":"Termíny a entries používají Run clock bez rozporných labelů","auditLine":311,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0259","source":"1254","label":"Ranking expiry/transitions používají Run clock","auditLine":312,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0260","source":"1254","label":"Full Simulation cíle používají Run clock","auditLine":313,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0261","source":"1254","label":"Historie/importy/UI časově konzistentní","auditLine":314,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0262","source":"1254","label":"Nepoužívat pouhou globální náhradu 61","auditLine":315,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0263","source":"1254","label":"Neoznačit planning-only W52 za hratelný","auditLine":316,"oldC":"PARTIAL","review":null}
+{"id":"MA-06-0264","source":"1256","label":"Přesná migrace/jednotky/koeficienty otevřené","auditLine":317,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0265","source":"1256","label":"Univerzální produktové min/max W neurčeny","auditLine":318,"oldC":"UNDECIDED","review":null}
+{"id":"MA-06-0266","source":"1256","label":"Backend bezpečně validuje podporovaný rozsah","auditLine":319,"oldC":"PARTIAL","review":null}

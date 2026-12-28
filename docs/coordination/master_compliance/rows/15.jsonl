@@ -1,0 +1,336 @@
+{"id":"MA-15-0001","source":"2663","label":"Každý turnaj vlastní entry pravidla a uzávěrky","auditLine":32,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0002","source":"2663","label":"Vlastní priority listy/Q/MD/náhrady","auditLine":33,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0003","source":"2667","label":"Main Entry Window přihláška na celý turnaj","auditLine":34,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0004","source":"2668","label":"Následné Qualification Entry Window dovolí další přihlášky","auditLine":35,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0005","source":"2668","label":"Již zařazení smí odstoupit v Q entry okně","auditLine":36,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0006","source":"2670","label":"Main window hráč mimo MD automaticky zůstane Q nebo reserve","auditLine":37,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0007","source":"2670","label":"Q nemusí znovu potvrdit; pokud nechce, odhlásí se","auditLine":38,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0008","source":"2672","label":"Po uzavření Q souvislý priority list dle TRS","auditLine":39,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0009","source":"2674","label":"Direct Main odděleně od Q a reserves","auditLine":40,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0010","source":"2675","label":"Q pořadí","auditLine":41,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0011","source":"2676","label":"Below Q cut pořadí","auditLine":42,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0012","source":"2678","label":"Před cutoff uvolněné MD místo nejvýše oprávněný Q hráč","auditLine":43,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0013","source":"2680","label":"Late Q přihláška podle rankingové priority v Q","auditLine":44,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0014","source":"2680","label":"Late Q nemá původní direct acceptance","auditLine":45,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0015","source":"2680","label":"Late Q může mít přednost při pozdějším MD promotion","auditLine":46,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0016","source":"2682","label":"Právě jeden Tournament Ranking Snapshot pro aktivní proces","auditLine":47,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0017","source":"2684","label":"TRS pro rozdělení MD/Q/reserves","auditLine":48,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0018","source":"2685","label":"TRS pro všechny včetně late Q","auditLine":49,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0019","source":"2686","label":"TRS pro náhrady","auditLine":50,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0020","source":"2687","label":"TRS pro seed MD/Q","auditLine":51,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0021","source":"2688","label":"TRS pro rankingová kritéria LL","auditLine":52,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0022","source":"2690","label":"Novější ranking automaticky TRS nenahradí","auditLine":53,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0023","source":"2690","label":"Reopen Entry Process explicitně nový TRS, starý historie","auditLine":54,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0024","source":"2692","label":"Default completed-data Main Closing−1","auditLine":55,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0025","source":"2692","label":"Ranking publication v Main Closing bez posunu data","auditLine":56,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0026","source":"2692","label":"Admin jiný existující ranking snapshot explicitně","auditLine":57,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0027","source":"2696","label":"Default Main window 2 weeky","auditLine":58,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0028","source":"2697","label":"Q ihned následuje, default 1 week","auditLine":59,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0029","source":"2698","label":"Po entry oknech stabilizace a příprava draw","auditLine":60,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0030","source":"2699","label":"Délky a weeks měnitelné Edition-specific","auditLine":61,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0031","source":"2703–2708","label":"Referenční příklad W13–14 Main, W15 Q, W19 draw, W20 play","auditLine":62,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0032","source":"2710","label":"Po vyčerpání LL oslovit below-Q cut dostupné","auditLine":63,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0033","source":"2710","label":"Náhradníci ve stejném TRS pořadí","auditLine":64,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0034","source":"2710","label":"Nedostupný/odmítající přeskočen","auditLine":65,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0035","source":"2712","label":"Přímý entrant nemá aktivní WC badge","auditLine":66,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0036","source":"2712","label":"Nepotřebovanou WC přidělit jinému nebo nevyužít","auditLine":67,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0037","source":"2714","label":"Uvolněná WC nejprve uložené pořadí dostupné RWC","auditLine":68,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0038","source":"2714","label":"RWC Available až do skutečného využití/withdrawal/ztráty eligibility","auditLine":69,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0039","source":"2714","label":"Po vyčerpání RWC příslušný zdroj náhrady","auditLine":70,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0040","source":"2716","label":"Při direct acceptance odebrat WC a pokračovat RWC","auditLine":71,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0041","source":"2716","label":"Aktivní badge direct, původní WC trvale v historii","auditLine":72,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0042","source":"2716","label":"Definitivní WC/RWC implicitní přijetí bez extra akce","auditLine":73,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0043","source":"2718","label":"Souběžné změny WC/RWC/direct promotion atomicky ze společného stavu","auditLine":74,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0044","source":"2718","label":"Technické pořadí nemění příjemce a prioritu","auditLine":75,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0045","source":"2720","label":"Historický application objekt nikoli přepis buňky hráče","auditLine":76,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0046","source":"2720","label":"Application identity hráče a Edition","auditLine":77,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0047","source":"2720","label":"Application uchová čas vzniku","auditLine":78,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0048","source":"2720","label":"Application uchová původ rozhodnutí","auditLine":79,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0049","source":"2720","label":"Historie změn stavu","auditLine":80,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0050","source":"2720","label":"Přesný konečný katalog názvů otevřený","auditLine":81,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0051","source":"2722","label":"Viewer jen tehdy veřejné stavy application/list","auditLine":82,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0052","source":"2722","label":"Admin interní stav, status history a Audit Log","auditLine":83,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0053","source":"2724","label":"Po každém úspěšném entry slotu publikovat předběžný list","auditLine":84,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0054","source":"2724","label":"Skryté kandidátní rozhodnutí předehra","auditLine":85,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0055","source":"2724","label":"Publikace není automaticky final commitment","auditLine":86,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0056","source":"2724","label":"Viewer pravdivě označí provisional","auditLine":87,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0057","source":"2726","label":"Všechny AI ve slotu čtou stejný frozen snapshot","auditLine":88,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0058","source":"2726","label":"Pozdější technický hráč nečte dřívějšího z téhož slotu","auditLine":89,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0059","source":"2726","label":"Kandidáti aplikováni společně až na konci slotu","auditLine":90,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0060","source":"2728","label":"AI společně porovnává známé možnosti","auditLine":91,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0061","source":"2728","label":"AI může ponechat/přidat/odebrat provisional","auditLine":92,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0062","source":"2728","label":"AI může měnit priority","auditLine":93,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0063","source":"2728","label":"Nezávislé turnaje nehodnotit izolovaně technickým pořadím","auditLine":94,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0064","source":"2728","label":"Přesné AI váhy a kalibrace otevřené","auditLine":95,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0065","source":"2730","label":"AI neopomíjí Unranked","auditLine":96,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0066","source":"2730","label":"Unranked bodový přínos nula","auditLine":97,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0067","source":"2730","label":"Unranked prestiž/prize/title/reprezentace motivace","auditLine":98,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0068","source":"2730","label":"Přesné motivační váhy otevřené","auditLine":99,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0069","source":"2732","label":"Bez pevného počtu provisional či podmíněných přihlášek","auditLine":100,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0070","source":"2732","label":"Skutečné závazky dle dostupnosti/travel/discipline","auditLine":101,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0071","source":"2734","label":"Kolidující přihlášky dočasně povoleny","auditLine":102,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0072","source":"2736","label":"Dvě MD po Main close = pozdní konflikt","auditLine":103,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0073","source":"2737","label":"Ani jedna MD lze řešit v Q window","auditLine":104,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0074","source":"2738","label":"MD v jedné akci, v Q window opustit druhou","auditLine":105,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0075","source":"2739","label":"Závažnost po deadline roste podle prodlení/škody","auditLine":106,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0076","source":"2741","label":"Upozornit a vyzvat k řešení závazku","auditLine":107,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0077","source":"2741","label":"Rozhoduje skutečný čas/travel, ne week lock","auditLine":108,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0078","source":"2741","label":"Rychlé withdrawal méně závažné než no-show","auditLine":109,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0079","source":"2741","label":"Více samostatných provinění možné","auditLine":110,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0080","source":"2741","label":"Engine automaticky nezachraňuje předem prioritní turnaj","auditLine":111,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0081","source":"2741","label":"Sankce historicky verzované, detail otevřený","auditLine":112,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0082","source":"2743","label":"Final Commitment odlišuje provisional/confirmed bez week lock","auditLine":113,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0083","source":"2745","label":"Default commitment konec Q window","auditLine":114,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0084","source":"2745","label":"Admin může Edition deadline změnit","auditLine":115,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0085","source":"2745","label":"Odhlášení zůstává možné po commitment","auditLine":116,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0086","source":"2745","label":"Dřívější konflikt dvou MD zůstane již po Main close","auditLine":117,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0087","source":"2747–2752","label":"Jednorázová Manual změna a lock do termínu, provenance a audit","auditLine":118,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0088","source":"2754","label":"Eligibility/sankční prahy/detaily AI a cutoffs otevřené","auditLine":119,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0089","source":"2756","label":"Admin může výslovně WC libovolného hráče s vysvětlením","auditLine":120,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0090","source":"2756","label":"Admin WC neobchází integritu/kapacitu/match input","auditLine":121,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0091","source":"2756","label":"WC AI dle konfigurace, váhy kalibrace","auditLine":122,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0092","source":"2756","label":"Aktivní žádost hráče o WC pozdější možnost","auditLine":123,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0093","source":"2758","label":"AI navrhne RWC pořadí a důvody","auditLine":124,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0094","source":"2758","label":"Admin může RWC pořadí změnit","auditLine":125,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0095","source":"2758","label":"RWC podle uloženého pořadí a dostupnosti","auditLine":126,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0096","source":"2758","label":"Změny RWC historicky auditované","auditLine":127,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0097","source":"2762","label":"Klasický pavouk kapacita 2,4,8,16,32,64,128","auditLine":128,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0098","source":"2764","label":"Kapacita max128, 256 se nesimuluje","auditLine":129,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0099","source":"2764","label":"129+ skutečných MD účastníků blokováno","auditLine":130,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0100","source":"2766","label":"Běžný workflow autokapacita nejmenší pow2","auditLine":131,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0101","source":"2766","label":"BYE explicitně capacity−entrants","auditLine":132,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0102","source":"2766","label":"13→16+3 BYE, 28→32+4 BYE","auditLine":133,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0103","source":"2768","label":"Kapacita po založení neměnná přes withdrawal","auditLine":134,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0104","source":"2768","label":"Neobsazené místo jako BYE","auditLine":135,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0105","source":"2770–2772","label":"Default count min(real players,max(1,cap/4))","auditLine":136,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0106","source":"2774","label":"Ruční kapacita/seed override není běžná cesta, musí být explicitní auditovaná","auditLine":137,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0107","source":"2776","label":"Neobvyklý validní bracket vede jen warning, ne blocker","auditLine":138,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0108","source":"2780","label":"Lichý MD count vždy warning+vysvětlení","auditLine":139,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0109","source":"2781","label":"Více než polovina R1 zápasů s BYE warning","auditLine":140,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0110","source":"2782","label":"Více než 64 skutečných MD entrantů warning","auditLine":141,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0111","source":"2783","label":"Více warningů současně a samostatný stabilní kód","auditLine":142,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0112","source":"2784","label":"Odvozená diagnostika mimo fingerprint a historii","auditLine":143,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0113","source":"2786","label":"Rozšířené metriky asymetrie odloženy; ne skrytý zákaz","auditLine":144,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0114","source":"2792–2798","label":"Cap 2/4/8/16/32/64/128 → seed 1/1/2/4/8/16/32","auditLine":145,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0115","source":"2871 D02","label":"Klasické Q seedy dle obecného vzorce, ATP podle verzované schválené šablony","auditLine":146,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0116","source":"2802","label":"Fyzický slot má idealizované číslo odlišné od seed identity","auditLine":193,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0117","source":"2804–2815","label":"Osm slotů 1,8,5,4,3,6,7,2","auditLine":194,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0118","source":"2817","label":"Rekurze vyšších pow2 kapacit","auditLine":195,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0119","source":"2821","label":"Seed 1 nahoře","auditLine":196,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0120","source":"2822","label":"Seed 2 protilehle pouze pokud existuje","auditLine":197,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0121","source":"2823","label":"Náhodná permutace 3–4 v sektorech","auditLine":198,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0122","source":"2824","label":"Náhodná permutace 5–8 v sektorech","auditLine":199,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0123","source":"2825","label":"Totéž zdvojování 9–16 a dále","auditLine":200,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0124","source":"2827","label":"Nenasazení do všech zbývajících volných slotů","auditLine":201,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0125","source":"2829","label":"Standardní los bez země/klubu/H2H/rivality ochrany","auditLine":202,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0126","source":"2829","label":"Budoucí výjimky pouze zvlášť schválené","auditLine":203,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0127","source":"2833","label":"První BYE na nejvyšší idealizovaná čísla","auditLine":204,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0128","source":"2835–2840","label":"28 v 32: BYE 29–32, volno pro seed 1–4","auditLine":205,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0129","source":"2842","label":"Dodatečné BYE zůstane ve fyzickém slotu","auditLine":206,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0130","source":"2842","label":"Bez přeskupení existujícího losu kvůli dodatečnému BYE","auditLine":207,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0131","source":"2844–2847","label":"Viewer technický pohled včetně BYE","auditLine":208,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0132","source":"2844–2847","label":"Admin technický pohled včetně BYE","auditLine":209,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0133","source":"2844–2847","label":"Viewer kompaktní skrytí prázdných zápasů","auditLine":210,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0134","source":"2844–2847","label":"Admin kompaktní skrytí prázdných zápasů","auditLine":211,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0135","source":"2849","label":"Přesný vzhled a ovládání odloženy","auditLine":212,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0136","source":"2851","label":"BYE není skutečná zápasová výhra","auditLine":213,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0137","source":"2851","label":"Pozdní placement není skutečná výhra","auditLine":214,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0138","source":"2851","label":"První skutečná prohra po BYE/placement jen první kolo bodů","auditLine":215,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0139","source":"2851","label":"Po první skutečné výhře skutečný konečný stage pro body","auditLine":216,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0140","source":"2851","label":"Totéž pro všechny statusy v MD i Q, RET prohra","auditLine":217,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0141","source":"2851","label":"W/O zvlášť podle §16.3","auditLine":218,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0142","source":"2853","label":"Prize money dosažený stage i po BYE/placement","auditLine":219,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0143","source":"2853","label":"RET v prvním skutečném zápase po BYE: skutečné prize money","auditLine":220,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0144","source":"2857","label":"Před dokončením Q lze vylosovat MD s Q objekty","auditLine":221,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0145","source":"2859","label":"Stálé propojení Q objektu s větví","auditLine":222,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0146","source":"2859","label":"Stálé propojení Q objektu se skupinou","auditLine":223,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0147","source":"2859","label":"Ruční přesun Q objektu i vazby","auditLine":224,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0148","source":"2861","label":"Q objekty pouze do unseeded slotů","auditLine":225,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0149","source":"2861","label":"Q proti Q v R1 povoleno","auditLine":226,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0150","source":"2863","label":"Jeden Q objekt pro jednu větev a jejího vítěze","auditLine":227,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0151","source":"2863","label":"Jeden Q objekt pro jednu skupinu a jejího vítěze","auditLine":228,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0152","source":"2867","label":"KO kvalifikace výchozí a primární","auditLine":229,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0153","source":"2869","label":"Nastavení počtu a společné velikosti Q pavouků","auditLine":230,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0154","source":"2869","label":"Všechny Q pavouky stejně velké","auditLine":231,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0155","source":"2875","label":"První globální seed vrstva pevně Q1 až Qm","auditLine":232,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0156","source":"2876","label":"Každá další vrstva náhodně po jednom mezi větvemi","auditLine":233,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0157","source":"2877","label":"Nenasazení náhodně napříč větvemi","auditLine":234,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0158","source":"2879–2883","label":"3×8: seedy 1–3 pevně, 4–6 permutace, 18 unseeded","auditLine":235,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0159","source":"2885–2889","label":"Q BYE nejvyšší vrstva ve všech větvích před další","auditLine":236,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0160","source":"2889","label":"Neúplná vrstva BYE náhodně mezi pavouky","auditLine":237,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0161","source":"2893–2897","label":"Q lze nastavit jako skupiny v turnaji","auditLine":238,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0162","source":"2898","label":"Stejná plánovaná velikost Q skupin","auditLine":239,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0163","source":"2899","label":"Q skupina minimálně tři","auditLine":240,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0164","source":"2900","label":"Jeden postupující ze skupiny do odpovídajícího MD Q","auditLine":241,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0165","source":"2901","label":"Q každý s každým právě jednou","auditLine":242,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0166","source":"2903","label":"Q první seed vrstva pevně napříč skupinami","auditLine":243,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0167","source":"2903","label":"Q další vrstvy náhodně bez snake","auditLine":244,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0168","source":"2903","label":"Q nenasazení náhodně ve všech volných","auditLine":245,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0169","source":"2905–2907","label":"Q počet seed vrstev nastavitelný, nejméně dva unseeded/skupinu","auditLine":246,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0170","source":"2909","label":"Společná group pravidla viz níže, ne zrušení zvláštních Q pravidel","auditLine":247,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0171","source":"2913","label":"Před začátkem Q žádný skutečný LL","auditLine":248,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0172","source":"2915","label":"Vacancy po začátku Q vytvoří anonymní LL1, LL2…","auditLine":249,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0173","source":"2915","label":"LL číslo podle pořadí vzniku ne fyzické pozice","auditLine":250,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0174","source":"2917","label":"Po Q konci LL automaticky z pořadí","auditLine":251,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0175","source":"2917","label":"Vacancy po dokončení Q nový LL ordinal, okamžité fill možné","auditLine":252,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0176","source":"2919","label":"LL pool pouze porážka v dokončeném Q zápase","auditLine":253,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0177","source":"2919","label":"RET loser sám není LL eligible","auditLine":254,"oldC":"INCORRECT","review":null}
+{"id":"MA-15-0178","source":"2919","label":"Nenastoupení/W/O/vyřazení DQ není samo LL eligible","auditLine":255,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0179","source":"2919","label":"Explicitní historicky účinná policy LL","auditLine":256,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0180","source":"2919","label":"AI willingness+skutečná dostupnost jako rezerva","auditLine":257,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0181","source":"2919","label":"Nedostupný přeskočen ve frozen pool","auditLine":258,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0182","source":"2919","label":"Odmítnutí nezůstávat není no-show","auditLine":259,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0183","source":"2919","label":"Po potvrzení běžná discipline při no-show","auditLine":260,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0184","source":"2919","label":"LL nabídka nevytváří zápas","auditLine":261,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0185","source":"2923","label":"KO LL pořadí sestupně dosažené kolo","auditLine":262,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0186","source":"2924","label":"Stejné kolo skutečný TRS rank nikoli protected","auditLine":263,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0187","source":"2926","label":"Q skupinový LL dle nejvyššího nepostupového místa","auditLine":264,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0188","source":"2926","label":"Samostatný tie algoritmus Q LL napříč skupinami otevřený","auditLine":265,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0189","source":"2930","label":"Před MD startem při nedostatku náhrad BYE","auditLine":266,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0190","source":"2931","label":"Po cutoff náhrad soupeř W/O","auditLine":267,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0191","source":"2933","label":"Q winner withdrawal zachová slot a převede na LL","auditLine":268,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0192","source":"2933","label":"Ostatní Q objekty beze změny","auditLine":269,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0193","source":"2935","label":"LL nepřebírá seed/status původního hráče","auditLine":270,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0194","source":"2935","label":"LL badge z vlastního LL čísla","auditLine":271,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0195","source":"2935","label":"Historie původního seed slotu","auditLine":272,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0196","source":"2935","label":"Vlastní Q původ LL zachován","auditLine":273,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0197","source":"2935","label":"Ranking i prize dle vlastního výsledku","auditLine":274,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0198","source":"2939","label":"Před losy withdrawal zaktualizuje listy bez redraw","auditLine":275,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0199","source":"2939","label":"Před losy promote nejlepšího Q do MD a reserve do Q","auditLine":276,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0200","source":"2941","label":"Před Q startem nejvýše oprávněný Q do MD","auditLine":277,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0201","source":"2945","label":"Před Q redraw cutoff celý dotčený Q redraw","auditLine":278,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0202","source":"2945","label":"Propojení Q1–Qm s MD zachováno","auditLine":279,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0203","source":"2946","label":"Q cascade pouze při zásahu seed struktury","auditLine":280,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0204","source":"2946","label":"Nenasazený: přímý slot místo Q cascade","auditLine":281,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0205","source":"2947","label":"Po Q freeze bez redraw a cascade, nejlepší reserve podle TRS do slotu","auditLine":282,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0206","source":"2949","label":"Běžný unseeded withdrawal po losu: fyzický slot v příslušné fázi","auditLine":283,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0207","source":"2951","label":"Individuální cutoff až první skutečný start, BYE jej neuzavře","auditLine":284,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0208","source":"2951","label":"Po prvním zápase žádný LL/WC/reserve, další soupeř W/O","auditLine":285,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0209","source":"2953","label":"Nahrazený před prvním skutečným zápasem žádné body/prize","auditLine":286,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0210","source":"2953","label":"Historie departure/replacement uchována","auditLine":287,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0211","source":"2955","label":"Všechny změny stejného okna atomicky ze společného stavu","auditLine":288,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0212","source":"2955","label":"Nezávislost na technickém pořadí","auditLine":289,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0213","source":"2957","label":"Prokázané zranění/nemoc může omluvit sankci","auditLine":290,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0214","source":"2957","label":"Dostupnost dle schedule/travel ne automatický week lock","auditLine":291,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0215","source":"2957","label":"Zrušení/organizátor/Admin release zvlášť","auditLine":292,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0216","source":"2959","label":"Mimořádné případy a detail atomic preview odloženy","auditLine":293,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0217","source":"2963–2967","label":"MD+všechny Q KO+vazby vytvořeny naráz","auditLine":294,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0218","source":"2963–2967","label":"MD+Q skupiny+vazby vytvořeny naráz","auditLine":295,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0219","source":"2969","label":"Výchozí Draw week týden před Q (bez Q před MD)","auditLine":296,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0220","source":"2971","label":"Los na začátku Draw week dostupný hráčům a Vieweru","auditLine":297,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0221","source":"2971","label":"Admin mění Draw week","auditLine":298,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0222","source":"2973","label":"Samostatné Q a MD phase policies","auditLine":299,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0223","source":"2975","label":"Redraw cutoff začíná předposledním oknem","auditLine":300,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0224","source":"2976","label":"Draw freeze začíná posledním oknem","auditLine":301,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0225","source":"2978","label":"Dřívější procesní okna konfigurovatelná","auditLine":302,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0226","source":"2980","label":"Před cutoff full redraw celého dotčeného komponentu","auditLine":303,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0227","source":"2980","label":"Stejný TRS a nový seed/version v historii","auditLine":304,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0228","source":"2982","label":"Po cutoff bez full redraw, seed tier cascade","auditLine":305,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0229","source":"2984–2985","label":"Přesun zachová původní seed číslo (2 není 1)","auditLine":306,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0230","source":"2986","label":"Přesouvá jen potřebné vrstvy a hráče","auditLine":307,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0231","source":"2987","label":"Nejlepší oprávněný unseeded povýší, reserve jeho slot","auditLine":308,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0232","source":"2988","label":"Unseeded nedělá cascade","auditLine":309,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0233","source":"2990","label":"Frozen repair nemění ostatní seed strukturu","auditLine":310,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0234","source":"2990","label":"Náhradník jen fyzická pozice, nikoli původní seed/entry status","auditLine":311,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0235","source":"2990","label":"LL placeholder a individuální cutoff i po freeze","auditLine":312,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0236","source":"2992","label":"Před Q startem Q promotion, oprava podle Q phase","auditLine":313,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0237","source":"2992","label":"Po Q startu LL workflow pro MD vacancy","auditLine":314,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0238","source":"2994","label":"Default katalog časných oken, UI verzí a edge overrides otevřeny","auditLine":315,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0239","source":"2998","label":"Admin regenerace celého losu","auditLine":316,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0240","source":"3000","label":"Regenerace jen nenasazených","auditLine":317,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0241","source":"3001","label":"Regenerace jen půlky","auditLine":318,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0242","source":"3002","label":"Regenerace čtvrtiny","auditLine":319,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0243","source":"3003","label":"Regenerace seed group","auditLine":320,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0244","source":"3004","label":"Regenerace vlastních prvků","auditLine":321,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0245","source":"3006","label":"Mimo zvolený rozsah automatický lock","auditLine":322,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0246","source":"3006","label":"Uvnitř scope další ruční locky","auditLine":323,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0247","source":"3008–3015","label":"Samostatný preview a explicitní confirm/cancel","auditLine":324,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0248","source":"3011","label":"Preview možný reroll","auditLine":325,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0249","source":"3012","label":"Preview možné povolené swap","auditLine":326,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0250","source":"3013","label":"Preview mění locks","auditLine":327,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0251","source":"3017","label":"Nevalidní jen v preview, červená chyba, block confirm/Save","auditLine":328,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0252","source":"3021","label":"Tvrdé seed sektory při ručních změnách","auditLine":329,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0253","source":"3022","label":"Tvrdé zachování Q vazby","auditLine":330,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0254","source":"3023","label":"Žádná duplicitní hráčská účast v nezávislých draw slotech","auditLine":331,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0255","source":"3024","label":"Konzistence kol a již odehraných výsledků","auditLine":332,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0256","source":"3026","label":"Před prvním zápasem ruční swap i po startu akce","auditLine":333,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0257","source":"3026","label":"Oranžový warning, preview dopadu, confirm","auditLine":334,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0258","source":"3028","label":"Po prvním zápase MD žádný automatický plný redraw","auditLine":335,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0259","source":"3028","label":"Ruční override pouze kritický stav, confirm, historie","auditLine":336,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0260","source":"3032–3036","label":"Simulate a Manual kombinovatelné na potvrzeném validním stavu","auditLine":337,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0261","source":"3034","label":"Simulate automatické kroky podle scope","auditLine":338,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0262","source":"3035","label":"Manual po krocích, vytváření a edit losu, výsledky","auditLine":339,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0263","source":"3036","label":"Přechod Manual↔Simulate zachová potvrzený stav","auditLine":340,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0264","source":"3040–3046","label":"Kategorie/season default MD/Q kapacita, formát, seed vrstvy a Q sloty","auditLine":341,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0265","source":"3048","label":"Edition override těchto hodnot v povoleném rozsahu","auditLine":342,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0266","source":"3048","label":"Přesná override dědičnost otevřená","auditLine":343,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0267","source":"3050","label":"Relevantní entry badge ve Viewer i Admin","auditLine":344,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0268","source":"3050","label":"Přímý nenasazený bez badge","auditLine":345,"oldC":"INCORRECT","review":null}
+{"id":"MA-15-0269","source":"3054","label":"Individuální styl výchozí (seed/Qn/LLn/WC)","auditLine":346,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0270","source":"3055","label":"Skupinový styl tier a Q/LL/WC","auditLine":347,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0271","source":"3057","label":"Nelze skrývat typy badge jednotlivě","auditLine":348,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0272","source":"3057","label":"Seed přednost před speciálním badge","auditLine":349,"oldC":"INCORRECT","review":null}
+{"id":"MA-15-0273","source":"3059","label":"Grafický polish odložen","auditLine":350,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0274","source":"3066","label":"Sdílená group autorita pro všechny soutěže včetně Q/Finals","auditLine":351,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0275","source":"3066","label":"Uživatelské formáty Pavouk/Skupiny/Skupiny+pavouk","auditLine":352,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0276","source":"3066","label":"Double round robin není povinná v PA","auditLine":353,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0277","source":"3068","label":"Group/hybrid i mimo Finals","auditLine":354,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0278","source":"3068","label":"Neobvyklý formát advisory (kapacita/čas), invalid block jen dotčené","auditLine":355,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0279","source":"3070","label":"Stejná plánovaná velikost všech skupin, ne 5+4+4","auditLine":356,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0280","source":"3070","label":"Odchod bez relosování skupin","auditLine":357,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0281","source":"3074","label":"Run group rules verzované od sezony","auditLine":358,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0282","source":"3074","label":"Edition explicitní override","auditLine":359,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0283","source":"3074","label":"Dohledatelný efektivní source/fingerprint, žádný retro přepočet","auditLine":360,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0284","source":"3076","label":"BO3 nebo BO5 pro group, další fáze může mít jiný formát","auditLine":361,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0285","source":"3076","label":"Body podle skutečného formátu","auditLine":362,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0286","source":"3078","label":"Nastavitelný seed count, explicitní placement pro non-Q","auditLine":363,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0287","source":"3078","label":"Nenasazení náhodně","auditLine":364,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0288","source":"3080","label":"Group konfigurace nepovolený blanket override klasického KO","auditLine":365,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0289","source":"3084","label":"Wins před group points","auditLine":366,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0290","source":"3088–3091","label":"BO3 2:0→4/0, 2:1→3/1","auditLine":367,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0291","source":"3092–3097","label":"BO5 3:0→6/0, 3:1→5/1, 3:2→4/2","auditLine":368,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0292","source":"3099","label":"Group points nejsou ranking points","auditLine":369,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0293","source":"3101","label":"Dva shodní hráči H2H","auditLine":370,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0294","source":"3101","label":"Tři+ shodní poměr her ze všech zápasů skupiny","auditLine":371,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0295","source":"3101","label":"Následně poměr míčků ze všech zápasů","auditLine":372,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0296","source":"3101","label":"Zúžení na dva hráče znovu H2H","auditLine":373,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0297","source":"3101","label":"Poměr bez zaokrouhlení","auditLine":374,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0298","source":"3103","label":"Úplná shoda žádný player id/Race/RNG fallback","auditLine":375,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0299","source":"3103","label":"Viditelná unresolved attention, případ uložen","auditLine":376,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0300","source":"3103","label":"Postup blokovaný do explicitního řešení Admin","auditLine":377,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0301","source":"3103","label":"Dlouhodobá četnost shod ještě neměřena","auditLine":378,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0302","source":"3107","label":"Dokončené zápasy odstoupivšího zůstávají","auditLine":379,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0303","source":"3107","label":"Zbývající soupeři W/O","auditLine":380,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0304","source":"3107","label":"Ostatní skupiny beze zrušení/přestavby","auditLine":381,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0305","source":"3109","label":"W/O group win + maximum 4/6 bodů","auditLine":382,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0306","source":"3109","label":"W/O nevytváří smyšlené games/points pro ratios","auditLine":383,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0307","source":"3109","label":"W/O není kariérní zápas ani H2H/rally/trvání","auditLine":384,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0308","source":"3111","label":"RET winner group win, max 4/6, loser 0","auditLine":385,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0309","source":"3111","label":"RET pro oba úplně mimo games a points ratios","auditLine":386,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0310","source":"3111","label":"RET skutečné score/rally/důsledky v obecných statistikách","auditLine":387,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0311","source":"3111","label":"RET není W/O, obecný sportovní win/loss","auditLine":388,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0312","source":"3111","label":"DQ/Default/ABN skupinový dopad otevřený","auditLine":389,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0313","source":"3115","label":"Hybrid postup dle frozen group positions a počtu","auditLine":390,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0314","source":"3115","label":"Předem nastavené křížení, ne ranking ani Race reseed","auditLine":391,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0315","source":"3117","label":"4×2 předložený mapping příklad, není globální invariant","auditLine":392,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0316","source":"3119","label":"Jednotné BO3 nebo BO5 ve skupinové fázi","auditLine":393,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0317","source":"3119","label":"Navazující KO smí mít jiný formát","auditLine":394,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0318","source":"3119","label":"Více čistých skupin nemá jednoho celkového vítěze","auditLine":395,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0319","source":"3121","label":"Cross-group stejná místa porovnat jen stejné velikosti a formát","auditLine":396,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0320","source":"3121","label":"Wins→group points→games ratio→point ratio meziskupinově","auditLine":397,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0321","source":"3121","label":"Úplná shoda/nedostatek dat Admin, žádný skrytý fallback","auditLine":398,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0322","source":"3121","label":"Meziskupinové pořadí nenahrazuje LL","auditLine":399,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0323","source":"3123","label":"Preset 2×2 a 4×2","auditLine":400,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0324","source":"3123","label":"Ostatní konfigurace návrh celého symbolického KO","auditLine":401,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0325","source":"3123","label":"Zkontrolovat úplnost, jedinečnost a realizovatelnost","auditLine":402,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0326","source":"3123","label":"Upozornit na brzký rematch stejné skupiny","auditLine":403,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-15-0327","source":"3123","label":"Admin explicitně potvrdí/upraví, ne skrytá volba mappingu","auditLine":404,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0328","source":"3123","label":"Univerzální optimalizace a mimořádné konfigurace otevřené","auditLine":405,"oldC":"UNDECIDED","review":null}
+{"id":"MA-15-0329","source":"3127","label":"Fairness výzkum nemění status platných rozhodnutí","auditLine":406,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0330","source":"3129","label":"Pouze povolená konfigurace, Run a sezonní verze","auditLine":407,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0331","source":"3129","label":"Historie uchová účinnou verzi, výsledek, provenance","auditLine":408,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0332","source":"3129","label":"Experimenty izolované od aktivní historie","auditLine":409,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0333","source":"3129","label":"Změny pravidel schválí Admin nikoli optimalizátor","auditLine":410,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0334","source":"3131","label":"Klasický KO pravidla nejsou libovolnými overrides","auditLine":411,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-15-0335","source":"3131","label":"Determinismus, isolation, history integrita nejsou sportovní volby","auditLine":412,"oldC":"PARTIAL","review":null}
+{"id":"MA-15-0336","source":"3133","label":"Fairness kampaň a alternativy nejsou podmínkou PA","auditLine":413,"oldC":"UNDECIDED","review":null}

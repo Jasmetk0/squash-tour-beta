@@ -1,0 +1,19 @@
+{"id":"MA-31-0001","source":"6413 D01","label":"Dva po sobě jdoucí doložené ATP ročníky v jednom W52 Runu přes ordinary Admin, osm konaných Slamů, uzavření obou a W1 třetí","auditLine":38,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0002","source":"6413","label":"ATP po první Season Transition Save, zavřít/spustit aplikaci, pokračovat k druhé uzavřené sezoně s návaznou career/ranking/archive","auditLine":39,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0003","source":"D01","label":"První pre-alpha hratelné ATP všech 27 sezon 2000–2026, včetně skutečně konaných Grand Slamů, zrušené nehrát","auditLine":40,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0004","source":"6414 D06","label":"Běžný Admin kopie verzované FAX reference celá season 76 Editions, Save/reopen a Season Transition","auditLine":41,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0005","source":"6282/6373/6414 D06","label":"Automatizovaná editovatelná FAX reference 25 úplných W61 sezon včetně closure 25. a bez ručních oprav, ≥1000 počátečních ne-retired a 76 edic/season","auditLine":42,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0006","source":"6415 D05","label":"Ordinary Admin nová prázdná nativní kariéra + 2 hráči + standalone match bez calendar + ruční Save a reopen","auditLine":43,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0007","source":"6432","label":"Změřit explicitně uvedený slabší Windows 4CPU/8GB/SSD reference a přesný HW/data size","auditLine":44,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0008","source":"6432","label":"Zaznamenat běžný týden, Save, first cold reopen, peak RAM a velikost dat; porovnat early/late obdobnou workload","auditLine":45,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0009","source":"6432","label":"Odvodit konkrétní release thresholds z opakovatelného měření","auditLine":46,"oldC":"UNDECIDED","review":null}
+{"id":"MA-31-0010","source":"6433","label":"30týdenní validní malý scénář skutečná simulace, Save/restart a S2","auditLine":47,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0011","source":"6371/6433","label":"W80 skutečný cílený nestandardní calendar průchod a extension/recovery hranice","auditLine":48,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0012","source":"6175","label":"Automatické lokální zálohy delší práce, retence/intervaly až technický návrh","auditLine":311,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0013","source":"6185","label":"Release viditelné číslo, datum, changelog a exact source/reproducible build","auditLine":312,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0014","source":"6185","label":"Run provenance creation/migration app+schema+effective sport version","auditLine":313,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0015","source":"6187","label":"Číslo/název první vydané pre-alpha podle skutečného stavu až při vydání","auditLine":314,"oldC":"UNDECIDED","review":null}
+{"id":"MA-31-0016","source":"6270","label":"Volitelná diagnostická pauza podezřelého vývoje/extremes s vysvětlením, bez opravy/reroll/RNG změny","auditLine":315,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-31-0017","source":"6377–81","label":"Nepovinná Prepare World pomoc obnovitelná ze skutečného obsahu (pozná práci mimo wizard) a uložený vs draft, bez druhé authority","auditLine":316,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0018","source":"6383","label":"Readiness po startu vysvětlí scope a repair vs unsupported, ne globální zelený gate","auditLine":317,"oldC":"PARTIAL","review":null}
+{"id":"MA-31-0019","source":"6385","label":"Vybraný obsah připraveného Run jako nový Package, preview obsah/vazby a hráčský stav k času, ne skrytá kopie celé kariéry","auditLine":318,"oldC":"PARTIAL","review":null}

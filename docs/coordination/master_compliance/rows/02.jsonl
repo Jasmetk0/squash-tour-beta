@@ -1,0 +1,218 @@
+{"id":"MA-02-0001","source":"330","label":"Rozdělit jeden produkt na rozpoznatelný Viewer a Admin","auditLine":30,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0002","source":"330","label":"Oba režimy opřít o tatáž data Runu, s příslušným časem a publikací","auditLine":31,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0003","source":"332","label":"Dát Vieweru podobu veřejného webu","auditLine":32,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0004","source":"332","label":"Viewer jen pro čtení → podrobně 2.2","auditLine":33,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0005","source":"332","label":"Nabídnout několik samostatných fiktivních webů · MA-01-0028","auditLine":34,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0006","source":"332","label":"Jako hlavní současný web použít MSA Squash","auditLine":35,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0007","source":"333","label":"Admin generuje obsah","auditLine":36,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0008","source":"333","label":"Admin simuluje","auditLine":37,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0009","source":"333","label":"Admin upravuje data","auditLine":38,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0010","source":"333","label":"Admin spravuje svět v celém rozsahu","auditLine":39,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0011","source":"335","label":"Přípustné samostatné cesty pro oba režimy, bez povinného konkrétního prefixu","auditLine":40,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0012","source":"335","label":"Oddělit i obsah stránek nad rámec skrytí editace","auditLine":41,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0013","source":"337","label":"PA · provést FAX v Adminu","auditLine":42,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0014","source":"337","label":"PA · zkontrolovat tam celý FAX","auditLine":43,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0015","source":"337","label":"PA · provést prázdný Run se dvěma hráči v Adminu","auditLine":44,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0016","source":"337","label":"PA · zkontrolovat tam jeho zápas a uložení","auditLine":45,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0017","source":"337","label":"PA · provést později doplněný ATP průchod v Adminu","auditLine":46,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0018","source":"337","label":"PA · zkontrolovat sportovní průchod ATP v Adminu","auditLine":47,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0019","source":"337","label":"PA · nepodmínit průchod samostatně funkčním Viewerem","auditLine":48,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0020","source":"337","label":"PA · nevyžadovat konkrétní stránky Vieweru","auditLine":49,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0021","source":"337","label":"PA · nevyžadovat mapování protějšků","auditLine":50,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0022","source":"337","label":"PA · nevyžadovat ovladač odhalení","auditLine":51,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0023","source":"337","label":"PA · nevyžadovat ovladač soukromí","auditLine":52,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0024","source":"337","label":"PA · zachovat dosavadní vrstvu Vieweru","auditLine":53,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0025","source":"337","label":"PA · ponechat oddělení režimů jako cíl","auditLine":54,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-02-0026","source":"337","label":"PA · i existující veřejné údaje musí odpovídat skutečnosti","auditLine":55,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0027","source":"337","label":"PA · i existující Viewer dodržuje hranici zveřejnění","auditLine":56,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0028","source":"337","label":"PA · hráčská AI nedostane budoucí informace","auditLine":57,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0029","source":"337","label":"První verzi Vieweru vztahovat k vydání vrstvy, bez automatického termínu PA","auditLine":58,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0030","source":"341,343","label":"Trvale omezit Viewer na čtení, včetně chybových stavů","auditLine":66,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0031","source":"345","label":"Nepovolit editaci","auditLine":67,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0032","source":"346","label":"Nespustit simulaci","auditLine":68,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0033","source":"347","label":"Neimportovat obsah","auditLine":69,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0034","source":"347","label":"Neregenerovat obsah","auditLine":70,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0035","source":"348","label":"Neměnit Run","auditLine":71,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0036","source":"348","label":"Neměnit branch","auditLine":72,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0037","source":"348","label":"Neměnit historii","auditLine":73,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0038","source":"349","label":"Neprovádět ani jiné Admin mutace","auditLine":74,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0039","source":"348","label":"Povolit prostou změnu zobrazovaného kontextu bez mutace světa","auditLine":75,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0040","source":"351","label":"Chybějící data nikdy nedopočítat jako skutečnost","auditLine":76,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0041","source":"351","label":"Nedostupné výsledky ponechat prázdné nebo je přiznat jako nedostupné","auditLine":77,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0042","source":"351","label":"Totéž pro ranking","auditLine":78,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0043","source":"351","label":"Totéž pro H2H","auditLine":79,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0044","source":"351","label":"Totéž pro predikci","auditLine":80,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0045","source":"351","label":"Totéž pro rekord","auditLine":81,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0046","source":"355,357","label":"Spravovat Runy","auditLine":89,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0047","source":"355,357","label":"Spravovat branche","auditLine":90,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0048","source":"355,357","label":"Spravovat checkpointy","auditLine":91,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0049","source":"358","label":"Spravovat místní World Packages","auditLine":92,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0050","source":"358","label":"Spravovat místní Category Packages","auditLine":93,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0051","source":"358","label":"Spravovat místní Series Packages","auditLine":94,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0052","source":"358","label":"Spravovat místní Calendar Packages","auditLine":95,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0053","source":"358","label":"Spravovat místní Setup Packages","auditLine":96,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0054","source":"359","label":"Generovat hráče","auditLine":97,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0055","source":"359","label":"Editovat hráče","auditLine":98,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0056","source":"359","label":"Zamykat hráče","auditLine":99,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0057","source":"359","label":"Regenerovat hráče","auditLine":100,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0058","source":"360","label":"Připravovat sezony","auditLine":101,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0059","source":"360","label":"Připravovat kalendáře","auditLine":102,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0060","source":"361","label":"Spravovat turnaje","auditLine":103,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0061","source":"361","label":"Spravovat kategorie","auditLine":104,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0062","source":"361","label":"Spravovat přihlášky","auditLine":105,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0063","source":"361","label":"Spravovat kvalifikace","auditLine":106,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0064","source":"361","label":"Spravovat losy","auditLine":107,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0065","source":"362","label":"Simulovat v různých rozsazích","auditLine":108,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0066","source":"363","label":"Ručně opravovat údaje","auditLine":109,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0067","source":"363","label":"Přepsat budoucí vývoj","auditLine":110,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0068","source":"364","label":"Importovat","auditLine":111,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0069","source":"364","label":"Exportovat","auditLine":112,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0070","source":"364","label":"Zajišťovat diagnostiku","auditLine":113,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0071","source":"364","label":"Zajišťovat audit","auditLine":114,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0072","source":"366","label":"Ručně zasáhnout do každého modelovaného pravidla","auditLine":115,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0073","source":"366","label":"Ručně zasáhnout do každého modelovaného stavu","auditLine":116,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0074","source":"366","label":"Ručně přepsat každý autoritativní údaj","auditLine":117,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0075","source":"366","label":"Ručně změnit každé rozhodnutí hráčské AI","auditLine":118,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0076","source":"366","label":"Zásah omezit na vybraný Run","auditLine":119,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0077","source":"366","label":"Dodržet vybranou branch","auditLine":120,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0078","source":"366","label":"Dodržet časový bod","auditLine":121,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0079","source":"366","label":"Uchovat původ Manual nebo Manual Override","auditLine":122,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0080","source":"366","label":"Dohledat zásah v Audit Logu","auditLine":123,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0081","source":"366","label":"Neotevírat znovu oprávnění přepsat podporovanou hodnotu u každého dalšího systému","auditLine":124,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0082","source":"366","label":"Konkrétní workflow zásahů jednotlivých systémů","auditLine":125,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0083","source":"366","label":"Konkrétní UI zásahů","auditLine":126,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0084","source":"368","label":"Povolit vědomou odchylku od sportovního pravidla","auditLine":127,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0085","source":"368","label":"Povolit odchylku od sezonního pravidla","auditLine":128,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0086","source":"368","label":"Výjimku zřetelně označit","auditLine":129,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0087","source":"368","label":"Výjimku před provedením potvrdit","auditLine":130,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0088","source":"368","label":"Neuložit technicky nemožný stav","auditLine":131,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0089","source":"368","label":"Neuložit poškozený stav","auditLine":132,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0090","source":"368","label":"Nepřipustit dva autoritativní vítěze téhož zápasu","auditLine":133,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0091","source":"368","label":"Nepřipustit odkaz na chybějícího hráče","auditLine":134,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0092","source":"368","label":"Ukázat celý rozsah nutných souvisejících změn","auditLine":135,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0093","source":"368","label":"Zapsat celý Manual Override atomicky","auditLine":136,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0094","source":"370","label":"Výslovně změnit rozhodnutí AI","auditLine":137,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0095","source":"370","label":"Vědomě udělit sportovní výjimku","auditLine":138,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0096","source":"370","label":"Vědomě udělit policy výjimku","auditLine":139,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0097","source":"370","label":"Umožnit např. pozdní přihlášku","auditLine":140,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0098","source":"370","label":"Zobrazit varování o mimořádnosti","auditLine":141,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0099","source":"370","label":"Vysvětlit příčinu","auditLine":142,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0100","source":"370","label":"Vysvětlit dopady","auditLine":143,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0101","source":"370","label":"Nabídnout možné řešení","auditLine":144,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0102","source":"370","label":"Vyžádat explicitní souhlas","auditLine":145,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0103","source":"370","label":"Zaznamenat důvod výjimky","auditLine":146,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0104","source":"370","label":"Zachovat její auditní původ","auditLine":147,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0105","source":"370","label":"Bezpečnou výjimku signalizovat oranžově","auditLine":148,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0106","source":"370","label":"Neproveditelnou navazující operaci blokovat červeně","auditLine":149,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0107","source":"370","label":"Stejně blokovat operaci ohrožující integritu","auditLine":150,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0108","source":"370","label":"Omezit blokaci právě na dotčenou operaci","auditLine":151,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0109","source":"370","label":"Prověřit návaznost přihlášek","auditLine":152,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0110","source":"370","label":"Prověřit návaznost fieldu","auditLine":153,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0111","source":"370","label":"Prověřit návaznost losu","auditLine":154,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0112","source":"370","label":"Prověřit návaznost zápasů","auditLine":155,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0113","source":"370","label":"Prověřit návaznost rankingu","auditLine":156,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0114","source":"370","label":"Nevytvořit napůl platný zápis výjimky","auditLine":157,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0115","source":"372","label":"Při mimořádně nepravděpodobném zásahu nabídnout také návrat ke vhodnému staršímu uloženému bodu","auditLine":158,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0116","source":"372","label":"Umožnit zkoušet přirozenou cestu AI k žádanému rozhodnutí","auditLine":159,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0117","source":"372","label":"Uvést původní bod","auditLine":160,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0118","source":"372","label":"Popsat případné změny","auditLine":161,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0119","source":"372","label":"Popsat nejistotu","auditLine":162,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0120","source":"372","label":"Popsat přirozenost","auditLine":163,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0121","source":"372","label":"Uvést možné dopady","auditLine":164,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0122","source":"372","label":"Hledat v oddělené kandidátní větvi","auditLine":165,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0123","source":"372","label":"Při hledání neměnit originál","auditLine":166,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0124","source":"372","label":"Přijmout kandidáta jako autoritativní jen explicitní volbou","auditLine":167,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0125","source":"372","label":"Nezaručit existenci přirozené cesty","auditLine":168,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0126","source":"372","label":"Nezaměnit Match Reconstruction za rekonstrukci všech rozhodnutí AI","auditLine":169,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0127","source":"372","label":"Práh mimořádné nepravděpodobnosti","auditLine":170,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0128","source":"372","label":"Metoda měření","auditLine":171,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0129","source":"372","label":"Algoritmus hledání","auditLine":172,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0130","source":"374","label":"PA · vybrat libovolný existující týden simulace","auditLine":173,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0131","source":"374","label":"PA · volbu vázat na vybraný Run","auditLine":174,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0132","source":"374","label":"PA · volbu vázat na vybranou branch","auditLine":175,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0133","source":"374","label":"PA · zahrnout minulé týdny","auditLine":176,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0134","source":"374","label":"PA · prohlížet dobový stav světa","auditLine":177,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0135","source":"374","label":"PA · prohlížet tehdejší hráče","auditLine":178,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0136","source":"374","label":"PA · prohlížet tehdejší soutěže","auditLine":179,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0137","source":"374","label":"PA · prohlížet tehdejší výsledky","auditLine":180,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0138","source":"374","label":"PA · prohlížet tehdejší losy","auditLine":181,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0139","source":"374","label":"PA · prohlížet tehdejší rankingy","auditLine":182,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0140","source":"374","label":"PA · prohlížet tehdejší historii","auditLine":183,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0141","source":"374","label":"PA · zpřístupnit Replay z daného týdne","auditLine":184,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0142","source":"374","label":"PA · prohlížet příslušný interní audit","auditLine":185,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0143","source":"374","label":"PA · samotná volba týdne nemění přítomnost","auditLine":186,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0144","source":"374","label":"PA · samotná volba týdne nemění historii","auditLine":187,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0145","source":"374","label":"PA · číst z časově příslušného stavu či snapshotu","auditLine":188,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0146","source":"374","label":"PA · nenahrazovat minulost dnešní hodnotou","auditLine":189,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0147","source":"374","label":"PA · nevymýšlet neuložené údaje","auditLine":190,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0148","source":"374","label":"Přesný katalog obrazovek PAQ-119/124/144","auditLine":191,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0149","source":"374","label":"Přesný katalog polí PAQ-119/124/144","auditLine":192,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0150","source":"376","label":"Nazvat Runový vstup Home a vyhnout se názvu Dashboard","auditLine":193,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-02-0151","source":"376","label":"Umístit jej na vrchol souhrnu zvoleného Runu","auditLine":194,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0152","source":"376","label":"Ukázat souhrn vybrané branche","auditLine":195,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0153","source":"376","label":"Vést běžný vstup do Runu přes jeho Home","auditLine":196,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-02-0154","source":"376","label":"Oddělit tento vstup od globálního landing page","auditLine":197,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0155","source":"376","label":"Zachovat specializované stránky","auditLine":198,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-02-0156","source":"376","label":"Ukázat přehled Runu","auditLine":199,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0157","source":"376","label":"Postupně ukázat i náhledy hlavních oblastí","auditLine":200,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0158","source":"376","label":"Řízení simulace soustředit hlavně do Simulation","auditLine":201,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-02-0159","source":"376","label":"Zbývající detailní skladba Home po schválených blocích §27.17 · M5845","auditLine":202,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0160","source":"380","label":"Zachovat co nejpřesnější dostupný kontext","auditLine":210,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0161","source":"382","label":"Aktivní přepínač na všech stránkách Vieweru s Runem","auditLine":211,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0162","source":"382","label":"Aktivní přepínač na všech stránkách Adminu s Runem","auditLine":212,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0163","source":"382","label":"Používat jedno hlavní okno aplikace","auditLine":213,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0164","source":"382","label":"Standardní přepnutí zůstane v témže okně bez povinného dalšího okna","auditLine":214,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0165","source":"384","label":"Bez aktivního Runu nepovažovat globální Admin za stránku s platným Viewer protějškem","auditLine":215,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-02-0166","source":"384","label":"Zachovat na ní viditelnou volbu Viewer","auditLine":216,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0167","source":"384","label":"Zobrazit ji v neaktivním stavu","auditLine":217,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0168","source":"384","label":"Vysvětlit „Nejdříve otevři Run“","auditLine":218,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0169","source":"384","label":"Při přechodu bez Runu nepoužít potichu naposledy otevřený Run","auditLine":219,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0170","source":"384","label":"Vést z globálního scope přes Runs a konkrétní volbu Runu","auditLine":220,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0171","source":"384","label":"Nabídnout u něj Otevřít ve Vieweru","auditLine":221,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0172","source":"386","label":"Viewer → Admin zachová konkrétní Run v cestě /viewer/runs/...","auditLine":222,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0173","source":"386","label":"Viewer → Admin převezme branch","auditLine":223,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0174","source":"386","label":"Viewer → Admin převezme sezonu","auditLine":224,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0175","source":"386","label":"Viewer → Admin převezme turnaj","auditLine":225,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0176","source":"386","label":"Viewer → Admin převezme kolo","auditLine":226,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0177","source":"386","label":"Viewer → Admin převezme zápas","auditLine":227,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0178","source":"386","label":"Viewer → Admin otevře stránku téhož konkrétního objektu","auditLine":228,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0179","source":"386","label":"Admin → Viewer zachová Run","auditLine":229,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0180","source":"386","label":"Admin → Viewer použije příslušnou Viewer Branch dle M390","auditLine":230,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0181","source":"386","label":"Admin → Viewer zachová sezonu","auditLine":231,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0182","source":"386","label":"Admin → Viewer zachová turnaj","auditLine":232,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0183","source":"386","label":"Admin → Viewer zachová kolo","auditLine":233,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0184","source":"386","label":"Admin → Viewer zachová zápas","auditLine":234,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0185","source":"386","label":"Admin → Viewer otevře týž konkrétní objekt","auditLine":235,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0186","source":"388","label":"Existuje-li přesný protějšek, neskončit na obecném hubu","auditLine":236,"oldC":"INCORRECT","review":null}
+{"id":"MA-02-0187","source":"390","label":"Běžné přepnutí z Adminu nikdy samo nemění Viewer Branch","auditLine":237,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0188","source":"390","label":"Z jiné Admin branche hledat objekt na stávající Viewer Branch","auditLine":238,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0189","source":"390","label":"Na stávající Viewer Branch hledat také odpovídající week","auditLine":239,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0190","source":"390","label":"Při chybějícím protějšku zvolit nejbližší smysluplný cíl","auditLine":240,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0191","source":"390","label":"Náhradní cíl vysvětlit","auditLine":241,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0192","source":"390","label":"Určovat zobrazovanou branch oddělenou výslovnou akcí Adminu","auditLine":242,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0193","source":"392","label":"Pozdější možnost druhého okna Vieweru","auditLine":243,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0194","source":"392","label":"Souběžné sledování posledního Save při simulaci jako příklad užití","auditLine":244,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0195","source":"392","label":"Přesná synchronizace oken","auditLine":245,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0196","source":"392","label":"Ovládání druhého okna","auditLine":246,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0197","source":"392","label":"Nevyžadovat druhé okno v základním workflow","auditLine":247,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-02-0198","source":"396","label":"Ve výchozím Vieweru skrýt interní informace","auditLine":255,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0199","source":"396","label":"Skrýt skutečný potenciál","auditLine":256,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0200","source":"396","label":"Skrýt skutečné OVR","auditLine":257,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0201","source":"396","label":"Skrýt detailní schopnosti","auditLine":258,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0202","source":"398","label":"Globálním ovladačem v navbaru či jinde měnit rozsah odhalení","auditLine":259,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-02-0203","source":"400","label":"Vždy začínat se skrytými interními údaji nezávisle na názvu režimu","auditLine":260,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0204","source":"400","label":"Pracovní stupeň Public","auditLine":261,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0205","source":"401","label":"Pracovní stupeň Ratings","auditLine":262,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0206","source":"401","label":"V něm případně odhalit OVR","auditLine":263,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0207","source":"401","label":"V něm případně odhalit atributy","auditLine":264,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0208","source":"402","label":"Pracovní stupeň Full Reveal","auditLine":265,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0209","source":"402","label":"V něm případně odhalit pravý potenciál","auditLine":266,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0210","source":"402","label":"V něm případně odhalit další interní hodnoty","auditLine":267,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0211","source":"404","label":"Přesné názvy úrovní","auditLine":268,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0212","source":"404","label":"Přesný obsah každé úrovně","auditLine":269,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0213","source":"406","label":"Výslovně přeskočeno 5. 8. 2026, příklady nepovažovat za schválené režimy","auditLine":270,"oldC":"UNDECIDED","review":null}
+{"id":"MA-02-0214","source":"408","label":"Ani při reveal nevydávat interní zdravotní pravdu bez oddělení za veřejnou","auditLine":271,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0215","source":"408","label":"Viewer pracuje jen s veřejným či odhadovaným zdravím","auditLine":272,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0216","source":"408","label":"Autoritativní zdravotní stav zpřístupnit Adminu","auditLine":273,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0217","source":"408","label":"Zachovat významový rozdíl skutečného a veřejného zdraví","auditLine":274,"oldC":"PARTIAL","review":null}
+{"id":"MA-02-0218","source":"408","label":"Konkrétní zdravotní debug/reveal UX","auditLine":275,"oldC":"UNDECIDED","review":null}

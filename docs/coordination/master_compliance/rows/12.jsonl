@@ -1,0 +1,45 @@
+{"id":"MA-12-0001","source":"2138","label":"Player Lifecycle Policy Run-local automatic retirement age, ne globální hard-coded 46.","auditLine":56,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-12-0002","source":"2138","label":"Official FAX default automatic retirement age 46.","auditLine":57,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-12-0003","source":"2138","label":"Návratová pravidla a pravděpodobnosti Run-config.","auditLine":58,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0004","source":"2142","label":"Zestárnutí ve vlastním birth_year_week (ne na konci sezony).","auditLine":59,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-12-0005","source":"2144","label":"Birthday age effective v Week Transition při otevření weeku.","auditLine":60,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-12-0006","source":"2144","label":"Nový věk platí pro první sloty otevřeného weeku.","auditLine":61,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0007","source":"2148","label":"Automatic retirement při dosažení policy age v birth_year_week.","auditLine":62,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-12-0008","source":"2150","label":"Default 45 maximální aktivní věk.","auditLine":63,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-12-0009","source":"2150","label":"Hráč aktivní až do 45 má být velmi vzácný.","auditLine":64,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0010","source":"2152","label":"Politika může být později výslovně změněna bez přepisu historie.","auditLine":65,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0011","source":"2156","label":"Dobrovolně retired před 46 se může vrátit.","auditLine":66,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0012","source":"2158","label":"Simulace může výjimečně vyvolat comeback.","auditLine":67,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0013","source":"2158","label":"Admin může provést comeback ručně.","auditLine":68,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0014","source":"2160","label":"Po automatic retirement při threshold není comeback.","auditLine":69,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-12-0015","source":"2162","label":"Dobrovolně retired hráč chybí v Official ranking.","auditLine":70,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0016","source":"2162","label":"Jednotlivé výsledky retired hráče zůstávají uloženy.","auditLine":71,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0017","source":"2162","label":"V retirement výsledky stárnou a expirují původním clockem.","auditLine":72,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0018","source":"2164","label":"Po comebacku jen dosud platné výsledky v aktuálním Best N.","auditLine":73,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0019","source":"2164","label":"Expirující výsledky se při comebacku nikdy neobnoví.","auditLine":74,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0020","source":"2166","label":"Přesné načasování comeback uvnitř weeku, entry vazba a AI pravděpodobnost otevřené.","auditLine":75,"oldC":"UNDECIDED","review":null}
+{"id":"MA-12-0021","source":"2170","label":"Inactive a retired jsou odlišné lifecycle stavy.","auditLine":76,"oldC":"INCORRECT","review":null}
+{"id":"MA-12-0022","source":"2170","label":"Dočasné opuštění Tour bez konce kariéry a návrat.","auditLine":77,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0023","source":"2172","label":"Již Tour-entered Inactive hráč zůstává v MSA rankingu.","auditLine":78,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0024","source":"2172","label":"Tour-entered zůstává i s 0 body, dokud není retired.","auditLine":79,"oldC":"IMPLEMENTED & VERIFIED","review":null}
+{"id":"MA-12-0025","source":"2174","label":"Po dlouhé době bez zápasu nevzniká automaticky Inactive.","auditLine":80,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-12-0026","source":"2174","label":"Inactive vzniká z rozhodnutí AI nebo výslovné ruční změny Adminu.","auditLine":81,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0027","source":"2176","label":"Doba od posledního zápasu historický údaj, nemění status.","auditLine":82,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0028","source":"2176","label":"Dlouhá neaktivita může být vizuálně zvýrazněná v Admin/Viewer (volitelné).","auditLine":83,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0029","source":"2178","label":"Inactive se reaktivuje okamžitě první platnou MSA application.","auditLine":84,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0030","source":"2178","label":"Inactive se reaktivuje okamžitě definitivním valid WC field assignment.","auditLine":85,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0031","source":"2178","label":"WC návrat nevyžaduje samostatné přijetí WC.","auditLine":86,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0032","source":"2178","label":"Reaktivace při platné application i když se nevejde přes cut.","auditLine":87,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0033","source":"2180","label":"Dobrovolné retirement možné v libovolném weeku.","auditLine":88,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0034","source":"2180","label":"Častější po sezoně pouze očekávání, ne číselné pravidlo.","auditLine":89,"oldC":"UNDECIDED","review":null}
+{"id":"MA-12-0035","source":"2182","label":"Prozatímní směr: retirement AI víc než jedno věkové % nebo izolovaný hod.","auditLine":90,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0036","source":"2182","label":"AI kombinuje věk/zdraví/performance trend/ambice/osobnost a očekávání.","auditLine":91,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0037","source":"2182","label":"AI zohledňuje neaktivitu, injury, úspěchy, neúspěchy, cíle, comeback form.","auditLine":92,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0038","source":"2182","label":"Částečně stochastic, různé branche mohou rozhodnout jinak (prozatímní).","auditLine":93,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0039","source":"2182","label":"Hlavní review po sezoně, mimořádný event kterýkoli week (prozatímní).","auditLine":94,"oldC":"NOT IMPLEMENTED","review":null}
+{"id":"MA-12-0040","source":"2184","label":"Slabý směr: AI porovná active/inactive/retired, temporary vs long-term crisis.","auditLine":95,"oldC":"UNDECIDED","review":null}
+{"id":"MA-12-0041","source":"2186","label":"Konkrétní důvody, pravděpodobnosti a AI calibration odloženy.","auditLine":96,"oldC":"UNDECIDED","review":null}
+{"id":"MA-12-0042","source":"2190","label":"Bez hráčských licencí v lifecycle/Turn Pro/ranking/entry.","auditLine":97,"oldC":"IMPLEMENTED","review":null}
+{"id":"MA-12-0043","source":"2190","label":"Tour/turnaj/ranking eligibility z lifecycle, Tour entry, age, sanctions a specifických pravidel.","auditLine":98,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0044","source":"2190","label":"Comeback nevyžaduje získat či obnovit licenci (neimplementovaný comeback).","auditLine":99,"oldC":"PARTIAL","review":null}
+{"id":"MA-12-0045","source":"2190","label":"Turn Pro v87 samostatný lifecycle event, nikoli licence (viz §9).","auditLine":100,"oldC":"IMPLEMENTED","review":null}

@@ -1,0 +1,68 @@
+{"id":"MA-24-0001","source":"4497","label":"Kompletní přenositelný Run package.","auditLine":32,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0002","source":"4499","label":"Všechny tři export scopes v první PA (odděleně od advanced Save).","auditLine":33,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0003","source":"4501","label":"Full archive všechny aktivní a archivované větve.","auditLine":34,"oldC":"INCORRECT","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0004","source":"4501","label":"Full archive veškerá historie, checkpoints, data, settings.","auditLine":35,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0005","source":"4502","label":"Custom explicit volba branchí.","auditLine":36,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"I","key":"A2 P1"}}
+{"id":"MA-24-0006","source":"4502","label":"Custom výběr checkpointů.","auditLine":37,"oldC":"NOT IMPLEMENTED","review":{"ref":8147610575,"status":"N","key":"A2 P1"}}
+{"id":"MA-24-0007","source":"4502","label":"Custom výběr podporované hloubky historie.","auditLine":38,"oldC":"NOT IMPLEMENTED","review":{"ref":8147610575,"status":"N","key":"A2 P1"}}
+{"id":"MA-24-0008","source":"4502","label":"Custom další podporované datové části uživatelským výběrem.","auditLine":39,"oldC":"NOT IMPLEMENTED","review":{"ref":8147610575,"status":"N","key":"A2 P1"}}
+{"id":"MA-24-0009","source":"4503","label":"Compact pouze aktuální Saved jedné vybrané branche.","auditLine":40,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A3 P1"}}
+{"id":"MA-24-0010","source":"4503","label":"Compact bez staré technické historie.","auditLine":41,"oldC":"IMPLEMENTED","review":{"ref":8147610575,"status":"I","key":"A3 P1"}}
+{"id":"MA-24-0011","source":"4507","label":"Full skutečný World/Category/Series/Calendar obsah.","auditLine":42,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0012","source":"4507","label":"Full zachová Package provenance a unresolved reference.","auditLine":43,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0013","source":"4508","label":"Full informace o použití Setup Package.","auditLine":44,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0014","source":"4508","label":"Run export nezávislý na původním externím zdroji.","auditLine":45,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0015","source":"4509","label":"Full všechny sezony nastaveného rozsahu.","auditLine":46,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0016","source":"4511","label":"Full checkpointy všech zahrnutých branchí.","auditLine":47,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0017","source":"4512","label":"Full hráči.","auditLine":48,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0018","source":"4513","label":"Full turnaje, losy, zápasy, rankingy a statistiky.","auditLine":49,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0019","source":"4514","label":"Full historická sportovní data včetně immutable provenance.","auditLine":50,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0020","source":"4515","label":"Full metadata a nastavení.","auditLine":51,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0021","source":"4519","label":"Export jako bezpečná záloha.","auditLine":52,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0022","source":"4520","label":"Přenos mezi počítači, nezávislá obnova.","auditLine":53,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0023","source":"4521","label":"Možnost autorizovaného sdílení s release compliance (D03).","auditLine":54,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P2"}}
+{"id":"MA-24-0024","source":"4522","label":"Export jako základ další samostatné práce/úpravy.","auditLine":55,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"I","key":"A1 P1"}}
+{"id":"MA-24-0025","source":"4523","label":"Vložení lokálního Runu jako built-in read-only GitHub Run.","auditLine":56,"oldC":"NOT IMPLEMENTED","review":{"ref":8147610575,"status":"N","key":"A4 P2"}}
+{"id":"MA-24-0026","source":"4525","label":"Custom automaticky společná minulost a povinné dependencies.","auditLine":57,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":8147610575,"status":"I","key":"A2 P1"}}
+{"id":"MA-24-0027","source":"4525","label":"Nevalidní/neúplnou combination export odmítne.","auditLine":58,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":8147610575,"status":"I","key":"A2 P1"}}
+{"id":"MA-24-0028","source":"4525","label":"Přesný preview zahrnutého/omitted scope a velikost.","auditLine":59,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":8147610575,"status":"I","key":"A2 P1"}}
+{"id":"MA-24-0029","source":"4527","label":"Recovery Drafty, cache, regenerovatelné soubory v exportu nejsou.","auditLine":60,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"I","key":"A4 P0"}}
+{"id":"MA-24-0030","source":"4529","label":"Formát, komprese, sizing schema/lfs otevřené.","auditLine":61,"oldC":"UNDECIDED","review":{"ref":8147610575,"status":"U","key":"A0 —"}}
+{"id":"MA-24-0031","source":"4531","label":"Export jen uložený poslední stav, dirty export stop.","auditLine":62,"oldC":"IMPLEMENTED & VERIFIED","review":{"ref":8147610575,"status":"I","key":"A4 P0"}}
+{"id":"MA-24-0032","source":"4531","label":"Uživatel může Save nebo zrušit export; běžný Admin všech scope.","auditLine":63,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A4 P1"}}
+{"id":"MA-24-0033","source":"4535","label":"Exportovaný Run lze obnovit s kompletními daty.","auditLine":64,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A1 P1"}}
+{"id":"MA-24-0034","source":"4537","label":"Validace import před zápisem, preview obsah/chyby/warnings.","auditLine":65,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"I","key":"A5 P0"}}
+{"id":"MA-24-0035","source":"4537","label":"Explicitní confirm svázaný s exact reviewed bytes.","auditLine":66,"oldC":"IMPLEMENTED","review":{"ref":8147610575,"status":"I","key":"A5 P0"}}
+{"id":"MA-24-0036","source":"4541","label":"Starší podporovaná verze validovat a migrovat na bezpečné nové kopii.","auditLine":67,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P1"}}
+{"id":"MA-24-0037","source":"4541","label":"Původní import soubor po migraci beze změny.","auditLine":68,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P1"}}
+{"id":"MA-24-0038","source":"4541","label":"Preview převáděných částí, významových změn, varování a unsupported features.","auditLine":69,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P1"}}
+{"id":"MA-24-0039","source":"4543","label":"Nové pre-alpha otevře podporované starší pre-alpha Runy (D05 omezuje Gen I scope).","auditLine":70,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P1"}}
+{"id":"MA-24-0040","source":"4543","label":"Při potřebné schema změně bezpečná záloha a validovaná kopie.","auditLine":71,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P1"}}
+{"id":"MA-24-0041","source":"4543","label":"Při failure původní Run zůstane použitelný.","auditLine":72,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P1"}}
+{"id":"MA-24-0042","source":"4543","label":"Migrace nepoškodí odehrané výsledky, historii a tehdy účinné rules.","auditLine":73,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P1"}}
+{"id":"MA-24-0043","source":"4543","label":"Migrace se nespouští zbytečně při každém startu.","auditLine":74,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P1"}}
+{"id":"MA-24-0044","source":"4545","label":"Neznámý novější formát odmítnut bez partial/downgrade.","auditLine":75,"oldC":"IMPLEMENTED","review":{"ref":8147610575,"status":"I","key":"A5 P0"}}
+{"id":"MA-24-0045","source":"4545","label":"Chyba přesně uvede minimální potřebnou engine verzi.","auditLine":76,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A5 P2"}}
+{"id":"MA-24-0046","source":"4545","label":"Neznámá data se tiše nezahodí.","auditLine":77,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"I","key":"A5 P0"}}
+{"id":"MA-24-0047","source":"4547","label":"Stejné run_id → read-only přehled rozdílů před volbou.","auditLine":78,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"I","key":"A6 P0"}}
+{"id":"MA-24-0048","source":"4549","label":"Import téhož Runu jako nezávislá kopie/new run_id/jedinečný název.","auditLine":79,"oldC":"NOT IMPLEMENTED","review":{"ref":8147610575,"status":"I","key":"A6 P0"}}
+{"id":"MA-24-0049","source":"4550","label":"Explicitně obnovit existující Run z importu (overwrite review).","auditLine":80,"oldC":"NOT IMPLEMENTED","review":{"ref":8147610575,"status":"I","key":"A6 P0"}}
+{"id":"MA-24-0050","source":"4552","label":"Před obnovou plná záloha současného Runu a explicit confirm.","auditLine":81,"oldC":"NOT IMPLEMENTED","review":{"ref":8147610575,"status":"I","key":"A6 P0"}}
+{"id":"MA-24-0051","source":"4552","label":"Původní stav obnovitelný, failure nezničí zdroj.","auditLine":82,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A6 P0/P1"}}
+{"id":"MA-24-0052","source":"4552","label":"Neprovádět automatický merge rozvětvených historií.","auditLine":83,"oldC":"IMPLEMENTED","review":{"ref":8147610575,"status":"I","key":"A6 P0"}}
+{"id":"MA-24-0053","source":"4552","label":"Import jako další branch není povinná třetí volba PA.","auditLine":84,"oldC":"UNDECIDED","review":{"ref":8147610575,"status":"U","key":"A0 —"}}
+{"id":"MA-24-0054","source":"4554","label":"Přesné konflikty ID/společný předek a finální UX recovery otevřené.","auditLine":85,"oldC":"UNDECIDED","review":{"ref":8147610575,"status":"U","key":"A0 —"}}
+{"id":"MA-24-0055","source":"4558","label":"Všechny důležité části export/import včetně Run, Packages, players/tournaments/settings/history.","auditLine":86,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0056","source":"4560","label":"Package import zachová unresolved scope nezávisle, preview Not included vs Unresolved vs Invalid.","auditLine":87,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0057","source":"4560","label":"Jen operace s invalid/missing vstupem červeně zablokována.","auditLine":88,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0058","source":"4562","label":"Každý import validace a povinný preview.","auditLine":89,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0059","source":"4566","label":"Vestavěná data nelze importem přepsat.","auditLine":90,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0060","source":"4566","label":"Package import může vytvořit novou lokální kopii.","auditLine":91,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0061","source":"4568","label":"Přenesený Package zachovává ID a verzi i na jiném PC.","auditLine":92,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0062","source":"4570","label":"Already imported bez zápisu, local divergence explicit comparison choice.","auditLine":93,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0063","source":"4572","label":"Package update jen vybraná validní část, revalidace dependencies.","auditLine":94,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0064","source":"4572","label":"Preview všechny chybějící možnosti, bez skrytého přidávání navazujícího obsahu.","auditLine":95,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0065","source":"4574","label":"Package export jeden soubor s přesně vybraným scope.","auditLine":96,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0066","source":"4574","label":"Zachová reference omitted dependencies bez automatického přibalení.","auditLine":97,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0067","source":"4574","label":"Při explicitní volbě více payloadů/Setup mohou být v jednom file.","auditLine":98,"oldC":"PARTIAL","review":{"ref":8147610575,"status":"P","key":"A7 P1"}}
+{"id":"MA-24-0068","source":"4576","label":"Přípona/formát/komprese/dílčí migration/generality a ID detail mimo rozhodnuté kontrakty otevřené.","auditLine":99,"oldC":"UNDECIDED","review":{"ref":8147610575,"status":"U","key":"A0 —"}}

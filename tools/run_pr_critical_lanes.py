@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 SHARD = Path(__file__).with_name("run_pr_critical_shard.py")
+INVALID_PARTITIONS = "Expected a JSON list of distinct partition indices"
 
 
 def runner_groups(partitions, lanes):
@@ -28,12 +29,16 @@ def runner_groups(partitions, lanes):
     return [partitions[index::runners] for index in range(runners)]
 
 
+def _is_partition_index(index):
+    return type(index) is int and index >= 0
+
+
 def checked_partitions(text):
     partitions = json.loads(text)
-    if (type(partitions) is not list or not partitions
-            or any(type(index) is not int or index < 0 for index in partitions)
-            or len(set(partitions)) != len(partitions)):
-        raise ValueError("Expected a JSON list of distinct partition indices")
+    if type(partitions) is not list or not partitions:
+        raise ValueError(INVALID_PARTITIONS)
+    if not all(map(_is_partition_index, partitions)) or len(set(partitions)) != len(partitions):
+        raise ValueError(INVALID_PARTITIONS)
     return partitions
 
 
@@ -108,17 +113,6 @@ def wait_partition(process, check_cancelled):
             continue
 
 
-def _launch_partitions(partitions, telemetry, reference, check_cancelled, cleanup, running):
-    for partition in partitions:
-        if check_cancelled is not None:
-            check_cancelled()
-        path = telemetry / f"partition-{partition}.log"
-        with path.open("wb") as log:
-            process = start(partition, telemetry, reference, log)
-            cleanup.callback(stop_unfinished, process)
-            running[partition] = path, process
-
-
 def _show_partition_logs(running, codes):
     complete = True
     for partition, (path, _) in running.items():
@@ -132,7 +126,14 @@ def run_partitions(partitions, telemetry, reference, *, check_cancelled=None):
     codes = {}
     try:
         with ExitStack() as cleanup:
-            _launch_partitions(partitions, telemetry, reference, check_cancelled, cleanup, running)
+            for partition in partitions:
+                if check_cancelled is not None:
+                    check_cancelled()
+                path = telemetry / f"partition-{partition}.log"
+                with path.open("wb") as log:
+                    process = start(partition, telemetry, reference, log)
+                    cleanup.callback(stop_unfinished, process)
+                    running[partition] = path, process
             for partition, (_, process) in running.items():
                 codes[partition] = wait_partition(process, check_cancelled)
     finally:

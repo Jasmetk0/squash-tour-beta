@@ -11,16 +11,23 @@ responsibility. Record the base and head SHAs next to the evidence.
 | Scope | Automatic CodeScene checks | Required review |
 | --- | --- | --- |
 | Engine, API, native extension, shipped CLI, frontend and unclassified paths | Hotspot decline and critical Code Health rules | Review each new file below 10.0 and each reported decline. Block an actual critical finding or a material regression even when the automatic check passes. |
-| Tests, fixtures and frontend test setup | Hotspot decline | Preserve the independence and coverage of the assertions, isolated state and failure detection. Block regressions that hide a failure, deselect required cases or weaken contracted evidence. Review test structure findings in context. |
-| CI runners, collection and artifact validation, acceptance scripts and tools that operate on real data | Same checks as shipped code | Block incorrect pass/fail reporting, unreliable selection, authority or safety regressions. |
+| Discovered Python and frontend test modules outside the strict acceptance paths | Hotspot decline | Preserve the independence and coverage of the assertions, isolated state and failure detection. Block regressions that hide a failure, deselect required cases or weaken contracted evidence. Review test structure findings in context. |
+| CI runners, collection hooks, test setup, shared acceptance helpers, artifact validation, acceptance scripts and tools that operate on real data | Same checks as shipped code | Block incorrect pass/fail reporting, unreliable selection, authority or safety regressions. |
 | Explicitly listed local diagnostics | Hotspot decline | Review structure in context. Keep file operations, scope and reporting accurate. |
 
 [CodeScene configuration](../.codescene/custom-quality-gates.json) uses the first
 matching path. Only `scripts/profile_native_full_simulation_step.py` has the
-diagnostic rule in this rollout. CI and acceptance scripts, including
-`tools/run_pr_critical_lanes.py` and `web/scripts/**`, use the final catch-all.
-The configuration keeps the numeric new-code threshold out of the automatic
-gate. The reviewer must use the full-scope CodeScene report or a pinned local
+diagnostic rule in this rollout. The strict rules for `tests/api/**`,
+`tests/experiment_gen2/**` and the executable Country history witness
+precede the standard test module patterns. This keeps modules that both
+collect as tests and run as evidence-producing subprocesses under the
+strict rule. Collection hooks, `tests/support/**`, `web/src/test/**`,
+`tools/run_pr_critical_lanes.py` and `web/scripts/**` also use strict
+review. Keep acceptance infrastructure in those strict paths.
+All path rules enforce the project's configured refactoring and supervision
+goals. The rollout preserves existing hosted goals and checks their actual
+configuration before the first approved run. The numeric new-code threshold
+is a review target. The reviewer must use the full-scope CodeScene report or a pinned local
 report to see new files below target and declines outside hotspots.
 [CodeScene path-based gates](https://codescene.io/docs/guides/pr-integration/integrate-into-ci-cd.html#custom-quality-gates-advanced-config-as-code).
 

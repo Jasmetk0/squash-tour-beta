@@ -3,8 +3,10 @@
 The [P0 acceptance plan for #2478](docs/testing/GEN2_P0_2478_ACCEPTANCE.md)
 records the full CodeScene comparison of `fdbda8dc` against `buuk@c0adda32e`,
 the individual SonarCloud dispositions and the remaining Linux evidence.
-HOLD applies while the final head lacks this evidence and the required
-quality decisions.
+The [pilot review register](docs/testing/results/gen2_p0_2478_quality/p0-quality-dispositions.csv)
+records a decision for each of the 177 review paths. S8707 remains open
+pending confirmation of the external archive CLI deployment. HOLD applies
+until that boundary and the final-head acceptance evidence are resolved.
 
 [Coordination and per-commit results](https://github.com/Jasmetk0/squash-tour-beta/issues/2476)
 remain separate from owner acceptance. Local branch `codex/central-2476` starts

@@ -21,7 +21,13 @@ kontrola kritických pravidel a poklesu hotspotů.
 
 [Přesná delta](results/gen2_p0_2478_quality/fdbda8dc-vs-buuk.json) a
 [seznam pro review](results/gen2_p0_2478_quality/fdbda8dc-quality-review.csv)
-zachycují 177 unikátních souborů k věcnému review.
+zachycují 177 unikátních souborů. [Výsledný záznam po souborech](results/gen2_p0_2478_quality/p0-quality-dispositions.csv)
+uvádí dotčené funkce, důvod a konkrétní důkaz nebo akceptační podmínku.
+Na 11 souborech byly použity dříve dokončené cílené kontroly stejného kódu,
+64 strukturálních nálezů se odkládá jako neblokující dluh, 101 souborů má
+jmenovitý požadavek na akceptační důkaz a jeden obsahuje otevřenou hranici
+nasazení. Rozhodnutí vycházejí z rozdílu proti `buuk`. Dřívější průchod
+pro část kódu se nezapočítává jako finální výsledek #2478.
 Počet 101 patří tomuto porovnání. Dřívější údaj 100 označuje jen zbytek
 původní skupiny z GitHub reportu. U nových podprahových souborů je review
 povinné i bez předchozího skóre.
@@ -64,13 +70,26 @@ prvního sloupce a předat `cs delta BASE HEAD --file-list paths.txt --output-fo
 
 Tato místa mají konkrétní kontrolní otázku k existujícím důkazům. Teprve
 výsledek review určuje, zda vyžadují opravu. Před publikováním finálního
-headu vypořádat celý seznam podle [kvalitativní politiky](../ENGINEERING_QUALITY_POLICY.md#review-evidence).
+headu použít jednotlivá rozhodnutí a před integrací uzavřít označené
+akceptační podmínky podle [kvalitativní politiky](../ENGINEERING_QUALITY_POLICY.md#review-evidence).
+
+Pilot zpřesňuje mírnější pravidlo na skutečné testovací moduly.
+`tests/conftest.py`, `tests/support/ordinary_template_audit.py`,
+`tests/api/gen2_native_fork_stock_oracle.py`, frontendové testovací
+nastavení a spouštěče kontrol spadají do přísného pravidla. Totéž platí pro
+smíšené adresáře `tests/api/**` a `tests/experiment_gen2/**`, v nichž
+některé `test_*.py` současně vyrábějí důkaz jako samostatný proces
+(`test_gen2_sport_rng_v3.py`, `test_gen2_legacy_saved_rng.py`), a pro
+spustitelný průkaz `tests/domain/test_country_rating_history.py`. Pravidla pro
+refaktoringové a dohledové cíle jsou zapnutá pro každý rozsah. Před
+publikováním ověřit, že nastavení projektu zachovává schválené cíle.
 
 ## SonarCloud po jednotlivých anotacích
 
 Cloudový seznam #2478 obsahuje 23 záznamů na dosavadním headu. Dvacet je
-`OPEN`, tři `FIXED`. Zápis níže je návrh rozhodnutí. Cloudové stavy se
-mění až po schválení příslušného důkazu, samostatně pro každé ID.
+`OPEN`, tři `FIXED`. Devatenáct otevřených má individuální důkaz ve
+prospěch `False positive`. Jeden zůstává otevřený kvůli nasazení.
+Zápis stavů vyžaduje uživatele s oprávněním `Administer Issues`.
 Jmenný přístup v obou SQLite připojeních dokládají [sqlite3.Row](https://docs.python.org/3/library/sqlite3.html#sqlite3.Row),
 `ManagedRunRegistry._connection` a `ImportReceiptStore.connect`.
 
@@ -99,6 +118,19 @@ Jmenný přístup v obou SQLite připojeních dokládají [sqlite3.Row](https://
 | [FAGul](https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&issues=AaK4SFI8fwCbuKuFAGul&open=AaK4SFI8fwCbuKuFAGul&pullRequest=2478) · S7493 | **FIXED.** HTTP příprava nahrávky otevírá `TemporaryFile` přes `anyio.to_thread.run_sync`. Potvrdit na finálním reportu. |
 | [FAGuV](https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&issues=AaK4SE2OfwCbuKuFAGuV&open=AaK4SE2OfwCbuKuFAGuV&pullRequest=2478) · S8786 | **FIXED.** Browser kontroluje body kvalifikace a hlavní soutěže vzorem s pevným oddělovačem v jednom odstavci. |
 | [FAGuW](https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&issues=AaK4SE2OfwCbuKuFAGuW&open=AaK4SE2OfwCbuKuFAGuW&pullRequest=2478) · S8786 | **FIXED.** Browser kontroluje výhry a prohry vzorem s pevným oddělovačem v jednom odstavci. |
+
+**Hranice S8707 ověřená ve zdrojích.** Argument `archive` je explicitní
+`Path` v interních CLI podřízených příkazech. Větev `serve-managed`
+spouští samostatnou loopback aplikaci. Obě spravované importní cesty,
+synchronní i přes frontu, používají soubor vytvořený z těla požadavku
+službou a předávají pouze jeho otevřený stream. `open_archive_input`
+volá lokální otevření jen pro skutečný `Path`. Kontroly správného typu
+a identity souboru ověřují operaci otevření. Oprávnění vyplývá z účtu
+a nasazení volajícího. Jeho skutečné používání mimo tento repozitář
+Product Owner zatím nemohl potvrdit. S8707 má proto stav `needs_review`
+a zůstává blokátorem před schválením integrace. Uzavře ho potvrzení, že
+nasazení používá pouze schválený model důvěryhodného operátora, nebo
+doložená oprava a ověření konkrétního wrapperu.
 
 Lokální skutečná závada S5754 zůstává opravená v `05799c4a6871a868f962efec6feda188d41e9d25`.
 Signály přerušení při záloze projdou po úklidu pracovních souborů a
@@ -131,29 +163,34 @@ potvrzený stav zůstane čitelný. Původních šest cílených testů prošlo.
 3. **Doplňková linuxová evidence stejného SHA.** Použít existující Linux
    x86-64 mimo GitHub Actions, pokud je autorizovaný. Recyklovat ověřené
    artefakty Fast CI z tohoto headu a spouštět pouze přesné chybějící
-   případy a specifické brány. Standardní PR workflow nemá důkaz všech 358
-   podle manifestu jako samostatnou podmínku. Při chybějícím překryvu použít
+   případy a specifické brány. Fast CI publikuje ověřený
+   `critical-results-attempt-<attempt>/results.json`. Jeho digest spárovat
+   s `matrix_receipt` stejného běhu a zkontrolovat všech 358 identit proti
+   manifestu podle příkazu níže. Při chybějícím překryvu použít
    výslovný seznam s `GITHUB_EVENT_NAME=critical_partition_acceptance`.
    Ověřit také dva přeskočené případy z Windows
    `test_cleanup_skips_linked_job_parent` a
    `test_sqlite_write_limit_during_import_leaves_no_partial_file`.
-4. **Nativní determinismus.** V čistém Linuxu použít Python 3.11,
-   uzamčené závislosti a C++17. Z původního bloku 3 přepnout pouze
-   připnuté SHA. Spustit `tools/build_gen2_canonical.py`, druhé sestavení
-   `--replace` a následné `--check`. Porovnat otisky sestavení.
-   `TEST_RNG_V3_INTEGRATION=1 TEST_RNG_V3_COHORT=1` musí skutečně provést
+4. **Nativní determinismus.** Celá delta odpovídá filtrům existujícího
+   workflow `Gen II hybrid platform acceptance`; zahrnuje změnu
+   samotného workflow a nativního zapisovače. Stejný `synchronize` spouští
+   i jeho Linux x64 job, který ověřuje dvě sestavení, jejich shodu a
+   nativní ABI. `TEST_RNG_V3_INTEGRATION=1 TEST_RNG_V3_COHORT=1` musí skutečně provést
    `tests/experiment_gen2/test_gen2_sport_rng_v3.py::test_saved_sport_rng[52]`
-   a odpovídající `[61]` na nativním zapisovači. Zachovat i původní
-   důkazy historických režimů a odmítnutí změněných Saved dat. Starší
-   úspěch W52/W61 nepokrývá tento head. Manuální
-   `gen2-integration-regression.yml` představuje jiný, rozsáhlý běh.
+   a odpovídající `[61]` na nativním zapisovači. Ověřit oba výsledky
+   jmenovitě v logu tohoto headu. Zachovat i důkazy historických režimů a
+   odmítnutí změněných Saved dat. Při existenci tohoto důkazu přeskočit
+   duplicitní lokální sestavení a testy z bloku 3. Manuální
+   `gen2-integration-regression.yml` představuje samostatný rozsáhlý běh.
 5. **Kontrakty a frontend.** Z výsledků stejného headu vyžadovat Portable
    Full, Custom, Compact, Independent Copy, Replace, přerušení a obnovu,
    Replay, Restore, Fork a ověřené historie v API. Dále změněné ATP a
    sportovní kontrakty podle kroku review, cílený frontend a produkční
-   build. Draftové skipy příslušných Ready/manual akceptací zůstanou
-   neprovedené, dokud není k dispozici skutečný důkaz. Obyčejný Draft
-   push nepokrývá každý browser scénář ani dlouhou referenční akceptaci.
+   build. Pro Managed Admin a Managed Viewer využít jejich standardní
+   Chromium joby vyvolané stejným `synchronize`. Ready-only scénáře,
+   například relevantní Native Global Slots, vyžadují vlastní důkaz ve
+   schváleném Linuxu mimo Actions, mají-li se uzavřít v jediném
+   cyklu Actions. Zůstat v Draftu a nepřepínat Ready jako druhý spouštěč.
    Neběžet znovu celé vrstvy s doloženým průchodem na stejném SHA.
 6. **Konec.** Vyžadovat skutečně úspěšný Fast CI, CodeQL, CodeScene,
    SonarCloud a všechny příslušné důkazy z kroků 2 až 5. Vyhodnotit
@@ -163,6 +200,32 @@ potvrzený stav zůstane čitelný. Původních šest cílených testů prošlo.
    schválený rozsah nemá kde doplňkovou akceptaci provést, #2478 zůstává
    v HOLD do dalšího rozhodnutí Product Ownera. Referenční FAX a úplné
    historické ATP sezóny mají vlastní dřívější požadavky na akceptaci.
+
+### Kontrola povinných identit z ověřeného reportu
+
+Po ověření receipt a integrity reportu podle kroku 3 použít tento
+příkaz pro schválený manifest a `results.json` z téže matice.
+Vypíše právě případy, pro které chybí úplný průchod. Při neprázdném
+výstupu uchovat jejich seznam pro doplňkovou linuxovou evidenci.
+
+```bash
+python3 - "$manifest" "$verified_results" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+manifest, verified_results = map(Path, sys.argv[1:])
+expected = manifest.read_text(encoding="utf-8").splitlines()
+if len(expected) != 358 or len(set(expected)) != 358 or not all(expected):
+    raise SystemExit("Invalid P0 manifest")
+outcomes = json.loads(verified_results.read_text(encoding="utf-8"))
+missing = [node for node in expected if outcomes.get(node) != "passed"]
+for node in missing:
+    print(node, outcomes.get(node, "missing"), sep="\t")
+print(f"P0 executed successfully: {358 - len(missing)}/358", file=sys.stderr)
+raise SystemExit(bool(missing))
+PY
+```
 
 ## Převzetí konfigurace a návrat
 

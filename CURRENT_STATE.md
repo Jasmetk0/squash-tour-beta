@@ -1,5 +1,11 @@
 # Gen II central integration candidate · 27 December 2026 · local HOLD
 
+The [P0 acceptance plan for #2478](docs/testing/GEN2_P0_2478_ACCEPTANCE.md)
+records the full CodeScene comparison of `fdbda8dc` against `buuk@c0adda32e`,
+the individual SonarCloud dispositions and the remaining Linux evidence.
+HOLD applies while the final head lacks this evidence and the required
+quality decisions.
+
 [Coordination and per-commit results](https://github.com/Jasmetk0/squash-tour-beta/issues/2476)
 remain separate from owner acceptance. Local branch `codex/central-2476` starts
 at remote buuk `c0adda32e6f395b9d2a374657316fba438ca16db` (#2421).

@@ -20,6 +20,10 @@ acceptance and full pre-alpha release checks remain independently required.
 This file records the current engineering test policy for Squash Engine pre-alpha work.
 It is an implementation/development policy, not sporting product canon.
 
+The [engineering quality policy](ENGINEERING_QUALITY_POLICY.md) defines static
+analysis and the required review of new code and quality regressions. Execution
+evidence for the applicable gates below is required on the final PR head.
+
 ## Historical Run-to-Lab copies — 22 October 2026
 
 Changes to the historical Lab adapter, Player Session boundary or historical

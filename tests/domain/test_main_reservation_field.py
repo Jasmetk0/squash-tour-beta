@@ -45,6 +45,21 @@ def test_review_does_not_change_direct_priority_or_duplicate_assignees_in_q():
     assert build_reserved_main_field(**case) == field
 
 
+def test_short_direct_field_precedes_conflict_with_an_assigned_player():
+    case = _case()
+    apps = case["applications"][:1]
+    priority, digest = TournamentEntryFieldResolver.review_main_priority(
+        authority=case["authority"], applications=apps,
+    )
+    assert priority == IDS[:1]
+    review = case["review"].model_copy(update={
+        "uses": (_use("late_entry", priority), _use("special_exempt", released=2)),
+        "applications_fingerprint": digest,
+    })
+    with pytest.raises(ValueError, match="^MAIN_RESERVATION_DIRECT_SHORTFALL$"):
+        build_reserved_main_field(**dict(case, applications=apps, review=review))
+
+
 def test_released_seats_keep_distinct_evidence_even_with_identical_player_lists():
     case = _resolved(release=True)
     field = build_reserved_main_field(**case)

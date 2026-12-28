@@ -11,6 +11,16 @@ from beta_engine.domain.tournaments.ordinary_knockout_template import (
 from beta_engine.domain.tournaments.ranking_snapshot_authority import TournamentRankingSnapshotAuthority
 
 
+def checked_shortfall(authority, applications, ordinary, error):
+    """A short cut carries no reservation stamp. Verify the entire field, including qualification."""
+    expected = TournamentEntryFieldResolver.build_initial(
+        authority=authority, applications=applications, capacity=ordinary.capacity,
+    )
+    if ordinary != expected:
+        raise ValueError(error)
+    return ordinary
+
+
 def build_reserved_main_field(
     *, template: OrdinaryKnockoutTemplate, policy: MainReservationTemplate,
     review: MainReservationReview, authority: TournamentRankingSnapshotAuthority, applications,
@@ -23,7 +33,7 @@ def build_reserved_main_field(
     if projection.pending_places:
         raise ValueError("MAIN_RESERVATION_PENDING")
     capacity = capacity_after_main_review(projection.format)
-    assigned = tuple(sorted(pid for use in projection.review.uses for pid in use.assigned))
+    assigned = tuple(sorted(projection.review.assigned_player_ids))
     stamp = MainReservationStamp(projection_fingerprint=projection.fingerprint, assigned_player_ids=assigned)
     field = TournamentEntryFieldResolver._initial_field(authority, rows, capacity, stamp)
     earned = tuple(pid for pid in field.direct_main_player_ids if pid not in assigned)

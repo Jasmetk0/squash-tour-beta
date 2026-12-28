@@ -6,7 +6,7 @@ from pydantic import model_validator
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.entry_field import TournamentEntryFieldResolver
-from beta_engine.domain.tournaments.main_reservation_field import build_reserved_main_field
+from beta_engine.domain.tournaments.main_reservation_field import build_reserved_main_field, checked_shortfall
 from beta_engine.domain.tournaments.main_reservation_release import MainReservationRelease
 from beta_engine.domain.tournaments.main_reservation_review import (
     MainReservationProjection, MainReservationUse,
@@ -44,17 +44,6 @@ class MainReservationOffer(FrozenInput):
         decision = use.model_copy(update={"evidence_fingerprint": self.fingerprint})
         return self.otherwise._review(field).model_copy(update={"uses": (decision,)})
 
-    @staticmethod
-    def _checked_shortfall(authority, rows, ordinary):
-        # No reservation is materialized at a short cut. Verify the whole
-        # field that will be returned, including its scope and Q partition.
-        expected = TournamentEntryFieldResolver.build_initial(
-            authority=authority, applications=rows, capacity=ordinary.capacity,
-        )
-        if ordinary != expected:
-            raise ValueError("MAIN_OFFER_CUT_CHANGED")
-        return ordinary
-
     def resolve(self, *, authority, applications, ordinary):
         plan = self.otherwise
         if ordinary.event_id != plan.edition.edition_id or ordinary.capacity != capacity_after_main_review(plan.shape):
@@ -62,7 +51,7 @@ class MainReservationOffer(FrozenInput):
         rows = tuple(applications)
         slots = ordinary.capacity.direct_main_slots
         if len(ordinary.direct_main_player_ids) < slots:
-            return self._checked_shortfall(authority, rows, ordinary)
+            return checked_shortfall(authority, rows, ordinary, "MAIN_OFFER_CUT_CHANGED")
         priority, digest = TournamentEntryFieldResolver.review_main_priority(authority=authority, applications=rows)
         if (ordinary.applications_fingerprint != digest or ordinary.direct_main_player_ids != priority[:slots]
                 or ordinary.tournament_ranking_authority_fingerprint != authority.fingerprint):

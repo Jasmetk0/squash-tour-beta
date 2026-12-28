@@ -86,6 +86,15 @@ def test_missing_nominee_at_next_cut_uses_only_the_authored_return_and_keeps_fir
 
 def test_short_offer_cut_rejects_a_foreign_branch_or_changed_qualification_without_allocating():
     offer, args = _inputs(IDS[30])
+    _check_short_cut(offer, args, "^MAIN_OFFER_CUT_CHANGED$")
+
+
+def test_short_release_cut_rejects_a_foreign_branch_or_changed_qualification_without_allocating():
+    offer, args = _inputs(IDS[30])
+    _check_short_cut(offer.otherwise, args, "^MAIN_RELEASE_CUT_CHANGED$")
+
+
+def _check_short_cut(plan, args, error):
     rows = args["applications"][:5] + (args["applications"][38],)
     short = TournamentEntryFieldResolver.build_initial(
         authority=args["authority"], applications=rows, capacity=args["ordinary"].capacity,
@@ -93,7 +102,9 @@ def test_short_offer_cut_rejects_a_foreign_branch_or_changed_qualification_witho
     assert short.direct_main_player_ids == IDS[:5]
     assert short.qualification_player_ids == (IDS[38],)
     before = short.model_dump_json()
-    assert offer.resolve(authority=args["authority"], applications=reversed(rows), ordinary=short) == short
+    assert plan.resolve(authority=args["authority"], applications=reversed(rows), ordinary=short) is short
+    with pytest.raises(ValueError, match=error):
+        plan.resolve(authority=args["authority"], applications=rows[:-1], ordinary=short)
 
     for changes in (
         {"branch_id": "foreign"},
@@ -101,8 +112,8 @@ def test_short_offer_cut_rejects_a_foreign_branch_or_changed_qualification_witho
         {"qualification_player_ids": (), "below_qualification_cut_player_ids": (IDS[38],)},
     ):
         altered = type(short).model_validate_json(short.model_copy(update=changes).model_dump_json())
-        with pytest.raises(ValueError, match="^MAIN_OFFER_CUT_CHANGED$"):
-            offer.resolve(authority=args["authority"], applications=rows, ordinary=altered)
+        with pytest.raises(ValueError, match=error):
+            plan.resolve(authority=args["authority"], applications=rows, ordinary=altered)
     assert short.model_dump_json() == before
 
 

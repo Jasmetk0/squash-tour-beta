@@ -5,7 +5,7 @@ from pydantic import model_validator
 
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
-from beta_engine.domain.tournaments.main_reservation_field import build_reserved_main_field
+from beta_engine.domain.tournaments.main_reservation_field import build_reserved_main_field, checked_shortfall
 from beta_engine.domain.tournaments.main_reservation_review import (
     MainReservationProjection, MainReservationReview, MainReservationTemplate, MainReservationUse,
 )
@@ -36,13 +36,17 @@ class MainReservationRelease(FrozenInput):
         capacity_after_main_review(self.shape)
         if self.policy.format_fingerprint != self.template.fingerprint:
             raise ValueError("MAIN_RELEASE_FORMAT")
-        quota = tuple((q.kind, q.places) for q in self.policy.quotas)
-        if sum(size for _, size in quota) != self.template.other_main_reserved:
-            raise ValueError("MAIN_RELEASE_CAPACITY")
+        quota = self._checked_quota()
         actual = tuple((u.kind, u.released_to_direct) for u in self.uses)
         if quota != actual or any(u.assigned for u in self.uses):
             raise ValueError("MAIN_RELEASE_EXPLICIT_ALL_REQUIRED")
         return self
+
+    def _checked_quota(self):
+        quota = tuple((q.kind, q.places) for q in self.policy.quotas)
+        if sum(size for _, size in quota) != self.template.other_main_reserved:
+            raise ValueError("MAIN_RELEASE_CAPACITY")
+        return quota
 
     def _review(self, field):
         return MainReservationReview(
@@ -56,7 +60,7 @@ class MainReservationRelease(FrozenInput):
             raise ValueError("MAIN_RELEASE_FIELD_SCOPE")
         # A partial cut cannot certify a filled ledger. Preserve normal shortfall handling.
         if len(ordinary.direct_main_player_ids) < ordinary.capacity.direct_main_slots:
-            return ordinary
+            return checked_shortfall(authority, applications, ordinary, "MAIN_RELEASE_CUT_CHANGED")
         return build_reserved_main_field(
             template=self.template, policy=self.policy, review=self._review(ordinary),
             authority=authority, applications=applications,

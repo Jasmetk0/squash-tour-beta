@@ -59,6 +59,10 @@ class MainReservationReview(FrozenInput):
     applications_fingerprint: Digest
     uses: tuple[MainReservationUse, ...] = Field(min_length=1, max_length=128)
 
+    @property
+    def assigned_player_ids(self) -> tuple[str, ...]:
+        return tuple(pid for row in self.uses for pid in row.assigned)
+
 
 class MainReservationProjection(FrozenInput):
     format: KnockoutTemplateProjection
@@ -96,10 +100,16 @@ def _require_binding(shape, policy, review, authority):
         raise ValueError("MAIN_RESERVATION_AUTHORITY_MISMATCH")
 
 
-def _allocation(template, review, priority):
-    assigned = tuple(pid for row in review.uses for pid in row.assigned)
-    if len(set(assigned)) != len(assigned) or not set(assigned).issubset(priority):
+def _checked_assignees(review, priority):
+    assigned = review.assigned_player_ids
+    unique = set(assigned)
+    if len(unique) != len(assigned) or not unique.issubset(priority):
         raise ValueError("MAIN_RESERVATION_ASSIGNEE")
+    return unique
+
+
+def _allocation(template, review, priority):
+    assigned = _checked_assignees(review, priority)
     released = sum(row.released_to_direct for row in review.uses)
     count = template.direct_main_entrants + released
     direct = priority[:count]
@@ -107,7 +117,7 @@ def _allocation(template, review, priority):
         raise ValueError("MAIN_RESERVATION_DIRECT_SHORTFALL")
     # Require explicit reconciliation instead of consuming two places or
     # silently substituting another player for an already admitted applicant.
-    if set(direct).intersection(assigned):
+    if not assigned.isdisjoint(direct):
         raise ValueError("MAIN_RESERVATION_DIRECT_CONFLICT")
     return direct, template.other_main_reserved - released - len(assigned)
 

@@ -1,0 +1,132 @@
+{
+  "slots": {
+    "wholeBytes": 327087,
+    "scalarRowsBytes": 5805,
+    "playerMatches": 10,
+    "out": [
+      {
+        "width": 1,
+        "singleBytes": 3141,
+        "historyBlocks": 10,
+        "historyBytes": 42547
+      },
+      {
+        "width": 4,
+        "singleBytes": 14864,
+        "historyBlocks": 10,
+        "historyBytes": 168459
+      },
+      {
+        "width": 8,
+        "singleBytes": 36772,
+        "historyBlocks": 10,
+        "historyBytes": 327060
+      },
+      {
+        "width": 16,
+        "singleBytes": 64554,
+        "historyBlocks": 5,
+        "historyBytes": 327055
+      },
+      {
+        "width": 80,
+        "singleBytes": 327051,
+        "historyBlocks": 1,
+        "historyBytes": 327051
+      }
+    ]
+  },
+  "seals": {
+    "samples": [
+      {
+        "seasons": 1,
+        "trustedOpenAndFirstSummary": 3,
+        "extraDetail": 1
+      },
+      {
+        "seasons": 10,
+        "trustedOpenAndFirstSummary": 7,
+        "extraDetail": 1
+      },
+      {
+        "seasons": 25,
+        "trustedOpenAndFirstSummary": 8,
+        "extraDetail": 1
+      },
+      {
+        "seasons": 50,
+        "trustedOpenAndFirstSummary": 9,
+        "extraDetail": 1
+      },
+      {
+        "seasons": 100,
+        "trustedOpenAndFirstSummary": 10,
+        "extraDetail": 1
+      },
+      {
+        "seasons": 250,
+        "trustedOpenAndFirstSummary": 11,
+        "extraDetail": 1
+      }
+    ],
+    "rejected": 15
+  },
+  "epochs": {
+    "cases": [
+      {
+        "W": 61,
+        "O": 37,
+        "ticks": 15250,
+        "commands": 9,
+        "revisions": 16
+      },
+      {
+        "W": 52,
+        "O": 1,
+        "ticks": 13000,
+        "commands": 9,
+        "revisions": 16
+      },
+      {
+        "W": 3,
+        "O": 2,
+        "ticks": 750,
+        "commands": 9,
+        "revisions": 16
+      }
+    ],
+    "refused": 30
+  },
+  "portable": {
+    "bytes": "5368709137",
+    "resumedAt": "4296015872",
+    "chunkLimit": "1048576",
+    "writes": 5122,
+    "rejected": [
+      "incomplete",
+      "session",
+      "offset",
+      "size",
+      "part",
+      "budget",
+      "prefix",
+      "offset",
+      "size",
+      "digest",
+      "staging"
+    ]
+  },
+  "coverage": {
+    "compact": [
+      "i"
+    ],
+    "recent": [
+      "a",
+      "f",
+      "h",
+      "i"
+    ],
+    "required": 27,
+    "refused": 33
+  }
+}

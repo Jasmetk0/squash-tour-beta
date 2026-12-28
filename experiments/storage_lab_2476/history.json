@@ -1,0 +1,803 @@
+{
+  "branch": {
+    "sharedPrefix": true,
+    "winningRowsBeforeRestore": 5,
+    "winningRowsAfterReplacement": 4,
+    "visibleAfterRestore": 3,
+    "savedResults": 6,
+    "active": [
+      "new",
+      "restore",
+      "r0"
+    ],
+    "audit": [
+      "new",
+      "restore",
+      "r1",
+      "r0"
+    ]
+  },
+  "appended": {
+    "seasons": 8,
+    "merges": 7,
+    "snapshots": 8,
+    "materializedBytes": 1640736
+  },
+  "rejected": 37,
+  "results": [
+    {
+      "cold": {
+        "min": 174967,
+        "median": 228067,
+        "p95": 244451,
+        "max": 305891
+      },
+      "growth": {
+        "live": 2114100,
+        "written": 2114100,
+        "peak": 84564
+      },
+      "seasons": 25,
+      "span": 1,
+      "parts": 25,
+      "events": 131450,
+      "sourceBytes": 525800,
+      "indexBytes": 2114100,
+      "proofBytes": 16800,
+      "bindingBytes": 6435,
+      "playerResults": 228,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 75,
+        "bytes": 221600,
+        "proof": 16800,
+        "candidates": 228
+      },
+      "pairRead": {
+        "pages": 75,
+        "bytes": 221600,
+        "proof": 16800,
+        "candidates": 228
+      },
+      "halfRead": {
+        "pages": 39,
+        "bytes": 115232,
+        "proof": 8736,
+        "candidates": 114
+      },
+      "coldBytes": 228067,
+      "root": "684a6304e0b7e90b32757bbf1d191f733d2aa483fb3bf466d71442296cdc8e54"
+    },
+    {
+      "cold": {
+        "min": 35810,
+        "median": 40998,
+        "p95": 45350,
+        "max": 53542
+      },
+      "growth": {
+        "live": 2021532,
+        "written": 10149620,
+        "peak": 807780
+      },
+      "seasons": 25,
+      "span": 10,
+      "parts": 3,
+      "events": 131450,
+      "sourceBytes": 525800,
+      "indexBytes": 2021532,
+      "proofBytes": 15840,
+      "bindingBytes": 806,
+      "playerResults": 228,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 11,
+        "bytes": 36064,
+        "proof": 11488,
+        "candidates": 228
+      },
+      "pairRead": {
+        "pages": 11,
+        "bytes": 36064,
+        "proof": 11488,
+        "candidates": 228
+      },
+      "halfRead": {
+        "pages": 8,
+        "bytes": 24704,
+        "proof": 8320,
+        "candidates": 114
+      },
+      "coldBytes": 36902,
+      "root": "16e954a605dc2108e19f7ccf35c78ba87b16a760a329a18ae5aee4673690061a"
+    },
+    {
+      "cold": {
+        "min": 61876,
+        "median": 74984,
+        "p95": 79336,
+        "max": 99816
+      },
+      "growth": {
+        "live": 2038380,
+        "written": 3560532,
+        "peak": 807780
+      },
+      "seasons": 25,
+      "span": "batches",
+      "parts": 7,
+      "events": 131450,
+      "sourceBytes": 525800,
+      "indexBytes": 2038380,
+      "proofBytes": 16032,
+      "bindingBytes": 1832,
+      "playerResults": 228,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 23,
+        "bytes": 69024,
+        "proof": 11680,
+        "candidates": 228
+      },
+      "pairRead": {
+        "pages": 23,
+        "bytes": 69024,
+        "proof": 11680,
+        "candidates": 228
+      },
+      "halfRead": {
+        "pages": 8,
+        "bytes": 24704,
+        "proof": 8320,
+        "candidates": 114
+      },
+      "coldBytes": 70888,
+      "root": "70b48ad2ca30f4399137564c6e4fda90f4d4508843e7bc46bcf44233add2c94d"
+    },
+    {
+      "cold": {
+        "min": 31745,
+        "median": 38533,
+        "p95": 42629,
+        "max": 49477
+      },
+      "growth": {
+        "live": 2021564,
+        "written": 5649620,
+        "peak": 1289924
+      },
+      "seasons": 25,
+      "span": "binary",
+      "parts": 3,
+      "events": 131450,
+      "sourceBytes": 525800,
+      "indexBytes": 2021564,
+      "proofBytes": 15872,
+      "bindingBytes": 805,
+      "playerResults": 228,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 12,
+        "bytes": 37696,
+        "proof": 9024,
+        "candidates": 228
+      },
+      "pairRead": {
+        "pages": 12,
+        "bytes": 37696,
+        "proof": 9024,
+        "candidates": 228
+      },
+      "halfRead": {
+        "pages": 4,
+        "bytes": 12384,
+        "proof": 4192,
+        "candidates": 114
+      },
+      "coldBytes": 38533,
+      "root": "9904c36cbc591d5bc5f80d4ce5b18865da71fc753c248328190579b3c7d817cd"
+    },
+    {
+      "cold": {
+        "min": 31745,
+        "median": 38533,
+        "p95": 42629,
+        "max": 49477
+      },
+      "growth": {
+        "live": 2021564,
+        "written": 5649620,
+        "peak": 1289924
+      },
+      "seasons": 25,
+      "span": "bounded32",
+      "parts": 3,
+      "events": 131450,
+      "sourceBytes": 525800,
+      "indexBytes": 2021564,
+      "proofBytes": 15872,
+      "bindingBytes": 805,
+      "playerResults": 228,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 12,
+        "bytes": 37696,
+        "proof": 9024,
+        "candidates": 228
+      },
+      "pairRead": {
+        "pages": 12,
+        "bytes": 37696,
+        "proof": 9024,
+        "candidates": 228
+      },
+      "halfRead": {
+        "pages": 4,
+        "bytes": 12384,
+        "proof": 4192,
+        "candidates": 114
+      },
+      "coldBytes": 38533,
+      "root": "9904c36cbc591d5bc5f80d4ce5b18865da71fc753c248328190579b3c7d817cd"
+    },
+    {
+      "cold": {
+        "min": 12739,
+        "median": 16835,
+        "p95": 20931,
+        "max": 25027
+      },
+      "growth": {
+        "live": 2013108,
+        "written": 26221108,
+        "peak": 2013108
+      },
+      "seasons": 25,
+      "span": 25,
+      "parts": 1,
+      "events": 131450,
+      "sourceBytes": 525800,
+      "indexBytes": 2013108,
+      "proofBytes": 15744,
+      "bindingBytes": 291,
+      "playerResults": 228,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 4,
+        "bytes": 12416,
+        "proof": 4224,
+        "candidates": 228
+      },
+      "pairRead": {
+        "pages": 4,
+        "bytes": 12416,
+        "proof": 4224,
+        "candidates": 228
+      },
+      "halfRead": {
+        "pages": 4,
+        "bytes": 12416,
+        "proof": 4224,
+        "candidates": 114
+      },
+      "coldBytes": 12739,
+      "root": "e6f419b0ba627d2d566bbc2f6cd6b6df9282c5668f04d89dfa200b55374b11a9"
+    },
+    {
+      "cold": {
+        "min": 699743,
+        "median": 912143,
+        "p95": 977679,
+        "max": 1223439
+      },
+      "growth": {
+        "live": 8456400,
+        "written": 8456400,
+        "peak": 84564
+      },
+      "seasons": 100,
+      "span": 1,
+      "parts": 100,
+      "events": 525800,
+      "sourceBytes": 2103200,
+      "indexBytes": 8456400,
+      "proofBytes": 67200,
+      "bindingBytes": 25711,
+      "playerResults": 930,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 300,
+        "bytes": 886400,
+        "proof": 67200,
+        "candidates": 930
+      },
+      "pairRead": {
+        "pages": 300,
+        "bytes": 886400,
+        "proof": 67200,
+        "candidates": 930
+      },
+      "halfRead": {
+        "pages": 150,
+        "bytes": 443200,
+        "proof": 33600,
+        "candidates": 453
+      },
+      "coldBytes": 912143,
+      "root": "7bf1b76eed1a542708dbe55da0f839ebd8f9ee6ac62b8bc8d2f9cf05a237a2a6"
+    },
+    {
+      "cold": {
+        "min": 126172,
+        "median": 138460,
+        "p95": 164316,
+        "max": 188892
+      },
+      "growth": {
+        "live": 8077800,
+        "written": 44616560,
+        "peak": 807780
+      },
+      "seasons": 100,
+      "span": 10,
+      "parts": 10,
+      "events": 525800,
+      "sourceBytes": 2103200,
+      "indexBytes": 8077800,
+      "proofBytes": 63360,
+      "bindingBytes": 2620,
+      "playerResults": 930,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 40,
+        "bytes": 123520,
+        "proof": 41600,
+        "candidates": 930
+      },
+      "pairRead": {
+        "pages": 40,
+        "bytes": 123520,
+        "proof": 41600,
+        "candidates": 930
+      },
+      "halfRead": {
+        "pages": 20,
+        "bytes": 61760,
+        "proof": 20800,
+        "candidates": 453
+      },
+      "coldBytes": 126172,
+      "root": "18f1948930188c4ee8503b63ed2aaaf42b5769524392aec3c1d6100e6da05520"
+    },
+    {
+      "cold": {
+        "min": 126172,
+        "median": 138460,
+        "p95": 164316,
+        "max": 188892
+      },
+      "growth": {
+        "live": 8077800,
+        "written": 15688560,
+        "peak": 807780
+      },
+      "seasons": 100,
+      "span": "batches",
+      "parts": 10,
+      "events": 525800,
+      "sourceBytes": 2103200,
+      "indexBytes": 8077800,
+      "proofBytes": 63360,
+      "bindingBytes": 2620,
+      "playerResults": 930,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 40,
+        "bytes": 123520,
+        "proof": 41600,
+        "candidates": 930
+      },
+      "pairRead": {
+        "pages": 40,
+        "bytes": 123520,
+        "proof": 41600,
+        "candidates": 930
+      },
+      "halfRead": {
+        "pages": 20,
+        "bytes": 61760,
+        "proof": 20800,
+        "candidates": 453
+      },
+      "coldBytes": 126172,
+      "root": "18f1948930188c4ee8503b63ed2aaaf42b5769524392aec3c1d6100e6da05520"
+    },
+    {
+      "cold": {
+        "min": 40716,
+        "median": 52492,
+        "p95": 57100,
+        "max": 64780
+      },
+      "growth": {
+        "live": 8048172,
+        "written": 30633936,
+        "peak": 5146980
+      },
+      "seasons": 100,
+      "span": "binary",
+      "parts": 3,
+      "events": 525800,
+      "sourceBytes": 2103200,
+      "indexBytes": 8048172,
+      "proofBytes": 62880,
+      "bindingBytes": 812,
+      "playerResults": 930,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 13,
+        "bytes": 43968,
+        "proof": 11200,
+        "candidates": 930
+      },
+      "pairRead": {
+        "pages": 13,
+        "bytes": 43968,
+        "proof": 11200,
+        "candidates": 930
+      },
+      "halfRead": {
+        "pages": 5,
+        "bytes": 16704,
+        "proof": 4416,
+        "candidates": 453
+      },
+      "coldBytes": 44812,
+      "root": "6a03c44c2cacb6a37b5a64a732ea9ed264d7251b52b8ca73442d2914dedc7bb9"
+    },
+    {
+      "cold": {
+        "min": 49169,
+        "median": 65553,
+        "p95": 73745,
+        "max": 88593
+      },
+      "growth": {
+        "live": 8052368,
+        "written": 28062544,
+        "peak": 2575588
+      },
+      "seasons": 100,
+      "span": "bounded32",
+      "parts": 4,
+      "events": 525800,
+      "sourceBytes": 2103200,
+      "indexBytes": 8052368,
+      "proofBytes": 62912,
+      "bindingBytes": 1073,
+      "playerResults": 930,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 18,
+        "bytes": 60352,
+        "proof": 15296,
+        "candidates": 930
+      },
+      "pairRead": {
+        "pages": 18,
+        "bytes": 60352,
+        "proof": 15296,
+        "candidates": 930
+      },
+      "halfRead": {
+        "pages": 9,
+        "bytes": 28992,
+        "proof": 8512,
+        "candidates": 453
+      },
+      "coldBytes": 61457,
+      "root": "7ad7c81f2411d1fa1891cc592896d12ec607aad043cfa7a497088740056a9d70"
+    },
+    {
+      "cold": {
+        "min": 17220,
+        "median": 25412,
+        "p95": 25412,
+        "max": 29508
+      },
+      "growth": {
+        "live": 8039812,
+        "written": 406219184,
+        "peak": 8039812
+      },
+      "seasons": 100,
+      "span": 100,
+      "parts": 1,
+      "events": 525800,
+      "sourceBytes": 2103200,
+      "indexBytes": 8039812,
+      "proofBytes": 62848,
+      "bindingBytes": 292,
+      "playerResults": 930,
+      "pairResults": 1,
+      "playerRead": {
+        "pages": 6,
+        "bytes": 20992,
+        "proof": 4608,
+        "candidates": 930
+      },
+      "pairRead": {
+        "pages": 6,
+        "bytes": 20992,
+        "proof": 4608,
+        "candidates": 930
+      },
+      "halfRead": {
+        "pages": 5,
+        "bytes": 16896,
+        "proof": 4608,
+        "candidates": 453
+      },
+      "coldBytes": 21316,
+      "root": "6872bd1fbf192b0f506a55234e7df53963c4c17f0438428bce1435e206b0366d"
+    },
+    {
+      "cold": {
+        "min": 1749352,
+        "median": 2280352,
+        "p95": 2440096,
+        "max": 3062688
+      },
+      "growth": {
+        "live": 21141000,
+        "written": 21141000,
+        "peak": 84564
+      },
+      "seasons": 250,
+      "span": 1,
+      "parts": 250,
+      "events": 1314500,
+      "sourceBytes": 5258000,
+      "indexBytes": 21141000,
+      "proofBytes": 168000,
+      "bindingBytes": 64320,
+      "playerResults": 2389,
+      "pairResults": 4,
+      "playerRead": {
+        "pages": 750,
+        "bytes": 2216000,
+        "proof": 168000,
+        "candidates": 2389
+      },
+      "pairRead": {
+        "pages": 750,
+        "bytes": 2216000,
+        "proof": 168000,
+        "candidates": 2389
+      },
+      "halfRead": {
+        "pages": 375,
+        "bytes": 1108000,
+        "proof": 84000,
+        "candidates": 1173
+      },
+      "coldBytes": 2280352,
+      "root": "786df67faeea71af625275477f04c13cdb88721dccefe252e1c8e4d1f202756a"
+    },
+    {
+      "cold": {
+        "min": 315342,
+        "median": 344014,
+        "p95": 414798,
+        "max": 472142
+      },
+      "growth": {
+        "live": 20194500,
+        "written": 111541400,
+        "peak": 807780
+      },
+      "seasons": 250,
+      "span": 10,
+      "parts": 25,
+      "events": 1314500,
+      "sourceBytes": 5258000,
+      "indexBytes": 20194500,
+      "proofBytes": 158400,
+      "bindingBytes": 6510,
+      "playerResults": 2389,
+      "pairResults": 4,
+      "playerRead": {
+        "pages": 100,
+        "bytes": 308800,
+        "proof": 104000,
+        "candidates": 2389
+      },
+      "pairRead": {
+        "pages": 100,
+        "bytes": 308800,
+        "proof": 104000,
+        "candidates": 2389
+      },
+      "halfRead": {
+        "pages": 52,
+        "bytes": 160576,
+        "proof": 54080,
+        "candidates": 1173
+      },
+      "coldBytes": 315342,
+      "root": "1e9cc7631523b3764e4ed131299692432b2781ef278d26c906c51981cff04c7f"
+    },
+    {
+      "cold": {
+        "min": 315342,
+        "median": 344014,
+        "p95": 414798,
+        "max": 472142
+      },
+      "growth": {
+        "live": 20194500,
+        "written": 39221400,
+        "peak": 807780
+      },
+      "seasons": 250,
+      "span": "batches",
+      "parts": 25,
+      "events": 1314500,
+      "sourceBytes": 5258000,
+      "indexBytes": 20194500,
+      "proofBytes": 158400,
+      "bindingBytes": 6510,
+      "playerResults": 2389,
+      "pairResults": 4,
+      "playerRead": {
+        "pages": 100,
+        "bytes": 308800,
+        "proof": 104000,
+        "candidates": 2389
+      },
+      "pairRead": {
+        "pages": 100,
+        "bytes": 308800,
+        "proof": 104000,
+        "candidates": 2389
+      },
+      "halfRead": {
+        "pages": 52,
+        "bytes": 160576,
+        "proof": 54080,
+        "candidates": 1173
+      },
+      "coldBytes": 315342,
+      "root": "1e9cc7631523b3764e4ed131299692432b2781ef278d26c906c51981cff04c7f"
+    },
+    {
+      "cold": {
+        "min": 86109,
+        "median": 106589,
+        "p95": 115965,
+        "max": 129985
+      },
+      "growth": {
+        "live": 20114232,
+        "written": 82611608,
+        "peak": 10289764
+      },
+      "seasons": 250,
+      "span": "binary",
+      "parts": 6,
+      "events": 1314500,
+      "sourceBytes": 5258000,
+      "indexBytes": 20114232,
+      "proofBytes": 157248,
+      "bindingBytes": 1597,
+      "playerResults": 2389,
+      "pairResults": 4,
+      "playerRead": {
+        "pages": 29,
+        "bytes": 96768,
+        "proof": 27136,
+        "candidates": 2389
+      },
+      "pairRead": {
+        "pages": 29,
+        "bytes": 96768,
+        "proof": 27136,
+        "candidates": 2389
+      },
+      "halfRead": {
+        "pages": 7,
+        "bytes": 25216,
+        "proof": 8832,
+        "candidates": 1173
+      },
+      "coldBytes": 98397,
+      "root": "e5461984898a4c68bec4811c4201ee0a383ce66d10d22b13c2de133e6ad6847b"
+    },
+    {
+      "cold": {
+        "min": 124016,
+        "median": 164976,
+        "p95": 189552,
+        "max": 222320
+      },
+      "growth": {
+        "live": 20131016,
+        "written": 69754648,
+        "peak": 2575588
+      },
+      "seasons": 250,
+      "span": "bounded32",
+      "parts": 10,
+      "events": 1314500,
+      "sourceBytes": 5258000,
+      "indexBytes": 20131016,
+      "proofBytes": 157376,
+      "bindingBytes": 2640,
+      "playerResults": 2389,
+      "pairResults": 4,
+      "playerRead": {
+        "pages": 47,
+        "bytes": 154112,
+        "proof": 39424,
+        "candidates": 2389
+      },
+      "pairRead": {
+        "pages": 47,
+        "bytes": 154112,
+        "proof": 39424,
+        "candidates": 2389
+      },
+      "halfRead": {
+        "pages": 20,
+        "bytes": 66176,
+        "proof": 17024,
+        "candidates": 1173
+      },
+      "coldBytes": 156784,
+      "root": "5db0f92033ac85d127545241e723d65a26d32a8ac11848ec1b86efbc4e3ad592"
+    },
+    {
+      "cold": {
+        "min": 30246,
+        "median": 38438,
+        "p95": 38438,
+        "max": 42534
+      },
+      "growth": {
+        "live": 20093188,
+        "written": 2522218360,
+        "peak": 20093188
+      },
+      "seasons": 250,
+      "span": 250,
+      "parts": 1,
+      "events": 1314500,
+      "sourceBytes": 5258000,
+      "indexBytes": 20093188,
+      "proofBytes": 157024,
+      "bindingBytes": 294,
+      "playerResults": 2389,
+      "pairResults": 4,
+      "playerRead": {
+        "pages": 9,
+        "bytes": 34016,
+        "proof": 9440,
+        "candidates": 2389
+      },
+      "pairRead": {
+        "pages": 9,
+        "bytes": 34016,
+        "proof": 9440,
+        "candidates": 2389
+      },
+      "halfRead": {
+        "pages": 7,
+        "bytes": 25824,
+        "proof": 9440,
+        "candidates": 1173
+      },
+      "coldBytes": 34342,
+      "root": "eab29d37de199d47cf2047427f91ae72fe30a0dde20d356d1fd24d22e8609914"
+    }
+  ]
+}

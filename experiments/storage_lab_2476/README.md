@@ -6,6 +6,8 @@ Opora v Masteru v90 §§3.2, 6.9–12, 7.7, 8, 24, 31.37, 31.41 a pravidlech aut
 
 **Navazuje [etapa 2 · fyzické bloky detailů a shoda checkpointu](PACKING.md)** s měřením zlib, kontrolou původního výsledku v8 a přípravou případu pro Gen II.
 
+**[Etapa 3 · historie hráče a H2H](HISTORY.md)** porovnává šest způsobů ukládání ověřitelných indexů na 25, 100 a 250 syntetických sezónách včetně testů Fork, Restore a poškození dat.
+
 ## 1. Kapacita podle skutečných běhů
 
 Ze stávajících logů [A](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020/job/159756816937) a [B](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020/job/159756816768) jsem načetl všech 38 řádků AGGREGATE season-XX.json. Starší engine 9883eee2, [měřicí kód](https://github.com/Jasmetk0/squash-tour-beta/blob/1230baacc1cba522116029405d9060d9470f4670/tools/measure_gen2_long_career.py#L307-L325). Pro S0 i S1–18 souhlasí mezi běhy HEAD root, db_bytes a celá mapa tables. S0 je příprava. Jde o jeden opakovaný scénář, s limitem popsaným v [#2454](https://github.com/Jasmetk0/squash-tour-beta/issues/2454). Na tomto základě nelze přiznat současnému kandidátovi 18 ani 25 sezón.

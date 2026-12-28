@@ -143,6 +143,49 @@ function inspect(master, files, meta, query) {
       seeAlso, decisions,
     }
   }
+  // Numbered restatements can carry additional conditions. Preserve their
+  // original text and distinguish thematic links from direct authority.
+  const summaries = new Map()
+  const byLine = new Map()
+  const {index, seeAlso, decisions} = meta.summaries
+  for (const [section, first, count] of [[28, 5262, 411], [29, 5680, 88]]) {
+    for (let i = 0; i < count; i++) {
+      const line = first + i
+      const key = "S" + section + "." + (i + 1)
+      const ids = index[line]
+      if (!lines[line - 1]?.startsWith((i + 1) + ". ") ||
+          !Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length ||
+          ids.some(id => !rows.has(id)) || [...(reverse.get(line) ?? [])].some(id => !ids.includes(id)))
+        throw Error("Invalid summary " + key)
+      summaries.set(key, line)
+      byLine.set(line, key)
+    }
+  }
+  if (Object.keys(index).length !== summaries.size) throw Error("Unexpected summary source")
+  for (const [name, table] of Object.entries({seeAlso, decisions})) {
+    for (const [key, values] of Object.entries(table)) {
+      if (String(Number(key)) !== key || !byLine.has(Number(key)) ||
+          !Array.isArray(values) || !values.length || new Set(values).size !== values.length ||
+          values.some(v => name === "seeAlso"
+            ? (!Number.isInteger(v) || v === Number(key) || !lines[v - 1]?.trim())
+            : (typeof v !== "string" || !Object.hasOwn(meta.decisions, v))))
+        throw Error("Invalid summary context " + key)
+    }
+  }
+  function summary(line) {
+    return {
+      key: byLine.get(line), ...sourceLine(line),
+      direct: [...(reverse.get(line) ?? [])].sort(),
+      links: index[line],
+      seeAlso: (seeAlso[line] ?? []).map(sourceLine),
+      decisions: (decisions[line] ?? []).map(id => ({id, source: meta.decisions[id]})),
+    }
+  }
+  if (query === "--summaries") return [...byLine.keys()].map(summary)
+  if (summaries.has(query)) {
+    const line = summaries.get(query)
+    return {...summary(line), records: index[line].map(id => rows.get(id))}
+  }
   if (query === "--paq") return [...questions.values()].map(q => ({
     ...q, url: link(q.line), ...acceptance(q.line),
   }))
@@ -159,6 +202,7 @@ function inspect(master, files, meta, query) {
       url: meta.repo + "/blob/" + meta.master + "/SQUASH_ENGINE_MASTER_VISION.md#L" + line,
       text: lines[line - 1],
       direct: [...(reverse.get(line) ?? [])].sort(),
+      ...(byLine.has(line) ? {summary: summary(line)} : {}),
       related: meta.related?.[line] ?? [],
       ...(gateLines.has(line) ? {acceptance: acceptance(line)} : {}),
     }
@@ -167,7 +211,8 @@ function inspect(master, files, meta, query) {
   if (query) {
     if (!rows.has(query)) throw Error("Unknown ID " + query)
     const section31 = [...gateLines].filter(line => idsFor(gate.index[line]).includes(query))
-    return {...rows.get(query), section31}
+    const restatements = [...byLine.keys()].filter(line => index[line].includes(query)).map(summary)
+    return {...rows.get(query), section31, restatements}
   }
   return tally
 }

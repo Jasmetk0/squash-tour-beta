@@ -83,7 +83,7 @@ def _copy_and_verify_sqlite(source_sqlite: Path, dest_sqlite: Path, *, error_cod
                 fail(error_code, "SQLite backup failed PRAGMA integrity_check")
     except PortableArchiveError:
         raise
-    except BaseException as exc:
+    except Exception as exc:
         if is_disk_full_error(exc):
             raise PortableArchiveError("storage_full", "Insufficient disk space for safety backup copy") from exc
         raise PortableArchiveError(error_code, f"Safety backup operation failed: {exc}") from exc

@@ -8,10 +8,12 @@ from pydantic import Field
 from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.canonical_records import canonical_bytes
+from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.saved_run_package_component import load_saved_run_package_state
 from beta_engine.domain.tournaments.calendar_tour import BestNAmendment, effective_policy
+from beta_engine.experiment_gen2 import history_lookup
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.native_entry_portfolio import EntryPortfolio
 from beta_engine.experiment_gen2.ranking_change_review import (
@@ -102,6 +104,39 @@ def verify_saved_amendments(rt):
         if not receipt or receipt.result != expected or canonical_bytes(receipt.result) != canonical_bytes(expected):
             raise G2IntegrityError("Missing or divergent Best N receipt")
         _verify_confirmed_amendment(rt.state, event, receipt.request)
+    published = tuple(
+        (event.effective_week.ordinal, event.proposed_fingerprint) for event in events
+        if event.effective_week.ordinal <= rt.state.week.ordinal
+    )
+    _verify_publications(rt, published)
+
+
+def _verify_publications(rt, published):
+    if not published:
+        return
+
+    def ordinal(snapshot):
+        return rt.clock.ordinal(snapshot.week.season_index, snapshot.week.week)
+
+    snapshots = {ordinal(snapshot): snapshot for snapshot in rt.state.rankings}
+    closed = None
+    for week, fingerprint in published:
+        snapshot = snapshots.get(week)
+        if snapshot is None:
+            # Closed ranking weeks are contiguous. Open only the selected row
+            # and compare it immediately, without retaining archived rankings.
+            if closed is None:
+                first = rt.summary["facts"]["initial_ranking_ordinal"]
+                closed = first, rt.closed["tour.rankings"].element_digests(rt.sink)
+            first, digests = closed
+            index = week - first
+            if not 0 <= index < len(digests):
+                raise G2IntegrityError("Best N effective week has no Saved ranking publication")
+            payload = history_lookup.read(rt.sink, digests[index])
+            snapshot = CalendarOfficialRankingSnapshot.model_validate_json(payload)
+            history_lookup.owned(rt, snapshot)
+        if ordinal(snapshot) != week or snapshot.fingerprint != fingerprint:
+            raise G2IntegrityError("Best N amendment differs from its Saved ranking publication")
 
 
 def _same_publication(event, command, review):

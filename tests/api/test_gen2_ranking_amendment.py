@@ -194,6 +194,7 @@ def _verified_amendment(monkeypatch):
     state = SimpleNamespace(policies=(change(CLOCK, 0, 4),))
     event, receipt = _amendment_receipt(amendments, state)
     state.ranking_amendments = (event,)
+    state.week = event.decided_week
     rt = SimpleNamespace(state=state, iter_history_receipts=lambda ids: (receipt,))
     monkeypatch.setattr(amendments, "_source", lambda runtime: {})
     amendments.verify_saved_amendments(rt)
@@ -275,4 +276,45 @@ def test_saved_best_n_cannot_skip_a_publication_even_if_event_and_request_agree(
     rt.state.ranking_amendments = (changed,)
     receipt.result = amendments._result(changed)
     with pytest.raises(amendments.G2IntegrityError, match="Best N event differs"):
+        amendments.verify_saved_amendments(rt)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("archived", [False, True])
+def test_saved_best_n_requires_the_effective_ranking_publication(monkeypatch, archived):
+    from types import SimpleNamespace
+
+    from beta_engine.domain.rankings.calendar_official import CalendarOfficialRankingSnapshot, CalendarRankingWeek
+    from tests.api.test_gen2_publication_timeline import CLOCK
+
+    amendments, rt, receipt = _verified_amendment(monkeypatch)
+    event, = rt.state.ranking_amendments
+    rt.run_id, rt.branch_id, rt.clock = "run", "main", CLOCK
+    rt.state.week = event.effective_week
+    ranking = CalendarOfficialRankingSnapshot(
+        run_id=rt.run_id, branch_id=rt.branch_id, run_calendar=CLOCK.to_metadata(),
+        week=CalendarRankingWeek(season_index=0, week=2), policy=event.ranking,
+        input_fingerprint="e" * 64, rows=(),
+    )
+    if archived:
+        def read_blob(digest):
+            assert digest == "requested"
+            return ranking.model_dump_json()
+
+        rt.summary = {"facts": {"initial_ranking_ordinal": 0}}
+        rt.sink = SimpleNamespace(get_blob=read_blob, pending={})
+        rt.closed = {"tour.rankings": SimpleNamespace(
+            element_digests=lambda store: ["unrelated-earlier-publication", "requested"],
+        )}
+    rt.state.rankings = () if archived else (ranking,)
+
+    confirmed = event.model_copy(update={"proposed_fingerprint": ranking.fingerprint})
+    rt.state.ranking_amendments = (confirmed,)
+    receipt.result = amendments._result(confirmed)
+    amendments.verify_saved_amendments(rt)
+
+    changed = event.model_copy(update={"proposed_fingerprint": "1" * 64})
+    rt.state.ranking_amendments = (changed,)
+    receipt.result = amendments._result(changed)
+    with pytest.raises(amendments.G2IntegrityError, match="differs from its Saved ranking publication"):
         amendments.verify_saved_amendments(rt)

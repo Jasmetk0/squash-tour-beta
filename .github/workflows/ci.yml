@@ -568,7 +568,7 @@ jobs:
           TEST_TELEMETRY_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           TEST_TELEMETRY_PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          python tools/run_pr_critical_lanes.py --partitions "$RUNNER_PARTITIONS" \
+          exec python tools/run_pr_critical_lanes.py --partitions "$RUNNER_PARTITIONS" \
             --telemetry-root "$RUNNER_TEMP/critical-telemetry" \
             --collection-reference "$RUNNER_TEMP/critical-reference"
       - name: Upload the telemetry of the first partition

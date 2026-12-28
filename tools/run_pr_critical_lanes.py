@@ -9,9 +9,10 @@ one such process keeps one of the runner's four CPUs busy.
 from __future__ import annotations
 
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 import os
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -71,19 +72,57 @@ def show_log(partition, path, code):
     return True
 
 
-def run_partitions(partitions, telemetry, reference):
+@contextmanager
+def sigterm_checkpoints():
+    """Defer SIGTERM until no child can be lost between launch and registration."""
+    if os.name != "posix":
+        yield None
+        return
+
+    requested = False
+
+    def request_stop(_signum, _frame):
+        nonlocal requested
+        requested = True
+
+    def check():
+        if requested:
+            raise SystemExit(128 + signal.SIGTERM)
+
+    previous = signal.signal(signal.SIGTERM, request_stop)
+    try:
+        yield check
+        check()
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def wait_partition(process, check_cancelled):
+    if check_cancelled is None:
+        return process.wait()
+    while True:
+        check_cancelled()
+        try:
+            return process.wait(timeout=0.25)
+        except subprocess.TimeoutExpired:
+            continue
+
+
+def run_partitions(partitions, telemetry, reference, *, check_cancelled=None):
     running = {}
     codes = {}
     try:
         with ExitStack() as cleanup:
             for partition in partitions:
+                if check_cancelled is not None:
+                    check_cancelled()
                 path = telemetry / f"partition-{partition}.log"
                 with path.open("wb") as log:
                     process = start(partition, telemetry, reference, log)
                     cleanup.callback(stop_unfinished, process)
                     running[partition] = path, process
             for partition, (_, process) in running.items():
-                codes[partition] = process.wait()
+                codes[partition] = wait_partition(process, check_cancelled)
     finally:
         # Even a partial launch must stop all writers before reading any log.
         logs_complete = True
@@ -104,7 +143,10 @@ def main():
     partitions = checked_partitions(args.partitions)
     args.telemetry_root.mkdir(parents=True)
 
-    codes = run_partitions(partitions, args.telemetry_root, args.collection_reference)
+    with sigterm_checkpoints() as check_cancelled:
+        codes = run_partitions(
+            partitions, args.telemetry_root, args.collection_reference, check_cancelled=check_cancelled,
+        )
     failed = sorted(partition for partition, code in codes.items() if code)
     if failed:
         print(f"Failed critical partitions: {failed}. Open their groups above.")

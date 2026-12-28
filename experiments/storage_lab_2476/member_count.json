@@ -1,0 +1,33 @@
+{
+  "result": [
+    {
+      "count": 65534,
+      "classic": 65534,
+      "bytes": 14220976,
+      "centralBytes": 7601944,
+      "pairBuffers": 111104
+    },
+    {
+      "count": 65535,
+      "classic": 65535,
+      "bytes": 14221193,
+      "centralBytes": 7602060,
+      "pairBuffers": 111104
+    },
+    {
+      "count": 65536,
+      "classic": 65535,
+      "bytes": 14221410,
+      "centralBytes": 7602176,
+      "pairBuffers": 111104
+    },
+    {
+      "count": 400000,
+      "classic": 65535,
+      "bytes": 86800098,
+      "centralBytes": 46400000,
+      "pairBuffers": 111104
+    }
+  ],
+  "rejected": 10
+}

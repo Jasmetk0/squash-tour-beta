@@ -1,0 +1,26 @@
+[
+  {
+    "n": 65535,
+    "legacy": true,
+    "calls": 4,
+    "largestRequest": 7602060
+  },
+  {
+    "n": 65535,
+    "calls": 4,
+    "largestRequest": 7602060,
+    "legacy": false
+  },
+  {
+    "n": 65536,
+    "calls": 4,
+    "largestRequest": 7602176,
+    "legacy": false
+  },
+  {
+    "n": 400000,
+    "legacy": false,
+    "calls": 4,
+    "largestRequest": 46400000
+  }
+]

@@ -6,9 +6,9 @@ function experiment(create, sha256) {
   const check=(v,why)=>{ if(!v) throw Error(why); };
   const hash=(tag,...values)=>sha256(json([tag,...values]));
   check(sha256("abc")==="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad","SHA");
-  let rejected=0;
+  let expectedExceptions=0;
   function deny(reason,f) {
-    try { f(); } catch(e) { check(e.message===reason,"expected "+reason+" got "+e.message); rejected++; return; }
+    try { f(); } catch(e) { check(e.message===reason,"expected "+reason+" got "+e.message); expectedExceptions++; return; }
     throw Error("accepted "+reason);
   }
   function limit({W,O,Y,version},old,n) {
@@ -118,7 +118,7 @@ function experiment(create, sha256) {
   function save(db,c,req,pinned,{fail=0,admin=true,lose=false}={}) {
     const {id,action,actor,instance,confirmed}=req;
     check(admin && actor==="run-admin" && confirmed===true,"permission");
-    let cuts=0,committed=false;
+    let cuts=0,result;
     const write=(sql,...params)=>{
       db.run(sql,...params);
       check(one(db,"SELECT changes()")[0]===1,"cas");
@@ -129,15 +129,14 @@ function experiment(create, sha256) {
       const inv=inventory(db);
       const [format,last,viewer,,local,draft,lease]=inv.meta;
       check(instance===local && local==="local-1","instance");
-      check(!draft && !lease && inv.heads.every(x=>x[2]===1),"busy");
       check(seal(db)===pinned,"anchor");
       const prior=db.all("SELECT request,result FROM receipts WHERE cmd=?",id);
       if (prior.length) {
         check(prior[0][0]===json(req),"id conflict");
         db.run("ROLLBACK");
-        committed=true;
         return {result:parse(prior[0][1]),cuts:0};
       }
+      check(!draft && !lease && inv.heads.every(x=>x[2]===1),"busy");
       check(req.review===preview(db,id,action).review,"stale");
       const epochs=chain(db,c,last), old=epochs.at(-1);
       check(format===(old.order?2:1) && inv.heads.some(h=>h[0]===viewer),"format");
@@ -192,7 +191,7 @@ function experiment(create, sha256) {
         else write("UPDATE heads SET root=? WHERE branch=? AND root=? AND writable=1",root,name,before);
       }
       if(kind==="extend") write("UPDATE meta SET format=2,epoch=? WHERE id=1 AND epoch=? AND format=?",next,last,format);
-      const result={id,epoch:next,changes,viewer};
+      result={id,epoch:next,changes,viewer};
       write("INSERT INTO receipts VALUES (?,?,?)",id,json(req),json(result));
       write("INSERT INTO audit(cmd,proof) VALUES (?,?)",id,hash("publication",req,result));
       const after=inventory(db);
@@ -201,10 +200,66 @@ function experiment(create, sha256) {
         after.heads.every(([,root])=>rev(db,root).epoch===next) &&
         changes.every(([name,,root])=>head(db,name)===root),"incomplete");
       db.run("COMMIT");
-      committed=true;
-      check(!lose,"lost acknowledgement");
-      return {result,cuts};
-    } finally { if(!committed) db.run("ROLLBACK"); }
+    } catch (cause) {
+      // SQLITE_FULL may have already rolled back. Preserve the primary error.
+      // The experiment always reopens after a physical SQLite error.
+      try { db.run("ROLLBACK"); } catch (rollback) { cause.rollback=String(rollback); }
+      throw cause;
+    }
+    check(!lose,"lost acknowledgement");
+    return {result,cuts};
+  }
+  // Reconstruct the historical branch sets independently of save() and of
+  // the current inventory. Only the trusted origin and inputs are supplied.
+  function auditBatches(db,genesis,commands) {
+    const records=db.all("SELECT a.seq,a.cmd,a.proof,r.request,r.result FROM audit a JOIN receipts r ON a.cmd=r.cmd ORDER BY a.seq");
+    const revisions=new Map(db.all("SELECT root,body FROM rev").map(([key,raw])=>{
+      const r=parse(raw);
+      check(hash("rev",r)===key,"revision digest");
+      return [key,r];
+    }));
+    const live=new Map([["A",genesis]]), seen=new Set([genesis]);
+    let epoch=revisions.get(genesis).epoch, batches=0, edges=0;
+    check(records.length===commands.length && records.length===one(db,"SELECT count(*) FROM receipts")[0],"batch count");
+    for(const [i,[num,id,proof,request,result]] of records.entries()) {
+      const q=commands[i], receipt=parse(result);
+      check(num===i+1 && request===json(q) && q.id===id && id===receipt.id &&
+            hash("publication",q,receipt)===proof,"receipt");
+      const [kind,b,target,child]=q.action;
+      const names=kind==="extend"?[...live.keys()].sort():[kind==="fork"?child:b];
+      check(same(names,receipt.changes.map(x=>x[0])),"batch members");
+      if(kind==="extend") {
+        const e=read(db,"epochs",receipt.epoch);
+        check(e.cmd===id && e.prev===epoch && e.count===b,"epoch receipt");
+        epoch=receipt.epoch;
+        batches++;
+        edges+=names.length;
+      }
+      check(epoch===receipt.epoch,"epoch drift");
+      for(const [name,before,after] of receipt.changes) {
+        const node=revisions.get(after);
+        check((live.get(name)??null)===before && !seen.has(after) && node &&
+              node.cmd===id && node.branch===name && node.epoch===epoch,"edge");
+        if(kind==="extend") check(node.parent===before && same(node.sport,revisions.get(before).sport),"sport changed");
+        if(kind==="restore" || kind==="fork") {
+          let cur=live.get(b);
+          while(cur && cur!==target) cur=revisions.get(cur).parent;
+          check(cur===target && node.target===target && node.parent===(kind==="fork"?target:before) &&
+                same(node.sport,revisions.get(target).sport),"target");
+          let e=epoch;
+          for(const hop of [...node.path].reverse()) {
+            check(hop===e,"bridge");
+            e=read(db,"epochs",e).prev;
+          }
+          check(e===revisions.get(target).epoch,"bridge");
+        }
+        seen.add(after);
+        live.set(name,after);
+      }
+    }
+    check(seen.size===revisions.size && one(db,"SELECT epoch FROM meta")[0]===epoch &&
+          same([...live].sort(([x],[y])=>x<y?-1:x>y?1:0),db.all("SELECT branch,root FROM heads ORDER BY branch")),"final heads");
+    return {batches,edges};
   }
   function scenario(c,full) {
     let db=init(c),pin=seal(db),serial=0;
@@ -264,6 +319,23 @@ function experiment(create, sha256) {
       deny("permission",()=>save(db,c,{...first,confirmed:false},pin));
       deny("source",()=>save(db,c,plan("extend",3,"source-0"),pin));
     }
+    if(full) {
+      // Trigger a zero-row CAS on the second pointer after publishing the first.
+      db.run("CREATE TEMP TRIGGER skip_pointer BEFORE UPDATE ON heads WHEN OLD.branch='B' BEGIN SELECT RAISE(IGNORE); END");
+      deny("cas",()=>save(db,c,first,pin));
+      check(seal(db)===pin,"partial CAS");
+      reopen();
+      // Force SQLite itself to run out of legal database pages late in Save.
+      const pages=one(db,"PRAGMA page_count")[0];
+      check(one(db,"PRAGMA max_page_count="+pages)[0]===pages,"page cap");
+      db.run("CREATE TEMP TRIGGER pressure AFTER INSERT ON receipts BEGIN INSERT INTO safety VALUES ('pressure','x','y',zeroblob(1048576)); END");
+      let fullError;
+      try { save(db,c,first,pin); } catch (e) {fullError=e;}
+      check(fullError && (/database or disk is full/i.test(fullError.message) ||
+            fullError.errcode===13),"expected SQLITE_FULL, got "+String(fullError));
+      check(seal(db)===pin,"partial after SQLITE_FULL");
+      reopen();
+    }
     let faults=failSweep(first,8);
     // Simulate transport loss after successful COMMIT. Reconstruct the
     // expected post-image from the known pre-image and original input log.
@@ -280,6 +352,15 @@ function experiment(create, sha256) {
     check(retry.cuts===0 && same(retry.result,receipt.result) && receipt.cuts===8,"retry");
     deny("permission",()=>save(db,c,first,pin,{admin:false}));
     deny("id conflict",()=>save(db,c,{...first,action:["extend",5,"inherit"]},pin));
+    if(full) {
+      db.run("UPDATE meta SET draft=1");
+      const withDraft=seal(db);
+      check(same(save(db,c,first,withDraft).result,receipt.result),"retry while busy");
+      deny("busy",()=>save(db,c,plan("extend",5,"inherit"),withDraft));
+      check(seal(db)===withDraft,"draft changed");
+      db.run("UPDATE meta SET draft=0");
+      check(seal(db)===pin,"draft reset");
+    }
     send(plan("extend",5,"inherit"));
     check(same(get("A").sport,sport) && get("B").sport.tick===0,"extension moved a branch");
     check(read(db,"epochs",rev(db,completed).epoch).count===2,"historical scope");
@@ -340,6 +421,25 @@ function experiment(create, sha256) {
     }
     check(trace===get("A").sport.trace && year===c.Y+250 && week===c.O,"continuous control");
     check(save(db,c,first,pin).cuts===0 && seal(db)===pin,"late extension retry");
+    check(get("B").sport.tick===0,"B moved");
+    send(plan("play","B"));
+    const {marker:ma,...a}=get("A").sport, {marker:mb,...b}=get("B").sport;
+    check(same(a,b) && ma.cmd!==mb.cmd && ma.trace===mb.trace &&
+          same(ma.done,mb.done),"delayed branch");
+    reopen();
+    const publication=auditBatches(db,genesis,commands);
+    check(publication.batches===5 && publication.edges===16,"publication count");
+    if(full) {
+      // Fault fixture: even a locally consistent receipt cannot silently omit B.
+      const bad=parse(one(db,"SELECT result FROM receipts WHERE cmd=?",first.id)[0]);
+      bad.changes.pop();
+      db.run("BEGIN");
+      try {
+        db.run("UPDATE receipts SET result=? WHERE cmd=?",json(bad),first.id);
+        db.run("UPDATE audit SET proof=? WHERE cmd=?",hash("publication",first,bad),first.id);
+        deny("batch members",()=>auditBatches(db,genesis,commands));
+      } finally {db.run("ROLLBACK");}
+    }
     const verify=()=>check(seal(db)===pin,"anchor");
     if(full) {
       for(const sql of ["DELETE FROM safety","DELETE FROM receipts WHERE cmd='cmd-3'",
@@ -358,10 +458,40 @@ function experiment(create, sha256) {
     const counts=rows(db).map(([name,rs])=>[name,rs.length]);
     const fingerprint=pin;
     db.close();
-    return {calendar:c,report,counts,commandCount:commands.length,faults,fingerprint};
+    return {calendar:c,report,publication,counts,commandCount:commands.length,faults,fingerprint};
   }
+  // Scale fixture seeds metadata siblings directly. Only the extension goes
+  // through the real lab writer. Payload excludes SQLite page overhead.
+  function scale(n) {
+    const c=clock(61,37);
+    let db=init(c);
+    const parent=head(db,"A"), p=rev(db,parent);
+    db.run("BEGIN IMMEDIATE");
+    for(let i=1;i<n;i++) {
+      const branch="b"+String(i).padStart(3,"0");
+      const node={...p,branch,seq:1,parent,target:parent,cmd:"seed-"+branch};
+      const root=hash("rev",node);
+      db.run("INSERT INTO rev VALUES (?,?)",root,json(node));
+      db.run("INSERT INTO heads VALUES (?,?,1)",branch,root);
+    }
+    db.run("COMMIT");
+    const sizes=()=>tables.map(t=>one(db,"SELECT count(*) FROM "+t)[0]);
+    const old=sizes(), q=preview(db,"extend-all",["extend",250,"inherit"]);
+    const {result,cuts}=save(db,c,q,seal(db));
+    check(cuts===2*n+4 && result.changes.length===n,"writes");
+    const post=seal(db);
+    db=db.reopen();
+    check(seal(db)===post && same(sizes().map((x,i)=>x-old[i]),[0,0,1,n,0,1,1]),"scale reopen");
+    const receiptBytes=one(db,"SELECT length(result) FROM receipts")[0];
+    const revisionBytes=one(db,"SELECT sum(length(body)) FROM rev WHERE root IN (SELECT root FROM heads)")[0];
+    check(result.changes.every(([name,before,after])=>head(db,name)===after &&
+      same(rev(db,before).sport,rev(db,after).sport)),"moved");
+    db.close();
+    return {branches:n,writes:cuts,receiptBytes,revisionBytes};
+  }
+  const scaleResults=[1,4,16,64,256].map(scale);
   const scenarios=[scenario(clock(61,37),true),scenario(clock(52,1),false),scenario(clock(3,2),false)];
-  return {edge,scenarios,rejected};
+  return {edge,scenarios,scaleResults,expectedExceptions,sqliteFullCases:1};
 }
 module.exports=experiment;
 

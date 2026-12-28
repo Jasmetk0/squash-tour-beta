@@ -28,6 +28,10 @@
           "trace": "8764cf9cf581eec07052c931bf3cac565b9cf6b35193381a7f9eb6ced7ca0e0f"
         }
       ],
+      "publication": {
+        "batches": 5,
+        "edges": 16
+      },
       "counts": [
         [
           "meta",
@@ -43,7 +47,7 @@
         ],
         [
           "rev",
-          33
+          34
         ],
         [
           "safety",
@@ -51,16 +55,16 @@
         ],
         [
           "receipts",
-          21
+          22
         ],
         [
           "audit",
-          21
+          22
         ]
       ],
-      "commandCount": 21,
+      "commandCount": 22,
       "faults": 29,
-      "fingerprint": "ec8e699b39f788c8befc0a289fb053b704c1b80e2804be86b85bf10dd2d1abd1"
+      "fingerprint": "404909cec2d9ff64d4065f7a46c64b711f1a0311beca2ff6cf75539a11a2a33b"
     },
     {
       "calendar": {
@@ -86,6 +90,10 @@
           "trace": "7aa31f2ed4a0641e2fe9c1432cae9dd9c022447ebd8016c843b3a5aef2efe442"
         }
       ],
+      "publication": {
+        "batches": 5,
+        "edges": 16
+      },
       "counts": [
         [
           "meta",
@@ -101,7 +109,7 @@
         ],
         [
           "rev",
-          33
+          34
         ],
         [
           "safety",
@@ -109,16 +117,16 @@
         ],
         [
           "receipts",
-          21
+          22
         ],
         [
           "audit",
-          21
+          22
         ]
       ],
-      "commandCount": 21,
+      "commandCount": 22,
       "faults": 0,
-      "fingerprint": "9fc1db4ac5fba69e5ecbefe000936c7655efa53f74f0e73754405086ce615973"
+      "fingerprint": "e454ca1090152300e1a56484d8cab4aab9ecb1627c0ad884446936b65aee8ea0"
     },
     {
       "calendar": {
@@ -144,6 +152,10 @@
           "trace": "86ae2a73a08f90d0f683c0bbfec8821a3736962f5e31912a5478941382fb535f"
         }
       ],
+      "publication": {
+        "batches": 5,
+        "edges": 16
+      },
       "counts": [
         [
           "meta",
@@ -159,7 +171,7 @@
         ],
         [
           "rev",
-          33
+          34
         ],
         [
           "safety",
@@ -167,17 +179,50 @@
         ],
         [
           "receipts",
-          21
+          22
         ],
         [
           "audit",
-          21
+          22
         ]
       ],
-      "commandCount": 21,
+      "commandCount": 22,
       "faults": 0,
-      "fingerprint": "1af81a5cd42488edb8f540ae32477dc2f757ad4893854c70967881dedf699f80"
+      "fingerprint": "de0ba477e317da24a010a78fcdf674613fd5ddcddaedb05636ae0c55779066f7"
     }
   ],
-  "rejected": 82
+  "scaleResults": [
+    {
+      "branches": 1,
+      "writes": 6,
+      "receiptBytes": 259,
+      "revisionBytes": 460
+    },
+    {
+      "branches": 4,
+      "writes": 12,
+      "receiptBytes": 688,
+      "revisionBytes": 1849
+    },
+    {
+      "branches": 16,
+      "writes": 36,
+      "receiptBytes": 2404,
+      "revisionBytes": 7405
+    },
+    {
+      "branches": 64,
+      "writes": 132,
+      "receiptBytes": 9268,
+      "revisionBytes": 29629
+    },
+    {
+      "branches": 256,
+      "writes": 516,
+      "receiptBytes": 36724,
+      "revisionBytes": 118525
+    }
+  ],
+  "expectedExceptions": 85,
+  "sqliteFullCases": 1
 }

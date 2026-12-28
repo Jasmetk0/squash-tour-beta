@@ -1,0 +1,25 @@
+{
+  "largeDirectory": {
+    "checked": 65,
+    "reads": 4,
+    "bytes": 70254,
+    "offset": 4294970432
+  },
+  "smallArchive": {
+    "results": [
+      [
+        "segments/000000.bin",
+        262144
+      ],
+      [
+        "segments/000001.bin",
+        262144
+      ],
+      [
+        "segments/000002.bin",
+        32
+      ]
+    ],
+    "digest": "e6b5da8c79bfa04e5ee7f9ff5d4a61332a4d1fd69151be33dc6db623b8aec229"
+  }
+}

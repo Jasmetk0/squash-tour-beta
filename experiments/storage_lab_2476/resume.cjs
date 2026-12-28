@@ -1,7 +1,7 @@
 "use strict";
 // Private single-writer staging for ONE pre-bound stream. No file handoff,
 // public requests, SQL paths, catalog writes or archive installation.
-const {fixture,packets}=require("./zip64.cjs");
+const {fixture,packets,reframe,verify}=require("./zip64.cjs");
 function resume(create,sha,crc) {
   const block=65536, json=JSON.stringify;
   const check=(v,m)=>{if(!v) throw Error(m);};
@@ -55,7 +55,8 @@ function resume(create,sha,crc) {
     try {const r=task();db.run("COMMIT");return r;}
     catch(e){try{db.run("ROLLBACK");}catch{} throw e;}
   }
-  function status(auth=grant,now=1) {
+  let now=1;
+  function status(auth=grant) {
     const [bound,next,proof,ready]=db.all("SELECT binding,next,proof,ready FROM state WHERE k=1")[0];
     check(binding===bound && sha(json(auth))===bound,"session");
     check(now<grant.expires,"expired");
@@ -76,8 +77,11 @@ function resume(create,sha,crc) {
     });
     check(fail!=="tail","unacknowledged");
     tx(()=>{
-      const saved=db.all("SELECT body,digest FROM parts WHERE pos=?",String(pos))[0];
+      const saved=db.all("SELECT body,digest FROM parts WHERE pos=? AND typeof(body)='blob' AND length(body) BETWEEN 1 AND 65536 AND typeof(digest)='text' AND length(digest)=64",String(pos))[0];
       check(saved && saved[1]===digest && sha(saved[0])===digest,"part");
+      if(fail==="expire") now=grant.expires;
+      const live=status();
+      check(!live.ready && live.next===pos && live.proof===prev.proof,"changed");
       db.run("UPDATE state SET next=?,proof=? WHERE k=1 AND binding=? AND next=? AND proof=? AND ready=0",
         String(next),link(prev.proof,pos,digest),binding,String(pos),prev.proof);
       check(db.all("SELECT changes()")[0][0]===1,"cas");
@@ -91,7 +95,7 @@ function resume(create,sha,crc) {
       let p=0n,h=initial,n=0;
       const all=sha.create();
       while(p<next) {
-        const row=db.all("SELECT body,digest FROM parts WHERE pos=?",String(p))[0];
+        const row=db.all("SELECT body,digest FROM parts WHERE pos=? AND typeof(body)='blob' AND length(body) BETWEEN 1 AND 65536 AND typeof(digest)='text' AND length(digest)=64",String(p))[0];
         check(row && sha(row[0])===row[1],"damaged");
         h=link(h,p,row[1]);
         all.update(row[0]);
@@ -106,6 +110,7 @@ function resume(create,sha,crc) {
         check(db.all("SELECT changes()")[0][0]===1,"unexpected tail");
       }
       const digest=all.hex();
+      status();
       if(finish || ready) {
         check(p===f.total,"incomplete");
         check(digest===grant.digest,"whole");
@@ -117,7 +122,9 @@ function resume(create,sha,crc) {
   function restart(){db=db.reopen();return inspect();}
   try {
     for(const key of Object.keys(grant)) deny("session",()=>status({...grant,[key]:"changed"}));
-    deny("expired",()=>status(grant,grant.expires));
+    now=grant.expires;
+    deny("expired",()=>inspect());
+    now=1;
     deny("incomplete",()=>inspect(true));
     let p=0n,i=0;
     for(const b of stream(f)) {
@@ -126,6 +133,15 @@ function resume(create,sha,crc) {
         deny("sequence",()=>put(1n,b,digest));
         deny("chunk",()=>put(p,b,"bad"));
         deny("range",()=>put(p,b.slice(1),digest));
+      }
+      if(i===1) {
+        deny("expired",()=>put(p,b,digest,"expire"));
+        deny("expired",()=>put(p,b,digest));
+        deny("expired",()=>inspect(true));
+        // Rewind the lab clock only to inspect the failed ACK, never a
+        // permitted action on a real expired session.
+        now=1;
+        check(status().next===p && restart().extra===1,"expired acknowledgement");
       }
       if(i===2) {
         deny("unacknowledged",()=>put(p,b,digest,"tail"));
@@ -140,6 +156,8 @@ function resume(create,sha,crc) {
         check(recovered.offset===String(p),"ack");
       } else p=put(p,b,digest);
       if(i===0) {
+        db.run("UPDATE parts SET body=zeroblob(65537) WHERE pos='0'");
+        deny("damaged",restart);
         const changed=b.slice(); changed[0]^=1;
         db.run("UPDATE parts SET body=? WHERE pos='0'",changed);
         deny("damaged",restart);
@@ -153,7 +171,7 @@ function resume(create,sha,crc) {
     }
     // Even an internally consistent altered prefix must fail at final SHA.
     const finalPos=(BigInt(i)-1n)*BigInt(block);
-    const [last,old]=db.all("SELECT body,digest FROM parts WHERE pos=?",String(finalPos))[0];
+    const [last,old]=db.all("SELECT body,digest FROM parts WHERE pos=? AND typeof(body)='blob' AND length(body) BETWEEN 1 AND 65536 AND typeof(digest)='text' AND length(digest)=64",String(finalPos))[0];
     const altered=last.slice();altered[0]^=1;
     const good=status().proof;
     db.run("UPDATE parts SET body=?,digest=? WHERE pos=?",altered,sha(altered),String(finalPos));
@@ -170,7 +188,25 @@ function resume(create,sha,crc) {
     const final=inspect(true);
     check(json(restart())===json(final) && status().ready===1,"recheck");
     deny("sequence",()=>put(p,last,old));
-    return {block,final,failures};
+    function* staged() {
+      for(let pos=0n;pos<f.total;pos+=BigInt(block)) {
+        const row=db.all("SELECT body FROM parts WHERE pos=? AND typeof(body)='blob' AND length(body) BETWEEN 1 AND 65536",String(pos))[0];
+        check(row,"part");
+        yield row[0];
+      }
+    }
+    const reviewed=tx(()=>{
+      check(status().ready===1,"not ready");
+      const sha256=sha.create();
+      const zip=verify(f,reframe(f,staged()),sha,crc,b=>sha256.update(b));
+      check(sha256.hex()===grant.digest,"changed before review");
+      return zip.members;
+    });
+    function* extra(){yield* staged();yield Uint8Array.of(1);}
+    function* short(){yield staged().next().value;}
+    deny("extra bytes",()=>verify(f,reframe(f,extra()),sha,crc));
+    deny("fragment",()=>verify(f,reframe(f,short()),sha,crc));
+    return {block,final,failures,reviewed};
   } finally {db.close();}
 }
 module.exports=resume;

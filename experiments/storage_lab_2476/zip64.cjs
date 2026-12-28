@@ -154,3 +154,28 @@ function verify(f,source,sha,crc,tap=()=>{}) {
     wide,maxPacket:K,receiveAndCache:K*3,manifest:sha(JSON.stringify(f.manifest))};
 }
 module.exports={fixture,verify,packets,headers,tail,reader};
+// Restore record boundaries from an arbitrary fragmented byte stream.
+// The lengths come from the trusted lab layout, never an unchecked ZIP field.
+function* reframe(f,fragments) {
+  const src=fragments[Symbol.iterator](), out=new Uint8Array(K);
+  let b=new Uint8Array(0),p=0;
+  for(const record of packets(f)) {
+    const n=record.length;
+    assert(n>0 && n<=K,"record");
+    let received=0;
+    while(received<n) {
+      if(p===b.length) {
+        const part=src.next();
+        assert(!part.done && part.value instanceof Uint8Array &&
+          part.value.length && part.value.length<=K,"fragment");
+        b=part.value;p=0;
+      }
+      const k=Math.min(n-received,b.length-p);
+      out.set(b.subarray(p,p+k),received);
+      p+=k;received+=k;
+    }
+    yield out.subarray(0,n);
+  }
+  assert(p===b.length && src.next().done,"extra bytes");
+}
+module.exports.reframe=reframe;

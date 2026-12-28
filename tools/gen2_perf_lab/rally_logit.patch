@@ -1,0 +1,90 @@
+diff --git a/src/beta_engine/domain/matches/match_engine.py b/src/beta_engine/domain/matches/match_engine.py
+--- a/src/beta_engine/domain/matches/match_engine.py
++++ b/src/beta_engine/domain/matches/match_engine.py
+@@ -2403,10 +2403,12 @@
+         ) = opening_rng.first_randoms(
+             SeedScope.MATCH, ("control",), ("closure",), ("duration",)
+         )
++        base_logit = cls._probability_logit(base_probability_player_a)
+         opening_state = cls._opening_control_state(
+             context=context,
+             server_player_id=server_player_id,
+             base_probability_player_a=base_probability_player_a,
++            base_logit=base_logit,
+             roll=opening_control_roll,
+             gameplan_context=gameplan_context,
+         )
+@@ -2467,6 +2469,7 @@
+         if opening_terminal_roll < opening_terminal_probability:
+             terminal_probability = cls._terminal_control_probability(
+                 base_probability_player_a=base_probability_player_a,
++                base_logit=base_logit,
+                 final_state=opening_state,
+                 mean_control_value=float(cls.CONTROL_VALUE[opening_state]),
+                 calibration=calibration,
+@@ -2560,5 +2563,6 @@
+         segments: list[RallyControlSegment] = []
+         cumulative_workloads = list(opening_workloads)
+         current_state = opening_state
++        base_drive = base_logit / 3.5
+         # Every random number of a segment is the first one of its own branch.
+         segment_draws = (
+@@ -2619,6 +2623,7 @@
+             next_state = cls._next_control_state(
+                 current_state=current_state,
+                 base_probability_player_a=base_probability_player_a,
++                base_drive=base_drive,
+                 intensity_a=intensities[0],
+                 intensity_b=intensities[1],
+                 calibration=calibration,
+@@ -2753,5 +2758,6 @@
+         terminal_probability = cls._terminal_control_probability(
+             base_probability_player_a=base_probability_player_a,
++            base_logit=base_logit,
+             final_state=current_state,
+             mean_control_value=mean_control_value,
+             calibration=calibration,
+@@ -2859,6 +2865,7 @@
+         base_probability_player_a: float,
+         roll: float,
+         gameplan_context: RallyGameplanContext | None = None,
++        base_logit: float | None = None,
+     ) -> RallyControlState:
+         player_a = context.player_a.player
+         player_b = context.player_b.player
+@@ -2875,7 +2882,9 @@
+         role_edge_for_a = serve_execution - return_execution
+         if server.player_id != player_a.player_id:
+             role_edge_for_a *= -1
+-        base_edge = cls._probability_logit(base_probability_player_a) / 5.0
++        if base_logit is None:
++            base_logit = cls._probability_logit(base_probability_player_a)
++        base_edge = base_logit / 5.0
+         gameplan_drive = (
+             gameplan_context.control_drive_adjustment_player_a * 1.55
+             if gameplan_context is not None
+@@ -2994,9 +3003,11 @@
+         calibration: RallyCalibrationProfile,
+         roll: float,
+         gameplan_control_drive: float = 0.0,
++        base_drive: float | None = None,
+     ) -> RallyControlState:
+         current_value = cls.CONTROL_VALUE[current_state]
+-        base_drive = cls._probability_logit(base_probability_player_a) / 3.5
++        if base_drive is None:
++            base_drive = cls._probability_logit(base_probability_player_a) / 3.5
+         effort_drive = (intensity_a - intensity_b) * 1.15
+         direction_drive = cls._clamp(
+             base_drive + effort_drive + gameplan_control_drive * 2.25,
+@@ -3125,8 +3136,10 @@
+         final_state: RallyControlState,
+         mean_control_value: float,
+         calibration: RallyCalibrationProfile,
++        base_logit: float | None = None,
+     ) -> float:
+-        base_logit = cls._probability_logit(base_probability_player_a)
++        if base_logit is None:
++            base_logit = cls._probability_logit(base_probability_player_a)
+         terminal_logit = (
+             base_logit
+             + cls.CONTROL_VALUE[final_state] * calibration.final_control_logit_weight

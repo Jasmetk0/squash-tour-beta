@@ -423,29 +423,37 @@ class L5Store:
             updates = []
             for digest, body in rows:
                 before += len(body)
-                if body[:6] == XZ_MAGIC:
-                    after += len(body)
-                    continue
-                text = self._inflate(digest, body)
-                packed = lzma.compress(text.encode(), format=lzma.FORMAT_XZ, check=lzma.CHECK_NONE,
-                                       preset=preset)
-                if len(packed) >= len(body) or self._inflate(digest, packed) != text:
+                packed = self._recompress_cold_blob(digest, body, preset)
+                if packed is None:
                     after += len(body)
                     continue
                 updates.append((packed, digest))
                 after += len(packed)
             if updates:
-                # If BEGIN fails, any existing transaction belongs to the caller.
-                self.db.execute("BEGIN IMMEDIATE")
-                try:
-                    self.db.executemany("UPDATE l5_blobs SET body=? WHERE digest=?", updates)
-                    self.db.execute("COMMIT")
-                except BaseException:
-                    if self.db.in_transaction:
-                        self.db.execute("ROLLBACK")
-                    raise
+                self._commit_cold_blobs(updates)
                 done += len(updates)
         return {"blobs": len(wanted), "recompressed": done, "bytes_before": before, "bytes_after": after}
+
+    def _recompress_cold_blob(self, digest, body, preset):
+        if body[:6] == XZ_MAGIC:
+            return None
+        text = self._inflate(digest, body)
+        packed = lzma.compress(text.encode(), format=lzma.FORMAT_XZ, check=lzma.CHECK_NONE,
+                               preset=preset)
+        if len(packed) >= len(body) or self._inflate(digest, packed) != text:
+            return None
+        return packed
+
+    def _commit_cold_blobs(self, updates):
+        # If BEGIN fails, any existing transaction belongs to the caller.
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.db.executemany("UPDATE l5_blobs SET body=? WHERE digest=?", updates)
+            self.db.execute("COMMIT")
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.execute("ROLLBACK")
+            raise
 
     def _read_blob_body(self, digest: str) -> bytes:
         row = self.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()

@@ -57,6 +57,12 @@ def _is_week_transition(rec) -> bool:
     return isinstance(command, dict) and command.get("action") in ("transition", "season-transition")
 
 
+def _require_ordered_repair_week(rec, week: int | None) -> None:
+    saved = rec.result["entry"].get("week")
+    if type(saved) is not int or saved != week:
+        raise G2IntegrityError("Post-draw repair week differs from signed receipt order")
+
+
 def _ordered_repairs(receipts, ctx: RepairVerificationRequest, stage: str) -> list:
     """Anchor once at the signed Draw and count transitions through the Saved week."""
     repairs = []
@@ -67,9 +73,7 @@ def _ordered_repairs(receipts, ctx: RepairVerificationRequest, stage: str) -> li
                 raise G2IntegrityError("Duplicate initial Draw in repair history")
             week = ctx.spec.draw_week.ordinal
         elif _is_edition_repair_receipt(rec, ctx.spec.edition_id, stage):
-            saved = rec.result["entry"].get("week")
-            if type(saved) is not int or saved != week:
-                raise G2IntegrityError("Post-draw repair week differs from signed receipt order")
+            _require_ordered_repair_week(rec, week)
             repairs.append(rec)
         elif week is not None and _is_week_transition(rec):
             week += 1

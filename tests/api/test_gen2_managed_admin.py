@@ -82,6 +82,7 @@ def test_managed_catalogue_opens_exact_profiles_and_survives_restart(tmp_path):
 @pytest.mark.pr_critical
 def test_independent_copy_exact_execute_retry_keeps_local_and_sporting_identity(tmp_path):
     from tests.api.test_gen2_managed_portable_9step_e2e_api import (
+        _ImportTarget,
         _export_via_job_and_download,
         _import_via_job,
     )
@@ -90,7 +91,7 @@ def test_independent_copy_exact_execute_retry_keeps_local_and_sporting_identity(
         source = create(client, "Original", "synthetic-w52-w4-v1", "create-original")
         _, archive = _export_via_job_and_download(client, source["run_id"])
         copy = _import_via_job(
-            client, archive, mode="independent_copy", command_id="copy-run", target_display_name="Separate",
+            client, archive, _ImportTarget("independent_copy", "copy-run", "Separate"),
         )
         assert copy["run_id"] != source["run_id"]
         url = route(copy, "calendar-tour")

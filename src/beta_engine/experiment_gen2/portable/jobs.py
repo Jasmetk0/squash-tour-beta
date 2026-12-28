@@ -8,6 +8,7 @@ import shutil
 import threading
 from collections import deque
 from collections.abc import Callable, Iterator
+from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import mkdtemp
@@ -476,22 +477,17 @@ class PortableArchiveJobManager:
         return queued_to_finalize, list(self._threads.values())
 
     def _sweep_after_shutdown_locked(self) -> None:
-        remaining_active_downloads = False
         for job in list(self._jobs.values()):
             if job.status == "running":
                 continue
             self._cleanup_job_dir_locked(job)
-            if job.active_downloads > 0:
-                remaining_active_downloads = True
-            else:
+            if job.active_downloads <= 0:
                 self._jobs.pop(job.job_id, None)
         self._order = [jid for jid in self._order if jid in self._jobs]
-        if not self._jobs and not remaining_active_downloads:
+        if not self._jobs:
             # A second manager may still own downloads under the shared parent.
-            try:
+            with suppress(OSError):
                 self._root.rmdir()
-            except OSError:
-                pass
 
     @staticmethod
     def _wait_for_shutdown(

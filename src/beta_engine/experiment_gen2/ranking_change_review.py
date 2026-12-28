@@ -71,18 +71,21 @@ def _review_portfolio(runtime, request):
     return portfolio
 
 
-def _exclusive_stop(state, target):
-    """Neither a package version nor a Saved amendment may be silently overwritten."""
-    first = target.ordinal
-    if first <= state.week.ordinal:
-        raise ValueError("RANKING_REVIEW_ALREADY_PUBLISHED")
-    stop = None
+def _later_policy_ordinals(state, first):
     for change in chain(state.policies, getattr(state, "ranking_amendments", ())):
         ordinal = change.effective_week.ordinal
         if ordinal == first:
             raise ValueError("RANKING_REVIEW_EXPLICIT_VERSION_AT_TARGET")
         if ordinal > first:
-            stop = ordinal if stop is None else min(stop, ordinal)
+            yield ordinal
+
+
+def _exclusive_stop(state, target):
+    """Neither a package version nor a Saved amendment may be silently overwritten."""
+    first = target.ordinal
+    if first <= state.week.ordinal:
+        raise ValueError("RANKING_REVIEW_ALREADY_PUBLISHED")
+    stop = min(_later_policy_ordinals(state, first), default=None)
     if stop is None:
         return target.calendar.season_count * target.calendar.weeks_per_year
     return stop

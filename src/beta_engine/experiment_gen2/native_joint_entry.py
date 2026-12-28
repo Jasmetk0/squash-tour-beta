@@ -93,13 +93,18 @@ def _reviewed_choices(key, position, rows, keep, samples):
     }
 
 
-def choose_joint_entries(frozen, menus, choices, samples):
-    if not menus:
-        return choices, {}
+def _choices_by_player_and_group(choices, menus):
     by_player = defaultdict(list)
     for row in choices:
         if row.edition_id in menus:
             by_player[row.player_id, menus[row.edition_id][0]].append(row)
+    return by_player
+
+
+def choose_joint_entries(frozen, menus, choices, samples):
+    if not menus:
+        return choices, {}
+    by_player = _choices_by_player_and_group(choices, menus)
     protected = _protected(frozen, menus)
     edits = {}
     counts = defaultdict(Counter)

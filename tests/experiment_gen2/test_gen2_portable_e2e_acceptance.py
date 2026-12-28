@@ -158,9 +158,11 @@ def _check_cold_totals(cold):
 
 
 def test_benchmark_cold_phases_do_not_overlap_or_assume_single_thread_cpu():
-    from tools.gen2_portable_cold_probe import _breakdown
+    from tools.gen2_portable_cold_probe import _ColdReadTimeline
 
-    phases = _breakdown((100, 8), (120, 10), (124, 10), (127, 24), (143, 25))
+    phases = _ColdReadTimeline(
+        start=(100, 8), configured=(120, 10), located=(124, 10), opened=(127, 24), audited=(143, 25),
+    ).breakdown()
     assert phases == {
         "configure_and_import": {"wall_ns": 20, "cpu_ns": 2},
         "store_and_header": {"wall_ns": 4, "cpu_ns": 0},

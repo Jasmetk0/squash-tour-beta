@@ -8,6 +8,7 @@ import json
 import sys
 import time
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 
 from tools.gen2_benchmark_memory import peak_rss_kib
@@ -21,18 +22,26 @@ def elapsed(start: tuple[int, int], end: tuple[int, int]) -> dict[str, int]:
     return {"wall_ns": end[0] - start[0], "cpu_ns": end[1] - start[1]}
 
 
-def _breakdown(start, configured, located, opened, audited):
-    return {
-        "configure_and_import": elapsed(start, configured),
-        "store_and_header": elapsed(configured, located),
-        "semantic_open": elapsed(located, opened),
-        "checkpoint_audit": elapsed(opened, audited),
-    }
+@dataclass(frozen=True)
+class _ColdReadTimeline:
+    start: tuple[int, int]
+    configured: tuple[int, int]
+    located: tuple[int, int]
+    opened: tuple[int, int]
+    audited: tuple[int, int]
+
+    def breakdown(self):
+        return {
+            "configure_and_import": elapsed(self.start, self.configured),
+            "store_and_header": elapsed(self.configured, self.located),
+            "semantic_open": elapsed(self.located, self.opened),
+            "checkpoint_audit": elapsed(self.opened, self.audited),
+        }
 
 
 def require_clean_checkpoint(rt, branch: str, head, checkpoint) -> None:
     """A fork pointer can legitimately differ from the sporting branch ID."""
-    if rt.pointer_id != branch or tuple(head) != (rt.head_id, rt.head_root):
+    if (rt.pointer_id, rt.head_id, rt.head_root) != (branch, *head):
         raise RuntimeError("Cold read and audit did not use the same branch HEAD")
     # Rejection leaves the Saved state intact and can leave pending empty.
     # Neither a recovered nor a rejected journal belongs to a fresh import.
@@ -82,10 +91,11 @@ def _probe(database: Path, run_id: str, branch: str) -> dict:
             require_clean_checkpoint(rt, branch, head, checkpoint)
             require_current_saved_head(store, run_id, branch, head)
             total = elapsed(start, audited)
+            timeline = _ColdReadTimeline(start=start, configured=configured, located=located, opened=opened, audited=audited)
             return {
                 "cold_open_ms": round(total["wall_ns"] / 1_000_000, 2),
                 "cold_open_cpu_ms": round(total["cpu_ns"] / 1_000_000, 2),
-                "cold_open_phases": _breakdown(start, configured, located, opened, audited),
+                "cold_open_phases": timeline.breakdown(),
                 "child_peak_rss_kib": peak_rss_kib(),
                 "head": rt.head_id,
                 "head_root": rt.head_root,

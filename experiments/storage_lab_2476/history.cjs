@@ -238,7 +238,7 @@ function laboratory(hash) {
       coldBytes:stats.bytes+bindingBytes+32,root:trusted};
   }
   function branches() {
-    // All eight status codes for one unranked pair. More results then become
+    // All eight status codes for one pair. More results then become
     // visible between two saves. The explicit codes exclude invented results.
     const manual=source(0,8);
     for(let i=0;i<8;i++) manual.view.setUint32(4*i,1|(2<<11)|(i<<22),true);
@@ -255,6 +255,12 @@ function laboratory(hash) {
     const a=alternative(0),b=alternative(1);
     const A=enroll(a),B=enroll(b);
     const heads={}, history=new Map();
+    // The branch registry and published root strings are trusted. Recheck
+    // mutable index contents against the pinned revision before every grant.
+    function binding(id,branch,parent,target,parts) {
+      return digest([id,branch,parent===null?null:history.get(parent).root,target,
+        parts.map(r=>r.seal)]);
+    }
     const local={file:7,epoch:0,viewer:"a",generation:1};
     function publish(id,branch,parent,parts,target=null) {
       ok(!history.has(id),"id");
@@ -263,15 +269,16 @@ function laboratory(hash) {
         ok(path(parent,false).includes(target),"target");
         ok(parts===history.get(target).parts,"restore");
       }
-      const root=digest([id,branch,parent===null?null:history.get(parent).root,target,
-        parts.map(r=>r.seal)]);
-      history.set(id,{parent,target,parts,root});
+      if(parent!==null) path(parent,false);
+      const root=binding(id,branch,parent,target,parts);
+      history.set(id,Object.freeze({branch,parent,target,parts,root}));
       heads[branch]=id;
     }
     function path(head,active) {
       const ids=[];
       while(head!==null) {
         const r=history.get(head);
+        ok(binding(head,r.branch,r.parent,r.target,r.parts)===r.root,"seal binding");
         ids.push(head);
         head=active && r.target!==null?r.target:r.parent;
       }
@@ -302,6 +309,10 @@ function laboratory(hash) {
     deny("stale",()=>show("a","r1","viewer",9,cursor));
     publish("fork","b","r0",[pre,B]);
     publish("nested","c","fork",[pre,B]);
+    history.get("r1").parts[1]=B;
+    deny("seal binding",()=>grant("a","r1","viewer",10));
+    deny("seal binding",()=>grant("a","r0","admin",7));
+    history.get("r1").parts[1]=A;
     const other=read("c","nested","admin",10);
     ok(same(other,scan([manual,b],1,2,10)) && other[3][3]!==saved[3][3],"fork");
     deny("permission",()=>grant("b","fork","viewer",10));
@@ -345,6 +356,7 @@ function laboratory(hash) {
       const copy=ctx.slice(); copy[place]="changed";
       deny("authority",()=>lookup([part],copy,expected,56,null,N-1));
     }
+    deny("empty",()=>pin([],ctx));
     deny("request",()=>lookup([part],ctx,expected,56,56,1));
     deny("cutoff",()=>lookup([part],ctx,expected,56,null,N));
     deny("gap",()=>pin([part,part],ctx));
@@ -441,20 +453,92 @@ function laboratory(hash) {
     return {live,written,peak};
   }
   function width(span,left) {
+    if(span==="bounded32") return Math.min(32,2**Math.floor(Math.log2(left)));
     if(span==="binary") return 2**Math.floor(Math.log2(left));
     if(span==="batches") return left>=10 ? 10 : 1;
     return Math.min(span,left);
   }
+  function incremental() {
+    // Exercise actual concatenation of disjoint chronological lists for each
+    // player. This deliberately pays for a full source and root check on merge.
+    const all=source(0,8*N);
+    const slice=(first,count)=>{
+      const data=all.data.subarray(4*first,4*(first+count));
+      return {first,count,data,view:new DataView(data.buffer,data.byteOffset,data.length)};
+    };
+    function merge(left,right,receipt) {
+      const first=left.seal.first;
+      ok(right.seal.first===first+left.seal.count,"nonadjacent");
+      ok(receipt===digest([left.seal,right.seal]),"merge receipt");
+      const inputs=[left,right].map(p=>{
+        const src=slice(p.seal.first,p.seal.count);
+        ok(hex(hash(src.data))===p.seal.source,"merge source");
+        const bytes=p.levels[0];
+        ok(tree(bytes).root===p.seal.root,"merge body");
+        return {bytes,dir:new DataView(bytes.buffer,bytes.byteOffset,DIR)};
+      });
+      const joined=new Uint8Array(left.seal.bytes+right.seal.bytes-DIR);
+      const dir=new DataView(joined.buffer,0,DIR);
+      let offset=DIR;
+      for(let player=0;player<P;player++) {
+        dir.setUint32(player*4,(offset-DIR)/8,true);
+        for(const {bytes,dir:d} of inputs) {
+          const start=DIR+d.getUint32(player*4,true)*8;
+          const end=DIR+d.getUint32(player*4+4,true)*8;
+          joined.set(bytes.subarray(start,end),offset);
+          offset+=end-start;
+        }
+      }
+      dir.setUint32(P*4,(offset-DIR)/8,true);
+      ok(offset===joined.length,"merge length");
+      const src=slice(first,left.seal.count+right.seal.count);
+      verifyAll(src,joined);
+      const {levels,root}=tree(joined);
+      const seal={...left.seal,count:src.count,bytes:joined.length,source:hex(hash(src.data)),root};
+      ok(same(seal,enroll(src).seal),"rebuild differs");
+      return {levels,seal};
+    }
+    const parts=[],snapshots=[],ctx=["append"];
+    let merges=0,produced=0;
+    for(let i=0;i<8;i++) {
+      let next=enroll(slice(i*N,N));
+      while(parts.length && parts.at(-1).seal.count===next.seal.count) {
+        const left=parts.pop();
+        const receipt=digest([left.seal,next.seal]);
+        if(!merges) {
+          deny("nonadjacent",()=>merge(next,left,receipt));
+          deny("merge receipt",()=>merge(left,next,"stale"));
+          left.levels[0][DIR]^=1;
+          deny("merge body",()=>merge(left,next,receipt));
+          left.levels[0][DIR]^=1;
+        }
+        next=merge(left,next,receipt);
+        merges++;
+      }
+      parts.push(next);
+      produced+=next.levels.reduce((sum,page)=>sum+page.length,0);
+      const head=parts.slice();
+      snapshots.push({head,receipt:pin(head,ctx),cut:(i+1)*N-1});
+    }
+    for(const {head,receipt,cut} of snapshots) {
+      const rows=lookup(head,ctx,receipt,56,null,cut).rows;
+      ok(same(rows,scan([all],56,null,cut)),"historical append");
+    }
+    const expected=writes(8,"binary",parts[0].seal.bytes);
+    ok(parts.length===1 && expected.written===produced,"merge cost");
+    return {seasons:8,merges,snapshots:snapshots.length,materializedBytes:produced};
+  }
   const branch=branches();
+  const appended=incremental();
   faults();
   const results=[];
   for(const years of [25,100,250]) {
-    const sample=[1,10,"batches","binary",years].map(span=>measure(years,span));
+    const sample=[1,10,"batches","binary","bounded32",years].map(span=>measure(years,span));
     for (const r of sample)
       ok(r.playerResults===sample[0].playerResults && r.pairResults===sample[0].pairResults,"partition");
     results.push(...sample);
   }
-  return {branch,rejected,results};
+  return {branch,appended,rejected,results};
 }
 module.exports=laboratory;
 if(require.main===module) {

@@ -46,24 +46,24 @@ def boundaries(last, *, size):
     return list(zip(marks, marks[1:]))
 
 
-def _segment(source, sporting, pointer, chain, first, last):
+def _segment(source, sporting, pointer, chain, first, last, prior=()):
     from beta_engine.experiment_gen2.l5audit import replay_range
 
     path, run_id, identity = source
     with closing(L5Store.inspection_reader(path, run_id, identity)) as store:
-        steps = replay_range(store, run_id, sporting, pointer, chain, first, last)
+        steps = replay_range(store, run_id, sporting, pointer, chain, first, last, prior=prior)
         store.assert_same_file()
     return steps
 
 
-def replay_in_segments(store, run_id, sporting, pointer, chain, *, workers, progress=None):
+def replay_in_segments(store, run_id, sporting, pointer, chain, *, workers, progress=None, prior=()):
     """The number of executed steps, after every segment has succeeded."""
     from beta_engine.experiment_gen2.l5audit import replay_range
 
     parts = boundaries(len(chain) - 1, size=SEGMENT)
     workers = min(workers, len(parts), TREE_MIB // WORKER_MIB, reader_limit(worker_mib=WORKER_MIB))
     if workers < 2:
-        return replay_range(store, run_id, sporting, pointer, chain, 0, len(chain) - 1, progress=progress)
+        return replay_range(store, run_id, sporting, pointer, chain, 0, len(chain) - 1, progress=progress, prior=prior)
     source = (store.path, run_id, store.file_identity)
     steps, failures = 0, {}
     # A new process per segment returns the fragmented heap of the last one.
@@ -71,7 +71,10 @@ def replay_in_segments(store, run_id, sporting, pointer, chain, *, workers, prog
                                mp_context=multiprocessing.get_context("spawn"))
     try:
         # Later weeks take longer. Starting with them leaves the short ones for the end.
-        running = {pool.submit(_segment, source, sporting, pointer, chain, *part): part for part in reversed(parts)}
+        running = {
+            pool.submit(_segment, source, sporting, pointer, chain, *part, prior): part
+            for part in reversed(parts)
+        }
         while running:
             done, _ = wait(running, return_when=FIRST_COMPLETED)
             for future in done:

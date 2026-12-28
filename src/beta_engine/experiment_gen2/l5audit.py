@@ -159,6 +159,25 @@ def verification_status(store, run_id, branch_id, head):
             "unverified_revisions": pending}
 
 
+def _pre_anchor_targets(bound, start):
+    """Keep only pre-anchor roots referenced by a later Restore on this exact lineage."""
+    if not start:
+        return ()
+    # bound runs newest to oldest, while start indexes the reversed chain.
+    cut = len(bound) - 1 - start
+    targets = set()
+    for i in range(cut):
+        header = bound[i][2]
+        if header.get("kind") == "branch_restore_saved_revision":
+            change = header.get("change_summary")
+            target = change.get("target_saved_revision_id") if isinstance(change, dict) else None
+            if isinstance(target, str):
+                targets.add(target)
+    if not targets:
+        return ()
+    return tuple(row[:2] for row in bound[cut + 1:] if row[0] in targets)
+
+
 def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_anchor=False, anchor=False,
                  workers=1):
     """Re-execute stored steps; ``from_anchor`` resumes at a usable K-26 anchor, ``anchor`` records one.
@@ -177,8 +196,9 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
 
     # A long career has tens of thousands of revisions: keep their identities only.
     chain = [(rid, root) for rid, root, _ in reversed(bound)]
-    del bound
     start, reason = read_anchor(store, run_id, branch_id, chain) if from_anchor else (None, "not-used")
+    prior = _pre_anchor_targets(bound, start)
+    del bound
     chain = chain[start or 0:]
     base = store.read_header(run_id, *chain[0])
     if base.get("payload_schema_version") == EMPTY_SCHEMA:
@@ -193,20 +213,35 @@ def replay_audit(store, run_id, branch_id, *, until=None, progress=None, from_an
     if workers > 1:
         from beta_engine.experiment_gen2.replay_segments import replay_in_segments
 
-        steps = replay_in_segments(store, run_id, sporting, branch_id, chain, workers=workers, progress=progress)
+        steps = replay_in_segments(store, run_id, sporting, branch_id, chain, workers=workers,
+                                   progress=progress, prior=prior)
     else:
-        steps = replay_range(store, run_id, sporting, branch_id, chain, 0, len(chain) - 1, progress=progress)
+        steps = replay_range(store, run_id, sporting, branch_id, chain, 0, len(chain) - 1,
+                             progress=progress, prior=prior)
     if anchor and until is None:
         write_anchor(store, run_id, branch_id, *chain[-1], steps)
     return {"revisions": len(chain) - 1, "steps": steps, "head": chain[-1][0] if until is None else None,
             "started_at": chain[0][0], "anchor": reason}
 
 
-def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progress=None):
+def _check_restore(store, run_id, rid, header, seen):
+    change = header.get("change_summary")
+    target_id = change.get("target_saved_revision_id") if isinstance(change, dict) else None
+    if not isinstance(target_id, str) or target_id not in seen:
+        raise G2IntegrityError(f"Restore {rid} does not reproduce an audited ancestor")
+    target = store.read_header(run_id, target_id, seen[target_id])
+    same = ("top", "components", "summary", "tour_fingerprint", "checkpoint_fingerprint")
+    if (header.get("steps") != [] or change.get("previous_head_revision_id") != header["parent_revision_id"]
+            or any(k not in header or k not in target or header[k] != target[k] for k in same)):
+        raise G2IntegrityError(f"Restore {rid} does not reproduce an audited ancestor")
+
+
+def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progress=None, prior=()):
     """Load the stored revision ``chain[first]`` and re-execute everything up to ``chain[last]``.
 
     The states up to ``first`` must be proven by the caller: it is the replayed
-    base, or another call ends exactly there.
+    base, or another call ends exactly there. Only Restore targets on the
+    authenticated prefix preceding a resumed anchor may appear in prior.
     """
     from beta_engine.experiment_gen2 import k27, native_finals_admission
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
@@ -219,21 +254,17 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
     rt._load_head(semantic=False, head=chain[first])
     rt._replay_continues = False
     steps = 0
-    seen = dict(chain[:first + 1])
+    seen = dict(prior)
+    seen.update(chain[:first + 1])
     for count in range(first + 1, last + 1):
         rid, root = chain[count]
         header = store.read_header(run_id, rid, root)
-        seen[rid] = root
         if header.get("kind") == "branch_restore_saved_revision":
-            # Restore copies an audited ancestor's window and summary: compare, then load it.
-            target_id = header["change_summary"]["target_saved_revision_id"]
-            target = store.read_header(run_id, target_id, seen[target_id]) if target_id in seen else None
-            same = ("components", "summary", "tour_fingerprint", "checkpoint_fingerprint")
-            if target is None or any(header[k] != target[k] for k in same) or header["steps"]:
-                raise G2IntegrityError(f"Restore {rid} does not reproduce an audited ancestor")
+            _check_restore(store, run_id, rid, header, seen)
             if "k27" in rt.summary:
                 k27.audit_history(rt)  # the following Restore may drop this prefix
             rt._load_head(semantic=False, head=(rid, root))
+            seen[rid] = root
             if progress:
                 progress(count, rid)
             continue
@@ -250,6 +281,7 @@ def replay_range(store, run_id, sporting, pointer, chain, first, last, *, progre
             rt.execute(request, journal=False)
             steps += 1
         rt.replay_check(header, root)
+        seen[rid] = root
         if progress:
             progress(count, rid)
     if last == len(chain) - 1 and "k27" in rt.summary:

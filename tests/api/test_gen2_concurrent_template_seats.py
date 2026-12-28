@@ -122,6 +122,7 @@ def test_existing_bye_is_not_a_vacancy():
 def _seat_receipts(*, qualifier=False):
     from types import SimpleNamespace
 
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand, CalendarTourCommit
     from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
     from beta_engine.domain.tournaments.draw_process_authority import TournamentDrawProcessAuthorityBuilder
     from beta_engine.experiment_gen2.ordinary_replacement_window import CandidateResponse, FrozenWindow, MainWithdrawal
@@ -147,11 +148,18 @@ def _seat_receipts(*, qualifier=False):
         schema_version="native_template_seats.v1", selection=request, ranking_policy_sha256="a"*64,
         window=window, preview_fingerprint=repair.preview_fingerprint,
     )
-    command = dict(action="resolve-live-entry", command_id=repair.command_id,
-                   expected_saved_head=repair.revision_id, data=intent.model_dump(mode="json"))
+    command = CalendarTourCommand(
+        action="resolve-live-entry", command_id=repair.command_id,
+        expected_saved_head=repair.revision_id, expected_checkpoint_fingerprint="1"*64,
+        expected_tour_fingerprint="2"*64, operator_label="admin", audit_reason="Review LL replacements",
+        data=intent.model_dump(mode="json"),
+    )
+    confirmation = CalendarTourCommit(
+        command=command, expected_preview_fingerprint="3"*64, explicit_confirmation=True,
+    )
     receipt = CalendarTourReceipt(
-        command_id=repair.command_id, request=dict(command=command, explicit_confirmation=True),
-        result=dict(command_id=repair.command_id, action=command["action"], manual_save_required=True,
+        command_id=repair.command_id, request=confirmation.model_dump(mode="json"),
+        result=dict(command_id=repair.command_id, action=command.action, manual_save_required=True,
                     template_seats=repair.model_dump(mode="json"),
                     effective_draw=repair.apply(draw, inputs).fingerprint),
     )
@@ -198,6 +206,43 @@ def test_signed_seat_receipt_requires_exact_slot_types_and_command_identity():
         altered = receipt.model_copy(update={"result": {**receipt.result, **changes}})
         with pytest.raises(ValueError, match="LL_RECEIPT_MISMATCH"):
             verify_receipt(binding, original, altered)
+    verify_receipt(binding, original, receipt)
+
+
+@pytest.mark.pr_critical
+def test_signed_seat_receipt_requires_complete_confirmation():
+    from beta_engine.experiment_gen2.template_seat_command import verify_receipt
+
+    binding, original, receipt = _seat_receipts()
+    for field in ("explicit_confirmation", "expected_preview_fingerprint"):
+        altered = receipt.model_copy(deep=True)
+        del altered.request[field]
+        error = "LL_MISSING_CONFIRMATION" if field == "explicit_confirmation" else "LL_RECEIPT_MISMATCH"
+        with pytest.raises(ValueError, match=error):
+            verify_receipt(binding, original, altered)
+
+    for field in ("seed", "edition_id", "expected_checkpoint_fingerprint", "audit_reason"):
+        altered = receipt.model_copy(deep=True)
+        del altered.request["command"][field]
+        with pytest.raises(ValueError, match="LL_RECEIPT_MISMATCH"):
+            verify_receipt(binding, original, altered)
+
+    for field, value in (("expected_tour_fingerprint", None), ("expected_tour_fingerprint", "invalid"),
+                         ("expected_checkpoint_fingerprint", "invalid")):
+        altered = receipt.model_copy(deep=True)
+        altered.request["command"][field] = value
+        with pytest.raises(ValueError, match="LL_RECEIPT_MISMATCH"):
+            verify_receipt(binding, original, altered)
+
+    altered = receipt.model_copy(deep=True)
+    altered.request["explicit_confirmation"] = 1
+    with pytest.raises(ValueError, match="LL_MISSING_CONFIRMATION"):
+        verify_receipt(binding, original, altered)
+
+    # The live seat command accepts a nonempty label or reason containing spaces.
+    accepted = receipt.model_copy(deep=True)
+    accepted.request["command"].update(operator_label=" ", audit_reason=" ")
+    verify_receipt(binding, original, accepted)
     verify_receipt(binding, original, receipt)
 
 

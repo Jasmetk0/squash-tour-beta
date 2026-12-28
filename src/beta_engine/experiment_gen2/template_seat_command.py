@@ -1,8 +1,10 @@
 """Confirm a reviewed LL seat preview on one clean Saved template Draw."""
+import re
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.tournaments.frozen_main_seats import FrozenMainSeats, FrozenSeat
 from beta_engine.experiment_gen2.ledger import u_text
@@ -76,9 +78,19 @@ def verify_receipt(binding, draw_receipt, receipt):
     repair = binding.main_repair
     if receipt is None or receipt.request.get("explicit_confirmation") is not True:
         raise ValueError("LL_MISSING_CONFIRMATION")
+    try:
+        confirmation = CalendarTourCommit.model_validate(receipt.request)
+    except ValidationError as exc:
+        raise ValueError(_RECEIPT_MISMATCH) from exc
+    # Seat changes require an existing Saved Tour. Replay verifies the
+    # digests against the pre-command state available at that revision.
+    tour_fingerprint = confirmation.command.expected_tour_fingerprint
+    if (not re.fullmatch(r"[0-9a-f]{64}", tour_fingerprint or "")
+            or not confirmation.matches_request(receipt.request)):
+        raise ValueError(_RECEIPT_MISMATCH)
     original = TournamentDrawAuthority.model_validate_json(u_text(draw_receipt.result["draw"]))
     successor = repair.apply(original, binding.draw_input)
-    _verify_confirmation(receipt.request.get("command"), repair, binding.draw_input.event_id, original)
+    _verify_confirmation(confirmation.command, repair, binding.draw_input.event_id, original)
     _verify_result(receipt, repair, successor)
 
 
@@ -96,13 +108,13 @@ def _verify_result(receipt, repair, successor):
 
 
 def _confirmed_window(command, repair):
-    if not isinstance(command, dict) or command.get("edition_id") is not None:
+    if command.edition_id is not None:
         raise ValueError(_RECEIPT_MISMATCH)
-    header = command.get("action"), command.get("command_id"), command.get("expected_saved_head")
+    header = command.action, command.command_id, command.expected_saved_head
     if header != ("resolve-live-entry", repair.command_id, repair.revision_id):
         raise ValueError(_RECEIPT_MISMATCH)
-    data = command.get("data")
-    if not isinstance(data, dict) or data.get("schema_version") != "native_template_seats.v1":
+    data = command.data
+    if data.get("schema_version") != "native_template_seats.v1":
         raise ValueError(_RECEIPT_MISMATCH)
     if data.get("preview_fingerprint") != repair.preview_fingerprint:
         raise ValueError(_RECEIPT_MISMATCH)

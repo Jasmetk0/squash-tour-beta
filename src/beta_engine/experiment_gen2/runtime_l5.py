@@ -577,6 +577,8 @@ class L5Runtime(L2Runtime):
                               fax_frame_inspection=fax_frame_inspection)
 
     def _decode_head(self, rid, root, header, *, expected_head, fax_frame_inspection):
+        if is_native_fork_header(header):
+            raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         summary = self.store.get_json(header["summary"])
         origin = summary.get("facts", {}).get("native_creation", {})
         command = origin.get("command", {})
@@ -596,8 +598,6 @@ class L5Runtime(L2Runtime):
             or self.store.db.execute("PRAGMA query_only").fetchone() != (1,)
         ):
             raise G2IntegrityError("Fax frame decode requires its owned, read-only inspection")
-        if is_native_fork_header(header):
-            raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         from beta_engine.application.saved_initial_world_component import (
             load_saved_initial_world,
         )

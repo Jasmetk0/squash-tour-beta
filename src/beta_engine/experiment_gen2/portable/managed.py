@@ -652,10 +652,19 @@ class ManagedPortableArchiveService:
             target_name is not None and tx["target_display_name"] != target_name
         ) or tx["archive_digest"] != read_digest():
             fail("command_id_conflict", "Import command_id was already used with different inputs")
-        # Recovery can publish the Run and its receipt as part of this retry.
-        begin_commit()
+        # Replacement recovery can also restore the existing career from backup.
+        if mode == "replace_existing":
+            begin_commit()
+
+        def enter_before_publication(stage: str) -> None:
+            if stage == "before_publish_recovered_import":
+                begin_commit()
+
         with _replacement_context(mode, tx["target_run_id"], replacement_guard):
-            report = recover_portable_storage(self._root, self._registry, self._journal, retry_command_id=command_id)
+            report = recover_portable_storage(
+                self._root, self._registry, self._journal,
+                retry_command_id=command_id, recovery_fault_hook=enter_before_publication,
+            )
         if report["needs_attention"]:
             issue = report["needs_attention"][0]
             fail(issue.get("code", "storage_corrupt"), "The earlier import could not be reconciled")

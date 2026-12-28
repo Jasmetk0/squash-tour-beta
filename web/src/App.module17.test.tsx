@@ -3141,7 +3141,7 @@ describe('Module 17 pages through routes', () => {
     expect(rows.map(row=>within(row).getAllByRole('cell')[0].textContent)).toEqual(['1995','2000','2020 · Default year'])
     fireEvent.change(screen.getByLabelText('Population 1995'),{target:{value:'121000000'}}); fireEvent.click(screen.getByRole('button',{name:'Remove 1995'})); fireEvent.click(screen.getByRole('button',{name:'Cancel'}))
     expect(api.updateWorldPackageCountryPopulation).not.toHaveBeenCalled()
-    expect(screen.getByRole('table',{name:'Authored population timeline'})).toHaveTextContent('120,000,000')
+    expect(screen.getByRole('table',{name:'Authored population timeline'})).toHaveTextContent(/120[,\s]000[,\s]000/)
   })
 
   it('makes Country and Population edit modes mutually exclusive', async () => {
@@ -3160,7 +3160,7 @@ describe('Module 17 pages through routes', () => {
     await waitFor(()=>expect(api.updateWorldPackageCountryPopulation).toHaveBeenCalled())
     expect(api.updateWorldPackageCountryPopulation.mock.calls[0]).toEqual(['my_custom_world','GER',{values_by_year:{'1995':120000000,'2020':171000000},expected_package_fingerprint:'fingerprint-before'}])
     expect(await screen.findByText('Population saved. Validation status: valid.')).toBeInTheDocument(); expect(screen.queryByRole('button',{name:'Review changes'})).not.toBeInTheDocument()
-    expect(screen.getAllByText('171,000,000').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByText(/^171[,\s]000[,\s]000$/).length).toBeGreaterThanOrEqual(2)
     for (const key of [['world-package-country','my_custom_world','GER'],['world-package-countries','my_custom_world'],['world-package','my_custom_world'],['world-package-validation','my_custom_world'],['world-packages']]) expect(invalidate).toHaveBeenCalledWith({queryKey:key})
   })
 

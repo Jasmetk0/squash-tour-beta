@@ -305,11 +305,14 @@ def _reconcile_new_or_copy_tx(
     registry: Any,
     journal: ImportTransactionJournal,
     report: dict[str, Any],
+    recovery_fault_hook: Callable[[str], None] | None = None,
 ) -> None:
     dest = registry.reserved_import_recovery_path(tx["registry_command_id"], tx["target_storage_id"])
     disk_sha = _target_sha256(dest)
     if disk_sha == tx["staged_sha256"]:
         planned = _planned_receipt(tx)
+        if recovery_fault_hook is not None:
+            recovery_fault_hook("before_publish_recovered_import")
         _reconcile_new_committed(tx, dest, planned, root=root, registry=registry, journal=journal, report=report)
         return
     if disk_sha is None:
@@ -476,7 +479,10 @@ def _reconcile_one_tx(
             recovery_fault_hook=recovery_fault_hook,
         )
     elif tx["mode"] in ("new", "independent_copy"):
-        _reconcile_new_or_copy_tx(tx, root=root, registry=registry, journal=journal, report=report)
+        _reconcile_new_or_copy_tx(
+            tx, root=root, registry=registry, journal=journal, report=report,
+            recovery_fault_hook=recovery_fault_hook,
+        )
     else:
         fail("storage_corrupt", "Import journal contains an invalid operation mode")
     if recovery_fault_hook is not None:
@@ -541,6 +547,8 @@ def _recover_pending_transactions(
                 tx, root=root, registry=registry, journal=journal, report=report, recovery_fault_hook=fault_hook,
             )
         except (ManagedRegistryError, PortableArchiveError, OSError, ValueError, sqlite3.Error) as exc:
+            if isinstance(exc, PortableArchiveError) and exc.code == "operation_cancelled":
+                raise
             _record_recovery_error(tx, exc, journal, report)
     return True
 

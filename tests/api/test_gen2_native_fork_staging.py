@@ -171,6 +171,8 @@ def test_stage_native_fork_inputs_reopens_exact_inherited_and_owned_matches(tmp_
             expected_cp = cp.fingerprint
         assert [m["branch_id"] for m in expected_matches] == ["branch", primary_id, nested_id]
 
+    # Release the stopped stock server's pooled SQLite handles before moving its file.
+    repo._engine.dispose()
     original_digest = _digest(source)
     args = ("--run", "run", "--branch", nested_id, "--saved-head", nested_head,
             "--source-content-hash", record.content_hash)

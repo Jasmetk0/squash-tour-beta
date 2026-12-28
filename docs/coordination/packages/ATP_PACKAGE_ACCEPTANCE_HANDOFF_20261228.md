@@ -448,3 +448,125 @@ bridging or inferred cancellation, separate cross-era/within-era and provisional
 calendar check as separate. Existing historical award/ranking and shared
 Entry/Race blocker remains open as of current #2476 review; coordinator has
 not approved a resolution. No runtime changes in this branch.
+
+## Checkpoint 5 — exact 2000–2026 ATP parent roster, classification and chronology
+
+**Research-only, no historical approval or Run calendar.** Added optional
+`--parent-roster PARENT.json` to the existing private `coverage-atp` command.
+The standalone module `atp_parent_roster_evidence.mjs` authenticates both
+normalized source texts against independently trusted exact SHA-256 values
+before parsing. Parent file:
+`config/reference_packages/atp_tour_1990_2026/seasons_1990_2026.json` at
+`fa4cd02dc5227768f75b3d12d3501a40ded30a68`; normalized SHA-256
+`0f7c524c8f0f4a6b9e4cf731d318b53422d0b14b9a2ddb8373db24c2bd7c4639`.
+Calendar is the already-pinned same-revision calendar file. The report itself
+is pinned to
+`0f10541f8b74ce3a59937aaff35c7b06bae8b4a9efb88791ac797b5ec535377b`.
+New generated evidence, per-edition transition/exclusion rows and all input
+artifacts stay private; only tooling, aggregate results and digests committed.
+No external collection or production/runtime change.
+
+The module checks parent year/era/category membership and cancellation set,
+coverage header identity/counts/polarity, exact disjoint dated/cancelled
+partition, stable occurrence ID, category/Series reference identity, explicit
+source-only flags, linked occurrence and coverage source status, and parent
+archive tier counts versus dated memberships (not independent proof of
+results). The 2026 parent result-count field is null/unavailable, not zero.
+No undocumented undated members, missing-category fallback or inference from
+series names. Parent coverage is explicitly partial for all in-scope years;
+verified source dates are not a complete historical census. Module does not
+load the separate Series or Category reference packages; a parallel read-only
+review independently checked the exact 1,660 parent memberships against those
+packages' year periods, with zero missing/overlap/category mismatches, and the
+Series known-not-held declarations against the 24 explicit cancellations.
+That independent companion audit is not a new module assertion or approval.
+
+| Category | Memberships | Dated | Explicit not held |
+|---|---:|---:|---:|
+| International | 395 | 394 | 1 |
+| International Gold | 83 | 83 | 0 |
+| Masters Series | 81 | 81 | 0 |
+| ATP 250 | 677 | 670 | 7 |
+| ATP 500 | 225 | 218 | 7 |
+| Masters 1000 | 162 | 154 | 8 |
+| ATP Finals | 27 | 27 | 0 |
+| Next Gen Finals | 10 | 9 | 1 |
+| **Total ATP (no Slams)** | **1,660** | **1,636** | **24** |
+
+Across 27 seasons (2000–26) no discrepancies in source partition, category or
+recomputed source interval/duration/ISO-week metadata. The 24 explicit
+exclusions occur in 2008 (1), 2020 (12), 2021 (7), 2022 (4). All 56 dated 2026
+members are provisional; 2003 retains its separate Finals-window source label,
+not a generic verified status. All 1,636 dates are source-only, not match/Run
+slots. Recomputed UTC calendar intervals: 1,321 touch one ISO week, 312 two,
+3 three; 22 extend outside their source season-label civil year; one touches
+ISO W53. A season-label year is not the start calendar year. Do not silently
+fold W53, multiweek or civil-year transitions into the 52-week game season.
+
+### Two separate chronology denominators
+
+1,682 pairs across the union of memberships in each pair of consecutive
+source-label years:
+
+| From / to | Dated | Explicit not held | Absent/unverified |
+|---|---:|---:|---:|
+| Dated | 1,480 | 14 | 86 |
+| Explicit not held | 15 | 8 | 1 |
+| Absent/unverified | 76 | 2 | not counted |
+
+The separate series-observed adjacency denominator is 1,551 pairs over 109
+stable series IDs. Partition: 34 nonconsecutive gaps first (including two with
+an explicit not-held endpoint), 37 consecutive pairs with an explicit not-held
+endpoint, and 1,480 consecutive dated-to-dated. Only the last group can route
+category differences: 1,408 unchanged and 72 changes across 58 distinct
+series. 58 dated pairs cross 2008→2009 (57 changed, one unchanged), and 1,422
+stay within their labelled era (15 changed). 55 dated pairs include 2026 and
+remain provisional. The two denominators are not additive. No gap or
+not-held pair bridges a historical rule; no absent/absent pairs or inferred
+cancellations/discontinuations/renames. Each category-change endpoint includes
+an exact occurrence identity, source state, category, year and projection
+hash. Each explicit exclusion keeps its own year's category despite absent
+occurrence dates. Gap/cancellation states remain review-only. Neither an
+unchanged category nor a cross-era category rename proves point conversion,
+draw, admission or ranking-policy continuity.
+
+### Integrating into the private planning diagnostic
+
+The existing opening/crosswalk/admission/report and review paths are unchanged
+without the option. Optional `parent_roster_evidence` plus
+`parent_roster_overlay` are returned separately. Overlay guard recomputes the
+exact ATP dated candidate ID+category membership per year, checks duplicate
+candidate/exclusion identifiers and their disjointness, and requires exactly the union
+of explicit ATP exclusions and the independent cancellation IDs from the
+pinned Slam inventory. Grand Slam candidate partition remains owned by the
+earlier pinned Slam audit. No
+state or binding is modified. This catches accidental ATP→Slam category
+fallback or missing ATP cancellation without affecting the older planner.
+Global 1,743 candidates + 25 exclusions (24 ATP + one Slam) and all 69 opening
+bindings blocked remain unchanged. Historical edition, component and Run slot
+credit all zero.
+
+### Verification and next gate
+
+260 prior + 4 CLI-argument + 41 new module assertions = **305/305** passed.
+Three standard SHA-256 vectors checked. In isolated V8, actual CLI dispatch
+with in-memory file/hash/process adapters, five pinned inputs and original
+64-profile opening corpus produced the complete report fingerprint above and
+ATP overlay state `ATP-partition-match` with 24 ATP + one independent exclusion; removing only the two new fields
+produced byte-identical entire prior coverage report (including opening and
+both prior evidence routes). Independent agents reproduced membership and
+category transition aggregates, date projection counts, matrix, and explicit
+category/cancellation checks; actual Node process/FS, Python, W52 and CI not
+executed because executor remains unavailable. No package writes or runtime
+approvals. Reproduce in a disposable checkout with earlier four inputs and
+`git show fa4cd02dc5227768f75b3d12d3501a40ded30a68:config/reference_packages/atp_tour_1990_2026/seasons_1990_2026.json > "$d/parent"`
+then append `--parent-roster "$d/parent"` to the prior private invocation.
+Run `--self-test` separately. Generated report remains private.
+
+Next gate: route concrete W52 calendar exceptions (source-only prior-year
+start, three-ISO-week events, W53, special Finals window and provisional
+schedule) to independently reviewed explicit slot plans or unresolved
+records, never mechanical ISO→Run mapping. Keep 2000–01 first two-season
+acceptance plan and historical category/award/entry/qualification component
+review separate. Coordinator has not approved any Entry/Race resolution or
+new historical category rule in #2476; shared scalar award blocker persists.

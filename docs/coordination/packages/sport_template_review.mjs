@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { auditOpeningSourceEvidence, runOpeningSourceEvidenceTests } from "./opening_source_evidence.mjs";
 import { auditOpeningGeometryEvidence, runOpeningGeometryEvidenceTests } from "./opening_geometry_evidence.mjs";
+import { auditAtpParentRoster, verifyAtpParentRosterOverlay, runAtpParentRosterEvidenceTests } from "./atp_parent_roster_evidence.mjs";
 
 // BEGIN portable core
 // Offline review packet planning only. No package writes or approval authority.
@@ -928,7 +929,7 @@ function coverageInputs(args) {
   const paths = [...args], options = new Map();
   while (paths.length>=6 && paths.at(-2).startsWith("--")) {
     const [option,path]=paths.splice(-2);
-    requirePin(["--crosswalk","--admission","--profiles-2000","--review-2000"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
+    requirePin(["--crosswalk","--admission","--profiles-2000","--review-2000","--parent-roster"].includes(option) && !options.has(option) && path && !path.startsWith("--"));
     options.set(option,path);
   }
   requirePin([4,5].includes(paths.length) && paths.every(p=>!p.startsWith("--")));
@@ -1957,6 +1958,10 @@ function runSelfTests(sha256,hashBytes) {
     return cli.paths.length===5 && cli.options.size===3 && cli.options.get("--profiles-2000")==="source";
   });
   check("old coverage invocation",()=>coverageInputs([...paths,"review"]).paths.length===5);
+  check("parent roster path",()=>coverageInputs([...paths,"--parent-roster","parent"]).options.get("--parent-roster")==="parent");
+  check("parent roster with opening options",()=>coverageInputs([...paths,"--parent-roster","p","--review-2000","r","--profiles-2000","source"]).options.size===3);
+  reject("duplicate parent roster path",()=>coverageInputs([...paths,"--parent-roster","p","--parent-roster","q"]),"Coverage evidence");
+  reject("missing parent roster path",()=>coverageInputs([...paths,"--parent-roster"]),"Coverage evidence");
   const topicsIndex=new Map([[2024,{topics:{se:"conflict",le:"gap"}}]]);
   const notices=[{years:[2024],topics:["se","le"],id:"shared"},
     {years:[2024],topics:["le"],id:"other"},{years:[2025],topics:["se"],id:"later"}];
@@ -2247,9 +2252,10 @@ try {
     result=runSelfTests(sha256,hashBytes);
     const evidenceTests=runOpeningSourceEvidenceTests(sha256,fingerprint,publishedDay);
     const geometryTests=runOpeningGeometryEvidenceTests(sha256,fingerprint,openingPair,openingGateMarkers);
-    result={passed:result.passed+evidenceTests.passed+geometryTests.passed,
-      total:result.total+evidenceTests.total+geometryTests.total,
-      tests:[...result.tests,...evidenceTests.tests,...geometryTests.tests]};
+    const parentTests=runAtpParentRosterEvidenceTests(sha256,fingerprint,parseReviewJson,publishedDay);
+    result={passed:result.passed+evidenceTests.passed+geometryTests.passed+parentTests.passed,
+      total:result.total+evidenceTests.total+geometryTests.total+parentTests.total,
+      tests:[...result.tests,...evidenceTests.tests,...geometryTests.tests,...parentTests.tests]};
     if(result.passed!==result.total)process.exitCode=1;
   } else if(mode==="plan" && args.length===1) {
     result=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
@@ -2294,10 +2300,21 @@ try {
         result.opening_review_plan=openingProposal(index,input,sha256);
       }
     }
+    if(options.has("--parent-roster")){
+      const parentText=read(options.get("--parent-roster")).replaceAll("\r\n","\n");
+      const evidence=auditAtpParentRoster(parentText,a,
+        "0f7c524c8f0f4a6b9e4cf731d318b53422d0b14b9a2ddb8373db24c2bd7c4639",PINS.inputs[0],
+        sha256,fingerprint,parseReviewJson,publishedDay);
+      requirePin(fingerprint(evidence,sha256)==="0f10541f8b74ce3a59937aaff35c7b06bae8b4a9efb88791ac797b5ec535377b");
+      const independentNotHeld=parseReviewJson(s).inventory.filter(row=>row.year>=2000&&row.year<=2026&&
+        row.status==="cancelled").map(row=>row.occurrence_id);
+      result.parent_roster_overlay=verifyAtpParentRosterOverlay(evidence,result,independentNotHeld,sha256,fingerprint);
+      result.parent_roster_evidence=evidence;
+    }
   } else if(mode==="audit-atp-roster" && args.length===2) {
     result=auditAtpRoster(read(args[0]),read(args[1]),sha256);
   } else {
-    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | verify-artifacts INPUT.json DIRECTORY | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT]]");
+    throw new Error("Usage: node sport_template_review.mjs --self-test | plan INPUT.json | compare INPUT.json REFERENCES.json | verify-artifacts INPUT.json DIRECTORY | audit-atp-roster ATP_CALENDAR.json GS_CALENDAR_EVIDENCE.json | coverage-atp ATP GS Q16 EXTENSION [REVIEW] [--crosswalk MARKDOWN] [--admission JSON] [--profiles-2000 DIRECTORY [--review-2000 INPUT]] [--parent-roster PARENT.json]");
   }
   console.log(JSON.stringify(result,null,2));
 } catch(error) {

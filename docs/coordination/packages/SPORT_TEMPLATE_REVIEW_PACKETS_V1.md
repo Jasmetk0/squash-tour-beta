@@ -173,3 +173,28 @@ Do not publish generated per-edition output or use this report as template
 or exception references. Zero historical, component, nominal-slot and seed
 policy credit; unchanged `plan`/approval inputs and semantics. 21 added
 portable checks, 260 total. Details and aggregate counts in the handoff.
+
+### Optional ATP parent roster and category chronology diagnostic (checkpoint 5)
+
+Append `--parent-roster PARENT.json` to the existing private
+`coverage-atp ATP GS Q16 EXTENSION ...` command. Use the original local
+`seasons_1990_2026.json` at the calendar pin
+`fa4cd02dc5227768f75b3d12d3501a40ded30a68`; no new collection. The module
+`atp_parent_roster_evidence.mjs` validates exact normalized source bytes for
+both parent and calendar using trusted immutable expected hashes. It checks
+ATP membership and explicit cancellation, category and occurrence reference
+identity, linked source status, parent archive counts, inclusive duration and
+ISO-week metadata; no inference of Run weeks or historical approval. Reports
+`parent_roster_evidence` (private, complete fingerprint separately pinned)
+and `parent_roster_overlay` (ATP candidate partition match and exact
+union of explicit ATP and independently pinned Slam exclusions, no mutation). The report maintains year-label scope,
+explicit-not-held vs absent-unverified, adjacent-year union state matrix vs
+observed series-gap partition, and separate cross/within-era category routes.
+Provisional 2026 and alternate Finals-source label are retained. The module
+is ATP-only, not a second Slam audit or a historic census. Use neither
+category sameness nor source dates to infer templates, sporting policies or
+slots. Zero approval/component/Run credit. 41 new module assertions plus
+4 CLI argument checks, 305 total. The handoff records aggregates, hashes and
+reproduction. Existing behavior and plan/compare semantics stay unchanged
+without this option. Do not commit generated per-edition output or source
+material.

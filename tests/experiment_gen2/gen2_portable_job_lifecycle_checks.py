@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import threading
 import time
 from contextlib import closing
@@ -34,49 +33,37 @@ def _wait_job_done(mgr: PortableArchiveJobManager, job_id: str, timeout: float =
     return mgr.get(job_id)
 
 
-def test_runtime_env_refcount_thread_safety():
+def test_runtime_env_refcount_thread_safety(monkeypatch):
     """Reference-counted configured_l5_verification_env keeps flags stable across concurrent threads."""
-    saved_env = (os.environ.get("G2_INCR"), os.environ.get("G2_CHECK"))
-    saved_flags = (runtime_l2.SHARE, runtime_l2.INCR, runtime_l2.CHECK)
-    try:
-        os.environ["G2_INCR"] = "0"
-        os.environ["G2_CHECK"] = "1"
-        runtime_l2.INCR = False
-        runtime_l2.CHECK = True
+    monkeypatch.setenv("G2_INCR", "0")
+    monkeypatch.setenv("G2_CHECK", "1")
+    monkeypatch.setattr(runtime_l2, "SHARE", runtime_l2.SHARE)
+    monkeypatch.setattr(runtime_l2, "INCR", False)
+    monkeypatch.setattr(runtime_l2, "CHECK", True)
 
-        all_entered = threading.Barrier(4)
-        first_exited = threading.Event()
-        observed_after_first_exit: list[tuple[bool, bool]] = []
+    all_entered = threading.Barrier(4)
+    first_exited = threading.Event()
+    observed_after_first_exit: list[tuple[bool, bool]] = []
 
-        def worker(idx: int) -> None:
-            with configured_l5_verification_env():
-                all_entered.wait(timeout=10)
-                if idx == 0:
-                    return
-                first_exited.wait(timeout=10)
-                observed_after_first_exit.append((runtime_l2.INCR, runtime_l2.CHECK))
+    def worker(idx: int) -> None:
+        with configured_l5_verification_env():
+            all_entered.wait(timeout=10)
+            if idx == 0:
+                return
+            first_exited.wait(timeout=10)
+            observed_after_first_exit.append((runtime_l2.INCR, runtime_l2.CHECK))
 
-        threads = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
-        for t in threads:
-            t.start()
-        threads[0].join(timeout=10)
-        first_exited.set()
-        for t in threads[1:]:
-            t.join(timeout=10)
+    threads = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
+    for t in threads:
+        t.start()
+    threads[0].join(timeout=10)
+    first_exited.set()
+    for t in threads[1:]:
+        t.join(timeout=10)
 
-        assert observed_after_first_exit == [(True, False), (True, False), (True, False)]
-        assert runtime_l2.INCR is False
-        assert runtime_l2.CHECK is True
-    finally:
-        if saved_env[0] is None:
-            os.environ.pop("G2_INCR", None)
-        else:
-            os.environ["G2_INCR"] = saved_env[0]
-        if saved_env[1] is None:
-            os.environ.pop("G2_CHECK", None)
-        else:
-            os.environ["G2_CHECK"] = saved_env[1]
-        runtime_l2.SHARE, runtime_l2.INCR, runtime_l2.CHECK = saved_flags
+    assert observed_after_first_exit == [(True, False), (True, False), (True, False)]
+    assert runtime_l2.INCR is False
+    assert runtime_l2.CHECK is True
 
 
 def test_job_commit_boundary_cancel_contract(tmp_path: Path):

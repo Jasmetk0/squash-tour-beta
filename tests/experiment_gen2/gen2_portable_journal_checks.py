@@ -103,7 +103,7 @@ def test_receipt_migration_rolls_back_before_retry_and_preserves_receipt(tmp_pat
         db.execute("PRAGMA user_version = 1")
 
         def deny_version_write(action, name, value, _database, _source):
-            if action == sqlite3.SQLITE_PRAGMA and name == "user_version" and value is not None:
+            if (action, name) == (sqlite3.SQLITE_PRAGMA, "user_version") and value is not None:
                 return sqlite3.SQLITE_DENY
             return sqlite3.SQLITE_OK
 
@@ -163,7 +163,8 @@ def test_second_journal_opener_accepts_a_completed_migration_without_schema_writ
             assert not writer.in_transaction
 
         def reject_reinitialization(action, name, value, _database, _source):
-            if action == sqlite3.SQLITE_CREATE_TABLE or (action == sqlite3.SQLITE_PRAGMA and value is not None):
+            writes_pragma = action == sqlite3.SQLITE_PRAGMA and value is not None
+            if action == sqlite3.SQLITE_CREATE_TABLE or writes_pragma:
                 return sqlite3.SQLITE_DENY
             return sqlite3.SQLITE_OK
 

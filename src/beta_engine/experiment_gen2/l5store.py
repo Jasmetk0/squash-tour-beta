@@ -435,9 +435,15 @@ class L5Store:
                 updates.append((packed, digest))
                 after += len(packed)
             if updates:
+                # If BEGIN fails, any existing transaction belongs to the caller.
                 self.db.execute("BEGIN IMMEDIATE")
-                self.db.executemany("UPDATE l5_blobs SET body=? WHERE digest=?", updates)
-                self.db.execute("COMMIT")
+                try:
+                    self.db.executemany("UPDATE l5_blobs SET body=? WHERE digest=?", updates)
+                    self.db.execute("COMMIT")
+                except BaseException:
+                    if self.db.in_transaction:
+                        self.db.execute("ROLLBACK")
+                    raise
                 done += len(updates)
         return {"blobs": len(wanted), "recompressed": done, "bytes_before": before, "bytes_after": after}
 

@@ -172,7 +172,7 @@ def test_compact_cold_sqlite_full_and_recovery(tmp_path: Path) -> None:
         with pytest.raises(sqlite3.OperationalError) as raw_full:
             store.compact_cold(digests, preset=6, batch=4)
         assert getattr(raw_full.value, "sqlite_errorcode", None) == 13
-        # SQLite 3.45.1 auto-rolls back SQLITE_FULL on WAL UPDATE.
+        # SQLite may already have rolled back SQLITE_FULL on WAL UPDATE.
         assert not store.db.in_transaction
         with pytest.raises(L5StorageFaultError) as safe_full:
             compact_cold_safe(store, digests, CompactOptions(preset=6, batch=4))
@@ -196,21 +196,44 @@ def test_compact_cold_abort_dangling_tx_defect_and_safe_fix(tmp_path: Path) -> N
     _, store = _new_store(tmp_path, "compact_abort.db")
     try:
         digests = [store.put_blob(_xz_friendly_text(i)) for i in range(2)]
+        bodies = "SELECT digest, body FROM l5_blobs ORDER BY digest"
+        before = store.db.execute(bodies).fetchall()
+        # Abort the second UPDATE only, independent of the order SQLite returns the two blobs.
         store.db.execute(
             "CREATE TRIGGER abort_mid_batch BEFORE UPDATE ON l5_blobs "
+            "WHEN EXISTS (SELECT 1 FROM l5_blobs WHERE substr(body, 1, 6) = X'FD377A585A00') "
             "BEGIN SELECT RAISE(ABORT, 'simulated mid-batch abort'); END"
         )
-        with pytest.raises(sqlite3.IntegrityError):
+        with pytest.raises(sqlite3.IntegrityError, match="simulated mid-batch abort"):
             store.compact_cold(digests, preset=6, batch=2)
-        assert store.db.in_transaction is True
-        with pytest.raises(sqlite3.OperationalError, match="within a transaction"):
-            store.db.execute("BEGIN IMMEDIATE")
-        store.db.execute("ROLLBACK")
+        assert not store.db.in_transaction
+        assert store.db.execute(bodies).fetchall() == before
 
         with pytest.raises(L5StorageFaultError):
             compact_cold_safe(store, digests, CompactOptions(preset=6, batch=2))
-        assert store.db.in_transaction is False
+        assert not store.db.in_transaction
+        assert store.db.execute(bodies).fetchall() == before
+        store.db.execute("DROP TRIGGER abort_mid_batch")
+        assert store.compact_cold(digests, batch=2)["recompressed"] == 2
+        _assert_blobs_equal(store, digests)
         assert store.put_blob("post-abort-write-ok")
+    finally:
+        store.close()
+
+
+@pytest.mark.pr_critical
+def test_compact_cold_preserves_callers_transaction(tmp_path: Path) -> None:
+    _, store = _new_store(tmp_path)
+    try:
+        digest = store.put_blob(_xz_friendly_text(0))
+        store.db.execute("BEGIN IMMEDIATE")
+        pending = store.put_blob("caller-pending")
+        with pytest.raises(sqlite3.OperationalError, match="within a transaction"):
+            store.compact_cold([digest])
+        assert store.db.in_transaction and store.has_blob(pending)
+        store.db.execute("ROLLBACK")
+        assert not store.has_blob(pending)
+        assert store.compact_cold([digest])["recompressed"] == 1
     finally:
         store.close()
 

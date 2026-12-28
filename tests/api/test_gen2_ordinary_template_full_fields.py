@@ -120,49 +120,36 @@ def _published(view, shape, q, main, binding):
     return sum(m["rally_count"] for m in matches)
 
 
-@pytest.mark.parametrize(("shape", "q_wc", "players"), [
-    pytest.param(OPEN32, 2, 96, id="M32-Q16"),
-    pytest.param(FULL128, 8, 480, id="M128-Q128"),
-    pytest.param((32, 24, 2, 6, 4, 8, 6, 32, 4), 2, 112, id="M32-Q24"),
-    pytest.param((48, 40, 4, 4, 4, 16, 4, 64, 4), 2, 128, id="M48-Q16"),
-    pytest.param((48, 38, 4, 6, 4, 16, 6, 64, 4), 2, 144, id="M48-Q24"),
-    pytest.param((56, 44, 5, 7, 4, 16, 7, 64, 4), 3, 160, id="M56-Q28"),
-    pytest.param((96, 72, 8, 16, 2, 32, 16, 128, 2), 4, 240, id="M96-Q32"),
-    pytest.param((96, 76, 8, 12, 4, 32, 12, 128, 4), 4, 288, id="M96-Q48"),
-    pytest.param((128, 96, 8, 24, 8, 32, 48, 128, 8), 8, 592, id="M128-Q192"),
-])
-def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc, players):
-    request = _selected(shape, q_wc)
-    schedule = request.editions[0].source.schedule
-    career = _create(tmp_path, request, players=players)
-    with career.serve() as tour:
-        _entry(tour)
-        binding = _draw(tour, shape, q_wc)
-        tour.step("transition", "open-q")
-        tour.save()
-        q = _play(tour, schedule.qualification)
-        assert [len(r) for r in q] == [shape[3] * (shape[4] >> n) for n in range(1, len(q)+1)]
-        tour.step("transition", "open-main")
-        middle = tour.save()
-    with career.serve() as tour:
-        assert tour.view()["saved_head_revision_id"] == middle["saved_head_revision_id"]
-        main = []
-        for week, rounds in groupby(schedule.main, key=lambda p: p.week.week):
-            if main:
-                tour.step("transition", f"open-w{week}")
-                tour.save()
-            main.extend(_play(tour, rounds))
-        counts = [shape[-2] >> n for n in range(1, len(main)+1)]
-        counts[0] -= shape[-2] - shape[0]
-        assert [len(r) for r in main] == counts
-        tour.step("confirm-result", "confirm-open", edition_id=EVENT)
-        tour.save()
-        tour.step("transition", "publish-open")
-        published = tour.save()
-    rallies = _published(published, shape, q, main, binding)
-    matches = sum(map(len, q + main))
-    print(f"W52 capacity publication verified matches={matches} rallies={rallies}", flush=True)
-    _inspect(career, career.source, request, published, binding)
+def _play_qualification(tour, shape, q_wc, schedule):
+    _entry(tour)
+    binding = _draw(tour, shape, q_wc)
+    tour.step("transition", "open-q")
+    tour.save()
+    q = _play(tour, schedule.qualification)
+    assert [len(r) for r in q] == [shape[3] * (shape[4] >> n) for n in range(1, len(q)+1)]
+    tour.step("transition", "open-main")
+    middle = tour.save()
+    return binding, q, middle
+
+
+def _publish_main(tour, schedule, shape):
+    main = []
+    for week, rounds in groupby(schedule.main, key=lambda p: p.week.week):
+        if main:
+            tour.step("transition", f"open-w{week}")
+            tour.save()
+        main.extend(_play(tour, rounds))
+    counts = [shape[-2] >> n for n in range(1, len(main)+1)]
+    counts[0] -= shape[-2] - shape[0]
+    assert [len(r) for r in main] == counts
+    tour.step("confirm-result", "confirm-open", edition_id=EVENT)
+    tour.save()
+    tour.step("transition", "publish-open")
+    published = tour.save()
+    return main, published
+
+
+def _replay_publication(career, shape, published):
     started = perf_counter()
     print("W52 capacity root replay started", flush=True)
     if shape[3] * shape[4] == 192 and os.environ.get("SQUASH_ATP_MEASURE_Q192_REPLAY") == "1":
@@ -179,4 +166,31 @@ def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc,
         audit = career.audit()
     assert audit["head"] == published["saved_head_revision_id"]
     print(f"W52 capacity root replay elapsed={perf_counter()-started:.3f}s", flush=True)
+
+
+@pytest.mark.parametrize(("shape", "q_wc", "players"), [
+    pytest.param(OPEN32, 2, 96, id="M32-Q16"),
+    pytest.param(FULL128, 8, 480, id="M128-Q128"),
+    pytest.param((32, 24, 2, 6, 4, 8, 6, 32, 4), 2, 112, id="M32-Q24"),
+    pytest.param((48, 40, 4, 4, 4, 16, 4, 64, 4), 2, 128, id="M48-Q16"),
+    pytest.param((48, 38, 4, 6, 4, 16, 6, 64, 4), 2, 144, id="M48-Q24"),
+    pytest.param((56, 44, 5, 7, 4, 16, 7, 64, 4), 3, 160, id="M56-Q28"),
+    pytest.param((96, 72, 8, 16, 2, 32, 16, 128, 2), 4, 240, id="M96-Q32"),
+    pytest.param((96, 76, 8, 12, 4, 32, 12, 128, 4), 4, 288, id="M96-Q48"),
+    pytest.param((128, 96, 8, 24, 8, 32, 48, 128, 8), 8, 592, id="M128-Q192"),
+])
+def test_reviewed_full_field_real_matches_and_publication(tmp_path, shape, q_wc, players):
+    request = _selected(shape, q_wc)
+    schedule = request.editions[0].source.schedule
+    career = _create(tmp_path, request, players=players)
+    with career.serve() as tour:
+        binding, q, middle = _play_qualification(tour, shape, q_wc, schedule)
+    with career.serve() as tour:
+        assert tour.view()["saved_head_revision_id"] == middle["saved_head_revision_id"]
+        main, published = _publish_main(tour, schedule, shape)
+    rallies = _published(published, shape, q, main, binding)
+    matches = sum(map(len, q + main))
+    print(f"W52 capacity publication verified matches={matches} rallies={rallies}", flush=True)
+    _inspect(career, career.source, request, published, binding)
+    _replay_publication(career, shape, published)
     print(f"W52 M{shape[0]} Q{shape[3]*shape[4]} matches={matches} rallies={rallies} replay=1")

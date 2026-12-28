@@ -104,6 +104,29 @@ def test_sealed_q_is_never_main_and_requires_the_original_slot():
             check(row.model_copy(update=changes))
 
 
+def _collect_original_field(tour, main, early_q, ranked):
+    listing, = tour.view()["entry_portfolio"]["edition_lists"]
+    for row in listing["applications"]:
+        (main if row["origin"] == "main" else early_q).add(row["player_id"])
+    assert len(main) == 24 and len(early_q) == 16 and main.isdisjoint(early_q)
+    assert main.intersection(ranked) == set(ranked[4:])
+
+
+def _check_archived_slots(first, final, early_q):
+    slots = {}
+    for receipt in (first, final):
+        apps = receipt["portfolio_result"]["applications"]
+        earlier = {a["player_id"]: (a["application_id"], a["origin_position"])
+                   for a in apps if a["origin"] == "qualification" and a["origin_position"][0] < 0}
+        assert earlier.keys() == early_q
+        assert sum(pos == [-1, 1] for _, pos in earlier.values()) == 12
+        assert sum(pos == [-1, 2] for _, pos in earlier.values()) == 4
+        if slots:
+            assert slots == earlier
+        slots.update(earlier)
+    return apps
+
+
 def test_original_and_live_q_play_in_one_ranked_field(tmp_path):
     request = _reviewed()
     ranked = [row.player_id for row in request.editions[0].opening_notice.prior.rows]
@@ -111,11 +134,7 @@ def test_original_and_live_q_play_in_one_ranked_field(tmp_path):
     selected = []
 
     def enter(tour):
-        listing, = tour.view()["entry_portfolio"]["edition_lists"]
-        for row in listing["applications"]:
-            (main if row["origin"] == "main" else early_q).add(row["player_id"])
-        assert len(main) == 24 and len(early_q) == 16 and main.isdisjoint(early_q)
-        assert main.intersection(ranked) == set(ranked[4:])
+        _collect_original_field(tour, main, early_q, ranked)
         schedule, first, final = finish_due(tour, 1)
         cut = schedule["main_cutoff"][EVENT]
         selected.extend(cut["selected_main"])
@@ -126,17 +145,7 @@ def test_original_and_live_q_play_in_one_ranked_field(tmp_path):
         assert committed["selected_main"] == selected and committed["position"] == [0, 2]
         assert committed["selected_qualification"][:4] == ranked[:4]
         assert committed["qualification_wc_allocation_pending"] == 2
-        slots = {}
-        for receipt in (first, final):
-            apps = receipt["portfolio_result"]["applications"]
-            earlier = {a["player_id"]: (a["application_id"], a["origin_position"])
-                       for a in apps if a["origin"] == "qualification" and a["origin_position"][0] < 0}
-            assert earlier.keys() == early_q
-            assert sum(pos == [-1, 1] for _, pos in earlier.values()) == 12
-            assert sum(pos == [-1, 2] for _, pos in earlier.values()) == 4
-            if slots:
-                assert slots == earlier
-            slots.update(earlier)
+        apps = _check_archived_slots(first, final, early_q)
         live_q.update(a["player_id"] for a in apps if a["origin"] == "qualification"
                       and a["origin_position"][0] == 0 and a["status"] == "confirmed")
         assert set(ranked[:4]) <= live_q

@@ -23,6 +23,17 @@ def _admit(client):
     return create(client, name, PROFILE, "managed-split-publications")
 
 
+def _check_saved_ranking(client, url, finale, view):
+    history = f"{url}/saved-revisions/{finale['saved_head']}/ranking"
+    ranking = call(client, "GET", history, 200).json()
+    expected = view["state"]["rankings"][-1]
+    assert ranking["ranking_week"] == expected["week"]
+    assert max(row["points"] for row in ranking["rows"]) >= 100
+    assert [(r["player_id"], r["points"]) for r in ranking["rows"]] == [
+        (r["player_id"], r["points"]) for r in expected["rows"][:len(ranking["rows"])]
+    ]
+
+
 def test_managed_split_template_reopens_after_draw_and_replays(tmp_path):
     root = tmp_path / "owned"
     with serve_managed(root) as (client, base, _):
@@ -45,14 +56,7 @@ def test_managed_split_template_reopens_after_draw_and_replays(tmp_path):
         matches = evidence["matches"]
         assert len(matches) == 11 and all(item["rally_count"] for item in matches)
         assert len(evidence["results"]) == 12
-        history = f"{url}/saved-revisions/{finale['saved_head']}/ranking"
-        ranking = call(client, "GET", history, 200).json()
-        expected = view["state"]["rankings"][-1]
-        assert ranking["ranking_week"] == expected["week"]
-        assert max(row["points"] for row in ranking["rows"]) >= 100
-        assert [(r["player_id"], r["points"]) for r in ranking["rows"]] == [
-            (r["player_id"], r["points"]) for r in expected["rows"][:len(ranking["rows"])]
-        ]
+        _check_saved_ranking(client, url, finale, view)
         print("managed matches", len(matches), "rallies", sum(m["rally_count"] for m in matches), flush=True)
     (database,) = root.rglob("career.sqlite")
     replay = run_cli("audit", database, "--run", career["run_id"], "--branch", career["branch_id"])

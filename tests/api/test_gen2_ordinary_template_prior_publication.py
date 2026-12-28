@@ -132,6 +132,22 @@ def test_foreign_ranked_id_is_rejected_on_creation_preview():
         _prepare("Synthetic native W52", CLOCK, _generation(), compile_native_template_package(_package(_prior())))
 
 
+def _read_live_order(tour, players, live_order):
+    assert _root_applicants(tour) == set(players)
+    raw, = tour.view()["state"]["rankings"]
+    initial = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
+    assert initial.policy == LIVE
+    live_order.extend(r.player_id for r in initial.rows if r.player_id in players)
+    return initial
+
+
+def _check_confirmed_applications(last, players):
+    apps = last["portfolio_result"]["applications"]
+    earlier = [a for a in apps if a["origin"] == "main" and a["status"] == "confirmed"]
+    assert {a["player_id"] for a in earlier} == set(players)
+    assert sum(a["origin"] == "qualification" and a["status"] == "confirmed" for a in apps) >= 6
+
+
 def test_real_q_and_main_use_the_prior_table_and_publish_live_points(tmp_path):
     # Resolve only the IDs for a deterministic fixture. Never copy ranking rows.
     fixture, _ = _prepare("Synthetic native W52", CLOCK, _generation(), None)
@@ -141,20 +157,13 @@ def test_real_q_and_main_use_the_prior_table_and_publish_live_points(tmp_path):
     live_order = []
 
     def enter(tour):
-        assert _root_applicants(tour) == set(players)
-        raw, = tour.view()["state"]["rankings"]
-        initial = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
-        assert initial.policy == LIVE
-        live_order.extend(r.player_id for r in initial.rows if r.player_id in players)
+        initial = _read_live_order(tour, players, live_order)
         schedule, first, last = finish_due(tour, 1)
         binding = PrestartBinding.model_validate_json(json.dumps(schedule["opening_notices"][0]))
         assert binding.publication == prior.bind(binding.run_id, binding.branch_id)
         assert initial.fingerprint != binding.publication.fingerprint
         assert first["rankings"] == last["rankings"] == {EVENT: binding.publication.fingerprint}
-        apps = last["portfolio_result"]["applications"]
-        earlier = [a for a in apps if a["origin"] == "main" and a["status"] == "confirmed"]
-        assert {a["player_id"] for a in earlier} == set(players)
-        assert sum(a["origin"] == "qualification" and a["status"] == "confirmed" for a in apps) >= 6
+        _check_confirmed_applications(last, players)
         for week in (2, 3):
             tour.step("transition", f"open-w{week}")
             tour.save()

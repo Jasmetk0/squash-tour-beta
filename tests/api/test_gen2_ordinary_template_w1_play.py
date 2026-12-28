@@ -207,38 +207,47 @@ def test_two_prior_draws_cannot_commit_same_players_at_incompatible_sites():
         _prepare("Synthetic native W52", CLOCK, _generation(96), doc)
 
 
+def _adopt_shared_draws(tour, career, request):
+    _cold_pages(career, request, tour.view())
+    schedule = _step(tour, "schedule")
+    _cold_pages(career, request, tour.view())
+    assert len(set(schedule["prestart_draws"].values())) == 2
+    for eid in (EVENT, "synthetic-z"):
+        adopted = _step(tour, "adopt-draw")
+        assert adopted["edition_id"] == eid
+        assert adopted["original_draw_fingerprint"] == schedule["prestart_draws"][eid]
+        assert adopted["commitment_review"] == career.opening["prestart_commitment_review"]
+        warning, = adopted["commitment_review"]
+        assert warning["kind"] == "potential_schedule_overlap"
+        assert warning["players_in_both_fields"] == 40
+        _cold_pages(career, request, tour.view())
+
+
+def _check_slot_conflicts(before, sources):
+    conflicts = before["next_slot"]["conflicts"]
+    common = set.intersection(*(set(src["draw_input"]["qualification_player_ids"]) for src in sources.values()))
+    assert len(common) == len(conflicts) == 16
+    assert {c["player_id"] for c in conflicts} == common
+    slot = before["next_slot"]
+    assert slot["number"] == 1 and slot["remaining"] == 16 and slot["completed"] == 0
+    matches = {m["match_id"]: m for m in slot["matches"]}
+    assert len(matches) == 16
+    for conflict in conflicts:
+        pair = [matches[mid] for mid in conflict["match_ids"]]
+        assert len(pair) == 2 and {m["edition_id"] for m in pair} == set(sources)
+        assert all(conflict["player_id"] in (m["player_a_id"], m["player_b_id"]) for m in pair)
+    return conflicts
+
+
 def test_same_site_preserves_two_distinct_sources_and_existing_slot_review(tmp_path):
     request = _pair(different_venues=False)
     career = _create(tmp_path, request, players=96)
     sources = career.opening["prestart_draws"]
     with career.serve() as tour:
-        _cold_pages(career, request, tour.view())
-        schedule = _step(tour, "schedule")
-        _cold_pages(career, request, tour.view())
-        assert len(set(schedule["prestart_draws"].values())) == 2
-        for eid in (EVENT, "synthetic-z"):
-            adopted = _step(tour, "adopt-draw")
-            assert adopted["edition_id"] == eid
-            assert adopted["original_draw_fingerprint"] == schedule["prestart_draws"][eid]
-            assert adopted["commitment_review"] == career.opening["prestart_commitment_review"]
-            warning, = adopted["commitment_review"]
-            assert warning["kind"] == "potential_schedule_overlap"
-            assert warning["players_in_both_fields"] == 40
-            _cold_pages(career, request, tour.view())
+        _adopt_shared_draws(tour, career, request)
         before = tour.view()
         head = before["saved_head_revision_id"]
-        conflicts = before["next_slot"]["conflicts"]
-        common = set.intersection(*(set(src["draw_input"]["qualification_player_ids"]) for src in sources.values()))
-        assert len(common) == len(conflicts) == 16
-        assert {c["player_id"] for c in conflicts} == common
-        slot = before["next_slot"]
-        assert slot["number"] == 1 and slot["remaining"] == 16 and slot["completed"] == 0
-        matches = {m["match_id"]: m for m in slot["matches"]}
-        assert len(matches) == 16
-        for conflict in conflicts:
-            pair = [matches[mid] for mid in conflict["match_ids"]]
-            assert len(pair) == 2 and {m["edition_id"] for m in pair} == set(sources)
-            assert all(conflict["player_id"] in (m["player_a_id"], m["player_b_id"]) for m in pair)
+        conflicts = _check_slot_conflicts(before, sources)
         assert "collides in" in str(tour.review("next-slot", "blocked-slot", expected=409))
         for mid in conflicts[0]["match_ids"]:
             error = tour.review("next-match", "blocked-" + mid, data={"match_id": mid}, expected=409)

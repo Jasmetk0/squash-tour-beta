@@ -77,20 +77,7 @@ def _assert_frozen(request, saved, draw):
     _assert_seed_binding(item, row["canonical_binding"], draw)
 
 
-def _assert_seed_binding(item, binding, draw):
-    raw = binding["draw_input"]
-    frozen = TournamentDrawInputAuthority.model_validate_json(json.dumps(raw))
-    fmt = item.components.format_template
-    assert frozen.schema_version == TEMPLATE_DRAW
-    assert frozen.qualification_seed_rule.format_fingerprint == fmt.fingerprint
-    sections = len(fmt.qualification_sections)
-    total = 2 * sections
-    assert fmt.qualification_seeds == total
-    assert frozen.qualification_seed_player_ids == frozen.qualification_player_ids[:total]
-    expected = project_full_field_qualification_seed_plan(
-        template=fmt, edition=item.binding.format_ref,
-        ranked_qualification_player_ids=frozen.qualification_player_ids, draw_seed=frozen.draw_seed,
-    )
+def _check_section_seeds(draw, total, expected, sections):
     actual = {(n, s["slot_index"], s["seed_number"], s["player_id"])
               for n, section in enumerate(draw["qualification_sections"], 1)
               for s in section["slots"] if s.get("seed_number") is not None}
@@ -98,6 +85,9 @@ def _assert_seed_binding(item, binding, draw):
     for n in range(1, sections + 1):
         seeds = {seed for section, _, seed, _ in actual if section == n}
         assert len(seeds) == 2 and n in seeds and sections < max(seeds) <= total
+
+
+def _reject_seed_changes(raw, frozen, sections, total):
     for changes in (
         {"schema_version": "tournament_draw_input_authority.v3"},
         {"qualification_seed_rule": None},
@@ -113,6 +103,24 @@ def _assert_seed_binding(item, binding, draw):
         TournamentDrawAuthorityBuilder.build(
             draw_input=frozen, command_id="downgrade", algorithm_version="protected_seed_shuffle.v1",
         )
+
+
+def _assert_seed_binding(item, binding, draw):
+    raw = binding["draw_input"]
+    frozen = TournamentDrawInputAuthority.model_validate_json(json.dumps(raw))
+    fmt = item.components.format_template
+    assert frozen.schema_version == TEMPLATE_DRAW
+    assert frozen.qualification_seed_rule.format_fingerprint == fmt.fingerprint
+    sections = len(fmt.qualification_sections)
+    total = 2 * sections
+    assert fmt.qualification_seeds == total
+    assert frozen.qualification_seed_player_ids == frozen.qualification_player_ids[:total]
+    expected = project_full_field_qualification_seed_plan(
+        template=fmt, edition=item.binding.format_ref,
+        ranked_qualification_player_ids=frozen.qualification_player_ids, draw_seed=frozen.draw_seed,
+    )
+    _check_section_seeds(draw, total, expected, sections)
+    _reject_seed_changes(raw, frozen, sections, total)
 
 
 def _resolve_draw(tour, shape, q_slots, *, stage="draw"):

@@ -77,11 +77,7 @@ def test_v3_cannot_relabel_an_ordinary_later_cut():
         timing.resolve(entry_position(CLOCK, 4))
 
 
-def _opening_decisions(tour):
-    original = _root_applicants(tour)
-    raw, = tour.view()["state"]["rankings"]
-    snapshot = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
-    assert (snapshot.week.season_index, snapshot.week.week) == (0, 1)
+def _play_opening_slots(tour):
     schedule, *slots = finish_due(tour, 1)
     assert schedule["archived_main_fingerprint"]
     assert len(slots) == 2
@@ -90,12 +86,25 @@ def _opening_decisions(tour):
         tour.save()
         if week < 4:
             slots.extend(finish_due(tour, week))
-    assert [s["week"] for s in slots] == [0, 0, 1, 1]
-    assert all(s["rankings"] == {EVENT: snapshot.fingerprint} for s in slots)
+    return slots
+
+
+def _check_original_applicants(slots, original):
     rows = slots[-1]["portfolio_result"]["applications"]
     earlier = [a for a in rows if a["player_id"] in original]
     assert len(earlier) == 6 and all(a["origin_position"] == [-1, 1] for a in earlier)
     assert all(a["status"] == "confirmed" for a in earlier)
+
+
+def _opening_decisions(tour):
+    original = _root_applicants(tour)
+    raw, = tour.view()["state"]["rankings"]
+    snapshot = CalendarOfficialRankingSnapshot.model_validate_json(json.dumps(raw))
+    assert (snapshot.week.season_index, snapshot.week.week) == (0, 1)
+    slots = _play_opening_slots(tour)
+    assert [s["week"] for s in slots] == [0, 0, 1, 1]
+    assert all(s["rankings"] == {EVENT: snapshot.fingerprint} for s in slots)
+    _check_original_applicants(slots, original)
     print("W52 six pre-Run applications, W1 Official fingerprint retained through all four slots", flush=True)
 
 

@@ -350,6 +350,14 @@ def test_hostile_corrupt_incomplete_and_future_version_archives_rejected(tmp_pat
 
     _assert_full_archive_cannot_omit_a_branch(valid_raw)
 
+    def alternate_compression(members):
+        name = next(key for key in members if key.startswith("blobs/"))
+        members[name] = (members[name][0], zipfile.ZIP_DEFLATED)
+        members["meta.json"] = (members["meta.json"][0], zipfile.ZIP_STORED)
+
+    alternate = validate_archive_file(_rewrite_zip(valid_raw, alternate_compression))
+    assert alternate["expected_branch_heads"] == preview["expected_branch_heads"]
+
     # 1. Non-ZIP garbage & truncated ZIP.
     for bad, expected_code in ((b"not a zip archive at all", "corrupt_archive"), (valid_raw[:-40], "corrupt_archive")):
         with pytest.raises(PortableArchiveError) as exc:
@@ -624,11 +632,45 @@ def test_export_enforces_reader_member_limits_before_compression(monkeypatch, na
     limit = 256 if name.startswith("blobs/") else 128
     with zipfile.ZipFile(io.BytesIO(), "w") as archive:
         with pytest.raises(PortableArchiveError) as error:
-            container.write_zip_member(archive, name, b"a" * (limit + 1), compress_type=zipfile.ZIP_DEFLATED)
+            container.write_zip_member(archive, name, b"a" * (limit + 1))
         assert error.value.code == "archive_too_large"
         assert not archive.infolist()
-        container.write_zip_member(archive, name, b"a" * limit, compress_type=zipfile.ZIP_DEFLATED)
+        container.write_zip_member(archive, name, b"a" * limit)
         assert archive.getinfo(name).file_size == limit
+        expected = zipfile.ZIP_STORED if name.startswith("blobs/") else zipfile.ZIP_DEFLATED
+        assert archive.getinfo(name).compress_type == expected
+
+
+@pytest.mark.parametrize("directory", [False, True])
+def test_export_never_finalizes_after_a_short_write(directory):
+    from beta_engine.experiment_gen2.portable.container import _MemberWindowHashStream
+
+    class ShortSink(io.BytesIO):
+        def write(self, data):
+            return super().write(data[:-1])
+
+    sink = ShortSink()
+    stream = _MemberWindowHashStream(sink)
+    stream.write(b"payload")
+    with pytest.raises(PortableArchiveError) as error:
+        if directory:
+            stream.finalize()
+        else:
+            stream.commit_window()
+    assert error.value.code == "storage_unavailable"
+    with pytest.raises(PortableArchiveError, match="Cannot resume"):
+        stream.finalize()
+    assert sink.getvalue() == b"payloa"
+
+
+def test_stream_export_never_truncates_its_source(tmp_path):
+    from beta_engine.experiment_gen2.portable.container import write_archive_stream
+
+    source = tmp_path / "career.sqlite"
+    source.write_bytes(b"untouched")
+    with pytest.raises(FileExistsError):
+        write_archive_stream(source, None, source)
+    assert source.read_bytes() == b"untouched"
 
 
 def test_full_export_budget_includes_directory_and_leaves_no_published_file(tmp_path, monkeypatch):

@@ -53,6 +53,7 @@ class _MemberWindowHashStream(io.RawIOBase):
         self._base_offset = 0
         self._pos = 0
         self._buf = bytearray()
+        self._write_failed = False
 
     def writable(self) -> bool:
         return True
@@ -92,14 +93,22 @@ class _MemberWindowHashStream(io.RawIOBase):
         return len(data)
 
     def commit_window(self) -> None:
+        if self._write_failed:
+            fail("storage_unavailable", "Cannot resume an incomplete archive write")
         if not self._buf:
             return
         # Include the central directory committed by finalize(), not just payloads.
         if self._base_offset + len(self._buf) > DEFAULT_MAX_ARCHIVE_BYTES:
             fail("archive_too_large", "Archive exceeds supported size budget")
-        self._hasher.update(self._buf)
         if self._sink is not None:
-            self._sink.write(self._buf)
+            # A partial write may already have advanced the sink. Never retry
+            # that window or issue a digest for bytes that did not reach it.
+            self._write_failed = True
+            written = self._sink.write(self._buf)
+            if written != len(self._buf):
+                fail("storage_unavailable", "Incomplete portable archive write")
+            self._write_failed = False
+        self._hasher.update(self._buf)
         self._base_offset += len(self._buf)
         self._buf.clear()
 
@@ -117,18 +126,18 @@ def write_zip_member(
     path: str,
     data: bytes,
     *,
-    compress_type: int,
     window: _MemberWindowHashStream | None = None,
 ) -> ManifestEntry:
     # The reader enforces uncompressed ZIP member sizes. A compressible
     # manifest can otherwise pass preview but be impossible to import.
-    limit = MAX_SINGLE_BLOB_BYTES if path.startswith("blobs/") else MAX_METADATA_MEMBER_BYTES
+    is_blob = path.startswith("blobs/")
+    limit = MAX_SINGLE_BLOB_BYTES if is_blob else MAX_METADATA_MEMBER_BYTES
     if len(data) > limit:
         fail("archive_too_large", f"Archive member {path!r} exceeds size limit")
     info = zipfile.ZipInfo(filename=path, date_time=ZIP_DATE)
-    info.compress_type = compress_type
+    info.compress_type = zipfile.ZIP_STORED if is_blob else zipfile.ZIP_DEFLATED
     info.external_attr = 0o100644 << 16
-    zf.writestr(info, data, compress_type=compress_type)
+    zf.writestr(info, data, compress_type=info.compress_type)
     if window is not None:
         window.commit_window()
     return ManifestEntry(path=path, size=len(data), sha256=sha256_bytes(data))
@@ -191,7 +200,7 @@ def _stream_blobs_into_zip(
             if body is None:
                 fail("archive_too_large", f"Source blob {digest[:12]} exceeds the packed size limit")
             codec = _verify_source_blob_inline(digest, body, authenticated, cancel_check)
-            entry = write_zip_member(zf, f"blobs/{digest}", body, compress_type=zipfile.ZIP_STORED, window=window)
+            entry = write_zip_member(zf, f"blobs/{digest}", body, window=window)
             entries.append(entry)
             blob_entries.append(
                 ManifestBlobEntry(digest=digest, codec=codec, packed_size=entry.size, packed_sha256=entry.sha256)
@@ -269,19 +278,9 @@ def stream_archive_with_digest(
                 fail("unsaved_changes", "Unsaved Working Draft appeared during export")
 
             with zipfile.ZipFile(window, mode="w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
-                entries.append(
-                    write_zip_member(zf, "meta.json", meta_bytes, compress_type=zipfile.ZIP_DEFLATED, window=window)
-                )
-                entries.append(
-                    write_zip_member(
-                        zf, "branches.json", branches_bytes, compress_type=zipfile.ZIP_DEFLATED, window=window
-                    )
-                )
-                entries.append(
-                    write_zip_member(
-                        zf, "revisions.jsonl", revisions_bytes, compress_type=zipfile.ZIP_DEFLATED, window=window
-                    )
-                )
+                entries.append(write_zip_member(zf, "meta.json", meta_bytes, window=window))
+                entries.append(write_zip_member(zf, "branches.json", branches_bytes, window=window))
+                entries.append(write_zip_member(zf, "revisions.jsonl", revisions_bytes, window=window))
                 _stream_blobs_into_zip(
                     store,
                     zf,
@@ -297,7 +296,6 @@ def stream_archive_with_digest(
                     zf,
                     "manifest.json",
                     dumps_canonical(manifest.model_dump(mode="json")),
-                    compress_type=zipfile.ZIP_DEFLATED,
                     window=window,
                 )
             store.assert_same_file()
@@ -316,9 +314,9 @@ def write_archive_stream(
     progress: ProgressCallback | None = None,
     cancel_check: CancelCheck | None = None,
 ) -> PortableArchiveManifest:
-    """Stream deterministic ZIP directly from read-only source L5 store."""
+    """Stream to a new path or a caller-owned buffer without truncating an existing career."""
     if isinstance(dest_file, (str, os.PathLike)):
-        with open(dest_file, "wb") as handle:
+        with open(dest_file, "xb") as handle:
             manifest, _, _ = stream_archive_with_digest(
                 source_path, snapshot, handle, progress=progress, cancel_check=cancel_check
             )

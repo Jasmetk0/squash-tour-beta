@@ -1,0 +1,65 @@
+{
+  "rows": 400000,
+  "total": "20393896315",
+  "pages": 521,
+  "maxPageBytes": 64544,
+  "pagesBytes": 33616672,
+  "refs": 41680,
+  "allLayoutTables": 38880,
+  "v1": {
+    "jsonContribution": 146033985,
+    "over64": 183818,
+    "over128": 367635,
+    "blobLocal": 40000000,
+    "blobCentralMin": 50865368,
+    "blobCentralMax": 51200000
+  },
+  "layouts": [
+    {
+      "segmentMiB": 16,
+      "segments": 1240,
+      "oversized": 6,
+      "max": 268435456,
+      "zipEntries": 1762,
+      "directory": 71440,
+      "indexBytes": 33688112,
+      "central": 134546,
+      "local": 86338,
+      "zipOverhead": 220982,
+      "overPayload": 33909094,
+      "segmentTableHash": "a03864f06656b48da2e984d92cfc7bd1877dd6f43849e78a0855ded2f2af5128",
+      "layoutPin": "63210a0f6d5d6484643f7b25768e119d719b5c59182f97f7eaa9e4ceac9dc9bb"
+    },
+    {
+      "segmentMiB": 64,
+      "segments": 303,
+      "oversized": 3,
+      "max": 268435456,
+      "zipEntries": 825,
+      "directory": 48952,
+      "indexBytes": 33665624,
+      "central": 63201,
+      "local": 40425,
+      "zipOverhead": 103724,
+      "overPayload": 33769348,
+      "segmentTableHash": "a8e5eade0f2a161a0d3a021e5a297204dc53fdd3d421e998c37a80906bb18086",
+      "layoutPin": "04a4b85071b2872c22231465dda8566be3c6caa7c154daddbddeb2e22318594a"
+    },
+    {
+      "segmentMiB": 256,
+      "segments": 77,
+      "oversized": 0,
+      "max": 268435456,
+      "zipEntries": 599,
+      "directory": 43528,
+      "indexBytes": 33660200,
+      "central": 46015,
+      "local": 29351,
+      "zipOverhead": 75464,
+      "overPayload": 33735664,
+      "segmentTableHash": "9b5f15ff22990ec6ad2fe66da596bc6b676c640a02e3008ab67b53de29cb88b9",
+      "layoutPin": "f3dccce774db9b04edc9df18a3c22dc519693ad94b6fe7fe52c028114dbb7ec0"
+    }
+  ],
+  "pin": "272e2ba09a7c91ea88c85c73270ca3bb9245c8a6eb32e7268e03a4578387c127"
+}

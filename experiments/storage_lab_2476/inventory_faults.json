@@ -1,0 +1,9 @@
+{
+  "counters": {
+    "bounds": 8,
+    "root": 9,
+    "logical": 23,
+    "lookup": 8
+  },
+  "refused": 48
+}

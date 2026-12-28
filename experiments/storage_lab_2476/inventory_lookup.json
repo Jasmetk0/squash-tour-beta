@@ -1,0 +1,43 @@
+{
+  "hits": 29,
+  "above4GiB": 15,
+  "misses": 3,
+  "reads": 31,
+  "readBytes": 1925600,
+  "maxRead": 64544,
+  "costs": [
+    {
+      "capMiB": 16,
+      "max": 268435456,
+      "normal": 16777216,
+      "exceptionBytes": "754974720",
+      "meanRepeatedBytes": {
+        "member": 11572979,
+        "oneMiB": 520395,
+        "quarterMiB": 130747
+      }
+    },
+    {
+      "capMiB": 64,
+      "max": 268435456,
+      "normal": 67108864,
+      "exceptionBytes": "603979776",
+      "meanRepeatedBytes": {
+        "member": 35700329,
+        "oneMiB": 523254,
+        "quarterMiB": 130991
+      }
+    },
+    {
+      "capMiB": 256,
+      "max": 268435456,
+      "normal": 268435456,
+      "exceptionBytes": "0",
+      "meanRepeatedBytes": {
+        "member": 133302060,
+        "oneMiB": 524032,
+        "quarterMiB": 131054
+      }
+    }
+  ]
+}

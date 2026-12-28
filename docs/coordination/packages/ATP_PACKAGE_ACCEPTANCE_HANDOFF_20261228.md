@@ -705,3 +705,122 @@ with checkpoint 5 private invocation plus `--w52-reference 2000-2001`, then
 profile admission/qualification/award and 2000–01 Slam format/entry evidence
 into fully materialized seven components (where permitted); do not fabricate
 slot maps or approve whole seasons just from source calendars.
+
+## Checkpoint 7 — exact eight Slam profile pairs and materializable partial components
+
+**REVIEW_ONLY, rights and historical approvals HOLD.** The current owner
+workflow in `GEN2_COORDINATION_CHECKPOINT_2026_12_22.md` authorizes exact
+version + exact edition list and individual exceptions, not any specific
+historical source/edition list; #2028 original rulebooks/provisional unknowns
+remain open, #2396 source rights inventory is not a permission grant. #1998
+2000 research remains work in progress. Existing canonical ATP sporting
+profiles cover only 2024/25, not 2000. All shared runtime mechanisms, engine,
+release gate and existing approval inputs are untouched.
+
+New optional `--slam-profiles DIRECTORY` requires the existing checked
+`--w52-reference 2000-2001` (and hence verified parent roster). Use the exact
+prior eight 2000–01 profiles and their corresponding eight open JSON records
+from `f56c1dad800d3c44c1d0e5926d5cc6423f5db3a3` (2000) and
+`a3451f35f7435c7a8166ef2416a33bd9d57bf327` (2001). Each expected normalized
+SHA-256 and exact source path/commit is pinned. Independent read-only audit
+verified original Git blob identities and physical source spans, quality
+annotations, nominal geometry and count differences against earlier
+`slam_tier_study`; no new source extraction or raw source content committed.
+The module validates the exact trusted W52/study membership and two tier
+partitions, normalized profile/open-file bytes, historical work-in-progress
+header/gate values, exact open T/H/E/R/B blocks and P where applicable, and
+anchors within intended sections. Full physical-line hashes (LF-normalized
+original lines, no raw strings in output) plus separate blocker-file hashes
+allow exact evidence review. Source quality and exception labels are manually
+reviewed annotations of the exact pinned spans, not general-purpose semantic
+extraction or independent re-verification of original PDFs/rights. Changing
+a profile requires explicit review and a revised pin, not silent inference.
+
+| Source evidence measure | Count |
+|---|---:|
+| Exact Slam profile/open-file pairs | 8 |
+| Main seed count 16 / 32 (distinct cohorts) | 6 / 2 |
+| Main original complete-draw wording | 4 |
+| Q original complete-draw wording | 5 |
+| Q secondary/reconstruction wording | 3 |
+| Source tennis Q all rounds BO3 | 6 |
+| Source tennis Q final BO5 (Wimbledon) | 2 |
+| Unresolved T/H/E/R/B | 8 |
+| Unresolved P | 6 |
+| Profile B section absent / P section absent | 3 / 3 |
+
+Common source nominal geometry is M128 nominal KO 7 rounds/127 match nodes,
+Q16 sections of eight (128 positions by arithmetic), three qualifying rounds
+and 112 nominal nodes. These values are combinatorial structure, not actual
+start counts, matches completed, full source or sporting approval; three Q
+profiles use reconstructed/secondary wording and one has specific withdrawal
+uncertainty. Main source tennis best-of-five and Q3 Wimbledon variant do not
+define squash match/scoring rules. Keep the two 2001 tiers distinct: six
+reduced-seed and two standard-seed profiles, not an all-year rule. Historical
+ranking publication, grass selection formula, exact placement/reallocation and
+replacement remain separate. Earlier research of historical Wimbledon LL
+priority and other replacement wording is scoped to its exact profile/anchors,
+not general GS or a numerical LL quota; preliminary admission wording likewise
+does not become nominal allocation. 16 geometric Q transfers are not LL or
+DA/WC/PR/SE reservation values. Source Q date routes differ (result-only,
+conflicting planned vs actual, inferred round endpoints, rain delays and
+Main finish deviation); no planned Q/Main slots. All eight B/ranking gates
+remain open, including profiles where the detailed B section is absent.
+No historical points, bonus, expiry or ranking policy inferred, including any
+single-year Race/Entry multiplication.
+
+### Five private content-addressed partial research artifacts
+
+The new `slam_source_components.mjs` generates these exact partial payloads:
+
+| Artifact | Component area | Members | SHA-256 |
+|---|---|---:|---|
+| slam-2000-2001-format-source | format | 8 | `05d186293d09d861e0730b3f6caf04c29287f3d242769d1e3efa938b93932724` |
+| slam-source-seeding-16 | seeding | 6 | `6882e3d3e11965a9c7cc0465a92def4a84baa32cdaf18342bb8d455bdc3663cd` |
+| slam-source-seeding-32 | seeding | 2 | `3f0cdde51d85af7011f518f246987199386873cf462d4907764cd52f57bb2d03` |
+| slam-2000-2001-entry-source | entry | 8 | `adc8ca2c8985fb2a4ca466fb994a75f4a4163b43dc5ef3f72ee9249fed683e52` |
+| slam-2000-2001-calendar-source | calendar | 8 | `d5881efd37e467be358e2a4916bad2a854dc92f5db6859b51e87e1ce2592f69b` |
+
+Scope hash `e6edb813b002dee2b0e91a7ca9f80c918cc21f7f90c4a16ec0a27238022d1719`;
+complete private report digest
+`a428be78b13c11e8a5100e695068c10052585d982c5b6bb977cdc22ea803ae2d`.
+Artifacts embed the exact canonical-JSON UTF-8 bytes as `canonical_json`
+(no terminal newline), and content SHA-256. These can be materialized *only
+in the private research workspace* by writing exactly that string as bytes
+and verifying its hash. Do not copy the report, per-edition output or source
+files into GitHub/release; this checkpoint commits tooling, aggregate results
+and digests only. Schema/kind `slam-partial-research-component.v1` /
+`partial-research-component`, status RESEARCH_ONLY; intentionally not one of
+the seven full approved components, template, exception or compiler inputs.
+The existing byte-integrity tool alone cannot establish semantic completeness
+or owner approval. Do not substitute these digest values into a purported
+complete binding. All seven component gates remain blocked, even where we now
+have partial materializable content, with explicit missing review obligations.
+Zero source rights, historical edition, complete template component or Run
+slot credit; first W52 scenario remains BLOCKED.
+
+Reproduce privately by placing the exact 2000/2001 source snapshots in an
+existing local directory with layout `2000/profiles/grand_slam_*.md`,
+`2000/open/grand_slam_*.json`, same for 2001. Extract only from the two pinned
+repo commits; use LF normalization as in existing source recipe. Append
+`--slam-profiles "$private_root"` to checkpoint 6 private command. Run
+`--self-test` separately. No automatic download, output-file write, or
+runtime import. Whole private artifact output in new field
+`slam_source_components`.
+
+Verification: 335 prior + 4 CLI-argument + 24 module assertions = **363/363**
+passed. Actual CLI dispatch with in-memory V8 hash/files/process adapters on
+five pinned inputs + 64 original ordinary files + eight exact Slam profiles
+and eight open JSON files reproduced all five canonical byte digests and
+complete report fingerprint, with the entire previous report byte-identical
+after removing only the new field. Three standard SHA-256 vectors checked.
+Independent agents verified frozen spans, source-quality differences and
+materialization/approval boundaries. Actual Node process/FS/Python/W52/CI
+not executed because executor unavailable. Compilation and approval pending.
+Next: 13 short/irregular/occupancy-open M32/Q32 members have separate evidence
+roles; 7 short include five report count wordings/one transcription/one
+reconstruction and no authorized initial attendance. Preserve 2 irregular
+(including one observed count) and 4 open. Build scoped partial entry/geometry
+routes without assigning full occupancy or nominal Q reserves; continue
+rights-cleared award/ranking evidence and exact owner approvals rather than
+promoting lexical or research records into production.

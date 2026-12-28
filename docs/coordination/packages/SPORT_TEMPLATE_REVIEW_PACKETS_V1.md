@@ -218,3 +218,25 @@ runtime credit. Exact private report and scenario roster separately hashed.
 No change to the previous report without the option, or approval/release-gate
 semantics. Four new CLI-argument and 26 module assertions, 335 total. See
 handoff for exact source references, commands and scope limits.
+
+### Optional private Slam source-component materialization (checkpoint 7)
+
+Append `--slam-profiles DIRECTORY` to the checked private
+`--w52-reference 2000-2001` command. The directory contains the eight exact
+source profiles and eight open JSON records at the two original 2000/01 commits
+in `YEAR/profiles` and `YEAR/open`. The module `slam_source_components.mjs`
+validates the known W52/tier memberships, distinct source hashes, work-in-progress
+header gates, source blocker records and original physical section spans. It then
+produces five partial artifacts (common source format, two distinct seed-count
+cohorts, entry, calendar), requiring exact source scope. Source-quality and
+exception annotations are from independent read-only review of the frozen text,
+not automatic rules or new rights. The `canonical_json` string is the exact
+UTF-8 no-newline research artifact content, and `content_sha256` authenticates
+those bytes. Materialize privately, never publish generated rows/bytes or raw
+source. The new `slam_source_components` report is pinned. These artifacts are
+explicitly **partial-research-component**, not full reviewed component inputs;
+no historical or complete-component credit, no Run slots, no authority or
+implicit approval. Exact source tennis format is not a squash adaptation.
+Award/ranking and compiler remain blocked, as do the other full components.
+Keep previous plan/compare semantics unchanged. Four CLI argument and 24 module
+checks, 363 total. See handoff for exact digest values and reproduction.

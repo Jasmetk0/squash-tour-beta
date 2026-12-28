@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { auditOpeningSourceEvidence, runOpeningSourceEvidenceTests } from "./opening_source_evidence.mjs";
 
 // BEGIN portable core
 // Offline review packet planning only. No package writes or approval authority.
@@ -1330,7 +1331,7 @@ function openingProposal(index,input,sha256) {
   return plan;
 }
 
-function openingReview(report, load, digest) {
+function openingReview(report, load, digest, sourceEvidence) {
   const season=report.editions.filter(r=>r.year===2000);
   const ordinary=season.filter(r=>!["grand_slam","atp_finals","next_gen_finals"].includes(r.category));
   requirePin(season.length===69 && ordinary.length===64);
@@ -1362,6 +1363,7 @@ function openingReview(report, load, digest) {
     season:2000,season_denominator:season.length,ordinary_denominator:ordinary.length,groups,
     seed_screen,
     size_review,component_review,
+    ...(sourceEvidence===undefined?{}:{source_evidence_review:sourceEvidence(component_review,files)}),
     short_screen:openingShortScreen(files,groups.short_review),
     comparator:{scope:"synthetic-balanced-draw-and-play-only",main:32,sections:4,width:8,
       min_entrants:16,max_entrants:32,tested_commit:"d299a0989ca25108a767b4540dcf1bba16ca1bef",
@@ -2241,6 +2243,9 @@ try {
   let result;
   if (mode==="--self-test" && !args.length) {
     result=runSelfTests(sha256,hashBytes);
+    const evidenceTests=runOpeningSourceEvidenceTests(sha256,fingerprint,publishedDay);
+    result={passed:result.passed+evidenceTests.passed,total:result.total+evidenceTests.total,
+      tests:[...result.tests,...evidenceTests.tests]};
     if(result.passed!==result.total)process.exitCode=1;
   } else if(mode==="plan" && args.length===1) {
     result=buildReviewPlan(parseReviewJson(read(args[0])),sha256);
@@ -2266,7 +2271,12 @@ try {
     }
     if (options.has("--profiles-2000")) {
       const directory=options.get("--profiles-2000");
-      result.opening_qualification_review=openingReview(result,name=>read(directory+"/"+name),sha256);
+      result.opening_qualification_review=openingReview(result,name=>read(directory+"/"+name),sha256,
+        (study,files)=>{
+          const evidence=auditOpeningSourceEvidence(study,files,atp,PINS.inputs[0],sha256,fingerprint,publishedDay);
+          requirePin(fingerprint(evidence,sha256)==="25841e408686aed1ab754c86997739cca7b576ad211ffa173cbc979f48228d69");
+          return evidence;
+        });
       const index=result.opening_qualification_review.size_review;
       result.opening_review_input=openingReviewInput(index,sha256);
       if (options.has("--review-2000")) {

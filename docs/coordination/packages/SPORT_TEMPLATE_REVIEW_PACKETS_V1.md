@@ -134,3 +134,23 @@ all binding/evidence/exception artifacts, separate rights and owner review.
 `opening_review_input` still has all 69 original bindings blocked. See
 `ATP_PACKAGE_ACCEPTANCE_HANDOFF_20261228.md` for aggregate coverage and
 the next queues. Retain the old programmatic result fields unchanged.
+
+### Optional private source-evidence report (checkpoint 3)
+
+The existing `coverage-atp ... --profiles-2000 DIRECTORY` invocation now
+includes `opening_qualification_review.source_evidence_review` for the same
+pinned 14-M32/Q32 study. This is a private cross-check and a lexical evidence
+routing report, not any of the seven full approval components. The module
+`opening_source_evidence.mjs` requires the exact source identities and frozen
+scope, a keyed calendar occurrence and valid date context. Direct callers must
+verify calendar bytes against the supplied SHA-256 as the outer planner does; It distinguishes
+main range agreement, hypothetical Q ranges, Q text pointing to Main dates,
+entry marker presence and absent-marker wording, and award/ranking research
+markers. A physical-line reference identifies the LF-normalized original
+line by one-based index and SHA-256 without returning raw text. Do not commit
+the generated private row data. The complete result is pinned separately from
+the initial component study. Absent/inferred evidence does not represent zero
+slots/points. No historical credit, nominal admission, planned Q, complete
+award or ranking-policy credit; no changes to approval gates or plan/compare
+semantics. `--self-test` includes the 24 module assertions, 239 total. See
+`ATP_PACKAGE_ACCEPTANCE_HANDOFF_20261228.md` for counts and remaining blocks.

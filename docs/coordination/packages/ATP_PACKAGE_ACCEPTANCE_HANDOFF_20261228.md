@@ -277,3 +277,83 @@ outside the new `component_review` object was byte-identical after JSON
 serialization on the actual pinned corpus. Both new artifacts and the full
 v1 scope are fingerprinted. No Node CLI/filesystem, Python, actual runtime
 or hosted CI was executed because the executor remains unavailable.
+
+## Checkpoint 3 — exact source-evidence routing for M32/Q32 (2000)
+
+**Research-only, no acceptance or rights credit.** On the same frozen 14-member
+scope and 64 pre-existing profiles, the new `opening_source_evidence.mjs`
+module joins the explicit main-schedule range to the pinned calendar occurrence
+using its exact identity. Each candidate source is tied to its source SHA-256
+and a one-based LF-normalized physical-line anchor with SHA-256, not a copied
+source quotation. Private output only; do not commit generated rows or raw
+source. The planner also pins the full report fingerprint:
+`25841e408686aed1ab754c86997739cca7b576ad211ffa173cbc979f48228d69`.
+Calendar SHA, scope digest, source digests and evidence classification remain
+separate. No new historical source was collected.
+
+| Evidence type | Result in 14-member study |
+|---|---:|
+| Explicit Main range matches pinned calendar occurrence | 14/14 |
+| Conflicting or unresolved Main range | 0 |
+| Members with Q-specific date range fragments | 4 (all hypothetical) |
+| Members with Q-leading wording pointing to Main start | 2 |
+| Verified independently planned Q interval | 0 |
+| Main Q lexical markers: count / reconstruction / not captured | 12 / 2 / 0 |
+| Main WC lexical markers: count / reconstruction / not captured | 11 / 1 / 2 |
+| Main LL lexical markers: count / reconstruction / not captured | 4 / 0 / 10 |
+| Main PR lexical markers: count / reconstruction / not captured | 1 / 0 / 13 |
+| Main DA or SE lexical markers | 0 / 14 not captured for each |
+| Q WC wording | 2 |
+| Absence-of-LL-marker wording (not zero LL) | 5 |
+| Six-stage award vector wording | 10 |
+| Dual-system award-table wording | 1 |
+| Derived Entry multiplier wording | 5 |
+| Q bonus / broad Q award-or-loser evidence routing | 12 / 14 |
+| Ranking rulebook wording | 14 |
+
+Marker counts are edition-level, can overlap and describe text grammar only.
+The Q award-or-loser route also includes generic incomplete Q tables/scales;
+it does not mean every profile explicitly names Q losers. These are not verified nominal
+slots, observed participant totals or approved rules. Main agreement is a
+cross-check between existing research artifacts, not independent licensing or
+calendar approval. In particular neither an absent marker, a hypothetical Q
+range, nor a derived Entry multiplier may become a historical rule. Zero
+planned qualification, nominal admission, complete award-table, complete ranking
+policy and historical edition credits. The existing 69-edition roster still
+has 69 blocked, 0 template packets, 0 exception packets. Prior private opening
+and plan output is byte-identical after removing the new evidence object.
+
+### Shared engine coordination — independent Entry and Race awards
+
+At common baseline `0320f71255990451645d081be006a4d7ee0c7156`,
+`src/beta_engine/application/canonical_tournament_points.py:205,310–311`,
+`build_knockout_player_point_awards` emits both `ranking_points_awarded=points`
+and `race_points_awarded=points` from the same scalar. This is insufficient for
+an edition proven to have distinct historical Entry and Race award schedules.
+Do not silently substitute either schedule, multiply points by an inferred
+factor or use an unapproved historical approximation. Request to the central
+coordinator: establish a versioned immutable per-channel award authority (or
+explicitly PO-approved alternative) with separate round, Q bonus and Q-loser
+semantics, canonical publication/restore/replay tests, stable historical
+references, and unchanged behavior for existing single-distribution packages.
+Use a synthetic divergent-channel case first, separate historical approval
+later. This branch does not implement any shared runtime mechanism. Research
+open questions 00-O01–O06, including ranking qualification/bonus treatment,
+expiry and applicable mandatory-count rules, remain unresolved.
+
+### Verification and next gate
+
+215 existing + 24 new portable assertions = **239/239** passed in isolated V8
+using the independent SHA-256 adapter (three standard vectors); actual pinned
+calendar/profile corpus run matched the report fingerprint above and preserved
+the previous private opening and plan objects byte-for-byte after exclusion of
+the new field. New checks include exact scope/source references, lexical vs
+reconstruction and hypothetical distinctions, calendar identity/state/date
+validation, and stable line anchors. Executor provisioning failed: no actual
+Node CLI/filesystem, Python, runtime W52 or hosted CI was executed. Reproduce
+with the existing pinned-data recipe above and `--self-test` once an executor
+is available. Next: resolve the Q/admission/award/ranking evidence gaps using
+only rights-cleared policy inputs, separating per-edition exceptions from
+common formal rules; extend the same research routing to other frozen geometry
+groups only with explicit source scope. Do not generate full packets from
+these partial research objects.

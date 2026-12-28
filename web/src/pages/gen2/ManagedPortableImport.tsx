@@ -30,6 +30,11 @@ function isCommitLocked(job?: ArchiveJobSnapshot): boolean {
   return Boolean(job && (job.commit_entered || job.cancellable === false))
 }
 
+function cancellationReachedCommit(reason: unknown): boolean {
+  if (!(reason instanceof ArchiveApiError)) return false
+  return reason.code === 'cancel_past_commit_point' || reason.code === 'cancel_already_completed'
+}
+
 type Props = {
   capability: PortableArchivesCapability
   cs: boolean
@@ -90,35 +95,33 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
         : 'Waiting for the import job ID to request cancellation.')
       return
     }
-    if (activeJobIdRef.current) {
-      const id = activeJobIdRef.current
-      try {
-        const cancelled = await cancelArchiveJob(id)
-        if (activeJobIdRef.current === id && cancelled.kind === 'import_confirm' && cancelled.status !== 'cancelled') {
-          updateJob(cancelled)
-        }
-      } catch (reason) {
-        if (activeJobIdRef.current !== id) return
-        if (
-          reason instanceof ArchiveApiError
-          && (reason.code === 'cancel_past_commit_point' || reason.code === 'cancel_already_completed')
-        ) {
-          commitLockedRef.current = true
-          setNotice(
-            cs
-              ? 'Operace překročila hranici commitu — nelze ji zrušit, dokončuje se bezpečná publikace.'
-              : 'Operation has passed the commit boundary and can no longer be cancelled; waiting for completion.',
-          )
-        } else {
-          setNotice(cs ? 'Zrušení se nepodařilo potvrdit. Sleduji stav importu.' : 'Cancellation could not be confirmed. Waiting for the import status.')
-        }
-      }
+    const id = activeJobIdRef.current
+    if (id) {
+      await requestImportCancellation(id)
       return
     }
     abortRef.current?.abort()
     abortRef.current = null
     setBusy(false)
     setNotice(cs ? 'Ověřování archivu bylo přerušeno.' : 'Archive validation stopped.')
+  }
+
+  async function requestImportCancellation(id: string) {
+    try {
+      const cancelled = await cancelArchiveJob(id)
+      if (activeJobIdRef.current !== id || cancelled.kind !== 'import_confirm') return
+      if (cancelled.status !== 'cancelled') updateJob(cancelled)
+    } catch (reason) {
+      if (activeJobIdRef.current !== id) return
+      if (cancellationReachedCommit(reason)) {
+        commitLockedRef.current = true
+        setNotice(cs
+          ? 'Operace překročila hranici commitu — nelze ji zrušit, dokončuje se bezpečná publikace.'
+          : 'Operation has passed the commit boundary and can no longer be cancelled; waiting for completion.')
+      } else {
+        setNotice(cs ? 'Zrušení se nepodařilo potvrdit. Sleduji stav importu.' : 'Cancellation could not be confirmed. Waiting for the import status.')
+      }
+    }
   }
 
   async function runValidate(nextMode: ImportMode = mode, nextName: string = targetName) {
@@ -174,12 +177,31 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
     }
     const finalJob = await completion
     activeJobIdRef.current = null
-    if (signal.aborted) return
-    if (finalJob.status === 'cancelled') {
-      setNotice(cs ? 'Import byl bezpečně zrušen.' : 'Import was safely cancelled.')
-      return
+    return signal.aborted ? undefined : readCompletedImport(finalJob)
+  }
+
+  function readCompletedImport(finalJob: ArchiveJobSnapshot) {
+    if (finalJob.status !== 'cancelled') return importReceipt(finalJob)
+    setNotice(cs ? 'Import byl bezpečně zrušen.' : 'Import was safely cancelled.')
+    return undefined
+  }
+
+  async function submitImport(
+    archive: File,
+    options: Parameters<typeof startManagedImportConfirmJob>[1],
+    signal: AbortSignal,
+  ) {
+    if (!capability.jobs) {
+      commitLockedRef.current = true
+      return confirmManagedArchiveImport(archive, options, signal)
     }
-    return importReceipt(finalJob)
+    const pending = { cancelRequested: false }
+    startingRef.current = pending
+    // Keep the acknowledgement observable across route changes. A late job ID
+    // is needed to request server-side cancellation even after unmount.
+    const started = await startManagedImportConfirmJob(archive, options)
+    startingRef.current = null
+    return followImport(started, signal, pending.cancelRequested)
   }
 
   async function handleConfirm() {
@@ -199,23 +221,10 @@ export function ManagedPortableImport({ capability, cs, onImported }: Props): JS
       targetDisplayName: preview.target_display_name,
     }
     try {
-      let confirmed: ArchiveImportReceipt
-      if (capability.jobs) {
-        const pending = { cancelRequested: false }
-        startingRef.current = pending
-        // Keep the acknowledgement observable across route changes. A late job ID
-        // is needed to request server-side cancellation even after unmount.
-        const started = await startManagedImportConfirmJob(file, options)
-        startingRef.current = null
-        const result = await followImport(started, controller.signal, pending.cancelRequested)
-        if (!result) return
-        confirmed = result
-      } else {
-        commitLockedRef.current = true
-        confirmed = await confirmManagedArchiveImport(file, options, controller.signal)
-      }
+      const confirmed = await submitImport(file, options, controller.signal)
+      if (capability.jobs && !confirmed) return
       if (controller.signal.aborted) return
-      if (!matchesImportReview(confirmed, preview, options.commandId)) {
+      if (!confirmed || !matchesImportReview(confirmed, preview, options.commandId)) {
         throw new Error(cs
           ? 'Potvrzení importu neodpovídá ověřenému archivu. Před dalším importem zkontrolujte seznam kariér.'
           : 'The receipt does not match the reviewed import. Check the career list before importing again.')

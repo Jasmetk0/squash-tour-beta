@@ -198,18 +198,33 @@ function matchesExportSelection(preview: ArchiveExportPreview, input: ArchiveExp
     return !preview.omitted_branch_ids.length && preview.branches.every(branch => branch.role === 'included')
   }
   if (input.mode === 'compact_snapshot') {
-    const [branch] = preview.branches
-    return preview.branches.length === 1 && branch?.role === 'selected'
-      && branch.branch_id === preview.primary_branch_id
-      && (input.branch_id === undefined || branch.branch_id === input.branch_id)
+    return matchesCompactSelection(preview, input.branch_id)
   }
-  const selected = new Set(input.selected_branch_ids)
-  if (selected.size === 0 || selected.size !== input.selected_branch_ids?.length) return false
-  for (const branch of preview.branches) {
+  return matchesCustomSelection(preview.branches, input.selected_branch_ids)
+}
+
+function matchesCompactSelection(preview: ArchiveExportPreview, requestedId?: string): boolean {
+  const [branch] = preview.branches
+  if (preview.branches.length !== 1 || branch?.role !== 'selected') return false
+  if (branch.branch_id !== preview.primary_branch_id) return false
+  return requestedId === undefined || branch.branch_id === requestedId
+}
+
+function matchesCustomSelection(branches: ArchiveBranchSummary[], requestedIds?: string[]): boolean {
+  const selected = new Set(requestedIds)
+  if (selected.size === 0 || selected.size !== requestedIds?.length) return false
+  for (const branch of branches) {
     const role = selected.delete(branch.branch_id) ? 'selected' : 'dependency'
     if (branch.role !== role) return false
   }
   return selected.size === 0
+}
+
+function matchesBranchHead(branch: ArchiveBranchSummary, pair: unknown): boolean {
+  if (!Array.isArray(pair) || pair.length !== 2) return false
+  const [revision, root] = pair
+  return typeof revision === 'string' && revision.length > 0
+    && revision === branch.head_revision_id && root === branch.head_root && isArchiveHash(root)
 }
 
 function matchesArchiveHeads(preview: ArchiveExportPreview): boolean {
@@ -220,9 +235,7 @@ function matchesArchiveHeads(preview: ArchiveExportPreview): boolean {
   if (preview.omitted_branch_ids.some(id => typeof id !== 'string' || remaining.has(id))) return false
   for (const branch of preview.branches) {
     if (!record(branch) || !archiveText(branch.branch_id) || !remaining.delete(branch.branch_id)) return false
-    const pair = heads[branch.branch_id]
-    if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string' || !pair[0]) return false
-    if (pair[0] !== branch.head_revision_id || pair[1] !== branch.head_root || !isArchiveHash(pair[1])) return false
+    if (!matchesBranchHead(branch, heads[branch.branch_id])) return false
   }
   return remaining.size === 0
 }
@@ -280,17 +293,23 @@ function validJobProgress(value: unknown): boolean {
   return Number.isInteger(value.percent) && value.percent >= 0 && value.percent <= 100
 }
 
+function validJobPayload(value: Record<string, unknown>): boolean {
+  if (value.download_filename != null && !archiveText(value.download_filename)) return false
+  if (value.result != null && !record(value.result)) return false
+  const error = value.error
+  return error == null || (record(error) && archiveText(error.message))
+}
+
 function validJobSnapshot(value: unknown): value is ArchiveJobSnapshot {
   if (!record(value) || !archiveText(value.job_id) || !archiveText(value.stage)) return false
-  if (!archiveText(value.kind) || !['export', 'import_preview', 'import_confirm'].includes(value.kind)) return false
-  if (!archiveText(value.status) || !['queued', 'running', 'completed', 'cancelled', 'failed'].includes(value.status)) return false
+  if (!archiveJobKinds.has(value.kind) || !archiveJobStatuses.has(value.status)) return false
   const flags = [value.cancellable, value.commit_entered, value.cancel_requested, value.download_ready]
   return flags.every(flag => flag === undefined || typeof flag === 'boolean')
-    && validJobProgress(value.progress)
-    && (value.download_filename == null || archiveText(value.download_filename))
-    && (value.result == null || record(value.result))
-    && (value.error == null || (record(value.error) && archiveText(value.error.message)))
+    && validJobProgress(value.progress) && validJobPayload(value)
 }
+
+const archiveJobKinds = new Set<unknown>(['export', 'import_preview', 'import_confirm'])
+const archiveJobStatuses = new Set<unknown>(['queued', 'running', 'completed', 'cancelled', 'failed'])
 
 function checkedJobResponse(value: unknown, jobId: string): ArchiveJobSnapshot {
   if (!validJobSnapshot(value) || value.job_id !== jobId) {
@@ -390,14 +409,18 @@ function validDiffBranch(value: unknown): boolean {
 
 function validRunDiff(value: unknown, runId: string): boolean {
   if (value == null) return true
-  if (!record(value) || value.run_id !== runId || !archiveText(value.local_display_name)
-    || !archiveText(value.overall_relation) || !Array.isArray(value.branches)
-    || !value.branches.every(validDiffBranch) || !record(value.available_resolutions)) return false
-  const { replace_existing: replace, independent_copy: copy } = value.available_resolutions
-  return record(copy) && typeof copy.supported === 'boolean'
-    && record(replace) && typeof replace.supported === 'boolean'
-    && replace.requires_safety_backup === true && typeof value.local_has_unsaved_draft === 'boolean'
-    && replace.blocked_by_unsaved_draft === value.local_has_unsaved_draft
+  if (!record(value) || value.run_id !== runId) return false
+  if (![value.local_display_name, value.overall_relation].every(archiveText)) return false
+  if (!Array.isArray(value.branches) || !value.branches.every(validDiffBranch)) return false
+  return validResolutions(value.available_resolutions, value.local_has_unsaved_draft)
+}
+
+function validResolutions(value: unknown, hasUnsavedDraft: unknown): boolean {
+  if (!record(value) || typeof hasUnsavedDraft !== 'boolean') return false
+  const { replace_existing: replace, independent_copy: copy } = value
+  if (!record(copy) || typeof copy.supported !== 'boolean') return false
+  if (!record(replace) || typeof replace.supported !== 'boolean') return false
+  return replace.requires_safety_backup === true && replace.blocked_by_unsaved_draft === hasUnsavedDraft
 }
 
 function validImportDecision(preview: ArchiveImportPreview): boolean {
@@ -412,15 +435,21 @@ function validImportDecision(preview: ArchiveImportPreview): boolean {
 }
 
 function validImportPreview(preview: ArchiveImportPreview): boolean {
-  if (!archiveText(preview.run_id) || !archiveText(preview.display_name) || !archiveText(preview.target_display_name)
-    || (preview.sporting_run_id !== undefined && !archiveText(preview.sporting_run_id))
-    || (preview.suggested_display_name != null && !archiveText(preview.suggested_display_name))) return false
-  return isArchiveHash(preview.preview_fingerprint) && isArchiveHash(preview.archive_digest)
-    && Object.values(exportContracts).some(([format, scope]) => preview.format === format && preview.scope === scope)
-    && validCount(preview.archive_size_bytes) && preview.archive_size_bytes > 0
-    && validCount(preview.revision_count) && preview.revision_count > 0
-    && validCount(preview.blob_count) && preview.blob_count > 0
-    && Array.isArray(preview.omitted_branch_ids) && matchesArchiveHeads(preview) && validImportDecision(preview)
+  const names = [preview.run_id, preview.display_name, preview.target_display_name]
+  if (preview.sporting_run_id !== undefined) names.push(preview.sporting_run_id)
+  if (preview.suggested_display_name != null) names.push(preview.suggested_display_name)
+  if (!names.every(archiveText) || !validArchivePreviewContent(preview)) return false
+  return isArchiveHash(preview.preview_fingerprint) && validImportDecision(preview)
+}
+
+function validArchivePreviewContent(preview: ArchiveImportPreview): boolean {
+  const counts = [preview.archive_size_bytes, preview.revision_count, preview.blob_count]
+  if (!counts.every(count => validCount(count) && count > 0)) return false
+  if (!Object.values(exportContracts).some(([format, scope]) => preview.format === format && preview.scope === scope)) {
+    return false
+  }
+  return isArchiveHash(preview.archive_digest)
+    && Array.isArray(preview.omitted_branch_ids) && matchesArchiveHeads(preview)
 }
 
 export async function previewManagedArchiveImport(

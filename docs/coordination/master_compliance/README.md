@@ -6,6 +6,10 @@
 
 Pokrýváme dosud přidělená ID. [Původní rozpis](https://github.com/Jasmetk0/squash-tour-beta/blob/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa/docs/coordination/master_audit/chapter_index.md) má úplný rozklad jen u osmi kapitol. Jeden řádek může obsahovat více povinností. Míru splnění celého Masteru z těchto počtů nelze odvodit. Tato větev nemění produkt, uložené kariéry, schválené specifikace ani žádný společný kandidát.
 
+## Akceptace první pre-alphy
+
+[Rejstřík všech 157 PAQ a rozsah obou etap](acceptance.md) propojuje 276 z 318 textových řádků §31 s existujícími ID. Zbývajících 42 tvoří kontext a metodika včetně historických součtů. Rozlišuje dřívější požadavky a jejich novější termín podle §31.41. Pro stav implementace je rozhodující konkrétní záznam s revizí a jeho omezeními. Rejstřík nepřidává duplicitní produktová ID ani akceptační PASS.
+
 ## Jak dohledat konkrétní požadavek
 
 V kořeni tohoto checkoutu lze v Node.js bez instalace balíčků spustit
@@ -24,6 +28,9 @@ node docs/coordination/master_compliance/lookup.mjs MA-25-0139
 node docs/coordination/master_compliance/lookup.mjs MA-09-0009
 node docs/coordination/master_compliance/lookup.mjs M1987
 node docs/coordination/master_compliance/lookup.mjs M4539
+node docs/coordination/master_compliance/lookup.mjs PAQ-153
+node docs/coordination/master_compliance/lookup.mjs M6424
+node docs/coordination/master_compliance/lookup.mjs --paq
 node docs/coordination/master_compliance/lookup.mjs --gaps
 ```
 
@@ -31,7 +38,7 @@ První příkaz ověří blob Masteru, řádky a součty. Dotaz na ID vypíše d
 
 Dotaz M následovaný číslem vrací doslovný řádek v90, přímé citace (direct) a ručně vybrané související položky (related). Například M4539 vede na kolizi názvů při importu v §3. Samostatné zdroje Q2188 a D09 nezakládají přímý odkaz na stejná čísla řádků jiné revize. Související ID nepřepisují původní citace ani počty.
 
-**Co zbývá rozlišit.** Z 1 554 řádků bez přímé citace je 38 v §4, §18 a §21–25. Pro všech 38 je k dispozici první vazba na existující položky v sources.json. Jde i o záhlaví, ne vždy o samostatná pravidla. Ze zbylých řádků je 144 v preambuli a 1 372 v §28–36. Nejprve ověřit, zda každá podmínka §31 a shrnutí §28 odkazuje na platný mechanismus, nebo vyžaduje nové ID. Rozlišit také historické záznamy, otevřené parametry a zrušená pravidla.
+**Co zbývá rozlišit.** Z 1 554 řádků bez přímé citace je 38 v §4, §18 a §21–25. Pro všech 38 je k dispozici první vazba na existující položky v sources.json. Jde i o záhlaví, ne vždy o samostatná pravidla. Ze zbylých řádků je 144 v preambuli a 1 372 v §28–36. Z toho 292 řádků §31 zůstává bez přímé citace v source i po vytvoření samostatného rejstříku akceptace. Ověřit podmínky uvnitř jednotlivých vět a návaznost na shrnutí §28. Rozlišit také historické záznamy, otevřené parametry a zrušená pravidla.
 
 - **Autorita.** [AGENTS.md](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/AGENTS.md), novější výslovná rozhodnutí vlastníka a [Master v90](https://github.com/Jasmetk0/squash-tour-beta/blob/9b1623a47dee9ba4704b027d2206407cb098b256/SQUASH_ENGINE_MASTER_VISION.md) mají přednost před stavem programu. #2466 je oddělený návrh. #2475 není automaticky součástí tohoto kandidáta. Rozhodnutí, směry, odklady a otevřené otázky zůstávají oddělené. [sources.json](sources.json) uchovává revize, registr D01–D09 a přesné externí řádky Q2188 a D09. M s číslem v poznámkách označuje řádek v90.
 - **Řádek.** label je stručný popis. source odkazuje na doslovné znění. Čárka nebo lomítko odděluje různé řádky, pomlčka rozsah včetně krajů. auditLine ukazuje na kapitolu v [a550d5ff](https://github.com/Jasmetk0/squash-tour-beta/commit/a550d5ff7073a8bb43c5dffaaefc2755dc1fa6aa). oldC je hodnocení [ae7f7309](https://github.com/Jasmetk0/squash-tour-beta/commit/ae7f73098186bfb709db4db2ce9c1b5c27e51ef3). review = null znamená bez nové kontroly. Číselný ref odkazuje na příslušný komentář #2479 a jeho vlastní legendu, kde je i priorita. Při ref = review se key čte v [review.md](review.md). Pro ref = profiles platí [profiles.md](profiles.md), pro ref = time [time.md](time.md) a pro ref = matches [matches.md](matches.md). Pro ref = simulation platí [simulation.md](simulation.md), pro tournaments [tournaments.md](tournaments.md), pro entries [entries.md](entries.md), pro career [career.md](career.md), pro players [players.md](players.md) a u zbývajících textových ref podle stejného jména souboru v úvodu.
@@ -92,6 +99,6 @@ Sloupec Kontroly počítá neprázdné review včetně otevřených otázek. Odk
 
 ## Další postup
 
-1. Navázat mapou §31 proti původním ID, zejména oddělit akceptaci od dílčích testů. Ověřit oznámení edic, skutkový základ Replay a předzápasového srovnání, výběr nezávislé skupiny a správný stav po zastavení simulace. V §21 zůstal bez přímé citace rozsah a úvod výčtu. V §4 zůstalo osm kontextových řádků včetně hlaviček a úvodu k rozdělení Series a Calendar. Porovnat dílčí požadavky s §31 a doložit i mezery uvnitř již citovaných vět.
+1. Navázat souhrnem §28 proti původním ID a samostatnými mezerami u PAQ-075 a PAQ-093. Ověřit oznámení edic, skutkový základ Replay a předzápasového srovnání, výběr nezávislé skupiny a správný stav po zastavení simulace. V §21 zůstal bez přímé citace rozsah a úvod výčtu. V §4 zůstalo osm kontextových řádků včetně hlaviček a úvodu k rozdělení Series a Calendar. Porovnat dílčí požadavky s §31 a doložit i mezery uvnitř již citovaných vět.
 2. S koordinátorem historie před změnou sdílených modulů vyjasnit MA-07-0055/0057/0088. U dlouhé kariéry ověřit obnovu po restartu, střídání větví, časově správné statistiky a nulové čtení budoucnosti ve Vieweru.
 3. Po dokončení rozkladu připravovat malé samostatné produktové větve. Schválený záměr mírného dlouhodobého růstu aktivní populace je podklad pro budoucí kalibrační etapu. Bez nové míry růstu, změny atributů, hráčského rozvoje nebo demografie.

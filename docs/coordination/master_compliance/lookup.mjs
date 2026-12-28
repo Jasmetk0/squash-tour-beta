@@ -92,6 +92,65 @@ function inspect(master, files, meta, query) {
         !Array.isArray(ids) || !ids.length || ids.some(id => !rows.has(id)) || new Set(ids).size !== ids.length)
       throw Error("Invalid related IDs for Master line " + key)
   }
+  // This is a cross-reference, not a second set of implementation verdicts.
+  const gate = meta.acceptance
+  const questions = new Map()
+  const gateLines = new Set()
+  const idsFor = entry => Array.isArray(entry) ? entry : [...entry.first, ...entry.later]
+  let section = false
+  for (const [i, text] of lines.entries()) {
+    if (/^# \d+\. /.test(text)) section = text.startsWith("# 31. ")
+    if (!section || !text.trim() || /^(?:#|---\s*$)/.test(text)) continue
+    const line = i + 1
+    gateLines.add(line)
+    const entry = gate.index[line]
+    const split = line >= 6421 && line <= 6426
+    if (split ? !(entry?.first?.length && entry?.later?.length &&
+        Array.isArray(entry.first) && Array.isArray(entry.later) && text.split("|").length === 4) :
+        !Array.isArray(entry)) throw Error("Invalid acceptance entry " + line)
+    const ids = idsFor(entry)
+    if (new Set(ids).size !== ids.length || ids.some(id => !rows.has(id)))
+      throw Error("Invalid acceptance IDs " + line)
+    const match = /^(\d+)\. \*\*(PAQ-\d{3}) .*?\[(PA[01])\]\[([A-Z]+)\] – (.*?)\*\*/.exec(text)
+    if (match) {
+      const [, number, id, priority, kind, title] = match
+      if (Number(number) !== questions.size + 1 || id !== "PAQ-" + number.padStart(3, "0") ||
+          !ids.length || questions.has(id)) throw Error("Invalid PAQ " + line)
+      questions.set(id, {id, line, priority, kind, title})
+    }
+  }
+  if (gateLines.size !== 318 || Object.keys(gate.index).length !== gateLines.size ||
+      questions.size !== 157) throw Error("Review section 31 coverage")
+  for (const [name, links] of Object.entries({seeAlso: gate.seeAlso, decisions: gate.decisions})) {
+    for (const [key, values] of Object.entries(links)) {
+      if (!gateLines.has(Number(key)) || !Array.isArray(values) || !values.length ||
+          new Set(values).size !== values.length || values.some(v => name === "seeAlso"
+            ? (!gateLines.has(v) || v === Number(key)) : !Object.hasOwn(meta.decisions, v)))
+        throw Error("Invalid acceptance links " + key)
+    }
+  }
+  const link = line => meta.repo + "/blob/" + meta.master + "/SQUASH_ENGINE_MASTER_VISION.md#L" + line
+  const sourceLine = line => ({line, url: link(line), text: lines[line - 1]})
+  function acceptance(line) {
+    const ids = gate.index[line]
+    const seeAlso = (gate.seeAlso[line] ?? []).map(sourceLine)
+    const decisions = (gate.decisions[line] ?? []).map(id => ({id, source: meta.decisions[id]}))
+    if (Array.isArray(ids)) return {links: ids, seeAlso, decisions}
+    const [, first, later] = lines[line - 1].split("|")
+    return {
+      first: {text: first.trim(), links: ids.first},
+      later: {text: later.trim(), links: ids.later},
+      seeAlso, decisions,
+    }
+  }
+  if (query === "--paq") return [...questions.values()].map(q => ({
+    ...q, url: link(q.line), ...acceptance(q.line),
+  }))
+  if (questions.has(query)) {
+    const q = questions.get(query)
+    return {...q, ...sourceLine(q.line), ...acceptance(q.line),
+      records: idsFor(gate.index[q.line]).map(id => rows.get(id))}
+  }
   if (typeof query === "string" && /^M\d+$/.test(query)) {
     const line = Number(query.slice(1))
     if (line < 1 || line > lines.length) throw Error("Invalid Master line " + query)
@@ -101,12 +160,14 @@ function inspect(master, files, meta, query) {
       text: lines[line - 1],
       direct: [...(reverse.get(line) ?? [])].sort(),
       related: meta.related?.[line] ?? [],
+      ...(gateLines.has(line) ? {acceptance: acceptance(line)} : {}),
     }
   }
   if (query === "--gaps") return chapter
   if (query) {
     if (!rows.has(query)) throw Error("Unknown ID " + query)
-    return rows.get(query)
+    const section31 = [...gateLines].filter(line => idsFor(gate.index[line]).includes(query))
+    return {...rows.get(query), section31}
   }
   return tally
 }

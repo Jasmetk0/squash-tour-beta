@@ -8,6 +8,7 @@ from tests.api.test_gen2_ordinary_template_package import (
     _request, _selection, _source,
 )
 from tests.domain.test_ordinary_edition_template import award_template
+from tests.support.gen2_http import call
 
 pytestmark = pytest.mark.smoke
 HORIZON = RunCalendar.earth_default(start_year=2030, season_count=27)
@@ -81,6 +82,17 @@ def _check_unopened_editions(view, completed):
     assert last["week"]["season_index"] == 26 and last["point_table"]["champion"] == 111
 
 
+def _check_completed_entry_lists(tour, view, completed):
+    portfolio = view["entry_portfolio"]
+    assert portfolio["edition_lists"] == [] and portfolio["past_editions"] == len(completed)
+    revision = view["saved_head_revision_id"]
+    page = call("GET", f"{tour.url}/entry-lists?expected_revision_id={revision}", 200)
+    assert page["saved_head_revision_id"] == revision and page["next_before_edition_id"] is None
+    assert page["total_count"] == len(page["editions"]) == len(completed)
+    assert {row["edition_id"] for row in page["editions"]} == completed
+    assert all(row["draw_outcome"] == "drawn" for row in page["editions"])
+
+
 def test_native_w52_27_season_roster_retains_future_editions_after_two_full_seasons(tmp_path):
     request = _roster()
     career = _create(tmp_path, request)
@@ -101,7 +113,7 @@ def test_native_w52_27_season_roster_retains_future_editions_after_two_full_seas
         assert view["saved_head_revision_id"] == second["saved_head_revision_id"]
         assert view["tour_fingerprint"] == second["tour_fingerprint"]
         assert not view.get("pending_auto_entry")
-        assert {e["edition_id"] for e in view["entry_portfolio"]["edition_lists"]} == completed
+        _check_completed_entry_lists(tour, view, completed)
         _check_second_season_ranking(view, scheduled, matches)
         _check_unopened_editions(view, completed)
     _replay_from_root(career, second)

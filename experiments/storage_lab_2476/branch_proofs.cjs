@@ -72,6 +72,8 @@ function transfer(SQL,sha) {
           bad("external trust",x=>x.meta.ledger.reverse());
           bad("external trust",x=>x.meta.ledger.find(r=>r[1][0]==="extend")[3].pop());
           bad("external trust",x=>x.meta.ledger.find(r=>r[1][3]==="D")[1][1]="A");
+          bad("pair",x=>x.spine[0].push({extra:true}));
+          bad("pair",x=>x.spine[0].pop());
           bad("spine",x=>x.spine.shift());
           bad("spine",x=>x.spine.push(x.spine.at(-1)));
           bad("revision",x=>x.spine.at(-1)[1].sport.tick++);
@@ -113,6 +115,7 @@ function transfer(SQL,sha) {
       const {intent,meta,spine,safety}=frame;
       check(same(intent,authority.intent) && intent.viewer===intent.branch &&
         intent.mode==="fixed-spine","intent");
+      check(Array.isArray(spine) && spine.every(pair=>Array.isArray(pair) && pair.length===2),"pair");
       const gaps=missing(frame);
       if(gaps.length && !allowDetached) throw Error("missing "+gaps.join(","));
       check(authority.trusted===hash("audited-publication",meta),"external trust");

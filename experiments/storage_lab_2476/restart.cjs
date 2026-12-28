@@ -99,11 +99,15 @@ module.exports.child=function(path,mode,fixture,cut) {
   const connect=native(path,mode);
   horizon(connect,sha256,api=>{
     interrupt(api,api.clock(61,37),connect(),fixture,cut,()=>{
+      // Send a synchronous boundary marker. A signal alone could also be
+      // external process loss before the requested SQL statement.
+      require("node:fs").writeSync(1,"cut="+cut+"\n");
       process.kill(process.pid,"SIGKILL");
     });
   });
 };
 if(require.main===module) {
+  check(process.platform!=="win32","POSIX signal test only");
   const {mkdtempSync,rmSync}=require("node:fs");
   const {join}=require("node:path");
   const {tmpdir}=require("node:os");
@@ -118,7 +122,8 @@ if(require.main===module) {
         const c=api.clock(61,37), fixture=seed(api,c);
         const line="require("+JSON.stringify(__filename)+").child(..."+JSON.stringify([path,mode,fixture,cut])+")";
         const r=spawnSync(process.execPath,["--input-type=commonjs","-e",line],{timeout:30000,encoding:"utf8"});
-        check(!r.error && r.signal==="SIGKILL","child failure: "+(r.error || r.stderr));
+        check(!r.error && r.signal==="SIGKILL" && r.stdout==="cut="+cut+"\n",
+              "unexpected boundary or child failure: "+(r.error || r.stderr || r.stdout));
         checkRecovery(api,c,connect,fixture,cut,expected);
         verified.push([mode,cut]);
       });

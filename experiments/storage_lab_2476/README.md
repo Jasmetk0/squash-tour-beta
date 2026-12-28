@@ -12,6 +12,8 @@ Opora v Masteru v90 §§3.2, 6.9–12, 7.7, 8, 24, 31.37, 31.41 a pravidlech aut
 
 **[Etapa 5 · atomické prodloužení v SQLite](HORIZON.md)** ověřuje 5 změn horizontu, pokračování Completed, historii větvení, obnovu po chybě a objem metadat pro až 256 větví.
 
+**[Etapa 6 · souběh zápisů, obnova a výběr větve](TRANSFER.md)** porovnává osm scénářů se dvěma připojeními, devět bodů uzavření a důkazy nutné k přenosu každé ze čtyř větví.
+
 ## 1. Kapacita podle skutečných běhů
 
 Ze stávajících logů [A](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020/job/159756816937) a [B](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/51681204020/job/159756816768) jsem načetl všech 38 řádků AGGREGATE season-XX.json. Starší engine 9883eee2, [měřicí kód](https://github.com/Jasmetk0/squash-tour-beta/blob/1230baacc1cba522116029405d9060d9470f4670/tools/measure_gen2_long_career.py#L307-L325). Pro S0 i S1–18 souhlasí mezi běhy HEAD root, db_bytes a celá mapa tables. S0 je příprava. Jde o jeden opakovaný scénář, s limitem popsaným v [#2454](https://github.com/Jasmetk0/squash-tour-beta/issues/2454). Na tomto základě nelze přiznat současnému kandidátovi 18 ani 25 sezón.

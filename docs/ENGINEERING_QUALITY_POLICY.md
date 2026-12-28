@@ -85,3 +85,21 @@ analysis. A missing coverage result carries no coverage evidence.
    restore its recorded value. Any remote revert or adjustment requires its
    own approval. Reopen an individual Sonar disposition if its proof was
    wrong or its trust boundary changed.
+
+## Proposed archive CLI trust boundary
+
+The internal archive CLI is for a trusted local operator. The operator selects
+the archive and starts the command under an OS account with only the file
+access needed for that operation.
+
+Remote services and LLM-driven automation must never pass unchecked
+local paths to an archive process with broader file permissions. The managed
+HTTP import accepts archive bytes and supplies its own upload stream. Preserve
+that boundary for remote input. If a separate wrapper is approved later, it
+must validate input and enforce its own file access scope before opening a
+file. Archive format, regular-file and identity checks protect what was
+opened. File authorization belongs to the caller's trust boundary.
+
+The deployment owner must confirm how the CLI is invoked and which account has
+access before closing SonarCloud S8707. This proposal records the intended
+boundary for review across the CLI, HTTP service and any supported wrapper.

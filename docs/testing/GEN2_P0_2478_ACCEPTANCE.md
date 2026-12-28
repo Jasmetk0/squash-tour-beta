@@ -2,9 +2,10 @@
 
 **HOLD.** Posuzovaný kód je `fdbda8dc492a0deffb9f17159fb7f7d7019834f6`
 proti `buuk@c0adda32e6f395b9d2a374657316fba438ca16db`. Draft je na
-`679d9e53311a8810a15f158a80f4979dc15fd39b`. Navržené dokumenty a pravidla
-CodeScene jsou samostatný lokální commit nad posuzovaným kódem. Pokud budou
-přijaty do #2478, jeho SHA se stane finálním headem pro akceptaci. Při změně
+`679d9e53311a8810a15f158a80f4979dc15fd39b`. Návrh pravidel je v commitu
+`be1469fedb95da9dee77c41dba3a9776701e020d` nad posuzovaným kódem. Kontrolní
+větev k němu přidává podklady pro nezávislé review. Pokud bude návrh přijat
+do #2478, pro akceptaci se připne přesný výsledný head. Při změně
 `buuk` nejprve obnovit porovnání a plán. [Předání #2476](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8159690997).
 
 ## CodeScene na celém rozdílu
@@ -18,11 +19,39 @@ kategorií po souborech. U čtyř sledovaných kritických kategorií
 nový nebo zhoršený. V nové konfiguraci přesto musí projít vzdálená
 kontrola kritických pravidel a poklesu hotspotů.
 
-Lokální přílohy `fdbda8dc-vs-buuk.json` a `fdbda8dc-quality-review.csv`
-zachycují přesnou deltu a 177 unikátních souborů k věcnému review.
+[Přesná delta](results/gen2_p0_2478_quality/fdbda8dc-vs-buuk.json) a
+[seznam pro review](results/gen2_p0_2478_quality/fdbda8dc-quality-review.csv)
+zachycují 177 unikátních souborů k věcnému review.
 Počet 101 patří tomuto porovnání. Dřívější údaj 100 označuje jen zbytek
 původní skupiny z GitHub reportu. U nových podprahových souborů je review
 povinné i bez předchozího skóre.
+
+### Rozsah 51 souborů bez Code Health
+
+Lokální CodeScene CLI 1.0.67 (`2901d618`) odmítlo u každé z 51 cest typ
+souboru s hlášením `Unsupported file-type`. Cílená delta pro stejných
+51 cest vyšla `no-applicable-changes` s 0 způsobilými a 0 prověřenými
+soubory. Zbývajících 403 cest odpovídá počtu způsobilých i prověřených
+v celé deltě. Vynechání vyplývá z podpory formátu v Code Health.
+
+| Formát | Počet | Obsah v této deltě |
+| --- | ---: | --- |
+| Markdown `.md` | 35 | Projektová dokumentace a technické důkazy. |
+| JSON `.json` | 12 | Sedm souborů s důkazy, dva vstupy pro review ATP, dvě metadata přípravků Saved RNG a jedna tabulka časů Fast CI. |
+| YAML `.yml` | 2 | Definice workflow Fast CI a Gen II hybrid platform. |
+| Gzip `.gz` | 2 | Komprimované SQLite přípravky historické kompatibility Saved RNG. |
+
+[Přesné cesty a důvod po souborech](results/gen2_p0_2478_quality/codescene-unscored-paths.csv) ·
+[Cílená delta](results/gen2_p0_2478_quality/2478-codescene-unscored-delta.json) ·
+[Originální diagnostika všech 51 cest](results/gen2_p0_2478_quality/2478-codescene-unscored-review.json) ·
+[Podpora formátů v CodeScene](https://www.codescene.io/docs/usage/language-support.html).
+
+Workflow, data a přípravky dál patří do příslušného review a akceptace.
+CSV se sestavilo z rozdílu přesné dvojice SHA a ověřilo proti diagnostice
+CLI pro každou cestu. Soubor s vynechanými cestami lze reprodukovat z jeho
+prvního sloupce a předat `cs delta BASE HEAD --file-list paths.txt --output-format json --include-metadata`.
+
+### Soubory s prioritou při review
 
 | Oblast prvního review | Signál z celé delty | Co doložit k uzavření |
 | --- | --- | --- |
@@ -47,7 +76,7 @@ Jmenný přístup v obou SQLite připojeních dokládají [sqlite3.Row](https://
 
 | Anotace | Navržené rozhodnutí a konkrétní důkaz |
 | --- | --- |
-| [FAGuY](https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&issues=AaK4SFGjfwCbuKuFAGuY&open=AaK4SFGjfwCbuKuFAGuY&pullRequest=2478) · S8707 | **Otevřené riziko.** `archive_input.py:24` otevírá skutečnou lokální cestu. `dispatch_archive_cli` čte cestu z argumentu procesu. HTTP `gen2_managed_archives.py` předává vlastní `upload.stream` a `open_archive_input` volá lokální otevření jen pro `Path`. Potvrdit nasazení CLI a zda wrapper, služba, LLM nebo automatizace přijímá cestu od nedůvěryhodného zdroje, pod jakým účtem a s jakým oprávněním. Při potvrzené izolaci přímého operátorského CLI předložit důkaz o nedosažitelném toku. Pokud takový wrapper existuje, vyžadovat opravu hranice jeho přístupu a ověření. Do té doby ponechat otevřené. |
+| [FAGuY](https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&issues=AaK4SFGjfwCbuKuFAGuY&open=AaK4SFGjfwCbuKuFAGuY&pullRequest=2478) · S8707 | **Otevřené riziko.** `archive_input.py:24` otevírá skutečnou lokální cestu. CLI ji čte z argumentu procesu. Spravované HTTP předává vlastní `upload.stream`. [Navržený kontrakt](../ENGINEERING_QUALITY_POLICY.md#proposed-archive-cli-trust-boundary) omezuje CLI na důvěryhodného lokálního operátora. Vzdálené služby ani LLM nesmějí předávat neověřené lokální cesty procesu s širšími právy. O uzavření rozhodne doložený způsob nasazení, identita účtu a způsob výběru cesty. Při zjištění takového wrapperu musí být jeho hranice důvěry opravena a ověřena. |
 | [FAGuX](https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&issues=AaK4SFGjfwCbuKuFAGuX&open=AaK4SFGjfwCbuKuFAGuX&pullRequest=2478) · S9152 | **False positive.** `checked_archive_stream` po úspěšném čtení ověřuje stabilitu archivu. Životnost souboru a ZIP spravují vnější kontexty, které uklízejí i při výjimce. |
 | [FAGuZ](https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&issues=AaK4SFHlfwCbuKuFAGuZ&open=AaK4SFHlfwCbuKuFAGuZ&pullRequest=2478) · S9152 | **False positive.** V `compact_history.py` po `yield` probíhá publikace dokončené dávky. Vnitřní `observe_validated_results` uvolňuje pozorovatele a obnovuje kontext i při výjimce. |
 | [FAGua](https://sonarcloud.io/project/issues?id=Jasmetk0_squash-tour-beta&issues=AaK4SFH9fwCbuKuFAGua&open=AaK4SFH9fwCbuKuFAGua&pullRequest=2478) · S6663 | **False positive.** `_home` čte pojmenované `storage_id` z řádku interního katalogu před ověřením slotu. |
@@ -81,7 +110,8 @@ potvrzený stav zůstane čitelný. Původních šest cílených testů prošlo.
 1. **Před spuštěním.** Určit finální SHA a base. Uzavřít věcné review včetně
    případného wrapperu kolem CLI. Ověřit, že případná změna oproti
    `fdbda8dc` obsahuje pouze schválené podklady a opravy. Připravit manifest
-   `p0-2478-required-358.txt`. Obsahuje přesné dříve schválené identity,
+   [p0-2478-required-358.txt](results/gen2_p0_2478_quality/p0-2478-required-358.txt).
+   Obsahuje přesné dříve schválené identity,
    347 původních s uloženým otiskem
    `a414c87694bf330bdba5a9fa483cdd03022fcc7b13878ec288f9d192c6b9c166`
    a 11 později přidaných. [Příkazové bloky #2476](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8147382550),
@@ -95,7 +125,8 @@ potvrzený stav zůstane čitelný. Původních šest cílených testů prošlo.
    Vyžadovat 18 neprázdných oddílů bez překryvu. Na case level spárovat přesné
    node IDs se schválenou množinou 358 a ověřit průchod včetně teardown.
    Ve starém běhu bylo 336 průchodů a 22 bez úplného běhu. Jejich seznam je
-   `p0-2478-prior-linux-incomplete-22.txt`. Staré výsledky se nezapočítají.
+   [p0-2478-prior-linux-incomplete-22.txt](results/gen2_p0_2478_quality/p0-2478-prior-linux-incomplete-22.txt).
+   Staré výsledky se nezapočítají.
    [Starý běh 52322754309](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52322754309).
 3. **Doplňková linuxová evidence stejného SHA.** Použít existující Linux
    x86-64 mimo GitHub Actions, pokud je autorizovaný. Recyklovat ověřené
@@ -149,8 +180,8 @@ potvrzený stav zůstane čitelný. Původních šest cílených testů prošlo.
   ponechat otevřený do ověření hranice důvěry. Tři již opravené anotace
   nepotřebují ruční změnu. V případě chybného rozhodnutí použít **Reopen**.
   Brána Sonar way se neupravuje.
-- **GitHub.** Po potvrzení reportů použít samostatný návrh
-  `gen2-quality-github-ruleset.proposed.json`. V
+- **GitHub.** Po potvrzení reportů použít samostatný
+  [návrh rulesetu](results/gen2_p0_2478_quality/gen2-quality-github-ruleset.proposed.json). V
   [Settings → Rules → Rulesets](https://github.com/Jasmetk0/squash-tour-beta/settings/rules)
   připravit nový Branch ruleset omezený na `refs/heads/buuk`, bez bypassu,
   ve stavu **Disabled**. Přidat `Fast CI Final` od GitHub Actions,

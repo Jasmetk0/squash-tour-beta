@@ -1,0 +1,27 @@
+{
+  "name": "Squash Engine quality checks for buuk",
+  "target": "branch",
+  "enforcement": "disabled",
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/buuk"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {"context": "Fast CI Final", "integration_id": 15368},
+          {"context": "CodeQL", "integration_id": 57789},
+          {"context": "SonarCloud Code Analysis", "integration_id": 12526},
+          {"context": "CodeScene Code Health Review (buuk)", "integration_id": 3755875}
+        ]
+      }
+    }
+  ]
+}

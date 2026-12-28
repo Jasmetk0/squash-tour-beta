@@ -1,4 +1,4 @@
-# Deep Performance Laboratory · blocks 1–7 · HOLD
+# Deep Performance Laboratory · blocks 1–8 · HOLD
 
 Anchor `0320f71255990451645d081be006a4d7ee0c7156`, 28 December 2026.
 Tooling only. No engine selection, RNG, sporting model, native build source, storage,
@@ -728,3 +728,127 @@ that would resurrect a weakref. These are parity and diagnostic runs only.
   result may never exercise that legacy memo. There is no evidence about cache
   eviction when it is absent. The Python tests use small graphs and SQLite
   fixtures. They do not execute the career.
+
+## Block 8 · Entry decisions and Draws
+
+### Where the old FAX timings changed
+
+```sh
+node tools/gen2_perf_lab/entry_test.mjs
+node tools/gen2_perf_lab/cli.mjs entry docs/testing/results/gen2_entry_draw_2345.json
+```
+
+[Archive #2345](../../docs/testing/GEN2_ENTRY_DRAW_2345.md) compares `baaec90d`
+and `0afaadc5`. The table splits the old 1,040-player S1 W02 result into
+phases using both clean ABBA pairs. Each window contains one decision with
+11,966 applications and four Draws. Seconds per window, means of two runs.
+Wall includes command setup outside the three phase timers.
+
+| Operation | A | B | B minus A |
+|---|---:|---:|---:|
+| Decision wall | 4.917 | 4.932 | +0.014 |
+| Decision Save | 0.093 | 0.245 | +0.152 |
+| Draw wall | 12.751 | 11.393 | −1.358 |
+| Draw Preview | 6.317 | 6.002 | −0.315 |
+| Draw Execute | 6.396 | 5.327 | −1.069 |
+| Draw Save | 0.036 | 0.038 | +0.001 |
+
+Both Draw Execute pairs fell. Decision Save rose in both pairs, even though
+the L5 counter recorded 1,028,073 new blob body bytes in each decision.
+The four Draws read 209,647,000 → 171,536,872 logical bytes and inserted
+97,504 body bytes in either arm. Native writer output in B was 100,179,896
+bytes across 32 calls. Missing A writer counters remain unavailable. Encoding
+volume, logical reads and compressed inserts measure different work. None
+measures physical disk transfers or a compression ratio.
+
+In the separate Draw profiles, history_receipt calls fell from 48 to 40.
+Both versions still invoked to_submission_batch 24 times and _build_field
+eight times. At all three 72-player depths, both decisions within a window
+had identical ordered application digests. The receipts remain distinct.
+The 22nd ordinal changed direction in the independent BAAB repeat, +8.25%
+then −13.31%. The analyzer keeps the series separate. Archived identities
+are shared summaries, so individual historical legs cannot be reauthenticated.
+
+### Current fast profile · pending execution
+
+Current `fast` already enables both guarded optimizations. EntryEvidence
+rechecks source and retained content on hits. Prepared application reuse can
+skip the second application after Preview when its checks pass. Neither
+removes the need to validate an accepted Tour. The old profile counts cannot
+be assigned to this build. The experiment isolates both options while holding
+the remaining profile constant.
+
+Use a clean Linux shell, the same checkout, the serial Block 1 environment
+and a verified native build. No changes to the Saved format. The generator
+uses the existing v1 default. Its original CLI default reaches
+ordinal 42, so keep the explicit short limit below.
+
+```bash
+set -euo pipefail
+D=$(mktemp -d)
+export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0 BETA_ENGINE_MATCH_WORKERS=0
+export SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_SLOT_WORKERS=1 SQUASH_GEN2_MATCH_WORKERS=0
+export SQUASH_GEN2_ARCHIVE_READERS=0 SQUASH_GEN2_MAX_READERS=1
+python tools/build_gen2_canonical.py --check
+python -m pytest -q -o addopts= tests/experiment_gen2/test_perf_lab_entry.py \
+    tests/experiment_gen2/test_gen2_entry_evidence_reuse.py tests/experiment_gen2/test_entry_draw_snapshot.py
+python -m tools.make_gen2_entry_depth "$D/v1" --through 6
+
+entry_matrix() {
+    local root=$1 ordinal=$2 draws=$3 out arm evidence prepared
+    local -a reports=() extra=()
+    out=$(mktemp -d "$D/matrix.XXXXXX")
+    for arm in 00 10 11 01 01 11 10 00 00 10 11 01 vv
+    do
+        if (( ${#reports[@]} >= 8 )); then extra=(--profile); fi
+        evidence=${arm:0:1}
+        prepared=${arm:1:1}
+        if [[ $arm == vv ]]; then evidence=verify; prepared=verify; fi
+        local path="$out/${#reports[@]}-$arm.json"
+        SQUASH_GEN2_ENTRY_EVIDENCE_REUSE="$evidence" \
+        SQUASH_GEN2_PREPARED_APPLICATION_REUSE="$prepared" \
+        python -m tools.bench_gen2_entry_draw "$root/$ordinal.sqlite" "$ordinal" 2 "$draws" \
+            "${extra[@]}" > "$path" || return 1
+        reports+=("$path")
+    done
+    node tools/gen2_perf_lab/cli.mjs entry "${reports[@]}" > "$out/summary.json"
+    echo "$out/summary.json"
+}
+entry_matrix "$D/v1" 6 1
+```
+
+The first eight workers run in forward and reverse order. Run each in a
+fresh process, with matching environment, database and native binary.
+The first bit selects evidence reuse and the second selects prepared
+application reuse. `00` still uses all other fast options. The analyzer accepts
+the first eight reports alone or the complete thirteen. It checks ordered
+decisions, fields, Draws, schedule, receipt digests and every intermediate
+Saved root. Every worker also verifies its own reopened results.
+
+Only the five extra workers trace SQL and Python calls. Inspect `coverage`
+for hit/miss counts and accepted/fallback handoffs. Zero coverage is
+inconclusive. In `vv` both mechanisms also recompute reused results. Never
+include those profiles in timing. The profiles cover commands, excluding
+pending-command selection, startup, private copy and reopen. Peak RSS
+includes startup. Function times overlap.
+
+For the next short closure control, use new disposable directories and the
+existing experimental selector only on creation. Keep each matrix separate.
+
+```bash
+python -m tools.make_gen2_entry_depth "$D/short-v1" --through 10
+python -m tools.make_gen2_entry_depth "$D/short-v2" --through 10 --experimental-entry-result entry_portfolio_result.v2
+```
+
+Use `entry_matrix "$D/short-v2" 7 0` for two decisions just after the W7
+Draw, and `entry_matrix "$D/short-v2" 10 1` for W11. The same calls apply
+to short-v1. The v2 closed row count is a per-decision delta. A W8 closure
+can yield zero newly closed rows in W11. Different formats have different
+identities. Comparing their timings cannot demonstrate cross-format parity.
+No season extrapolation from these small controls.
+
+Before attempting a sort optimization, inspect resolve_entry_portfolio and
+check_keys in the profiles and compare changed rows with carried rows.
+The current resolver sorts the same final application keys separately for
+applications and changed. A single shared ordering is a trial only if measured
+cost warrants it. Preserve locks, withdrawals, priority ranges and all proofs.

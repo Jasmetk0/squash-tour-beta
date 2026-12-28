@@ -1,3 +1,4 @@
+import {entry} from "./entry.mjs";
 import {windows} from "./window.mjs";
 import {readFileSync} from "node:fs";
 import {encoding, endurance, overview, recovery} from "./compare.mjs";
@@ -9,7 +10,9 @@ import {rally} from "./rally.mjs";
 const [, , mode, ...paths] = process.argv;
 const read = p => readFileSync(p, "utf8");
 let output;
-if (mode === "window") {
+if (mode === "entry") {
+  output = entry(paths.map(p => JSON.parse(read(p))));
+} else if (mode === "window") {
   if (paths.length !== 2) throw new Error("Expected ENTRY RECOVERY or CONTROL OBSERVED");
   output = windows(...paths.map(p => JSON.parse(read(p))));
 } else if (mode === "memory") {
@@ -29,6 +32,6 @@ if (mode === "window") {
 } else if (mode === "endurance") {
   output = endurance(paths.map(read));
 } else {
-  throw new Error("Use window ENTRY RECOVERY or window CONTROL OBSERVED, memory ARCHIVE or memory RSS HEAP [RSS_RELEASE HEAP_RELEASE], encoding ARCHIVE [ADMIN] or encoding TIME PROFILE PROBE, rng JSON, cup JSON/JSONL, rally AUDIT, rally or recovery or overview A1 B1 B2 A2 or endurance JSONL [B1 B2 A2]");
+  throw new Error("Use entry ARCHIVE or entry MATRIX, window ENTRY RECOVERY or window CONTROL OBSERVED, memory ARCHIVE or memory RSS HEAP [RSS_RELEASE HEAP_RELEASE], encoding ARCHIVE [ADMIN] or encoding TIME PROFILE PROBE, rng JSON, cup JSON/JSONL, rally AUDIT, rally or recovery or overview A1 B1 B2 A2 or endurance JSONL [B1 B2 A2]");
 }
 console.log(JSON.stringify(output, null, 2));

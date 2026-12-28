@@ -28,7 +28,9 @@ def _document(clock):
     return CanonicalPackageDocument.model_validate({**raw, "entities": rows})
 
 
-def generate(directory):
+def generate(directory, *, through=42, entry_result_format=None):
+    if through not in (6, 10, 22, 42):
+        raise ValueError("Unknown control depth")
     directory.mkdir()
     bench.configure_benchmark_runtime()
     from beta_engine.application.calendar_global_slot_service import slot_inspection
@@ -42,6 +44,8 @@ def generate(directory):
         world_package_id="official_fax_world", target_pool_size=72, seed=2030001,
     )
     inputs = {"name": "Generated history depth", "clock": clock, "edition_package": _document(clock), "generation": generation}
+    if entry_result_format is not None:
+        inputs["entry_result_format"] = entry_result_format
     preview = native_creation.create(db, **inputs)
     created = native_creation.create(db, **inputs, confirmation=preview["preview_fingerprint"])
     run, branch = created["run_id"], created["branch_id"]
@@ -53,14 +57,14 @@ def generate(directory):
             seq += 1
             return bench._exec_and_save(rt, action, command, save_id=f"rev-{seq:06d}", timers={}, **kwargs)
 
-        for ordinal in range(43):
+        for ordinal in range(through + 1):
             week = rt.state.week
             if week.ordinal != ordinal:
                 raise ValueError("Incomplete history prefix")
-            if ordinal in (6, 22, 42):
+            if ordinal in (6, 22, 42) or (through == 10 and ordinal in (7, 10)):
                 with closing(sqlite3.connect(directory / f"{ordinal}.sqlite")) as dest:
                     store.db.backup(dest)
-                if ordinal == 42:
+                if ordinal == through:
                     break
             while due := bench.native_entry_portfolio.pending(rt):
                 result = step("resolve-live-entry", due["command_id"], data=due["data"])
@@ -77,4 +81,7 @@ def generate(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    generate(parser.parse_args().directory)
+    parser.add_argument("--through", type=int, choices=(6, 10, 22, 42), default=42)
+    parser.add_argument("--experimental-entry-result", choices=("entry_portfolio_result.v2",))
+    args = parser.parse_args()
+    generate(args.directory, through=args.through, entry_result_format=args.experimental_entry_result)

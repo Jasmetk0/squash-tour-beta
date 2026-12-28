@@ -256,8 +256,12 @@ function encodingPhase(controls, profile, observed) {
     check(accepted >= 0 && (accepted ? count(w.bytes) >= accepted : count(w.bytes) === 0),
       "Impossible writer traffic");
   }
-  check(e.writers.model.bytes + e.writers.generic.bytes >= result.store_writer_bytes,
-    "Store bytes missing from process writer probe");
+  const models = count(counters.models ?? 0);
+  const {model, generic} = e.writers;
+  check(models <= result.store_writer_calls && model.attempts - model.misses >= models &&
+    generic.attempts - generic.misses >= result.store_writer_calls - models &&
+    generic.misses >= count(counters.fallback ?? 0) && model.bytes + generic.bytes >= result.store_writer_bytes,
+    "Store activity missing from process writer probe");
   return {...result, encoding: e};
 }
 
@@ -289,9 +293,22 @@ function encoding(reports) {
   recoveryRows(reports, ["time", "profile", "encoding"]);
   const [clean, profile, probe] = reports;
   const stages = {};
-  for (const key of Object.keys(clean.samples)) {
-    if (key === "persistence") continue; // Nested inside Restore.
+  // Python writes sorted keys. Replay precedes Restore. Persistence is nested.
+  const order = ["fresh", "inspect", "same", "checkpoint", "history", "replay",
+    "preview", "confirm", "restore", "reopen", "fork", "fork_open"];
+  const sizes = {rally: 0, timeline: 0, stamina: 0};
+  for (const key of order) {
+    if (!Object.hasOwn(clean.samples, key)) continue;
     stages[key] = encodingPhase([clean.samples[key]], profile.samples[key], probe.samples[key]);
+    const e = stages[key].encoding;
+    for (const kind of Object.keys(sizes)) {
+      const h = e.hashes[kind];
+      const added = h.calls - h.same_phase - h.earlier_phase;
+      const total = sizes[kind] + added;
+      check(h.earlier_phase <= sizes[kind] && h.evictions === Math.max(0, total - e.capacity_per_kind),
+        "Inconsistent observer history");
+      sizes[kind] = total - h.evictions;
+    }
   }
   return {scope: "recovery_diagnostics", input: clean.identity.input, ordinal: clean.identity.source.ordinal, stages};
 }

@@ -158,8 +158,13 @@ function regressionTests(archive) {
     r => r[2].samples.fresh.encoding.capacity_per_kind--,
     r => r[2].samples.fresh.encoding.hashes.timeline.same_phase = 4,
     r => r[2].samples.fresh.encoding.hashes.rally.earlier_phase = -1,
+    r => r[2].samples.fresh.encoding.hashes.rally.earlier_phase = 1,
+    r => r[2].samples.history.encoding.hashes.rally.evictions = 1,
     r => r[2].samples.inspect.encoding.writers.model.misses++,
     r => r[2].samples.inspect.encoding.writers.generic.bytes--,
+    r => r[2].samples.inspect.encoding.writers.generic.attempts--,
+    r => r.forEach(leg => leg.samples.inspect.counters.models = 1),
+    r => r.forEach(leg => leg.samples.inspect.counters.fallback = 1),
     r => r[1].samples.inspect.profile["main.py:472:model_dump"][0] = 0,
   ]) {
     const changed = clone(triple);

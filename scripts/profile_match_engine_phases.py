@@ -27,11 +27,12 @@ import argparse
 import collections
 import gc
 import json
-import linecache
+import math
 import signal
 import sys
 import time
 import tracemalloc
+from contextlib import ExitStack
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +42,15 @@ PACKAGE = "beta_engine" + "/"
 
 # (file suffix, function names or None for "any") -> phase, checked in order.
 _RULES: tuple[tuple[str, frozenset[str] | None, str], ...] = (
+    ("scripts/benchmark_match_engine.py", frozenset({"digest"}), "benchmark fingerprint"),
+    ("core/portable_rng_v3.py", None, "rng: portable v3"),
+    ("experiment_gen2/match_rng", None, "rng: dispatch"),
+    ("core/sport_arithmetic.py", None, "sport arithmetic"),
+    ("core/numerics_v3.py", None, "sport arithmetic"),
+    ("experiment_gen2/native_math.py", None, "sport arithmetic"),
+    ("domain/canonical_records.py", None, "canonical records"),
+    ("experiment_gen2/model_encoding.py", None, "native model encoding"),
+    ("experiment_gen2/native_encoding.py", None, "native writer"),
     ("core/rng.py", frozenset({"derive", "branch", "derive_child_seed", "__init__", "_random"}), "rng: derive + seed"),
     ("core/rng.py", None, "rng: draws"),
     ("matches/rallies.py", frozenset({"_json_value", "_hash_payload", "_content_hash", "_event_hash"}), "rally event: hash"),
@@ -76,23 +86,24 @@ _RULES: tuple[tuple[str, frozenset[str] | None, str], ...] = (
     ("scripts/", None, "benchmark harness"),
 )
 
-_HASH_HINTS = ("model_dump", "_content_hash", "_hash_payload", "json.dumps")
-
 
 def _classify(frame) -> str:
+    dumping = False
     while frame is not None:
         filename = frame.f_code.co_filename.replace("\\", "/")
+        if filename.endswith("/pydantic/main.py") and frame.f_code.co_name == "model_dump":
+            dumping = True
         if PACKAGE in filename or "/scripts/" in filename:
             if filename.endswith("/matches/content_hash.py"):
                 frame = frame.f_back
                 continue
             name = frame.f_code.co_name
+            if dumping and filename.endswith("/scripts/benchmark_match_engine.py") and name in (
+                "production_match", "lab_match",
+            ):
+                return "match result dump"
             for suffix, names, phase in _RULES:
                 if suffix in filename and (names is None or name in names):
-                    if phase.endswith("validate/construct"):
-                        line = linecache.getline(filename, frame.f_lineno)
-                        if any(hint in line for hint in _HASH_HINTS):
-                            return phase.split(":")[0] + ": hash"
                     return phase
             return "other engine"
         frame = frame.f_back
@@ -108,10 +119,22 @@ class PhaseSampler:
         self.gc_runs: collections.Counter[str] = collections.Counter()
         self.gc_seconds: collections.Counter[str] = collections.Counter()
         self._last_traced = 0
-        self._gc_started = 0.0
+        self._gc_started = None
+        self._busy = False
+        self.skipped = 0
         self._gc_phase = ""
 
     def _on_sample(self, _signum, frame):
+        if self._busy:
+            self.skipped += 1
+            return
+        self._busy = True
+        try:
+            self._record(frame)
+        finally:
+            self._busy = False
+
+    def _record(self, frame):
         phase = _classify(frame)
         self.samples[phase] += 1
         if self.allocations:
@@ -122,26 +145,45 @@ class PhaseSampler:
 
     def _on_gc(self, stage, info):
         if stage == "start":
-            self._gc_phase = _classify(sys._getframe(2))
+            self._gc_phase = _classify(sys._getframe(1))
             self._gc_started = time.process_time()
-        else:
+        elif self._gc_started is not None:
             self.gc_runs[self._gc_phase] += 1
             self.gc_seconds[self._gc_phase] += time.process_time() - self._gc_started
+            self._gc_started = None
 
     def __enter__(self):
-        if self.allocations:
-            tracemalloc.start()
-            self._last_traced = tracemalloc.get_traced_memory()[0]
-        gc.callbacks.append(self._on_gc)
-        signal.signal(signal.SIGPROF, self._on_sample)
-        signal.setitimer(signal.ITIMER_PROF, self.interval, self.interval)
+        if not math.isfinite(self.interval) or self.interval < 0.000001:
+            raise ValueError("Sampling requires a finite interval of at least one microsecond")
+        if any(signal.getitimer(signal.ITIMER_PROF)) or tracemalloc.is_tracing():
+            raise RuntimeError("Run in a fresh process without another sampler or allocation trace")
+        if signal.getsignal(signal.SIGPROF) is None:
+            raise RuntimeError("Cannot restore an external SIGPROF handler")
+        with ExitStack() as stack:
+            if self.allocations:
+                tracemalloc.start()
+                stack.callback(tracemalloc.stop)
+                self._last_traced = tracemalloc.get_traced_memory()[0]
+            previous = signal.signal(signal.SIGPROF, self._on_sample)
+            stack.callback(signal.signal, signal.SIGPROF, previous)
+            gc.callbacks.append(self._on_gc)
+            stack.callback(gc.callbacks.remove, self._on_gc)
+            stack.callback(signal.setitimer, signal.ITIMER_PROF, 0)
+            signal.setitimer(signal.ITIMER_PROF, self.interval, self.interval)
+            self._cleanup = stack.pop_all()
         return self
 
     def __exit__(self, *_exc):
-        signal.setitimer(signal.ITIMER_PROF, 0, 0)
-        gc.callbacks.remove(self._on_gc)
-        if self.allocations:
-            tracemalloc.stop()
+        self._cleanup.close()
+
+
+def _check_pass(control, report, sampler):
+    if (control["fingerprint"], control["engine_calls_last"]) != (
+        report["fingerprint"], report["engine_calls_last"]
+    ):
+        raise RuntimeError("Profiled output or match count differs from warmup")
+    if not sum(sampler.samples.values()):
+        raise RuntimeError("No samples collected. Use a longer scenario or shorter interval.")
 
 
 def main(argv=None):
@@ -153,24 +195,30 @@ def main(argv=None):
     parser.add_argument("--no-alloc", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
-    if args.interval <= 0:
-        parser.error("--interval must be positive")
-    bench.run_scenario(args.scenario, 1)  # warm imports/schemas outside the sample
+    if not math.isfinite(args.interval) or args.interval < 0.000001:
+        parser.error("--interval must be finite and at least one microsecond")
+    control = bench.run_scenario(args.scenario, 1)  # warm imports/schemas outside the sample
     # Pass 1: CPU and GC without tracemalloc (which would distort CPU shares).
     cpu = time.process_time()
     with PhaseSampler(args.interval, False) as sampler:
         report = bench.run_scenario(args.scenario, 1)
     cpu = time.process_time() - cpu
+    _check_pass(control, report, sampler)
+    alloc_sampler = None
     if not args.no_alloc:
         # Pass 2: identical work again, for the sampled heap-rise proxy.
         with PhaseSampler(args.interval, True) as alloc_sampler:
-            bench.run_scenario(args.scenario, 1)
+            allocation_report = bench.run_scenario(args.scenario, 1)
+        _check_pass(control, allocation_report, alloc_sampler)
         sampler.heap_rise = alloc_sampler.heap_rise
-    total = sum(sampler.samples.values()) or 1
-    phases = sorted(sampler.samples, key=sampler.samples.__getitem__, reverse=True)
+    total = sum(sampler.samples.values())
+    keys = sampler.samples.keys() | sampler.heap_rise.keys() | sampler.gc_runs.keys()
+    phases = sorted(keys, key=lambda phase: (-sampler.samples[phase], phase))
     rows = [
         {
             "phase": phase,
+            "cpu_samples": sampler.samples[phase],
+            "heap_samples": None if alloc_sampler is None else alloc_sampler.samples[phase],
             "cpu_share": round(sampler.samples[phase] / total, 4),
             "cpu_seconds": round(cpu * sampler.samples[phase] / total, 3),
             "sampled_heap_rise_mib": (
@@ -184,6 +232,10 @@ def main(argv=None):
     summary = {
         "scenario": args.scenario, "cpu_seconds": round(cpu, 3), "samples": total,
         "fingerprint": report["fingerprint"], "phases": rows,
+        "engine_calls": report["engine_calls_last"], "interval_s": args.interval,
+        "skipped_samples": sampler.skipped,
+        "heap_samples": None if alloc_sampler is None else sum(alloc_sampler.samples.values()),
+        "skipped_heap_samples": None if alloc_sampler is None else alloc_sampler.skipped,
     }
     if args.json:
         print(json.dumps(summary))

@@ -398,7 +398,7 @@ def run_scenario(name, repeats):
 
 
 def _measure_scenario(name, repeats, engine):
-    import resource
+    from tools.gen2_benchmark_memory import peak_rss_kib
 
     walls, cpus, fingerprints = [], [], []
     for _ in range(repeats):
@@ -420,6 +420,7 @@ def _measure_scenario(name, repeats, engine):
         walls.append(time.perf_counter() - wall)
         cpus.append(time.process_time() - cpu)
         fingerprints.append(digest(outputs))
+        del outputs  # No previous result tree in the next timed repetition.
     if len(set(fingerprints)) != 1:
         raise SystemExit("non-deterministic output across repeats")
     return {
@@ -428,7 +429,7 @@ def _measure_scenario(name, repeats, engine):
         "cpu_seconds": [round(v, 3) for v in cpus],
         "engine_seconds_last": round(engine["seconds"], 3), "engine_calls_last": engine["calls"],
         "infrastructure_seconds_last": round(walls[-1] - engine["seconds"], 3),
-        "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
+        "peak_rss_mb": round(peak_rss_kib() / 1024, 1),
         "fingerprint": fingerprints[0],
     }
 
@@ -458,8 +459,10 @@ def main(argv=None):
 
         profile = cProfile.Profile()
         profile.enable()
-        report = run_scenario(args.scenario, args.repeats)
-        profile.disable()
+        try:
+            report = run_scenario(args.scenario, args.repeats)
+        finally:
+            profile.disable()
         profile.dump_stats(str(args.profile))
     else:
         report = run_scenario(args.scenario, args.repeats)

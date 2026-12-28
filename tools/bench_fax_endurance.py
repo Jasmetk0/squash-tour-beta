@@ -753,6 +753,29 @@ def _check_weekly_end(rows, report):
             raise ValueError("Resume point differs from previous weekly HEAD")
 
 
+def _recovery_identity(evidence):
+    """Only deterministic fields. The original HEAD alone cannot identify a Restore on a copy."""
+    replay = evidence.get("replay_proof")
+    if evidence.get("replay_requested"):
+        if (evidence.get("replay_audit_ok") is not True or not isinstance(replay, dict)
+                or replay.get("head") != evidence["final_head_id"] or replay.get("anchor") != "not-used"
+                or not replay.get("started_at") or type(replay.get("revisions")) is not int
+                or type(replay.get("steps")) is not int or min(replay["steps"], replay["revisions"]) < 0):
+            raise ValueError("Missing or invalid requested Replay evidence")
+    elif replay is not None or evidence.get("replay_audit_ok") is True:
+        raise ValueError("Unrequested Replay evidence")
+    restored = evidence.get("restore_check")
+    status = evidence.get("restore_status")
+    if status is not None and (status == "verified") != (restored is not None):
+        raise ValueError("Inconsistent Restore status")
+    if restored is None:
+        return None
+    names = ("scope", "target_revision_id", "target_root", "restored_head_id", "restored_head_root")
+    if (not isinstance(restored, dict) or restored.get("scope") != "isolated_sqlite_backup"
+            or any(not restored.get(k) for k in names)):
+        raise ValueError("Missing Restore evidence")
+    return {key: restored[key] for key in names}
+
 
 def _cmd_compare(args: argparse.Namespace) -> int:
     rep_a = json.loads(args.report_a.read_text(encoding="utf-8"))
@@ -772,10 +795,8 @@ def _cmd_compare(args: argparse.Namespace) -> int:
         raise ValueError("Provide both weekly streams or neither")
     if any(r["status"] != "completed" for r in (rep_a, rep_b)):
         raise ValueError("Stopped runs cannot establish completed parity")
-    for report in (rep_a, rep_b):
-        evidence = report["integrity"]
-        if evidence.get("replay_requested") and evidence.get("replay_audit_ok") is not True:
-            raise ValueError("Missing requested Replay evidence")
+    check("integrity.restore_identity", _recovery_identity(rep_a["integrity"]),
+          _recovery_identity(rep_b["integrity"]))
     for field in ("reopen_verified", "restore_status", "replay_requested", "replay_audit_ok", "replay_proof"):
         check(f"integrity.{field}", rep_a["integrity"].get(field), rep_b["integrity"].get(field))
     for field in ("weekly_rng", "numerics", "target_ordinal"):

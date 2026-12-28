@@ -82,8 +82,9 @@ function regressionTests(archive) {
     const sample = wall => ({wall, cpu: wall, counters: {bytes_read: 10}});
     const samples = {fresh: sample(2), inspect: sample(deferred ? 1 : 7)};
     if (deferred) Object.assign(samples, {season_0: sample(3), season_1: sample(4), repeat_detail: sample(0.5)});
-    const visible = {projection: "d".repeat(64), editions: 3, omitted_counts: [5, 1]};
-    return {mode: "overview", identity: {...identity, visible}, deferred, samples};
+    const visible = {projection: "d".repeat(64), editions: 3, omitted_counts: [5, 1], contribution_rows: 8};
+    const catalog = deferred ? {season_indices: [0, 1], catalogue_digest: "a".repeat(64)} : {};
+    return {mode: "overview", identity: {...identity, visible}, deferred, samples, ...catalog};
   });
   const result = overview(panel);
   expect(result.metrics.ready_s.a === 9 && result.metrics.ready_s.b === 3);
@@ -103,6 +104,15 @@ function regressionTests(archive) {
     edit(changed[1]);
     rejects(() => overview(changed));
   }
+  const truncated = clone(panel);
+  for (const r of truncated) delete r.samples.season_1;
+  rejects(() => overview(truncated));
+  const drift = clone(panel);
+  drift[2].catalogue_digest = "b".repeat(64);
+  rejects(() => overview(drift));
+  const invalid = clone(panel);
+  for (const r of invalid) r.identity.visible.contribution_rows = -1;
+  rejects(() => overview(invalid));
   return passed;
 }
 

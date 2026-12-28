@@ -381,6 +381,10 @@ async def run(args, db):
         if args.mode == "overview":
             identity["visible"] = await _overview(app, view, measure)
             report["deferred"] = "deferred_history" in view
+            if report["deferred"]:
+                catalog = view["deferred_history"]["seasons"]
+                report["season_indices"] = [row["season_index"] for row in catalog]
+                report["catalogue_digest"] = _fingerprint(catalog)
             active._check_head()
         else:
             identity["history_on_demand"] = any(r.name == "closed_history" for r in app.routes)

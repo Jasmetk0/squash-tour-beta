@@ -172,23 +172,31 @@ function overview(reports) {
   check(reports.length === 4, "Need A1 B1 B2 A2");
   const ref = reports[0].identity;
   check(digest(ref.input) && digest(ref.source.head[1]) && digest(ref.visible.projection) &&
-    ref.visible.editions > 0 && ref.visible.omitted_counts.length === 2, "Incomplete projection identity");
-  let seasonCount;
+    number(ref.visible.editions, "editions", true) > 0 && Array.isArray(ref.visible.omitted_counts) &&
+    ref.visible.omitted_counts.length === 2, "Incomplete projection identity");
+  number(ref.visible.contribution_rows, "contribution rows", true);
+  for (const n of ref.visible.omitted_counts) number(n, "omitted", true);
+  const indices = reports[1].season_indices;
+  check(Array.isArray(indices) && indices.length > 0 && indices.length <= ref.visible.editions &&
+    indices.every((n, i) => Number.isSafeInteger(n) && n >= 0 && (!i || n > indices[i-1])) &&
+    canonical(indices) === canonical(reports[2].season_indices) &&
+    digest(reports[1].catalogue_digest) && reports[1].catalogue_digest === reports[2].catalogue_digest,
+    "Changed or invalid season catalogue");
   const details = [];
   const rows = reports.map(({mode, identity, deferred, samples}, i) => {
     check(mode === "overview" && canonical(identity) === canonical(ref), "Different Saved input or visible history");
     check(deferred === (i === 1 || i === 2), "Expected eager, deferred, deferred, eager");
-    const count = Object.keys(samples).length - (deferred ? 3 : 2);
-    check(deferred ? count > 0 : count === 0, "Invalid overview phase count");
-    const seasons = Array.from({length: count}, (_, n) => samples["season_" + n]);
+    const seasonKeys = deferred ? indices.map((_, n) => "season_" + n) : [];
+    const expected = ["fresh", "inspect", ...seasonKeys];
+    if (deferred) expected.push("repeat_detail");
+    check(canonical(Object.keys(samples).sort()) === canonical(expected.sort()), "Incomplete overview timings");
+    const seasons = seasonKeys.map(k => samples[k]);
     const initial = [samples.fresh, samples.inspect];
     const expanded = [...initial, ...seasons];
     const sum = (parts, field) => parts.reduce((v, sample) => v + number(sample[field], field), 0);
     const traffic = parts => parts.reduce((v, sample) =>
       v + number(sample.counters.bytes_read ?? 0, "L5 bytes", true), 0);
     if (deferred) {
-      seasonCount ??= count;
-      check(seasonCount === count, "Different number of seasons");
       details.push({first_detail_s: sum(seasons.slice(0, 1), "wall"),
         all_details_s: sum(seasons, "wall"), repeat_detail_s: sum([samples.repeat_detail], "wall"),
         detail_read_bytes: traffic(seasons)});
@@ -201,7 +209,7 @@ function overview(reports) {
     };
   });
   return {input: ref.input, projection: ref.visible.projection, editions: ref.visible.editions,
-    seasons: seasonCount, metrics: compare(rows), deferred_details: details};
+    seasons: indices, metrics: compare(rows), deferred_details: details};
 }
 
 export {endurance, overview, recovery};

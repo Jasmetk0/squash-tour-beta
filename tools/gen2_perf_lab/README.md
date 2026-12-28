@@ -1,4 +1,4 @@
-# Deep Performance Laboratory · block 1 · HOLD
+# Deep Performance Laboratory · blocks 1–2 · HOLD
 
 Anchor `0320f71255990451645d081be006a4d7ee0c7156`, 28 December 2026.
 Tooling only. No engine selection, RNG, sporting model, native build source, storage,
@@ -181,3 +181,92 @@ workload, unchanged outputs and independent recovery checks. For further probes,
 separate application history ordering in K-27, portfolio scans by planned edition
 count, Finals reads and compression CPU. Keep workers fixed until serial attribution
 is clear. Then vary a single worker setting and measure process-tree memory too.
+
+## Block 2 · split overview and history
+
+The fast profile normally enables HISTORY_ON_DEMAND. Earlier results with full
+history included in the first Admin response must be attributed to their own
+configuration. On the [historical #2350 archive](../../docs/testing/results/gen2_admin_2350.json)
+the following are arithmetic means of B1/B2 for one reader, candidate
+`e9a7f92daa49483af54d4f27fdf0ce587c1f0cdc`. Use the case in
+`series[group][case].legs[leg].samples` and response bytes from
+`identities[case].responses.first[1]`. For each case the archived first and repeat
+response witnesses agree in HTTP status, length, raw SHA-256 and canonical hash.
+
+| Group / case | First GET s | Repeat GET s | L5 bytes first | L5 bytes repeat | Response bytes |
+|---|---:|---:|---:|---:|---:|
+| final / career10 | 2.73 | 0.061 | 25,612,304 | 717,675 | 164,739 |
+| final / career62 | 5.43 | 0.055 | 73,900,717 | 1,296,425 | 187,622 |
+| fax / career114 | 8.75 | 0.066 | 123,186,088 | 1,980,130 | 218,980 |
+| final / career166 | 11.91 | 0.073 | 172,365,855 | 2,691,041 | 247,712 |
+| fax / wide62 | 6.73 | 0.103 | 121,842,988 | 2,489,002 | 299,501 |
+| final / wide166 | 12.04 | 0.124 | 294,338,801 | 4,878,262 | 385,038 |
+| isolated / fax | 43.62 | 2.607 | 818,656,563 | 78,815,692 | 4,099,818 |
+
+The archive group named fax also contains synthetic W52 cases. Only the
+isolated/fax row here is the 1,040-player pilot. For the six W52 cases, the
+input, Run, Branch, source HEAD pair, checkpoint, Tour, facts and lineage agree
+with #2348 at the corresponding player count and ordinal. That does not make
+the timings interchangeable. #2350 measured HTTP, #2348 a direct endpoint.
+A fast repeat demonstrates reuse on a fixed state. It does not imply the
+cold load can skip validation, nor measure a production speedup in this block.
+
+### Same-build paired probe
+
+After creating the short W11 input above, hold all other flags constant.
+Use the same checkout A for all four legs. One reader matters because L5
+counters omit child processes. In bash, in the same shell as the probe function:
+
+```sh
+for leg in A1 B1 B2 A2; do
+    case "$leg" in A*) demand=0 ;; B*) demand=1 ;; esac
+    SQUASH_GEN2_HISTORY_ON_DEMAND="$demand" probe "$A" --mode overview > "$D/view-$leg.json" || break
+done
+node tools/gen2_perf_lab/cli.mjs overview "$D"/view-{A1,B1,B2,A2}.json
+```
+
+This is a direct Admin endpoint benchmark on private copies. In A the first
+inspection eagerly returns all evidence. In B it returns an overview, followed
+by one request per season in catalogue order and a repeat of the first season.
+`ready_s` is startup plus first response. `expanded_s` adds all unique detail
+calls. Both exclude client decoding, normalizing and checking the output, and
+the repeat. Parsing and retaining responses between calls can perturb RSS.
+Do not use this experiment for a memory limit or browser latency claim.
+
+The identity comparison uses the entire common visible projection, including
+disjoint Edition evidence and sorted contribution lists with duplicates.
+The eager state is reduced to the same exposed fields, retaining the last
+ranking, comparing counts of omitted receipts and earlier rankings. This is
+not byte equality of the omitted arrays. The catalogue itself must agree
+between both B legs. Verification requires a fixture with closed Editions.
+Use ordinary recovery mode for authenticated checkpoint and full Replay.
+
+### FAX endurance measurement corrections
+
+Before trusting any timings, run the focused tests above. This extra control
+creates two pre-season weeks, no full season and no played matches. Use a fresh
+private path and a verified native build. Check the summary for completed status,
+a nonempty L5 timing map, verified Restore to rev-000001, a matching Replay
+head, the original revision, steps and revision count. Keep the existing memory
+and disk guards. These checks cover the observer plumbing only.
+
+```sh
+python -m tools.bench_fax_endurance run --label control --leg A1 \
+  --db "$D/mini.sqlite" --jsonl-out "$D/mini.jsonl" --json-out "$D/mini.json" \
+  --planned-seasons 2 --target-ordinal 2 --restore-target-rev rev-000001 --full-replay-audit
+```
+
+The runner releases simulation references before sequential recovery. Its
+reopen is a new runtime in the same process, unlike a fresh recovery worker.
+Replay uses a separate store. Its timer excludes a second integrity check
+against authenticated ancestry. Process peak includes that check. Before
+Finals the default Restore target can be absent, which now has its own status.
+A safety or deadline stop skips subsequent recovery and exits with code 2.
+Weekly JSONL and SQLite paths must be distinct. Comparison outputs must be new.
+
+Weekly timing includes checking match logs. The reverse iterator follows the
+checkpoint's existing event order and stops as soon as the due IDs are accounted
+for. An observer set retains already seen IDs and the runner retains weekly rows.
+Use `observer_match_ids` and observed weeks when interpreting memory trends.
+Compare like harnesses. The time, logical traffic and heap effects of the
+instrumentation changes are unmeasured pending Python execution.

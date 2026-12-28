@@ -79,3 +79,16 @@ def test_replay_checks_complete_unanchored_proof(monkeypatch, field):
         proof[field] = None
         with pytest.raises(ValueError, match="Incomplete Replay"):
             lab._verified_replay(store, "r", "b", ("new", "root"))
+
+
+def test_recovery_identity_excludes_time_but_keeps_both_heads():
+    restore = dict(scope="isolated_sqlite_backup", target_revision_id="r1", target_root="a" * 64,
+                   restored_head_id="r3", restored_head_root="b" * 64, restore_s=1.5)
+    evidence = dict(restore_status="verified", restore_check=restore)
+    expected = lab._recovery_identity(evidence)
+    restore["restore_s"] = 0.5
+    assert lab._recovery_identity(evidence) == expected
+    restore["target_revision_id"] = "other"
+    assert lab._recovery_identity(evidence) != expected
+    with pytest.raises(ValueError, match="Replay"):
+        lab._recovery_identity(dict(replay_requested=True, replay_audit_ok=True))

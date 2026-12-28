@@ -3,10 +3,14 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 from contextlib import closing
 from dataclasses import dataclass
 from typing import Any
 
+from pydantic import ValidationError
+
+from beta_engine.application.calendar_tour_contracts import CalendarTourCommand, CalendarTourCommit
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
 from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
@@ -178,6 +182,21 @@ def _verify_initial_draw_provenance(ctx: RepairVerificationRequest):
     return field, initial_draw
 
 
+def _confirmed_repair_command(request: dict) -> CalendarTourCommand:
+    if request.get("explicit_confirmation") is not True:
+        raise ValueError("Post-draw repair requires explicit confirmation")
+    try:
+        confirmation = CalendarTourCommit.model_validate(request)
+    except ValidationError as exc:
+        raise ValueError("Post-draw repair requires a complete confirmation") from exc
+    command = confirmation.command
+    # A repair requires a Saved Tour. Replay binds these hashes to its pre-command state.
+    if (re.fullmatch(r"[0-9a-f]{64}", command.expected_tour_fingerprint or "") is None
+            or not confirmation.matches_request(request)):
+        raise ValueError("Post-draw repair requires a complete confirmation")
+    return command
+
+
 def _verify_repair_step_header(
     rec, chain: _ChainContext, current_draw: TournamentDrawAuthority, sequence: int
 ):
@@ -185,18 +204,16 @@ def _verify_repair_step_header(
         PortfolioPostDrawRepairCommand,
     )
 
-    req_cmd = rec.request.get("command")
-    if not isinstance(req_cmd, dict) or rec.request.get("explicit_confirmation") is not True:
-        raise ValueError("Post-draw repair requires explicit confirmation")
-    intent = PortfolioPostDrawRepairCommand.model_validate_json(u_text(req_cmd.get("data")))
+    command = _confirmed_repair_command(rec.request)
+    intent = PortfolioPostDrawRepairCommand.model_validate_json(u_text(command.data))
     payload = rec.result["post_draw_repair"]
     entry = rec.result["entry"]
     if not isinstance(payload, dict) or not isinstance(entry, dict):
         raise ValueError("Post-draw repair requires signed result data")
-    _verify_repair_summary(rec, req_cmd, intent, entry, payload, sequence)
+    _verify_repair_summary(rec, command, intent, entry, payload, sequence)
     actual = (
-        req_cmd.get("action"),
-        req_cmd.get("edition_id"),
+        command.action,
+        command.edition_id,
         intent.edition_id,
         entry.get("portfolio"),
         entry.get("outcome"),
@@ -220,8 +237,8 @@ def _verify_repair_step_header(
 
 
 def _verify_repair_summary(rec, command, intent, entry, payload, sequence):
-    if (command.get("command_id") != rec.command_id or rec.result.get("command_id") != rec.command_id
-            or rec.result.get("action") != command.get("action") or rec.result.get("manual_save_required") is not True):
+    if (command.command_id != rec.command_id or rec.result.get("command_id") != rec.command_id
+            or rec.result.get("action") != command.action or rec.result.get("manual_save_required") is not True):
         raise ValueError("Post-draw repair command identity mismatch")
     if (type(entry.get("ordinal")) is not int or entry["ordinal"] != sequence
             or entry.get("stage") != intent.stage or entry.get("edition_id") != intent.edition_id

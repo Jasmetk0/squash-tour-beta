@@ -109,11 +109,19 @@ def test_repair_week_follows_ordered_closed_and_active_receipts(monkeypatch):
 def test_saved_repair_requires_exact_command_confirmation_and_revision_summary():
     from types import SimpleNamespace
 
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommand, CalendarTourCommit
     from beta_engine.domain.tournaments.calendar_tour import CalendarTourReceipt
     from beta_engine.experiment_gen2.native_post_draw_repair_verify import _verify_repair_step_header
 
     data = _repair_payload("event", "withdrawn")
-    command = {"command_id": "repair", "action": "resolve-live-entry", "data": data}
+    command = CalendarTourCommand(
+        command_id="repair", action="resolve-live-entry", data=data, expected_saved_head="saved",
+        expected_checkpoint_fingerprint="a" * 64, expected_tour_fingerprint="b" * 64,
+        operator_label="admin", audit_reason="Review withdrawal",
+    )
+    confirmation = CalendarTourCommit(
+        command=command, expected_preview_fingerprint="c" * 64, explicit_confirmation=True,
+    )
     entry = {
         "stage": POST_DRAW_STAGE, "edition_id": "event", "portfolio": "portfolio", "ordinal": 1,
         "withdrawn_player_id": "withdrawn", "reason_category": "injury", "outcome": "repaired",
@@ -124,7 +132,7 @@ def test_saved_repair_requires_exact_command_confirmation_and_revision_summary()
         "revision_fingerprints": ["revision"], "adopted_source_plan_fingerprint": "plan",
     }
     rec = CalendarTourReceipt(
-        command_id="repair", request={"explicit_confirmation": True, "command": command},
+        command_id="repair", request=confirmation.model_dump(mode="json"),
         result={
             "entry": entry, "post_draw_repair": payload, "command_id": "repair", "action": "resolve-live-entry",
             "manual_save_required": True, "adopted_source_plan_fingerprint": "plan",
@@ -135,6 +143,11 @@ def test_saved_repair_requires_exact_command_confirmation_and_revision_summary()
     before = rec.model_dump_json()
     for target, key, wrong in (
         (rec.request, "explicit_confirmation", "true"),
+        (rec.request, "explicit_confirmation", 1),
+        (rec.request, "expected_preview_fingerprint", "invalid"),
+        (rec.request["command"], "expected_checkpoint_fingerprint", "invalid"),
+        (rec.request["command"], "expected_tour_fingerprint", None),
+        (rec.request["command"], "expected_tour_fingerprint", "invalid"),
         (rec.request["command"], "command_id", "another"),
         (rec.result, "command_id", "another"),
         (rec.result, "manual_save_required", 1),
@@ -150,6 +163,21 @@ def test_saved_repair_requires_exact_command_confirmation_and_revision_summary()
         with pytest.raises(ValueError, match="Post-draw repair"):
             _verify_repair_step_header(rec, chain, draw, 1)
         target[key] = original
+
+    partial = rec.model_copy(deep=True)
+    del partial.request["expected_preview_fingerprint"]
+    with pytest.raises(ValueError, match="complete confirmation"):
+        _verify_repair_step_header(partial, chain, draw, 1)
+    for field in ("expected_checkpoint_fingerprint", "expected_tour_fingerprint", "seed", "edition_id"):
+        partial = rec.model_copy(deep=True)
+        del partial.request["command"][field]
+        with pytest.raises(ValueError, match="complete confirmation"):
+            _verify_repair_step_header(partial, chain, draw, 1)
+
+    compatible = rec.model_copy(deep=True)
+    compatible.request["command"].update(operator_label=" ", audit_reason=" ")
+    _verify_repair_step_header(compatible, chain, draw, 1)
+
     intent, verified = _verify_repair_step_header(rec, chain, draw, 1)
     assert intent.withdrawn_player_id == "withdrawn"
     assert verified == payload

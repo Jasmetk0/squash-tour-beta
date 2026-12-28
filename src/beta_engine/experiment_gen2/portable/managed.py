@@ -131,12 +131,13 @@ class _Confirmation:
         )
 
     def require_pending_match(self, tx: dict[str, Any], read_digest: Callable[[], str]) -> None:
+        message = "Import command_id was already used with different inputs"
         if (tx["preview_fingerprint"], tx["mode"]) != (self.fingerprint, self.mode):
-            fail("command_id_conflict", "Import command_id was already used with different inputs")
+            fail("command_id_conflict", message)
         if self.normalized_target is not None and tx["target_display_name"] != self.normalized_target:
-            fail("command_id_conflict", "Import command_id was already used with different inputs")
+            fail("command_id_conflict", message)
         if tx["archive_digest"] != read_digest():
-            fail("command_id_conflict", "Import command_id was already used with different inputs")
+            fail("command_id_conflict", message)
 
 
 @dataclass(frozen=True, slots=True)

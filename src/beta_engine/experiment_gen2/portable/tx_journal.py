@@ -5,8 +5,9 @@ from __future__ import annotations
 import shutil
 import sqlite3
 import stat
-from collections.abc import Callable
-from contextlib import closing
+from collections.abc import Callable, Iterator
+from contextlib import closing, contextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -46,9 +47,9 @@ def _target_sha256(path: Path) -> str | None:
         info = path.lstat()
     except FileNotFoundError:
         return None
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or (
-        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
-    ):
+    is_reparse = getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    is_private_file = stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+    if not is_private_file or is_reparse:
         raise PortableArchiveError("storage_corrupt", "Recovery target is not a regular career file")
     return sha256_file(path)[1]
 
@@ -60,12 +61,33 @@ def _cleanup_ephemeral_path(path_text: str | None, *, root: Path) -> bool:
     try:
         target = Path(path_text)
         prefix = ".gen2-imp-confirm-"
-        if target.parent != root.resolve() or not target.name.startswith(prefix) or target.name == prefix:
+        local_child = target.parent == root.resolve()
+        import_stage = target.name.startswith(prefix) and target.name != prefix
+        if not local_child or not import_stage:
             return False
         return _is_direct_directory(target) and _remove_temp_directory(target)
     except (OSError, ValueError, RuntimeError):
         # An invalid path or a failed cleanup cannot undo a published receipt.
         return False
+
+
+@dataclass(frozen=True, slots=True)
+class StagedPublication:
+    """File and catalogue slot pinned by one commit attempt."""
+
+    directory: Path | None
+    digest: str
+    storage_id: str
+    registry_command_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PreviousPublication:
+    """Original file identity and catalogue metadata required during replacement recovery."""
+
+    digest: str
+    display_name: str
+    package_key: str | None
 
 
 class ImportTransactionJournal:
@@ -74,71 +96,73 @@ class ImportTransactionJournal:
     def __init__(self, receipts: ImportReceiptStore):
         self._receipts = receipts
 
-    def begin_commit(
-        self,
-        *,
-        command_id: str,
-        mode: str,
-        archive_digest: str,
-        preview_fingerprint: str,
-        target_run_id: str,
-        sporting_run_id: str,
-        target_branch_id: str,
-        target_display_name: str,
-        package_key: str | None,
-        staged_dir: Path | None,
-        staged_sha256: str,
-        registry_command_id: str | None,
-        target_storage_id: str,
-        planned_receipt: dict[str, Any],
-        previous_sha256: str | None = None,
-        previous_display_name: str | None = None,
-        previous_package_key: str | None = None,
-        safety_backup: dict[str, Any] | None = None,
-    ) -> str:
-        tx_id = f"imptx-{uuid4().hex[:20]}"
-        now = _utc_now()
+    @contextmanager
+    def _write(self) -> Iterator[sqlite3.Connection]:
         with closing(self._receipts.connect()) as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                db.execute(
-                    "INSERT INTO managed_import_tx("
-                    "tx_id, command_id, mode, state, archive_digest, preview_fingerprint, "
-                    "target_run_id, sporting_run_id, target_branch_id, target_display_name, package_key, "
-                    "staged_dir, staged_sha256, registry_command_id, target_storage_id, "
-                    "previous_sha256, previous_display_name, previous_package_key, "
-                    "safety_backup_json, planned_receipt_json, note, created_at_utc, updated_at_utc"
-                    ") VALUES (?, ?, ?, 'committing', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)",
-                    (
-                        tx_id,
-                        command_id,
-                        mode,
-                        archive_digest,
-                        preview_fingerprint,
-                        target_run_id,
-                        sporting_run_id,
-                        target_branch_id,
-                        target_display_name,
-                        package_key,
-                        str(staged_dir) if staged_dir is not None else None,
-                        staged_sha256,
-                        registry_command_id,
-                        target_storage_id,
-                        previous_sha256,
-                        previous_display_name,
-                        previous_package_key,
-                        journal_json(safety_backup) if safety_backup else None,
-                        journal_json(planned_receipt),
-                        now,
-                        now,
-                    ),
-                )
+                yield db
                 db.execute("COMMIT")
             except BaseException:
                 if db.in_transaction:
                     db.execute("ROLLBACK")
                 raise
+
+    def begin_commit(
+        self,
+        *,
+        planned: dict[str, Any],
+        staged: StagedPublication,
+        previous: PreviousPublication | None = None,
+    ) -> str:
+        tx_id = f"imptx-{uuid4().hex[:20]}"
+        now = _utc_now()
+        backup = planned["safety_backup"]
+        with self._write() as db:
+            db.execute(
+                "INSERT INTO managed_import_tx("
+                "tx_id, command_id, mode, state, archive_digest, preview_fingerprint, "
+                "target_run_id, sporting_run_id, target_branch_id, target_display_name, package_key, "
+                "staged_dir, staged_sha256, registry_command_id, target_storage_id, "
+                "previous_sha256, previous_display_name, previous_package_key, "
+                "safety_backup_json, planned_receipt_json, note, created_at_utc, updated_at_utc"
+                ") VALUES (?, ?, ?, 'committing', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)",
+                (
+                    tx_id,
+                    planned["command_id"],
+                    planned["mode"],
+                    planned["archive_digest"],
+                    planned["preview_fingerprint"],
+                    planned["run_id"],
+                    planned["sporting_run_id"],
+                    planned["branch_id"],
+                    planned["display_name"],
+                    planned["profile_key"],
+                    str(staged.directory) if staged.directory is not None else None,
+                    staged.digest,
+                    staged.registry_command_id,
+                    staged.storage_id,
+                    previous.digest if previous is not None else None,
+                    previous.display_name if previous is not None else None,
+                    previous.package_key if previous is not None else None,
+                    journal_json(backup) if backup else None,
+                    journal_json(planned),
+                    now,
+                    now,
+                ),
+            )
         return tx_id
+
+    def publish_receipt(self, receipt: dict[str, Any], *, note: str | None = None) -> None:
+        self.finalize_committed(
+            command_id=receipt["command_id"],
+            archive_digest=receipt["archive_digest"],
+            preview_fingerprint=receipt["preview_fingerprint"],
+            mode=receipt["mode"],
+            target_display_name=receipt["display_name"],
+            receipt=receipt,
+            note=note,
+        )
 
     def finalize_committed(
         self,
@@ -159,41 +183,27 @@ class ImportTransactionJournal:
             command_id, archive_digest, preview_fingerprint, mode, target_display_name,
             journal_json(receipt),
         )
-        with closing(self._receipts.connect()) as db:
-            db.execute("BEGIN IMMEDIATE")
-            try:
-                changed = db.execute(
-                    "UPDATE managed_import_tx SET state = 'committed', note = ?, updated_at_utc = ? "
-                    "WHERE command_id = ? AND archive_digest = ? AND preview_fingerprint = ? AND mode = ? "
-                    "AND target_display_name = ? AND planned_receipt_json = ? "
-                    "AND target_run_id = ? AND sporting_run_id = ? AND target_branch_id = ? AND package_key IS ? "
-                    "AND safety_backup_json IS ? AND state IN ('staged', 'committing', 'committed')",
-                    (note, now, *values, receipt.get("run_id"), receipt.get("sporting_run_id"),
-                     receipt.get("branch_id"), receipt.get("profile_key"), backup_json),
-                )
-                if changed.rowcount != 1:
-                    fail("storage_corrupt", "Import result does not match the reserved transaction")
-                insert_receipt(db, values)
-                db.execute("COMMIT")
-            except BaseException:
-                if db.in_transaction:
-                    db.execute("ROLLBACK")
-                raise
+        with self._write() as db:
+            changed = db.execute(
+                "UPDATE managed_import_tx SET state = 'committed', note = ?, updated_at_utc = ? "
+                "WHERE command_id = ? AND archive_digest = ? AND preview_fingerprint = ? AND mode = ? "
+                "AND target_display_name = ? AND planned_receipt_json = ? "
+                "AND target_run_id = ? AND sporting_run_id = ? AND target_branch_id = ? AND package_key IS ? "
+                "AND safety_backup_json IS ? AND state IN ('staged', 'committing', 'committed')",
+                (note, now, *values, receipt.get("run_id"), receipt.get("sporting_run_id"),
+                 receipt.get("branch_id"), receipt.get("profile_key"), backup_json),
+            )
+            if changed.rowcount != 1:
+                fail("storage_corrupt", "Import result does not match the reserved transaction")
+            insert_receipt(db, values)
 
     def mark_terminal(self, command_id: str, state: str, *, note: str | None = None) -> None:
         now = _utc_now()
-        with closing(self._receipts.connect()) as db:
-            db.execute("BEGIN IMMEDIATE")
-            try:
-                db.execute(
-                    "UPDATE managed_import_tx SET state = ?, note = ?, updated_at_utc = ? WHERE command_id = ?",
-                    (state, note, now, command_id),
-                )
-                db.execute("COMMIT")
-            except BaseException:
-                if db.in_transaction:
-                    db.execute("ROLLBACK")
-                raise
+        with self._write() as db:
+            db.execute(
+                "UPDATE managed_import_tx SET state = ?, note = ?, updated_at_utc = ? WHERE command_id = ?",
+                (state, note, now, command_id),
+            )
 
     def recovery_rows(self, command_id: str | None) -> list[dict[str, Any]]:
         """Read both sides of publication in one snapshot under the portable storage lock."""
@@ -253,75 +263,6 @@ def _planned_receipt(tx: dict[str, Any]) -> dict[str, Any]:
     return receipt
 
 
-def _reconcile_new_committed(
-    tx: dict[str, Any],
-    dest: Path,
-    planned: dict[str, Any],
-    *,
-    root: Path,
-    registry: Any,
-    journal: ImportTransactionJournal,
-    report: dict[str, Any],
-) -> None:
-    registry.publish_reserved_import(
-        command_id=tx["registry_command_id"],
-        staged_path=dest,
-        expected_run_id=tx["target_run_id"],
-        expected_storage_id=tx["target_storage_id"],
-    )
-    journal.finalize_committed(
-        command_id=tx["command_id"],
-        archive_digest=tx["archive_digest"],
-        preview_fingerprint=tx["preview_fingerprint"],
-        mode=tx["mode"],
-        target_display_name=tx["target_display_name"],
-        receipt=planned,
-        note="reconciled_forward_on_startup",
-    )
-    _cleanup_ephemeral_path(tx["staged_dir"], root=root)
-    report["reconciled_commits"].append(tx["command_id"])
-
-
-def _rollback_unpublished_tx(
-    tx: dict[str, Any],
-    *,
-    root: Path,
-    registry: Any,
-    journal: ImportTransactionJournal,
-    report: dict[str, Any],
-) -> None:
-    # The catalogue may already have published this Run even if its file is
-    # now missing. A failed cancellation cannot establish a rollback.
-    registry.cancel(tx["registry_command_id"])
-    _cleanup_ephemeral_path(tx["staged_dir"], root=root)
-    journal.mark_terminal(tx["command_id"], "rolled_back", note="rolled_back_unpublished_tx_on_startup")
-    report["rolled_back"].append(tx["command_id"])
-
-
-def _reconcile_new_or_copy_tx(
-    tx: dict[str, Any],
-    *,
-    root: Path,
-    registry: Any,
-    journal: ImportTransactionJournal,
-    report: dict[str, Any],
-    recovery_fault_hook: Callable[[str], None] | None = None,
-) -> None:
-    dest = registry.reserved_import_recovery_path(tx["registry_command_id"], tx["target_storage_id"])
-    disk_sha = _target_sha256(dest)
-    if disk_sha == tx["staged_sha256"]:
-        planned = _planned_receipt(tx)
-        if recovery_fault_hook is not None:
-            recovery_fault_hook("before_publish_recovered_import")
-        _reconcile_new_committed(tx, dest, planned, root=root, registry=registry, journal=journal, report=report)
-        return
-    if disk_sha is None:
-        _rollback_unpublished_tx(tx, root=root, registry=registry, journal=journal, report=report)
-        return
-    journal.mark_terminal(tx["command_id"], "needs_attention", note="unexpected_disk_digest_preserved")
-    report["needs_attention"].append({"command_id": tx["command_id"], "reason": "unexpected_disk_digest"})
-
-
 def _restore_interrupted_replace(root: Path, backup: dict[str, Any], dest: Path, disk_sha: str | None) -> None:
     # A Save can follow a successful swap whose receipt failed. A different
     # digest alone cannot prove a torn write. Even one SQLite page (512 bytes
@@ -335,75 +276,6 @@ def _restore_interrupted_replace(root: Path, backup: dict[str, Any], dest: Path,
             fail("storage_corrupt", "Replacement target changed during backup recovery")
 
     restore_verified_safety_backup(root / "backups", backup, dest, before_replace=require_unchanged_target)
-
-
-def _reconcile_replace_tx(
-    tx: dict[str, Any],
-    *,
-    root: Path,
-    registry: Any,
-    journal: ImportTransactionJournal,
-    report: dict[str, Any],
-    recovery_fault_hook: Any = None,
-) -> None:
-    dest = registry.replacement_recovery_path(tx["target_run_id"], tx["target_storage_id"])
-    disk_sha = _target_sha256(dest)
-    if disk_sha == tx["staged_sha256"]:
-        planned = _planned_receipt(tx)
-        # Replacement file is durably on disk: ensure catalogue metadata matches and record receipt.
-        registry.reconcile_replaced_metadata(
-            run_id=tx["target_run_id"],
-            name=tx["target_display_name"],
-            package_key=tx["package_key"],
-            expected_path=dest,
-        )
-        journal.finalize_committed(
-            command_id=tx["command_id"],
-            archive_digest=tx["archive_digest"],
-            preview_fingerprint=tx["preview_fingerprint"],
-            mode=tx["mode"],
-            target_display_name=tx["target_display_name"],
-            receipt=planned,
-            note="reconciled_replace_forward_on_startup",
-        )
-        _cleanup_ephemeral_path(tx["staged_dir"], root=root)
-        report["reconciled_commits"].append(tx["command_id"])
-        return
-
-    if disk_sha is not None and disk_sha == tx["previous_sha256"]:
-        # Swap never occurred: ensure catalogue still points to original metadata & preserve backup.
-        registry.reconcile_replaced_metadata(
-            run_id=tx["target_run_id"],
-            name=tx["previous_display_name"] or tx["target_display_name"],
-            package_key=tx["previous_package_key"],
-            expected_path=dest,
-        )
-        _cleanup_ephemeral_path(tx["staged_dir"], root=root)
-        journal.mark_terminal(tx["command_id"], "rolled_back", note="replace_did_not_swap_original_intact")
-        report["rolled_back"].append(tx["command_id"])
-        return
-
-    if tx["safety_backup_json"] is not None:
-        # A previous recovery can have finished the file swap but not the catalogue.
-        # Validate both recorded copies even when the file already has the backup digest.
-        backup = _planned_receipt(tx)["safety_backup"]
-        if disk_sha != backup["database_sha256"]:
-            _restore_interrupted_replace(root, backup, dest, disk_sha)
-        if recovery_fault_hook is not None:
-            recovery_fault_hook("after_backup_restore_before_catalogue_restore")
-        registry.reconcile_replaced_metadata(
-            run_id=tx["target_run_id"],
-            name=tx["previous_display_name"] or tx["target_display_name"],
-            package_key=tx["previous_package_key"],
-            expected_path=dest,
-        )
-        _cleanup_ephemeral_path(tx["staged_dir"], root=root)
-        journal.mark_terminal(tx["command_id"], "recovered_from_backup", note="restored_verified_safety_backup")
-        report["restored_from_backup"].append(tx["command_id"])
-        return
-
-    journal.mark_terminal(tx["command_id"], "needs_attention", note="replace_target_inconsistent_no_backup")
-    report["needs_attention"].append({"command_id": tx["command_id"], "reason": "replace_target_inconsistent"})
 
 
 def _is_direct_directory(path: Path) -> bool:
@@ -423,6 +295,14 @@ def _remove_temp_directory(entry: Path) -> bool:
     return False
 
 
+def _is_stale_child(entry: Path, prefixes: tuple[str, ...] | None, active: frozenset[Path]) -> bool:
+    if not _is_direct_directory(entry):
+        return False
+    if prefixes is not None and not entry.name.startswith(prefixes):
+        return False
+    return not active or entry.resolve(strict=False) not in active
+
+
 def _remove_matching_subdirs(
     parent: Path,
     *,
@@ -432,17 +312,9 @@ def _remove_matching_subdirs(
 ) -> list[str]:
     if not _is_direct_directory(parent):
         return []
-    removed: list[str] = []
-    for entry in sorted(parent.iterdir(), key=lambda p: p.name):
-        if not _is_direct_directory(entry):
-            continue
-        if prefixes is not None and not entry.name.startswith(prefixes):
-            continue
-        if skip_resolved and entry.resolve(strict=False) in skip_resolved:
-            continue
-        if _remove_temp_directory(entry):
-            removed.append(f"{label_prefix}{entry.name}")
-    return removed
+    entries = sorted(parent.iterdir(), key=lambda p: p.name)
+    stale = (entry for entry in entries if _is_stale_child(entry, prefixes, skip_resolved))
+    return [f"{label_prefix}{entry.name}" for entry in stale if _remove_temp_directory(entry)]
 
 
 def _cleanup_stale_ephemeral_dirs(root: Path, *, active_job_dirs: frozenset[Path]) -> list[str]:
@@ -458,117 +330,172 @@ def _cleanup_stale_ephemeral_dirs(root: Path, *, active_job_dirs: frozenset[Path
     return cleaned
 
 
-def _reconcile_one_tx(
-    tx: dict[str, Any],
-    *,
-    root: Path,
-    registry: Any,
-    journal: ImportTransactionJournal,
-    report: dict[str, Any],
-    recovery_fault_hook: Any = None,
-) -> None:
-    if tx["has_receipt"]:
-        fail("storage_corrupt", "Pending import unexpectedly has a published receipt")
-    if tx["mode"] == "replace_existing":
-        _reconcile_replace_tx(
-            tx,
-            root=root,
-            registry=registry,
-            journal=journal,
-            report=report,
-            recovery_fault_hook=recovery_fault_hook,
-        )
-    elif tx["mode"] in ("new", "independent_copy"):
-        _reconcile_new_or_copy_tx(
-            tx, root=root, registry=registry, journal=journal, report=report,
-            recovery_fault_hook=recovery_fault_hook,
-        )
-    else:
-        fail("storage_corrupt", "Import journal contains an invalid operation mode")
-    if recovery_fault_hook is not None:
-        recovery_fault_hook("after_reconcile_tx")
-
-
 def _recovery_storage_code(exc: Exception) -> str | None:
     underlying = exc
     if isinstance(exc, (ManagedRegistryError, PortableArchiveError)) and exc.__cause__ is not None:
         underlying = exc.__cause__
     code = storage_io_error_code(underlying)
-    if code != "storage_full" and isinstance(exc, PortableArchiveError) and exc.code in {
-        "storage_full", "storage_unavailable",
-    }:
+    retryable_error = isinstance(exc, PortableArchiveError) and exc.code in {"storage_full", "storage_unavailable"}
+    if code != "storage_full" and retryable_error:
         return exc.code
     return code
 
 
-def _record_recovery_error(tx, exc, journal, report):
-    code = _recovery_storage_code(exc)
-    if code is None:
-        if isinstance(exc, sqlite3.Error):
-            raise exc
-        try:
-            journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
-        except (PortableArchiveError, sqlite3.Error, OSError) as mark_error:
-            code = _recovery_storage_code(mark_error)
-            if code is None:
-                raise
-    attention = {"command_id": tx["command_id"], "reason": str(exc)}
-    if code is not None:
-        attention["code"] = code
-    report["needs_attention"].append(attention)
+class _RecoveryPass:
+    """One startup or retry recovery pass under the Portable storage lock."""
 
+    def __init__(
+        self, root: Path, registry: ManagedRegistry, journal: ImportTransactionJournal,
+        fault_hook: Callable[[str], None] | None,
+    ):
+        self.root = root
+        self.registry = registry
+        self.journal = journal
+        self.fault_hook = fault_hook
+        self.report: dict[str, Any] = {
+            "schema_version": "gen2_portable_recovery_report.v1",
+            "reconciled_commits": [],
+            "rolled_back": [],
+            "restored_from_backup": [],
+            "cleaned_temp_dirs": [],
+            "needs_attention": [],
+            "storage_audit": {"missing_databases": [], "untracked_run_dirs": []},
+        }
 
-def _recover_pending_transactions(
-    root: Path,
-    registry: ManagedRegistry,
-    journal: ImportTransactionJournal,
-    report: dict[str, Any],
-    *,
-    command_id: str | None,
-    fault_hook: Callable[[str], None] | None,
-) -> bool:
-    try:
-        candidates = journal.recovery_rows(command_id)
-    except (PortableArchiveError, sqlite3.Error, OSError) as exc:
-        code = _recovery_storage_code(exc) or getattr(exc, "code", "storage_corrupt")
-        report["needs_attention"].append({"code": code, "reason": "transaction_journal_corrupt_or_unavailable"})
-        return False
+    def _invoke_fault(self, stage: str) -> None:
+        if self.fault_hook is not None:
+            self.fault_hook(stage)
 
-    for tx in candidates:
+    def _finish_published(self, tx: dict[str, Any], receipt: dict[str, Any], note: str) -> None:
+        self.journal.publish_receipt(receipt, note=note)
+        _cleanup_ephemeral_path(tx["staged_dir"], root=self.root)
+        self.report["reconciled_commits"].append(tx["command_id"])
+
+    def _finish_unpublished(self, tx: dict[str, Any], state: str, note: str) -> None:
+        _cleanup_ephemeral_path(tx["staged_dir"], root=self.root)
+        self.journal.mark_terminal(tx["command_id"], state, note=note)
+        bucket = "restored_from_backup" if state == "recovered_from_backup" else "rolled_back"
+        self.report[bucket].append(tx["command_id"])
+
+    def _mark_inconsistent(self, tx: dict[str, Any], note: str, reason: str) -> None:
+        self.journal.mark_terminal(tx["command_id"], "needs_attention", note=note)
+        self.report["needs_attention"].append({"command_id": tx["command_id"], "reason": reason})
+
+    def _reconcile_creation(self, tx: dict[str, Any]) -> None:
+        dest = self.registry.reserved_import_recovery_path(tx["registry_command_id"], tx["target_storage_id"])
+        disk_sha = _target_sha256(dest)
+        if disk_sha == tx["staged_sha256"]:
+            planned = _planned_receipt(tx)
+            self._invoke_fault("before_publish_recovered_import")
+            self.registry.publish_reserved_import(
+                command_id=tx["registry_command_id"], staged_path=dest,
+                expected_run_id=tx["target_run_id"], expected_storage_id=tx["target_storage_id"],
+            )
+            self._finish_published(tx, planned, "reconciled_forward_on_startup")
+        elif disk_sha is None:
+            # A missing file alone cannot prove that the catalogue was never committed.
+            self.registry.cancel(tx["registry_command_id"])
+            self._finish_unpublished(tx, "rolled_back", "rolled_back_unpublished_tx_on_startup")
+        else:
+            self._mark_inconsistent(tx, "unexpected_disk_digest_preserved", "unexpected_disk_digest")
+
+    def _reconcile_replacement(self, tx: dict[str, Any]) -> None:
+        dest = self.registry.replacement_recovery_path(tx["target_run_id"], tx["target_storage_id"])
+        disk_sha = _target_sha256(dest)
+        if disk_sha == tx["staged_sha256"]:
+            planned = _planned_receipt(tx)
+            self.registry.reconcile_replaced_metadata(
+                run_id=tx["target_run_id"], name=tx["target_display_name"],
+                package_key=tx["package_key"], expected_path=dest,
+            )
+            self._finish_published(tx, planned, "reconciled_replace_forward_on_startup")
+            return
+
+        if disk_sha is not None and disk_sha == tx["previous_sha256"]:
+            self._restore_catalogue(tx, dest)
+            self._finish_unpublished(tx, "rolled_back", "replace_did_not_swap_original_intact")
+        elif tx["safety_backup_json"] is not None:
+            self._recover_from_backup(tx, dest, disk_sha)
+        else:
+            self._mark_inconsistent(tx, "replace_target_inconsistent_no_backup", "replace_target_inconsistent")
+
+    def _restore_catalogue(self, tx: dict[str, Any], dest: Path) -> None:
+        self.registry.reconcile_replaced_metadata(
+            run_id=tx["target_run_id"], name=tx["previous_display_name"] or tx["target_display_name"],
+            package_key=tx["previous_package_key"], expected_path=dest,
+        )
+
+    def _recover_from_backup(self, tx: dict[str, Any], dest: Path, disk_sha: str | None) -> None:
+        # Validate both recorded copies even when an earlier recovery already restored the file.
+        backup = _planned_receipt(tx)["safety_backup"]
+        if disk_sha != backup["database_sha256"]:
+            _restore_interrupted_replace(self.root, backup, dest, disk_sha)
+        self._invoke_fault("after_backup_restore_before_catalogue_restore")
+        self._restore_catalogue(tx, dest)
+        self._finish_unpublished(tx, "recovered_from_backup", "restored_verified_safety_backup")
+
+    def _record_recovery_error(self, tx: dict[str, Any], exc: Exception) -> None:
+        code = _recovery_storage_code(exc)
+        if code is None:
+            if isinstance(exc, sqlite3.Error):
+                raise exc
+            try:
+                self.journal.mark_terminal(tx["command_id"], "needs_attention", note=str(exc))
+            except (PortableArchiveError, sqlite3.Error, OSError) as mark_error:
+                code = _recovery_storage_code(mark_error)
+                if code is None:
+                    raise
+        attention = {"command_id": tx["command_id"], "reason": str(exc)}
+        if code is not None:
+            attention["code"] = code
+        self.report["needs_attention"].append(attention)
+
+    def _reconcile_one(self, tx: dict[str, Any]) -> None:
+        if tx["has_receipt"]:
+            fail("storage_corrupt", "Pending import unexpectedly has a published receipt")
+        if tx["mode"] == "replace_existing":
+            self._reconcile_replacement(tx)
+        elif tx["mode"] in ("new", "independent_copy"):
+            self._reconcile_creation(tx)
+        else:
+            fail("storage_corrupt", "Import journal contains an invalid operation mode")
+        self._invoke_fault("after_reconcile_tx")
+
+    def _retry(self, tx: dict[str, Any]) -> None:
         if tx["state"] == "needs_attention":
-            report["needs_attention"].append({
+            self.report["needs_attention"].append({
                 "command_id": tx["command_id"], "reason": tx["note"] or "unresolved_import",
             })
-            continue
+            return
         try:
-            if fault_hook is not None:
-                fault_hook("before_reconcile_tx")
-            _reconcile_one_tx(
-                tx, root=root, registry=registry, journal=journal, report=report, recovery_fault_hook=fault_hook,
-            )
+            self._invoke_fault("before_reconcile_tx")
+            self._reconcile_one(tx)
         except (ManagedRegistryError, PortableArchiveError, OSError, ValueError, sqlite3.Error) as exc:
             if isinstance(exc, PortableArchiveError) and exc.code == "operation_cancelled":
                 raise
-            _record_recovery_error(tx, exc, journal, report)
-    return True
+            self._record_recovery_error(tx, exc)
 
+    def _report_unavailable_journal(self, exc: Exception, reason: str) -> None:
+        code = _recovery_storage_code(exc) or getattr(exc, "code", "storage_corrupt")
+        self.report["needs_attention"].append({"code": code, "reason": reason})
 
-def _finish_startup_recovery(
-    root: Path,
-    registry: ManagedRegistry,
-    journal: ImportTransactionJournal,
-    report: dict[str, Any],
-    *,
-    active_job_dirs: frozenset[Path],
-    recover_creations: bool,
-) -> None:
-    report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(root, active_job_dirs=active_job_dirs)
-    if recover_creations:
+    def reconcile_pending(self, command_id: str | None) -> bool:
         try:
-            journal.recover_unfinished_creations(registry)
+            candidates = self.journal.recovery_rows(command_id)
         except (PortableArchiveError, sqlite3.Error, OSError) as exc:
-            code = _recovery_storage_code(exc) or getattr(exc, "code", "storage_corrupt")
-            report["needs_attention"].append({"code": code, "reason": "creation_recovery_journal_unavailable"})
+            self._report_unavailable_journal(exc, "transaction_journal_corrupt_or_unavailable")
+            return False
+        for tx in candidates:
+            self._retry(tx)
+        return True
+
+    def finish_startup(self, active_job_dirs: frozenset[Path], recover_creations: bool) -> None:
+        self.report["cleaned_temp_dirs"] = _cleanup_stale_ephemeral_dirs(self.root, active_job_dirs=active_job_dirs)
+        if recover_creations:
+            try:
+                self.journal.recover_unfinished_creations(self.registry)
+            except (PortableArchiveError, sqlite3.Error, OSError) as exc:
+                self._report_unavailable_journal(exc, "creation_recovery_journal_unavailable")
 
 
 def recover_portable_storage(
@@ -590,24 +517,11 @@ def recover_portable_storage(
     from beta_engine.experiment_gen2.portable.process_lock import portable_storage_lock
 
     resolved_root = Path(root).absolute()
-    report: dict[str, Any] = {
-        "schema_version": "gen2_portable_recovery_report.v1",
-        "reconciled_commits": [],
-        "rolled_back": [],
-        "restored_from_backup": [],
-        "cleaned_temp_dirs": [],
-        "needs_attention": [],
-        "storage_audit": {"missing_databases": [], "untracked_run_dirs": []},
-    }
+    recovery = _RecoveryPass(resolved_root, registry, journal, recovery_fault_hook)
     with portable_storage_lock(resolved_root):
-        readable = _recover_pending_transactions(
-            resolved_root, registry, journal, report, command_id=retry_command_id, fault_hook=recovery_fault_hook,
-        )
+        readable = recovery.reconcile_pending(retry_command_id)
         if readable and retry_command_id is None:
-            _finish_startup_recovery(
-                resolved_root, registry, journal, report, active_job_dirs=active_job_dirs,
-                recover_creations=recover_creations,
-            )
+            recovery.finish_startup(active_job_dirs, recover_creations)
         if not readable or retry_command_id is None:
-            report["storage_audit"] = registry.audit_storage_consistency()
-    return report
+            recovery.report["storage_audit"] = registry.audit_storage_consistency()
+    return recovery.report

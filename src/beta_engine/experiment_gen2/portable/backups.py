@@ -173,7 +173,9 @@ def _checked_backup_source(backup_root: Path, manifest: dict[str, Any]) -> tuple
         info = backup_db.lstat()
     except FileNotFoundError:
         fail("backup_unavailable", "Verified safety backup is unavailable for restore")
-    if backup_db.resolve(strict=True) != backup_db or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+    direct_path = backup_db.resolve(strict=True) == backup_db
+    unlinked_file = stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+    if not direct_path or not unlinked_file:
         fail("backup_corrupt", "Safety backup must be an unlinked file in managed storage")
     if sha256_file(backup_db)[1] != expected_sha:
         fail("backup_corrupt", "Safety backup failed SHA-256 verification before restore")
@@ -279,24 +281,20 @@ class ImportReceiptStore:
     def path(self) -> Path:
         return self._path
 
-    def connect(self) -> sqlite3.Connection:
+    def _open_connection(self) -> sqlite3.Connection:
         try:
-            db = sqlite3.connect(self._path, timeout=15, isolation_level=None)
+            return sqlite3.connect(self._path, timeout=15, isolation_level=None)
         except sqlite3.Error as exc:
             raise PortableArchiveError(
                 storage_io_error_code(exc) or "storage_corrupt",
                 "Managed import transaction journal is unavailable or corrupt",
             ) from exc
+
+    def connect(self) -> sqlite3.Connection:
+        db = self._open_connection()
         db.row_factory = sqlite3.Row
         try:
-            db.execute("PRAGMA trusted_schema = OFF")
-            db.execute("PRAGMA synchronous = FULL")
-            # Keep integrity, application ID and version on the same SQLite snapshot.
-            db.execute("BEGIN")
-            if [tuple(r) for r in db.execute("PRAGMA quick_check").fetchall()] != [("ok",)]:
-                fail("storage_corrupt", "Managed import transaction journal failed integrity verification")
-            version = self._schema_version(db)
-            db.execute("COMMIT")
+            version = self._verified_schema_version(db)
             if version != _RECEIPTS_SCHEMA_VERSION:
                 self._install_schema_v2(db)
             return db
@@ -309,6 +307,17 @@ class ImportReceiptStore:
         except BaseException:
             db.close()
             raise
+
+    def _verified_schema_version(self, db: sqlite3.Connection) -> int:
+        db.execute("PRAGMA trusted_schema = OFF")
+        db.execute("PRAGMA synchronous = FULL")
+        # Keep integrity, application ID and version on the same SQLite snapshot.
+        db.execute("BEGIN")
+        if [tuple(r) for r in db.execute("PRAGMA quick_check").fetchall()] != [("ok",)]:
+            fail("storage_corrupt", "Managed import transaction journal failed integrity verification")
+        version = self._schema_version(db)
+        db.execute("COMMIT")
+        return version
 
     @contextmanager
     def read_connection(self) -> Iterator[sqlite3.Connection]:

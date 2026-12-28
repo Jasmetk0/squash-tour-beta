@@ -6,6 +6,7 @@ import cProfile
 import gc
 import hashlib
 import json
+import os
 import platform
 import pstats
 import re
@@ -14,6 +15,7 @@ import sqlite3
 import tempfile
 import time
 import tracemalloc
+import weakref
 from array import array
 from collections import Counter, OrderedDict
 from contextlib import ExitStack, asynccontextmanager, closing, contextmanager
@@ -244,46 +246,125 @@ def _io():
     return counters
 
 
-def _retention(db, run_id, branch, expected):
-    """Three identical open/close cycles. No heap snapshots or payloads are exported."""
+_WATCH = ("runtime", "store", "checkpoint", "tour", "last_event", "match_result",
+          "rally_log", "timeline_log", "stamina_log")
+
+
+def _watch(reader, store):
+    """No detail requests. Observe only objects already inside the current window."""
+    events = reader.cp.events
+    match = next((item for event in events for item in (getattr(event, "accepted", ()) or ())), None)
+    result = match.result if match is not None else None
+    targets = (reader, store, reader.cp, reader.state, events[-1] if events else None,
+               result, getattr(result, "rally_log", None), getattr(result, "timeline_log", None),
+               getattr(result, "stamina_log", None))
+    refs = []
+    for index, obj in enumerate(targets):
+        try:
+            refs.append(None if obj is None else weakref.ref(obj))
+        except TypeError:
+            if index < 4:
+                raise
+            refs.append(False)  # Distinguish unsupported weakrefs from absent objects.
+    return tuple(refs)
+
+
+def _live_mask(refs):
+    return sum(1 << i for i, ref in enumerate(refs) if callable(ref) and ref() is not None)
+
+
+def _retention(db, run_id, branch, expected, *, trace=True, release=False):
+    """Three identical opens. Never retain readers, stores, events or log payloads."""
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
-    def cycle():
+    if tracemalloc.is_tracing() or not gc.isenabled() or gc.get_freeze_count():
+        raise ValueError("Use a fresh worker with ordinary GC and no existing trace or frozen heap")
+    fields = ("window", "closed", "digests", "rss_open_kib", "rss_closed_kib", "rss_after_gc_kib",
+              "frozen_open", "frozen_objects", "collected", "closed_mask", "gc_mask")
+    traced = ("traced_start_bytes", "traced_open_bytes", "traced_closed_bytes",
+              "traced_after_gc_bytes", "traced_peak_bytes", "tracer_bytes")
+    columns = fields + (traced if trace else ())
+    buffers = [array("q", [0]) * len(columns) for _ in range(3)]
+    row = dict.fromkeys(columns, 0)
+    refs = [None] * 3
+    identity = {}
+
+    def cycle(row):
         with closing(L5Store(db, run_id=run_id)) as store:
             with closing(L5Runtime.open(store, run_id, branch)) as reader:
                 if reader._native_writer is None:
                     raise ValueError("Expected native writer during retention probe")
-                if reader.pending or (reader.head_id, reader.head_root) != expected:
-                    raise ValueError("Repeated open drift")
-                return {"window": len(reader.cp.events), "closed": reader.closed["cp.events"].base,
-                        "digests": len(reader._digests), "rss_open_kib": _rss(),
-                        "traced_open_bytes": tracemalloc.get_traced_memory()[0]}
+                if reader.pending or reader.recovery or (reader.head_id, reader.head_root) != expected:
+                    raise ValueError("Repeated open drift or recovered draft")
+                if (reader.borrows_heap or reader.receipt_ids.rt is not reader
+                        or reader.cp_hash.text_of.__self__ is not reader):
+                    raise ValueError("Unexpected reader ownership")
+                state = {"head": expected, "checkpoint": reader.cp_fp, "tour": reader.tour_fingerprint,
+                         "ordinal": reader.state.week.ordinal, "players": len(reader.world.players),
+                         "windows": {k: len(v.objs) for k, v in reader.windows.items()},
+                         "models": reader._native_writer.models is not None,
+                         "verify": reader._native_writer.verify}
+                if identity and identity != state:
+                    raise ValueError("Repeated open changed the active window or identity")
+                identity.update(state)
+                row["window"] = len(reader.cp.events)
+                row["closed"] = reader.closed["cp.events"].base
+                row["digests"] = len(reader._digests)
+                row["frozen_open"] = gc.get_freeze_count()
+                watched = _watch(reader, store)
+                row["rss_open_kib"] = _rss()
+                if trace:
+                    row["traced_open_bytes"] = tracemalloc.get_traced_memory()[0]
+                # Prevent a collection between close and the first weakref test.
+                gc.disable()
+            if release:
+                # Match the existing disposable historical_reader teardown only here.
+                reader.cp_hash = reader.receipt_ids = None
+        return watched
 
-    if tracemalloc.is_tracing():
-        raise ValueError("Use a fresh worker without an existing trace")
     gc.collect()
-    fields = ("window", "closed", "digests", "rss_open_kib", "traced_open_bytes",
-              "traced_after_gc_bytes", "traced_peak_bytes", "tracer_bytes", "frozen_objects", "rss_after_gc_kib")
-    # Keep prior cycles outside the traced graph, with no growing list of objects.
-    buffers = [array("q", [0]) * len(fields) for _ in range(3)]
     baseline = _rss()
-    tracemalloc.start(1)
+    if trace:
+        tracemalloc.start(1)
     try:
-        for buf in buffers:
-            tracemalloc.reset_peak()
-            row = cycle()
-            gc.collect()
-            live, peak = tracemalloc.get_traced_memory()
-            row.update(traced_after_gc_bytes=live, traced_peak_bytes=peak,
-                       tracer_bytes=tracemalloc.get_tracemalloc_memory(),
-                       frozen_objects=gc.get_freeze_count(), rss_after_gc_kib=_rss())
-            for i, key in enumerate(fields):
-                buf[i] = row[key]
-            del row, live, peak
+        for i, buf in enumerate(buffers):
+            if trace:
+                tracemalloc.reset_peak()
+                row["traced_start_bytes"] = tracemalloc.get_traced_memory()[0]
+            try:
+                refs[i] = cycle(row)
+                row["closed_mask"] = _live_mask(refs[i])
+                if trace:
+                    row["traced_closed_bytes"] = tracemalloc.get_traced_memory()[0]
+                row["rss_closed_kib"] = _rss()
+            finally:
+                gc.enable()
+            row["collected"] = gc.collect()
+            row["gc_mask"] = _live_mask(refs[i])
+            row["frozen_objects"] = gc.get_freeze_count()
+            if row["frozen_objects"]:
+                raise RuntimeError("Owned reader left frozen objects after close")
+            if trace:
+                row["traced_after_gc_bytes"], row["traced_peak_bytes"] = tracemalloc.get_traced_memory()
+                row["tracer_bytes"] = tracemalloc.get_tracemalloc_memory()
+            row["rss_after_gc_kib"] = _rss()
+            for idx, field in enumerate(columns):
+                buf[idx] = row[field]
+                row[field] = 0
     finally:
-        tracemalloc.stop()
-    return {"start_kib": baseline, "cycles": [dict(zip(fields, b, strict=True)) for b in buffers]}
+        if trace:
+            tracemalloc.stop()
+    cycles = [dict(zip(columns, buf, strict=True)) for buf in buffers]
+    for row, watched in zip(cycles, refs, strict=True):
+        masks = (row.pop("closed_mask"), row.pop("gc_mask"), _live_mask(watched))
+        row["lifetime"] = {
+            key: ("absent" if ref is None else "unsupported" if ref is False else
+                  [bool(mask & (1 << i)) for mask in masks])
+            for i, (key, ref) in enumerate(zip(_WATCH, watched, strict=True))
+        }
+    return {"schema": "lab.retention.v2", "start_kib": baseline, "cycles": cycles,
+            "release_links": release, "traced": trace, "state": identity}
 
 
 def _body(value):
@@ -385,10 +466,25 @@ async def run(args, db):
     report = {"mode": args.mode, "samples": samples, "identity": identity}
     if args.mode == "overview" and (args.replay or getattr(args, "fork", False)):
         raise ValueError("Overview requires a separate worker")
-    if args.mode == "retention":
+    release = getattr(args, "release_links", False)
+    retention = args.mode in ("retention", "retention-rss")
+    if release and not retention:
+        raise ValueError("Link release is only available in a disposable retention worker")
+    if retention:
         if args.replay or getattr(args, "fork", False):
             raise ValueError("Retention requires a separate worker")
-        report["retention"] = _retention(db, run_id, branch, (head, root))
+        from beta_engine.experiment_gen2.native_module import native_module
+
+        report["retention"] = _retention(db, run_id, branch, (head, root),
+                                         trace=args.mode == "retention", release=release)
+        identity["python"] = platform.python_version()
+        identity["system"] = platform.platform()
+        identity["binary"] = _digest(Path(native_module().__file__))
+        identity["freeze"] = os.environ.get("G2_GC_FREEZE", "1") != "0"
+        identity["settings"] = {key: os.getenv(key) for key in (
+            "SQUASH_GEN2_PROFILE", "SQUASH_GEN2_MAX_READERS", "SQUASH_GEN2_ARCHIVE_READERS",
+            "SQUASH_GEN2_MATCH_WORKERS", "PYTHONHASHSEED", "PYTHONMALLOC", "G2_CPP_CANONICAL",
+        )}
         if _digest(source) != digest:
             raise ValueError("Source changed")
         return report
@@ -583,7 +679,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--age", type=int, default=9)
-    parser.add_argument("--mode", choices=("profile", "encoding", "alloc", "time", "retention", "overview"), default="time")
+    parser.add_argument("--mode", choices=("profile", "encoding", "alloc", "time", "retention", "retention-rss", "overview"), default="time")
+    parser.add_argument("--release-links", action="store_true", help="Disposable post-close control")
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")
     with tempfile.TemporaryDirectory() as tmp:

@@ -135,6 +135,8 @@ def restore_verified_safety_backup(
     backup_root: Path,
     backup_manifest: dict[str, Any],
     target_sqlite: Path,
+    *,
+    before_replace: Callable[[], None] | None = None,
 ) -> None:
     """Verify a persisted safety backup by SHA-256 and integrity_check, then restore atomically."""
     backup_db, expected_sha = _checked_backup_source(backup_root, backup_manifest)
@@ -149,6 +151,8 @@ def restore_verified_safety_backup(
         sync_path(restored)
         require_closed_sqlite(target_sqlite)
         sync_path(target_dir, directory=True)
+        if before_replace is not None:
+            before_replace()
         os.replace(restored, target_sqlite)
         sync_path(target_dir, directory=True)
 
@@ -321,6 +325,8 @@ class ImportReceiptStore:
         app_id = db.execute("PRAGMA application_id").fetchone()[0]
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if (app_id, version) == (0, 0):
+            if db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone() is not None:
+                fail("storage_corrupt", "Unidentified non-empty database is not an import journal")
             return 0
         if app_id != _RECEIPTS_APP_ID or version not in (1, _RECEIPTS_SCHEMA_VERSION):
             fail("storage_corrupt", "Managed import receipt journal has an unknown format")

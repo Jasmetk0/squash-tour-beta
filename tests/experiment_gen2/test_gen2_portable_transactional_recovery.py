@@ -838,6 +838,24 @@ def test_receipt_migration_rolls_back_before_retry_and_preserves_receipt(tmp_pat
         assert db.execute("SELECT count(*) FROM managed_import_tx").fetchone()[0] == 0
 
 
+def test_journal_never_initializes_an_unmarked_database_with_existing_tables(tmp_path):
+    store = ImportReceiptStore(tmp_path)
+    with closing(sqlite3.connect(store.path, isolation_level=None)) as reader:
+        assert store._schema_version(reader) == 0
+        with closing(sqlite3.connect(store.path, isolation_level=None)) as writer:
+            writer.execute("CREATE TABLE l5_meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            writer.execute("INSERT INTO l5_meta VALUES ('run_id', 'preserve')")
+        before = store.path.read_bytes()
+        with pytest.raises(PortableArchiveError) as error:
+            store._install_schema_v2(reader)
+        assert error.value.code == "storage_corrupt"
+        assert not reader.in_transaction
+        with pytest.raises(PortableArchiveError) as error, closing(store.connect()):
+            pytest.fail("A foreign database cannot be opened as an import journal")
+        assert error.value.code == "storage_corrupt"
+        assert store.path.read_bytes() == before
+
+
 def test_schema_installation_rechecks_identity_under_the_write_lock(tmp_path):
     store = ImportReceiptStore(tmp_path)
     with closing(sqlite3.connect(store.path, isolation_level=None)) as reader:

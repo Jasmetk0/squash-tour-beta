@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -497,7 +498,7 @@ def test_multi_branch_replace_existing_preserves_all_branches_hashes_and_backup(
     _assert_branches_replay_clean(replaced_db, career.run, sorted(expected_branches))
 
 
-def _interrupt_manual_replacement(root: Path, archive: Path):
+def _interrupt_manual_replacement(root: Path, archive: Path, *, stop_at="after_journal_before_swap"):
     registry = make_managed_registry(root)
     career = registry.create(command_id="manual", name="Original", package_key=None)
     target = registry.open(career.run_id, career.branch_id).path
@@ -506,7 +507,7 @@ def _interrupt_manual_replacement(root: Path, archive: Path):
     preview = service.import_preview(archive, mode="replace_existing", target_display_name="Replacement")
 
     def interrupt(point):
-        if point == "after_journal_before_swap":
+        if point == stop_at:
             raise RuntimeError("interrupted replacement")
 
     with pytest.raises(RuntimeError, match="interrupted replacement"):
@@ -516,6 +517,44 @@ def _interrupt_manual_replacement(root: Path, archive: Path):
             fault_hook=interrupt,
         )
     return service, target
+
+
+@pytest.mark.parametrize("during_restore", [False, True])
+def test_recovery_preserves_newer_database_after_published_replacement(tmp_path, monkeypatch, during_restore):
+    from beta_engine.experiment_gen2.portable import backups
+
+    root = tmp_path / "published-replacement"
+    service, target = _interrupt_manual_replacement(
+        root, tmp_path / "original.sqg2", stop_at="after_catalogue_before_receipt",
+    )
+    tx = service.journal.get_by_command("restore")
+    backup = json.loads(tx["safety_backup_json"])
+    source = root / "backups" / backup["backup_id"] / "career.sqlite"
+    with closing(sqlite3.connect(target, isolation_level=None)) as db:
+        db.execute("CREATE TABLE saved_sentinel(id INTEGER)")
+    newer = target.read_bytes()
+    assert file_sha256(target) not in {tx["staged_sha256"], tx["previous_sha256"], backup["database_sha256"]}
+
+    if during_restore:
+        target.write_bytes(b"partial")
+        copy = backups._copy_and_verify_sqlite
+
+        def publish_during_copy(*args, **kwargs):
+            copy(*args, **kwargs)
+            target.write_bytes(newer)
+
+        monkeypatch.setattr(backups, "_copy_and_verify_sqlite", publish_during_copy)
+
+    for _ in range(2):
+        registry = make_managed_registry(root)
+        restarted = ManagedPortableArchiveService(registry, root)
+        report = restarted.recover_startup()
+        assert [row["command_id"] for row in report["needs_attention"]] == ["restore"]
+        assert report["restored_from_backup"] == report["reconciled_commits"] == []
+        assert restarted.journal.get_by_command("restore")["state"] == "needs_attention"
+        assert target.read_bytes() == newer
+        assert registry.get_ready_storage_info(tx["target_run_id"])["display_name"] == "Replacement"
+        assert file_sha256(source) == backup["database_sha256"]
 
 
 @pytest.mark.parametrize("damage", ["wrong-command", "missing-digest", "inconsistent-copy"])

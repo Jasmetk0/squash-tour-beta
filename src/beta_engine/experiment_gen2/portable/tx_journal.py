@@ -324,6 +324,21 @@ def _reconcile_new_or_copy_tx(
     report["needs_attention"].append({"command_id": tx["command_id"], "reason": "unexpected_disk_digest"})
 
 
+def _restore_interrupted_replace(root: Path, backup: dict[str, Any], dest: Path, disk_sha: str | None) -> None:
+    # A Save can follow a successful swap whose receipt failed. A different
+    # digest alone cannot prove a torn write. Even one SQLite page (512 bytes
+    # minimum) may contain data that is newer than the safety backup.
+    if disk_sha is not None and dest.lstat().st_size >= 512:
+        fail("storage_corrupt", "Unexpected replacement database preserved for review")
+
+    def require_unchanged_target() -> None:
+        # A missing or truncated target may have been replaced while copying.
+        if _target_sha256(dest) != disk_sha:
+            fail("storage_corrupt", "Replacement target changed during backup recovery")
+
+    restore_verified_safety_backup(root / "backups", backup, dest, before_replace=require_unchanged_target)
+
+
 def _reconcile_replace_tx(
     tx: dict[str, Any],
     *,
@@ -375,7 +390,7 @@ def _reconcile_replace_tx(
         # Validate both recorded copies even when the file already has the backup digest.
         backup = _planned_receipt(tx)["safety_backup"]
         if disk_sha != backup["database_sha256"]:
-            restore_verified_safety_backup(root / "backups", backup, dest)
+            _restore_interrupted_replace(root, backup, dest, disk_sha)
         if recovery_fault_hook is not None:
             recovery_fault_hook("after_backup_restore_before_catalogue_restore")
         registry.reconcile_replaced_metadata(

@@ -1,0 +1,25 @@
+{
+  "small": {
+    "bytes": "524760",
+    "bodyBytes": "524320",
+    "chunks": 10,
+    "members": 3,
+    "lastOffset": "524386",
+    "directoryOffset": "524467",
+    "directoryBytes": 195,
+    "wide": 0,
+    "maxPacket": 262144,
+    "receiveAndCache": 786432,
+    "manifest": "6441073db7aca46020e615fdfdd2644eae3a1fab6924c3f9496637a50bcf25ae"
+  },
+  "digest": "e6b5da8c79bfa04e5ee7f9ff5d4a61332a4d1fd69151be33dc6db623b8aec229",
+  "refused": 37,
+  "offsets": [
+    "2147483647",
+    "2147483648",
+    "4294967295",
+    "4294967296",
+    "4294967297",
+    "9007199254740993"
+  ]
+}

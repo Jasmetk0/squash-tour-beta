@@ -1,0 +1,13 @@
+{
+  "bytes": "4294975232",
+  "bodyBytes": "4294967328",
+  "chunks": 16516,
+  "members": 65,
+  "lastOffset": "4294970432",
+  "directoryOffset": "4294970513",
+  "directoryBytes": 4621,
+  "wide": 33,
+  "maxPacket": 262144,
+  "receiveAndCache": 786432,
+  "manifest": "afc379e70cf804d0e053991433ce666af9f1b560104398956e96913efbf39036"
+}

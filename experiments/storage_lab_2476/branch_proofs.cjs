@@ -6,7 +6,7 @@ const driver=require("./sqljs_driver.cjs");
 const json=JSON.stringify, parse=JSON.parse, same=(a,b)=>json(a)===json(b);
 const check=(v,s)=>{if(!v) throw Error(s);};
 const keys=m=>Array.from(m.keys()).sort();
-function transfer(SQL,sha) {
+function transfer(SQL,sha,observe) {
   const create=SQL?driver(SQL):horizon.nodeDriver();
   return horizon(create,sha,({scenario,clock,hash,seal,rev,head,auditBatches,play,open})=>{
     const report=[];
@@ -50,6 +50,7 @@ function transfer(SQL,sha) {
           check(strict.length===3 && !strict.includes(branch),"dependency list");
           deny("missing "+strict.join(","),()=>verify(pkg,independent,false));
           const result=verify(pkg,independent,true);
+          if(observe) observe(parse(json(pkg)));
           const before=refusals;
           const bad=(reason,edit)=>{
             const x=parse(json(frame));

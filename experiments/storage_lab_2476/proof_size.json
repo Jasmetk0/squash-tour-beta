@@ -1,0 +1,93 @@
+{
+  "results": [
+    {
+      "branch": "A",
+      "evidence": {
+        "raw": 9644,
+        "deflate": 2529,
+        "dictionary": 3461,
+        "combined": 2326
+      },
+      "all": {
+        "raw": 18352,
+        "deflate": 3523,
+        "dictionary": 7636,
+        "combined": 3195
+      },
+      "other": {
+        "raw": 8700,
+        "deflate": 1746,
+        "dictionary": 4839,
+        "combined": 1659
+      },
+      "split": 4275
+    },
+    {
+      "branch": "B",
+      "evidence": {
+        "raw": 9644,
+        "deflate": 2529,
+        "dictionary": 3461,
+        "combined": 2326
+      },
+      "all": {
+        "raw": 13956,
+        "deflate": 3063,
+        "dictionary": 5380,
+        "combined": 2787
+      },
+      "other": {
+        "raw": 4304,
+        "deflate": 1048,
+        "dictionary": 2359,
+        "combined": 1002
+      },
+      "split": 3577
+    },
+    {
+      "branch": "C",
+      "evidence": {
+        "raw": 9644,
+        "deflate": 2529,
+        "dictionary": 3461,
+        "combined": 2326
+      },
+      "all": {
+        "raw": 15082,
+        "deflate": 3137,
+        "dictionary": 5782,
+        "combined": 2859
+      },
+      "other": {
+        "raw": 5430,
+        "deflate": 1168,
+        "dictionary": 2793,
+        "combined": 1108
+      },
+      "split": 3697
+    },
+    {
+      "branch": "D",
+      "evidence": {
+        "raw": 9644,
+        "deflate": 2529,
+        "dictionary": 3461,
+        "combined": 2326
+      },
+      "all": {
+        "raw": 13625,
+        "deflate": 3037,
+        "dictionary": 5238,
+        "combined": 2780
+      },
+      "other": {
+        "raw": 3973,
+        "deflate": 1001,
+        "dictionary": 2185,
+        "combined": 956
+      },
+      "split": 3530
+    }
+  ],
+  "rejected": 6
+}

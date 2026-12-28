@@ -2165,10 +2165,10 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError("Base revision is not audited (K-20 write gate); run the replay audit first")
         store, db = self.store, self.store.db
         started = time.perf_counter()
-        # _save_parts pops the index and _Sink.flush replaces its dict before
-        # COMMIT. SQLite can roll back both writes. Keep references (no copy)
-        # so a K-27 retry cannot publish a header pointing at missing segments.
-        staged = (self.sink.pending, self.summary.get("_index", [])) if self.k27_enabled else None
+        # Both history layouts stage blobs and index rows before COMMIT.
+        # Keep their references even if preparation or BEGIN itself fails.
+        staged_blobs = self.sink.pending
+        staged_index = self.summary.get("_index")
         began = False
         try:
             with active_writer(self._native_writer):
@@ -2208,13 +2208,11 @@ class L5Runtime(L2Runtime):
             store.assert_same_file()
             db.execute("COMMIT")
         except BaseException:
-            if staged is not None:
-                self.sink.pending, self.summary["_index"] = staged
-                if began and db.in_transaction:
-                    db.execute("ROLLBACK")
-            elif began:
+            self.sink.pending = staged_blobs
+            if staged_index is not None:
+                self.summary["_index"] = staged_index
+            if began and db.in_transaction:
                 db.execute("ROLLBACK")
-                self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
         previous = self.head_root, self.header
@@ -3047,6 +3045,7 @@ def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, paylo
         store.move_branch(run_id, branch_id, src.head_id, root_digest)
         db.execute("COMMIT")
     except BaseException:
-        db.execute("ROLLBACK")
+        if db.in_transaction:
+            db.execute("ROLLBACK")
         raise
     return {"revision_id": src.head_id, "root": root_digest, "closings": rt.closings}

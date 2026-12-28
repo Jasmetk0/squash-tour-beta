@@ -120,6 +120,64 @@ def test_native_creation_repeatable_and_authenticated(tmp_path):
     )
 
 
+_ABORT_REVISION = (
+    "CREATE TEMP TRIGGER abort_revision BEFORE INSERT ON main.l5_revisions "
+    "BEGIN SELECT RAISE(ROLLBACK, 'forced revision rollback'); END"
+)
+
+
+def _check_initial_rollback(path, options, fingerprint, monkeypatch):
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.native_creation import create
+
+    original = L5Store.put_revision
+
+    def abort_initial(store, header):
+        store.db.execute(_ABORT_REVISION)
+        return original(store, header)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(L5Store, "put_revision", abort_initial)
+        with pytest.raises(sqlite3.IntegrityError, match="forced revision rollback"):
+            create(path, **options, confirmation=fingerprint)
+    assert not path.exists()
+
+
+def _check_save_retry(path, saved, monkeypatch):
+    from tests.support.gen2_legacy_rng import L5Runtime, L5Store, audit, step
+
+    run, branch = saved["run_id"], saved["branch_id"]
+    with monkeypatch.context() as patch:
+        patch.delenv("G2_K27", raising=False)
+        with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as rt:
+            assert not rt.k27_enabled
+            step(rt, "transition", "first")
+            rt.save("saved-first")
+            step(rt, "transition", "second")
+            rows = tuple(rt.summary["_index"])
+            blobs = rt.sink.pending
+            assert rows and blobs
+
+            store.db.execute("PRAGMA busy_timeout=0")
+            with closing(sqlite3.connect(path, isolation_level=None)) as other:
+                other.execute("BEGIN IMMEDIATE")
+                with pytest.raises(sqlite3.OperationalError, match="locked"):
+                    rt.save("saved-second")
+                other.execute("ROLLBACK")
+            assert tuple(rt.summary["_index"]) == rows
+
+            store.db.execute(_ABORT_REVISION)
+            with pytest.raises(sqlite3.IntegrityError, match="forced revision rollback"):
+                rt.save("saved-second")
+            assert not store.db.in_transaction
+            assert rt.sink.pending is blobs and tuple(rt.summary["_index"]) == rows
+            assert store.branch_head(run, branch)[0] == "saved-first"
+            store.db.execute("DROP TRIGGER abort_revision")
+            rt.save("saved-second")
+            assert set(rows) <= set(store.db.execute("SELECT kind, key, segment, position FROM l5_index"))
+        assert audit(path, run, branch, 2)["audit"]["head"] == "saved-second"
+
+
 def _check_repeatability(tmp_path, monkeypatch):
     """Build independently. Neither bootstrap may create a stock store or call an import."""
     import shutil
@@ -172,6 +230,7 @@ def _check_repeatability(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="Creation inputs"):
         create(first, **options, confirmation="0" * 64)
     assert not first.exists()
+    _check_initial_rollback(first, options, review["preview_fingerprint"], monkeypatch)
     saved = create(first, **options, confirmation=review["preview_fingerprint"])
     assert create(second, **options, confirmation=review["preview_fingerprint"]) == saved
     assert databases and all(name == ":memory:" or Path(name).name == "new.sqlite" for name in databases)
@@ -179,6 +238,9 @@ def _check_repeatability(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         create(first, **options, confirmation=review["preview_fingerprint"])
     assert _saved(first, saved) == _saved(second, saved)
+    retry = tmp_path / "retry.sqlite"
+    shutil.copyfile(first, retry)
+    _check_save_retry(retry, saved, monkeypatch)
     changed = options["generation"].model_copy(update={"seed": 803})
     different = create(tmp_path / "other.sqlite", **{**options, "generation": changed})
     assert different["population_fingerprint"] != saved["population_fingerprint"]

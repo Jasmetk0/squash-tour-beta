@@ -51,7 +51,6 @@ def _played_slot(runtime, result):
 def generate(directory, players=72, *, last=166, first_slot=False):
     directory.mkdir()
     bench.configure_benchmark_runtime()
-    from beta_engine.application.calendar_global_slot_service import slot_inspection
     from beta_engine.experiment_gen2 import native_creation
     from beta_engine.experiment_gen2.l5store import L5Store
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
@@ -78,59 +77,68 @@ def generate(directory, players=72, *, last=166, first_slot=False):
         closing(L5Store(db, run_id=run)) as store,
         closing(L5Runtime.open(store, run, branch)) as rt,
     ):
-        seq = 0
+        _advance(rt, directory, first_slot, last, bench._exec_and_save)
 
-        def step(action, command, **kwargs):
-            nonlocal seq
-            seq += 1
-            return bench._exec_and_save(
-                rt, action, command, save_id=f"rev-{seq:06d}", timers={}, **kwargs
-            )
 
-        # A separate tiny lifetime fixture must stop even if the schedule changes.
-        for ordinal in range((min(last, 10) if first_slot else last) + 1):
-            week = rt.state.week
-            if week.ordinal != ordinal:
-                raise ValueError("Incomplete history prefix")
-            if first_slot and week.week == 11:
+def _advance(rt, directory, first_slot, last, run_step, *, start=0, seq=0):
+    """Continue the same synthetic schedule, including the original command and Save IDs."""
+    from beta_engine.application.calendar_global_slot_service import slot_inspection
+
+    clock = rt.clock
+
+    def step(action, command, **kwargs):
+        nonlocal seq
+        seq += 1
+        return run_step(
+            rt, action, command, save_id=f"rev-{seq:06d}", timers={}, **kwargs
+        )
+
+    # A separate tiny lifetime fixture must stop even if the schedule changes.
+    for ordinal in range(start, (min(last, 10) if first_slot else last) + 1):
+        week = rt.state.week
+        if week.ordinal != ordinal:
+            raise ValueError("Incomplete history prefix")
+        if first_slot and week.week == 11:
+            break
+        if week.week == 11:
+            if directory is None and ordinal == last:
+                return
+            print(ordinal, rt.head_id, rt.head_root, flush=True)
+            with closing(sqlite3.connect(directory / f"{ordinal}.sqlite")) as dest:
+                rt.store.db.backup(dest)
+            if ordinal == last:
                 break
-            if week.week == 11:
+        while due := bench.native_entry_portfolio.pending(rt):
+            result = step("resolve-live-entry", due["command_id"], data=due["data"])
+            if due["stage"] == "draw" and result["entry"]["outcome"] != "drawn":
+                raise ValueError("Control field failed to draw")
+        while (slot := slot_inspection(rt.state, rt.cp)) and slot.get("remaining"):
+            result = step("next-slot", f"slot-o{ordinal}-s{slot['number']}-{seq + 1}")
+            if first_slot and _played_slot(rt, result):
+                with closing(sqlite3.connect(directory / "first-slot.sqlite")) as dest:
+                    rt.store.db.backup(dest)
                 print(ordinal, rt.head_id, rt.head_root, flush=True)
-                with closing(sqlite3.connect(directory / f"{ordinal}.sqlite")) as dest:
-                    store.db.backup(dest)
-                if ordinal == last:
-                    break
-            while due := bench.native_entry_portfolio.pending(rt):
-                result = step("resolve-live-entry", due["command_id"], data=due["data"])
-                if due["stage"] == "draw" and result["entry"]["outcome"] != "drawn":
-                    raise ValueError("Control field failed to draw")
-            while (slot := slot_inspection(rt.state, rt.cp)) and slot.get("remaining"):
-                result = step("next-slot", f"slot-o{ordinal}-s{slot['number']}-{seq + 1}")
-                if first_slot and _played_slot(rt, result):
-                    with closing(sqlite3.connect(directory / "first-slot.sqlite")) as dest:
-                        store.db.backup(dest)
-                    print(ordinal, rt.head_id, rt.head_root, flush=True)
-                    return
-                del result
-            for row in rt.state.editions:
-                if (
-                    row.draw is not None
-                    and row.edition.week == week
-                    and not row.result_confirmed
-                ):
-                    step(
-                        "confirm-result",
-                        f"confirm-{row.edition.edition_id}",
-                        edition_id=row.edition.edition_id,
-                    )
-            action = (
-                "season-transition"
-                if week.week == clock.weeks_per_year
-                else "transition"
-            )
-            step(action, f"{action}-o{ordinal}")
-        if first_slot:
-            raise ValueError("No played slot before the short fixture limit")
+                return
+            del result
+        for row in rt.state.editions:
+            if (
+                row.draw is not None
+                and row.edition.week == week
+                and not row.result_confirmed
+            ):
+                step(
+                    "confirm-result",
+                    f"confirm-{row.edition.edition_id}",
+                    edition_id=row.edition.edition_id,
+                )
+        action = (
+            "season-transition"
+            if week.week == clock.weeks_per_year
+            else "transition"
+        )
+        step(action, f"{action}-o{ordinal}")
+    if first_slot:
+        raise ValueError("No played slot before the short fixture limit")
 
 
 if __name__ == "__main__":

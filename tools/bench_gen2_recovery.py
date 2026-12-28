@@ -374,6 +374,13 @@ def _retention(db, run_id, branch, expected, *, trace=True, release=False):
             "release_links": release, "traced": trace, "state": identity}
 
 
+def _handoff_point(refs):
+    return {"rss_kib": _rss(), "frozen": gc.get_freeze_count(), "alive": {
+        key: ("absent" if ref is None else "unsupported" if ref is False else ref() is not None)
+        for key, ref in zip(_WATCH, refs, strict=True)
+    }}
+
+
 def _body(value):
     return json.loads(value.body) if hasattr(value, "body") else value
 
@@ -471,8 +478,11 @@ async def run(args, db):
         },
     )
     report = {"mode": args.mode, "samples": samples, "identity": identity}
-    if args.mode == "overview" and (args.replay or getattr(args, "fork", False)):
-        raise ValueError("Overview requires a separate worker")
+    handoff = args.mode == "handoff"
+    if args.mode in ("overview", "handoff") and (args.replay or getattr(args, "fork", False)):
+        raise ValueError(f"{args.mode.capitalize()} requires a separate worker")
+    if handoff and (gc.get_freeze_count() or tracemalloc.is_tracing() or not gc.isenabled()):
+        raise ValueError("Use a fresh handoff worker")
     release = getattr(args, "release_links", False)
     retention = args.mode in ("retention", "retention-rss")
     if release and not retention:
@@ -580,11 +590,20 @@ async def run(args, db):
         identity["source"] = _identity(active)
         identity["players"] = len(active.world.players)
         identity["events"] = [active.closed["cp.events"].base, len(active.cp.events)]
+        if handoff:
+            refs = _watch(active, active.store)
+            report["admin"] = {"open": _handoff_point(refs)}
     finally:
         await lifespan.__aexit__(None, None, None)
         active = None
     del app, lifespan, inspect, view
+    if handoff:
+        report["admin"]["closed"] = _handoff_point(refs)
     gc.collect()
+    if handoff:
+        report["admin"]["after_gc"] = _handoff_point(refs)
+        if report["admin"]["after_gc"]["frozen"]:
+            raise ValueError("Admin left frozen objects")
 
     if args.mode == "overview":
         if _digest(source) != digest:
@@ -593,6 +612,11 @@ async def run(args, db):
     async with opened("same") as rt:
         if _identity(rt) != identity["source"]:
             raise ValueError("Restart drift")
+        if handoff:
+            report["admin"]["same_head_open"] = _handoff_point(refs)
+            if _digest(source) != digest:
+                raise ValueError("Source changed")
+            return report
         with measure("checkpoint"):
             identity["audit"] = l5audit.audit_checkpoint(rt.store, run_id, head, root)
         with measure("history"):
@@ -686,7 +710,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--age", type=int, default=9)
-    modes = ("profile", "encoding", "alloc", "time", "retention", "retention-rss", "overview")
+    modes = ("profile", "encoding", "alloc", "time", "retention", "retention-rss", "overview", "handoff")
     parser.add_argument("--mode", choices=modes, default="time")
     parser.add_argument("--release-links", action="store_true", help="Disposable post-close control")
     parser.add_argument("--replay", action="store_true")

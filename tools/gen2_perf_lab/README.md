@@ -1,4 +1,4 @@
-# Deep Performance Laboratory · blocks 1–6 · HOLD
+# Deep Performance Laboratory · blocks 1–7 · HOLD
 
 Anchor `0320f71255990451645d081be006a4d7ee0c7156`, 28 December 2026.
 Tooling only. No engine selection, RNG, sporting model, native build source, storage,
@@ -639,3 +639,92 @@ every owner or for a borrowed heap.
   frozen heap, and no remaining frozen objects after collection. Inspect
   cycle 3 minus 2 as a diagnostic only. Repeat independently before drawing
   conclusions about steady state. This does not exercise continuous play.
+
+## Block 7 · repeated opens and active slot history
+
+### Where the historical RSS rose
+
+Join [#2345](../../docs/testing/results/gen2_entry_draw_2345.json) and
+[#2348](../../docs/testing/results/gen2_recovery_2348.json) on the input file
+digest. Check the run, branch, Saved revision and root, ordinal, players and
+closed event count. Two W61 snapshots qualify, both with 72 players, 11 editions
+and seven closed events. Compare within each column only. The historic B builds
+and processes differ. Each value is the mean of the first two clean B legs,
+excluding the extra BAAB repetition at ordinal 22.
+
+```sh
+node tools/gen2_perf_lab/window_test.mjs
+node tools/gen2_perf_lab/cli.mjs window docs/testing/results/gen2_entry_draw_2345.json \
+  docs/testing/results/gen2_recovery_2348.json
+```
+
+All memory figures below are MiB. Entry measures the running process peak
+through the Draw including startup. Recovery reports instantaneous RSS after
+startup, before and after the second open of the **same** head, and after
+Restore. The last column is the cumulative process peak through Restore.
+
+| Ordinal | Active events | Prior slots | Entry peak | Fresh | Before second open | After second open | After Restore | Peak through Restore |
+|---|---|---|---|---|---|---|---|---|
+| 22 | 31 | 16 | 286.6 | 293.5 | 292.6 | 445.6 | 579.0 | 666.2 |
+| 42 | 71 | 36 | 463.4 | 470.4 | 483.5 | 797.3 | 1184.7 | 1372.3 |
+
+The second open alone added 153.1 and 313.8 MiB respectively, computed from
+unrounded pairs. The recovery process closed Admin and requested collection
+before this open. RSS cannot distinguish live graphs, native memory or allocator
+reuse. A standalone Restore experiment would need a separate process. In the
+entry worker the two decisions and Draw read 8, 0 and 22 L5 blobs in both
+windows. Draw read volume rose from 1,456,168 to 2,347,394 logical bytes.
+Application counts also changed. These rows do not isolate an event cost.
+
+### Two small controls pending execution
+
+Use the lab checkout and the serial Linux environment in Block 1. Reuse
+the generated Block 6 fixture or generate it once as below. The controls make
+private copies. No long generation, real saves or external processes are needed
+beyond these commands.
+
+```sh
+set -e
+D=$(mktemp -d)
+python tools/build_gen2_canonical.py --check
+python -m pytest -q -o addopts= tests/experiment_gen2/test_perf_lab_window.py \
+    tests/experiment_gen2/test_perf_lab_retention.py tests/experiment_gen2/test_perf_lab_overview.py
+python -m tools.make_gen2_recovery_depth "$D/slot" --players 72 --first-slot
+F="$D/slot/first-slot.sqlite"
+python -m tools.bench_gen2_recovery "$F" --mode handoff > "$D/handoff.json"
+python -m tools.gen2_perf_lab.window "$F" > "$D/control.json"
+python -m tools.gen2_perf_lab.window "$F" --observe > "$D/observed.json"
+node tools/gen2_perf_lab/cli.mjs window "$D/control.json" "$D/observed.json"
+```
+
+The handoff worker stops after Admin inspection and a second verified open.
+Read `admin.open`, `closed`, `after_gc` and `same_head_open` in order. All
+weakrefs belong to the first runtime. Automatic GC remains enabled, so
+`closed` may already reflect collection. An alive runtime after explicit GC
+merits inspection of its owners. If it is gone, inspect the sampled payloads
+and allocator separately. The source digest and complete Saved identity must
+survive. This worker never restores or advances the career.
+
+The other workers start at the first saved W9 slot, finish the synthetic W9
+and W10 schedule with Save after every command, and stop at W11. Each checks
+the final head again on reopen. The analyzer compares every command, revision
+root, checkpoint and tour fingerprint, interpreter, native binary and recorded
+settings. It rejects missing slot coverage and changing observer lifetimes
+that would resurrect a weakref. These are parity and diagnostic runs only.
+
+* The observer intercepts the base `week_events` and `played_continuations`
+  getters and three imported `group_resolved_matches` functions during Preview,
+  Execute and Save. It excludes slot inspection, the L5 tuple wrapper, explicit
+  count-only access and uninstrumented callers. Counts describe returned
+  references or dictionary entries. They cannot establish payload copying.
+  Inclusive nanoseconds overlap. Preserve duplicate and conflict checks.
+* The absolute event index combines the initial closed base and local index.
+  Only a closed base beyond that index counts as retirement. Check the first
+  match, result and all three log weakrefs after Save and the next step.
+  Before Save the old Saved checkpoint may legitimately hold them. A null
+  retirement result means the window never passed the sample.
+* No forced GC or additional match references cross a step in the observer.
+  Memo bytes cover only encoded bytes of `result_match_json`. The W9 canonical
+  result may never exercise that legacy memo. There is no evidence about cache
+  eviction when it is absent. The Python tests use small graphs and SQLite
+  fixtures. They do not execute the career.

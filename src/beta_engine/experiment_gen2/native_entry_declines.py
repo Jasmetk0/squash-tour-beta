@@ -15,9 +15,9 @@ class MainCloseDeclines(FrozenInput):
 
     @model_validator(mode="after")
     def check_players(self):
-        if self.player_ids != tuple(sorted(set(self.player_ids))) or any(
-            not pid or pid.strip() != pid for pid in self.player_ids
-        ):
+        if self.player_ids != tuple(sorted(set(self.player_ids))):
+            raise ValueError("MAIN_DECLINES_CANONICAL_PLAYERS")
+        if any(not pid or pid.strip() != pid for pid in self.player_ids):
             raise ValueError("MAIN_DECLINES_CANONICAL_PLAYERS")
         return self
 

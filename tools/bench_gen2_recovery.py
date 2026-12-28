@@ -13,6 +13,7 @@ import sqlite3
 import tempfile
 import time
 import tracemalloc
+from array import array
 from collections import Counter
 from contextlib import asynccontextmanager, closing, contextmanager
 from pathlib import Path
@@ -174,6 +175,8 @@ def _retention(db, run_id, branch, expected):
     def cycle():
         with closing(L5Store(db, run_id=run_id)) as store:
             with closing(L5Runtime.open(store, run_id, branch)) as reader:
+                if reader._native_writer is None:
+                    raise ValueError("Expected native writer during retention probe")
                 if reader.pending or (reader.head_id, reader.head_root) != expected:
                     raise ValueError("Repeated open drift")
                 return {"window": len(reader.cp.events), "closed": reader.closed["cp.events"].base,
@@ -183,21 +186,27 @@ def _retention(db, run_id, branch, expected):
     if tracemalloc.is_tracing():
         raise ValueError("Use a fresh worker without an existing trace")
     gc.collect()
-    rows = []
+    fields = ("window", "closed", "digests", "rss_open_kib", "traced_open_bytes",
+              "traced_after_gc_bytes", "traced_peak_bytes", "tracer_bytes", "frozen_objects", "rss_after_gc_kib")
+    # Keep prior cycles outside the traced graph, with no growing list of objects.
+    buffers = [array("q", [0]) * len(fields) for _ in range(3)]
     baseline = _rss()
     tracemalloc.start(1)
     try:
-        for _ in range(3):
+        for buf in buffers:
             tracemalloc.reset_peak()
             row = cycle()
             gc.collect()
             live, peak = tracemalloc.get_traced_memory()
-            rows.append({**row, "traced_after_gc_bytes": live, "traced_peak_bytes": peak,
-                         "tracer_bytes": tracemalloc.get_tracemalloc_memory(),
-                         "frozen_objects": gc.get_freeze_count(), "rss_after_gc_kib": _rss()})
+            row.update(traced_after_gc_bytes=live, traced_peak_bytes=peak,
+                       tracer_bytes=tracemalloc.get_tracemalloc_memory(),
+                       frozen_objects=gc.get_freeze_count(), rss_after_gc_kib=_rss())
+            for i, key in enumerate(fields):
+                buf[i] = row[key]
+            del row, live, peak
     finally:
         tracemalloc.stop()
-    return {"start_kib": baseline, "cycles": rows}
+    return {"start_kib": baseline, "cycles": [dict(zip(fields, b, strict=True)) for b in buffers]}
 
 
 async def run(args, db):

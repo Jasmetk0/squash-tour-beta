@@ -33,7 +33,7 @@ function paired(values) {
   const b = (b1 + b2) / 2;
   const direction = b1 > a1 && b2 > a2 ? "both_higher" :
     b1 < a1 && b2 < a2 ? "both_lower" : "mixed_or_tied";
-  return {a, b, delta: b - a, pct: a === 0 ? null : 100 * (b - a) / a,
+  return {a, b, delta: b - a, pct: a <= 0 ? null : 100 * (b - a) / a,
     aSpread: Math.abs(a1 - a2), bSpread: Math.abs(b1 - b2), direction};
 }
 
@@ -49,7 +49,7 @@ function recovery(reports) {
   if (ref.replay) keys.push("replay");
   if (ref.fork) keys.push("fork", "fork_open");
   const ioKeys = ["read_bytes", "write_bytes", "rchar", "wchar"];
-  const withIO = reports.some(r => Object.keys(r.samples.fresh.process_io ?? {}).length > 0);
+  const withIO = reports.some(r => Object.values(r.samples).some(s => Object.keys(s.process_io ?? {}).length > 0));
   const rows = reports.map(({identity: id, samples, mode}) => {
     check(mode === "time" && canonical(id) === canonical(ref), "Diagnostic run or different identity");
     check(digest(id.input) && digest(id.target[1]) && digest(id.audit.fingerprint) &&
@@ -151,6 +151,19 @@ function endurance(sources) {
     groups.push({season: start.season, from: start.week, through: first[end-1].week,
       full: end - i === 61, metrics: rows.length === 1 ? rows[0] : compare(rows)});
     i = end;
+  }
+  // S0 is preparation. A partial interval or gap cannot anchor a season trend.
+  const trendKeys = ["wall_s", "cpu_total_s", "save_s", "transition_s", "played", "rallies",
+    "slot_s_per_rally", "rss_end_kib", "footprint_end_bytes", "writer_bytes"];
+  for (let i = 1; i < groups.length; i++) {
+    const prev = groups[i-1], curr = groups[i];
+    if (!prev.full || !curr.full || prev.season === 0) continue;
+    curr.changeFromPrevious = {};
+    for (const k of trendKeys) {
+      if (!(k in prev.metrics && k in curr.metrics)) continue;
+      const from = prev.metrics[k], to = curr.metrics[k];
+      curr.changeFromPrevious[k] = data.length === 1 ? to - from : {a: to.a - from.a, b: to.b - from.b};
+    }
   }
   return groups;
 }

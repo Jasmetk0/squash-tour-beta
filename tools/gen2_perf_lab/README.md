@@ -1,0 +1,183 @@
+# Deep Performance Laboratory · block 1 · HOLD
+
+Anchor `0320f71255990451645d081be006a4d7ee0c7156`, 28 December 2026.
+Tooling only. No engine selection, RNG, sporting model, native build source, storage,
+CI or release changes. Keep raw databases, profiles and generated careers private.
+Use disposable checkouts and fresh processes. No long run or CI is authorized here.
+
+## What to measure first
+
+[Phase I](../../docs/testing/GEN2_DEEP_PERFORMANCE_20261227.md) observed 21.15 s of
+match work inside 24.13 s of profiled W05 slot applications. The control rallies
+already have some native batching. Inspect `_simulate_hidden_control_rally` for repeated
+logit work on an immutable input. Count segment calls and fallback frequency before
+trying one local scalar. Keep full-output fingerprints, float order and all RNG draws.
+Use the same sporting stream on both sides. Do not compare legacy wall per match
+with v3 wall per match. Reject the previously inconclusive direct-mapped writer and
+decoded batch trials unless new attribution changes the question.
+
+[Phase II](../../docs/testing/GEN2_PHASE_II_20261227.md) reported W18 B1 open
+60.94 / 76.30 s wall and Save 0.59 s. At W13 on the earlier profiled build,
+45.34 / 50.80 open seconds were checkpoint decode. Those are different segments.
+First separate `_decode_cp`, event validation, compaction, re-encoding and slot
+verification from the first Admin read. Count inflated bytes, header reads, window
+events, runtime digest entries and retained heap. Look for changes in those counts
+on identical Saved bytes before proposing any cache. Recheck with the current
+closed-season mode. A large window, allocator high-water mark, per-process cache,
+and surviving references have different remedies.
+
+[Antigravity and coordinator correction](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8124687375)
+place 14.41 GiB in an earlier ATP diagnostic. The 329 MB archive was S1 W18.
+Neither establishes a baseline here. [Football Heritage research](https://github.com/Jasmetk0/squash-tour-beta/pull/2463)
+suggests scoped lookup lifetimes and bounded buffers. Only a bounded, independently
+written ranking experiment is included. No third-party code or assets. No changes
+to Portable, compressed envelopes, trust, checkpoint verification or archive layout.
+
+## Offline controls
+
+From the repository root with Node 20. No npm install. The self-test consumes the
+20 historical four-leg sets in [#2348](../../docs/testing/results/gen2_recovery_2348.json)
+and negative cases. The archive stores one identity per case. Reusing that identity
+exercises arithmetic and parsing only. It cannot re-authenticate individual legs.
+
+```sh
+node tools/gen2_perf_lab/test.mjs
+```
+
+Recalculated historical `series.wide`, 160 players, B1/B2 means for
+`fef139a58e0b465b76a5b03f97e88ba1737f4462`. Synthetic W52, W11 at each depth.
+Ready = fresh + inspect. Wall in seconds, peak in MiB across the worker.
+
+| Ordinal | Fresh | Inspect | Ready | Restore | Peak | L5 inspect bytes read |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 1.58 | 4.36 | 5.94 | 1.00 | 258.1 | 36,212,978 |
+| 62 | 2.66 | 8.41 | 11.07 | 4.05 | 259.4 | 121,842,988 |
+| 114 | 3.27 | 13.96 | 17.23 | 5.99 | 267.9 | 210,230,210 |
+| 166 | 4.25 | 19.05 | 23.30 | 10.22 | 267.8 | 294,338,801 |
+
+The repeated final pair in `repeat160` gives 20.06 s ready and 9.08 s Restore.
+The L5 counter measures uncompressed content traffic, not physical disk reads.
+This motivates measuring inspect separately. It does not show a leak or predict FAX.
+
+## Short Linux reproduction
+
+Use an isolated virtual environment with the repository dev dependencies.
+Run from the root of the lab checkout. Keep PYTHONPATH specific to each checkout.
+Record CPU, OS, Python, dependencies, native build hash and flags with each run.
+Use a clean shell without inherited optimization overrides.
+
+```sh
+export PYTHONPATH="$PWD/src:$PWD" PYTHONHASHSEED=0 BETA_ENGINE_MATCH_WORKERS=0
+export SQUASH_GEN2_SLOT_WORKERS=1 SQUASH_GEN2_MATCH_WORKERS=0
+export SQUASH_GEN2_ARCHIVE_READERS=0 SQUASH_GEN2_MAX_READERS=1
+export SQUASH_GEN2_PROFILE=fast
+python tools/build_gen2_canonical.py --check || python tools/build_gen2_canonical.py
+python tools/build_gen2_canonical.py --check
+python -m pytest -q tests/experiment_gen2/test_perf_lab_*.py tests/experiment_gen2/test_closed_ranking.py
+python -m tools.bench_gen2_ranking_input --mode time
+python -m tools.bench_gen2_ranking_input --mode alloc
+python scripts/profile_match_engine_phases.py set --no-alloc --json
+```
+
+The K-22 probe uses the real L5 projection on synthetic closed SQLite fragments,
+0 to 32,768 results. It compares current `ranking_input` with chunked SHA-256 over
+the same sorted ASCII-escaped bytes. 64 KiB is a trial buffer budget, flush after a
+complete row. Ranking inputs include expired results. Both paths still authenticate
+the projection. The cold read and extension are A controls. Only identical warmed
+projections participate in ABBABAAB. Allocation timings are excluded. Compare
+medians and raw legs. Reject digest drift, increased time without a justified memory
+tradeoff, or gains that vanish during a real Week Transition. No production switch.
+
+The MatchEngine timer is now scoped to one scenario including failures. CPU
+profiling, allocation tracing and clean timing require distinct runs. Use
+`python scripts/benchmark_match_engine.py set --repeats 2` for a short timing
+control. Use the existing `tools.rng_v3.benchmark` after its own native build for
+Python/C++ comparisons within each RNG contract. Keep full logs and check for skips.
+
+### Generated W11 recovery fixture only
+
+Create the input once using the pinned A checkout, with the same environment and
+verified native extension. Use only a temporary path with adequate free space.
+The explicit last argument is essential. The generator CLI defaults to 166 weeks.
+
+```sh
+LAB="$PWD"
+A=/absolute/path/to/clean-0320f712
+B="$LAB"
+D=$(mktemp -d)
+export D
+(cd "$A" && PYTHONPATH="$A/src:$A" python - <<'PY'
+import os
+from pathlib import Path
+from tools.make_gen2_recovery_depth import generate
+generate(Path(os.environ["D"]) / "fixture", players=72, last=10)
+PY
+)
+probe() {
+    root=$1
+    shift
+    (cd "$root" && PYTHONPATH="$root/src:$root" python "$LAB/tools/bench_gen2_recovery.py" \
+      "$D/fixture/10.sqlite" --age 9 "$@")
+}
+probe "$A" --mode profile --fork > "$D/profile.json"
+probe "$A" --mode retention > "$D/retention.json"
+```
+
+Use the **same lab script** for every leg. The tools imported via PYTHONPATH
+come from each respective tree. Verify helper equivalence. There is no engine
+change in this block, so A vs lab is an A/A noise control. Run the following
+only on the small generated input. Replay stays opt-in. Larger snapshots,
+extended simulation and CI require separate owner approval.
+
+```sh
+probe "$A" --fork --replay > "$D/A1"
+probe "$B" --fork --replay > "$D/B1"
+probe "$B" --fork --replay > "$D/B2"
+probe "$A" --fork --replay > "$D/A2"
+node tools/gen2_perf_lab/cli.mjs recovery "$D/A1" "$D/B1" "$D/B2" "$D/A2"
+```
+
+Fork is from the clean **restored** HEAD and is followed by a fresh runtime on
+the child pointer. Restore persistence is inside Restore. Replay is from root with
+the primary runtime still resident. Use the separate replay memory tool on a
+private copy for standalone peak. The process RSS peak is cumulative. Linux
+`/proc/self/io` is sampled around phase diagnostics, includes measurement traffic,
+and omits child processes. rchar/wchar count logical transfers. read_bytes and
+write_bytes are kernel storage counters, affected by caching. Missing I/O is
+unavailable, never a zero. SQL tracing only covers connections created while
+profiling. cProfile timings overlap and omit other threads.
+
+Retention uses a separate worker, three open/close cycles on a fixed copied input,
+one trace spanning cycles and explicit GC after close. Examine live traced bytes,
+tracer overhead, frozen objects, RSS and window counts together. The collector,
+interpreter and trace itself perturb the measurement. Growing RSS alone is not
+evidence of retained Python objects. This test does not measure continuous play.
+
+## Existing FAX endurance streams
+
+```sh
+node tools/gen2_perf_lab/cli.mjs endurance existing.jsonl
+node tools/gen2_perf_lab/cli.mjs endurance A1.jsonl B1.jsonl B2.jsonl A2.jsonl
+```
+
+Use one complete contiguous JSONL stream per worker from `tools/bench_fax_endurance.py`.
+Verify matching host, fixture, seed, flags, horizons, RNG and native writer before
+comparison. Never mix the earlier rally counter with this hardened harness.
+No partial week intersections. Weekly heads and workload counts must match across
+legs. New telemetry checks every expected played ID and log cardinalities using
+the same conditions as the Saved log inventory. It cannot replace independent
+checkpoint authentication, physical log inventory or semantic Replay.
+
+Season changes use full adjacent sporting seasons only. Compare workloads and
+slot seconds per rally alongside wall, Save, RSS, DB, WAL and serializer traffic.
+Save is nested in action timings. The residual includes discovery and instrumentation
+and may be slightly negative from rounding. Changes in file footprint and RSS
+start after the first observed week. WAL reuse can hide growth between samples.
+
+Treat both-higher or both-lower as direction only. Use paired differences and
+within-build spreads, repeat the reverse order if noisy. No arbitrary percentage
+gate. A performance claim needs agreement beyond A/A variation on a relevant
+workload, unchanged outputs and independent recovery checks. For further probes,
+separate application history ordering in K-27, portfolio scans by planned edition
+count, Finals reads and compression CPU. Keep workers fixed until serial attribution
+is clear. Then vary a single worker setting and measure process-tree memory too.

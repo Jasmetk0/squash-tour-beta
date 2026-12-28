@@ -135,6 +135,10 @@ def _stats_delta(prev: dict[str, Any], curr: dict[str, Any]) -> dict[str, Any]:
 
 def _count_new_rallies(rt: Any, known_match_ids: set[str], expected_ids: set[str]) -> int:
     """Count rallies for newly played matches in the active window without DB I/O."""
+    from tools.rng_v3.fax_logs import _counts
+
+    if not expected_ids.isdisjoint(known_match_ids):
+        raise ValueError("Repeated played match in slot telemetry")
     total = 0
     # Scan from the end because a slot's newly played matches are appended.
     cont = rt.cp.played_continuations
@@ -142,15 +146,20 @@ def _count_new_rallies(rt: Any, known_match_ids: set[str], expected_ids: set[str
     for item in reversed(cont):
         mid = item.match_id
         if mid in remaining:
-            known_match_ids.add(mid)
             remaining.remove(mid)
-            if item.result is not None and item.result.rally_log is not None:
-                total += len(item.result.rally_log.events)
+            record = item.result
+            if (record is None or record.rally_log is None or record.timeline_log is None
+                    or record.stamina_log is None):
+                raise ValueError("Missing played result or log")
+            rallies, _ = _counts(item)
+            total += rallies
             if not remaining:
                 break
-        elif mid in known_match_ids:
-            # Matches prior to this slot were already seen.
-            break
+        elif mid in expected_ids:
+            raise ValueError("Duplicate continuation within slot telemetry")
+    if remaining:
+        raise ValueError("Missing played match in slot telemetry")
+    known_match_ids.update(expected_ids)
     return total
 
 

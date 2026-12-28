@@ -34,6 +34,7 @@ function regressionTests(archive) {
   bad(x => { x.samples.fresh.wall = NaN; });
   bad(x => { x.samples.reopen.cpu = -1; });
   bad(x => { x.samples.fresh.process_io = {rchar: 1}; });
+  bad(x => { x.samples.inspect.process_io = {read_bytes: 1}; });
   const extended = clone(one);
   for (const r of extended) {
     r.identity.fork = {...r.identity.restored, head: ["forked", "a".repeat(64)]};
@@ -69,6 +70,13 @@ function regressionTests(archive) {
   rejects(() => endurance([a, b, a, stream]));
   rejects(() => endurance([a, b, a, lines([{...week(1), head_root: "c".repeat(64)}])]));
   rejects(() => endurance([lines([{...week(1), rallies: 0}])]));
+  const falling = lines([week(1), {...week(2), rss_kb: 9}]);
+  expect(endurance([falling, falling, falling, falling])[0].metrics.rss_change_kib.pct === null);
+  const history = lines(Array.from({length: 183}, (_, i) => week(i)));
+  const [setup, first, next] = endurance([history]);
+  expect(!setup.changeFromPrevious && !first.changeFromPrevious && !part.changeFromPrevious);
+  expect(next.changeFromPrevious.rss_end_kib === 61);
+  expect(endurance([history, history, history, history])[2].changeFromPrevious.rallies.b === 0);
   return passed;
 }
 

@@ -1,5 +1,6 @@
 """One reviewed Best N amendment. The frozen opening and historical snapshots never change."""
 import json
+import re
 from typing import Literal
 
 from pydantic import Field
@@ -115,11 +116,29 @@ def _same_publication(event, command, review):
     )
 
 
+def _verified_policy_command(request):
+    if not isinstance(request, dict) or request.get("explicit_confirmation") is not True:
+        raise G2IntegrityError("Best N receipt lacks an explicit confirmation")
+    confirmation = CalendarTourCommit.model_validate(request)
+    command = confirmation.command
+    # The live path binds a real Tour digest and a non-blank audit identity.
+    # Agreement between two missing digests cannot establish that position.
+    if (
+        not confirmation.matches_request(request)
+        or command.action != "policy"
+        or command.edition_id is not None
+        or re.fullmatch(r"[a-f0-9]{64}", command.expected_tour_fingerprint or "") is None
+        or not command.audit_reason.strip()
+        or not command.operator_label.strip()
+    ):
+        raise G2IntegrityError("Best N event differs from its confirmed request")
+    return command
+
+
 def _verify_confirmed_amendment(state, event: BestNAmendment, request) -> None:
-    command = CalendarTourCommit.model_validate(request).command
+    command = _verified_policy_command(request)
     data = AmendmentRequest.model_validate_json(json.dumps(command.data))
     expected = _event(state, command.command_id, data, event.proposed_fingerprint, event.decided_week)
-    policy = command.action == "policy" and command.edition_id is None
     same_revision = command.expected_saved_head == data.review.expected_revision
-    if not policy or event != expected or not same_revision or not _same_publication(event, command, data.review):
+    if event != expected or not same_revision or not _same_publication(event, command, data.review):
         raise G2IntegrityError("Best N event differs from its confirmed request")

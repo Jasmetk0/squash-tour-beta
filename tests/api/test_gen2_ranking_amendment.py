@@ -168,8 +168,10 @@ def test_admin_cannot_silently_replace_a_pinned_entry_publication(tmp_path):
 def _amendment_receipt(amendments, state):
     from types import SimpleNamespace
 
+    from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
+
     position = dict(expected_saved_head="head", expected_checkpoint_fingerprint="a" * 64,
-                    operator_label="admin", audit_reason="review")
+                    expected_tour_fingerprint="f" * 64, operator_label="admin", audit_reason="review")
     witness = dict(command=dict(position, command_id="next", action="transition"),
                    expected_preview_fingerprint="b" * 64)
     review = dict(expected_revision="head", season_index=0, week=2, best_n=1, transition=witness)
@@ -177,7 +179,9 @@ def _amendment_receipt(amendments, state):
     data = amendments.AmendmentRequest.model_validate(body)
     event = amendments._event(state, "change", data, "d" * 64, state.policies[0].effective_week)
     command = dict(position, command_id="change", action="policy", data=body)
-    request = dict(command=command, expected_preview_fingerprint="e" * 64, explicit_confirmation=True)
+    request = CalendarTourCommit(
+        command=command, expected_preview_fingerprint="e" * 64, explicit_confirmation=True,
+    ).model_dump(mode="json")
     return event, SimpleNamespace(command_id="change", result=amendments._result(event), request=request)
 
 
@@ -212,12 +216,41 @@ def test_saved_amendment_requires_its_confirmed_command(monkeypatch, field, valu
 @pytest.mark.parametrize("field,value", [
     ("command_id", "change"), ("action", "season-transition"), ("edition_id", "foreign"),
     ("data", {"unexpected": True}), ("expected_saved_head", "other"),
-    ("expected_checkpoint_fingerprint", "f" * 64), ("expected_tour_fingerprint", "f" * 64),
+    ("expected_checkpoint_fingerprint", "f" * 64), ("expected_tour_fingerprint", "a" * 64),
 ])
 def test_saved_best_n_requires_the_same_transition_position(monkeypatch, field, value):
     amendments, rt, receipt = _verified_amendment(monkeypatch)
     witness = receipt.request["command"]["data"]["review"]["transition"]["command"]
     witness[field] = value
+    with pytest.raises(amendments.G2IntegrityError, match="Best N event differs"):
+        amendments.verify_saved_amendments(rt)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("value", [False, 1, 1.0, None])
+def test_saved_best_n_requires_exact_confirmation(monkeypatch, value):
+    amendments, rt, receipt = _verified_amendment(monkeypatch)
+    receipt.request["explicit_confirmation"] = value
+    with pytest.raises(amendments.G2IntegrityError, match="lacks an explicit confirmation"):
+        amendments.verify_saved_amendments(rt)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("fingerprint", [None, "", "wrong", "F" * 64])
+def test_saved_best_n_requires_a_tour_digest_even_if_both_commands_agree(monkeypatch, fingerprint):
+    amendments, rt, receipt = _verified_amendment(monkeypatch)
+    command = receipt.request["command"]
+    command["expected_tour_fingerprint"] = fingerprint
+    command["data"]["review"]["transition"]["command"]["expected_tour_fingerprint"] = fingerprint
+    with pytest.raises(amendments.G2IntegrityError, match="Best N event differs"):
+        amendments.verify_saved_amendments(rt)
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("field", ["operator_label", "audit_reason"])
+def test_saved_best_n_cannot_drop_its_audit_identity(monkeypatch, field):
+    amendments, rt, receipt = _verified_amendment(monkeypatch)
+    receipt.request["command"][field] = "   "
     with pytest.raises(amendments.G2IntegrityError, match="Best N event differs"):
         amendments.verify_saved_amendments(rt)
 

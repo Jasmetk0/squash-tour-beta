@@ -1,0 +1,57 @@
+{
+  "synthetic": true,
+  "stats": [
+    {
+      "week": [
+        0,
+        4
+      ],
+      "added": 16,
+      "moved": 0,
+      "live": 16,
+      "closed": 0
+    },
+    {
+      "week": [
+        0,
+        4
+      ],
+      "added": 24,
+      "moved": 0,
+      "live": 40,
+      "closed": 0
+    },
+    {
+      "week": [
+        0,
+        4
+      ],
+      "added": 0,
+      "moved": 0,
+      "live": 40,
+      "closed": 0
+    },
+    {
+      "week": [
+        0,
+        4
+      ],
+      "added": 0,
+      "moved": 0,
+      "live": 40,
+      "closed": 0
+    },
+    {
+      "week": [
+        0,
+        5
+      ],
+      "added": 0,
+      "moved": 40,
+      "live": 0,
+      "closed": 40
+    }
+  ],
+  "steps": 80,
+  "rejected": 251
+}

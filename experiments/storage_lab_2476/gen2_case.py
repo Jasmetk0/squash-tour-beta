@@ -14,7 +14,7 @@ import zlib
 from .probe import PREFIX, digest, require, split, unpack
 
 
-def create_fixture(directory):
+def create_fixture(directory, *, capture=None):
     from tests.api.test_gen2_native_qmain_season_campaign import _advance_to
     from tests.support.gen2_native_qmain import PaddedPairCase
 
@@ -25,14 +25,23 @@ def create_fixture(directory):
         case.approve(tour)
         _advance_to(tour, 0, case.play_week)
         slots = case.play(tour, last_slot=2)
-        tour.save()
+        first = tour.save()
+    if capture is not None:
+        capture(career, first, slots)
     with career.serve() as tour:
         slots.update(case.play(tour, first_slot=3))
-        tour.save()
+        second = tour.save()
+        if capture is not None:
+            capture(career, second, slots)
         for edition in case.edition_ids:
             tour.step("confirm-result", f"confirm-{edition}", edition_id=edition)
-            tour.save()
-        saved = _advance_to(tour, 0, 5)["saved_head_revision_id"]
+            confirmed = tour.save()
+            if capture is not None:
+                capture(career, confirmed, slots)
+        final = _advance_to(tour, 0, 5)
+    if capture is not None:
+        capture(career, final, slots)
+    saved = final["saved_head_revision_id"]
     ids = [row["match_id"] for group in slots.values() for row in group]
     require(len(ids) == len(set(ids)) == 40, "expected 40 matches")
     require(career.audit()["head"] == saved, "fixture replay")

@@ -39,13 +39,10 @@ function expectedDates(index: number): W52Review {
   }
 }
 
-function verifiedDates(value: unknown, label: string, index: number): W52Review {
+function verifiedDates(value: unknown, dates: W52Review): W52Review {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Missing W52 dates')
   const supplied = value as Record<string, unknown>
-  const dates = expectedDates(index)
-  if (fields.some(key => !Number.isSafeInteger(supplied[key]) || supplied[key] !== dates[key])
-    || Math.floor(dates.qualification / 52) !== Math.floor(index / 5)
-    || label !== `${runWeek(dates.qualification)} · Main ${dates.main_size}`) {
+  if (fields.some(key => !Number.isSafeInteger(supplied[key]) || supplied[key] !== dates[key])) {
     throw new Error('Inconsistent W52 review dates or draw sizes')
   }
   // Never carry unreviewed rules, player evidence or other metadata into the UI.
@@ -73,11 +70,19 @@ export function readW52Review(members: unknown[], labels: string[]): W52Review[]
     throw new Error('Incomplete W52 calendar')
   }
   const source = Array.from(members, reviewMember)
+  const dates = starts.map((_, index) => {
+    const row = expectedDates(index)
+    if (Math.floor(row.qualification / 52) !== Math.floor(index / 5)
+      || labels[index] !== `${runWeek(row.qualification)} · Main ${row.main_size}`) {
+      throw new Error('Inconsistent W52 review label')
+    }
+    return row
+  })
   const hasRules = source.some(member => member.w52_rules !== undefined)
   // Older servers sent labels alone, or dates without sporting rules.
   if (!hasRules && source.every(member => member.w52_review === undefined)) return undefined
   return source.map((member, index) => {
-    const dates = verifiedDates(member.w52_review, labels[index], index)
-    return hasRules ? {...dates, rules: verifiedRules(member.w52_rules, dates)} : dates
+    const row = verifiedDates(member.w52_review, dates[index])
+    return hasRules ? {...row, rules: verifiedRules(member.w52_rules, row)} : row
   })
 }

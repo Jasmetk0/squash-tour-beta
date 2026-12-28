@@ -7,11 +7,15 @@ const ids = [
   'synthetic-large-0-1', 'synthetic-padded-0', 'synthetic-large-0-2', 'synthetic-large-0-3', 'synthetic-large-0-4',
   'synthetic-large-1-1', 'synthetic-padded-1', 'synthetic-large-1-2', 'synthetic-large-1-3', 'synthetic-large-1-4',
 ]
+const labels = [
+  'S1 W09 · Main 128', 'S1 W15 · Main 6', 'S1 W20 · Main 128', 'S1 W33 · Main 128', 'S1 W50 · Main 128',
+  'S2 W04 · Main 128', 'S2 W15 · Main 6', 'S2 W20 · Main 128', 'S2 W33 · Main 128', 'S2 W50 · Main 128',
+]
 const fixture = {
   id: atpSeasonId, label: 'Synthetic W52', kind: 'tour', edition_id: 'entry-portfolio',
   source_fingerprint: '6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77',
   auto_entry: true, entry_portfolio: true,
-  edition_portfolio: ids.map(edition_id => ({edition_id, label: edition_id})),
+  edition_portfolio: ids.map((edition_id, index) => ({edition_id, label: labels[index]})),
 }
 
 describe('server-owned synthetic W52 package', () => {
@@ -21,6 +25,12 @@ describe('server-owned synthetic W52 package', () => {
     expect(profile.entry_count).toBe(0)
     expect(profile.entryPortfolio?.map(row => row.edition_id)).toEqual(ids)
   })
+  it.each(['S9 W99 · Main 900', 'S1 W09 · Main 6', 'S2 W09 · Main 128'])(
+    'rejects a changed label on the original label-only response %j', label => {
+      const edition_portfolio = fixture.edition_portfolio.map((member, index) => index ? member : {...member, label})
+      expect(() => readW52Season({...fixture, edition_portfolio})).toThrow('Inconsistent W52 review label')
+    },
+  )
   it.each([
     {id: 'foreign'}, {source_fingerprint: '1'.repeat(64)}, {auto_entry: false},
     {edition_portfolio: fixture.edition_portfolio.slice(1)},
@@ -62,6 +72,9 @@ describe('optional W52 discovery', () => {
   it.each([() => new Response(null, {status: 503}),
     () => Response.json({...fixture, source_fingerprint: '0'.repeat(64)}),
     () => Response.json({...fixture, edition_portfolio: []}),
+    () => Response.json({...fixture, edition_portfolio: fixture.edition_portfolio.map((member, index) =>
+      index === 9 ? {...member, label: 'S2 W52 · Main 6'} : member,
+    )}),
   ])('isolates an unavailable or stale W52 recipe from unrelated careers', async response => {
     serve(response())
     expect((await managedCapability())?.profiles.map(p => p.id)).toEqual(['manual-v1', portfolio.id])

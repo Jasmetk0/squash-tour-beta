@@ -361,8 +361,7 @@ class L5Store:
         # Large strict models keep the caller busy. Overlap one future body
         # with validation, leaving the ordinary queue for other readers.
         depth = min(READ_AHEAD, 2) if one_ahead else READ_AHEAD
-        workers = 1 if one_ahead else READ_AHEAD
-        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="g2-l5-read") as pool:
+        with ThreadPoolExecutor(max_workers=READ_AHEAD, thread_name_prefix="g2-l5-read") as pool:
             try:
                 while True:
                     while len(waiting) < depth:

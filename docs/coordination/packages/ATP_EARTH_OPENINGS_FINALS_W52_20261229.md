@@ -310,3 +310,35 @@ PYTHONPATH=.:src python -m pytest -q \
   tests/domain/test_atp_fallback_occupancy.py \
   tests/api/test_gen2_imported_dense_atp.py::test_exact_dense_transfer_has_its_own_synthetic_binding
 ```
+
+The second rollover passed at S3 W1. The final three live draws
+received 813, 818 and 826 applications. The seven live draws across
+both seasons had 5,676 applications in total, including five later
+Main entries and four Q entries. The first draw used its own
+pre-start list. The reader reconciled 90 global slots, ten
+confirmations and 1,936 results with the signed receipts. It checked
+the original S1 award through S2 W3, its expiry at S2 W4, and the
+new S2 publication in that same week.
+
+| Cold position | Matches in season | Ordinary rallies | Finals rallies | Ranking rows |
+|---|---:|---:|---:|---:|
+| S2 W1 | 971 | 51,460 | 709 | 811 |
+| S3 W1 | 971 | 53,832 | 753 | 834 |
+
+The total was 1,942 matches and 106,754 rallies. The S2 season digest
+was `e7f2d63d4959d9ceca7f3542a63c1e209933ba53ab5ac9dcc2661b6aab47bbb7`.
+The final ranking digest was
+`490005ef841a728a1837705a696b5d49cf8a102da3e0acf286e6aa487b9d6a08`.
+This scenario and the shorter Main schedule above have the same number
+of matches and different draws, competition weeks, results and rankings.
+
+Replay verified all 259 steps and 259 successor revisions from
+`saved-revision-023338d8a25c456599663ef8fcb75bf0` to
+`template-save-291eb20f2ba649edb71a8951c608b8f0` with `anchor=not-used`.
+The audit took 2,076.77 s wall time, 2,031.02 s user CPU and 38.48 s
+system CPU. Peak RSS was 1,590,812 KiB. These local measurements
+cover the audit subprocess only. The stopped database passed
+SQLite `quick_check`. All 260 revisions, including creation, were
+contiguous and every successive parent ID matched. Both cold
+checkpoints and the original creation and final head matched the
+separate summary.

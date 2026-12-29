@@ -20,7 +20,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function mockSeason(wrongRoot=false) {
+function mockSeason(wrongRoot=false, changedPage='') {
   const network = vi.fn((path:string, init?:RequestInit) => {
     expect(init?.method ?? 'GET').toBe('GET')
     const url = new URL(path,'http://127.0.0.1')
@@ -42,8 +42,11 @@ function mockSeason(wrongRoot=false) {
       response = {
         ...envelope, root:wrongRoot ? 'f'.repeat(64) : envelope.root, schema_version:'gen2_managed_saved_match_details.v1',
         matches:params.getAll('match_id').map(mid => ({
-          ...matches.find(m => m.match_id === mid), season_index:0, week:4, sets_a:3, sets_b:0, termination_reason:'COMPLETED',
-          games:[{number:1,points_a:11,points_b:7,ended_by_retirement:false}], rally_offset:offset, next_rally_offset:offset ? null : 50, rallies:Array.from({length:offset ? 1 : 50}, (_,i) => ({
+          ...matches.find(m => m.match_id === mid), season_index:0, week:offset && changedPage === 'week' ? 5 : 4,
+          sets_a:3, sets_b:offset && changedPage === 'sets' ? 1 : 0,
+          termination_reason:offset && changedPage === 'termination' ? 'RET' : 'COMPLETED',
+          games:[{number:1,points_a:11,points_b:offset && changedPage === 'points' ? 8 : 7,
+            ended_by_retirement:!!offset && changedPage === 'retirement'}], rally_offset:offset, next_rally_offset:offset ? null : 50, rallies:Array.from({length:offset ? 1 : 50}, (_,i) => ({
             index:offset+i+1, set:1, winner_player_id:'a', points_a:1, points_b:0, call:'POINT_AWARDED',
             event_hash:i.toString(16).padStart(64,'0'),
           })),
@@ -80,6 +83,19 @@ it('loads selected Saved matches in one bounded GET and pages one match without 
   expect(await within(firstTable).findByRole('cell',{name:'50'})).toBeInTheDocument()
   await user.click(screen.getByRole('button',{name:'Saved tournaments'}))
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})
+
+it.each(['week','sets','points','termination','retirement'])('rejects a changed %s on the next Saved rally page', async change => {
+  mockSeason(false, change)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Saved tournaments'}))
+  await user.click(await screen.findByRole('button',{name:'Confirmed matches'}))
+  await user.click((await screen.findAllByRole('checkbox'))[0])
+  await user.click(screen.getByRole('button',{name:'Load selected match details (1/8)'}))
+  expect(await screen.findByText('Game 1: 11 : 7')).toBeInTheDocument()
+  await user.click(screen.getByRole('button',{name:'Next rallies'}))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Saved match score or week changed between requests')
+  expect(screen.queryByRole('article')).not.toBeInTheDocument()
 })
 
 it('rejects match details from a different selected Saved root before rendering rallies', async () => {

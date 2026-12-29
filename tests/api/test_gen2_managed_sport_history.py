@@ -570,9 +570,9 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
             _step(url, action, "group-" + action, edition_id=event)
         unconfirmed = _save(url)["saved_head_revision_id"]
         _step(url, "next-slot", "single-group-match")
-        _save(url)
+        played = _save(url)["saved_head_revision_id"]
         _step(url, "confirm-result", "group-confirm", edition_id=event)
-        _save(url)
+        posted = _save(url)["saved_head_revision_id"]
         _step(url, "transition", "after-group")
         confirmed = _save(url)
         (match,) = confirmed["edition_evidence"][event]["matches"]
@@ -583,26 +583,105 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
     # Configure the real internal runtime inside this child only. No injected
     # results or authority, and no new Save from the historical reader.
     check = """
-from contextlib import closing
-from pathlib import Path
+import os
 import sys
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 configure_internal_runtime()
-from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
-from beta_engine.api.gen2_managed_history import saved_sport_history
-path, run, branch, before, head, eid, winner = sys.argv[1:]
-with closing(L5Store(Path(path), run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as runtime:
-    assert runtime.head_id == head
-    changes = store.db.total_changes
-    assert saved_sport_history(runtime, before, kind="player-results", player_id=winner)["rows"] == []
-    (result,) = saved_sport_history(runtime, head, kind="player-results", player_id=winner)["rows"]
-    assert result["edition_id"] == eid and result["ranked"] is False
-    assert result["stage"] == "champion" and result["wins"] == 1 and result["losses"] == 0
-    assert result["main_points"] is None and result["qualification_points"] is None
-    assert store.db.total_changes == changes and runtime.head_id == head
+from beta_engine.experiment_gen2 import saved_reader
+from tests.api.test_gen2_managed_sport_history import _cold_group_reads
+os.environ[saved_reader.FLAG] = sys.argv[1]
+assert saved_reader.enabled() == (sys.argv[1] == "1")
+_cold_group_reads(*sys.argv[2:])
 """
-    subprocess.run([sys.executable, "-c", check, str(db), opened["run_id"], opened["branch_id"],
-                    unconfirmed, confirmed["saved_head_revision_id"], event, winner], check=True, timeout=120)
+    for mode in ("0", "1"):
+        subprocess.run([
+            sys.executable, "-c", check, mode, str(db), opened["run_id"], opened["branch_id"],
+            unconfirmed, played, posted, confirmed["saved_head_revision_id"], event, winner,
+            match["match_id"], str(match["rally_count"]),
+        ], check=True, timeout=120)
+
+
+def _guard_history_sql(db):
+    """Observe statement preparation, including attempts rolled back or caught by the reader."""
+    import sqlite3
+
+    denied = []
+    reads = set()
+
+    def authorize(action, name, arg, database, trigger):
+        if action == sqlite3.SQLITE_READ:
+            reads.add(name)
+            return sqlite3.SQLITE_OK
+        if action in (sqlite3.SQLITE_SELECT, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE):
+            return sqlite3.SQLITE_OK
+        if action == sqlite3.SQLITE_PRAGMA and name.lower() in ("data_version", "query_only") and arg is None:
+            return sqlite3.SQLITE_OK
+        denied.append((action, name, arg))
+        return sqlite3.SQLITE_DENY
+
+    db.set_authorizer(authorize)
+    # EXPLAIN compiles the operation without executing it, even if the guard breaks.
+    with pytest.raises(sqlite3.DatabaseError):
+        db.execute("EXPLAIN UPDATE l5_drafts SET seq=seq WHERE 0")
+    assert (sqlite3.SQLITE_UPDATE, "l5_drafts", "seq") in denied
+    denied.clear()
+    reads.clear()
+    return denied, reads
+
+
+def _cold_group_reads(path, run, branch, before, played, posted, head, eid, winner, mid, rallies):
+    from contextlib import closing
+    from pathlib import Path
+
+    from beta_engine.api.gen2_managed_history import saved_match_details, saved_sport_history
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    with closing(L5Store(Path(path), run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as runtime:
+        assert runtime.head_id == head and len({before, played, posted, head}) == 4
+        changes = store.db.total_changes
+        denied, reads = _guard_history_sql(store.db)
+        try:
+            _check_group_revisions(runtime, saved_sport_history, saved_match_details,
+                                   before, played, posted, head, eid, winner, mid, int(rallies))
+            assert "l5_drafts" in reads
+            assert store.db.total_changes == changes and runtime.head_id == head
+            assert not store.db.in_transaction and not runtime.pending and not runtime.sink.pending
+        finally:
+            store.db.set_authorizer(None)
+            assert not denied, denied
+
+
+def _check_group_revisions(runtime, history, details, before, played, posted, head, eid, winner, mid, rallies):
+    def rows(revision, kind):
+        page = history(runtime, revision, kind=kind, player_id=winner)
+        assert page["revision_id"] == revision and page["branch_id"] == runtime.pointer_id
+        return page["rows"]
+
+    def detail(revision):
+        page = details(runtime, revision, match_ids=(mid,), rally_offset=0)
+        assert page["revision_id"] == revision
+        (match,) = page["matches"]
+        return match
+
+    for revision in (before, played):
+        assert rows(revision, "player-results") == []
+    (record,) = rows(played, "player-open-matches")
+    assert (record["edition_id"], record["match_id"], record["winner_player_id"]) == (eid, mid, winner)
+    assert record["rally_count"] == rallies > 0
+    evidence = detail(played)
+    assert evidence["match_id"] == mid and evidence["rally_count"] == rallies
+    for revision in (posted, head):
+        assert rows(revision, "player-open-matches") == []
+        (result,) = rows(revision, "player-results")
+        assert result["edition_id"] == eid and result["ranked"] is False
+        assert result["stage"] == "champion" and result["wins"] == 1 and result["losses"] == 0
+        assert result["main_points"] is None and result["qualification_points"] is None
+        assert detail(revision) == evidence
+    # Return through the cache after observing both later revisions.
+    assert rows(before, "player-open-matches") == []
+    with pytest.raises(ValueError, match="absent at this Saved position"):
+        detail(before)
+    assert rows(played, "player-open-matches") == [record]
 
 
 def test_player_results_selects_page_before_opening_match_evidence(monkeypatch):

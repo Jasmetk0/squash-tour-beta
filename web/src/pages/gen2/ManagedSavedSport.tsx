@@ -33,6 +33,17 @@ const labels: Record<Mode, readonly [string, string]> = {
   matches: ['Potvrzené zápasy','Confirmed matches'],
 }
 
+function sameSavedScore(previous: SavedMatchDetail, next: SavedMatchDetail) {
+  return previous.season_index === next.season_index && previous.week === next.week
+    && previous.termination_reason === next.termination_reason
+    && previous.sets_a === next.sets_a && previous.sets_b === next.sets_b
+    && previous.games.length === next.games.length && previous.games.every((game, i) => {
+      const other = next.games[i]
+      return other && game.number === other.number && game.points_a === other.points_a
+        && game.points_b === other.points_b && game.ended_by_retirement === other.ended_by_retirement
+    })
+}
+
 export function ManagedSavedSport({view,row,locked}: {view: TourView; row: ManagedSavedRow; locked: boolean}): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
@@ -83,6 +94,10 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Manag
     void operation.run(async signal => {
       const loaded = await inspectSavedMatchDetails(view,row,ids,signal,offset ?? 0)
       for (const match of loaded) {
+        const previous = details.find(item => item.match_id === match.match_id)
+        if ((offset !== undefined && !previous) || (previous && !sameSavedScore(previous, match))) {
+          throw new Error('Saved match score or week changed between requests')
+        }
         const summary = rows.find(r => r.match_id === match.match_id)
         if (!summary || summary.player_a_id !== match.player_a_id || summary.player_b_id !== match.player_b_id
           || summary.winner_player_id !== match.winner_player_id || summary.rally_count !== match.rally_count

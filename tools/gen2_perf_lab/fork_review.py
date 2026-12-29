@@ -4,18 +4,21 @@ Only use the private copy and timing context of tools.bench_gen2_recovery.
 No review, confirmation, publication or repeat is emulated.
 """
 
+import os
 from contextlib import contextmanager
 from unittest.mock import patch
 
 
 @contextmanager
-def _timers(rt, measure, historical):
+def _timers(rt, measure, target):
     verify, write = rt._verify_ancestor, rt._clean_branch_write
     order = []
 
     def checked(found, *, semantic):
         if not semantic:
             raise RuntimeError("Historical Fork lost semantic verification")
+        if found != target:
+            raise RuntimeError("Historical Fork verified another ancestor")
         order.append("verify_ancestor")
         with measure("verify_ancestor"):
             return verify(found, semantic=semantic)
@@ -31,7 +34,7 @@ def _timers(rt, measure, historical):
         patch.object(rt, "_clean_branch_write", locked),
     ):
         yield
-    expected = ["verify_ancestor", "persistence"] if historical else ["persistence"]
+    expected = ["verify_ancestor", "persistence"] if target is not None else ["persistence"]
     if order != expected:
         raise RuntimeError(f"Unexpected managed Fork phases {order}")
 
@@ -40,6 +43,7 @@ def execute(rt, age, measure):
     """Fork on the initially opened source. Do not Restore or move that pointer."""
     from beta_engine.api import gen2_managed_fork as managed
     from beta_engine.domain.run_packages import canonical_hash
+    from tools.gen2_perf_lab.fax_window import _settings
 
     source = rt.head_id, rt.head_root
     store, branch = rt.store, rt.branch_id
@@ -63,7 +67,7 @@ def execute(rt, age, measure):
     )
     db = store.db
     before, written = db.total_changes, store.counters.blobs_written
-    with _timers(rt, measure, historical=bool(age)), measure("execute"):
+    with _timers(rt, measure, (target, root) if age else None), measure("execute"):
         receipt = managed.execute(rt, branch, commit)
     if (
         db.in_transaction
@@ -83,6 +87,11 @@ def execute(rt, age, measure):
         raise ValueError("Managed Fork moved the source")
     return {
         "age": age,
+        "context": {
+            "settings": _settings(),
+            "affinity": sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None,
+            "hash_seed": os.environ.get("PYTHONHASHSEED"),
+        },
         "preview": preview,
         "receipt": receipt,
         "changes": db.total_changes - before,

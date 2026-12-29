@@ -38,15 +38,18 @@ def test_incompatible_modes_do_not_copy_the_source(monkeypatch, tmp_path, extra)
 def test_bad_phase_sequence_or_interrupted_write_cannot_pass():
     rt = SimpleNamespace(_verify_ancestor=lambda *a, **k: None, _clean_branch_write=nullcontext)
     before = vars(rt).copy()
+    target = ("ancestor", "root")
     with (
         pytest.raises(RuntimeError, match="phases"),
-        fork_review._timers(rt, nullcontext, True),
+        fork_review._timers(rt, nullcontext, target),
         rt._clean_branch_write(),
     ):
         pass
-    with pytest.raises(RuntimeError, match="semantic"), fork_review._timers(rt, nullcontext, True):
-        rt._verify_ancestor("ancestor", semantic=False)
-    with pytest.raises(OSError), fork_review._timers(rt, nullcontext, False), rt._clean_branch_write():
+    with pytest.raises(RuntimeError, match="semantic"), fork_review._timers(rt, nullcontext, target):
+        rt._verify_ancestor(target, semantic=False)
+    with pytest.raises(RuntimeError, match="another ancestor"), fork_review._timers(rt, nullcontext, target):
+        rt._verify_ancestor(("other", "root"), semantic=True)
+    with pytest.raises(OSError), fork_review._timers(rt, nullcontext, None), rt._clean_branch_write():
         raise OSError("persistence")
     assert vars(rt) == before
 
@@ -88,6 +91,7 @@ def _exercise(tmp):
                     fork_review.execute(rt, len(rt.ancestors()), measured)
                 evidence = fork_review.execute(rt, age, measured)
                 assert evidence["changes"] == 2 and evidence["blobs_written"] == 0
+                assert evidence["context"]["hash_seed"] == "0"
                 assert source == probe._identity(rt)
                 assert events == [
                     "preview", "/preview", "execute",

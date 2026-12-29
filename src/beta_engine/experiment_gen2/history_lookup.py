@@ -7,7 +7,7 @@ import contextlib
 import json
 import os
 from contextlib import contextmanager
-from itertools import islice
+from itertools import islice, pairwise
 
 from beta_engine.experiment_gen2.archive_facts import archive_facts
 from beta_engine.experiment_gen2.l5store import digest_text, packed_digest
@@ -546,6 +546,78 @@ def _names(text, match_ids):
 
 
 _ACCEPTED, _MATCH_START, _ACCEPTED_END = '{"accepted":[', '{"audit_reason":', '],"authorities":['
+_LARGE_SLOT_MIN = 32 * 1024 * 1024
+
+
+def _slot_parts(text):
+    """Partition only a canonical accepted array. Each cut must itself validate as JSON."""
+    if not text.startswith(_ACCEPTED + _MATCH_START):
+        return None
+    end = text.find(_ACCEPTED_END)
+    if (end < 0 or text.find(_ACCEPTED_END, end + 1) >= 0
+            or text.find('"accepted"', end) >= 0 or text.find("\\u", end) >= 0):
+        return None
+    # Keep every character except the commas between the parts. An apparent
+    # boundary within a record cannot produce two arrays of complete models.
+    start = len(_ACCEPTED)
+    cuts = [start]
+    for i in range(1, 4):
+        pos = text.find("}," + _MATCH_START, start + i * (end - start) // 4, end)
+        if pos < 0:
+            break
+        if pos + 2 > cuts[-1]:
+            cuts.append(pos + 2)
+    if len(cuts) < 2:
+        return None
+    cuts.append(end + 1)
+    return cuts, end
+
+
+def _large_slot(text, select_model):
+    """Bound the JSON parser's temporary storage without dropping a single result."""
+    from pydantic import TypeAdapter
+
+    from beta_engine.domain.players.calendar_continuation_match import (
+        CalendarContinuationMatch,
+        _result_observer,
+    )
+    from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+    from beta_engine.experiment_gen2.runtime_l5 import _event_model
+
+    field = GlobalSlot.model_fields["accepted"]
+    if (select_model is not _event_model or _result_observer.get() is not None
+            or field.annotation != tuple[CalendarContinuationMatch, ...] or field.metadata):
+        return None
+    parts = _slot_parts(text)
+    if parts is None:
+        return None
+    cuts, end = parts
+    try:
+        with _own_memos():
+            slot = decode_event(_ACCEPTED + text[end:], select_model)
+            if type(slot) is not GlobalSlot or slot.accepted:
+                return None
+            # A single nested array retains the two original container levels
+            # and forbids injected object members or additional arrays.
+            decoder = TypeAdapter(tuple[tuple[CalendarContinuationMatch, ...]])
+            played = []
+            for start, stop in pairwise(cuts):
+                matches, = decoder.validate_json("[[" + text[start:stop - 1] + "]]", strict=True)
+                played.extend(matches)
+            return slot.model_copy(update={"accepted": tuple(played)}).canonical_evidence()
+    except ValueError:
+        # On uncertainty the caller uses the original decoder and error location.
+        return None
+
+
+def _grouped_accepted(rt, text, select_model, facts, whole, direct):
+    if (whole and facts is not None and not facts.verify and direct not in ("1", "verify")
+            and type(text) is str and len(text) >= _LARGE_SLOT_MIN
+            and rt.store.load_readers is None):
+        slot = _large_slot(text, select_model)
+        if slot is not None:
+            return owned(rt, slot).accepted
+    return _accepted(rt, text, select_model)
 
 
 def split_slot(text, fields):
@@ -756,7 +828,7 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
             # One synchronous event at a time. Release the temporary graph
             # before resuming automatic cyclic collection.
             with paused_cyclic_gc():
-                accepted = _accepted(rt, text, select_model)
+                accepted = _grouped_accepted(rt, text, select_model, facts, whole, direct)
                 if facts is not None and whole:
                     facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
                 for record in accepted:

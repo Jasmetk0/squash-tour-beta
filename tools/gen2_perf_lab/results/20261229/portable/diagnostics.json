@@ -1,0 +1,551 @@
+{
+  "schema": "gen2.portable-saved-diagnostics.v1",
+  "source_ref": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "W05_cprofile": {
+    "preview": {
+      "wall_ns": 2867014083,
+      "cpu_ns": 2866442428,
+      "peak_rss_kib": 60860,
+      "profile_calls_self_s_total_s": {
+        "~:0:<method 'extend' of 'bytearray' objects>": [
+          8526,
+          0.054531,
+          0.054531
+        ],
+        "~:0:<built-in method zlib.crc32>": [
+          1420,
+          0.044891,
+          0.044891
+        ],
+        "~:0:<method 'compress' of 'zlib.Compress' objects>": [
+          4,
+          0.021199,
+          0.021199
+        ],
+        "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+          4812,
+          1.674561,
+          1.674561
+        ],
+        "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>": [
+          2289,
+          0.054742,
+          0.054742
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          3051,
+          0.082638,
+          0.082638
+        ],
+        "~:0:<method 'update' of '_hashlib.HASH' objects>": [
+          5474,
+          0.610225,
+          0.610225
+        ],
+        "~:0:<built-in method _codecs.utf_8_decode>": [
+          4714,
+          0.077636,
+          0.077636
+        ],
+        "container.py:182:_stream_blobs_into_zip": [
+          1,
+          0.005041,
+          2.724662
+        ],
+        "container.py:82:write": [
+          9946,
+          0.01619,
+          0.075863
+        ],
+        "packed_blob.py:75:_verify_decoded": [
+          661,
+          0.01325,
+          2.301967
+        ],
+        "blobs.py:235:collect_reachable_blobs": [
+          1,
+          5.2e-05,
+          0.073135
+        ],
+        "decoder.py:344:raw_decode": [
+          864,
+          0.015856,
+          0.015856
+        ]
+      },
+      "archive_mib_s": 42.746
+    },
+    "export": {
+      "wall_ns": 3271628619,
+      "cpu_ns": 3231787272,
+      "peak_rss_kib": 58616,
+      "profile_calls_self_s_total_s": {
+        "~:0:<method 'extend' of 'bytearray' objects>": [
+          8526,
+          0.058509,
+          0.058509
+        ],
+        "~:0:<built-in method zlib.crc32>": [
+          1420,
+          0.048762,
+          0.048762
+        ],
+        "~:0:<method 'compress' of 'zlib.Compress' objects>": [
+          4,
+          0.020436,
+          0.020436
+        ],
+        "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+          4812,
+          1.725425,
+          1.725425
+        ],
+        "~:0:<method 'fetchone' of 'sqlite3.Cursor' objects>": [
+          2289,
+          0.068909,
+          0.068909
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          3051,
+          0.084762,
+          0.084762
+        ],
+        "~:0:<method 'update' of '_hashlib.HASH' objects>": [
+          5474,
+          0.631973,
+          0.631973
+        ],
+        "~:0:<built-in method posix.fsync>": [
+          3,
+          0.044167,
+          0.044167
+        ],
+        "~:0:<built-in method _codecs.utf_8_decode>": [
+          4714,
+          0.079413,
+          0.079413
+        ],
+        "~:0:<method 'write' of '_io.BufferedWriter' objects>": [
+          1421,
+          0.26133,
+          0.26133
+        ],
+        "container.py:182:_stream_blobs_into_zip": [
+          1,
+          0.005604,
+          3.101227
+        ],
+        "packed_blob.py:75:_verify_decoded": [
+          661,
+          0.016024,
+          2.378115
+        ],
+        "blobs.py:235:collect_reachable_blobs": [
+          1,
+          5.5e-05,
+          0.059601
+        ]
+      },
+      "archive_mib_s": 37.46
+    },
+    "validate": {
+      "wall_ns": 15210880131,
+      "cpu_ns": 14908348165,
+      "peak_rss_kib": 455204,
+      "profile_calls_self_s_total_s": {
+        "~:0:<built-in method builtins.compile>": [
+          3485,
+          0.172203,
+          0.172203
+        ],
+        "~:0:<built-in method marshal.loads>": [
+          500,
+          0.231653,
+          0.231653
+        ],
+        "~:0:<built-in method gc.collect>": [
+          3,
+          0.359069,
+          0.35909
+        ],
+        "~:0:<method 'put' of '_queue.SimpleQueue' objects>": [
+          257,
+          0.16267,
+          0.16267
+        ],
+        "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+          5927,
+          3.329978,
+          2.211519
+        ],
+        "~:0:<method 'execute' of 'sqlite3.Connection' objects>": [
+          4069,
+          0.579764,
+          0.606558
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          80856,
+          0.631869,
+          0.564935
+        ],
+        "~:0:<method 'update' of '_hashlib.HASH' objects>": [
+          10275,
+          1.370698,
+          2.974751
+        ],
+        "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          350,
+          1.006216,
+          4.135891
+        ],
+        "staging.py:326:_verify_one_branch": [
+          1,
+          0.000769,
+          11.791133
+        ],
+        "staging.py:178:_stage_sqlite_from_zip": [
+          1,
+          0.00049,
+          3.124028
+        ],
+        "packed_blob.py:75:_verify_decoded": [
+          1416,
+          0.017708,
+          2.335241
+        ],
+        "l5audit.py:50:audit_checkpoint": [
+          1,
+          0.000175,
+          3.160688
+        ],
+        "numerics_v3.py:24:_poly": [
+          139857,
+          0.364846,
+          0.364846
+        ],
+        "runtime_l5.py:530:_load_head": [
+          1,
+          1.6e-05,
+          6.003112
+        ],
+        "staging.py:278:_verify_staged_blobs": [
+          1,
+          0.000298,
+          0.070259
+        ],
+        "staging.py:267:_verify_staged_health": [
+          1,
+          4.1e-05,
+          0.012557
+        ]
+      },
+      "archive_mib_s": 8.057
+    },
+    "import": {
+      "wall_ns": 14493547854,
+      "cpu_ns": 14418834403,
+      "peak_rss_kib": 438416,
+      "profile_calls_self_s_total_s": {
+        "~:0:<built-in method builtins.compile>": [
+          3485,
+          0.148845,
+          0.148845
+        ],
+        "~:0:<built-in method marshal.loads>": [
+          500,
+          0.166835,
+          0.166835
+        ],
+        "~:0:<built-in method gc.collect>": [
+          3,
+          0.401598,
+          0.401624
+        ],
+        "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+          5927,
+          3.295562,
+          2.279881
+        ],
+        "~:0:<method 'execute' of 'sqlite3.Connection' objects>": [
+          4069,
+          0.491621,
+          0.506704
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          80856,
+          0.746238,
+          0.790775
+        ],
+        "~:0:<method 'update' of '_hashlib.HASH' objects>": [
+          10275,
+          1.357653,
+          1.768262
+        ],
+        "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          350,
+          0.539365,
+          3.42161
+        ],
+        "staging.py:178:_stage_sqlite_from_zip": [
+          1,
+          0.000389,
+          3.261322
+        ],
+        "staging.py:326:_verify_one_branch": [
+          1,
+          0.00049,
+          10.89966
+        ],
+        "packed_blob.py:75:_verify_decoded": [
+          1416,
+          0.030179,
+          2.527932
+        ],
+        "l5audit.py:50:audit_checkpoint": [
+          1,
+          0.000122,
+          3.117389
+        ],
+        "sporting_bootstrap.py:20:derive_bootstrap_record": [
+          1040,
+          0.131071,
+          0.275903
+        ],
+        "numerics_v3.py:24:_poly": [
+          139857,
+          0.349862,
+          0.349862
+        ],
+        "staging.py:278:_verify_staged_blobs": [
+          1,
+          0.000206,
+          0.086033
+        ],
+        "staging.py:267:_verify_staged_health": [
+          1,
+          3.8e-05,
+          0.011227
+        ],
+        "runtime_l5.py:530:_load_head": [
+          1,
+          1.9e-05,
+          5.01998
+        ]
+      },
+      "archive_mib_s": 8.456
+    },
+    "cold": {
+      "wall_ns": 11930679505,
+      "cpu_ns": 11820638160,
+      "peak_rss_kib": 433728,
+      "profile_calls_self_s_total_s": {
+        "~:0:<built-in method builtins.compile>": [
+          6001,
+          0.154828,
+          0.154828
+        ],
+        "~:0:<built-in method builtins.exec>": [
+          2648,
+          0.163707,
+          3.675768
+        ],
+        "~:0:<built-in method marshal.loads>": [
+          715,
+          0.140566,
+          0.140566
+        ],
+        "~:0:<built-in method gc.collect>": [
+          2,
+          0.177615,
+          0.177615
+        ],
+        "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+          543,
+          1.304835,
+          0.404598
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          76948,
+          0.715272,
+          0.596922
+        ],
+        "~:0:<method 'update' of '_hashlib.HASH' objects>": [
+          185,
+          0.71877,
+          3.29487
+        ],
+        "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          350,
+          0.683916,
+          3.97239
+        ],
+        "l5audit.py:50:audit_checkpoint": [
+          1,
+          0.000195,
+          2.936237
+        ],
+        "sporting_bootstrap.py:20:derive_bootstrap_record": [
+          1040,
+          0.146778,
+          0.310464
+        ],
+        "numerics_v3.py:24:_poly": [
+          139857,
+          0.379534,
+          0.379534
+        ],
+        "runtime_l5.py:530:_load_head": [
+          1,
+          0.000111,
+          5.81681
+        ]
+      }
+    }
+  },
+  "weakref_validation": [
+    {
+      "checkpoint": "W05",
+      "leg": "A",
+      "points": [
+        {
+          "phase": "close:leave",
+          "current_rss_kib": 263496,
+          "peak_rss_kib": 283376,
+          "runtime_weakref_alive": true
+        },
+        {
+          "phase": "audit_checkpoint:enter",
+          "current_rss_kib": 262500,
+          "peak_rss_kib": 283376,
+          "runtime_weakref_alive": true
+        },
+        {
+          "phase": "audit_checkpoint:leave",
+          "current_rss_kib": 413120,
+          "peak_rss_kib": 443740,
+          "runtime_weakref_alive": true
+        }
+      ]
+    },
+    {
+      "checkpoint": "W05",
+      "leg": "B",
+      "points": [
+        {
+          "phase": "close:leave",
+          "current_rss_kib": 266712,
+          "peak_rss_kib": 287444,
+          "runtime_weakref_alive": true
+        },
+        {
+          "phase": "audit_checkpoint:enter",
+          "current_rss_kib": 259604,
+          "peak_rss_kib": 287444,
+          "runtime_weakref_alive": false
+        },
+        {
+          "phase": "audit_checkpoint:leave",
+          "current_rss_kib": 371916,
+          "peak_rss_kib": 402256,
+          "runtime_weakref_alive": false
+        }
+      ]
+    },
+    {
+      "checkpoint": "W06",
+      "leg": "A",
+      "points": [
+        {
+          "phase": "close:leave",
+          "current_rss_kib": 697964,
+          "peak_rss_kib": 721200,
+          "runtime_weakref_alive": true
+        },
+        {
+          "phase": "audit_checkpoint:enter",
+          "current_rss_kib": 697968,
+          "peak_rss_kib": 721200,
+          "runtime_weakref_alive": true
+        },
+        {
+          "phase": "audit_checkpoint:leave",
+          "current_rss_kib": 755032,
+          "peak_rss_kib": 914176,
+          "runtime_weakref_alive": true
+        }
+      ]
+    },
+    {
+      "checkpoint": "W06",
+      "leg": "B",
+      "points": [
+        {
+          "phase": "close:leave",
+          "current_rss_kib": 703260,
+          "peak_rss_kib": 730388,
+          "runtime_weakref_alive": true
+        },
+        {
+          "phase": "audit_checkpoint:enter",
+          "current_rss_kib": 697216,
+          "peak_rss_kib": 730388,
+          "runtime_weakref_alive": false
+        },
+        {
+          "phase": "audit_checkpoint:leave",
+          "current_rss_kib": 782828,
+          "peak_rss_kib": 902016,
+          "runtime_weakref_alive": false
+        }
+      ]
+    }
+  ],
+  "W06_staging_before_semantic_open": {
+    "counts": {
+      "small": 1481,
+      "small_bytes": 136765608,
+      "verified": 1483,
+      "large": 2,
+      "large_bytes": 11279342
+    },
+    "member_bytes": 0,
+    "python_live": 3372748,
+    "python_peak": 8070752,
+    "rss_kib": 60568,
+    "hwm_kib": 63648
+  },
+  "W11_zlib_fragmentation": [
+    {
+      "block_bytes": 262144,
+      "zlib_calls": 8445,
+      "tail_bytes": 684095851,
+      "decoded_bytes": 1711666040,
+      "peak_rss_kib": 59412,
+      "proof": "60cdd663c805e81f709053cb22c565bb4387ff07cdd26e65dfb6eaaf158e1692"
+    },
+    {
+      "block_bytes": 65536,
+      "zlib_calls": 9739,
+      "tail_bytes": 111572851,
+      "decoded_bytes": 1711666040,
+      "peak_rss_kib": 59476,
+      "proof": "60cdd663c805e81f709053cb22c565bb4387ff07cdd26e65dfb6eaaf158e1692"
+    },
+    {
+      "block_bytes": 32768,
+      "zlib_calls": 10618,
+      "tail_bytes": 15796402,
+      "decoded_bytes": 1711666040,
+      "peak_rss_kib": 59280,
+      "proof": "60cdd663c805e81f709053cb22c565bb4387ff07cdd26e65dfb6eaaf158e1692"
+    },
+    {
+      "block_bytes": 16384,
+      "zlib_calls": 15223,
+      "tail_bytes": 81327,
+      "decoded_bytes": 1711666040,
+      "peak_rss_kib": 59708,
+      "proof": "60cdd663c805e81f709053cb22c565bb4387ff07cdd26e65dfb6eaaf158e1692"
+    }
+  ]
+}

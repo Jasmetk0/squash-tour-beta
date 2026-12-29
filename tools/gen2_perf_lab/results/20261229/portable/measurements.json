@@ -1,0 +1,619 @@
+{
+  "schema": "gen2.portable-saved-series.v1",
+  "source_ref": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "tool_revisions": {
+    "pilot": "pilot before 9ef0d46f8, identical timed operations",
+    "probe": "9ef0d46f86f662b4df06401f57c8b3daad590c89",
+    "guarded": "5d8c5f2c7f0b2b4fbbbb840ce7809715f58d879b"
+  },
+  "legs": {
+    "A": "production",
+    "B": "experimental del rt, chain before gc.collect in portable.staging._verify_one_branch, rejected",
+    "ZIP": "retain immutable suffix in ZIP member window"
+  },
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "native_sha256": "f85f793dddac7453e303df321e4752723828abdba8174f67c8f7da22910e1134",
+  "profile": "fast",
+  "archive_readers_override": "0",
+  "max_readers": "1",
+  "python_hash_seed": "0",
+  "taskset_cpu": 3,
+  "shared_host": true,
+  "cgroup_limit_bytes": 17179869184,
+  "artifacts": {
+    "W05": {
+      "source_bytes": 129224704,
+      "archive_bytes": 128506736,
+      "restored_bytes": 129081344,
+      "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+      "archive_sha256": "94fd2914a403911aa51657d2f131799262432ff692642f0504ffdd61fb82386d",
+      "restored_sha256_before_open": "4968c277d47c83897d2550de16dd1cfb295cc8b8e452a998fdd2ecb8f8cb9b05",
+      "revisions": 105,
+      "blobs": 1416,
+      "verified_heads": {
+        "branch-007d03923e486c4cd3d973031ce07a0a": [
+          "rev-000104",
+          "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b"
+        ]
+      },
+      "weekly_rng": "sport-rng.v3",
+      "matches": 276,
+      "source_packed_bytes": 127924869,
+      "source_packed_bytes_in_rows_ge_256_kib": 111449186,
+      "source_largest_blob_bytes": 3397130
+    },
+    "W06": {
+      "source_bytes": 149417984,
+      "archive_bytes": 148655336,
+      "restored_bytes": 149282816,
+      "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+      "archive_sha256": "73c5186c37c6abdf77df96be70fffe8f43235ce42154e9d7aa4756103ac367ba",
+      "restored_sha256_before_open": "16fc97b952b00ed7b039280f9d9f0a69c61d19c2a543435096f76e52f040e557",
+      "revisions": 116,
+      "blobs": 1483,
+      "verified_heads": {
+        "branch-007d03923e486c4cd3d973031ce07a0a": [
+          "rev-000115",
+          "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+        ]
+      },
+      "weekly_rng": "sport-rng.v3",
+      "matches": 458,
+      "source_packed_bytes": 148044950,
+      "source_packed_bytes_in_rows_ge_256_kib": 131164618,
+      "source_largest_blob_bytes": 6682150
+    },
+    "W11": {
+      "source_bytes": 226304000,
+      "archive_bytes": 225096922,
+      "restored_bytes": 225964032,
+      "source_sha256": "d12ca5f63cdae8b6f825dddf3c6eddd867dad5ecf703011497e1297a5324ae03",
+      "archive_sha256": "99424fa6c73ba3b96c741d0cf5275ea4e86a19703ae22d2247be564f33d8d4a2",
+      "restored_sha256_before_open": "4ec1ca2ce9f393b79bf2669f572f6dc83d36914815648e551738e2c2b2e96108",
+      "revisions": 173,
+      "blobs": 1817,
+      "verified_heads": {
+        "branch-007d03923e486c4cd3d973031ce07a0a": [
+          "rev-000172",
+          "08732910d4b4751b7b3cb74472f2eebe7deee0599fdbf8781e735902e5418a95"
+        ]
+      },
+      "weekly_rng": "sport-rng.v3",
+      "matches": 1087,
+      "source_packed_bytes": 224344504,
+      "source_packed_bytes_in_rows_ge_256_kib": 204978856,
+      "source_largest_blob_bytes": 6682150
+    },
+    "W19": {
+      "source_bytes": 340688896,
+      "archive_bytes": 338235000,
+      "restored_bytes": 339587072,
+      "source_sha256": "acdf81f360a33e40297ad616cfb13b1f3d80b718c73c5d09a28752b888ad00d1",
+      "archive_sha256": "032c6e2494f7c457cb509e59f09952a26c7f9709d1e787086cdcd6d2fd9966e1",
+      "restored_sha256_before_open": "bd82756c167fdb1f7246379f3fdc967424664195c0bf3315a85a7f4b310a8a00",
+      "revisions": 273,
+      "blobs": 2400,
+      "verified_heads": {
+        "branch-007d03923e486c4cd3d973031ce07a0a": [
+          "rev-000272",
+          "2008c0ad0f49fd3ea06e93279efadbe088855e444ee4cb1988ce7c4f05643f3d"
+        ]
+      },
+      "weekly_rng": "sport-rng.v3",
+      "matches": 1913,
+      "source_packed_bytes": 337234602,
+      "source_packed_bytes_in_rows_ge_256_kib": 312717764,
+      "source_largest_blob_bytes": 6682150
+    },
+    "W61": {
+      "source_bytes": 863637504,
+      "archive_bytes": 857527915,
+      "restored_bytes": 860626944,
+      "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+      "archive_sha256": "709bcd50cae90f56e9609813b14df9f784320a8d52e7596402e236ba299adf6c",
+      "restored_sha256_before_open": "225166ff2baf75a97b57a93dab72ff12a3d88e9448903c2a3d19beef80b626ed",
+      "revisions": 629,
+      "blobs": 4633,
+      "verified_heads": {
+        "branch-007d03923e486c4cd3d973031ce07a0a": [
+          "rev-000628",
+          "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+        ]
+      },
+      "weekly_rng": "sport-rng.v3",
+      "matches": 5258,
+      "source_packed_bytes": 855581379,
+      "source_packed_bytes_in_rows_ge_256_kib": 805177959,
+      "source_largest_blob_bytes": 7685288
+    }
+  },
+  "runs": [
+    {
+      "checkpoint": "W05",
+      "leg": "A",
+      "tool": "pilot",
+      "phases": {
+        "preview": {
+          "wall_ns": 2779033416,
+          "cpu_ns": 2752774594,
+          "peak_rss_kib": 58528,
+          "archive_mib_s": 44.099
+        },
+        "export": {
+          "wall_ns": 3558900037,
+          "cpu_ns": 3456324813,
+          "peak_rss_kib": 58688,
+          "archive_mib_s": 34.436
+        },
+        "validate": {
+          "wall_ns": 12176606103,
+          "cpu_ns": 12095205324,
+          "peak_rss_kib": 444248,
+          "archive_mib_s": 10.065
+        },
+        "import": {
+          "wall_ns": 10203127582,
+          "cpu_ns": 10104077049,
+          "peak_rss_kib": 441488,
+          "archive_mib_s": 12.011
+        },
+        "cold": {
+          "wall_ns": 7463970017,
+          "cpu_ns": 7455026921,
+          "peak_rss_kib": 427900
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 1572087852,
+          "cpu_ns": 1569252433
+        },
+        "store_and_header": {
+          "wall_ns": 3245470,
+          "cpu_ns": 1604133
+        },
+        "semantic_open": {
+          "wall_ns": 3016932315,
+          "cpu_ns": 3013003499
+        },
+        "checkpoint_audit": {
+          "wall_ns": 2865357988,
+          "cpu_ns": 2864823604
+        }
+      }
+    },
+    {
+      "checkpoint": "W06",
+      "leg": "A",
+      "tool": "probe",
+      "phases": {
+        "preview": {
+          "wall_ns": 3582093119,
+          "cpu_ns": 3552662884,
+          "peak_rss_kib": 66960,
+          "archive_mib_s": 39.577
+        },
+        "export": {
+          "wall_ns": 3607214284,
+          "cpu_ns": 3398124253,
+          "peak_rss_kib": 67260,
+          "archive_mib_s": 39.301
+        },
+        "validate": {
+          "wall_ns": 21310402019,
+          "cpu_ns": 20530778896,
+          "peak_rss_kib": 914072,
+          "archive_mib_s": 6.653
+        },
+        "import": {
+          "wall_ns": 19844470860,
+          "cpu_ns": 18452719674,
+          "peak_rss_kib": 906240,
+          "archive_mib_s": 7.144
+        },
+        "cold": {
+          "wall_ns": 14902186708,
+          "cpu_ns": 14622137937,
+          "peak_rss_kib": 906316
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 1384339603,
+          "cpu_ns": 1365690762
+        },
+        "store_and_header": {
+          "wall_ns": 3033011,
+          "cpu_ns": 1669889
+        },
+        "semantic_open": {
+          "wall_ns": 10563115651,
+          "cpu_ns": 10331736265
+        },
+        "checkpoint_audit": {
+          "wall_ns": 2938815644,
+          "cpu_ns": 2916470530
+        }
+      }
+    },
+    {
+      "checkpoint": "W11",
+      "leg": "A1",
+      "tool": "probe",
+      "phases": {
+        "preview": {
+          "wall_ns": 5625090054,
+          "cpu_ns": 5618203290,
+          "peak_rss_kib": 72040,
+          "archive_mib_s": 38.163
+        },
+        "export": {
+          "wall_ns": 8693045223,
+          "cpu_ns": 8230169914,
+          "peak_rss_kib": 72224,
+          "archive_mib_s": 24.694
+        },
+        "validate": {
+          "wall_ns": 47077230504,
+          "cpu_ns": 45617349359,
+          "peak_rss_kib": 1342340,
+          "archive_mib_s": 4.56
+        },
+        "import": {
+          "wall_ns": 41607088798,
+          "cpu_ns": 40930088548,
+          "peak_rss_kib": 1329548,
+          "archive_mib_s": 5.159
+        },
+        "cold": {
+          "wall_ns": 35014897734,
+          "cpu_ns": 34735640744,
+          "peak_rss_kib": 1371416
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 1684745600,
+          "cpu_ns": 1629559130
+        },
+        "store_and_header": {
+          "wall_ns": 2828596,
+          "cpu_ns": 1546377
+        },
+        "semantic_open": {
+          "wall_ns": 28127516033,
+          "cpu_ns": 27949337749
+        },
+        "checkpoint_audit": {
+          "wall_ns": 5189628741,
+          "cpu_ns": 5145051868
+        }
+      }
+    },
+    {
+      "checkpoint": "W11",
+      "leg": "B1",
+      "tool": "probe",
+      "phases": {
+        "preview": {
+          "wall_ns": 6092372746,
+          "cpu_ns": 5904501291,
+          "peak_rss_kib": 72032,
+          "archive_mib_s": 35.236
+        },
+        "export": {
+          "wall_ns": 6713596692,
+          "cpu_ns": 6065860718,
+          "peak_rss_kib": 72232,
+          "archive_mib_s": 31.975
+        },
+        "validate": {
+          "wall_ns": 50842375591,
+          "cpu_ns": 49093110405,
+          "peak_rss_kib": 1303580,
+          "archive_mib_s": 4.222
+        },
+        "import": {
+          "wall_ns": 59286947009,
+          "cpu_ns": 58531878963,
+          "peak_rss_kib": 1291560,
+          "archive_mib_s": 3.621
+        },
+        "cold": {
+          "wall_ns": 52360230004,
+          "cpu_ns": 48939088176,
+          "peak_rss_kib": 1336148
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 2461552547,
+          "cpu_ns": 2420204419
+        },
+        "store_and_header": {
+          "wall_ns": 5391442,
+          "cpu_ns": 2339156
+        },
+        "semantic_open": {
+          "wall_ns": 44327641956,
+          "cpu_ns": 40953789481
+        },
+        "checkpoint_audit": {
+          "wall_ns": 5555770913,
+          "cpu_ns": 5552885290
+        }
+      }
+    },
+    {
+      "checkpoint": "W11",
+      "leg": "B2",
+      "tool": "probe",
+      "phases": {
+        "preview": {
+          "wall_ns": 5510912957,
+          "cpu_ns": 5509044197,
+          "peak_rss_kib": 72180,
+          "archive_mib_s": 38.953
+        },
+        "export": {
+          "wall_ns": 5949421278,
+          "cpu_ns": 5878401749,
+          "peak_rss_kib": 73408,
+          "archive_mib_s": 36.082
+        },
+        "validate": {
+          "wall_ns": 46369878222,
+          "cpu_ns": 46273060938,
+          "peak_rss_kib": 1292208,
+          "archive_mib_s": 4.629
+        },
+        "import": {
+          "wall_ns": 40920472333,
+          "cpu_ns": 40807577745,
+          "peak_rss_kib": 1333480,
+          "archive_mib_s": 5.246
+        },
+        "cold": {
+          "wall_ns": 31240574112,
+          "cpu_ns": 31141257417,
+          "peak_rss_kib": 1330840
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 1125932324,
+          "cpu_ns": 1125749120
+        },
+        "store_and_header": {
+          "wall_ns": 2353169,
+          "cpu_ns": 1169837
+        },
+        "semantic_open": {
+          "wall_ns": 24958149914,
+          "cpu_ns": 24868846379
+        },
+        "checkpoint_audit": {
+          "wall_ns": 5147000194,
+          "cpu_ns": 5138357012
+        }
+      }
+    },
+    {
+      "checkpoint": "W11",
+      "leg": "A2",
+      "tool": "probe",
+      "phases": {
+        "preview": {
+          "wall_ns": 5184914374,
+          "cpu_ns": 5117234267,
+          "peak_rss_kib": 72024,
+          "archive_mib_s": 41.403
+        },
+        "export": {
+          "wall_ns": 6242841382,
+          "cpu_ns": 6036755581,
+          "peak_rss_kib": 72132,
+          "archive_mib_s": 34.386
+        },
+        "validate": {
+          "wall_ns": 42120001604,
+          "cpu_ns": 41950792605,
+          "peak_rss_kib": 1328276,
+          "archive_mib_s": 5.097
+        },
+        "import": {
+          "wall_ns": 54520199289,
+          "cpu_ns": 54196655720,
+          "peak_rss_kib": 1330112,
+          "archive_mib_s": 3.937
+        },
+        "cold": {
+          "wall_ns": 37377783429,
+          "cpu_ns": 36817609472,
+          "peak_rss_kib": 1350060
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 1465868106,
+          "cpu_ns": 1465804003
+        },
+        "store_and_header": {
+          "wall_ns": 3669992,
+          "cpu_ns": 1817759
+        },
+        "semantic_open": {
+          "wall_ns": 30405258844,
+          "cpu_ns": 29874168393
+        },
+        "checkpoint_audit": {
+          "wall_ns": 5493959841,
+          "cpu_ns": 5466798317
+        }
+      }
+    },
+    {
+      "checkpoint": "W19",
+      "leg": "A",
+      "tool": "guarded",
+      "phases": {
+        "preview": {
+          "wall_ns": 8135921869,
+          "cpu_ns": 8131338677,
+          "peak_rss_kib": 73104,
+          "archive_mib_s": 39.647
+        },
+        "export": {
+          "wall_ns": 9997196210,
+          "cpu_ns": 9706555046,
+          "peak_rss_kib": 74064,
+          "archive_mib_s": 32.266
+        },
+        "validate": {
+          "wall_ns": 27312489432,
+          "cpu_ns": 26891936517,
+          "peak_rss_kib": 653920,
+          "archive_mib_s": 11.81
+        },
+        "import": {
+          "wall_ns": 28479959520,
+          "cpu_ns": 27900940220,
+          "peak_rss_kib": 664032,
+          "archive_mib_s": 11.326
+        },
+        "cold": {
+          "wall_ns": 18268242367,
+          "cpu_ns": 17763776821,
+          "peak_rss_kib": 681016
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 1896369267,
+          "cpu_ns": 1751299175
+        },
+        "store_and_header": {
+          "wall_ns": 4561400,
+          "cpu_ns": 1442982
+        },
+        "semantic_open": {
+          "wall_ns": 6376348185,
+          "cpu_ns": 6300009971
+        },
+        "checkpoint_audit": {
+          "wall_ns": 9980480887,
+          "cpu_ns": 9700545547
+        }
+      }
+    },
+    {
+      "checkpoint": "W61",
+      "leg": "A",
+      "tool": "guarded",
+      "phases": {
+        "preview": {
+          "wall_ns": 22975529141,
+          "cpu_ns": 22472646761,
+          "peak_rss_kib": 103228,
+          "archive_mib_s": 35.594
+        },
+        "export": {
+          "wall_ns": 29721802042,
+          "cpu_ns": 26787278913,
+          "peak_rss_kib": 101564,
+          "archive_mib_s": 27.515
+        },
+        "validate": {
+          "wall_ns": 132363884148,
+          "cpu_ns": 129621498337,
+          "peak_rss_kib": 1336164,
+          "archive_mib_s": 6.178
+        },
+        "import": {
+          "wall_ns": 126192298720,
+          "cpu_ns": 123956973936,
+          "peak_rss_kib": 1341464,
+          "archive_mib_s": 6.481
+        },
+        "cold": {
+          "wall_ns": 115338179268,
+          "cpu_ns": 113052566839,
+          "peak_rss_kib": 1343968
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 2382527835,
+          "cpu_ns": 2205058117
+        },
+        "store_and_header": {
+          "wall_ns": 3304723,
+          "cpu_ns": 1654179
+        },
+        "semantic_open": {
+          "wall_ns": 90373058669,
+          "cpu_ns": 88796818655
+        },
+        "checkpoint_audit": {
+          "wall_ns": 22571205054,
+          "cpu_ns": 22040957047
+        }
+      }
+    },
+    {
+      "checkpoint": "W61",
+      "leg": "ZIP",
+      "tool": "guarded",
+      "phases": {
+        "preview": {
+          "wall_ns": 21802520286,
+          "cpu_ns": 21315069181,
+          "peak_rss_kib": 81752,
+          "archive_mib_s": 37.51
+        },
+        "export": {
+          "wall_ns": 23430389209,
+          "cpu_ns": 22507154004,
+          "peak_rss_kib": 81744,
+          "archive_mib_s": 34.903
+        },
+        "validate": {
+          "wall_ns": 144309452133,
+          "cpu_ns": 139560492539,
+          "peak_rss_kib": 1337716,
+          "archive_mib_s": 5.667
+        },
+        "import": {
+          "wall_ns": 141498239932,
+          "cpu_ns": 138707262240,
+          "peak_rss_kib": 1333568,
+          "archive_mib_s": 5.78
+        },
+        "cold": {
+          "wall_ns": 120474247278,
+          "cpu_ns": 118720259276,
+          "peak_rss_kib": 1320444
+        }
+      },
+      "cold_open_phases": {
+        "configure_and_import": {
+          "wall_ns": 2921782323,
+          "cpu_ns": 2919717421
+        },
+        "store_and_header": {
+          "wall_ns": 6008349,
+          "cpu_ns": 3844178
+        },
+        "semantic_open": {
+          "wall_ns": 95109407327,
+          "cpu_ns": 93519150304
+        },
+        "checkpoint_audit": {
+          "wall_ns": 22368762906,
+          "cpu_ns": 22256952090
+        }
+      }
+    }
+  ]
+}

@@ -3,19 +3,99 @@
 The caller supplies the order and pins the same machine and flags. Compare
 only like-for-like unprofiled audits, Admin opens, or bit-identical FAX
 windows. For different SQLite layouts use tools.compare_gen2_saved separately.
+FAX runs that record runtime evidence must agree within each arm and use
+the same host settings. Historical series without that evidence still work.
 """
 
 import argparse
 import json
 import math
+import re
 import statistics
+from collections import Counter
 from pathlib import Path
 
 ORDER = "ABBABAAB"
+WINDOW = "gen2.lab.fax_window.v1"
+VERSIONS = ("python", "sqlite", "zlib")
 
 
 def _fields(row, names):
     return {key: row[key] for key in names.split()}
+
+
+def _check_commands(commands, timers):
+    counts = {
+        f"action:{name}_n": n
+        for name, n in Counter(c["action"] for c in commands).items()
+    }
+    recorded = {
+        k: n for k, n in timers.items() if k.startswith("action:") and k.endswith("_n")
+    }
+    if counts != recorded or any(type(n) is not int for n in recorded.values()):
+        raise ValueError("Command counts differ from the runner")
+    if len({c["revision"] for c in commands}) != len(commands):
+        raise ValueError("Repeated Saved revision")
+    for cmd in commands:
+        save = cmd.get("save")
+        for key in ("wall_ns", "cpu_ns"):
+            total = cmd.get(key)
+            part = save.get(key) if isinstance(save, dict) else None
+            if (
+                type(total) is not int
+                or type(part) is not int
+                or not 0 <= part <= total
+            ):
+                raise ValueError("Expected nested command and Save intervals")
+
+
+def _check_runtime(info):
+    observed = {
+        "affinity",
+        "native_binary_sha256",
+        "sport_math_available",
+        "sport_math_calls",
+    }
+    if not isinstance(info, dict) or not observed.issubset(info):
+        raise ValueError("Incomplete FAX runtime evidence")
+    if any(not isinstance(info.get(k), str) or not info[k] for k in VERSIONS):
+        raise ValueError("Incomplete FAX runtime evidence")
+    cpus = info["affinity"]
+    if cpus is not None and (
+        not isinstance(cpus, list)
+        or not cpus
+        or any(type(cpu) is not int or cpu < 0 for cpu in cpus)
+        or cpus != sorted(set(cpus))
+    ):
+        raise ValueError("Invalid FAX CPU affinity")
+    binary = info["native_binary_sha256"]
+    if binary is not None and (
+        not isinstance(binary, str) or not re.fullmatch("[0-9a-f]{64}", binary)
+    ):
+        raise ValueError("Invalid native binary digest")
+    calls = info["sport_math_calls"]
+    if (
+        not isinstance(calls, dict)
+        or calls.keys() != {"native", "fallback", "replay"}
+        or any(type(n) is not int or n < 0 for n in calls.values())
+        or info["sport_math_available"] is not bool(calls["native"])
+        or (calls["native"] and binary is None)
+    ):
+        raise ValueError("Inconsistent FAX arithmetic evidence")
+
+
+def _window_runtime(reports):
+    if reports[0].get("schema") != WINDOW or not any("runtime" in r for r in reports):
+        return {}
+    arms = {}
+    for arm, report in zip(ORDER, reports, strict=True):
+        info = report.get("runtime")
+        _check_runtime(info)
+        if arms.setdefault(arm, info) != info:
+            raise ValueError(f"Different FAX runtime in arm {arm}")
+    if any(arms["A"][k] != arms["B"][k] for k in ("affinity", *VERSIONS)):
+        raise ValueError("Different FAX environments across arms")
+    return {"runtime": arms}
 
 
 def _window(report):
@@ -34,11 +114,10 @@ def _window(report):
     revisions = [(entry["revision"], entry["action"]) for entry in commands]
     if not commands or revisions[-1][0] != identity["integrity"]["final_head_id"]:
         raise ValueError("Saved commands do not reach the final head")
+    _check_commands(commands, bench["phase_timers"])
     identity["commands"] = revisions
     identity["sqlite_bytes"] = bench["sqlite"]["db_bytes_after_checkpoint"]
     slots = [cmd for cmd in commands if cmd["action"] == "next-slot"]
-    if len(slots) != bench["phase_timers"].get("action:next-slot_n", 0):
-        raise ValueError("Slot count differs from the runner")
     values = {"peak_kib": report["peak_rss_kib"]}
     for metric in ("wall", "cpu"):
         key = metric + "_ns"
@@ -50,7 +129,7 @@ def _window(report):
 
 
 def _sample(report):
-    if report.get("schema") == "gen2.lab.fax_window.v1":
+    if report.get("schema") == WINDOW:
         return _window(report)
     if (
         report.get("schema") == "gen2.lab.checkpoint.v1"
@@ -112,6 +191,7 @@ def summarize(reports):
         "schema": "gen2.lab.pairs.v1",
         "order": ORDER,
         "common": identity,
+        **_window_runtime(reports),
         "metrics": {key: _compare([row[key] for row in samples]) for key in first},
     }
 

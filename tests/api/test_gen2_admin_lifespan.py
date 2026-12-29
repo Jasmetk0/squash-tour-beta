@@ -14,7 +14,7 @@ from unittest.mock import patch, sentinel
 import pytest
 
 
-@pytest.mark.parametrize("case", ["ordinary", "experimental", "ranking", "exceptions", "draft"])
+@pytest.mark.parametrize("case", ["ordinary", "experimental", "ranking", "exceptions", "draft", "managed"])
 def test_tour_admin_lifetime(tmp_path, case):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("G2_", "SQUASH_GEN2_"))}
     env.update(
@@ -113,10 +113,75 @@ async def _check_exits(app):
     _closed(original)
 
 
+async def _managed_switch(root):
+    """Use the mounted proxy and retain every child app beyond its real shutdown."""
+    from beta_engine.api.gen2_managed_admin import create_managed_admin_app
+    from tests.support.gen2_managed import route
+    from tests.support.gen2_portable_support import make_managed_registry
+
+    registry = make_managed_registry(root)
+    a, b = (
+        registry.create(command_id=key, name=name, package_key="synthetic-w52-w4-v1")
+        for key, name in (("opened-a", "First tour"), ("opened-b", "Second tour"))
+    )
+    app = create_managed_admin_app(root, port=14285)
+    mounted = next(item.app for item in app.routes if item.name == "managed-gen2-branch")
+
+    async def inspect(tour):
+        params = {"run_id": tour.run_id, "branch_id": tour.branch_id}
+        scope = {
+            "type": "http", "method": "GET", "path_params": params,
+            "path": route(params, "calendar-tour"), "headers": [], "query_string": b"",
+        }
+        messages = []
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(message):
+            messages.append(message)
+
+        await mounted(scope, receive, send)
+        assert not app.state.lock.locked()
+        assert messages[0]["status"] == 200
+        view = json.loads(b"".join(m.get("body", b"") for m in messages))
+        key, child, _ = app.state.active
+        assert key[:2] == (tour.run_id, tour.branch_id)
+        assert view["saved_head_revision_id"] == child.state.gen2.head_id
+        return child, view
+
+    def observe(child):
+        rt = child.state.gen2
+        return rt.store.db, [weakref.ref(x) for x in (rt, rt.store, rt.state, rt.cp)]
+
+    async with app.router.lifespan_context(app):
+        first, expected = await inspect(a)
+        db, refs = observe(first)
+        again, _ = await inspect(a)
+        assert again is first and db.execute("SELECT 1").fetchone()[0] == 1
+        second, _ = await inspect(b)
+        _closed(db)
+        gc.collect()
+        assert all(ref() is None for ref in refs)
+        db, refs = observe(second)
+        last, actual = await inspect(a)
+        _closed(db)
+        gc.collect()
+        assert all(ref() is None for ref in refs)
+        assert last is not first and actual == expected
+        db, refs = observe(last)
+    _closed(db)
+    gc.collect()
+    assert all(ref() is None for ref in refs)
+
+
 async def _main(tmp_path, case):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
+    if case == "managed":
+        await _managed_switch(tmp_path)
+        return
     from beta_engine.api.gen2_admin import create_gen2_admin_app
     from tests.experiment_gen2.test_gen2_legacy_saved_rng import _fixture
     from tests.support.gen2_legacy_rng import step

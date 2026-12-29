@@ -2,6 +2,8 @@
 
 from collections import Counter, defaultdict
 
+from beta_engine.domain.run_packages import canonical_hash
+
 
 def _round(matches, field):
     seen = Counter()
@@ -65,6 +67,7 @@ def check_counted_feeders(view, spec, feeders, ranks):
 
 def check_finals_results(spec, proof, current):
     """Match the selected field, all round-robin wins and each KO award, by player."""
+    assert canonical_hash(proof["admission"]) == proof["admission_fingerprint"]
     ids = {p["player_id"] for p in proof["admission"]["selection"]["participants"]}
     assert len(ids) == len(proof["admission"]["selection"]["participants"]) == 8
     assert len(current["matches"]) == 15
@@ -99,6 +102,8 @@ def check_finals_results(spec, proof, current):
     published = {row["player_id"]: row for row in current["results"]}
     assert len(published) == len(current["results"]) == len(proof["awards"]) == 8
     assert published.keys() == ids == {r["player_id"] for r in proof["awards"]}
+    for group in groups:
+        assert {published[pid]["stage"] for pid in group - qualified} == {"group_position_3", "group_position_4"}
     for row in proof["awards"]:
         pid = row["player_id"]
         stage = stages.get(pid)

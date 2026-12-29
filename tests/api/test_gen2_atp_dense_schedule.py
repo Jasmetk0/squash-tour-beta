@@ -74,7 +74,10 @@ def _handoff():
 
 
 @pytest.mark.parametrize("key, value", [
-    ("prior_season_main_applications", {"48": 0}), ("prior_season_main_applications", {"53": 8}),
+    ("prior_season_main_applications", {"48": 0}), ("prior_season_main_applications", {"48": 1}),
+    ("prior_season_main_applications", {"53": 8}),
+    ("prior_season_main_applications", {"49": 5}), ("prior_season_refs", {"49": "a"*64}),
+    ("prior_season_refs", {"50": "a"*64}), ("prior_season_refs", {"49": "a"*64, "50": "a"*64, "51": "a"*64}),
     ("prior_season_refs", {}), ("prior_season_refs", {"49": "b"*64}),
     ("prior_season_refs", {"53": "a"*64}), ("draw_rankings", "b"*64),
 ])

@@ -78,7 +78,9 @@ def _draws(runtime, request, payload):
 
 
 def _finals(runtime, request, payload, played):
+    from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.domain.tournaments.calendar_groups import group_plan
+    from tests.support.atp_finals_standings import check_standings
 
     for spec in request.finals:
         eid = spec.edition_id
@@ -88,17 +90,21 @@ def _finals(runtime, request, payload, played):
         authority = runtime.history_edition(eid)
         assert authority.result_confirmed and authority.edition.week == spec.week
         draw = authority.finals_draw_evidence
-        assert draw.admission_fingerprint == proof["admission_fingerprint"]
+        assert draw.admission_fingerprint == proof["admission_fingerprint"] == canonical_hash(proof["admission"])
         assert draw.selection.model_dump(mode="json") == proof["admission"]["selection"]
         cutoff = proof["admission"]["configuration"]["cutoff_official_ranking_fingerprint"]
         assert runtime.ranking_at(spec.cutoff_week.ordinal).fingerprint == cutoff
         matches = {mid: played[mid] for mid in proof["match_ids"]}
         plan = group_plan(authority, matches)
         assert len(plan) == len(matches) == 15
+        semis = []
         for mid, slot, players, best_of in plan:
             row, expected, _, _, edition = payload["matches"][mid]
             assert mid in matches and edition == eid and expected == best_of
             assert slot == row["slot"] and players == (row["player_a_id"], row["player_b_id"])
+            if slot == spec.slot_schedule.knockout_slots[0]:
+                semis.append((row["player_a_id"], row["player_b_id"]))
+        check_standings(authority, matches, proof, semis)
 
 
 def main(path, run, owner, *, check_draws=_draws):

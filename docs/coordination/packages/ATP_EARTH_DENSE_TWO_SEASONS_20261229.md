@@ -62,7 +62,8 @@ long CLI runs only when invoked explicitly. It can take hours.
 set -eu
 private=$(mktemp -d)
 export PYTHONPATH=.:src
-python -m pytest -q tests/api/test_gen2_{atp_dense_schedule,atp_template_seasons,dense_w52}.py
+python -m pytest -q tests/api/test_gen2_{atp_dense_schedule,atp_template_seasons,dense_w52}.py \
+  tests/application/test_atp_{dense_crossing,finals_standings}.py
 python -I tools/build_gen2_canonical.py
 python -I tools/build_gen2_canonical.py --check
 SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=0 SQUASH_GEN2_MATCH_WORKERS=0 \
@@ -119,3 +120,29 @@ of the first season's sporting evidence was
 `004ae686aa6ef0ddc19491faa05354e3c8395d33c0d0ae5cb552985112f15db9`.
 This is the first cold checkpoint. Verification of the second season
 and Replay from creation are separate checks.
+
+### Independent checks of S1 decisions
+
+The earlier checks accepted seven altered projections, including a
+missing reference week, a changed source head and two fourth places in
+one group. The extended selection passed 87 tests. A new process then
+reopened the original S2 W1 head and checked the following evidence.
+
+* **Next season's Entry.** Both W1 sites recorded 355 applications
+  during S1 W48. All six decision receipts across W48–50 retained the
+  same 710 distinct application IDs. Both slots of W49 and W50 used
+  the W49 Main reference. By the close, 179 players remained confirmed
+  at one site and 176 at the other. The sets were disjoint. Both W52
+  Draws selected all direct and Q entrants from their own retained set.
+  Confirmation of an application does not guarantee a seat.
+* **Finals.** The checker recalculated the admission fingerprint,
+  compared it with the Saved Draw and independently scored all 12
+  completed group matches from their original squash games. In the
+  second group, three players each had two wins, eight group points
+  and a game ratio of 5/3. Their point ratios in order were 78/61,
+  79/65 and 71/63. The exact fractions resolved the tie under Master
+  §15.14. Both third and fourth places, the two cross-group semifinals
+  and all 15 results matched the Saved evidence. Separate synthetic
+  cases cover two-way head-to-head, ties that narrow to two and a full
+  tie that would require Admin. The checker expects completed matches
+  and has no recovery rule for a walkover or retirement.

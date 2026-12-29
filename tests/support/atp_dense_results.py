@@ -141,12 +141,13 @@ def _cross_season(request, report):
     for eid in crossings:
         assert eid in report["ordinary_bindings"]
         rows = counts[eid]
-        assert rows and all(48 <= int(w) <= 49 and type(n) is int and n > 0 for w, n in rows.items())
+        assert rows.keys() == {"48"} and type(rows["48"]) is int and rows["48"] > 0
         dated = references[eid]
-        assert dated and all(49 <= int(w) <= 52 for w in dated)
+        assert dated.keys() == {"49", "50"}
         digest = report["draw_rankings"][eid]
         assert set(dated.values()) == {digest} and len(digest) == 64
         published.add(digest)
+    assert len({c["48"] for c in counts.values()}) == 1
     assert len(published) == 1
     return {eid: report["draw_rankings"][eid] for eid in sorted(crossings)}
 
@@ -223,6 +224,7 @@ def verify(career, request, view, report, previous):
         [sys.executable, "-m", "tests.support.atp_dense_saved", str(career.database), career.run, career.source],
         input=json.dumps({"head": result["head"], "selection": request.model_dump_json(),
                           "crossing": result["crossing"], "draw_rankings": report["draw_rankings"],
+                          "prior_season_main_applications": report["prior_season_main_applications"],
                           "bindings": report["ordinary_bindings"], "matches": details,
                           "joint_decisions": report["joint_decisions"],
                           "finals": report["finals"], "rankings": rankings}),

@@ -92,6 +92,8 @@ def test_best_two_cannot_substitute_an_earlier_equal_score_or_move_its_date():
 
 
 def _mini_finals(spec):
+    from beta_engine.domain.run_packages import canonical_hash
+
     a, b, c = spec.slot_schedule.group_slots
     sf, f = spec.slot_schedule.knockout_slots
     rounds = [(a, ("ab", "cd", "ef", "gh")), (b, ("ac", "bd", "eg", "fh")),
@@ -109,9 +111,29 @@ def _mini_finals(spec):
                        "main_points": wins + knockout, "reached_stage": stage})
     proof = {"admission": {"selection": {"participants": participants}}, "awards": awards,
              "match_ids": [m["match_id"] for m in played]}
+    proof["admission_fingerprint"] = canonical_hash(proof["admission"])
     results = [{"player_id": a["player_id"], "stage": a["reached_stage"], "qualification_points": 0,
                 "main_points": a["main_points"]} for a in awards]
     return proof, {"matches": played, "results": results}
+
+
+@pytest.mark.parametrize("change", ["admission", "two_fourths", "fourth_in_wrong_group"])
+def test_finals_bind_the_reviewed_admission_and_places_in_each_group(change):
+    from beta_engine.domain.run_packages import canonical_hash
+
+    spec = selection()[0].finals[0]
+    proof, evidence = _mini_finals(spec)
+    proof["admission"]["source_saved_head"] = "early"
+    proof["admission_fingerprint"] = canonical_hash(proof["admission"])
+    check_finals_results(spec, proof, evidence)
+    if change == "admission":
+        proof["admission"]["source_saved_head"] = "after-draw"
+    else:
+        proof["awards"][2]["reached_stage"] = evidence["results"][2]["stage"] = "group_position_4"
+        if change == "fourth_in_wrong_group":
+            proof["awards"][7]["reached_stage"] = evidence["results"][7]["stage"] = "group_position_3"
+    with pytest.raises(AssertionError):
+        check_finals_results(spec, proof, evidence)
 
 
 def test_finals_require_credited_wins_and_knockout_stages_by_player_even_if_all_totals_match():

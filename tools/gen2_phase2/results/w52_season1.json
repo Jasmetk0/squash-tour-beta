@@ -1,0 +1,370 @@
+{
+ "legacy": {
+  "process_seconds": 1118.6,
+  "peak_mib": 4814,
+  "actions": {
+   "resolve-live-entry/schedule": {
+    "commands": 1,
+    "wall": 0.03,
+    "preview": 0.02,
+    "execute": 0.01,
+    "save": 0.0
+   },
+   "transition": {
+    "commands": 51,
+    "wall": 709.02,
+    "preview": 692.03,
+    "execute": 11.42,
+    "save": 5.52
+   },
+   "resolve-live-entry/decide": {
+    "commands": 34,
+    "wall": 20.03,
+    "preview": 9.78,
+    "execute": 9.81,
+    "save": 0.41
+   },
+   "resolve-live-entry/draw": {
+    "commands": 5,
+    "wall": 2.24,
+    "preview": 1.09,
+    "execute": 1.12,
+    "save": 0.03
+   },
+   "next-slot": {
+    "commands": 45,
+    "wall": 232.15,
+    "preview": 9.41,
+    "execute": 212.91,
+    "save": 9.82
+   },
+   "confirm-result": {
+    "commands": 5,
+    "wall": 61.14,
+    "preview": 39.3,
+    "execute": 21.8,
+    "save": 0.04
+   },
+   "season-transition": {
+    "commands": 1,
+    "wall": 50.95,
+    "preview": 50.6,
+    "execute": 0.23,
+    "save": 0.13
+   }
+  },
+  "week_seconds": {
+   "1": 0.46,
+   "2": 0.48,
+   "3": 0.52,
+   "4": 1.42,
+   "5": 1.34,
+   "6": 1.2,
+   "7": 0.47,
+   "8": 0.98,
+   "9": 20.38,
+   "10": 61.2,
+   "11": 6.74,
+   "12": 8.24,
+   "13": 7.41,
+   "14": 5.53,
+   "15": 12.72,
+   "16": 13.45,
+   "17": 7.41,
+   "18": 8.6,
+   "19": 6.45,
+   "20": 34.32,
+   "21": 76.66,
+   "22": 12.33,
+   "23": 13.7,
+   "24": 12.91,
+   "25": 12.44,
+   "26": 27.08,
+   "27": 10.21,
+   "28": 12.57,
+   "29": 13.87,
+   "30": 13.03,
+   "31": 12.57,
+   "32": 10.02,
+   "33": 41.63,
+   "34": 83.87,
+   "35": 24.42,
+   "36": 17.56,
+   "37": 18.25,
+   "38": 19.69,
+   "39": 19.08,
+   "40": 22.7,
+   "41": 17.51,
+   "42": 21.04,
+   "43": 18.97,
+   "44": 22.26,
+   "45": 25.19,
+   "46": 25.74,
+   "47": 25.29,
+   "48": 21.28,
+   "49": 17.88,
+   "50": 61.47,
+   "51": 64.81,
+   "52": 80.19
+  }
+ },
+ "chronological": {
+  "process_seconds": 437.0,
+  "peak_mib": 1262,
+  "actions": {
+   "resolve-live-entry/schedule": {
+    "commands": 1,
+    "wall": 0.03,
+    "preview": 0.02,
+    "execute": 0.01,
+    "save": 0.0
+   },
+   "transition": {
+    "commands": 51,
+    "wall": 79.41,
+    "preview": 44.3,
+    "execute": 28.76,
+    "save": 6.32
+   },
+   "resolve-live-entry/decide": {
+    "commands": 34,
+    "wall": 16.89,
+    "preview": 8.19,
+    "execute": 8.26,
+    "save": 0.42
+   },
+   "resolve-live-entry/draw": {
+    "commands": 5,
+    "wall": 2.65,
+    "preview": 1.29,
+    "execute": 1.32,
+    "save": 0.04
+   },
+   "next-slot": {
+    "commands": 45,
+    "wall": 232.71,
+    "preview": 8.66,
+    "execute": 214.5,
+    "save": 9.54
+   },
+   "confirm-result": {
+    "commands": 5,
+    "wall": 68.98,
+    "preview": 43.74,
+    "execute": 25.2,
+    "save": 0.04
+   },
+   "season-transition": {
+    "commands": 1,
+    "wall": 22.58,
+    "preview": 14.55,
+    "execute": 7.37,
+    "save": 0.66
+   }
+  },
+  "week_seconds": {
+   "1": 0.45,
+   "2": 0.46,
+   "3": 0.57,
+   "4": 1.21,
+   "5": 1.38,
+   "6": 1.27,
+   "7": 0.5,
+   "8": 1.24,
+   "9": 25.39,
+   "10": 58.78,
+   "11": 1.33,
+   "12": 1.35,
+   "13": 0.52,
+   "14": 0.7,
+   "15": 2.25,
+   "16": 4.5,
+   "17": 1.44,
+   "18": 0.54,
+   "19": 1.17,
+   "20": 25.01,
+   "21": 61.74,
+   "22": 0.6,
+   "23": 0.58,
+   "24": 0.58,
+   "25": 0.64,
+   "26": 0.57,
+   "27": 0.5,
+   "28": 1.47,
+   "29": 1.46,
+   "30": 1.47,
+   "31": 0.58,
+   "32": 1.32,
+   "33": 20.44,
+   "34": 75.19,
+   "35": 0.8,
+   "36": 0.7,
+   "37": 0.82,
+   "38": 0.61,
+   "39": 0.67,
+   "40": 0.82,
+   "41": 0.84,
+   "42": 0.69,
+   "43": 0.77,
+   "44": 0.64,
+   "45": 2.49,
+   "46": 2.01,
+   "47": 1.9,
+   "48": 0.73,
+   "49": 1.23,
+   "50": 22.93,
+   "51": 26.92,
+   "52": 60.45
+  }
+ },
+ "legacy-sport-rng-v3": {
+  "process_seconds": 465.0,
+  "peak_mib": 2117,
+  "actions": {
+   "resolve-live-entry/schedule": {
+    "commands": 1,
+    "wall": 0.05,
+    "preview": 0.03,
+    "execute": 0.01,
+    "save": 0.0
+   },
+   "transition": {
+    "commands": 25,
+    "wall": 250.52,
+    "preview": 240.05,
+    "execute": 7.19,
+    "save": 3.24
+   },
+   "resolve-live-entry/decide": {
+    "commands": 18,
+    "wall": 12.5,
+    "preview": 6.0,
+    "execute": 6.26,
+    "save": 0.22
+   },
+   "resolve-live-entry/draw": {
+    "commands": 3,
+    "wall": 2.08,
+    "preview": 1.32,
+    "execute": 0.75,
+    "save": 0.02
+   },
+   "next-slot": {
+    "commands": 25,
+    "wall": 131.97,
+    "preview": 6.43,
+    "execute": 119.04,
+    "save": 6.49
+   },
+   "confirm-result": {
+    "commands": 3,
+    "wall": 59.78,
+    "preview": 38.62,
+    "execute": 21.13,
+    "save": 0.03
+   }
+  },
+  "week_seconds": {
+   "1": 0.52,
+   "2": 0.68,
+   "3": 0.54,
+   "4": 1.45,
+   "5": 1.71,
+   "6": 1.64,
+   "7": 0.61,
+   "8": 0.97,
+   "9": 19.77,
+   "10": 114.41,
+   "11": 16.61,
+   "12": 14.42,
+   "13": 13.67,
+   "14": 8.59,
+   "15": 21.56,
+   "16": 21.56,
+   "17": 13.43,
+   "18": 12.32,
+   "19": 13.42,
+   "20": 51.49,
+   "21": 72.79,
+   "22": 17.56,
+   "23": 12.38,
+   "24": 12.17,
+   "25": 12.63
+  }
+ },
+ "chronological-sport-rng-v3": {
+  "process_seconds": 338.8,
+  "peak_mib": 1191,
+  "actions": {
+   "resolve-live-entry/schedule": {
+    "commands": 1,
+    "wall": 0.04,
+    "preview": 0.02,
+    "execute": 0.01,
+    "save": 0.0
+   },
+   "transition": {
+    "commands": 25,
+    "wall": 80.67,
+    "preview": 44.59,
+    "execute": 30.03,
+    "save": 6.03
+   },
+   "resolve-live-entry/decide": {
+    "commands": 18,
+    "wall": 13.25,
+    "preview": 6.46,
+    "execute": 6.53,
+    "save": 0.24
+   },
+   "resolve-live-entry/draw": {
+    "commands": 3,
+    "wall": 1.6,
+    "preview": 0.81,
+    "execute": 0.77,
+    "save": 0.02
+   },
+   "next-slot": {
+    "commands": 25,
+    "wall": 155.94,
+    "preview": 7.31,
+    "execute": 141.47,
+    "save": 7.16
+   },
+   "confirm-result": {
+    "commands": 3,
+    "wall": 76.91,
+    "preview": 55.19,
+    "execute": 21.7,
+    "save": 0.02
+   }
+  },
+  "week_seconds": {
+   "1": 0.63,
+   "2": 0.46,
+   "3": 0.61,
+   "4": 1.34,
+   "5": 1.53,
+   "6": 1.43,
+   "7": 0.52,
+   "8": 1.33,
+   "9": 23.44,
+   "10": 138.54,
+   "11": 3.72,
+   "12": 3.85,
+   "13": 1.04,
+   "14": 1.54,
+   "15": 4.42,
+   "16": 6.35,
+   "17": 2.29,
+   "18": 0.64,
+   "19": 1.13,
+   "20": 23.99,
+   "21": 104.16,
+   "22": 1.25,
+   "23": 1.13,
+   "24": 1.79,
+   "25": 1.26
+  }
+ }
+}

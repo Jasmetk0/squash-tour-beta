@@ -153,7 +153,22 @@ prepared award. Both seasons had 246 global slots. The 492 receipts
 and 138 confirmations matched, including all 5,337 result rows.
 The focused suite passed 138 tests, including malformed awards,
 double bookings, exchanged slots and out-of-order confirmations.
-Replay from creation is a separate check.
+
+The final original-root Replay also passed. It verified 1,066
+commands and 1,066 successor revisions, starting at
+`saved-revision-89bc3b0796641df93ae859ffcd3f0dfd` and ending at
+`template-save-0aa5f4b173e644a3816c5d7917619036`. The anchor was
+`not-used`. Both previously recorded season digests matched the final
+summary. The sorted IDs of the 5,216 matches had digest
+`6183a702f4a0e9a584738662f3cfe0816391d89238b779d5a306b97fdd75978e`.
+
+The local verification invoked the existing `replay_audit` with
+one worker and a progress callback on the stopped S3 W1 database.
+At the final step the audit process had used 11,777.6 s wall time,
+9,221.8 s CPU time and 1,649,724 KiB peak RSS. The measurement
+started before checking the store and excludes the preceding season
+runs and HTTP reads. Other work shared the four-CPU, 16 GiB host.
+These measurements apply only to this synthetic workload.
 
 ### Independent checks of S1 decisions
 

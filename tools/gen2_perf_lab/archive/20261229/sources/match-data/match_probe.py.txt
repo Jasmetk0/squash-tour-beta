@@ -1,0 +1,42 @@
+import os
+import pstats, cProfile
+import sys
+import hashlib
+from scripts import benchmark_match_engine as bench
+from types import SimpleNamespace
+from beta_engine.core import numerics_v3
+from beta_engine.domain.players.sport_rng_v3 import VERSION,selected_stream
+from beta_engine.domain.tournaments.calendar_global_slots import _simulate_slot_match
+from beta_engine.experiment_gen2.match_rng import active_match_rng
+from beta_engine.experiment_gen2.native_encoding import configured_writer, active_writer
+from beta_engine.experiment_gen2.native_math import accelerator
+from beta_engine.experiment_gen2.native_module import native_module
+from beta_engine.core.rng import match_rng_source
+import time,resource
+stream=selected_stream(VERSION,803,numerics_v3.VERSION) if sys.argv[1]=='v3' else None
+fast=sys.argv[2]=='fast'
+os.environ.update(SQUASH_GEN2_CPP_CANONICAL='on' if fast else 'off', G2_CPP_CANONICAL='on' if fast else 'off', SQUASH_GEN2_NATIVE_MATCH_RNG='1' if fast else '0',SQUASH_GEN2_NATIVE='1' if fast else '0')
+writer=configured_writer(SimpleNamespace(serial_encoding_stats={}))
+if fast: print(native_module(),accelerator(stream,replay=False))
+cases=[bench._snapshot(bench.context_for(*x[:-1]), x[-1],None) for x in bench.match_set()]
+def play():
+    return [_simulate_slot_match(x.context,seed=x.simulation_seed,anchor=x.snapshot_hash,health=x.effective_match_health) for x in cases]
+def check(results):
+    print(sum(len(r.rally_log.events) for r in results),sum(len(r.timeline_log.events) for r in results),sum(len(r.stamina_log.transitions) for r in results),bench.digest([r.model_dump(mode='json') for r in results]), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+with active_writer(writer),active_match_rng(stream=stream):
+    print(match_rng_source.get())
+    for i in range(2):
+        t=time.perf_counter();cpu=time.process_time()
+        results=play()
+        print(time.perf_counter()-t,time.process_time()-cpu)
+        check(results)
+        del results
+    prof=cProfile.Profile()
+    with prof:
+        results=play()
+    check(results)
+print(getattr(writer,'stats',None))
+prof.dump_stats('/workspace/match-data/'+sys.argv[1]+'_'+sys.argv[2]+'.pstats')
+stats=pstats.Stats(prof)
+stats.strip_dirs().sort_stats('tottime').print_stats(30)
+stats.sort_stats('cumtime').print_stats(40)

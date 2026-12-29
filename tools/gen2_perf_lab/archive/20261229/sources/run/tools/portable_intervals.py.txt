@@ -1,0 +1,62 @@
+"""Separate parent clock and tree CPU for each unmodified Full Archive worker."""
+import sys,tempfile,os,time,json,resource,subprocess,hashlib
+from pathlib import Path
+from unittest.mock import patch
+from tools import bench_gen2_portable_saved as full
+from tools.compare_gen2_saved import _snapshot,_schema,_table,_QUERIES
+if not __debug__:raise SystemExit('explicit checks required')
+R=Path('/workspace/run')
+read=lambda p: json.loads(p.read_text())
+reference=read(R/'results/final-portable.json')
+def state():
+    import beta_engine
+    tree=Path(beta_engine.__file__).resolve().parents[2]
+    def git(*args,cwd=tree):return subprocess.check_output(['git',*args],cwd=cwd,text=True).strip()
+    assert tree.name in ('qa-core','cold','lab','control')
+    assert not git('status','--porcelain','--','src')
+    rel='tools/bench_gen2_portable_saved.py'
+    return dict(checkout=git('rev-parse','HEAD'),src=git('rev-parse','HEAD:src'),
+        probe=git('hash-object',rel,cwd=Path.cwd()),affinity=sorted(os.sched_getaffinity(0)),
+        seed=os.environ['PYTHONHASHSEED'],max_readers=os.environ.get('SQUASH_GEN2_MAX_READERS'))
+def main():
+    src=Path(sys.argv[1])
+    epoch=float(os.environ['LAB_EPOCH'])
+    initial=state()
+    assert initial['affinity']==[0,1,2,3] and initial['seed']=='0'
+    fields={}
+    def point():
+        r=resource.getrusage(resource.RUSAGE_CHILDREN)
+        return [time.perf_counter()-epoch,r.ru_utime+r.ru_stime]
+    operation=full._phase
+    def phase(root,key,measurements,*args,**kw):
+        assert key not in fields
+        a,pre=point()
+        result=operation(root,key,measurements,*args,**kw)
+        b,post=point()
+        assert a>0 and b>a and post>pre
+        fields[key]=dict(start_s=a,end_s=b,elapsed_s=b-a,worker_cpu_s=post-pre)
+        print(key,round(measurements[key]['wall_ns']*1e-9,3),round(post-pre,3),file=sys.stderr,flush=True)
+        return result
+    assert full._closed_digest(src)==reference['transfer']['source_sha256']
+    with tempfile.TemporaryDirectory(prefix='portable-clock-') as name,patch.object(full,'_phase',phase):
+        root=Path(name)
+        keep=root/'pre-open'
+        report=full.run(src,root,keep_import=keep)
+        assert not report['profiled'] and report['profile']=='fast' and report['archive_readers_override'] is None
+        assert list(fields)==['preview','export','validate','import','cold']
+        for k,r in reference['transfer'].items():
+            if k not in ('phases','archive_readers_override','cold_open_phases'):
+                assert report[k]==r,(k,report[k],r)
+        assert full._closed_digest(keep/'fax.sqlite')==report['restored_sha256_before_open']
+        with _snapshot(src) as (a,digest),_snapshot(keep/'fax.sqlite') as (b,imported):
+            assert digest==report['source_sha256'] and imported==report['restored_sha256_before_open']
+            assert _schema(a.db)==_schema(b.db)
+            tables={k:_table(k,a.db.execute(q),b.db.execute(q)) for k,q in _QUERIES.items() if k!='l5_index'}
+            assert tables==reference['tables']
+            q=_QUERIES['l5_index']
+            for side,db in [('source',a.db),('imported',b.db)]:
+                assert _table('l5_index',db.execute(q),db.execute(q))==reference['index'][side]
+            assert reference['index']['imported']['rows']==0
+    assert initial==state()
+    print(json.dumps(dict(transfer=report,phases=fields,checkout=initial,tables=tables,index=reference['index']),indent=2,sort_keys=True))
+if __name__=='__main__':main()

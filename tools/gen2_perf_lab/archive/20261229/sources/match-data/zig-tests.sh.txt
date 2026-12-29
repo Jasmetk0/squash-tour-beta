@@ -1,0 +1,13 @@
+set -eu
+cd /workspace/match-data/zig-tree
+source ../zig-setup.sh
+python tools/build_gen2_canonical.py --check
+python -m tools.rng_v3.build --zig
+export PYTHONPATH=$PWD/build/rng-v3:$PWD/src:$PWD TEST_RNG_V3_LOADER=1 TEST_RNG_V3_NATIVE=1 TEST_V3_MATH_FAST=1
+python - <<'PY'
+from beta_engine.experiment_gen2.native_module import native_module
+import _rng_v3
+print(_rng_v3.__file__, native_module().__file__)
+assert native_module().enable_sport_math()
+PY
+python -m pytest -q -rs -o addopts= tests/core/test_numerics_v3.py tests/core/test_portable_rng_v3.py tests/core/test_rng_v3_loader.py tests/core/test_rng_v3_numerics.py tests/experiment_gen2/test_gen2_match_rng.py tests/experiment_gen2/test_gen2_match_rounding.py tests/experiment_gen2/test_perf_lab_dispatch.py tests/domain/test_match_engine_performance_equivalence.py tests/domain/test_match_engine_hot_loop_determinism.py tests/domain/test_match_gameplans.py tests/domain/test_rally_control.py tests/domain/test_match_timeline.py tests/domain/test_match_stamina.py tests/domain/test_match_rally_log.py

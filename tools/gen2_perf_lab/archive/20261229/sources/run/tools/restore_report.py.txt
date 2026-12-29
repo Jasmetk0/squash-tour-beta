@@ -1,0 +1,47 @@
+"""Build the measured Restore tables from the exact observation sequences."""
+import sys,json,hashlib,subprocess
+from pathlib import Path
+from tools.gen2_perf_lab.pairs import _compare
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229/recovery')
+folder='src/beta_engine/experiment_gen2'
+def load(key):return json.loads((dest/key).read_text())
+def number(x,n=2):
+    return f'{x:,.{n}f}'.replace(',',' ').replace('.',',').replace('-','−')
+def getdoc(d,heading,name):
+    assert d['order']=='ABBABAAB'
+    for k,c in [('A','b5119e4af'),('B','9b89bcabd')]:
+        assert d['inputs'][k]==hashlib.sha256(subprocess.check_output(['git','show',f'{c}:{folder}/runtime_l5.py'])).hexdigest()
+    lines=[f'### {heading}', '',f'[Všech osm průchodů a oddělené sondy](../../tools/gen2_perf_lab/results/20261229/recovery/{name})', '',
+        '| Činnost | A | B | Změna | Nižší B |','|---|---:|---:|---:|---:|']
+    for label,key in [
+        ('Restore, wall s','restore_wall'),('Restore, CPU s','restore_cpu'),('Dosavadní vrchol, MiB','restore_peak_kib'),
+        ('Ověření předka, wall s','verify_ancestor_wall'),('Zápis, wall ms','persistence_wall'),
+        ('Převzetí, wall s','adopt_wall'),('Převzetí, CPU s','adopt_cpu'),
+        ('Z toho checkpoint, wall s','adopt_checkpoint_wall'),('Z toho checkpoint, CPU s','adopt_checkpoint_cpu'),
+        ('Další otevření, wall s','reopen_wall'),('Fork, wall ms','fork_wall'),('Otevření dítěte, wall s','fork_open_wall')]:
+        if key not in d['metrics']:
+            assert key.startswith('fork')
+            continue
+        row=d['metrics'][key]
+        assert row==_compare(row['raw'])
+        scale=1/1024 if key.endswith('kib') else (1000 if key in ['persistence_wall','fork_wall'] else 1)
+        n=3 if row['median_a']*scale<2 else 2
+        a,b=[number(row['median_'+arm]*scale,n) for arm in 'ab']
+        a0,b0=([v for v,leg in zip(row['raw'],d['order'],strict=True) if leg==arm] for arm in 'AB')
+        wins=sum(bn<an for an,bn in zip(a0,b0,strict=True))
+        ch=number(row['change_pct'],1)
+        if row['change_pct']>0:ch='+'+ch
+        lines.append(f'| {label} | {a} | {b} | {ch} % | {wins}/4 |')
+    lines+=['']
+    for field,t in [('restore_wall','celý Restore'),('adopt_checkpoint_cpu','CPU checkpointu při převzetí'),('restore_peak_kib','vrchol RSS k okamžiku dokončení Restore')]:
+        values=d['metrics'][field]['paired_pct']
+        lines.append(f'- Změny v jednotlivých dvojicích pro {t} jsou '+', '.join((('+' if v>0 else '')+number(v,1)+' %') for v in values)+'.')
+    return '\n'.join(lines)
+s=(R/'tools/restore_intro.md').read_text()
+for n,h in [('restore-w19-w18.json','W19 → W18, 14 revizí'),('restore-w05-r95.json','W05 → rev-000095, 9 revizí a následný Fork')]:
+    if not (dest/n).exists():continue
+    s+='\n'+getdoc(load(n),h,n)+'\n'
+print(s)
+if 'write' in sys.argv:(R/'profiles/restore.md').write_text(s)

@@ -1,0 +1,92 @@
+"""Second, observed managed-Fork run. Force one collection only after the normal worker has returned."""
+import gc
+import json
+import sys
+import weakref
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from tools import bench_gen2_recovery as probe
+from tools.gen2_portable_cold_probe import sample
+
+if not __debug__:
+    raise RuntimeError("Enable assertions")
+probe.bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+start = sample()
+closed, refs, points, collections = [], [], [], []
+names = ["runtime", "store", "checkpoint", "state", "first", "last"]
+original = L5Runtime.close
+
+
+def now():
+    return [x - y for x, y in zip(sample(), start, strict=True)]
+
+
+def note(stage):
+    points.append({
+        "stage": stage,
+        "ns": now(),
+        "rss_kib": probe._rss(),
+        "frozen": gc.get_freeze_count(),
+        "alive": [[bool(ref and ref() is not None) for ref in row] for row in refs],
+    })
+
+
+def watched(rt):
+    window = rt.cp.events
+    objects = (
+        rt, rt.store, rt.cp, rt.state,
+        window[0] if window else None,
+        window[-1] if window else None,
+    )
+    refs.append([weakref.ref(obj) if obj is not None else None for obj in objects])
+    closed.append({
+        "head": rt.head_id,
+        "pointer": rt.pointer_id,
+        "events": len(window),
+        "borrowed": rt.borrows_heap,
+    })
+    del window, objects
+    note("closing")
+    result = original(rt)
+    note("closed")
+    return result
+
+
+def callback(event, info):
+    if info["generation"] != 2:
+        return
+    if event == "start":
+        collections.append({"start": now()})
+    else:
+        collections[-1].update(
+            end=now(), collected=info["collected"], uncollectable=info["uncollectable"]
+        )
+
+
+opts = SimpleNamespace(
+    source=Path(sys.argv[1]), age=int(sys.argv[2]),
+    keep=None, managed_fork=True, mode="time", replay=False,
+)
+assert gc.isenabled()
+note("begin")
+gc.callbacks.append(callback)
+try:
+    with patch.object(L5Runtime, "close", watched):
+        result = probe._worker(opts)
+    note("worker_return")
+    n = gc.collect()
+    note("after_explicit_collection")
+finally:
+    gc.callbacks.remove(callback)
+assert collections[-1]["collected"] == n
+assert all(row["uncollectable"] == 0 for row in collections)
+assert len(refs) >= 2 and len(refs) == len(closed)
+result["lifecycle"] = dict(
+    close=closed, weak_fields=names, observations=points, gen2=collections,
+    clock_columns=["wall_ns", "cpu_ns"], explicit_after_return=n,
+)
+print(json.dumps(result, sort_keys=True))

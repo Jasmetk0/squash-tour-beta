@@ -1,0 +1,33 @@
+from real import *
+from beta_engine.experiment_gen2 import l5audit
+from collections import Counter
+os.environ[h.REPLAY_FLAG]=sys.argv[1]
+os.environ[s.FLAG]=sys.argv[2]
+counts=Counter()
+original=getattr(h,'_group_accepted',None)
+grouped=h.grouped_matches
+share=s.FieldSets.share
+active=False
+def grouped_audit(rt, match_ids, select_model, *, named_only=False):
+    counts['grouped']+=1
+    counts['replay_grouped']+=int(rt._replay)
+    return grouped(rt,match_ids,select_model,named_only=named_only)
+def observe(*args,**kwargs):
+    global active
+    counts['attempted']+=1
+    active=True
+    try:
+        return original(*args,**kwargs)
+    finally:
+        active=False
+def track(self,model):
+    if active: counts['actually_shared']+=1
+    return share(self,model)
+with source('synthetic') as (store,branch), (patch.object(h,'_group_accepted',observe) if original else contextlib.nullcontext()),patch.object(h,'grouped_matches',grouped_audit),patch.object(s.FieldSets,'share',track):
+    start=time.process_time()
+    head,root=store.branch_head(store.run_id,branch)
+    result=l5audit.replay_audit(store,store.run_id,branch,workers=1)
+    assert result['head']==head and result['anchor']=='not-used'
+    assert store.db.total_changes==0
+    store.assert_same_file()
+    print(json.dumps(dict(proof=result,counts=counts,peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,cpu=round(time.process_time()-start,3))))

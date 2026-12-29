@@ -1,0 +1,16 @@
+set -eu
+cpus=$1
+data=$2
+dest=$3
+mkdir -p $dest
+for desc in original-1-1 direct-1-1 batch-4-1 batch-8-2 batch-12-3 batch-24-3 batch-40-3 batch-64-3 batch-16-2 original-2-2
+do
+ f=$dest/$desc.json
+ set -- $(echo "$desc"|tr '-' ' ')
+ taskset -c $cpus python /workspace/run/tools/trial_batch.py "$1" /workspace/run/db/$data/fax.sqlite "$2" "$3" > $f
+ python - "$f" <<'PY'
+import json,sys
+x=json.load(open(sys.argv[1]))
+print(sys.argv[1],*[round(x['duration'][k+'_ns']/1e9,3) for k in ('wall','cpu')],x['peak_rss_kib'],x['result']['fingerprint'][:12])
+PY
+done

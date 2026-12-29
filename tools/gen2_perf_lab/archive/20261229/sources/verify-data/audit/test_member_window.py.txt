@@ -1,0 +1,139 @@
+"""Compatibility of immutable ZIP payloads with seekable member writes."""
+import hashlib
+import io
+import random
+import zipfile
+
+import pytest
+
+from beta_engine.experiment_gen2.portable import container
+from beta_engine.experiment_gen2.portable.models import PortableArchiveError
+
+
+def _result(data):
+    return len(data), hashlib.sha256(data).hexdigest()
+
+
+@pytest.mark.parametrize("zip64", [False, True])
+def test_stored_body_matches_direct_zip_even_after_header_patch(monkeypatch, zip64):
+    payload = b"x" * (512 * 1024)
+    if zip64:
+        monkeypatch.setattr(zipfile, "ZIP64_LIMIT", 1024)
+
+    def write_members(sink, window):
+        with zipfile.ZipFile(sink, mode="w", allowZip64=True) as archive:
+            container.write_zip_member(archive, "blobs/" + "a" * 64, payload, window=window)
+            container.write_zip_member(archive, "manifest.json", b"{}", window=window)
+
+    plain = io.BytesIO()
+    write_members(plain, None)
+    expected = plain.getvalue()
+    for sink in (None, io.BytesIO()):
+        stream = container._MemberWindowHashStream(sink)
+        write_members(stream, stream)
+        assert stream.finalize() == _result(expected)
+        if sink is not None:
+            assert sink.getvalue() == expected
+
+
+@pytest.mark.parametrize("kind", ["mutable", "view", "readonly"])
+def test_mutable_payload_is_a_snapshot_even_through_readonly_view(kind):
+    data = bytearray(b"u" * (512 * 1024))
+    expected = b"head" + bytes(data)
+    payload = data if kind == "mutable" else memoryview(data)
+    if kind == "readonly":
+        payload = payload.toreadonly()
+    stream = container._MemberWindowHashStream(None)
+    stream.write(b"head")
+    stream.write(payload)
+    data[10] = 0
+    assert stream.finalize() == _result(expected)
+
+
+@pytest.mark.parametrize("extra", [b"", b"append", b"a" * (512 * 1024)])
+def test_stored_body_without_prefix_and_optional_append(extra):
+    body = b"d" * (512 * 1024)
+    stream = container._MemberWindowHashStream(None)
+    assert stream.write(body) == len(body)
+    assert stream.seek(-5, io.SEEK_END) == len(body) - 5
+    assert stream.seek(5, io.SEEK_CUR) == len(body)
+    if extra:
+        assert stream.write(extra) == len(extra)
+    assert stream.finalize() == stream.finalize() == _result(body + extra)
+
+
+def test_seeks_across_large_body_match_random_access_file():
+    rng = random.Random(231)
+    expected, sink = io.BytesIO(), io.BytesIO()
+    stream = container._MemberWindowHashStream(sink)
+    for i in range(12):
+        base = expected.tell()
+        size = 8 * 1024**2 if i == 0 else 300 * 1024
+        prefix = rng.randbytes(63)
+        body = rng.randbytes(size)
+        for data in (prefix, body):
+            assert stream.write(data) == expected.write(data)
+        if i == 0:
+            # Patch across the header boundary and beyond the original body.
+            assert stream.seek(base + 61) == expected.seek(base + 61)
+            span = rng.randbytes(size + 10)
+            assert stream.write(span) == expected.write(span)
+        for _ in range(24):
+            target = base + rng.randrange(size + 1024)
+            whence = rng.choice((io.SEEK_SET, io.SEEK_CUR, io.SEEK_END))
+            offset = target - (0, expected.tell(), len(expected.getbuffer()))[whence]
+            assert stream.seek(offset, whence) == expected.seek(offset, whence)
+            patch = rng.randbytes(rng.randrange(1, 200))
+            assert stream.write(patch) == expected.write(patch)
+        assert stream.seek(0, io.SEEK_END) == expected.seek(0, io.SEEK_END)
+        stream.commit_window()
+        stream.commit_window()
+        with pytest.raises(io.UnsupportedOperation):
+            stream.seek(base)
+        assert stream.tell() == expected.tell()
+    assert stream.finalize() == _result(expected.getvalue())
+    assert sink.getvalue() == expected.getvalue()
+
+
+@pytest.mark.parametrize("failure", ["short", "exception"])
+def test_failure_after_header_is_not_retried(failure):
+    body = b"d" * (512 * 1024)
+
+    class Sink(io.BytesIO):
+        def write(self, data):
+            if self.tell() == 0:
+                return super().write(data)
+            # The fast path must retain the exact immutable input.
+            assert data is body
+            partial = super().write(data[:7])
+            if failure == "short":
+                return partial
+            raise OSError("disk full")
+
+    sink = Sink()
+    stream = container._MemberWindowHashStream(sink)
+    stream.write(b"head")
+    stream.write(body)
+    stream.seek(0)
+    stream.write(b"HEAD")
+    stream.seek(0, io.SEEK_END)
+    with pytest.raises(PortableArchiveError if failure == "short" else OSError):
+        stream.commit_window()
+    for operation in (stream.commit_window, stream.finalize):
+        with pytest.raises(PortableArchiveError, match="Cannot resume"):
+            operation()
+    assert sink.getvalue() == b"HEAD" + body[:7]
+
+
+@pytest.mark.parametrize("budget", ["DEFAULT_MAX_ARCHIVE_BYTES", "MAX_ZIP_DIRECTORY_BYTES"])
+def test_limit_includes_large_payload_before_any_sink_io(monkeypatch, budget):
+    sink = io.BytesIO()
+    stream = container._MemberWindowHashStream(sink)
+    data = b"x" * (512 * 1024)
+    monkeypatch.setattr(container, budget, len(data))
+    stream.write(b"h")
+    stream.write(data)
+    with pytest.raises(PortableArchiveError) as error:
+        stream.finalize()
+    assert error.value.code == "archive_too_large"
+    assert sink.getvalue() == b""

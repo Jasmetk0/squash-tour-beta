@@ -1,0 +1,62 @@
+"""Identify the fraction of actually executed speculative validations consumed during a real open."""
+import sys,json
+from collections import Counter
+from pathlib import Path
+from statistics import median
+R=Path('/workspace/run')
+def get(p):return json.loads(p.read_text())
+def stats(tag):
+    events=sorted([json.loads(s) for p in (R/'profiles'/tag).glob('*.jsonl') for s in p.read_text().splitlines()],key=lambda e:e['tick'])
+    run=get(R/'results'/(tag+'.json'))
+    worker=get(R/'logs'/(tag+'.json'))
+    ref=get(R/'results/admin-tree-2-B.json')
+    if tag.startswith('hints'):
+        full=get(R/'results/final-portable.json')['transfer']
+        ref['identity'].update(size=full['restored_bytes'],input=full['restored_sha256_before_open'])
+    assert worker['status']==0 and run['identity']==ref['identity']
+    assert worker['sampled_spawns']==3 and events
+    plans=[]
+    for token in sorted({e['instance'] for e in events}):
+        rows=[e for e in events if e['instance']==token]
+        by=lambda kind:[r for r in rows if r['kind']==kind]
+        plan,=by('plan')
+        cb,=by('callbacks')
+        stop,=by('stop')
+        planned=dict(plan['waiting'])
+        segments=list(dict.fromkeys(planned.values()))
+        asks,answers=by('ask'),by('return')
+        assert [x['digest'] for x in asks]==[x['digest'] for x in answers]
+        returned={(r['digest'],'main' if r['own'] else 'child') for r in answers if r['success']}
+        start,end=by('start'),by('end')
+        pk=lambda r:(r['digest'],r['role'])
+        assert len({pk(r) for r in start})==len(start)
+        finished={pk(r) for r in end}
+        assert len(finished)==len(end) and returned<=finished
+        used=[r for r in end if pk(r) in returned]
+        unused=[r for r in end if pk(r) not in returned]
+        assert all(r['valid'] for r in used)
+        def aggregate(seq):
+            return dict(completed=len(seq),main=sum(r['role']=='main' for r in seq),
+                valid=sum(r['valid'] for r in seq),slots_with_matches=sum(bool(r['matches']) for r in seq),
+                matches=sum(r['matches'] or 0 for r in seq),read_bytes=sum(r['bytes'] for r in seq),
+                thread_cpu_s=round(sum(r['thread_ns'] for r in seq)*1e-9,6))
+        assert set(planned)>={r['digest'] for r in start}
+        assert plan['children']==3
+        detail=[]
+        for seg in segments:
+            items=[d for d,s in planned.items() if s==seg]
+            detail.append(dict(events=len(items),hints=plan['hints'][seg],
+                consumed=sum(d in items for d,_ in returned),unused_positions=[items.index(r['digest'])+1 for r in unused if r['digest'] in items]))
+        item=dict(planned=len(planned),segments=detail,queried=len(asks),successful=len(returned),
+            used=aggregate(used),unused=aggregate(unused),unfinished=len(start)-len(end),
+            not_started=len(set(planned)-{r['digest'] for r in start}),started=len(start),
+            registration_ms=round((cb['tick']-plan['tick'])/1e6,3),
+            first_completion_ms=round((end[0]['tick']-plan['tick'])/1e6,3),
+            completed_before_registration=sum(r['tick']<cb['tick'] for r in end),
+            last_hint_callbacks=len(by('last')),unconsumed_main_at_stop=len(stop['own']))
+        plans.append(item)
+        print(tag,{k:v for k,v in item.items() if k not in ('used','segments')})
+    return dict(plans=plans,worker=worker,fresh_wall_s=run['samples']['fresh']['wall'],fresh_cpu_s=run['samples']['fresh']['cpu'])
+if __name__=='__main__':
+    items=[stats(tag) for tag in sys.argv[1:]]
+    (R/'profiles'/(sys.argv[1]+'-summary.json')).write_text(json.dumps(items,indent=2,sort_keys=True)+'\n')

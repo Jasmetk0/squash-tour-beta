@@ -1,0 +1,110 @@
+"""One statistical unit per process. Preserve the controls, settings, and weak counts for each opening."""
+from pathlib import Path
+import math,sys,hashlib,subprocess,json
+from statistics import median
+from tools.gen2_perf_lab.pairs import _compare
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path("tools/gen2_perf_lab/results/20261229/recovery")
+def read(p):return json.loads(Path(p).read_bytes())
+def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
+def compare(values,order):
+ if order=='ABBABAAB':return _compare(values)
+ assert order=='ABBA' and len(values)==4 and min(values)>0
+ a,b=([v for v,leg in zip(values,order,strict=True) if leg==arm] for arm in 'AB')
+ return dict(raw=values,median_a=median(a),median_b=median(b),change_pct=round(100*(median(b)/median(a)-1),4),
+   paired_pct=[round(100*(y/x-1),4) for x,y in zip(a,b,strict=True)])
+def expected(db):
+ if db=='w05':
+  data=read(dest/'w05-fork.json')['identity'];return data['run'],{data['branch']:data['source']},1
+ if db=='w18':
+  data=read(R/'results/branch18.json')['identity'];return data['run'],{data['branch']:data['source']},81
+ if db=='branch05b' or db=='branch18':
+  data=read(R/'results'/(db+'.json'))
+  data=data['identity']
+  return data['run'],{data['branch']:data['restored'],'perf-child':data['fork']},(11 if db=='branch05b' else 41)
+ raise ValueError(db)
+def check(key,db,count='4',order='ABBABAAB',write=False):
+ count=int(count)
+ run,heads,events=expected(db)
+ filepath=R/'db'/db/('copy.sqlite' if db.startswith('branch') else 'fax.sqlite')
+ with filepath.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
+ base,changed=('66f15841f','9a46d0f14')
+ assert git('diff','--name-only',base,changed,'--','src')=='src/beta_engine/api/gen2_admin.py'
+ assert git('diff','--name-only','34606fd9e',changed,'--','tools/bench_gen2_recovery.py')==''
+ builds={name:dict(src=git('rev-parse',ref+':src'),admin=git('rev-parse',ref+':src/beta_engine/api/gen2_admin.py')) for name,ref in [('A',base),('B',changed)]}
+ tools=[git('rev-parse',changed+':'+rel) for rel in ('tools/gen2_perf_lab/admin_cycles.py','tools/bench_gen2_recovery.py')]
+ out=dict(schema='gen2.perf.admin_series.v1',order=order,count=count,source_sha256=digest,builds=builds,
+          tool=tools[0],recovery_tool=tools[1],run=run,samples=[],metrics={})
+ observed=[];last=0
+ for i,arm in enumerate(order,1):
+  tag=f'{key}-{i}-{arm}'
+  if not (R/'logs'/(tag+'.finish')).exists():
+   print('waiting for',tag)
+   return
+  hashes=(R/'logs'/(tag+'.src')).read_text().splitlines()
+  assert hashes==[builds[arm]['src'],builds[arm]['admin'],*tools],hashes
+  start,finish=[int((R/'logs'/(tag+'.'+ext)).read_text()) for ext in ('start','finish')]
+  assert last<start<finish
+  last=finish
+  raw=read(R/'results'/(tag+'.json'))
+  tracker=read(R/'logs'/(tag+'.json'))
+  assert tracker['status']==0 and (finish-start)/1e9>=tracker['elapsed']
+  assert raw['source_sha256']==raw['output_sha256']==digest and raw['run_id']==run
+  assert raw['schema']=='gen2.perf.admin_cycles.v1'
+  series=raw['series']
+  env=raw['environment']
+  assert env['settings']==read(R/'results/save06.json')['runtime']['settings']
+  assert env['hash_seed']=='0' and env['affinity']==[0,4]
+  assert env['fastapi']=='0.162.0' and env['starlette']=='1.10.0' and env['python']=='3.12.14'
+  assert env['binary']=='0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a'
+  assert env==out.setdefault('environment',env)
+  states=raw['identities']
+  assert states==out.setdefault('identities',states)
+  assert states.keys()==heads.keys()
+  for name,head in heads.items():
+   state=states[name]
+   assert head=={k:v for k,v in state.items() if k not in ('inspection','writer','window_events')}
+   assert len(state['inspection'])==64 and state['writer']=={'models':True,'verify':False} and state['window_events']==events,(name,state['writer'],state['window_events'])
+  rows=raw['cycles']
+  assert len(rows)==count and [r['branch'] for r in rows]==[sorted(heads)[i%len(heads)] for i in range(count)]
+  peak=0
+  for index,cycle in enumerate(rows):
+   for k in ('wall_ns','cpu_ns'):
+    parts=[cycle[n][k] for n in ('open','close','inspect')]
+    assert min(parts)>0 and sum(parts)<=cycle['with_checks'][k]
+   a=cycle['before_close'];b=cycle['after_return']
+   assert peak<=a['peak_kib']<=b['peak_kib']<=tracker['peak_kib']
+   peak=b['peak_kib']
+   assert a['live']['app']==b['live']['app']==index+1
+   assert a['live']['runtime']==a['live']['store']==a['live']['checkpoint']==a['live']['tour']==a['live']['edition_history']==(index+1 if arm=='A' else 1),a
+   assert a['live']['events']==events*a['live']['runtime'],a
+  final=raw['after_gc']
+  assert peak<=raw['before_gc']['peak_kib']<=final['peak_kib']<=tracker['peak_kib']
+  assert final['live']['app']==count
+  for name,v in final['live'].items():
+   if name!='app':assert v==(0 if arm=='B' else count*(events if name=='events' else 1)),(name,final)
+  metrics=dict(series_peak_kib=raw['before_gc']['peak_kib'],after_gc_kib=final['rss_kib'],process_peak_kib=tracker['peak_kib'],
+               process_wall_s=tracker['elapsed'],process_cpu_s=tracker['sys']+tracker['user'],cycles_per_s=count*1e9/series['wall_ns'])
+  for metric in ('wall_ns','cpu_ns'):
+   assert sum(row['with_checks'][metric] for row in rows)<=series[metric]
+   assert series[metric]+raw['gc'][metric]<=metrics['process_wall_s' if metric=='wall_ns' else 'process_cpu_s']*1e9
+   metrics['series_'+metric]=series[metric]
+   metrics['final_collection_'+metric]=raw['gc'][metric]
+   for kind in ('open','close','inspect'):
+    metrics['sum_'+kind+'_'+metric]=sum(row[kind][metric] for row in rows)
+   metrics['visible_'+metric]=sum(row[kind][metric] for row in rows for kind in ('open','inspect'))
+   metrics['first_'+metric]=sum(rows[0][kind][metric] for kind in ('open','inspect'))
+   metrics['last_'+metric]=sum(rows[-1][kind][metric] for kind in ('open','inspect'))
+  observed.append(metrics)
+  out['samples'].append(dict(arm=arm,start_utc_ns=start,finish_utc_ns=finish,worker=tracker,**{n:raw[n] for n in ('cycles','before_gc','gc','after_gc','series')}))
+  print(tag,round(metrics['series_wall_ns']/1e9,3),peak,final['rss_kib'],metrics['process_wall_s'],final['live'])
+ for keyname in observed[0]:
+  values=[r[keyname] for r in observed]
+  out['metrics'][keyname]=m=compare(values,order)
+  div=1e9 if keyname.endswith('_ns') else 1024 if keyname.endswith('_kib') else 1
+  print(keyname,round(m['median_a']/div,3),round(m['median_b']/div,3),m['change_pct'],m['paired_pct'])
+ if write:
+  name={'branch05b':'branches-w05','branch18':'branches-w18','w05':'w05','w18':'w18'}[db]
+  (dest/('admin-'+name+'.json')).write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':check(*sys.argv[1:])

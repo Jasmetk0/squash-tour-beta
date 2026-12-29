@@ -1,0 +1,81 @@
+"""Only closed FAX laboratory copies. Observe lifetimes outside the measured path."""
+from pathlib import Path
+import asyncio, json, os, gc, sys, weakref, sqlite3, types
+from contextlib import closing
+from tools import bench_gen2_recovery as probe
+from tools.gen2_perf_lab.fax_window import _private
+
+probe.bench.configure_benchmark_runtime()
+from beta_engine.api.gen2_admin import create_gen2_admin_app
+source, action, iterations, debug = Path(sys.argv[1]), sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+assert __debug__ and action in ('inspect','open','drop','drop_all','pre','free')
+seen, rows = [], []
+def state(phase):
+    n = 0 if phase.endswith('-before') else gc.collect()
+    row=dict(phase=phase,collected=n,frozen=gc.get_freeze_count(),rss=probe._rss(),
+             enabled=gc.isenabled(),alive=[{k:ref() is not None for k,ref in r.items()} for r in seen])
+    rows.append(row)
+    print(phase,n,row['rss'],[(i,[k for k in ('app','rt','cp') if d[k]]) for i,d in enumerate(row['alive'])],file=sys.stderr,flush=True)
+async def once(path,run,branch,head):
+    app = create_gen2_admin_app(path,run,branch)
+    endpoint=next(r.endpoint for r in app.routes if r.name=='inspect')
+    async with app.router.lifespan_context(app):
+        rt=app.state.gen2
+        assert rt.head_id==head and not rt.pending and not rt.recovery
+        if action!='open':
+            view=await endpoint()
+            if hasattr(view,'body'):view=json.loads(view.body)
+            assert view['saved_head_revision_id']==head
+        seen.append({k:weakref.ref(v) for k,v in dict(app=app,rt=rt,cp=rt.cp,store=rt.store,
+          state=rt.state,router=app.router,appstate=app.state,inspect=endpoint,history=app.state.edition_history).items()})
+        if action=='pre':del app.state.gen2
+    if action in ('drop','drop_all'):del app.state.gen2
+    if action=='drop_all':del app.state.edition_history
+    if action=='free':rt.receipt_ids=rt.cp_hash=None
+
+def explain(obj,skip=()):
+    out=[]
+    for ref in gc.get_referrers(obj):
+        if id(ref) in skip:continue
+        name=type(ref).__module__+'.'+type(ref).__name__
+        if isinstance(ref,dict):
+            keys=[k for k,v in ref.items() if isinstance(k,str) and v is obj]
+            name+=f" ({len(ref)}) "+','.join(keys[:6])
+            if '__name__' in ref and type(ref['__name__']) is str:name+=' in '+ref['__name__']
+        elif isinstance(ref,types.MethodType):name+=' '+ref.__func__.__qualname__
+        elif isinstance(ref,types.CellType):
+            holders=[]
+            for cells in gc.get_referrers(ref):
+                if type(cells)!=tuple:continue
+                for func in gc.get_referrers(cells):
+                    if type(func)==types.FunctionType and func.__closure__ is cells:
+                        holders.append(func.__qualname__)
+            name+=' '+str(holders[:9])
+        elif isinstance(ref,types.FrameType):name+=' '+ref.f_code.co_name
+        out.append(name)
+    return out
+def refs(last):
+    for k in ('app','rt','appstate','history','inspect','state','cp','store'):
+        obj=last[k]()
+        if obj is None:continue
+        print('hold',k,explain(obj)[:16],file=sys.stderr,flush=True)
+with _private(source,None) as (p,digest):
+    with closing(sqlite3.connect(p)) as conn:
+        run=conn.execute("SELECT value FROM l5_meta WHERE key='run_id'").fetchone()[0]
+        [(branch,head)]=conn.execute('SELECT branch_id,head_revision_id FROM l5_branches')
+    state('start')
+    for it in range(iterations):
+        asyncio.run(once(p,run,branch,head))
+        state(str(it)+'-before')
+        state(str(it)+'-gc1')
+        state(str(it)+'-gc2')
+    if debug==1:refs(seen[-1])
+    if debug==2:
+        from fastapi.dependencies import models
+        for f in (models._is_gen_callable_cached,models._is_async_gen_callable_cached,models._is_coroutine_callable_cached):
+            size=f.cache_info()
+            f.cache_clear()
+            state(f.__name__)
+            rows[-1]['prior_cache_info']=size._asdict()
+    state('end')
+print(json.dumps(dict(profile=os.environ['SQUASH_GEN2_PROFILE'],action=action,source=digest,rows=rows),indent=2,sort_keys=True))

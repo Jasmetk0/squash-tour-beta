@@ -1,0 +1,60 @@
+from statistics import median as md
+from pathlib import Path
+import json
+from itertools import chain
+d=Path('/workspace/match-data/baseline')
+out=Path('tools/gen2_perf_lab/results/20261229/match')
+commit,source=(d/'revision').read_text().splitlines()
+host={"machine":"Linux x86_64", "cpu":"AMD EPYC 9V74", "cpu_affinity":[1], "container_quota_cores":4, "host_shared":True, "process_address_space_limit_mib":1024, "cgroup_memory_limit_mib":16384, "compiler":"GCC 14.2.0", "python_hash_seed":0}
+metadata={"base":"a67574fa6f28b89820ff3126b68d9f07d05cae7f","runtime_tree":source,"measurement_checkout":commit,"probe_commit":"593c80839581e058eaf8316c20e422b6be95e4fe","probe_blob":"a47ddfa59c6b4b0bfa6f83db8c9489e22c1cccf8","host":host}
+match={**metadata,"legs":[]}
+rng={**metadata,"legs":[]}
+for contract in ('legacy','v3'):
+    print(contract)
+    def read(name):
+        x=json.loads((d/name).read_text()); assert x['contract']==contract
+        return x
+    v=read(f'{contract}-verify.json')
+    assert all(t['writer']['models']==t['writer']['verified']==t['writer']['calls'] for t in v['samples'])
+    expected=v["witness"]
+    print(expected)
+    match['legs'].append(v)
+    for i,b in enumerate(['python','rng','native','native','rng','python'],1):
+        m=read(f'{contract}-{i}-{b}.json')
+        assert m['backend']==b and len(m['samples'])==3 and m['witness']==expected
+        assert m['stream']==v['stream'] and m['word_acceleration']==v['word_acceleration']
+        assert m['binary_sha256']==(v['binary_sha256'] if b!='python' else None)
+        assert not m['native_sport_math']
+        if b=='native':
+            for t in m['samples']:
+                assert t['writer']['calls']==t['writer']['models']==v['samples'][0]['writer']['models']
+                assert t['writer']['bytes']==v['samples'][0]['writer']['bytes']
+        match['legs'].append(m)
+    for b in ('python','rng','native'):
+        legs=[x for x in match['legs'] if x['contract']==contract and x['backend']==b]
+        samples=[t for m in legs for t in m['samples']]
+        wall=[t["wall_ns"]/1e9 for t in samples]
+        cpu=[t["cpu_ns"]/1e9 for t in samples]
+        peak=[x['peak_rss_kib']/1024 for x in legs]
+        print(b,'wall %.4f [%.4f:%.4f], cpu %.4f, RSS %.2f, matches/s %.2f rallies/s %.1f'%(md(wall),min(wall),max(wall),md(cpu),max(peak),expected['matches']/md(wall),expected['rallies']/md(wall)))
+        profile=legs[0]['profile']
+        print('profile',profile['elapsed_s'],[(x['name'],x['calls'],round(x['inclusive_s'],3),round(100*x['inclusive_s']/profile['elapsed_s'],2)) for x in profile['functions'] if x['name'] in ('_simulate_hidden_control_rally','validate_python','create_with_validated_hash','first_randoms','_prepare_rally_gameplans','_probability_logit','counter_fit','_next_control_state','_poly','stamina_power','advance_states','_build_result')])
+    for i,b in enumerate(['python','native','native','python'],1):
+        raw=read(f'{contract}-raw-{i}-{b}.json')
+        assert raw['backend']==b and raw['checked_against_reference']==(b=='native') and raw['stream']==v['stream']
+        assert raw['binary_sha256']==(v['binary_sha256'] if b=='native' else None)
+        rng['legs'].append(raw)
+    for b in ('python','native'):
+        legs=[x for x in rng['legs'] if x['contract']==contract and x['backend']==b]
+        print(b, 'raw RSS %.2f MiB' % max(x['peak_rss_kib']/1024 for x in legs))
+        for name in ['unit','integer','derive','branch_first','segment_batch']:
+            samples=[t for x in legs for t in x['rng'][name]['samples']]
+            assert len(samples)==6
+            count=legs[0]['rng'][name]['calls']
+            wall=md(t['wall_ns'] for t in samples)
+            cpu=md(t['cpu_ns'] for t in samples)
+            print(name,'%.0f ns/call %.0f CPU ns/call %.0f calls/s'%(wall/count,cpu/count,1e9*count/wall))
+for name,payload in [('dispatch',match),('rng',rng)]:
+    path=out/(name+'.json')
+    path.write_text(json.dumps(payload,indent=2,ensure_ascii=False)+'\n')
+    assert json.loads(path.read_text())==payload

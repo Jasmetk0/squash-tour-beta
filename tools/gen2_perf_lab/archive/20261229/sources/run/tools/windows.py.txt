@@ -1,0 +1,19 @@
+import sys,json,sqlite3,hashlib
+from pathlib import Path
+from contextlib import closing
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.l2 import CP_KEY
+for path in sorted(Path('/workspace/run/db').glob('w*/fax.sqlite')):
+ if any(Path(str(path)+suffix).exists() for suffix in ('-wal','-shm','-journal')): continue
+ sl=path.parent.name
+ md=json.loads(path.with_suffix('.meta.json').read_text())
+ run=md['run_id']
+ st=path.stat()
+ with closing(L5Store.inspection_reader(str(path),run,(st.st_dev,st.st_ino),immutable=True)) as store:
+  head=store.branch_head(run,md['branch_id'])
+  h=store.read_header(run,*head)
+  manifest=store.get_json(h['components'][CP_KEY])
+  a=manifest['seqs']['cp.events']
+  n=sum(store.db.execute('select length(body) from l5_blobs where digest=?',(d,)).fetchone()[0] for d in a['window'])
+  b=store.db.execute('select count(*),sum(length(body)) from l5_blobs').fetchone()
+  print(sl,head[0],a['base'],len(a['window']),n,b,st.st_size)

@@ -1,0 +1,40 @@
+"""Fresh diagnostic worker profiling portable standalone staging. No persistent changes."""
+import sys, json, os, gc, weakref, time, inspect, functools
+from pathlib import Path
+from tools.gen2_benchmark_memory import current_rss_kib, peak_rss_kib
+from tools.gen2_portable_cold_probe import sample, elapsed
+from beta_engine.experiment_gen2 import portable
+from beta_engine.experiment_gen2.portable import staging
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+points=[]
+ref=None
+start=sample()
+def point(label):
+    record = dict(label=label, rss=current_rss_kib(), peak=peak_rss_kib(), ref_live=bool(ref and ref()), **elapsed(start,sample()))
+    points.append(record)
+    print(record,file=sys.stderr,flush=True)
+def around(owner, name):
+    real=getattr(owner, name)
+    @functools.wraps(real)
+    def measured(*a, **k):
+        global ref
+        point(name+':enter')
+        out=real(*a,**k)
+        if name=='open':
+            ref=weakref.ref(out)
+        point(name+':leave')
+        return out
+    setattr(owner, name, measured)
+around(staging, '_stage_sqlite_from_zip')
+around(staging, '_verify_staged_health')
+around(staging, '_verify_staged_blobs')
+around(staging, '_verify_one_branch')
+around(staging, 'audit_checkpoint')
+around(L5Runtime,'open')
+around(L5Runtime,'close')
+around(gc, 'collect')
+point('start')
+archive=Path(sys.argv[1])
+validated=portable.validate_archive_file(archive)
+point('done')
+print(json.dumps(dict(digest=validated['archive_digest'],heads=validated['expected_branch_heads'],points=points),indent=2))

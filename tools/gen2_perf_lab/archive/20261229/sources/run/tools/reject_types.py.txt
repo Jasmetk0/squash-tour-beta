@@ -1,0 +1,13 @@
+@pytest.mark.parametrize("broken", ["not a blob", 17, 0.125])
+def test_bad_sqlite_storage_classes_cannot_be_reused(window, broken):
+    rows, rt, ids, decoded = window
+    s = rt.store
+    s.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (broken, ids[1]))
+    for reader in (s.iter_utf8_bytes(ids), rows(rt, ids, decoded)):
+        with closing(reader):
+            s.read_trace = {}
+            assert next(reader)[0] == ids[0]
+            with pytest.raises(TypeError):
+                next(reader)
+            assert list(s.read_trace) == [ids[0]]
+            assert not list(reader)

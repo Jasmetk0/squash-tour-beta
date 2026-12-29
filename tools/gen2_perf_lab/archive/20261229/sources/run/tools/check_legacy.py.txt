@@ -1,0 +1,37 @@
+"""Compare old Saved RNG fixtures to the frozen test driver on three lab configurations."""
+from pathlib import Path
+import hashlib,sys,json,subprocess
+from tests.experiment_gen2.test_gen2_legacy_saved_rng import MODES,BASE,_fixture
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path("tools/gen2_perf_lab/results/20261229/recovery")
+def read(p):return json.loads(p.read_bytes())
+def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
+def run(key='legacy-cross',write=False):
+ src=git('rev-parse','HEAD:src')
+ git('diff','--exit-code','a67574fa6','--','tests/fixtures/gen2_legacy_rng','tests/support/gen2_legacy_rng.py','tests/experiment_gen2/test_gen2_legacy_saved_rng.py')
+ expected={}
+ for mode in MODES:
+  original,binary=_fixture(mode)
+  check={}
+  for k in ('draw','source','restored_child'):
+   r=original[k]
+   proof=hashlib.sha256(json.dumps(r,sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+   check[k]=dict(steps=r['audit']['steps'],revisions=r['audit']['revisions'],sha256=proof)
+  expected[mode]=dict(checks=check,opening=hashlib.sha256(binary).hexdigest())
+ out=dict(schema='gen2.perf.legacy_cross.v1',src=src,baseline=BASE,affinity=[1,3],runs=[],observer_sha256=hashlib.sha256((R/'tools/legacy_read.py').read_bytes()).hexdigest())
+ for name,seed in [('fast',337),('fast-verify',7921),('off',0)]:
+  tag=key+'-'+name
+  assert git('rev-parse','HEAD:src')==src
+  if not (R/'logs'/(tag+'.json')).exists():
+   print('waiting for',tag)
+   return
+  tracker=read(R/'logs'/(tag+'.json'))
+  assert tracker['status']==0 and (R/'logs'/(tag+'.src')).read_text().strip()==src
+  stat=read(R/'results'/(tag+'.json'))
+  assert stat==dict(profile=name,hash_seed=str(seed),baseline=BASE,verified=expected)
+  out['runs'].append(dict(**stat,worker=tracker))
+  print(name,seed,tracker['elapsed'],tracker['largest_process_peak_kib'])
+ print(expected)
+ if write:(dest/'legacy-profiles.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':run(*sys.argv[1:])

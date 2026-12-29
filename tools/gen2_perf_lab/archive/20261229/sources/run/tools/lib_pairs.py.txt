@@ -1,0 +1,51 @@
+"""ABBA BAAB. One private copy retained to let the original acceptance read the alternative encoding."""
+from pathlib import Path
+import sys, tempfile, hashlib
+from whole import R, job, parse, check_settings
+from tools.gen2_perf_lab.pairs import _sample, ORDER
+if not __debug__:raise SystemExit('checks required')
+def main(key='lib-w06',level='6'):
+    refs=parse(R/'profiles/receipt629.json')['witnesses'][104:115]
+    original=R/'db/w06/fax.sqlite'
+    expected_sha='25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46'
+    with original.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==expected_sha
+    identity=None
+    assets={};records=[]
+    with tempfile.TemporaryDirectory(prefix='g2-lib-corpus-') as name:
+        trial=Path(name)/'w06'
+        for i,arm in enumerate(ORDER,1):
+            tag=f"{key}-{i}-{arm}"
+            with tempfile.TemporaryDirectory(prefix='g2-lib-pair-') as folder:
+                out=trial if i==2 else Path(folder)/'copy'
+                report=job(tag,'baseline',[R/'tools/lib_w06.py',arm,level,R/'db/w05/fax.sqlite',out])
+                check_settings(report,False)
+                assert report['witnesses']==refs
+                same,cost=_sample(report)
+                fp=same['output_sha256'],same['sqlite_bytes']
+                assert fp==assets.setdefault(arm,fp)
+                assert (fp[0]==expected_sha)==(arm=='A')
+                logical={k:v for k,v in same.items() if k not in ('output_sha256','sqlite_bytes')}
+                if identity is None:identity=logical
+                assert logical==identity
+                rows=report['compression']['rows']
+                assert len(rows)==67 and sum(row[0] for row in rows)==177177483
+                assert arm=='B' or sum(row[1] for row in rows)==20120081
+                assert not records or [r[0] for r in rows]==[r[0] for r in records[0]['compression']['rows']]
+                records.append(report)
+                print(tag,fp,cost,report['compression']['counts'],flush=True)
+        proof=job(key+'-compat','baseline',[R/'tools/lib_compat.py',original,trial/'fax.sqlite'])
+        assert proof['sha256']==[assets[leg][0] for leg in 'AB']
+        print('compare',proof['different_packed'],proof['audit']['logs'],flush=True)
+        audit=None
+        from tools.gen2_perf_lab.fax_window import _private
+        for arm,src in (('A',original),('B',trial/'fax.sqlite')):
+            with _private(src,None) as (copy,digest):
+                assert digest==assets[arm][0]
+                response=job(key+'-read-'+arm,'baseline',['-m','tools.rng_v3.accept_fax','--db',copy,'--prefix','--rollover','--logs'])
+                assert response['audit']['steps']==response['audit']['revisions']==115
+                assert response['audit']['anchor']=='not-used'
+                assert response['logs']==proof['audit']['logs']
+                if audit is None:audit=response
+                assert response==audit
+        print('physical',assets,'common head',audit['head'],flush=True)
+if __name__=='__main__':main(*sys.argv[1:])

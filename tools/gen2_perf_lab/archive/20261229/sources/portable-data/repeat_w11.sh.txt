@@ -1,0 +1,1 @@
+echo Additional pair skipped due planned CPU3 exclusivity

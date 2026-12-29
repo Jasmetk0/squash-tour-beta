@@ -1,0 +1,51 @@
+from pathlib import Path
+from tools.bench_fax_v03_full_season import canonical_hash
+import json,re,hashlib,sys,sqlite3
+from contextlib import closing
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229/fax')
+parse=lambda path:json.loads(path.read_text())
+output={}
+for db,n in [('w05',104),('s2w01',629)]:
+    path=R/'db'/db/'fax.sqlite'
+    evidence=parse(R/'profiles'/('saved-'+db+'.json'))
+    with path.open('rb') as f:assert evidence['source_sha256']==hashlib.file_digest(f,'sha256').hexdigest()
+    rows=evidence.pop('witnesses')
+    assert all(x[0]==f'rev-{i:06d}' for i,x in enumerate(rows,1))
+    assert evidence['closed']==n-1 and evidence['active']==1 and len(rows)==n
+    assert evidence['command_digest']==canonical_hash(rows)
+    assert evidence['reply_digest']==canonical_hash([x[1::2] for x in rows])
+    with closing(sqlite3.connect(path.as_uri()+'?mode=ro&immutable=1',uri=True)) as sql:
+        assert [(a,c) for a,b,c,d in rows]==sql.execute("SELECT revision_id,root FROM l5_revisions WHERE sequence>1 ORDER BY sequence").fetchall()
+    if db=='w05':prefix=rows
+    else:assert rows[:104]==prefix
+    output[db]=evidence
+segments=[]
+for name,first,last in [('w13',173,196),('w18',197,258),('w19check',259,272),('w55',531,614),('engine-1-A',105,115),('engine-2-B',105,115),('live-replies06',105,115)]:
+    orig=parse(R/'results'/(name+'.json'))
+    witness=rows[first-1:last]
+    assert len(witness)==len(orig['commands'])
+    assert orig['command_digest']==canonical_hash(witness)
+    assert [r[:2] for r in witness]==[[c['revision'],c['action']] for c in orig['commands']]
+    if name=='live-replies06':assert orig['witnesses']==witness
+    assert orig['benchmark']['integrity']['final_head_root']==witness[-1][2]
+    segments.append(dict(name=name,start=first,last=last,command_digest=orig['command_digest'],output_sha256=orig['output_sha256']))
+assert segments[-1]['output_sha256']==segments[-2]['output_sha256']==segments[-3]['output_sha256']
+print(output,len(segments))
+output['cross_checks']=segments
+if 'replay' in sys.argv:
+    direct=parse(R/'results/reply05.json')
+    ref=parse(R/'results/clean-recovery-w05.json')['identity']
+    assert direct['audit']==ref['replay'] and direct['checkpoint']==ref['audit']
+    assert direct['costs']['reply_digest']==output['w05']['reply_digest']
+    assert direct['costs']['replay_check']['calls']==104
+    output['w05_replay']=dict(reply_digest=direct['costs']['reply_digest'],checked=104)
+    print('W05 Replay OK')
+data=dict(**output,columns=['revision','action','head_root','canonical_result_sha256'],witnesses=rows)
+s=json.dumps(data,indent=2,sort_keys=True)
+s=re.sub(r'\[\s*("rev-\d{6}"),\s*("[^"]+"),\s*("[0-9a-f]{64}"),\s*("[0-9a-f]{64}")\s*\]',r'[\1, \2, \3, \4]',s)
+assert json.loads(s)==data
+if 'write' in sys.argv:
+    assert 'replay' in sys.argv
+    (dest/'receipts.json').write_text(s+'\n')

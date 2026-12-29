@@ -1,0 +1,46 @@
+"""Public Packed reader against a67574fa with cancellation, limits, framing and UTF-8 boundaries."""
+import hashlib, json, lzma, zlib, random, importlib.util
+from beta_engine.experiment_gen2.portable import packed_blob as trial
+from beta_engine.experiment_gen2 import l5_blocks
+spec=importlib.util.spec_from_file_location('reference','/workspace/verify/src/beta_engine/experiment_gen2/portable/packed_blob.py')
+reference=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reference)
+def examine(mod, digest, body, stop, shape):
+    count=0
+    def cancel():
+        nonlocal count
+        count+=1
+        return count==stop
+    def chunks():
+        for i in range(0,len(body),shape):
+            if i%7==0: yield b''
+            yield body[i:i+shape]
+        if stop==-1: raise OSError('packed source mismatch')
+    try:
+        if shape:
+            out=mod.verify_packed_blob_stream(digest,chunks(),cancel_check=cancel)
+        else:
+            out=mod.verify_packed_blob(digest,body,cancel_check=cancel)
+        return out, count
+    except Exception as exc:
+        return type(exc).__name__, getattr(exc,'code',None),str(exc), count
+
+stats={}
+for size in (1,7,32,1<<18):
+    reference._BLOCK=trial._BLOCK=l5_blocks.BLOCK_BYTES=size
+    for limit in (240,241,242,1<<31):
+        reference.MAX_BODY_BYTES=trial.MAX_BODY_BYTES=limit
+        raw=b'q'*232+'🐿Ě'.encode()+b'abc'
+        assert len(raw)==241
+        for pack in (zlib.compress,lambda raw:lzma.compress(raw,preset=0)):
+            digest=hashlib.sha256(raw).hexdigest()
+            good=pack(raw)
+            for body in (good,good[:-1],good+pack(b''),good+b'\0',b'',good[:7],pack(raw+b'\xff'),pack(raw+b'\xc3'),pack(raw+b'ok'),good[:-2]+bytes([good[-2]^1])+good[-1:]):
+                for shape in (None,1,7,17,20000):
+                    for stop in (None,1,2,-1):
+                        a=examine(reference,digest,body,stop,shape)
+                        b=examine(trial,digest,body,stop,shape)
+                        assert a==b,(a,b,size,shape,stop)
+                        key=a[1] if a[0]=='PortableArchiveError' else a[0]
+                        stats[key]=stats.get(key,0)+1
+print(json.dumps(stats))

@@ -1,0 +1,35 @@
+from pathlib import Path
+from statistics import median
+import json,sys,hashlib
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+def get(p):return json.loads(Path(p).read_text())
+def code(t):return hashlib.sha256(Path('/workspace',t,'src/beta_engine/experiment_gen2/history_lookup.py').read_bytes()).hexdigest()
+def measure(tag='damage',order='ABBA',cases=('request','order','snapshot','end'),trial='parts'):
+    summary=dict(schema='gen2.perf.large_slot_reject.v1',order=order,cases={},source=dict(A=code('qa-core'),B=code(trial)))
+    assert order in ('ABBA','ABBABAAB','AB')
+    reference=get(R/'profiles/part-slot.json')
+    for case in cases:
+        out=summary['cases'][case]=dict(samples=[],metrics={})
+        for i,leg in enumerate(order,1):
+            ident=f'{tag}-{case}-{i}-{leg}'
+            monitor=get(R/'logs'/(ident+'.json'))
+            assert monitor['status']==0
+            x=get(R/'results'/(ident+'.json'))
+            assert x['arm']==leg and x['case']==case and x['history']==summary['source'][leg]
+            assert x['head']==reference['common']['head'] and x['affinity']==[0,4]
+            assert x['source']==reference['common']['input']['raw_sha256']
+            assert x['input']!=x['source'] and x['proof']['count']>=1
+            for key in ('input','proof'):
+                assert x[key]==out.setdefault(key,x[key]),(key,leg,case)
+            assert x['before_kib']<=x['before_ordinary_peak']<=x['peak_kib']<=monitor['peak_kib']
+            out['samples'].append({k:v for k,v in x.items() if k not in ('input','proof','history','source','case','head','affinity')})
+        print(case,out['proof']['first_loc'],out['proof']['first_type'])
+        for key in ('wall','cpu','before_ordinary_rss','peak_kib'):
+            a,b=([row[key] for row in out['samples'] if row['arm']==leg] for leg in 'AB')
+            diff=[round((y/x-1)*100,4) for x,y in zip(a,b,strict=True)]
+            change=round((median(b)/median(a)-1)*100,4)
+            out['metrics'][key]=dict(median_a=median(a),median_b=median(b),paired_pct=diff,change_pct=change)
+            print(key,*[round(median(series)/(1024 if key not in ('wall','cpu') else 1),2) for series in (a,b)],change,diff)
+    (R/'profiles'/(tag+'.json')).write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':measure(*sys.argv[1:])

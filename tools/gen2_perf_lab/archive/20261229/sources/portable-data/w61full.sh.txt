@@ -1,0 +1,36 @@
+set -eu
+date -u
+echo "W61 leg $1"
+if [[ $1 == A ]]; then
+ export PYTHONPATH=$D/control/src:.
+else
+ export PYTHONPATH=src:.
+fi
+python - "$1" <<'PY'
+import os,sys,pathlib,shutil,hashlib
+from beta_engine.experiment_gen2.portable import container
+module=pathlib.Path(container.__file__)
+digest=hashlib.sha256(module.read_bytes()).hexdigest()
+expected={'A':'aa88a71af5221f769007eeb01c47fddc6faded5a7730fafe5fcb2bad624abd49','B':'2d7c4bc3ab4279f88b2b111b7add47c34618c7f5d81256c6e6737f74b6b2ce95'}
+assert digest==expected[sys.argv[1]],(module,digest)
+print('Using module',module,digest)
+free=shutil.disk_usage(os.environ['D']).free
+print('free bytes',free)
+assert free>5*1024**3
+PY
+python -m tools.bench_gen2_portable_saved $D/w61/fax.sqlite --keep $D/w61"$1" >$D/w61"$1".json
+python - "$1" <<'PY'
+from pathlib import Path
+import json,sys,os
+d=Path(os.environ['D'])
+a=json.loads((d/'w61_export_reference.json').read_text())
+b=json.loads((d/f'w61{sys.argv[1]}.json').read_text())
+for k in 'source_sha256 source_bytes archive_sha256 archive_bytes verified_heads revisions blobs'.split(): assert a[k]==b[k],(k,a[k],b[k])
+if sys.argv[1]=='B':
+ first=json.loads((d/'w61A.json').read_text())
+ for k in first:
+  if k not in ('phases','cold_open_phases'): assert first[k]==b[k],(k,first[k],b[k])
+print('All hashes, Saved heads, revisions, packed blobs matched')
+print(b['phases'])
+PY
+date -u

@@ -1,0 +1,301 @@
+"""Differential checks for one immutable W61 source and in-memory slot mutations.
+
+Run in /workspace/parts with PYTHONPATH=src:. and the project interpreter.
+Only the selected L5 row is fetched. No modified slot is persisted.
+JSON lines contain counts and digests, never sporting payloads.
+"""
+
+import argparse
+import gc
+import hashlib
+import json
+import os
+from contextlib import closing, nullcontext
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+if not __debug__:
+    raise SystemExit("Assertions are required")
+
+os.environ["SQUASH_GEN2_ARCHIVE_FACTS"] = "1"
+from tools import bench_fax_v03_full_season as bench
+
+bench.configure_benchmark_runtime()
+
+from pydantic import ValidationError
+
+from beta_engine.domain.canonical_records import dumped_bytes
+from beta_engine.domain.players.calendar_continuation_match import (
+    CalendarContinuationMatch,
+    observe_validated_results,
+)
+from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
+from beta_engine.experiment_gen2 import history_lookup as h
+from beta_engine.experiment_gen2.archive_facts import ArchiveFacts
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.runtime_l5 import (
+    L5Runtime, _event_model, active_writer, paused_cyclic_gc,
+)
+
+SOURCE = Path("/workspace/run/db/w61/fax.sqlite")
+_LAB_IDS = json.loads(SOURCE.with_suffix(".meta.json").read_bytes())
+RUN = _LAB_IDS["run_id"]
+BRANCH = _LAB_IDS["branch_id"]
+DIGEST = "ec82115d9e020d4e68e397106887d6f4899304fd93ef1a6325c278fa6a16b366"
+THRESHOLD = 32 * 1024 * 1024
+PREFIX = '{"accepted":['
+TAIL = '],"authorities":['
+BOUNDARY = '},{"audit_reason":'
+QUICK = {"reduced", "escaped-early", "duplicate-across-cut", "extra-array",
+         "invalid-last-request", "observer", "foreign-owner"}
+
+
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def fingerprint(value):
+    return hashlib.sha256(compact(value).encode()).hexdigest()
+
+
+def evidence(matches, frame=None):
+    """Hash every re-encoded result in order. Never retain a second decoded graph."""
+    digest = hashlib.sha256()
+    if frame is not None:
+        digest.update(PREFIX.encode())
+    fields = []
+    counts = [0, 0, 0]
+    for i, m in enumerate(matches):
+        assert type(m) is CalendarContinuationMatch and m.sealed_bytes is None
+        if i:
+            digest.update(b",")
+        digest.update(dumped_bytes(m))
+        fields.append([m.match_id, sorted(m.model_fields_set), sorted(m.result.model_fields_set)])
+        counts[0] += len(m.result.rally_log.events)
+        counts[1] += len(m.result.timeline_log.events)
+        counts[2] += len(m.result.stamina_log.transitions)
+    if frame is not None:
+        digest.update(frame.encode())
+    return {"matches": len(matches), "logs": counts, "content": digest.hexdigest(),
+            "fields": fingerprint(fields)}
+
+
+def error_signature(exc):
+    # Keep order, all locations, error codes, messages and JSON parser positions.
+    # Omitting input avoids retaining the malformed slot and its nested values.
+    result = {"exception": type(exc).__qualname__}
+    if isinstance(exc, ValidationError):
+        rows = exc.errors(include_url=False, include_context=False, include_input=False)
+        result.update(count=len(rows), first=rows[0]["type"], first_loc=rows[0]["loc"],
+                      diagnostics=fingerprint([exc.title, rows]))
+    else:
+        result["diagnostics"] = fingerprint(str(exc))
+    return result
+
+
+def evaluate(rt, name, text, candidate, frame):
+    calls = {"attempt": 0, "split": 0, "ordinary": 0}
+    original, proposal = h._accepted, h._large_slot
+    observed = []
+    owner = rt
+    facts = ArchiveFacts()
+    facts.verify = name == "verify-facts"
+    if name == "no-facts":
+        facts = None
+    if name in {"foreign-owner", "readers"}:
+        owner = SimpleNamespace(run_id=rt.run_id, branch_id=rt.branch_id,
+                                store=rt.store, _replay=False, pending=[], sink=rt.sink)
+        if name == "foreign-owner":
+            owner.branch_id = "foreign-" + owner.branch_id
+        else:
+            owner.store = SimpleNamespace(load_readers=object())
+    direct = {"direct": "1", "verify-direct": "verify"}.get(name)
+    observer = (observe_validated_results(lambda result: observed.append(result.match_id))
+                if name == "observer" else nullcontext())
+
+    def ordinary(*args, **kwargs):
+        calls["ordinary"] += 1
+        return original(*args, **kwargs)
+
+    def split(*args, **kwargs):
+        calls["attempt"] += 1
+        event = proposal(*args, **kwargs)
+        if event is not None:
+            calls["split"] += 1
+            assert type(event) is GlobalSlot
+            if frame is not None:
+                # Check the real slot's entire frame as well as the accepted array.
+                empty = event.model_copy(update={"accepted": ()})
+                assert dumped_bytes(empty) == (PREFIX + frame).encode()
+        return event
+
+    with active_writer(rt._native_writer), saved_load_inputs(), paused_cyclic_gc(), observer:
+        try:
+            if candidate:
+                with patch.object(h, "_accepted", ordinary), patch.object(h, "_large_slot", split):
+                    rows = h._grouped_accepted(owner, text, _event_model, facts,
+                                               name != "incomplete", direct)
+            else:
+                rows = ordinary(owner, text, _event_model)
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError, StopIteration) as exc:
+            outcome = error_signature(exc)
+        else:
+            outcome = evidence(rows, frame)
+    if name == "observer":
+        outcome.update(observed=len(observed), callbacks=fingerprint(observed))
+    return outcome, calls
+
+
+def reduced_cases(rows, suffix):
+    """All source records are real. Use a valid partial slot as the small control."""
+    def wrap(records, tail=suffix):
+        return PREFIX + ",".join(records) + tail
+
+    base = wrap(rows)
+    yield "reduced", base, True, "split"
+    # A second key *before* the recognised end of the array can override the first.
+    # The reference decoder decides the effective member, including Unicode escapes.
+    for name, key in [("duplicate-early", '"accepted"'),
+                      ("escaped-early", r'"accep\u0074ed"'),
+                      ("mixed-early", '"Accepted"')]:
+        injection = '], ' + key + ' : ['
+        yield name, PREFIX + ",".join(rows[:7]) + injection + ",".join(rows[7:]) + suffix, None, "ordinary"
+    for name, key in [("duplicate-late", '"accepted"'),
+                      ("escaped-late", r'"\u0061ccepted"'),
+                      ("mixed-late", '"Accepted"')]:
+        yield name, base[:-1] + ', ' + key + ' : []}', None, "ordinary"
+    yield "duplicate-tail", base.replace(TAIL, TAIL + TAIL, 1), None, "ordinary"
+    assert '"branch_id":' in suffix
+    yield "escaped-tail", wrap(rows, suffix.replace('"branch_id":', r'"branch\u005fid":', 1)), True, "ordinary"
+    changed = rows[-1].replace('"match_id":', r'"match\u005fid":', 1)
+    assert changed != rows[-1]
+    yield "escaped-match", wrap([*rows[:-1], changed]), True, None
+    yield "extra-array", PREFIX + ",".join(rows[:7]) + '],[' + ",".join(rows[7:]) + suffix, False, "ordinary"
+    nested = '{"audit_reason":"nested","other":[' + ",".join(rows) + ']}'
+    yield "false-boundary", wrap([nested]), False, "ordinary"
+    yield "extra-comma", wrap([*rows[:7], "", *rows[7:]]), False, "ordinary"
+    yield "truncated-tail", base[:-1], False, "ordinary"
+    yield "trailing-root", base + "{}", False, "ordinary"
+    # Both sides can validate independently. Only the complete slot sees this conflict.
+    yield "duplicate-across-cut", wrap([*rows, rows[0]]), False, "ordinary"
+    yield "reordered", wrap([*rows[6:], *rows[:6]]), False, "ordinary"
+    # MatchResult and GlobalSlot have different strictness. Preserve even a
+    # legacy value the ordinary decoder can coerce but the strict adapter cannot.
+    last = json.loads(rows[-1])
+    last["result"]["best_of"] = str(last["result"]["best_of"])
+    yield "numeric-string", wrap([*rows[:-1], compact(last)]), None, "ordinary"
+    last = json.loads(rows[-1])
+    last["result"]["extension"] = BOUNDARY + TAIL + ' "accepted" \\ '
+    yield "escaped-in-string", wrap([*rows[:-1], compact(last)]), None, None
+    last = json.loads(rows[-1])
+    old = last["request_fingerprint"]
+    last["request_fingerprint"] = ("0" if old[0] != "0" else "1") + old[1:]
+    yield "invalid-last-request", wrap([*rows[:-1], compact(last)]), False, "ordinary"
+    last = json.loads(rows[-1])
+    last["result"]["rally_log"]["events"] = []
+    yield "empty-last-rallies", wrap([*rows[:-1], compact(last)]), False, "ordinary"
+    last = json.loads(rows[-1])
+    last["result"]["stamina_log"]["transitions"] = []
+    yield "empty-last-stamina", wrap([*rows[:-1], compact(last)]), False, "ordinary"
+    last = json.loads(rows[-1])
+    last["result"]["timeline_log"]["events"] = []
+    yield "empty-last-timeline", wrap([*rows[:-1], compact(last)]), False, "ordinary"
+    header = json.loads(PREFIX + suffix)
+    old = header["source_checkpoint_fingerprint"]
+    header["source_checkpoint_fingerprint"] = ("0" if old[0] != "0" else "1") + old[1:]
+    yield "different-snapshot", wrap(rows, compact(header)[len(PREFIX):]), False, "ordinary"
+    header = json.loads(PREFIX + suffix)
+    header.pop("schema_version")
+    tail = compact(header)
+    assert tail.startswith(PREFIX + TAIL)
+    yield "implicit-schema", wrap(rows, tail[len(PREFIX):]), False, "ordinary"
+    yield "foreign-owner", base, False, "split"
+    for name in ("observer", "direct", "verify-direct", "incomplete", "verify-facts",
+                 "no-facts", "readers", "below-limit"):
+        yield name, base, True, "ordinary"
+
+
+def review(rt, selected):
+    raw = rt.store.get_blob(DIGEST)
+    assert hashlib.sha256(raw.encode()).hexdigest() == DIGEST
+    assert raw.startswith(PREFIX + '{"audit_reason":') and raw.count(TAIL) == 1
+    end = raw.index(TAIL)
+    suffix = raw[end:]
+    assert suffix.endswith("}") and len(raw) >= THRESHOLD
+    offsets = [len(PREFIX)]
+    while (at := raw.find(BOUNDARY, offsets[-1], end)) != -1:
+        offsets.append(at + 2)
+    assert len(offsets) == 96
+    rows = [raw[a:b - 1] for a, b in zip(offsets[:12], offsets[1:13], strict=True)]
+    seen, failures = set(), []
+
+    def check(name, text, valid, route, frame=None):
+        seen.add(name)
+        if selected and name not in selected:
+            return
+        # Preserve member boundaries and parser positions. A trailing JSON whitespace
+        # pad exercises the real size gate without replacing the production threshold.
+        if name != "full":
+            size = THRESHOLD - int(name == "below-limit")
+            assert len(text) <= size
+            text = text.ljust(size)
+        gc.collect()
+        reference, _ = evaluate(rt, name, text, False, frame)
+        gc.collect()
+        result, calls = evaluate(rt, name, text, True, frame)
+        equivalent = result == reference
+        correct = valid is None or valid == ("exception" not in reference)
+        if route is not None:
+            correct &= calls[route] == 1 and calls["ordinary"] + calls["split"] == 1
+        if name == "full":
+            correct &= (reference.get("content") == DIGEST and reference.get("matches") == 96
+                        and reference.get("logs", [None])[0] == 4716)
+        if name == "observer":
+            correct &= reference.get("observed") == len(rows)
+        if not (equivalent and correct):
+            failures.append(name)
+        print(compact({"case": name, "equal": equivalent, "expected": bool(correct),
+                       "calls": calls, "reference": reference,
+                       **({} if equivalent else {"candidate": result})}), flush=True)
+
+    check("full", raw, True, "split", suffix)
+    del raw
+    for case in reduced_cases(rows, suffix):
+        check(*case)
+    if selected - seen:
+        raise ValueError(f"Unknown cases: {sorted(selected - seen)}")
+    print(compact({"source": DIGEST, "tested": len(selected or seen), "failures": failures}), flush=True)
+    return int(bool(failures))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--quick", action="store_true", help="Seven reduced-slot controls only")
+    mode.add_argument("--case", action="append", help="Run a named case, repeatable")
+    args = parser.parse_args()
+    assert GlobalSlot.model_fields["accepted"].annotation == tuple[CalendarContinuationMatch, ...]
+    assert not SOURCE.is_symlink() and SOURCE.is_file()
+    before = SOURCE.stat()
+    with closing(L5Store.inspection_reader(
+        SOURCE, RUN, (before.st_dev, before.st_ino), immutable=True,
+    )) as store:
+        store.db.execute("PRAGMA query_only=ON")
+        assert store.db.execute("PRAGMA query_only").fetchone() == (1,)
+        [(branch, head, root)] = store.db.execute(
+            "SELECT branch_id,head_revision_id,head_root FROM l5_branches"
+        )
+        assert branch == BRANCH and head == "rev-000628" and root.startswith("94670709da14")
+        with closing(L5Runtime(store, RUN, branch)) as rt:
+            status = review(rt, QUICK if args.quick else set(args.case or ()))
+        assert not store.db.total_changes
+        store.assert_same_file()
+    after = SOURCE.stat()
+    assert (before.st_size, before.st_mtime_ns) == (after.st_size, after.st_mtime_ns)
+    return status
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

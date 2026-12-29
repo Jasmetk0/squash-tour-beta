@@ -1,0 +1,22 @@
+set -eu
+export PYTHONHASHSEED=0
+output=/workspace/match-data/baseline
+mkdir "$output"
+git rev-parse HEAD HEAD:src > "$output/revision"
+python tools/build_gen2_canonical.py --check
+for stream in legacy v3;do
+    python -m tools.gen2_perf_lab.match_dispatch "$stream" verify --repeats 1 > "$output/$stream-verify.json"
+    i=0
+    for name in python rng native native rng python;do
+        i=$((i+1))
+        echo "match $stream $i $name"
+        if [ "$i" -lt 4 ];then opt=--profile;else opt=;fi
+        python -m tools.gen2_perf_lab.match_dispatch "$stream" "$name" --repeats 3 $opt > "$output/$stream-$i-$name.json"
+    done
+    i=0
+    for name in python native native python;do
+        i=$((i+1))
+        echo "raw $stream $i $name"
+        python -m tools.gen2_perf_lab.match_dispatch "$stream" "$name" --micro --repeats 3 > "$output/$stream-raw-$i-$name.json"
+    done
+done

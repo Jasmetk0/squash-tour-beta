@@ -1,0 +1,41 @@
+
+
+def test_private_import_runtime_is_released_before_auditing_verified_head(tmp_path, monkeypatch):
+    """Use a real native opening, real archive, semantic open and checkpoint audit."""
+    import weakref
+
+    from beta_engine.experiment_gen2 import managed_profiles, portable
+    from beta_engine.experiment_gen2.portable import staging
+    from beta_engine.experiment_gen2.portable.runtime_env import configured_l5_verification_env
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    source = tmp_path / "source.sqlite"
+    with configured_l5_verification_env():
+        args = (source, "Lifetime probe", managed_profiles.TOUR)
+        preview = managed_profiles.opening(*args)
+        saved = managed_profiles.opening(*args, confirmation=preview["preview_fingerprint"])
+    review = portable.preview_full_export(source)
+    archive = tmp_path / "full.sqg2"
+    portable.export_full_archive(
+        source, archive, expected_archive_digest=review["archive_digest"],
+        expected_branch_heads=review["expected_branch_heads"],
+    )
+    closed, audited = [], []
+    original_close = L5Runtime.close
+    original_audit = staging.audit_checkpoint
+
+    def observe_close(runtime):
+        original_close(runtime)
+        closed.append(weakref.ref(runtime))
+
+    def observe_audit(store, run_id, revision, root):
+        assert closed and all(reference() is None for reference in closed)
+        audited.append((run_id, revision, root))
+        return original_audit(store, run_id, revision, root)
+
+    monkeypatch.setattr(L5Runtime, "close", observe_close)
+    monkeypatch.setattr(staging, "audit_checkpoint", observe_audit)
+    portable.import_standalone_archive(
+        archive, tmp_path / "imported.sqlite", expected_archive_digest=review["archive_digest"],
+    )
+    assert audited == [(saved["run_id"], saved["revision_id"], saved["root"])]

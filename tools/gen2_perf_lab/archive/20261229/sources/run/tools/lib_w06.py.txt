@@ -1,0 +1,25 @@
+"""One closed private W05, same writer, one optional encoder only inside the live benchmark."""
+import json, sys, os
+from pathlib import Path
+from unittest.mock import patch
+from lab_deflate import providers
+from tools.gen2_perf_lab import fax_window
+from beta_engine.experiment_gen2 import threaded_deflate as td
+arm, level, copy, target = sys.argv[1:]
+level = int(level)
+if not __debug__ or arm not in ('A','B') or td._cpu_budget()!=2:
+    raise RuntimeError("Require one control or trial with checks on two CPUs")
+event = []
+original = td.compress
+with providers([level], original, td.MIN_BYTES) as (encode, counts):
+    def measure(raw, compression_level):
+        assert compression_level == 6 and os.getenv(td.FLAG) == '1'
+        result = encode(raw, 6 if arm=='A' else 100+level)
+        event.append([len(raw),len(result)])
+        return result
+    with patch.object(td, 'compress', measure):
+        data = fax_window.run(Path(copy), target=66, keep=Path(target))
+    assert td.compress is original
+    assert counts[level]['calls'] == (sum(row[0]>=td.MIN_BYTES for row in event) if arm=='B' else 0)
+data['compression'] = dict(arm=arm,level=level,minimum=td.MIN_BYTES,counts=counts[level],rows=event)
+print(json.dumps(data, sort_keys=True))

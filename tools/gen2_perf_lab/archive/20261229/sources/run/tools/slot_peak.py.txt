@@ -1,0 +1,101 @@
+"""One verified FAX slot in a new interpreter. This CPU/RSS probe is not part of the engine."""
+import os,sys,json,time,gc,hashlib
+from contextlib import closing
+from pathlib import Path
+from tools import bench_fax_v03_full_season as bench
+from tools.gen2_benchmark_memory import current_rss_kib,peak_rss_kib
+from tools.gen2_perf_lab.checkpoint import _owner
+bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import history_lookup as h
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime,_event_model,active_writer,paused_cyclic_gc
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+from beta_engine.domain.players.calendar_continuation_match import CalendarContinuationMatch
+from pydantic import TypeAdapter
+from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
+R=Path('/workspace/run')
+if not __debug__:raise SystemExit('checks required')
+def points():
+    return dict(rss_kib=current_rss_kib(),peak_kib=peak_rss_kib())
+def event(source,idx):
+    sizes=[json.loads(line) for p in (R/'profiles'/'reader-01').glob('*.jsonl') for line in p.read_text().splitlines() if '"kind":"end"' in line]
+    assert len(sizes)==83
+    d=sorted(sizes,key=lambda x:x['bytes'],reverse=True)[idx]
+    assert d['valid']
+    return d['digest'],d['matches'],d['bytes']
+def frame(text):
+    pre=h._ACCEPTED
+    tail=h._ACCEPTED_END
+    part=h._MATCH_START
+    left=len(pre)
+    end=text.find(tail)
+    assert text.startswith(pre+part) and end>left and text.find(tail,end+1)<0
+    assert text.find('"accepted"',end)<0 and text.find('\\u',end)<0
+    sep='},'+part
+    pos=left
+    offsets=[pos]
+    while True:
+        j=text.find(sep,pos,end)
+        if j<0:break
+        pos=j+2
+        offsets.append(pos)
+    offsets.append(end+1)
+    return offsets,end
+def chunks(text,n,stats):
+    bounds,end=frame(text)
+    count=len(bounds)-1
+    assert n<=count
+    stats.update(slice_count=count,body_start=end,frame_len=len(text)-end,
+       suffix_escape=text.find('\\',end)>=0,offsets_digest=hashlib.sha256(json.dumps(bounds).encode()).hexdigest())
+    assert GlobalSlot.model_fields['accepted'].annotation==tuple[CalendarContinuationMatch,...]
+    record=h.decode_event(h._ACCEPTED+text[end:],_event_model)
+    assert type(record) is GlobalSlot and not record.accepted
+    validator=TypeAdapter(tuple[tuple[CalendarContinuationMatch,...]])
+    pieces=[]
+    for i in range(n):
+        low,high=i*count//n,(i+1)*count//n
+        a,b=bounds[low],bounds[high]-1
+        doc=''.join(('[[',text[a:b],']]'))
+        current,=validator.validate_json(doc,strict=True)
+        del doc
+        assert len(current)==high-low
+        pieces.extend(current)
+        del current
+    return record.model_copy(update={'accepted':tuple(pieces)}).canonical_evidence()
+def result(path,n,idx):
+    run,branch,head=_owner(path)
+    st=path.stat()
+    digest,num,raw_size=event(path,idx)
+    assert head[0]=='rev-000628' and head[1].startswith('94670709da14')
+    stats=dict(groups=n,rank=idx,cpu=sorted(os.sched_getaffinity(0)),head=head)
+    with closing(L5Store.inspection_reader(path, run, (st.st_dev,st.st_ino),immutable=True)) as store:
+        store.db.execute("PRAGMA query_only=ON")
+        with closing(L5Runtime(store,run,branch)) as rt, active_writer(rt._native_writer), saved_load_inputs():
+            assert rt._native_writer is not None
+            gc.collect()
+            stats['before']=points()
+            text=store.get_blob(digest)
+            assert len(text.encode())==raw_size
+            stats['escape']=text.count('\\')
+            stats['unicode_escapes']=text.count('\\u',text.find(h._ACCEPTED_END))
+            stats['suffix_escape_count']=text.count('\\',text.find(h._ACCEPTED_END))
+            stats['additional_accepted']=text.count('"accepted"')-1
+            stats['input']=points()
+            stats['input'].update(size=sys.getsizeof(text),raw_bytes=raw_size,raw_sha256=digest,chars=len(text),matches=num)
+            with paused_cyclic_gc(),h._own_memos():
+                w,c=time.perf_counter(),time.process_time()
+                slot=chunks(text,n,stats) if n else h.decode_event(text,_event_model)
+                stats.update(wall=time.perf_counter()-w,cpu_s=time.process_time()-c,after=points())
+            assert type(slot) is GlobalSlot and slot.run_id==run and slot.branch_id==branch
+            assert len(slot.accepted)==num and all(match.result.rally_log.events for match in slot.accepted)
+            # Canonical re-encoding is separate from the timed section and its high water.
+            raw=rt._decoded_event_bytes(slot)
+            assert raw==text.encode() and hashlib.sha256(raw).hexdigest()==digest
+            stats['output']=dict(sha256=digest,bytes=len(raw),matches=num,week=slot.week.ordinal,number=slot.number,
+                rally_count=sum(len(m.result.rally_log.events) for m in slot.accepted),
+                ids=hashlib.sha256(json.dumps([m.match_id for m in slot.accepted]).encode()).hexdigest())
+            stats['after_proof']=points()
+    assert path.stat().st_size==st.st_size
+    return stats
+if __name__=='__main__':
+    print(json.dumps(result(R/'db/w61/fax.sqlite',int(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 0),indent=2,sort_keys=True))

@@ -1,0 +1,92 @@
+"""One body in a fresh process (A/B), or all large slots in a single offline comparison (all)."""
+import gc
+import hashlib
+import json
+import sys
+import time
+from contextlib import closing
+from itertools import chain
+from pathlib import Path
+
+from tools import bench_fax_v03_full_season as fax
+from tools.compare_gen2_saved import _snapshot
+from tools.gen2_benchmark_memory import peak_rss_kib
+from tools.rng_v3.fax_logs import _checkpoint_window, _Inventory
+
+if not __debug__:
+    raise RuntimeError("Enable assertions")
+fax.configure_benchmark_runtime()
+from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
+from beta_engine.experiment_gen2 import history_lookup as h
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, _event_model, active_writer, paused_cyclic_gc
+
+target = "ec82115d9e020d4e68e397106887d6f4899304fd93ef1a6325c278fa6a16b366"
+
+
+def decode(rt, text, arm, complete):
+    with paused_cyclic_gc(), h._own_memos():
+        w, c = time.perf_counter(), time.process_time()
+        event = h.decode_event(text, _event_model) if arm == "A" else h._large_slot(text, _event_model)
+        timing = [time.perf_counter() - w, time.process_time() - c, peak_rss_kib()]
+        assert type(event) is GlobalSlot
+        h.owned(rt, event)
+        for match in event.accepted:
+            h.owned(rt, match)
+            assert match.sealed_bytes is None and match.result.rally_log.events
+            assert match.result.timeline_log.events and match.result.stamina_log.transitions
+        raw = rt._decoded_event_bytes(event)
+        assert raw == text.encode()
+        counts = [len(event.accepted), sum(len(m.result.rally_log.events) for m in event.accepted)]
+        evidence = [hashlib.sha256(raw).hexdigest(), *counts]
+        del raw
+        if complete:
+            for omit in (False, True):
+                encoded = event.model_dump_json(exclude_unset=omit).encode()
+                evidence.append(hashlib.sha256(encoded).hexdigest())
+                del encoded
+        return evidence, timing
+
+
+def inspect(store, arm):
+    [(pointer, head, root)] = store.db.execute("SELECT * FROM l5_branches")
+    assert head == "rev-000628"
+    store.authenticated_lineage(store.run_id, pointer, expected_head=(head, root))
+    seq, part = _checkpoint_window(store, store.run_id, {"head": head, "root": root})
+    ids = list(chain(seq.element_digests(store), part["window"]))
+    assert len(ids) == part["count"] == 425 and target in ids
+    with (
+        closing(L5Runtime(store, store.run_id, pointer)) as rt,
+        active_writer(rt._native_writer),
+        saved_load_inputs(),
+    ):
+        assert rt._native_writer is not None
+        gc.collect()
+        if arm in ("A", "B"):
+            text = store.get_blob(target)
+            assert len(text.encode()) == 73134646
+            proof, timing = decode(rt, text, arm, False)
+            assert proof == [target, 96, 4716]
+            return {"body": proof, "wall_cpu_s_peak_kib": timing, "after_proof_kib": peak_rss_kib()}
+        assert arm == "all"
+        inv, results = _Inventory(), []
+        for digest in ids:
+            text = store.get_blob(digest)
+            if len(text) < 32 * 2**20 or h._slot_parts(text) is None:
+                continue
+            inv.add_event(text.encode())
+            a = decode(rt, text, "A", True)[0]
+            b = decode(rt, text, "B", True)[0]
+            assert a == b and a[0] == digest
+            results.append(a)
+            del text
+            gc.collect()
+        assert len(results) == inv.events == 33 and len(inv.match_ids) == 1810
+        assert inv.rallies == 96731 and inv.timeline_events == 191652
+        return {"rows": results}
+
+
+with _snapshot(Path(sys.argv[1]).resolve(strict=True)) as (db, source):
+    db.db.execute("PRAGMA query_only=ON")
+    result = inspect(db, sys.argv[2])
+print(json.dumps({"source": source, **result}))

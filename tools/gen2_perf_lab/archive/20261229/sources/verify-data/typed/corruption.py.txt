@@ -1,0 +1,59 @@
+from real import *
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from pydantic import ValidationError
+from types import SimpleNamespace
+os.environ[s.FLAG]='verify'
+def perturbations(text):
+    yield 'unchanged',text
+    yield 'whitespace',' '+text
+    yield 'binary',text.encode()
+    yield 'truncated',text[:-10]
+    yield 'garbled-byte',text[:100].encode()+b'\xff'+text[100:].encode()
+    for change in ('missing-schema','missing-id','invalid-schema','id','result-id','request','anchor','rally','timeline','stamina','owner','branch','trailing-unknown','explicit-foreign','duplicate','empty'):
+        doc=json.loads(text)
+        second=doc['accepted'][1]
+        match change:
+            case 'missing-schema': del doc['schema_version']
+            case 'invalid-schema': doc['schema_version']='bad'
+            case 'missing-id': del second['match_id']
+            case 'id': second['match_id']='bad'
+            case 'result-id': second['result']['match_id']=doc['accepted'][0]['match_id']
+            case 'request': second['request_fingerprint']='0'*64
+            case 'anchor': second['log_anchor_hash']='0'*64
+            case 'rally': second['result']['rally_log']['events']=[]
+            case 'timeline': second['result']['timeline_log']=None
+            case 'stamina': second['result']['stamina_log']=None
+            case 'owner': doc['run_id']='bad'
+            case 'branch': doc['branch_id']='bad'
+            case 'trailing-unknown': doc['unknown']='foo'
+            case 'explicit-foreign': second['branch_id']='foreign'
+            case 'duplicate': doc['accepted'].append(second)
+            case 'empty': doc['accepted']=[]
+        yield change,json.dumps(doc,ensure_ascii=False,separators=(',',':'),sort_keys=True)
+def attempt(rt,text,keep):
+    if hasattr(h,'_group_accepted'): return h._group_accepted(rt,text,r._event_model,keep)
+    return h._accepted(rt,text,r._event_model)
+with source('synthetic') as (store,branch):
+    info=json.loads((base/'finals/synthetic.json').read_text())[0]
+    raw=store.get_utf8_bytes(info['elements'][1]).decode()
+    key=json.loads(raw)['accepted'][0]['match_id']
+    keep=frozenset({key})
+    rt=SimpleNamespace(run_id=store.run_id,branch_id=branch)
+    baseline=hashes(attempt(rt,raw,keep)[0])
+    tested=0
+    for name,text in perturbations(raw):
+        try:
+            value=attempt(rt,text,keep)
+        except ValidationError as exc:
+            outcome=[(x['loc'],x['type'],x['msg']) for x in exc.errors(include_url=False,include_input=False)]
+        except G2IntegrityError as exc: outcome=[type(exc).__name__,str(exc)]
+        else:
+            assert name in ('unchanged','whitespace','binary','empty','duplicate'),name
+            outcome=[hashes(x) for x in value]
+            del value
+        assert c._result_observer.get() is None
+        print(json.dumps(dict(case=name,result=outcome)),flush=True)
+        tested+=1
+    assert hashes(attempt(rt,raw,keep)[0])==baseline and not store.db.total_changes
+    store.assert_same_file()
+    print(json.dumps(dict(tested=tested,peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)),flush=True)

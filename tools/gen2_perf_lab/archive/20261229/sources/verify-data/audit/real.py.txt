@@ -1,0 +1,41 @@
+"""Fresh-process differential checkpoint diagnostics on pinned disposable snapshots."""
+from pathlib import Path
+import json, hashlib, os, sys, resource, time, threading
+from contextlib import closing
+from beta_engine.experiment_gen2 import l5store,l5audit
+from tools.audit_gen2_fax_saved_pilot import _closed_digest
+def sha(x):
+    return hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+def audit(path,all_revs):
+    db=Path(path).resolve()
+    ids=json.loads(db.with_suffix('.meta.json').read_text())
+    st=db.stat()
+    digest=_closed_digest(db)
+    owner=threading.get_ident()
+    seen=[]
+    class Archive:
+        def learn_packed(self,digest,packed):
+            assert owner==threading.get_ident()
+            seen.append((digest,packed.hex()))
+    with closing(l5store.L5Store.inspection_reader(db, ids['run_id'], (st.st_dev,st.st_ino),immutable=True)) as reader:
+        reader.read_trace={}
+        reader.archive_facts=Archive()
+        reader.db.execute('PRAGMA trusted_schema = OFF')
+        reader.db.execute('BEGIN')
+        revisions=reader.db.execute('SELECT revision_id,root from l5_revisions ORDER BY sequence').fetchall()
+        branch,head,root=reader.db.execute('SELECT * FROM l5_branches').fetchone()
+        assert revisions[-1]==(head,root)
+        wall=time.perf_counter()
+        cpu=time.process_time()
+        results=[]
+        for rid,root in (revisions if all_revs else [(head,root)]):
+            results.append(l5audit.audit_checkpoint(reader,ids['run_id'],rid,root))
+            assert not any(t.name.startswith(("g2-checkpoint","g2-l5-read")) for t in threading.enumerate())
+        cpu=time.process_time()-cpu
+        wall=time.perf_counter()-wall
+        reader.db.execute('ROLLBACK')
+        report=dict(path=db.name, closed_digest=digest,revisions=len(revisions),checked=len(results),head=results[-1],history=sha(results), read_trace=sha({k:v.hex() for k,v in reader.read_trace.items()}), proofs=sha(seen), proof_count=len(seen),stats=reader.counters.as_dict())
+        reader.assert_same_file()
+    assert _closed_digest(db)==digest
+    return dict(compare=report,module=l5audit.__file__,wall=round(wall,4),cpu=round(cpu,4),peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+print(json.dumps(audit(sys.argv[1], '--all' in sys.argv),sort_keys=True),flush=True)

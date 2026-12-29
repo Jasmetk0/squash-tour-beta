@@ -1,0 +1,14 @@
+import json, statistics, pathlib
+D=pathlib.Path(__file__).parent
+records={}
+for name in "w05A w06A w11-leg-A1 w11-leg-B1 w11-leg-B2 w11-leg-A2 w19A".split():
+ path=D/f"{name}.json"
+ if not path.exists() or not path.stat().st_size: continue
+ q=records[name]=json.loads(path.read_text())
+ print(name,q['archive_sha256'][:8],q['restored_sha256_before_open'][:8],q['source_bytes'],q['archive_bytes'],q['restored_bytes'],q['revisions'],q['blobs'])
+ for n,p in q['phases'].items():
+   print(f"{n:<8} {p['wall_ns']/1e9:>6.2f} {p['cpu_ns']/1e9:>6.2f} {p['peak_rss_kib']:>9d} {p['peak_rss_kib']/1024:>7.1f} {p.get('archive_mib_s',0):>6.2f}")
+for p in ('validate','import','cold'):
+ for k in ('cpu_ns','wall_ns','peak_rss_kib'):
+   a,b=([q['phases'][p][k] for n,q in records.items() if f'w11-leg-{s}' in n] for s in 'AB')
+   print(p,k,a,b,'%.2f%%'%((statistics.mean(b)/statistics.mean(a)-1)*100))

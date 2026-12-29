@@ -1,0 +1,41 @@
+"""Private multi-branch Full transfer on a real restored career. Reuse existing probes."""
+import sys,json,sqlite3,tempfile
+from contextlib import closing
+from pathlib import Path
+from tools.bench_gen2_recovery import _cold_branches,_digest
+from tools.bench_gen2_portable_saved import run,_closed_digest
+from tools.compare_gen2_saved import _schema,_table,_QUERIES
+if __name__=='__main__':
+    source=Path(sys.argv[1])
+    before=json.load(open(sys.argv[2]))['identity']
+    pointer='perf-child'
+    expected={before['branch']:before['restored']['head'],pointer:before['fork']['head']}
+    assert before['restored']['head']!=before['fork']['head']
+    with tempfile.TemporaryDirectory(prefix='g2-branches-') as name:
+        work=Path(name)
+        digest=_closed_digest(source)
+        report=run(source,work)
+        assert report['verified_heads']==expected
+        assert report['source_sha256']==digest
+        right=work/'restored.sqlite'
+        report['cold_branches']=_cold_branches(right,before,pointer)
+        tables={}
+        with closing(sqlite3.connect(source.as_uri()+'?mode=ro&immutable=1',uri=True)) as a,closing(sqlite3.connect(right.as_uri()+'?mode=ro',uri=True)) as b:
+            assert _schema(a)==_schema(b)
+            for db in a,b:
+                assert db.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
+                assert {k:[r,h] for k,r,h in db.execute('SELECT * FROM l5_branches')}==expected
+            for key,query in _QUERIES.items():
+                if key=='l5_index':
+                    # Report both complete cache scans, then require exactly the documented omission.
+                    ca=_table(key,a.execute(query),a.execute(query))
+                    cb=_table(key,b.execute(query),b.execute(query))
+                    index=dict(source=ca,imported=cb,identical=ca==cb,
+                        source_kinds=dict(a.execute('SELECT kind,count(*) FROM l5_index GROUP BY kind')),
+                        imported_kinds=dict(b.execute('SELECT kind,count(*) FROM l5_index GROUP BY kind')))
+                    assert ca['rows']>0 and cb['rows']==0 and not index['identical']
+                    continue
+                tables[key]=_table(key,a.execute(query),b.execute(query))
+        assert digest==_closed_digest(source)
+        assert tables['l5_revisions']['rows']==report['revisions'] and tables['l5_blobs']['rows']==report['blobs']
+        print(json.dumps(dict(transfer=report,tables=tables,index=index),sort_keys=True,indent=2))

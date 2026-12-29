@@ -1,0 +1,96 @@
+from real import *
+from contextvars import copy_context
+from concurrent.futures import ThreadPoolExecutor
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+from beta_engine.experiment_gen2 import archive_facts
+from beta_engine.experiment_gen2.compact_history import compact_slot_results
+from beta_engine.domain.tournaments.calendar_global_slots import global_replay_projection_scope
+
+def runfault(rt,key,case):
+    refs=[]
+    names=[]
+    copies=[]
+    original=s.FieldSets.share
+    def track(self,model):
+        value=original(self,model)
+        refs.append((model.match_id,weakref.ref(model)))
+        names.append(weakref.ref(self))
+        copies.append(copy_context())
+        if case=='observer': raise MemoryError('o')
+        if case=='mutation': model.model_fields_set.add('x')
+        return value
+    def hook(result):
+        raise LookupError('outer')
+    before=gc.isenabled()
+    gc.disable()
+    try:
+        try:
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(patch.object(s.FieldSets,'share',track))
+                if case=='owner':stack.enter_context(c.observe_validated_results(hook))
+                if case=='verify-no-native':stack.enter_context(patch.dict(os.environ,{s.FLAG:'verify','SQUASH_GEN2_NATIVE':'0'}))
+                if case=='off-no-native':stack.enter_context(patch.dict(os.environ,{s.FLAG:'1','SQUASH_GEN2_NATIVE':'0'}))
+                records=rt.grouped_match_details([key])
+        except (MemoryError,G2IntegrityError,LookupError,RuntimeError) as exc:
+            what=type(exc).__name__+' '+str(exc)[:65]
+        else:
+            assert len(records)==1 and records[0].match_id==key
+            del records
+            what='OK'
+        assert c._result_observer.get() is None
+        held=sum(bool(ref()) for _,ref in refs)
+        tables=sum(bool(ref()) for ref in names)
+        stale=[ctx.get(c._result_observer) for ctx in copies]
+        for callback in stale: callback(None)
+        assert not gc.isenabled()
+    finally:
+        if before: gc.enable()
+    gc.collect()
+    return dict(case=case,error=what,seen=len(refs),held=held,tables=tables,after_gc=sum(bool(ref()) for _,ref in refs),after_gc_tables=sum(bool(ref()) for ref in names))
+
+def nested(rt,a,b):
+    original=s.FieldSets.share
+    nested=[]
+    sent=[]
+    active=False
+    def track(self,model):
+        nonlocal active
+        value=original(self,model)
+        sent.append((id(self),model.match_id))
+        if not active:
+            active=True
+            nested.extend(rt.grouped_match_details([b]))
+        return value
+    with patch.object(s.FieldSets,'share',track):
+        outer=rt.grouped_match_details([a])
+    assert len(outer)==len(nested)==1 and outer[0].match_id==a and nested[0].match_id==b
+    names=[id(model.model_fields_set) for model in s._models(nested[0].result)]
+    return dict(case='reentrant',nested_models=len(names),nested_distinct=len(set(names)),tables=len(set(x[0] for x in sent)),calls=[x[1] for x in sent])
+
+def copied(rt,key):
+    outer=[]
+    root=c.observe_validated_results(lambda m:outer.append(m.match_id))
+    with root:
+        saved=copy_context()
+    original=s.FieldSets.share
+    seen=[]
+    def track(self,result):
+        seen.append(result.match_id)
+        return original(self,result)
+    with patch.object(s.FieldSets,'share',track):
+        record=saved.run(rt.grouped_match_details,[key])[0]
+    assert not outer and record.match_id==key
+    return dict(case='expired_context',shares=len(seen))
+
+def main():
+    key,second=json.loads((base/'finals/synthetic-ids.json').read_text())
+    with source('synthetic') as (store,branch),closing(r.L5Runtime.open(store,store.run_id,branch)) as rt:
+        expected=hashes(rt.match_detail(key))
+        for case in ('success','observer','mutation','owner','verify-no-native','off-no-native'):
+            print(json.dumps(runfault(rt,key,case)),flush=True)
+            assert hashes(rt.grouped_match_details([key])[0])==expected
+        print(json.dumps(nested(rt,key,second)),flush=True)
+        print(json.dumps(copied(rt,key)),flush=True)
+        assert c._result_observer.get() is None and not store.db.total_changes
+        print(json.dumps(dict(peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,retry=True)),flush=True)
+main()

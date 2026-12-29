@@ -1,0 +1,34 @@
+from paired import *
+import subprocess
+def source(file):
+    return subprocess.check_output(['git','hash-object',file],text=True).strip()
+data={**meta,'groups':[]}
+data['builds']={'gcc':bins['gcc']}
+data['fields']['proof']="Each timed leg has the same witness and writer (verified=0) as the corresponding GCC verify in dispatch.json. All warmup and profile witnesses match."
+data['witness']={k:{x:y for x,y in v.items() if x!='verify_zig'} for k,v in meta['witness'].items()}
+data['code']={'order':['ABC','CBA','BCA','ACB','CAB','BAC'],'path':'src/beta_engine/domain/matches/match_engine.py','arm':{}}
+for arm,p in [('A',Path('.')),('B',base/'fit'),('C',base/'logit')]:
+    data['code']['arm'][arm]=dict(match_engine_blob=source(p/data['code']['path']))
+    assert source(p/'tools/gen2_perf_lab/match_dispatch.py')==data['probe_blob']
+data['code']['arm']['B'].update(trial='set-local lru_cache(maxsize=2) for counter_fit')
+data['code']['arm']['C'].update(trial='reuse logit within a rally',source_commit='e9eaed03902d58681f63661eb80d1c0974ed6bf1',patch_blob=source(base/'logit.patch'))
+for stream in ['legacy','v3']:
+    order=''.join(data['code']['order'])
+    paths=[base/'experiments'/f'{stream}-{i}-{arm}.json' for i,arm in enumerate(order,1)]
+    if not all(p.is_file() and p.stat().st_size for p in paths):
+        print('incomplete',stream);continue
+    print(stream)
+    legs=[read_leg(path,arm,stream,'gcc',False) for path,arm in zip(paths,order,strict=True)]
+    data['groups'].append(dict(contract=stream,summary=summary(legs,n=3),legs=legs))
+    for name in 'BC':
+        for idx,key in enumerate(['wall','cpu']):
+            deltas=[]
+            for pos in range(0,len(legs),3):
+                mapping={l['arm']:md(t[idx] for t in l['samples']) for l in legs[pos:pos+3]}
+                deltas.append(round((mapping[name]/mapping['A']-1)*100,2))
+            print(name,key,deltas)
+if len(data['groups'])==2:
+    raw=compact(data)
+    (out/'rally.json').write_text(raw+'\n')
+    assert json.loads(raw)==data
+    print('size',len(raw))

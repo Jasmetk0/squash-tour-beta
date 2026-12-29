@@ -1,0 +1,28 @@
+"""Count structure of the original W61 checkpoint directory and compare sorted membership to cache."""
+from pathlib import Path
+from contextlib import closing
+from collections import defaultdict
+import sqlite3,json,hashlib,sys
+from tools.rng_v3.fax_logs import _checkpoint_window
+from beta_engine.experiment_gen2.l5store import L5Store
+src=Path(sys.argv[1])
+st=src.stat()
+r=json.load(open('/workspace/run/results/w61.json'))['integrity']
+with closing(sqlite3.connect(src.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+    run=db.execute("select value from l5_meta where key='run_id'").fetchone()[0]
+with closing(L5Store.inspection_reader(src.resolve(),run,(st.st_dev,st.st_ino),immutable=True)) as store:
+    seq,part=_checkpoint_window(store,run,dict(head=r['final_head_id'],root=r['final_head_root']))
+    counters0=store.counters.bytes_read
+    found=set()
+    event_count=0;segments=[]
+    for d in seq.segments(store):
+        data=store.get_json(d);seq._check_segment(data);assert data['start']==event_count
+        keys=data['keys']; elements=data['elements']
+        event_count+=len(elements)
+        matches=[k[len('match:'):] for k in keys if k.startswith('match:')]
+        found.update((m,d) for m in matches)
+        segments.append([len(elements),len(keys),len(matches)])
+    assert event_count==seq.base
+    rows=set(store.db.execute("SELECT key, segment FROM l5_index WHERE kind='match'"))
+    print(json.dumps(dict(checked_event_count=event_count,pages=len(seq.pages),tail=len(seq.tail),segments=segments,columns=['events','keys','match_keys'],matches=len(found),cached=len(rows),same=rows==found,missing=len(found-rows),other=len(rows-found),directory_bytes=store.counters.bytes_read-counters0,
+        mapping=hashlib.sha256(json.dumps(sorted(found),separators=(',',':')).encode()).hexdigest()),indent=2))

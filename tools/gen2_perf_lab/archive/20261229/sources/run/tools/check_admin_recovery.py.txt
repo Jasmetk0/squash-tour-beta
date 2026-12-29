@@ -1,0 +1,58 @@
+"""Close the Admin, then perform real history work in the same interpreter."""
+import sys
+import hashlib
+import json
+from check_admin import R, dest, read, compare, git
+if not __debug__:raise SystemExit('checks required')
+def verify(prefix='life-r18',label='18',order='ABBA',write=False):
+ before=read(dest/f'branch-w{label}.json')
+ bench=before['recovery']
+ db=R/'db'/('w'+label)/'fax.sqlite'
+ with db.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==bench['identity']['input']
+ builds=read(dest/'admin-w05.json')['builds']
+ tool=git('rev-parse','9a46d0f14:tools/bench_gen2_recovery.py')
+ out=dict(schema='gen2.perf.admin.restore.v1',order=order,input='branch-w'+label+'.json',age=before['age'],affinity=[0,4],hash_seed=0,
+          writer_context=bench['writer_context'],identity=bench['identity'],builds=builds,tool=tool,observations=[],metrics={})
+ raw=[]
+ t=0
+ phases=['fresh','inspect','same','checkpoint','history','preview','confirm','restore','reopen','fork','fork_open']
+ for i,arm in enumerate(order,1):
+  key=f'{prefix}-{i}-{arm}'
+  if not (R/'logs'/(key+'.finish')).exists():
+   print('waiting for',key)
+   return
+  hashes=(R/'logs'/(key+'.src')).read_text().splitlines()
+  assert hashes==[builds[arm]['src'],builds[arm]['admin'],tool]
+  start,finish=[int((R/'logs'/(key+'.'+ext)).read_text()) for ext in ('start','finish')]
+  assert t<start<finish
+  t=finish
+  record=read(R/'results'/(key+'.json'))
+  stat=read(R/'logs'/(key+'.json'))
+  assert stat['status']==0 and (finish-start)/1e9>=stat['elapsed']
+  assert record['writer_context']==bench['writer_context'] and record['mode']=='time' and record['identity']==bench['identity']
+  s=record['samples']
+  assert set(s)==set(phases)|{'verify_ancestor','adopt','adopt_checkpoint','persistence'}
+  for k in phases:
+   assert s[k]['counters']==bench['samples'][k]['counters'],(key,k,s[k]['counters'],bench['samples'][k]['counters'])
+   assert s[k]['cpu']>0 and s[k]['wall']>0 and 0<s[k]['peak_kib']<=stat['peak_kib']
+  assert all(s[k]['wall']>0 for k in s)
+  assert s['adopt_checkpoint']['wall']<s['adopt']['wall'] and sum(s[k]['wall'] for k in ('verify_ancestor','adopt','persistence'))<=s['restore']['wall']
+  assert sum(s[k]['wall'] for k in phases)<=stat['elapsed']
+  assert all(s[a]['peak_kib']<=s[b]['peak_kib'] for a,b in zip(phases,phases[1:]))
+  m=dict(peak_kib=stat['peak_kib'],wall_s=stat['elapsed'],cpu_s=stat['sys']+stat['user'])
+  for k in ('fresh','same','verify_ancestor','adopt','restore','fork_open'):
+   for field in ('start_kib','rss_kib','peak_kib','wall','cpu'):
+    m[k+'_'+field]=s[k][field]
+  for field in ('wall','cpu'):
+   m['chain_'+field]=sum(s[k][field] for k in ('restore','reopen','fork','fork_open'))
+   m['open_admin_'+field]=sum(s[k][field] for k in ('fresh','inspect'))
+  raw.append(m)
+  print(key,round(m['peak_kib']/1024,1),round(m['same_start_kib']/1024,1),round(m['wall_s'],2))
+  out['observations'].append(dict(arm=arm,worker=stat,samples=s,start_utc_ns=start,finish_utc_ns=finish))
+ for k in raw[0]:
+  comp=compare([row[k] for row in raw],order)
+  out['metrics'][k]=comp
+  div=1024 if k.endswith('_kib') else 1
+  print(k,round(comp['median_a']/div,3),round(comp['median_b']/div,3),comp['change_pct'],comp['paired_pct'])
+ if write:(dest/f'admin-recovery-w{label}.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':verify(*sys.argv[1:])

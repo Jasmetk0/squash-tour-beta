@@ -1,0 +1,50 @@
+"""One-off external diagnostic. No production patches, preserve every assertion and exit status."""
+from pathlib import Path
+from unittest.mock import patch
+import tempfile,sys,os,json,time,hashlib
+import tests.experiment_gen2.test_recovery_career as fixture
+
+def run(tag,names):
+    from tools.make_gen2_recovery_depth import generate
+    logs=Path('/workspace/run/logs')
+    with tempfile.TemporaryDirectory() as folder:
+        work=Path(folder)
+        generate(work/'career',last=62)
+        source=work/'career/62.sqlite'
+        from beta_engine.experiment_gen2 import load_readers, inspection_budget as budget
+        orig=load_readers._children
+        exercise=fixture.exercise
+        observations=[]
+        def measured(*args,**kwargs):
+            local=sys._getframe(1).f_locals
+            starts=local['started']
+            name=local['name']
+            readers=local['children']
+            assert readers==os.environ['SQUASH_GEN2_ARCHIVE_READERS']
+            probes=[]
+            def trace_children():
+                value=orig()
+                available=budget._available()
+                probes.append((value,available//1048576 if available is not None else -1, budget._cpu_budget()))
+                return value
+            begin=time.perf_counter()
+            with patch.object(load_readers,'_children',trace_children):
+                result=exercise(*args,**kwargs)
+            encoded=json.dumps(result,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
+            row=dict(mode=name,readers=readers,expected_additional=(readers=='load'),load_constructors=starts.call_count,
+                     actual_additional=starts.call_count>1,decisions=probes,wall_s=time.perf_counter()-begin,
+                     result_sha256=hashlib.sha256(encoded).hexdigest(),
+                     head=result['head'],source_sha256=result['source'])
+            observations.append(row)
+            print(name,starts.call_count,len(probes),row['result_sha256'],flush=True)
+            return result
+        data=dict(affinity=sorted(os.sched_getaffinity(0)),modes=names,rows=observations,completed=False)
+        try:
+            with patch.object(fixture,'exercise',measured):
+                fixture.exercise_switches(source,work,names)
+            data['completed']=True
+        finally:
+            with (logs/(tag+'.progress.json')).open('x') as out:json.dump(data,out,indent=2)
+if __name__=='__main__':
+    tag,*names=sys.argv[1:]
+    run(tag,names or ['off','both','process','stored','load','load-process'])

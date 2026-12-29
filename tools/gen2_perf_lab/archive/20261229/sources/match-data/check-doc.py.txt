@@ -1,0 +1,39 @@
+from pathlib import Path
+import re, subprocess, json, statistics
+for p in Path("docs/testing").glob("GEN2_MATCH_*_20261229.md"):
+ s=p.read_text()
+ for url in re.findall(r'\]\(([^)]*)\)',s):
+  assert (p.parent/url).is_file(),url
+ for i,block in enumerate(re.findall(r'```bash\n([\s\S]*?)\n```',s)):
+  subprocess.run(['bash','-n'],input=block,text=True,check=True)
+  for statement in re.findall(r"<<'PY'\n([\s\S]*?)\nPY\n",block+'\n'):
+   compile(statement,'<doc>','exec')
+print('links, Bash syntax and Python compilation OK')
+d=Path('tools/gen2_perf_lab/results/20261229/match')
+ref=json.loads((d/'dispatch.json').read_text())
+for name,n in [('rally',3),('compilers',2)]:
+ j=json.loads((d/f'{name}.json').read_text())
+ for contract,proof in j['witness'].items():
+  arms=[l for l in ref['legs'] if l['contract']==contract]
+  assert all(r['witness']==proof['witness'] for r in arms)
+  if name=='compilers': assert proof['verify_zig']['samples'][0]['writer']==proof['writer']
+ for series in j['groups']:
+  ls=series['legs']
+  assert ''.join(l['arm'] for l in ls)==('ABBABAAB' if n==2 else 'ABCCBABCAACBCABBAC')
+  for arm,stats in series['summary'].items():
+   selected=[l for l in ls if l['arm']==arm]
+   assert stats['peak_rss_kib']==max(l['peak_rss_kib'] for l in selected)
+   for i,key in enumerate(['wall','cpu']):
+    samples=[t[i] for l in selected for t in l['samples']]
+    assert len(samples)==6*n and statistics.median(samples)==stats[key+'_ns']
+    if arm!='A':
+     pair_deltas=[]
+     for pos in range(0,len(ls),n):
+      ordered=sorted(ls[pos:pos+n],key=lambda l:l['arm'])
+      aa,bb=ordered[0],ordered[ord(arm)-ord('A')]
+      x=statistics.median(s[i] for s in aa['samples'])
+      y=statistics.median(s[i] for s in bb['samples'])
+      pair_deltas.append((y-x)*100/x)
+     assert round(statistics.median(pair_deltas),3)==stats['paired_'+key+'_percent']
+     assert sum(1 for pct in pair_deltas if pct<0)==stats['paired_'+key+'_wins']
+ print(name,'matched all baselines and recalculated all pairs')

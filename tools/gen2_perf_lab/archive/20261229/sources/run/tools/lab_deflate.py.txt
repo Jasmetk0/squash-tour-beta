@@ -1,0 +1,64 @@
+"""Linux-only experiment using the installed libdeflate 1.23 zlib writer."""
+from contextlib import contextmanager, ExitStack
+from pathlib import Path
+import ctypes as c
+import hashlib
+import threading
+
+LIB = Path("/lib/x86_64-linux-gnu/libdeflate.so.0")
+LIB_DIGEST = "1f21f19cb8406b030cdf01b598ff399e084618e53164b56c813d8c2cd6e88aca"
+if hashlib.sha256(LIB.read_bytes()).hexdigest() != LIB_DIGEST:
+    raise RuntimeError("The reference library is required for this measurement")
+api = c.CDLL(str(LIB))
+ptr, size = c.c_void_p, c.c_size_t
+allocate = api.libdeflate_alloc_compressor
+allocate.argtypes, allocate.restype = [c.c_int], ptr
+release = api.libdeflate_free_compressor
+release.argtypes, release.restype = [ptr], None
+bound = api.libdeflate_zlib_compress_bound
+bound.argtypes, bound.restype = [ptr, size], size
+encode = api.libdeflate_zlib_compress
+encode.argtypes, encode.restype = [ptr, c.c_char_p, size, ptr, size], size
+
+@contextmanager
+def providers(levels, original, minimum=1 << 20):
+    """Reuse one encoder per level in a single caller. The normal level is 6."""
+    with ExitStack() as lifetime:
+        pool, counts = {}, {}
+        owner = threading.current_thread()
+        for level in levels:
+            if type(level) is not int or not 1 <= level <= 12 or level in pool:
+                raise ValueError(level)
+            unit = allocate(level)
+            if not unit:
+                raise MemoryError("No compressor")
+            lifetime.callback(release, unit)
+            pool[level] = unit
+            counts[level] = dict(calls=0, raw=0, packed=0, retries=0)
+        def compress(raw, key):
+            if not pool or threading.current_thread() is not owner:
+                raise RuntimeError("Single caller only during the probe")
+            if key == 6 or len(raw) < minimum:
+                return original(raw, 6)
+            if type(raw) is not bytes:
+                raise TypeError("Expected bytes")
+            unit, row = pool[key-100], counts[key-100]
+            limit = bound(unit, len(raw))
+            capacity = min(limit, max(4096, (len(raw)+3)//4))
+            while True:
+                buf = c.create_string_buffer(capacity)
+                n = encode(unit, raw, len(raw), buf, capacity)
+                if 0 < n <= capacity:
+                    row["calls"] += 1
+                    row["raw"] += len(raw)
+                    row["packed"] += n
+                    return buf[:n]
+                if n != 0 or capacity == limit:
+                    raise RuntimeError("Compression failed")
+                row["retries"] += 1
+                del buf
+                capacity = limit
+        try:
+            yield compress, counts
+        finally:
+            pool.clear()

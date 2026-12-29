@@ -1,0 +1,33 @@
+from real import *
+from types import SimpleNamespace
+with source('synthetic') as (store,branch):
+    info=json.loads((base/'finals/synthetic.json').read_text())[0]
+    doc=json.loads(store.get_utf8_bytes(info['elements'][1]))
+    a,b=doc['accepted']
+    for i,rec in enumerate((a,b)):
+        key=('retired_at_set_start','retired_player_id')[i]
+        assert rec['result'].pop(key) is None
+    ids=[m['match_id'] for m in (a,b)]
+    rt=SimpleNamespace(run_id=store.run_id,branch_id=branch)
+    raw=json.dumps(doc,ensure_ascii=False,separators=(',',':'),sort_keys=True)
+    ref=h._accepted(rt,raw,r._event_model)
+    assert all(hashes(m)['data']!=hashes(m)['unset'] for m in ref)
+    for mode in ('0','1','verify'):
+        os.environ[s.FLAG]=mode
+        for keep in ({ids[0]},{ids[1]},set()):
+            out=h._group_accepted(rt,raw,r._event_model,keep)
+            assert all(hashes(x)==hashes(y) for x,y in zip(out,ref,strict=True))
+            assert all(x.result.model_fields_set==y.result.model_fields_set for x,y in zip(out,ref,strict=True))
+            assert out[0].result.model_fields_set is not out[1].result.model_fields_set
+            for i,record in enumerate(out):
+                other=out[1-i]
+                before=hashes(other)
+                field=('retired_at_set_start','retired_player_id')[i]
+                assert field not in record.result.model_fields_set
+                setattr(record.result,field,None)
+                assert hashes(record)['unset']==hashes(record)['data']
+                assert hashes(other)==before
+            print(mode, sorted(keep))
+    assert not store.db.total_changes
+    store.assert_same_file()
+    print('peak', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)

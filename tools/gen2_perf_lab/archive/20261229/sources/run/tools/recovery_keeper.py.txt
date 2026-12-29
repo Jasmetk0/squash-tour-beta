@@ -1,0 +1,11 @@
+"""Invoke the bench's ordinary database argument, retaining only this run's private copy."""
+import asyncio,json,sys
+from pathlib import Path
+from types import SimpleNamespace
+from tools import bench_gen2_recovery as recovery
+if __name__=='__main__':
+    source,dest,age=Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3])
+    dest.parent.mkdir(mode=0o700,exist_ok=False)
+    args=SimpleNamespace(age=age,replay=False,fork=True,open_only=False,mode='time',source=source,cold_branches=True)
+    report=asyncio.run(recovery.run(args,dest))
+    print(json.dumps(report,indent=2,sort_keys=True))

@@ -1,0 +1,48 @@
+import json
+import sys
+from pathlib import Path
+from tools import compare_gen2_saved as saved
+
+original, restored, report = map(Path, sys.argv[1:])
+ident = json.loads(report.read_bytes())["identity"]
+new = {ident["branch"]: ident["restored"]["head"], "perf-child": ident["fork"]["head"]}
+old = {ident["branch"]: ident["source"]["head"]}
+skip = [entry[0] for entry in new.values()]
+if len(set(skip)) != 2:
+    raise ValueError("Expected distinct new revision IDs")
+
+
+def heads(db):
+    return {k: [r, h] for k, r, h in db.execute(saved._QUERIES["l5_branches"])}
+
+
+with saved._snapshot(original.absolute()) as (a, left), saved._snapshot(restored.absolute()) as (b, right):
+    if left != ident["input"] or heads(a.db) != old or heads(b.db) != new:
+        raise ValueError("Unexpected branch pointers")
+    if saved._schema(a.db) != saved._schema(b.db):
+        raise ValueError("Different schema")
+    additions = b.db.execute(
+        "SELECT branch_id,revision_id,root FROM l5_revisions WHERE revision_id IN (?,?)", skip
+    ).fetchall()
+    if sorted(additions) != sorted((k, *head) for k, head in new.items()):
+        raise ValueError("Missing new revisions")
+    positions = {}
+    for branch, (revision, root) in new.items():
+        entry = b.read_header(ident["run"], revision, root)
+        part = b.get_json(entry["components"]["calendar_player_sporting_checkpoint"])["seqs"]["cp.events"]
+        positions[branch] = [part["base"], len(part["window"])]
+    if len(set(map(tuple, positions.values()))) != 1:
+        raise ValueError("Different checkpoint windows")
+    preserved = {}
+    for key, query in saved._QUERIES.items():
+        if key == "l5_branches":
+            continue
+        if key == "l5_revisions":
+            cursor = b.db.execute(
+                "SELECT * FROM l5_revisions WHERE revision_id NOT IN (?,?) ORDER BY revision_id", skip
+            )
+        else:
+            cursor = b.db.execute(query)
+        preserved[key] = saved._table(key, a.db.execute(query), cursor)
+
+print(json.dumps(dict(before=left, after=right, old=old, new=new, preserved=preserved, positions=positions), sort_keys=True))

@@ -1,0 +1,318 @@
+"""Derive the standalone Czech lab handoff from reviewed aggregate reports."""
+from pathlib import Path
+import json, statistics, subprocess, sys
+root=Path('/workspace/lab')
+d=root/'tools/gen2_perf_lab/results/20261229'
+dest=Path('/workspace/outputs/Mapa-vykonu-Squash-Engine.html')
+dest.parent.mkdir(exist_ok=True)
+def get(key):
+    return json.loads((d/(key+'.json')).read_text())
+def short(v):
+    return round(v,5)
+def times(value):
+    return [short(value[k+'_ns']/1e9) for k in ('wall','cpu')]
+def times3(value):
+    return [*times(value),short(value.get('peak_kib',value.get('peak_rss_kib',0))/1024)]
+def seconds(value):
+    return [short(value['wall']),short(value['cpu']),short(value['peak_kib']/1024) if 'peak_kib' in value else None]
+base='a67574fa6f28b89820ff3126b68d9f07d05cae7f'
+head=sys.argv[1] if len(sys.argv)>1 else subprocess.check_output(['git','-C',root,'rev-parse','HEAD'],text=True).strip()
+data=dict(base=base,head=head)
+stages=[get('fax/'+n)['benchmark'] for n in ('w05','w06','w11','w19','w32','w45','w61','s2w01')]
+weeks=[w for s in stages for w in s['weeks'] if w['season']==1]
+assert [w['week'] for w in weeks]==list(range(1,62))
+assert sum(w['matches'] for w in weeks)==5243 and sum(w['finals_matches'] for w in weeks)==15
+assert sum(w['slots'] for w in weeks)==304 and all(w['season']==1 for w in weeks)
+data['weeks']=[]
+for w in weeks:
+    figures=[w['slot_s'],w['entry_s'],w['transition_s'],round(w['draw_s']+w['confirm_s'],5)]
+    rest=round(w['wall_s']-sum(figures),5)
+    assert rest>=0, (rest,w)
+    data['weeks'].append(dict(w=w['week'],t=w['wall_s'],s=w['slots'],n=w['matches'],f=w['finals_matches'],parts=figures+[rest]))
+assert max(data['weeks'],key=lambda x:x['t'])['w']==55
+def total(group,k):
+    return short(sum(s[group].get(k,0) for s in stages))
+data['season']=dict(wall=total('totals','total_wall_s'),cpu=total('totals','total_cpu_s'),
+ peak=short(max(s['totals']['peak_rss_kb'] for s in stages)/1024),
+ save=total('phase_timers','save_s'),slots=total('phase_timers','action:next-slot_s'),
+ week_total=short(sum(w['t'] for w in data['weeks'])),db=stages[-2]['sqlite']['db_bytes_after_checkpoint'])
+r=get('fax/root-replay')['benchmark']
+data['root']={k:times3(v) for k,v in r['phases'].items()}
+data['logs']=r['proof']['logs']
+assert data['logs']==dict(matches=5258,rallies=288597,timeline_events=571936,stamina_transitions=571936)
+data['revisions']=r['proof']['audit']['revisions']
+data['cold']=[]
+for key,section in get('recovery/file-cache')['samples'].items():
+    assert section['file_cache']['resident_after']==0
+    info=section['identity']
+    data['cold'].append(dict(week=key.upper(),counts=info['events'],size=info['size'],fresh=seconds(section['samples']['fresh'])))
+data['recovery']={n.upper():{k:seconds(v) for k,v in get('recovery/'+n+'-fork')['samples'].items()} for n in ('w05','w61')}
+data['tree']={}
+for key,section in get('fax/workers')['runs'].items():
+    data['tree'][key]=[[short(section['medians'][k][col]/(1024 if k.endswith('_kib') else 1))
+      for k in ['phase_wall','elapsed','tree_cpu_s','sampled_pss_kib']] for col in 'ab']
+p=get('portable/measurements')
+final=get('portable/transfer-w61')
+assert final['index']['source']['rows']==11219 and final['index']['imported']['rows']==0
+assert final['transfer']['archive_sha256']==p['artifacts']['W61']['archive_sha256']
+data['portable']={k:[*times3(v),v.get('archive_mib_s')] for k,v in final['transfer']['phases'].items()}
+data['importTree']=[]
+def pair_data(metric,scale=1):
+    return [short(metric['median_a']/scale),short(metric['median_b']/scale),short(metric['change_pct']),
+            sum(x<0 for x in metric['paired_pct']),len(metric['paired_pct'])]
+data['readerTrials']=[]
+data['transferTrials']=[]
+def import_row(name,group,arm,suffix=''):
+    m=group['metrics']
+    row=[short(m[k]['median_'+arm]/(1024 if k.endswith('_kib') else 1))
+        for k in ['fresh_wall','worker_tree_cpu_s','worker_sampled_pss_kib']]
+    data['importTree'].append([name,*row,suffix])
+original=get('portable/import-admin')
+for arm,label in [('a','Zdroj s indexem'),('b','Po importu')]:
+    import_row(label,original,arm,'ABBA')
+for key,lab in [('hints-two','1 pomocník'),('hints-three','2 pomocníci'),('index-hints','3 pomocníci')]:
+    if (d/('portable/'+key+'.json')).exists():
+        src=get('portable/'+key)
+        assert src['inputs']['A']['file']==src['inputs']['B']['file']
+        m=src['metrics']
+        data['readerTrials'].append([lab,'portable/'+key,pair_data(m['fresh_wall']),pair_data(m['worker_tree_cpu_s']),
+            pair_data(m['worker_sampled_pss_kib'],1024)])
+if (d/'portable/portable-hints.json').exists():
+    pt=get('portable/portable-hints')
+    assert pt['source_evidence']=='transfer-w61.json'
+    for k,title in [('validate','Validace'),('import','Import'),('cold','Otevření a audit')]:
+        m=pt['metrics'][k]
+        data['transferTrials'].append([title,pair_data(m['operation_wall_s']),pair_data(m['worker_cpu_s']),pair_data(m['pss_kib'],1024)])
+data['branches']=[]
+for w in ('05','18','61'):
+    if not (d/('portable/branches-w'+w+'.json')).exists():continue
+    before=get('recovery/branch-w'+w)['recovery']
+    after=get('portable/branches-w'+w)
+    tr=after['transfer']
+    assert after['index']['imported']['rows']==0
+    data['branches'].append(['W'+w,int(before['identity']['target'][0].split('-')[1]),tr['archive_bytes'],
+        *[short(r['cold_branches'][k]['cold_open_ms']/1000) for r in [before,tr] for k in ('restored','fork')]])
+data['files']={k:p['artifacts']['W61'][k] for k in ('archive_bytes','source_bytes','restored_bytes','revisions','blobs')}
+data['matches']=[]
+legs=get('match/dispatch')['legs']
+for contract in ('legacy','v3'):
+    for path in ('python','rng','native'):
+        selected=[s for s in legs if s['contract']==contract and s['backend']==path]
+        v=[[x[k+'_ns']/1e9 for s in selected for x in s['samples']] for k in ('wall','cpu')]
+        assert all(len(val)==6 for val in v) and all(leg['witness']==selected[0]['witness'] for leg in selected)
+        metrics=[short(statistics.median(val)) for val in v]
+        data['matches'].append([contract,path,*metrics,short(max(s['peak_rss_kib'] for s in selected)/1024),short(24/metrics[0])])
+body=get('storage/corpus-w61')['result']
+data['blobs']={k:body[k] for k in ('raw_bytes','stored_bytes','max_raw_bytes','identical','blobs')}
+data['storage']={k:[*times(v),v['mib_per_s']] for k,v in body['timings'].items()}
+data['writer']={}
+for arm in ('encode-python','encode-native'):
+    rows=[s['result']['totals'] for s in get('storage/writer-w06') if s['operation']==arm]
+    assert len(rows)==2
+    data['writer'][arm]=[short(statistics.median(s[name] for s in rows)/1e9) for name in ('wall_ns','cpu_ns')]
+    data['writer'][arm].append(short(rows[0]['raw_bytes']/2**20/data['writer'][arm][0]))
+data['save']=[]
+for slug,label in [('save-season','S0 až S2 W01'),('save06','W05 → W06')]:
+    key='storage/'+slug
+    if not (d/(key+'.json')).exists():continue
+    report=get(key)
+    assert report['actual_increments']['revisions']==report['summary']['phases']['save']['calls']
+    profile=report['summary']
+    summary=dict(label=label,source=key,rows=[],volume=[profile['volume'][k] for k in ('inserted.count','inserted.raw_bytes','inserted.body_bytes')])
+    for phase,title in [('save','Celý Save'),('_save_parts','Sestavení částí'),('flush','Zápis připravených těl'),
+           ('compress','Komprese'),('sql_insert_blob','INSERT těl'),('sql_commit','COMMIT'),('_after_save','Po zápisu')]:
+        v=profile['per_command'][phase]
+        summary['rows'].append([title,v['calls'],short(v['wall']/1e9),short(v['cpu']/1e9),short(v['wall']*100/profile['phases']['save']['wall_ns']),
+              short(v['median']/1e6),short(v['p95']/1e6)])
+    data['save'].append(summary)
+enc=get('storage/libdeflate')
+data['providers']=[]
+for k,label in [('small','W06'),('reference','W61')]:
+    row=enc[k]
+    assert row['selected']==106
+    n=row['counts']['6']['calls']
+    ch=row['relative']['106']['delta_pct']
+    data['providers'].append([label,n,ch['compress_wall_s'],ch['compress_cpu_s'],ch['body_bytes'],ch['inflate_verify_cpu_s']])
+data['closing']=(d/'qa.json').is_file() and (root/'docs/testing/GEN2_LAB_HANDOFF_20261229.md').is_file()
+if data['closing']:
+    qa=get('qa')
+    data['qa']=[qa['distinct_names'],qa['sum_group_counts']]
+    assert qa['src']=='3cadf676e019c42f397601d4910a852b18225b4d'
+    data['qa_ok']=all(r['status']['passed']==r['n'] for r in qa['suites'].values())
+    cand=get('recovery/reader-dispatch')
+    data['savedwork']=[r['delayed_validations'] for r in cand['observations']]
+    assert data['savedwork']==[60,54]
+sweep=get('storage/sweep-w61')
+assert sweep['selected_level'] is None and sweep['thresholds']['max_body_growth']==.02
+assert sweep['trial']['unique_blobs']==body['blobs'] and sweep['trial']['levels']['6']['body_bytes']==body['stored_bytes']
+data['levels']=[]
+for level in ['6','5','4','3','1']:
+    m=sweep['trial']['levels'][level]
+    s=sweep['relative_to_level_6'][level]['change_pct']
+    data['levels'].append([level,m['body_bytes'],short(m['compress_wall_s']),short(m['compress_cpu_s']),short(m['inflate_verify_cpu_s']),s['body_bytes'],s['compress_cpu_s']])
+data['managed']=[]
+mf=get('recovery/managed-fork')
+for slug,label in [('w05-0','W05 · hlava'),('w05-9','W05 → W04'),('w18-62','W18 → W13'),('w61-14','W61 → W55')]:
+    m=mf['runs'][slug]
+    ms=m['samples']
+    assert m['identity']['managed']['changes']==2 and m['identity']['managed']['blobs_written']==0
+    data['managed'].append([label,*[short(ms[k]['wall']) if k in ms else None for k in ('execute','verify_ancestor','persistence','repeat','fork_open')],short(ms['execute']['cpu'])])
+siblings=get('recovery/sibling-forks')
+data['siblings']=[pair_data(siblings['metrics'][k+'_ns'],1e6) for k in ('first_total_wall','median_total_wall')]
+data['effects']=[]
+def pair(name,obj,keys,source):
+    out=[]
+    for key in keys:
+        v=obj[key]
+        den=1024 if 'kib' in key else 1e9 if key.endswith('_ns') else 1
+        assert len(v['paired_pct'])==4
+        out.append(dict(a=short(v['median_a']/den),b=short(v['median_b']/den),pct=v['change_pct'],raw=v['paired_pct']))
+    data['effects'].append(dict(label=name,metrics=out,source=source))
+for case in get('storage/checkpoint-final')['runs']:
+    pair('Audit · '+str(len(case['affinity']))+' CPU',case['pairs']['metrics'],['peak_kib','wall_ns','cpu_ns'],'storage/checkpoint-final')
+zipkey='portable/zip-quiet-w61' if (d/'portable/zip-quiet-w61.json').exists() else 'portable/zip-final-w61'
+for key,title in [('preview','Náhled ZIP'),('export','Export ZIP')]:
+    pair(title,get(zipkey)['metrics'][key],['peak_rss_kib','wall_ns','cpu_ns'],zipkey)
+if (d/'recovery/events-final.json').exists():
+    pair('Admin · 2 CPU',get('recovery/events-final')['pairs']['metrics'],['peak_kib','fresh_wall_s','fresh_cpu_s'],'recovery/events-final')
+data['restoreTrials']=[]
+data['finalsOptions']=[]
+if (d/'recovery/ablation.json').exists():
+    alt=get('recovery/ablation')
+    columns=[('fresh_wall_s',1),('fresh_cpu_s',1),('peak_kib',1024)]
+    m=alt['balanced']['metrics']
+    for arm,title in [('A','Původní'),('B','Jeden pracovník a kratší fronta'),('C','Validace přímo z bajtů'),('D','Obě změny')]:
+        data['finalsOptions'].append([title]+[short(m[k]['medians'][arm]/s) for k,s in columns])
+    data['finalsExtra']=[]
+    for k,label in [('repeat','Obě změny, samostatné opakování'),('queue','Jen kratší fronta'),('queue_reversed','Kratší fronta, obrácené pořadí')]:
+        if k not in alt:continue
+        data['finalsExtra'].append([label]+[pair_data(alt[k]['pairs']['metrics'][f],s) for f,s in columns])
+if (d/'recovery/large-slots.json').exists():
+    slot=get('recovery/large-slots')
+    scan=slot['scan']['checked']
+    assert scan['moments']==scan['stamina'] and scan['matches']==1810 and slot['review']['tested']==35
+    traces=slot['memory']['B']['large_attempts']
+    assert all(len(tr)==4 and tr[-1]>0 for tr in traces)
+    sample=slot['isolated']['common']['output']
+    memory=[slot['memory'][arm]['memray_peak'] for arm in 'AB']
+    failed=[slot['rejections']['cases'][k]['metrics']['wall']['change_pct'] for k in ('request','order','snapshot')]
+    data['chunked']=dict(scan=scan,observations=slot['review']['tested'],events=len(traces),
+        changed=sum(tr[-1] for tr in traces),sample=sample,group=memory,rows=[],penalty=[min(failed),max(failed)])
+    for label,metric,keys in [
+            ('Jeden slot',slot['isolated']['metrics'],['wall','cpu_s','after.peak_kib']),
+            ('Start Adminu',slot['whole_open']['pairs']['metrics'],['fresh_wall_s','fresh_cpu_s','peak_kib'])]:
+        data['chunked']['rows'].append([label]+[pair_data(metric[k],1024 if k.endswith('kib') else 1) for k in keys])
+for week,fn in [('W19 → W18','restore-w19-w18'),('W05 → rev. 95','restore-w05-r95')]:
+    if not (d/('recovery/'+fn+'.json')).exists():continue
+    report=get('recovery/'+fn)
+    metrics=report['metrics']
+    rows=[]
+    for field,title in [('verify_ancestor','Ověření předka'),('adopt','Převzetí stavu'),('adopt_checkpoint','↳ checkpoint'),
+                        ('restore','Celý Restore'),('reopen','Následné otevření')]:
+        rows.append([title,*[pair_data(metrics[field+'_'+k]) for k in ('wall','cpu')]])
+    data['restoreTrials'].append(dict(name=week,rows=rows,peak=pair_data(metrics['restore_peak_kib'],1024),source='recovery/'+fn,
+        events=report['diagnostic']['A']['checks'][1]['events'],bytes=report['diagnostic']['A']['checks'][1]['extra']['encoded_bytes']))
+rm=get('recovery/restore-repeat-w05')['metrics']
+data['repeatRestore']=[
+    [title,pair_data(rm[x],scale),pair_data(rm[y],scale)]
+    for title,x,y,scale in [
+        ('Převzetí checkpointu','adopt_checkpoint_wall','adopt_checkpoint_cpu',1),
+        ('Celý Restore','restore_wall','restore_cpu',1),
+        ('Restore až otevření dítěte','sequence_wall','sequence_cpu',1),
+        ('Rodič v novém procesu','restored_cold_open_ms','restored_cold_open_cpu_ms',1000),
+        ('Dítě v novém procesu','fork_cold_open_ms','fork_cold_open_cpu_ms',1000),
+        ('Celá úloha','tree_elapsed','full_tree_cpu_s',1)]]
+data['admin']=[]
+for slug,label in [('w05','W05 · jedna hlava'),('branches-w05','W04 · rodič a dítě'),('w18','W18 · jedna hlava'),('branches-w18','W13 · rodič a dítě')]:
+    key='recovery/admin-'+slug
+    if not (d/(key+'.json')).exists():continue
+    report=get(key)
+    m=report['metrics']
+    assert all(v['after_gc']['live']['runtime']==(0 if v['arm']=='B' else report['count']) for v in report['samples'])
+    data['admin'].append([label,key,report['count'],*[pair_data(m[k],scale) for k,scale in
+      [('series_peak_kib',1024),('after_gc_kib',1024),('visible_wall_ns',1e9),('visible_cpu_ns',1e9)]]])
+data['laterRecovery']=[]
+if (d/'recovery/admin-recovery-w18.json').exists():
+    study=get('recovery/admin-recovery-w18')
+    m=study['metrics']
+    for label,key in [('Před další čtečkou · RSS MiB','same_start_kib'),
+         ('Do konce Restore · špička MiB','restore_peak_kib'),
+         ('Celá úloha · špička MiB','peak_kib'),('Vlastní Restore · wall s','restore_wall'),
+         ('Od Restore po otevření potomka · wall s','chain_wall'),
+         ('Celá úloha · wall s','wall_s'),('Celá úloha · CPU s','cpu_s')]:
+        data['laterRecovery'].append([label,pair_data(m[key],1024 if key.endswith('_kib') else 1)])
+data['replays']=[]
+receipt=get('fax/receipts')
+assert receipt['s2w01']['closed']+receipt['s2w01']['active']==len(receipt['witnesses'])==629
+actions={'confirm-result':'potvrzení výsledku','next-slot':'další slot','resolve-live-entry':'rozhodnutí o vstupu',
+     'season-transition':'přechod sezóny','transition':'přechod týdne'}
+data['steps']=[actions[row[1]] for row in receipt['witnesses']]
+assert all(rid=='rev-%06i'%i for i,(rid,*_) in enumerate(receipt['witnesses'],1))
+data['complete']={}
+for key in ('whole','live-auto','arith-whole'):
+    if not (d/('fax/'+key+'.json')).exists():continue
+    report=get('fax/'+key)
+    assert report['common']['reply_digest']==receipt['s2w01']['reply_digest']
+    metrics=report['metrics']
+    src=dict(order=report['order'],rows=[],source='fax/'+key)
+    for k,title in [('wall_s','Celý průchod · s'),('season1_wall_s','První sezóna · s'),('slot_wall_ns','304 slotů · s'),
+            ('save_wall_ns','629 uložení · s'),('p95_slot_ns','95. percentil slotu · s'),
+            ('p95_save_ns','95. percentil Save · s'),('matches_per_slot_s','Zápasy za sekundu ve slotech'),
+            ('weeks_per_s','Týdny sezóny za minutu'),('w55_wall_s','W55 včetně Finals · s'),
+            ('cpu_s','Čas hlavního procesu · CPU s'),('peak_kib','Hlavní proces · RSS MiB'),
+            ('worker_tree_cpu_s','Celá úloha · CPU s'),('worker_sampled_pss_kib','Celá úloha · PSS MiB')]:
+        if k not in metrics:continue
+        if key=='live-auto' and k in ('cpu_s','peak_kib'):continue
+        src['rows'].append([title,*pair_data(metrics[k],1024 if k.endswith('_kib') else 1e9 if k.endswith('_ns') else 1/60 if k=='weeks_per_s' else 1),min(metrics[k]['paired_pct']),max(metrics[k]['paired_pct'])])
+    data['complete'][key]=src
+for mode,filename in [('Základ','root-replay-timers'),('Kandidát','root-replay-candidate'),
+        ('Sdílení polí','root-replay-shared'),('Kompakce','root-replay-compact'),
+        ('Pozastavení GC','root-replay-gc'),('Zapisovač C++','root-replay-native'),
+        ('Opakované čtení','root-replay-reuse'),('Společná volba','root-replay-combined')]:
+    if not (d/('fax/'+filename+'.json')).exists():continue
+    report=get('fax/'+filename)['benchmark']
+    assert report['proof']==r['proof']
+    assert report['breakdown']['reply_digest']==receipt['s2w01']['reply_digest']
+    trace=report['breakdown']['revision_samples']
+    assert len(trace)==629
+    assert all(0<=ordinal<=122 and 0<rss and 0<peak for ordinal,rss,peak in trace)
+    assert not data['replays'] or [r[0] for r in data['replays'][0]['trace']]==[t[0] for t in trace]
+    detail=report['breakdown']
+    costs=detail['intervals']
+    assert [op[0] for op in costs]==[t for r in receipt['witnesses'] for t in (r[1],None)]
+    points=[]
+    for i,(w,rss,peak) in enumerate(trace):
+        action,check=costs[i*2:i*2+2]
+        points.append([w,round(rss/1024,1),round(peak/1024,1),round(action[1]/1e6,2),
+                       round(check[1]/1e6,2),round((action[2]+check[2])/1e6,2)])
+    data['replays'].append(dict(mode=mode,phase=times3(report['phases']['replay']),trace=points,source='fax/'+filename,
+        gc=short(sum(v['wall_ns'] for v in detail['gc'].values())/1e9),
+        execute=short(sum(v['wall_ns'] for v in detail['execute'].values())/1e9),
+        verify=short(detail['replay_check']['wall_ns']/1e9),
+        largest=1+max(range(len(trace)),key=lambda i:trace[i][1])))
+data['plays']=[]
+if (d/'fax/whole.json').exists():
+    report=get('fax/whole')
+    detail=report['revision_medians']
+    fields=['ordinal']+[f'{k}_{arm}' for arm in 'ab' for k in ('wall_ms','cpu_ms','save_wall_ms','save_cpu_ms','rss_kib','peak_kib')]
+    assert detail['columns']==fields and len(detail['rows'])==len(receipt['witnesses'])==629
+    for side,label in [(0,'Simulace · základ'),(1,'Simulace · kandidát')]:
+        offset=1+side*6
+        series=[]
+        for (_,action,*_),row in zip(receipt['witnesses'],detail['rows'],strict=True):
+            ordinal=row[0]+int(action in ('transition','season-transition'))
+            wall,cpu,save,save_cpu,rss,peak=row[offset:offset+6]
+            assert 0<save<=wall and 0<save_cpu<=cpu and rss>0 and peak>0
+            series.append([ordinal,round(rss/1024,1),round(peak/1024,1),wall,save,cpu])
+        assert series[-1][0]==122 and series[-2][0]==121 and all(u[0]<=v[0] for u,v in zip(series,series[1:]))
+        if data['replays']:
+            assert [r[0] for r in data['replays'][0]['trace']]==[r[0] for r in series]
+        data['plays'].append(dict(mode=label,trace=series,source='fax/whole'))
+inline=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+print('Data',len(inline),data['season'],data['writer'],data['matches'][-1],len(data['effects']),len(data['replays']))
+template=Path('/workspace/run/tools/lab_map_template.html')
+if template.exists():
+    page=template.read_text()
+    assert page.count('REPLACE_DATA')==1
+    dest.write_text(page.replace('REPLACE_DATA',inline))
+    print(dest, dest.stat().st_size)

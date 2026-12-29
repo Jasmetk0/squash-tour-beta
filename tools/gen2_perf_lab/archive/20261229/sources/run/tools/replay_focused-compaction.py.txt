@@ -1,0 +1,30 @@
+"""Small real one-branch regression for the optional timing hooks, not paired season acceptance."""
+from pathlib import Path
+from contextlib import closing
+import json
+from tools.gen2_perf_lab.fax_window import _private
+from tools.gen2_perf_lab.replay_phases import observe
+from tools.rng_v3 import accept_fax
+from tools import bench_fax_v03_full_season as fax
+root=Path('/workspace/run')
+ref=json.loads((root/'results/clean-recovery-w05.json').read_text())['identity']
+source=root/'db/w05/fax.sqlite'
+accept_fax._configure_inspection()
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+from beta_engine.experiment_gen2 import l5audit
+orig=L5Runtime.execute,L5Runtime.replay_check,l5audit.audit_checkpoint
+with _private(source,None) as (copy,digest):
+    assert ref['input']==digest
+    with closing(L5Store(copy,run_id=ref['run'])) as store:
+        report=dict(zip(('head','root'),ref['source']['head']))
+        costs={}
+        observe('_audit_checkpoint',accept_fax._audit_checkpoint,costs)(store,ref['run'],report,False)
+        assert report['checkpoint']==ref['audit']
+        proof=observe('_replay',accept_fax._replay,costs)(store,ref['run'],ref['branch'],report['head'])
+        assert proof==ref['replay']
+    assert orig==(L5Runtime.execute,L5Runtime.replay_check,l5audit.audit_checkpoint)
+    assert costs['replay_check']['calls']==104==sum(row['calls'] for row in costs['execute'].values())
+    assert costs['audit_history']['calls']==1
+assert len(costs["revision_samples"])==104
+print(json.dumps(dict(costs=costs,audit=proof,checkpoint=report['checkpoint']),indent=2,sort_keys=True))

@@ -1,0 +1,12 @@
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from pytest import MonkeyPatch
+from tests.experiment_gen2 import test_gen2_compact_history_runtime as suite
+with TemporaryDirectory() as t, MonkeyPatch.context() as mp:
+    p=Path(t)
+    iterator=suite.archive.__wrapped__(p)
+    try:
+        suite.test_archived_match_read_keeps_full_logs_and_does_not_share_returned_models(Path("/workspace/run/db/hybrid.sqlite"),p,next(iterator),mp)
+    finally:
+        iterator.close()
+print('ok')

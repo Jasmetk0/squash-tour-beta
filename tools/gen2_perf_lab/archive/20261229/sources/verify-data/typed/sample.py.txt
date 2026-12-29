@@ -1,0 +1,35 @@
+from hashlib import sha256
+import json, resource, sys
+from pathlib import Path
+from types import SimpleNamespace
+from beta_engine.experiment_gen2 import history_lookup as h, l5store, runtime_l5 as r
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+from beta_engine.experiment_gen2.shared_field_sets import _models
+from tools.compare_gen2_saved import _snapshot
+
+configure_internal_runtime()
+keep = {"FAX-V03-B01:qualification:Q1:R1-N1", "FAX-V03-S01:qualification:Q6:R1-N2"}
+with _snapshot(Path(sys.argv[1]).resolve()) as (store, _):
+    [(branch,)] = store.db.execute("SELECT branch_id FROM l5_branches")
+    head, root = store.branch_head(store.run_id, branch)
+    header = store.read_header(store.run_id, head, root)
+    data = store.get_json(header["summary"])["closed"]["cp.events"]
+    event = l5store.ClosedSeq("cp.events", **data).element_digests(store)[63]
+    assert event == "518652fdbbe2f86f7e2d37cc0cf2393560c5484423ed2e10c17fa3b008b4d3b7"
+    raw = store.get_utf8_bytes(event)
+    rt = SimpleNamespace(run_id=store.run_id, branch_id=branch)
+    args = (rt, raw.decode(), r._event_model)
+    matches = h._group_accepted(*args, keep) if hasattr(h, "_group_accepted") else h._accepted(*args)
+    own, rest, bodies = [], set(), []
+    for m in matches:
+        names = [id(x.model_fields_set) for x in _models(m.result)]
+        if m.match_id in keep:
+            own.extend(names)
+        else:
+            rest.update(names)
+        full = m.model_dump_json().encode()
+        unset = m.model_dump_json(exclude_unset=True).encode()
+        bodies.append(dict(data=sha256(full).hexdigest(), unset=sha256(unset).hexdigest(), size=len(full)))
+    assert len(matches) == 32 and len(own) == len(set(own)) == 8445 and set(own).isdisjoint(rest)
+    print(head, root, len(rest), sha256(json.dumps(bodies, sort_keys=True).encode()).hexdigest())
+    print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)

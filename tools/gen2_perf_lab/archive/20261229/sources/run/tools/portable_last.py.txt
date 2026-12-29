@@ -1,0 +1,37 @@
+"""One full unchanged complete export and import. Retain the closed import before its timed cold open."""
+from pathlib import Path
+from unittest.mock import patch
+import tempfile,sys,json,shutil,hashlib,sqlite3
+from contextlib import closing
+from tools import bench_gen2_portable_saved as bench
+from tools.compare_gen2_saved import _QUERIES,_table,_schema
+src=Path(sys.argv[1]).resolve()
+dst=Path(sys.argv[2]).resolve()
+ph=bench._phase
+def trace(root,phase,*args,**kw):
+    if phase=='cold':
+        original=root/'restored.sqlite'
+        closed=bench._closed_digest(original)
+        dst.parent.mkdir(mode=0o700,exist_ok=False)
+        with original.open('rb') as fi,dst.open('xb') as fo:
+            shutil.copyfileobj(fi,fo,1048576)
+        assert bench._closed_digest(dst)==closed
+    return ph(root,phase,*args,**kw)
+with tempfile.TemporaryDirectory(prefix='portable-final-') as name,patch.object(bench,'_phase',trace):
+    report=bench.run(src,Path(name))
+    assert report['restored_sha256_before_open']==bench._closed_digest(dst)
+    print('full transfer closed import',report['archive_sha256'],report['restored_sha256_before_open'],file=sys.stderr,flush=True)
+proof={}
+with closing(sqlite3.connect(src.as_uri()+'?mode=ro&immutable=1',uri=True)) as a,closing(sqlite3.connect(dst.as_uri()+'?mode=ro&immutable=1',uri=True)) as b:
+    assert _schema(a)==_schema(b)
+    for db in a,b:
+        assert db.execute('PRAGMA integrity_check').fetchall()==[('ok',)]
+    for name,q in _QUERIES.items():
+        if name=='l5_index':
+            index=dict(source=_table(name,a.execute(q),a.execute(q)),imported=_table(name,b.execute(q),b.execute(q)),
+                       source_kinds=dict(a.execute('select kind,count(*) from l5_index group by kind')))
+            assert index['source']['rows']>0 and index['imported']['rows']==0
+            continue
+        proof[name]=_table(name,a.execute(q),b.execute(q))
+assert bench._closed_digest(dst)==report['restored_sha256_before_open']
+print(json.dumps(dict(transfer=report,tables=proof,index=index),indent=2,sort_keys=True))

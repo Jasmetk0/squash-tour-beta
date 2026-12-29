@@ -1,0 +1,60 @@
+from pathlib import Path
+import json,sys,subprocess
+from contextlib import redirect_stdout
+import io
+from tools.gen2_perf_lab.pairs import _compare
+from check_branch import verifycold
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229/recovery')
+def get(p):return json.loads(Path(p).read_text())
+def src(ref):return subprocess.check_output(['git','rev-parse',ref+':src'],text=True).strip()
+def repeat(tag='repeat05',write=False):
+    ref=get(dest/'restore-w05-r95.json')
+    order=ref['order']
+    assert order=='ABBABAAB'
+    d=dict(schema='gen2.perf.fresh_fork.v1',order=order,source=dict(A=src('b5119e4af'),B=src('66f15841f')),
+           identity=ref['identity'],metrics={},sources=['restore-w05-r95.json'],affinity=[0,4],age=9,profile='fast')
+    samples=[]
+    for i,leg in enumerate(order,1):
+        key=tag+'-'+str(i)+'-'+leg
+        if not (R/'logs'/(key+'.json')).exists():
+            print('waiting for',key)
+            return
+        assert d['source'][leg]==(R/'logs'/(key+'.src')).read_text().strip()
+        mon=get(R/'logs'/(key+'.json'))
+        assert mon['status']==0 and mon['sampled_spawns']==0
+        data=get(R/'results'/(key+'.json'))
+        assert data['identity']==ref['identity'] and data['writer_context']==ref['writer_context']
+        with redirect_stdout(io.StringIO()):
+            verifycold(data['cold_branches'],ref['identity'])
+        r=data['samples']
+        first=get(R/'results'/('reuse05-'+str(i)+'-'+leg+'.json'))
+        assert set(r)==set(first['samples'])
+        assert all(r[k].get('counters')==first['samples'][k].get('counters') for k in r)
+        for k in ('verify_ancestor','adopt','adopt_checkpoint'):
+            assert r[k]['counters']==ref['nested_counters'][leg][k]
+        assert mon['sampled_procs']==2 and mon['tree_cpu_s']>0
+        d.setdefault('process_tree',[]).append(mon)
+        values={f'tree_{k}':mon[k] for k in ('elapsed','tree_cpu_s','sampled_rss_kib','sampled_pss_kib','largest_process_peak_kib')}
+        values['full_tree_cpu_s']=values.pop('tree_tree_cpu_s')
+        for name in ('restore','verify_ancestor','adopt','adopt_checkpoint','reopen','fork','fork_open'):
+            for field in ('wall','cpu','peak_kib'):
+                values[name+'_'+field]=r[name][field]
+        for field in ('wall','cpu'):
+            values['sequence_'+field]=sum(r[k][field] for k in ('restore','reopen','fork','fork_open'))
+        for name,cold in data['cold_branches'].items():
+            for field in ('cold_open_ms','cold_open_cpu_ms','child_vm_hwm_kib'):
+                values[name+'_'+field]=cold[field]
+            for part in ('configure_and_import','store_and_header','semantic_open','checkpoint_audit'):
+                for field in ('wall_ns','cpu_ns'):
+                    values[name+'_'+part+'_'+field]=cold['cold_open_phases'][part][field]
+        print(key,*(round(values[k],3) for k in ('adopt_checkpoint_cpu','sequence_wall','fork_open_wall','fork_cold_open_ms')))
+        samples.append(values)
+    d['metrics']={k:_compare([r[k] for r in samples]) for k in samples[0]}
+    for k in ('adopt_checkpoint_cpu','adopt_wall','restore_wall','restore_peak_kib','fork_wall','fork_open_wall',
+                    'sequence_wall','sequence_cpu','restored_cold_open_ms','fork_cold_open_ms','fork_child_vm_hwm_kib'):
+        v=d['metrics'][k]
+        print(k,*[round(v['median_'+arm]/(1024 if k.endswith('kib') else 1000 if k.endswith('_ms') else 1),4) for arm in 'ab'],v['change_pct'],v['paired_pct'])
+    if write:(dest/'restore-repeat-w05.json').write_text(json.dumps(d,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':repeat(*sys.argv[1:])

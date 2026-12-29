@@ -1,0 +1,101 @@
+"""Aggregate completed local runs without adding gates. Never export runner paths or test traces."""
+from pathlib import Path
+from collections import Counter,defaultdict
+import hashlib,sys,subprocess,re,json,datetime
+import xml.etree.ElementTree as ET
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run/logs')
+D=Path('tools/gen2_perf_lab/results/20261229')
+read=lambda p: json.loads(Path(p).read_bytes())
+def git(*args):
+ return subprocess.check_output(['git',*args],text=True).strip()
+def sha(ids):
+ return hashlib.sha256(json.dumps(ids,sort_keys=True,allow_nan=False,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+def one(key):
+ suite=ET.parse(R/(key+'.xml')).getroot()[0]
+ names=[];counts=Counter();status=Counter();elapsed=defaultdict(float);notes=[]
+ assert suite.tag=='testsuite' and int(suite.get('tests'))>0
+ for element in suite:
+  if element.tag!='testcase':continue
+  name=element.get('classname')+'.'+element.get('name')
+  module=re.search(r'^((?:tests\.)[\w.]*?test_[a-z\d_]+)(?:\.|$)',name)
+  assert module is not None, name
+  module=module[1]
+  path=module.replace('.','/')+'.py'
+  assert Path(path).exists(),name
+  counts[path]+=1;names.append(name)
+  elapsed[path]+=float(element.get('time'))
+  kind=next((k for k in ('failure','error','skipped') if element.find(k) is not None),'passed')
+  status[kind]+=1
+  if kind!='passed':notes.append(dict(test=name,kind=kind))
+ assert len(names)==int(suite.get('tests'))
+ for kind,field in [('failure','failures'),('error','errors'),('skipped','skipped')]:
+  assert status[kind]==int(suite.get(field))
+ text=(R/(key+'.txt')).read_text()
+ end=text.rstrip().splitlines()[-1]
+ warnings=re.search(r'(\d+) warnings?',end)
+ item=dict(utc=datetime.datetime.fromisoformat(suite.get('timestamp')).astimezone(datetime.UTC).isoformat(),
+  n=len(names),seconds=float(suite.get('time')),status={k:status[k] for k in ('passed','failure','error','skipped')},
+  warning_count=int(warnings[1]) if warnings else 0,
+  collected_names_sha256=sha(sorted(names)),cases_by_file=dict(sorted(counts.items())),file_order=list(counts),exceptions=notes)
+ print(key,len(names),item['seconds'],item['status'],item['warning_count'],item['collected_names_sha256'][:12])
+ return item,set(names)
+def aggregate(keys,write=False):
+ proof=dict(schema='gen2.perf.qa.local.v1',src=git('rev-parse','HEAD:src'),suites={},reference_runs={})
+ # Original separate retests remained proof of scope, not merged into the first result.
+ for tag in ('history-broad','phase6-alone','core-recovery-clean'):
+  proof['reference_runs'][tag]=one(tag)[0]
+ original,base_names=one('admin-switch-negative')
+ passed,new_names=one('admin-switch-primary')
+ assert new_names==base_names=={'tests.api.test_gen2_admin_lifespan.test_tour_admin_lifetime[managed]'}
+ assert original['status']['failure']==1 and passed['status']['passed']==1
+ assert 'assert all(ref() is None for ref in refs)' in (R/'admin-switch-negative.txt').read_text()
+ proof['managed_switch']={'original_src':git('rev-parse','af212c204:src'),'original':original,'trial':passed}
+ earlier=proof['reference_runs']['history-broad']
+ assert {n['test'].split('.')[-1] for n in earlier['exceptions']}=={'test_reference_backup_restore_real_continuation','test_native_recovery_career'}
+ allnames=set();total=0;mainnames=set()
+ for tag in keys:
+  if not (R/(tag+'.xml')).exists():print('pending',tag);continue
+  group,items=one(tag)
+  proof['suites'][tag]=group
+  total+=len(items)
+  allnames.update(items)
+  if tag!='reader-checked':mainnames.update(items)
+  if tag=='history-final':
+   # The final comparison includes the same 436 tests plus the 17 new
+   # measurement cases in test_perf_lab_recovery, collected before retesting.
+   expected={l.replace('.py::','.').replace('::','.').replace('/','.') for l in (R/'lifetime-history-collect.txt').read_text().splitlines() if '.py::' in l}
+   _,preserved=one('history-broad')
+   assert len(preserved)==436 and len(items)==453 and items==expected and preserved<items
+   additions=items-preserved
+   assert len(additions)==17 and all(i.startswith('tests.experiment_gen2.test_perf_lab_recovery.') for i in additions)
+   group['reference_overlap']=len(preserved)
+   group['additional_cases']=dict(count=len(additions),sha256=sha(sorted(additions)),file='tests/experiment_gen2/test_perf_lab_recovery.py')
+  if tag=='portable-final':
+   old,preserved=one('portable-guard')
+   additions=items-preserved
+   assert len(preserved)==273 and len(items)==279 and preserved<items
+   assert len(additions)==6 and all(i.startswith('tests.experiment_gen2.test_gen2_portable_saved_probe.') for i in additions)
+   assert additions<=one('final-added')[1]
+   proof['reference_runs']['portable-guard']=old
+   group['reference_overlap']=len(preserved)
+   group['additional_cases']=dict(count=len(additions),sha256=sha(sorted(additions)),file='tests/experiment_gen2/test_gen2_portable_saved_probe.py')
+  if tag=='final-added':
+   assert set(group['cases_by_file'])==set(git('diff','--name-only','--diff-filter=A','a67574fa6','--','tests/*.py').splitlines())
+ proof.update(distinct_names=len(allnames),sum_group_counts=total)
+ final='809985b26d1056b7ab647b0bf8eff57f58c2cc2b'
+ assert proof['src']==git('rev-parse',final+':src')
+ proof.update(python='.'.join(map(str,sys.version_info[:3])),hash_seed=0,source_commit=final)
+ cpus={'reader-checked':[2], 'history-final':[1,3], 'portable-final':[0,2], 'final-added':[4], 'legacy-final':[2,4]}
+ for tag,suite in proof['suites'].items():
+  suite['cpus']=cpus[tag]
+  suite['phase']='before_commit' if tag=='reader-checked' else 'clean_checkout'
+ assert proof['python']=='3.12.14'
+ if write:
+  assert set(cpus)==set(proof['suites']) and allnames==mainnames
+  proof['distinct_in_clean_checkout']=len(mainnames)
+ print('distinct,total',len(allnames),total)
+ if write:
+  assert len(keys)==len(proof['suites'])
+  (D/'qa.json').write_text(json.dumps(proof,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':aggregate([str(k) for k in sys.argv[1:] if k!='write'],'write'in sys.argv)

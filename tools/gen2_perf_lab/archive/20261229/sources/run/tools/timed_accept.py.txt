@@ -1,0 +1,25 @@
+"""Log progress through the public K-20 observer, without changing its audit decisions."""
+import json,sys,time,resource
+from pathlib import Path
+from unittest.mock import patch
+from tools.gen2_perf_lab.fax_window import run
+from tools.rng_v3 import accept_fax
+
+start=time.perf_counter()
+def note(*txt):
+    print(round(time.perf_counter()-start,2),round(time.process_time(),2),resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,*txt,file=sys.stderr,flush=True)
+def progress(index,rid):
+    if index%10==0 or index in (1,104,115,172,196,272,378,530,614,628,629): note(index,rid)
+orig=accept_fax._replay
+def replay(*args,**kwargs):
+    from beta_engine.experiment_gen2 import l5audit
+    original=l5audit.replay_audit
+    def new(*a,**k):
+        return original(*a,**k,progress=progress)
+    note('root replay starting')
+    with patch.object(l5audit,'replay_audit',new):return orig(*args,**kwargs)
+note('checking paired reports and logs')
+with patch.object(accept_fax,'_replay', replay):
+    proof=run(Path(sys.argv[1]),reports=tuple(map(Path,sys.argv[2:])))
+note('acceptance complete')
+print(json.dumps(proof,indent=2,sort_keys=True))

@@ -1,0 +1,145 @@
+"""Private live-FAX runner. Pilot copies persist only until strict row-by-row proof completes."""
+import sys, os, json, shutil, tempfile, subprocess, hashlib
+from pathlib import Path
+import time,sqlite3
+from contextlib import closing
+if not __debug__:raise RuntimeError('Assertions required')
+CPUS='0,4'
+WATCH='watch.py'
+def check_settings(g,automatic):
+    s=g['runtime']['settings']
+    ref=parse(R/'results/save06.json')['runtime']['settings']
+    caps={'BETA_ENGINE_MATCH_WORKERS':'0','SQUASH_GEN2_MAX_READERS':'1','SQUASH_GEN2_MATCH_WORKERS':'0','SQUASH_GEN2_ARCHIVE_READERS':'0','SQUASH_GEN2_SLOT_WORKERS':'1'}
+    assert caps.items() <= ref.items()
+    if automatic:
+        ref={k:v for k,v in ref.items() if k not in caps}
+        ref.update(SQUASH_GEN2_ARCHIVE_READERS='load',SQUASH_GEN2_MATCH_WORKERS='1')
+    assert s==ref,[(k,s.get(k),ref.get(k)) for k in set(s)|set(ref) if s.get(k)!=ref.get(k)]
+    if not automatic:assert g['worker_results']==0
+    return True
+def read_clock():
+    return dict(utc_ns=time.time_ns(),monotonic_ns=time.monotonic_ns())
+R=Path('/workspace/run'); root=R/'db/root0/fax.sqlite'
+def parse(path):return json.loads(path.read_text())
+def budget():
+    from guard import capacity_bytes
+    free,available,anon=capacity_bytes()
+    m,d=available//1048576,shutil.disk_usage(R).free//1048576
+    print('preflight MiB',m,d,flush=True)
+    if m<10500 or d<4400:raise RuntimeError('Insufficient memory/disk for live FAX')
+def provenance(tree):
+    def git(*args):
+        return subprocess.check_output(['git','-C','/workspace/'+tree,*args],text=True).strip()
+    if git('status','--porcelain','--','src','tools/bench_fax_v03_full_season.py','tools/rng_v3'):
+        raise RuntimeError('Runtime or benchmark modified')
+    instruments=['tools/gen2_perf_lab/fax_window.py','tools/gen2_perf_lab/replay_phases.py']
+    records={}
+    for rel in instruments:
+        path=Path('/workspace')/tree/rel
+        if not path.exists():path=Path('/workspace/lab')/rel
+        records[rel]=hashlib.sha256(path.read_bytes()).hexdigest()
+    return dict(checkout=git('rev-parse','HEAD'),src=git('rev-parse','HEAD:src'),
+        reference=git('rev-parse','HEAD:tools/bench_fax_v03_full_season.py'),instruments=records)
+def job(key,tree,command,mem=7000,automatic=False):
+    budget()
+    assert len({Path(p).stat().st_dev for p in (tempfile.gettempdir(),R,Path.cwd(),'/workspace/'+tree)})==1
+    state=provenance(tree)
+    if command[0]=='-c':
+        state['inline_sha256']=hashlib.sha256(command[1].encode()).hexdigest()
+    result=R/'results'/(key+'.json')
+    log=R/'logs'/(key+'.out')
+    print(time.asctime(),key,tree,flush=True)
+    args=[sys.executable,str(R/'tools'/WATCH),key,str(mem),'taskset','-c',CPUS,'bash','-c','exec "$@" > "$G2_RESULTS_PATH"','bash',sys.executable,'-u',*map(str,command)]
+    env={**os.environ,'PYTHONPATH':'src:.:/workspace/lab','G2_RESULTS_PATH':str(result)}
+    if automatic:
+        for name in ('SQUASH_GEN2_MAX_READERS','SQUASH_GEN2_ARCHIVE_READERS','SQUASH_GEN2_MATCH_WORKERS','BETA_ENGINE_MATCH_WORKERS','SQUASH_GEN2_SLOT_WORKERS'):
+            env.pop(name,None)
+    if result.exists():raise RuntimeError('Result already exists')
+    if not automatic:
+        caps={'BETA_ENGINE_MATCH_WORKERS':'0','SQUASH_GEN2_MAX_READERS':'1','SQUASH_GEN2_MATCH_WORKERS':'0','SQUASH_GEN2_ARCHIVE_READERS':'0','SQUASH_GEN2_SLOT_WORKERS':'1'}
+        assert caps.items() <= env.items()
+    context=dict(opened=read_clock(),allocator={k:env.get(k) for k in ('MALLOC_ARENA_MAX','PYTHONMALLOC','G2_GC_FREEZE')},same_volume=True)
+    assert all(v is None or v.isdigit() or v in ('default','malloc','pymalloc','debug','malloc_debug','pymalloc_debug') for v in context['allocator'].values())
+    # Store only local recovery information before a long synchronous run.
+    with (R/'logs'/(key+'.start.json')).open('x') as output:
+        json.dump(dict(start=state,tree=tree,**context,command=list(map(str,command)),automatic=automatic,affinity=CPUS,
+            hash_seed=env['PYTHONHASHSEED'],monitor=WATCH),output,sort_keys=True,indent=2)
+    with log.open('x') as out:subprocess.run(args,cwd='/workspace/'+tree,env=env,stdout=out,stderr=subprocess.STDOUT,check=True)
+    context['finished']=read_clock()
+    perf=parse(R/'logs'/(key+'.json'))
+    assert perf['status']==0
+    after=provenance(tree)
+    assert all(state[key]==after[key] for key in ('src','reference','instruments'))
+    meta=dict(start=state,**context,at_end=after['checkout'],automatic=automatic,affinity=CPUS,hash_seed=env['PYTHONHASHSEED'])
+    (R/'logs'/(key+'.runtime.json')).write_text(json.dumps(meta,sort_keys=True,indent=2))
+    print('worker',perf['elapsed'],perf.get('peak_kib',perf.get('largest_process_peak_kib')),flush=True)
+    return parse(result)
+def weekly(g):
+    return [{k:v for k,v in row.items() if not k.endswith('_s')} for row in g['weeks']]
+def validate(g,*,automatic=False,binary='0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a'):
+    from tools.bench_fax_v03_full_season import canonical_hash
+    b=g['benchmark']
+    s=parse(R/'results/s2w01.json')
+    for k in ('final_head_id','final_head_root','final_week','final_ranking_fingerprint'):
+        assert b['integrity'][k]==s['integrity'][k],k
+    assert b['saved_state_digest']==s['saved_state_digest']
+    assert b['finals']==s['finals']
+    for k in ('ordinary_editions_drawn','ordinary_editions_confirmed','ordinary_matches_played','finals_editions_drawn','finals_editions_confirmed','finals_matches_played','persisted_matches_played'):
+        assert b['sporting_counts'][k]==s['sporting_counts'][k],k
+    reference=[week for segment in ('s0w05','w06','w11','w19','w32','w45','w61','s2w01') for week in weekly(parse(R/'results'/(segment+'.json')))]
+    assert weekly(b)==reference
+    assert sum(w['matches'] for w in b['weeks'])==5243 and sum(w['finals_matches'] for w in b['weeks'])==15
+    assert len(g['commands'])==629 and sum(c['action']=='next-slot' for c in g['commands'])==304
+    assert g['source_sha256']=='90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb'
+    assert g['runtime']['native_binary_sha256']==binary
+    assert g['runtime']['affinity']==list(map(int,CPUS.split(','))) and g['hash_seed']=='0'
+    assert g['runtime']['settings']['SQUASH_GEN2_PROFILE']=='fast'
+    check_settings(g,automatic)
+    fd=parse(R/'profiles/receipt629.json')
+    assert fd==parse(R/'profiles/saved-s2w01.json')
+    assert fd['source_sha256']==parse(R/'results/root-reference.json')['source_sha256']
+    assert fd['command_digest']==canonical_hash(fd['witnesses'])
+    assert fd['reply_digest']==canonical_hash([r[1::2] for r in fd['witnesses']])
+    assert g['witnesses']==fd['witnesses'] and g['command_digest']==fd['command_digest']
+    assert [r['revision'] for r in g['commands']]==[f'rev-{i:06d}' for i in range(1,630)]
+    assert [r['action'] for r in g['commands']]==[x[1] for x in fd['witnesses']]
+    with closing(sqlite3.connect((R/'db/s2w01/fax.sqlite').as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+        assert db.execute('SELECT revision_id,root FROM l5_revisions WHERE sequence>1 ORDER BY sequence').fetchall()==[(r[0],r[2]) for r in fd['witnesses']]
+    print('witness',g['command_digest'],g['output_sha256'],b['totals']['total_wall_s'],flush=True)
+def verifyproof(key,g):
+    proof=parse(R/'results'/(key+'-proof.json'))
+    assert parse(R/'logs'/(key+'-proof.json'))['status']==0
+    assert proof['files_sha256']==[parse(R/'profiles/receipt629.json')['source_sha256'],g['output_sha256']]
+    assert proof['files_sha256'][0]==parse(R/'results/root-reference.json')['source_sha256']
+    assert proof['head']==g['benchmark']['integrity']['final_head_id']=='rev-000629'
+    assert proof['root']==g['benchmark']['integrity']['final_head_root']
+    assert proof['history']['commands']==629 and proof['history']['revisions']==630
+    ref=parse(R/'results/root-reference.json')['proof']
+    assert proof['history']['origin'][0]==ref['audit']['started_at']
+    assert proof['history']['origin'][1]==parse(R/'results/root0.json')['integrity']['final_head_root']
+    assert proof['logs']==dict(matches=5258,rallies=288597,timeline_events=571936,stamina_transitions=571936)
+    assert proof['history']['blobs_rehashed']==proof['tables']['l5_blobs']['rows']
+    assert len(proof['tables'])==6 and proof['tables']['l5_drafts']['rows']==0
+def main():
+    key,control,candidate,start,end=sys.argv[1:]
+    for i,arm in enumerate('ABBABAAB',1):
+        if not int(start)<=i<=int(end):continue
+        tag=f'{key}-{i}-{arm}'
+        with tempfile.TemporaryDirectory(prefix='g2-all-live-') as name:
+            keep=Path(name)/'new'
+            g=job(tag,control if arm=='A' else candidate,['-m','tools.gen2_perf_lab.fax_window',root,'--target','122','--keep',keep])
+            if i<=2:
+                proof=job(tag+'-proof','lab',['-m','tools.compare_gen2_saved',R/'db/s2w01/fax.sqlite',keep/'fax.sqlite','--matches','5258'])
+                verifyproof(tag,g)
+                from sqlite_files import check as physical
+                physical(tag,R/'db/s2w01/fax.sqlite',keep/'fax.sqlite',proof)
+                print(proof['head'],proof['logs'],flush=True)
+                assert proof['logs']==dict(matches=5258,rallies=288597,timeline_events=571936,stamina_transitions=571936)
+            validate(g)
+            for first in (key+'-1-A',key+'-2-B')[:min(i,2)]:
+                verifyproof(first,parse(R/'results'/(first+'.json')))
+            if i>1:
+                initial=parse(R/'results'/(key+'-1-A.json'))
+                for k in ('command_digest','output_sha256','runtime'):
+                    assert initial[k]==g[k],k
+if __name__=='__main__':main()

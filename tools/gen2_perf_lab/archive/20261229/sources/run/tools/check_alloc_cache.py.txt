@@ -1,0 +1,37 @@
+"""Only after both Admin lifespans have ended. Keep the two controls and both repetitions."""
+from check_alloc import R, dest, read, MiB
+import hashlib,json,sys
+if not __debug__:raise SystemExit("Require checks")
+root=read(dest/'admin-allocator.json')
+proof=read(dest/'admin-w18.json')
+def parse(tag):
+ x=read(R/'profiles'/(tag+'.json'))
+ hashes=(R/'logs'/(tag+'.src')).read_text().splitlines()
+ assert hashes[:2]==[proof['builds']['B']['src'],proof['tool']]
+ assert hashes[2].split()[0]==hashlib.sha256((R/'tools/alloc_cache.py').read_bytes()).hexdigest()
+ assert root['runs'][1]['instrument_sha256']==hashlib.sha256((R/'tools/admin_alloc.py').read_bytes()).hexdigest()
+ job=read(R/'logs'/(tag+'.json'))
+ assert job['status']==0 and x['pydantic_core']==root['pydantic_core']
+ c=x['cycles']
+ assert c['source_sha256']==c['output_sha256']==proof['source_sha256']
+ assert c['environment']==proof['environment'] and c['identities']==proof['identities']
+ assert c['run_id']==proof['run'] and len(c['cycles'])==2
+ assert c['after_gc']['live']==root['runs'][1]['samples'][6]['live']
+ samples=x['samples'];state=x['observations']
+ assert len(samples)==14 and [s['phase'] for s in samples[9:]]==['trim']+['cache_off','cache_on']*2
+ assert x['per_pass']==1048576 and len(state)==5
+ assert all(s['same_text'] for s in state)
+ report=[]
+ for r,key in zip(samples[9:],state,strict=True):
+  assert r['reserved']%MiB==0 and r['reserved']>=r['used']+r['available']+r['unused']>0
+  assert r['glibc_arena']==r['glibc_uordblks']+r['glibc_fordblks']
+  line=[tag,r['phase'],round(r['VmRSS_kib']/1024,1),*[round(r[k]/MiB,1) for k in ('reserved','used','available','unused','glibc_uordblks')],key]
+  print(*line)
+  report.append(dict(**r,marker=key))
+ return dict(source_sha256=c['source_sha256'],admin_live_after_gc=c['after_gc']['live'],per_pass=x['per_pass'],
+        cache_probe_sha256=hashes[2].split()[0],build=proof['builds']['B'],points=report,worker=job)
+runs=[parse(tag) for tag in ('cache-tall','cache-tall-repeat') if (R/'logs'/(tag+'.json')).exists()]
+if 'write' in sys.argv:
+ assert runs
+ root['cache_probe']=runs
+ (dest/'admin-allocator.json').write_text(json.dumps(root,sort_keys=True,indent=2)+'\n')

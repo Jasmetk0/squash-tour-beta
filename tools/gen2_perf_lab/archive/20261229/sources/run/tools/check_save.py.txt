@@ -1,0 +1,89 @@
+"""Verify the Save profile against a separate uninstrumented career and stored row counts."""
+from collections import Counter
+import json,sys,contextlib,sqlite3,statistics,math
+from pathlib import Path
+from tools.bench_fax_v03_full_season import canonical_hash
+from tools.gen2_perf_lab import pairs
+from whole import R,parse
+if not __debug__:raise SystemExit('checks required')
+D=Path('tools/gen2_perf_lab/results/20261229')
+def persisted(label):
+ path=R/'db'/label/'fax.sqlite'
+ assert path.is_file() and all(not Path(str(path)+extra).exists() for extra in ('-wal','-shm','-journal'))
+ with contextlib.closing(sqlite3.connect(path.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+  blobs,size=db.execute('SELECT count(*),sum(length(body)) FROM l5_blobs').fetchone()
+  return Counter({'inserted.count':blobs,'inserted.body_bytes':size,'index.inserted':db.execute('SELECT count(*) FROM l5_index').fetchone()[0],'revisions':db.execute('SELECT count(*) FROM l5_revisions').fetchone()[0]})
+def summarize(items):
+ acc=Counter()
+ for m in items:acc.update(m)
+ return dict(acc)
+def selected(samples):
+ return list(dict.fromkeys([sorted(samples,key=lambda i:-i['phases']['save']['wall_ns'])[0]['revision'],max(samples,key=lambda x:x['volume']['inserted.raw_bytes'])['revision'],max(samples,key=lambda x:x['phases']['_save_parts']['wall_ns'])['revision']]))
+def stats(p):
+ result={}
+ for label in ('save','_save_parts','flush','_put_utf8','compress','sql_insert_blob','sql_commit','_after_save'):
+  values=sorted(s['phases'].get(label,{}).get('wall_ns',0) for s in p)
+  calls=sum(s['phases'].get(label,{}).get('calls',0) for s in p)
+  if not calls:continue
+  result[label]=dict(calls=calls,wall=sum(values),cpu=sum(s['phases'].get(label,{}).get('cpu_ns',0) for s in p),
+                     median=statistics.median(values),p95=values[math.ceil(0.95*len(values))-1],max=values[-1])
+ return dict(commands=len(p),phase_ns_per_command=result,totals=summarize([{k:v for k,v in s['volume'].items() if not k.startswith('largest_')} for s in p]))
+def verify(key='save06',src='w05',dst='w06',write=False):
+ g=parse(R/'results'/(key+'.json'))
+ worker=parse(R/'logs'/(key+'.json'))
+ assert worker['status']==0 and g['peak_rss_kib']<=worker['peak_kib']
+ assert g['runtime']['settings']['SQUASH_GEN2_PROFILE']=='fast'
+ assert g['runtime']['affinity']==[0,4] and g['hash_seed']=='0' and g['worker_results']==0
+ rec=parse(D/'fax'/'receipts.json')['witnesses']
+ aa,bb=persisted(src),persisted(dst)
+ old=aa['revisions']-1;new=bb['revisions']-1
+ want=rec[old:new]
+ assert g['witnesses']==want and g['command_digest']==canonical_hash(want)
+ if src=='root0':
+  assert g['source_sha256']=='90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb'
+  assert g['output_sha256']==parse(D/'fax'/'whole.json')['common']['output_sha256']
+ else:
+  assert g['source_sha256']==parse(D/'fax'/(src+'.json'))['closed_sqlite_sha256']
+  assert g['output_sha256']==parse(D/'fax'/(dst+'.json'))['closed_sqlite_sha256']
+ try:pairs._sample(g)
+ except ValueError as exc:assert 'unprofiled' in str(exc)
+ else:raise AssertionError
+ profile=g['profile'];items=profile['commands']
+ assert len(items)==len(want)==len(g['commands'])
+ assert all([r['revision'],r['action']]==cmd[:2] for r,cmd in zip(items,want,strict=True))
+ by_action={}
+ for i,s in enumerate(items):
+  by_action.setdefault(s['action'],[]).append(s)
+  phases=s['phases']
+  for name in ('save','sql_commit','sql_begin','sql_insert_index','sql_insert_revision','flush','_save_parts','index_put','_after_save'):
+   if name.startswith('sql_') and not profile['sqlite_calls']:continue
+   assert phases[name]['calls']==1
+  v=Counter(s['volume'])
+  assert v['ignored.count']==0 and v['unexpected_write']==0
+  assert v['inserted.count']==v['pending.bytes.count']+v['pending.str.count']==phases['_put_utf8']['calls']==phases['compress']['calls']
+  assert v['inserted.body_bytes']==v['deflate.body_bytes']
+  assert v['inserted.raw_bytes']==v['deflate.raw_bytes']==v['pending.bytes.utf8_bytes']+v['pending.str.utf8_bytes']
+  if profile['sqlite_calls']:assert phases['sql_insert_blob']['calls']==v['inserted.count']
+  for clock in ('cpu_ns','wall_ns'):
+   assert 0<phases['save'][clock]<=g['commands'][i]['save'][clock]
+   assert all(f.get('other_'+clock,0)>=0 for f in phases.values())
+ selected_rows=[s for s in items if s['revision'] in selected(items)]
+ before=aa.copy()
+ delta=bb.copy();delta.subtract(aa)
+ print('expected',delta,'observed',profile['volume'],flush=True)
+ total=Counter(profile['volume'])
+ for k in ('inserted.count','inserted.body_bytes','index.inserted'):assert delta[k]==total[k],(k,delta[k],total[k])
+ assert delta['revisions']==len(want)
+ rows=stats(items)
+ assert profile['volume']==rows['totals']
+ for name,v in rows['phase_ns_per_command'].items():
+  t=profile['phases'][name]
+  assert t['calls']==v['calls'] and t['wall_ns']==v['wall'] and t['cpu_ns']==v['cpu'] and t['max_command_wall_ns']==v['max']
+  print(name,v['calls'],round(v['wall']/1e9,4),round(v['cpu']/1e9,4),round(v['wall']/profile['phases']['save']['wall_ns']*100,3))
+ print('slowest/biggest',selected(items))
+ summary={k:v for k,v in profile.items() if k!='commands'}
+ summary.update(by_action={k:stats(group) for k,group in by_action.items()},per_command=rows['phase_ns_per_command'],selected_commands=selected_rows)
+ report={k:g[k] for k in ('runtime','hash_seed','source_sha256','output_sha256','command_digest','peak_rss_kib')}
+ report.update(worker=worker,summary=summary,indexed_source=src,indexed_destination=dst,actual_increments=dict(delta),witness_slice=[old,new])
+ if write:(D/'storage'/(key+'.json')).write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':verify(*sys.argv[1:])

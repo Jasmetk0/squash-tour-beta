@@ -1,0 +1,17 @@
+import hashlib,json,sys
+from pathlib import Path
+w=Path('/workspace/run')
+dest=Path("tools/gen2_perf_lab/results/20261229/fax")
+dest.mkdir(parents=True,exist_ok=True)
+for key in sys.argv[1:]:
+ d=json.loads((w/'results'/f'{key}.json').read_text())
+ n='w05' if key=='s0w05' else key
+ with (w/'db'/n/'fax.sqlite').open('rb') as f: dbhash=hashlib.file_digest(f,'sha256').hexdigest()
+ supervisor=json.loads((w/'logs'/f'{key}.json').read_text())
+ assert supervisor['status']==0 and supervisor['peak_kib']==d['totals']['peak_rss_kb'] and d['serialization']['models']>0
+ assert not d['sporting_counts']['ordinary_editions_insufficient']
+ assert sum(x['matches'] for x in d['weeks'])==d['sporting_counts']['session_ordinary_matches_played']
+ assert d['sqlite']['db_bytes_after_checkpoint']==(w/'db'/n/'fax.sqlite').stat().st_size
+ contents={'closed_sqlite_sha256':dbhash,'worker':supervisor,'benchmark':d}
+ (dest/(n+'.json')).write_text(json.dumps(contents,indent=2,sort_keys=True)+'\n')
+ print(n,d['integrity']['final_head_id'],d['phase_timers']['action:next-slot_s'] if 'action:next-slot_s' in d['phase_timers'] else 0,d['phase_timers']['save_s'],d['serialization']['bytes'])

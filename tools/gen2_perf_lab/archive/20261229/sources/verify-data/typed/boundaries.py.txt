@@ -1,0 +1,42 @@
+from real import *
+def invoke(rt,key,case):
+    with contextlib.ExitStack() as stack:
+        if case=='single': return rt.match_detail(key)
+        if case in ('batch','named'): return rt.match_details([key],named_only=(case=='named'))[0]
+        if case=='wrapped': return h.grouped_matches(rt,[key],lambda item:r._event_model(item))[0]
+        if case=='disabled': stack.enter_context(patch.dict(os.environ,{s.FLAG:'0'}))
+        if case=='legacy':
+            stack.enter_context(patch.object(rt,'_replay',True))
+            stack.enter_context(patch.dict(os.environ,{h.REPLAY_FLAG:'0'}))
+        if case=='replay-verify':
+            stack.enter_context(patch.object(rt,'_replay',True))
+            stack.enter_context(patch.dict(os.environ,{h.REPLAY_FLAG:'verify'}))
+        if case=='tx':
+            rt.store.db.execute('BEGIN')
+            stack.callback(rt.store.db.rollback)
+        return rt.grouped_match_details([key])[0]
+def probe(rt,key,other,case,owner):
+    callbacks=[]
+    with contextlib.nullcontext():
+        outer=c._result_observer.get()
+        with (c.observe_validated_results(lambda result:callbacks.append(result.match_id)) if owner else contextlib.nullcontext()):
+            before=c._result_observer.get()
+            record=invoke(rt,key,case)
+            assert c._result_observer.get() is before
+        assert c._result_observer.get() is outer
+    assert c._result_observer.get() is None
+    ids=[id(x.model_fields_set) for x in s._models(record.result)]
+    return dict(case=case,owner=owner,owner_calls=len(callbacks),n=len(ids),sets=len(set(ids)),hash=hashes(record)['data'])
+def main():
+    key,second=json.loads((base/'finals/synthetic-ids.json').read_text())
+    with source('synthetic') as (store,branch),closing(r.L5Runtime.open(store,store.run_id,branch)) as rt:
+        expected=hashes(rt.match_detail(key))['data']
+        for case in ('normal','disabled','tx','legacy','replay-verify','wrapped','single','batch','named'):
+            for owner in (False,True):
+                row=probe(rt,key,second,case,owner)
+                assert row['hash']==expected
+                assert not owner or (row['n']==row['sets'] and row['owner_calls'])
+                print(json.dumps(row),flush=True)
+        assert not store.db.total_changes
+        print(json.dumps(dict(peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)),flush=True)
+if __name__=="__main__": main()

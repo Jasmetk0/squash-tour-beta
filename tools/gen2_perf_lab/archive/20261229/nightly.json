@@ -1,0 +1,228 @@
+{
+  "scope": "Historical GitHub regression, no new run. Counts by job, summaries in print order. No environment dumps, paths of temporary mounts or traceback bodies.",
+  "run": 52416108389,
+  "head": "6378e04be5c2934181ceaddc5a44e0369110d820",
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "frontend": {
+    "job": 162139974153,
+    "passed": 4508,
+    "build": "success"
+  },
+  "backend": {
+    "job": 162219268230,
+    "report": "COLLECTED 12980 EXECUTED 12980 {'passed': 12937, 'skipped': 33, 'failed': 10} PROBLEMS 10",
+    "totals": {
+      "passed": 12937,
+      "skipped": 33,
+      "failed": 8,
+      "errors": 2
+    }
+  },
+  "runners": [
+    {
+      "job": 162140017876,
+      "name": "runner 0",
+      "conclusion": "success",
+      "lane_summaries": [
+        "1 passed in 9340.77s (2:35:40)",
+        "951 passed, 5 skipped, 9867 warnings in 6528.70s (1:48:48)",
+        "1433 passed, 1 skipped, 3 deselected, 11043 warnings in 6235.85s (1:43:55)"
+      ],
+      "errors": [],
+      "failures": [],
+      "skips": [
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_cli_full_season.py:27",
+          "reason": "Explicit local full-season CLI witness"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_opening_status.py:65",
+          "reason": "Explicit real local Chromium smoke"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/core/test_numerics_v3.py:103",
+          "reason": "requires wide-integer trial"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/core/test_numerics_v3.py:157",
+          "reason": "requires wide-integer trial"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/infrastructure/test_process_measurement.py:45",
+          "reason": "Windows peak working set reader"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/support/fault_kit.py:89",
+          "reason": "cannot mount a bounded tmpfs here (needs root)"
+        }
+      ]
+    },
+    {
+      "job": 162140017930,
+      "name": "runner 1",
+      "conclusion": "failure",
+      "lane_summaries": [
+        "2 failed, 1358 passed, 4 skipped, 6643 warnings in 7794.02s (2:09:54)",
+        "899 passed, 8 skipped, 8567 warnings in 8318.66s (2:18:38)",
+        "971 passed, 3 skipped, 15111 warnings in 6826.89s (1:53:46)"
+      ],
+      "errors": [],
+      "failures": [
+        "tests/experiment_gen2/test_entry_draw_snapshot.py::test_draw_rejects_writes_during_close_lookup[False]",
+        "tests/experiment_gen2/test_entry_draw_snapshot.py::test_draw_rejects_writes_during_close_lookup[True]"
+      ],
+      "skips": [
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_withdrawal_browser.py:17",
+          "reason": "Explicit local Chromium acceptance"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/support/fault_kit.py:89",
+          "reason": "cannot mount a bounded tmpfs here (needs root)"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/support/fault_kit.py:89",
+          "reason": "cannot mount a bounded tmpfs here (needs root)"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/support/fault_kit.py:89",
+          "reason": "cannot mount a bounded tmpfs here (needs root)"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_archived_match_batch.py:62",
+          "reason": "Explicit local Linux cold ABBA and concurrent history proof"
+        },
+        {
+          "quantity": 2,
+          "location": "tests/api/test_gen2_managed_campaign_browser.py:27",
+          "reason": "Explicit local Chromium acceptance"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_campaign_browser.py:69",
+          "reason": "Explicit local Chromium acceptance"
+        },
+        {
+          "quantity": 4,
+          "location": "tests/core/test_rng_v3_loader.py:87",
+          "reason": "requires --loader"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_viewer_entries.py:340",
+          "reason": "Explicit real local Chromium smoke"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_w52.py:102",
+          "reason": "Explicit local Chromium acceptance"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/application/test_codeql_security_boundaries.py:226",
+          "reason": "requires an actual Windows junction"
+        }
+      ]
+    },
+    {
+      "job": 162140017902,
+      "name": "runner 2",
+      "conclusion": "failure",
+      "lane_summaries": [
+        "2 failed, 1207 passed, 1 skipped, 3 deselected, 8121 warnings in 7509.84s (2:05:09)",
+        "1439 passed, 17707 warnings in 7134.97s (1:58:54)",
+        "3 failed, 1122 passed, 5 skipped, 15362 warnings in 6149.19s (1:42:29)"
+      ],
+      "errors": [],
+      "failures": [
+        "tests/api/test_gen2_ordinary_template_volume.py::test_full_volume_native_career_plays_the_first_pair_of_template_editions",
+        "tests/api/test_gen2_ordinary_template_volume.py::test_full_volume_native_calendar_completes_the_first_w52_season",
+        "tests/api/test_gen2_ordinary_lucky_losers.py::test_wild_card_fallback_requires_the_reviewed_reserve_queue_to_be_exhausted[released]",
+        "tests/api/test_gen2_ordinary_lucky_losers.py::test_wild_card_fallback_requires_the_reviewed_reserve_queue_to_be_exhausted[reserve]",
+        "tests/api/test_gen2_ordinary_lucky_losers.py::test_wild_card_fallback_requires_the_reviewed_reserve_queue_to_be_exhausted[mixed]"
+      ],
+      "skips": [
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_saved_entries.py:112",
+          "reason": "Explicit real local Chromium smoke"
+        },
+        {
+          "quantity": 2,
+          "location": "tests/api/test_gen2_managed_browser.py:32",
+          "reason": "Explicit real local Chromium smoke"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_browser.py:81",
+          "reason": "Explicit real local Chromium smoke"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_browser.py:202",
+          "reason": "Explicit real local Chromium smoke"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_browser.py:239",
+          "reason": "Explicit real local Chromium smoke"
+        }
+      ]
+    },
+    {
+      "job": 162140017931,
+      "name": "runner 3",
+      "conclusion": "failure",
+      "lane_summaries": [
+        "1 failed, 1114 passed, 1 skipped, 8643 warnings in 6229.59s (1:43:49)",
+        "1298 passed, 1 skipped, 7053 warnings, 2 errors, 17 subtests passed in 10413.48s (2:53:33)",
+        "1144 passed, 4 skipped, 14657 warnings in 6914.90s (1:55:14)"
+      ],
+      "errors": [
+        "tests/api/test_gen2_ordinary_template_large_campaign.py::test_native_w52_eight_large_fields_play_through_two_seasons",
+        "tests/api/test_gen2_ordinary_template_large_campaign.py::test_native_w52_eight_large_fields_replay_from_original_root"
+      ],
+      "failures": [
+        "tests/experiment_gen2/test_recovery_career.py::test_native_recovery_career"
+      ],
+      "skips": [
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_portfolio_browser.py:16",
+          "reason": "Explicit local Chromium acceptance"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_recovery.py:304",
+          "reason": "requires actual Windows file sharing"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_best_n_browser.py:13",
+          "reason": "Explicit real local Chromium smoke"
+        },
+        {
+          "quantity": 1,
+          "location": "tests/api/test_gen2_managed_drafts_browser.py:25",
+          "reason": "Explicit real local Chromium smoke"
+        },
+        {
+          "quantity": 2,
+          "location": "tests/api/test_gen2_managed_drafts_browser.py:63",
+          "reason": "Explicit real local Chromium smoke"
+        }
+      ]
+    }
+  ]
+}

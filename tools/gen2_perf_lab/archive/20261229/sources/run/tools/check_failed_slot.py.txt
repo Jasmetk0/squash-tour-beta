@@ -1,0 +1,83 @@
+"""Memory on malformed input. No bad body is zipped, persisted or served."""
+import gc, hashlib, json, os, sys, time
+from pathlib import Path
+from contextlib import closing
+from unittest.mock import patch
+from tools import bench_fax_v03_full_season as bench
+from tools.gen2_benchmark_memory import current_rss_kib,peak_rss_kib
+from tools.gen2_perf_lab.checkpoint import _owner
+bench.configure_benchmark_runtime()
+from pydantic import ValidationError
+from beta_engine.experiment_gen2 import history_lookup as h
+from beta_engine.experiment_gen2.archive_facts import ArchiveFacts
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime,_event_model,active_writer,paused_cyclic_gc
+from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+digest='ec82115d9e020d4e68e397106887d6f4899304fd93ef1a6325c278fa6a16b366'
+def mutate(text,name):
+    assert len(text.encode())==73134646
+    assert hashlib.sha256(text.encode()).hexdigest()==digest
+    if name=='order':
+        # Move the first result to the end of the array, leaving its identity and every byte intact.
+        a=len(h._ACCEPTED);b=text.index('},'+h._MATCH_START,a)+1;c=text.index(h._ACCEPTED_END)
+        return ''.join([text[:a],text[b+1:c],',',text[a:b],text[c:]])
+    if name=='end':return text[:-1]
+    if name=='request':
+        field='"request_fingerprint":"'
+        assert text.count(field)>=96
+        a=text.rindex(field,0,text.index(h._ACCEPTED_END))+len(field)
+        assert a<text.index(h._ACCEPTED_END)
+    elif name=='snapshot':
+        field='"source_checkpoint_fingerprint":"'
+        a=text.rindex(field)+len(field)
+        assert a>text.index(h._ACCEPTED_END)
+    else:raise ValueError(name)
+    assert text[a] in '0123456789abcdef'
+    return ''.join([text[:a],('1' if text[a]=='0' else '0'),text[a+1:]])
+def proof(err):
+    entries=err.errors(include_url=False,include_context=False,include_input=False)
+    return dict(title=err.title,count=len(entries),first_type=entries[0]['type'],first_loc=entries[0]['loc'],
+        errors=hashlib.sha256(json.dumps(entries,sort_keys=True).encode()).hexdigest())
+def inspect(path,case,arm):
+    run,branch,head=_owner(path)
+    st=path.stat()
+    assert head[0]=='rev-000628' and head[1].startswith('94670709da14')
+    stats=dict(arm=arm,case=case,head=head,affinity=sorted(os.sched_getaffinity(0)),
+        history=hashlib.sha256(Path(h.__file__).read_bytes()).hexdigest(),source=digest)
+    with closing(L5Store.inspection_reader(path, run, (st.st_dev,st.st_ino),immutable=True)) as store:
+        store.db.execute("PRAGMA query_only=ON")
+        with closing(L5Runtime(store,run,branch)) as rt, active_writer(rt._native_writer), saved_load_inputs():
+            assert rt._native_writer is not None
+            text=mutate(store.get_blob(digest),case)
+            stats['input']=hashlib.sha256(text.encode()).hexdigest()
+            assert stats['input']!=digest
+            accepted=h._accepted
+            calls=[]
+            def ordinary(rt,txt,select_model):
+                calls.append((current_rss_kib(),peak_rss_kib()))
+                assert txt is text and select_model is _event_model
+                return accepted(rt,txt,select_model)
+            gc.collect()
+            stats.update(before_kib=peak_rss_kib(),before_rss=current_rss_kib())
+            with patch.object(h,'_accepted',ordinary),paused_cyclic_gc():
+                wall,cpu=time.perf_counter(),time.process_time()
+                try:
+                    if arm=='B':h._grouped_accepted(rt,text,_event_model,ArchiveFacts(),True,None)
+                    else:
+                        assert arm=='A'
+                        h._accepted(rt,text,_event_model)
+                except ValidationError as err:
+                    stats.update(wall=time.perf_counter()-wall,cpu=time.process_time()-cpu,
+                                 peak_kib=peak_rss_kib(),final_rss=current_rss_kib(),proof=proof(err))
+                else:raise AssertionError('malformed slot was accepted')
+            assert len(calls)==1
+            stats['before_ordinary_rss'],stats['before_ordinary_peak']=calls[0]
+            assert not store.db.total_changes
+        store.assert_same_file()
+    assert st.st_mtime_ns==path.stat().st_mtime_ns
+    return stats
+if __name__=='__main__':
+    case,arm=sys.argv[1:]
+    print(json.dumps(inspect(R/'db/w61/fax.sqlite',case,arm),sort_keys=True))

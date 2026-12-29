@@ -1,0 +1,85 @@
+"""Aggregate read-ahead diagnostics and quiet controls after verifying identical inputs."""
+import csv,hashlib,json,statistics,subprocess,sys
+from pathlib import Path
+from readers_summary import stats
+if not __debug__: raise RuntimeError('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229/portable')
+read=lambda p: json.loads(p.read_text())
+def save(key,x):
+    if 'write' in sys.argv:
+        data=json.dumps(x,indent=2,sort_keys=True)+'\n'
+        assert '/workspace/' not in data and '/tmp/' not in data
+        (dest/(key+'.json')).write_text(data)
+def cleaned(worker):
+    assert worker['status']==0
+    for end in ('start','end'):
+        worker[end].pop('free_mib',None)
+def fingerprint(data):
+    return hashlib.sha256(json.dumps(data,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+def traces(names):
+    result=dict(schema='gen2.perf.scheduled_reads.v1',samples=[],digests={},configuration=dict(profile='fast',affinity=[0,1,2,3],PYTHONHASHSEED='0'))
+    common=result['digests']
+    for name in names:
+        events=sorted([json.loads(s) for p in (R/'profiles'/name).glob('*.jsonl') for s in p.read_text().splitlines()],key=lambda e:e['tick'])
+        seq=lambda kind:[r for r in events if r['kind']==kind]
+        arm='imported' if name.startswith('hints') else 'original'
+        report=stats(name)
+        cleaned(report['worker'])
+        report['input']=arm
+        result['samples'].append(report)
+        plan,=seq('plan')
+        summary,=report['plans']
+        requests=[r['digest'] for r in seq('ask')]
+        answers=[r['digest'] for r in seq('return') if r['success']]
+        counts=sorted((r['digest'],r['matches'],r['bytes']) for r in seq('end') if r['valid'])
+        assert len(set(requests))==len(requests)==83 and answers==requests
+        assert set(requests)=={d for d,_,_ in counts}==set(dict(plan['waiting']))
+        assert not summary['unused']['completed'] and not summary['unfinished'] and summary['used']['matches']==1470
+        assert summary['started']==summary['planned']==summary['successful']==83 and summary['used']['valid']==83
+        for label,seq0 in [('request_order',requests),('event_match_and_byte_counts',counts),('event_to_segment',dict(plan['waiting']))]:
+            assert common.setdefault(label,fingerprint(seq0))==fingerprint(seq0)
+        print(name,summary['used'],common)
+    save('reader-trace',result)
+def admin(key,cap,original=False):
+    target=R/'profiles'/(key+'.json')
+    item=read(target)
+    assert item['affinity']==[0,1,2,3] and item['profile']=='fast'
+    assert item['inputs']['A']['file']==item['inputs']['B']['file']
+    item['settings']={'PYTHONHASHSEED':'0','SQUASH_GEN2_MAX_READERS':str(cap) if cap else None}
+    counts={}
+    for i,s in enumerate(item['samples'],1):
+        a=s['leg']
+        assert a==item['order'][i-1]
+        w=s['worker']
+        cleaned(w)
+        with (R/'logs'/(key+'-'+str(i)+'-'+a+'.csv')).open() as f:
+            points=list(csv.DictReader(f))
+        w['min_hard_mib']=min(int(x['hard_free_mib']) for x in points)
+        w['min_disk_mib']=min(int(x['disk_mib']) for x in points)
+        assert w['min_hard_mib']>1300 and w['min_disk_mib']>2150
+        assert w['samples']==len(points)
+        assert int(w['sampled_spawns'])==((cap or 4)-1 if original or a=='B' else 0)
+        c=s['fresh']['counters']
+        if original:
+            assert c.get('index_hits')==159 and not c.get('index_misses')
+        else:
+            assert c.get('index_misses')==c.get('scans')==159 and not c.get('index_hits')
+        for field in ('index_hits','index_misses','scans'):
+            assert counts.setdefault(field,c.get(field))==c.get(field)
+    print(key,'A B delta% paired%')
+    for k in ('fresh_wall','worker_tree_cpu_s','worker_sampled_rss_kib','worker_sampled_pss_kib'):
+        v=item['metrics'][k]
+        print(k,*(round(v['median_'+arm]/(1024 if k.endswith('kib') else 1),2) for arm in 'ab'),v['change_pct'],v['paired_pct'])
+    save(key,item)
+def portable(key):
+    item=read(R/'profiles'/(key+'.json'))
+    assert item['order']=='ABBA'
+    print(key)
+    for name,g in item['metrics'].items():
+        print(name,[(k,round(v['median_a']/(1024 if k.endswith('kib') else 1),2),round(v['median_b']/(1024 if k.endswith('kib') else 1),2),v['change_pct'],v['paired_pct']) for k,v in g.items() if k!='main_peak_kib'])
+    save(key,item)
+if 'trace' in sys.argv:traces(['reader-01','hints-01']+(['reader-02','hints-02'] if 'more' in sys.argv else []))
+if 'admin' in sys.argv:
+    for key,cap,original in [('index-hints',None,False),('hints-two',2,False),('hints-present',None,True)]+([('hints-three',3,False)] if 'more' in sys.argv else []):admin(key,cap,original)
+if 'portable' in sys.argv:portable('portable-hints')

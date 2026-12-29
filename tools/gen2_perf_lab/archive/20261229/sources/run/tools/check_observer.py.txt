@@ -1,0 +1,34 @@
+"""Local smoke checks with real subprocesses. No network or data access."""
+import os,subprocess,sys,tempfile,signal,time,hashlib
+from pathlib import Path
+import psutil
+def check_safely():
+    with tempfile.TemporaryDirectory() as loc:
+        ready=Path(loc)/'ready'
+        helper='import sys,os,signal,time; signal.signal(signal.SIGTERM,signal.SIG_IGN);open(sys.argv[1],"w").write(str(os.getpid()));time.sleep(6)'
+        child=[sys.executable,'-c','import subprocess,sys,time;subprocess.Popen(sys.argv[1:]);time.sleep(6)',sys.executable,'-c',helper,str(ready)]
+        p=subprocess.Popen([sys.executable,'-m','tools.gen2_perf_lab.tree_sample','--json-out',loc+'/report.json','--',*child])
+        start=time.perf_counter()
+        while not ready.exists() or not ready.read_text():
+            if time.perf_counter()-start>3: raise TimeoutError
+            time.sleep(.025)
+        helper_pid=int(ready.read_text())
+        leader=psutil.Process(helper_pid).ppid()
+        assert psutil.Process(leader).ppid()==p.pid
+        p.terminate()
+        assert p.wait(timeout=5)==128+signal.SIGTERM
+        for pid in (leader,helper_pid):
+            assert not psutil.pid_exists(pid) or psutil.Process(pid).status()==psutil.STATUS_ZOMBIE
+        print('signal cleanup ok')
+def check_spawn():
+    import json
+    with tempfile.TemporaryDirectory() as loc:
+        main=Path(loc)/'sp.py'
+        main.write_text('from multiprocessing import get_context\nfrom time import sleep\nif __name__=="__main__":\n p=get_context("spawn").Process(target=sleep,args=(.37,))\n p.start()\n p.join()\n')
+        p=subprocess.run([sys.executable,'-m','tools.gen2_perf_lab.tree_sample','--interval-ms','30','--json-out',loc+'/report.json','--',sys.executable,str(main)])
+        x=json.loads((Path(loc)/'report.json').read_text())
+        print(x)
+        assert not p.returncode and x['sampled_spawns']==1 and x['sampled_procs']>=2 and x['sampled_pss_kib']>5000
+if __name__=='__main__':
+    check_safely()
+    check_spawn()

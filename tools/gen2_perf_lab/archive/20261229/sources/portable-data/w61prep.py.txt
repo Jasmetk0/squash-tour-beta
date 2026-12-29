@@ -1,0 +1,20 @@
+from pathlib import Path
+import sqlite3,json,shutil
+from contextlib import closing
+from tools.bench_gen2_portable_saved import _closed_digest
+d=Path(__file__).parent
+src=Path('/workspace/run/db/w61/fax.sqlite')
+digest=_closed_digest(src)
+dst=d/'w61'/'fax.sqlite'
+dst.parent.mkdir(mode=0o700)
+shutil.copyfile(src,dst)
+shutil.copyfile(src.with_suffix('.meta.json'),dst.with_suffix('.meta.json'))
+assert digest==_closed_digest(dst)==_closed_digest(src)
+with closing(sqlite3.connect(dst.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+ branches={k:[h,r] for k,h,r in db.execute('SELECT * FROM l5_branches')}
+ n,b,big,largest=db.execute('SELECT COUNT(*), SUM(LENGTH(body)), SUM(CASE WHEN LENGTH(body)>=262144 THEN LENGTH(body) ELSE 0 END),MAX(LENGTH(body)) FROM l5_blobs').fetchone()
+ rev=db.execute('SELECT COUNT(*) FROM l5_revisions').fetchone()[0]
+ assert (n,rev)==(4633,629)
+ ref=dict(source_sha256=digest,source_bytes=dst.stat().st_size,blobs=n,revisions=rev,source_packed_bytes=b,source_packed_bytes_in_rows_ge_256_kib=big,source_largest_blob_bytes=largest,verified_heads=branches)
+ print(ref)
+ (d/'w61_export_reference.json').write_text(json.dumps(ref,indent=2))

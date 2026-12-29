@@ -1,0 +1,68 @@
+"""Private W61 pilot, instrument the real Finals query inside the cold Admin open."""
+from pathlib import Path
+import sys,time,asyncio,json,tempfile,inspect,hashlib
+from types import SimpleNamespace
+from contextlib import closing, nullcontext
+from unittest.mock import patch
+from tools import bench_gen2_recovery as recovery
+from tools.gen2_benchmark_memory import current_rss_kib as rss,peak_rss_kib as peak
+recovery.bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import history_lookup as h, l5store, compact_history
+from beta_engine.experiment_gen2.runtime_l5 import _event_model
+from beta_engine.domain.players.calendar_continuation_match import observe_validated_results
+mode=sys.argv[1]
+orig_read=h.read_all
+orig_accepted=h._accepted
+orig_group=h.grouped_matches
+witness=None
+records=[]
+sizes=[]
+def grouped(rt, ids, *args,**kw):
+    global witness
+    ids=tuple(ids)
+    witness=set(ids)
+    start=time.perf_counter(),time.process_time()
+    try:
+        with patch.object(h,'read_all',read_events),patch.object(h,'_accepted',decode):
+            result=orig_group(rt,ids,*args,**kw)
+    finally:
+        print(mode, 'group secs',round(time.perf_counter()-start[0],2),round(time.process_time()-start[1],2), 'peak',peak(),file=sys.stderr,flush=True)
+    sizes.append([len(ids),time.perf_counter()-start[0],time.process_time()-start[1],peak()])
+    return result
+def read_events(sink,digests):
+    seq=tuple(digests)
+    if 'bytes' not in mode or sink.pending or len(seq)<2:
+        yield from orig_read(sink,seq)
+        return
+    with closing(sink.store.iter_utf8_bytes(seq)) as stream:
+        for _,raw in stream:
+            yield raw if h._hinted_event_model(raw) else raw.decode()
+def decode(rt,text,select):
+    seen=0
+    fs=None
+    before=peak(),rss()
+    start=time.perf_counter(),time.process_time()
+    context=nullcontext()
+    if 'sets' in mode:
+        fs=compact_history.shared_field_sets.configured_field_sets()
+        def visit(result):
+            nonlocal seen
+            if result.match_id not in witness:
+                seen+=1
+                fs.share(result)
+        context=observe_validated_results(visit)
+    with context:
+        values=orig_accepted(rt,text,select)
+    if fs: fs.require_unchanged()
+    times=time.perf_counter()-start[0],time.process_time()-start[1]
+    records.append(dict(chars=len(text),heap=sys.getsizeof(text),ascii=text.isascii(),binary=type(text) is bytes,
+                        accepted=len(values),seen=seen,shared=fs.replaced if fs else 0,before=before,after=(peak(),rss()),duration=times,
+                        identity=hashlib.sha256(json.dumps([m.match_id for m in values]).encode()).hexdigest()))
+    return values
+if 'single' in mode:l5store.READ_AHEAD=1
+if 'two' in mode:l5store.READ_AHEAD=2
+source=Path(sys.argv[2])
+args=SimpleNamespace(age=9,replay=False,fork=False,open_only=True,mode='time',source=source)
+with tempfile.TemporaryDirectory() as d,patch.object(h,'grouped_matches',grouped):
+    report=asyncio.run(recovery.run(args,Path(d)/'copy.sqlite'))
+print(json.dumps(dict(mode=mode,records=records,groups=sizes,report=report),sort_keys=True))

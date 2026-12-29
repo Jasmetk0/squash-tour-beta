@@ -1,0 +1,26 @@
+"""Original engine and unmodified audit. Only l5_blobs storage may differ."""
+from pathlib import Path
+import json, sys, hashlib
+from tools.compare_gen2_saved import _snapshot, _schema, _table, _audit, _QUERIES
+if not __debug__:raise SystemExit("Require checks")
+left,right = (Path(s).resolve(strict=True) for s in sys.argv[1:])
+assert not left.samefile(right)
+def bodies(a,b):
+    for (da,ba),(db,bb) in zip(a.db.execute(_QUERIES['l5_blobs']), b.db.execute(_QUERIES['l5_blobs']),strict=True):
+        assert da==db and type(ba) is type(bb) is bytes
+        raw=a.get_utf8_bytes(da)
+        assert raw==b.get_utf8_bytes(db)
+        yield (da,len(raw),len(ba),len(bb),ba!=bb)
+with _snapshot(left) as (a,sa), _snapshot(right) as (b,sb):
+    assert _schema(a.db)==_schema(b.db)
+    q={name:_table(name,a.db.execute(sql),b.db.execute(sql))
+       for name,sql in _QUERIES.items() if name!='l5_blobs'}
+    sizes=list(bodies(a,b))
+    changed=[x for x in sizes if x[-1]]
+    assert len(sizes)==1483 and changed and all(row[1]>=1048576 for row in changed)
+    audit=_audit(a,458)
+    assert audit==_audit(b,458)
+    data=dict(tables=q,bodies=len(sizes),different_packed=len(changed),equal_raw=len(sizes),
+              sha256=[sa,sb],audit=audit,stored_bytes=[sum(x[k] for x in sizes) for k in (2,3)],
+              new_encodings=sorted([x[1:4] for x in changed]))
+print(json.dumps(data,sort_keys=True))

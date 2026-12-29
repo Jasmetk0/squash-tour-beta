@@ -1,0 +1,43 @@
+from pathlib import Path
+import json,re,statistics,hashlib
+report=Path('docs/testing/GEN2_PORTABLE_SAVED_20261229.md')
+base=Path('tools/gen2_perf_lab/results/20261229/portable')
+def read(name):return json.loads((base/(name+'.json')).read_text())
+for rel in re.findall(r'\]\((\.\./[^)]+)\)',report.read_text()):
+ assert (report.parent/rel).exists(),rel
+assert not any(c in report.read_text() for c in ('/workspace/', '\u0000', 'FIXME', 'TBD'))
+for path in base.glob('*.json'):
+ assert '/workspace/' not in path.read_text()
+ assert 'traceback' not in path.read_text().lower()
+ print(path.name,path.stat().st_size)
+q=read('measurements')
+for row in q['runs']:
+ artifact=q['artifacts'][row['checkpoint']]
+ assert artifact['weekly_rng']=='sport-rng.v3'
+ assert artifact['revisions']==int(next(iter(artifact['verified_heads'].values()))[0].split('-')[-1])+1
+ assert set(row['phases'])=={'preview','export','validate','import','cold'}
+ assert all(item['wall_ns'] and item['cpu_ns'] and item['peak_rss_kib'] for item in row['phases'].values())
+ assert sum(item['wall_ns'] for item in row['cold_open_phases'].values())<=row['phases']['cold']['wall_ns']
+for w in ('W05','W61'):
+ check=read('restored-pair-'+w.lower())
+ art=q['artifacts'][w]
+ assert [check['head'],check['root']]==art['verified_heads'][check['branch']]
+ assert len(check['tables'])==6 and check['history']['commands']==art['revisions']-1
+ assert check['logs']['matches']==art['matches']
+ assert check['tables']['l5_blobs']['rows']==art['blobs']
+ assert check['history']['blobs_rehashed']==art['blobs']
+ assert check['logs']['timeline_events']==check['logs']['stamina_transitions']
+ assert check['tables']['l5_drafts']['rows']==0
+ assert len(set(check['files_sha256']))==1
+ print(w,check['logs'])
+pairs=read('zip-pairs')
+assert pairs['container_py_sha256']['B']==hashlib.sha256(Path('src/beta_engine/experiment_gen2/portable/container.py').read_bytes()).hexdigest()
+for k,v in pairs['archive_sha256'].items(): assert q['artifacts'][k]['archive_sha256']==v
+for k in ('W11','W19','W61'):
+ assert [r['leg'] for r in pairs['runs'] if r['checkpoint']==k]==['A1','B1','B2','A2']
+for row in q['runs']+pairs['runs']:
+ for phase,metrics in row['phases'].items():
+  if phase=='cold':continue
+  expected=round(q['artifacts'][row['checkpoint']]['archive_bytes']*1e9/metrics['wall_ns']/2**20,3)
+  assert metrics['archive_mib_s']==expected
+print('All report links, rates, paired artifacts, candidate hash, full history and row counts checked')

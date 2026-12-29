@@ -1,0 +1,241 @@
+from collections import Counter
+"""Verify live, root0 -> 629, non-overlapping pairs. Never trim runs."""
+import json,re,math,csv,subprocess,sys,hashlib,statistics
+from pathlib import Path
+from statistics import median
+import whole
+from whole import R,parse,validate,verifyproof,provenance
+from tools.gen2_perf_lab.pairs import _sample,_compare,summarize,_check_runtime,VERSIONS
+from tools.bench_fax_v03_full_season import canonical_hash
+if not __debug__:raise SystemExit("checks required")
+D=Path('tools/gen2_perf_lab/results/20261229/fax')
+def git(*args):
+    return subprocess.check_output(['git',*args],text=True).strip()
+def pct(array):
+    vs=sorted(array)
+    return dict(n=len(vs),median=median(vs),p95=vs[math.ceil(0.95*len(vs))-1],max=vs[-1],sum=sum(vs))
+def distribution(rows):
+    assert all(r['wall_ns']>=r['save']['wall_ns'] and r['cpu_ns']>=r['save']['cpu_ns'] for r in rows)
+    per={}
+    for key in ('slot','save','all','slot_save'):
+        src=[r for r in rows if key in ('all','save') or r['action']=='next-slot']
+        if key in ('save','slot_save'):src=[r['save'] for r in src]
+        per[key]={metric:pct([r[metric] for r in src]) for metric in ('wall_ns','cpu_ns')}
+    return per
+def compare(values,order):
+    if len(values)==8:
+        assert order=='ABBABAAB'
+        return _compare(values)
+    assert len(values)==len(order)==4 and order=='ABBA' and min(values)>0
+    a,b=([v for v,leg in zip(values,order,strict=True) if leg==arm] for arm in 'AB')
+    return dict(raw=values,median_a=median(a),median_b=median(b),change_pct=round(100*(median(b)/median(a)-1),4),
+        paired_pct=[round(100*(y/x-1),4) for x,y in zip(a,b,strict=True)])
+def action_costs(reports,order):
+    """Keep 5 disjoint wall/CPU groups. Save is a subset of each, never a sixth group."""
+    expected={'next-slot':304,'resolve-live-entry':127,'confirm-result':76,'transition':120,'season-transition':2}
+    readings={k:[] for k in expected}
+    for report in reports:
+        rows=report['commands']
+        assert Counter(r['action'] for r in rows)==expected
+        for action,count in expected.items():
+            items=[row for row in rows if row['action']==action]
+            assert len(items)==count
+            sample={}
+            for timer in ('wall_ns','cpu_ns'):
+                stats=pct([r[timer] for r in items])
+                sample.update({kind+'_'+timer:stats[kind] for kind in ('median','p95','max','sum')})
+                sample['save_'+timer]=sum(r['save'][timer] for r in items)
+                assert 0<sample['save_'+timer]<=sample['sum_'+timer]
+                sample['save_pct_'+timer[:-3]]=100*sample['save_'+timer]/sample['sum_'+timer]
+            readings[action].append(sample)
+        for timer in ('wall_ns','cpu_ns'):
+            assert sum(g[-1]['sum_'+timer] for g in readings.values())==sum(r[timer] for r in rows)
+            assert sum(g[-1]['save_'+timer] for g in readings.values())==sum(r['save'][timer] for r in rows)
+    return {action:dict(count=expected[action],metrics={k:compare([item[k] for item in group],order)
+                            for k in group[0]}) for action,group in readings.items()}
+
+def timeline(reports,order):
+    """Align the end of every action with the stock week counts and all Saved receipts."""
+    codes = parse(D/'receipts.json')['witnesses']
+    weeks = reports[0]['benchmark']['weeks']
+    assert len(weeks)==122
+    series=[];ordinal=0;counts=Counter()
+    for i,(revision,action,*_) in enumerate(codes):
+        items=[r['commands'][i] for r in reports]
+        assert all((c['revision'],c['action'])==(revision,action) for c in items)
+        week=weeks[ordinal]
+        assert week['ordinal']==ordinal
+        counts[action]+=1
+        numbers=[ordinal]
+        for arm in 'AB':
+            group=[entry for leg,entry in zip(order,items,strict=True) if leg==arm]
+            assert len(group)==len(order)//2
+            for obj in [group,[entry['save'] for entry in group]]:
+                for clock in ('wall_ns','cpu_ns'):
+                    numbers.append(round(median(r[clock] for r in obj)/1e6,3))
+            for field in ('rss_kib','peak_kib'):
+                numbers.append(median(r[field] for r in group))
+        series.append(numbers)
+        if action in ('transition','season-transition'):
+            assert (action=='season-transition')==(week['week']==61)
+            assert counts==Counter({'next-slot':week['slots'],action:1,
+                'resolve-live-entry':week['entries']+week['draws']+week['finals_admissions']+week['finals_draws'],
+                'confirm-result':week['confirmed']+week['finals_confirmed']}), (ordinal,counts,week)
+            counts.clear()
+            ordinal+=1
+    assert ordinal==122 and not counts and len(series)==629
+    assert all(a[n]<=b[n] for n in (6,12) for a,b in zip(series,series[1:]))
+    for n in (6,12):
+        print('largest peak in commands',n,[(i+1,series[i][0],x[1]) for i,x in enumerate(codes) if series[i][n]==series[-1][n]][:1],series[-1][n])
+    cols=['ordinal']+[f'{k}_{arm}' for arm in 'ab' for k in ('wall_ms','cpu_ms','save_wall_ms','save_cpu_ms','rss_kib','peak_kib')]
+    return dict(columns=cols,rows=series)
+def check(key='whole',order='ABBABAAB',write=False):
+    auto=key.startswith('live-auto')
+    arith=key.startswith('arith-')
+    whole.CPUS='0,1,2,3' if auto else '0,4'
+    common=None
+    reports=[];ms=[];observations=[];meta={};proof={}
+    print('set',key,order)
+    for i,leg in enumerate(order,1):
+        tag=key+'-'+str(i)+'-'+leg
+        if not (R/'logs'/(tag+'.runtime.json')).exists():
+            print('waiting for',tag)
+            return
+        f=parse(R/'results'/(tag+'.json'))
+        reports.append(f)
+        run=parse(R/'logs'/(tag+'.runtime.json'))
+        worker=parse(R/'logs'/(tag+'.json'))
+        assert worker['status']==0 and run['automatic']==(auto and leg=='B')
+        assert run['same_volume'] and run['opened']['utc_ns']<run['finished']['utc_ns']
+        span=(run['finished']['monotonic_ns']-run['opened']['monotonic_ns'])/1e9
+        assert span>=worker['elapsed']>0
+        if observations:
+            previous=observations[-1]['provenance']
+            assert previous['finished']['utc_ns']<run['opened']['utc_ns'] and previous['allocator']==run['allocator']
+        if auto:
+            with (R/'logs'/(tag+'.csv')).open() as csvlog:pts=list(csv.DictReader(csvlog))
+            for k in ('rss_kib','pss_kib','procs','spawns'):
+                assert worker['sampled_'+k]==max(int(s[k]) for s in pts)
+            worker['points']=len(pts)
+            ts=[float(p['elapsed_s']) for p in pts]
+            gaps=[b-a for a,b in zip(ts,ts[1:])]
+            worker['median_gap_s']=round(median(gaps),4)
+            worker['worst_gap_s']=round(max(gaps),4)
+            worker['worst_gap_edges_s']=ts[gaps.index(max(gaps)):gaps.index(max(gaps))+2]
+            worker['first_and_last_s']=[ts[0],ts[-1]]
+        src=run['start']
+        assert src['src']==git('rev-parse',src['checkout']+':src')==git('rev-parse',run['at_end']+':src')
+        assert src['reference']==git('rev-parse','a67574fa6:tools/bench_fax_v03_full_season.py')
+        assert run['affinity']==whole.CPUS and run['hash_seed']=='0'
+        target='132c6de1ea8761cb6b67d4446d60969995f0a813' if auto or leg=='B' and not arith else 'a67574fa6'
+        assert src['src']==git('rev-parse',target+':src')
+        for script,dg in src['instruments'].items():
+            assert hashlib.sha256(Path(script).read_bytes()).hexdigest()==dg
+        if i<=2:
+            if not (R/'logs'/(tag+'-proof.runtime.json')).exists():
+                print('waiting for proof',tag)
+                return
+            verifyproof(tag,f)
+            side=parse(R/'results'/(tag+'-proof.json'))
+            proof[leg]=side
+            ph=parse(R/'profiles'/(tag+'-files.json'))
+            assert ph['files_sha256']==side['files_sha256']
+            assert ph['only_counters'] and ph['size']==f['benchmark']['sqlite']['db_bytes_after_checkpoint']
+            if i==1: counter_delta=ph
+            else: assert ph==counter_delta
+        if arith:
+            from arithmetic import validate_arm,code
+            validate_arm(f,leg,False)
+            assert f['rng_contexts']==reports[0]['rng_contexts']
+            worker['rng_contexts']=f['rng_contexts']
+            assert src['inline_sha256']==hashlib.sha256(code.encode()).hexdigest()
+            assert src['checkout']==run['at_end']==git('rev-parse','a67574fa6')
+        else:validate(f,automatic=auto and leg=='B')
+        worker['accepted_child_results']=f['worker_results']
+        assert 0<=f['worker_results']<=5258
+        if not (leg=='B' and auto):assert f['worker_results']==0
+        identity,sample=_sample(f)
+        if common is None:common=identity
+        assert common==identity
+        runtime = f['runtime']
+        _check_runtime(runtime)
+        if auto:
+            # Helpers may finish at different instants. This observer is in the
+            # parent. Keep all counts with the sample rather than assuming a
+            # fixed split of work between parent and children.
+            counts = runtime['sport_math_calls']
+            assert counts['native']==counts['replay']==0
+            if leg=='A':assert counts['fallback']>0
+            worker['parent_sport_math_calls'] = counts
+            runtime = {k:v for k,v in runtime.items() if k!='sport_math_calls'}
+        assert runtime==meta.setdefault(leg,runtime)
+        assert f['witnesses']==parse(D/'receipts.json')['witnesses']
+        b=f['benchmark']
+        assert b['sqlite']['wal_bytes_after_checkpoint']==0
+        assert b['integrity']['restore_check'] is None
+        dist=distribution(f['commands'])
+        assert dist['slot']['wall_ns']['n']==304 and dist['save']['wall_ns']['n']==629
+        sample['matches_per_total_s']=5258/sample['wall_s']
+        sample['matches_per_slot_s']=5258/(sample['slot_wall_ns']*1e-9)
+        sample['slots_per_s']=304/(sample['slot_wall_ns']*1e-9)
+        sample['weeks_per_s']=61/b['totals']['season1_wall_s']
+        sample['saves_per_save_s']=629/(sample['save_wall_ns']*1e-9)
+        sample['p95_save_ns']=dist['save']['wall_ns']['p95']
+        sample['p95_slot_ns']=dist['slot']['wall_ns']['p95']
+        sample['w55_wall_s']=next(w['wall_s'] for w in b['weeks'] if w['ordinal']==115)
+        sample['season1_wall_s']=b['totals']['season1_wall_s']
+        sample['worker_elapsed']=worker['elapsed']
+        sample['worker_peak_kib']=worker.get('largest_process_peak_kib',worker.get('peak_kib'))
+        if auto:
+            for k in ('tree_cpu_s','sampled_rss_kib','sampled_pss_kib'):
+                sample['worker_'+k]=worker[k]
+            if leg=='A':assert not worker['sampled_spawns']
+        assert sample['worker_peak_kib']>=sample['peak_kib']
+        ms.append(sample)
+        observations.append(dict(leg=leg,provenance=run,worker=worker,distributions=dist,
+            **{k:b[k] for k in ('totals','phase_timers','sqlite','serialization','l5_runtime_timings')}))
+    assert proof['A']==proof['B']
+    if arith:
+        counts=[meta[arm]['sport_math_calls'] for arm in 'AB']
+        assert all(t['replay']==0 for t in counts)
+        assert counts[0]['fallback']==counts[1]['native']>0
+    left,right=(meta[a]['settings'] for a in 'AB')
+    expected={'SQUASH_GEN2_MAX_READERS','SQUASH_GEN2_MATCH_WORKERS','BETA_ENGINE_MATCH_WORKERS',
+              'SQUASH_GEN2_ARCHIVE_READERS','SQUASH_GEN2_SLOT_WORKERS'}
+    changes={k for k in set(left)|set(right) if left.get(k)!=right.get(k)}
+    assert changes==(expected if auto else set()),(changes,left,right)
+    assert all(meta['A'][k]==meta['B'][k] for k in ('affinity','native_binary_sha256',*VERSIONS))
+    if len(reports)==8 and not auto:
+        raw=summarize(reports)
+        assert raw['common']==common and raw['runtime']==meta
+    for k in ('commands','witnesses'):
+        del common[k]
+    common['witness_source']='receipts.json'
+    common['reply_digest']=parse(D/'receipts.json')['s2w01']['reply_digest']
+    common['week_counts_sha256']=canonical_hash(whole.weekly(reports[0]['benchmark']))
+    c=['ordinal','season','week','slots','matches','finals_matches','wall_a','wall_b','slot_a','slot_b','entry_a','entry_b','transition_a','transition_b']
+    comparisons=[]
+    for i in range(122):
+        rows=[f['benchmark']['weeks'][i] for f in reports]
+        first=rows[0]
+        assert first['ordinal']==i
+        values=[first[k] for k in c[:6]]
+        for k in ('wall_s','slot_s','entry_s','transition_s'):
+            values += [round(median(r[k] for r,l in zip(rows,order,strict=True) if l==leg),5) for leg in 'AB']
+        assert len(values)==len(c)
+        comparisons.append(values)
+    metrics={k:compare([row[k] for row in ms],order) for k in ms[0]}
+    if len(reports)==8 and not auto:
+        assert all(r==metrics[k] for k,r in raw['metrics'].items())
+    out=dict(schema='gen2.perf.fax_complete.v1',common=common,order=order,runtime=meta,metrics=metrics,
+        samples=observations,first_pair_saved_comparison=proof['A'],first_pair_physical_comparison=counter_delta,weekly_columns=c,weekly_medians=comparisons,revision_medians=timeline(reports,order),by_action=action_costs(reports,order))
+    for name in ('wall_s','cpu_s','slot_wall_ns','save_wall_ns','peak_kib','p95_save_ns','p95_slot_ns','matches_per_total_s','matches_per_slot_s','weeks_per_s','worker_tree_cpu_s','worker_sampled_pss_kib'):
+        if name in metrics:
+            g=metrics[name]
+            print(name,g['median_a'],g['median_b'],g['change_pct'],g['paired_pct'])
+    if write:
+        s=json.dumps(out,indent=2,sort_keys=True)
+        s=re.sub(r'\[\s*([0-9.]+(?:,\s+[0-9.]+){12,13})\s*\]',lambda m:'['+re.sub(r',\s+',', ',m.group(1))+']',s)
+        assert json.loads(s)==json.loads(json.dumps(out))
+        (D/(key+'.json')).write_text(s+'\n')
+if __name__=='__main__':check(*sys.argv[1:])

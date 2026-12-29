@@ -1,0 +1,112 @@
+from pathlib import Path
+from statistics import median as md
+from collections import Counter
+import json
+
+base=Path('/workspace/match-data')
+out=Path('tools/gen2_perf_lab/results/20261229/match')
+j=json.loads((out/'dispatch.json').read_text())
+meta={k:v for k,v in j.items() if k!='legs'}
+meta['host'].pop('compiler')
+meta['host']['python']='3.12.14'
+meta['host']['pydantic']='2.14.2'
+meta['host']['word_acceleration']=True
+bin_dir=Path('src/beta_engine/experiment_gen2')
+bins={}
+for name,tree,compiler in [('gcc',Path('.'),'c++ (GCC) 14.2.0'),('zig',base/'zig-tree','Zig 0.13.0 / Clang 18.1.6')]:
+    record=json.loads((tree/bin_dir/'_g2_canonical.build.json').read_text())
+    bins[name]={'compiler':compiler,'binary_bytes':(tree/bin_dir/record['module']).stat().st_size,**record}
+assert bins['gcc']['sources']==bins['zig']['sources']
+meta['builds']=bins
+meta['witness']={}
+for stream in ['legacy','v3']:
+    p=base/'baseline'/f'{stream}-verify.json'
+    r=json.loads(p.read_text())
+    meta['witness'][stream]={'stream': r['stream'],'witness':r['witness'],'writer':r['samples'][0]['writer']}
+    assert r['binary_sha256']==bins['gcc']['sha256']
+    r=json.loads((base/'compilers'/f'{stream}-verify-B.json').read_text())
+    assert r['binary_sha256']==bins['zig']['sha256']
+    assert r['native_sport_math']==(stream=='v3')
+    assert r['witness']==meta['witness'][stream]['witness']
+    assert r['stream']==meta['witness'][stream]['stream']
+    assert r['samples'][0]['writer']==meta['witness'][stream]['writer']
+    assert r['samples'][0]['writer']['verified']==r['samples'][0]['writer']['models']
+    meta['witness'][stream]['verify_zig']={k:r[k] for k in ('samples','peak_rss_kib','native_sport_math')}
+meta['fields']={'samples':['wall_ns','cpu_ns'],'cpu_and_wall':'median per process, then median of (arm / baseline - 1) x 100 for all paired blocks','rss':'largest process high water before profiling','profile':'separate pass after timings, selected rows, seconds including children','profile_rows':['file','name','calls','self_s','inclusive_s'],'proof':'Same full witness and writer (verified=0) per timed sample as indicated stream verify, and same witness per warmup and profile. Verified samples are not timed comparisons.'}
+def read_leg(path,code,stream,binary,math):
+    p=json.loads(path.read_text())
+    assert p['backend']=='native' and p['contract']==stream
+    assert p['schema']=='lab.match_dispatch.v2'
+    assert p['stream']==meta['witness'][stream]['stream']
+    assert p['word_acceleration'] and p['witness']==meta['witness'][stream]['witness']
+    assert p['binary_sha256']==bins[binary]['sha256']
+    assert p['native_sport_math']==math
+    assert (p['python'],p['pydantic'],p['machine'],p['system'])==('3.12.14','2.14.2','x86_64','Linux')
+    leg={'arm':code,'binary':binary,'native_sport_math':math,'peak_rss_kib':p['peak_rss_kib'],'samples':[]}
+    assert len(p['samples'])==3
+    for sample in p['samples']:
+        writer=sample['writer']
+        assert {**writer,'verified':meta['witness'][stream]['writer']['models']}==meta['witness'][stream]['writer']
+        assert not writer.get('verified')
+        leg['samples'].append([sample['wall_ns'],sample['cpu_ns']])
+    if 'profile' in p:
+        leg['profile_s']=p['profile']['elapsed_s']
+        leg['profile_rows']=[[q[x] for x in meta['fields']['profile_rows']] for q in p['profile']['functions']]
+    return leg
+def summary(legs,n=2):
+    names=sorted(set(l['arm'] for l in legs))
+    assert n==len(names)
+    counts=Counter(l['arm'] for l in legs)
+    assert all(v==len(legs)//n for v in counts.values())
+    result={}
+    for name in names:
+        arm=[l for l in legs if l['arm']==name]
+        rss=max(l['peak_rss_kib'] for l in arm)
+        result[name]={'peak_rss_kib':rss}
+        print(name, 'RSS %.3f'%(rss/1024),end=' ')
+        for idx,key in enumerate(['wall','cpu']):
+            times=[s[idx] for l in arm for s in l['samples']]
+            result[name][key+'_ns']=md(times)
+            medians=[md(s[idx] for s in l['samples']) for l in arm]
+            print(key,'%.4f [%.4f, %.4f]'%(md(times)/1e9,min(times)/1e9,max(times)/1e9),end=' ')
+            if name!=names[0]:
+                ref=[md(s[idx] for s in l['samples']) for l in legs if l['arm']==names[0]]
+                for pos in range(0,len(legs),n):
+                    assert {l['arm'] for l in legs[pos:pos+n]}==set(names)
+                deltas=[(v/r-1)*100 for v,r in zip(medians,ref,strict=True)]
+                pct=round(md(deltas),3)
+                wins=sum(1 for x in deltas if x<0)
+                print('pair',pct, wins,'/',len(deltas),end=' ')
+                result[name]['paired_'+key+'_percent']=pct
+                result[name]['paired_'+key+'_wins']=wins
+        print()
+        if 'profile_rows' in arm[0]:
+            print('profile',[(x[1],x[2],round(x[4]/arm[0]['profile_s']*100,2)) for x in arm[0]['profile_rows'] if x[1] in ('_poly','exp','stamina_power','total','counter_fit','_probability_logit','encode_model') and x[0] in ('sport_arithmetic.py','~','match_engine.py','gameplans.py') or x[1]=='_poly'])
+    return result
+def compact(data):
+    # Keep numeric rows compact.
+    import re
+    def row(match):
+        return json.dumps(json.loads(match.group()),ensure_ascii=False)
+    return re.sub(r'\[\s*(?:[^{}\[\]]+)\s*\]',row,json.dumps(data,ensure_ascii=False,indent=2))
+def compiler():
+    calls=json.loads((base/'compilers'/'verify-math.json').read_text())
+    assert calls['writer']==meta['witness']['v3']['writer']
+    assert calls['witness']==meta['witness']['v3']['witness']
+    assert not calls['replay_native_calls']
+    data={**meta,'zig_v3_counter_probe':calls,'groups':[]}
+    for group,stream,folder in [('pilot','v3','compilers'),('negative_control','legacy','compilers'),('repeat','v3','compiler-retest'),('arithmetic_only','v3','compilers')]:
+        arithmetic=group=='arithmetic_only'
+        name='math' if arithmetic else stream
+        paths=[base/folder/f"{name}-{i}-{('py' if arm=='A' else 'cpp') if arithmetic else arm}.json" for i,arm in enumerate('ABBABAAB',1)]
+        if any(not x.exists() or not x.stat().st_size for x in paths):
+            print('pending',group);continue
+        print(group,stream)
+        legs=[read_leg(path,arm,stream,'zig' if arithmetic or arm=='B' else 'gcc',stream=='v3' and arm=='B') for path,arm in zip(paths,'ABBABAAB',strict=True)]
+        data['groups'].append({'group':group,'contract':stream,'summary':summary(legs),'legs':legs})
+    if len(data['groups'])==4:
+        raw=compact(data)
+        (out/'compilers.json').write_text(raw+'\n')
+        assert json.loads(raw)==data
+        print('size',len(raw))
+if __name__=='__main__':compiler()

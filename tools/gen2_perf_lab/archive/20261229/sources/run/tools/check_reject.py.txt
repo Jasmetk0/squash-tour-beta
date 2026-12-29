@@ -1,0 +1,47 @@
+from pathlib import Path
+import sys,json,hashlib,subprocess
+from tools.gen2_perf_lab.pairs import summarize
+R=Path('/workspace/run')
+D=Path('tools/gen2_perf_lab/results/20261229/recovery')
+get=lambda p: json.loads(p.read_text())
+ablation=get(R/'profiles/alts.json')
+final=get(R/'profiles/events-final.json')
+assert final['pairs']['common']==ablation['common']
+order='ABBABAAB'
+d=[f'ahead-two-{i}-{arm}.json' for i,arm in enumerate(order,1)]
+assert all(get(R/'logs'/tag)['status']==0 for tag in d)
+pilot=summarize([get(R/'results'/tag) for tag in d])
+assert pilot['common']==ablation['common']
+common=ablation.pop('common')
+for f in (final['pairs'],pilot):
+    del f['common']
+assert len(ablation['samples'])==16 and all(abs(v['fresh_cpu_s']/v['fresh_wall_s']-1)<0.2 for v in ablation['samples'])
+def name(s):return subprocess.check_output(['git','rev-parse',s],text=True).strip()
+def sh(d):return hashlib.sha256(d).hexdigest()
+labels=['ABCD'[n] for n in range(4)]
+art=dict(schema='gen2.lab.finals_fresh_trials.v1',common=common,pilot=dict(variant=name('afc442b99'),control=name('671733afc'),scope='early prototype, concurrent jobs',pairs=pilot),repeat=final,balanced=ablation)
+if 'queue' in sys.argv:
+    extra=get(R/'profiles/queue2.json')
+    assert extra['pairs'].pop('common')==common
+    art['queue']=extra
+    if 'reverse' in sys.argv:
+        rev=get(R/'profiles/queue2r.json')
+        assert rev['pairs'].pop('common')==common
+        assert rev['base']==extra['candidate'] and rev['candidate']==extra['base']
+        art['queue_reversed']=rev
+        from tools.gen2_perf_lab.pairs import _compare
+        out={}
+        for name,value in rev['pairs']['metrics'].items():
+            nums=value['raw']
+            out[name]=_compare([nums[i^1] for i in range(len(nums))])
+            assert out[name]['median_a']==value['median_b'] and out[name]['median_b']==value['median_a']
+            print('reverse',name,out[name]['median_a'],out[name]['median_b'],out[name]['change_pct'],out[name]['paired_pct'])
+for desc,row in [('pilot',pilot),('repeat',final['pairs'])]+([('queue',extra['pairs'])] if 'queue' in sys.argv else []):
+    print(desc)
+    for k in ('fresh_wall_s','fresh_cpu_s','peak_kib'):
+        v=row['metrics'][k]
+        print(k,*[round(v['median_'+arm]/(1024 if k=='peak_kib' else 1),3) for arm in 'ab'],v['change_pct'],v['paired_pct'])
+for data in ablation['arms'].values():
+    for k in ['history_lookup','l5store']:
+        assert data[k+'_sha256']==sh(subprocess.check_output(['git','show',data['checkout']+':src/beta_engine/experiment_gen2/'+k+'.py']))
+if 'write' in sys.argv:(D/'ablation.json').write_text(json.dumps(art,sort_keys=True,indent=2)+'\n')

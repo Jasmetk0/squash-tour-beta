@@ -1,0 +1,104 @@
+"""Link every new reviewed branch to the complete all-step history and a separately restored target."""
+import json,sys,hashlib,subprocess
+from pathlib import Path
+from tools.bench_fax_v03_full_season import canonical_hash
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+D=Path('tools/gen2_perf_lab/results/20261229')
+read=lambda p: json.loads(p.read_bytes())
+def git(*args):
+ return subprocess.check_output(['git',*args]).decode().splitlines()
+def run(key='managed',write=False):
+ source=git('rev-parse','e8a820c36:src','e8a820c36:tools/bench_gen2_recovery.py','e8a820c36:tools/gen2_perf_lab/fork_review.py')
+ observed_src=git('rev-parse','9887798b2:src','9887798b2:tools/bench_gen2_recovery.py','9887798b2:tools/gen2_perf_lab/fork_review.py')
+ tracer=hashlib.sha256((R/'tools/managed_life.py').read_bytes()).hexdigest()
+ assert observed_src[:2]==source[:2]
+ root=read(R/'results/root0.json')['integrity']
+ witness=read(D/'fax/receipts.json')['witnesses']
+ steps=[[root['final_head_id'],root['final_head_root']]]+[[row[0],row[2]] for row in witness]
+ assert len(steps)==630 and len({row[0] for row in steps})==630
+ out=dict(schema='gen2.perf.reviewed_fork.v1',origin=git('rev-parse','e8a820c36')[0],src=source[0],tool=source[1],fork_review=source[2],profile='fast',affinity=[0,4],hash_seed=0,runs={})
+ out['observed']=dict(origin=git('rev-parse','9887798b2')[0],fork_review=observed_src[2],observer_sha256=tracer,runs={})
+ reference=None
+ for week,age,last in [('w05',0,104),('w05',9,104),('w61',14,628),('w18',62,258)]:
+  tag=key+'-'+week+'-'+str(age)
+  if not (R/'logs'/(tag+'.json')).exists():
+   print('waiting for',tag)
+   return
+  stat=read(R/'logs'/(tag+'.json'))
+  assert stat['status']==0 and (R/'logs'/(tag+'.src')).read_text().splitlines()==source
+  run=read(R/'results'/(tag+'.json')); identical=run['identity']
+  assert run['mode']=='time'
+  if reference is None:reference=run['writer_context']
+  assert run['writer_context']==reference
+  parent,child,evidence=(identical[k] for k in ('source','fork','managed'))
+  report=read(R/'results'/(dict(w05='s0w05',w18='w18',w61='w61')[week]+'.json'))
+  if 'benchmark'in report:report=report['benchmark']
+  h=report['integrity']
+  assert parent['head']==steps[last]==[h['final_head_id'],h['final_head_root']]
+  assert parent['lineage']==canonical_hash(steps[:last+1][::-1])
+  assert parent['ranking']==h['final_ranking_fingerprint']
+  with (R/'db'/week/'fax.sqlite').open('rb') as f:assert identical['input']==hashlib.file_digest(f,'sha256').hexdigest()
+  targ=evidence['preview']['target_saved_revision']
+  assert [targ['revision_id'],targ['root']]==steps[last-age]
+  assert evidence['age']==age and evidence['changes']==2 and evidence['blobs_written']==0
+  line=steps[:last-age+1][::-1]
+  assert evidence['parent_lineage']==canonical_hash(line)
+  assert child['lineage']==canonical_hash([child['head']]+line)
+  receipt=evidence['receipt']
+  assert receipt['run_id']==identical['run'] and receipt['branch_id']!=identical['branch']
+  assert child['head']==[receipt['revision_id'],receipt['root']]
+  assert evidence['preview']['branch_id']==identical['branch']
+  assert evidence['preview']['new_branch_id']==receipt['branch_id']
+  assert evidence['preview']['command']['target_revision_id']==targ['revision_id']
+  assert evidence['parent']=={k:child[f] for k,f in [('summary','summary'),('components','components'),('tour_fingerprint','tour'),('checkpoint_fingerprint','checkpoint')]}
+  if week in ('w18','w61'):
+   i=read(R/'results'/('w13.json' if week=='w18' else 'w55.json'))['benchmark']['integrity']
+   assert i['final_ranking_fingerprint']==child['ranking'] and i['final_week']==targ['week']
+   assert [i['final_head_id'],i['final_head_root']]==steps[last-age]
+  samples=run['samples']
+  assert set(samples)=={'fresh','inspect','preview','execute','persistence','repeat','fork_open'}|({'verify_ancestor'} if age else set())
+  for metric in ('cpu','wall'):
+   assert samples['execute'][metric]>sum(samples[s][metric] for s in ('verify_ancestor','persistence') if s in samples)
+   assert min(s[metric] for s in samples.values())>0
+  assert not any(s['counters'].get('blobs_written',0) for s in samples.values())
+  assert samples['execute']['peak_kib']<=stat['peak_kib']
+  print(week,age,*[round(samples[k]['wall'],6) if k in samples else None for k in ('preview','execute','verify_ancestor','persistence','repeat','fork_open')],*[round(samples[k]['cpu'],6) for k in ('execute','fork_open')],*[round(samples[k]['peak_kib']/1024,2) for k in ('execute','fork_open')])
+  overlay='managed-proof-'+week+'-'+str(age)
+  if (R/'logs'/(overlay+'.json')).exists():
+   trace=read(R/'results'/(overlay+'.json'))
+   diag=read(R/'logs'/(overlay+'.json'))
+   assert diag['status']==0 and (R/'logs'/(overlay+'.src')).read_text().splitlines()==[*observed_src,tracer]
+   observed=json.loads(json.dumps(trace['identity']))
+   context=observed['managed'].pop('context')
+   assert context['affinity']==[0,4] and context['hash_seed']=='337'
+   assert context['settings']==read(R/'results/save06.json')['runtime']['settings'],context['settings']
+   assert observed==identical and trace['writer_context']==run['writer_context']
+   assert set(trace['samples'])==set(samples)
+   for section,sample in samples.items():
+    assert trace['samples'][section]['counters']==sample['counters'],(tag,section)
+   life=trace['lifecycle']
+   closed=life['close']
+   assert [r['head'] for r in closed]==([steps[last-age][0]] if age else [])+[parent['head'][0],child['head'][0]],closed
+   assert [row['borrowed'] for row in closed]==([True] if age else [])+[False,False]
+   before,after=life['observations'][-2:]
+   assert before['stage']=='worker_return' and after['stage']=='after_explicit_collection'
+   assert after['ns'][0]>before['ns'][0] and not any(l['uncollectable'] for l in life['gen2'])
+   cumulative=sum((r['end'][0]-r['start'][0])/1e9 for r in life['gen2'][:-1])
+   print('  life',round(before['ns'][0]/1e9,3),round(cumulative,3),round((after['ns'][0]-before['ns'][0])/1e9,3),before['rss_kib'],after['rss_kib'],before['alive'],after['alive'])
+   out['observed']['runs'][week+'-'+str(age)]=dict(trace,worker=diag)
+  else:print(' waiting for',overlay)
+  if week in ('w05','w61'):reference_branch=read(D/'recovery'/(week+'-fork.json'))['identity']
+  elif (R/'logs/branch18.json').exists():reference_branch=read(R/'results/branch18.json')['identity']
+  else:
+   print('waiting for independently restored W18 target')
+   return
+  assert all(identical[k]==reference_branch[k] for k in ('branch','run','size','input','source','players','events'))
+  if age: assert reference_branch['target']==steps[last-age]
+  expected=reference_branch['restored'] if age else parent
+  assert all(child[k]==expected[k] for k in child.keys()-{'lineage','head'})
+  out['runs'][week+'-'+str(age)]=dict(run,worker=stat)
+ if write:
+  assert len(out['observed']['runs'])==len(out['runs'])==4
+  (D/'recovery/managed-fork.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':run(*sys.argv[1:])

@@ -1,0 +1,7 @@
+set -eu
+ulimit -v 1048576
+python $D/w61prep.py
+date -u
+for leg in A1 B1 B2 A2; do python $D/export_w61.py w61 "$leg"; done >$D/zip-fresh61.jsonl
+date -u
+python $D/summarize_export.py

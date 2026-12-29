@@ -1,0 +1,128 @@
+from pathlib import Path
+import json,sys,hashlib,re,subprocess
+from tools.bench_fax_v03_full_season import canonical_hash
+if not __debug__:raise RuntimeError('Assertions required')
+D=Path('tools/gen2_perf_lab/results/20261229/fax')
+R=Path('/workspace/run')
+def get(file):return json.loads(file.read_text())
+key,opening,closing,dest,*options=sys.argv[1:]
+assert len(options)<=1
+variant=options[0] if options else key
+assert (opening,closing) in {('s2w01','w61'),('v-s2w01','v-w61')}
+CANDIDATE_SRC='66b594834c9f27435156c3b31d4369d4dd674e2d'
+assert (key=='root-reference')==(variant=='root-reference')
+def check():
+    result=get(R/'results'/(key+'.json'))
+    worker=get(R/'logs'/(key+'.json'))
+    assert worker['status']==0 and worker['peak_kib']>=result['peak_rss_kib']
+    with (R/'db'/opening/'fax.sqlite').open('rb') as src: digest=hashlib.file_digest(src,'sha256').hexdigest()
+    assert result['source_sha256']==digest
+    proof=result['proof']
+    c=get(R/'results'/(closing+'.json'))['integrity']
+    s=get(R/'results'/(opening+'.json'))['integrity']
+    assert proof['root']==s['final_head_root'] and proof['ranking']==s['final_ranking_fingerprint']
+    assert proof['head']==s['final_head_id']==proof['audit']['head']==proof['checkpoint']['revision_id']=='rev-000629'
+    assert proof['paired']['closing_root']==c['final_head_root'] and proof['closing_ranking']==c['final_ranking_fingerprint']
+    assert proof['paired']['closing_head']==c['final_head_id']=='rev-000628'
+    assert proof['logs']==dict(matches=5258,rallies=288597,stamina_transitions=571936,timeline_events=571936)
+    assert proof['week']==[2,1] and proof['ordinary']==[75,75,5243] and proof['checkpoint']['events']==426
+    assert proof['audit']['steps']==proof['audit']['revisions']==629 and proof['audit']['anchor']=='not-used'
+    assert proof['finals']['confirmed'] and proof['finals']['source_saved_head']==proof['paired']['restore_target']=='rev-000614'
+    assert proof['paired']['restore_target_root']==get(R/'results'/'w55.json')['benchmark']['integrity']['final_head_root']
+    assert len(set(proof['finals']['played_match_ids']))==15
+    trace=[]
+    for line in (R/'logs'/(key+'.out')).read_text().splitlines():
+        terms=line.split()
+        if len(terms)==5 and terms[-1].startswith('rev-'):
+            assert terms[-1]==f"rev-{int(terms[-2]):06d}"
+            trace.append((int(terms[-2]),float(terms[0]),float(terms[1]),int(terms[2])))
+    if key!='root-reference':
+        expected=set(range(10,630,10)) | {1,104,115,172,196,272,378,530,614,628,629}
+        assert [x[0] for x in trace]==sorted(expected)
+        assert all(all(a[j]<=b[j] for j in (1,2,3)) for a,b in zip(trace,trace[1:]))
+        w=result['observed_checkout']
+        assert w["affinity"]==[0,4] and result['hash_seed']==w['hash_seed']=='337'
+        flags={"BETA_ENGINE_MATCH_WORKERS":"0","SQUASH_GEN2_MAX_READERS":"1","SQUASH_GEN2_ARCHIVE_READERS":"0","SQUASH_GEN2_MATCH_WORKERS":"0","SQUASH_GEN2_SLOT_WORKERS":"1"}
+        alternatives={'root-timers':{},'root-candidate':{},'root-compact':{'SHARED_FIELD_SETS':'1','COMPACT_HISTORY':'1'},'root-shared':{'SHARED_FIELD_SETS':'1','COMPACT_HISTORY':'0'},'root-gc':{'STEP_GC_PAUSE':'1'},'root-native':{'CPP_CANONICAL':'on'},'root-reuse':{'REPLAY_READ_REUSE':'1'},'root-combined':{'CPP_CANONICAL':'on','STEP_GC_PAUSE':'1','SHARED_FIELD_SETS':'1','COMPACT_HISTORY':'1'}}
+        flags.update({'SQUASH_GEN2_'+k:v for k,v in alternatives[variant].items()})
+        assert result['settings']==flags,(result['settings'],flags)
+        if variant!='root-candidate':
+            assert w['checkout']=='a67574fa6f28b89820ff3126b68d9f07d05cae7f'
+        def revision(name):
+            return subprocess.check_output(['git','rev-parse',name],text=True).strip()
+        expected=CANDIDATE_SRC if variant=='root-candidate' else revision('a67574fa6:src')
+        assert w['src']==revision(w['checkout']+':src')==revision(w['at_end']+':src')==expected
+        assert w['reference']==revision('a67574fa6:tools/bench_fax_v03_full_season.py')
+        for path,sha in w['instruments'].items():
+            assert sha==hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        evidence=get(R/'profiles/receipt629.json')
+        assert evidence==get(R/'profiles/saved-s2w01.json')
+        assert evidence['source_sha256']==get(R/'results/root-reference.json')['source_sha256']
+        if opening=='v-s2w01':
+            ref=get(D/'final-pair.json')['checks']
+            assert ref['s2w01']['bytes']['only_counters'] and ref['w61']['bytes']['only_counters']
+            assert ref['s2w01']['proof']['files_sha256']==[evidence['source_sha256'],digest]
+            assert ref['s2w01']['proof']['logs']==proof['logs']
+            other=get(R/'profiles/v-saved-s2w01.json')
+            assert other==dict(evidence,source_sha256=digest)
+        else:
+            assert evidence['source_sha256']==digest
+        assert evidence['command_digest']==canonical_hash(evidence['witnesses'])
+        assert evidence['reply_digest']==canonical_hash([r[1::2] for r in evidence['witnesses']])
+        assert evidence['witnesses']==get(D/'receipts.json')['witnesses']
+        detail=result['breakdown']
+        encoded=detail['replay_encoding']
+        if flags.get('SQUASH_GEN2_CPP_CANONICAL')=='on':
+            assert encoded['calls']>=encoded['models']>0 and encoded['bytes']>0
+            assert result['native_binary_sha256']=='0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a'
+        else:
+            assert not any(encoded.values())
+        assert detail['reply_digest']==evidence['reply_digest']
+        assert len(detail['revision_samples'])==detail['replay_check']['calls']==629
+        assert sum(c['calls'] for c in detail['execute'].values())==629
+        assert detail['replay_settings']==flags
+        assert detail['interval_columns']==['action_or_null_for_check','wall_ns','cpu_ns']
+        timings=detail['intervals']
+        assert [x[0] for x in timings]==[label for r in evidence['witnesses'] for label in (r[1],None)]
+        assert all(wall>0 and cpu>0 for _,wall,cpu in timings)
+        nested=detail['execute']
+        grouped={**nested,None:detail['replay_check']}
+        assert set(grouped)==set(row[0] for row in timings)
+        for act,metric in grouped.items():
+            these=[r for r in timings if r[0]==act]
+            assert len(these)==metric['calls'] and max(r[1] for r in these)==metric['max_wall_ns']
+            for i,field in enumerate(('wall_ns','cpu_ns'),1):
+                assert sum(r[i] for r in these)==metric[field]
+        entries=nested['resolve-live-entry']
+        for field in ('wall_ns','cpu_ns','calls'):
+            assert sum(v[field] for v in entries['stages'].values())==entries[field]
+        for idx,field in enumerate(('wall_ns','cpu_ns'),1):
+            assert sum(r[idx] for r in timings) <= result['phases']['replay'][field] <= result['duration'][field]
+        peaks=[r[2] for r in detail['revision_samples']]
+        assert peaks==sorted(peaks) and peaks[-1]<=result['phases']['replay']['peak_kib']
+        series=detail['revision_samples']
+        for ordinal,point in detail['end_of_ordinal'].items():
+            assert series[point['checked']-1]==[int(ordinal),point['rss_kib'],point['peak_kib']]
+            assert all(r[0]!=int(ordinal) for r in series[point['checked']:])
+        assert detail['revision_columns']==['ordinal','rss_kib','peak_kib']
+        assert detail['end_of_ordinal']['122']['checked']==629
+        assert detail['audit_history']['calls']==1
+        final=detail['end_of_ordinal']['122']
+        if flags.get('SQUASH_GEN2_COMPACT_HISTORY')=='1':
+            assert all(final[k]>0 for k in ('values_merged','field_sets_replaced','dicts_compacted'))
+        if variant=='root-shared':
+            assert final['field_sets_replaced']>0 and 'dicts_compacted' not in final
+    if trace:
+        assert trace[-1][0]==629 and all(a[0]<b[0] for a,b in zip(trace,trace[1:]))
+        w0,c0=trace[0][1:3]
+        trace=[(r,round(w-w0,2),round(c-c0,2),m) for r,w,c,m in trace]
+    if key!='root-reference':
+        assert proof==get(R/'results'/'root-reference.json')['proof']
+    out=dict(benchmark=result,worker=worker,progress_columns=['revision','wall_since_revision_1_s','cpu_since_revision_1_s','process_high_water_kib'], progress=trace)
+    data=json.dumps(out,indent=2,sort_keys=True)
+    data=re.sub(r'\[\s*(\d+),\s*(\d+),\s*(\d+)\s*\]', r'[\1, \2, \3]', data)
+    data=re.sub(r'\[\s*("[a-z0-9-]+"|null),\s*(\d+),\s*(\d+)\s*\]', r'[\1, \2, \3]', data)
+    assert json.loads(data)==json.loads(json.dumps(out))
+    (D/(dest+'.json')).write_text(data+'\n')
+    print( proof['scope'],proof['root'],len(trace),proof['logs'],worker['peak_kib'])
+check()

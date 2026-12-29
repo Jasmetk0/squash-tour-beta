@@ -1,0 +1,24 @@
+import os,json,shutil,tempfile,sys
+from pathlib import Path
+from tools.bench_gen2_portable_saved import _phase,_closed_digest,_check_files
+D=Path(__file__).parent
+checkpoint=sys.argv[1]
+src=D/checkpoint/'fax.sqlite'
+identity,sha=src.lstat(),_closed_digest(src)
+reference=json.loads((D/'results/measurements.json').read_text())['artifacts'][checkpoint.upper()]
+assert reference['source_sha256']==sha
+for leg in sys.argv[2:]:
+ os.environ['PYTHONPATH']=str(D/('control' if leg.startswith('A') else 'zip_trial')/'src')+':.'
+ with tempfile.TemporaryDirectory(prefix='export-probe-') as name:
+  root=Path(name)
+  shutil.copyfile(src,root/'source.sqlite')
+  assert _closed_digest(root/'source.sqlite')==sha
+  phases={}
+  preview = _phase(root,'preview',phases,profile=False)
+  exported=_phase(root,'export',phases,preview,profile=False)
+  assert exported==preview and (root/'full.sqg2').stat().st_size==preview['archive_size_bytes']==reference['archive_bytes']
+  assert preview['archive_digest']==reference['archive_sha256'] and preview['expected_branch_heads']==reference['verified_heads']
+  _check_files(src,identity,sha,root,preview)
+  for phase in phases.values():
+   phase['archive_mib_s']=round(preview['archive_size_bytes']*1e9/phase['wall_ns']/2**20,3)
+  print(json.dumps(dict(checkpoint=checkpoint.upper(),leg=leg,archive_sha256=preview['archive_digest'],phases=phases)), flush=True)

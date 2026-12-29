@@ -1,0 +1,95 @@
+"""Diagnostic replacements for the inner event loop of the local test audit only."""
+import sys,zlib,hashlib,inspect,codecs,json,queue,threading,concurrent.futures as cf
+from pathlib import Path
+from tools.gen2_perf_lab.checkpoint import run
+from beta_engine.experiment_gen2 import l5audit as audit, l5store as sto
+
+variant=sys.argv[1]
+SKIP=2**16
+OUT=int(sys.argv[3])*1024 if len(sys.argv)>3 else 1024**2
+def chunks(body):
+    view=memoryview(body)
+    reader=zlib.decompressobj()
+    for pos in range(0,len(view),SKIP):
+        c=view[pos:pos+SKIP]
+        while c:
+            raw=reader.decompress(c,OUT)
+            if raw:
+                yield raw
+            c=reader.unconsumed_tail
+            if reader.unused_data: raise RuntimeError('trailing')
+    if not reader.eof: raise RuntimeError('truncated')
+
+def stream(digest,body,feed):
+    if body[:6]==sto.XZ_MAGIC:
+        raw=sto._authenticated_bytes(digest,body)
+        raw.decode()
+        feed(raw)
+        return len(raw)
+    size=0
+    check=hashlib.sha256()
+    utf=None
+    for value in chunks(body):
+        size+=len(value)
+        if size>sto.MAX_BODY_BYTES: raise RuntimeError('overflow')
+        if utf or not value.isascii():
+            if not utf: utf=codecs.getincrementaldecoder('utf-8')()
+            utf.decode(value)
+        check.update(value)
+        feed(value)
+    if utf: utf.decode(b'',final=True)
+    if check.hexdigest()!=digest: raise RuntimeError('hash')
+    return size
+
+def extend_chunked(store,digests,state,count):
+    for digest in digests:
+        if count: state.update(b',')
+        body=store._read_blob_body(digest)
+        size=stream(digest,body,state.update)
+        store.counters.blobs_read+=1
+        store.counters.bytes_read+=size
+        count+=1
+    return count
+
+def extend_pool(store,digests,state,count):
+    from collections import deque
+    stop=threading.Event()
+    work=deque()
+    def lane(digest,body,target):
+        def output(chunk):
+            while not stop.is_set():
+                try: target.put(chunk,timeout=.1);return
+                except queue.Full: pass
+            raise RuntimeError('ending')
+        try: return stream(digest,body,output)
+        finally: output(None)
+    def consume():
+        nonlocal count
+        incoming,pending=work.popleft()
+        if count: state.update(b',')
+        while (item:=incoming.get()) is not None: state.update(item)
+        store.counters.bytes_read+=pending.result()
+        store.counters.blobs_read+=1
+        count+=1
+    with cf.ThreadPoolExecutor(3) as pool:
+        try:
+            for digest in digests:
+                target=queue.Queue(3)
+                fut=pool.submit(lane,digest,store._read_blob_body(digest),target)
+                work.append((target,fut))
+                if len(work)==3: consume()
+            while work: consume()
+        finally: stop.set()
+    return count
+
+if variant!='original':
+    fn=inspect.getsource(audit.audit_checkpoint)
+    if variant in ('delete','ahead'):
+        fn=fn.replace('state.update(raw)','state.update(raw)\n            del raw')
+        if variant=='ahead': sto.READ_AHEAD=2
+    else:
+        audit._test_extension={'serial':extend_chunked,'parallel':extend_pool}[variant]
+        fn=fn[:fn.index('        for _, raw in store.iter_utf8_bytes')]+'        count = _test_extension(store, digests, state, count)\n\n'+fn[fn.index('    def closed_events'):]
+    exec(fn,vars(audit))
+report=run(Path(sys.argv[2]),'audit')
+print(json.dumps(dict(report,variant=variant,block=OUT)))

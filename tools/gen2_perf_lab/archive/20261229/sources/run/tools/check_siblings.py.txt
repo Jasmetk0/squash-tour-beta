@@ -1,0 +1,71 @@
+"""One statistic per process; the 64 later forks in each DB are correlated."""
+from pathlib import Path
+import math,sys,subprocess,json,re
+from statistics import median
+from tools.gen2_perf_lab.pairs import _compare
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229/recovery')
+def get(p):return json.loads(Path(p).read_text())
+def src(ref):return subprocess.check_output(['git','rev-parse',ref+':src'],text=True).strip()
+def repeat(tag='sibling',write=False):
+    ref=get(dest/'restore-w05-r95.json')
+    order=ref['order']
+    assert order=='ABBABAAB'
+    d=dict(schema='gen2.perf.sibling_forks.v1',order=order,source=dict(A=src('b5119e4af'),B=src('66f15841f')),
+           identity=ref['identity'],metrics={},sources=['restore-w05-r95.json'],affinity=[0,4],age=9,profile='fast')
+    tracer=__import__('hashlib').sha256((R/'tools/fork_series.py').read_bytes()).hexdigest()
+    d['observer_sha256']=tracer
+    def instruments(rev):
+        return subprocess.check_output(['git','rev-parse',rev+':tools/bench_gen2_recovery.py',rev+':tools/gen2_portable_cold_probe.py'],text=True).splitlines()
+    after=instruments('e8a820c36')
+    prior=instruments('4ba6e974b')
+    d['harness']={'after':after,'pilot_before':prior}
+    samples=[]
+    for i,leg in enumerate(order,1):
+        key=tag+'-'+str(i)+'-'+leg
+        if not (R/'logs'/(key+'.json')).exists():
+            print('waiting for',key)
+            return
+        if tag=='siblings-fixed':
+            assert (R/'logs'/(key+'.tools')).read_text().splitlines()==[*after,tracer]
+        assert d['source'][leg]==(R/'logs'/(key+'.src')).read_text().strip()
+        mon=get(R/'logs'/(key+'.json'))
+        assert mon['status']==0
+        data=get(R/'results'/(key+'.json'))
+        assert data['identity']==ref['identity'] and data['writer_context']==ref['writer_context']
+        assert data['checkpoint_counters']==ref['nested_counters'][leg]['adopt_checkpoint']
+        assert data['affinity']==[0,4] and data['hash_seed']=='0'
+        for name in ('siblings','checks','columns'):
+            assert data[name]==d.setdefault(name,data[name])
+        ns=data['observations']
+        assert len(ns)==65 and len(d['columns'])==8
+        assert all(len(r)==8 and r[0]==sum(r[1:4]) and r[4]==sum(r[5:8]) and min(r)>=0 for r in ns)
+        d.setdefault('samples',[]).append(dict(arm=leg,worker=mon,observations=ns,harness=('pilot_before' if i<=5 and tag=='sibling' else 'after')))
+        values={}
+        for column,name in enumerate(d['columns']):
+            seq=[r[column] for r in ns[1:]]
+            values['first_'+name]=ns[0][column]
+            values['median_'+name]=median(seq)
+            values['p95_'+name]=sorted(seq)[math.ceil(.95*len(seq))-1]
+            values['sum_'+name]=sum(seq)
+        samples.append(values)
+        print(key,*(round(values[k]/1e6,4) for k in ('first_total_wall_ns','median_total_wall_ns','median_total_cpu_ns','sum_total_wall_ns')))
+    for name in samples[0]:
+        obs=[s[name] for s in samples]
+        if min(obs)>0:d['metrics'][name]=_compare(obs)
+    for k in ('first_total_wall_ns','first_total_cpu_ns','median_total_wall_ns','median_total_cpu_ns','median_prepare_wall_ns','median_body_wall_ns','median_finish_wall_ns','p95_total_wall_ns','sum_total_wall_ns','sum_total_cpu_ns'):
+        v=d['metrics'][k]
+        print(k,*[round(v['median_'+arm]/1e6,4) for arm in 'ab'],v['change_pct'],v['paired_pct'])
+    if write:
+        if tag=='siblings-fixed':
+            exploratory=repeat('sibling')
+            for name in ('checks','columns','siblings','identity','order','source','observer_sha256','harness'):assert exploratory[name]==d[name]
+            d['pilot']={'samples':exploratory['samples'],'metrics':exploratory['metrics']}
+        else:raise ValueError('Retain the mixed pilot separately')
+        s=json.dumps(d,indent=2,sort_keys=True)
+        s=re.sub(r'\[\s*([0-9.]+(?:,\s+[0-9.]+){7})\s*\]',lambda m:'['+re.sub(r',\s+',', ',m.group(1))+']',s)
+        assert json.loads(s)==d
+        (dest/'sibling-forks.json').write_text(s+'\n')
+    return d
+if __name__=='__main__':repeat(*sys.argv[1:])

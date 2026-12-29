@@ -1,0 +1,98 @@
+"""Instrument one fresh verification pass, with allocated sizes independent of phase throughput."""
+from pathlib import Path
+import json
+import sys
+import tracemalloc
+from tools.gen2_benchmark_memory import current_rss_kib, peak_rss_kib
+from beta_engine.experiment_gen2 import portable
+from beta_engine.experiment_gen2.portable import container, packed_blob, staging
+from tempfile import TemporaryDirectory
+from collections import Counter
+
+source = Path(sys.argv[1])
+phase = sys.argv[2]
+count = Counter()
+maxima = {}
+zip_ids = {}
+
+def point(name, size):
+    current, peak = tracemalloc.get_traced_memory()
+    rss, hwm = current_rss_kib(), peak_rss_kib()
+    value = {"member_bytes":size, "python_live":current, "python_peak":peak, "rss_kib":rss, "hwm_kib":hwm}
+    if name not in maxima:
+        maxima[name] = {k:value for k in value}
+        return
+    for k in value:
+        if value[k] > maxima[name][k][k]:
+            maxima[name][k] = value
+
+write = container._MemberWindowHashStream.write
+def tracked_write(self, data):
+    if len(data) >= 1<<18:
+        point('large-write-before',len(data))
+    result=write(self,data)
+    if len(data)>=1<<18:
+        point('large-write-after',len(data))
+        count['large_bytes']+=len(data)
+        count['large_writes']+=1
+        count['large_input_ids_unchanged']+=int(id(data) in zip_ids)
+    return result
+container._MemberWindowHashStream.write=tracked_write
+
+zip_member=container.write_zip_member
+def tracked_member(zf,path,data,**kwargs):
+    if path.startswith('blobs/'):
+        count['blob_bytes']+=len(data)
+        count['blobs']+=1
+        zip_ids[id(data)] = True
+    try:
+        return zip_member(zf,path,data,**kwargs)
+    finally:
+        zip_ids.pop(id(data),None)
+container.write_zip_member=tracked_member
+
+verify_decoded=packed_blob._verify_decoded
+def tracked_verify(*a, **k):
+    out=verify_decoded(*a,**k)
+    count['verified']+=1
+    point('packed-decode',0)
+    return out
+packed_blob._verify_decoded=tracked_verify
+
+stage=staging._stage_sqlite_from_zip
+def tracked_stage(*a,**k):
+    result=stage(*a,**k)
+    point('stage-end',0)
+    tracemalloc.stop()
+    return result
+staging._stage_sqlite_from_zip=tracked_stage
+
+stage_small=staging._stage_small_blob
+def small(db,archive,path,*args):
+    size=archive.entries[path].size
+    count['small']+=1
+    count['small_bytes']+=size
+    result=stage_small(db,archive,path,*args)
+    point('small-blob',size)
+    return result
+staging._stage_small_blob=small
+stage_large=staging._stage_large_blob
+def large(db,archive,path,digest,size,check):
+    count['large']+=1
+    count['large_bytes']+=size
+    result=stage_large(db,archive,path,digest,size,check)
+    point('large-blob',size)
+    return result
+staging._stage_large_blob=large
+
+tracemalloc.start()
+point('start',0)
+if phase=='preview':
+    out=portable.preview_full_export(source)
+    point('end',0)
+    tracemalloc.stop()
+elif phase=='validate':
+    out=portable.validate_archive_file(source)
+else:
+    raise ValueError(phase)
+print(json.dumps({"phase":phase,"sha":out['archive_digest'],"counts":count,"maxima":maxima},indent=2))

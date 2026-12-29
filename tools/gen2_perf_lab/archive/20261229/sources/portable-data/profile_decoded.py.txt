@@ -1,0 +1,42 @@
+"""Diagnostic input fragmentation, using the checked production decoder unmodified."""
+from pathlib import Path
+import hashlib, json, sqlite3, sys, time, types, zlib
+from tools.gen2_benchmark_memory import peak_rss_kib
+from tools.gen2_portable_cold_probe import sample,elapsed
+from beta_engine.experiment_gen2.portable import packed_blob as codec
+
+source = Path(sys.argv[1])
+block = int(sys.argv[2]) * 1024
+diagnostic = 'profile' in sys.argv
+stats = dict(blobs=0, packed_bytes=0, block_bytes=block)
+class CountInput:
+    def __init__(self):
+        self.inner=zlib.decompressobj()
+    def __getattr__(self,key):
+        return getattr(self.inner,key)
+    def decompress(self, data, maxout):
+        out=self.inner.decompress(data,maxout)
+        stats['zlib_calls']+=1
+        stats['tail_bytes']+=len(self.inner.unconsumed_tail)
+        stats['decoded_bytes']+=len(out)
+        stats['ascii_bytes']+=len(out) if out.isascii() else 0
+        return out
+if diagnostic:
+    stats.update(zlib_calls=0,tail_bytes=0,decoded_bytes=0,ascii_bytes=0)
+    codec.zlib=types.SimpleNamespace(decompressobj=CountInput,error=zlib.error)
+db=sqlite3.connect(source.as_uri()+'?mode=ro&immutable=1',uri=True)
+q='SELECT digest, body FROM l5_blobs ORDER BY digest'
+proof=hashlib.sha256()
+start=sample()
+for digest,body in db.execute(q):
+    view=memoryview(body)
+    parts=(view[i:i+block] for i in range(0,len(view),block))
+    got=codec._verify_decoded(digest,parts,is_xz=body.startswith(codec.XZ_MAGIC),cancel_check=None)
+    proof.update(digest.encode())
+    proof.update(got.encode())
+    stats['blobs']+=1
+    stats['packed_bytes']+=len(body)
+    del view,parts,body
+stats.update(elapsed(start,sample()),proof=proof.hexdigest(),diagnostic=diagnostic,peak_rss_kib=peak_rss_kib())
+db.close()
+print(json.dumps(stats))

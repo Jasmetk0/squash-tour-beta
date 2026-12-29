@@ -1,0 +1,58 @@
+"""Read the last committed checkpoint and verify the SQLite+WAL snapshot after the existing timeout."""
+import json,sqlite3,sys,hashlib,shutil,tempfile
+from pathlib import Path
+from contextlib import closing
+from collections import Counter
+from beta_engine.experiment_gen2 import l5store
+if not __debug__: raise RuntimeError('checks required')
+R=Path('/workspace/run')
+assert Path(l5store.__file__).is_relative_to('/workspace/case-original')
+def fingerprint(dir):
+    out={}
+    for file in sorted(dir.glob('career.sqlite*')):
+        with file.open('rb') as f: out[file.name]=[file.stat().st_size,hashlib.file_digest(f,'sha256').hexdigest()]
+    return out
+key=sys.argv[1]
+src=R/'db'/key
+original=fingerprint(src)
+assert len(original)==3 and 'career.sqlite-wal' in original
+with tempfile.TemporaryDirectory() as d:
+ p=Path(d)/'career.sqlite'
+ for name in original:shutil.copyfile(src/name,p.parent/name)
+ assert original==fingerprint(p.parent)
+ with closing(sqlite3.connect(p.as_uri()+'?mode=ro',uri=True)) as db:
+    assert db.execute('pragma integrity_check').fetchall()==[('ok',)]
+    assert not db.execute('pragma foreign_key_check').fetchall()
+    [(head,root)]=db.execute("select head_revision_id,head_root from l5_branches")
+    total=raw_bytes=packed=maxraw=0
+    for digest,body in db.execute('select digest,body from l5_blobs order by digest'):
+        raw=l5store._authenticated_bytes(digest,body)
+        raw.decode('utf-8')
+        size=len(raw)
+        raw_bytes+=size;packed+=len(body);total+=1;maxraw=max(maxraw,size)
+        del body,raw
+    counts=Counter()
+    previous=None
+    for expected,(rid,n,current,blob) in enumerate(db.execute('select revision_id,sequence,root,header from l5_revisions order by sequence'),1):
+        header=json.loads(blob)
+        assert expected==n==header['sequence'] and rid==header['revision_id']
+        if previous is not None:
+            assert previous==(header['parent_revision_id'],header['parent_root'])
+        previous=(rid,current)
+        for digest in header['steps']:
+            body,=db.execute('select body from l5_blobs where digest=?',(digest,)).fetchone()
+            step=json.loads(l5store._authenticated_bytes(digest,body))
+            last=step.get('command',{}).get('action','unspecified')
+            counts[last]+=1
+    assert (head,root)==previous
+    assert total==1173 and n==142
+    assert last=='confirm-result' and step['command']['command_id']=='confirm-synthetic-large-0-4'
+    assert counts['season-transition']==0
+    out=dict(sha256_and_sizes={k:{'bytes':size,'sha256':h} for k,(size,h) in original.items()},
+            sqlite_integrity_check='ok',foreign_key_errors=0,blobs_authenticated_utf8=total,
+            raw_bytes=raw_bytes,packed_bytes=packed,max_raw_bytes=maxraw,sequence=n,linked_revisions=n,
+            head_root=root,actions=counts,last=last,command_id=step['command']['command_id'])
+assert fingerprint(src)==original
+with (R/'profiles'/(key+'-retained.json')).open('x') as outp:json.dump(out,outp,indent=2,sort_keys=True)
+del out['sha256_and_sizes']
+print(out)

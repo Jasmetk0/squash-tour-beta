@@ -1,0 +1,4 @@
+export ZIG_GLOBAL_CACHE_DIR=/workspace/match-data/zig-global
+export ZIG_LOCAL_CACHE_DIR=/workspace/match-data/zig-local
+export PATH=/workspace/match-data/zig-env/ziglang:$PATH
+export PYTHONHASHSEED=0

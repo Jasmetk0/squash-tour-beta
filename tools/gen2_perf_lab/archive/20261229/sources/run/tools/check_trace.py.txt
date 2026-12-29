@@ -1,0 +1,46 @@
+"""Only diagnostic. Do not compare elapsed time, private method names never enter the product."""
+from pathlib import Path
+import hashlib,sys,subprocess,json
+R=Path('/workspace/run')
+dest=Path("tools/gen2_perf_lab/results/20261229/recovery")
+def read(p):return json.loads(Path(p).read_text())
+def git(*args):return subprocess.check_output(['git',*args],text=True).strip()
+if not __debug__:raise SystemExit('checks required')
+def check(write=False):
+ out=dict(schema='gen2.perf.admin_retention.v1',runs={},python='3.12.14',fastapi='0.162.0',starlette='1.10.0',mode='diagnostic',affinity=[2],hash_seed=0)
+ origin={'life-root0':'34606fd9e','trace-root0':'34606fd9e','trace-ctl-w05':'a67574fa6','trace-test-root0':'9a46d0f14','trace-test-w05':'9a46d0f14'}
+ for label in origin:
+  ref=origin[label]
+  cases={'life-root0':['inspect','open','drop'],'trace-root0':['inspect','drop'],'trace-test-root0':['inspect','open']}.get(label,['inspect'])
+  for action in cases:
+   tag=label+'-'+action
+   d=read(R/'results'/(tag+'.json'))
+   mon=read(R/'logs'/(tag+'.json'))
+   assert mon['status']==0 and d['profile']=='fast' and d['action']==action
+   week=label.split('-')[-1]
+   with (R/'db'/week/'fax.sqlite').open('rb') as f:assert d['source']==hashlib.file_digest(f,'sha256').hexdigest()
+   test=label.startswith('trace-test')
+   clear=label=='trace-root0'
+   n=2 if clear else 3
+   rowlist=[]
+   for r in d['rows']:
+    before=r['phase'].endswith('-before')
+    reduced={k:sum(t[k] for t in r['alive']) for k in r['alive'][0]} if r['alive'] else {}
+    rowlist.append(dict(phase=r['phase'],collected=r['collected'],rss_kib=r['rss'],frozen=r['frozen'],alive=reduced,**({'cache':r['prior_cache_info']} if 'prior_cache_info' in r else {})))
+    assert r['enabled']
+    if not r['alive']:continue
+    for i,watch in enumerate(r['alive']):
+     evicted=clear and r['phase'] in ('_is_coroutine_callable_cached','end')
+     app=not evicted
+     rt=app and (not (test or action=='drop') or (before and i==len(r['alive'])-1))
+     assert all(watch[k]==app for k in ('app','router','appstate','inspect'))
+     assert all(watch[k]==rt for k in ('rt','cp','store','state'))
+     if not before:assert watch['history']==(not test and app)
+   assert len(d['rows'][-1]['alive'])==n
+   if clear:
+    assert [r['phase'] for r in rowlist[-4:]]==['_is_gen_callable_cached','_is_async_gen_callable_cached','_is_coroutine_callable_cached','end']
+    assert all(r['cache']['maxsize']==4096 and r['cache']['currsize']>0 for r in rowlist[-4:-1])
+   out['runs'][tag]=dict(src=git('rev-parse',ref+':src'),input_sha256=d['source'],action=action,rows=rowlist,worker=mon)
+   print(tag,rowlist[-1]['alive'],round(rowlist[-1]['rss_kib']/1024,2))
+ if write:(dest/'admin-retention.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':check(*sys.argv[1:])

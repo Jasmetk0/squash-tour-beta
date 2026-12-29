@@ -1,0 +1,45 @@
+"""Private lab supervisor. Reject unsafe process launches and stop at resource boundaries."""
+import sys, time, subprocess, shutil, json, os, resource
+from pathlib import Path
+cg=Path('/sys/fs/cgroup')
+MiB=1048576
+def state():
+    from guard import capacity_bytes
+    free,available,anon=capacity_bytes()
+    return {'free_mib':available//MiB,'disk_mib':shutil.disk_usage('.').free//MiB,'anon_mib':anon//MiB}
+def proc(pid):
+    try:
+        data=Path(f'/proc/{pid}/status').read_text()
+        return int(data.split('VmRSS:')[1].split()[0])//1024
+    except (OSError,IndexError):
+        return 0
+key=sys.argv[1]
+bound=int(sys.argv[2])
+start=state()
+print(start,flush=True)
+if start['free_mib'] < min(5000, bound+1600) or start['disk_mib'] < 3200: raise SystemExit('guard at start')
+t=time.perf_counter()
+last=-1
+peak=0
+with Path(f'/workspace/run/logs/{key}.csv').open('x') as out:
+    print('elapsed_s,rss_mib,free_mib,disk_mib,anon_mib',file=out)
+    p=subprocess.Popen(sys.argv[3:])
+    while p.poll() is None:
+        now=state()
+        mem=proc(p.pid)
+        peak=max(mem,peak)
+        sec=round(time.perf_counter()-t,2)
+        if int(sec)!=last:
+            print(sec,mem,*now.values(),sep=',',file=out,flush=True)
+            last=int(sec)
+        if mem>bound or now['free_mib']<1750 or now['disk_mib']<2150:
+            print('resource guard',mem,now,flush=True)
+            p.terminate()
+            p.wait(timeout=20)
+            break
+        time.sleep(0.2)
+u=resource.getrusage(resource.RUSAGE_CHILDREN)
+report=dict(status=p.returncode,elapsed=time.perf_counter()-t,sys=u.ru_stime,user=u.ru_utime,peak_kib=u.ru_maxrss,sampled_peak_mib=peak,inblock=u.ru_inblock,outblock=u.ru_oublock,start=start,end=state())
+Path(f'/workspace/run/logs/{key}.json').write_text(json.dumps(report,indent=2))
+print(report)
+sys.exit(p.returncode)

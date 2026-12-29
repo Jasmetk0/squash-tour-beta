@@ -1,0 +1,28 @@
+"""Use the existing L5 level sweep with the configured threaded deflater."""
+from pathlib import Path
+from unittest.mock import patch
+from types import SimpleNamespace
+import hashlib,os,sys,json,time,platform,zlib
+from tools import bench_fax_v03_full_season as fax
+from tools.gen2_perf_lab.fax_window import _private
+from tools import measure_gen2_blob_compression_20261222 as old
+from tools.gen2_benchmark_memory import peak_rss_kib
+fax.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import threaded_deflate as td
+if os.getenv(td.FLAG)!='1' or td._cpu_budget()!=2:
+    raise RuntimeError("Pin the same threaded deflator as for W61")
+source=Path(sys.argv[1])
+with _private(source,None) as (copy,digest):
+    before=time.perf_counter(),time.process_time()
+    with patch.object(old,'zlib',SimpleNamespace(compress=td.compress)):
+        stats=old.sweep(copy)
+    wall,cpu=time.perf_counter()-before[0],time.process_time()-before[1]
+    sel=old.select_level(stats)
+    with copy.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==digest
+if source.parent.name=='w61':
+    assert (stats['unique_blobs'],stats['raw_bytes'],stats['stored_body_bytes'])==(4633,6809313150,855581379)
+assert stats['levels']['6']['body_bytes']==stats['stored_body_bytes']
+print(json.dumps(dict(schema='gen2.lab.compression_sweep.v1',source_sha256=digest,trial=stats,selected_level=sel,
+    thresholds=dict(max_body_growth=old.MAX_BODY_GROWTH,min_compression_cpu_gain=old.MIN_COMPRESSION_CPU_GAIN,
+        max_inflate_cpu_growth=old.MAX_INFLATE_CPU_GROWTH),profile='fast',affinity=sorted(os.sched_getaffinity(0)),
+    thread_min_bytes=td.MIN_BYTES,part_bytes=td.PART_BYTES,python=platform.python_version(),zlib=zlib.ZLIB_RUNTIME_VERSION,peak_kib=peak_rss_kib(),wall=wall,cpu=cpu),indent=2,sort_keys=True))

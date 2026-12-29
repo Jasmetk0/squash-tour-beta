@@ -1,0 +1,32 @@
+"""One-off probe AFTER shutdown, not a way to manage a global cache."""
+from pathlib import Path
+import json
+from pydantic_core import SchemaValidator, core_schema, from_json
+
+# Use the exact same measured activation, checkpoints and allocator probe.
+source = Path(__file__).with_name("admin_alloc.py")
+prefix,sep,suffix = source.read_text().partition("print(json.dumps(")
+if not __debug__ or not sep or not suffix.strip().endswith("indent=2))"):
+    raise RuntimeError("Unknown observation script")
+exec(compile(prefix, str(source), "exec"))
+
+validator = SchemaValidator(core_schema.str_schema())
+marker = b'"test ! non-interned 1245012"'
+sentinel = validator.validate_json(marker)
+def known():
+    second = validator.validate_json(marker)
+    return dict(validation=second is sentinel, parser=from_json(marker, cache_strings=True) is sentinel,
+                same_text=second == sentinel and second == from_json(marker, cache_strings=False))
+observations = [known()]
+for cache in (False, True, False, True):
+    for start in range(0, 1 << 20, 2048):
+        text = ("[" + ",".join(f'"sample ! {i:08d}"' for i in range(start, start+2048)) + "]").encode()
+        values = from_json(text, cache_strings=cache)
+        assert len(values)==2048 and values[0] == f"sample ! {start:08d}" and values[-1] == f"sample ! {start+2047:08d}"
+        del values, text
+    observations.append(known())
+    gc.collect()
+    mark("cache_on" if cache else "cache_off")
+assert all(v["same_text"] for v in observations)
+print(json.dumps(dict(samples=rows, trim=trim, cycles=report, pydantic_core=pydantic_core.__version__,
+                      observations=observations, per_pass=1<<20), indent=2))

@@ -1,0 +1,53 @@
+from pathlib import Path
+import hashlib,json,sys
+from itertools import pairwise
+from statistics import median
+from tools.gen2_perf_lab.pairs import _sample
+d=Path('tools/gen2_perf_lab/results/20261229')
+root=Path('/workspace/run')
+ref=json.load(open(d/'recovery/w61-fork.json'))
+control=json.load(open(root/'profiles/events-final.json'))
+order='ABDCBCADCDBADACB'
+blocks=[order[i:i+4] for i in range(0,16,4)]
+assert all(set(b)==set('ABCD') for b in blocks)
+assert all(set(column)==set('ABCD') for column in zip(*blocks))
+assert len({pair for b in blocks for pair in pairwise(b)})==12
+trees=['qa-core','oneahead','linear','events']
+profiles=['text / default','text / one ahead','bytes / default','bytes / one ahead']
+sha=['b5119e4afeb992cdc834b8361ee458e3f17c4d6b','1ee43a084969cb5244b1c0bdc6bc84eedf49ac61','4012d57c46984ecb6502ab76d6f3af1e60fc56d9','4ff9926f615af0c97efa54e30e7d1ffa1250a7ee']
+arms={}
+for i,leg in enumerate('ABCD'):
+    source=Path('/workspace')/trees[i]/'src/beta_engine/experiment_gen2'
+    arm=arms[leg]=dict(test=profiles[i],checkout=sha[i])
+    for name in ['history_lookup','l5store']:
+        arm[name+'_sha256']=hashlib.sha256(__import__('subprocess').check_output(['git','-C',str(source),'show',sha[i]+':src/beta_engine/experiment_gen2/'+name+'.py'])).hexdigest()
+report=dict(schema='gen2.lab.finals_ablation.v1',arms=arms,profile='fast',readers=1,archive_readers=0,affinity=[0,4],blocks=blocks,samples=[],metrics={})
+key=sys.argv[1]
+for i,arm in enumerate(order,start=1):
+    tag=f'{key}-{i:02}-{arm}'
+    path=root/'results'/(tag+'.json')
+    worker=root/'logs'/(tag+'.json')
+    if not worker.exists():
+        print('in progress',tag)
+        break
+    if json.load(open(worker))['status']!=0:
+        raise RuntimeError(tag)
+    g=json.load(open(path))
+    common,sample=_sample(g)
+    assert report.setdefault('common',common)==common==control['pairs']['common']
+    assert common['identity']=={k:ref['identity'][k] for k in common['identity']}
+    report['samples'].append(dict(arm=arm,**sample))
+if len(report['samples'])<16:
+    for s in report['samples'][-4:]:print(s['arm'],round(s['fresh_wall_s'],2),round(s['fresh_cpu_s'],2),round(s['peak_kib']/1024,1))
+    raise SystemExit(0)
+for k in ('fresh_wall_s','fresh_cpu_s','peak_kib','inspect_wall_s','inspect_cpu_s'):
+    raw={arm:[s[k] for s in report['samples'] if s['arm']==arm] for arm in 'ABCD'}
+    assert all(len(v)==4 and min(v)>0 for v in raw.values())
+    med={arm:median(v) for arm,v in raw.items()}
+    row=report['metrics'][k]=dict(medians=med,contrasts={})
+    print(k,{a:round(v/(1024 if k.endswith('kib') else 1),3) for a,v in med.items()})
+    for left,right in ['AB','AC','AD','BD','CD']:
+        paired=[round(100*(r/l-1),3) for l,r in zip(raw[left],raw[right],strict=True)]
+        row['contrasts'][left+right]=dict(change_pct=round(100*(med[right]/med[left]-1),3),block_pct=paired)
+        if k in ('fresh_wall_s','fresh_cpu_s','peak_kib'):print(left+right,row['contrasts'][left+right]['change_pct'],paired)
+(root/'profiles'/(key+'.json')).write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')

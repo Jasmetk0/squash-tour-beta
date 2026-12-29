@@ -1,0 +1,15 @@
+"""Read only known literal matrix strings, copy only named environment toggles for local targeted pytest."""
+import os, re, subprocess, sys
+from pathlib import Path
+src=Path('.github/workflows/gen2-integration-regression.yml').read_text()
+modes=[dict(re.findall(r"(\w+): '([^']*)'",s)) for s in src.splitlines() if s.strip().startswith('- {id:')]
+assert [x['id'] for x in modes]==['off-compiled','off-python','verify','on','extra']
+keys=dict(re.findall(r"(SQUASH_GEN2_\w+): \$\{\{ matrix.mode\.(\w+) \}\}",src))
+assert len(keys)==23,keys
+files=['tests/experiment_gen2/test_'+p+'.py' for p in ['checkpoint_events','gen2_portable_member_window','gen2_portable_stream_verification']]
+d=Path(__file__).parent
+for mode in modes:
+    env={**os.environ,'BETA_ENGINE_MATCH_WORKERS':'0',**{k:mode[field] for k,field in keys.items()}}
+    env.pop('GITHUB_EVENT_NAME',None)
+    print(mode['id'],flush=True)
+    subprocess.run([sys.executable,'-m','pytest','-q','--tb=short',*files,'--junitxml='+str(d/(mode['id']+'.xml'))],check=True,env=env)

@@ -1,0 +1,40 @@
+### Portable Full po Restore a Fork na W05
+
+Navazuje na `--age 9 --fork --cold-branches --keep "$D/fork05"` a jeho výstup `$D/fork05.json`. V kořeni repozitáře použijte stejné prostředí s Pythonem 3.12 a stejný soukromý adresář jako u Recovery. Zdroj musí být zavřený bez WAL, SHM a journalu. Sonda potřebuje volné místo na kopii, archiv a staging.
+
+```bash
+taskset -c 0,4 python - "$D/fork05/copy.sqlite" "$D/fork05.json" > "$D/transfer05.json" <<'PY'
+import contextlib, json, sqlite3, sys, tempfile
+from pathlib import Path
+from tools import bench_gen2_portable_saved as full, bench_gen2_recovery as recovery, compare_gen2_saved as saved
+source, report = map(Path, sys.argv[1:])
+before = json.loads(report.read_text())
+identity = before["identity"]
+heads = {identity["branch"]: identity["restored"]["head"], "perf-child": identity["fork"]["head"]}
+if any(len(set(pair)) != 2 for pair in zip(*heads.values(), strict=True)): raise ValueError("Distinct heads required")
+for key in ("restored", "fork"):
+    probe = before["cold_branches"][key]
+    if [probe["head"], probe["head_root"]] != identity[key]["head"]: raise ValueError(key)
+with tempfile.TemporaryDirectory() as name, saved._snapshot(source.absolute()) as (a, digest):
+    target = Path(name).resolve() / "restored.sqlite"
+    transfer = full.run(source, target.parent)
+    if transfer["verified_heads"] != heads or transfer["source_sha256"] != digest: raise ValueError("Source changed")
+    transfer["cold_branches"] = recovery._cold_branches(target, identity, "perf-child")
+    with contextlib.closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True, autocommit=False)) as b:
+        if b.execute("PRAGMA integrity_check").fetchall() != [("ok",)]: raise ValueError("Integrity check failed")
+        if saved._schema(a.db) != saved._schema(b): raise ValueError("Schema changed")
+        tables = {k: saved._table(k, a.db.execute(q), b.execute(q)) for k, q in saved._QUERIES.items() if k != "l5_index"}
+        index = {}
+        q = saved._QUERIES["l5_index"]
+        for label, db in (("source", a.db), ("imported", b)):
+            index[label] = saved._table("l5_index", db.execute(q), db.execute(q))
+            index[label + "_kinds"] = dict(db.execute("SELECT kind, count(*) FROM l5_index GROUP BY kind"))
+        index["identical"] = index["source"] == index["imported"]
+        if not index["source"]["rows"] or index["imported"]["rows"]: raise ValueError("Unexpected index contents")
+print(json.dumps(dict(transfer=transfer, tables=tables, index=index), sort_keys=True, indent=2))
+PY
+```
+
+`transfer.phases.cold` měří původní kontrolu větve s kořenem historie. `transfer.cold_branches` obsahuje dva další postupné starty po importu, každý v novém interpretu s vlastním auditem checkpointu. Operační systém může podržet data v cache. Časový limit každého z těchto dvou procesů je 120 s.
+
+`tables` porovnává všechna pole pěti tabulek včetně typů, pořadí podle primárního klíče a každého komprimovaného těla. Sonda vyžaduje úplný přenos této konkrétní kopie včetně všech BLOB. Obecný Full může vynechat nedosažitelné objekty. `index` samostatně vykazuje otisky obou tabulek `l5_index` a počty podle druhu. Pro tento pokus vyžadujeme neprázdný zdroj a prázdný index po importu. Na W05 bylo ve zdroji 379 položek cmd, 6 ed a 276 match, po importu 0. Jde o shodu pěti tabulek. Původní přísná kontrola šesti tabulek pro jednu větev zůstává samostatná.

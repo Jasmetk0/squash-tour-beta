@@ -1,0 +1,37 @@
+from concurrent.futures import Future
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from unittest.mock import patch
+from collections import Counter
+import json,os,resource,time
+import pytest
+from tests.experiment_gen2 import test_load_readers as t
+os.environ['SQUASH_GEN2_SHARED_FIELD_SETS']='verify'
+def run(delay):
+    with TemporaryDirectory() as temp,pytest.MonkeyPatch.context() as mp:
+        g=t.archive.__wrapped__(Path(temp))
+        archive=next(g)
+        career=t.career.__wrapped__(archive,mp)
+        worker=t.child.__wrapped__(mp)
+        child=next(worker)
+        original=Future.add_done_callback
+        when=[]
+        def pause(future,fn):
+            if not when and getattr(fn,'func',None) and fn.func.__name__=='_finished':
+                if delay:
+                    last=next(reversed(fn.func.__self__.futures.values()))
+                    assert last.result(timeout=3)
+                when.append(len(child.asked))
+            return original(future,fn)
+        with (patch.object(Future,'add_done_callback',pause) if delay else patch.dict(os.environ,{})):
+            try: t.test_the_load_decodes_only_wanted_events_and_nobody_the_ones_after_them(career,child)
+            except AssertionError:
+                assert len(child.asked)>56
+                assert len(career[2])==2
+        worker.close()
+        g.close()
+        return len(child.asked),when
+print(t.load_readers.__file__)
+print('regular',Counter(run(False)[0] for _ in range(24)))
+print('delayed',run(True))
+print('peak',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)

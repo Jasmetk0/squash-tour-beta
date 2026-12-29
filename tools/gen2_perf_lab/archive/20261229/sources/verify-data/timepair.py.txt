@@ -1,0 +1,7 @@
+import json,sys,resource,time
+from pathlib import Path
+wall,cpu=time.perf_counter(),time.process_time()
+from tools.compare_gen2_saved import compare
+res=compare(Path(sys.argv[1]),Path(sys.argv[2]),matches=int(sys.argv[3]))
+res["telemetry"]={"wall_seconds":time.perf_counter()-wall,"cpu_seconds":time.process_time()-cpu,"peak_rss_kib":resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}
+print(json.dumps(res, sort_keys=True))

@@ -1,0 +1,59 @@
+from pathlib import Path
+import json,sys,subprocess
+from whole import R,parse,weekly
+from sqlite_files import check
+from tools.bench_fax_v03_full_season import canonical_hash
+if not __debug__:raise SystemExit('checks required')
+def git(name):return subprocess.check_output(['git','rev-parse',name],text=True).strip()
+D=Path('tools/gen2_perf_lab/results/20261229/fax')
+def verify(prefix='v',publish=None):
+ initial=parse(R/'profiles'/(prefix+'-initial.json'))
+ end=(R/'profiles'/(prefix+'-at-end.txt')).read_text().strip()
+ assert initial['hash_seed']=='7921' and initial['affinity']==[0,4] and initial['profile']=='fast'
+ assert initial['src']==git(initial['checkout']+':src')==git(end+':src')==git('HEAD:src')
+ assert initial['reference']==git('a67574fa6:tools/bench_fax_v03_full_season.py')
+ out=dict(schema='gen2.perf.confirmed.v1',initial=initial,at_end=end,checks={},witness_source='receipts.json')
+ orig=parse(D/'receipts.json')['witnesses']
+ peer=parse(R/'results/root-reference.json')['proof']
+ collected=[]
+ for db,n in [('w61',628),('s2w01',629)]:
+  key=prefix+'-'+db
+  tag=db+'-final-proof'
+  before=parse(D/(db+'.json'));a=before['benchmark']
+  after=parse(D/(key+'.json'));b=after['benchmark']
+  c=parse(R/'results'/(tag+'.json'))
+  assert parse(R/'logs'/(tag+'.json'))['status']==0 and parse(R/'logs'/(prefix+'-saved-'+db+'.json'))['status']==0
+  delta=check(tag,R/'db'/db/'fax.sqlite',R/'db'/key/'fax.sqlite',c)
+  assert delta['only_counters']
+  assert delta['files_sha256']==[before['closed_sqlite_sha256'],after['closed_sqlite_sha256']]
+  receipt=parse(R/'profiles'/(prefix+'-saved-'+db+'.json'))
+  assert receipt['source_sha256']==after['closed_sqlite_sha256']
+  assert len(receipt['witnesses'])==n==receipt['closed']+receipt['active']
+  assert receipt['witnesses']==orig[:n]
+  assert receipt['command_digest']==canonical_hash(orig[:n])
+  assert receipt['reply_digest']==canonical_hash([r[1::2] for r in orig[:n]])
+  assert c['logs']==peer['logs'] and c['history']['commands']==n and c['history']['revisions']==n+1
+  assert c['head']==orig[n-1][0] and c['root']==orig[n-1][2]
+  assert c['tables']['l5_drafts']['rows']==0 and len(c['tables'])==6
+  assert c['history']['blobs_rehashed']==c['tables']['l5_blobs']['rows']
+  assert a['config']==b['config'] and a['saved_state_digest']==b['saved_state_digest'] and a['finals']==b['finals']
+  assert b['sqlite']['wal_bytes_after_checkpoint']==a['sqlite']['wal_bytes_after_checkpoint']==0
+  assert a['sqlite']['db_bytes_after_checkpoint']==b['sqlite']['db_bytes_after_checkpoint']==delta['size']
+  for k in ('ordinary_editions_drawn','ordinary_editions_confirmed','ordinary_matches_played','finals_editions_drawn','finals_editions_confirmed','finals_matches_played','persisted_matches_played'):
+   assert a['sporting_counts'][k]==b['sporting_counts'][k],k
+  def logical(data):
+   d=data['integrity'].copy()
+   d['restore_check']={k:v for k,v in d['restore_check'].items() if k not in ('copy_s','restore_s')}
+   return d
+  assert logical(a)==logical(b)
+  assert b['totals']['cold_reopen_s']>0 and b['totals']['audit_checkpoint_s']>0
+  assert b['integrity']['restore_check']['restore_s']>0
+  out['checks'][db]=dict(proof=c,bytes=delta,stored={k:v for k,v in receipt.items() if k!='witnesses'})
+  collected.extend(weekly(b))
+  print(db,b['totals']['total_wall_s'],b['totals']['total_cpu_s'],b['totals']['peak_rss_kb'],b['phase_timers']['save_s'])
+ original=[w for name in ('w05','w06','w11','w19','w32','w45','w61','s2w01') for w in weekly(parse(D/(name+'.json'))['benchmark'])]
+ assert len(collected)==122 and collected==original
+ out['week_counts_sha256']=canonical_hash(collected)
+ assert out['week_counts_sha256']==parse(D/'whole.json')['common']['week_counts_sha256']
+ if publish:(D/'final-pair.json').write_text(json.dumps(out,sort_keys=True,indent=2)+'\n')
+if __name__=='__main__':verify(*sys.argv[1:])

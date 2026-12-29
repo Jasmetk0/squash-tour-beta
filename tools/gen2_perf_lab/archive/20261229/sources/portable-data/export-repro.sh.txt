@@ -1,0 +1,22 @@
+for tree in "$BASE" "$CANDIDATE" "$CANDIDATE" "$BASE"; do
+  PYTHONPATH="$tree/src:." taskset -c 3 python - "$DB" <<'PY'
+import json, shutil, sys, tempfile
+from pathlib import Path
+from tools.bench_gen2_portable_saved import _check_files, _closed_digest, _phase
+
+db = Path(sys.argv[1])
+identity, before = db.lstat(), _closed_digest(db)
+with tempfile.TemporaryDirectory() as work:
+    root, phases = Path(work).resolve(), {}
+    copy = root / "source.sqlite"
+    shutil.copyfile(db, copy)
+    if _closed_digest(copy) != before:
+        raise RuntimeError("Copy changed")
+    preview = _phase(root, "preview", phases, profile=False)
+    result = _phase(root, "export", phases, preview, profile=False)
+    if result != preview or (root / "full.sqg2").stat().st_size != preview["archive_size_bytes"]:
+        raise RuntimeError("Export differs from preview")
+    _check_files(db, identity, before, root, preview)
+    print(json.dumps([before, preview["archive_digest"], preview["expected_branch_heads"], phases]))
+PY
+done

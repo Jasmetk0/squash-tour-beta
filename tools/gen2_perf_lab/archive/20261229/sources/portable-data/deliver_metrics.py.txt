@@ -1,0 +1,63 @@
+from pathlib import Path
+import json,hashlib,statistics
+D=Path(__file__).parent
+out=D/'results'
+def load(name): return json.loads((D/f'{name}.json').read_text())
+def save(name, value): (out/f'{name}.json').write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
+def rows(name): return [json.loads(row) for row in (D/f'{name}.jsonl').read_text().splitlines()]
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+q=load('results/measurements')
+comp=load('sameSaved')
+w5=q['artifacts']['W05']
+assert (comp['head'],comp['root'])==tuple(next(iter(w5['verified_heads'].values())))
+assert comp['history']['blobs_rehashed']==w5['blobs']
+assert comp['history']['revisions']==w5['revisions']
+assert comp['logs']['matches']==w5['matches']
+save('restored-pair-w05',comp)
+if (D/'sameSaved61.json').is_file() and (D/'sameSaved61.json').stat().st_size:
+ comp=load('sameSaved61')
+ w61=q['artifacts']['W61']
+ assert (comp['head'],comp['root'])==tuple(next(iter(w61['verified_heads'].values())))
+ assert comp['history']['blobs_rehashed']==w61['blobs']
+ assert comp['history']['revisions']==w61['revisions']
+ assert comp['logs']['matches']==w61['matches']
+ save('restored-pair-w61',comp)
+diag=load('results/diagnostics')
+stage=load('stageA06')
+assert stage['sha']==q['artifacts']['W06']['archive_sha256']
+diag['W06_staging_before_semantic_open']=dict(counts=stage['counts'],**stage['maxima']['stage-end']['python_peak'])
+decomp=rows('decoded-diagnostics')
+assert len({r['proof'] for r in decomp})==1
+assert all(r['packed_bytes']==q['artifacts']['W11']['source_packed_bytes'] for r in decomp)
+diag['W11_zlib_fragmentation']=[{key:r[key] for key in ('block_bytes','zlib_calls','tail_bytes','decoded_bytes','peak_rss_kib','proof')} for r in decomp]
+save('diagnostics',diag)
+meta=load('w61_export_reference')
+meta['matches']=5258
+case=meta['archive_sha256']
+if 'W61' in q['artifacts']:
+ assert all(q['artifacts']['W61'][k]==v for k,v in meta.items())
+if 'W61' not in q['artifacts']:
+ q['artifacts']['W61']=meta
+samples=[]
+for w in ('11','19','61'):
+ check=f'W{w}'
+ phases=rows('zip-fresh'+w)
+ assert [p['leg'] for p in phases]==['A1','B1','B2','A2']
+ assert all(p['archive_sha256']==q['artifacts'][check]['archive_sha256'] for p in phases)
+ for p in phases:
+  del p['archive_sha256']
+ samples.extend(phases)
+zip_diag={}
+for label,name in [('A','zipA11'),('B','zipB11v2')]:
+ p=load(name)
+ assert p['sha']==q['artifacts']['W11']['archive_sha256']
+ zip_diag[label]=dict(counts=p['counts'],largest_before=p['maxima']['large-write-before']['member_bytes'],largest_after=p['maxima']['large-write-after']['member_bytes'],end=p['maxima']['end']['python_peak'])
+module=Path('src/beta_engine/experiment_gen2/portable/container.py')
+payload=dict(schema='gen2.portable-saved-zip.v1',source_ref=q['source_ref'],tool_ref=q['tool_revisions']['guarded'],
+ legs={'A':'production', 'B':'retain immutable suffix in ZIP member window'},
+ container_py_sha256={k:sha(D/root/module) for k,root in [('A','control'), ('B','zip_candidate')]},
+ archive_sha256={key:q['artifacts'][key]['archive_sha256'] for key in ('W11','W19','W61')},
+ peak_rss_parent_before_each_pair_kib_below=40960,
+ W11_tracemalloc=zip_diag, runs=samples)
+if 'restored_bytes' not in q['artifacts']['W61']:payload['W61_export_only']=meta
+save('zip-pairs',payload)

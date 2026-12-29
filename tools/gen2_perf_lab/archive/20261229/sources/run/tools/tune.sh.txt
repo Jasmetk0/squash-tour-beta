@@ -1,0 +1,18 @@
+set -eu
+d=$1; wk=$2; cpus=$3; shift 3
+r=/workspace/run
+dest=$r/profiles/$d
+mkdir "$dest"
+index=0
+for key in "$@"
+do
+ index=$((index+1))
+ out=$dest/$index-$key.json
+ taskset -c "$cpus" python "$r/tools/tune.py" "$r/db/$wk/fax.sqlite" $(echo "$key" |tr '-' ' ') > "$out"
+ python - "$out" <<'PY'
+import json,sys
+r=json.load(open(sys.argv[1]))
+print(sys.argv[1],*[round(r['duration'][k+'_ns']/1e9,3) for k in ('wall','cpu')],r['peak_rss_kib'],r['result']['fingerprint'][:12])
+PY
+done > "$r/logs/$d.out"
+cat "$r/logs/$d.out"

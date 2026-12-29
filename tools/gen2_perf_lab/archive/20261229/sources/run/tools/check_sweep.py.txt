@@ -1,0 +1,45 @@
+"""Check recorded table against the stock level-selection rule. Do not select or change production levels."""
+import json,sys,hashlib,subprocess
+from pathlib import Path
+from tools import measure_gen2_blob_compression_20261222 as old
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229')
+read=lambda p: json.loads(p.read_bytes())
+def git(*args):
+ return subprocess.check_output(['git',*args]).decode().strip()
+def verify(key='sweep-w61',week='w61',write=False):
+ monitored=read(R/'logs'/(key+'.json'))
+ assert monitored['status']==0
+ report=read(R/'results'/(key+'.json'))
+ corpus=report['trial']
+ assert report['profile']=='fast' and report['affinity']==[0,4]
+ assert report['thread_min_bytes']==1048576 and report['part_bytes']==524288
+ assert report['python']=='3.12.14' and report['zlib']=='1.3.2'
+ assert report['thresholds']==dict(max_body_growth=old.MAX_BODY_GROWTH,min_compression_cpu_gain=old.MIN_COMPRESSION_CPU_GAIN,max_inflate_cpu_growth=old.MAX_INFLATE_CPU_GROWTH)
+ assert 0<report['wall']<monitored['elapsed'] and 0<report['peak_kib']<=monitored['peak_kib']
+ assert report['source_sha256']==read(dest/'fax'/(week+'.json'))['closed_sqlite_sha256']
+ with (R/'db'/week/'fax.sqlite').open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==report['source_sha256']
+ for name in ['tools/measure_gen2_blob_compression_20261222.py','src/beta_engine/experiment_gen2/threaded_deflate.py']:
+  assert git('rev-parse','a67574fa6:'+name)==git('rev-parse','HEAD:'+name)
+ assert report['selected_level']==old.select_level(corpus)
+ if week=='w61':
+  assert [corpus[k] for k in ('unique_blobs','raw_bytes','stored_body_bytes','largest_blob_bytes')]==[4633,6809313150,855581379,73134646]
+ levels=corpus['levels']
+ assert list(levels)==list(map(str,old.LEVELS))
+ base=levels['6']
+ assert base['body_bytes']==corpus['stored_body_bytes']
+ for k in ('cpu','wall'):
+  assert sum(row[t+'_'+k+'_s'] for t in ('compress','inflate_verify') for row in levels.values())<report[k]
+ mi=corpus['raw_bytes']/2**20
+ relative={}
+ for level,record in levels.items():
+  gain={k:round((v/base[k]-1)*100,4) for k,v in record.items()}
+  th={t:round(mi/record[t+'_wall_s'],3) for t in ('compress','inflate_verify')}
+  relative[level]=dict(change_pct=gain,raw_mib_per_wall_s=th)
+  print(level,record['body_bytes'],*[round(record[k],2) for k in ('compress_wall_s','compress_cpu_s','inflate_verify_wall_s','inflate_verify_cpu_s')],th['compress'],th['inflate_verify'],'pct',*[round(gain[k],2) for k in ('body_bytes','compress_cpu_s','inflate_verify_cpu_s')])
+ print('eligible',report['selected_level'],'MiB',report['peak_kib']/1024,'wall',report['wall'],'process',report['cpu'])
+ if write:
+  out=dict(**report,relative_to_level_6=relative,worker=monitored,checkout=git('rev-parse','a67574fa6'))
+  (dest/'storage'/(key+'.json')).write_text(json.dumps(out,sort_keys=True,indent=2)+'\n')
+if __name__=='__main__':verify(*sys.argv[1:])

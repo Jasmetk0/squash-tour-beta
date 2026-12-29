@@ -1,0 +1,85 @@
+"""Additional compatibility check using the existing immutable pre-v3 controls."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from tests.experiment_gen2.test_gen2_legacy_saved_rng import (
+    BASE,
+    MODES,
+    _compare,
+    _fixture,
+)
+
+if not __debug__:
+    raise RuntimeError("Enable assertions")
+
+
+def fingerprint(data):
+    raw = json.dumps(
+        data, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def check(mode):
+    expected, raw = _fixture(mode)
+    run, source = (expected["owner"][k] for k in ("run", "source"))
+
+    def execute(phase, path):
+        return json.loads(
+            subprocess.check_output(
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.support.gen2_legacy_rng",
+                    phase,
+                    str(path),
+                    mode,
+                    run,
+                    source,
+                ],
+                timeout=120,
+            )
+        )
+
+    with tempfile.TemporaryDirectory() as name:
+        path = Path(name) / "generated.sqlite"
+        path.write_bytes(raw)
+        assert execute("corrupt", path) is None and path.read_bytes() == raw
+        initial = execute("source", path)
+        child = execute("child", path)
+        _compare(initial["sport"], child, "restore")
+        both = execute("verify", path)
+        actual = {
+            "draw": initial,
+            "source": both[source],
+            "restored_child": both["cup-child"],
+        }
+        checks = {}
+        for stage, record in actual.items():
+            _compare(expected[stage], record, stage)
+            assert expected[stage] == record and record["audit"]["anchor"] == "not-used"
+            checks[stage] = {
+                "sha256": fingerprint(record),
+                "steps": record["audit"]["steps"],
+                "revisions": record["audit"]["revisions"],
+            }
+        return {"opening": expected["sqlite_sha256"], "checks": checks}
+
+
+print(
+    json.dumps(
+        {
+            "baseline": BASE,
+            "hash_seed": os.environ["PYTHONHASHSEED"],
+            "profile": os.environ["SQUASH_GEN2_PROFILE"],
+            "verified": {mode: check(mode) for mode in MODES},
+        },
+        sort_keys=True,
+    )
+)

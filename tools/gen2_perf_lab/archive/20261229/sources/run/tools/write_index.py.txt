@@ -1,0 +1,32 @@
+from pathlib import Path
+import json,re
+R=Path('/workspace/run/profiles')
+D=Path('tools/gen2_perf_lab/results/20261229/portable')
+parse=lambda f:json.loads(f.read_text())
+assert __debug__
+x=parse(R/'index-cost.json')
+assert x['order']=='ABBA'
+y=parse(R/'hints-source.json')
+z=parse(R/'hints-imported.json')
+assert sorted(k for k in y if y[k]!=z[k])==['cached','missing','same']
+assert y['same'] and not z['same']
+assert y['cached']==z['missing']==y['matches']==5258
+assert y['checked_event_count']==sum(r[0] for r in y['segments'])==424
+assert sum(r[2] for r in y['segments'])==5258
+assert len(y['segments'])==64*y['pages']+y['tail']==81
+assert x['inputs']['A']['file']['input']==parse(D/'transfer-w61.json')['transfer']['source_sha256']
+assert x['inputs']['B']['file']['input']==parse(D/'transfer-w61.json')['transfer']['restored_sha256_before_open']
+for arm,s in zip('ABBA',x['samples'],strict=True):
+    assert s['leg']==arm and s['worker']['sampled_spawns']==(3 if arm=='A' else 0)
+    counters=s['fresh']['counters']
+    assert counters.get('index_hits',0)==(159 if arm=='A' else 0)
+    assert counters.get('index_misses',0)==counters.get('scans',0)==(0 if arm=='A' else 159)
+h={'shared':{k:v for k,v in y.items() if z[k]==v}}
+for name,w in [('source',y),('imported',z)]:
+    h[name]={k:v for k,v in w.items() if k not in h['shared']}
+x['directory']=h
+t=json.dumps(x,indent=2,sort_keys=True)
+t=re.sub(r'\[\s*(\d+),\s*(\d+),\s*(\d+)\s*\]',r'[\1, \2, \3]',t)
+assert json.loads(t)==x
+(D/'import-admin.json').write_text(t+'\n')
+print(x['directory']['source'],x['directory']['imported'])

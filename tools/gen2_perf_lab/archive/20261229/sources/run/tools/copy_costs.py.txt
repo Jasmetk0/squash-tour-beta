@@ -1,0 +1,85 @@
+"""Private observation of byte overlap in a generated archive, no altered data."""
+import asyncio, json, os, sys, tempfile, time
+from collections import Counter
+from contextlib import ExitStack, closing
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from tools import bench_gen2_recovery as r
+r.bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import history_lookup as h, k27
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+from beta_engine.domain.players import saved_week_state as saved
+orig_iter=h._iter_keyed
+orig_all=h.read_all
+orig_states=k27._read_states
+orig_audit=k27.audit_history
+orig_restore=L5Runtime.restore
+seq=None
+stage='before'
+stats={}
+def box(key):
+    return stats.setdefault(stage+'/'+key,Counter())
+def observed_iter(*a,**kw):
+    global seq
+    old,seq=seq,kw['seq_name']
+    try:yield from orig_iter(*a,**kw)
+    finally:seq=old
+def observed_all(*a,**kw):
+    if seq is None:
+        yield from orig_all(*a,**kw)
+        return
+    row=box(seq)
+    prev=0
+    with closing(orig_all(*a,**kw)) as texts:
+        for text in texts:
+            size=sys.getsizeof(text)
+            row['texts']+=1
+            row['string_size']+=size
+            row['max_string_size']=max(row['max_string_size'],size)
+            row['non_ascii']+=int(not text.isascii())
+            if not text.isascii():
+                row['non_ascii_size']+=size
+            row['max_adjacent_size']=max(row['max_adjacent_size'],size+prev)
+            prev=size
+            yield text
+            del text
+def observed_audit(*a,**kw):
+    global stage
+    old,stage=stage,stage+'/audit'
+    try:return orig_audit(*a,**kw)
+    finally:stage=old
+def observed_restore(*a,**kw):
+    global stage
+    stage='restore'
+    try:return orig_restore(*a,**kw)
+    finally:stage='after'
+def observed_states(*a,**kw):
+    row=box('k27')
+    start=time.perf_counter(),time.process_time()
+    result=orig_states(*a,**kw)
+    row['wall']+=time.perf_counter()-start[0]
+    row['cpu']+=time.process_time()-start[1]
+    row['calls']+=1
+    life,health=[len(x) for x in result[1]]
+    row['body_bytes']+=life+health
+    row['max_both']=max(row['max_both'],life+health)
+    return result
+def loads(raw,*a,**kw):
+    row=box('schema_dispatch')
+    start=time.perf_counter(),time.process_time()
+    d=json.loads(raw,*a,**kw)
+    row['wall']+=time.perf_counter()-start[0]
+    row['cpu']+=time.process_time()-start[1]
+    row['calls']+=1
+    row['text_chars']+=len(raw)
+    row['max_text']=max(row['max_text'],len(raw))
+    return d
+args=SimpleNamespace(age=14,replay=False,fork=True,open_only=False,mode='time',source=Path('/workspace/run/db/w61/fax.sqlite'))
+with tempfile.TemporaryDirectory() as d,ExitStack() as stack:
+    for m,name,hook in ((h,'_iter_keyed',observed_iter),(h,'read_all',observed_all),(k27,'_read_states',observed_states),(k27,'audit_history',observed_audit),(saved,'json',SimpleNamespace(loads=loads)),(L5Runtime,'restore',observed_restore)):
+        stack.enter_context(patch.object(m,name,hook))
+    res=asyncio.run(r.run(args,Path(d)/'copy.sqlite'))
+ref=json.load(open('/workspace/run/results/full-recovery-w61.json'))
+assert res['identity']==ref['identity']
+print(json.dumps(dict(samples=stats,identity=res['identity']),sort_keys=True,indent=2))

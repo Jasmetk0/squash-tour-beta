@@ -1,0 +1,29 @@
+set -eu
+export PYTHONHASHSEED=0
+out=/workspace/match-data/experiments
+mkdir -p "$out"
+for stream in legacy v3;do
+    i=0
+    for order in ABC CBA BCA ACB CAB BAC;do
+        for arm in $(echo "$order" | grep -o .);do
+            i=$((i+1))
+            case $arm in
+                A) cd /workspace/match ;;
+                B) cd /workspace/match-data/fit ;;
+                C) cd /workspace/match-data/logit ;;
+            esac
+            if [ "$i" -lt 4 ];then opt=--profile;else opt=;fi
+            python -m tools.gen2_perf_lab.match_dispatch "$stream" native --repeats 3 $opt > "$out/$stream-$i-$arm.json"
+            python - "$stream" "$i" "$arm" "$out" <<'PY'
+import sys,json,statistics
+from pathlib import Path
+stream,i,arm,d=sys.argv[1:]
+leg=json.loads((Path(d)/f"{stream}-{i}-{arm}.json").read_text())
+ref=json.loads((Path(d).parent/"baseline"/f"{stream}-verify.json").read_text())
+assert leg["witness"]==ref["witness"] and leg["binary_sha256"]==ref["binary_sha256"]
+assert not leg["native_sport_math"]
+print(stream, i, arm, "wall, cpu",*[round(statistics.median(a[k] for a in leg["samples"])*1e-9,3) for k in ("wall_ns","cpu_ns")])
+PY
+        done
+    done
+done

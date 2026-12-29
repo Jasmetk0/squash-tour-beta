@@ -1,0 +1,48 @@
+import os
+import json
+from collections import Counter
+from contextlib import ExitStack
+from unittest.mock import patch
+from tools.gen2_perf_lab import match_dispatch as probe
+from beta_engine.experiment_gen2 import native_math
+
+stream = probe.selected_stream(probe.VERSION, probe.ROOT_SEED, probe.numerics_v3.VERSION)
+cases = [probe.bench._snapshot(probe.bench.context_for(*x[:-1]), x[-1], None)
+         for x in probe.bench.match_set()]
+calls, fallback = Counter(), Counter()
+
+def observe(f):
+    def run(*args):
+        value = f(*args)
+        calls[f.__name__] += 1
+        if value is None:
+            fallback[f.__name__] += 1
+        return value
+    return run
+
+with ExitStack() as stack:
+    stack.enter_context(patch.dict(os.environ, probe._settings("verify")))
+    module = probe.native_module()
+    assert module.enable_sport_math()
+    for name in ("fast_log", "fast_exp", "fast_cos", "fast_sqrt", "fast_power", "fast_total", "round_places"):
+        stack.enter_context(patch.object(module, name, observe(getattr(module, name))))
+    writer = probe._writer("verify")
+    native_math._checked.cache_clear()
+    with probe.active_writer(writer), probe.active_match_rng(stream=stream):
+        assert probe.accelerator(stream, replay=False) is not None
+        calls.clear()
+        fallback.clear()
+        witness = probe._check_dispatch(cases,stream,module,"verify")
+        assert calls["fast_exp"] > 0 and calls["fast_power"] > 0
+        actual = dict(calls)
+        counted = dict(fallback)
+    with probe.active_writer(None), probe.active_match_rng(stream=stream,replay=True):
+        assert probe.accelerator(stream,replay=True) is None
+        assert probe.match_rounder(replay=True) is round
+        assert probe.match_rng_source.get().make is probe.PortableRngV3
+        calls.clear()
+        probe._check_result(cases,probe._play(cases),witness)
+        assert not calls
+    native_math._checked.cache_clear()
+print(json.dumps({"witness":witness,"writer":writer.stats,"native_calls":actual,
+                  "fallback":counted,"replay_native_calls":dict(calls)}))

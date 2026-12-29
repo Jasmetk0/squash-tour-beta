@@ -1,0 +1,55 @@
+"""Linux-only allocator stratification outside benchmark times."""
+from pathlib import Path
+import hashlib, json, sys
+from check_admin import R, dest, read
+MiB=1048576
+def check(key,arm,name):
+ proof=read(dest/f'admin-{name}.json')
+ prog=(R/'tools/admin_alloc.py').read_bytes()
+ sha=hashlib.sha256(prog).hexdigest()
+ hashes=(R/'logs'/(key+'.src')).read_text().splitlines()
+ assert hashes[:2]==[proof['builds'][arm]['src'],proof['tool']]
+ assert hashes[2].split()[0]==sha
+ all_data=read(R/'profiles'/(key+'.json'))
+ worker=read(R/'logs'/(key+'.json'))
+ assert worker['status']==0 and all_data['pydantic_core']=='2.50.2'
+ cycles=all_data['cycles']; n=proof['count']
+ assert cycles['source_sha256']==cycles['output_sha256']==proof['source_sha256']
+ assert cycles['environment']==proof['environment'] and cycles['identities']==proof['identities']
+ assert cycles['run_id']==proof['run']
+ assert len(cycles['cycles'])==n
+ expected=next(s for s in proof['samples'] if s['arm']==arm)
+ assert cycles['after_gc']['live']==expected['after_gc']['live']
+ counts=[item[stage] for item in cycles['cycles'] for stage in ('before_close','after_return')]+[cycles['before_gc'],cycles['after_gc']]
+ samples=all_data['samples']
+ assert len(samples)==len(counts)+4
+ assert [e['phase'] for e in samples]==['start']+[f'point-{i+1}' for i in range(len(counts))]+['returned','extra_gc','trim']
+ for i,point in enumerate(counts,1):
+  row=samples[i]
+  row['live']=point['live']
+  assert abs(point['rss_kib']-row['VmRSS_kib'])<8192
+  row['phase']=(('active_' if i%2 else 'closed_')+str((i+1)//2)) if i<=2*n else ('before_gc' if i==2*n+1 else 'after_gc')
+ assert samples[-1]['phase']=='trim'
+ totals={}
+ for r in samples:
+  for generation,m in r['gc_cumulative'].items():
+   assert m['calls']>0 and m['wall_ns']>=m['max_wall_ns']>0 and m['cpu_ns']>0
+   for k in ('calls','wall_ns','cpu_ns'):
+    assert totals.get((generation,k),0)<=m[k]
+    totals[(generation,k)]=m[k]
+  assert r['reserved']%MiB==0 and 0<r['used']<=r['reserved']
+  assert r['reserved']>=r['used']+r['available']+r['unused']
+  assert r['glibc_arena']==r['glibc_uordblks']+r['glibc_fordblks']
+  assert r['VmHWM_kib']>=r['VmRSS_kib']>0 and r['blocks']>0
+  if r['phase'] in ('start','active_1','before_gc','after_gc','returned','extra_gc','trim'):
+   print(key,r['phase'],round(r['VmRSS_kib']/1024,1),*[round(r[k]/MiB,1) for k in ('reserved','used','available','unused','glibc_arena','glibc_hblkhd','glibc_uordblks','glibc_fordblks')])
+ return dict(arm=arm,proof_file=f'admin-{name}.json',n=n,samples=samples,trim_result=all_data['trim'],source_sha256=proof['source_sha256'],
+             instrument_sha256=sha,build=proof['builds'][arm],status=worker['status'],peak_kib=worker['peak_kib'])
+if __name__=='__main__':
+ group=[('alloc-small','B','w05'),('alloc-tall','B','w18'),('alloc-tall-a','A','w18')]
+ results=[check(*args) for args in group if (R/'logs'/(args[0]+'.json')).exists()]
+ if 'write' in sys.argv:
+  assert len(results)==len(group)
+  payload=dict(schema='gen2.perf.admin.allocator.v1',python='3.12.14',pydantic_core='2.50.2',glibc='2.41',
+    fields_bytes=['reserved','used','available','unused','glibc_arena','glibc_hblkhd','glibc_uordblks','glibc_fordblks'],runs=results)
+  (dest/'admin-allocator.json').write_text(json.dumps(payload,indent=2,sort_keys=True)+'\n')

@@ -1,0 +1,50 @@
+from pathlib import Path
+from statistics import median
+import csv, json
+D=Path('tools/gen2_perf_lab/results/20261229')
+root=Path('/workspace/run')
+ref=json.load(open(D/'recovery/w61-fork.json'))['identity']
+w05,w06=(json.load(open(D/f'fax/{k}.json')) for k in ('w05','w06'))
+report=dict(schema='gen2.lab.process_tree.v1',base='a67574fa6f28b89820ff3126b68d9f07d05cae7f',
+    measured_tree='2681efcf6',affinity=[0,1,2,3],order='ABBA',profile='fast',python='3.12.14',psutil='7.2.2',
+    A='workers and parallel readers disabled',B='profile defaults, automatic workers and readers',runs={})
+for what in ('admin','slot'):
+ out=report['runs'][what]={'samples':[]}
+ for i,arm in enumerate('ABBA',start=1):
+    tag=f'{what}-tree-{i}-{arm}'
+    f=json.load(open(root/f'results/{tag}.json'))
+    u=json.load(open(root/f'logs/{tag}.json'))
+    assert u['status']==0 and u['sampled_spawns']==(0 if arm=='A' else (3 if what=='admin' else 4))
+    with open(root/f'logs/{tag}.csv') as fp:
+        rows=list(csv.DictReader(fp))
+    for k in ['procs','spawns','rss_kib','pss_kib']:
+        assert int(u['sampled_'+k])==max(int(r[k]) for r in rows)
+    d=[round(float(b['elapsed_s'])-float(a['elapsed_s']),3) for a,b in zip(rows,rows[1:])]
+    assert min(d)>0
+    u.update(samples=len(rows),median_interval_s=median(d),max_interval_s=max(d))
+    if what=='admin':
+        common=f['identity']
+        assert common=={k:ref[k] for k in common}
+        measured=f['samples']
+        u['phase_wall']=measured['fresh']['wall']
+    else:
+        b=f['benchmark']
+        common={k:f[k] for k in ['source_sha256','output_sha256','command_digest','runtime','hash_seed']}
+        assert common['output_sha256']==w06['closed_sqlite_sha256']
+        assert common['source_sha256']==w05['closed_sqlite_sha256']
+        assert len(f['commands'])==11 and len(b['weeks'])==1 and b['weeks'][0]['matches']==182
+        common['commands']=[(r['action'],r['revision']) for r in f['commands']]
+        for k in ['integrity','sporting_counts','combined_digest','saved_state_digest']:
+            common[k]=b[k]
+            assert b[k]==w06['benchmark'][k],k
+        measured={k:b[k] for k in ['totals','weeks','phase_timers']}
+        u['phase_wall']=b['weeks'][0]['slot_s']
+    assert common==out.setdefault('common',common)
+    out['samples'].append(dict(arm=arm,wrapper=u,observed_in_main=measured))
+ v=out['medians']={}
+ for k in ['elapsed','phase_wall','tree_cpu_s','largest_process_peak_kib','sampled_rss_kib','sampled_pss_kib']:
+    a,b=[median(s['wrapper'][k] for s in out['samples'] if s['arm']==arm) for arm in 'AB']
+    v[k]=dict(a=a,b=b,change_pct=round(100*(b-a)/a,4))
+    factor=1024 if k.endswith('kib') else 1
+    print(what,k,round(a/factor,2),round(b/factor,2),v[k]['change_pct'])
+(D/'fax/workers.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')

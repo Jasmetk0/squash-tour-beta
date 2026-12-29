@@ -1,0 +1,31 @@
+from real import *
+from collections import Counter
+os.environ[s.FLAG]=sys.argv[1]
+info=json.loads((base/'finals/synthetic.json').read_text())
+ids=[k for item in info for k in item['ids']]
+assert len(ids)==len(set(ids))==27,len(ids)
+observed=[]
+result=[]
+def call(table,x):
+    observed.append(x.match_id)
+    return share(table,x)
+with source('synthetic') as (store,branch),closing(r.L5Runtime.open(store,store.run_id,branch)) as rt:
+    share=s.FieldSets.share
+    models,rallies,timeline,stamina=0,0,0,0
+    for part in (ids[::2],ids[1::2]):
+        observed.clear()
+        with patch.object(s.FieldSets,'share',call): out=rt.grouped_match_details(part)
+        assert [x.match_id for x in out]==part
+        assert not set(part)&set(observed)
+        held=[id(model.model_fields_set) for x in out for model in s._models(x.result)]
+        assert len(set(held))==len(held)
+        models+=len(held)
+        rallies+=sum(len(x.result.rally_log.events) for x in out)
+        timeline+=sum(len(x.result.timeline_log.events) for x in out)
+        stamina+=sum(len(x.result.stamina_log.transitions) for x in out)
+        result.extend(hashes(x) for x in out)
+        print(json.dumps(dict(kept=len(out),offered=len(observed),seen=len(set(observed)))),flush=True)
+        del out
+    assert not store.db.total_changes
+    store.assert_same_file()
+    print(json.dumps(dict(count=len(result),rallies=rallies,timeline=timeline,stamina=stamina,models=models,fingerprint=digest(json.dumps(result,sort_keys=True).encode()),peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)),flush=True)

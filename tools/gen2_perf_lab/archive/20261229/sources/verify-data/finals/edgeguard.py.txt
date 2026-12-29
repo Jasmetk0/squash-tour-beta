@@ -1,0 +1,10 @@
+from real import *
+import boundaries,reenter
+@contextlib.contextmanager
+def no_private_reader():
+    with c.observe_validated_results(None, fallback=True):
+        yield
+with contextlib.ExitStack() as stack:
+    for name in ('closed_match','match_batch','grouped_matches'):
+        stack.enter_context(patch.object(h,name,no_private_reader()(getattr(h,name))))
+    (boundaries if sys.argv[1]=='boundaries' else reenter).main()

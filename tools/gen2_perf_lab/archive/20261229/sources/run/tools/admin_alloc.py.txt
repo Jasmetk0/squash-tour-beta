@@ -1,0 +1,60 @@
+"""Linux and CPython diagnostic only. All allocator probes stay in this fresh interpreter."""
+import ctypes as c
+import gc, json, os, re, sys, tempfile
+from pathlib import Path
+from unittest.mock import patch
+from tools.gen2_perf_lab import admin_cycles as cycles
+from tools.gen2_perf_lab.replay_phases import _gc_observer
+
+libc = c.CDLL("libc.so.6")
+class Info(c.Structure):
+    _fields_ = [(name, c.c_size_t) for name in
+                "arena ordblks smblks hblks hblkhd usmblks fsmblks uordblks fordblks keepcost".split()]
+libc.mallinfo2.restype = Info
+libc.malloc_trim.argtypes = [c.c_size_t]
+libc.malloc_trim.restype = c.c_int
+rows, collected = [], {}
+gc_timer = _gc_observer(collected)
+def mark(phase):
+    status = Path("/proc/self/status").read_text()
+    row = dict(phase=phase, blocks=sys.getallocatedblocks(), frozen=gc.get_freeze_count())
+    for name in ("RssAnon", "VmRSS", "VmHWM", "RssFile"):
+        row[name+"_kib"] = int(status.split(name + ":")[1].split()[0])
+    row["gc_cumulative"] = {k: v.copy() for k,v in collected.items()}
+    row["collections"] = gc.get_stats()
+    info = libc.mallinfo2()
+    for name in ("arena", "hblkhd", "uordblks", "fordblks"):
+        row["glibc_"+name] = getattr(info, name)
+    previous = os.dup(2)
+    with tempfile.TemporaryFile() as output:
+        try:
+            os.dup2(output.fileno(),2)
+            sys._debugmallocstats()
+        finally:
+            os.dup2(previous,2)
+            os.close(previous)
+        output.seek(0)
+        data = output.read().decode("ascii").replace(",", "")
+    for name, line in (("reserved", "bytes/arena"), ("used", "bytes in allocated blocks"),
+                       ("available", "bytes in available blocks"), ("unused", "unused pools")):
+        row[name] = int(re.search(line + r".*=\s*(\d+)", data)[1])
+    rows.append(row)
+
+original = cycles._memory
+def memory(refs):
+    value = original(refs)
+    mark("point-"+str(len(rows)))
+    return value
+
+import pydantic_core
+gc.callbacks.append(gc_timer)
+mark("start")
+with patch.object(cycles, "_memory", memory):
+    report = cycles.run(Path(sys.argv[1]), int(sys.argv[2]))
+mark("returned")
+gc.collect()
+mark("extra_gc")
+trim = libc.malloc_trim(0)
+mark("trim")
+gc.callbacks.remove(gc_timer)
+print(json.dumps(dict(samples=rows, trim=trim, cycles=report, pydantic_core=pydantic_core.__version__), indent=2))

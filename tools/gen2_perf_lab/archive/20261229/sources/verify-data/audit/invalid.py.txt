@@ -1,0 +1,48 @@
+import hashlib, json, lzma, zlib, tempfile
+from pathlib import Path
+from contextlib import closing
+from beta_engine.experiment_gen2 import l5store, checkpoint_events as events
+def check(store, data, body, cap, proofs):
+    key=hashlib.sha256(data).hexdigest()
+    store.db.execute("INSERT OR REPLACE INTO l5_blobs VALUES (?,?)",(key,body))
+    l5store.MAX_BODY_BYTES=cap
+    vals=[]
+    for path in ('ref','candidate'):
+        store.read_trace={} if proofs else None
+        store.counters=l5store.Counters()
+        try:
+            if path=='ref':
+                for _ in store.iter_utf8_bytes([key]): pass
+            else:
+                events.extend(store,[key],hashlib.sha256(),0)
+        except Exception as e:
+            result=(type(e).__name__,str(e))
+        else:
+            result=('OK',)
+        vals.append((result,store.counters.blobs_read,len(store.read_trace or {})))
+    return vals
+def run():
+  results=[]
+  checks=0
+  with tempfile.TemporaryDirectory() as d,closing(l5store.L5Store(Path(d)/'db.sqlite',create=True)) as store:
+    for kind,pack in [('zlib',zlib.compress),('xz',lambda data:lzma.compress(data,preset=0))]:
+      for size in (1,17,1<<18,(1<<18)+11):
+        data=b'a'*size
+        bad=data+b'\xff'
+        raw=pack(data)
+        broken=raw[:-4]+bytes([raw[-4]^1])+raw[-3:]
+        for name,value,stored,limit in [
+                ('utf8',bad,pack(bad),2**31),
+                ('incomplete',data+b'\xc3',pack(data+b'\xc3'),2**31),
+                ('exact',data,raw,size),
+                ('excess',data,raw,max(size-1,1)),
+                ('checksum',data,broken,2**31),
+                ('both',data,broken,max(size-1,1))]:
+            pair=check(store,value,stored,limit,True)
+            checks+=1
+            if pair[0]!=pair[1]:
+                results.append([kind,size,name,pair])
+            assert pair[0][0][0]==pair[1][0][0],pair
+            assert pair[0][1:]==pair[1][1:],pair
+  print(json.dumps(dict(checks=checks,messages=results)))
+run()

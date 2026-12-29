@@ -1,0 +1,20 @@
+set -eu
+date -u
+echo 'Repeating W11 paired exports with report snippet'
+BASE=$D/control CANDIDATE=$PWD DB=$D/w11/fax.sqlite bash -e $D/export-repro.sh >$D/zip-repeat11.jsonl
+date -u
+python - <<'PY'
+from pathlib import Path
+import json,statistics,os
+d=Path(os.environ['D'])
+rows=[json.loads(line) for line in (d/'zip-repeat11.jsonl').read_text().splitlines()]
+assert len(rows)==4
+q=json.loads((d/'results/measurements.json').read_text())['artifacts']['W11']
+for source,archive,heads,phases in rows:
+ assert source==q['source_sha256'] and archive==q['archive_sha256'] and heads==q['verified_heads']
+ assert len(phases)==2
+for n in ('preview','export'):
+ for key in ('peak_rss_kib','cpu_ns','wall_ns'):
+  a,b=([r[3][n][key] for i,r in enumerate(rows) if 'ABBA'[i]==leg] for leg in ('A','B'))
+  print(n,key,a,b,'%.2f%%'%((statistics.median(b)/statistics.median(a)-1)*100))
+PY

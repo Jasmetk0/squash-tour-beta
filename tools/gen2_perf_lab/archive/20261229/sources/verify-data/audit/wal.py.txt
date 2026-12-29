@@ -1,0 +1,101 @@
+"""Interleave writer commit, read snapshot, digest/proof errors and read-ahead."""
+import gc, hashlib, json, sqlite3, tempfile, threading, weakref, zlib, lzma
+from contextlib import closing
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+from beta_engine.experiment_gen2 import checkpoint_events as events, l5store, l5_blocks
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+def observe(store, key, body, primary, is_pinned, case, owner, writer):
+    def write():
+        assert threading.get_ident()!=owner
+        with closing(sqlite3.connect(store.path,isolation_level=None)) as db:
+            db.execute("UPDATE l5_blobs SET body=? WHERE digest=?",(body,key))
+    class ProofSink:
+        def __init__(self):
+            self.seen=[]
+        def learn_packed(self,digest,packed):
+            assert owner == threading.get_ident()
+            self.seen.append((digest,packed.hex()))
+            if case=='proof': raise LookupError('receipt rejected')
+    def source():
+        yield key
+        writer.submit(write).result(timeout=10)
+        yield key
+        if case in ('damaged_source','source'):
+            raise LookupError('closed segment is bad')
+        yield key
+    with closing(store.fresh_reader()) as reader:
+        reader.counters=l5store.Counters()
+        reader.read_trace={}
+        reader.archive_facts=ProofSink()
+        before=reader._read_blob_body
+        def read(digest):
+            assert owner==threading.get_ident()
+            return before(digest)
+        reader._read_blob_body=read
+        if is_pinned: reader.db.execute('BEGIN')
+        state=hashlib.sha256()
+        try:
+            if primary=='normal':
+                for i,(_,raw) in enumerate(reader.iter_utf8_bytes(source())):
+                    if i: state.update(b',')
+                    state.update(raw)
+            else:
+                state,_=events.extend(reader,source(),state,0)
+        except (G2IntegrityError,LookupError,UnicodeDecodeError) as exc:
+            what=type(exc).__name__+':'+str(exc)
+        else:
+            what='ok:'+state.hexdigest()
+        if is_pinned: reader.db.execute('ROLLBACK')
+        del reader._read_blob_body
+        if case!="proof" or l5store.READ_AHEAD>1: assert reader.db.execute("SELECT body FROM l5_blobs WHERE digest=?",(key,)).fetchone()[0]==body
+        return weakref.ref(reader), (what,reader.counters.as_dict(),reader.read_trace,reader.archive_facts.seen)
+
+def one(store,pack,case,is_pinned):
+    data=b'q'*500+'ě'.encode()*20
+    key=hashlib.sha256(data).hexdigest()
+    encode = (lambda b: lzma.compress(b,preset=0)) if pack is lzma.compress else pack
+    body=encode(data)
+    other=encode(data+b'changed') if case.startswith('damaged') else (zlib.compress(data, level=0) if pack is lzma.compress else lzma.compress(data,preset=0))
+    owner=threading.get_ident()
+    results=[]
+    for primary in ('normal','stream'):
+        gc.collect()
+        store.db.execute("INSERT OR REPLACE INTO l5_blobs VALUES (?,?)",(key,body))
+        gc.disable()
+        try:
+            with ThreadPoolExecutor(1) as writer:
+                ref,res=observe(store,key,other,primary,is_pinned,case,owner,writer)
+            assert not ref(), (primary,case,'retained')
+            assert not any(t.name.startswith(("g2-checkpoint","g2-l5-read")) for t in threading.enumerate())
+        finally:
+            gc.enable()
+        results.append(res)
+    assert results[0]==results[1],(case,is_pinned,results)
+    outcome=results[0][0]
+    if case.startswith('damaged') and not is_pinned:
+        assert outcome.startswith('G2IntegrityError:'),outcome
+    elif case=='proof':
+        assert outcome=='LookupError:receipt rejected',outcome
+    elif 'source' in case:
+        assert outcome=='LookupError:closed segment is bad',outcome
+    else:
+        assert outcome=='ok:'+hashlib.sha256(b','.join([data]*3)).hexdigest()
+    return outcome.split(':')[0]
+
+def main():
+  events.BLOCK_BYTES=29
+  l5_blocks.BLOCK_BYTES=31
+  events._BATCH=3
+  stats={}
+  with tempfile.TemporaryDirectory() as d,closing(l5store.L5Store(Path(d)/'wal.sqlite',create=True)) as store:
+    for size in (1,2,3,5):
+      l5store.READ_AHEAD=size
+      for codec in [zlib.compress,lzma.compress]:
+        for case in ('repacked','damaged_source','damaged','source','proof'):
+          for pinned in (False,True):
+            result=one(store,codec,case,pinned)
+            stats[result]=stats.get(result,0)+1
+  print(json.dumps(stats))
+main()

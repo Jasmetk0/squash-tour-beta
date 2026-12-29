@@ -1,0 +1,16 @@
+import json,resource,sys
+from pathlib import Path
+from tools.compare_gen2_saved import _snapshot
+from tools.phase6_checkpoint_verify import _fingerprint
+from beta_engine.experiment_gen2 import l5audit
+assert Path(l5audit.__file__).resolve().is_relative_to((Path(sys.argv[2]) / "src").resolve())
+seen=[]
+class Proofs:
+ def learn_packed(self,digest,packed):seen.append((digest,packed.hex()))
+with _snapshot(Path(sys.argv[1]).resolve()) as (store, sha):
+ store.archive_facts,store.read_trace=Proofs(),{}
+ [(rev,root)]=store.db.execute('SELECT head_revision_id,head_root FROM l5_branches')
+ audit=l5audit.audit_checkpoint(store,store.run_id,rev,root)
+ out=dict(sqlite_sha256=sha,head=[rev,root],checkpoint=audit,ordered_proofs_sha256=_fingerprint(seen),proofs=len(seen),trace_sha256=_fingerprint({k:v.hex() for k,v in store.read_trace.items()}),trace_ids=len(store.read_trace),counters=store.counters.as_dict())
+out['peak']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+print(json.dumps(out,sort_keys=True))

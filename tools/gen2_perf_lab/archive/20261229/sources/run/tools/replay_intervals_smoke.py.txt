@@ -1,0 +1,39 @@
+from pathlib import Path
+import tempfile, json
+from contextlib import closing
+from tools.gen2_perf_lab.fax_window import run, _settings
+from tools.gen2_perf_lab.replay_phases import observe
+from tools.rng_v3 import accept_fax
+from tools import bench_fax_v03_full_season as fax
+from tools.gen2_perf_lab import receipts
+R=Path('/workspace/run')
+ref=json.loads((R/'results/clean-recovery-w05.json').read_text())['identity']
+source=R/'db/root0/fax.sqlite'
+with tempfile.TemporaryDirectory() as output:
+    out=Path(output)/'copy'
+    window=run(source,target=2,keep=out)
+    expected=json.loads((R/'profiles/receipt629.json').read_text())['witnesses'][:2]
+    assert window['witnesses']==expected
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from beta_engine.experiment_gen2 import l5audit
+    orig=L5Runtime.execute,L5Runtime.replay_check,l5audit.audit_checkpoint
+    db=out/'fax.sqlite'
+    st=db.stat()
+    with closing(L5Store.inspection_reader(str(db),ref['run'],(st.st_dev,st.st_ino))) as store:
+        report=dict(head=expected[-1][0],root=expected[-1][2])
+        costs={}
+        observe('_audit_checkpoint',accept_fax._audit_checkpoint,costs)(store,ref['run'],report,False)
+        proof=observe('_replay',accept_fax._replay,costs,settings=_settings)(store,ref['run'],ref['branch'],report['head'])
+    assert orig==(L5Runtime.execute,L5Runtime.replay_check,l5audit.audit_checkpoint)
+    assert proof['anchor']=='not-used' and proof['revisions']==proof['steps']==2
+    assert costs['replay_settings']==_settings()
+    assert costs['replay_check']['calls']==2==sum(row['calls'] for row in costs['execute'].values())
+    assert costs['reply_digest']==fax.canonical_hash([r[1::2] for r in expected])
+    assert [r[0] for r in costs['intervals']]==['transition',None]*2
+    for action, total in {**costs["execute"], None: costs["replay_check"]}.items():
+        group = [r for r in costs['intervals'] if r[0] == action]
+        assert len(group) == total["calls"]
+        assert sum(r[1] for r in group) == total["wall_ns"]
+        assert sum(r[2] for r in group) == total["cpu_ns"]
+    print(json.dumps(dict(costs=costs,audit=proof,checkpoint=report['checkpoint']),indent=2,sort_keys=True))

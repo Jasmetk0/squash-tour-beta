@@ -1,0 +1,10 @@
+from index import source,base
+import re,json
+for name in ['synthetic','fax']:
+    info=json.loads((base/'finals'/(name+'.json')).read_text())[0]
+    with source(name) as (store,branch):
+        digest=info['elements'][1]
+        text=store.get_utf8_bytes(digest)
+        ids=list(dict.fromkeys(re.findall(rb'"match_id":"([^"]+)"',text)))
+        print(name,len(text),len(ids),ids[:6],text[:90])
+        (base/'finals'/(name+'-ids.json')).write_text(json.dumps([x.decode() for x in ids]))

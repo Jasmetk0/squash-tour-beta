@@ -1,0 +1,29 @@
+from boundaries import invoke
+from real import *
+def case(rt,a,b,kind):
+    nested=[]
+    sent=[]
+    active=False
+    orig=s.FieldSets.share
+    def track(self,result):
+        nonlocal active
+        value=orig(self,result)
+        sent.append((id(self),result.match_id))
+        if not active:
+            active=True
+            nested.append(invoke(rt,b,kind))
+        return value
+    with patch.object(s.FieldSets,'share',track):
+        outer=rt.grouped_match_details([a])
+    assert len(outer)==len(nested)==1 and outer[0].match_id==a and nested[0].match_id==b
+    names=[id(model.model_fields_set) for model in s._models(nested[0].result)]
+    assert c._result_observer.get() is None
+    return dict(case=kind,n=len(names),sets=len(set(names)),tables=len(set(x[0] for x in sent)),calls=len(sent))
+def main():
+    a,b=json.loads((base/'finals/synthetic-ids.json').read_text())
+    with source('synthetic') as (store,branch),closing(r.L5Runtime.open(store,store.run_id,branch)) as rt:
+        for kind in ('normal','disabled','tx','legacy','replay-verify','wrapped','single','batch','named'):
+            print(json.dumps(case(rt,a,b,kind)),flush=True)
+        assert not store.db.total_changes
+        print(json.dumps(dict(peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)),flush=True)
+if __name__=='__main__':main()

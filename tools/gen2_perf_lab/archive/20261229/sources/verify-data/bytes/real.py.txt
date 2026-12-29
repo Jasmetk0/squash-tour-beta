@@ -1,0 +1,47 @@
+from pathlib import Path
+from types import SimpleNamespace
+from contextlib import closing
+from unittest.mock import patch
+import os,json,time,resource,hashlib,threading,sys
+os.environ.update(SQUASH_GEN2_ARCHIVE_FACTS='1',SQUASH_GEN2_ARCHIVE_READERS='0',SQUASH_GEN2_MAX_READERS='1',SQUASH_GEN2_MATCH_WORKERS='0',SQUASH_GEN2_SLOT_WORKERS='1',SQUASH_GEN2_FINALS_AHEAD='0')
+from beta_engine.experiment_gen2 import history_lookup as h,runtime_l5 as r,l5store as s,archive_workers as aw
+d=Path(os.environ['D'])
+db=d/'fax.sqlite'
+metadata=json.loads((d/'fax.meta.json').read_text())
+stat=db.stat()
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+print(h.__file__,flush=True)
+with closing(s.L5Store.inspection_reader(db,metadata['run_id'],(stat.st_dev,stat.st_ino),immutable=True)) as store:
+    branch=metadata['branch_id']
+    rid,root=store.branch_head(store.run_id,branch)
+    hdr=store.read_header(store.run_id,rid,root)
+    seq=s.ClosedSeq('cp.events',**store.get_json(hdr['summary'])['closed']['cp.events'])
+    rt=SimpleNamespace(store=store,sink=r._Sink(store),closed={'cp.events':seq},cp=SimpleNamespace(events=()),counters=store.counters,_check_head=lambda:None,run_id=store.run_id,pointer_id=branch,branch_id=branch,head_id=rid,head_root=root,draft_version=0,pending=[],_replay=False,_absent_matches=())
+    rt._segment_element=lambda name,key:h.locate(rt,name,key)
+    wanted=('FAX-V03-S01:qualification:Q6:R1-N2','FAX-V03-B01:qualification:Q1:R1-N1')
+    original=h._accepted
+    def track(rt,text,selector):
+        out=original(rt,text,selector)
+        types.append((type(text).__name__,len(out)))
+        return out
+    def race(*args):
+        os.environ[h.DIRECT_FLAG]='0'
+        return None
+    with patch.object(h,'_accepted',track):
+        for case in sys.argv[1:]:
+            os.environ[h.DIRECT_FLAG]='verify' if case in ('verify','race') else '0'
+            if case!='warm':store.archive_facts=None
+            types=[]
+            store.read_trace={}
+            store.counters=s.Counters()
+            rt.branch_id=branch if case!='foreign' else 'foreign'
+            try:
+                with patch.object(aw,'absent_events',race if case=='race' else aw.absent_events):
+                    rows=h.grouped_matches(rt,wanted,r._event_model,named_only=True)
+                assert tuple(m.match_id for m in rows)==wanted
+                result=sha(b'|'.join(m.model_dump_json().encode() for m in rows))
+            except Exception as x:
+                result=(type(x).__name__,str(x)[:120])
+            print(case,result,types,len(store.read_trace),sha(repr(list(store.read_trace.items())).encode()),store.counters.blobs_read,store.counters.bytes_read,round(time.process_time(),2),resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,flush=True)
+            assert not store.db.total_changes and not any(t.name.startswith('g2-l5-read') for t in threading.enumerate())
+    store.assert_same_file()

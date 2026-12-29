@@ -1,0 +1,119 @@
+"""Only diagnostic. Match arithmetic, using the same Zig module, RNG, writer, and all stored receipts."""
+from pathlib import Path
+import tempfile,sys,json,subprocess,hashlib
+from whole import R,root,job,parse,validate,verifyproof,check_settings
+from sqlite_files import check
+from tools.gen2_perf_lab.pairs import summarize
+from tools.bench_fax_v03_full_season import canonical_hash
+if not __debug__:raise SystemExit('checks required')
+ZIG='c79a58c89a045da7987b6440481be04ed0429cf1b7b777c6a155278985004052'
+D=Path('tools/gen2_perf_lab/results/20261229')
+# This is the ordinary Python fallback, with the original configured RNG and
+# matching rounder. No fast-path approval is forced, including in arm B.
+code="""import json,sys
+from contextlib import nullcontext
+from pathlib import Path
+from unittest.mock import patch
+from tools.gen2_perf_lab import fax_window
+from beta_engine.experiment_gen2 import native_math, match_rng_v3
+factory=match_rng_v3.candidate_factory
+choices=dict(native=0,reference=0,requested_reference=0)
+def observed(*, replay=False):
+    selected=factory(replay=replay)
+    if selected is match_rng_v3.PortableRngV3:
+        choices["reference"]+=1
+    elif selected is match_rng_v3.native_module().match_rng_v3:
+        choices["native"]+=1
+    else:
+        raise RuntimeError("Unexpected RNG")
+    choices["requested_reference"]+=int(replay)
+    return selected
+arm,path,target,out=sys.argv[1:]
+assert arm in ('A','B')
+def slow(native,verify):
+    return None
+with (patch.object(native_math, '_checked', slow) if arm=='A' else nullcontext(),
+      patch.object(match_rng_v3, 'candidate_factory', observed)):
+    report=fax_window.run(Path(path),target=int(target),keep=Path(out))
+report["rng_contexts"]=choices
+print(json.dumps(report,sort_keys=True))
+"""
+def validate_arm(g,arm,short):
+ check_settings(g,False)
+ rt=g['runtime']
+ assert rt['native_binary_sha256']==ZIG
+ assert rt['affinity']==[0,4] and rt['settings']['SQUASH_GEN2_CPP_CANONICAL']=='on'
+ assert rt['settings']['SQUASH_GEN2_NATIVE_MATCH_RNG']=='1'
+ assert g['worker_results']==0 and g['hash_seed']=='0'
+ rng=g['rng_contexts']
+ assert rng['native']>0 and rng['reference']==rng['requested_reference']
+ c=rt['sport_math_calls'];n=sum(c.values())
+ assert n>0 and c['native' if arm=='B' else 'fallback']==n and (not short or n==80)
+ if short:
+  rows=parse(D/'fax/receipts.json')['witnesses'][104:115]
+  assert g['witnesses']==rows and g['command_digest']==canonical_hash(rows)
+  assert g['output_sha256']==parse(D/'fax/w06.json')['closed_sqlite_sha256']
+  assert g['source_sha256']==parse(D/'fax/w05.json')['closed_sqlite_sha256']
+  assert g['benchmark']['weeks'][0]['matches']==182
+ else:
+  validate(g,binary=ZIG)
+def run(key='arith-sample',tree='azig',order='ABBABAAB',start='1',end='8'):
+ short='sample' in key
+ assert order in ('ABBABAAB','ABBA')
+ source=R/'db/w05/fax.sqlite' if short else root
+ for i,arm in enumerate(order,1):
+  if not int(start)<=i<=int(end):continue
+  tag=f'{key}-{i}-{arm}'
+  with tempfile.TemporaryDirectory(prefix='g2-arithmetic-') as name:
+   keep=Path(name)/'new'
+   g=job(tag,tree,['-c',code,arm,source,'66' if short else '122',keep])
+   ctx=parse(R/'logs'/(tag+'.runtime.json'))
+   assert ctx['start']['inline_sha256']==hashlib.sha256(code.encode()).hexdigest()
+   validate_arm(g,arm,short)
+   if i<=2:
+    ref=R/('db/w06/fax.sqlite' if short else 'db/s2w01/fax.sqlite')
+    pr=job(tag+'-proof','lab',['-m','tools.compare_gen2_saved',ref,keep/'fax.sqlite','--matches','458' if short else '5258'])
+    if short:
+     assert len(pr['tables'])==6 and pr['tables']['l5_blobs']['rows']==pr['history']['blobs_rehashed']==1483
+     assert pr['logs']==dict(matches=458,rallies=23574,timeline_events=46690,stamina_transitions=46690)
+    else:verifyproof(tag,g)
+    delta=check(tag,ref,keep/'fax.sqlite',pr)
+    assert delta['only_counters']
+   if i>1:
+    first=parse(R/'results'/(key+'-1-A.json'))
+    assert sum(g['runtime']['sport_math_calls'].values())==sum(first['runtime']['sport_math_calls'].values())
+    for k in ('command_digest','witnesses','output_sha256','rng_contexts'):
+     assert first[k]==g[k]
+   print(arm,g['runtime']['sport_math_calls'],g['command_digest'],flush=True)
+def summary(key='arith-sample',write=False):
+ reports=[]
+ for i,arm in enumerate('ABBABAAB',1):
+  tag=f'{key}-{i}-{arm}'
+  if not (R/'logs'/(tag+'.runtime.json')).exists():
+   print('waiting for',tag)
+   return
+  g=parse(R/'results'/(tag+'.json'))
+  assert parse(R/'logs'/(tag+'.json'))['status']==0
+  ctx=parse(R/'logs'/(tag+'.runtime.json'))
+  assert ctx['start']['checkout']==ctx['at_end']=='a67574fa6f28b89820ff3126b68d9f07d05cae7f'
+  assert ctx['start']['inline_sha256']==hashlib.sha256(code.encode()).hexdigest()
+  validate_arm(g,arm,True)
+  reports.append(g)
+  if i<=2:
+   pr=parse(R/'results'/(tag+'-proof.json'))
+   assert pr['files_sha256']==[g['output_sha256']]*2
+   if i==1:proof=pr
+   else:assert pr==proof
+ data=summarize(reports)
+ assert all(r['rng_contexts']==reports[0]['rng_contexts'] for r in reports)
+ data['rng_contexts']=reports[0]['rng_contexts']
+ data['first_pair_comparison']=proof
+ data['provenance']=[parse(R/'logs'/(f'{key}-{i}-{arm}.runtime.json')) for i,arm in enumerate('ABBABAAB',1)]
+ assert len({m['start']['inline_sha256'] for m in data['provenance']})==1
+ assert all(l['finished']['utc_ns']<r['opened']['utc_ns'] for l,r in zip(data['provenance'],data['provenance'][1:]))
+ data['checkout']=ctx['start']
+ data['affinity']=[0,4]
+ assert data['runtime']['A']['settings']==data['runtime']['B']['settings']
+ for k,v in data['metrics'].items():print(k,v['median_a'],v['median_b'],v['change_pct'],v['paired_pct'])
+ if write:(D/'match'/(key+'.json')).write_text(json.dumps(data,sort_keys=True,indent=2)+'\n')
+if __name__=='__main__':(run if sys.argv[1]=='run' else summary)(*sys.argv[2:])

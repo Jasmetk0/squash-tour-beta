@@ -1,0 +1,11 @@
+"""Private pilot of block sizes. All Saved checks and command contexts unchanged."""
+import json,sys
+from pathlib import Path
+from tools.gen2_perf_lab.checkpoint import run
+from beta_engine.experiment_gen2 import checkpoint_events as event, l5_blocks
+read,out,batch = map(int,sys.argv[2:])
+event._INPUT_BYTES=1024*read
+l5_blocks.BLOCK_BYTES=1024*out
+event._BATCH=batch
+r=run(Path(sys.argv[1]),'audit')
+print(json.dumps(dict(r,input_kib=read,output_kib=out,batch=batch)))

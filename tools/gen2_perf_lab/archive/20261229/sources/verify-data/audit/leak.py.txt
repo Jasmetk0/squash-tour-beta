@@ -1,0 +1,59 @@
+"""Check whether terminal audit errors retain a closed DB or decoded batches until cyclic GC."""
+import hashlib, gc, zlib, tempfile, weakref, pathlib, tracemalloc,json
+from contextlib import closing
+from beta_engine.experiment_gen2 import checkpoint_events as events, l5store
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
+
+def observe(path, path_name, kind):
+    with closing(l5store.L5Store(path, create=True)) as store:
+        ref=weakref.ref(store)
+        high=b'a'*((6<<20)+32768)
+        if kind=='utf8':
+            raw=high+b'\xff'
+        elif kind=='end':
+            raw=high+b'\xc3'
+        else:
+            raw=high
+        digest=hashlib.sha256(raw).hexdigest()
+        body=zlib.compress(raw)
+        if kind=='truncated': body=body[:-1]
+        if kind=='garbage': body=b'not-zlib'
+        if kind=='digest': digest='0'*64
+        store.db.execute("INSERT INTO l5_blobs VALUES (?,?)",(digest,body))
+        digests=[digest]*3
+        if kind=='missing': digests[1]='missing'
+        del high,raw,body
+        state=hashlib.sha256()
+        try:
+            if path_name=='candidate':
+                events.extend(store,digests,state,0)
+            else:
+                for _,raw in store.iter_utf8_bytes(digests):
+                    state.update(raw)
+                    del raw
+        except (G2IntegrityError,UnicodeDecodeError) as exc:
+            what=type(exc).__name__
+        else:
+            what='OK'
+        return ref,what
+
+def run():
+  results={}
+  with tempfile.TemporaryDirectory() as d:
+    for holder in ['reference','candidate']:
+      results[holder]={}
+      for kind in ['valid','missing','garbage','truncated','digest','utf8','end']:
+        gc.collect()
+        gc.disable()
+        tracemalloc.start(1)
+        ref,what=observe(pathlib.Path(d)/(holder+kind+'.sqlite'),holder,kind)
+        retained,peak=tracemalloc.get_traced_memory()
+        held=bool(ref())
+        gc.enable()
+        n=gc.collect()
+        residue=tracemalloc.get_traced_memory()[0]
+        tracemalloc.stop()
+        results[holder][kind]=dict(held=held,retained=retained,after_gc=residue,peak=peak,collected=n,error=what)
+        assert not ref()
+  print(json.dumps(results,sort_keys=True))
+run()

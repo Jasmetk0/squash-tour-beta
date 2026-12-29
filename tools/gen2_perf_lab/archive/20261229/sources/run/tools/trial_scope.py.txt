@@ -1,0 +1,49 @@
+"""One private pilot in a real Admin cold open of a closed Saved copy."""
+import asyncio, json, sys, tempfile, time
+from contextlib import ExitStack, closing
+from pathlib import Path
+from unittest.mock import patch
+from types import SimpleNamespace
+from tools import bench_gen2_recovery as recovery
+recovery.bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import history_lookup as h, l5store
+from tools.gen2_benchmark_memory import current_rss_kib as rss,peak_rss_kib as peak
+source=Path(sys.argv[1])
+mib,depth,binary=map(int,sys.argv[2:])
+orig_group=h.grouped_matches
+orig_collect=h._group_accepted
+orig_read=h.read_all
+record=dict(seen=0,eligible=0,eligible_bytes=0,binary_bytes=0,total=0)
+def collect(rt,text,model,keep):
+    record['seen']+=1
+    record['total']+=len(text)
+    if mib < 0 or len(text)<mib*1048576:
+        return h._accepted(rt,text,model)
+    record['eligible']+=1
+    record['eligible_bytes']+=len(text)
+    return orig_collect(rt,text,model,keep)
+def reads(sink,digests):
+    seq=tuple(digests)
+    if not binary or sink.pending or len(seq)<2:
+        yield from orig_read(sink,seq)
+        return
+    with closing(sink.store.iter_utf8_bytes(seq)) as stream:
+        for _,raw in stream:
+            if h._hinted_event_model(raw):
+                record['binary_bytes']+=len(raw)
+                yield raw
+            else:
+                yield raw.decode()
+def grouped(*args,**kwargs):
+    before=time.perf_counter(),time.process_time()
+    with ExitStack() as context:
+        context.enter_context(patch.object(h,'_group_accepted',collect))
+        context.enter_context(patch.object(h,'read_all',reads))
+        context.enter_context(patch.object(l5store,'READ_AHEAD',depth))
+        result=orig_group(*args,**kwargs)
+    record.update(wall=time.perf_counter()-before[0],cpu=time.process_time()-before[1],rss=rss(),peak=peak())
+    return result
+args=SimpleNamespace(age=9,replay=False,fork=False,open_only=True,mode='time',source=source)
+with tempfile.TemporaryDirectory() as d,patch.object(h,'grouped_matches',grouped):
+    report=asyncio.run(recovery.run(args,Path(d)/'copy.sqlite'))
+print(json.dumps(dict(mib=mib,read_ahead=depth,binary=binary,records=record,report=report),sort_keys=True))

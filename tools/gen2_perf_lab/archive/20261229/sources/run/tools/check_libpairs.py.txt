@@ -1,0 +1,95 @@
+"""Preserve physically different outputs explicitly. The standard equal-files gate still rejects them."""
+import json, sys, hashlib, subprocess
+from pathlib import Path
+from tools.gen2_perf_lab.pairs import _sample, _compare, _window_runtime, ORDER, summarize
+from whole import R, parse, check_settings
+if not __debug__:raise SystemExit('checks required')
+D=Path('tools/gen2_perf_lab/results/20261229')
+def git(name):return subprocess.check_output(['git','rev-parse',name],text=True).strip()
+def check(key='lib-w06',write=False):
+ code={}
+ for line in (R/'logs'/(key+'-code.txt')).read_text().splitlines():
+  sha,path=line.split()
+  assert sha==hashlib.sha256(Path(path).read_bytes()).hexdigest()
+  code[Path(path).name]=sha
+ assert set(code)=={'lib_w06.py','lib_pairs.py','lib_compat.py','lab_deflate.py'}
+ source=git('a67574fa6')
+ witness=parse(D/'fax/receipts.json')['witnesses'][104:115]
+ storage=parse(D/'storage/save06.json')
+ metrics=[];reports=[];physical={};logical=None;meta=[]
+ reference=parse(D/'storage/libdeflate.json')['reference']
+ choice=reference['selected']
+ assert choice and code['lab_deflate.py']==reference['instrument']['lab_deflate.py']
+ for i,leg in enumerate(ORDER,1):
+  tag=f'{key}-{i}-{leg}'
+  if not (R/'logs'/(tag+'.runtime.json')).exists():
+   print('waiting for',tag)
+   return
+  run=parse(R/'logs'/(tag+'.runtime.json'))
+  worker=parse(R/'logs'/(tag+'.json'))
+  assert run['start']['checkout']==run['at_end']==source and run['start']['src']==git('a67574fa6:src')
+  assert run['start']['reference']==git('a67574fa6:tools/bench_fax_v03_full_season.py')
+  assert not run['automatic'] and worker['status']==0 and run['affinity']=='0,4' and run['hash_seed']=='0'
+  start,finish=[run[clk]['utc_ns'] for clk in ('opened','finished')]
+  assert (finish-start)/1e9>=worker['elapsed'] and (not meta or start>meta[-1]['finished_utc_ns'])
+  result=parse(R/'results'/(tag+'.json'))
+  check_settings(result,False)
+  assert result['witnesses']==witness and result['source_sha256']==storage['source_sha256']
+  assert storage['command_digest']==result['command_digest'] and result['runtime']==storage['runtime']
+  assert result['benchmark']['sqlite']['wal_bytes_after_checkpoint']==0
+  identity,sample=_sample(result)
+  assert sample['peak_kib']<=worker['peak_kib']
+  sample['process_wall_s']=worker['elapsed'];sample['process_cpu_s']=worker['sys']+worker['user']
+  enc=result['compression']
+  assert enc['arm']==leg and enc['level']==choice-100 and enc['minimum']==1048576
+  rows=enc['rows']
+  assert len(rows)==storage['summary']['volume']['inserted.count']==67
+  assert sum(v[0] for v in rows)==storage['summary']['volume']['inserted.raw_bytes']
+  assert sum(v[1] for v in rows)>0 and all(min(v)>0 for v in rows)
+  summary=dict(sha256=identity['output_sha256'],sqlite_bytes=identity['sqlite_bytes'],compression=enc,body_bytes=sum(v[1] for v in rows))
+  assert summary==physical.setdefault(leg,summary)
+  assert enc['counts']['calls']==(0 if leg=='A' else sum(v[0]>=1048576 for v in rows))
+  if leg=='A':
+   assert summary['sha256']==storage['output_sha256'] and summary['body_bytes']==storage['summary']['volume']['inserted.body_bytes']
+  else:
+   assert summary['sha256']!=storage['output_sha256']
+   assert [v[0] for v in rows]==[v[0] for v in physical['A']['compression']['rows']]
+  same={k:v for k,v in identity.items() if k not in ('output_sha256','sqlite_bytes')}
+  if logical is None:logical=same
+  assert logical==same
+  reports.append(result);metrics.append(sample)
+  meta.append(dict(arm=leg,started_utc_ns=start,finished_utc_ns=finish,monitor=worker,commands=result['commands']))
+  print(tag,round(sample['save_wall_ns']/1e9,3),round(sample['save_cpu_ns']/1e9,3))
+ try:summarize(reports)
+ except ValueError as exc:assert 'Different input, operation or output' in str(exc)
+ else:raise AssertionError('Physical differences must be reported')
+ common=_window_runtime(reports)
+ comparisons={k:_compare([row[k] for row in metrics]) for k in metrics[0]}
+ for metric,x in comparisons.items():
+  scale=1024 if metric=='peak_kib' else 1e9 if metric.endswith('_ns') else 1
+  print(metric,round(x['median_a']/scale,4),round(x['median_b']/scale,4),x['change_pct'],x['paired_pct'])
+ for other in ('-compat','-read-A','-read-B'):
+  tag=key+other
+  if not (R/'logs'/(tag+'.runtime.json')).exists():
+   print('waiting for',tag)
+   return
+  run=parse(R/'logs'/(tag+'.runtime.json'))
+  assert run['start']['checkout']==run['at_end']==source
+  assert parse(R/'logs'/(tag+'.json'))['status']==0
+ proof=parse(R/'results'/(key+'-compat.json'))
+ left,right=(parse(R/'results'/(key+'-read-'+leg+'.json')) for leg in 'AB')
+ assert left==right
+ assert left['scope']=='prefix-only' and left['audit']['steps']==left['audit']['revisions']==115 and left['audit']['anchor']=='not-used'
+ assert left['head']==witness[-1][0] and left['root']==witness[-1][2]
+ assert left['logs']==proof['audit']['logs']==dict(matches=458,rallies=23574,stamina_transitions=46690,timeline_events=46690)
+ assert proof['bodies']==proof['equal_raw']==1483 and proof['different_packed']>0 and len(proof['tables'])==5
+ assert proof['sha256']==[physical[leg]['sha256'] for leg in 'AB']
+ changed=sorted([a,p,q] for (a,p),(b,q) in zip(*(physical[leg]['compression']['rows'] for leg in 'AB'),strict=True) if p!=q)
+ assert len(changed)<=len(proof['new_encodings'])
+ assert sum(q-p for a,p,q in changed)==proof['stored_bytes'][1]-proof['stored_bytes'][0]==physical['B']['body_bytes']-physical['A']['body_bytes']
+ print('verified',proof['different_packed'],proof['stored_bytes'],[physical[leg]['sqlite_bytes'] for leg in 'AB'])
+ if write:
+  results=dict(schema='gen2.perf.alternate_deflate.v1',source=source,mode='diagnostic',instruments=code,common=logical,**common,
+     physical=physical,order=ORDER,verify=proof,prefix_proof=left,observations=meta,metrics=comparisons)
+  (D/'storage/libdeflate-w06.json').write_text(json.dumps(results,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':check(*sys.argv[1:])

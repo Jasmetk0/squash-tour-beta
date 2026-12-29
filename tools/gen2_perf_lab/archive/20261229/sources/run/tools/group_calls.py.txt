@@ -1,0 +1,85 @@
+"""Attribute any extra native writer calls to their actual caller in a real grouped read."""
+import hashlib,sys,os,json,time
+from pathlib import Path
+from unittest.mock import patch
+from collections import Counter
+from types import SimpleNamespace
+from contextlib import ExitStack
+from tools import bench_gen2_recovery as rec
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+rec.bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import history_lookup as h
+from beta_engine.experiment_gen2.native_encoding import LocalWriter
+op='grouped_matches'
+orig=getattr(h,op)
+arm=getattr(h,'_large_slot',None)
+old=getattr(h,'_grouped_accepted',h._accepted)
+steps=[];seen=[];active=None
+distribution=Counter();lengths=Counter()
+def trace(method):
+    fn=getattr(LocalWriter,method)
+    def tracked(self,value,*args,**kwargs):
+        raw=fn(self,value,*args,**kwargs)
+        if raw is not None and active is not None:
+            code=sys._getframe(1)
+            parts=[]
+            for _ in range(10):
+                src=code.f_code
+                name=src.co_name
+                path=src.co_filename.rsplit('/',1)[-1]
+                if name in ('accepted','grouped','_accepted','_grouped_accepted','decode_event','_large_slot','tracked'):break
+                if path not in ('canonical_records.py','native_encoding.py','run_packages.py','l5hash.py'):
+                    parts.append(f'{path}:{code.f_lineno}:{name}')
+                if len(parts)>=3:break
+                code=code.f_back
+                if code is None:break
+            key=f'{method}({type(value).__name__})/'+'>'.join(parts)
+            distribution[key]+=1
+            lengths[key]+=len(raw)
+        return raw
+    return tracked
+def accepted(rt,text,model,*args,**kwargs):
+    global active
+    assert active is None
+    if type(text) is not str or len(text)<32*1024*1024:
+        return old(rt,text,model,*args,**kwargs)
+    active=hashlib.sha256(text.encode()).hexdigest()
+    stats=Counter(rt.store.serial_encoding_stats)
+    prior=distribution.copy()
+    lengths0=lengths.copy()
+    try:out=old(rt,text,model,*args,**kwargs)
+    finally:active=None
+    own=dict(Counter(rt.store.serial_encoding_stats)-stats)
+    local=distribution-prior
+    size=lengths-lengths0
+    assert sum(local.values())==own['calls'] and sum(size.values())==own['bytes']
+    assert sum(n for k,n in local.items() if k.startswith('model('))==own['models']
+    steps.append(dict(digest=hashlib.sha256(text.encode()).hexdigest(),
+        matches=len(out),ids=hashlib.sha256(json.dumps([m.match_id for m in out]).encode()).hexdigest(),
+        totals=own,types=dict(local),bytes=dict(size)))
+    return out
+def sliced(text,select):
+    slot=arm(text,select)
+    seen.append((active,slot is not None))
+    return slot
+def grouped(rt,*args,**kwargs):
+    before=Counter(rt.store.serial_encoding_stats)
+    out=orig(rt,*args,**kwargs)
+    assert len(out)==4
+    stats.append(dict(Counter(rt.store.serial_encoding_stats)-before))
+    return out
+stats=[]
+params=SimpleNamespace(source=R/'db/w61/fax.sqlite',replay=False,age=9,mode='time',fork=False,open_only=True,keep=None)
+with ExitStack() as stack:
+    stack.enter_context(patch.object(h,op,grouped))
+    stack.enter_context(patch.object(h,'_grouped_accepted' if arm else '_accepted',accepted))
+    if arm:stack.enter_context(patch.object(h,'_large_slot',sliced))
+    for name in ('__call__','model'):stack.enter_context(patch.object(LocalWriter,name,trace(name)))
+    result=rec._worker(params)
+assert len(stats)==1
+reference=json.loads((R/'results'/('part-open-2-B.json' if arm else 'part-open-1-A.json')).read_bytes())
+for k in ('identity','writer_context'):assert result[k]==reference[k]
+for k in ('inspect','fresh'):assert result['samples'][k]['counters']==reference['samples'][k]['counters']
+print(json.dumps(dict(history=hashlib.sha256(Path(h.__file__).read_bytes()).hexdigest(),phase=stats[0],items=steps,seen=seen,
+    calls=distribution,sizes=lengths,fresh=result['samples']['fresh']['counters']),indent=2,sort_keys=True))

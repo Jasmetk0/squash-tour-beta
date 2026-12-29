@@ -1,0 +1,82 @@
+import json,sys,hashlib
+from pathlib import Path
+R=Path('/workspace/run')
+D=Path('tools/gen2_perf_lab/results/20261229')
+get=lambda p: json.loads(p.read_text())
+def verifycold(fields,identity):
+    assert set(fields)=={'restored','fork'}
+    for name,r in fields.items():
+        assert [r['head'],r['head_root']]==identity[name]['head']
+        phases=r['cold_open_phases']
+        assert set(phases)=={'configure_and_import','store_and_header','semantic_open','checkpoint_audit'}
+        assert round(sum(p['wall_ns'] for p in phases.values())/1e6,2)==r['cold_open_ms']
+        assert round(sum(p['cpu_ns'] for p in phases.values())/1e6,2)==r['cold_open_cpu_ms']
+        assert r['child_peak_rss_kib']>0 and r['child_vm_hwm_kib']>0
+        print(name,round(r['cold_open_ms']/1000,3),round(r['cold_open_cpu_ms']/1000,3),round(r['child_vm_hwm_kib']/1024,1),[round(phases[k]['wall_ns']/1e9,3) for k in ('semantic_open','checkpoint_audit')])
+def operation(tag):
+    data=get(R/'results'/(tag+'.json'))
+    worker=get(R/'logs'/(tag+'.json'))
+    assert worker['status']==0
+    return data,worker
+def out(path,obj):
+    path.write_text(json.dumps(obj,indent=2,sort_keys=True)+'\n')
+def run(weeks,transfer=False,publish=False):
+    for w in weeks:
+        label=w+'b' if w=='05' else w
+        tag='branch'+label
+        raw,worker=operation(tag)
+        ident=raw['identity']
+        source=ident['source']
+        bench=get(R/'results'/({'05':'s0w05','18':'w18','61':'w61'}[w]+'.json'))
+        if w=='18':bench=bench['benchmark']
+        h=bench['integrity']
+        assert source['head']==[h['final_head_id'],h['final_head_root']]
+        assert source['ranking']==h['final_ranking_fingerprint']
+        assert ident['fork']['head']!=ident['restored']['head']
+        for k in set(source)-{'lineage','head'}:
+            assert ident['restored'][k]==ident['fork'][k],k
+        with (R/'db'/('w'+w)/'fax.sqlite').open('rb') as f:assert ident['input']==hashlib.file_digest(f,'sha256').hexdigest()
+        if w in ('05','61'):
+            ref=get(D/'recovery'/('w'+w+'-fork.json'))['identity']
+            assert {k:v for k,v in ref.items() if k!='replay'}==ident
+        if w in ('18','61'):
+            ref=get(R/'results'/('w13.json' if w=='18' else 'w55.json'))['benchmark']['integrity']
+            assert ident['target']==[ref['final_head_id'],ref['final_head_root']]
+            assert ident['restored']['ranking']==ref['final_ranking_fingerprint']
+        assert ident['events']=={'05':[78,1],'18':[95,81],'61':[424,1]}[w]
+        print(w,source['head'][0],ident['target'][0],'peak',worker['largest_process_peak_kib'])
+        verifycold(raw['cold_branches'],ident)
+        with (R/'db'/tag/'copy.sqlite').open('rb') as f: closed=hashlib.file_digest(f,'sha256').hexdigest()
+        earlier=get(R/'profiles'/('original-'+w+'.json'))
+        assert earlier['before']==ident['input'] and earlier['after']==closed
+        assert earlier['old']=={ident['branch']:source['head']}
+        assert earlier['positions']=={k:{'05':[62,11],'18':[95,41],'61':[413,1]}[w] for k in earlier['new']}
+        assert earlier['new']=={ident['branch']:ident['restored']['head'],'perf-child':ident['fork']['head']}
+        assert earlier['preserved']['l5_revisions']['rows']==int(source['head'][0].split('-')[1])+1
+        if publish:out(D/'recovery'/('branch-w'+w+'.json'),dict(recovery=raw,worker=worker,affinity=[0,4],age={'05':9,'18':62,'61':14}[w],output_sha256=closed,original_comparison=earlier))
+        if not transfer:continue
+        tr,tw=operation('transfer'+label)
+        rep=tr['transfer']
+        assert rep['verified_heads']=={ident['branch']:ident['restored']['head'],'perf-child':ident['fork']['head']}
+        assert rep['source_sha256']==closed
+        verifycold(rep['cold_branches'],ident)
+        assert not rep['profiled'] and rep['profile']=='fast'
+        assert tr['index']['imported']['rows']==0 and not tr['index']['identical']
+        tables=tr['tables']
+        assert tr['index']['source']==earlier['preserved']['l5_index']
+        for k in ('l5_meta','l5_blobs','l5_drafts'):
+            assert earlier['preserved'][k]==tables[k]
+        if w=='61':
+            original=get(D/'portable/transfer-w61.json')
+            assert original['tables']['l5_blobs']==tables['l5_blobs']
+            assert original['tables']['l5_revisions']==earlier['preserved']['l5_revisions']
+            assert original['index']['source']==earlier['preserved']['l5_index']
+            assert rep['archive_bytes']-original['transfer']['archive_bytes']==619
+        assert rep['weekly_rng']=='sport-rng.v3'
+        assert set(tables)=={'l5_meta','l5_blobs','l5_revisions','l5_branches','l5_drafts'}
+        assert tables['l5_drafts']['rows']==0 and tables['l5_branches']['rows']==2
+        assert tables['l5_revisions']['rows']==rep['revisions'] and tables['l5_blobs']['rows']==rep['blobs']
+        assert rep['revisions']==int(source['head'][0].split('-')[1])+3
+        print('full',rep['archive_bytes'],rep['revisions'],rep['blobs'],{k:round(p['wall_ns']/1e9,3) for k,p in rep['phases'].items()})
+        if publish:out(D/'portable'/('branches-w'+w+'.json'),dict(**tr,worker=tw,affinity=[0,4]))
+if __name__=='__main__':run([a for a in sys.argv[1:] if a.isdigit()],transfer='full' in sys.argv,publish='write' in sys.argv)

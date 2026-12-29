@@ -1,0 +1,32 @@
+"""Private single-copy Linux page residency observation, no global cache operation."""
+import os,mmap,ctypes,tempfile,shutil,hashlib,time,resource
+from pathlib import Path
+def pages(f):
+    n=os.fstat(f.fileno()).st_size
+    count=(n+mmap.PAGESIZE-1)//mmap.PAGESIZE
+    values=(ctypes.c_ubyte*count)()
+    call=ctypes.CDLL(None,use_errno=True).mincore
+    call.argtypes=ctypes.c_void_p,ctypes.c_size_t,ctypes.POINTER(ctypes.c_ubyte)
+    call.restype=ctypes.c_int
+    with mmap.mmap(f.fileno(),0,access=mmap.ACCESS_COPY) as mapping:
+        address=ctypes.addressof(ctypes.c_char.from_buffer(mapping))
+        if call(address,n,values)!=0:
+            e=ctypes.get_errno()
+            raise OSError(e,os.strerror(e))
+    return count,sum(v&1 for v in values)
+if __name__=='__main__':
+    source=Path('/workspace/run/db/w05/fax.sqlite')
+    with tempfile.TemporaryDirectory() as tmp:
+        target=Path(tmp)/'copy.sqlite'
+        with source.open('rb') as r,target.open('xb') as f:
+            shutil.copyfileobj(r,f,1<<20)
+            f.flush()
+            os.fsync(f.fileno())
+        with target.open('rb') as f:
+            print('before',pages(f))
+            os.posix_fadvise(f.fileno(),0,0,os.POSIX_FADV_DONTNEED)
+            print('after',pages(f))
+            for i in range(2):
+                start=time.perf_counter(),resource.getrusage(resource.RUSAGE_SELF).ru_inblock
+                f.seek(0)
+                print(hashlib.file_digest(f,'sha256').hexdigest()[:10],time.perf_counter()-start[0],resource.getrusage(resource.RUSAGE_SELF).ru_inblock-start[1],pages(f))

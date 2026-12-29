@@ -1,0 +1,14 @@
+"""Linux diagnostics. Bound reclaimable bytes by both observations of resident memory."""
+from pathlib import Path
+
+def capacity_bytes(cgroup=Path('/sys/fs/cgroup')):
+    s={k:int(v) for k,v in (line.split() for line in (cgroup/'memory.stat').read_text().splitlines())}
+    limit=int((cgroup/'memory.max').read_text())
+    current=int((cgroup/'memory.current').read_text())
+    locked=sum(s.get(k,0) for k in ('shmem','file_dirty','file_writeback'))
+    clean=max(0,s['file']-locked)
+    host=int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0])*1024
+    # Reading memory.stat and memory.current is not an atomic sample.
+    # After releasing copies, the file count can lag behind usage.
+    ceiling=max(0,limit-s['anon']-s.get('kernel',0)-locked)
+    return limit-current, max(0,min(limit-current+clean, ceiling, host)), s['anon']

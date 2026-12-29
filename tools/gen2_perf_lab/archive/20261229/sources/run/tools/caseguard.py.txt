@@ -1,0 +1,75 @@
+"""Linux campaigns with a fresh process observer without altering pytest or its children."""
+from pathlib import Path
+import tempfile,sys,os,time,json,shutil
+import hashlib,sqlite3
+from contextlib import closing
+from guard import capacity_bytes
+sys.path.insert(0,'/workspace/lab')
+from tools.gen2_perf_lab.tree_sample import observe
+
+M=1024**2
+R=Path('/workspace/run'); L=R/'logs'
+def state():
+    free,available,anon=capacity_bytes()
+    return dict(free_mib=available//M,hard_free_mib=free//M,disk_mib=shutil.disk_usage('.').free//M,anon_mib=anon//M)
+def measure(tag,case,command):
+    start=state()
+    if start['free_mib']<11900 or start['disk_mib']<3900: raise ValueError(start)
+    start['utc_ns']=time.time_ns()
+    print('start',start,flush=True)
+    def files_for(suffix):
+        return [p for p in case.glob('*/career.sqlite'+suffix) if p.is_file() and not p.is_symlink() and not p.parent.is_symlink()]
+    with (L/(tag+'.csv')).open('x') as out:
+        print('elapsed_s,procs,spawns,rss_kib,pss_kib,free_mib,hard_free_mib,disk_mib,anon_mib,sqlite_bytes,wal_bytes',file=out)
+        def size(tail):
+            return sum(p.stat().st_size for p in files_for(tail))
+        def monitor(elapsed,procs,spawns,rss,pss):
+            now=state()
+            try:
+                db=size('');wal=size('-wal')
+            except FileNotFoundError:
+                db=wal=-1
+            print(round(elapsed,4),procs,spawns,rss,pss,*now.values(),db,wal,sep=',',file=out,flush=True)
+            if rss>12400*1024 or now['free_mib']<1750 or now['disk_mib']<2050:
+                raise RuntimeError(('low',rss,now))
+        report=observe(command,on_sample=monitor)
+    report.update(start=start,end={**state(),'utc_ns':time.time_ns()},parallelism=len(os.sched_getaffinity(0)))
+    files=[]
+    for p in sorted(files_for("")):
+        x=dict(bytes=p.stat().st_size)
+        if not any(Path(str(p)+s).exists() for s in ('-wal','-shm','-journal')):
+            with p.open('rb') as f:x['sha256']=hashlib.file_digest(f,'sha256').hexdigest()
+            with closing(sqlite3.connect(p.as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+                tables=db.execute("select name from sqlite_master where type='table' order by name").fetchall()
+                x['counts']={name:db.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0] for (name,) in tables if name.replace('_','').isalnum()}
+        if report['status'] and state()['disk_mib']>3900 and tag.startswith('case-a'):
+            keep=R/'db'/tag
+            keep.mkdir(exist_ok=False,mode=0o700)
+            for ext in ('','-wal','-shm','-journal'):
+                q=Path(str(p)+ext)
+                if q.is_file() and not q.is_symlink() and state()['disk_mib']>3400+q.stat().st_size//M:
+                    shutil.copyfile(q,keep/q.name)
+            x['archived_locally']=True
+        files.append(x)
+    report['sqlite']=files
+    with (L/(tag+'.json')).open('x') as f:json.dump(report,f,indent=2)
+    print('end',report,flush=True)
+    return report['status']
+def main():
+    tag,what,*extra=sys.argv[1:]
+    assert tag.replace('-','').isalnum()
+    assert os.environ.get('PYTHONHASHSEED')=='0' and os.environ.get('PYTHONPATH')=='src:.'
+    assert not any(k.startswith(('SQUASH_GEN2','BETA_ENGINE','G2_')) for k in os.environ)
+    assert os.environ.get('SQUASH_COMPILED_CANONICAL')=='off'
+    with tempfile.TemporaryDirectory(prefix=tag+'-') as name:
+        case=Path(name)/'pytest'
+        if what=='case':
+            extra=['-k','native_w52_eight_large_fields','tests/api/test_gen2_ordinary_template_large_campaign.py']
+        elif what=='career':
+            extra=['tests/experiment_gen2/test_recovery_career.py']
+        elif what=='switches':
+            return measure(tag,case,[str(R/'py311/bin/python'),'-u',str(R/'tools/observe_switches.py'),tag,*extra])
+        else: raise ValueError(what)
+        args=[str(R/'py311/bin/python'),'-m','pytest','-o','addopts=','-m','not long_season','-q','--tb=short','-ra','--durations=20','-p','no:cacheprovider','--basetemp='+str(case),'--junitxml='+str(L/(tag+'.xml')),'-s',*extra]
+        return measure(tag,case,args)
+if __name__=='__main__':sys.exit(main())

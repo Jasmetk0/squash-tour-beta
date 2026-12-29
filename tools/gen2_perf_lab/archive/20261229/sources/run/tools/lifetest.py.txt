@@ -1,0 +1,30 @@
+from contextlib import closing
+from pathlib import Path
+import tempfile,hashlib,weakref,gc,zlib,itertools
+from beta_engine.experiment_gen2 import l5store,checkpoint_events as e,l5_blocks
+def source(keys):
+ for k in keys:
+  if k=='raise':raise ValueError('bad source')
+  yield k
+def one(store,keys):
+ with closing(store.fresh_reader()) as reader:
+  alive=weakref.ref(reader)
+  try:
+   e.extend(reader,source(keys),hashlib.sha256(),0)
+  except Exception:pass
+ del reader
+ return alive() is None
+with tempfile.TemporaryDirectory() as d,closing(l5store.L5Store(Path(d)/'test.sqlite',create=True)) as db:
+ keys={}
+ for mode,data in [('good',b'g'*350),('utf8',b'x'*139+b'\xff'),('digest',b'b'*360),('truncated',b'h'*800)]:
+  key=hashlib.sha256(data).hexdigest(); body=zlib.compress(data if mode!='digest' else data+b'!')
+  db.db.execute('INSERT INTO l5_blobs VALUES (?,?)',(key,body if mode!='truncated' else body[:-1]));keys[mode]=key
+ keys.update(missing='missing',source='raise')
+ e._INPUT_BYTES=7;l5_blocks.BLOCK_BYTES=13;e._BATCH=3
+ gc.disable()
+ try:
+  bad=[]
+  for seq in itertools.product(keys,repeat=3):
+   if not one(db,[keys[q] for q in seq]):bad.append(seq)
+  print('retained',len(bad),'of',len(keys)**3,bad[:10])
+ finally:gc.enable()

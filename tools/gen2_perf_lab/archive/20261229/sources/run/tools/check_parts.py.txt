@@ -1,0 +1,94 @@
+"""One source and one candidate, strict consistency in every phase."""
+from pathlib import Path
+import sys,json,hashlib,subprocess
+from tools.gen2_perf_lab.pairs import _compare
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229/recovery')
+get=lambda p: json.loads(p.read_bytes())
+def code(t):return hashlib.sha256(Path('/workspace',t,'src/beta_engine/experiment_gen2/history_lookup.py').read_bytes()).hexdigest()
+control,trial=map(code,('qa-core','parts'))
+def success(k):
+ w=get(R/'logs'/f'{k}.json')
+ assert w['status']==0
+ return w
+def data(tag='slot-independent'):
+ success(tag)
+ rows=[json.loads(line) for line in (R/'results'/(tag+'.jsonl')).read_text().splitlines()]
+ last=rows.pop()
+ assert not last['failures'] and len(rows)==last['tested'] and len({r['case'] for r in rows})==len(rows)>30
+ assert all(r['equal'] and r['expected'] for r in rows)
+ checks={r['case']:r for r in rows}
+ needed={'full','reduced','observer','duplicate-early','escaped-early','escaped-late','invalid-last-request',
+         'duplicate-across-cut','reordered','foreign-owner','numeric-string','empty-last-rallies','empty-last-timeline',
+         'empty-last-stamina','different-snapshot','implicit-schema','no-facts','direct','verify-direct','readers'}
+ assert needed<=set(checks)
+ for key in ('full','reduced','foreign-owner'):
+  assert checks[key]['calls']['split']==1
+ assert checks['observer']['reference']['observed']==12
+ main=checks['full']['reference']
+ assert main['logs']==[4716,9336,9336] and main['matches']==96
+ return dict(cases=rows,tested=last['tested'])
+def check(slot='part-slot',probe='partition-all',active='slot-independent',start='alloc-group-w61',end='alloc-parts-compare',pair='part-open'):
+ d=dict(schema='gen2.perf.large_slots.v1',review=data(active))
+ scans=get(R/'results'/(probe+'.json'));success(probe)
+ assert scans['code']==trial and scans['threshold_mib']==32 and scans['affinity']==[0,4]
+ assert scans['file']==get(dest.parent/'fax/w61.json')['closed_sqlite_sha256']
+ assert scans['head']==get(dest/'w61-fork.json')['identity']['source']['head']
+ assert scans['events']==425 and scans['closed']==424
+ d['scan']=scans
+ ids=[r['check']['canonical'] for r in scans['slots']]
+ assert len(set(ids))==len(ids)>0 and all(r['check']['moments']==r['check']['transitions'] for r in scans['slots'])
+ print('scan',scans['checked'],'skipped',len(scans['skipped']))
+ isolated=get(R/'profiles'/f'{slot}.json')
+ assert [isolated['source'][k] for k in 'AB']==[control,trial]
+ top=max(scans['slots'],key=lambda x:x['bytes'])
+ seen=isolated['common']['output']
+ assert top['check']['canonical']==seen['sha256']==d['review']['cases'][0]['reference']['content']
+ assert top['check']['rally']==seen['rally_count']==4716
+ assert top['splits']==isolated['part_bytes']
+ d['isolated']=isolated
+ dam=get(R/'profiles/damage.json')
+ assert dam['order']=='ABBA' and dam['source']==isolated['source']
+ assert set(dam['cases'])=={'order','snapshot','end','request'}
+ assert all(len(tr['samples'])==4 and tr['proof']['title']=='GlobalSlot' for tr in dam['cases'].values())
+ d['rejections']=dam
+ if 'no-open' in sys.argv:return d
+ runs=get(R/'profiles'/(pair+'.json'))
+ ref=get(R/'profiles/events-final.json')['pairs']['common']
+ assert not runs['pairs']['strict_pairs_accepted']
+ assert ref==dict(runs['pairs']['common_except_encoding'],fresh=runs['pairs']['fresh_counters']['A'])
+ assert runs['pairs']['expected_unequal_serialization']==dict(calls=880,models=46,bytes=3390285)
+ assert runs['trace']['traced_events']>0
+ assert runs['affinity']==[0,4]
+ assert trial==hashlib.sha256(subprocess.check_output(['git','show',runs['candidate']+':src/beta_engine/experiment_gen2/history_lookup.py'])).hexdigest()
+ d['whole_open']=runs
+ ar,br=(get(R/'profiles'/'memray'/(f+'.json')) for f in (start,end))
+ assert ar['history']==control and br['history']==trial
+ assert ar['report']['identity']==br['report']['identity']
+ for leg,rec in zip('AB',[ar,br],strict=True):
+  assert rec['report']['samples']['fresh']['counters']==runs['pairs']['fresh_counters'][leg]
+  assert rec['report']['samples']['inspect']['counters']==ref['inspect']
+ assert ar['affinity']==br['affinity']==[0,4] and ar['scope']==br['scope']=='during grouped_matches'
+ assert all(ar['group'][k]==br['group'][k] for k in ('fields','matches','version'))
+ for report in (ar,br):
+  assert sum(report['group']['allocator'].values())==report['group']['memray_peak']
+ trace=[json.loads(line) for p in (R/'profiles'/'reader-01').glob('*.jsonl') for line in p.read_text().splitlines() if '"kind":"end"' in line]
+ assert len(trace)==83 and sum(x['matches'] for x in trace)==1470
+ expected={r['check']['canonical']:r['check'] for r in scans['slots']}
+ actual=br['group']['large_attempts']
+ want=sorted((expected[t['digest']]['week'],expected[t['digest']]['number'],t['matches']) for t in trace if t['digest'] in expected)
+ assert len(want)>0 and want==sorted((week,num,n) for chars,week,num,n in actual)
+ assert all(chars>=32*1024*1024 for chars,_,_,_ in actual)
+ print('slices',len(want),sum(n for _,_,n in want),sum(r[0] for r in actual))
+ d['memory']={name:report['group'] for name,report in [('A',ar),('B',br)]}
+ print('memory',[(q['memray_peak'],q['peak_kib']) for q in d['memory'].values()])
+ return d
+if __name__=='__main__':
+ evidence=data()
+ print('review',evidence['tested'])
+ if 'verify' in sys.argv:
+  out=check()
+  if 'write' in sys.argv:
+   assert 'no-open' not in sys.argv
+   (dest/'large-slots.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')

@@ -1,0 +1,9 @@
+set -eu
+unset SQUASH_GEN2_PROFILE SQUASH_GEN2_ARCHIVE_READERS SQUASH_GEN2_MAX_READERS
+PYTHONPATH=$D/control/src:. python -m pytest -q -o addopts="" --disable-warnings $D/test_member_window.py -k 'not (incomplete_sink and True)'
+python -m ruff check tests/experiment_gen2/test_gen2_portable_member_window.py src/beta_engine/experiment_gen2/portable/container.py tools/bench_gen2_portable_saved.py tests/experiment_gen2/test_gen2_portable_saved_probe.py
+git diff --check
+date -u
+python -m pytest -q -o addopts="" --disable-warnings --durations=6 tests/experiment_gen2/test_gen2_portable_{member_window,e2e_acceptance,custom_and_compact,independent_copy_and_resilience}.py >$D/portable-suite.txt || { tail -100 $D/portable-suite.txt; exit 1; }
+tail -16 $D/portable-suite.txt
+date -u

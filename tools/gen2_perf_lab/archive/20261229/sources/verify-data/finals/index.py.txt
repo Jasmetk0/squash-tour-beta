@@ -1,0 +1,35 @@
+from pathlib import Path
+from contextlib import closing,contextmanager
+import hashlib,json,sqlite3
+from beta_engine.experiment_gen2 import l5store
+from beta_engine.experiment_gen2.l2 import CP_KEY
+base=Path('/workspace/verify-data')
+@contextmanager
+def source(name):
+    db=base/('w05/fax.sqlite' if name=='fax' else 'synthetic.sqlite')
+    metadata=json.loads(db.with_suffix('.meta.json').read_text())
+    st=db.stat()
+    with closing(l5store.L5Store.inspection_reader(db, metadata['run_id'], (st.st_dev,st.st_ino),immutable=True)) as reader:
+        reader.db.execute('PRAGMA trusted_schema = OFF')
+        yield reader,metadata['branch_id']
+if __name__=='__main__':
+    for name in ['synthetic','fax']:
+        with source(name) as (store,branch):
+            rid,root=store.branch_head(store.run_id,branch)
+            header=store.read_header(store.run_id,rid,root)
+            summary=store.get_json(header['summary'])
+            part=store.get_json(header['components'][CP_KEY])['seqs']['cp.events']
+            print(name,rid,root,part['base'],len(part['window']))
+            rows=store.db.execute('SELECT segment,count(distinct key),min(key),max(key) FROM l5_index WHERE kind="match" GROUP BY segment ORDER BY count(distinct key)').fetchall()
+            print(len(rows),rows[:5])
+            closed=summary['closed']['cp.events']
+            seq=l5store.ClosedSeq("cp.events",closed["base"],closed["pages"],closed["tail"])
+            segments=[]
+            for digest in seq.segments(store):
+                seg=store.get_json(digest)
+                ids=[key[6:] for key in seg['keys'] if key.startswith('match:')]
+                if not ids: continue
+                sizes=[store.db.execute('SELECT length(body) FROM l5_blobs WHERE digest=?',(d,)).fetchone()[0] for d in seg['elements']]
+                segments.append(dict(start=seg['start'],elements=seg['elements'],sizes=sizes,ids=ids,count=len(ids)))
+            print([(s['start'],s['count'],s['sizes']) for s in segments][:20])
+            (base/'finals'/(name+'.json')).write_text(json.dumps(segments))

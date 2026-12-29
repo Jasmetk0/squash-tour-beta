@@ -1,0 +1,119 @@
+"""Link post-commit window adoption telemetry to a separately produced FAX reference."""
+import sys,json,hashlib,subprocess
+from pathlib import Path
+from tools.gen2_perf_lab.pairs import _compare,ORDER
+from collections import Counter
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229/recovery')
+def get(p):return json.loads(Path(p).read_text())
+def proof(tag):
+    status=get(R/'logs'/(tag+'.json'))
+    assert status['status']==0
+    return get(R/'results'/(tag+'.json'))
+def digest(values):
+    return hashlib.sha256(json.dumps(values).encode()).hexdigest()
+def source(path):
+    if path=='w05': path='s0w05'
+    if path=='r95':
+        ref=get(dest/'w05-fork.json')
+        assert ref==get(R/'results/clean-recovery-w05.json')
+        root=ref['identity']
+        assert root['target']==[get(dest.parent/'fax/receipts.json')['witnesses'][94][k] for k in (0,2)]
+        return dict(final_head_id=root['target'][0],final_head_root=root['target'][1],
+                    final_ranking_fingerprint=root['restored']['ranking'])
+    data=get(R/'results'/(path+'.json'));return data.get('benchmark',data)['integrity']
+def pretty(row):
+    return {k:round(row[k],3) for k in ('wall','cpu') if k in row}|{k:round(row[k]/1024,2) for k in ('peak_before','peak_after','rss_before','rss_after','peak_kib','rss_kib') if k in row}
+def show(tag,db='w19',reference='w18'):
+    item=proof(tag);rep=item['report'];identity=rep['identity'];ref=source(reference)
+    assert identity['target']==[ref[k] for k in ('final_head_id','final_head_root')]
+    assert identity['restored']['ranking']==ref['final_ranking_fingerprint']
+    assert identity['source']['head']==[source(db)[k] for k in ('final_head_id','final_head_root')]
+    assert item['affinity']==[0,4] and item['mode']=='process' and rep['mode']=='time'
+    if reference=='r95':
+        assert item['fork'] and db=='w05' and item['age']==9
+        assert identity=={k:v for k,v in get(dest/'w05-fork.json')['identity'].items() if k!='replay'}
+    positions=[i for i,row in enumerate(item['checks']) if row['restore']]
+    i,=positions
+    first,adopt,reopen=item['checks'][i-1:i+2]
+    print(tag,item['runtime_sha256'][:14],identity['target'][0],len(item['checks']))
+    for k in ('before_position','events','reads_sha256','encoded_sha256'):
+        assert first[k]==adopt[k]==reopen[k]
+    for stage,row in [('verify',first),('adopt',adopt),('reopen',reopen)]:
+        print(stage,row['events'],row['predecoded'],row['previous_packed'],pretty(row))
+        print(row['extra'],row['counters'])
+        assert row['reads_sha256']==row['encoded_sha256']
+        assert row['extra']['encoded_bytes']==first['extra']['encoded_bytes']
+        assert row['extra']['packed_bytes']==first['extra']['packed_bytes']
+        assert row['extra'].get('decoded_events',0)==(0 if stage=='adopt' else row['events'])
+    assert first['borrowed'] and not adopt['borrowed'] and not reopen['borrowed']
+    assert adopt['predecoded']==adopt['events'] and not first['predecoded'] and not reopen['predecoded']
+    print('full restore',pretty(rep['samples']['restore']),rep['samples']['restore']['counters'])
+    return item, i
+def combine(tag1,tag2,db,reference):
+    (a,i),(b,j)=[show(t,db,reference) for t in (tag1,tag2)]
+    assert i==j
+    for field in ('identity','writer_context'):
+        assert a['report'][field]==b['report'][field]
+    for phase in a['report']['samples']:
+        ca,cb=(Counter(r['report']['samples'][phase].get('counters',{})) for r in (a,b))
+        if phase=='restore':
+            c,d=(row['checks'][i] for row in (a,b))
+            assert ca-cb==Counter(blobs_read=c['events'],bytes_read=c['extra']['encoded_bytes'])
+            assert cb-ca==Counter(blob_exact_reuses=c['events'])
+        else: assert ca==cb,(phase,ca-cb,cb-ca)
+    for k,(x,y) in enumerate(zip(a['checks'],b['checks'],strict=True)):
+        for f in ('owner','pointer','restore','borrowed','events','predecoded','before_position','reads_sha256','encoded_sha256'):
+            assert x[f]==y[f],(k,f,x[f],y[f])
+        for f in ('noted','same_packed','packed_bytes','encoded_bytes','decoded_events'):
+            assert x['extra'].get(f)==y['extra'].get(f)
+        if k==i:
+            assert x['extra']['same_packed']==x['events']==y['extra']['proof_reads']
+            assert x['previous_packed']==x['events'] and y['previous_packed']==y['events']
+            assert not x['extra'].get('proof_reads')
+        else:assert x['counters']==y['counters']
+    return a,b,i
+def series(tag1,tag2,key,db='w19',reference='w18'):
+    a,b,i=combine(tag1,tag2,db,reference)
+    r=dict(schema='gen2.perf.restore_window.v1',order=ORDER,profile='fast',readers=1,
+      affinity=[0,4],age=a['age'],seed='0',archive_readers='0',inputs=dict(A=a['runtime_sha256'],B=b['runtime_sha256']),target_index=i,
+      source=db,target=reference,identity=a['report']['identity'],writer_context=a['report']['writer_context'],diagnostic={},metrics={})
+    for arm,record in zip('AB',[a,b],strict=True):
+        r['diagnostic'][arm]=dict(checks=record['checks'][i-1:i+2],restore=record['report']['samples']['restore'])
+    allrows=[proof(f'{key}-{n}-{arm}') for n,arm in enumerate(ORDER,1)]
+    for arm,item in zip(ORDER,allrows,strict=True):
+        assert item['mode']=='time' and item['identity']==r['identity'] and item['writer_context']==r['writer_context']
+        ref=(a if arm=='A' else b)['report']
+        extra={'verify_ancestor','adopt','adopt_checkpoint'}
+        assert set(item['samples'])==set(ref['samples'])|extra
+        for phase in ref['samples']:
+            assert item['samples'][phase].get('counters')==ref['samples'][phase].get('counters'),(arm,phase)
+        measures=item['samples']
+        for field in ('cpu','wall'):
+            assert 0<measures['adopt_checkpoint'][field]<measures['adopt'][field]
+            assert sum(measures[k][field] for k in ('verify_ancestor','persistence','adopt'))<=measures['restore'][field]+.002
+        counters=r.setdefault('nested_counters',{}).setdefault(arm,{})
+        for name in extra:
+            assert counters.setdefault(name,measures[name]['counters'])==measures[name]['counters'],(arm,name)
+    lhs,rhs=(r['nested_counters'][leg] for leg in 'AB')
+    assert lhs['verify_ancestor']==rhs['verify_ancestor']
+    for name in ('adopt','adopt_checkpoint'):
+        ca,cb=Counter(lhs[name]),Counter(rhs[name])
+        slot=r['diagnostic']['A']['checks'][1]
+        assert ca-cb==Counter(blobs_read=slot['events'],bytes_read=slot['extra']['encoded_bytes'])
+        assert cb-ca==Counter(blob_exact_reuses=slot['events'])
+    for phase in sorted(allrows[0]['samples']):
+        for field in ['wall','cpu']+([] if phase=='persistence' else ['peak_kib','rss_kib','start_kib']):
+            vals=[x['samples'][phase][field] for x in allrows]
+            if min(vals)<=0:continue
+            s=r['metrics'][phase+'_'+field]=_compare(vals)
+            if field in ('wall','cpu') or phase in ('restore','adopt_checkpoint'):
+                print(phase,field,*(round(s['median_'+arm]/(1024 if field.endswith('kib') else 1),2) for arm in 'ab'),s['change_pct'],s['paired_pct'])
+    if 'write' in sys.argv:
+        (dest/('restore-'+db+'-'+reference+'.json')).write_text(json.dumps(r,sort_keys=True,indent=2)+'\n')
+if __name__=='__main__':
+    args=[x for x in sys.argv[2:] if x!='write']
+    if sys.argv[1]=='probe':show(*args)
+    if sys.argv[1]=='pair':combine(*args)
+    if sys.argv[1]=='series':series(*args)

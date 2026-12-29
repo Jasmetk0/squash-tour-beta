@@ -1,0 +1,41 @@
+def _with_witness():
+    from tools.bench_fax_v03_full_season import canonical_hash
+
+    report = _window()
+    report["benchmark"]["integrity"]["final_head_root"] = "a" * 64
+    report["witnesses"] = [["new", "next-slot", "a" * 64, "b" * 64]]
+    report["command_digest"] = canonical_hash(report["witnesses"])
+    return report
+
+
+def test_window_retains_one_verified_witness_per_response():
+    reports = [_with_witness() for _ in pairs.ORDER]
+    result = pairs.summarize(reports)
+    assert result["common"]["witnesses"] == reports[0]["witnesses"]
+    del reports[-1]["witnesses"]
+    with pytest.raises(ValueError, match="Different"):
+        pairs.summarize(reports)
+
+
+@pytest.mark.parametrize("damage", ["revision", "action", "root", "response", "digest", "missing", "extra", "type"])
+def test_witness_consistency_is_checked_even_if_all_legs_match(damage):
+    from tools.bench_fax_v03_full_season import canonical_hash
+
+    report = _with_witness()
+    rows = report["witnesses"]
+    if damage in ("revision", "action", "root"):
+        rows[0][("revision", "action", "root").index(damage)] = "c" * 64
+        report["command_digest"] = canonical_hash(rows)
+    elif damage == "response":
+        rows[0][3] = "d" * 64
+    elif damage == "digest":
+        rows[0][3] = "bad"
+        report["command_digest"] = canonical_hash(rows)
+    elif damage == "type":
+        report["witnesses"] = None
+    elif damage == "missing":
+        rows.clear()
+    else:
+        rows.append(rows[0][:])
+    with pytest.raises(ValueError, match="witnesses"):
+        pairs.summarize([report] * 8)

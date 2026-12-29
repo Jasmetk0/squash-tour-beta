@@ -1,0 +1,31 @@
+from pathlib import Path
+from unittest.mock import patch
+from contextlib import closing
+import resource
+from tools import bench_fax_v03_full_season as bench
+from tests.experiment_gen2.test_native_finals_reservation import synthetic_document
+clock = bench.RunCalendar(52, 1, 2030, 2)
+document = synthetic_document(clock)
+db = Path('/workspace/verify-data/synthetic.sqlite')
+with (
+        patch.object(bench.RunCalendar, "fax_default", return_value=clock),
+        patch.object(bench, "load_fax_v03_design", return_value={}),
+        patch.object(bench, "build_fax_v03_portfolio_document", return_value=document),
+    ):
+    report=bench.run_benchmark(players=72, seed=802, db_path=db, verbose=False, target_ordinal=10, verify_reopen_restore=False)
+print(report['sporting_counts'],report['integrity'])
+from tools.phase6_checkpoint_verify import Scope, _history, check_boundary
+from tools.rng_v3.fax_logs import inspect_logs
+from beta_engine.experiment_gen2.l5audit import audit_checkpoint
+from beta_engine.experiment_gen2.l5store import L5Store
+opening=bench._resume_metadata(db)
+run,branch=opening['run_id'],opening['branch_id']
+scope=Scope(run,branch,report['integrity']['final_head_id'],report['integrity']['final_head_root'],False)
+info=db.stat()
+with closing(L5Store.inspection_reader(db, run, (info.st_dev, info.st_ino),immutable=True)) as store:
+    check_boundary(store.db,scope)
+    print(_history(store,scope))
+    audit=audit_checkpoint(store,run,scope.saved_head,scope.root)
+    print(audit)
+    print(inspect_logs(store,run,dict(head=scope.saved_head, root=scope.root,checkpoint=audit,finals=None,ordinary=(None,None,report['sporting_counts']['persisted_matches_played']))))
+print(resource.getrusage(resource.RUSAGE_SELF))

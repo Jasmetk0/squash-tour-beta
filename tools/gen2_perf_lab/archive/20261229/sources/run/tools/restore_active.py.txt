@@ -1,0 +1,120 @@
+"""Observe authenticated reads, encoded content and both sides of post-commit adoption."""
+import json,sys,resource,time,hashlib,os
+from contextlib import ExitStack
+from collections import Counter
+from types import SimpleNamespace
+from pathlib import Path
+from unittest.mock import patch
+from tools import bench_gen2_recovery as rec
+from tools.gen2_benchmark_memory import current_rss_kib,peak_rss_kib
+rec.bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import runtime_l5,history_lookup,archive_facts,l5store,verified_heads
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+from beta_engine.experiment_gen2.l5store import L5Store
+if not __debug__:raise SystemExit("checks required")
+R=Path('/workspace/run')
+source,age,expected=sys.argv[1:4]
+fork='fork' in sys.argv
+def get(path):return json.loads(Path(path).read_text())
+if expected=='r95':
+    ident=get(R/'results/clean-recovery-w05.json')['identity']
+    assert ident['replay']['steps']==104 and ident['replay']['anchor']=='not-used'
+    assert ident['target']==[get(R/'profiles/receipt629.json')['witnesses'][94][k] for k in (0,2)]
+    ref=dict(integrity=dict(final_head_id=ident['target'][0],final_head_root=ident['target'][1],
+            final_ranking_fingerprint=ident['restored']['ranking']))
+else:
+    ref=get(R/'results'/(expected+'.json'))
+    ref=ref.get('benchmark',ref)
+current=None;stages=[]
+def now():
+    return (time.perf_counter(),time.process_time(),current_rss_kib(),peak_rss_kib())
+def part(start):
+    w,c,r,p=now()
+    return dict(wall=w-start[0],cpu=c-start[1],rss_before=start[2],peak_before=start[3],rss_after=r,peak_after=p)
+decode=L5Runtime._decode_cp
+read=L5Store._read_blob_body
+note=L5Store._note_proof
+write=L5Runtime._decoded_event_bytes
+parse=history_lookup.decode_checkpoint_event
+proof=archive_facts.ArchiveFacts.prove_row
+def measure(rt,manifest,segment):
+    global current
+    assert current is None
+    ids=tuple(segment['window'])
+    caches=rt.store.archive_facts
+    decoded=rt._decoded_before
+    known=frozenset(decoded[0]) if decoded else frozenset()
+    facts=caches._packed.copy() if caches is not None else {}
+    row=dict(pointer=rt.pointer_id,owner=rt.branch_id,restore=decoded is not None,borrowed=bool(rt.borrows_heap),
+        events=len(ids),predecoded=sum(d in known for d in ids),previous_packed=sum(d in facts for d in ids),
+        facts=caches is not None,verify=caches.verify if caches is not None else None,
+        before_position=segment['base'],notes_proofs=rt.store._notes_proofs())
+    readings=[];encoded=[];counts=Counter()
+    current=(frozenset(ids),readings,encoded,counts,facts)
+    counts0=Counter(rt.store.counters.as_dict())
+    a=now()
+    try:out=decode(rt,manifest,segment)
+    finally:current=None
+    row.update(part(a))
+    row['counters']=dict(Counter(rt.store.counters.as_dict())-counts0)
+    row['extra']=dict(counts)
+    row['reads_sha256']=hashlib.sha256(json.dumps(readings).encode()).hexdigest()
+    row['encoded_sha256']=hashlib.sha256(json.dumps(encoded).encode()).hexdigest()
+    assert readings==list(ids) and encoded==list(ids),(len(readings),len(encoded),len(ids))
+    assert len(out.events)==len(ids)
+    if decoded:assert all(a is decoded[0][b] for a,b in zip(out.events,ids,strict=True))
+    stages.append(row)
+    print('adopt',len(stages),len(ids),len(known),row['extra'],round(row['wall'],2),row['peak_after'],file=sys.stderr,flush=True)
+    return out
+def body(store,digest):
+    value=read(store,digest)
+    if current is not None and digest in current[0]:
+        current[1].append(digest)
+        current[3]['packed_bytes']+=len(value)
+    return value
+def noted(store,digest,packed):
+    if current is not None and digest in current[0]:
+        current[3]['noted']+=1
+        if current[-1].get(digest)==packed:current[3]['same_packed']+=1
+    return note(store,digest,packed)
+def encode(rt,event):
+    if current is None:return write(rt,event)
+    w,c=time.perf_counter_ns(),time.process_time_ns()
+    raw=write(rt,event)
+    now_w,now_c=time.perf_counter_ns(),time.process_time_ns()
+    # Observer owns this extra digest. The engine still builds the real fingerprint.
+    current[2].append(hashlib.sha256(raw).hexdigest())
+    current[3]['extra_hash_cpu_ns']+=time.process_time_ns()-now_c
+    current[3]['writer_wall_ns']+=now_w-w
+    current[3]['writer_cpu_ns']+=now_c-c
+    current[3]['encoded_bytes']+=len(raw)
+    return raw
+def validate(raw,*args,**kwargs):
+    if current is None:return parse(raw,*args,**kwargs)
+    w,c=time.perf_counter_ns(),time.process_time_ns()
+    value=parse(raw,*args,**kwargs)
+    current[3]['parse_wall_ns']+=time.perf_counter_ns()-w
+    current[3]['parse_cpu_ns']+=time.process_time_ns()-c
+    current[3]['decoded_events']+=1
+    return value
+def prove(facts,store,digest):
+    if current is not None and digest in current[0]:current[3]['proof_reads']+=1
+    return proof(facts,store,digest)
+settings=dict(source=Path(source),replay=False,age=int(age),mode='time',fork=fork,keep=None)
+with ExitStack() as stack:
+    for obj,attr,probe in [(L5Runtime,'_decode_cp',measure),(L5Store,'_read_blob_body',body),(L5Store,'_note_proof',noted),
+        (L5Runtime,'_decoded_event_bytes',encode),(history_lookup,'decode_checkpoint_event',validate),
+        (archive_facts.ArchiveFacts,'prove_row',prove)]:
+        stack.enter_context(patch.object(obj,attr,probe))
+    report=rec._worker(SimpleNamespace(**settings))
+ident=report['identity']
+assert ident['target']==[ref['integrity'][k] for k in ('final_head_id','final_head_root')]
+assert ident['restored']['ranking']==ref['integrity']['final_ranking_fingerprint']
+if verified_heads.mode()=='process':
+    index,=[i for i,r in enumerate(stages) if r['restore']]
+    adopted=stages[index]
+    for key in ('events','reads_sha256','encoded_sha256'):
+        assert adopted[key]==stages[index-1][key]==stages[index+1][key]
+    assert adopted['predecoded']==adopted['events'] and not adopted['extra'].get('decoded_events')
+print(json.dumps(dict(report=report,checks=stages,fork=fork,mode=verified_heads.mode(),
+    affinity=sorted(os.sched_getaffinity(0)),age=int(age),runtime_sha256=hashlib.sha256(Path(runtime_l5.__file__).read_bytes()).hexdigest()),indent=2,sort_keys=True))

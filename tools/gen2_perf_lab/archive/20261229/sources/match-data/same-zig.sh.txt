@@ -1,0 +1,30 @@
+set -eu
+cd /workspace/match-data/zig-tree
+source ../zig-setup.sh
+out=/workspace/match-data/compilers
+i=0
+for math in py cpp cpp py cpp py py cpp; do
+    i=$((i+1))
+    python - "$math" "$i" "$out" <<'PY'
+import json
+from contextlib import nullcontext
+from pathlib import Path
+from statistics import median
+import sys
+from unittest.mock import patch
+
+from beta_engine.experiment_gen2 import native_math
+from tools.gen2_perf_lab.match_dispatch import trial
+
+math, i, out = sys.argv[1:]
+guard = patch.object(native_math, "_checked", return_value=None)
+with guard if math == "py" else nullcontext():
+    report = trial("v3", "native", 3, profile=int(i) < 3)
+assert report["native_sport_math"] == (math == "cpp")
+ref = json.loads((Path(out) / "v3-verify-B.json").read_text())
+assert report["binary_sha256"] == ref["binary_sha256"]
+assert report["witness"] == ref["witness"]
+(Path(out) / f"math-{i}-{math}.json").write_text(json.dumps(report))
+print(i, math, "wall, cpu", *(round(median(t[k] for t in report["samples"])*1e-9,3) for k in ("wall_ns","cpu_ns")))
+PY
+done

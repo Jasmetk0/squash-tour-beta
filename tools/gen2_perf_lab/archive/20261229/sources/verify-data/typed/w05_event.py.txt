@@ -1,0 +1,52 @@
+"""One real archival event. Keep only the first and last matches. For each pass, open immutable L5 source anew."""
+from real import *
+from types import SimpleNamespace
+from beta_engine.experiment_gen2 import l5store
+from beta_engine.experiment_gen2.l2 import CP_KEY
+def run(mode):
+    os.environ[s.FLAG]=mode
+    with source('fax') as (store,branch):
+        rid,root=store.branch_head(store.run_id,branch)
+        header=store.read_header(store.run_id,rid,root)
+        data=store.get_json(header['summary'])['closed']['cp.events']
+        seq=l5store.ClosedSeq("cp.events",data["base"],data["pages"],data["tail"])
+        segments=[store.get_json(d) for d in seq.segments(store)]
+        events=[segment for segment in segments if any(k.startswith('match:') for k in segment['keys'])]
+        assert len(events)==1
+        segment=events[0]
+        seq._check_segment(segment)
+        digest=segment['elements'][1]
+        text=store.get_utf8_bytes(digest)
+        rt=SimpleNamespace(run_id=store.run_id,branch_id=branch)
+        allids=json.loads((base/'finals/fax-ids.json').read_text())
+        keep=frozenset((allids[0],allids[-1]))
+        start=time.process_time()
+        if hasattr(h,'_group_accepted'):
+            records=h._group_accepted(rt,text.decode(),r._event_model,keep)
+        else:
+            records=h._accepted(rt,text.decode(),r._event_model)
+        cpu=round(time.process_time()-start,3)
+        assert [x.match_id for x in records]==allids
+        selected={}
+        discarded=set()
+        bodies=[]
+        for m in records:
+            names=[id(x.model_fields_set) for x in s._models(m.result)]
+            if m.match_id in keep:
+                selected[m.match_id]=names
+            else:
+                discarded.update(names)
+            bodies.append(hashes(m))
+        assert not any(set(ids)&discarded for ids in selected.values())
+        assert not set(selected[allids[0]])&set(selected[allids[-1]])
+        assert all(len(set(ids))==len(ids) for ids in selected.values())
+        result=dict(mode=mode,revision=rid,root=root,size=len(text),event=digest,
+            models_kept=sum(map(len,selected.values())),sets_discarded=len(discarded),
+            matches=len(records),rallies=sum(len(m.result.rally_log.events) for m in records),
+            physical=[sum(len(getattr(m.result,k).events if k=='timeline_log' else getattr(m.result,k).transitions) for m in records) for k in ['timeline_log','stamina_log']],
+            canonical=hashlib.sha256(json.dumps(bodies,sort_keys=True).encode()).hexdigest(),
+            peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,cpu=cpu)
+        print(json.dumps(result),flush=True)
+        assert store.db.total_changes==0
+        store.assert_same_file()
+run(sys.argv[1])

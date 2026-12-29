@@ -1,0 +1,13 @@
+set -eu
+d=/workspace/verify-data/audit
+for dist in verify inspect; do
+  cd /workspace/$dist
+  python "$d/real.py" "$2" "${3:-}" >"$d/$1-$dist.json"
+  cat "$d/$1-$dist.json"
+done
+python - "$1" <<'PY'
+import json,sys
+def c(name): return json.load(open('/workspace/verify-data/audit/'+sys.argv[1]+'-'+name+'.json'))['compare']
+assert c('verify') == c('inspect')
+print('same')
+PY

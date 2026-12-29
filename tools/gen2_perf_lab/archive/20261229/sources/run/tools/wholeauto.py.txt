@@ -1,0 +1,39 @@
+"""One live FAX all four CPU default fast profile, compared to the same build with helper limits."""
+import whole
+from whole import R,root,job,parse,validate,verifyproof
+from pathlib import Path
+import tempfile,sys
+def main():
+    key,tree,order,start,end=sys.argv[1:]
+    whole.WATCH='watch_tree.py'
+    whole.CPUS='0,1,2,3'
+    assert order in ('ABBA','ABBABAAB')
+    for i,arm in enumerate(order,1):
+        if not int(start)<=i<=int(end):continue
+        tag=f'{key}-{i}-{arm}'
+        with tempfile.TemporaryDirectory(prefix='g2-all-fast-') as name:
+            keep=Path(name)/'new'
+            g=job(tag,tree,['-m','tools.gen2_perf_lab.fax_window',root,'--target','122','--keep',keep],
+                  mem=11500,automatic=arm=='B')
+            if i<=2:
+                proof=job(tag+'-proof','lab',['-m','tools.compare_gen2_saved',R/'db/s2w01/fax.sqlite',keep/'fax.sqlite','--matches','5258'])
+                verifyproof(tag,g)
+                from sqlite_files import check as physical
+                physical(tag,R/'db/s2w01/fax.sqlite',keep/'fax.sqlite',proof)
+                print(proof['head'],proof['logs'],flush=True)
+            validate(g,automatic=(arm=='B'))
+            for original in (key+'-1-A',key+'-2-B')[:min(i,2)]:
+                verifyproof(original,parse(R/'results'/(original+'.json')))
+            m=parse(R/'logs'/(tag+'.json'))
+            nf=g['runtime']['settings']
+            print('tree evidence',m['tree_cpu_s'],m['sampled_pss_kib'],m['sampled_spawns'],nf.get('SQUASH_GEN2_MAX_READERS'),flush=True)
+            if arm=='B':
+                assert nf['SQUASH_GEN2_ARCHIVE_READERS']=='load' and nf['SQUASH_GEN2_MATCH_WORKERS']=='1'
+                assert 'SQUASH_GEN2_MAX_READERS' not in nf
+            else:
+                assert nf['SQUASH_GEN2_MAX_READERS']=='1' and m['sampled_spawns']==0
+            if i>1:
+                initial=parse(R/'results'/(key+'-1-A.json'))
+                for k in ('command_digest','witnesses','output_sha256'):
+                    assert initial[k]==g[k],k
+if __name__=='__main__':main()

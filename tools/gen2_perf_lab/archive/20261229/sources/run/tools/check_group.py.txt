@@ -1,0 +1,90 @@
+"""Pin individual encoding counters and trace the difference. Strict pairs still reject these inputs."""
+import pathlib,json,subprocess,hashlib,sys
+from collections import Counter
+from tools.gen2_perf_lab.pairs import _sample,_compare,summarize
+if not __debug__:raise SystemExit('checks required')
+R=pathlib.Path('/workspace/run')
+def get(p):return json.loads(p.read_bytes())
+def code(t):return hashlib.sha256(pathlib.Path('/workspace',t,'src/beta_engine/experiment_gen2/history_lookup.py').read_bytes()).hexdigest()
+def sha(tree):return subprocess.check_output(['git','-C','/workspace/'+tree,'rev-parse','HEAD'],text=True).strip()
+def rows(tag='part-open'):
+    common=get(R/'profiles/events-final.json')['pairs']['common']
+    out=dict(schema='gen2.perf.fresh_different_serialization.v1',base=sha('qa-core'),candidate=sha('parts'),
+             affinity=[0,4],scope='fresh Admin, projection, unprofiled',readers=1,archive_readers=0,profile='fast')
+    cx=Counter(common['fresh'])
+    expected=Counter(calls=880,models=46,bytes=3390285)
+    order='ABBABAAB'
+    reports=[];ms=[]
+    detail={'A':dict(cx),'B':dict(cx+expected)}
+    for index,leg in enumerate(order,1):
+        key=tag+'-'+str(index)+'-'+leg
+        if not (R/'logs'/(key+'.json')).exists():
+            print('waiting for',key)
+            return
+        assert get(R/'logs'/(key+'.json'))['status']==0
+        data=get(R/'results'/(key+'.json'))
+        identity,sample=_sample(data)
+        assert identity==dict(common,fresh=detail[leg])
+        assert all(data[k]==get(R/'results/event-final-1-A.json')[k] for k in ('identity','writer_context'))
+        assert data['samples']['fresh']['counters']==detail[leg]
+        reports.append(data)
+        ms.append(sample)
+    try:summarize(reports)
+    except ValueError as exc:
+        assert 'Different input, operation or output in run 2' in str(exc)
+    else:raise AssertionError('Strict mode should never accept different writer counters.')
+    for leg in 'AB':
+        assert all(_sample(item)[0]==dict(common,fresh=detail[leg]) for arm,item in zip(order,reports,strict=True) if arm==leg)
+    metrics={k:_compare([r[k] for r in ms]) for k in ms[0]}
+    out['pairs']=dict(order=order,common_except_encoding={k:v for k,v in common.items() if k!='fresh'},
+       fresh_counters=detail,expected_unequal_serialization=dict(expected),metrics=metrics,strict_pairs_accepted=False)
+    for k,v in metrics.items():
+        factor=1024 if k.endswith('kib') else 1
+        print(k,*(round(v['median_'+arm]/factor,3) for arm in 'ab'),v['change_pct'],v['paired_pct'])
+    return out
+def trace(tag='writer-frames'):
+    a,b=(get(R/'profiles'/(tag+'-'+tree+'.json')) for tree in ('qa-core','parts'))
+    ref=Counter(calls=880,models=46,bytes=3390285)
+    assert a['history']==code('qa-core') and b['history']==code('parts')
+    for key in ('fresh','phase'):
+        print(key,a[key],b[key])
+        assert Counter(b[key])==Counter(a[key])+ref,key
+    scan={r['check']['canonical']:r['check'] for r in get(R/'results/partition-all.json')['slots']}
+    assert not a['seen'] and len(b['seen'])==len(a['items'])==len(b['items'])
+    for x,y,(dg,taken) in zip(a['items'],b['items'],b['seen'],strict=True):
+        assert taken and x['digest']==y['digest']==dg and x['ids']==y['ids']==scan[dg]['names']
+        assert x['matches']==y['matches']==scan[dg]['count']
+    assert len({i['digest'] for i in a['items']})==len(a['items'])
+    changes={}
+    for key in ('calls','sizes'):
+        cx,cy=Counter(a[key]),Counter(b[key])
+        delta={k:cy[k]-cx[k] for k in sorted(cx.keys()|cy.keys()) if cx[k]!=cy[k]}
+        assert sum(delta.values())==ref['calls' if key=='calls' else 'bytes']
+        if key=='calls':assert sum(v for k,v in delta.items() if k.startswith('model('))==ref['models']
+        print('Differences',key,len(delta))
+        for k,v in sorted(delta.items(),key=lambda x:-abs(x[1]))[:12]:print(v,k)
+        changes[key]=delta
+    assert set(changes['calls'])<=set(changes['sizes'])
+    info=dict(traced_events=len(a['items']),native_delta=changes,phase=dict(A=a['phase'],B=b['phase']),
+              rows=[{k:x[k] for k in ('digest','ids','matches')}|dict(A=x['totals'],B=y['totals']) for x,y in zip(a['items'],b['items'],strict=True)])
+    # Cancel only the difference in Pydantic entry point at the outermost frame.
+    normalized={}
+    for key,delta in changes.items():
+        by_origin=Counter()
+        for call,v in delta.items():
+            name=call.removesuffix('>main.py:847:model_validate_json').removesuffix('>type_adapter.py:466:validate_json')
+            by_origin[name]+=v
+        normalized[key]={k:v for k,v in by_origin.items() if v}
+    print('attribution',normalized)
+    assert normalized['calls'].keys()==normalized['sizes'].keys()
+    assert sorted(zip(normalized['calls'].values(),[normalized['sizes'][k] for k in normalized['calls']],strict=True))==[(23,39281),(23,896586),(23,1170728),(23,1170728),(788,112962)]
+    assert sum(v for k,v in normalized['calls'].items() if k.startswith('model('))==46
+    assert sum(v for k,v in normalized['calls'].items() if ':match_seed>' in k)==sum(r['matches'] for r in info['rows'])==788
+    info['excluding_pydantic_entry_frame']=normalized
+    return info
+if __name__=='__main__':
+    data=rows()
+    if 'trace' in sys.argv and data:
+        data['trace']=trace()
+        if 'write' in sys.argv:
+            (R/'profiles/part-open.json').write_text(json.dumps(data,indent=2,sort_keys=True)+'\n')

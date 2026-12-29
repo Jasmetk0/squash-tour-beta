@@ -1,0 +1,94 @@
+source	scope	evidence	junit_utc	junit_or_printed_s	passed	failure	setup_or_other_error	skipped	deselected_printed	warnings_printed	source_sha256
+run/logs/admin-focused.xml	development	JUnit	2026-12-29T07:00:35.358601+00:00	223.313	19	0	0	0	0	244	a30b60ba8468172d84d51a59e3cd3afab0fec947fc81b3bca8488415e6f2ed11
+run/logs/admin-release.xml	development	JUnit	2026-12-29T10:00:24.725658+00:00	60.267	9	0	0	0	0	0	49cde31a75d8179b44055776c5330d09a4beff9304d187f74ccc39654d34948c
+run/logs/admin-switch-negative.xml	development	JUnit	2026-12-29T07:25:46.537208+00:00	10.189	0	1	0	0	5	0	6b26d4510c2ca77d18e736e970f768830c1e605ea24c7d3d289d5e2b3d8b99a3
+run/logs/admin-switch-primary.xml	development	JUnit	2026-12-29T07:25:28.402123+00:00	10.343	1	0	0	0	5	0	8592c4e2691143ba9d236002e0a7ced6a0d971ef60f5c0cc74cdd34639bb1807
+run/logs/case-a.xml	isolated-W52	JUnit	2026-12-29T14:03:42.544923+00:00	1806.597	0	0	2	0			59269c159ef978461e12c16196e60f1eeb287c9e982c95e5d0893ebd941c37e2
+run/logs/case-b.xml	isolated-W52	JUnit	2026-12-29T14:34:00.199433+00:00	1822.631	0	0	2	0			2256f7093489b9d531e779db6208c904a7fbf3a47843e7bbbd8b73df81db2dca
+run/logs/cold-branch-peak.xml	development	JUnit	2026-12-29T03:14:25.937707+00:00	85.973	89	0	0	0	0	317	06e8204ebfcb605373e72671917e7f4effa5a9f8d9281f394e230ca2286da986
+run/logs/cold-branch-probe.xml	development	JUnit	2026-12-29T03:10:16.087971+00:00	74.656	72	0	0	0	0	317	b06c1beeff96eecbf9e22901b98507d7be53edd43e07c063253a9955420767e4
+run/logs/core-added.xml	development	JUnit	2026-12-29T02:07:34.420092+00:00	82.750	182	0	0	0	0	50	0bfaecd2c189c5de9642d1b208de99c27e36cf7106a8b48c7a06cdf8aa5d2695
+run/logs/core-recovery-clean.xml	development	JUnit	2026-12-29T02:09:14.914837+00:00	197.738	1	0	0	0	0	0	44c70d5a10d64f33b4282b50224d2ed03f264f42d08d6335cf97e675dff37a75
+run/logs/final-added.xml	final-clean	JUnit	2026-12-29T15:23:16.991216+00:00	288.674	339	0	0	0	0	246	b7c235ce11971afd465a54233866a6e2948870978862d2adfcda191637971ba2
+run/logs/history-broad.xml	development	JUnit	2026-12-29T01:47:43.481620+00:00	1547.207	434	2	0	0	0	787	68926919b42b5e310f15cd4275de093749252b29fde0c4901ea1a1e843855cb6
+run/logs/history-final.xml	final-clean	JUnit	2026-12-29T15:22:48.627856+00:00	1749.122	453	0	0	0	0	787	fdfe2fa2d3fa7c9dd303b350c485f24b9b1a3cdbbb9c3c4c283f07353ebe709e
+run/logs/legacy-final.xml	final-clean	JUnit	2026-12-29T15:28:43.672985+00:00	512.471	105	0	0	0	0	8	a4d8f30816254f02d019889062e6bb8f5fae08599e3649cff808d22b3b6b398f
+run/logs/linear-pilot-qa.xml	development	JUnit	2026-12-29T01:58:44.694888+00:00	41.627	205	0	0	0	0	0	a3c498bbc4a1a31db44da9a18df8185c0b3a4b346f1d0839a38b668cb99b0454
+run/logs/observe-accept.xml	development	JUnit	2026-12-29T02:44:29.514819+00:00	23.499	93	0	0	0	0	50	ff3db50f845b473b4c17c71063604117e819880d05a82c1462f90953f8813dd1
+run/logs/parts-slot-check.xml	development	JUnit	2026-12-29T05:00:26.690390+00:00	101.567	38	0	0	0	0	196	8040a6768853ac53f77055757e7de387473bf3be0e72a6cef6d5d388a0c242fb
+run/logs/phase6-alone.xml	development	JUnit	2026-12-29T02:02:04.143699+00:00	315.997	2	0	0	0	0	196	3401dc93f94518484d82fd5a62f24fdab485906ca76b5c89c82141382c8cb23d
+run/logs/portable-before-open.xml	development	JUnit	2026-12-29T03:48:17.089005+00:00	2.238	18	0	0	0	0	0	d03eef4fb2ba173754d2bd017b3885e5ae28db32e68e2143009eaf3365e98144
+run/logs/portable-broad.xml	development	JUnit	2026-12-29T01:36:49.154926+00:00	645.021	258	0	0	0	0	2401	10604b507ee21b490693ccbd004158533aa67f55a4868972acaa08f6a4d2029d
+run/logs/portable-final.xml	final-clean	JUnit	2026-12-29T15:22:48.932194+00:00	905.146	279	0	0	0	0	2401	0a62bb49b4d8221a6460eebe01d5239257ba4ba91496e757e6771819c48aafde
+run/logs/portable-guard.xml	development	JUnit	2026-12-29T01:53:41.424840+00:00	652.157	273	0	0	0	0	2401	56c8c9b253c803426cc7896f2f1e1a9e2d1d6eae1c98701b44403f368edcce97
+run/logs/pure-ahead-ground.xml	development	JUnit	2026-12-29T02:47:33.682441+00:00	27.972	205	0	0	0	0	0	ca0a1b5776ee50a554566187bcd46ef5d12609d6ff08521ff00d4c77c12d0de4
+run/logs/pure-bytes-ground.xml	development	JUnit	2026-12-29T02:47:32.027692+00:00	28.327	205	0	0	0	0	0	3a8a9b001d5520e1e168a6263d12c032d1e3dc612d1921ff756227cfa5b8fc50
+run/logs/queue2-ground.xml	development	JUnit	2026-12-29T03:11:07.612075+00:00	25.001	205	0	0	0	0	0	a3f3a11328b9147e28c5b17f346f47cc28a7d5ed46f455db9c4c781f4fb26a6d
+run/logs/reader-checked.xml	reader-fix	JUnit	2026-12-29T12:00:17.542586+00:00	34.340	48	0	0	0	0	0	71327488e8cdc1d250830a73397df1a3578871b856b48ea7b36eb11e0d67f12e
+run/logs/reader-negative-full.xml	development	JUnit	2026-12-29T11:59:56.012745+00:00	1.629	6	0	0	0	0	0	d1800be4f1d4a97ce6e05ca112bcf16c539de7fbfde428165884b0578cf85f6f
+run/logs/reader-negative.xml	development	JUnit	2026-12-29T11:58:22.660897+00:00	2.070	1	4	0	0	0	0	ebbffba06a02db14773eb643d93e625ab9def8ef5530d0d0fb679cf3e593bf7e
+run/logs/reader-original.xml	development	JUnit	2026-12-29T12:00:11.370555+00:00	0.240	2	4	0	0	0	0	0dc9772027bdfe6be567d5ae62de21c9dccf50013173c3773632597bfb7f725c
+run/logs/reader-positive.xml	development	JUnit	2026-12-29T11:58:49.171392+00:00	18.810	33	0	0	0	0	0	159875373aad3d09c70ebbdd44eead0de79f1a1af6a2258889ad079b72958c93
+run/logs/replay-intervals.xml	development	JUnit	2026-12-29T08:05:44.529510+00:00	2.565	102	0	0	0	0	0	159282180e5992e82fb4921a33f7e65ed58a0d9bedc7a6f333b9b54eeae2cb55
+run/logs/restore-accepted.xml	development	JUnit	2026-12-29T05:17:04.555752+00:00	112.054	335	0	0	0	0	196	4ae8d2232532062da657c7236e31ca7a299efbc90ac760590ea99864ff3ebe42
+run/logs/restore-phases-cli.xml	development	JUnit	2026-12-29T04:33:07.736621+00:00	2.296	29	0	0	0	0	0	e0a9b2c3f6d055fbfb62785ecd56cabbe2702f2d3ed31c43fc855ae434e3485e
+run/logs/restore-window-target.xml	development	JUnit	2026-12-29T04:22:13.653843+00:00	10.132	18	1	0	0	0	7	b8f18faa5691996bf91ef935f0381984f6872c9f771051f3c20cd0b18ef00785
+run/logs/restore-window-with-fixture.xml	development	JUnit	2026-12-29T04:22:34.103433+00:00	97.798	19	0	0	0	0	196	aa10c5cab52582d3d905c7cba759bc306c99ace7d9085fa08bd68ef1d1d41fcd
+run/logs/reuse-broader.xml	development	JUnit	2026-12-29T05:02:24.604983+00:00	115.732	183	0	0	0	0	196	1bbe028eecbda704895c3a1382d73120c74960d8d88569394b5a06b963ff480f
+run/logs/reuse-type-check.xml	development	JUnit	2026-12-29T05:14:48.132835+00:00	1.771	21	0	0	0	1	0	002c0c6de3e8a610871e3d8c4b5c62e30b95438ac34a51834cf196cb36d5c09e
+run/logs/rows-probe-tool.xml	development	JUnit	2026-12-29T05:00:12.521235+00:00	3.070	149	0	0	0	0	0	6a92977a048de701af91aba1885b83a97f9de0d190558a05c4f1860049d19946
+run/logs/save-focus.xml	development	JUnit	2026-12-29T05:47:42.365561+00:00	1.949	76	0	0	0			4efbec1adc62c09b96b616128e4c088ef5f77f2d253846446cfa9fca6cbff2a0
+run/logs/save-focus2.xml	development	JUnit	2026-12-29T06:00:02.723829+00:00	2.256	79	0	0	0			febd36de355619813385dfc10073ab11b16dfe39658bf3f6743d7bb1325352cf
+run/logs/unindexed-core.xml	development	JUnit	2026-12-29T03:31:07.436374+00:00	32.210	205	0	0	0	0	0	4db279f6713828f137da7acddd09cf7a31f0130925be40b40699485ee2c2ae8e
+run/logs/unindexed-extra.xml	development	JUnit	2026-12-29T03:40:35.960893+00:00	21.059	46	0	0	0	0	0	e282812d8fec6addd0bfef7f04712350447c9297c8265e272e7a45b5e4ff4ba8
+run/logs/unindexed-real.xml	development	JUnit	2026-12-29T03:54:37.969298+00:00	3.778	24	0	0	0	0	0	a948f46c77ecb3480b69c32f6abe77b271c3f8d4e04052fda216a1a4f3288fd4
+run/logs/witness-evidence-final.xml	development	JUnit	2026-12-29T03:40:33.979078+00:00	25.409	105	0	0	0	0	50	3e8517a8646fde5c7cbb818c2cf937c93ffb616e79eea88ca7d5beccae58342a
+run/logs/witness-evidence-writer.xml	development	JUnit	2026-12-29T03:43:53.389942+00:00	21.336	107	0	0	0	0	50	1f0f9488ed90e9c89701fbe2099e10c315cb4bee8da68d4ee9e25fce56fae146
+run/logs/witness-evidence.xml	development	JUnit	2026-12-29T03:29:12.272464+00:00	2.379	68	0	0	0	0	0	bf87552e9ed3dc7af3a6a818ac0ec6f5c2044f69163c7e6238bb07a408cc5370
+verify-data/audit/checkpoint-fixed.xml	development	JUnit	2026-12-29T00:53:15.099032+00:00	7.896	135	0	0	0			7a9558f66c1dfd31a1add24b6bd6a26ec67f74128c40950ab632d0a54e7c4531
+verify-data/audit/checkpoint-official.xml	development	JUnit	2026-12-29T00:50:11.814114+00:00	4.318	132	0	0	0			952d209a565dab3bfde911e1b207d25d56395937cf226c5e661d9f832abd8276
+verify-data/audit/combined.xml	development	JUnit	2026-12-29T01:01:42.897349+00:00	4.719	227	0	0	0			bfb6951c285012920e94ada41b9685fa492f85194486c9ce154eb5a11915bf00
+verify-data/audit/docs-S81mYW/synthetic.xml	development	JUnit	2026-12-29T00:59:45.409042+00:00	69.023	1	0	0	0			3c3538427060751c98b5487104cca6de68e7a199bac9fa1d066308b8cb73b2ab
+verify-data/audit/extra.xml	development	JUnit	2026-12-29T01:04:51.464644+00:00	0.705	65	0	0	0			79e7a13c514afd22d50d9b0b53855cb3bc5671975eadfa7093d40c6eda641308
+verify-data/audit/fax-window.xml	development	JUnit	2026-12-29T01:05:03.552487+00:00	2.062	7	0	0	0			1d15c52ddb49f20eb80a310ba9b070d4c62932e525534debe315d7256074b43e
+verify-data/audit/leak-green.xml	development	JUnit	2026-12-29T00:53:05.803269+00:00	0.087	3	0	0	0			8a3b193e30b30f4fee6f0488cb30a2cb08f6a6f280b59f8461e13fe298c40e4f
+verify-data/audit/leak-red.xml	development	JUnit	2026-12-29T00:52:54.434509+00:00	0.093	0	3	0	0			3ec41026bbcb0877eb60d11e90d197e9ff3b0075a1653f2eede5fbeb57691ec5
+verify-data/audit/off-compiled.xml	development	JUnit	2026-12-29T01:04:29.526232+00:00	8.386	65	0	0	0			02507ba7a0e761921537e1a713cd5159eef89fc5c4a3b0c67ac8c45fc9238725
+verify-data/audit/off-python.xml	development	JUnit	2026-12-29T01:04:45.089490+00:00	1.234	65	0	0	0			72dd648b6b882e08d104e3dc9a8f9fd2f4cef8a47837ec7102552e5dd0d41e41
+verify-data/audit/on.xml	development	JUnit	2026-12-29T01:04:49.401507+00:00	0.685	65	0	0	0			99b8a495a795e4681ddfc7984e4e6ca98989f27482be7b70b2897cf38e76c3d7
+verify-data/audit/verify.xml	development	JUnit	2026-12-29T01:04:47.266723+00:00	0.753	65	0	0	0			648800a0ae3a43c749aab495e7618b360b7e059690007412f613d8e48bab4b95
+verify-data/audit/wal-official.xml	development	JUnit	2026-12-29T00:59:17.473796+00:00	4.729	39	0	0	0			4d2ba37d3220eb7f6f272ff18be8149ea22098a0f39c291cb6a1ac1494ce1499
+verify-data/audit/zip-extended.xml	development	JUnit	2026-12-29T00:57:28.089737+00:00	2.332	88	0	0	0			1875f0ae722100ea5800afb401777e95b57a078e5ab7b05d1c3a54565029ab48
+verify-data/audit/zip-focused.xml	development	JUnit	2026-12-29T00:54:46.783047+00:00	138.766	57	0	0	0			509476b470af4d49b95ce9a528048dd961714fd348d23695f39a212d86c416f7
+verify-data/pytest-saved.xml	development	JUnit	2026-12-29T00:27:35.262660+00:00	118.773	62	0	0	0			03093b32d54c7ddb290530ca18423503c43acc29bc6644ad6d9f909eb541b14c
+verify-data/typed/extra.xml	development	JUnit	2026-12-29T01:30:51.432627+00:00	12.032	19	1	0	0			46cf7157d113383826c39b2711b5707b7933754c4e2776b47f764356c3c287a4
+verify-data/typed/load-base-verify.xml	development	JUnit	2026-12-29T01:31:16.063938+00:00	2.502	1	0	0	0			2b8cb3fd293f12ffb1da0ab5a378de81937c8df9227288eea031c4e8aec163d6
+verify-data/typed/load-fixed-verify.xml	development	JUnit	2026-12-29T01:31:22.845715+00:00	2.349	1	0	0	0			70c0c9caad71bf5eae81f509561ca9e43b1fc9ab23bb471dac0ab55575130534
+verify-data/typed/membership-fixed.xml	development	JUnit	2026-12-29T01:24:23.667381+00:00	3.909	171	0	0	0			2d65244f607c8952940571c5aa4aa95698ea566a499473bb456af78e336a360e
+verify-data/typed/membership.xml	development	JUnit	2026-12-29T01:23:14.966934+00:00	5.777	9	35	0	0	0	0	49edfcd28d8f30e6617f336c1466772dd2924953712c406c66121265119befb6
+verify-data/typed/sample-membership.xml	development	JUnit	2026-12-29T01:34:45.026291+00:00	4.229	171	0	0	0			6bcd545cb87278218c086f5e5db7d45f0d99cdfbc07e3a6535faa7977153dd08
+match-data/test-dispatch.txt	development	pytest-summary		2.33	9	0	0	0	0	0	1dd711c9bb807fa33efd62c429924dc2301b286237c14c314c6539e55049101e
+match-data/zig-tests.log	development	pytest-summary		82.49	216	0	0	0	0	0	2869ed9b27dc93b13519a175c3fbc730b791f962066b84d0dff8c514e7aca4a1
+portable-data/portable-suite.txt	development	pytest-summary		15.06	20	0	0	0	0	22	b8b1023686ae721cc85666a2cf218ad4e27d8e545797a2b010ec7276d90b7f3b
+run/logs/bench-integrated.txt	development	pytest-summary		25.05	60	0	0	0	0	50	bd6c8ce27d8c7cc1249d8a16ebc4724789c1ac629f0c8671655d488bee4bd500
+run/logs/events-flag-before.txt	development	pytest-summary		2.47	0	1	0	0	18	0	2b1d841e3dcc8a18324305bed90d7d736e59f744985a8eed643808de7760b108
+run/logs/final-sets-first.txt	development	pytest-summary		32.98	172	0	0	0	0	0	4c5ab4a6f0c0afee483ad4e6442916ed4e8c9f3878e4c0c942683309ce8a9e1d
+run/logs/fork-last.txt	development	pytest-summary		8.08	37	0	0	0	0	0	b9df404f52d3c9adf9f2872588005212d1980686b3c2a9c3796341db25a0305a
+run/logs/fork-second.txt	development	pytest-summary		8.10	37	0	0	0	0	0	306415a3014b19eb752151995281c649637a8fcee2eac55ec2f87a9827e25a15
+run/logs/fork-third.txt	development	pytest-summary		7.80	37	0	0	0	0	0	095806b8d3c11d33c2a67d658761c848f05c3f07280aa7983355ded93ba6f189
+run/logs/life-control.txt	development	pytest-summary		5.86	0	1	0	0	0	0	cf798e830f1813cca837d96dd7a89aa4bd2f132efe6cbc6b34a39ae1cd8d41bd
+run/logs/life-first.txt	development	pytest-summary		37.00	4	1	0	0	0	0	958a0f0f02f350c9b75bdef8dda426f45c6cc235b8d12cbd128535e5d46b202a
+run/logs/life-full.txt	development	pytest-summary		38.43	8	0	0	0	0	0	587785ba358f10418139e3ad64aca426fe0525bee233f6f49ca42034005b5465
+run/logs/life-rank.txt	development	pytest-summary		8.21	0	1	0	0	4	0	441a7bf0e715028d095afb0127f8c81aa1651b0bdc205d230a977300e977275e
+run/logs/life-rank2.txt	development	pytest-summary		12.32	1	0	0	0	4	0	f17ee3fad4401394c27dc447bea5e5484703aa6c6b8f02fecd6a4fe2bd5d1c47
+run/logs/merged-audit-qa.txt	development	pytest-summary		4.39	116	0	0	0	0	0	26e17537a84ee4f8a00137439dcf579d390f38496e608b5370f8eeac77f1b243
+run/logs/merged-audit.txt	development	pytest-summary		3.25	116	0	0	0	0	0	fb1969b2a49c750f01d97c8566e23cb35123940d9b5027521fe7672dc6623dec
+run/logs/sets-real1.txt	development	pytest-summary		102.71	36	3	0	0	0	196	0be38d40bed920edc97e479d27cc5ca2c792c25470f72f196e7e0d712b069fe5
+run/logs/stream-now.txt	development	pytest-summary		0.83	47	0	0	0	0	0	048743882526bad78b9135cec3529a48889c9619c8d5a5758e2bf50f4e4381d4
+run/logs/test-first-portable.txt	development	pytest-summary		2.06	9	0	0	0	0	0	f60f6c9c3bfdce62275dae501f438dafd7d44e2080432abcfc6fbfe0a9f961f2
+run/logs/test-first.txt	development	pytest-summary		35.26	23	0	0	0	0	0	fafe0de52f7a6e37076cb929f073e37e86e9585f2095b4fdc6adff77b6c9fe7d
+run/logs/test-recovery.txt	development	pytest-summary		4.90	12	0	0	0	0	0	f2abc1379d1d6836b591312d03191e948a802497c9219ca4c6b974673eda65b6
+run/logs/typed-membership.txt	development	pytest-summary		2.78	44	0	0	0	0	0	cbc025097f48b68f9127d3e6818f3f3664ae8a070828c4088ca3d4cf07b83534
+run/logs/zip-integration.txt	development	pytest-summary		0.81	26	0	0	0	0	0	9b008d790f6f7b378a8d0e3c8e41c47a60e5bceb8fc117405066db118a75d893
+run/logs/zip-partial-before.txt	development	pytest-summary		0.36	0	2	0	0	31	0	73b97f35bcafb382411f8e89357042c2e87b293ee63069e6ff8af7921d3d9c29
+run/logs/zip-reentry-before.txt	development	pytest-summary		0.15	0	2	0	0	0	0	17fa286e4498a4ac2f21c3a43681aff3e0e3deed5440e713a98528f81af75c1a

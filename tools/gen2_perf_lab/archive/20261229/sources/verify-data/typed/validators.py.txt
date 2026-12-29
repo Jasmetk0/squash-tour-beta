@@ -1,0 +1,87 @@
+from real import *
+from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot,ClosedSlotRoster,KnownSlotRoster
+from pydantic import ValidationError, TypeAdapter, BaseModel
+from types import SimpleNamespace
+import contextvars
+M=c.CalendarContinuationMatch
+O=c.ClosedResultObserver
+class Wrapped(BaseModel):
+    child:M
+class Sub(O): pass
+with source('synthetic') as (store,branch):
+    info=json.loads((base/'finals/synthetic.json').read_text())[0]
+    text=store.get_utf8_bytes(info['elements'][1]).decode()
+    doc=json.loads(text)
+    slot=GlobalSlot.model_validate_json(text)
+    a,b=slot.accepted
+    ma,mb=[m.model_dump_json() for m in (a,b)]
+    ids=[a.match_id,b.match_id]
+    assert a.validate_evidence() is a
+    seen=[]
+    owned=[]
+    offer=O(frozenset(),seen.append)
+    def check(label,called=()):
+        assert [x.match_id for x in seen]==list(called),(label,len(seen),len(called))
+        print(json.dumps(dict(case=label,calls=len(seen))),flush=True)
+        seen.clear()
+    assert GlobalSlot.model_validate_json(text,context=offer)==slot
+    check('explicit-all',ids)
+    assert GlobalSlot.model_validate_json(text,context=O({a.match_id},seen.append))==slot
+    check('explicit-keep',ids[1:])
+    assert M.model_validate_json(ma,context=offer)==a
+    check('explicit-single',ids[:1])
+    assert M.model_validate(dict(a),context=offer)==a
+    check('python-dump')
+    assert M.model_validate(a,context=offer)==a
+    check('python-instance')
+    assert M.model_validate_json(ma,context=Sub(set(),seen.append))==a
+    check('subclass')
+    assert M.model_validate_json(ma,context=SimpleNamespace(offer=seen.append))==a
+    check('foreign-context')
+    assert M.model_validate_json(ma,context={'offer':seen.append})==a
+    check('mapping')
+    with c.observe_validated_results(owned.append):
+        assert GlobalSlot.model_validate_json(text,context=offer)==slot
+        check('external')
+        assert [x.match_id for x in owned]==ids
+    assert c._result_observer.get() is None
+    local=[]
+    def nested(result):
+        seen.append(result)
+        assert c._result_observer.get() is None
+        assert M.model_validate_json(mb)==b
+        assert contextvars.copy_context().run(M.model_validate_json,mb)==b
+        assert GlobalSlot.model_validate_json(text)==slot
+        assert Wrapped.model_validate_json('{"child":'+mb+'}').child==b
+        assert Wrapped.model_validate_json('{"child":'+mb+'}',context=O(set(),local.append)).child==b
+    assert Wrapped.model_validate_json('{"child":'+ma+'}',context=O(set(),nested)).child==a
+    assert [x.match_id for x in local]==ids[1:]
+    check('nested-validator',ids[:1])
+    roster=ClosedSlotRoster()
+    one=GlobalSlot.model_validate_json(text,context=roster)
+    two=GlobalSlot.model_validate_json(text,context=roster)
+    assert one==two==slot
+    assert one.players and all(x is y for x,y in zip(one.players,two.players,strict=True))
+    assert one.accepted[0].result is not two.accepted[0].result
+    doc['players']=[]
+    partial=json.dumps(doc,separators=(',',':'),sort_keys=True)
+    again=GlobalSlot.model_validate_json(partial,context=KnownSlotRoster(slot.players,()))
+    assert again==slot and all(x is y for x,y in zip(again.players,slot.players,strict=True))
+    check('rosters')
+    bad= json.loads(ma)
+    bad['result']['match_id']=b.match_id
+    try:
+        M.model_validate_json(json.dumps(bad),context=offer)
+    except ValidationError as exc:
+        assert 'identit' in str(exc)
+    else: raise AssertionError('malformed match')
+    check('invalid-identity')
+    bad=json.loads(ma)
+    bad['result']['rally_log']['events']=[]
+    try: M.model_validate_json(json.dumps(bad),context=offer)
+    except ValidationError: pass
+    else: raise AssertionError('empty rally log')
+    check('invalid-rallies')
+    assert c._result_observer.get() is None and not store.db.total_changes
+    store.assert_same_file()
+    print(json.dumps(dict(peak=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)),flush=True)

@@ -1,0 +1,104 @@
+"""Full equality of authenticated large archived GlobalSlot inputs, using both decoders."""
+import hashlib,sys,os,time,gc,json
+from contextlib import closing
+from itertools import chain
+from pathlib import Path
+from tools import bench_fax_v03_full_season as bench
+from tools.gen2_benchmark_memory import current_rss_kib,peak_rss_kib
+from tools.gen2_perf_lab.checkpoint import _owner
+from tools.rng_v3.fax_logs import _checkpoint_window,_Inventory
+bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import history_lookup as h
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime,_event_model,active_writer,paused_cyclic_gc
+from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+from beta_engine.domain.tournaments.inspection_inputs import saved_load_inputs
+R=Path('/workspace/run')
+if not __debug__:raise SystemExit('checks required')
+def measure(rt,text,parts):
+    w,c=time.perf_counter(),time.process_time()
+    with paused_cyclic_gc():
+        if parts:slot=h._large_slot(text,_event_model)
+        else:
+            with h._own_memos():slot=h.decode_event(text,_event_model)
+        wall,cpu=time.perf_counter()-w,time.process_time()-c
+        if slot is None:return None
+        assert type(slot) is GlobalSlot
+        h.owned(rt,slot)
+        assert all(m.result.stamina_log.transitions and m.result.rally_log.events and m.result.timeline_log.events for m in slot.accepted)
+        for record in slot.accepted:
+            h.owned(rt,record)
+        proof=dict(count=len(slot.accepted),week=slot.week.ordinal,number=slot.number,
+            rally=sum(len(m.result.rally_log.events) for m in slot.accepted),
+            moments=sum(len(m.result.timeline_log.events) for m in slot.accepted),
+            transitions=sum(len(m.result.stamina_log.transitions) for m in slot.accepted),
+            names=hashlib.sha256(json.dumps([m.match_id for m in slot.accepted]).encode()).hexdigest(),
+            fields=sorted(slot.model_fields_set))
+        assert proof['moments']==proof['transitions']
+        proof['full']=hashlib.sha256(slot.model_dump_json().encode()).hexdigest()
+        proof['supplied']=hashlib.sha256(slot.model_dump_json(exclude_unset=True).encode()).hexdigest()
+        proof['snapshot']=slot.snapshot_fingerprint
+        encoded=rt._decoded_event_bytes(slot)
+        assert encoded==text.encode()
+        proof['canonical']=hashlib.sha256(encoded).hexdigest()
+        del encoded,slot
+    return dict(proof=proof,seconds=[wall,cpu])
+def main():
+    key=sys.argv[1]
+    threshold=int(sys.argv[2]) if len(sys.argv)>2 else 32
+    path=R/'db'/key/'fax.sqlite'
+    run,branch,head=_owner(path)
+    st=path.stat()
+    item=dict(profile='fast',threshold_mib=threshold,head=head,affinity=sorted(os.sched_getaffinity(0)),
+              code=hashlib.sha256(Path(h.__file__).read_bytes()).hexdigest(),slots=[],skipped=[])
+    inventory=_Inventory()
+    with path.open('rb') as f:item['file']=hashlib.file_digest(f,'sha256').hexdigest()
+    with closing(L5Store.inspection_reader(path, run, (st.st_dev,st.st_ino),immutable=True)) as store:
+        store.db.execute("PRAGMA query_only=ON")
+        store.authenticated_lineage(run,branch,expected_head=head)
+        seq,part=_checkpoint_window(store,run,dict(head=head[0],root=head[1]))
+        allrows=list(chain(seq.element_digests(store),part['window']))
+        assert len(allrows)==part['count']
+        item.update(events=len(allrows),closed=seq.base)
+        active=0
+        with closing(L5Runtime(store,run,branch)) as rt, active_writer(rt._native_writer), saved_load_inputs():
+            assert rt._native_writer is not None
+            for i,digest in enumerate(allrows,1):
+                raw=store.get_utf8_bytes(digest)
+                if len(raw)<threshold*(1<<20):
+                    del raw
+                    continue
+                text=raw.decode()
+                if len(text)<threshold*(1<<20) or not text.startswith(h._ACCEPTED):
+                    item['skipped'].append([i,digest,'outside'])
+                    del raw,text
+                    continue
+                diag=h._slot_parts(text)
+                if diag is None:
+                    item['skipped'].append([i,digest,'shape'])
+                    del raw,text
+                    continue
+                inventory.add_event(raw);del raw
+                a=measure(rt,text,False)
+                b=measure(rt,text,True)
+                assert a is not None and b is not None,(i,digest)
+                assert a['proof']==b['proof'] and a['proof']['canonical']==digest
+                cuts,_=diag
+                assert len(cuts)<=5
+                active+=i>seq.base
+                row=dict(index=i,bytes=len(text.encode()),splits=[end-start-1 for start,end in zip(cuts,cuts[1:])],
+                         check=a['proof'],timings=[a['seconds'],b['seconds']])
+                item['slots'].append(row)
+                del text
+                gc.collect()
+                print(i,digest[:12],row['check']['count'],row['bytes'],peak_rss_kib(),file=sys.stderr,flush=True)
+    with path.open('rb') as f:assert item['file']==hashlib.file_digest(f,'sha256').hexdigest()
+    assert inventory.events==len(item['slots'])>0
+    assert inventory.rallies==sum(r['check']['rally'] for r in item['slots'])
+    assert inventory.timeline_events==sum(r['check']['moments'] for r in item['slots'])
+    assert len(inventory.match_ids)==sum(r['check']['count'] for r in item['slots'])
+    item['checked']=dict(slots=inventory.events,active=active,matches=len(inventory.match_ids),rallies=inventory.rallies,
+                         moments=inventory.timeline_events,stamina=inventory.timeline_events,
+                         raw_bytes=sum(x['bytes'] for x in item['slots']))
+    print(json.dumps(item,indent=2,sort_keys=True))
+if __name__=='__main__':main()

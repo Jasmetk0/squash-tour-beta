@@ -1,0 +1,61 @@
+from pathlib import Path
+import json,sqlite3
+from contextlib import closing
+D=Path(__file__).parent
+out=D/'results'
+out.mkdir(exist_ok=True)
+def load(name):
+ return json.loads((D/f'{name}.json').read_text())
+def save(key,q):
+ (out/f'{key}.json').write_text(json.dumps(q,indent=2,ensure_ascii=False)+'\n')
+def gather(saved, rows):
+ cases={}
+ trials=[]
+ for name,w,leg,version in rows:
+  q=load(name)
+  assert q['schema_version']=='gen2_portable_saved.v1'
+  assert not q['profiled']
+  assert q.get('python','3.12.14')=='3.12.14'
+  assert q.get('sqlite','3.53.1')=='3.53.1'
+  assert q.get('profile','fast')=='fast'
+  assert q.get('archive_readers_override','0')=='0'
+  ref={key:q[key] for key in ('source_bytes','archive_bytes','restored_bytes','source_sha256','archive_sha256','restored_sha256_before_open','revisions','blobs','verified_heads','weekly_rng')}
+  ref['matches']=saved[w]
+  with closing(sqlite3.connect((D/f'w{w:02}/fax.sqlite').as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+   n,b,big,largest=db.execute('SELECT COUNT(*), SUM(LENGTH(body)), SUM(CASE WHEN LENGTH(body)>=262144 THEN LENGTH(body) ELSE 0 END),MAX(LENGTH(body)) FROM l5_blobs').fetchone()
+   assert n==ref['blobs']
+   ref.update(source_packed_bytes=b,source_packed_bytes_in_rows_ge_256_kib=big,source_largest_blob_bytes=largest)
+   assert db.execute('SELECT count(*) FROM l5_revisions').fetchone()[0]==ref['revisions']
+   heads={k:[h,r] for k,h,r in db.execute('SELECT * FROM l5_branches')}; assert heads==ref['verified_heads']
+  k=f'W{w:02}'
+  assert cases.setdefault(k,ref)==ref
+  trials.append(dict(checkpoint=k,leg=leg,tool=version,phases=q['phases'],cold_open_phases=q['cold_open_phases']))
+ return dict(schema='gen2.portable-saved-series.v1',source_ref='a67574fa6f28b89820ff3126b68d9f07d05cae7f',
+  tool_revisions={'pilot':'pilot before 9ef0d46f8, identical timed operations','probe':'9ef0d46f86f662b4df06401f57c8b3daad590c89','guarded':'5d8c5f2c7f0b2b4fbbbb840ce7809715f58d879b'},
+  legs={'A':'production', 'B':'experimental del rt, chain before gc.collect in portable.staging._verify_one_branch, rejected'},
+  python='3.12.14',sqlite='3.53.1',native_sha256='f85f793dddac7453e303df321e4752723828abdba8174f67c8f7da22910e1134',
+  profile='fast',archive_readers_override='0',max_readers='1',python_hash_seed='0',taskset_cpu=3,shared_host=True,cgroup_limit_bytes=17179869184,
+  artifacts=cases,runs=trials)
+saved={5:276,6:458,11:1087,19:1913,61:5258}
+rows=[('w05A',5,'A','pilot'),('w06A',6,'A','probe')]+[('w11-leg-'+v,11,v,'probe') for v in ('A1','B1','B2','A2')]+[('w19A',19,'A','guarded')]
+for leg in ('A','B'):
+ path=D/f'w61{leg}.json'
+ if path.exists() and path.stat().st_size:
+  rows.append((path.stem,61,'A' if leg=='A' else 'ZIP','guarded'))
+q=gather(saved, rows)
+if 'W61' in q['artifacts']:
+ q['legs']['ZIP']='retain immutable suffix in ZIP member window'
+save('measurements',q)
+diag=load('w05Profile')
+assert diag['profiled']
+for k in ('source_sha256','archive_sha256','restored_sha256_before_open','verified_heads','revisions','blobs'):
+ assert diag[k]==q['artifacts']['W05'][k]
+observations=[]
+for w in (5,6):
+ for leg in ('A','B'):
+  a=load(f"w{w:02}Phases"+('B' if leg=='B' else ''))
+  checkpoint=f'W{w:02}'
+  assert a['digest']==q['artifacts'][checkpoint]['archive_sha256']
+  assert a['heads']==q['artifacts'][checkpoint]['verified_heads']
+  observations.append(dict(checkpoint=checkpoint,leg=leg,points=[dict(phase=p['label'],current_rss_kib=p['rss'],peak_rss_kib=p['peak'],runtime_weakref_alive=p['ref_live']) for p in a['points'] if p['label'] in ('close:leave','audit_checkpoint:enter','audit_checkpoint:leave')]))
+save('diagnostics',dict(schema='gen2.portable-saved-diagnostics.v1',source_ref=q['source_ref'],W05_cprofile=diag['phases'],weakref_validation=observations))

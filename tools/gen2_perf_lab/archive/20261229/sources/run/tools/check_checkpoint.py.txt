@@ -1,0 +1,19 @@
+from pathlib import Path
+import json
+from tools.gen2_perf_lab.pairs import main
+R=Path('/workspace/run/results')
+D=Path('tools/gen2_perf_lab/results/20261229')
+ref=json.load(open(D/'recovery/w61-fork.json'))
+summary=dict(schema='gen2.lab.quiet_checkpoint.v1',base='a67574fa6f28b89820ff3126b68d9f07d05cae7f',candidate='b5119e4afeb992cdc834b8361ee458e3f17c4d6b',scope='fresh single processes with no other benchmark',runs=[])
+for name,cpus in (('final-four',[0,1,2,3]),('final-two',[1,2])):
+    pairs=main(sorted((R/name).glob('*.json')))
+    common=pairs['common']
+    assert common['cpus']==len(cpus) and common['result']==ref['identity']['audit']
+    assert common['head']==ref['identity']['source']['head']
+    assert common['source_sha256']==ref['identity']['input']
+    assert common['counters']==ref['samples']['checkpoint']['counters']
+    summary['runs'].append(dict(affinity=cpus,pairs=pairs))
+    for k,v in pairs['metrics'].items():
+        scale=1e9 if k.endswith('_ns') else 1024
+        print(name,k,round(v['median_a']/scale,3),round(v['median_b']/scale,3),v['change_pct'],v['paired_pct'])
+(D/'storage/checkpoint-final.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n')

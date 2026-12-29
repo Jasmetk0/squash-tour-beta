@@ -1,0 +1,14 @@
+from pathlib import Path
+import json,statistics
+D=Path(__file__).parent
+for w in ('11','19','61'):
+ path=D/f'zip-fresh{w}.jsonl'
+ if not path.exists(): continue
+ rows=[json.loads(line) for line in path.read_text().splitlines()]
+ print(w,len(rows),'digests',len({r['archive_sha256'] for r in rows}))
+ if len(rows)<2:continue
+ for name in ('preview','export'):
+  for unit in ('wall_ns','cpu_ns','peak_rss_kib'):
+   a,b=([r['phases'][name][unit] for r in rows if r['leg'].startswith(leg)] for leg in ('A','B'))
+   pct=(statistics.median(b)/statistics.median(a)-1)*100
+   print(name,unit,a,b,'%+.2f%%'%pct)

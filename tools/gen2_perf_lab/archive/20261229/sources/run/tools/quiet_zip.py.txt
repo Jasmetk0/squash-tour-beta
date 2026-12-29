@@ -1,0 +1,36 @@
+from pathlib import Path
+import json,statistics
+P=Path('/workspace/run/results')
+D=Path('tools/gen2_perf_lab/results/20261229/portable')
+O='ABBABAAB'
+x=[json.loads((P/'zip-quiet-w61'/f'{i}-{label}.json').read_text()) for i,label in enumerate(O,1)]
+assert all(d[:3]==x[0][:3] for d in x)
+src,archive,heads=x[0][:3]
+assert all(d[3].keys()=={'preview','export'} for d in x)
+assert src==json.load(open(D.parent/'fax'/'w61.json'))['closed_sqlite_sha256']
+assert archive=='709bcd50cae90f56e9609813b14df9f784320a8d52e7596402e236ba299adf6c'
+ref=json.load(open(D.parent/'recovery'/'w61-fork.json'))['identity']
+assert heads=={ref['branch']:ref['source']['head']}
+r=dict(order=O,source_sha256=src,archive_sha256=archive,archive_bytes=857527915,heads=heads,affinity=[3],profile='fast',readers=1,archive_readers=0,base='a67574fa6f28b89820ff3126b68d9f07d05cae7f',candidate='53f97abd8',observations=[v[3] for v in x],metrics={})
+import subprocess
+def revision(tree,key='HEAD'):return subprocess.check_output(['git','-C','/workspace/'+tree,'rev-parse',key],text=True).strip()
+r['checkouts']={leg:revision(tree) for leg,tree in zip('AB',['control','qa-core'],strict=True)}
+r['src']={leg:revision(tree,'HEAD:src') for leg,tree in zip('AB',['control','qa-core'],strict=True)}
+assert r['src']=={'A':revision('lab',r['base']+':src'),'B':revision('lab',r['candidate']+':src')}
+r['separate_phases']=True
+r['parallel_benchmarks']=False
+for name in 'preview','export':
+ r['metrics'][name]={}
+ for key in ('cpu_ns','wall_ns','peak_rss_kib'):
+  v=[d[3][name][key] for d in x]
+  a,b=([value for value,k in zip(v,O,strict=True) if k==arm] for arm in 'AB')
+  med_a,med_b=map(statistics.median,(a,b))
+  paired=[round(100*(right/left-1),3) for left,right in zip(a,b,strict=True)]
+  r['metrics'][name][key]=dict(median_a=med_a,median_b=med_b,change_pct=round(100*(med_b/med_a-1),3),paired_pct=paired)
+  if key=='peak_rss_kib':assert max(b)<min(a)
+  print(name,key,r['metrics'][name][key])
+ throughput=[r['archive_bytes']/2**20*1e9/d[3][name]['wall_ns'] for d in x]
+ a,b=([value for value,k in zip(throughput,O,strict=True) if k==arm] for arm in 'AB')
+ r['metrics'][name]['archive_mib_s']=dict(raw=throughput,median_a=statistics.median(a),median_b=statistics.median(b))
+ print(name,'MiB/s',statistics.median(a),statistics.median(b))
+(D/'zip-quiet-w61.json').write_text(json.dumps(r,sort_keys=True,indent=2)+'\n')

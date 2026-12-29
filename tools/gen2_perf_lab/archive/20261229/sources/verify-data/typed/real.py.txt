@@ -1,0 +1,69 @@
+"""Probe archived Finals lookups with only immutable local files."""
+import os,json,hashlib,resource,weakref,contextlib,gc,sys,time
+from pathlib import Path
+from unittest.mock import patch
+from contextlib import closing
+os.environ.update(SQUASH_GEN2_MAX_READERS="1",BETA_ENGINE_MATCH_WORKERS="0",SQUASH_GEN2_FINALS_AHEAD="0",SQUASH_GEN2_MATCH_WORKERS="0",SQUASH_GEN2_ARCHIVE_READERS="0",SQUASH_GEN2_SLOT_WORKERS="1",SQUASH_GEN2_PROFILE="fast",SQUASH_GEN2_VERIFIED_HEADS="0")
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+configure_internal_runtime()
+from index import source,base
+from beta_engine.experiment_gen2 import shared_field_sets as s, history_lookup as h, runtime_l5 as r
+from beta_engine.domain.players import calendar_continuation_match as c
+def digest(b): return hashlib.sha256(b).hexdigest()
+def hashes(record):
+    asis=record.model_dump_json().encode()
+    return dict(data=digest(asis),unset=digest(record.model_dump_json(exclude_unset=True).encode()),size=len(asis))
+def inspect(rt,key,mode,kind,named,more=()):
+    os.environ[s.FLAG]=mode
+    held={}
+    refs=[]
+    called=[]
+    owner=[]
+    share=s.FieldSets.share
+    def track(self,model):
+        value=share(self,model)
+        refs.append((model.match_id,weakref.ref(model)))
+        called.append(model.match_id)
+        for group in self._table.values():
+            if group:
+                for fields in group: held[id(fields)]=fields
+        return value
+    def external(m):
+        owner.append(m.match_id)
+    start=time.process_time()
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(patch.object(s.FieldSets,'share',track))
+        if kind=='owner': stack.enter_context(c.observe_validated_results(external))
+        if kind=='replay':
+            stack.enter_context(patch.dict(os.environ,{h.REPLAY_FLAG:'verify'}))
+            stack.enter_context(patch.object(rt,'_replay',True))
+        if kind=='legacy':
+            stack.enter_context(patch.dict(os.environ,{h.REPLAY_FLAG:'0'}))
+            stack.enter_context(patch.object(rt,'_replay',True))
+        if kind=='custom':
+            records=h.grouped_matches(rt,[key,*more],lambda entry:r._event_model(entry),named_only=named)
+        else:
+            records=rt.grouped_match_details([key,*more],named_only=named)
+    assert c._result_observer.get() is None
+    assert [m.match_id for m in records]==[key,*more]
+    record=records[0]
+    names=[id(model.model_fields_set) for model in s._models(record.result)]
+    n_shared=sum(tok in held for tok in names)
+    overlap=sum(bool(weak()) for mid,weak in refs if mid not in {key,*more})
+    return dict(mode=mode,kind=kind,named=named,shared_uses=len(called),shared_requested=key in called,
+        owner=len(owner),held_discarded=overlap,models=len(names),distinct=len(set(names)),overlap=n_shared,
+        peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,cpu=round(time.process_time()-start,3),data=hashes(record))
+def execute(name):
+    key,second,*_=json.loads((base/'finals'/(name+'-ids.json')).read_text())
+    with source(name) as (store,branch),closing(r.L5Runtime.open(store,store.run_id,branch)) as rt:
+        print(json.dumps(dict(version=rt.head_id,root=rt.head_root,peak_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)),flush=True)
+        reference=hashes(rt.match_detail(key))
+        plans=[('0','normal',False), ('1','normal',False), ('verify','normal',False),('1','owner',False),('1','custom',True),('1','replay',True),('1','legacy',True),('1','normal',True),('1','both',False)]
+        for mode,kind,named in plans:
+            result=inspect(rt,key,mode,kind,named,(second,) if kind=='both' else ())
+            print(json.dumps(result),flush=True)
+            assert result['data']==reference
+            gc.collect()
+        assert store.db.total_changes==0
+        store.assert_same_file()
+if __name__=='__main__': execute(sys.argv[1])

@@ -1,0 +1,23 @@
+from unittest.mock import patch
+import json
+import os
+from tools.gen2_perf_lab import match_dispatch as probe
+from tests.domain.test_match_engine_performance_equivalence import GOLDEN_EDGE_CASES
+
+def sample(contract, backend):
+    stream = probe.selected_stream(probe.VERSION, probe.ROOT_SEED, probe.numerics_v3.VERSION) if contract == "v3" else None
+    with patch.dict(os.environ, probe._settings(backend)):
+        writer=probe._writer(backend)
+        with probe.active_writer(writer), probe.active_match_rng(stream=stream):
+            assert bool(probe.accelerator(stream,replay=False)) == (contract == "v3" and backend == "verify")
+            values=probe.bench.edge_case_outputs()
+            stats={k:sum(len(item["result"][k][field]) for item in values) for k,field in [("rally_log","events"),("timeline_log","events"),("stamina_log","transitions")]}
+            stats.update(steps=sum(len(item.get("steps",())) for item in values), sha256=probe.bench.digest(values), cases=len(values))
+    return stats, writer.stats if writer else None
+
+for contract in ("legacy","v3"):
+    ref,_=sample(contract,"python")
+    if contract == "legacy": assert ref["sha256"] == GOLDEN_EDGE_CASES
+    checked,stats=sample(contract,"verify")
+    assert ref==checked
+    print(json.dumps({"contract":contract,"stats":ref,"writer":stats}),flush=True)

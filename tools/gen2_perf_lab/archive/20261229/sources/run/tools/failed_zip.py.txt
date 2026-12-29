@@ -1,0 +1,31 @@
+import io, tracemalloc, zipfile, json, pathlib
+from beta_engine.experiment_gen2.portable import container as c
+from beta_engine.experiment_gen2.portable.models import PortableArchiveError
+def main(n):
+    body=b'x'*n
+    err=OSError('full')
+    class Sink(io.BytesIO):
+        def write(self,data):
+            if data is body:
+                raise err
+            return super().write(data)
+    stream=c._MemberWindowHashStream(Sink())
+    sizes=[]
+    tracemalloc.start()
+    try:
+        with zipfile.ZipFile(stream,mode='w') as archive:
+            try: c.write_zip_member(archive,'blobs/'+'a'*64,body,window=stream)
+            except OSError as e:
+                assert e is err
+                sizes.append([len(stream._buf),len(stream._tail),tracemalloc.get_traced_memory()[1]])
+                raise
+    except OSError as e:
+        assert e is err
+        sizes.append([len(stream._buf),len(stream._tail),tracemalloc.get_traced_memory()[1]])
+    tracemalloc.stop()
+    try: stream.finalize()
+    except PortableArchiveError as e: assert e.code=='storage_unavailable'
+    else: raise AssertionError('got digest')
+    return sizes
+for n in (1,8):
+    print(pathlib.Path.cwd().name,n,main(n*(1<<20)))

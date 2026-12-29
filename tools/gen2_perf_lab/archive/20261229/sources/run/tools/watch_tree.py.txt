@@ -1,0 +1,60 @@
+"""Private cgroup supervisor including child CPU and sampled sum of live RSS and PSS on Linux."""
+from pathlib import Path
+import json, os, resource, signal, subprocess, sys, time, shutil
+import psutil
+MiB=1048576
+cg=Path('/sys/fs/cgroup')
+def capacity():
+    from guard import capacity_bytes
+    free,available,anon=capacity_bytes()
+    return {'free_mib':available//MiB,'hard_free_mib':free//MiB,'disk_mib':shutil.disk_usage('.').free//MiB,'anon_mib':anon//MiB}
+def sample(pid):
+    try:
+        process=psutil.Process(pid)
+        members=[process]+process.children(recursive=True)
+    except psutil.NoSuchProcess:
+        return (0,0,0,0,0)
+    rss=pss=cpu=workers=0
+    for m in members:
+        try:
+            if m.pid!=pid and 'spawn_main' in ' '.join(m.cmdline()):
+                workers+=1
+            infos=m.memory_full_info()
+            rss+=infos.rss//1024
+            pss+=infos.pss//1024
+            times=m.cpu_times()
+            cpu+=times.system+times.user
+        except (psutil.NoSuchProcess,FileNotFoundError):
+            continue
+    return (len(members),workers,rss,pss,round(cpu,4))
+key=sys.argv[1]
+bound=int(sys.argv[2])
+start=capacity()
+root=Path('/workspace/run/logs')
+print(start,flush=True)
+if start['free_mib'] < min(6700,bound+1600) or start['disk_mib'] < 3200: raise SystemExit('guard at start')
+peak=[0]*4
+t=time.perf_counter()
+dt=.25
+with (root/(key+'.csv')).open('x') as out:
+    print('elapsed_s,procs,spawns,rss_kib,pss_kib,cpu_live_s,free_mib,hard_free_mib,disk_mib,anon_mib',file=out)
+    p=subprocess.Popen(sys.argv[3:],start_new_session=True)
+    try:
+        while p.poll() is None:
+            now=capacity()
+            data=sample(p.pid)
+            peak=[max(a,b) for a,b in zip(peak,data[:4])]
+            sec=round(time.perf_counter()-t,3)
+            print(sec,*data,*now.values(),sep=',',file=out,flush=True)
+            if data[2]>bound*1024 or now['free_mib']<1750 or now['disk_mib']<2150:
+                raise RuntimeError(('resource guard',data,now))
+            time.sleep(dt)
+    finally:
+        if p.poll() is None:
+            os.killpg(p.pid,signal.SIGTERM)
+            p.wait(timeout=20)
+u=resource.getrusage(resource.RUSAGE_CHILDREN)
+report=dict(status=p.returncode,elapsed=time.perf_counter()-t,tree_cpu_s=u.ru_utime+u.ru_stime,sys=u.ru_stime,user=u.ru_utime,largest_process_peak_kib=u.ru_maxrss,sampled_procs=peak[0],sampled_spawns=peak[1],sampled_rss_kib=peak[2],sampled_pss_kib=peak[3],requested_interval_s=dt,inblock=u.ru_inblock,outblock=u.ru_oublock,start=start,end=capacity())
+(root/(key+'.json')).write_text(json.dumps(report,indent=2))
+print(report,flush=True)
+sys.exit(p.returncode)

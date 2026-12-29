@@ -1,0 +1,36 @@
+from pathlib import Path
+import json,sys,hashlib,sqlite3
+from contextlib import closing
+R=Path('/workspace/run')
+D=Path('tools/gen2_perf_lab/results/20261229')
+read=lambda p: json.loads(p.read_text())
+key='final-portable'
+def check():
+    raw=read(R/'results'/(key+'.json'))
+    worker=read(R/'logs'/(key+'.json'))
+    assert worker['status']==0 and worker['sampled_spawns']==0
+    ref=read(D/'portable/measurements.json')['artifacts']['W61']
+    report=raw['transfer']
+    for k in ref:
+        if k not in ('matches','source_packed_bytes','source_packed_bytes_in_rows_ge_256_kib','source_largest_blob_bytes'):
+            assert report[k]==ref[k],k
+    with closing(sqlite3.connect((R/'db/w61/fax.sqlite').as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+        sizes=db.execute('SELECT sum(length(body)),sum(CASE WHEN length(body)>=262144 THEN length(body) ELSE 0 END),max(length(body)) FROM l5_blobs').fetchone()
+        assert sizes==tuple(ref[k] for k in ('source_packed_bytes','source_packed_bytes_in_rows_ge_256_kib','source_largest_blob_bytes'))
+    assert ref['matches']==5258
+    assert report['blobs']==4633 and report['revisions']==629
+    for db,field in [('w61','source_sha256'),('imported61','restored_sha256_before_open')]:
+        with (R/'db'/db/'fax.sqlite').open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==ref[field]
+    assert set(raw['tables'])=={'l5_branches','l5_blobs','l5_meta','l5_drafts','l5_revisions'}
+    for t,count in zip(('l5_branches','l5_blobs','l5_drafts','l5_revisions'),(1,4633,0,629),strict=True):
+        assert raw['tables'][t]['rows']==count
+    assert raw['index']['source_kinds']=={'cmd':5885,'match':5258,'ed':76}
+    assert raw['index']['imported']['rows']==0 and raw['index']['source']['rows']==11219
+    assert report['weekly_rng']=='sport-rng.v3' and not report['profiled']
+    assert report['profile']=='fast' and report['archive_readers_override']=='0'
+    assert report['verified_heads']==ref['verified_heads']
+    for k,r in report['phases'].items():
+        print(k,round(r['wall_ns']/1e9,3),round(r['cpu_ns']/1e9,3),round(r['peak_rss_kib']/1024,2),r.get('archive_mib_s'))
+    data=dict(**raw,worker=worker,affinity=[3],source_ref='c78373a79cb90e2d7018de42b099c2fc518cbde7')
+    if 'write' in sys.argv:(D/'portable/transfer-w61.json').write_text(json.dumps(data,sort_keys=True,indent=2)+'\n')
+check()

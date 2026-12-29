@@ -1,0 +1,41 @@
+"""One output from the baseline negative control, positive suites and independent fixture driver."""
+import ast,sys,json,subprocess,re
+from pathlib import Path
+from xml.etree import ElementTree as ET
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run/logs')
+D=Path('tools/gen2_perf_lab/results/20261229/recovery')
+orig='a67574fa6f28b89820ff3126b68d9f07d05cae7f'
+fix='809985b26d1056b7ab647b0bf8eff57f58c2cc2b'
+def git(*args):
+ return subprocess.check_output(['git',*args],text=True).strip()
+def suite(name):
+ s=ET.parse(R/(name+'.xml')).getroot()[0]
+ assert int(s.get('errors'))==int(s.get('skipped'))==0
+ return dict(tests=int(s.get('tests')),seconds=float(s.get('time')),
+             failed=sorted(t.get('name') for t in s.iter('testcase') if t.find('failure') is not None))
+control=suite('reader-original');accepted=suite('reader-checked')
+assert control['tests']==6 and len(control['failed'])==4 and accepted['tests']==48 and not accepted['failed']
+ref=ET.parse(R/'reader-original.xml').getroot()[0];positive=ET.parse(R/'reader-checked.xml').getroot()[0]
+assert {t.get('name') for t in ref.iter('testcase')}=={t.get('name') for t in positive.iter('testcase') if t.get('classname').endswith('test_gen2_load_reader_dispatch')}
+codepath='src/beta_engine/experiment_gen2/load_readers.py'
+testpath='tests/experiment_gen2/test_load_readers.py'
+assert git('rev-parse',orig+':'+testpath)==git('rev-parse',fix+':'+testpath)
+assert git('rev-parse',orig+':'+codepath)==git('rev-parse',fix+'^:'+codepath)
+out=dict(schema='gen2.perf.load_dispatch.v1',cpu=[3],hash_seed=0,shared_field_sets='verify',python='3.12.14',expected_upper_bound=56,
+         original_test=testpath+'::test_the_load_decodes_only_wanted_events_and_nobody_the_ones_after_them',test_blob=git('rev-parse',orig+':'+testpath),
+         clean_negative_control=control,focused_with_archive_workers=accepted,observations=[])
+for tree,rev in [('baseline',orig),('qa-core',fix)]:
+ lines=(R/('reader-'+tree+'.race')).read_text().splitlines()
+ assert lines[0].endswith('/'+tree+'/'+codepath)
+ hist=ast.literal_eval(re.fullmatch(r'regular Counter\((.*)\)',lines[1])[1])
+ total,first=ast.literal_eval(lines[2].removeprefix('delayed '))
+ assert sum(hist.values())==24 and len(first)==1
+ assert (total>56)==(tree=='baseline')
+ assert git('-C','/workspace/'+tree,'rev-parse','HEAD')==rev
+ data=dict(code=rev,module=git('rev-parse',rev+':'+codepath),regular_frequency=hist,over_limit=sum(v for k,v in hist.items() if k>56),
+           delayed_first_callback_registrations=first[0],delayed_validations=total)
+ out['observations'].append(data)
+ print(tree,hist,total,first)
+if 'write' in sys.argv:
+ (D/'reader-dispatch.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')

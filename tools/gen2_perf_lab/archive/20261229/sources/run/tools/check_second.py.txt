@@ -1,0 +1,20 @@
+from pathlib import Path
+import json
+from tools.gen2_perf_lab.pairs import main
+D=Path('tools/gen2_perf_lab/results/20261229')
+root=Path('/workspace/run')
+ref=json.load(open(D/'match/fax-window.json'))
+pairs=main(sorted((root/'results').glob('second-engine-*.json')))
+window=json.load(open(D/'fax/w06.json'))
+baseline=json.load(open(D/'fax/workers.json'))['runs']['slot']['common']
+for k in 'command_digest integrity output_sha256 source_sha256 saved_state_digest combined_digest sporting_counts'.split():
+    assert pairs['common'][k]==baseline[k]
+assert pairs['common']['output_sha256']==window['closed_sqlite_sha256']
+assert pairs['runtime']['A']['native_binary_sha256']==baseline['runtime']['native_binary_sha256']
+assert pairs['runtime']['B']['native_binary_sha256'].startswith('c79a58c89a045da7987b6440481be04ed')
+for k,v in pairs['metrics'].items():
+    factor=1024 if k.endswith('kib') else 1e9 if k.endswith('_ns') else 1
+    print(k,round(v['median_a']/factor,3),round(v['median_b']/factor,3),v['change_pct'],v['paired_pct'])
+print(pairs["runtime"])
+summary=dict(schema='gen2.lab.fax_binaries.v1',base='a67574fa6f28b89820ff3126b68d9f07d05cae7f',scope='No concurrent benchmark. Command session reconnected between pairs 2 and 3. Worktree setup during final B. All observations retained.',pairs=pairs)
+(D/'match/fax-window-repeat.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n')

@@ -1,0 +1,74 @@
+"""Peak live allocations and their origin during the real W61 grouped match proof."""
+import sys,os,resource,time,tempfile,json,hashlib
+from pathlib import Path
+from unittest.mock import patch
+from contextlib import ExitStack
+from types import SimpleNamespace
+from collections import Counter
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+sys.path.append(str(R/'profiler'))
+import memray
+from tools import bench_gen2_recovery as rec
+from tools.gen2_benchmark_memory import current_rss_kib,peak_rss_kib
+rec.bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import history_lookup
+
+tag,source=sys.argv[1:3]
+dest=R/'profiles/memray'/(tag+'.bin')
+original=history_lookup.grouped_matches
+summary=[]
+trial=getattr(history_lookup,'_large_slot',None)
+attempts=[]
+def instrument(text,model):
+    slot=trial(text,model)
+    if slot is None:attempts.append([len(text),None,None,None])
+    else:attempts.append([len(text),slot.week.ordinal,slot.number,len(slot.accepted)])
+    return slot
+def measure(*a,**kw):
+    before=current_rss_kib(),peak_rss_kib()
+    w,c=time.perf_counter(),time.process_time()
+    with memray.Tracker(str(dest),native_traces=False,trace_python_allocators=False,file_format=memray.FileFormat.AGGREGATED_ALLOCATIONS,memory_interval_ms=50):
+        out=original(*a,**kw)
+    summary.append(dict(matches=len(out),start_rss_kib=before[0],start_peak_kib=before[1],
+        wall=time.perf_counter()-w,cpu=time.process_time()-c,rss_kib=current_rss_kib(),peak_kib=peak_rss_kib()))
+    return out
+settings=dict(source=Path(source),age=9,replay=False,fork=False,mode='time',open_only=True,keep=None)
+with ExitStack() as stack:
+    stack.enter_context(patch.object(history_lookup,'grouped_matches',measure))
+    if trial is not None:stack.enter_context(patch.object(history_lookup,'_large_slot',instrument))
+    result=rec._worker(SimpleNamespace(**settings))
+if trial is not None:
+    summary[0].update(large_attempt_columns=['chars','ordinal','number','matches'],large_attempts=attempts)
+control=json.loads((R/'results/event-final-1-A.json').read_text())
+ref=json.loads((R/'results/part-open-2-B.json').read_text()) if trial is not None else control
+assert ref['identity']==control['identity'] and ref['writer_context']==control['writer_context']
+for phase in ('fresh','inspect'):
+    a,b=(Counter(item['samples'][phase]['counters']) for item in (control,ref))
+    expected=Counter(calls=880,models=46,bytes=3390285) if trial is not None and phase=='fresh' else Counter()
+    assert b==a+expected
+assert len(summary)==1 and summary[0]['matches']==4
+assert result['identity']==ref['identity'] and result['writer_context']==ref['writer_context']
+assert result['samples']['fresh']['counters']==ref['samples']['fresh']['counters']
+assert result['samples']['inspect']['counters']==ref['samples']['inspect']['counters']
+with memray.FileReader(str(dest)) as reader:
+    peak=reader.metadata.peak_memory
+    rows=list(reader.get_high_watermark_allocation_records(merge_threads=False))
+    h=Counter();sub=Counter();count=Counter();lines={}
+    for r in rows:
+        try: call=r.stack_trace()
+        except NotImplementedError:call=[]
+        if call:
+            func,file,number=call[0]
+            first=Path(file).name+':'+str(number)+':'+func
+            lines[first]=' > '.join(Path(f).name+':'+fn for fn,f,_ in call[1:4])
+        else:first='(native)'
+        count[first]+=r.n_allocations
+        h[first]+=r.size
+        sub[r.allocator]+=r.size
+    largest=[[k,v,count[k],lines.get(k,'')] for k,v in h.most_common(24)]
+    assert sum(h.values())==peak,(sum(h.values()),peak)
+    summary[0].update(memray_peak=peak,version=memray.__version__,allocator={memray.AllocatorType(k).name:v for k,v in sub.items()},
+        fields=['origin','live_bytes','allocations','next_frames'],allocations=largest)
+out=dict(scope='during grouped_matches',group=summary[0],report=result,affinity=sorted(os.sched_getaffinity(0)),history=hashlib.sha256(Path(history_lookup.__file__).read_bytes()).hexdigest())
+print(json.dumps(out,indent=2,sort_keys=True))

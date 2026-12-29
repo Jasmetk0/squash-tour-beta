@@ -1,0 +1,45 @@
+"""One-off audit of mismatched zlib envelopes on two reference W06 runs.
+A failure of the strict comparator is required. Only trusted, closed copies.
+"""
+import json,os,resource,time,zlib
+from pathlib import Path
+from unittest.mock import patch
+from tools.compare_gen2_saved import compare, _snapshot, _QUERIES, _table, _schema
+from beta_engine.experiment_gen2 import threaded_deflate
+from beta_engine.experiment_gen2.l5store import _authenticated_bytes
+p=Path('/workspace/verify-data')
+one=p/'profile05.sqlite'; two=p/'w06.sqlite'
+report={}
+try:
+    compare(one,two,matches=458)
+except ValueError as exc:
+    assert 'l5_blobs differs at row' in str(exc), str(exc)
+    report['strict_rejection']=str(exc)
+else:
+    raise RuntimeError("The pair unexpectedly matched!")
+count=changed=largest=total_raw=changed_raw=changed_one=changed_two=0
+with _snapshot(one) as (a,sha_a), _snapshot(two) as (b,sha_b), patch.dict(os.environ, SQUASH_GEN2_THREADED_DEFLATE="1"), patch.object(threaded_deflate, "_cpu_budget", return_value=2):
+    report['sha256']=[sha_a,sha_b]
+    report['head']=a.db.execute("SELECT head_revision_id, head_root FROM l5_branches").fetchone()
+    assert _schema(a.db)==_schema(b.db)
+    report['tables']={name:_table(name,a.db.execute(query),b.db.execute(query)) for name,query in _QUERIES.items() if name!='l5_blobs'}
+    q=_QUERIES['l5_blobs']
+    for (d,x),(e,y) in zip(a.db.execute(q),b.db.execute(q),strict=True):
+        assert d==e
+        raw=_authenticated_bytes(d,x)
+        assert _authenticated_bytes(e,y)==raw
+        total_raw+=len(raw)
+        largest=max(largest,len(raw))
+        count+=1
+        if x!=y:
+            changed+=1
+            changed_raw+=len(raw)
+            changed_one+=len(x)
+            changed_two+=len(y)
+            assert len(raw)>=threaded_deflate.MIN_BYTES
+            assert x==zlib.compress(raw,6),d
+            assert y==threaded_deflate.compress(raw,6),d
+        del raw,x,y
+assert changed>0
+report.update(blob_count=count,different_compressed_bodies=changed,largest_raw_bytes=largest,all_raw_bytes=total_raw,changed_raw_bytes=changed_raw,changed_serial_envelopes_bytes=changed_one,changed_threaded_envelopes_bytes=changed_two,peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+print(json.dumps(report,sort_keys=True))

@@ -1,0 +1,21 @@
+"""Linux-only control for getrusage after a high-water launch, no runtime changes."""
+import json,sys,resource,subprocess
+from pathlib import Path
+from tools.gen2_portable_cold_probe import _linux_exec_peak_kib
+def result():
+    return dict(ru_maxrss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        vm_hwm_kib=_linux_exec_peak_kib(),rss_kib=int(Path('/proc/self/status').read_bytes().split(b'VmRSS:')[1].split()[0]))
+if len(sys.argv)>1:
+    d={'entry':result()}
+    buf=b'x'*(24<<20)
+    d['after_24_MiB']=result()
+    print(json.dumps(d))
+else:
+    p={'entry':result()}
+    buf=b'x'*(128<<20)
+    p['after_128_MiB']=result()
+    del buf
+    p['released']=result()
+    child=json.loads(subprocess.check_output([sys.executable,__file__,'child']))
+    print(json.dumps(dict(parent=p,child=child),sort_keys=True,indent=2))
+    assert child['entry']['vm_hwm_kib']<child['after_24_MiB']['vm_hwm_kib']<p['after_128_MiB']['vm_hwm_kib']

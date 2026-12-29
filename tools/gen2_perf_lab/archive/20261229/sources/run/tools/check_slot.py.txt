@@ -1,0 +1,45 @@
+"""Peak during decoding only, plus the separately timed checks of the stored bytes."""
+import sys,json,hashlib,subprocess
+from pathlib import Path
+from tools.gen2_perf_lab.pairs import _compare
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229/recovery')
+get=lambda p: json.loads(p.read_text())
+def stats(tag):
+    assert get(R/'logs'/(tag+'.json'))['status']==0
+    return get(R/'results'/(tag+'.json'))
+def code(tree):
+    return hashlib.sha256(Path('/workspace',tree,'src/beta_engine/experiment_gen2/history_lookup.py').read_bytes()).hexdigest()
+def compare(key):
+    order='ABBABAAB'
+    out=dict(schema='gen2.perf.large_slot.v1',order=order,source={},metrics={})
+    runs=[]
+    for i,c in enumerate(order,1):
+        n=4 if c=='B' else 0
+        tag=key+'-'+str(i)+'-'+str(n)
+        if not (R/'logs'/(tag+'.json')).exists():
+            print('waiting for',tag)
+            return
+        r=stats(tag);runs.append(r)
+        row=dict(head=r['head'],affinity=r['cpu'],input={k:v for k,v in r['input'].items() if not k.endswith('kib')},output=r['output'])
+        assert row==out.setdefault('common',row)
+        assert r['input']['raw_sha256']==r['output']['sha256']
+        assert r['input']['raw_bytes']==r['output']['bytes']
+        assert r['input']['matches']==r['output']['matches']
+        assert not r['unicode_escapes'] and not r['additional_accepted']
+        h=out['source'].setdefault(c,r['source_code_sha256'])
+        assert h==r['source_code_sha256']==code('parts' if c=='B' else 'qa-core')
+        if c=='B':
+            assert r['part_bytes']==out.setdefault('part_bytes',r['part_bytes'])
+            assert r['frame_len']==out.setdefault('frame_chars',r['frame_len'])
+        print(tag,round(r['wall'],2),round(r['cpu_s'],2),round(r['after']['peak_kib']/1024,1),round(r['after_proof']['peak_kib']/1024,1))
+    for key in ('wall','cpu_s','input.peak_kib','input.rss_kib','after.peak_kib','after.rss_kib','after_proof.peak_kib'):
+        pair=out['metrics'][key]=_compare([r[key] if '.' not in key else r[key.split('.')[0]][key.split('.')[1]] for r in runs])
+        print(key,*(round(pair['median_'+arm]/(1024 if key.endswith('kib') else 1),3) for arm in 'ab'),pair['change_pct'],pair['paired_pct'])
+    return out
+def store(key,data):
+    if data:
+        (R/'profiles'/(key+'.json')).write_text(json.dumps(data,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':
+    for key in sys.argv[1:]:store(key,compare(key))

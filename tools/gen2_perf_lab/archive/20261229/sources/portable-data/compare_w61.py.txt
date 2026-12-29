@@ -1,0 +1,17 @@
+from contextlib import closing
+from pathlib import Path
+import tempfile, sqlite3, json
+from compare_saved import compare
+d=Path(__file__).parent
+checks=[]
+with tempfile.TemporaryDirectory(prefix='two-imports-') as scratch:
+ for n in ('w61A','w61B'):
+  src=d/n/'restored.sqlite'
+  wal=Path(str(src)+'-wal')
+  assert not wal.exists() or wal.stat().st_size==0
+  dst=Path(scratch)/f'{n}.sqlite'
+  with closing(sqlite3.connect(src.as_uri()+'?mode=ro', uri=True)) as a, closing(sqlite3.connect(dst)) as b:
+    a.backup(b)
+    assert b.execute('PRAGMA journal_mode=DELETE').fetchone()==('delete',)
+  checks.append(dst)
+ print(json.dumps(compare(*checks,matches=5258),indent=2))

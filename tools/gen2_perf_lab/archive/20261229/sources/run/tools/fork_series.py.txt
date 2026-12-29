@@ -1,0 +1,148 @@
+"""One timed primary Fork plus a separate series of 64 siblings. Generated W05 only."""
+
+import hashlib
+import inspect
+import json
+import os
+import sys
+from contextlib import contextmanager
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from tools import bench_gen2_recovery as runner
+from tools.gen2_portable_cold_probe import sample
+
+if not __debug__:
+    raise RuntimeError("Enable assertions")
+runner.bench.configure_benchmark_runtime()
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+fork = L5Runtime.fork
+samples, receipts = [], []
+
+
+def measured(rt, pointer, revision):
+    assert pointer == "perf-child" and revision == "perf-fork-head" and not samples
+    store, tx = rt.store, rt._clean_branch_write
+    db = store.db
+    names = [(pointer, revision)] + [
+        (f"sibling-{i:03d}", f"fork-{i:03d}") for i in range(64)
+    ]
+    rows = db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()
+    pending = store.counters.as_dict()
+    starts = db.total_changes
+    assert rows[0] > 0
+    assert not db.in_transaction
+    modes = [
+        db.execute("PRAGMA " + field).fetchone()[0]
+        for field in ("journal_mode", "synchronous")
+    ]
+    active = []
+
+    @contextmanager
+    def transaction(**options):
+        with tx(**options):
+            active.append(sample())
+            yield
+            active.append(sample())
+
+    with patch.object(rt, "_clean_branch_write", transaction):
+        for name, rid in names:
+            active.clear()
+            before = sample()
+            receipt = fork(rt, name, rid)
+            end = sample()
+            assert not db.in_transaction
+            assert receipt["revision_id"] == rid and receipt["pointer"] == name
+            assert len(active) == 2
+            left, right = active
+            values = []
+            for i in (0, 1):
+                times = before[i], left[i], right[i], end[i]
+                assert sorted(times) == list(times)
+                values.extend(
+                    (
+                        end[i] - before[i],
+                        left[i] - before[i],
+                        right[i] - left[i],
+                        end[i] - right[i],
+                    )
+                )
+            samples.append(values)
+            receipts.append(receipt)
+    assert db.total_changes - starts == len(names) * 2
+    assert (
+        store.counters.headers_read - pending.get("headers_read", 0) == len(names) * 2
+    )
+    assert store.counters.blobs_written == pending.get("blobs_written", 0)
+    assert db.execute("SELECT COUNT(*) FROM l5_blobs").fetchone() == rows
+    assert db.execute("SELECT COUNT(*) FROM l5_branches").fetchone() == (
+        1 + len(names),
+    )
+    assert db.execute("SELECT COUNT(*) FROM l5_drafts").fetchone() == (0,)
+    source = rt.head_id, rt.head_root
+    lineage = store.authenticated_lineage(
+        rt.run_id, rt.pointer_id, expected_head=source
+    )
+    for (name, rid), receipt in zip(names, receipts, strict=True):
+        head = rid, receipt["root"]
+        assert tuple(store.branch_head(rt.run_id, name)) == head
+        path = store.authenticated_lineage(rt.run_id, name, expected_head=head)
+        assert tuple(path[0][:2]) == head and path[1:] == lineage
+        record = path[0][2]
+        assert (
+            record["kind"] == "g2_ledger_fork"
+            and record["branch_id"] == name
+            and not record["steps"]
+        )
+        for field in (
+            "components",
+            "checkpoint_fingerprint",
+            "tour_fingerprint",
+            "summary",
+        ):
+            assert record[field] == rt.header[field]
+    assert db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+    detail.update(journal=modes, source=source, bodies=rows[0], lineage=len(lineage))
+    return receipts[0]
+
+
+def sha(fn):
+    return hashlib.sha256(inspect.getsource(fn).encode()).hexdigest()
+
+
+detail = {"fork": sha(fork), "transaction": sha(L5Runtime._clean_branch_write)}
+params = SimpleNamespace(
+    source=Path(sys.argv[1]),
+    age=9,
+    mode="time",
+    replay=False,
+    keep=None,
+    open_only=False,
+    fork=True,
+    restore_phases=True,
+)
+with patch.object(L5Runtime, "fork", measured):
+    report = runner._worker(params)
+assert len(samples) == len(receipts) == len({row["root"] for row in receipts}) == 65
+print(
+    json.dumps(
+        {
+            "checks": detail,
+            "identity": report["identity"],
+            "writer_context": report["writer_context"],
+            "affinity": sorted(os.sched_getaffinity(0)),
+            "hash_seed": os.environ["PYTHONHASHSEED"],
+            "siblings": runner.bench.canonical_hash(receipts),
+            "checkpoint_counters": report["samples"]["adopt_checkpoint"]["counters"],
+            "columns": [
+                part + "_" + metric + "_ns"
+                for metric in ("wall", "cpu")
+                for part in ("total", "prepare", "body", "finish")
+            ],
+            "observations": samples,
+        },
+        sort_keys=True,
+    )
+)

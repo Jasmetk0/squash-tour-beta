@@ -1,0 +1,87 @@
+"""Cross-check exact ZIP bytes and peak incremental allocations in the fast path."""
+import hashlib,io,json,zipfile,random,gc,tracemalloc
+from pathlib import Path
+from unittest.mock import patch
+from beta_engine.experiment_gen2.portable import container as base
+import zip_candidate as candidate
+
+def fingerprint(data): return [len(data), hashlib.sha256(data).hexdigest()]
+def direct(memberdata, sink, module):
+    output=module._MemberWindowHashStream(sink) if module else sink
+    with zipfile.ZipFile(output,mode='w',allowZip64=True) as archive:
+        for path,body in memberdata:
+            m=module or base
+            proof=m.write_zip_member(archive,path,body,window=output if module else None)
+            assert [proof.size,proof.sha256]==fingerprint(body)
+    if module:
+        value=list(output.finalize())
+        assert list(output.finalize()) == value
+    else:
+        value=fingerprint(sink.getvalue())
+    if sink is not None:
+        assert value==fingerprint(sink.getvalue())
+        with zipfile.ZipFile(sink,mode='r') as z:
+            assert z.testzip() is None
+            for key,body in memberdata:
+                assert z.read(key)==body
+    return value
+
+def run():
+  threshold=1<<18
+  random_data=random.Random(231876)
+  sizes=[0,1,threshold-1,threshold,threshold+1,2*threshold,threshold*7+1]
+  memberdata=[]
+  for i,size in enumerate(sizes):
+    body=random_data.randbytes(size)
+    memberdata.append(('blobs/'+hashlib.sha256(body).hexdigest(),body))
+    memberdata.append((f'meta-{i}.json',body))
+  results={}
+  for cutoff in (zipfile.ZIP64_LIMIT,threshold,4096):
+    with patch.object(zipfile,'ZIP64_LIMIT',cutoff):
+        reference=direct(memberdata,io.BytesIO(),None)
+        for mod in (base,candidate):
+            for sink in (None,io.BytesIO()):
+                assert direct(memberdata,sink,mod)==reference
+        results[cutoff]=reference
+  return results
+
+def trails():
+    rng=random.Random(4471)
+    threshold=1<<18
+    body=rng.randbytes(threshold+99)
+    # Force switching between mutable and immutable storage, append and overwrite.
+    reads=0
+    for _ in range(32):
+        streams=[mod._MemberWindowHashStream(io.BytesIO()) for mod in (base,candidate)]
+        expected=io.BytesIO()
+        for data in (b'header',body):
+            n=expected.write(data)
+            assert all(s.write(data)==n for s in streams)
+        for _ in range(25):
+            target=rng.choice([0,5,6,7,threshold,threshold+104,threshold+105,threshold+120,rng.randrange(0,threshold+512)])
+            delta=target-len(expected.getbuffer())
+            assert expected.seek(delta,2)==target
+            assert all(s.seek(delta,2)==target for s in streams)
+            data=rng.randbytes(rng.choice([1,4,8,2323,threshold,threshold+1]))
+            data=rng.choice([bytes,bytearray,memoryview])(data)
+            n=expected.write(data)
+            assert all(s.write(data)==n for s in streams)
+            if isinstance(data,bytearray): data[0]^=1
+            reads+=1
+        for s in streams:
+            s.seek(0,2)
+            s.commit_window()
+            assert list(s.finalize())==fingerprint(expected.getvalue())
+            assert s._sink.getvalue()==expected.getvalue()
+    return reads
+
+def memory(module):
+    body=b'x'*(16<<20)
+    memberdata=[('blobs/'+hashlib.sha256(body).hexdigest(),body)]
+    gc.collect()
+    tracemalloc.start()
+    result=direct(memberdata,None,module)
+    current,peak=tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    return dict(result=result,current_bytes=current,peak_bytes=peak)
+print(json.dumps(dict(zip=run(),seeks=trails(),reference=memory(base),candidate=memory(candidate))))

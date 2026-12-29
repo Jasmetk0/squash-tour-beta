@@ -1,0 +1,115 @@
+"""Validate and redact isolated checks for #2476. Report failures as failures."""
+import sys,json,hashlib,subprocess,re,csv,statistics
+from pathlib import Path
+import xml.etree.ElementTree as ET
+if not __debug__:raise SystemExit('checks required')
+R=Path('/workspace/run'); L=R/'logs'
+base='a67574fa6f28b89820ff3126b68d9f07d05cae7f'
+candidate='809985b26d1056b7ab647b0bf8eff57f58c2cc2b'
+D=Path('tools/gen2_perf_lab/results/20261229')
+read=lambda p: json.loads(p.read_bytes())
+def git(*args):
+ return subprocess.check_output(['git',*args],text=True).strip()
+def timing(tag):
+ data=read(L/(tag+'.json'))
+ commit,src=(L/(tag+'.git')).read_text().splitlines()
+ assert commit in (base,candidate)
+ assert src==git('rev-parse',commit+':src')
+ hashes=[line.split(' ')[0] for line in (L/(tag+'.input')).read_text().splitlines()]
+ assert hashes[1]==hashlib.sha256(Path('tools/gen2_perf_lab/tree_sample.py').read_bytes()).hexdigest()
+ assert hashes[2:4]==['f5343c9b19a626e57b5a499ae01ea293f559cf247dd697ab097cae7aea1c4e5e','4602ae214a9ad7a72dc975767e064e9a8034f8b5b28780cb7a843ca9bed38b4f']
+ with (L/(tag+'.csv')).open() as f:pts=list(csv.DictReader(f))
+ for column in ('procs','spawns','rss_kib','pss_kib'):
+    assert data['sampled_'+column]==max(int(s[column]) for s in pts)
+ ts=[float(p['elapsed_s']) for p in pts]
+ gaps=[b-a for a,b in zip(ts,ts[1:])]
+ assert min(gaps)>0 and data['elapsed']>=ts[-1] and data['psutil']=='7.2.2'
+ assert data['status'] in (0,1)
+ assert data['tree_cpu_s']==data['user']+data['sys']
+ data.update(checkout=commit,src=src,source_sha256=hashes[1:],median_interval_s=round(statistics.median(gaps),4),
+   worst_interval_s=round(max(gaps),4),points=len(ts),
+   minimum_available_mib=min(int(p['free_mib']) for p in pts),minimum_disk_mib=min(int(p['disk_mib']) for p in pts),
+   largest_observed_db_and_wal_bytes=max(int(p['sqlite_bytes'])+int(p['wal_bytes']) for p in pts))
+ print(tag,commit[:9],data['status'],round(data['elapsed'],2),round(data['tree_cpu_s'],2),round(data['sampled_rss_kib']/1024,1),round(data['sampled_pss_kib']/1024,1))
+ return data
+def campaign(tag):
+ data=timing(tag)
+ text=(L/(tag+'.txt')).read_text()
+ suite=ET.parse(L/(tag+'.xml')).getroot()[0]
+ names=['test_native_w52_eight_large_fields_'+suffix for suffix in ('play_through_two_seasons','replay_from_original_root')]
+ tests=suite.findall('testcase')
+ assert [e.get('name') for e in tests]==names and int(suite.get('tests'))==2
+ assert int(suite.get('skipped'))==0
+ data['pytest']=dict(tests=names,seconds=float(suite.get('time')),errors=int(suite.get('errors')),failures=int(suite.get('failures')))
+ data['cold_get_s']=[float(v) for v in re.findall(r'W52 cold GET status=200 elapsed=([.0-9]+)s',text)]
+ data['publication_s']=[(int(w),int(m),float(s)) for w,m,s in re.findall(r'W52 large-field S(\d+)W1 cold tournament/ranking check editions=\d+ matches=(\d+) elapsed=([.0-9]+)s',text)]
+ data['matches_by_end_week']={k:int(v) for k,v in re.findall(r'W52 large-field campaign reached linear_week=(\d+) matches=(\d+)',text)}
+ data['audit_s']=[float(v) for v in re.findall(r'W52 large-field original root Replay verified elapsed=([.0-9]+)s',text)]
+ data['confirmed']=[dict(linear_week=int(w),segment_matches=int(n),elapsed_in_advance_s=float(m)) for w,n,m in re.findall(r'Native template confirmed W(\d+) cumulative_segment_matches=(\d+) elapsed=([.0-9]+)s',text)]
+ data['printed_rollovers']=re.findall(r'W52 official season transition to (S\d+W\d+)',text)
+ phases=data['sampled_stages']
+ labels=[row['stage'] for row in phases]
+ assert labels==['play-1-26','play-26-53','play-53-78','play-78-105','audit'][:len(labels)]
+ assert all(a['last_s']<b['first_s'] for a,b in zip(phases,phases[1:]))
+ for row in phases:
+    assert row['samples']>2 and row['last_s']>row['first_s']
+    assert data['sampled_rss_kib']>=row['tree_rss_kib']>=row['rss_kib']>0
+    assert data['sampled_pss_kib']>=row['tree_pss_kib']>=row['pss_kib']>0
+    row['observed_span_s']=round(row['last_s']-row['first_s'],4)
+    print(row['stage'],row['observed_span_s'],round(row['cpu_process_s'],2),round(row['rss_kib']/1024,1),round(row['tree_rss_kib']/1024,1))
+ if data['status']==0:
+    assert not data['pytest']['errors']+data['pytest']['failures']
+    assert len(phases)==5 and len(data['cold_get_s'])==2 and len(data['audit_s'])==1
+    assert [(s,n) for s,n,_ in data['publication_s']]==[(2,965),(3,1986)]
+    assert data['matches_by_end_week']['105']==1986
+    assert '2 passed' in text
+    assert abs(data['audit_s'][0]-phases[-1]['observed_span_s'])<2*data['worst_interval_s']+1
+ else:
+    assert data['pytest']['errors']+data['pytest']['failures']>0
+    print('failure, inspect before publish')
+    timeout=re.findall(r"timed out after (\d+) seconds",text)
+    data['timeouts_s']=list(map(int,timeout))
+    if timeout: data['last_observed_stage']=labels[-1] if labels else None
+ print('pytest',data['pytest'],data['matches_by_end_week'],data['cold_get_s'])
+ return data
+def switches(tag):
+ data=timing(tag)
+ d=read(L/(tag+'.progress.json'))
+ assert d['completed']==(data['status']==0)
+ assert [r['mode'] for r in d['rows']]==d['modes'][:len(d['rows'])]
+ assert len({r['result_sha256'] for r in d['rows']})==1
+ for row in d['rows']:
+    assert row['expected_additional']==(row['readers']=='load')
+    assert row['actual_additional']==(row['load_constructors']>1)
+    if row['expected_additional']!=row['actual_additional']:
+        assert row is d['rows'][-1] and not d['completed']
+        assert 'assert (started.call_count > 1)' in (L/(tag+'.txt')).read_text()
+    print(row['mode'],row['load_constructors'],sorted(set(v[0] for v in row['decisions'])))
+ data['switches']=d
+ return data
+def report(keys,write):
+ out=dict(schema='gen2.perf.isolated_regression.v1',source=read(R/'profiles/nightly-github.json'),
+          local=dict(python='3.11.16',sqlite='3.53.1',pydantic='2.14.2',zlib='1.3.2',hash_seed=0,compiled_canonical='off',
+          hash_order=['observer','canonical.so','lock','campaign','recovery_career']),samples={})
+ for key in keys:
+    out['samples'][key]=campaign(key) if key.startswith('case-') else switches(key)
+ if 'case-a' in keys:
+    a=out['samples']['case-a']
+    assert a['last_observed_stage']=='play-26-53' and len(a['timeouts_s'])==2 and set(a['timeouts_s'])=={1200}
+    assert a['confirmed'][-1]['linear_week']==52 and a['confirmed'][-1]['segment_matches']==478
+    out['after_timeout']=read(R/'profiles/case-a-retained.json')
+    assert out['after_timeout']['sequence']==142 and out['after_timeout']['last']=='confirm-result'
+ if 'case-a' in keys and (R/'profiles/restart-w52.json').exists():
+    saved=out['after_timeout']
+    replay=read(R/'profiles/restart-w52.json')
+    assert replay['checkout']==candidate and replay['affinity']==[0,1,2,3]
+    assert replay['advance']['identity']==replay['reopen']['identity']
+    identity=replay['advance']['identity']
+    assert identity['parent']==saved['head_root'] and identity['week']==[2,1] and identity['sequence']==143
+    out['one_transition']=replay
+    out['one_transition_tree']=read(L/'restart-w52.json')
+    assert out['one_transition_tree']['status']==0
+ if write:
+    path=D/'recovery/isolated.json'
+    path.write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':report([s for s in sys.argv[1:] if s!='write'],'write' in sys.argv)

@@ -1,0 +1,43 @@
+"""ABI and envelope smoke, only synthetic and single-threaded."""
+from lab_deflate import providers
+import zlib,random,hashlib
+if not __debug__:raise SystemExit('Checks required')
+rng=random.Random(2030001)
+corpus=[b'',b'\x00',b'a'*512,bytes(range(256))*257,('Příliš žluťoučký kůň.'*288).encode()]
+for n in (4095,4096,4097,16387,65536,1048575,1048576,1048577):
+    corpus.extend([rng.randbytes(n),b'x'*n])
+levels=tuple(range(1,13))
+tested=0
+with providers(levels,zlib.compress,0) as (compress,counters):
+ for item in corpus:
+  assert compress(item,6)==zlib.compress(item,6)
+  for level in levels:
+    body=compress(item,100+level)
+    reader=zlib.decompressobj()
+    assert reader.decompress(body)+reader.flush()==item
+    assert reader.eof and not reader.unused_data and not reader.unconsumed_tail
+    assert compress(item,100+level)==body
+    tested+=1
+ for ctr in counters.values():
+    assert ctr['calls']==2*len(corpus) and ctr['retries']>=8
+with providers([5],zlib.compress) as (compress,counters):
+ for raw in corpus:
+    body=compress(raw,105)
+    if len(raw)<1<<20:assert body==zlib.compress(raw,6)
+    assert zlib.decompress(body)==raw
+ assert counters[5]['calls']==4
+try:compress(b'x'*1050000,105)
+except RuntimeError:pass
+else:raise AssertionError('After release')
+from concurrent.futures import ThreadPoolExecutor
+with providers([5],zlib.compress) as (compress,counts):
+ with ThreadPoolExecutor(1) as pool:
+    try: pool.submit(compress,b'x'*1100000,105).result()
+    except RuntimeError:pass
+    else:raise AssertionError('Thread reuse')
+for bad in ([-1],[None],[2,2],[0],[13]):
+ try:
+    with providers(bad,zlib.compress):pass
+ except ValueError:pass
+ else:raise AssertionError(bad)
+print('libdeflate API exact checks',tested, 'levels',len(levels),'corpus',len(corpus),'threshold',counters)

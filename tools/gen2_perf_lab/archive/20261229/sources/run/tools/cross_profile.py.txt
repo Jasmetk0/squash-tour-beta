@@ -1,0 +1,78 @@
+"""Only diagnostic. Validate W05 through W06 against the published 11-witness slice and inspect every actual SQLite row."""
+import os,sys,json,subprocess,tempfile
+from pathlib import Path
+import whole
+from whole import R, parse, job
+if not __debug__: raise RuntimeError('Assertions required')
+D=Path('tools/gen2_perf_lab/results/20261229/fax')
+arms=dict(fast=(0,{}),verify=(337,{'PROFILE':'fast-verify'}),python=(7921,{'PROFILE':'off','CPP_CANONICAL':'off','THREADED_DEFLATE':'1','NATIVE_MATCH_RNG':'0'}))
+def get(key):
+ m=parse(R/'logs'/f'{key}.json')
+ assert m['status']==0
+ return parse(R/'results'/f'{key}.json'),m,parse(R/'logs'/f'{key}.runtime.json')
+def run(key='cross-seed',arm='verify',tree='lab'):
+ assert arm in arms
+ seed,config=arms[arm]
+ os.environ['PYTHONHASHSEED']=str(seed)
+ for k,v in config.items():os.environ['SQUASH_GEN2_'+k]=v
+ with tempfile.TemporaryDirectory(prefix='g2-cross-') as name:
+  test=Path(name)/'new'
+  tag=key+'-'+arm
+  g=job(tag,tree,['-m','tools.gen2_perf_lab.fax_window',R/'db/w05/fax.sqlite','--target','66','--keep',test],mem=8200)
+  print('out',g['output_sha256'],g['command_digest'],g['runtime']['settings'],g['benchmark']['serialization'],flush=True)
+  verify(g,arm,check_file=False)
+  job(tag+'-proof','lab',['-m','tools.compare_gen2_saved',R/'db/w06/fax.sqlite',test/'fax.sqlite','--matches','458'],mem=6300)
+def verify(g,arm,check_file=True):
+ from tools.bench_fax_v03_full_season import canonical_hash
+ from tools.gen2_perf_lab.pairs import _check_runtime,_sample
+ _check_runtime(g['runtime'])
+ _sample(g)
+ seed,config=arms[arm]
+ assert g['hash_seed']==str(seed) and g['runtime']['affinity']==[0,4]
+ s=g['runtime']['settings']
+ assert s['SQUASH_GEN2_PROFILE']==config.get('PROFILE','fast')
+ assert all(s.get('SQUASH_GEN2_'+k)==v for k,v in config.items())
+ assert s.get('SQUASH_GEN2_THREADED_DEFLATE')=='1'
+ assert g['worker_results']==0 and g['runtime']['sport_math_calls']['native']==0 and g['runtime']['sport_math_calls']['fallback']>0
+ saved=parse(D/'receipts.json')['witnesses'][104:115]
+ assert g['witnesses']==saved and g['command_digest']==canonical_hash(saved)
+ assert g['source_sha256']==parse(D/'w05.json')['closed_sqlite_sha256']
+ if check_file:assert g['output_sha256']==parse(D/'w06.json')['closed_sqlite_sha256']
+ b=g['benchmark'];w=parse(D/'w06.json')['benchmark']
+ assert b['integrity']==w['integrity'] and b['saved_state_digest']==w['saved_state_digest']
+ assert b['sporting_counts']==w['sporting_counts'] and whole.weekly(b)==whole.weekly(w) and b['weeks'][0]['matches']==182
+ assert b['config']['weekly_rng']=='sport-rng.v3' and b['config']['cpp_canonical']=={'fast':'on','verify':'verify','python':'off'}[arm]
+def check(key,write=False):
+ src=subprocess.check_output(['git','rev-parse','HEAD:src'],text=True).strip()
+ result={'schema':'gen2.lab.fax_verify.v1','runs':{},'control':'receipts.json','slice':[104,115]}
+ first=None
+ for arm in arms:
+  tag=key+'-'+arm
+  g,stat,context=get(tag)
+  verify(g,arm)
+  p,_,_=get(tag+'-proof')
+  assert context['start']['src']==src
+  assert p['history']['commands']==115 and p['history']['revisions']==116
+  assert p['history']['blobs_rehashed']==p['tables']['l5_blobs']['rows']==1483
+  assert p['logs']['matches']==458 and p['logs']['stamina_transitions']==p['logs']['timeline_events']>0 and p['logs']['rallies']>0
+  assert p['files_sha256']==[g['output_sha256']]*2
+  assert p['head']==g['witnesses'][-1][0] and p['root']==g['witnesses'][-1][2]
+  assert len(p['tables'])==6 and p['tables']['l5_drafts']['rows']==0
+  if first is None:first=g
+  assert p==result.setdefault('proof',p)
+  for k in ('witnesses','command_digest','source_sha256','output_sha256'):assert first[k]==g[k]
+  observed=g['benchmark']['serialization']
+  if arm=='python':
+   assert g['runtime']['native_binary_sha256'] is None
+   assert observed==dict(composed_slots=14,reused_results=364)
+   assert not any(observed.get(k,0) for k in ('models','bytes','calls','verified'))
+  else:
+   assert observed['models']>0 and observed['bytes']>0
+   if arm=='verify':assert observed['verified']==observed['calls']>0
+  rep={k:g[k] for k in ('runtime','hash_seed','source_sha256','output_sha256','command_digest','peak_rss_kib')}
+  rep.update(provenance=context,worker=stat,**{k:g['benchmark'][k] for k in ('totals','serialization','sqlite','config','integrity','saved_state_digest')})
+  result['runs'][arm]=rep
+  print(arm,g['command_digest'],stat['elapsed'],stat['peak_kib'],observed)
+ if write:(D/'w06-profiles.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':
+ (check if sys.argv[1]=='check' else run)(*sys.argv[2:])

@@ -1,0 +1,33 @@
+import sys,json
+from pathlib import Path
+from tools.gen2_perf_lab.pairs import main
+sys.path.append('/workspace/run/profiler')
+import memray
+root=Path('/workspace/run')
+dest=Path("tools/gen2_perf_lab/results/20261229/storage")
+out={"schema":"gen2.lab.audit_series.v1","baseline":"a67574fa6f28b89820ff3126b68d9f07d05cae7f","binary_sha256":"0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a","series":[],"allocations":{}}
+for variant in ['wide','tuned']:
+ for w in ['w06','w18','w61','w06-1']:
+  k=variant+'-'+w; row=main(sorted((root/'results'/k).glob('*.json')))
+  row.update(week=w[:3],affinity=[1] if w.endswith('-1') else [1,2],input_kib=128 if variant=='wide' else 64,output_kib=256,max_blocks=96 if variant=='wide' else 32,source_sha256='b0db8cfde35afd5258c84d480d89eed4c071fa74b186ea2e15d73f6d1f4d9aa9' if variant=='wide' else '453956264e6882ffc2c57e7130af63ce33120b43b9d99cd9206fc0f518737da9')
+  row['checkpoint_events_sha256']=row.pop('source_sha256')
+  out['series'].append(row)
+for a,b in zip(out['series'][:4],out['series'][4:]):
+ assert a['common']==b['common']
+for w in ('w06','w61'):
+ expected=next(row for row in out['series'] if row['week']==w)['common']
+ for arm in ['gcc','stream']:
+  f=root/'profiles'/'memray'/('alloc-'+arm+'-'+w+'.bin')
+  report=json.loads(f.with_suffix('.json').read_text())
+  for field in ('source_sha256','result','head','counters','db_bytes'):
+   assert report[field]==expected[field]
+  reader=memray.FileReader(f)
+  records=sorted(reader.get_high_watermark_allocation_records(),key=lambda x:-x.size)
+  assert reader.metadata.peak_memory==sum(r.size for r in records)
+  def stack(item):return [[Path(path).name,fn,line] for fn,path,line in item.stack_trace()[:3]]
+  selected=[{'allocated_bytes':r.size,'stack':stack(r)} for r in records[:2]]
+  out['allocations'][f.stem]=dict(memray=memray.__version__,mode=reader.metadata.file_format.name,affinity=[0] if w=='w06' else [2],bytes_at_high_watermark=reader.metadata.peak_memory,largest_live_stacks=selected,checkpoint=report['result']['fingerprint'])
+text=json.dumps(out,indent=2,sort_keys=True)+'\n'
+assert '/workspace' not in text and '/tmp/' not in text
+(dest/'checkpoint-pairs.json').write_text(text)
+print('bytes',len(text))

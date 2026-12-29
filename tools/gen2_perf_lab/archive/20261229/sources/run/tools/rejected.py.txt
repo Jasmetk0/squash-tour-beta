@@ -1,0 +1,38 @@
+from pathlib import Path
+from tools.gen2_perf_lab.pairs import main
+import json
+R=Path('/workspace/run')
+P=R/'profiles'
+D=Path('tools/gen2_perf_lab/results/20261229/recovery')
+def get(p):return json.loads(p.read_text())
+def prof(f):return get(P/(f+'.json'))
+def result(f):return get(R/'results'/(f+'.json'))
+arm=main(sorted((R/'results').glob('per-event-w61-*.json')))
+identity=arm['common']['identity']
+report=dict(schema='gen2.lab.discarded_experiments.v1',w61_sharing=arm)
+records=prof('closed-l5-control')['records']
+witness=[(x['accepted'],x['chars'],x['identity']) for x in records]
+pilot={}
+for key in ('control','set','bytes','both'):
+    d=prof('closed-l5-'+key)
+    assert d['report']['identity']==identity
+    rec=d['records']
+    assert [(x['accepted'],x['chars'],x['identity']) for x in rec]==witness
+    assert all(x['ascii'] for x in rec)
+    pilot[key]=dict(groups=d['groups'],events=len(rec),accepted=sum(x['accepted'] for x in rec),ascii_bytes=sum(x['chars'] for x in rec),unselected_observed=sum(x['seen'] for x in rec),shared_field_sets=sum(x['shared'] for x in rec))
+report['diagnostic']={'group_columns':['requested','wall_s','cpu_s','peak_kib'],'modes':pilot}
+report['thresholds']=[]
+for mode in ('base','1','2','32','48','56','48x2','bytes','base2'):
+    x=prof('scope-'+mode)
+    assert x['report']['identity']==identity
+    report['thresholds'].append({k:x[k] for k in ('mib','read_ahead','binary','records')}|{'case':mode,'fresh':{k:x['report']['samples']['fresh'][k] for k in ('wall','cpu','peak_kib')}})
+retention={}
+for name in 'normal','release':
+    r=prof(name)
+    assert r['retention']['state']==prof('normal')['retention']['state']
+    for c in r['retention']['cycles']:
+        assert not any(y[-1] or y[1] for y in c['lifetime'].values())
+    retention[name]={'sha256':r['identity']['input'],'cycles':[{k:c[k] for k in ('rss_open_kib','rss_closed_kib','rss_after_gc_kib','frozen_objects','collected')}|{'observed':len(c['lifetime']),'alive_at_close':sum(y[0] for y in c['lifetime'].values()),'alive_after_gc':sum(y[1] for y in c['lifetime'].values())} for c in r['retention']['cycles']]}
+report['w06_retention']=retention
+report['w61_sharing']['common']['input_stage']='W61'
+(D/'discarded.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')

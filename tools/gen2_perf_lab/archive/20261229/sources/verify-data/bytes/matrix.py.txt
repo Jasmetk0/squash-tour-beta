@@ -1,0 +1,59 @@
+from pathlib import Path
+from types import SimpleNamespace
+from contextlib import closing
+from unittest.mock import patch
+import os,json,time,resource,hashlib,threading,sys
+os.environ.update(SQUASH_GEN2_ARCHIVE_FACTS='1',SQUASH_GEN2_ARCHIVE_READERS='0',SQUASH_GEN2_MAX_READERS='1',SQUASH_GEN2_MATCH_WORKERS='0',SQUASH_GEN2_SLOT_WORKERS='1',SQUASH_GEN2_FINALS_AHEAD='0')
+from beta_engine.experiment_gen2 import history_lookup as h,runtime_l5 as r,l5store as s,archive_workers as aw
+d=Path(os.environ['D'])
+db=d/'fax.sqlite'
+metadata=json.loads((d/'fax.meta.json').read_text())
+stat=db.stat()
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+print(h.__file__,flush=True)
+with closing(s.L5Store.inspection_reader(db,metadata['run_id'],(stat.st_dev,stat.st_ino),immutable=True)) as store:
+    branch=metadata['branch_id']
+    rid,root=store.branch_head(store.run_id,branch)
+    hdr=store.read_header(store.run_id,rid,root)
+    seq=s.ClosedSeq('cp.events',**store.get_json(hdr['summary'])['closed']['cp.events'])
+    rt=SimpleNamespace(store=store,sink=r._Sink(store),closed={'cp.events':seq},cp=SimpleNamespace(events=()),counters=store.counters,_check_head=lambda:None,run_id=store.run_id,pointer_id=branch,branch_id=branch,head_id=rid,head_root=root,draft_version=0,pending=[],_replay=False,_absent_matches=())
+    rt._segment_element=lambda name,key:h.locate(rt,name,key)
+    wanted=('FAX-V03-S01:qualification:Q6:R1-N2','FAX-V03-B01:qualification:Q1:R1-N1')
+    import zlib,lzma,gc,weakref
+    from pydantic import ValidationError
+    slot=store.get_utf8_bytes(seq.element_digests(store)[63])
+    doc=json.loads(slot)
+    doc['accepted']=[doc['accepted'][0],doc['accepted'][-1]]
+    del slot
+    baseline=json.dumps(doc,ensure_ascii=False,sort_keys=True,separators=(',',':'))
+    gc.collect()
+    def cases():
+        yield 'canonical',baseline
+        yield 'white','\n '+baseline
+        yield 'bad-json',baseline[:140]
+        yield 'schema',baseline.replace('"calendar_global_slot.v4"','"calendar_global_slot.nonsense"')
+        yield 'no-accepted',baseline[:12]+'[]'+baseline[baseline.index('],"authorities":'):]
+        yield 'branch',baseline
+        yield 'identity',baseline.replace('"match_id":"'+wanted[1]+'"', '"match_id":"bad"', 1)
+        yield 'lone-surrogate','{"accepted":["\\ud800"]}'
+    os.environ[h.DIRECT_FLAG]='0'
+    for name,txt in cases():
+        if name not in ('identity','no-accepted'):continue
+        raw=txt.encode()
+        mark=sha(raw)
+        extra,bad=sha(b'OTHER'),sha(b'BAD')
+        blobs={mark:lzma.compress(raw,preset=0),extra:zlib.compress(b'OTHER'),bad:zlib.compress(b'BAD')[:-1]}
+        facts=SimpleNamespace(wanted_in_event=lambda *a:None)
+        store.read_trace={}
+        rt.branch_id=branch if name!='branch' else 'foreign'
+        with patch.object(store,'_read_blob_body',blobs.__getitem__),closing(h._fact_texts(rt,[mark,bad,extra],set(wanted),r._event_model,facts,named_only=True)) as stream:
+            key,value,whole=next(stream)
+            try:
+                accepted=h._accepted(rt,value,r._event_model)
+                result=(len(accepted),sha(b''.join(m.model_dump_json().encode() for m in accepted)))
+                del accepted
+            except ValidationError as x: result=(type(x).__name__,[(k['type'],k['loc']) for k in x.errors(include_input=False)][:3],type(x.errors()[0]['input']).__name__)
+            except Exception as x: result=(type(x).__name__,str(x)[:60])
+        assert set(store.read_trace)=={mark} and not any(t.name.startswith('g2-l5-read') for t in threading.enumerate())
+        print(name,type(value).__name__,result,flush=True)
+    print(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,time.process_time())

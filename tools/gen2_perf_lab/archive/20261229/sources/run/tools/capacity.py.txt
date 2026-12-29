@@ -1,0 +1,22 @@
+"""Linux capacity readings only; optionally relinquish our unrelated earlier snapshots from cache."""
+import os,sys,shutil
+from pathlib import Path
+cg=Path('/sys/fs/cgroup')
+MiB=1048576
+def state():
+    from guard import capacity_bytes
+    free,available,anon=capacity_bytes()
+    return dict(hard_mib=free//MiB,free_mib=available//MiB,disk_mib=shutil.disk_usage('.').free//MiB)
+if __name__=='__main__':
+    print(state())
+    if 'readers' in sys.argv and state()['hard_mib']<9500:
+        parent=Path('/workspace/run/db')
+        for d in ['engine-3-B','engine-4-A','engine-5-B','engine-6-A','engine-7-A','engine-8-B','engine-1-A','engine-2-B','w18','w19check','w32','w45','w55','s2w01']:
+            p=parent/d/'fax.sqlite'
+            if not p.is_file() or p.is_symlink():continue
+            with p.open('rb') as f:
+                os.posix_fadvise(f.fileno(),0,0,os.POSIX_FADV_DONTNEED)
+            now=state()
+            print(d,now['hard_mib'])
+            if now['hard_mib']>=9500:break
+        print(state())

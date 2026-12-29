@@ -1,0 +1,27 @@
+set -eu
+export PYTHONHASHSEED=0
+output=/workspace/match-data/compiler-retest
+for stream in v3; do
+    if [ "$stream" = legacy ]; then
+        cd /workspace/match-data/zig-tree
+        python -m tools.gen2_perf_lab.match_dispatch "$stream" verify --repeats 1 > "$output/$stream-verify-B.json"
+    fi
+    i=0
+    for name in A B B A B A A B; do
+        i=$((i+1))
+        if [ "$name" = A ]; then cd /workspace/match; else cd /workspace/match-data/zig-tree;fi
+        echo "match $stream $i $name"
+        if [ "$i" -lt 3 ]; then opt=--profile; else opt=;fi
+        python -m tools.gen2_perf_lab.match_dispatch "$stream" native --repeats 3 $opt > "$output/$stream-$i-$name.json"
+        python - "$stream" "$i" "$name" "$output" <<'PY'
+import sys,json,statistics
+from pathlib import Path
+stream,i,name,d=sys.argv[1:]
+leg=json.loads((Path(d)/f"{stream}-{i}-{name}.json").read_text())
+ref=json.loads((Path(d).parent/"baseline"/f"{stream}-verify.json").read_text())
+assert leg["witness"]==ref["witness"]
+assert leg["native_sport_math"]==(stream=="v3" and name=="B")
+print("wall, cpu",*[round(statistics.median(a[k] for a in leg["samples"])*1e-9,3) for k in ("wall_ns","cpu_ns")])
+PY
+    done
+done

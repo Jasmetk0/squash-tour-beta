@@ -1,0 +1,48 @@
+import sys,json,hashlib,csv,subprocess
+from pathlib import Path
+from statistics import median
+R=Path('/workspace/run')
+D=Path('tools/gen2_perf_lab/results/20261229')
+read=lambda p: json.loads(p.read_text())
+def main(key,order='ABBA',left='w61',right='imported61',cpus='0,1,2,3',treeA='control',treeB='control'):
+    report=dict(schema='gen2.lab.import_admin.v1',affinity=list(map(int,cpus.split(','))),order=order,profile='fast',samples=[],inputs={},metrics={})
+    ref=read(D/'recovery/w61-fork.json')['identity']
+    for leg,db,tree in zip('AB',[left,right],[treeA,treeB],strict=True):
+        report['inputs'][leg]=dict(database=db,tree=subprocess.check_output(['git','-C','/workspace/'+tree,'rev-parse','HEAD'],text=True).strip())
+    assert len(order)%2==0 and all(set(order[i:i+2])=={'A','B'} for i in range(0,len(order),2))
+    w61=read(D/'portable/measurements.json')['artifacts']['W61']
+    for i,leg in enumerate(order,1):
+        tag=key+'-'+str(i)+'-'+leg
+        if not (R/'logs'/(tag+'.json')).exists():
+            print('pending',tag);return
+        run=read(R/'results'/(tag+'.json'))
+        worker=read(R/'logs'/(tag+'.json'))
+        assert worker['status']==0 and run['mode']=='time'
+        with (R/'logs'/(tag+'.csv')).open() as f:
+            points=list(csv.DictReader(f))
+        for k in ('procs','spawns','rss_kib','pss_kib'):
+            assert int(worker['sampled_'+k])==max(int(p[k]) for p in points)
+        intervals=[round(float(b['elapsed_s'])-float(a['elapsed_s']),3) for a,b in zip(points,points[1:])]
+        worker.update(samples=len(points),median_s=median(intervals),worst_s=max(intervals))
+        identity=run['identity']
+        arms=report['inputs'][leg]
+        arm={'size':identity['size'],'input':identity['input']}
+        assert arms.setdefault('file',arm)==arm
+        if arms['database']=='w61':
+            assert arm==dict(input=w61['source_sha256'],size=w61['source_bytes'])
+        if arms['database']=='imported61':
+            assert arm==dict(input=w61['restored_sha256_before_open'],size=w61['restored_bytes'])
+        common={k:v for k,v in identity.items() if k not in ('input','size')}
+        assert common=={k:ref[k] for k in common}==report.setdefault('identity',common)
+        assert run['writer_context']==report.setdefault('writer_context',run['writer_context'])
+        assert set(run['samples'])=={'fresh','inspect'}
+        sample=dict(leg=leg,worker=worker,**{k:{j:v for j,v in x.items() if j in ('wall','cpu','counters','peak_kib','rss_kib')} for k,x in run['samples'].items()})
+        report['samples'].append(sample)
+        print(tag,worker['sampled_spawns'],round(sample['fresh']['wall'],2),round(worker['tree_cpu_s'],2),round(worker['sampled_pss_kib']/1024),sample['fresh']['counters'].get('index_hits',0))
+    for group,attr in [('fresh','wall'),('fresh','cpu'),('inspect','wall'),('inspect','cpu'),('worker','elapsed'),('worker','tree_cpu_s'),('worker','sampled_rss_kib'),('worker','sampled_pss_kib'),('worker','largest_process_peak_kib')]:
+        x,y=([s[group][attr] for s in report['samples'] if s['leg']==arm] for arm in 'AB')
+        m=report['metrics'][group+'_'+attr]=dict(median_a=median(x),median_b=median(y),change_pct=round(100*(median(y)/median(x)-1),3),paired_pct=[round(100*(b/a-1),3) for a,b in zip(x,y,strict=True)])
+        if attr in ('wall','tree_cpu_s','sampled_pss_kib'):
+            print(group,attr,m)
+    (R/'profiles'/(key+'.json')).write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+if __name__=='__main__':main(*sys.argv[1:])

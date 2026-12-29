@@ -1,0 +1,65 @@
+"""Close the compression diagnostic only after checking the original receipts and code."""
+import os, sys, json, hashlib, subprocess
+from unittest.mock import patch
+from pathlib import Path
+from tools import measure_gen2_blob_compression_20261222 as old
+if not __debug__:raise SystemExit('Unavailable without checks')
+R=Path('/workspace/run')
+dest=Path('tools/gen2_perf_lab/results/20261229')
+read=lambda p:json.loads(p.read_bytes())
+def git(name):return subprocess.check_output(['git','rev-parse',name],text=True).strip()
+def verify(key,week):
+ sha=(R/'logs'/(key+'.src')).read_text().splitlines()
+ assert sha[:2]==[git('a67574fa6:src'),git('a67574fa6:tools/measure_gen2_blob_compression_20261222.py')]
+ assert sha[1]==git('HEAD:tools/measure_gen2_blob_compression_20261222.py')
+ code={p+'.py':hashlib.sha256((R/'tools'/(p+'.py')).read_bytes()).hexdigest() for p in ('lab_deflate','libscreen')}
+ assert list(code.values())==[line.split()[0] for line in sha[2:]]
+ a,b=[int((R/'logs'/(key+'.'+k)).read_text()) for k in ('start','finish')]
+ job=read(R/'logs'/(key+'.json'))
+ x=read(R/'results'/(key+'.json'))
+ assert job['status']==0 and (b-a)*1e-9>job['elapsed']>=x['wall']
+ assert job['peak_kib']>=x['peak_kib']
+ assert x['source_sha256']==read(dest/'fax'/(week+'.json'))['closed_sqlite_sha256']
+ with (R/'db'/week/'fax.sqlite').open('rb') as f:assert x['source_sha256']==hashlib.file_digest(f,'sha256').hexdigest()
+ assert x['library_sha256']==hashlib.sha256(Path('/lib/x86_64-linux-gnu/libdeflate.so.0').read_bytes()).hexdigest()
+ assert x['thresholds']==dict(max_body_growth=old.MAX_BODY_GROWTH,min_compression_cpu_gain=old.MIN_COMPRESSION_CPU_GAIN,max_inflate_cpu_growth=old.MAX_INFLATE_CPU_GROWTH)
+ assert x['affinity']==[0,4] and x['python']=='3.12.14' and x['zlib']=='1.3.2' and x['profile']=='fast'
+ assert x['thread_min_bytes']==1048576 and x['part_bytes']==524288
+ corpus=x['trial']
+ assert corpus['unique_blobs']==dict(w61=4633,w06=1483)[week]
+ if week=='w61':
+  common=read(dest/'storage/sweep-w61.json')['trial']
+  assert all(corpus[k]==common[k] for k in common if k!='levels')
+ levels=corpus['levels']
+ full=(6,)+tuple(100+k for k in x['levels'])
+ assert set(levels)==set(map(str,full))
+ assert len(set((x['calls'],x['raw']) for x in x['counts'].values()))==1
+ assert all(0<row['calls']<=corpus['unique_blobs'] and 0<row['raw']<=corpus['raw_bytes'] for row in x['counts'].values())
+ assert len(set(levels[str(100+int(k))]['body_bytes']-row['packed'] for k,row in x['counts'].items()))==1
+ base=levels['6']
+ assert base['body_bytes']==corpus['stored_body_bytes']
+ with patch.object(old,'LEVELS',full):assert old.select_level(corpus)==x['selected']
+ for k in ('cpu','wall'):
+  assert sum(row[t+'_'+k+'_s'] for t in ('compress','inflate_verify') for row in levels.values())<x[k]
+ viable=[];relative={}
+ for level in full:
+  row=levels[str(level)]
+  delta={k:round((v/base[k]-1)*100,5) for k,v in row.items()}
+  th={t:round(corpus['raw_bytes']/2**20/row[t+'_wall_s'],3) for t in ('compress','inflate_verify')}
+  if level>100:
+   with patch.object(old,'LEVELS',(6,level)):
+    if old.select_level(corpus)==level:viable.append(level-100)
+  relative[str(level)]=dict(delta_pct=delta,raw_mib_per_wall_s=th)
+  print(week,level,row['body_bytes'],*[delta[k] for k in ('body_bytes','compress_wall_s','compress_cpu_s','inflate_verify_cpu_s')])
+ print('eligible',viable,'selection',x['selected'],'wall',round(job['elapsed'],2),'MiB',round(job['peak_kib']/1024,1))
+ return dict(**x,source=git('a67574fa6'),instrument=code,library='libdeflate0:amd64 1.23-2',worker=job,
+      start_utc_ns=a,finish_utc_ns=b,relative=relative,eligible_libdeflate_levels=viable)
+if __name__=='__main__':
+ phases=[]
+ for key,week in [('libpilot','w06'),('libscreen','w61')]:
+  if (R/'logs'/(key+'.finish')).exists():phases.append(verify(key,week))
+ if 'write' in sys.argv:
+  assert len(phases)==2 and phases[0]['finish_utc_ns']<phases[1]['start_utc_ns']
+  assert phases[0]['instrument']==phases[1]['instrument']
+  payload=dict(schema="gen2.lab.zlib_providers.screen.v1",small=phases[0],reference=phases[1])
+  (dest/'storage/libdeflate.json').write_text(json.dumps(payload,indent=2,sort_keys=True)+'\n')

@@ -1,0 +1,117 @@
+"""Private smoke checks of the Markdown block, not an engine benchmark or a CI addition."""
+import json
+import shutil
+import sqlite3
+import sys
+from contextlib import closing, nullcontext
+import tempfile
+from pathlib import Path
+
+import pytest
+
+from beta_engine.experiment_gen2.l5store import FORMAT_L5, SCHEMA_L5
+from tools import bench_gen2_portable_archive as cold, bench_gen2_portable_saved as full
+
+DOC = Path(__file__).with_name("fork_transfer.md").read_text()
+SCRIPT = compile(DOC.split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0], "fork_transfer.md", "exec")
+HEADS = {"parent": ["restored", "r" * 64], "perf-child": ["fork", "f" * 64]}
+
+
+@pytest.mark.parametrize(("damage", "failure"), [
+    ("clean", None), ("wal", None), ("wal_changed", "l5_blobs"),
+    ("sidecar", "closed SQLite"), ("source_changed", "changed during comparison"),
+    ("same_root", "Distinct heads"), ("same_id", "Distinct heads"),
+    ("source_probe", "fork"), ("cold_child", "Cold fork"), ("cold_parent", "Cold restored"),
+    ("transfer_heads", "Source changed"), ("digest", "Source changed"),
+    ("index", "Unexpected index"), ("empty", "Unexpected index"), ("schema", "Schema changed"),
+    ("blob", "l5_blobs"), ("missing_blob", "l5_blobs"), ("meta", "l5_meta"),
+    ("branch", "l5_branches"), ("draft", "l5_drafts"), ("revision", "l5_revisions"),
+])
+def test_probe(tmp_path, monkeypatch, capsys, request, damage, failure):
+    source, report = tmp_path / "copy.sqlite", tmp_path / "recovery.json"
+    ident = {"run": "run", "branch": "parent"}
+    probes = {}
+    for key, branch in (("restored", "parent"), ("fork", "perf-child")):
+        ident[key] = {"head": list(HEADS[branch])}
+        probes[key] = dict(zip(("head", "head_root"), HEADS[branch], strict=True))
+    if damage in {"same_id", "same_root"}:
+        i = int(damage == "same_root")
+        ident["fork"]["head"][i] = HEADS["parent"][i]
+    if damage == "source_probe":
+        probes["fork"]["head_root"] = "stale"
+    report.write_text(json.dumps({"identity": ident, "cold_branches": probes}))
+    monkeypatch.setattr(sys, "argv", ["-", str(source), str(report)])
+    with closing(sqlite3.connect(source)) as db:
+        db.executescript(SCHEMA_L5)
+        db.executemany("INSERT INTO l5_meta VALUES (?,?)", [("format", FORMAT_L5), ("run_id", "run")])
+        for branch, (rid, root) in HEADS.items():
+            db.execute("INSERT INTO l5_branches VALUES (?,?,?)", (branch, rid, root))
+            db.execute("INSERT INTO l5_revisions VALUES (?,?,1,?,?)", (rid, branch, root, b"header"))
+        db.execute("INSERT INTO l5_blobs VALUES ('key',x'4142')")
+        if damage != "empty":
+            db.execute("INSERT INTO l5_index VALUES ('match','k','s',0)")
+        db.commit()
+
+    if damage == "sidecar":
+        source.with_name("copy.sqlite-wal").touch()
+    if damage.startswith("wal"):
+        monkeypatch.setattr(tempfile, "TemporaryDirectory", lambda: nullcontext(tmp_path))
+
+    def transfer(src, work):
+        target = shutil.copyfile(src, work / "restored.sqlite")
+        with closing(sqlite3.connect(target)) as db:
+            if damage != "index":
+                db.execute("DELETE FROM l5_index")
+            mutations = {
+                "schema": "CREATE INDEX test ON l5_index(kind)",
+                "blob": "UPDATE l5_blobs SET body='AB'",
+                "missing_blob": "DELETE FROM l5_blobs",
+                "meta": "INSERT INTO l5_meta VALUES ('a','b')",
+                "branch": "UPDATE l5_branches SET head_root='other'",
+                "draft": "INSERT INTO l5_drafts VALUES ('b',1,'r','p','l',x'00')",
+                "revision": "UPDATE l5_revisions SET header=x'01'",
+            }
+            if damage in mutations:
+                db.execute(mutations[damage])
+            db.commit()
+        if damage.startswith("wal"):
+            writer = sqlite3.connect(target)
+            request.addfinalizer(writer.close)
+            assert writer.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
+            writer.execute("PRAGMA wal_autocheckpoint=0")
+            if damage == "wal_changed":
+                writer.execute("UPDATE l5_blobs SET body=x'4344'")
+                writer.commit()
+            writer.execute("BEGIN")
+            writer.execute("SELECT COUNT(*) FROM l5_blobs").fetchone()
+            assert target.with_name("restored.sqlite-wal").exists()
+        return dict(verified_heads={} if damage == "transfer_heads" else HEADS,
+                    source_sha256="changed" if damage == "digest" else full._closed_digest(src))
+
+    calls = []
+
+    def probe(path, run, pointer):
+        assert path.name == "restored.sqlite" and run == "run"
+        calls.append(pointer)
+        if damage == "source_changed" and pointer == "perf-child":
+            with source.open("ab") as modified:
+                modified.write(b"changed")
+        rid, root = HEADS[pointer]
+        if (damage, pointer) in (("cold_child", "perf-child"), ("cold_parent", "parent")):
+            root = "changed"
+        return {"head": rid, "head_root": root}
+
+    monkeypatch.setattr(full, "run", transfer)
+    monkeypatch.setattr(cold, "_cold_open_subprocess", probe)
+    if failure:
+        with pytest.raises(ValueError, match=failure):
+            exec(SCRIPT, {})
+        assert not capsys.readouterr().out
+        return
+    exec(SCRIPT, {})
+    result = json.loads(capsys.readouterr().out)
+    assert calls == ["parent", "perf-child"]
+    assert result["transfer"]["cold_branches"] == probes
+    assert len(result["tables"]) == 5 and result["tables"]["l5_blobs"]["rows"] == 1
+    assert result["index"]["source_kinds"] == {"match": 1}
+    assert not result["index"]["identical"] and result["index"]["imported"]["rows"] == 0

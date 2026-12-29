@@ -1,0 +1,36 @@
+"""Use the existing L5 sweep. 6 = current, 100+n = libdeflate n from 1 MiB."""
+from lab_deflate import LIB_DIGEST, providers
+from tools import bench_fax_v03_full_season as fax
+from tools.gen2_perf_lab.fax_window import _private
+from tools import measure_gen2_blob_compression_20261222 as old
+from tools.gen2_benchmark_memory import peak_rss_kib
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+import json, sys, os, hashlib, platform, zlib, time
+fax.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import threaded_deflate as td
+profile = os.environ["SQUASH_GEN2_PROFILE"]
+if not __debug__ or profile != "fast" or os.getenv(td.FLAG) != "1" or td._cpu_budget() != 2:
+    raise RuntimeError("Require two CPUs, threaded zlib and enabled checks")
+levels = tuple(map(int, sys.argv[2:]))
+source = Path(sys.argv[1])
+with _private(source,None) as (copy,digest):
+    before = time.perf_counter(),time.process_time()
+    with providers(levels, td.compress, td.MIN_BYTES) as (compress, counts):
+        with patch.object(old,"zlib",SimpleNamespace(compress=compress)), patch.object(
+            old,"LEVELS",(6,)+tuple(100+k for k in levels)
+        ):
+            stats = old.sweep(copy)
+            selected = old.select_level(stats)
+    wall,cpu = time.perf_counter()-before[0],time.process_time()-before[1]
+    with copy.open("rb") as f:
+        assert hashlib.file_digest(f,"sha256").hexdigest()==digest
+assert stats["levels"]["6"]["body_bytes"]==stats["stored_body_bytes"]
+assert all(x["calls"]>0 for x in counts.values())
+print(json.dumps(dict(schema="gen2.lab.zlib_providers.v1",source_sha256=digest,trial=stats,
+    selected=selected,counts=counts,levels=levels,library_sha256=LIB_DIGEST,
+    thresholds=dict(max_body_growth=old.MAX_BODY_GROWTH,min_compression_cpu_gain=old.MIN_COMPRESSION_CPU_GAIN,
+        max_inflate_cpu_growth=old.MAX_INFLATE_CPU_GROWTH),profile=profile,affinity=sorted(os.sched_getaffinity(0)),
+    thread_min_bytes=td.MIN_BYTES,part_bytes=td.PART_BYTES,python=platform.python_version(),zlib=zlib.ZLIB_RUNTIME_VERSION,
+    peak_kib=peak_rss_kib(),wall=wall,cpu=cpu),indent=2,sort_keys=True))

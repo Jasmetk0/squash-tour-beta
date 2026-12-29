@@ -100,7 +100,58 @@ describe('Imported synthetic ATP portfolios',()=>{
     }
     entries.editions[0].outcome='drawn'
     expect(()=>readATPTemplate(two,{...s2,week:8},ids,entries,draw)).toThrow()
-    expect(readATPTemplate(two,{...s2,week:8},ids,entries,draw,false).status).toBe('ready')
+    expect(()=>readATPTemplate(two,{...s2,week:8},ids,entries,draw,false)).toThrow()
+    entries.editions[0].outcome='insufficient_applications'
+    expect(()=>readATPTemplate(two,{...s2,week:8},ids.slice(6),entries,draw,false)).toThrow()
+    const sealed=list('synthetic-centre')
+    sealed.editions[0].outcome='drawn'
+    for (const saved of [true,false]){
+      expect(()=>readATPTemplate(two,start,ids.slice(1),sealed,pending('adopt-draw','synthetic-centre'),saved)).toThrow()
+      expect(()=>readATPTemplate(two,start,[],sealed,pending('schedule'),saved)).toThrow()
+    }
+  })
+  it('accepts a cancelled live opening only with the exact Saved outcome and no installed event',()=>{
+    const cancelled=list()
+    cancelled.editions[0].outcome='insufficient_applications'
+    for (const week of [1,2,3]) {
+      const current={...w1,week}
+      expect(readATPTemplate(live,current,[finals],cancelled).status).toBe('ready')
+      expect(()=>readATPTemplate(live,current,[opening,finals],cancelled)).toThrow()
+      expect(()=>readATPTemplate(prior,current,[finals],cancelled)).toThrow()
+      expect(()=>readATPTemplate(live,current,[finals],list())).toThrow()
+    }
+    expect(()=>readATPTemplate(live,w1,[finals],cancelled,pending('draw',opening))).toThrow()
+    expect(()=>readATPTemplate(live,w1,[],cancelled,pending('schedule'))).toThrow()
+    // While closing W3 the Draft can still show the Saved list. After Save the list is archived.
+    const next={...w1,week:4}
+    expect(readATPTemplate(live,next,[finals],cancelled,undefined,false).status).toBe('ready')
+    expect(()=>readATPTemplate(live,next,[finals],cancelled)).toThrow()
+    expect(readATPTemplate(live,next,[finals],{slot:null,editions:[]}).status).toBe('ready')
+  })
+  it('admits only the exact live Draw disappearing from a Draft or a cancelled Saved list',()=>{
+    const start={...w1,calendar:{...w1.calendar,season_count:3}}
+    const first='synthetic-centre'
+    const ids=readATPTemplate(two,start,[],list(first),pending('schedule')).profile!.entryPortfolio!.map(x=>x.edition_id)
+    const feeder=ids[5],missing=ids.slice(6),entries=list(feeder)
+    const current={...start,season_index:1,week:8}
+    const action=pending('draw',feeder)
+    expect(readATPTemplate(two,current,missing,entries,action,false).status).toBe('ready')
+    expect(()=>readATPTemplate(two,current,missing,entries,action,true)).toThrow()
+    expect(()=>readATPTemplate(two,current,missing.slice(1),entries,action,false)).toThrow()
+    expect(()=>readATPTemplate(two,current,missing,entries,undefined,false)).toThrow()
+    entries.editions[0].outcome='drawn'
+    expect(()=>readATPTemplate(two,current,missing,entries,action,false)).toThrow()
+    entries.editions[0].outcome='insufficient_applications'
+    for (const week of [8,9,10]) {
+      const position={...current,week}
+      expect(readATPTemplate(two,position,missing,entries).profile?.auto_entry).toBe(true)
+      expect(()=>readATPTemplate(two,position,ids.slice(5),entries)).toThrow()
+      expect(()=>readATPTemplate(two,position,missing.slice(1),entries)).toThrow()
+    }
+    expect(()=>readATPTemplate(two,{...current,week:7},missing,entries)).toThrow()
+    expect(()=>readATPTemplate(two,{...current,week:11},missing,entries)).toThrow()
+    entries.editions[0].edition_id=first
+    expect(()=>readATPTemplate(two,start,ids.slice(1),entries)).toThrow()
   })
   it('refuses another profile, source, calendar, member or scope',()=>{
     for (const binding of [null,{},two,{...live,source_fingerprint:prior.source_fingerprint},

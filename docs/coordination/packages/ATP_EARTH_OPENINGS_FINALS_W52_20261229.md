@@ -133,6 +133,29 @@ second Finals must have its own admission before drawing groups.
 Current slot checks use the live Draw and round positions. Selecting
 an earlier event for history does not authorize play in a later week.
 
+An independent review identified a conflicting case in the roster
+check. The server removes a live Edition that has too few applicants.
+It retains that Saved outcome in the public Entry list through Main
+week. The client previously rejected that omission and accepted the
+cancelled Edition if it remained in the Schedule. The check now
+allows only that precise absence and still requires the other events.
+A sealed pre-start Draw cannot use this exception. A closing Draft
+can still show the preceding Saved list until the next publication.
+
+While a Draw is pending, the visible Saved outcome for that same event
+must remain empty, including after Execute. Its disappearance from an
+unsaved roster cannot by itself prove cancellation. No change was made
+to the server's admission decisions or to the Finals field.
+
+Two negative controls failed before the roster correction. The 12
+focused contract tests passed after it. The joint client selection
+passed 346 tests in 17 files and the production TypeScript and Vite
+build completed. A separate reconstruction using the actual mixed
+lineage accepted 260 Saved and 259 Draft projections. These were
+projected memberships, outcomes and receipts. The cancellation cases
+are synthetic controls. They do not imply that an event was cancelled
+in the two completed seasons.
+
 The local Chromium test on the first implementation recovered an
 unsaved Schedule in a new server, saved it and adopted the W1 Draw.
 The six phases saved 2, 10, 8 and 9 actions between the initial Draft

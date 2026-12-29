@@ -38,6 +38,7 @@ export function readATPTemplate(
   const finals=order.filter(key=>key.startsWith('synthetic-finals'))
   const members=portfolio.editions.map(e=>e.edition_id)
   if (new Set(installed).size!==installed.length || installed.some(key=>!order.includes(key)) ||
+      new Set(members).size!==members.length ||
       members.some(key=>!order.includes(key) || finals.includes(key))) throw invalid()
   const data=pending?.data
   const first=s===0 && w===1
@@ -46,15 +47,34 @@ export function readATPTemplate(
   const exact=(keys:string[])=>installed.length===keys.length && installed.every((key,i)=>key===keys[i])
   const scheduled=order.slice(1)
   if (data && data.schema_version!=='native_entry_portfolio_slot.v1') throw invalid()
-  // Completed Editions can move out of the active view. Every later one
-  // still belongs to the original Schedule, including next season's Finals.
-  if (!first && value.status==='ready') {
+  // The Saved list retains an insufficient-applications outcome through the
+  // Main week. Its live Draw removes just that Edition from the Schedule.
+  const removed=new Set<string>()
+  if (value.status==='ready') {
     const last=order===large ? [2,21,34,46,48,62,73,86,98,100] : [fixture.adopt?2:3,11]
-    if (order.some((key,i)=>last[i]>=52*s+w && !installed.includes(key)) ||
-        !exact(order.filter(key=>installed.includes(key)))) throw invalid()
+    const now=52*s+w
+    for (const {edition_id:key,outcome} of portfolio.editions) {
+      if (outcome!=='insufficient_applications') continue
+      const i=order.indexOf(key)
+      const justClosed=!saved && !data && now===last[i]+1
+      if ((fixture.adopt && i===0) || installed.includes(key) || now<last[i]-2 ||
+          (now>last[i] && !justClosed) || data?.stage==='schedule') throw invalid()
+      removed.add(key)
+    }
+    // Execute may have removed the event before its outcome becomes Saved.
+    // The pending Draw's own identity and date are checked below.
+    const draftDraw=!saved && data?.stage==='draw' && data.edition_id
+    if (draftDraw && portfolio.editions.find(row=>row.edition_id===draftDraw)?.outcome===null) removed.add(draftDraw)
+    if (!first || !data) {
+      if (order.some((key,i)=>last[i]>=now && !installed.includes(key) && !removed.has(key)) ||
+          !exact(order.filter(key=>installed.includes(key)))) throw invalid()
+    }
   }
-  if (data?.stage==='schedule' && (!first || !(exact([]) || (!saved && exact(scheduled))))) throw invalid()
-  if (saved && data?.stage==='draw' &&
+  if (data?.stage==='schedule' && (!first || portfolio.editions.some(row=>row.outcome!==null) ||
+      !(exact([]) || (!saved && exact(scheduled))))) throw invalid()
+  // Both the pending command and the public outcome are read from the
+  // previous Saved receipts, including while its Execute is still a Draft.
+  if ((data?.stage==='draw' || data?.stage==='adopt-draw') &&
       portfolio.editions.find(row=>row.edition_id===data.edition_id)?.outcome!==null) throw invalid()
   if (data?.stage==='adopt-draw' || (data?.stage==='draw' && first)) {
     if (!first || data.edition_id!==order[0] || fixture.adopt!==(data.stage==='adopt-draw') ||
@@ -63,7 +83,7 @@ export function readATPTemplate(
     const index=starts.indexOf(w+1)
     if (order!==large || s>1 || index<0 || (s===0 && index===0) ||
         !data.edition_id || data.edition_id!==order[s*5+index] ||
-        !members.includes(data.edition_id) || !installed.includes(data.edition_id)) throw invalid()
+        !members.includes(data.edition_id) || !(installed.includes(data.edition_id) || removed.has(data.edition_id))) throw invalid()
   }
   if (data?.stage.startsWith('finals-') &&
       (w!==(order===large?48:11) || s>=finals.length || !installed.includes(finals[s]))) throw invalid()

@@ -42,6 +42,17 @@ V datech odpovídá SHA-256 souboru `checkpoint_events.py` začínající `45395
 
 Na verzi `102e0dd6` s touto úpravou jsme proti základu zopakovali postup s oběma příjemci důkazů z [nezávislého protokolu](GEN2_LAB_VERIFICATION_20261229.md). Ve W05 (CPU 0) i W61 (CPU 1) se shoduje kompletní pořadí všech 145 a 510 důkazů, mapa záznamů, čítače i výsledný checkpoint. Peak procesu byl 222 056 → 114 648 KiB a 347 132 → 170 356 KiB, vždy se stejnou hodnotou `MALLOC_ARENA_MAX=2`. Jde o oddělené průchody s instrumentací. Při dalším ověření všech 216 trojic ze šesti možností (správná data, vadné UTF-8, chybný digest, neúplné tělo, chybějící řádek, chyba zdroje) nezůstal zavřený čtenář v paměti ani s vypnutým cyklickým GC.
 
+### Kontrola W61 bez souběžného benchmarku
+
+Dalších [16 samostatných běhů](../../tools/gen2_perf_lab/results/20261229/storage/checkpoint-final.json) porovnává původní runtime s `b5119e4af` po všech úpravách chybových cest. Vstup, hlava, celý výsledek auditu a čítače odpovídají také [oddělenému měření obnovy](../../tools/gen2_perf_lab/results/20261229/recovery/w61-fork.json). Při každém průchodu bylo ověřeno 425 událostí. Úplná shoda 510 důkazů se ověřovala zvlášť.
+
+| Afinita | Wall s A → B | CPU s A → B | Peak RSS MiB A → B | Změna RSS | Párů s nižším wall / CPU / RSS |
+|---|---:|---:|---:|---:|---:|
+| 0,1,2,3 | 14,358 → 11,095 | 27,016 → 22,782 | 409,62 → 174,36 | −57,43 % | 4 / 4 / 4 ze čtyř |
+| 1,2 | 13,696 → 13,410 | 21,112 → 21,229 | 410,56 → 171,38 | −58,26 % | 3 / 1 / 4 ze čtyř |
+
+Při dvou CPU vychází čas prakticky vyrovnaně. Čtyři dostupné CPU zde zkrátily wall o 22,7 % a CPU čas o 15,7 %. V součtu s předchozími 16 páry vychází nižší RSS ve všech **24 z 24** dvojic se širší dávkou. Hodnoty z různých sérií ponecháváme oddělené.
+
 ## Reprodukce
 
 Použijte exporty z [hlavní zprávy](GEN2_DEEP_LAB_20261229.md). `BASE` je checkout `a67574fa`, `LAB` kandidát a `D` adresář izolovaných kopií. V obou stromech musí být shodné prostředí a sestavení. Pro W06 a W18 nahraďte zdroj `$D/66/fax.sqlite` a `$D/w18/fax.sqlite`. Pro jeden CPU použijte `taskset -c 1`.

@@ -1,0 +1,208 @@
+{
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "candidate": "b5119e4afeb992cdc834b8361ee458e3f17c4d6b",
+  "runs": [
+    {
+      "affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "pairs": {
+        "common": {
+          "counters": {
+            "blobs_read": 510,
+            "bytes_read": 5853043158,
+            "headers_read": 1
+          },
+          "cpus": 4,
+          "db_bytes": 863637504,
+          "head": [
+            "rev-000628",
+            "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+          ],
+          "operation": "audit",
+          "python": "3.12.14",
+          "result": {
+            "events": 425,
+            "fingerprint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+            "revision_id": "rev-000628"
+          },
+          "schema": "gen2.lab.checkpoint.v1",
+          "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+          "sqlite": "3.53.1",
+          "zlib": "1.3.2"
+        },
+        "metrics": {
+          "cpu_ns": {
+            "change_pct": -15.6718,
+            "median_a": 27015841880.0,
+            "median_b": 22781964945.0,
+            "paired_pct": [
+              -2.2979,
+              -6.1308,
+              -17.687,
+              -24.1143
+            ],
+            "raw": [
+              22455646788,
+              21939644395,
+              22614683389,
+              24091702445,
+              24644491849,
+              29939981315,
+              30241849513,
+              22949246501
+            ]
+          },
+          "peak_kib": {
+            "change_pct": -57.4342,
+            "median_a": 419454.0,
+            "median_b": 178544.0,
+            "paired_pct": [
+              -56.6097,
+              -58.3841,
+              -57.3369,
+              -58.7445
+            ],
+            "raw": [
+              417780,
+              181276,
+              175256,
+              421128,
+              178064,
+              417372,
+              433940,
+              179024
+            ]
+          },
+          "wall_ns": {
+            "change_pct": -22.7228,
+            "median_a": 14357525648.0,
+            "median_b": 11095089241.5,
+            "paired_pct": [
+              -8.789,
+              -12.721,
+              -26.6941,
+              -32.1709
+            ],
+            "raw": [
+              11766623016,
+              10732454669,
+              10970953442,
+              12569978204,
+              11835288899,
+              16145073092,
+              16540418440,
+              11219225041
+            ]
+          }
+        },
+        "order": "ABBABAAB",
+        "schema": "gen2.lab.pairs.v1"
+      }
+    },
+    {
+      "affinity": [
+        1,
+        2
+      ],
+      "pairs": {
+        "common": {
+          "counters": {
+            "blobs_read": 510,
+            "bytes_read": 5853043158,
+            "headers_read": 1
+          },
+          "cpus": 2,
+          "db_bytes": 863637504,
+          "head": [
+            "rev-000628",
+            "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+          ],
+          "operation": "audit",
+          "python": "3.12.14",
+          "result": {
+            "events": 425,
+            "fingerprint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+            "revision_id": "rev-000628"
+          },
+          "schema": "gen2.lab.checkpoint.v1",
+          "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+          "sqlite": "3.53.1",
+          "zlib": "1.3.2"
+        },
+        "metrics": {
+          "cpu_ns": {
+            "change_pct": 0.5554,
+            "median_a": 21112194280.5,
+            "median_b": 21229459751.5,
+            "paired_pct": [
+              1.2253,
+              3.7707,
+              -1.557,
+              0.6611
+            ],
+            "raw": [
+              21343867867,
+              21605386833,
+              20853532670,
+              20095774234,
+              20555401881,
+              20880520694,
+              21620856171,
+              21763792338
+            ]
+          },
+          "peak_kib": {
+            "change_pct": -58.2555,
+            "median_a": 420410.0,
+            "median_b": 175498.0,
+            "paired_pct": [
+              -57.4927,
+              -59.4995,
+              -55.5053,
+              -59.5875
+            ],
+            "raw": [
+              398360,
+              169332,
+              175968,
+              434484,
+              181412,
+              407716,
+              433104,
+              175028
+            ]
+          },
+          "wall_ns": {
+            "change_pct": -2.0888,
+            "median_a": 13696338847.0,
+            "median_b": 13410250710.5,
+            "paired_pct": [
+              -1.4482,
+              3.6985,
+              -4.2354,
+              -0.9306
+            ],
+            "raw": [
+              13801514434,
+              13601634174,
+              13218867247,
+              12747399025,
+              13015525375,
+              13591163260,
+              13993789817,
+              13863565486
+            ]
+          }
+        },
+        "order": "ABBABAAB",
+        "schema": "gen2.lab.pairs.v1"
+      }
+    }
+  ],
+  "schema": "gen2.lab.quiet_checkpoint.v1",
+  "scope": "fresh single processes with no other benchmark"
+}

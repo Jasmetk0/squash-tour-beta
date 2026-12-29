@@ -20,7 +20,7 @@ pytestmark = pytest.mark.pr_critical
 @pytest.fixture
 def store(tmp_path, monkeypatch):
     # Force many batches, including both compressed and decoded boundaries.
-    monkeypatch.setattr(events, "BLOCK_BYTES", 13)
+    monkeypatch.setattr(events, "_INPUT_BYTES", 13)
     monkeypatch.setattr(l5_blocks, "BLOCK_BYTES", 11)
     monkeypatch.setattr(events, "_BATCH", 2)
     with closing(l5store.L5Store(tmp_path / "events.sqlite", create=True)) as db:

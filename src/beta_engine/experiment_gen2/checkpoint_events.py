@@ -9,21 +9,19 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 
 from beta_engine.experiment_gen2 import l5store
-from beta_engine.experiment_gen2.l5_blocks import (
-    BLOCK_BYTES,
-    PackedStreamError,
-    decoded_blocks,
-)
+from beta_engine.experiment_gen2.l5_blocks import PackedStreamError, decoded_blocks
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
-# At most one bounded batch per in-flight body, plus the one being hashed.
-_BATCH = 24
+# Short input slices limit repeated copies of zlib's unconsumed_tail.
+_INPUT_BYTES = 64 * 1024
+# At most 8 MiB per batch, one per in-flight body plus the one being hashed.
+_BATCH = 32
 
 
 def _blocks(digest, body):
     """Worker side. Only the private hash copy may see provisional bytes."""
     view = memoryview(body)
-    parts = (view[i : i + BLOCK_BYTES] for i in range(0, len(body), BLOCK_BYTES))
+    parts = (view[i : i + _INPUT_BYTES] for i in range(0, len(body), _INPUT_BYTES))
     check = hashlib.sha256()
     size = 0
     try:

@@ -43,7 +43,7 @@ def career(archive, monkeypatch):  # noqa: F811
     monkeypatch.setenv("SQUASH_GEN2_FINALS_DIRECT_EVENTS", "0")  # with it the readers stay idle on purpose
     monkeypatch.setenv(archive_facts.FLAG, "1")
     monkeypatch.setattr(runtime_l5, "_event_model", select_model)
-    monkeypatch.setattr(load_readers, "_children", lambda **_: 1)
+    monkeypatch.setattr(load_readers, "_children", lambda: 1)
     digests = {edition: append([(_name(edition, n), "branch") for n in range(EVENTS)]) for edition in ("D1", "D2")}
     segments = rt.closed["cp.events"].segments(rt.store)
     rt.store.index_put([("match", _name(edition, n), segment, 0)
@@ -254,7 +254,7 @@ def test_nothing_starts_without_its_conditions(career, child, monkeypatch, chang
     elif change == "short":
         monkeypatch.setattr(archive_workers, "MIN_EVENTS", EVENTS + 1)
     elif change == "memory":
-        monkeypatch.setattr(load_readers, "_children", lambda **_: 0)
+        monkeypatch.setattr(load_readers, "_children", lambda: 0)
     else:
         editions = ("NOBODY",)
     with load_readers.load_readers(rt, lambda: editions):

@@ -802,15 +802,15 @@ class L5Runtime(L2Runtime):
         with window_readers(self, pending, field_sets, decode) as read_ahead:
             for digest, raw in self.store.iter_utf8_bytes(part["window"]):
                 event, encoded = decoded.get(digest), None
+                compacted = event is not None
                 # Most of this graph stays live until the next closing. Avoid
                 # repeatedly scanning it as the window grows. Re-enter the shared
                 # pause at each event so long loads service its collection budget.
                 with paused_cyclic_gc():
-                    fresh = event is None
-                    if fresh:
-                        event, encoded = read_ahead(digest, raw) or (decode(raw), None)
+                    if event is None:
+                        event, encoded, compacted = read_ahead(digest, raw) or (decode(raw), None, False)
                     del raw  # release before compaction and independent re-encoding
-                    if fresh and field_sets is not None:
+                    if not compacted and field_sets is not None:
                         field_sets.share(event)
                 self._remember(event, digest)
                 events.append(event)

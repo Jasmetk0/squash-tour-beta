@@ -32,7 +32,13 @@ from beta_engine.domain.matches.models import MatchResult
 from beta_engine.experiment_gen2 import archive_workers, history_lookup, load_readers
 from beta_engine.experiment_gen2.compact_history import CompactHistory
 from beta_engine.experiment_gen2.graph_codec import graph_codec
-from beta_engine.experiment_gen2.inspection_budget import STALL_SECONDS, helpers_stalled
+from beta_engine.experiment_gen2.inspection_budget import (
+    STALL_SECONDS,
+    held_mib,
+    helpers_stalled,
+    other_helpers,
+    reader_limit,
+)
 from beta_engine.experiment_gen2.l5store import L5Store
 
 FLAG = "SQUASH_GEN2_WINDOW_READERS"
@@ -40,6 +46,8 @@ MIN_STORED_BYTES = 6 * 2**20  # a child pays for its imports first
 PARENT_MIB = 512
 MODELS_PER_STORED = 16  # 135 MiB of stored events were 1.2 GiB of text and 1.9 GiB of models
 SPARE = 2  # events beyond one for each child that wait for it, or finished for the loading process
+MAX_CHILDREN = 2  # a third one only waits for the loading process
+CHILD_MIB = 1280  # 860 MiB for an event of 96 matches, 69 MiB of text
 
 
 class _Packer(pickle.Pickler):
@@ -120,12 +128,13 @@ class _WindowReaders(load_readers.ReaderPool):
             self.lost(failure)
 
     def event(self, digest, raw):
-        """``(event, its encoded bytes or None)``, or None: then the caller decodes ``raw`` itself.
+        """``(event, its encoded bytes or None, compacted)``, or None: then the caller decodes ``raw`` itself.
 
-        The caller shares its equal values next, before it asks for another event.
+        The caller shares the equal values of an event that is not compacted
+        next, before it asks for another one.
         """
         if digest in self.own:
-            return self.own.pop(digest), None
+            return self.own.pop(digest), None, True
         future = self.futures.get(digest)
         if future is None:
             if digest in self.waiting:
@@ -149,18 +158,21 @@ class _WindowReaders(load_readers.ReaderPool):
                 raise ValueError("A child returned another event")
             if isinstance(self.field_sets, CompactHistory):
                 self.field_sets.finished(results)
-            return event, encoded
+            return event, encoded, False
         except Exception as failure:
             self.lost(failure)
             return None
 
     def _help(self):
-        """Decode one event that no child has, the last one first. Only a few wait at a time."""
-        if not self.waiting or len(self.own) >= self.ahead:
+        """Decode one event that no child has, the last one first. It would stay in memory anyway."""
+        if not self.waiting:
             return False
         digest = self.waiting.pop()
         try:
-            self.own[digest] = self.decode(self.store.get_utf8_bytes(digest))
+            event = self.decode(self.store.get_utf8_bytes(digest))
+            if self.field_sets is not None:
+                self.field_sets.share(event)
+            self.own[digest] = event
         except Exception:  # raised where the caller needs this event
             pass
         return True
@@ -169,6 +181,16 @@ class _WindowReaders(load_readers.ReaderPool):
 def _stored_bytes(store, digests):
     return sum(store.db.execute("SELECT length(body) FROM l5_blobs WHERE digest=?", (digest,)).fetchone()[0]
                for digest in digests)
+
+
+def _children(parent_mib):
+    """How many children fit beside a loading process that may still grow by ``parent_mib``."""
+    held = None if other_helpers() else held_mib()
+    if held is None:
+        return 0
+    # ``reader_limit`` counts this process as well, for its processor. Its memory is in ``parent_mib``.
+    readers = reader_limit(worker_mib=CHILD_MIB, reserve_mib=parent_mib - CHILD_MIB)
+    return min(MAX_CHILDREN, (load_readers.TREE_MIB - parent_mib - held) // CHILD_MIB, readers - 1)
 
 
 def _started(rt, digests, field_sets, decode):
@@ -184,7 +206,7 @@ def _started(rt, digests, field_sets, decode):
 
     give_way(rt.store)
     match_workers.release(rt.store)  # they start again at a later slot
-    children = load_readers._children(parent_mib=PARENT_MIB + stored * MODELS_PER_STORED // 2**20)
+    children = _children(PARENT_MIB + stored * MODELS_PER_STORED // 2**20)
     if children < 1:
         return None
     source = archive_workers.archive_of(rt)

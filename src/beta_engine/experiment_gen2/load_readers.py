@@ -83,13 +83,13 @@ def _validated(digest):
         return None
 
 
-def _children(*, parent_mib=PARENT_MIB):
+def _children():
     held = None if other_helpers() else held_mib()
     if held is None:
         return 0
-    by_tree = (TREE_MIB - parent_mib - held) // CHILD_MIB
+    by_tree = (TREE_MIB - PARENT_MIB - held) // CHILD_MIB
     # The loading process works as well, so one processor stays free for it.
-    return min(MAX_CHILDREN, by_tree, reader_limit(worker_mib=CHILD_MIB, reserve_mib=parent_mib) - 1)
+    return min(MAX_CHILDREN, by_tree, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) - 1)
 
 
 def _suggested(rt, facts, editions):

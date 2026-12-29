@@ -98,7 +98,7 @@ def career(source, tmp_path, monkeypatch):
         monkeypatch.setenv(name, value)
     monkeypatch.setenv(window_readers.FLAG, "1")
     monkeypatch.setattr(window_readers, "MIN_STORED_BYTES", 0)
-    monkeypatch.setattr(load_readers, "_children", lambda **_: 1)
+    monkeypatch.setattr(window_readers, "_children", lambda _: 1)
     return SimpleNamespace(path=path, run=run, branch=branch)
 
 
@@ -239,11 +239,27 @@ def test_nothing_starts_without_its_conditions(career, expected, child, monkeypa
     elif change == "small":
         monkeypatch.setattr(window_readers, "MIN_STORED_BYTES", 2**40)
     elif change == "memory":
-        monkeypatch.setattr(load_readers, "_children", lambda **_: 0)
+        monkeypatch.setattr(window_readers, "_children", lambda _: 0)
     else:
         monkeypatch.setenv("G2_CPP_CANONICAL", "off")
     assert _open(career)[0] == expected[0]
     assert not child.pools
+
+
+def test_children_fit_beside_the_load(monkeypatch):
+    monkeypatch.setattr(window_readers, "other_helpers", list)
+    monkeypatch.setattr(inspection_budget, "_stalled", False)
+    monkeypatch.delenv("SQUASH_GEN2_MAX_READERS", raising=False)
+    # Free memory, processors, already held, growth of the load: how many children.
+    for free, processors, held, parent, expected in (
+            (12000, 4, 400, 2700, 2), (5120, 4, 400, 2700, 1), (3900, 4, 400, 2700, 0), (12000, 2, 400, 2700, 1),
+            (12000, 1, 400, 2700, 0), (12000, 4, 4300, 2700, 0), (12000, 4, None, 2700, 0)):
+        monkeypatch.setattr(inspection_budget, "_available", lambda free=free: free * 2**20)
+        monkeypatch.setattr(inspection_budget, "_cpu_budget", lambda processors=processors: processors)
+        monkeypatch.setattr(window_readers, "held_mib", lambda held=held: held)
+        assert window_readers._children(parent) == expected
+    monkeypatch.setattr(window_readers, "other_helpers", lambda: [object()])
+    assert window_readers._children(2700) == 0
 
 
 def _never_answers(*_):

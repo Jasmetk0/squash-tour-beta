@@ -5,11 +5,15 @@ from dataclasses import dataclass
 from sqlalchemy import text
 
 from beta_engine.application.atp_saved_tour_source import read_saved_atp_source
-from beta_engine.application.atp_knockout_schedule_preview import ATPKnockoutSchedulePreviewRequest, validate_saved_atp_knockout_schedule
+from beta_engine.application.atp_saved_draw_template import compare_initial_draw_template
+from beta_engine.application.atp_knockout_schedule_preview import (
+    ATPKnockoutSchedulePreviewRequest, schedule_receipt, validate_saved_atp_knockout_schedule,
+)
 from beta_engine.application.run_calendar_read_authority import resolve_revision_run_calendar
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
 from beta_engine.domain.tournaments.draw_input_authority import TournamentDrawInputAuthority
+from beta_engine.domain.tournaments.knockout_run_schedule import plan_knockout_run_matches
 from beta_engine.domain.tournaments.scheduled_knockout_feeders import ScheduledKnockoutFeederPlan, scheduled_knockout_progress
 from beta_engine.infrastructure.db.run_package_state import load_saved_run_package_state
 from beta_engine.infrastructure.db.simulation_slot_state import load_saved_simulation_slot_component
@@ -21,7 +25,8 @@ class SavedATPScheduledFeederService:
     repository: SimulationPersistenceRepository
 
     def prepare(self, *, run_id: str, branch_id: str, occurrence_id: str,
-                request: ATPKnockoutSchedulePreviewRequest) -> ScheduledKnockoutFeederPlan:
+                request: ATPKnockoutSchedulePreviewRequest,
+                schedule_preview: str | None = None) -> ScheduledKnockoutFeederPlan:
         with self.repository._session_factory() as session:
             session.execute(text('BEGIN'))
             calendar, revision, state = read_saved_atp_source(session,run_id=run_id,branch_id=branch_id)
@@ -31,7 +36,7 @@ class SavedATPScheduledFeederService:
                 raise ValueError('Scheduled ATP Draw requires a Branch-owned materialized Saved source')
             return self._build(run_id=run_id,branch_id=branch_id,occurrence_id=occurrence_id,request=request,
                 calendar=calendar,state=state,payload=json.loads(revision.payload_json),
-                revision_id=revision.revision_id,content_hash=revision.content_hash)
+                revision_id=revision.revision_id,content_hash=revision.content_hash,schedule_preview=schedule_preview)
 
     def reload(self, plan: ScheduledKnockoutFeederPlan, *, run_id: str, branch_id: str,
                expected_plan_fingerprint: str) -> ScheduledKnockoutFeederPlan:
@@ -59,9 +64,14 @@ class SavedATPScheduledFeederService:
             raise ValueError('Scheduled ATP plan differs from its original Saved source')
         return rebuilt
 
-    def _build(self, *, run_id,branch_id,occurrence_id,request,calendar,state,payload,revision_id,content_hash):
-        profile,fingerprint,_source,_geometry=validate_saved_atp_knockout_schedule(
+    def _build(self, *, run_id,branch_id,occurrence_id,request,calendar,state,payload,revision_id,content_hash,
+               schedule_preview=None):
+        profile,fingerprint,source,geometry=validate_saved_atp_knockout_schedule(
             calendar=calendar,state=state,occurrence_id=occurrence_id,request=request)
+        if schedule_preview is not None:
+            proposal = schedule_receipt(run_id, branch_id, request, profile, fingerprint, source, geometry)
+            if not proposal["qualification_dates_verified"] or proposal["preview_fingerprint"] != schedule_preview:
+                raise ValueError("Check the same dated ATP round proposal before reviewing the Saved Draw")
         component=load_saved_simulation_slot_component(payload,run_id=run_id,branch_id=branch_id) or {}
         if any(r['event_id']==occurrence_id for r in component.get('draw_revisions',())):
             raise ValueError('Revised ATP Draw requires a versioned replacement consumer')
@@ -79,11 +89,13 @@ class SavedATPScheduledFeederService:
             draw_input=inp,draw=draw,schedule=request.schedule)
 
 
-def preview_saved_atp_feeders(repository, *, run_id,branch_id,occurrence_id,request):
+def preview_saved_atp_feeders(repository, *, run_id,branch_id,occurrence_id,request,schedule_preview=None):
     plan=SavedATPScheduledFeederService(repository).prepare(run_id=run_id,branch_id=branch_id,
-        occurrence_id=occurrence_id,request=request)
+        occurrence_id=occurrence_id,request=request,schedule_preview=schedule_preview)
     current=plan.schedule.qualification[0]
     progress,due=scheduled_knockout_progress(plan=plan,matches=(),positions={},current=current)
+    if schedule_preview is not None:
+        return _round_review(plan, schedule_preview, progress, due)
     return {'schema_version':'saved_atp_scheduled_feeder_preview.v1','run_id':run_id,'branch_id':branch_id,
         'saved_head_revision_id':plan.source_saved_revision_id,'source_content_hash':plan.source_saved_content_hash,
         'profile_fingerprint':plan.source_profile_fingerprint,'feeder_plan_fingerprint':plan.fingerprint,
@@ -92,3 +104,24 @@ def preview_saved_atp_feeders(repository, *, run_id,branch_id,occurrence_id,requ
         'qualification_blocking_main':progress.main_blocked_by_qualification,'run_mutated':False,
         'readiness_scope':'scheduled_feeder_only','sporting_execution_ready':False,
         'qualification_dates_verified':plan.profile.qualification_date_status == 'verified'}
+
+
+def _round_review(plan, proposal, progress, due):
+    """Describe the initial Saved field, excluding non-played nodes and match RNG inputs."""
+    shape = compare_initial_draw_template(plan)
+    rows = plan_knockout_run_matches(draw=plan.draw, schedule=plan.schedule)
+    pairs = [{"match_id": m.match_id, "player_ids": list(m.player_ids)} for m in due]
+    first = {m["match_id"] for m in rows["matches"] if m["draw_type"] == "qualification" and m["round_number"] == 1}
+    if (len(pairs) != len(first) or {m["match_id"] for m in pairs} != first
+            or not progress.main_blocked_by_qualification):
+        raise ValueError("Initial Qualification does not match the Saved round proposal")
+    body = {
+        "schema_version": "saved_atp_round_review.v1", "run_id": plan.draw.run_id, "branch_id": plan.draw.branch_id,
+        "occurrence_id": plan.draw.event_id, "profile_fingerprint": plan.source_profile_fingerprint,
+        "saved_head_revision_id": plan.source_saved_revision_id, "source_content_hash": plan.source_saved_content_hash,
+        "schedule_preview": proposal, "feeder_plan_fingerprint": plan.fingerprint,
+        "initial_template": shape.model_dump(mode="json"), "template_projection_fingerprint": shape.fingerprint,
+        "match_plan": rows, "opening_pairs": pairs, "qualification_blocking_main": True,
+        "readiness_scope": "scheduled_feeder_only", "run_mutated": False, "sporting_execution_ready": False,
+    }
+    return {**body, "review_fingerprint": canonical_hash(body)}

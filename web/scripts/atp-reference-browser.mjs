@@ -9,6 +9,7 @@ assert.ok(['stage','recover','inspect','viewer','knockouts'].includes(phase))
 const writes = []
 const reads = []
 const proposals = []
+const drawChecks = []
 let privateCompared = false
 let monitor = false
 const comparisonRequests = []
@@ -19,6 +20,7 @@ const browser = await launch((kind,{request})=>{
   if(url.origin !== origin) return
   if(request.method === 'GET') reads.push(url)
   else if(request.method==='POST' && url.pathname.endsWith('/schedule-preview'))proposals.push(url.pathname)
+  else if(request.method==='POST' && url.pathname.endsWith('/feeder-preview'))drawChecks.push(url)
   else if(!url.pathname.endsWith('/source-atp-reference-calendar/preview')) writes.push(url.pathname)
 })
 const expr = (fn,...args) => browser.evaluate('(' + fn.toString() + ')(' + args.map(v=>JSON.stringify(v)).join(',') + ')')
@@ -63,11 +65,34 @@ async function checkKnockouts(){
       return fields.length===7 && fields.every(f=>!f.value) && el.dataset.atpMatchCount
     },id)
     counts[n]=(counts[n]??0)+1
+    const roundCounts=await expr(()=>[...document.querySelectorAll('[data-atp-round-matches]')].map(e=>Number(e.textContent)))
+    assert.deepEqual(roundCounts,[8,4,Number(n)===39?12:16,8,4,2,1])
+    assert.equal(await expr(()=>!!document.querySelector('[data-atp-bye-rule]')),Number(n)===39)
     assert.ok(await expr(()=>[...document.querySelectorAll('button')].some(b=>b.disabled && b.textContent==='Ověřit navržené sloty')))
     // Test proposal only. No default slot or approval is stored.
     for (const [i,value] of ['2','4','1','3','5','7','9'].entries())await setSlot(i,value)
     await click('Ověřit navržené sloty')
     await wait('Saved round proposal '+id,()=>document.querySelector('[data-atp-slot-review]')?.innerText.includes('Turnaj nevznikl.'))
+    if(['atp_2025_stuttgart','atp_2025_rotterdam','atp_2025_dallas'].includes(id)){
+      const stamp=await expr(()=>[...document.querySelectorAll('[data-atp-slot-review] code')].at(-1).textContent)
+      assert.match(stamp,/^[a-f0-9]{64}$/)
+      await click('Ověřit uložený los')
+      if(id==='atp_2025_dallas'){
+        await wait('No separately Saved Draw',()=>document.querySelector('[data-atp-draw-error]')?.innerText.includes('chybí uložený vstup'))
+      }else{
+        const evidence=await wait('Saved first Q pairs '+id,id=>{
+          const element=document.querySelector('[data-atp-saved-draw]')
+          if(!element||element.dataset.atpSavedDraw!==id)return false
+          return {players:[...element.querySelectorAll('tbody td')].map(e=>e.textContent),
+            seeds:element.querySelector('[data-atp-draw-seeds]')?.innerText.match(/\d+/g),
+            matches:element.querySelectorAll('tbody tr').length,byes:element.querySelectorAll('li').length}
+        },id)
+        assert.deepEqual([evidence.matches,new Set(evidence.players).size,evidence.byes],[8,16,Number(n)===39?4:0])
+        assert.deepEqual(evidence.seeds,['8','4','0'])
+      }
+      assert.equal(drawChecks.at(-1).search,'?schedule_preview='+stamp)
+      assert.ok(drawChecks.at(-1).pathname.endsWith('/'+id+'/feeder-preview'))
+    }
     await setSlot(0,'4')
     await wait('conflicting slot invalidates the receipt',()=>!document.querySelector('[data-atp-slot-review]')&&
       [...document.querySelectorAll('button')].some(b=>b.disabled && b.textContent==='Ověřit navržené sloty'))
@@ -76,6 +101,7 @@ async function checkKnockouts(){
   const prefix='/admin/runs/'+run+'/branches/'+branch+'/calendar-tour/atp-source-editions'
   assert.equal(reads.filter(r=>r.pathname===prefix).length,1)
   assert.deepEqual(proposals,ids.map(id=>prefix+'/'+id+'/schedule-preview'))
+  assert.equal(drawChecks.length,3)
   assert.deepEqual(writes,[])
 }
 
@@ -180,7 +206,7 @@ try {
     }
     if(process.env.SQUASH_ATP_W52_WINDOW_FILE)await comparePrivateFile(process.env.SQUASH_ATP_W52_WINDOW_FILE)
   }
-  console.log(JSON.stringify({phase,writes,privateCompared,proposals:proposals.length}))
+  console.log(JSON.stringify({phase,writes,privateCompared,proposals:proposals.length,drawChecks:drawChecks.length}))
 } finally {
   await browser.close()
 }

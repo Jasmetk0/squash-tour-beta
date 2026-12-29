@@ -138,8 +138,20 @@ is rejected until its own consumer is supported.
 `POST .../calendar-tour/atp-source-editions/{occurrence_id}/feeder-preview`
 uses the same Saved-head/profile/schedule request as schedule preview. It reports
 source hash, plan/Draw/schedule fingerprints, executable-node count and initial
-Qualification dependencies. It is read-only; scope is `scheduled_feeder_only`,
-with sporting execution and real Q-date verification explicitly false.
+Qualification dependencies. It is read-only. The scope is
+`scheduled_feeder_only` and sporting execution remains disabled. The Q-date
+flag reflects the Saved profile. A v1 unverified proposal stays unverified.
+The dated v2 profiles require the rounds to fit their own verified window.
+
+An optional `schedule_preview` query parameter takes the SHA-256 digest of
+the corresponding slot proposal. The server verifies it against the same
+Saved source inside the Draw read. This response uses
+`saved_atp_round_review.v1` and omits the match seeds, whose integer values
+can exceed the browser's exact integer range. The original response stays
+available when the parameter is omitted. The browser checks the positions
+and number of matches per round, the separate BYEs and the initial Q pairs.
+This only reviews the **initial** Draw. It does not accept a replacement,
+award points or enable tournament execution.
 
 The source Package must be saved, then canonical Draw Input/Draw saved using the
 existing explicit simulation Save flow. Merely staging a live Draw is insufficient.
@@ -204,9 +216,10 @@ remove its existing native source/Ranked/W61 integration guards.
 takes the expected Saved head, profile fingerprint and an explicit proposed
 round schedule. It checks the exact Saved clock, bracket sizes and Main source
 weeks. It returns a deterministic, non-mutating planning review with
-`sporting_execution_ready=false` and `qualification_dates_verified=false`.
-Proposing Q in the preceding Run week is an Admin proposal, not evidence of
-the source's real Q dates. The result cannot confirm or start simulation.
+`sporting_execution_ready=false`. The specific profile determines
+`qualification_dates_verified`. An unverified preceding-week proposal
+does not establish real Q dates. The result cannot confirm or start
+simulation.
 
 Tests use actual canonical Draw nodes with W52/W61/W80 clocks, same-week slots,
 offset year rollover, invalid season/horizon/round chronology and real HTTP/

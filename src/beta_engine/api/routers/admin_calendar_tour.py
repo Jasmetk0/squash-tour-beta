@@ -262,10 +262,11 @@ def atp_knockout_round_schedule_preview(run_id: str, branch_id: str, occurrence_
 @router.post('/atp-source-editions/{occurrence_id}/feeder-preview')
 def atp_saved_scheduled_feeder_preview(run_id: str, branch_id: str, occurrence_id: str,
                                       payload: ATPKnockoutSchedulePreviewRequest,
-                                      runtime: Annotated[ApiRuntime, Depends(get_runtime)]):
+                                      runtime: Annotated[ApiRuntime, Depends(get_runtime)],
+                                      schedule_preview: Annotated[str | None, Query(pattern="^[0-9a-f]{64}$")] = None):
     try:
         return preview_saved_atp_feeders(runtime.repository,run_id=run_id,branch_id=branch_id,
-                                        occurrence_id=occurrence_id,request=payload)
+                                         occurrence_id=occurrence_id,request=payload,schedule_preview=schedule_preview)
     except (KeyError, ValueError, TypeError) as exc:
         raise conflict(exc) from exc
 

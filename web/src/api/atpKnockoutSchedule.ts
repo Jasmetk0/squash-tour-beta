@@ -8,6 +8,8 @@ type Award={stage:string;points:number}
 export type KnockoutCheck={
   id:string;profile:string;qualification:TourWeek;main:TourWeek;matches:number;table:string
   qAwards:Award[];mainAwards:Award[]
+  rounds:{qualification:number[];main:number[]};byes:number
+  qualificationByes:number[]
 }
 export type ScheduleRequest={
   expected_saved_head:string;expected_profile_fingerprint:string
@@ -25,6 +27,7 @@ function canonical(value:unknown):string {
     ?Object.fromEntries(Object.keys(v).sort().map(key=>[key,v[key]])):v)
 }
 const equal=(a:unknown,b:unknown)=>canonical(a)===canonical(b)
+export {record as isATPRecord,digest as isATPDigest,equal as sameATPValue}
 export async function atpScheduleDigest(value:unknown):Promise<string>{
   const bytes=new TextEncoder().encode(canonical(value))
   const raw=await crypto.subtle.digest('SHA-256',bytes)
@@ -94,7 +97,7 @@ export async function reviewKnockout(
     !integer(p.qualifier_spots,1)||!integer(p.main_entrants,2)||!integer(p.qualification_entrants,2)||
     !integer(p.byes,0)||!integer(p.wild_cards,0)||!integer(p.seeds_count,0)||p.seeds_count>p.main_entrants||
     g.main.source_main_entrants!==p.main_entrants||g.main.wild_card_slots!==p.wild_cards||g.main.unplaced_byes!==p.byes||
-    g.main.bracket_capacity!==p.main_entrants+p.byes||g.qualification_sections.length!==p.qualifier_spots||
+    g.main.bracket_capacity!==p.main_entrants+p.byes||p.byes>=p.main_entrants||g.qualification_sections.length!==p.qualifier_spots||
     !integer(g.main.direct_main_slots,0)||g.main.direct_main_slots+p.wild_cards+p.qualifier_spots!==p.main_entrants||
     g.actual_match_count!==p.main_entrants-1+p.qualification_entrants-p.qualifier_spots||
     await atpScheduleDigest(p)!==g.profile_fingerprint)return 'shape'
@@ -104,7 +107,7 @@ export async function reviewKnockout(
     !sections.every((section,i)=>record(section)&&section.bracket_capacity===cap&&
       section.section_id==='Q'+(i+1)&&section.qualifier_placeholder_id===section.section_id&&
       integer(section.source_entrant_count,2)&&integer(section.unplaced_byes,0)&&
-      section.source_entrant_count+section.unplaced_byes===cap)||
+      section.source_entrant_count+section.unplaced_byes===cap&&section.source_entrant_count>section.unplaced_byes)||
     sections.reduce((n,section)=>n+section.source_entrant_count,0)!==p.qualification_entrants)return 'shape'
   if(!record(review)||review.schema_version!=='atp_saved_knockout_award_review.v1'||
     review.format_scope!=='saved_atp_geometry_only'||review.profile_fingerprint!==id||
@@ -129,7 +132,12 @@ export async function reviewKnockout(
   if(!sameDistribution(projection.canonical_point_distribution,mainAwards,qAwards)||
     qAwards[0].stage!=='qualifier'||mainAwards.some((row,i)=>row.stage!==stages[i])||
     qAwards.slice(1).some((row,i)=>row.points>=qAwards[0].points||row.stage!=='round_'+(qAwards.length-i-1)+'_loss'))return 'awards'
-  return {id:p.occurrence_id,profile:id,qualification,main,matches:g.actual_match_count,mainAwards,qAwards,table:ref.award_template_fingerprint}
+  const qByes=sections.length*cap-p.qualification_entrants
+  const counts=(size:number,byes:number,brackets=1)=>Array.from({length:Math.log2(size)},
+    (_,i)=>brackets*size/(2**(i+1))-(i===0?byes:0))
+  const rounds={qualification:counts(cap,qByes,sections.length),main:counts(g.main.bracket_capacity,p.byes)}
+  return {id:p.occurrence_id,profile:id,qualification,main,matches:g.actual_match_count,mainAwards,qAwards,
+    rounds,byes:p.byes+qByes,qualificationByes:sections.map(s=>s.unplaced_byes),table:ref.award_template_fingerprint}
 }
 
 export function proposeSchedule(

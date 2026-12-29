@@ -11,6 +11,8 @@ import pytest
 from test_simulation_api import ApiServer, _request
 from tests.api.test_atp_reference_draft_recovery import _command, _select_viewer
 from tests.api.test_atp_saved_run_week_preview_api import _make_run
+from tests.api.viewer_saved_revision_helpers import save_simulation
+from tests.support.atp_saved_draw import stage_saved_draws
 
 WEB = Path(__file__).resolve().parents[2] / "web"
 SCRIPT = WEB / "scripts" / "atp-reference-browser.mjs"
@@ -41,6 +43,7 @@ def _browser(server, run, branch, phase):
     report = json.loads(result.stdout)
     assert report["phase"] == phase
     assert report["proposals"] == (19 if phase == "knockouts" else 0)
+    assert report["drawChecks"] == (3 if phase == "knockouts" else 0)
     assert report["privateCompared"] is (phase == "inspect" and bool(os.environ.get("SQUASH_ATP_W52_WINDOW_FILE")))
     print("ATP Calendar browser", report)
     return report["writes"]
@@ -110,6 +113,10 @@ def _knockout_proposals(uri, assets):
         assert code == 200
         code, _ = _request("POST", server.base_url + draft + "/save", {"expected_draft_version": staged["draft_version"]})
         assert code == 201
+        # Two complete synthetic fields in addition to the Saved reference profiles.
+        # The third Draw check must fail on an otherwise valid proposal.
+        stage_saved_draws(server.server.config.app.state.runtime.repository, run, branch)
+        save_simulation(server, run, branch)
         saved = _read(server, draft)
         installed = _read(server, packages)
     with _server(uri, assets) as server:

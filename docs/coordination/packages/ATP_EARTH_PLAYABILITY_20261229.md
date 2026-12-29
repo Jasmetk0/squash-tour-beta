@@ -352,6 +352,37 @@ npm --prefix web test -- --maxWorkers=1 --testTimeout=25000 \
 The browser command is in the next section. Use a disposable Run for
 the Setup and Save steps. The extra 2024–25 check creates its own Run.
 
+### Inspect an existing Saved draw
+
+After checking a schedule, the operator can ask for its opening
+Qualification pairs, round counts, BYEs and seed geometry. The optional
+`schedule_preview` fingerprint binds the second read to the same proposal
+and Saved revision. The server reopens the two canonical draws and checks
+the initial universal template. The browser checks the response against
+the proposal, including physical round and section IDs. A stale parent
+clears the selection. A missing draw leaves the separate schedule proposal
+available. Slot inputs still start empty. Neither action writes to the Run.
+
+The five-phase Chromium check now includes three such reads across the 19
+proposals. Two manually staged synthetic fields gave eight opening pairs
+each, four or zero BYEs, eight Main seeds and four Q seeds. The third
+request correctly reported a missing draw. The package and draft stayed
+unchanged. A separate HTTP/SQLite test reopened both plans after restart,
+rejected a changed schedule fingerprint and a different event, and played
+the two reviewed plans outside the Run. They produced 82 matches, 5,145
+rallies and 84 results. Another restart read the same Saved plans. Seven
+existing schedule and feeder tests passed, including compatibility of the
+original preview without the new query. The 17-file web selection passed
+346 tests. Automatic historical entry and cross-week execution in a Run
+remain open.
+
+```sh
+PYTHONPATH=.:src python -m pytest -q tests/api/test_atp_saved_draw_review.py \
+  tests/api/test_atp_knockout_schedule_preview.py tests/api/test_saved_atp_scheduled_feeders.py
+npm --prefix web test -- --maxWorkers=1 --testTimeout=25000 \
+  atpSavedDraw.test.ts atpKnockoutSchedule.test.ts ATPKnockoutScheduleReview.test.tsx
+```
+
 ## Admin reference Calendar
 
 The stock Admin web client rejected its own ATP Calendar Setup. The

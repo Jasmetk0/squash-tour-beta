@@ -386,6 +386,10 @@ export function previewATPKnockoutSchedule(run:string,branch:string,id:string,in
     method:'POST',body:JSON.stringify(input),
   })
 }
+export function reviewATPSavedDraw(run:string,branch:string,id:string,input:import('./atpKnockoutSchedule').ScheduleRequest,preview:string):Promise<unknown> {
+  const path=calendarTourRoot(run,branch)+'/atp-source-editions/'+encodeURIComponent(id)+'/feeder-preview'
+  return request(path+'?schedule_preview='+encodeURIComponent(preview),{method:'POST',body:JSON.stringify(input)})
+}
 export function previewATPSourcedEdition(run:string,branch:string,occurrence:string,input:import('./calendarTour').ATPNextGenPreviewRequest):Promise<import('./calendarTour').TourPreview> {
   return request(calendarTourRoot(run,branch)+'/atp-source-editions/'+encodeURIComponent(occurrence)+'/preview',{
     method:'POST',body:JSON.stringify(input),

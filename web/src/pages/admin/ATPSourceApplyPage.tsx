@@ -31,7 +31,8 @@ type ApplyProps<Catalog extends ApplyCatalog> = {
   isReviewed: (catalog: Catalog, preview: ATPReferencePreview, runId: string, branchId: string) => boolean
   renderSourceSummary?: (catalog: Catalog, cs: boolean) => ReactNode
   renderSourceDetails?: (catalog: Catalog | undefined, sourceReady: boolean) => ReactNode
-  renderSavedTargetDetails?: (runId: string, branchId: string, revisionId: string, clean: boolean, refreshing: boolean) => ReactNode
+  renderSavedTargetDetails?: (runId: string, branchId: string, revisionId: string, clean: boolean,
+    refreshing: boolean, refresh: () => void) => ReactNode
 }
 
 type Resolution = 'keep_run' | 'use_source'
@@ -416,7 +417,8 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
       </section>}
       {branch?.saved_head_revision_id&&
         renderSavedTargetDetails?.(runId,branchId,branch.saved_head_revision_id,
-          resolved&&draft.data?.status==='clean'&&!pendingSave&&!confirm.isPending&&!save.isPending,refreshing)}
+          resolved&&draft.data?.status==='clean'&&!pendingSave&&!confirm.isPending&&!save.isPending,refreshing,
+          ()=>{void Promise.all([draft.refetch(),state.refetch(),branches.refetch()])})}
     </section>
   </>
 }

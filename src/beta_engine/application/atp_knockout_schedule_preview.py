@@ -68,9 +68,15 @@ def preview_atp_knockout_schedule(repository, *, run_id, branch_id, occurrence_i
         profile, fingerprint, source, geometry = validate_saved_atp_knockout_schedule(
             calendar=calendar, state=state, occurrence_id=occurrence_id, request=request,
         )
+    return schedule_receipt(run_id, branch_id, request, profile, fingerprint, source, geometry)
+
+
+def schedule_receipt(run_id, branch_id, request, profile, fingerprint, source, geometry):
+    """Render the same schedule proposal inside both Saved read transactions."""
+    calendar = request.schedule.calendar
     result = {'schema_version':'atp_knockout_schedule_preview.v1',
-              'run_id':run_id,'branch_id':branch_id,'saved_head_revision_id':revision.revision_id,
-              'occurrence_id':occurrence_id,'profile_fingerprint':fingerprint,
+              'run_id':run_id,'branch_id':branch_id,'saved_head_revision_id':request.expected_saved_head,
+              'occurrence_id':profile.occurrence_id,'profile_fingerprint':fingerprint,
               'schedule':request.schedule.model_dump(mode='json'),
               'schedule_fingerprint':request.schedule.fingerprint,
               'source_main_projection':source,'actual_match_count':geometry['actual_match_count'],

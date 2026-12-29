@@ -66,3 +66,44 @@ export async function scheduleReceipt(catalog:ATPSourcedEditionCatalog,request:S
   }
   return {...data,preview_fingerprint:await atpScheduleDigest(data)}
 }
+
+export async function savedDrawReceipt(catalog:ATPSourcedEditionCatalog,request:ScheduleRequest,preview:string){
+  const occurrence=catalog.entries[0].profile.occurrence_id
+  const row=(phase:'qualification'|'main',i:number,node:number,q='')=>({
+    draw_type:phase,round_number:i,match_id:occurrence+':'+phase+q+':R'+i+'-N'+node,position:request.schedule[phase][i-1],
+  })
+  const matches=[
+    ...[1,2].flatMap(n=>[1,2].map(j=>row('qualification',1,j,':Q'+n))),
+    ...[1,2].map(n=>row('qualification',2,1,':Q'+n)),
+    row('main',1,2),row('main',1,3),row('main',2,1),row('main',2,2),row('main',3,1),
+  ]
+  const plan={
+    schema_version:'knockout_run_match_schedule.v1',sporting_execution_ready:false,
+    matches,bye_match_ids:[1,4].map(n=>row('main',1,n).match_id),draw_fingerprint:'d'.repeat(64),
+    schedule_fingerprint:await atpScheduleDigest(request.schedule),
+  }
+  const geometry={main_entrants:6,direct_main_entrants:3,main_wild_cards:1,other_main_reserved:0,main_byes:2,
+    qualification_sections:[4,4],qualification_wild_cards:0,main_seeds:2,qualification_seed_policy:'master-classic.v1',qualification_seeds:2}
+  const template={schema_version:'ordinary_knockout_template.v1',template_id:'saved-atp:initial:'+await atpScheduleDigest(geometry),
+    revision:1,...geometry}
+  const shape={
+    schema_version:'ordinary_knockout_template_projection.v1',template,
+    edition:{edition_id:catalog.entries[0].profile.occurrence_id,template_id:template.template_id,template_revision:1,
+      template_fingerprint:await atpScheduleDigest(template)},
+    main_physical_capacity:8,qualification_physical_capacities:[4,4],qualification_byes:[0,0],
+    nominal_played_match_count:11,main_master_seed_count:2,qualification_master_seed_count:2,
+    initial_draw_input_schema:'tournament_draw_input_authority.v3',
+    initial_entry_capacity:{main_draw_size:8,qualification_draw_size:8,qualifier_spots:2,wild_card_slots:1,bye_slots:2},
+    blockers:[],sporting_execution_ready:false,
+  }
+  const data={
+    schema_version:'saved_atp_round_review.v1',run_id:catalog.run_id,branch_id:catalog.branch_id,
+    initial_template:shape,template_projection_fingerprint:await atpScheduleDigest(shape),
+    saved_head_revision_id:catalog.saved_head_revision_id,occurrence_id:catalog.entries[0].profile.occurrence_id,
+    profile_fingerprint:request.expected_profile_fingerprint,source_content_hash:'b'.repeat(64),schedule_preview:preview,
+    readiness_scope:'scheduled_feeder_only',run_mutated:false,sporting_execution_ready:false,qualification_blocking_main:true,
+    feeder_plan_fingerprint:'c'.repeat(64),match_plan:{...plan,fingerprint:await atpScheduleDigest(plan)},
+    opening_pairs:matches.slice(0,4).map(({match_id},i)=>({match_id,player_ids:['a'+i,'b'+i]})),
+  }
+  return {...data,review_fingerprint:await atpScheduleDigest(data)}
+}

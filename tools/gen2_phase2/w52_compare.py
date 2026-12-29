@@ -8,15 +8,15 @@ matches, and compares the sport itself: players, winner, score, every rally,
 the timeline, the stamina steps, and the ranked rows with points. A field of the
 second list differs even after every fingerprint and owner's ID was blanked.
 """
+import hashlib
+import json
+import re
+import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import closing
-import hashlib
 from itertools import chain
-import json
 from pathlib import Path
-import re
-import sys
 
 DIGEST = re.compile(rb"[0-9a-f]{64}")
 

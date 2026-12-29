@@ -10,9 +10,9 @@ import argparse
 import json
 import multiprocessing
 import os
+import tempfile
 from collections import Counter
 from pathlib import Path
-import tempfile
 from time import perf_counter
 from unittest.mock import patch
 

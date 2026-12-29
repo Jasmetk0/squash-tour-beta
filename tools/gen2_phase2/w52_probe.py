@@ -19,11 +19,11 @@ import hashlib
 import io
 import json
 import os
-from contextlib import closing, redirect_stdout
-from pathlib import Path
 import resource
 import sqlite3
 import sys
+from contextlib import closing, redirect_stdout
+from pathlib import Path
 from time import perf_counter, process_time
 from unittest.mock import patch
 
@@ -43,9 +43,13 @@ def create(folder, ordered, v3):
 
 def _create_v3(database, request):
     """The same career on sport-rng.v3, whose draws do not depend on the package identity."""
-    from beta_engine.application.run_calendar_initial_pool_preview_service import RunCalendarInitialPoolPreviewRequest
+    from beta_engine.application.run_calendar_initial_pool_preview_service import (
+        RunCalendarInitialPoolPreviewRequest,
+    )
     from beta_engine.experiment_gen2.native_creation import create as native
-    from beta_engine.experiment_gen2.ordinary_template_package import compile_native_template_package
+    from beta_engine.experiment_gen2.ordinary_template_package import (
+        compile_native_template_package,
+    )
 
     options = {"name": "Synthetic native W52", "clock": request.calendar, "weekly_rng": "sport-rng.v3",
                "edition_package": compile_native_template_package(request),
@@ -89,7 +93,10 @@ def play(folder, start, end, log, keep, only, profile):
 
     log("imports-begin", 0, 0)
     configure_internal_runtime()
-    from beta_engine.experiment_gen2 import native_entry_portfolio, ordinary_template_package
+    from beta_engine.experiment_gen2 import (
+        native_entry_portfolio,
+        ordinary_template_package,
+    )
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
     from tests.support import ordinary_template_season_runner as runner
     from tools.bench_fax_v03_full_season import _exec_and_save

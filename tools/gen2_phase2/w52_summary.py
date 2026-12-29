@@ -1,8 +1,8 @@
 """Sum the per-command logs of w52_probe: ``NAME=LOG[,LOG...] ...`` to one JSON on stdout."""
-from collections import defaultdict
 import json
-from pathlib import Path
 import sys
+from collections import defaultdict
+from pathlib import Path
 
 
 def summary(paths):

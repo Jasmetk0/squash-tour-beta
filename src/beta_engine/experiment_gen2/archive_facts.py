@@ -30,6 +30,13 @@ fault of the running process itself, because the bytes are proven to be equal.
 
 ``SQUASH_GEN2_ARCHIVE_FACTS=1`` enables it. ``verify`` decodes everything as
 without the memo and fails if an answer differs from the remembered one.
+
+``SQUASH_GEN2_CLOSING_FACTS=1`` adds, outside the profile, the events that a
+transition of this process moves to the closed history. The process holds their
+validated models and has just made the text and its digest from them. Which matches
+they hold is then known without decoding the text again before Finals admission.
+What it gives up beyond the above: a text that differs from its own model would be
+noticed by the next process that opens the career, not by this admission.
 """
 
 import os
@@ -39,6 +46,7 @@ from beta_engine.experiment_gen2.l5store import _authenticated_bytes, packed_dig
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 FLAG = "SQUASH_GEN2_ARCHIVE_FACTS"
+CLOSING_FLAG = "SQUASH_GEN2_CLOSING_FACTS"
 _PACKED_LIMIT = 50_000  # rows whose encoding one open store remembers
 
 
@@ -167,11 +175,29 @@ class ArchiveFacts:
 
 def archive_facts(rt):
     """The memo of the runtime's open store, or None where every text is decoded again."""
+    return None if rt.sink.pending else _memo(rt)
+
+
+def _memo(rt):
     mode = os.environ.get(FLAG)
-    if mode not in {"1", "verify"} or rt._replay or rt.sink.pending:
+    if mode not in {"1", "verify"} or rt._replay:
         return None
     store = rt.store
     if store.archive_facts is None:
         store.archive_facts = ArchiveFacts()
     store.archive_facts.verify = mode == "verify"
     return store.archive_facts
+
+
+def learn_closed_events(rt, model, events, digests):
+    """Remember which matches the events hold that this process closes now.
+
+    The digest is that of the text. If the step is never saved, no row has it
+    and nobody can ask for it.
+    """
+    if os.environ.get(CLOSING_FLAG) != "1" or (facts := _memo(rt)) is None:
+        return
+    for event, digest in zip(events, digests, strict=True):
+        source = getattr(event, "advance", event)
+        if (source.run_id, source.branch_id) == (rt.run_id, rt.branch_id):
+            facts.learn_event(rt, model, digest, (match.match_id for match in getattr(event, "accepted", ()) or ()))

@@ -2002,6 +2002,7 @@ class L5Runtime(L2Runtime):
                 keys.append("cmd:" + command_id)
         self.cp_hash.close(events, start)
         self._close("cp.events", events[:start], keys)
+        archive_facts.learn_closed_events(self, _event_model, events[:start], map(self.digest_of, events[:start]))
         self.summary["closed_played"] = self.summary.get("closed_played", 0) + played
         self.cp = self.cp.model_copy(update={"events": events[start:]})
         record["events"] = start

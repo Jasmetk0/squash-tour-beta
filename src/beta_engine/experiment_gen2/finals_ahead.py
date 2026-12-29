@@ -92,6 +92,15 @@ def _segments(rt, seq, editions):
     return [segment for segment in seq.segments(rt.store) if segment in hinted] if hinted else []
 
 
+def _unknown(rt, digests):
+    """Without the events whose matches this process already knows, see SQUASH_GEN2_CLOSING_FACTS."""
+    from beta_engine.experiment_gen2.runtime_l5 import _event_model
+
+    facts = archive_facts(rt)
+    return digests if facts is None else [
+        digest for digest in digests if facts.wanted_in_event(rt, _event_model, digest, ()) is None]
+
+
 class FinalsAhead:
     """The advance work of one open store."""
 
@@ -111,7 +120,7 @@ class FinalsAhead:
         if position != self._position:
             for segment in _segments(rt, seq, editions):
                 if (owner, segment) not in self._known:
-                    self._waiting.update(dict.fromkeys(rt.store.get_json(segment)["elements"], owner))
+                    self._waiting.update(dict.fromkeys(_unknown(rt, rt.store.get_json(segment)["elements"]), owner))
                     self._known.add((owner, segment))
             self._position = position
         if not editions:

@@ -41,11 +41,45 @@ Každá osmice používá pořadí A B B A B A A B. V tabulce jsou mediány čty
 - Změny v jednotlivých dvojicích pro CPU checkpointu při převzetí jsou −33,8 %, −40,2 %, −26,9 %, −37,6 %.
 - Změny v jednotlivých dvojicích pro vrchol RSS k okamžiku dokončení Restore jsou −2,9 %, −4,2 %, −0,4 %, −4,2 %.
 
-## Interpretace W19
+### W05 → rev-000095, 9 revizí a následný Fork
 
-Shodly se cílový kořen, checkpoint, pořadí výsledků, žebříček, předci, obsah větve i nový start. Při zátěži velkým oknem klesl čas i CPU při převzetí ve všech dvojicích. Pokles vrcholu RSS je menší a v jedné dvojici činí jen 0,36 %. Čas celého Restore určuje především ověření předka. Na něm pokus nic nemění. Rozptyl této fáze stačí k obrácení výsledku celku.
+[Všech osm průchodů a oddělené sondy](../../tools/gen2_perf_lab/results/20261229/recovery/restore-w05-r95.json)
 
-Měření vzniklo v oddělené pracovní kopii B. Vstup A i B identifikuje SHA-256 souboru `runtime_l5.py` v příloze JSON. Kandidát k převzetí změny vyžaduje ještě zkoušku na kratším okně včetně Fork. Samotné časování nevylučuje chybu při souběhu po zápisu.
+| Činnost | A | B | Změna | Nižší B |
+|---|---:|---:|---:|---:|
+| Restore, wall s | 14,25 | 13,74 | −3,6 % | 2/4 |
+| Restore, CPU s | 14,92 | 14,08 | −5,6 % | 2/4 |
+| Dosavadní vrchol, MiB | 826,10 | 820,61 | −0,7 % | 3/4 |
+| Ověření předka, wall s | 12,15 | 11,94 | −1,7 % | 2/4 |
+| Zápis, wall ms | 3,10 | 2,51 | −19,1 % | 3/4 |
+| Převzetí, wall s | 2,10 | 1,79 | −14,6 % | 4/4 |
+| Převzetí, CPU s | 2,36 | 1,79 | −24,2 % | 4/4 |
+| Z toho checkpoint, wall s | 1,301 | 0,991 | −23,9 % | 4/4 |
+| Z toho checkpoint, CPU s | 1,561 | 0,987 | −36,8 % | 4/4 |
+| Další otevření, wall s | 9,74 | 9,04 | −7,2 % | 3/4 |
+| Fork, wall ms | 2,57 | 3,15 | +22,6 % | 1/4 |
+| Otevření dítěte, wall s | 9,18 | 9,87 | +7,5 % | 1/4 |
+
+- Změny v jednotlivých dvojicích pro celý Restore jsou +8,1 %, −5,3 %, +3,2 %, −5,8 %.
+- Změny v jednotlivých dvojicích pro CPU checkpointu při převzetí jsou −31,8 %, −32,8 %, −38,1 %, −36,4 %.
+- Změny v jednotlivých dvojicích pro vrchol RSS k okamžiku dokončení Restore jsou +0,6 %, −5,0 %, −1,2 %, −0,8 %.
+
+## Rozhodnutí
+
+[Změna v kandidátovi](https://github.com/Jasmetk0/squash-tour-beta/commit/66f15841fac73a700d307bfa1f7147301ccb8564) omezuje druhou dekompresi ve stávajícím režimu. Čas a CPU převzetí i vnořeného checkpointu klesly v osmi z osmi dvojic. Na W18 je úspora vrcholu RSS větší než u menšího okna. Čas celého Restore určuje především ověření předka. Na něm změna nic nemění. Nosným důvodem k zařazení je pokles práce při převzetí a mírně nižší vrchol u velkých oken. Zrychlení celého Restore nebylo konzistentní.
+
+V cílové revizi 95 je 11 aktivních událostí. Po zápisu se i v B znovu přečetlo 19 867 978 B a znovu kódovalo 174 365 393 B. Shodu jsme ověřili proti [W05 s původním Replay](../../tools/gen2_perf_lab/results/20261229/recovery/w05-fork.json), který prošel všech 104 příkazů bez zkratky. Cílová revize i kořen ve W18 souhlasí s nezávislým pokračováním FAX a [výsledky všech 629 příkazů](../../tools/gen2_perf_lab/results/20261229/fax/receipts.json). Shoda mezi rameny pokrývá obnovenou hlavu, checkpoint, skupiny komponent, žebříček, předky, první znovuotevření a ve W05 i potomka s vlastní hlavou a správně zděděnou linií.
+
+Po W05 byl samotný Fork v B o 0,58 ms pomalejší a medián otevření dítěte o 0,69 s vyšší. V této chvíli už nejsou žádné odkazy z předchozího Restore aktivní a používá se původní čtečka. Výsledek zachováváme. Medián součtu čtyř nepřekrývajících se intervalů v jednotlivých bězích (Restore, další otevření, Fork a otevření dítěte) je 33,124 → 33,149 s wall a 34,475 → 34,117 s CPU. U W19 bez Fork je obdobný součet dvou intervalů 149,668 → 145,305 s wall a 156,957 → 150,767 s CPU. Výpočet nezahrnuje studený start počátečního stavu, ověření prvního checkpointu, přípravu kopie ani GC mezi intervaly.
+
+## Hranice ověření
+
+- [Cílené testy](../../tests/experiment_gen2/test_gen2_restore_window.py) pokrývají ztrátu důkazu během čtení, jiné pořadí, duplicitu, chybějící či jiné tělo, poškozené XZ, data za obálkou a platné přebalení. Souběžný zapisovatel změnil i hlavu mezi COMMIT a převzetím. Pro odlišné okno čtenář použil původní cestu. Testy nad skutečnou migrací ověřily přerušení po zápisu, stopu přečtených řádků a uvolnění dočasných odkazů.
+- SQLite může navzdory deklaraci BLOB vrátit i text nebo číslo. Obě verze nesprávný typ odmítnou jako `TypeError` ve stejném pořadí. Podrobné znění výjimky Pythonu se může lišit. Chybový test dokládá odmítnutí, typ a místo v pořadí řádků. V případě přebalení nevyjadřuje stávající čítač `bytes_read` veškerou práci uvnitř `prove_row`.
+- Samostatné sondy s dodatečnými otisky slouží k ověření obsahu. U W05 probíhaly vedle testů. Všechny párové série s časováním běžely samostatně. Paměťový zisk celé aplikace na jiném zařízení z těchto dat nelze vyvozovat.
+- Pro izolovaný návrat původní cesty stačí vynechat změnu `66f15841f`. Uložené databáze žádnou konverzi nepotřebují. Výchozí volby profilu a kontrolní režimy nebyly změněny.
+
+## Reprodukce
 
 Pro reprodukci použijte [přípravu FAX a profilu](GEN2_DEEP_LAB_20261229.md) na Linuxu. Nastavte `T` na absolutní adresář měřené verze zdrojů. Příkazy spouštějte z kořene laboratoře, kde se načítají stejné nástroje pro obě ramena. V adresáři `$T/src` musí být stejný sestavený modul. Na vstupní soubor nepatří žádný další zapisovatel. Každé spuštění používá svou soukromou kopii.
 
@@ -53,6 +87,18 @@ Pro reprodukci použijte [přípravu FAX a profilu](GEN2_DEEP_LAB_20261229.md) n
 export PYTHONPATH="$T/src:." PYTHONHASHSEED=0
 taskset -c 0,4 python -m tools.gen2_perf_lab.restore_rows "$D/79/fax.sqlite" --age 14
 taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/79/fax.sqlite" --age 14 --restore-phases
+taskset -c 0,4 python -m tools.gen2_perf_lab.restore_rows "$D/65/fax.sqlite" --age 9 --fork
+taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" --age 9 --fork --restore-phases
 ```
 
-Sonda dodatečných otisků a časovací průchody mají oddělené výstupy. Ke čtyřem srovnáním se používá jen druhý příkaz. První příkaz zpřístupňuje stejnou kontrolu jako původní lokální pozorovatel W19 včetně objemu kódování a shody každé události.
+Sonda dodatečných otisků a časovací průchody mají oddělené výstupy. Ke čtyřem srovnáním se používá pouze příkaz s `--restore-phases`. Sonda `restore_rows` zpřístupňuje stejnou kontrolu jako původní lokální pozorovatel W19 včetně objemu kódování a shody každé události.
+
+Na stromu `66f15841f` prošlo 335 testů, včetně 22 cílených testů převzetí okna. Součástí byly i scénáře s poškozenými řádky, přímým čtením historie a ověřením samotných měřicích nástrojů. Testy spouštějte z čistého prostředí bez přepínačů profilu.
+
+```bash
+PYTHONPATH=src:. PYTHONHASHSEED=0 python -m pytest -q \
+  tests/tools/test_perf_lab_*.py tests/experiment_gen2/test_perf_lab_*.py \
+  tests/experiment_gen2/test_{gen2_restore_window,archive_facts,recovery_history}.py \
+  tests/experiment_gen2/test_{l5_streaming_decode,gen2_l5_corruption_matrix}.py \
+  tests/experiment_gen2/test_{checkpoint_events,gen2_archive_decode_memos}.py
+```

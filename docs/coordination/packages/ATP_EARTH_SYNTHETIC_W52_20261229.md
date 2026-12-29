@@ -122,7 +122,30 @@ Viewer page. The eight leg receipts contain 275 distinct Saved steps.
 There were 71 live Entry commands, 90 slots, ten result confirmations,
 102 weekly transitions and two season transitions. The final standings
 digest is `65c7dc073888ca596bb2400025e82fc0c6284ba8fe6e19598d78683df6a4c1ce`.
-The original-root audit is a separate check.
+
+The first audit process was stopped by the local memory limit while
+several tests were active. The stopped database passed SQLite
+`quick_check`. A separate check read all 276 revisions, checked their
+parent links and reconciled the five command counts against the
+eight legs. The existing `audit` command then ran in a new process
+against that same final database and exact code at `0ae9c82c8`.
+It started at `saved-revision-1e4c1952b59e37be8aea6586a4f26cc1`,
+reported `anchor=not-used` and reproduced all 275 steps and 275
+successor revisions through `gen2-saved-c3ac3dc883044f64872a21b4ada9395d`.
+
+This was a separate final verification, recorded in a private
+`separate-root-audit.json`. The interrupted CLI did not write its normal
+combined `summary.json`. The combined receipt check and new audit
+took about 3 h 53 min wall time from log creation to the final result.
+The audit process reached at least 7,100,652 KiB RSS in local sampling.
+This retry used the existing audit without the driver's four-hour
+outer timeout. No timeout or memory limit in the product was changed.
+
+A separate diagnostic at the original merge reached the same S3 W1
+match, rally and ranking row counts after extending only a local cold
+HTTP client's wait and resuming from S2 W1. Its audit exceeded
+14,400 s. That baseline is a partial observation. Only the candidate
+above has a verified Replay for this Managed campaign here.
 
 ## Portable transfer after publication
 
@@ -197,6 +220,22 @@ timed out locally. The API, Saved data and Replay time limits are unchanged.
   73.411 s. All 60 lists appeared on pages of 50 and ten, with none
   in the live window. Twelve players exceeded Best 15. All 1,560 future
   editions were unbound.
+* With less contention a second invocation of the complete S2 W1
+  verification function on that copy passed using its original
+  120-second startup allowance and normal client. Startup took
+  88.804 s and the first read took 32.636 s. The complete check after
+  fixture preparation took 124.961 s, with 1,293,440 KiB peak RSS for
+  the server process. Both calls used a new local server. The first
+  season was played only once.
+* The same final database then passed a separate single-worker
+  `replay_audit` from the creation root, with no anchor and no outer
+  time limit. Its 537 steps and 537 successor revisions matched
+  the first and last of the 538 stored revisions. The result was
+  written about 3,433 s after launch (local log timestamps).
+  Observed process RSS reached at least 2,742,160 KiB. At 1,175.2 s
+  only 250 steps had been reported. Even the measured CPU time at
+  step 525 was 2,554.5 s. The separate pass provides no evidence of
+  meeting the 1,200-second budget.
 
 These times are local observations with concurrent work on a four-CPU,
 16 GiB machine. Peak RSS is the largest individual process value, not

@@ -129,6 +129,13 @@ def check_publications(runtime, request, awards, positions):
         assert active == {eid for eid in awards if ends[eid] < n <= ends[eid] + 52}
 
 
+def check_prepared_draws(observed, saved_draws):
+    """Include the frozen Main positions as well as the next qualification pairs."""
+    from beta_engine.domain.run_packages import canonical_hash
+
+    assert canonical_hash(observed) == canonical_hash(saved_draws)
+
+
 def _draws(runtime, request, proof):
     from beta_engine.domain.tournaments.native_cross_week import expected_positions
     from beta_engine.experiment_gen2.native_entry_portfolio import key
@@ -136,6 +143,7 @@ def _draws(runtime, request, proof):
     from tests.support.atp_dense_slots import check_signed_slots
 
     saved._draws(runtime, request, proof)
+    prepared = {}
     for i, item in enumerate(request.editions):
         eid = item.source.edition_id
         if eid not in proof["bindings"]:
@@ -148,6 +156,7 @@ def _draws(runtime, request, proof):
             assert i == 4 and len(proof["rankings"]) == 1
             assert not authority.result_confirmed and authority.tournament_fingerprint is None and authority.draw
             assert authority.played_saved_head == authority.created_saved_head == authority.canonical_binding.saved_revision_id
+            prepared[eid] = authority.draw.model_dump(mode="json")
             binding = authority.canonical_binding
             positions = expected_positions(binding, authority.draw)
             due = check_upcoming(binding.plan(authority.draw).topology.plans, positions, {}, 53)
@@ -155,6 +164,7 @@ def _draws(runtime, request, proof):
         else:
             assert authority.result_confirmed and authority.tournament_fingerprint
 
+    check_prepared_draws(proof["prepared_draws"], prepared)
     first = request.editions[4].source.edition_id
     chain = runtime.store.authenticated_lineage(
         runtime.run_id, runtime.pointer_id, expected_head=(runtime.head_id, runtime.head_root),
@@ -181,8 +191,11 @@ def extra_checks(view, expected, first_head):
     assert len(awards) == 5 * view["state"]["week"]["season_index"]
     assert sum(map(len, awards.values())) == 968 * view["state"]["week"]["season_index"]
     first_rollover = view["state"]["week"]["season_index"] == 1
+    pending = [row for row in view["state"]["editions"] if row.get("draw") and not row["result_confirmed"]]
+    assert len(pending) == (1 if first_rollover else 0)
     return "tests.support.atp_multiweek_saved", {
         "awards": awards, "slots": expected_slots(evidence, expected, view["players"]), "first_head": first_head,
+        "prepared_draws": {row["edition"]["edition_id"]: row["draw"] for row in pending},
         "next_q": view["next_slot"]["matches"] if first_rollover else [],
     }
 

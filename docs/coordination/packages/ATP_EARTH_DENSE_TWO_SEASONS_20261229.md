@@ -63,7 +63,7 @@ set -eu
 private=$(mktemp -d)
 export PYTHONPATH=.:src
 python -m pytest -q tests/api/test_gen2_{atp_dense_schedule,atp_template_seasons,dense_w52}.py \
-  tests/application/test_atp_{dense_crossing,dense_fields,finals_standings}.py
+  tests/application/test_atp_{dense_crossing,dense_fields,dense_slots,finals_standings}.py
 python -I tools/build_gen2_canonical.py
 python -I tools/build_gen2_canonical.py --check
 SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=0 SQUASH_GEN2_MATCH_WORKERS=0 \

@@ -288,3 +288,25 @@ The first cold rollover passed at S2 W1. It checked 971 matches,
 51,460 ordinary rallies, 709 Finals rallies, 968 result rows and
 811 ranked players. The season digest was
 `2f29b37e1422bbbf67c299b00f72cd20b4f6a52d311ad7ca85cccebce5d1cec4`.
+
+The independent review also required the complete prepared Draw
+shown by HTTP to match the Saved authority. Checking the 64 due
+Q matches alone could miss a substitution in Main. A second stopped
+copy of the same S2 W1 revision reproduced both the HTTP view and
+the verified record byte for byte, including the original clock
+and week. The five added negative checks cover the clock, season,
+week, value type and a swapped pair of Main players.
+
+The following focused selection passed 239 tests locally in 42.78 s.
+It includes the earlier 234 checks. The elapsed time excludes the
+long campaigns and browser journeys.
+
+```bash
+PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_gen2_{atp_dense_schedule,dense_w52,atp_template_seasons,atp_multiweek_schedule}.py \
+  tests/application/test_atp_{dense_crossing,finals_standings,dense_fields,dense_slots}.py \
+  tests/experiment_gen2/test_{managed_atp_lucky_losers,entry_draw_snapshot}.py \
+  tests/experiment_gen2/test_atp_{lucky_loser_eligibility,template_contract_boundaries}.py \
+  tests/domain/test_atp_fallback_occupancy.py \
+  tests/api/test_gen2_imported_dense_atp.py::test_exact_dense_transfer_has_its_own_synthetic_binding
+```

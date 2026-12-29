@@ -6,8 +6,8 @@ import pytest
 
 from beta_engine.experiment_gen2.ordinary_template_package import NativeTemplatePackage
 from tests.support import atp_multiweek_seasons as campaign
-from tests.support.atp_multiweek_saved import check_handoff, check_upcoming
-from tests.support.atp_template_seasons import FEATURE, _check_unplayed_draw, preflight
+from tests.support.atp_multiweek_saved import check_handoff, check_prepared_draws, check_upcoming
+from tests.support.atp_template_seasons import FEATURE, _check_rollover_week, _check_unplayed_draw, preflight
 
 pytestmark = pytest.mark.smoke
 
@@ -49,6 +49,29 @@ def test_same_number_of_rounds_with_a_substituted_schedule_is_not_the_same_draw(
     edited = template.model_copy(update={"editions": (forgery, *rest)})
     with pytest.raises(ValueError):
         preflight(edited, opening_wc=True)
+
+
+@pytest.mark.parametrize("defect", ["week", "season_index", "calendar", "type"])
+def test_http_week_must_match_the_actual_rollover_on_the_original_clock(template, defect):
+    when = dict(week=1, season_index=1, calendar=template.calendar.to_metadata())
+    _check_rollover_week(when, template.calendar, 0)
+    if defect == "calendar":
+        when["calendar"]["start_year"] += 1
+    elif defect == "type":
+        when["week"] = True
+    else:
+        when[defect] += 1
+    with pytest.raises(AssertionError):
+        _check_rollover_week(when, template.calendar, 0)
+
+
+def test_correct_next_q_pairs_cannot_hide_swapped_main_players_in_the_http_draw():
+    saved = {"open": {"qualification_sections": [["q1", "q2"]], "main": {"slots": ["a", "b"]}}}
+    shown = deepcopy(saved)
+    check_prepared_draws(shown, saved)
+    shown["open"]["main"]["slots"].reverse()
+    with pytest.raises(AssertionError):
+        check_prepared_draws(shown, saved)
 
 
 def _node(mid, top, bottom):

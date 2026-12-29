@@ -246,9 +246,15 @@ def _check_unplayed_draw(row, binding, evidence, slot):
     assert set(players) == set(binding["draw_input"]["qualification_player_ids"])
 
 
+def _check_rollover_week(observed, calendar, season):
+    expected = {"calendar": calendar.to_metadata(), "season_index": season + 1, "week": 1}
+    assert canonical_hash(observed) == canonical_hash(expected)
+
+
 def _check_season(view, request, report, season):
     assert view["saved_head_revision_id"] == report["saved_head_revision_id"]
     assert view["tour_fingerprint"] == report["tour_fingerprint"]
+    _check_rollover_week(view["state"]["week"], request.calendar, season)
     position = (season + 1) * 52
     expected, ids = defaultdict(dict), []
     ordinary = request.editions[:4 * (season + 1)]

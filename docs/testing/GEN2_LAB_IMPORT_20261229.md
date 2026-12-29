@@ -20,7 +20,7 @@ Každá fáze běžela jednou v samostatném Pythonu na CPU 3, `fast` se sériov
 
 ## Stejná hlava v Adminu po přenosu
 
-V [párovém testu ABBA](../../tools/gen2_perf_lab/results/20261229/portable/import-admin.json) byl na obou stranách původní runtime `a67574fa6` s měřidlem z `2681efcf6`, tentýž nativní modul, CPU 0–3 a výchozí `fast` bez omezení čtenářů. Každý běh otevřel vlastní čerstvou kopii, cache souborů mohla být teplá. Hodnoty jsou mediány z dvou vzorků na stranu.
+V [párovém testu ABBA](../../tools/gen2_perf_lab/results/20261229/portable/import-admin.json) byl na obou stranách původní runtime `a67574fa6` s měřidlem z lokálního stromu `2681efcf6`, tentýž nativní modul, CPU 0–3 a výchozí `fast` bez omezení čtenářů. Každý běh otevřel vlastní čerstvou kopii, cache souborů mohla být teplá. Hodnoty jsou mediány ze dvou vzorků na stranu. Pro reprodukci této kontroly použijte na zveřejněné větvi `05547e4f1`. Ověřili jsme totožný strom `src` i bajtovou shodu měřidel `bench_gen2_recovery.py`, `bench_gen2_portable_saved.py` a `gen2_portable_cold_probe.py`.
 
 | Vstup | První otevření s | Další projekce s | CPU stromu s | Špička RSS / PSS stromu MiB | Pomocníci |
 |---|---:|---:|---:|---:|---:|

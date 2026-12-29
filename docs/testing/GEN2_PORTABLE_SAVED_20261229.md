@@ -169,7 +169,7 @@ Každý průchod B měl nižší RSS než kterýkoliv průchod A. V této sérii
 
 ### Opakování bez dalšího benchmarku na stroji
 
-[Nezatížená série W61](../../tools/gen2_perf_lab/results/20261229/portable/zip-quiet-w61.json) opakuje výše uvedený postup pro CPU 3, profil `fast` a pořadí A B B A B A A B. Všechny časy měříme od zahájení příslušné operace až po její návrat. Pro každý náhled a zápis byl spuštěn nový proces. Dvojice checkoutů `2681efcf6` a `b5119e4af` má shodné stromy `src` s `a67574fa6` a `53f97abd8`. Ve všech osmi průchodech odpovídá zdroj, hlava, celý výsledek Preview a Exportu, velikost archivu i jeho úplný SHA-256 uvedený výše.
+[Nezatížená série W61](../../tools/gen2_perf_lab/results/20261229/portable/zip-quiet-w61.json) opakuje výše uvedený postup pro CPU 3, profil `fast` a pořadí A B B A B A A B. Všechny časy měříme od zahájení příslušné operace až po její návrat. Pro každý náhled a zápis byl spuštěn nový proces. Dvojice checkoutů `2681efcf6` a `b5119e4af` má shodné stromy `src` s `a67574fa6` a `53f97abd8`. Kontrolní checkout `2681efcf6` je lokální. Z historie odeslané větve pro něj použijte `05547e4f1` se stejnými zdroji enginu i měřidlem Portable. Rozdíl ve skriptu `fax_window.py` není součástí tohoto měření. Ve všech osmi průchodech odpovídá zdroj, hlava, celý výsledek Preview a Exportu, velikost archivu i jeho úplný SHA-256 uvedený výše.
 
 | Medián | RSS A → B v MiB | Wall A → B v s | CPU A → B v s | MiB/s A → B |
 |---|---:|---:|---:|---:|

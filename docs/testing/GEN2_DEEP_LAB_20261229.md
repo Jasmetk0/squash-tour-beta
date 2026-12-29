@@ -146,6 +146,8 @@ python -m tools.compare_gen2_saved "$D/79/fax.sqlite" "$D/w19b/fax.sqlite" --mat
 
 ### Samostatné starty Adminu a obnova
 
+[Přepínání v témže procesu](GEN2_LAB_ADMIN_20261229.md) odhalilo, že po zavření zůstávala dosažitelná celá čtečka. Uvolnění jejího stavu snížilo špičku RSS ve všech 14 dvojicích, podle vstupu o 26,9 až 63,4 % v mediánu. Po předchozím zavření Adminu klesla špička při následné práci s W18 a W13 z 5 079 na 3 370 MiB. Sledujte i protichůdné změny času. Dvě otevření W18 s projekcí trvala o 9,1 % déle. Následující měření startu v novém procesu neměří tento efekt.
+
 ```bash
 taskset -c 2 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" --age 9 --fork --replay
 taskset -c 2 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --open-only --mode profile

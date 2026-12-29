@@ -1,0 +1,1885 @@
+{
+  "affinity": [
+    2
+  ],
+  "fastapi": "0.162.0",
+  "hash_seed": 0,
+  "mode": "diagnostic",
+  "python": "3.12.14",
+  "runs": {
+    "life-root0-drop": {
+      "action": "drop",
+      "input_sha256": "90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 130016
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 241476
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99518,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 240468
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 240468
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 1,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 245644
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99518,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 245644
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 245644
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 1,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "2-before",
+          "rss_kib": 245644
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99518,
+          "frozen": 375,
+          "phase": "2-gc1",
+          "rss_kib": 245644
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "2-gc2",
+          "rss_kib": 245644
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 245644
+        }
+      ],
+      "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0",
+      "worker": {
+        "elapsed": 13.14853597000183,
+        "end": {
+          "anon_mib": 1205,
+          "disk_mib": 6121,
+          "free_mib": 13913
+        },
+        "inblock": 0,
+        "outblock": 1712,
+        "peak_kib": 254116,
+        "sampled_peak_mib": 248,
+        "start": {
+          "anon_mib": 1205,
+          "disk_mib": 6121,
+          "free_mib": 13114
+        },
+        "status": 0,
+        "sys": 0.457275,
+        "user": 12.416154
+      }
+    },
+    "life-root0-inspect": {
+      "action": "inspect",
+      "input_sha256": "90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 129928
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 228524
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 1234,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 228524
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 228524
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 252960
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 1234,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 252960
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 252960
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "2-before",
+          "rss_kib": 280784
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 1234,
+          "frozen": 375,
+          "phase": "2-gc1",
+          "rss_kib": 280784
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "2-gc2",
+          "rss_kib": 280784
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 280784
+        }
+      ],
+      "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0",
+      "worker": {
+        "elapsed": 15.729567539001437,
+        "end": {
+          "anon_mib": 1279,
+          "disk_mib": 6121,
+          "free_mib": 13015
+        },
+        "inblock": 72,
+        "outblock": 1728,
+        "peak_kib": 292856,
+        "sampled_peak_mib": 274,
+        "start": {
+          "anon_mib": 1138,
+          "disk_mib": 6121,
+          "free_mib": 13156
+        },
+        "status": 0,
+        "sys": 1.216496,
+        "user": 14.272685
+      }
+    },
+    "life-root0-open": {
+      "action": "open",
+      "input_sha256": "90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 130084
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 227896
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 879,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 227896
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 227896
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 253292
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 879,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 253292
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 253292
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "2-before",
+          "rss_kib": 280132
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 879,
+          "frozen": 375,
+          "phase": "2-gc1",
+          "rss_kib": 280132
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "2-gc2",
+          "rss_kib": 280132
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 280132
+        }
+      ],
+      "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0",
+      "worker": {
+        "elapsed": 15.067612807000842,
+        "end": {
+          "anon_mib": 1205,
+          "disk_mib": 6121,
+          "free_mib": 13114
+        },
+        "inblock": 0,
+        "outblock": 1776,
+        "peak_kib": 293832,
+        "sampled_peak_mib": 287,
+        "start": {
+          "anon_mib": 1278,
+          "disk_mib": 6121,
+          "free_mib": 13016
+        },
+        "status": 0,
+        "sys": 0.43450099999999997,
+        "user": 14.398049
+      }
+    },
+    "trace-ctl-w05-inspect": {
+      "action": "inspect",
+      "input_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 129896
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 289884
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 1234,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 288876
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 288876
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 330276
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 1234,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 328228
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 328228
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "2-before",
+          "rss_kib": 379008
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 1234,
+          "frozen": 375,
+          "phase": "2-gc1",
+          "rss_kib": 377984
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "2-gc2",
+          "rss_kib": 377984
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 3,
+            "history": 3,
+            "inspect": 3,
+            "router": 3,
+            "rt": 3,
+            "state": 3,
+            "store": 3
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 377984
+        }
+      ],
+      "src": "ec61fdb89500e16e25bf80d94c527ec864329960",
+      "worker": {
+        "elapsed": 17.142966694998904,
+        "end": {
+          "anon_mib": 3272,
+          "disk_mib": 6575,
+          "free_mib": 11848
+        },
+        "inblock": 3112,
+        "outblock": 252896,
+        "peak_kib": 432276,
+        "sampled_peak_mib": 401,
+        "start": {
+          "anon_mib": 3234,
+          "disk_mib": 6575,
+          "free_mib": 11598
+        },
+        "status": 0,
+        "sys": 2.332624,
+        "user": 14.670353
+      }
+    },
+    "trace-root0-drop": {
+      "action": "drop",
+      "input_sha256": "90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 129848
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 228628
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99518,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 227604
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 227604
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 1,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 240728
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99518,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 240728
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 240728
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "cache": {
+            "currsize": 34,
+            "hits": 0,
+            "maxsize": 4096,
+            "misses": 34
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "_is_gen_callable_cached",
+          "rss_kib": 240728
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "cache": {
+            "currsize": 34,
+            "hits": 0,
+            "maxsize": 4096,
+            "misses": 34
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "_is_async_gen_callable_cached",
+          "rss_kib": 240728
+        },
+        {
+          "alive": {
+            "app": 0,
+            "appstate": 0,
+            "cp": 0,
+            "history": 0,
+            "inspect": 0,
+            "router": 0,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "cache": {
+            "currsize": 34,
+            "hits": 0,
+            "maxsize": 4096,
+            "misses": 34
+          },
+          "collected": 2180,
+          "frozen": 375,
+          "phase": "_is_coroutine_callable_cached",
+          "rss_kib": 240728
+        },
+        {
+          "alive": {
+            "app": 0,
+            "appstate": 0,
+            "cp": 0,
+            "history": 0,
+            "inspect": 0,
+            "router": 0,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 240728
+        }
+      ],
+      "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0",
+      "worker": {
+        "elapsed": 8.04352979399846,
+        "end": {
+          "anon_mib": 1266,
+          "disk_mib": 6629,
+          "free_mib": 13552
+        },
+        "inblock": 0,
+        "outblock": 1600,
+        "peak_kib": 248992,
+        "sampled_peak_mib": 243,
+        "start": {
+          "anon_mib": 1095,
+          "disk_mib": 6629,
+          "free_mib": 13723
+        },
+        "status": 0,
+        "sys": 0.583079,
+        "user": 7.313212
+      }
+    },
+    "trace-root0-inspect": {
+      "action": "inspect",
+      "input_sha256": "90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 130024
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 227876
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 1234,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 227876
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 1,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 227876
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 253124
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 1234,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 253124
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 253124
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "cache": {
+            "currsize": 34,
+            "hits": 0,
+            "maxsize": 4096,
+            "misses": 34
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "_is_gen_callable_cached",
+          "rss_kib": 253124
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 2,
+            "history": 2,
+            "inspect": 2,
+            "router": 2,
+            "rt": 2,
+            "state": 2,
+            "store": 2
+          },
+          "cache": {
+            "currsize": 34,
+            "hits": 0,
+            "maxsize": 4096,
+            "misses": 34
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "_is_async_gen_callable_cached",
+          "rss_kib": 253124
+        },
+        {
+          "alive": {
+            "app": 0,
+            "appstate": 0,
+            "cp": 0,
+            "history": 0,
+            "inspect": 0,
+            "router": 0,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "cache": {
+            "currsize": 34,
+            "hits": 0,
+            "maxsize": 4096,
+            "misses": 34
+          },
+          "collected": 76014,
+          "frozen": 375,
+          "phase": "_is_coroutine_callable_cached",
+          "rss_kib": 241028
+        },
+        {
+          "alive": {
+            "app": 0,
+            "appstate": 0,
+            "cp": 0,
+            "history": 0,
+            "inspect": 0,
+            "router": 0,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 241028
+        }
+      ],
+      "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0",
+      "worker": {
+        "elapsed": 9.249591719999444,
+        "end": {
+          "anon_mib": 1095,
+          "disk_mib": 6629,
+          "free_mib": 13723
+        },
+        "inblock": 0,
+        "outblock": 1584,
+        "peak_kib": 265972,
+        "sampled_peak_mib": 259,
+        "start": {
+          "anon_mib": 825,
+          "disk_mib": 6629,
+          "free_mib": 13994
+        },
+        "status": 0,
+        "sys": 0.9685549999999999,
+        "user": 8.095975
+      }
+    },
+    "trace-test-root0-inspect": {
+      "action": "inspect",
+      "input_sha256": "90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 133320
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 244660
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99569,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 243652
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 243652
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 1,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 248692
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99569,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 248692
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 248692
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 1,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "2-before",
+          "rss_kib": 248824
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99569,
+          "frozen": 375,
+          "phase": "2-gc1",
+          "rss_kib": 248824
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "2-gc2",
+          "rss_kib": 248824
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 248824
+        }
+      ],
+      "src": "66b594834c9f27435156c3b31d4369d4dd674e2d",
+      "worker": {
+        "elapsed": 10.440634995000437,
+        "end": {
+          "anon_mib": 2976,
+          "disk_mib": 6575,
+          "free_mib": 11777
+        },
+        "inblock": 0,
+        "outblock": 21480,
+        "peak_kib": 257172,
+        "sampled_peak_mib": 246,
+        "start": {
+          "anon_mib": 2629,
+          "disk_mib": 6584,
+          "free_mib": 12136
+        },
+        "status": 0,
+        "sys": 1.08007,
+        "user": 9.271055
+      }
+    },
+    "trace-test-root0-open": {
+      "action": "open",
+      "input_sha256": "90951790bbd427334c7ab6465493872c15dfa2d00e2072dda340fc42424a02eb",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 130084
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 227880
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99489,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 225864
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 225864
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 1,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 241144
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99489,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 240136
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 240136
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 1,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "2-before",
+          "rss_kib": 241488
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 99489,
+          "frozen": 375,
+          "phase": "2-gc1",
+          "rss_kib": 241488
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "2-gc2",
+          "rss_kib": 241488
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 241488
+        }
+      ],
+      "src": "66b594834c9f27435156c3b31d4369d4dd674e2d",
+      "worker": {
+        "elapsed": 9.23472838700036,
+        "end": {
+          "anon_mib": 3102,
+          "disk_mib": 6575,
+          "free_mib": 11731
+        },
+        "inblock": 0,
+        "outblock": 1816,
+        "peak_kib": 254316,
+        "sampled_peak_mib": 247,
+        "start": {
+          "anon_mib": 2976,
+          "disk_mib": 6575,
+          "free_mib": 11777
+        },
+        "status": 0,
+        "sys": 0.476718,
+        "user": 8.577885
+      }
+    },
+    "trace-test-w05-inspect": {
+      "action": "inspect",
+      "input_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+      "rows": [
+        {
+          "alive": {},
+          "collected": 0,
+          "frozen": 375,
+          "phase": "start",
+          "rss_kib": 130016
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 1,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "0-before",
+          "rss_kib": 285936
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 164586,
+          "frozen": 375,
+          "phase": "0-gc1",
+          "rss_kib": 273764
+        },
+        {
+          "alive": {
+            "app": 1,
+            "appstate": 1,
+            "cp": 0,
+            "history": 0,
+            "inspect": 1,
+            "router": 1,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "0-gc2",
+          "rss_kib": 273764
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 1,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "1-before",
+          "rss_kib": 296376
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 164503,
+          "frozen": 375,
+          "phase": "1-gc1",
+          "rss_kib": 285344
+        },
+        {
+          "alive": {
+            "app": 2,
+            "appstate": 2,
+            "cp": 0,
+            "history": 0,
+            "inspect": 2,
+            "router": 2,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "1-gc2",
+          "rss_kib": 285344
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 1,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 1,
+            "state": 1,
+            "store": 1
+          },
+          "collected": 0,
+          "frozen": 0,
+          "phase": "2-before",
+          "rss_kib": 297272
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 164503,
+          "frozen": 375,
+          "phase": "2-gc1",
+          "rss_kib": 286152
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "2-gc2",
+          "rss_kib": 286152
+        },
+        {
+          "alive": {
+            "app": 3,
+            "appstate": 3,
+            "cp": 0,
+            "history": 0,
+            "inspect": 3,
+            "router": 3,
+            "rt": 0,
+            "state": 0,
+            "store": 0
+          },
+          "collected": 0,
+          "frozen": 375,
+          "phase": "end",
+          "rss_kib": 286152
+        }
+      ],
+      "src": "66b594834c9f27435156c3b31d4369d4dd674e2d",
+      "worker": {
+        "elapsed": 15.936171883000497,
+        "end": {
+          "anon_mib": 3463,
+          "disk_mib": 6575,
+          "free_mib": 11530
+        },
+        "inblock": 0,
+        "outblock": 253064,
+        "peak_kib": 352008,
+        "sampled_peak_mib": 338,
+        "start": {
+          "anon_mib": 3162,
+          "disk_mib": 6575,
+          "free_mib": 11958
+        },
+        "status": 0,
+        "sys": 2.245415,
+        "user": 13.588996
+      }
+    }
+  },
+  "schema": "gen2.perf.admin_retention.v1",
+  "starlette": "1.10.0"
+}

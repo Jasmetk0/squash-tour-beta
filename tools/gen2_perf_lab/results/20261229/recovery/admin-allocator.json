@@ -1,0 +1,2715 @@
+{
+  "cache_probe": [
+    {
+      "admin_live_after_gc": {
+        "app": 2,
+        "checkpoint": 0,
+        "edition_history": 0,
+        "events": 0,
+        "runtime": 0,
+        "store": 0,
+        "tour": 0
+      },
+      "build": {
+        "admin": "20b981fdc558b80edd4940b758356a4c2497168e",
+        "src": "66b594834c9f27435156c3b31d4369d4dd674e2d"
+      },
+      "cache_probe_sha256": "830d9c7399e8255643601d64190933ce25c9187e553a98a07a8100a2d1f06e1e",
+      "per_pass": 1048576,
+      "points": [
+        {
+          "RssAnon_kib": 1797364,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 2420292,
+          "VmRSS_kib": 1811188,
+          "available": 132387040,
+          "blocks": 832182,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25603164,
+              "collections": 17,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 254139973,
+              "max_wall_ns": 52476502,
+              "wall_ns": 255139763
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 104688694,
+              "max_wall_ns": 92007875,
+              "wall_ns": 104684226
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 31463902795,
+              "max_wall_ns": 16187591795,
+              "wall_ns": 31590816227
+            }
+          },
+          "glibc_arena": 463405056,
+          "glibc_fordblks": 394957088,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68447968,
+          "marker": {
+            "parser": true,
+            "same_text": true,
+            "validation": true
+          },
+          "phase": "trim",
+          "reserved": 1566572544,
+          "unused": 1347436544,
+          "used": 74997280
+        },
+        {
+          "RssAnon_kib": 1797584,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 2420292,
+          "VmRSS_kib": 1811408,
+          "available": 132384656,
+          "blocks": 832225,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25603164,
+              "collections": 18,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 254139973,
+              "max_wall_ns": 52476502,
+              "wall_ns": 255139763
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 104688694,
+              "max_wall_ns": 92007875,
+              "wall_ns": 104684226
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 31463902795,
+              "max_wall_ns": 16187591795,
+              "wall_ns": 31590816227
+            }
+          },
+          "glibc_arena": 463405056,
+          "glibc_fordblks": 394958032,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68447024,
+          "marker": {
+            "parser": true,
+            "same_text": true,
+            "validation": true
+          },
+          "phase": "cache_off",
+          "reserved": 1566572544,
+          "unused": 1347436544,
+          "used": 74999664
+        },
+        {
+          "RssAnon_kib": 1495248,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 2420292,
+          "VmRSS_kib": 1509072,
+          "available": 59131408,
+          "blocks": 832282,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25603164,
+              "collections": 19,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 254139973,
+              "max_wall_ns": 52476502,
+              "wall_ns": 255139763
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 104688694,
+              "max_wall_ns": 92007875,
+              "wall_ns": 104684226
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 31463902795,
+              "max_wall_ns": 16187591795,
+              "wall_ns": 31590816227
+            }
+          },
+          "glibc_arena": 463405056,
+          "glibc_fordblks": 394958032,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68447024,
+          "marker": {
+            "parser": false,
+            "same_text": true,
+            "validation": false
+          },
+          "phase": "cache_on",
+          "reserved": 1255145472,
+          "unused": 1111605248,
+          "used": 74780352
+        },
+        {
+          "RssAnon_kib": 1495248,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 2420292,
+          "VmRSS_kib": 1509072,
+          "available": 59127648,
+          "blocks": 832337,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25603164,
+              "collections": 20,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 254139973,
+              "max_wall_ns": 52476502,
+              "wall_ns": 255139763
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 104688694,
+              "max_wall_ns": 92007875,
+              "wall_ns": 104684226
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 31463902795,
+              "max_wall_ns": 16187591795,
+              "wall_ns": 31590816227
+            }
+          },
+          "glibc_arena": 463405056,
+          "glibc_fordblks": 394958032,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68447024,
+          "marker": {
+            "parser": false,
+            "same_text": true,
+            "validation": false
+          },
+          "phase": "cache_off",
+          "reserved": 1255145472,
+          "unused": 1111605248,
+          "used": 74784112
+        },
+        {
+          "RssAnon_kib": 1495248,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 2420292,
+          "VmRSS_kib": 1509072,
+          "available": 59123824,
+          "blocks": 832393,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25603164,
+              "collections": 21,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 254139973,
+              "max_wall_ns": 52476502,
+              "wall_ns": 255139763
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 104688694,
+              "max_wall_ns": 92007875,
+              "wall_ns": 104684226
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 31463902795,
+              "max_wall_ns": 16187591795,
+              "wall_ns": 31590816227
+            }
+          },
+          "glibc_arena": 463405056,
+          "glibc_fordblks": 394958032,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68447024,
+          "marker": {
+            "parser": false,
+            "same_text": true,
+            "validation": false
+          },
+          "phase": "cache_on",
+          "reserved": 1255145472,
+          "unused": 1111605248,
+          "used": 74787936
+        }
+      ],
+      "source_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+      "worker": {
+        "elapsed": 245.51839889099938,
+        "end": {
+          "anon_mib": 117,
+          "disk_mib": 5705,
+          "free_mib": 14984
+        },
+        "inblock": 4144,
+        "outblock": 646952,
+        "peak_kib": 2420292,
+        "sampled_peak_mib": 2363,
+        "start": {
+          "anon_mib": 51,
+          "disk_mib": 5708,
+          "free_mib": 15053
+        },
+        "status": 0,
+        "sys": 16.162709,
+        "user": 235.641885
+      }
+    },
+    {
+      "admin_live_after_gc": {
+        "app": 2,
+        "checkpoint": 0,
+        "edition_history": 0,
+        "events": 0,
+        "runtime": 0,
+        "store": 0,
+        "tour": 0
+      },
+      "build": {
+        "admin": "20b981fdc558b80edd4940b758356a4c2497168e",
+        "src": "66b594834c9f27435156c3b31d4369d4dd674e2d"
+      },
+      "cache_probe_sha256": "830d9c7399e8255643601d64190933ce25c9187e553a98a07a8100a2d1f06e1e",
+      "per_pass": 1048576,
+      "points": [
+        {
+          "RssAnon_kib": 1761568,
+          "RssFile_kib": 13840,
+          "VmHWM_kib": 2380884,
+          "VmRSS_kib": 1775408,
+          "available": 132333120,
+          "blocks": 832190,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25611667,
+              "collections": 17,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337315219,
+              "max_wall_ns": 73728964,
+              "wall_ns": 334046375
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 155106186,
+              "max_wall_ns": 139585179,
+              "wall_ns": 155186208
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 33177028613,
+              "max_wall_ns": 18152227199,
+              "wall_ns": 33278003181
+            }
+          },
+          "glibc_arena": 429088768,
+          "glibc_fordblks": 360636544,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68452224,
+          "marker": {
+            "parser": true,
+            "same_text": true,
+            "validation": true
+          },
+          "phase": "trim",
+          "reserved": 1534066688,
+          "unused": 1317781504,
+          "used": 75001072
+        },
+        {
+          "RssAnon_kib": 1761800,
+          "RssFile_kib": 13840,
+          "VmHWM_kib": 2380884,
+          "VmRSS_kib": 1775640,
+          "available": 132330656,
+          "blocks": 832234,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25611667,
+              "collections": 18,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337315219,
+              "max_wall_ns": 73728964,
+              "wall_ns": 334046375
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 155106186,
+              "max_wall_ns": 139585179,
+              "wall_ns": 155186208
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 33177028613,
+              "max_wall_ns": 18152227199,
+              "wall_ns": 33278003181
+            }
+          },
+          "glibc_arena": 429088768,
+          "glibc_fordblks": 360637488,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68451280,
+          "marker": {
+            "parser": true,
+            "same_text": true,
+            "validation": true
+          },
+          "phase": "cache_off",
+          "reserved": 1534066688,
+          "unused": 1317781504,
+          "used": 75003536
+        },
+        {
+          "RssAnon_kib": 1452344,
+          "RssFile_kib": 13840,
+          "VmHWM_kib": 2380884,
+          "VmRSS_kib": 1466184,
+          "available": 59028800,
+          "blocks": 832291,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25611667,
+              "collections": 19,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337315219,
+              "max_wall_ns": 73728964,
+              "wall_ns": 334046375
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 155106186,
+              "max_wall_ns": 139585179,
+              "wall_ns": 155186208
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 33177028613,
+              "max_wall_ns": 18152227199,
+              "wall_ns": 33278003181
+            }
+          },
+          "glibc_arena": 429088768,
+          "glibc_fordblks": 360637488,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68451280,
+          "marker": {
+            "parser": false,
+            "same_text": true,
+            "validation": false
+          },
+          "phase": "cache_on",
+          "reserved": 1216348160,
+          "unused": 1074708480,
+          "used": 74784032
+        },
+        {
+          "RssAnon_kib": 1452344,
+          "RssFile_kib": 13840,
+          "VmHWM_kib": 2380884,
+          "VmRSS_kib": 1466184,
+          "available": 59024976,
+          "blocks": 832347,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25611667,
+              "collections": 20,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337315219,
+              "max_wall_ns": 73728964,
+              "wall_ns": 334046375
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 155106186,
+              "max_wall_ns": 139585179,
+              "wall_ns": 155186208
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 33177028613,
+              "max_wall_ns": 18152227199,
+              "wall_ns": 33278003181
+            }
+          },
+          "glibc_arena": 429088768,
+          "glibc_fordblks": 360637488,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68451280,
+          "marker": {
+            "parser": false,
+            "same_text": true,
+            "validation": false
+          },
+          "phase": "cache_off",
+          "reserved": 1216348160,
+          "unused": 1074708480,
+          "used": 74787856
+        },
+        {
+          "RssAnon_kib": 1452344,
+          "RssFile_kib": 13840,
+          "VmHWM_kib": 2380884,
+          "VmRSS_kib": 1466184,
+          "available": 59021152,
+          "blocks": 832403,
+          "collections": [
+            {
+              "collected": 3494,
+              "collections": 515,
+              "uncollectable": 0
+            },
+            {
+              "collected": 266,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25611667,
+              "collections": 21,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337315219,
+              "max_wall_ns": 73728964,
+              "wall_ns": 334046375
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 155106186,
+              "max_wall_ns": 139585179,
+              "wall_ns": 155186208
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 33177028613,
+              "max_wall_ns": 18152227199,
+              "wall_ns": 33278003181
+            }
+          },
+          "glibc_arena": 429088768,
+          "glibc_fordblks": 360637488,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68451280,
+          "marker": {
+            "parser": false,
+            "same_text": true,
+            "validation": false
+          },
+          "phase": "cache_on",
+          "reserved": 1216348160,
+          "unused": 1074708480,
+          "used": 74791680
+        }
+      ],
+      "source_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+      "worker": {
+        "elapsed": 252.25601814399852,
+        "end": {
+          "anon_mib": 52,
+          "disk_mib": 5705,
+          "free_mib": 15059
+        },
+        "inblock": 26832,
+        "outblock": 646816,
+        "peak_kib": 2380884,
+        "sampled_peak_mib": 2325,
+        "start": {
+          "anon_mib": 51,
+          "disk_mib": 5705,
+          "free_mib": 15055
+        },
+        "status": 0,
+        "sys": 18.355455,
+        "user": 240.199667
+      }
+    }
+  ],
+  "fields_bytes": [
+    "reserved",
+    "used",
+    "available",
+    "unused",
+    "glibc_arena",
+    "glibc_hblkhd",
+    "glibc_uordblks",
+    "glibc_fordblks"
+  ],
+  "glibc": "2.41",
+  "pydantic_core": "2.50.2",
+  "python": "3.12.14",
+  "runs": [
+    {
+      "arm": "B",
+      "build": {
+        "admin": "20b981fdc558b80edd4940b758356a4c2497168e",
+        "src": "66b594834c9f27435156c3b31d4369d4dd674e2d"
+      },
+      "instrument_sha256": "68584627ce8bf671480b1167b6cb07506500cc3e0726cfe35f793ae23294a044",
+      "n": 4,
+      "peak_kib": 355264,
+      "proof_file": "admin-w05.json",
+      "samples": [
+        {
+          "RssAnon_kib": 110084,
+          "RssFile_kib": 9916,
+          "VmHWM_kib": 120000,
+          "VmRSS_kib": 120000,
+          "available": 342928,
+          "blocks": 577419,
+          "collections": [
+            {
+              "collected": 3278,
+              "collections": 375,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 34,
+              "uncollectable": 0
+            },
+            {
+              "collected": 31,
+              "collections": 3,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {},
+          "glibc_arena": 52490240,
+          "glibc_fordblks": 527648,
+          "glibc_hblkhd": 1363968,
+          "glibc_uordblks": 51962592,
+          "phase": "start",
+          "reserved": 58720256,
+          "unused": 360448,
+          "used": 56703184
+        },
+        {
+          "RssAnon_kib": 276772,
+          "RssFile_kib": 13840,
+          "VmHWM_kib": 317320,
+          "VmRSS_kib": 290612,
+          "available": 3840672,
+          "blocks": 1311853,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 462,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 41,
+              "uncollectable": 0
+            },
+            {
+              "collected": 45,
+              "collections": 6,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 401449,
+          "gc_cumulative": {
+            "0": {
+              "calls": 87,
+              "cpu_ns": 51169377,
+              "max_wall_ns": 16551235,
+              "wall_ns": 51316103
+            },
+            "1": {
+              "calls": 7,
+              "cpu_ns": 47254741,
+              "max_wall_ns": 37702504,
+              "wall_ns": 47253773
+            },
+            "2": {
+              "calls": 3,
+              "cpu_ns": 207505666,
+              "max_wall_ns": 184580375,
+              "wall_ns": 207508967
+            }
+          },
+          "glibc_arena": 134262784,
+          "glibc_fordblks": 54705936,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 79556848,
+          "live": {
+            "app": 1,
+            "checkpoint": 1,
+            "edition_history": 1,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "active_1",
+          "reserved": 147849216,
+          "unused": 17399808,
+          "used": 123272224
+        },
+        {
+          "RssAnon_kib": 276772,
+          "RssFile_kib": 13816,
+          "VmHWM_kib": 317320,
+          "VmRSS_kib": 290588,
+          "available": 9009296,
+          "blocks": 1215125,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 462,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 41,
+              "uncollectable": 0
+            },
+            {
+              "collected": 45,
+              "collections": 6,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 87,
+              "cpu_ns": 51169377,
+              "max_wall_ns": 16551235,
+              "wall_ns": 51316103
+            },
+            "1": {
+              "calls": 7,
+              "cpu_ns": 47254741,
+              "max_wall_ns": 37702504,
+              "wall_ns": 47253773
+            },
+            "2": {
+              "calls": 3,
+              "cpu_ns": 207505666,
+              "max_wall_ns": 184580375,
+              "wall_ns": 207508967
+            }
+          },
+          "glibc_arena": 134262784,
+          "glibc_fordblks": 56673264,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 77589520,
+          "live": {
+            "app": 1,
+            "checkpoint": 1,
+            "edition_history": 0,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "closed_1",
+          "reserved": 147849216,
+          "unused": 18939904,
+          "used": 116575184
+        },
+        {
+          "RssAnon_kib": 293848,
+          "RssFile_kib": 13848,
+          "VmHWM_kib": 354644,
+          "VmRSS_kib": 307696,
+          "available": 3558496,
+          "blocks": 1314433,
+          "collections": [
+            {
+              "collected": 3457,
+              "collections": 493,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 43,
+              "uncollectable": 0
+            },
+            {
+              "collected": 164747,
+              "collections": 9,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 402819,
+          "gc_cumulative": {
+            "0": {
+              "calls": 118,
+              "cpu_ns": 96766967,
+              "max_wall_ns": 16551235,
+              "wall_ns": 96818852
+            },
+            "1": {
+              "calls": 9,
+              "cpu_ns": 79508190,
+              "max_wall_ns": 37702504,
+              "wall_ns": 79513014
+            },
+            "2": {
+              "calls": 6,
+              "cpu_ns": 514501341,
+              "max_wall_ns": 288402920,
+              "wall_ns": 514536568
+            }
+          },
+          "glibc_arena": 143937536,
+          "glibc_fordblks": 64328928,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 79608608,
+          "live": {
+            "app": 2,
+            "checkpoint": 1,
+            "edition_history": 1,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "active_2",
+          "reserved": 155189248,
+          "unused": 24772608,
+          "used": 123505232
+        },
+        {
+          "RssAnon_kib": 293848,
+          "RssFile_kib": 13816,
+          "VmHWM_kib": 354644,
+          "VmRSS_kib": 307664,
+          "available": 6947504,
+          "blocks": 1217712,
+          "collections": [
+            {
+              "collected": 3457,
+              "collections": 493,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 43,
+              "uncollectable": 0
+            },
+            {
+              "collected": 164747,
+              "collections": 9,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 118,
+              "cpu_ns": 96766967,
+              "max_wall_ns": 16551235,
+              "wall_ns": 96818852
+            },
+            "1": {
+              "calls": 9,
+              "cpu_ns": 79508190,
+              "max_wall_ns": 37702504,
+              "wall_ns": 79513014
+            },
+            "2": {
+              "calls": 6,
+              "cpu_ns": 514501341,
+              "max_wall_ns": 288402920,
+              "wall_ns": 514536568
+            }
+          },
+          "glibc_arena": 143937536,
+          "glibc_fordblks": 66291776,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 77645760,
+          "live": {
+            "app": 2,
+            "checkpoint": 1,
+            "edition_history": 0,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "closed_2",
+          "reserved": 155189248,
+          "unused": 28098560,
+          "used": 116809296
+        },
+        {
+          "RssAnon_kib": 298696,
+          "RssFile_kib": 13848,
+          "VmHWM_kib": 354908,
+          "VmRSS_kib": 312544,
+          "available": 3441792,
+          "blocks": 1317166,
+          "collections": [
+            {
+              "collected": 3466,
+              "collections": 524,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 329366,
+              "collections": 12,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 404486,
+          "gc_cumulative": {
+            "0": {
+              "calls": 149,
+              "cpu_ns": 192232566,
+              "max_wall_ns": 41335028,
+              "wall_ns": 192111685
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 148670894,
+              "max_wall_ns": 68908827,
+              "wall_ns": 148680231
+            },
+            "2": {
+              "calls": 9,
+              "cpu_ns": 816821873,
+              "max_wall_ns": 288402920,
+              "wall_ns": 816870675
+            }
+          },
+          "glibc_arena": 144015360,
+          "glibc_fordblks": 64362768,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 79652592,
+          "live": {
+            "app": 3,
+            "checkpoint": 1,
+            "edition_history": 1,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "active_3",
+          "reserved": 160432128,
+          "unused": 29802496,
+          "used": 123752448
+        },
+        {
+          "RssAnon_kib": 298696,
+          "RssFile_kib": 13816,
+          "VmHWM_kib": 354908,
+          "VmRSS_kib": 312512,
+          "available": 6866416,
+          "blocks": 1220418,
+          "collections": [
+            {
+              "collected": 3466,
+              "collections": 524,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 329366,
+              "collections": 12,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 149,
+              "cpu_ns": 192232566,
+              "max_wall_ns": 41335028,
+              "wall_ns": 192111685
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 148670894,
+              "max_wall_ns": 68908827,
+              "wall_ns": 148680231
+            },
+            "2": {
+              "calls": 9,
+              "cpu_ns": 816821873,
+              "max_wall_ns": 288402920,
+              "wall_ns": 816870675
+            }
+          },
+          "glibc_arena": 144015360,
+          "glibc_fordblks": 66322256,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 77693104,
+          "live": {
+            "app": 3,
+            "checkpoint": 1,
+            "edition_history": 0,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "closed_3",
+          "reserved": 160432128,
+          "unused": 33095680,
+          "used": 117053744
+        },
+        {
+          "RssAnon_kib": 302016,
+          "RssFile_kib": 13848,
+          "VmHWM_kib": 355264,
+          "VmRSS_kib": 315864,
+          "available": 3510288,
+          "blocks": 1319830,
+          "collections": [
+            {
+              "collected": 3475,
+              "collections": 555,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 47,
+              "uncollectable": 0
+            },
+            {
+              "collected": 493985,
+              "collections": 15,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 406163,
+          "gc_cumulative": {
+            "0": {
+              "calls": 180,
+              "cpu_ns": 285232701,
+              "max_wall_ns": 41335028,
+              "wall_ns": 283571309
+            },
+            "1": {
+              "calls": 13,
+              "cpu_ns": 208216521,
+              "max_wall_ns": 68908827,
+              "wall_ns": 208222588
+            },
+            "2": {
+              "calls": 12,
+              "cpu_ns": 2040238696,
+              "max_wall_ns": 1208086395,
+              "wall_ns": 2044730905
+            }
+          },
+          "glibc_arena": 144080896,
+          "glibc_fordblks": 64368272,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 79712624,
+          "live": {
+            "app": 4,
+            "checkpoint": 1,
+            "edition_history": 1,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "active_4",
+          "reserved": 164626432,
+          "unused": 33636352,
+          "used": 123992624
+        },
+        {
+          "RssAnon_kib": 302016,
+          "RssFile_kib": 13816,
+          "VmHWM_kib": 355264,
+          "VmRSS_kib": 315832,
+          "available": 7310608,
+          "blocks": 1223079,
+          "collections": [
+            {
+              "collected": 3475,
+              "collections": 555,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 47,
+              "uncollectable": 0
+            },
+            {
+              "collected": 493985,
+              "collections": 15,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 180,
+              "cpu_ns": 285232701,
+              "max_wall_ns": 41335028,
+              "wall_ns": 283571309
+            },
+            "1": {
+              "calls": 13,
+              "cpu_ns": 208216521,
+              "max_wall_ns": 68908827,
+              "wall_ns": 208222588
+            },
+            "2": {
+              "calls": 12,
+              "cpu_ns": 2040238696,
+              "max_wall_ns": 1208086395,
+              "wall_ns": 2044730905
+            }
+          },
+          "glibc_arena": 144080896,
+          "glibc_fordblks": 66329936,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 77750960,
+          "live": {
+            "app": 4,
+            "checkpoint": 1,
+            "edition_history": 0,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "closed_4",
+          "reserved": 164626432,
+          "unused": 36552704,
+          "used": 117293936
+        },
+        {
+          "RssAnon_kib": 302016,
+          "RssFile_kib": 13816,
+          "VmHWM_kib": 355264,
+          "VmRSS_kib": 315832,
+          "available": 7317280,
+          "blocks": 1223039,
+          "collections": [
+            {
+              "collected": 3475,
+              "collections": 555,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 47,
+              "uncollectable": 0
+            },
+            {
+              "collected": 493985,
+              "collections": 15,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 180,
+              "cpu_ns": 285232701,
+              "max_wall_ns": 41335028,
+              "wall_ns": 283571309
+            },
+            "1": {
+              "calls": 13,
+              "cpu_ns": 208216521,
+              "max_wall_ns": 68908827,
+              "wall_ns": 208222588
+            },
+            "2": {
+              "calls": 12,
+              "cpu_ns": 2040238696,
+              "max_wall_ns": 1208086395,
+              "wall_ns": 2044730905
+            }
+          },
+          "glibc_arena": 144080896,
+          "glibc_fordblks": 66330480,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 77750416,
+          "live": {
+            "app": 4,
+            "checkpoint": 1,
+            "edition_history": 0,
+            "events": 1,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "before_gc",
+          "reserved": 164626432,
+          "unused": 36552704,
+          "used": 117287264
+        },
+        {
+          "RssAnon_kib": 296920,
+          "RssFile_kib": 13816,
+          "VmHWM_kib": 355264,
+          "VmRSS_kib": 310736,
+          "available": 19638400,
+          "blocks": 816174,
+          "collections": [
+            {
+              "collected": 3475,
+              "collections": 555,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 47,
+              "uncollectable": 0
+            },
+            {
+              "collected": 658595,
+              "collections": 16,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 180,
+              "cpu_ns": 285232701,
+              "max_wall_ns": 41335028,
+              "wall_ns": 283571309
+            },
+            "1": {
+              "calls": 13,
+              "cpu_ns": 208216521,
+              "max_wall_ns": 68908827,
+              "wall_ns": 208222588
+            },
+            "2": {
+              "calls": 13,
+              "cpu_ns": 2440754276,
+              "max_wall_ns": 1208086395,
+              "wall_ns": 2445478275
+            }
+          },
+          "glibc_arena": 144080896,
+          "glibc_fordblks": 74504128,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 69576768,
+          "live": {
+            "app": 4,
+            "checkpoint": 0,
+            "edition_history": 0,
+            "events": 0,
+            "runtime": 0,
+            "store": 0,
+            "tour": 0
+          },
+          "phase": "after_gc",
+          "reserved": 158334976,
+          "unused": 61898752,
+          "used": 73931456
+        },
+        {
+          "RssAnon_kib": 296920,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 355264,
+          "VmRSS_kib": 310744,
+          "available": 19580368,
+          "blocks": 816106,
+          "collections": [
+            {
+              "collected": 3475,
+              "collections": 555,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 47,
+              "uncollectable": 0
+            },
+            {
+              "collected": 658595,
+              "collections": 16,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 180,
+              "cpu_ns": 285232701,
+              "max_wall_ns": 41335028,
+              "wall_ns": 283571309
+            },
+            "1": {
+              "calls": 13,
+              "cpu_ns": 208216521,
+              "max_wall_ns": 68908827,
+              "wall_ns": 208222588
+            },
+            "2": {
+              "calls": 13,
+              "cpu_ns": 2440754276,
+              "max_wall_ns": 1208086395,
+              "wall_ns": 2445478275
+            }
+          },
+          "glibc_arena": 144080896,
+          "glibc_fordblks": 76812448,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 67268448,
+          "phase": "returned",
+          "reserved": 158334976,
+          "unused": 61964288,
+          "used": 73924208
+        },
+        {
+          "RssAnon_kib": 296920,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 355264,
+          "VmRSS_kib": 310744,
+          "available": 19579168,
+          "blocks": 816111,
+          "collections": [
+            {
+              "collected": 3475,
+              "collections": 555,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 47,
+              "uncollectable": 0
+            },
+            {
+              "collected": 658595,
+              "collections": 17,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 180,
+              "cpu_ns": 285232701,
+              "max_wall_ns": 41335028,
+              "wall_ns": 283571309
+            },
+            "1": {
+              "calls": 13,
+              "cpu_ns": 208216521,
+              "max_wall_ns": 68908827,
+              "wall_ns": 208222588
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 2644731370,
+              "max_wall_ns": 1208086395,
+              "wall_ns": 2649455496
+            }
+          },
+          "glibc_arena": 144080896,
+          "glibc_fordblks": 76812448,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 67268448,
+          "phase": "extra_gc",
+          "reserved": 158334976,
+          "unused": 61964288,
+          "used": 73925408
+        },
+        {
+          "RssAnon_kib": 226620,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 355264,
+          "VmRSS_kib": 240444,
+          "available": 19575600,
+          "blocks": 816164,
+          "collections": [
+            {
+              "collected": 3475,
+              "collections": 555,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 47,
+              "uncollectable": 0
+            },
+            {
+              "collected": 658595,
+              "collections": 17,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 180,
+              "cpu_ns": 285232701,
+              "max_wall_ns": 41335028,
+              "wall_ns": 283571309
+            },
+            "1": {
+              "calls": 13,
+              "cpu_ns": 208216521,
+              "max_wall_ns": 68908827,
+              "wall_ns": 208222588
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 2644731370,
+              "max_wall_ns": 1208086395,
+              "wall_ns": 2649455496
+            }
+          },
+          "glibc_arena": 134094848,
+          "glibc_fordblks": 66826400,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 67268448,
+          "phase": "trim",
+          "reserved": 158334976,
+          "unused": 61964288,
+          "used": 73928976
+        }
+      ],
+      "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+      "status": 0,
+      "trim_result": 1
+    },
+    {
+      "arm": "B",
+      "build": {
+        "admin": "20b981fdc558b80edd4940b758356a4c2497168e",
+        "src": "66b594834c9f27435156c3b31d4369d4dd674e2d"
+      },
+      "instrument_sha256": "68584627ce8bf671480b1167b6cb07506500cc3e0726cfe35f793ae23294a044",
+      "n": 2,
+      "peak_kib": 2440212,
+      "proof_file": "admin-w18.json",
+      "samples": [
+        {
+          "RssAnon_kib": 109488,
+          "RssFile_kib": 9876,
+          "VmHWM_kib": 119364,
+          "VmRSS_kib": 119364,
+          "available": 291344,
+          "blocks": 577230,
+          "collections": [
+            {
+              "collected": 3278,
+              "collections": 375,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 34,
+              "uncollectable": 0
+            },
+            {
+              "collected": 31,
+              "collections": 3,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {},
+          "glibc_arena": 52060160,
+          "glibc_fordblks": 113536,
+          "glibc_hblkhd": 1363968,
+          "glibc_uordblks": 51946624,
+          "phase": "start",
+          "reserved": 58720256,
+          "unused": 983040,
+          "used": 56689488
+        },
+        {
+          "RssAnon_kib": 2294408,
+          "RssFile_kib": 13816,
+          "VmHWM_kib": 2319328,
+          "VmRSS_kib": 2308224,
+          "available": 7020016,
+          "blocks": 26575591,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 472,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 42,
+              "uncollectable": 0
+            },
+            {
+              "collected": 45,
+              "collections": 9,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 13051551,
+          "gc_cumulative": {
+            "0": {
+              "calls": 97,
+              "cpu_ns": 171824037,
+              "max_wall_ns": 67360753,
+              "wall_ns": 172061518
+            },
+            "1": {
+              "calls": 8,
+              "cpu_ns": 36354520,
+              "max_wall_ns": 26662555,
+              "wall_ns": 36363938
+            },
+            "2": {
+              "calls": 6,
+              "cpu_ns": 633332226,
+              "max_wall_ns": 272531142,
+              "wall_ns": 633358182
+            }
+          },
+          "glibc_arena": 442572800,
+          "glibc_fordblks": 302721504,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 139851296,
+          "live": {
+            "app": 1,
+            "checkpoint": 1,
+            "edition_history": 1,
+            "events": 81,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "active_1",
+          "reserved": 1935671296,
+          "unused": 67862528,
+          "used": 1826374160
+        },
+        {
+          "RssAnon_kib": 2294408,
+          "RssFile_kib": 13792,
+          "VmHWM_kib": 2319328,
+          "VmRSS_kib": 2308200,
+          "available": 15555424,
+          "blocks": 26432430,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 472,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 42,
+              "uncollectable": 0
+            },
+            {
+              "collected": 45,
+              "collections": 9,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 97,
+              "cpu_ns": 171824037,
+              "max_wall_ns": 67360753,
+              "wall_ns": 172061518
+            },
+            "1": {
+              "calls": 8,
+              "cpu_ns": 36354520,
+              "max_wall_ns": 26662555,
+              "wall_ns": 36363938
+            },
+            "2": {
+              "calls": 6,
+              "cpu_ns": 633332226,
+              "max_wall_ns": 272531142,
+              "wall_ns": 633358182
+            }
+          },
+          "glibc_arena": 442572800,
+          "glibc_fordblks": 305579472,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 136993328,
+          "live": {
+            "app": 1,
+            "checkpoint": 1,
+            "edition_history": 0,
+            "events": 81,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "closed_1",
+          "reserved": 1935671296,
+          "unused": 68878336,
+          "used": 1816830192
+        },
+        {
+          "RssAnon_kib": 2353156,
+          "RssFile_kib": 13824,
+          "VmHWM_kib": 2440212,
+          "VmRSS_kib": 2366980,
+          "available": 6089504,
+          "blocks": 26576413,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 513,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 12810440,
+              "collections": 16,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 13033786,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 323203675,
+              "max_wall_ns": 67360753,
+              "wall_ns": 323272623
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 147296986,
+              "max_wall_ns": 110278831,
+              "wall_ns": 147322464
+            },
+            "2": {
+              "calls": 13,
+              "cpu_ns": 16755685123,
+              "max_wall_ns": 15294999308,
+              "wall_ns": 16779768361
+            }
+          },
+          "glibc_arena": 526983168,
+          "glibc_fordblks": 387080352,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 139902816,
+          "live": {
+            "app": 2,
+            "checkpoint": 1,
+            "edition_history": 1,
+            "events": 81,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "active_2",
+          "reserved": 1913651200,
+          "unused": 46776320,
+          "used": 1826439584
+        },
+        {
+          "RssAnon_kib": 2353156,
+          "RssFile_kib": 13792,
+          "VmHWM_kib": 2440212,
+          "VmRSS_kib": 2366948,
+          "available": 11162192,
+          "blocks": 26433290,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 513,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 12810440,
+              "collections": 16,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 323203675,
+              "max_wall_ns": 67360753,
+              "wall_ns": 323272623
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 147296986,
+              "max_wall_ns": 110278831,
+              "wall_ns": 147322464
+            },
+            "2": {
+              "calls": 13,
+              "cpu_ns": 16755685123,
+              "max_wall_ns": 15294999308,
+              "wall_ns": 16779768361
+            }
+          },
+          "glibc_arena": 526983168,
+          "glibc_fordblks": 389941408,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 137041760,
+          "live": {
+            "app": 2,
+            "checkpoint": 1,
+            "edition_history": 0,
+            "events": 81,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "closed_2",
+          "reserved": 1913651200,
+          "unused": 51265536,
+          "used": 1816899904
+        },
+        {
+          "RssAnon_kib": 2353156,
+          "RssFile_kib": 13792,
+          "VmHWM_kib": 2440212,
+          "VmRSS_kib": 2366948,
+          "available": 11135632,
+          "blocks": 26433263,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 513,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 12810440,
+              "collections": 16,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 323203675,
+              "max_wall_ns": 67360753,
+              "wall_ns": 323272623
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 147296986,
+              "max_wall_ns": 110278831,
+              "wall_ns": 147322464
+            },
+            "2": {
+              "calls": 13,
+              "cpu_ns": 16755685123,
+              "max_wall_ns": 15294999308,
+              "wall_ns": 16779768361
+            }
+          },
+          "glibc_arena": 526983168,
+          "glibc_fordblks": 389941952,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 137041216,
+          "live": {
+            "app": 2,
+            "checkpoint": 1,
+            "edition_history": 0,
+            "events": 81,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "before_gc",
+          "reserved": 1913651200,
+          "unused": 51298304,
+          "used": 1816893984
+        },
+        {
+          "RssAnon_kib": 2003204,
+          "RssFile_kib": 13792,
+          "VmHWM_kib": 2440212,
+          "VmRSS_kib": 2016996,
+          "available": 132472592,
+          "blocks": 832339,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 513,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25602928,
+              "collections": 17,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 323203675,
+              "max_wall_ns": 67360753,
+              "wall_ns": 323272623
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 147296986,
+              "max_wall_ns": 110278831,
+              "wall_ns": 147322464
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 41020513506,
+              "max_wall_ns": 24375764059,
+              "wall_ns": 41155532420
+            }
+          },
+          "glibc_arena": 526983168,
+          "glibc_fordblks": 456038080,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 70945088,
+          "live": {
+            "app": 2,
+            "checkpoint": 0,
+            "edition_history": 0,
+            "events": 0,
+            "runtime": 0,
+            "store": 0,
+            "tour": 0
+          },
+          "phase": "after_gc",
+          "reserved": 1549795328,
+          "unused": 1323565056,
+          "used": 75009376
+        },
+        {
+          "RssAnon_kib": 1996100,
+          "RssFile_kib": 13800,
+          "VmHWM_kib": 2440212,
+          "VmRSS_kib": 2009900,
+          "available": 131805680,
+          "blocks": 832131,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 513,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25602928,
+              "collections": 17,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 323203675,
+              "max_wall_ns": 67360753,
+              "wall_ns": 323272623
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 147296986,
+              "max_wall_ns": 110278831,
+              "wall_ns": 147322464
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 41020513506,
+              "max_wall_ns": 24375764059,
+              "wall_ns": 41155532420
+            }
+          },
+          "glibc_arena": 526983168,
+          "glibc_fordblks": 458347760,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68635408,
+          "phase": "returned",
+          "reserved": 1542455296,
+          "unused": 1316978688,
+          "used": 74990848
+        },
+        {
+          "RssAnon_kib": 1996100,
+          "RssFile_kib": 13800,
+          "VmHWM_kib": 2440212,
+          "VmRSS_kib": 2009900,
+          "available": 131788160,
+          "blocks": 832136,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 513,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25602928,
+              "collections": 18,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 323203675,
+              "max_wall_ns": 67360753,
+              "wall_ns": 323272623
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 147296986,
+              "max_wall_ns": 110278831,
+              "wall_ns": 147322464
+            },
+            "2": {
+              "calls": 15,
+              "cpu_ns": 41369829425,
+              "max_wall_ns": 24375764059,
+              "wall_ns": 41504869526
+            }
+          },
+          "glibc_arena": 526983168,
+          "glibc_fordblks": 458347760,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68635408,
+          "phase": "extra_gc",
+          "reserved": 1542455296,
+          "unused": 1316995072,
+          "used": 74992048
+        },
+        {
+          "RssAnon_kib": 1758724,
+          "RssFile_kib": 13800,
+          "VmHWM_kib": 2440212,
+          "VmRSS_kib": 1772524,
+          "available": 131784464,
+          "blocks": 832190,
+          "collections": [
+            {
+              "collected": 3448,
+              "collections": 513,
+              "uncollectable": 0
+            },
+            {
+              "collected": 303,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 25602928,
+              "collections": 18,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 323203675,
+              "max_wall_ns": 67360753,
+              "wall_ns": 323272623
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 147296986,
+              "max_wall_ns": 110278831,
+              "wall_ns": 147322464
+            },
+            "2": {
+              "calls": 15,
+              "cpu_ns": 41369829425,
+              "max_wall_ns": 24375764059,
+              "wall_ns": 41504869526
+            }
+          },
+          "glibc_arena": 465502208,
+          "glibc_fordblks": 396866800,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 68635408,
+          "phase": "trim",
+          "reserved": 1542455296,
+          "unused": 1316995072,
+          "used": 74995744
+        }
+      ],
+      "source_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+      "status": 0,
+      "trim_result": 1
+    },
+    {
+      "arm": "A",
+      "build": {
+        "admin": "ab2eed99998c0309c8f49c08a4b322b42571d850",
+        "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0"
+      },
+      "instrument_sha256": "68584627ce8bf671480b1167b6cb07506500cc3e0726cfe35f793ae23294a044",
+      "n": 2,
+      "peak_kib": 4163312,
+      "proof_file": "admin-w18.json",
+      "samples": [
+        {
+          "RssAnon_kib": 109492,
+          "RssFile_kib": 10024,
+          "VmHWM_kib": 119516,
+          "VmRSS_kib": 119516,
+          "available": 292688,
+          "blocks": 577271,
+          "collections": [
+            {
+              "collected": 3217,
+              "collections": 376,
+              "uncollectable": 0
+            },
+            {
+              "collected": 338,
+              "collections": 34,
+              "uncollectable": 0
+            },
+            {
+              "collected": 52,
+              "collections": 3,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {},
+          "glibc_arena": 52068352,
+          "glibc_fordblks": 112448,
+          "glibc_hblkhd": 1363968,
+          "glibc_uordblks": 51955904,
+          "phase": "start",
+          "reserved": 58720256,
+          "unused": 442368,
+          "used": 56688144
+        },
+        {
+          "RssAnon_kib": 2296528,
+          "RssFile_kib": 13968,
+          "VmHWM_kib": 2319444,
+          "VmRSS_kib": 2310496,
+          "available": 7048688,
+          "blocks": 26576219,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 473,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 42,
+              "uncollectable": 0
+            },
+            {
+              "collected": 66,
+              "collections": 9,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 13043076,
+          "gc_cumulative": {
+            "0": {
+              "calls": 97,
+              "cpu_ns": 205539787,
+              "max_wall_ns": 62120046,
+              "wall_ns": 205977735
+            },
+            "1": {
+              "calls": 8,
+              "cpu_ns": 16597922,
+              "max_wall_ns": 6887381,
+              "wall_ns": 16607083
+            },
+            "2": {
+              "calls": 6,
+              "cpu_ns": 1177932545,
+              "max_wall_ns": 587881785,
+              "wall_ns": 1178057828
+            }
+          },
+          "glibc_arena": 442580992,
+          "glibc_fordblks": 302860320,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 139720672,
+          "live": {
+            "app": 1,
+            "checkpoint": 1,
+            "edition_history": 1,
+            "events": 81,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "active_1",
+          "reserved": 1924136960,
+          "unused": 69959680,
+          "used": 1826409840
+        },
+        {
+          "RssAnon_kib": 2296528,
+          "RssFile_kib": 13944,
+          "VmHWM_kib": 2319444,
+          "VmRSS_kib": 2310472,
+          "available": 15593680,
+          "blocks": 26433755,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 473,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 42,
+              "uncollectable": 0
+            },
+            {
+              "collected": 66,
+              "collections": 9,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 97,
+              "cpu_ns": 205539787,
+              "max_wall_ns": 62120046,
+              "wall_ns": 205977735
+            },
+            "1": {
+              "calls": 8,
+              "cpu_ns": 16597922,
+              "max_wall_ns": 6887381,
+              "wall_ns": 16607083
+            },
+            "2": {
+              "calls": 6,
+              "cpu_ns": 1177932545,
+              "max_wall_ns": 587881785,
+              "wall_ns": 1178057828
+            }
+          },
+          "glibc_arena": 442580992,
+          "glibc_fordblks": 305715664,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 136865328,
+          "live": {
+            "app": 1,
+            "checkpoint": 1,
+            "edition_history": 1,
+            "events": 81,
+            "runtime": 1,
+            "store": 1,
+            "tour": 1
+          },
+          "phase": "closed_1",
+          "reserved": 1924136960,
+          "unused": 70909952,
+          "used": 1816921584
+        },
+        {
+          "RssAnon_kib": 4077224,
+          "RssFile_kib": 13976,
+          "VmHWM_kib": 4163312,
+          "VmRSS_kib": 4091200,
+          "available": 6751616,
+          "blocks": 52189225,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 514,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 1318,
+              "collections": 16,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 25079416,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337376895,
+              "max_wall_ns": 62120046,
+              "wall_ns": 337738579
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 127063194,
+              "max_wall_ns": 109773578,
+              "wall_ns": 127071484
+            },
+            "2": {
+              "calls": 13,
+              "cpu_ns": 14713698290,
+              "max_wall_ns": 12567425364,
+              "wall_ns": 14714945406
+            }
+          },
+          "glibc_arena": 526065664,
+          "glibc_fordblks": 320122800,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 205942864,
+          "live": {
+            "app": 2,
+            "checkpoint": 2,
+            "edition_history": 2,
+            "events": 162,
+            "runtime": 2,
+            "store": 2,
+            "tour": 2
+          },
+          "phase": "active_2",
+          "reserved": 3668967424,
+          "unused": 47316992,
+          "used": 3569295376
+        },
+        {
+          "RssAnon_kib": 4077224,
+          "RssFile_kib": 13944,
+          "VmHWM_kib": 4163312,
+          "VmRSS_kib": 4091168,
+          "available": 11886432,
+          "blocks": 52046765,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 514,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 1318,
+              "collections": 16,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337376895,
+              "max_wall_ns": 62120046,
+              "wall_ns": 337738579
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 127063194,
+              "max_wall_ns": 109773578,
+              "wall_ns": 127071484
+            },
+            "2": {
+              "calls": 13,
+              "cpu_ns": 14713698290,
+              "max_wall_ns": 12567425364,
+              "wall_ns": 14714945406
+            }
+          },
+          "glibc_arena": 526065664,
+          "glibc_fordblks": 322983984,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 203081680,
+          "live": {
+            "app": 2,
+            "checkpoint": 2,
+            "edition_history": 2,
+            "events": 162,
+            "runtime": 2,
+            "store": 2,
+            "tour": 2
+          },
+          "phase": "closed_2",
+          "reserved": 3668967424,
+          "unused": 51691520,
+          "used": 3559807520
+        },
+        {
+          "RssAnon_kib": 4077224,
+          "RssFile_kib": 13944,
+          "VmHWM_kib": 4163312,
+          "VmRSS_kib": 4091168,
+          "available": 11860512,
+          "blocks": 52046729,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 514,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 1318,
+              "collections": 16,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 0,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337376895,
+              "max_wall_ns": 62120046,
+              "wall_ns": 337738579
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 127063194,
+              "max_wall_ns": 109773578,
+              "wall_ns": 127071484
+            },
+            "2": {
+              "calls": 13,
+              "cpu_ns": 14713698290,
+              "max_wall_ns": 12567425364,
+              "wall_ns": 14714945406
+            }
+          },
+          "glibc_arena": 526065664,
+          "glibc_fordblks": 322984528,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 203081136,
+          "live": {
+            "app": 2,
+            "checkpoint": 2,
+            "edition_history": 2,
+            "events": 162,
+            "runtime": 2,
+            "store": 2,
+            "tour": 2
+          },
+          "phase": "before_gc",
+          "reserved": 3668967424,
+          "unused": 51724288,
+          "used": 3559800960
+        },
+        {
+          "RssAnon_kib": 4077224,
+          "RssFile_kib": 13944,
+          "VmHWM_kib": 4163312,
+          "VmRSS_kib": 4091168,
+          "available": 11487376,
+          "blocks": 52042059,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 514,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 2554,
+              "collections": 17,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337376895,
+              "max_wall_ns": 62120046,
+              "wall_ns": 337738579
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 127063194,
+              "max_wall_ns": 109773578,
+              "wall_ns": 127071484
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 42466161535,
+              "max_wall_ns": 27812010890,
+              "wall_ns": 42526956296
+            }
+          },
+          "glibc_arena": 526065664,
+          "glibc_fordblks": 323012576,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 203053088,
+          "live": {
+            "app": 2,
+            "checkpoint": 2,
+            "edition_history": 2,
+            "events": 162,
+            "runtime": 2,
+            "store": 2,
+            "tour": 2
+          },
+          "phase": "after_gc",
+          "reserved": 3668967424,
+          "unused": 52445184,
+          "used": 3559456256
+        },
+        {
+          "RssAnon_kib": 4077224,
+          "RssFile_kib": 13952,
+          "VmHWM_kib": 4163312,
+          "VmRSS_kib": 4091176,
+          "available": 11505984,
+          "blocks": 52041849,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 514,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 2554,
+              "collections": 17,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337376895,
+              "max_wall_ns": 62120046,
+              "wall_ns": 337738579
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 127063194,
+              "max_wall_ns": 109773578,
+              "wall_ns": 127071484
+            },
+            "2": {
+              "calls": 14,
+              "cpu_ns": 42466161535,
+              "max_wall_ns": 27812010890,
+              "wall_ns": 42526956296
+            }
+          },
+          "glibc_arena": 526065664,
+          "glibc_fordblks": 325322400,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 200743264,
+          "phase": "returned",
+          "reserved": 3668967424,
+          "unused": 52445184,
+          "used": 3559437648
+        },
+        {
+          "RssAnon_kib": 4077224,
+          "RssFile_kib": 13952,
+          "VmHWM_kib": 4163312,
+          "VmRSS_kib": 4091176,
+          "available": 11504752,
+          "blocks": 52041855,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 514,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 2554,
+              "collections": 18,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337376895,
+              "max_wall_ns": 62120046,
+              "wall_ns": 337738579
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 127063194,
+              "max_wall_ns": 109773578,
+              "wall_ns": 127071484
+            },
+            "2": {
+              "calls": 15,
+              "cpu_ns": 70751451762,
+              "max_wall_ns": 28327348797,
+              "wall_ns": 70854305093
+            }
+          },
+          "glibc_arena": 526065664,
+          "glibc_fordblks": 325322400,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 200743264,
+          "phase": "extra_gc",
+          "reserved": 3668967424,
+          "unused": 52445184,
+          "used": 3559438880
+        },
+        {
+          "RssAnon_kib": 4002436,
+          "RssFile_kib": 13952,
+          "VmHWM_kib": 4163312,
+          "VmRSS_kib": 4016388,
+          "available": 11501056,
+          "blocks": 52041909,
+          "collections": [
+            {
+              "collected": 3297,
+              "collections": 514,
+              "uncollectable": 0
+            },
+            {
+              "collected": 428,
+              "collections": 45,
+              "uncollectable": 0
+            },
+            {
+              "collected": 2554,
+              "collections": 18,
+              "uncollectable": 0
+            }
+          ],
+          "frozen": 375,
+          "gc_cumulative": {
+            "0": {
+              "calls": 138,
+              "cpu_ns": 337376895,
+              "max_wall_ns": 62120046,
+              "wall_ns": 337738579
+            },
+            "1": {
+              "calls": 11,
+              "cpu_ns": 127063194,
+              "max_wall_ns": 109773578,
+              "wall_ns": 127071484
+            },
+            "2": {
+              "calls": 15,
+              "cpu_ns": 70751451762,
+              "max_wall_ns": 28327348797,
+              "wall_ns": 70854305093
+            }
+          },
+          "glibc_arena": 494346240,
+          "glibc_fordblks": 293602976,
+          "glibc_hblkhd": 2326528,
+          "glibc_uordblks": 200743264,
+          "phase": "trim",
+          "reserved": 3668967424,
+          "unused": 52445184,
+          "used": 3559442576
+        }
+      ],
+      "source_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+      "status": 0,
+      "trim_result": 1
+    }
+  ],
+  "schema": "gen2.perf.admin.allocator.v1"
+}

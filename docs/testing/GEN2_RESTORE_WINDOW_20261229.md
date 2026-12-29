@@ -72,6 +72,34 @@ V cílové revizi 95 je 11 aktivních událostí. Po zápisu se i v B znovu pře
 
 Po W05 byl samotný Fork v B o 0,58 ms pomalejší a medián otevření dítěte o 0,69 s vyšší. V této chvíli už nejsou žádné odkazy z předchozího Restore aktivní a používá se původní čtečka. Výsledek zachováváme. Medián součtu čtyř nepřekrývajících se intervalů v jednotlivých bězích (Restore, další otevření, Fork a otevření dítěte) je 33,124 → 33,149 s wall a 34,475 → 34,117 s CPU. U W19 bez Fork je obdobný součet dvou intervalů 149,668 → 145,305 s wall a 156,957 → 150,767 s CPU. Výpočet nezahrnuje studený start počátečního stavu, ověření prvního checkpointu, přípravu kopie ani GC mezi intervaly.
 
+## Opakování W05 se dvěma novými interprety
+
+[Další čtyři dvojice](../../tools/gen2_perf_lab/results/20261229/recovery/restore-repeat-w05.json) mají stejná data i časování hlavního procesu. Po ověření potomka ještě zvlášť otevřou obnoveného rodiče a dítě. Přepínač `--cold-branches` spouští pro každý ukazatel samostatný interpret. Vyžadujeme shodné hlavy, původní čítače všech intervalů pro příslušnou variantu, stejný zapisovač a shodu obnoveného i odvozeného stavu s předchozí řadou. Pořadí je opět A B B A B A A B. Výsledky jsou mediány čtyř pozorování každé verze.
+
+| Interval | A | B | Změna | Nižší B |
+|---|---:|---:|---:|---:|
+| Restore, wall s | 15,470 | 15,120 | −2,3 % | 3/4 |
+| Restore, CPU s | 16,004 | 15,339 | −4,2 % | 3/4 |
+| Nejvyšší RSS do konce Restore, MiB | 816,2 | 769,3 | −5,7 % | 3/4 |
+| Převzetí checkpointu, wall s | 1,293 | 1,020 | −21,1 % | 4/4 |
+| Převzetí checkpointu, CPU s | 1,590 | 1,017 | −36,0 % | 4/4 |
+| Další otevření, wall s | 9,290 | 9,701 | +4,4 % | 2/4 |
+| Vznik nového ukazatele Fork, wall ms | 1,751 | 2,389 | +36,4 % | 1/4 |
+| Vznik nového ukazatele Fork, CPU ms | 0,707 | 0,992 | +40,3 % | 0/4 |
+| První otevření dítěte ve stejném procesu, wall s | 10,348 | 9,935 | −4,0 % | 4/4 |
+| Součet Restore, otevření, Fork a otevření dítěte, wall s | 34,926 | 34,761 | −0,5 % | 3/4 |
+| Totéž, CPU s | 36,025 | 35,575 | −1,2 % | 3/4 |
+| Nový interpret pro rodiče, wall s | 14,682 | 14,785 | +0,7 % | 2/4 |
+| Nový interpret pro dítě, wall s | 15,582 | 14,016 | −10,0 % | 3/4 |
+| VmHWM nového procesu dítěte, MiB | 637,4 | 641,3 | +0,6 % | 0/4 |
+| Celá úloha, wall s | 91,735 | 93,006 | +1,4 % | 3/4 |
+| Celá úloha, CPU s | 96,621 | 97,656 | +1,1 % | 3/4 |
+| Nejvyšší vzorkovaný součet PSS, MiB | 1 367,2 | 1 358,2 | −0,7 % | 3/4 |
+
+Kratší čas převzetí se opakoval. Celkem byl čas i CPU samotné kontroly checkpointu při převzetí nižší ve všech 12 dvojicích ze tří sérií. U otevření dítěte ve stejném procesu se změnilo znaménko. Otevření v novém procesu žádný důkaz z předchozího Restore nepřebírá. Úsporu na této cestě nelze připsat úpravě. V obou řadách vyšel medián samotného Fork o necelou milisekundu vyšší. V této druhé řadě jednotlivé časy Fork sahají od 1,51 do 5,98 ms.
+
+Čas nového otevření zahrnuje konfiguraci, první čtení, sémantické ověření a audit checkpointu. Celá úloha zahrnuje i přípravu kopie, původní otevření, GC, spuštění a ukončení obou nových procesů. Vzorkování přes `psutil` s požadovaným krokem 0,25 s může minout krátké špičky. V jednu chvíli byl přítomen nejvýše jeden potomek. Paměť nového procesu měříme přes `VmHWM` po `exec`, viz [kontrola na Linuxu](GEN2_DEEP_LAB_20261229.md).
+
 ## Hranice ověření
 
 - [Cílené testy](../../tests/experiment_gen2/test_gen2_restore_window.py) pokrývají ztrátu důkazu během čtení, jiné pořadí, duplicitu, chybějící či jiné tělo, poškozené XZ, data za obálkou a platné přebalení. Souběžný zapisovatel změnil i hlavu mezi COMMIT a převzetím. Pro odlišné okno čtenář použil původní cestu. Testy nad skutečnou migrací ověřily přerušení po zápisu, stopu přečtených řádků a uvolnění dočasných odkazů.
@@ -89,6 +117,7 @@ taskset -c 0,4 python -m tools.gen2_perf_lab.restore_rows "$D/79/fax.sqlite" --a
 taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/79/fax.sqlite" --age 14 --restore-phases
 taskset -c 0,4 python -m tools.gen2_perf_lab.restore_rows "$D/65/fax.sqlite" --age 9 --fork
 taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" --age 9 --fork --restore-phases
+taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" --age 9 --fork --restore-phases --cold-branches
 ```
 
 Sonda dodatečných otisků a časovací průchody mají oddělené výstupy. Ke čtyřem srovnáním se používá pouze příkaz s `--restore-phases`. Sonda `restore_rows` zpřístupňuje stejnou kontrolu jako původní lokální pozorovatel W19 včetně objemu kódování a shody každé události.

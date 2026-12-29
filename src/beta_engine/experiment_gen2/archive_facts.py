@@ -10,7 +10,8 @@ a published ranking. It never keeps a model, a result or an award.
   Every use still reads the row and proves its digest again, so a fact only ever
   describes exactly these bytes. A row whose stored, compressed bytes are equal
   to those that were inflated and compared before needs no second inflation.
-* A fact is learned only after the ordinary strict decoder accepted the text.
+* A fact is learned only after the ordinary strict decoder accepted the text,
+  except for the events of the second switch below.
   A failure is never remembered, so a damaged text fails every time.
 * A fact can only show that a text does not hold what is wanted. Whatever is
   wanted is always decoded, validated and compared again. When a Saved Finals
@@ -35,8 +36,11 @@ without the memo and fails if an answer differs from the remembered one.
 transition of this process moves to the closed history. The process holds their
 validated models and has just made the text and its digest from them. Which matches
 they hold is then known without decoding the text again before Finals admission.
-What it gives up beyond the above: a text that differs from its own model would be
-noticed by the next process that opens the career, not by this admission.
+Such a fact only shows that an event holds nothing wanted. An event with a wanted
+match is still decoded completely, also when a Saved decision is repeated.
+What it gives up beyond the above: a text that differs from its own model would not
+be noticed by an admission, Restore or Reopen on the same open store, but by the
+next process that validates this part of the history.
 """
 
 import os
@@ -71,6 +75,7 @@ class ArchiveFacts:
     def __init__(self):
         self.verify = False
         self._facts = {}
+        self._undecoded = set()  # digests of facts from a model of this process, not from its text
         self._receipt_prefixes = {}
         self._packed = {}  # digest -> digest of the stored bytes that were inflated and proven
 
@@ -84,6 +89,14 @@ class ArchiveFacts:
     def learn_event(self, rt, model, digest, match_ids):
         """Record an event that was decoded and checked to belong to this Run and Branch."""
         self._learn(model, digest, _Event((rt.run_id, rt.branch_id), frozenset(match_ids)))
+        self._undecoded.discard(digest)
+
+    def learn_closed_event(self, rt, model, digest, match_ids):
+        """Record an event of this Run and Branch from the model that made exactly this text."""
+        known = (model, digest) in self._facts
+        self._learn(model, digest, _Event((rt.run_id, rt.branch_id), frozenset(match_ids)))
+        if not known:
+            self._undecoded.add(digest)
 
     def learn_packed(self, digest, packed):
         if len(self._packed) >= _PACKED_LIMIT:
@@ -111,9 +124,13 @@ class ArchiveFacts:
         return match_ids is not None and match_ids.isdisjoint(wanted)
 
     def wanted_in_event(self, rt, model, digest, wanted):
-        """Which wanted matches this exact text holds, None while that is unknown."""
+        """Which wanted matches this exact text holds, None while that is unknown.
+
+        An event with a wanted match also counts as unknown until its text was decoded.
+        """
         match_ids = self._match_ids(rt, model, digest)
-        return None if match_ids is None else match_ids.intersection(wanted)
+        found = None if match_ids is None else match_ids.intersection(wanted)
+        return None if found and digest in self._undecoded else found
 
     def unproven_events(self, rt, model, digests, wanted):
         """The events still worth validating ahead: none once known events hold everything wanted."""
@@ -200,4 +217,5 @@ def learn_closed_events(rt, model, events, digests):
     for event, digest in zip(events, digests, strict=True):
         source = getattr(event, "advance", event)
         if (source.run_id, source.branch_id) == (rt.run_id, rt.branch_id):
-            facts.learn_event(rt, model, digest, (match.match_id for match in getattr(event, "accepted", ()) or ()))
+            facts.learn_closed_event(rt, model, digest,
+                                     (match.match_id for match in getattr(event, "accepted", ()) or ()))

@@ -34,7 +34,7 @@ import threading
 from contextlib import closing, suppress
 
 from beta_engine.experiment_gen2 import archive_workers
-from beta_engine.experiment_gen2.archive_facts import archive_facts
+from beta_engine.experiment_gen2.archive_facts import CLOSING_FLAG, archive_facts
 from beta_engine.experiment_gen2.inspection_budget import (
     end_process,
     held_mib,
@@ -96,7 +96,7 @@ def _unknown(rt, digests):
     """Without the events whose matches this process already knows, see SQUASH_GEN2_CLOSING_FACTS."""
     from beta_engine.experiment_gen2.runtime_l5 import _event_model
 
-    facts = archive_facts(rt)
+    facts = archive_facts(rt) if os.environ.get(CLOSING_FLAG) == "1" else None
     return digests if facts is None else [
         digest for digest in digests if facts.wanted_in_event(rt, _event_model, digest, ()) is None]
 

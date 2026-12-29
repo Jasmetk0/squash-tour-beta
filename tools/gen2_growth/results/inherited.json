@@ -1,0 +1,312 @@
+{
+ "note": "Taken over from earlier runs, not measured again. FAX v0.3, 1,040 players, 5,258 matches and 76 Editions a season, no new players.",
+ "play": {
+  "source": "docs/testing/GEN2_LONG_CAREERS_RESULTS_20261224.md on claude/project-thread-4d5cx1-long-runs, run 51681204020, two GitHub machines",
+  "sha": "9883eee24",
+  "seasons": [
+   {
+    "season": 1,
+    "wall_s": [
+     534,
+     539
+    ],
+    "tree_peak_mib": 3735,
+    "wal_mib": 8.8,
+    "db_mib": 812,
+    "active_players": 1022
+   },
+   {
+    "season": 2,
+    "wall_s": [
+     565,
+     580
+    ],
+    "tree_peak_mib": 4444,
+    "wal_mib": 10.0,
+    "db_mib": 1562,
+    "active_players": 1016
+   },
+   {
+    "season": 3,
+    "wall_s": [
+     567,
+     591
+    ],
+    "tree_peak_mib": 4515,
+    "wal_mib": 10.0,
+    "db_mib": 2317,
+    "active_players": 1008
+   },
+   {
+    "season": 4,
+    "wall_s": [
+     585,
+     618
+    ],
+    "tree_peak_mib": 4634,
+    "wal_mib": 10.0,
+    "db_mib": 3068,
+    "active_players": 1002
+   },
+   {
+    "season": 5,
+    "wall_s": [
+     609,
+     617
+    ],
+    "tree_peak_mib": 4645,
+    "wal_mib": 10.5,
+    "db_mib": 3826,
+    "active_players": 993
+   },
+   {
+    "season": 6,
+    "wall_s": [
+     602,
+     625
+    ],
+    "tree_peak_mib": 4725,
+    "wal_mib": 11.1,
+    "db_mib": 4586,
+    "active_players": 984
+   },
+   {
+    "season": 7,
+    "wall_s": [
+     597,
+     620
+    ],
+    "tree_peak_mib": 4756,
+    "wal_mib": 11.5,
+    "db_mib": 5344,
+    "active_players": 974
+   },
+   {
+    "season": 8,
+    "wall_s": [
+     603,
+     632
+    ],
+    "tree_peak_mib": 4742,
+    "wal_mib": 11.8,
+    "db_mib": 6099,
+    "active_players": 969
+   },
+   {
+    "season": 9,
+    "wall_s": [
+     617,
+     625
+    ],
+    "tree_peak_mib": 4806,
+    "wal_mib": 12.1,
+    "db_mib": 6857,
+    "active_players": 964
+   },
+   {
+    "season": 10,
+    "wall_s": [
+     619,
+     614
+    ],
+    "tree_peak_mib": 4790,
+    "wal_mib": 12.4,
+    "db_mib": 7615,
+    "active_players": 958
+   },
+   {
+    "season": 11,
+    "wall_s": [
+     610,
+     597
+    ],
+    "tree_peak_mib": 4786,
+    "wal_mib": 12.7,
+    "db_mib": 8363,
+    "active_players": 922
+   },
+   {
+    "season": 12,
+    "wall_s": [
+     619,
+     610
+    ],
+    "tree_peak_mib": 4789,
+    "wal_mib": 12.9,
+    "db_mib": 9109,
+    "active_players": 885
+   },
+   {
+    "season": 13,
+    "wall_s": [
+     605,
+     628
+    ],
+    "tree_peak_mib": 4789,
+    "wal_mib": 13.0,
+    "db_mib": 9846,
+    "active_players": 860
+   },
+   {
+    "season": 14,
+    "wall_s": [
+     600,
+     633
+    ],
+    "tree_peak_mib": 4772,
+    "wal_mib": 13.2,
+    "db_mib": 10581,
+    "active_players": 832
+   },
+   {
+    "season": 15,
+    "wall_s": [
+     615,
+     628
+    ],
+    "tree_peak_mib": 4783,
+    "wal_mib": 13.2,
+    "db_mib": 11311,
+    "active_players": 754
+   },
+   {
+    "season": 16,
+    "wall_s": [
+     605,
+     606
+    ],
+    "tree_peak_mib": 4754,
+    "wal_mib": 13.4,
+    "db_mib": 12038,
+    "active_players": 729
+   },
+   {
+    "season": 17,
+    "wall_s": [
+     609,
+     617
+    ],
+    "tree_peak_mib": 4822,
+    "wal_mib": 13.4,
+    "db_mib": 12766,
+    "active_players": 692
+   },
+   {
+    "season": 18,
+    "wall_s": [
+     597,
+     625
+    ],
+    "tree_peak_mib": 4771,
+    "wal_mib": 13.5,
+    "db_mib": 13491,
+    "active_players": 659
+   }
+  ]
+ },
+ "open_and_restore": {
+  "source": "GEN2_JOINT_TEN_SEASONS_20261224.md (after 1, 3, 5 and 10 seasons, run 51578419408, sha a15006683) and GEN2_LONG_CAREERS_RESULTS_20261224.md (after 13 and 18 seasons, two further machines)",
+  "columns": [
+   "seasons",
+   "open_s",
+   "audit_s",
+   "restore_s",
+   "open_peak_mib",
+   "restore_peak_mib"
+  ],
+  "rows": [
+   [
+    1,
+    47,
+    8,
+    14,
+    1483,
+    1430
+   ],
+   [
+    3,
+    150,
+    23,
+    39,
+    1613,
+    2054
+   ],
+   [
+    5,
+    262,
+    39,
+    67,
+    1682,
+    2148
+   ],
+   [
+    10,
+    591,
+    94,
+    190,
+    1779,
+    2250
+   ],
+   [
+    13,
+    690,
+    133,
+    203,
+    2456,
+    2875
+   ],
+   [
+    18,
+    895,
+    179,
+    345,
+    2381,
+    2806
+   ]
+  ]
+ },
+ "replay": {
+  "columns": [
+   "seasons",
+   "revisions",
+   "wall_s",
+   "peak_mib",
+   "switches",
+   "source"
+  ],
+  "rows": [
+   [
+    1,
+    629,
+    4278,
+    6198,
+    "none",
+    "GEN2_LAB_HANDOFF_20261229.md, sport-rng.v3"
+   ],
+   [
+    2,
+    1201,
+    5202,
+    6486,
+    "none",
+    "run 51666044433, GEN2_COLUMN_BODIES_20261224.md"
+   ],
+   [
+    3,
+    1762,
+    5498,
+    3501,
+    "compact history, read reuse",
+    "GEN2_LONG_CAREER_MEMORY_20261223.md, #2391"
+   ],
+   [
+    5,
+    2902,
+    8977,
+    3370,
+    "compact history, compiled writer",
+    "run 51472524375, GEN2_LONG_CAREERS_20261224.md"
+   ]
+  ]
+ }
+}

@@ -290,8 +290,12 @@ class TournamentGroupStandingsBuilder:
         retirement_policy: bool = False,
         retirement_head_to_head: bool = False,
     ) -> TournamentGroupResultReceipt:
-        if retirement_head_to_head and not retirement_policy:
+        if type(retirement_head_to_head) is not bool:
+            raise ValueError("RET head-to-head requires an explicit boolean")
+        if retirement_head_to_head and retirement_policy is not True:
             raise ValueError("RET head-to-head requires the group retirement policy")
+        if retirement_head_to_head and result.match_id != scheduled_match.match_id:
+            raise ValueError("Group result belongs to a different scheduled match")
         expected_players = {
             scheduled_match.top_player_id,
             scheduled_match.bottom_player_id,
@@ -316,12 +320,18 @@ class TournamentGroupStandingsBuilder:
             raise ValueError("Group result best-of differs from frozen schedule")
         if retirement_policy and result.termination_reason == MatchTerminationReason.RETIREMENT:
             if retirement_head_to_head:
-                if result.match_id != scheduled_match.match_id:
-                    raise ValueError("Group RET belongs to a different scheduled match")
                 if result.rally_log is None or not result.rally_log.events:
                     raise ValueError("Group RET head-to-head requires a played rally")
                 if max(result.sets_won.values()) >= best_of // 2 + 1:
                     raise ValueError("Group RET cannot follow a decisive game")
+                if (result.rally_log.match_id != result.match_id
+                        or result.retired_player_id != result.loser_player_id
+                        or {result.player_a_id, result.player_b_id} != expected_players):
+                    raise ValueError("Group RET evidence does not match the recorded participants or match")
+                start = result.retired_at_set_start
+                if start is not None and (start != len(result.sets) + 1
+                                          or start != result.rally_log.events[-1].set_number + 1):
+                    raise ValueError("Group RET boundary contradicts played games")
                 return TournamentGroupPlayedRetirementReceipt(
                     schema_version="tournament_group_retirement_receipt.v2",
                     match_id=result.match_id, group_index=scheduled_match.group_index,

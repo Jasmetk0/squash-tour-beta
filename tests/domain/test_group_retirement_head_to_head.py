@@ -25,23 +25,23 @@ from beta_engine.domain.tournaments.group_standings_authority import (
 )
 from beta_engine.domain.tournaments.walkover_authority import TournamentWalkoverResult
 from tests.domain.test_match_engine import _player
-from tests.domain.test_tournament_group_standings_authority import played, schedule_four
+from tests.domain.test_tournament_group_standings_authority import format_snapshot, played, schedule_four
 
 V3 = "tournament_group_standings_authority.v3"
 V4 = "tournament_group_standings_authority.v4"
 
 
-def _retirement(match_id, retiring):
+def _retirement(match_id, retiring, *, best_of=3, start=2):
     a, b = match_id.split("-")
     result = MatchEngine(rng=DeterministicRng(31415)).simulate(MatchContext(
         match_id=match_id,
-        best_of=3,
+        best_of=best_of,
         player_a=MatchParticipantContext(player=_player(player_id=a, base=84)),
         player_b=MatchParticipantContext(player=_player(player_id=b, base=83)),
-        retirement_rule=RetirementRule(enabled=True, retired_player_id=retiring, set_number=2),
+        retirement_rule=RetirementRule(enabled=True, retired_player_id=retiring, set_number=start),
     ))
     assert result.termination_reason == MatchTerminationReason.RETIREMENT
-    assert result.rally_log.events and len(result.sets) == 1
+    assert result.rally_log.events and len(result.sets) == start - 1
     assert result.loser_player_id == retiring
     return result
 
@@ -70,7 +70,7 @@ def _narrowed():
     }
 
 
-def _receipts(results, version):
+def _receipts(results, version, *, schedule=None):
     return tuple(
         TournamentGroupStandingsBuilder.receipt_from_result(
             scheduled_match=m,
@@ -79,7 +79,7 @@ def _receipts(results, version):
             retirement_policy=True,
             **({"retirement_head_to_head": True} if version == V4 else {}),
         )
-        for m in schedule_four().matches
+        for m in (schedule or schedule_four()).matches
     )
 
 
@@ -300,6 +300,76 @@ def test_even_a_table_without_ret_cannot_choose_its_own_policy(actual, expected)
         _verify_recorded(table, expected, receipts)
     with pytest.raises(ValueError, match="explicit RET-era"):
         _verify_recorded(table, "tournament_group_standings_authority.v2", receipts)
+
+
+def test_bo5_retirement_after_two_games_preserves_the_historical_admin_order():
+    original = schedule_four()
+    fmt = format_snapshot(5)
+    schedule = original.model_copy(update={
+        "matches": tuple(m.model_copy(update={"effective_match_format": fmt}) for m in original.matches),
+    })
+    schedule = type(original).model_validate_json(schedule.model_dump_json())
+    match = _retirement("A-B", "B", best_of=5, start=3)
+    raw = match.model_dump_json()
+    results = {"A-B": match}
+    for mid, winner, score in (("A-D", "A", (3, 0)), ("B-C", "B", (3, 0)), ("A-C", "C", (0, 3)),
+                               ("B-D", "B", (3, 0)), ("C-D", "D", (1, 3))):
+        a, b = mid.split("-")
+        results[mid] = played(mid, a, b, winner, score).model_copy(update={"best_of": 5})
+
+    def build(version, decisions=()):
+        return TournamentGroupStandingsBuilder.build(
+            schedule=schedule, receipts=_receipts(results, version, schedule=schedule),
+            command_id="ret-bo5", schema_version=version, admin_tie_resolutions=decisions,
+        )
+
+    with pytest.raises(TournamentGroupStandingsUnresolvedTie) as caught:
+        build(V3)
+    assert caught.value.player_ids == ("A", "B")
+    decision = TournamentGroupTieResolutionDecision(
+        case=caught.value.case, ordered_player_ids=("B", "A"), admin_reason="Existing BO5 order",
+    )
+    old = build(V3, (decision,))
+    assert [r.player_id for r in old.groups[0].rows] == ["B", "A", "C", "D"]
+    new = build(V4)
+    assert [(r.player_id, r.wins, r.group_points) for r in new.groups[0].rows] == [
+        ("A", 2, 12), ("B", 2, 12), ("C", 1, 7), ("D", 1, 5),
+    ]
+    assert [(r.games_won, r.games_lost, r.points_won, r.points_lost) for r in new.groups[0].rows[:2]] == [
+        (3, 3, 48, 48), (6, 0, 66, 30),
+    ]
+    for table, version, decisions in ((old, V3, (decision,)), (new, V4, ())):
+        restored = TournamentGroupStandingsBuilder.verify_recorded(
+            table.model_dump_json(), schedule=schedule, receipts=_receipts(results, version, schedule=schedule),
+            command_id="ret-bo5", admin_tie_resolutions=decisions, expected_version=version,
+        )
+        assert restored == table and restored.fingerprint == table.fingerprint
+    assert match.model_dump_json() == raw
+
+
+def test_v4_rejects_mismatched_retirement_evidence_and_implicit_policy():
+    match = _retirement("A-B", "B")
+    scheduled = next(m for m in schedule_four().matches if m.match_id == "A-B")
+
+    def receipt(result, switch=True):
+        return TournamentGroupStandingsBuilder.receipt_from_result(
+            scheduled_match=scheduled, result=result, result_fingerprint=canonical_hash(result.model_dump(mode="json")),
+            retirement_policy=True, retirement_head_to_head=switch,
+        )
+
+    with pytest.raises(ValueError, match="explicit boolean"):
+        receipt(match, "false")
+    with pytest.raises(ValueError, match="boundary"):
+        receipt(match.model_copy(update={"retired_at_set_start": 3}))
+    with pytest.raises(ValueError, match="recorded participants"):
+        receipt(match.model_copy(update={"retired_player_id": "A"}))
+    foreign_log = match.rally_log.model_copy(update={"match_id": "other"})
+    with pytest.raises(ValueError, match="recorded participants"):
+        receipt(match.model_copy(update={"rally_log": foreign_log}))
+    for result in (match, played("A-B", "A", "B", "A", (2, 0)),
+                   TournamentWalkoverResult(match_id="A-B", winner_player_id="A", loser_player_id="B")):
+        with pytest.raises(ValueError, match="different scheduled match"):
+            receipt(result.model_copy(update={"match_id": "other"}))
 
 
 if __name__ == "__main__":

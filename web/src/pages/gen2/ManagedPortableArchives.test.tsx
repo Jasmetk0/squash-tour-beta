@@ -411,7 +411,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       if (ids.length < 3) return Promise.reject(new TypeError('Lost confirmation response'))
       const result = {
         ...importedTourRun, command_id: id, mode: 'new', preview_fingerprint: HASH_P, archive_digest: HASH_A,
-        sporting_run_id: importedTourRun.run_id, restored_branch_ids: [importedTourRun.branch_id],
+        sporting_run_id: importedTourRun.run_id, restored_branch_ids: [importedTourRun.branch_id], revision_count: 1,
       }
       return jobs ? json({
         job_id: 'retried', kind: 'import_confirm', status: 'completed', result,
@@ -466,7 +466,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       commit_entered: true, result: {
         ...importedTourRun, mode: 'new', display_name: 'Delayed', command_id: request.commandId,
         preview_fingerprint: HASH_P, archive_digest: HASH_A, sporting_run_id: importedTourRun.run_id,
-        restored_branch_ids: [importedTourRun.branch_id],
+        restored_branch_ids: [importedTourRun.branch_id], revision_count: 1,
       },
     }, 202))
     await screen.findByRole('link', { name: 'Open imported career' })
@@ -483,6 +483,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     { sporting_run_id: 'another-owner' },
     { branch_id: 'not-restored' },
     { restored_branch_ids: ['other'] },
+    { revision_count: 0 }, { revision_count: 2 }, { revision_count: undefined },
     { mode: 'replace_existing' },
     { display_name: 'Unexpected target' },
   ])('does not announce success for an unrelated receipt %j', async difference => {
@@ -492,7 +493,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
       commit_entered: true, result: {
         ...importedTourRun, mode: 'new', display_name: 'Delayed', command_id: request.commandId,
         preview_fingerprint: HASH_P, archive_digest: HASH_A, sporting_run_id: importedTourRun.run_id,
-        restored_branch_ids: [importedTourRun.branch_id], ...difference,
+        restored_branch_ids: [importedTourRun.branch_id], revision_count: 1, ...difference,
       },
     }, 202))
     expect(await screen.findByRole('alert')).toHaveTextContent('The receipt does not match')
@@ -528,6 +529,7 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
   })
 
   it.each([
+    { target_display_name: 'Unexpected target' },
     { can_import: 'false' }, { can_import: 1 }, { conflicts: undefined }, { conflicts: [null], can_import: false },
     { conflicts: [{ code: 'same_run_id', message: 'Already present' }] },
     { preview_fingerprint: 'short' }, { archive_digest: 'wrong' }, { branches: [null] },
@@ -544,6 +546,37 @@ describe('Gen II Admin Portable Career Export & Import UI', () => {
     await user.click(screen.getByRole('button', { name: 'Validate archive' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid import preview response')
     expect(screen.queryByRole('button', { name: 'Confirm career import' })).not.toBeInTheDocument()
+    expect(onImported).not.toHaveBeenCalled()
+  })
+
+  it('requires a renamed import to retain the exact requested name', async () => {
+    const file = new File(['archive'], 'restore.sqg2')
+    const options = {mode: 'new' as const, targetDisplayName: '  W52 Copy  '}
+    const request = vi.fn().mockResolvedValueOnce(json({...importReview, target_display_name: 'W52 Copy'}))
+      .mockResolvedValueOnce(json(importReview))
+    vi.stubGlobal('fetch', request)
+    await expect(previewManagedArchiveImport(file, options)).resolves.toMatchObject({target_display_name: 'W52 Copy'})
+    await expect(previewManagedArchiveImport(file, options)).rejects.toThrow('Invalid import preview response')
+  })
+
+  it('does not open a restored secondary Branch as the reviewed primary', async () => {
+    const onImported = vi.fn()
+    const fork = {...exportReview.branches[0], branch_id: 'fork-alt', head_revision_id: 'rev-2'}
+    const review = {...importReview, branches: [...exportReview.branches, fork], revision_count: 2,
+      expected_branch_heads: {...exportReview.expected_branch_heads, 'fork-alt': ['rev-2', HASH_B]}}
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.includes('/import/preview?')) return json(review)
+      return json({ ...importedTourRun, branch_id: fork.branch_id, display_name: review.display_name,
+        command_id: importCommandId(url), mode: 'new', preview_fingerprint: HASH_P, archive_digest: HASH_A,
+        sporting_run_id: importedTourRun.run_id, restored_branch_ids: ['branch-main', 'fork-alt'], revision_count: 2 })
+    }))
+    renderRoute(<ManagedPortableImport cs={false} capability={{...portableCap.portable_archives, jobs:false}}
+      onImported={onImported} />)
+    const user = userEvent.setup()
+    await user.upload(screen.getByLabelText('Archive file (.sqg2)'), new File(['archive'], 'two.sqg2'))
+    await user.click(screen.getByRole('button', {name:'Validate archive'}))
+    await user.click(await screen.findByRole('button', {name:'Confirm career import'}))
+    expect(await screen.findByRole('alert')).toHaveTextContent('The receipt does not match')
     expect(onImported).not.toHaveBeenCalled()
   })
 

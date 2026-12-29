@@ -112,6 +112,7 @@ function matchesImportOwner(receipt: ArchiveImportReceipt, preview: ArchiveImpor
 }
 
 function matchesImportBranches(receipt: ArchiveImportReceipt, preview: ArchiveImportPreview): boolean {
+  if (receipt.branch_id !== preview.primary_branch_id || receipt.revision_count !== preview.revision_count) return false
   const restored = receipt.restored_branch_ids
   if (!Array.isArray(restored) || restored.length !== preview.branches.length) return false
   const ids = new Set(restored)
@@ -461,7 +462,8 @@ export async function previewManagedArchiveImport(
   if (options.targetDisplayName?.trim()) params.set('target_display_name', options.targetDisplayName.trim())
   const value = await uploadArchivePost(`${ARCHIVE_ROOT}/import/preview?${params.toString()}`, file, signal)
   const preview = value as ArchiveImportPreview
-  if (!record(value) || value.mode !== options.mode || !validImportPreview(preview)) {
+  if (!record(value) || value.mode !== options.mode || !validImportPreview(preview)
+    || preview.target_display_name !== (options.targetDisplayName?.trim() || preview.display_name)) {
     throw new Error('Invalid import preview response')
   }
   return preview

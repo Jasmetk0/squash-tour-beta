@@ -8,6 +8,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.rankings.official import FrozenInput, RankingWeek
 from beta_engine.domain.tournaments.entry_field import TournamentEntryField
 
@@ -42,6 +43,7 @@ class TournamentWildCardAuthority(FrozenInput):
         "tournament_wild_card_authority.v1",
         "tournament_wild_card_authority.v2",
         "tournament_wild_card_authority.v3",
+        "tournament_wild_card_authority.v4",
     ] = "tournament_wild_card_authority.v1"
     run_id: str = Field(min_length=1)
     branch_id: str = Field(min_length=1)
@@ -49,7 +51,7 @@ class TournamentWildCardAuthority(FrozenInput):
     resolved_by_command_id: str = Field(min_length=1, max_length=128)
     entry_field_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
     field_sequence: int = Field(ge=1)
-    decision_week: RankingWeek | None = None
+    decision_week: RankingWeek | PrestartWeek | None = None
     decision_slot_ordinal: int | None = Field(default=None, ge=1)
     selection_policy_id: str | None = Field(default=None, min_length=1, max_length=128)
     operator_label: str | None = Field(default=None, min_length=1, max_length=128)
@@ -63,6 +65,8 @@ class TournamentWildCardAuthority(FrozenInput):
 
     @model_validator(mode="after")
     def validate_structure(self):
+        if (self.schema_version == "tournament_wild_card_authority.v4") != isinstance(self.decision_week, PrestartWeek):
+            raise ValueError("WC_PRESTART_DATE_VERSION_MISMATCH")
         audit = (self.selection_policy_id, self.operator_label, self.audit_reason)
         if self.schema_version == "tournament_wild_card_authority.v1":
             if self.decision_week is not None or self.decision_slot_ordinal is not None:
@@ -141,7 +145,7 @@ class TournamentWildCardAuthorityBuilder:
         original_wild_card_player_ids: tuple[str | None, ...],
         reserve_wild_card_player_ids: tuple[str, ...] = (),
         unavailable_player_ids: tuple[str, ...] = (),
-        decision_week: RankingWeek | None = None,
+        decision_week: RankingWeek | PrestartWeek | None = None,
         decision_slot_ordinal: int | None = None,
         selection_policy_id: str | None = None,
         operator_label: str | None = None,
@@ -155,7 +159,8 @@ class TournamentWildCardAuthorityBuilder:
         if any(value is not None for value in audit) and decision_week is None:
             raise ValueError("WC Admin review audit requires chronology-aware authority")
         schema_version = (
-            "tournament_wild_card_authority.v3"
+            "tournament_wild_card_authority.v4" if isinstance(decision_week, PrestartWeek)
+            else "tournament_wild_card_authority.v3"
             if selection_policy_id is not None
             else (
                 "tournament_wild_card_authority.v2"

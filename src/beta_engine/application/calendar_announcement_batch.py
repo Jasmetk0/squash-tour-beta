@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.tournaments.calendar_tour import CalendarTourState
 
 
@@ -26,6 +27,11 @@ class CalendarAnnouncementBatch:
             raise ValueError("Common announcement requires distinct Edition identities")
         if self.announcement.ordinal <= 0:
             raise ValueError("Common announcement must be reached by a Week Transition")
+
+    def _matches_public_week(self, week) -> bool:
+        # Python equality alone accepts True and 1.0 where a week is 1.
+        expected = self.announcement.model_dump(mode="json")
+        return week == expected and canonical_bytes(week) == canonical_bytes(expected)
 
     def public_ids(
         self, state: CalendarTourState, *, as_of: RunWeekPosition
@@ -66,7 +72,7 @@ class CalendarAnnouncementBatch:
             )
             if (
                 public.get("kind") != kind
-                or public.get("week") != self.announcement.model_dump(mode="json")
+                or not self._matches_public_week(public.get("week"))
                 or public.get("source_command_id") != transition.command_id
                 or public.get("ranking_fingerprint") != transition.ranking_fingerprint
                 or transition.target_week.ordinal > state.week.ordinal

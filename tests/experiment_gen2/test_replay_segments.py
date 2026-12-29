@@ -109,7 +109,7 @@ def exercise(source, work):
 
         # Two wrong revisions in different segments. Rebind every later header, so
         # that only the execution itself can find them, and expect the first one.
-        def forged(marks):
+        def forged(marks, *, restore_defect=None):
             damaged = work / "damaged.sqlite"
             shutil.copyfile(path, damaged)
             with closing(L5Store(damaged, run_id=run)) as store:
@@ -118,7 +118,14 @@ def exercise(source, work):
                     header = store.read_header(run, rid, root) if parent is None else json.loads(
                         store.db.execute("SELECT header FROM l5_revisions WHERE revision_id=?", (rid,)).fetchone()[0])
                     if index in marks:
-                        header["steps"] = []
+                        if restore_defect == "self":
+                            header["change_summary"]["target_saved_revision_id"] = rid
+                        elif restore_defect == "null_steps":
+                            header["steps"] = None
+                        elif restore_defect == "wrong_parent":
+                            header["change_summary"]["previous_head_revision_id"] = rid
+                        else:
+                            header["steps"] = []
                         parent = parent or root
                     if parent is not None:
                         if index > min(marks):
@@ -145,6 +152,24 @@ def exercise(source, work):
             l5audit.write_anchor(store, run, branch, *chain[30], 1)
         resumed = replay(anchored, 1, from_anchor=True)[0]
         assert replay(anchored, 2, from_anchor=True)[0] == resumed and resumed["revisions"] == len(chain) - 31
+
+        # Even when W52 history before the anchor is not executed again, the
+        # Restore still needs its exact target (chain[60]) from that prefix.
+        with closing(L5Store(anchored, run_id=run)) as store:
+            l5audit.write_anchor(store, run, branch, *chain[61], 1)
+        resumed = replay(anchored, 1, from_anchor=True)[0]
+        assert resumed["started_at"] == chain[61][0] and resumed["head"] == single["head"]
+        assert resumed["revisions"] == len(chain) - 62 and resumed["anchor"] == "ok"
+        assert replay(anchored, 2, from_anchor=True)[0] == resumed
+
+        # A Restore cannot serve as its own evidence, even with a consistent stored root.
+        position = next(i for i, (rid, _) in enumerate(chain) if rid == "restored")
+        for defect in ("self", "null_steps", "wrong_parent"):
+            damaged = forged({position}, restore_defect=defect)
+            with closing(L5Store(damaged, run_id=run)) as store:
+                bad = l5audit.lineage(store, run, branch)
+                with pytest.raises(G2IntegrityError, match="Restore restored does not reproduce"):
+                    l5audit.replay_range(store, run, branch, branch, bad, position - 1, position)
 
         # A killed child is no verdict about the career.
         with patch.object(replay_segments, "_segment", _killed), pytest.raises(BrokenProcessPool):

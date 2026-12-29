@@ -30,6 +30,28 @@ def _week(response):
     return response.json()["state"]["week"]["week"]
 
 
+def _save_then_restore_nested(client, branch, initial):
+    url = route(branch, "calendar-tour")
+    start = call(client, "GET", url, 200)
+    assert _week(start) == 1 and start.json()["saved"] and start.json()["draft_version"] == 0
+    first = _advance(client, url, "grandchild-w2")
+    prior = first.json()["saved_head_revision_id"]
+    assert _week(first) == 2 and prior not in (initial, branch["revision_id"])
+    owned = call(client, "GET", f"{url}/saved-revisions/{prior}", 200).json()
+    assert owned["revision_branch_id"] == branch["branch_id"] and not owned["is_shared_revision"]
+
+    path = f"{url}/saved-revisions/{initial}"
+    review = call(client, "GET", path + "/restore-preflight", 200).json()["review"]
+    result = call(client, "POST", path + "/restore", 201, snapshot=first.headers[SNAPSHOT],
+                  data={**review, "explicit_confirmation": True}).json()
+    saved = result["saved_revision"]
+    assert saved["branch_id"] == branch["branch_id"]
+    assert saved["parent_revision_id"] == result["recovery_authority"]["revision_id"] == prior
+    assert saved["parent_root"] == result["recovery_authority"]["root"] == review["expected_head_root"]
+    assert result["working_draft"]["base_saved_revision_id"] == saved["revision_id"]
+    return saved["revision_id"]
+
+
 def test_managed_historical_fork_exact_retry_and_independent_saved_play(tmp_path):
     root = tmp_path / "owned"
     with serve_managed(root) as (client, _, __):
@@ -102,6 +124,7 @@ def test_managed_historical_fork_exact_retry_and_independent_saved_play(tmp_path
         grandchild_record = next(item for item in current_directory["branches"] if item["branch_id"] == grandchild["branch_id"])
         assert grandchild_record["parent_branch_id"] == child["branch_id"]
         assert grandchild_record["from_revision_id"] == initial
+        restored_id = _save_then_restore_nested(client, grandchild, initial)
 
     with serve_managed(root) as (client, _, __):
         assert _week(call(client, "GET", child_url, 200)) == 2
@@ -109,7 +132,10 @@ def test_managed_historical_fork_exact_retry_and_independent_saved_play(tmp_path
         assert call(client, "POST", url + "/fork/execute", 201,
                     data=request, snapshot=old_position).json() == child
         assert len(call(client, "GET", opened, 200).json()["branches"]) == 3
+        cold = call(client, "GET", route(grandchild, "calendar-tour"), 200)
+        assert _week(cold) == 1 and cold.json()["saved_head_revision_id"] == restored_id
+        assert cold.json()["checkpoint_fingerprint"] == original.json()["checkpoint_fingerprint"]
     (database,) = root.rglob("career.sqlite")
-    for item, head in [(origin, parent_three), (child, child_two)]:
+    for item, head in [(origin, parent_three), (child, child_two), (grandchild, cold)]:
         audit = run_cli("audit", database, "--run", item["run_id"], "--branch", item["branch_id"])
         assert audit["anchor"] == "not-used" and audit["head"] == head.json()["saved_head_revision_id"]

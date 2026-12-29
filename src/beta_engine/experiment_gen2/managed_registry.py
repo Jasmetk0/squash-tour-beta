@@ -62,6 +62,7 @@ class ManagedIdentity:
     run_id: str
     branch_id: str
     review_fingerprint: str | None = None
+    sporting_run_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -91,6 +92,11 @@ class ManagedOpen:
     file_identity: tuple[int, int]
     # The open runtime of this very file, when it may answer Viewer pages (see saved_reader.vouch).
     career: object = field(default=None, compare=False, repr=False)
+    sporting_run_id_override: str | None = None
+
+    @property
+    def sporting_run_id(self) -> str:
+        return self.sporting_run_id_override or self.run.run_id
 
 
 def _key(value: str) -> str:
@@ -169,6 +175,11 @@ def _file(path: Path, *, require_main: bool = False) -> os.stat_result | None:
     if main is None and require_main:
         raise ManagedStorageError("The registered Run database is unavailable")
     return main
+
+
+def _require_no_sidecars(path: Path) -> None:
+    if any(_stat(path.with_name(path.name + suffix)) is not None for suffix in _SUFFIXES[1:]):
+        raise ManagedStorageError("Close the career database before replacing its SQLite file")
 
 
 def _sync(path: Path, *, directory: bool = False) -> None:
@@ -341,12 +352,34 @@ class ManagedRegistry:
         )
 
     def _home(self, row: sqlite3.Row) -> Path:
+        return self._home_for_storage_id(row["storage_id"])
+
+    def _home_for_storage_id(self, storage_id: str) -> Path:
         self._check_root()
-        if _STORAGE_ID.fullmatch(row["storage_id"]) is None:
+        if not isinstance(storage_id, str) or _STORAGE_ID.fullmatch(storage_id) is None:
             raise ManagedStorageError(
                 "Managed catalogue contains an invalid storage identity"
             )
-        return self._runs / row["storage_id"]
+        return self._runs / storage_id
+
+    def _recovery_path(self, row: sqlite3.Row) -> Path:
+        home = self._home(row)
+        if _stat(home) is not None:
+            _directory(home)
+        return home / "career.sqlite"
+
+    def reserved_import_recovery_path(self, command_id: str, storage_id: str) -> Path:
+        """Resolve a journal slot only when it matches the named reservation."""
+        with self._connection() as db:
+            row = self._reserved_import_row(db, _key(command_id), storage_id)
+        return self._recovery_path(row)
+
+    def replacement_recovery_path(self, run_id: str, storage_id: str) -> Path:
+        """Resolve the ready career's validated slot even if its database is missing."""
+        row = self._ready_run_row(run_id)
+        if row["storage_id"] != storage_id:
+            raise ManagedConflictError("Replacement journal differs from the target Run storage slot")
+        return self._recovery_path(row)
 
     def _verified(
         self, path: Path, row: sqlite3.Row
@@ -387,6 +420,22 @@ class ManagedRegistry:
                 "SELECT * FROM managed_run WHERE state = 'ready' ORDER BY display_name, run_id"
             ).fetchall()
         return tuple(self._run(row) for row in rows)
+
+    def _import_catalogue(self, resuming_command: str | None) -> tuple[tuple[ManagedRun, ...], set[str]]:
+        """Read ready runs and all reserved names from the same catalogue snapshot."""
+        with self._connection() as db:
+            rows = db.execute(
+                "SELECT state, command_id, display_name, run_id, branch_id, package_key "
+                "FROM managed_run WHERE state IN ('creating', 'ready') ORDER BY display_name, run_id"
+            ).fetchall()
+        ready = tuple(self._run(row) for row in rows if row["state"] == "ready")
+        # A retry may own an unpublished reservation from before the journal write.
+        # reserve_imported_storage still checks the exact name, package and review.
+        reserved = {
+            row["display_name"] for row in rows
+            if row["state"] == "creating" and row["command_id"] != resuming_command
+        }
+        return ready, reserved
 
     def list_pending(self) -> tuple[ManagedPending, ...]:
         """Read exact pinned creation reservations without opening any Run."""
@@ -430,8 +479,8 @@ class ManagedRegistry:
         home = self._home(row)
         _directory(home)
         path = home / "career.sqlite"
-        _, identity = self._verified(path, row)
-        return ManagedOpen(run, path, identity)
+        verified, identity = self._verified(path, row)
+        return ManagedOpen(run, path, identity, sporting_run_id_override=verified.sporting_run_id)
 
     def _reserve(
         self,
@@ -479,9 +528,11 @@ class ManagedRegistry:
                 ) from exc
 
     def _ready(
-        self, db: sqlite3.Connection, row: sqlite3.Row, path: Path
+        self, db: sqlite3.Connection, row: sqlite3.Row, path: Path, *, expected_run_id: str | None = None,
     ) -> ManagedRun:
         identity, _ = self._verified(path, row)
+        if expected_run_id is not None and identity.run_id != expected_run_id:
+            raise ManagedConflictError("Reserved import file belongs to another Run")
         # Also performed by restart reconciliation, including a process loss
         # between the atomic rename and the original directory sync.
         _sync(path.parent, directory=True)
@@ -575,14 +626,18 @@ class ManagedRegistry:
             # the final database multiply linked.
             os.replace(staging, path)
 
-    def recover(self) -> tuple[ManagedRun, ...]:
+    def recover(
+        self, *, reserved_commands: frozenset[str] = frozenset(), reserved_slots: frozenset[str] = frozenset(),
+    ) -> tuple[ManagedRun, ...]:
         """At startup only: finish verified publication, never run new creation."""
         with self._connection() as db:
             keys = db.execute(
-                "SELECT command_id FROM managed_run WHERE state = 'creating' ORDER BY command_id"
+                "SELECT command_id, storage_id FROM managed_run WHERE state = 'creating' ORDER BY command_id"
             ).fetchall()
         ready = []
-        for (command_id,) in keys:
+        for command_id, storage_id in keys:
+            if command_id in reserved_commands or storage_id in reserved_slots:
+                continue
             try:
                 with self._transaction() as db:
                     row = db.execute(
@@ -629,3 +684,295 @@ class ManagedRegistry:
                 "UPDATE managed_run SET state = 'cancelled' WHERE command_id = ?",
                 (command_id,),
             )
+
+    def _prepare_staged_import(
+        self,
+        *,
+        name: str,
+        package_key: str | None,
+        staged_path: Path,
+        expected_run_id: str | None = None,
+    ) -> tuple[str, Path, ManagedIdentity]:
+        clean_name = normalize_run_display_name(name)
+        if package_key is not None:
+            _key(package_key)
+        staged = Path(staged_path).absolute()
+        if _file(staged, require_main=True) is None or any(
+            _stat(staged.with_name(staged.name + suffix)) is not None for suffix in _SUFFIXES[1:]
+        ):
+            raise ManagedStorageError("Imported Run staging file must be a closed single file")
+        try:
+            verified = self._inspect(staged, clean_name, package_key)
+            if not isinstance(verified, ManagedIdentity):
+                raise TypeError("Registry inspector returned no verified identity")
+            if expected_run_id is not None and verified.run_id != expected_run_id:
+                raise ValueError("Replacement Run identity differs from target run_id")
+            _key(verified.run_id)
+            _key(verified.branch_id)
+            _review_sha(verified.review_fingerprint)
+        except Exception as exc:
+            raise ManagedStorageError("Imported Run did not pass native identity verification") from exc
+        return clean_name, staged, verified
+
+    def reserve_imported_storage(
+        self,
+        *,
+        command_id: str,
+        name: str,
+        package_key: str | None,
+        review_fingerprint: str | None,
+    ) -> tuple[str, Path, ManagedRun | None]:
+        """Phase 1 of crash-safe import: durably reserve a storage_id before touching runs/."""
+        command_id = _key(command_id)
+        clean_name = normalize_run_display_name(name)
+        if package_key is not None:
+            _key(package_key)
+        clean_review = _review_sha(review_fingerprint)
+        with self._transaction() as db:
+            existing = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
+            if existing is not None:
+                if existing["state"] == "cancelled":
+                    raise ManagedConflictError("Import command was cancelled; start a fresh import")
+                if (existing["display_name"], existing["package_key"], existing["review_fingerprint"]) != (
+                    clean_name,
+                    package_key,
+                    clean_review,
+                ):
+                    raise ManagedConflictError("Import command_id conflicts with an existing catalogue entry")
+                ready = self._run(existing) if existing["state"] == "ready" else None
+                return existing["storage_id"], self._home(existing), ready
+            storage_id = uuid4().hex
+            home = self._runs / storage_id
+            if _stat(home) is not None:
+                raise ManagedStorageError("Fresh managed storage unexpectedly already exists")
+            try:
+                db.execute(
+                    "INSERT INTO managed_run(command_id, display_name, package_key, review_fingerprint, "
+                    "storage_id, state) VALUES (?, ?, ?, ?, ?, 'creating')",
+                    (command_id, clean_name, package_key, clean_review, storage_id),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ManagedConflictError("Imported display name is reserved or already in use") from exc
+            return storage_id, home, None
+
+    def publish_reserved_import(
+        self,
+        *,
+        command_id: str,
+        staged_path: Path,
+        expected_run_id: str,
+        expected_storage_id: str | None = None,
+        after_file_swap: Callable[[], None] | None = None,
+    ) -> ManagedRun:
+        """Phase 2+3 of crash-safe import: place staged file in reserved home and commit ready row."""
+        command_id = _key(command_id)
+        expected_run_id = _key(expected_run_id)
+        staged = Path(staged_path).absolute()
+        with self._transaction() as db:
+            row = self._reserved_import_row(db, command_id, expected_storage_id)
+            if row["state"] == "cancelled":
+                raise ManagedConflictError("Import command was cancelled; start a fresh import")
+            home = self._home(row)
+            dest = home / "career.sqlite"
+            if row["state"] == "ready":
+                return self._open_published_import(row, dest, expected_run_id)
+            self._require_unused_import_identity(db, expected_run_id)
+            self._place_reserved_file(staged, dest)
+            if after_file_swap is not None:
+                after_file_swap()
+            return self._ready(db, row, dest, expected_run_id=expected_run_id)
+
+    @staticmethod
+    def _reserved_import_row(db: sqlite3.Connection, command_id: str, expected_storage_id: str | None) -> sqlite3.Row:
+        row = db.execute("SELECT * FROM managed_run WHERE command_id = ?", (command_id,)).fetchone()
+        if row is None:
+            raise ManagedNotFoundError("Reserved import command was not found")
+        if expected_storage_id is not None and row["storage_id"] != expected_storage_id:
+            raise ManagedConflictError("Import reservation differs from the journal storage slot")
+        return row
+
+    def _open_published_import(self, row: sqlite3.Row, dest: Path, run_id: str) -> ManagedRun:
+        if row["run_id"] != run_id:
+            raise ManagedConflictError("Reserved import belongs to another Run")
+        _directory(dest.parent)
+        self._verified(dest, row)
+        return self._run(row)
+
+    @staticmethod
+    def _require_unused_import_identity(db: sqlite3.Connection, run_id: str) -> None:
+        if db.execute("SELECT 1 FROM managed_run WHERE run_id = ? AND state = 'ready'", (run_id,)).fetchone():
+            raise ManagedConflictError("Import Run identity is already registered")
+
+    def _place_reserved_file(self, staged: Path, dest: Path) -> None:
+        _mkdir_private(dest.parent)
+        if _file(dest) is not None:
+            _require_no_sidecars(dest)
+            return
+        _file(staged, require_main=True)
+        _require_no_sidecars(staged)
+        _sync(staged)
+        os.replace(staged, dest)
+        _sync(dest.parent, directory=True)
+        _sync(self._runs, directory=True)
+
+    def _ready_run_row(self, run_id: str) -> sqlite3.Row:
+        run_id = _key(run_id)
+        with self._connection() as db:
+            row = db.execute(
+                "SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'",
+                (run_id,),
+            ).fetchone()
+        if row is None:
+            raise ManagedNotFoundError("Target Run was not found")
+        return row
+
+    def get_ready_storage_info(self, run_id: str) -> dict[str, object]:
+        """Return verified storage location and current catalogue metadata for one ready Run."""
+        row = self._ready_run_row(run_id)
+        home = self._home(row)
+        _directory(home)
+        dest = home / "career.sqlite"
+        _file(dest, require_main=True)
+        return {
+            "run_id": row["run_id"],
+            "branch_id": row["branch_id"],
+            "display_name": row["display_name"],
+            "package_key": row["package_key"],
+            "review_fingerprint": row["review_fingerprint"],
+            "storage_id": row["storage_id"],
+            "home": home,
+            "path": dest,
+        }
+
+    def reconcile_replaced_metadata(
+        self,
+        *,
+        run_id: str,
+        name: str,
+        package_key: str | None,
+        expected_path: Path,
+    ) -> ManagedRun:
+        """Startup recovery: align catalogue metadata with an already-swapped verified career.sqlite."""
+        run_id = _key(run_id)
+        clean_name, dest, verified = self._prepare_staged_import(
+            name=name, package_key=package_key, staged_path=expected_path, expected_run_id=run_id
+        )
+        with self._transaction() as db:
+            row = db.execute(
+                "SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'",
+                (run_id,),
+            ).fetchone()
+            if row is None:
+                raise ManagedNotFoundError("Target Run for recovery reconciliation was not found")
+            if self._home(row) / "career.sqlite" != dest:
+                raise ManagedStorageError("Recovery path does not match registered storage directory")
+            try:
+                db.execute(
+                    "UPDATE managed_run SET display_name = ?, package_key = ?, review_fingerprint = ?, branch_id = ? "
+                    "WHERE run_id = ? AND state = 'ready'",
+                    (clean_name, package_key, verified.review_fingerprint, verified.branch_id, run_id),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ManagedConflictError("Recovered display name conflicts with another local Run") from exc
+            updated = db.execute(
+                "SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'",
+                (run_id,),
+            ).fetchone()
+            self._verified(dest, updated)
+            return ManagedRun(verified.run_id, verified.branch_id, clean_name, package_key)
+
+    def audit_storage_consistency(self) -> dict[str, list[str]]:
+        """Read-only audit comparing catalogue entries against runs/ directories; never deletes files."""
+        with self._connection() as db:
+            rows = db.execute("SELECT run_id, storage_id, state FROM managed_run").fetchall()
+        known_storage = {row["storage_id"] for row in rows}
+        missing_databases = sorted(
+            row["run_id"]
+            for row in rows
+            if row["state"] == "ready" and _stat(self._runs / row["storage_id"] / "career.sqlite") is None
+        )
+        untracked_run_dirs = [
+            child.name
+            for child in sorted(self._runs.iterdir(), key=lambda p: p.name)
+            if child.name not in known_storage and _stat(child / "career.sqlite") is not None
+        ]
+        return {
+            "missing_databases": missing_databases,
+            "untracked_run_dirs": untracked_run_dirs,
+        }
+
+    def register_imported(
+        self,
+        *,
+        command_id: str,
+        name: str,
+        package_key: str | None,
+        staged_path: Path,
+        after_file_swap: Callable[[], None] | None = None,
+    ) -> ManagedRun:
+        """Atomically publish a pre-validated staged L5 database as a new ready Run."""
+        clean_name, staged, verified = self._prepare_staged_import(
+            name=name, package_key=package_key, staged_path=staged_path
+        )
+        _storage_id, _home, already = self.reserve_imported_storage(
+            command_id=command_id,
+            name=clean_name,
+            package_key=package_key,
+            review_fingerprint=verified.review_fingerprint,
+        )
+        if already is not None:
+            if already.run_id != verified.run_id:
+                raise ManagedConflictError("Import command_id conflicts with an existing catalogue entry")
+            return already
+        return self.publish_reserved_import(
+            command_id=command_id,
+            staged_path=staged,
+            expected_run_id=verified.run_id,
+            after_file_swap=after_file_swap,
+        )
+
+    def replace_imported(
+        self,
+        *,
+        run_id: str,
+        name: str,
+        package_key: str | None,
+        staged_path: Path,
+        before_swap: Callable[[Path, str], None],
+        after_file_swap: Callable[[], None] | None = None,
+    ) -> ManagedRun:
+        """Atomically replace an existing ready Run after caller safety-backup callback."""
+        run_id = _key(run_id)
+        clean_name, staged, verified = self._prepare_staged_import(
+            name=name, package_key=package_key, staged_path=staged_path, expected_run_id=run_id
+        )
+        with self._transaction() as db:
+            row = db.execute(
+                "SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'",
+                (run_id,),
+            ).fetchone()
+            if row is None:
+                raise ManagedNotFoundError("Target Run for replacement was not found")
+            home = self._home(row)
+            _directory(home)
+            dest = home / "career.sqlite"
+            _file(dest, require_main=True)
+            try:
+                db.execute(
+                    "UPDATE managed_run SET display_name = ?, package_key = ?, review_fingerprint = ?, branch_id = ? "
+                    "WHERE run_id = ? AND state = 'ready'",
+                    (clean_name, package_key, verified.review_fingerprint, verified.branch_id, run_id),
+                )
+            except sqlite3.IntegrityError as exc:
+                raise ManagedConflictError("Replacement display name conflicts with another local Run") from exc
+            before_swap(dest, row["display_name"])
+            _sync(staged)
+            _require_no_sidecars(dest)
+            _sync(home, directory=True)
+            os.replace(staged, dest)
+            _sync(home, directory=True)
+            if after_file_swap is not None:
+                after_file_swap()
+            updated = db.execute("SELECT * FROM managed_run WHERE run_id = ? AND state = 'ready'", (run_id,)).fetchone()
+            self._verified(dest, updated)
+            return ManagedRun(verified.run_id, verified.branch_id, clean_name, package_key)

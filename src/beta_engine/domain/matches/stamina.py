@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import Enum
+from beta_engine.core.sport_arithmetic import round_places, stamina_power as _power
 from typing import TYPE_CHECKING, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 
 
 def _round(value: float) -> float:
-    return round(value, 4)
+    return round_places(value, 4)
 
 
 def _clamp(value: float, minimum: float, maximum: float) -> float:
@@ -315,6 +316,7 @@ class PlayerStaminaWorkload(BaseModel):
 
 
 _HASH_FIELDS = ("transition_hash", "transition_hash_algorithm")
+_V1_HASH_FIELDS = (*_HASH_FIELDS, "player_workloads")
 
 
 class StaminaTransition(BaseModel):
@@ -350,11 +352,12 @@ class StaminaTransition(BaseModel):
 
     @classmethod
     def _transition_hash(cls, transition: StaminaTransition) -> str:
-        if transition.schema_version == "stamina_transition.v2":
-            # Version 1 removes a member from the dumped transition.
-            known = model_sha256(transition, _HASH_FIELDS)
-            if known is not None:
-                return known
+        # Recovery events still use v1. Its historical payload omits
+        # player_workloads, which the same model plan can exclude directly.
+        exclude = _V1_HASH_FIELDS if transition.schema_version == "stamina_transition.v1" else _HASH_FIELDS
+        known = model_sha256(transition, exclude)
+        if known is not None:
+            return known
         return cls._content_hash(cls._hash_payload(transition))
 
     def _validate_participants(self) -> None:
@@ -653,7 +656,7 @@ class MatchStaminaLog(BaseModel):
         if not is_rally and match_stamina_limits_recovery:
             match_bar = profile.bar(StaminaDimension.MATCH)
             match_fill = state.current(StaminaDimension.MATCH) / match_bar.capacity
-            recovery_efficiency = 0.45 + 0.55 * (match_fill**0.7)
+            recovery_efficiency = 0.45 + 0.55 * (_power(match_fill, 0.7))
         results: list[float] = []
         for dimension in _DIMENSIONS:
             bar = profile.bar(dimension)
@@ -867,9 +870,9 @@ class MatchStaminaLog(BaseModel):
                 ):
                     raise ValueError("rally stamina impact does not match live state")
                 nonlinear_deficit = round(
-                    (1 - fills[StaminaDimension.EXPLOSIVE]) ** 2.2 * 0.45
-                    + (1 - fills[StaminaDimension.RALLY]) ** 2.2 * 0.35
-                    + (1 - fills[StaminaDimension.MATCH]) ** 2.2 * 0.20,
+                    _power(1 - fills[StaminaDimension.EXPLOSIVE], 2.2) * 0.45
+                    + _power(1 - fills[StaminaDimension.RALLY], 2.2) * 0.35
+                    + _power(1 - fills[StaminaDimension.MATCH], 2.2) * 0.20,
                     8,
                 )
                 expected_penalty = round(

@@ -55,6 +55,20 @@ def _text(results):
     return [result.model_dump_json() for result in results]
 
 
+def test_saved_stream_per_task_and_reused_preview(workers):
+    from beta_engine.domain.players.sport_rng_v3 import VERSION, SportStream
+
+    stream = SportStream(version=VERSION, seed=803, numerics="sport-math.v3.candidate.1")
+    slot, prepare, _, legacy = _slot(2)
+    _wait(workers)
+    workers.begin(slot, slot.remaining, prepare, stream=stream)
+    played = _collect(workers.play(slot, slot.remaining, prepare, verify=True, stream=stream))
+    assert workers.played == 2 and played != legacy
+    workers.begin(slot, slot.remaining, prepare, stream=stream)
+    # Even identical slot objects cannot reuse a preview for another contract.
+    assert _collect(workers.play(slot, slot.remaining, prepare)) == legacy
+
+
 def test_results_are_equal_and_ordered(workers):
     tasks = _tasks(7)
     expected = [match_workers._play(*task) for task in tasks]
@@ -90,8 +104,14 @@ def test_fingerprints_of_children_belong_to_their_very_results(workers, monkeypa
         workers.results(tasks[:2], verify=True)
 
 
-def test_a_lost_child_is_replaced_by_this_process(workers, caplog):
+@pytest.mark.parametrize("with_stream", [False, True])
+def test_a_lost_child_is_replaced_by_this_process(workers, caplog, with_stream):
+    from beta_engine.domain.players.sport_rng_v3 import VERSION, SportStream
+
     tasks = _tasks(5)
+    if with_stream:
+        stream = SportStream(version=VERSION, seed=803, numerics="sport-math.v3.candidate.1")
+        tasks = [(*task, stream) for task in tasks]
     _wait(workers)
     workers.results(tasks[:2])
     workers.children[0].process.terminate()
@@ -266,13 +286,14 @@ def test_children_belong_to_the_playing_store_and_never_to_a_replay(monkeypatch)
         def close(self):
             self.closed = True
 
-        def play(self, slot, items, prepare, *, verify, history, fingerprints):
+        def play(self, slot, items, prepare, *, verify, history, fingerprints, stream):
+            assert stream is None
             return items, verify
 
     monkeypatch.setattr(match_workers, "MatchWorkers", Workers)
     monkeypatch.setattr(match_workers, "_WORKERS", None)
     monkeypatch.setattr(match_workers, "_OWNER", None)
-    first, second = (SimpleNamespace(store=Store(), _replay=False, _field_sets=None) for _ in range(2))
+    first, second = (SimpleNamespace(store=Store(), world=None, _replay=False, _field_sets=None) for _ in range(2))
     replay = SimpleNamespace(store=Store(), _replay=True)
     monkeypatch.delenv(match_workers.FLAG, raising=False)
     match_workers.prepare(first)

@@ -102,6 +102,16 @@ def locate(rt, name, key):
     raise G2IntegrityError("Closed key has no matching segment")
 
 
+def _receipt_text(rt, digest, facts, wanted=None):
+    if facts is not None and facts.can_skip_receipt_text(digest, wanted):
+        facts.prove_row(rt.store, digest)
+        return None
+    text = read(rt.sink, digest)
+    if facts is not None:
+        facts.note_receipt_prefix(digest, text)
+    return text
+
+
 def receipt_row(rt, command_id, model):
     """``(row digest, receipt)`` of one archived command, or ``(None, None)``.
 
@@ -111,9 +121,10 @@ def receipt_row(rt, command_id, model):
     segment = rt._segment_element("tour.receipts", "cmd:" + command_id)
     member = '{"command_id":'
     wanted = f"{member}{json.dumps(command_id, ensure_ascii=False)},"
+    facts = archive_facts(rt)
     for digest in segment["elements"] if segment is not None else ():
-        text = read(rt.sink, digest)
-        if text.startswith(member) and not text.startswith(wanted):
+        text = _receipt_text(rt, digest, facts, wanted)
+        if text is None or (text.startswith(member) and not text.startswith(wanted)):
             continue
         receipt = model.model_validate_json(text)
         if receipt.command_id == command_id:
@@ -124,8 +135,9 @@ def receipt_row(rt, command_id, model):
 def reread_receipt(rt, command_id, row_digest):
     """Authenticate the rows ``receipt_row`` would read again, without decoding them."""
     segment = rt._segment_element("tour.receipts", "cmd:" + command_id)
+    facts = archive_facts(rt)
     for digest in segment["elements"] if segment is not None else ():
-        read(rt.sink, digest)
+        _receipt_text(rt, digest, facts)
         if digest == row_digest:
             return True
     return False
@@ -243,9 +255,10 @@ def _hinted_event_model(text):
     )
     from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
 
-    if text.startswith('{"accepted":'):
+    binary = isinstance(text, bytes)
+    if text.startswith(b'{"accepted":' if binary else '{"accepted":'):
         return GlobalSlot
-    if text.startswith('{"advance":'):
+    if text.startswith(b'{"advance":' if binary else '{"advance":'):
         return CalendarNativeSportingWeek
     return None
 
@@ -268,6 +281,9 @@ def decode_checkpoint_event(text, select_model):
     """
     from pydantic import ValidationError
 
+    # The store already proved the UTF-8. Only the canonical prefix is
+    # needed to choose a parser. Keep the historical str dispatcher for
+    # every miss, including the original error messages on invalid JSON.
     model = _hinted_event_model(text)
     if model is not None:
         try:
@@ -278,6 +294,8 @@ def decode_checkpoint_event(text, select_model):
             if ("schema_version" in event.model_fields_set
                     and select_model({"schema_version": event.schema_version}) is model):
                 return event
+    if isinstance(text, bytes):
+        text = text.decode()
     return select_model(json.loads(text)).model_validate_json(text)
 
 

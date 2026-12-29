@@ -82,6 +82,46 @@ def test_equal_immutable_values_become_one_object_and_the_content_stays(history)
     assert history.merged and history.compacted
 
 
+def test_float_growth_and_repeated_container_aliases(history):
+    # Exercise multiple table doublings, including distinct objects whose
+    # numbers compare equal but have different binary representations.
+    values = [i / 4096 for i in range(4096)] + [-0.0, math.inf, -math.inf]
+    first = tuple(float.fromhex(v.hex()) for v in values)
+    second = tuple(float.fromhex(v.hex()) for v in values)
+    shared = [first, second]
+    history.share((shared, shared))
+    assert shared[0] is first and shared[1] is second
+    assert all(x is y for x, y in zip(first, second, strict=True))
+    assert [v.hex() for v in first] == [v.hex() for v in values]
+
+
+def test_early_names_preserve_content_and_leave_copied_context_inactive(history):
+    from concurrent.futures import ThreadPoolExecutor
+    from contextvars import copy_context
+
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    first, second = tree(), tree()
+    assert _result_observer.get() is None
+    with pytest.raises(RuntimeError, match="abort"):
+        with compacting.share_result_names(history):
+            _result_observer.get()(first)
+            _result_observer.get()(second)
+            assert first.points[0].model_fields_set is second.points[0].model_fields_set
+            assert first.points[0] is not second.points[0]
+            assert first.model_dump_json() == tree().model_dump_json()
+            saved = copy_context()
+            other = tree()
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(saved.run, _result_observer.get(), other).result()
+            assert other.points[0].model_fields_set is not first.points[0].model_fields_set
+            raise RuntimeError("abort")
+    assert _result_observer.get() is None
+    third = tree()
+    saved.run(_result_observer.get)(third)
+    assert third.points[0].model_fields_set is not first.points[0].model_fields_set
+
+
 def test_models_that_can_change_stay_separate_and_independent(history):
     value = history.share(tree())
     assert len({id(bar) for bar in value.bars}) == len(value.bars)
@@ -185,6 +225,37 @@ def test_copies_of_a_compact_model_are_ordinary_models(history, again):
     assert first.y == 0.0 and value.points[6].y == 0.0
     with pytest.raises(ValueError, match="frozen"):
         first.x = 2.0
+
+
+def test_narrowed_dictionary_is_released_before_visiting_the_next_model():
+    first = Point(x=7.5)
+    previous = first.__dict__
+    held = sys.getrefcount(previous)
+    observed = []
+
+    def describe(model):
+        if model is Bar:
+            observed.append(sys.getrefcount(previous))
+        return compacting._describe(model)
+
+    value = (first, Bar(), first)
+    native.compact_values(value, {}, describe, BaseModel, *compacting._SLOTS)
+    assert first.__dict__ is not previous and first.__dict__ == previous
+    assert observed == [held - 1]
+    assert value[0] is value[2]
+    previous["x"] = 10.0
+    assert first.x == 7.5
+
+
+def test_two_models_with_a_shared_dictionary_keep_all_values(history):
+    first, second = Bar(now=0.25), Bar(now=0.25)
+    second.__dict__ = first.__dict__
+    alias = first.__dict__
+    root = [first, second, alias, first]
+    history.share(root)
+    assert first.__dict__ == second.__dict__ == alias
+    assert root[0] is root[3] and root[1] is not first
+    assert root[2] is alias
 
 
 def test_a_second_pass_changes_nothing_and_replaced_values_are_released(history):
@@ -314,3 +385,65 @@ def test_reloaded_runtimes_reuse_the_class_descriptions(monkeypatch):
     known = compacting._CLASSES[Point]
     compacting.configured_history().share(Point(x=2.5))
     assert compacting._CLASSES[Point] is known
+
+
+class Result(Tree):
+    match_id: str
+
+
+def test_batches_only_compact_new_scheduled_results_once(history):
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    size = compacting._RESULT_BATCH
+    current = [Result(match_id=str(i), points=tree(12).points) for i in range(size + 1)]
+    archived = Result(match_id="prior", points=tree(12).points)
+    expected = compacting._content(current)
+    with compacting.compact_slot_results(history, {r.match_id for r in current}):
+        observe = _result_observer.get()
+        for result in current:
+            observe(archived)
+            observe(result)
+            observe(result)
+    assert all(a is b for a, b in zip(history._finished, current[:-1], strict=True))
+    assert current[0].points[0] is current[0].points[6]
+    assert current[-1].points[0] is not current[-1].points[6]
+    assert archived.points[0] is not archived.points[6]
+    history.share(current)
+    assert history._finished == ()
+    assert current[-1].points[0] is current[-1].points[6]
+    assert compacting._content(current) == expected
+
+
+def test_rejected_batch_is_not_used_for_another_command(history):
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    matches = [Result(match_id=str(i), points=tree(12).points) for i in range(compacting._RESULT_BATCH)]
+    with pytest.raises(RuntimeError, match="reject"):
+        with compacting.compact_slot_results(history, {r.match_id for r in matches}):
+            for result in matches:
+                _result_observer.get()(result)
+            raise RuntimeError("reject")
+    assert history._finished == () and _result_observer.get() is None
+
+
+def test_unconsumed_results_do_not_survive_journal_rejection(history):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+    from beta_engine.experiment_gen2.slot_encoding import SlotEncoding
+
+    rt = object.__new__(L5Runtime)
+    rt._field_sets, rt._digests = history, {}
+    history.finished([tree()])
+    rt._release_slot_encoding(SlotEncoding(rt, {}))
+    assert history._finished == ()
+
+
+def test_partial_or_worker_slot_keeps_the_name_only_observer(history):
+    from types import SimpleNamespace
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    matches = [Result(match_id=str(i), points=tree(12).points) for i in range(compacting._RESULT_BATCH)]
+    with compacting.live_slot_results(history, SimpleNamespace(scheduled=matches), fresh=False):
+        for result in matches:
+            _result_observer.get()(result)
+    assert matches[0].points[0] is not matches[0].points[6]
+    assert history._finished == ()

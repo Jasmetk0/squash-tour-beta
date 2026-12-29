@@ -26,6 +26,7 @@ from beta_engine.domain.tournaments.prestart_participation import (
     HistoricalEntryReview,
     OutsideEntryWindow,
     participation_index,
+    require_distinct_slot_actions,
 )
 from beta_engine.domain.tournaments.run_entry_decision_slot import (
     EntryDecisionEvidence,
@@ -51,16 +52,6 @@ def stable_application_identity(slot, decision, *, slot_fingerprint=None):
     )
 
 
-def _require_distinct_actions(actions):
-    error = "Missing or duplicate historical Entry decisions"
-    if not actions:
-        raise ValueError(error)
-    if len({(a.event_id, a.player_id) for a in actions}) != len(actions):
-        raise ValueError(error)
-    if len({a.source_fingerprint for a in actions}) != len(actions):
-        raise ValueError(error)
-
-
 def _historical_actions(packages, week, ordinal):
     # The entire matching set is frozen in one hash-verified Saved revision.
     # An API client cannot select, omit or reschedule individual decisions.
@@ -74,12 +65,16 @@ def _historical_actions(packages, week, ordinal):
         ),
         key=lambda r: (r.event_id, r.player_id),
     )
-    _require_distinct_actions(actions)
+    require_distinct_slot_actions(actions)
     return actions
 
 
 def _historical_slot(packages, lifecycle, week, ordinal):
     actions = _historical_actions(packages, week, ordinal)
+    return _slot_for_actions(packages, lifecycle, week, ordinal, actions)
+
+
+def _slot_for_actions(owner, lifecycle, week, ordinal, actions):
     decisions = tuple(
         EntryDecisionEvidence(
             event_id=r.event_id,
@@ -91,8 +86,8 @@ def _historical_slot(packages, lifecycle, week, ordinal):
     )
     slot = RunEntryDecisionSlotAuthority(
         schema_version="run_entry_decision_slot_authority.v2",
-        run_id=packages.run_id,
-        branch_id=packages.branch_id,
+        run_id=owner.run_id,
+        branch_id=owner.branch_id,
         week=week,
         decision_slot_ordinal=ordinal,
         source_entry_batch_fingerprint=canonical_hash([a.fingerprint for a in actions]),
@@ -149,13 +144,17 @@ def current_context(slot, packages, lifecycle):
     )
 
 
-def _archived_source(packages, entity, play, life):
+def _archived_source(packages, entity, play, life, *, opening=None):
     from beta_engine.application.fax_opening_history import archived_main_binding
 
     source = archived_main_binding(packages, entity, play, life)
+    plan = planned_opening(packages, entity, play)
+    if opening is not None:
+        if source is not None or plan is not None or opening.play != play:
+            raise ValueError("OPENING_COMPETING_TIMING")
+        return opening.binding
     if source is None:
         source = confirmed_binding(packages, entity, play)
-    plan = planned_opening(packages, entity, play)
     if plan is not None and source.timing != plan:
         raise ValueError(
             "Frozen historical Entry differs from the reviewed schedule"
@@ -192,11 +191,13 @@ class _HistoricalAuthority:
     life: object
     actions: dict
     pros: dict
+    opening_reviews: dict[str, HistoricalEntryReview] | None = None
     prestart: ClassVar[bool] = True
 
     def edition(self, packages, event_id, clock):
         entity, play = _edition(packages, event_id, clock)
-        source = _archived_source(packages, entity, play, self.life)
+        review = self.opening_reviews.get(event_id) if self.opening_reviews else None
+        source = _archived_source(packages, entity, play, self.life, opening=review)
         return entity.content_fingerprint, HistoricalEntryReview(source, play, self.life)
 
     def check_window(self, d, review, evidence):
@@ -272,9 +273,12 @@ class _ValidationBatch:
 
 
 def _build_historical_authority(packages, life, week, ordinal):
+    from beta_engine.domain.tournaments.opening_template_package import opening_reviews_for_slot
+
     slot, actions = _historical_slot(packages, life, week, ordinal)
     pros = historical_professionals(packages)
-    return _HistoricalAuthority(slot, life, actions, pros)
+    reviews = opening_reviews_for_slot(packages, life, actions.values())
+    return _HistoricalAuthority(slot, life, actions, pros, reviews)
 
 
 def plan_historical_entry_slot(
@@ -313,6 +317,42 @@ def plan_historical_entry_slot(
 
 
 def _resolve_slot(authority, packages, clock, scope, week):
+    return _validate_slot(authority, scope, week, lambda eid: authority.edition(packages, eid, clock))
+
+
+def plan_reviewed_main_slot(reviews, actions, professionals):
+    """Retain the Main-only contract for existing package callers."""
+    if any(row.action != "main" for row in actions):
+        raise ValueError("OPENING_HISTORICAL_SLOT_MISMATCH")
+    return plan_reviewed_entry_slot(reviews, actions, professionals)
+
+
+def plan_reviewed_entry_slot(reviews, actions, professionals):
+    """Validate an original slot against each Edition's own historical window."""
+    require_distinct_slot_actions(actions)
+    actions = sorted(actions, key=lambda a: (a.event_id, a.player_id))
+    if {a.event_id for a in actions} != set(reviews):
+        raise ValueError("OPENING_HISTORICAL_EDITION_MISMATCH")
+    life = reviews[actions[0].event_id].lifecycle
+    week, ordinal = actions[0].effective, actions[0].decision_slot_ordinal
+    if life.week.ordinal != 0 or any(
+        (row.effective, row.decision_slot_ordinal) != (week, ordinal) or row.action not in ("main", "qualification")
+        for row in actions
+    ):
+        raise ValueError("OPENING_HISTORICAL_SLOT_MISMATCH")
+    editions = {}
+    for eid, review in reviews.items():
+        notice = review.binding.announcement
+        if review.lifecycle is not life or notice.event_id != eid:
+            raise ValueError("OPENING_HISTORICAL_EDITION_MISMATCH")
+        editions[eid] = (notice.edition_version, review)
+    slot, records = _slot_for_actions(life, life, week, ordinal, actions)
+    authority = _HistoricalAuthority(slot, life, records, professionals)
+    scope = {"run_id": life.run_id, "branch_id": life.branch_id}
+    return _validate_slot(authority, scope, week, editions.__getitem__)
+
+
+def _validate_slot(authority, scope, week, edition_for):
     slot, life = authority.slot, authority.life
     identities = {p.player_id: p for p in life.players}
     policy = canonical_hash(
@@ -326,7 +366,7 @@ def _resolve_slot(authority, packages, clock, scope, week):
         if player is None:
             raise ValueError("Frozen application has no matching lifecycle identity")
         if d.event_id not in editions:
-            editions[d.event_id] = authority.edition(packages, d.event_id, clock)
+            editions[d.event_id] = edition_for(d.event_id)
         validations.append(batch.validate(d, player, editions[d.event_id]))
     return ResolvedApplicationValidationSlot(
         slot=slot, validations=tuple(validations)

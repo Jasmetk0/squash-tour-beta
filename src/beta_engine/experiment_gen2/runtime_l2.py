@@ -1134,7 +1134,7 @@ class L2Runtime:
         command = request.command
         found = self.receipt_ids.get(command.command_id)
         if found is not None:
-            if found.request != request.model_dump(mode="json"):
+            if not request.matches_request(found.request):
                 raise ValueError("Command ID already has a different payload or confirmation")
             return found.result
         captured = {}

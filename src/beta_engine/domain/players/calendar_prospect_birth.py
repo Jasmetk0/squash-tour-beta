@@ -24,6 +24,7 @@ from beta_engine.domain.run_packages import canonical_hash
 
 NATIVE_SOURCE_TYPE = "native_calendar_15yo_cohort"
 NATIVE_POLICY_VERSION = "native_calendar_15yo_cohort_v1"
+V3_POLICY_VERSION = "native_calendar_15yo_cohort_sport_rng_v3"
 
 
 class CalendarProspectBirth(FrozenInput):
@@ -150,6 +151,8 @@ def build_calendar_prospect_birth_event(
     ):
         raise ValueError("Signed Run prospect source identities are not canonical")
 
+    stream = getattr(predecessor, "sport_rng", None)
+    policy = V3_POLICY_VERSION if stream else NATIVE_POLICY_VERSION
     incoming: list[CalendarProspectBirth] = []
     for row in rows:
         birth_year, birth_week = row.get("birth_year"), row.get("birth_year_week")
@@ -180,11 +183,18 @@ def build_calendar_prospect_birth_event(
         if (
             row.get("world_id") != world_package_id
             or row.get("source_type") != NATIVE_SOURCE_TYPE
-            or row.get("cohort_policy_version") != NATIVE_POLICY_VERSION
+            or row.get("cohort_policy_version") != policy
             or row.get("profile_version") != "prospect_profile_v1"
             or row.get("status") != "prospect"
         ):
             raise ValueError("Native birth does not belong to the Saved World or native source policy")
+        if stream:
+            from beta_engine.domain.players.sport_rng_v3 import verify_cohort_traits
+
+            materialization = row.get("profile", {}).get("materialization_policy", {})
+            if materialization.get("sport_rng") != stream.model_dump(mode="json"):
+                raise ValueError("Birth belongs to another sporting stream")
+            verify_cohort_traits(stream, row)
         pid = row["prospect_id"]
         if pid in original_ids:
             raise ValueError("Native birth collides with an existing lifecycle player")
@@ -272,7 +282,7 @@ def advance_calendar_lifecycle_with_prospects(
         players=tuple(sorted((*advanced.players, *additions), key=lambda p: p.player_id)),
         source_initial_world_fingerprint=advanced.source_initial_world_fingerprint,
         predecessor_fingerprint=advanced.predecessor_fingerprint,
-        policy=advanced.policy,
+        policy=advanced.policy, sport_rng=advanced.sport_rng,
         birth_event=event,
     )
 

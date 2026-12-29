@@ -68,7 +68,7 @@ describe('TalentCalibrationPage', () => {
     const user = userEvent.setup()
     renderWithRoute(<TalentCalibrationPage />, '/admin/world/talent-calibration')
     expect(await screen.findByText(/experimental only/i)).toBeInTheDocument()
-    const controls = screen.getByRole('table', { name: 'Candidate potential ranges' })
+    const controls = await screen.findByRole('table', { name: 'Candidate potential ranges' })
     expect(within(controls).getAllByRole('rowheader')).toHaveLength(5)
     const solidMin = within(controls).getByLabelText('Solid Prospect Potential Min')
     expect(solidMin).toHaveValue(110)

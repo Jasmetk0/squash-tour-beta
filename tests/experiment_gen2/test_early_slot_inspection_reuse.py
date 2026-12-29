@@ -13,6 +13,8 @@ class Binding:
     def __init__(self, names):
         self.names = names
         self.calls = 0
+        self.main_repair = None
+        self.post_draw_revision_fingerprints = ()
 
     def plan(self, draw):
         self.calls += 1

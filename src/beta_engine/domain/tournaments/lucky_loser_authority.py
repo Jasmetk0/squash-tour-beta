@@ -387,6 +387,20 @@ class TournamentLuckyLoserOrderAuthority(FrozenInput):
             )
         return self
 
+    def next_available(
+        self, prior: tuple[str, ...], unavailable: tuple[str, ...],
+    ) -> tuple[TournamentLuckyLoserCandidate, tuple[str, ...]]:
+        """Use the same frozen priority for a seat preview and an LL fill."""
+        blocked = set(prior) | set(unavailable)
+        skipped = []
+        for candidate in self.candidates:
+            if candidate.player_id not in blocked:
+                return candidate, tuple(skipped)
+            skipped.append(candidate.player_id)
+        raise ValueError(
+            "Lucky Loser candidate pool is exhausted; external reserve fallback required"
+        )
+
     @property
     def ordered_player_ids(self) -> tuple[str, ...]:
         return tuple(item.player_id for item in self.candidates)
@@ -681,20 +695,7 @@ class TournamentLuckyLoserFillAuthorityBuilder:
         slot = matching[0]
         prior = predecessor_draw_input.lucky_loser_player_ids
         unavailable = tuple(sorted(set(unavailable_player_ids)))
-        blocked = set(prior) | set(unavailable)
-
-        skipped = []
-        selected = None
-        for candidate in order_authority.candidates:
-            if candidate.player_id in blocked:
-                skipped.append(candidate.player_id)
-                continue
-            selected = candidate
-            break
-        if selected is None:
-            raise ValueError(
-                "Lucky Loser candidate pool is exhausted; external reserve fallback required"
-            )
+        selected, skipped = order_authority.next_available(prior, unavailable)
 
         return TournamentLuckyLoserFillAuthority(
             run_id=scope[0],

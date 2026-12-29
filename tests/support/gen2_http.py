@@ -13,6 +13,16 @@ def invoke(*args):
     return [sys.executable, "-m", "beta_engine.experiment_gen2.internal", *map(str, args)]
 
 
+def launch_loopback_python(argv, *, env=None):
+    """Make the Popen handle own the server, including Windows venvs."""
+    if sys.platform == "win32" and sys._base_executable != sys.executable:
+        # A Windows venv launcher spawns a second process. Start the real
+        # interpreter with the same venv marker so terminate() targets Uvicorn.
+        env = dict(os.environ if env is None else env, __PYVENV_LAUNCHER__=sys.executable)
+        argv = [sys._base_executable, *argv[1:]]
+    return subprocess.Popen(argv, env=env)
+
+
 def run_cli(*args):
     return json.loads(
         subprocess.run(invoke(*args), check=True, stdout=subprocess.PIPE, text=True, timeout=120).stdout
@@ -20,7 +30,7 @@ def run_cli(*args):
 
 
 @contextmanager
-def serve_process(database, *options, env=None, crash_at=None):
+def serve_process(database, *options, env=None, crash_at=None, startup_timeout=40):
     """Expose the owned test process for verified failpoint exit and restart."""
     from tests.api.test_saved_revision_history_api import _free_port, _request
 
@@ -30,9 +40,9 @@ def serve_process(database, *options, env=None, crash_at=None):
         argv = invoke("serve", database, "--port", port, *options)
     else:
         argv = [sys.executable, "-m", __name__, str(database), str(port), crash_at, *map(str, options)]
-    child = subprocess.Popen(argv, env=env)
+    child = launch_loopback_python(argv, env=env)
     try:
-        until = time.monotonic() + 40
+        until = time.monotonic() + startup_timeout
         while time.monotonic() < until and child.poll() is None:
             try:
                 status, body = _request("GET", base + "/health")

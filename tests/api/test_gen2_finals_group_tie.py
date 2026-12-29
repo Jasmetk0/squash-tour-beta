@@ -22,6 +22,10 @@ def drawn_finals(tmp_path, *, seed=802, create=run_cli):
             "--world", "official_fax_world", "--players", scenario.population, "--seed", seed,
             "--year", 2030, "--weeks", 52, "--offset", 1, "--seasons", 2)
     career = NativeCareer(path, create(*args, "--confirm", create(*args)["preview_fingerprint"]))
+    return advance_to_finals(career)
+
+
+def advance_to_finals(career):
     with career.serve() as tour:
         for week in range(1, 9):
             finish_due(tour, week)

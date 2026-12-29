@@ -77,3 +77,105 @@ def test_managed_catalogue_opens_exact_profiles_and_survives_restart(tmp_path):
         }
         assert call(client, "GET", empty_route, 200).json() == empty_view
         assert call(client, "GET", tour_route, 200).json() == {**tour_view, "draft_version": 0}
+
+
+@pytest.mark.pr_critical
+def test_independent_copy_exact_execute_retry_keeps_local_and_sporting_identity(tmp_path):
+    from tests.api.test_gen2_managed_portable_9step_e2e_api import (
+        _ImportTarget,
+        _export_via_job_and_download,
+        _import_via_job,
+    )
+
+    with serve_managed(tmp_path / "source") as (client, _, __):
+        source = create(client, "Original", "synthetic-w52-w4-v1", "create-original")
+        _, archive = _export_via_job_and_download(client, source["run_id"])
+        copy = _import_via_job(
+            client, archive, _ImportTarget("independent_copy", "copy-run", "Separate"),
+        )
+        assert copy["run_id"] != source["run_id"]
+        url = route(copy, "calendar-tour")
+        inspected = call(client, "GET", url, 200)
+        before = inspected.json()
+        token = inspected.headers[SNAPSHOT]
+        command = {
+            "command_id": "copy-transition", "action": "transition",
+            "expected_saved_head": before["saved_head_revision_id"],
+            "expected_checkpoint_fingerprint": before["checkpoint_fingerprint"],
+            "expected_tour_fingerprint": before["tour_fingerprint"],
+            "operator_label": "Admin", "audit_reason": "Verify lost reply on the local copy",
+        }
+        preview = call(client, "POST", url + "/preview", 200, data=command, snapshot=token).json()
+        payload = {
+            "command": preview["command"], "expected_preview_fingerprint": preview["preview_fingerprint"],
+            "explicit_confirmation": True,
+        }
+        first = call(client, "POST", url + "/execute", 201, data=payload, snapshot=token)
+        assert first.headers[SNAPSHOT] != token
+        assert first.json()["sporting_run_id"] == source["run_id"]
+        retry = call(client, "POST", url + "/execute", 201, data=payload, snapshot=token)
+        assert retry.json() == first.json()
+        assert retry.headers[SNAPSHOT] == first.headers[SNAPSHOT]
+        call(client, "POST", url + "/execute", 409,
+             data={**payload, "expected_preview_fingerprint": "0" * 64}, snapshot=token)
+        current = call(client, "GET", url, 200)
+        assert current.headers[SNAPSHOT] == first.headers[SNAPSHOT]
+        assert current.json()["run_id"] == copy["run_id"]
+        assert current.json()["draft_version"] == before["draft_version"] + 1
+
+
+@pytest.mark.pr_critical
+@pytest.mark.parametrize("suffix", ["execute", "fork/preview", "fork/execute"])
+def test_managed_intercepts_release_the_lease_on_cancel_and_retire_a_changed_runtime(tmp_path, monkeypatch, suffix):
+    import asyncio
+
+    from beta_engine.api import gen2_admin
+    from beta_engine.api.gen2_managed_admin import create_managed_admin_app
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.portable import CareerBusyError
+    from beta_engine.experiment_gen2.portable.runtime_env import configured_l5_verification_env
+    from tests.support.gen2_portable_support import make_managed_registry
+
+    async def run():
+        app = create_managed_admin_app(tmp_path, port=14285)
+        mounted = next(item.app for item in app.routes if item.name == "managed-gen2-branch")
+        events = []
+
+        async def send(event):
+            events.append(event)
+
+        async def receive_cancelled():
+            assert app.state.lock.locked()
+            with pytest.raises(CareerBusyError):
+                app.state.coordinator.acquire_exclusive(tour.run_id, "replace")
+            raise asyncio.CancelledError
+
+        def changed(_runtime):
+            raise G2ConflictError("external write during upload")
+
+        async def receive_changed():
+            monkeypatch.setattr(gen2_admin, "_inspection_version", changed)
+            return {"type": "http.request", "body": b"{}", "more_body": False}
+
+        async with app.router.lifespan_context(app):
+            with pytest.raises(asyncio.CancelledError):
+                await mounted(scope, receive_cancelled, send)
+            assert not events and not app.state.lock.locked()
+            with app.state.coordinator.exclusive_lease(tour.run_id, "replace"):
+                assert app.state.active is not None
+            await mounted(scope, receive_changed, send)
+            assert [event["status"] for event in events if event["type"] == "http.response.start"] == [409]
+            assert not app.state.lock.locked()
+            with app.state.coordinator.exclusive_lease(tour.run_id, "replace"):
+                assert app.state.active is None
+
+    with configured_l5_verification_env():
+        tour = make_managed_registry(tmp_path).create(
+            command_id="created", name="Interruptible", package_key="synthetic-w52-w4-v1",
+        )
+        params = {"run_id": tour.run_id, "branch_id": tour.branch_id}
+        scope = {
+            "type": "http", "method": "POST", "path_params": params,
+            "path": route(params, f"calendar-tour/{suffix}"), "headers": [], "query_string": b"",
+        }
+        asyncio.run(run())

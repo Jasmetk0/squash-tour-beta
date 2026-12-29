@@ -1,6 +1,6 @@
 import type { TourCommand, TourPreview, TourSaveReceipt, TourView, TourWeek } from '../../api/calendarTour'
 
-export type Scope = { runId: string; branchId: string }
+export type Scope = { runId: string; branchId: string; rankingOnly?: boolean }
 export type Identity = {
   run_id: string
   branch_id: string
@@ -23,6 +23,7 @@ export type Edition = { edition_id: string; name: string; week: TourWeek }
 type WindowData = Pick<TourView, 'saved' | 'next_slot' | 'transition_blockers' | 'season_transition_blockers'> & {
   history_mode: 'parallel' | 'serial'
   cooperative_history?: boolean
+  current_best_n?: number
   players: Array<TourView['players'][number] & { age: number }>
   leaders: Array<{ player_id: string; points: number; rank: number }>
   week: TourWeek
@@ -37,7 +38,7 @@ type WindowData = Pick<TourView, 'saved' | 'next_slot' | 'transition_blockers' |
 }
 export type Active = Envelope<WindowData>
 export type Action = 'resolve-live-entry' | 'adopt-saved-draw' | 'next-slot' |
-  'next-match' | 'confirm-result' | 'transition' | 'season-transition'
+  'next-match' | 'confirm-result' | 'transition' | 'season-transition' | 'policy'
 export type Command = Omit<TourCommand, 'action'> & { action: Action }
 type Participant = {
   player_id: string; race_rank: number; race_points: number
@@ -49,7 +50,10 @@ type Selection = {
 }
 type Entry = {schema_version: string; draws: string[]; race: string
   component: { finals_participant_snapshots: { payload_json: string }[] }}
-export type Preview = Omit<TourPreview, 'command'> & { command: Command; impact: {entry?: Entry} }
+export type Preview = Omit<TourPreview, 'command'> & {
+  command: Command
+  impact: {entry?: Entry; ranking_fingerprint?: string; amendment?: unknown}
+}
 
 export function selection(review: Preview) {
   const entry = review.impact.entry
@@ -116,7 +120,8 @@ export function checkRead<T>(view: Envelope<T>, scope: Scope, verification: stri
   return view.data
 }
 export async function active(scope: Scope, signal: AbortSignal): Promise<Active> {
-  const view: Active = await request(branchPath(scope) + '/calendar-tour/v2/active', signal)
+  const path = scope.rankingOnly ? '/calendar-tour/ranking-policy/window' : '/calendar-tour/v2/active'
+  const view: Active = await request(branchPath(scope) + path, signal)
   const data = checkRead(view, scope, 'active_window_only')
   if (!['serial','parallel'].includes(data.history_mode) || typeof data.saved !== 'boolean' ||
     !data.week || !Number.isInteger(data.closed_edition_count) || data.closed_edition_count < 0 ||
@@ -139,14 +144,30 @@ export async function adoption(scope: Scope, current: Active, eventId: string, s
   if (candidates.length !== 1) throw Error('Missing or ambiguous Saved Draw')
   return candidates[0]
 }
-function post(scope: Scope, current: Active, action: string, payload: unknown, signal: AbortSignal) {
+export function post(scope: Scope, current: Active, action: string, payload: unknown, signal: AbortSignal) {
   return request(branchPath(scope) + '/calendar-tour/' + action, signal, payload, current.snapshot)
 }
+function jsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+// Compare decoded protocol values. JSON object order has no meaning, but list order does.
+export function sameJson(left: unknown, right: unknown): boolean {
+  if (left === right) return true
+  if (Array.isArray(left)) {
+    return Array.isArray(right) && left.length === right.length
+      && left.every((item, index) => sameJson(item, right[index]))
+  }
+  if (!jsonObject(left) || !jsonObject(right)) return false
+  const keys = Object.keys(left)
+  return keys.length === Object.keys(right).length && keys.every(key =>
+    Object.prototype.hasOwnProperty.call(right, key) && sameJson(left[key], right[key]))
+}
+
 export async function preview(scope: Scope, current: Active, command: Command, signal: AbortSignal) {
   const result: Preview = await post(scope, current, 'preview', command, signal)
   checkScope(result, scope)
-  const same = (Object.keys(command) as (keyof Command)[]).every(key =>
-    JSON.stringify(result.command[key]) === JSON.stringify(command[key]))
+  const same = sameJson(result.command, command)
   if (!same || result.schema_version !== 'calendar_tour_command_preview.v1' ||
     !digest.test(result.preview_fingerprint) || !result.impact) throw Error('Unexpected Preview')
   selection(result)
@@ -159,6 +180,10 @@ export async function execute(scope: Scope, current: Active, reviewed: Preview, 
   }, signal)
   if (result.command_id !== reviewed.command.command_id || result.action !== reviewed.command.action)
     throw Error('Unexpected Execute receipt')
+  if (reviewed.command.action === 'policy' && (!jsonObject(reviewed.impact.amendment)
+    || !sameJson(result.amendment, reviewed.impact.amendment))) {
+    throw Error('Best N receipt differs from the confirmed amendment')
+  }
   const next = await active(scope, signal)
   if (next.data.saved || next.saved_head_revision_id !== current.saved_head_revision_id ||
     next.draft_version !== current.draft_version + 1 || next.snapshot === current.snapshot)

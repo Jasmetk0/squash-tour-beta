@@ -23,6 +23,56 @@ from beta_engine.experiment_gen2.ledger import G2IntegrityError
 pytestmark = pytest.mark.pr_critical
 
 
+def test_repeat_segment_proves_the_current_row_and_digest(tmp_path, monkeypatch):
+    from beta_engine.experiment_gen2 import l5store
+
+    with closing(L5Store(tmp_path / "store.sqlite", create=True)) as store:
+        text = '{"kind":"g2.l5.segment.v1","seq":"cp.events"}'
+        key = store.put_blob(text)
+        other = store.put_blob(text.replace("cp.events", "tour.receipts"))
+        with closing(store.fresh_reader()) as reader:
+            first = reader.get_json(key)
+            first["seq"] = "mutated"
+            body = store._read_blob_body(key)
+            assert reader._segment_bytes == {body: text.encode()}
+            assert store._segment_bytes == {}
+            with monkeypatch.context() as patch:
+                def unexpected_inflate(*args):
+                    pytest.fail("Identical segment was decompressed again")
+
+                patch.setattr(zlib, "decompressobj", unexpected_inflate)
+                reader.read_trace = {}
+                assert reader.get_blobs([key]) == {key: text}
+                assert reader.get_json(key)["seq"] == "cp.events"
+                assert reader.read_trace == {key: l5store.packed_digest(body)}
+                assert reader.counters.blobs_read == 3
+                store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (body, other))
+                with pytest.raises(G2IntegrityError, match="does not match"):
+                    reader.get_blob(other)
+            store.db.execute("UPDATE l5_blobs SET body=? WHERE digest=?", (body + b"x", key))
+            with pytest.raises(G2IntegrityError, match="trailing"):
+                reader.get_blobs([key])
+            store.db.execute("DELETE FROM l5_blobs WHERE digest=?", (key,))
+            with pytest.raises(G2IntegrityError, match="missing"):
+                reader.get_blob(key)
+        assert not reader._segment_bytes
+
+
+def test_segment_inflation_storage_is_bounded_and_eviction_is_lossless(tmp_path):
+    with closing(L5Store(tmp_path / "store.sqlite", create=True)) as store:
+        fmt = '{"kind":"g2.l5.segment.v1","seq":"%s"}'
+        for name in ("x" * 2049, "".join(hashlib.sha256(bytes([i])).hexdigest() for i in range(30))):
+            text = fmt % name
+            assert store.get_blob(store.put_blob(text)) == text
+        assert not store._segment_bytes
+        for i in range(1025):
+            text = fmt % i
+            assert store.get_blob(store.put_blob(text)) == text
+        assert len(store._segment_bytes) == 1
+        first = fmt % 0
+        assert store.get_blob(hashlib.sha256(first.encode()).hexdigest()) == first
+
+
 def test_iter_blobs_preserves_order_duplicates_and_bounded_batches(tmp_path, monkeypatch):
     with closing(L5Store(tmp_path / "store.sqlite", create=True)) as store:
         texts = [f"record-{i}" for i in range(19)]

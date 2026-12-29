@@ -1,3 +1,189 @@
+# Gen II central integration candidate · 27 December 2026 · local HOLD
+
+The [P0 acceptance plan for #2478](docs/testing/GEN2_P0_2478_ACCEPTANCE.md)
+records the full CodeScene comparison of `fdbda8dc` against `buuk@c0adda32e`,
+the individual SonarCloud dispositions and the remaining Linux evidence.
+The [pilot review register](docs/testing/results/gen2_p0_2478_quality/p0-quality-dispositions.csv)
+records a decision for each of the 177 review paths. S8707 remains open
+pending confirmation of the external archive CLI deployment. HOLD applies
+until that boundary and the final-head acceptance evidence are resolved.
+
+[Coordination and per-commit results](https://github.com/Jasmetk0/squash-tour-beta/issues/2476)
+remain separate from owner acceptance. Local branch `codex/central-2476` starts
+at remote buuk `c0adda32e6f395b9d2a374657316fba438ca16db` (#2421).
+Review adjacent checkpoints with first-parent diffs. The merge parents retain
+the original commits, including earlier consolidated work.
+
+| Checkpoint | Included scope | Local commit |
+| --- | --- | --- |
+| 1 | #2455 test harness only | `654140b7f3cb2bc62be7a563be002f9aaafb4a01` |
+| 2 | #2472, both quality fixes and Deep Performance I–II | `4c8fea2d5e80eac924ff5be015b7f343ef522746` |
+| 3a | #2477 resilience including #2471 and #2473 | `2719a0a2cb5bcdbd24299a8841faba16cc9624f0` |
+| 3b | #2465 plus hardening, Compact origin and RNG validation | `79aa60e9e3628023108bdc9b628e36fa0fce9cc9` |
+| 4 | #2474 with separate draw authorities | `507ce5249c9bf720758f13e4e64c00fac61fbb21` |
+| 4 review | Cross-week ownership, updated test doubles and lint cleanup | `2972308a6ab2d1f132b045c7a27f30f0efe512d4` |
+| 5 | #2475 through stage 2 only | `c791e8b1d107b1c7ace4d8e72b8325c0eb88cbae` |
+
+The first local selections passed 14 harness cases, 208 RNG and history cases
+plus four frontend cases, and 54 resilience cases on their respective commits.
+The first extra scheduling review at 507ce5249 failed two of 113 cases because
+the test doubles omitted repair metadata. The expanded review at 2972308a6
+passed 155 cases. These selections overlap. See #2476 for the separate
+Portable, ATP and combined-head evidence. Earlier measurements below belong
+to their source candidates.
+
+The default remains logical-week.v2. Historical checkpoint.v1 and explicit
+sport-rng.v3 retain their own paths. Dynamic WC reserves remain opt-in for
+reviewed v7/v8. ATP template v14 and q_wc_repair.v1 have separate validation.
+No mixed template-seat and post-draw repair chain is authorized. The Saved
+player slice reads confirmed results in Admin. Stages 3–5 stay on the
+handover ref. #2452 and #2466 await separate owner decisions. The unverified
+ATP roster follow-up, private historical mapping and diagnostic workflows
+are outside this candidate.
+
+Local checks leave hosted quality and security review, production-size archive
+recovery, independent full regression, real W52 packages and eight Slams,
+reference FAX W61 and 25 seasons open. Preserve the release and data rights
+gates. No change to calibration, Master v90 or release approval.
+
+# Gen II Portable Careers v1 security and quality — 27 December 2026 (Draft / HOLD)
+
+The [local quality and security review](docs/testing/GEN2_PORTABLE_V1_QUALITY_20261227.md)
+builds on #2465 `9eafc4db3`. Admin streams from its own upload handle, replacement
+leases follow archive and confirmation verification, and startup recovery binds
+the import journal to the catalogue slot and the planned receipt. The large-blob
+staging probe reduced peak RSS from approximately 165 to 57 MiB while increasing
+SQLite I/O. The four-branch profile attributes the largest working-set increase
+to the first L5 semantic open. A process-local slot serializes the semantic
+phase of archive validation. The final Windows startup batch passed 44 tests
+with two POSIX-only skips. The format and history batch passed 26 tests and
+the Admin component batch passed 16. The remote gates and large logged-career
+import remain open.
+
+# Gen II Portable Careers v1 final review — 27 December 2026 (Draft / HOLD)
+
+The [final local review](docs/testing/GEN2_PORTABLE_V1_FINAL_REVIEW_20261227.md)
+covers code `a43aab39a`. Windows passed 66 backend tests with one POSIX-only
+skip. The separate composition with #2472 at `64c328ab2` passed four transfer
+cases covering RNG v3 W52 and W61, legacy RNG histories, independent sporting
+identity, Restore, continuation and root Replay. Full export of the copied FAX
+W18 career (98,911 rallies) took 10.98 s and peaked at 85.61 MiB RSS. W13 and W18
+validation both reached the shared-host RAM guard before import. Exact-head
+CodeScene and CI, POSIX disk-failure evidence, and representative validation
+and import resource evidence are integration gates.
+
+# Gen II Portable Careers v1 hardening — 27 December 2026 (Draft / HOLD)
+
+The [local hardening report](docs/testing/GEN2_PORTABLE_V1_HARDENING_20261227.md)
+covers code commit `b736e0767` over #2465 and the nightly v1 writer limits.
+Windows passed 57 backend cases with one POSIX-only skip, including real
+Admin/Viewer HTTP, all three supported archive scopes, independent continuation
+and process crash recovery. The Admin component suite passed 46 cases, the
+frontend build succeeded and a headless Edge transfer opened the imported copy.
+Bounded verification of a 64 MiB decoded blob reduced peak RSS from 181 to
+56 MiB in isolation. Whole-import peak RSS fell by about 1.4 MiB on the denser
+eight-season synthetic archive with 56 matches and 2,725 rallies. The nightly
+lifetime experiment showed no useful RSS reduction and was excluded. CodeScene,
+representative long careers and the composed #2472 candidate are open gates.
+
+# Gen II Long-Career Resilience Phase III — 27 December 2026 (Draft / HOLD)
+
+Consolidated candidate over `buuk` (`c0adda32`), `#2471` (`e58230ca`), and `#2473`
+(`52dd182f`) in [the Phase III report](docs/testing/GEN2_LONG_CAREER_RESILIENCE_PHASE3_REPORT.md).
+Product Owner approved sporting decisions implemented in this candidate:
+
+- **Underfilled draws after Main WC / Q-WC (`[DECIDED]`):** `native_entry_portfolio.py`
+  evaluates draw feasibility after Main WC and Q-WC allocation (respecting package BYE
+  policies) and records authenticated `insufficient_applications` instead of stalling with
+  HTTP 409, while preserving fail-closed rejection for invalid WC configs and historical `v1`
+  reserve contracts.
+- **Cancelled ordinary & direct-entry tournaments in Finals (`[DECIDED]`):**
+  `native_finals_admission.py` and `participant_selection.py` accept authenticated Saved
+  `insufficient_applications` receipts (with zero played authority and zero published
+  results) so cancelled tournaments do not block Finals or Season Transition; cancelled
+  direct-entry championship berths pass to the next eligible Race player. Non-cancelled
+  historical admission hashes stay byte-identical.
+- **Post-draw RWC Q-BYE (`[DECIDED]`):** `tournament_post_draw_wild_card_repair.v4` and
+  `frozen_rwc_q_bye` support placing a Qualification BYE on exhausted below-cut reserves
+  across `full_redraw`, `seed_cascade`, and `draw_frozen` (respecting Master §15.4 BYE
+  placement and point-unlock rules). Historical `v1..v3` backfill contracts stay unchanged.
+- **Opt-in dynamic reserves (`[DECIDED / OPT-IN]`):** `reviewed_initial_wc_field_positions.v2`
+  supported for Main and Qualification; `v1` stays unchanged and remains the current default.
+- **Non-colliding Q-WC repair schema & L5 integration:** renamed `tournament_draw_input_authority.v14`
+  to `tournament_draw_input_authority.q_wc_repair.v1` to avoid collision with ATP `#2467`/`#2474`,
+  and wired native post-draw withdrawal/repair (`native_post_draw_repair.py`) directly into
+  the Gen II L5 calendar-tour runner with full Save, Fork, Restore, cold reopen, and audit.
+- **Future population growth direction (`[DECIDED DIRECTION / CALIBRATION DEFERRED]`):**
+  FAX must exhibit mild long-term active-pro growth at constant Squash Level; model and
+  calibration remain deferred to player-gen/development/retirement testing (not implemented
+  here; `#2454` decline causes and `measure_gen2_long_career.py` diagnostic gaps documented).
+
+# Gen II Phase II · 27 December 2026 (local HOLD)
+
+[Later Saved comparisons](docs/testing/GEN2_PHASE_II_20261227.md)
+cover FAX 1040 v3 W13 and W18. The candidate rechecks repeated closed
+receipt reads against packed proofs. Entry commands were faster in both
+pairs. Total time varied and peak memory showed no consistent gain.
+All six L5 tables matched per input. The writer and compaction trials
+were discarded. Full-season acceptance remains open.
+
+# Gen II local performance candidate · 27 December 2026 (HOLD)
+
+[Paired Windows runs](docs/testing/GEN2_DEEP_PERFORMANCE_20261227.md)
+on the same Saved W05 inputs measured lower wall time and peak RAM for
+legacy v1 and opt-in v3. All six L5 tables matched per contract. The
+v3 prefix passed Restore on a backup and root Replay through S1 W06.
+This local branch is separate from #2472. Full-season acceptance remains open.
+
+# Generation II morning validation · 27 December 2026 (HOLD)
+
+The [morning validation](docs/testing/GEN2_MORNING_VALIDATION_20261227.md)
+records the reproduced v3 match fixture defect, its correction under
+Python and the native verifier, and the new FAX acceptance checks.
+On the retained FAX 1040 v3 S1 W18 prefix, the physical checkpoint and
+match log inventory passed and root Replay reproduced 258 revisions.
+Synthetic W52 Finals and S2 W1 passed. Full reference FAX Finals and
+S2 W1 remain open on a larger host.
+
+# Generation II native performance and RNG · 26 December 2026 (Draft / HOLD)
+
+The [joint measurements and compatibility review](docs/testing/GEN2_NATIVE_RNG_PERF_20261226.md)
+compare buuk, #2462, #2468 and their combination on matched histories.
+The v3 FAX prefix reached S1 W18 with 1,857 matches. The independent root
+audit through S1 W08 covers 585. Full Finals, S2 W1, rollover Restore and
+root Replay remain open on a larger host. Keep logical-week.v2 as default
+and v3 opt-in. Check CI and CodeScene on the proposed commit before review.
+
+# Generation II RNG v3 independent review · 26 December 2026 (Draft / HOLD)
+
+[Review handoff for #2462](docs/testing/GEN2_RNG_V3_REVIEW_2462.md) records
+the previous Fast CI scope failure, narrow classification fix, 154 focused
+local passes, paired Python measurements and the private S2 W1 acceptance
+procedure. The Run-wide cohort review is read-only. Publishing an extended
+L5 clock and full reference FAX acceptance remain open. Check the exact
+current tip. No change to logical-week.v2 creation or historical careers.
+
+# Gen II RNG v3 integration candidate — 26 December 2026 (Draft / HOLD)
+
+The [integration contract and local evidence](docs/testing/GEN2_RNG_V3_INTEGRATION.md)
+cover explicit native v3 and separately selected arithmetic, authenticated future
+cohorts, W52/W61 ranked Cups through Season Transition, automatic Qualification,
+two-worker play, root Replay, both frozen histories and a two-week FAX sample.
+The follow-up covers retirement, explicit transition seeds, synthetic Finals
+and review of a future cohort epoch. Run-wide L5 extension publication and a
+full reference season remain open. Check the hybrid matrix on the exact PR
+revision. Default creation remains logical-week.v2.
+
+# Gen II slot memory and history costs — 26 December 2026 (Draft / HOLD)
+
+The [Windows comparison against #2421](docs/testing/GEN2_HISTORY_COST_20261226.md)
+covers isolated 1,040-player FAX copies and a later synthetic W52 control.
+Across two pairs, W08–W10 with 502 new matches averaged 84.88 → 82.30 s.
+Opening W12 with 1,222 matches including the benchmark summary averaged
+38.06 → 35.39 s and 1,462 → 1,290 MiB peak process RSS. All six L5 tables
+matched row for row. No storage reduction or full-season acceptance is claimed.
+The baseline, slot-level results, limits and remaining checks are in the report.
+
 # Gen II Windows recovery and history — 21 December 2026 (Draft / HOLD)
 
 The [#2352 Windows report](docs/testing/GEN2_WINDOWS_2352.md) compares
@@ -13,6 +199,33 @@ from 4,229 to 2,651 MiB. Browser time to usable controls on a smaller Managed
 career was essentially unchanged. One generated career reached W14 and
 stopped at the RAM guard. Late S1, S2, long-run and release acceptance
 remain open. The original databases and buuk are unchanged.
+
+# ATP Earth · 27 December 2026 (Draft / HOLD)
+
+The [Phase VII integration guide](docs/coordination/packages/ATP_NATIVE_PHASE_VII.md)
+separates the dense synthetic 43-event S1 diagnostic, the existing ten-event
+managed recipe and the private ATP 2000 review. The W52 driver checks
+shared slots, explicit Saved checkpoints and independent Replay. On 029a9272 the [W11 pilot](https://github.com/Jasmetk0/squash-tour-beta/actions/runs/52092606535/job/161074686510)
+verified 310 matches, 16,279 rallies and root Replay. The full dense season
+and later checkpoint driver remain unverified. Keep #2473 separate pending
+resolution of the incompatible v14 Draw Input meanings.
+
+# ATP Earth · 26 December 2026 (Draft / HOLD)
+
+The [W52 operator guide](docs/coordination/packages/ATP_NATIVE_PHASE_VI.md)
+identifies a server-owned synthetic two-season profile, the staged native
+campaign and their separate verification boundaries. Use [#2458](https://github.com/Jasmetk0/squash-tour-beta/pull/2458)
+for per-revision evidence. Historical acceptance and distribution rights remain open.
+
+The [concurrent opening pilot](docs/coordination/packages/ATP_NATIVE_CONCURRENT_OPENING.md)
+adds explicit synthetic lists to the pre-Run Draw. It depends on #2458 and
+preserves the count-based inputs used by earlier careers. Treat simultaneous
+W1 fields as a separate exercise from the two-season campaign. The same
+shared replacement path preserves existing Main BYEs when a player or a
+qualifier is replaced after Q. The [W18 regression](docs/coordination/packages/ATP_NATIVE_CONCURRENT_OPENING.md#five-editions-through-w18)
+adds three live fields, dated admission and seed lists, changes in Best N
+and a seven-week result. The managed W52 creation review separately shows
+Entry and ranking dates and Main round spans from the compiled portfolio.
 
 # Gen II Admin opening — 21 December 2026 (Draft / HOLD)
 

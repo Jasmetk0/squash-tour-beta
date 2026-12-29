@@ -10,7 +10,9 @@ from beta_engine.domain.tournaments.configured_qmain import CROSS_BINDING_SCHEMA
 def authority(eid, *, fingerprint=None):
     return NS(
         edition=NS(edition_id=eid, schema_version="calendar_tournament_edition.v4"),
-        canonical_binding=NS(schema_version=CROSS_BINDING_SCHEMA),
+        canonical_binding=NS(
+            schema_version=CROSS_BINDING_SCHEMA, main_repair=None, post_draw_revision_fingerprints=(),
+        ),
         tournament_fingerprint=None, execution_fingerprint=fingerprint or eid,
         draw=object(),
     )
@@ -97,3 +99,20 @@ def test_cross_week_schedule_still_rejects_foreign_authority(monkeypatch):
     checkpoint = NS(global_slots=(), history_global_slots=(shared,))
     with pytest.raises(ValueError, match="foreign frozen Edition authority"):
         gs.next_schedule(state, checkpoint)
+
+
+def test_repaired_q_slot_requires_a_matching_revision_prefix_without_template_replacement():
+    current, earlier = authority("a"), authority("a", fingerprint="earlier")
+    current.draw = earlier.draw = NS(qualification_brackets=(NS(nodes=(NS(node_id="q"),)),))
+    for binding in (current.canonical_binding, earlier.canonical_binding):
+        binding.saved_revision_id = "rev-1"
+        binding.saved_content_hash = "b" * 64
+    current.canonical_binding.post_draw_revision_fingerprints = ("a" * 64, "c" * 64)
+    earlier.canonical_binding.post_draw_revision_fingerprints = ("a" * 64,)
+    assert cross._compatible_slot_authority(earlier, current, {"q"})
+    assert not cross._compatible_slot_authority(earlier, current, {"main"})
+    earlier.canonical_binding.main_repair = object()
+    assert not cross._compatible_slot_authority(earlier, current, {"q"})
+    earlier.canonical_binding.main_repair = None
+    earlier.canonical_binding.post_draw_revision_fingerprints = ("d" * 64,)
+    assert not cross._compatible_slot_authority(earlier, current, {"q"})

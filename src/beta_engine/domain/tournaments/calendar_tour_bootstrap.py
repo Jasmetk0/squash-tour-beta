@@ -11,15 +11,21 @@ from beta_engine.domain.tournaments.calendar_tour import (
 )
 
 
-def initial_tour(clock, cp, lifecycle, effective_week, *, best_n=15, pre_tour=None):
+def initial_tour(clock, cp, lifecycle, effective_week, *, best_n=15, pre_tour=None, timeline=None):
     """Initial native policy and empty Official ranking for a configured Tour."""
     policy = CalendarTourPolicy(
         effective_week=effective_week,
-        ranking=OfficialRankingPolicy(
+        ranking=timeline.at(effective_week) if timeline else OfficialRankingPolicy(
             policy_id="native-tour.initial.v1",
             best_n=best_n,
         ),
     )
+    policies = (policy,)
+    if timeline:
+        policies += tuple(
+            CalendarTourPolicy(effective_week=c.effective_week, ranking=c.ranking)
+            for c in timeline.changes if c.effective_week.ordinal > effective_week.ordinal
+        )
     ranking = calculate_calendar_official_ranking(
         run_id=cp.run_id,
         branch_id=cp.branch_id,
@@ -35,7 +41,7 @@ def initial_tour(clock, cp, lifecycle, effective_week, *, best_n=15, pre_tour=No
         week=effective_week,
         checkpoint_fingerprint=cp.fingerprint,
         lifecycle_fingerprint=lifecycle.fingerprint,
-        policies=(policy,),
+        policies=policies,
         rankings=(ranking,),
         pre_tour_turn_pro=pre_tour,
     )

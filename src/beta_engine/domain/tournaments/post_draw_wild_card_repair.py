@@ -24,6 +24,7 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
         "tournament_post_draw_wild_card_repair.v1",
         "tournament_post_draw_wild_card_repair.v2",
         "tournament_post_draw_wild_card_repair.v3",
+        "tournament_post_draw_wild_card_repair.v4",
     ] = "tournament_post_draw_wild_card_repair.v1"
     run_id: str = Field(min_length=1)
     branch_id: str = Field(min_length=1)
@@ -74,6 +75,64 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
     unavailable_player_ids: tuple[str, ...] = ()
     replacement_cutoff_authority: TournamentPlayerReplacementCutoffAuthority
 
+    def _validate_v1_fields(self) -> None:
+        if any(
+            value is not None
+            for value in (
+                self.replacement_source,
+                self.qualification_section_id,
+                self.qualification_physical_slot_index,
+                self.qualification_backfill_player_id,
+                self.qualification_backfill_ordinal,
+                self.vacated_main_seed_number,
+                self.vacated_qualification_seed_number,
+            )
+        ):
+            raise ValueError("Historical RWC v1 cannot carry later repair evidence")
+
+    def _validate_v4_fields(self) -> None:
+        if (
+            self.replacement_source != "qualification"
+            or self.qualification_physical_slot_index is None
+            or self.qualification_backfill_player_id is not None
+            or self.qualification_backfill_ordinal is not None
+        ):
+            raise ValueError(
+                "RWC v4 requires Qualification promotion with exhausted below-cut backfill (Q-BYE)"
+            )
+
+    def _validate_v2_v3_fields(self) -> None:
+        if self.replacement_source is None:
+            raise ValueError("RWC v2/v3 requires replacement-source evidence")
+        q_values = (
+            self.qualification_physical_slot_index,
+            self.qualification_backfill_player_id,
+            self.qualification_backfill_ordinal,
+        )
+        if self.replacement_source == "qualification":
+            if any(value is None for value in q_values):
+                raise ValueError(
+                    "Qualification RWC promotion requires exact Q slot and backfill evidence"
+                )
+            if self.qualification_backfill_player_id in {
+                self.withdrawn_player_id,
+                self.replacement_player_id,
+            }:
+                raise ValueError("Qualification RWC backfill identity is invalid")
+        elif any(value is not None for value in q_values) or self.qualification_section_id is not None:
+            raise ValueError("External RWC repair cannot carry Qualification backfill evidence")
+        if self.schema_version == "tournament_post_draw_wild_card_repair.v2":
+            if (
+                self.vacated_main_seed_number is not None
+                or self.vacated_qualification_seed_number is not None
+            ):
+                raise ValueError("RWC v2 cannot carry frozen seed vacancies")
+        elif (
+            self.vacated_main_seed_number is None
+            and self.vacated_qualification_seed_number is None
+        ):
+            raise ValueError("RWC v3 requires at least one frozen seed vacancy")
+
     @model_validator(mode="after")
     def validate_repair(self):
         if self.withdrawn_player_id == self.replacement_player_id:
@@ -81,52 +140,11 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
         if tuple(sorted(set(self.unavailable_player_ids))) != self.unavailable_player_ids:
             raise ValueError("RWC unavailable identities must be sorted and unique")
         if self.schema_version == "tournament_post_draw_wild_card_repair.v1":
-            if any(
-                value is not None
-                for value in (
-                    self.replacement_source,
-                    self.qualification_section_id,
-                    self.qualification_physical_slot_index,
-                    self.qualification_backfill_player_id,
-                    self.qualification_backfill_ordinal,
-                    self.vacated_main_seed_number,
-                    self.vacated_qualification_seed_number,
-                )
-            ):
-                raise ValueError("Historical RWC v1 cannot carry later repair evidence")
+            self._validate_v1_fields()
+        elif self.schema_version == "tournament_post_draw_wild_card_repair.v4":
+            self._validate_v4_fields()
         else:
-            if self.replacement_source is None:
-                raise ValueError("RWC v2/v3 requires replacement-source evidence")
-            q_values = (
-                self.qualification_physical_slot_index,
-                self.qualification_backfill_player_id,
-                self.qualification_backfill_ordinal,
-            )
-            if self.replacement_source == "qualification":
-                if any(value is None for value in q_values):
-                    raise ValueError(
-                        "Qualification RWC promotion requires exact Q slot and backfill evidence"
-                    )
-                if self.qualification_backfill_player_id in {
-                    self.withdrawn_player_id,
-                    self.replacement_player_id,
-                }:
-                    raise ValueError("Qualification RWC backfill identity is invalid")
-            elif any(value is not None for value in q_values) or self.qualification_section_id is not None:
-                raise ValueError(
-                    "External RWC repair cannot carry Qualification backfill evidence"
-                )
-            if self.schema_version == "tournament_post_draw_wild_card_repair.v2":
-                if (
-                    self.vacated_main_seed_number is not None
-                    or self.vacated_qualification_seed_number is not None
-                ):
-                    raise ValueError("RWC v2 cannot carry frozen seed vacancies")
-            elif (
-                self.vacated_main_seed_number is None
-                and self.vacated_qualification_seed_number is None
-            ):
-                raise ValueError("RWC v3 requires at least one frozen seed vacancy")
+            self._validate_v2_v3_fields()
         cutoff = self.replacement_cutoff_authority
         if (
             cutoff.run_id,
@@ -155,6 +173,67 @@ class TournamentPostDrawWildCardRepairAuthority(FrozenInput):
         ).hexdigest()
 
 
+_Q_WC_REPAIR_SCHEMAS = frozenset(
+    {
+        "tournament_draw_input_authority.v13",
+        "tournament_draw_input_authority.q_wc_repair.v1",
+    }
+)
+
+
+def _validate_q_wc_repair_binding(
+    predecessor_draw_input: TournamentDrawInputAuthority,
+    scope: tuple[str, str, str],
+    qualification_wild_card_authority,
+) -> bool:
+    is_q_wc = predecessor_draw_input.schema_version in _Q_WC_REPAIR_SCHEMAS
+    if not is_q_wc:
+        if qualification_wild_card_authority is not None:
+            raise ValueError(
+                "Non-Q-WC post-draw RWC repair cannot carry Qualification WC authority"
+            )
+        return False
+    if qualification_wild_card_authority is None:
+        raise ValueError(
+            "Post-draw RWC repair on Q-WC Draw Input requires matching Qualification WC authority"
+        )
+    q_scope = (
+        qualification_wild_card_authority.run_id,
+        qualification_wild_card_authority.branch_id,
+        qualification_wild_card_authority.event_id,
+    )
+    if (
+        q_scope != scope
+        or qualification_wild_card_authority.fingerprint
+        != predecessor_draw_input.qualification_wild_card_authority_fingerprint
+    ):
+        raise ValueError(
+            "Post-draw RWC repair on Q-WC Draw Input requires matching Qualification WC authority"
+        )
+    return True
+
+
+def _resolve_active_wc_ordinal(
+    predecessor_draw_input: TournamentDrawInputAuthority,
+    withdrawn_player_id: str,
+) -> int:
+    wc_players = predecessor_draw_input.wild_card_player_ids
+    if wc_players.count(withdrawn_player_id) != 1:
+        raise ValueError("RWC repair withdrawal is not an active WC holder")
+    compact_index = wc_players.index(withdrawn_player_id)
+    if not predecessor_draw_input.released_wild_card_slot_ordinals:
+        return compact_index + 1
+    released = set(predecessor_draw_input.released_wild_card_slot_ordinals)
+    active_ordinals = tuple(
+        ordinal
+        for ordinal in range(1, predecessor_draw_input.capacity.wild_card_slots + 1)
+        if ordinal not in released
+    )
+    if len(active_ordinals) != len(wc_players):
+        raise ValueError("Active WC identities do not map to WC-slot ordinals")
+    return active_ordinals[compact_index]
+
+
 class TournamentPostDrawWildCardRepairAuthorityBuilder:
     @staticmethod
     def build(
@@ -166,6 +245,7 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
         withdrawn_player_id: str,
         unavailable_player_ids: tuple[str, ...],
         replacement_cutoff_authority: TournamentPlayerReplacementCutoffAuthority,
+        qualification_wild_card_authority=None,
     ) -> TournamentPostDrawWildCardRepairAuthority:
         scope = (predecessor.run_id, predecessor.branch_id, predecessor.event_id)
         if (
@@ -198,33 +278,16 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
             "tournament_draw_input_authority.v7",
             "tournament_draw_input_authority.v8",
             "tournament_draw_input_authority.v9",
+            "tournament_draw_input_authority.v13",
+            "tournament_draw_input_authority.q_wc_repair.v1",
         }:
             raise ValueError("Post-draw RWC repair requires canonical WC Draw Input")
-
-        wc_players = predecessor_draw_input.wild_card_player_ids
-        if wc_players.count(withdrawn_player_id) != 1:
-            raise ValueError("RWC repair withdrawal is not an active WC holder")
-        compact_wildcard_index = wc_players.index(withdrawn_player_id)
-        if (
-            predecessor_draw_input.schema_version
-            == "tournament_draw_input_authority.v9"
-        ):
-            released_ordinals = set(
-                predecessor_draw_input.released_wild_card_slot_ordinals
-            )
-            active_ordinals = tuple(
-                ordinal
-                for ordinal in range(
-                    1,
-                    predecessor_draw_input.capacity.wild_card_slots + 1,
-                )
-                if ordinal not in released_ordinals
-            )
-            if len(active_ordinals) != len(wc_players):
-                raise ValueError("Active WC identities do not map to WC-slot ordinals")
-            wildcard_index = active_ordinals[compact_wildcard_index]
-        else:
-            wildcard_index = compact_wildcard_index + 1
+        _validate_q_wc_repair_binding(
+            predecessor_draw_input, scope, qualification_wild_card_authority
+        )
+        wildcard_index = _resolve_active_wc_ordinal(
+            predecessor_draw_input, withdrawn_player_id
+        )
 
         matching_slots = [
             slot
@@ -303,23 +366,26 @@ class TournamentPostDrawWildCardRepairAuthorityBuilder:
             vacated_qualification_seed_number = qualification_slot.seed_number
 
             active_players = main_players | qualification_players
-            for ordinal, candidate in enumerate(
-                base_wild_card_authority.adjusted_below_qualification_cut_player_ids,
-                start=1,
-            ):
+            below_cut_pool = (
+                qualification_wild_card_authority.below_cut_player_ids
+                if qualification_wild_card_authority is not None
+                else base_wild_card_authority.adjusted_below_qualification_cut_player_ids
+            )
+            for ordinal, candidate in enumerate(below_cut_pool, start=1):
                 if candidate in unavailable or candidate in active_players:
                     continue
                 qualification_backfill_player_id = candidate
                 qualification_backfill_ordinal = ordinal
                 break
             if qualification_backfill_player_id is None:
-                raise ValueError(
-                    "Qualification RWC promotion has no below-cut Q backfill player"
-                )
+                schema_version = "tournament_post_draw_wild_card_repair.v4"
 
         if (
-            vacated_main_seed_number is not None
-            or vacated_qualification_seed_number is not None
+            schema_version != "tournament_post_draw_wild_card_repair.v4"
+            and (
+                vacated_main_seed_number is not None
+                or vacated_qualification_seed_number is not None
+            )
         ):
             schema_version = "tournament_post_draw_wild_card_repair.v3"
 

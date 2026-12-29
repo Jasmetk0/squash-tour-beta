@@ -1,0 +1,136 @@
+{
+  "rule_sets": [
+    {
+      "matching_content_path": "tests/api/**",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": true,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "tests/experiment_gen2/**",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": true,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "tests/domain/test_country_rating_history.py",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": true,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "tests/**/test_*.py",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": false,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "tests/test_*.py",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": false,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "web/src/*.test.*",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": false,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "web/src/**/*.test.*",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": false,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "web/src/*.spec.*",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": false,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "web/src/**/*.spec.*",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": false,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "scripts/profile_native_full_simulation_step.py",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": false,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    },
+    {
+      "matching_content_path": "**/*",
+      "quality_gates": {
+        "hotspot_decline": true,
+        "critical_health_rules": true,
+        "refactoring_goals": true,
+        "supervise_goals": true,
+        "new_code_health": false,
+        "advisory_health_rules": false,
+        "codeowners_for_critical_code": false
+      }
+    }
+  ]
+}

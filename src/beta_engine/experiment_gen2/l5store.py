@@ -85,7 +85,8 @@ FAX_SETUP_CHILDREN = (
     FAX_FOUR_W2_FIRST_PLAY_SAVE, FAX_FOUR_W2_COMPLETION_SAVE, FAX_FOUR_W3_PUBLICATION_SAVE,
     FAX_FOUR_W3_COMPLETION_SAVE, FAX_FOUR_W3_RESTORE_SAVE, FAX_FOUR_W3_RESUME_SAVE,
 )
-ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION)
+COMPACT_SNAPSHOT_BASE = "g2_l5_compact_snapshot_base"
+ROOT_KINDS = ("g2_l5_migration", NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION, COMPACT_SNAPSHOT_BASE)
 NATIVE_SCHEMAS = (NATIVE_SCHEMA, EMPTY_SCHEMA, FAX_SETUP_SCHEMA)
 NATIVE_FORK_AUTHORITY = "g2.l5.native_fork.v1"
 NATIVE_FORK_MIGRATION = "g2_l5_native_fork_migration"
@@ -139,6 +140,10 @@ def _authenticated_bytes(digest, body):
                 raise G2IntegrityError(f"Blob {digest[:12]} is truncated or has trailing bytes")
     except (zlib.error, lzma.LZMAError) as exc:
         raise G2IntegrityError(f"Blob {digest[:12]} does not inflate") from exc
+    return _check_digest(digest, raw)
+
+
+def _check_digest(digest, raw):
     if hashlib.sha256(raw).hexdigest() != digest:
         raise G2IntegrityError(f"Blob {digest[:12]} does not match its digest")
     return raw
@@ -196,6 +201,7 @@ class L5Store:
                 self._require_format()
             self.db.execute("PRAGMA synchronous=FULL")
             self.db.execute("PRAGMA journal_mode=WAL")
+            self._segment_bytes = {}
             self.counters = Counters()
             self.serial_encoding_stats = {}
             if os.environ.get("G2_L5_MAX_PAGES"):  # resilience test: a disk that is full
@@ -251,6 +257,7 @@ class L5Store:
         reader = object.__new__(cls)
         reader.path, reader.run_id = path, run_id
         reader.file_identity = identity
+        reader._segment_bytes = {}
         reader.counters = Counters()
         reader.serial_encoding_stats = {}
         reader._compression_level = 6
@@ -272,11 +279,14 @@ class L5Store:
                 if self.dense is not None:
                     self.dense.close()
             finally:
+                self._segment_bytes.clear()
                 self.db.close()
 
     # ------------------------------------------------------------ blobs
     def put_blob(self, text: str, digest: str | None = None) -> str:
-        raw = text.encode()
+        return self._put_utf8(text.encode(), digest)
+
+    def _put_utf8(self, raw: bytes, digest: str | None) -> str:
         digest = digest or hashlib.sha256(raw).hexdigest()
         body = week_body(raw) if self.dense is not None else None
         packed = body is not None
@@ -306,8 +316,30 @@ class L5Store:
     def _inflate(self, digest, body):
         return self._inflate_bytes(digest, body).decode()
 
-    def _inflate_bytes(self, digest, body):
+    def _directory_bytes(self, digest, body):
+        """Per connection, up to 3 MiB of payload, plus Python object overhead.
+
+        The marker only controls admission. Callers parse and validate the
+        directory again, including sequence ownership, bounds and continuity.
+        No event model, pending write or parsed JSON is shared.
+        """
+        # SQLite still supplies this row on every read. Only skip decompression
+        # of an identical compressed segment. Authenticate the raw bytes anew.
+        if type(body) is not bytes or len(body) > 1024:
+            return _authenticated_bytes(digest, body)
+        cache = self._segment_bytes
+        raw = cache.get(body)
+        if raw is not None:
+            return _check_digest(digest, raw)
         raw = _authenticated_bytes(digest, body)
+        if len(raw) <= 2048 and b'"kind":"g2.l5.segment.v1"' in raw:
+            if len(cache) >= 1024:
+                cache.clear()
+            cache[body] = raw
+        return raw
+
+    def _inflate_bytes(self, digest, body):
+        raw = self._directory_bytes(digest, body)
         if self._notes_proofs():
             self._note_proof(digest, packed_digest(body))
         self.counters.blobs_read += 1
@@ -391,23 +423,37 @@ class L5Store:
             updates = []
             for digest, body in rows:
                 before += len(body)
-                if body[:6] == XZ_MAGIC:
-                    after += len(body)
-                    continue
-                text = self._inflate(digest, body)
-                packed = lzma.compress(text.encode(), format=lzma.FORMAT_XZ, check=lzma.CHECK_NONE,
-                                       preset=preset)
-                if len(packed) >= len(body) or self._inflate(digest, packed) != text:
+                packed = self._recompress_cold_blob(digest, body, preset)
+                if packed is None:
                     after += len(body)
                     continue
                 updates.append((packed, digest))
                 after += len(packed)
             if updates:
-                self.db.execute("BEGIN IMMEDIATE")
-                self.db.executemany("UPDATE l5_blobs SET body=? WHERE digest=?", updates)
-                self.db.execute("COMMIT")
+                self._commit_cold_blobs(updates)
                 done += len(updates)
         return {"blobs": len(wanted), "recompressed": done, "bytes_before": before, "bytes_after": after}
+
+    def _recompress_cold_blob(self, digest, body, preset):
+        if body[:6] == XZ_MAGIC:
+            return None
+        text = self._inflate(digest, body)
+        packed = lzma.compress(text.encode(), format=lzma.FORMAT_XZ, check=lzma.CHECK_NONE,
+                               preset=preset)
+        if len(packed) >= len(body) or self._inflate(digest, packed) != text:
+            return None
+        return packed
+
+    def _commit_cold_blobs(self, updates):
+        # If BEGIN fails, any existing transaction belongs to the caller.
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.db.executemany("UPDATE l5_blobs SET body=? WHERE digest=?", updates)
+            self.db.execute("COMMIT")
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.execute("ROLLBACK")
+            raise
 
     def _read_blob_body(self, digest: str) -> bytes:
         row = self.db.execute("SELECT body FROM l5_blobs WHERE digest=?", (digest,)).fetchone()
@@ -486,6 +532,36 @@ class L5Store:
                 or origin.get("run_id") != self.run_id or origin.get("branch_id") != header["branch_id"]
                 or header.get("change_summary") != {"kind": NATIVE_CREATION, "native_creation": origin}):
             raise G2IntegrityError("Invalid native creation history")
+
+    def _check_compact_snapshot_base(self, header):
+        summary = self.get_json(header["summary"])
+        facts = summary.get("facts") if isinstance(summary, dict) else None
+        origin = facts.get("native_creation") if isinstance(facts, dict) else None
+        change = header.get("change_summary")
+        cs = change.get("compact_snapshot_origin") if isinstance(change, dict) else None
+        if (
+            header.get("payload_schema_version") != NATIVE_SCHEMA
+            or header.get("steps") != []
+            or not isinstance(origin, dict)
+            or "migrated_from" in facts
+            or origin.get("run_id") != self.run_id
+            or origin.get("branch_id") != header.get("sporting_branch_id")
+            or not isinstance(change, dict)
+            or set(change) != {"kind", "compact_snapshot_origin"}
+            or change.get("kind") != COMPACT_SNAPSHOT_BASE
+            or not isinstance(cs, dict)
+            or cs.get("schema_version") != "gen2_l5_compact_snapshot_origin.v1"
+            or cs.get("native_creation") != origin
+            or not isinstance(cs.get("source_branch_id"), str)
+            or not cs["source_branch_id"]
+            or not isinstance(cs.get("source_revision_id"), str)
+            or not cs["source_revision_id"]
+            or not isinstance(cs.get("source_root"), str)
+            or len(cs["source_root"]) != 64
+            or type(cs.get("source_sequence")) is not int
+            or cs["source_sequence"] < 1
+        ):
+            raise G2IntegrityError("Invalid compact snapshot base history")
 
     def authenticated_lineage(self, run_id, branch_id, *, expected_head=None):
         """Newest-first L5 header chain, with explicit pointer / sporting owner edges.
@@ -712,6 +788,8 @@ class L5Store:
             if header["kind"] in ROOT_KINDS:
                 if header["kind"] == NATIVE_CREATION:
                     self._check_creation(header)
+                elif header["kind"] == COMPACT_SNAPSHOT_BASE:
+                    self._check_compact_snapshot_base(header)
                 elif header["kind"] == EMPTY_CREATION:
                     if header["payload_schema_version"] != EMPTY_SCHEMA or header["steps"]:
                         raise G2IntegrityError("Invalid native manual creation history")
@@ -721,8 +799,8 @@ class L5Store:
                 elif header.get("payload_schema_version") in NATIVE_SCHEMAS:
                     raise G2IntegrityError("Native creation cannot be relabelled as migration")
                 if (parent is not None or parent_root is not None or header["sequence"] != 1
-                        or header["branch_id"] != sporting):
-                    if header["kind"] in (NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION):
+                        or (header["kind"] != COMPACT_SNAPSHOT_BASE and header["branch_id"] != sporting)):
+                    if header["kind"] in (NATIVE_CREATION, EMPTY_CREATION, FAX_SETUP_CREATION, COMPACT_SNAPSHOT_BASE):
                         raise G2IntegrityError("Native creation has a foreign lineage")
                     raise G2IntegrityError("Migration revision has a foreign lineage")
                 break

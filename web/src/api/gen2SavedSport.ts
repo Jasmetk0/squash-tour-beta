@@ -3,7 +3,7 @@ import {digest, managedBranchApi, managedRequestWithHeaders, record} from './gen
 import type {ManagedSavedRow} from './gen2ManagedTour'
 
 export type SportKind = 'players' | 'editions' | 'seasons' | 'publications' | 'results' | 'matches'
-  | 'player-rankings' | 'entry-editions' | 'entry-applications'
+  | 'player-rankings' | 'player-publications' | 'player-matches' | 'player-results' | 'entry-editions' | 'entry-applications'
 type EntryPublication = {season_index:number; week:number; slot:number; draw_outcome:null|'drawn'|'insufficient_applications'}
 export type SportPage = {rows: Record<string, unknown>[], offset: number, next: number | null, total: number;
   entryPublication?: EntryPublication}
@@ -33,33 +33,77 @@ function path(view: TourView, row: ManagedSavedRow, leaf: string) {
     + encodeURIComponent(row.revision_id) + '/' + leaf
 }
 
+export const isPlayerHistory = (kind: string) => kind === 'player-rankings' || kind === 'player-publications'
+export const isMatches = (kind: string) => kind === 'matches' || kind === 'player-matches'
+
+const publicationRow = (r: Record<string,unknown>) =>
+  int(r.ordinal) && int(r.season_index) && int(r.week,1) && digest(r.fingerprint)
+const playerRanking = (r: Record<string,unknown>) =>
+  int(r.season_index) && int(r.week,1) && (r.rank === null ? r.points === null : int(r.rank,1) && int(r.points))
+const matchRow = (r: Record<string,unknown>) =>
+  string(r.match_id) && [r.player_a_id, r.player_b_id, r.winner_player_id].every(string)
+  && r.player_a_id !== r.player_b_id && [r.player_a_id,r.player_b_id].includes(r.winner_player_id)
+  && [r.player_a_name, r.player_b_name, r.winner_player_name].every(name) && int(r.rally_count)
+
+function awardPoints(r: Record<string,unknown>) {
+  if (r.main_points === null) return r.qualification_points === null
+  return r.ranked === true && int(r.main_points) && int(r.qualification_points)
+}
+
+const resultIdentity = (r: Record<string,unknown>) =>
+  string(r.player_id) && string(r.edition_id) && string(r.name) && int(r.season_index) && int(r.week,1)
+  && digest(r.source_fingerprint)
+const resultRow = (r: Record<string,unknown>) => resultIdentity(r)
+  && typeof r.ranked === 'boolean' && (r.stage === null || string(r.stage))
+  && int(r.wins) && int(r.losses) && awardPoints(r)
+
 const checks: Record<SportKind, (row: Record<string, unknown>) => boolean> = {
   players: r => string(r.player_id) && name(r.display_name),
   seasons: r => int(r.season_index),
   editions: r => string(r.edition_id) && string(r.name) && int(r.season_index) && int(r.week, 1)
     && typeof r.confirmed === 'boolean',
-  publications: r => int(r.ordinal) && int(r.season_index) && int(r.week, 1) && digest(r.fingerprint),
+  publications: publicationRow,
   results: r => string(r.player_id) && name(r.display_name) && string(r.stage)
     && int(r.main_points) && int(r.qualification_points),
   'entry-editions': r => Object.keys(r).length === 6 && string(r.edition_id) && string(r.name) && entryPublication(r),
   'entry-applications': r => Object.keys(r).length === 4 && string(r.player_id) && name(r.display_name)
     && (r.origin === 'main' || r.origin === 'qualification') && (r.status === 'provisional' || r.status === 'confirmed'),
-  'player-rankings': r => int(r.season_index) && int(r.week,1)
-    && (r.rank === null ? r.points === null : int(r.rank,1) && int(r.points)),
-  matches: r => string(r.match_id) && [r.player_a_id, r.player_b_id, r.winner_player_id].every(string)
-    && [r.player_a_name, r.player_b_name, r.winner_player_name].every(name) && int(r.rally_count),
+  'player-rankings': playerRanking,
+  'player-publications': r => publicationRow(r) && playerRanking(r),
+  'player-results': resultRow,
+  matches: matchRow,
+  'player-matches': matchRow,
+}
+
+export type SportFilter = {query?: string; playerId?: string}
+export const sportPageSize = (kind: string) => kind === 'player-results' ? 4 : isPlayerHistory(kind) ? 8 : 30
+const hasPlayerItem = (kind: SportKind) => isPlayerHistory(kind) || kind === 'player-results'
+function exactPlayerResults(rows: SportPage['rows'], playerId?: string) {
+  return new Set(rows.map(r => r.edition_id)).size === rows.length && rows.every(r => r.player_id === playerId)
+}
+
+function checkPlayerPage(kind: SportKind, rows: SportPage['rows'], playerId?: string) {
+  if (kind === 'players') return new Set(rows.map(r => r.player_id)).size === rows.length
+  if (kind === 'player-matches') return new Set(rows.map(r => r.match_id)).size === rows.length
+    && rows.every(r => r.player_a_id === playerId || r.player_b_id === playerId)
+  if (kind === 'player-publications') return rows.every((r,i) => i === 0 || Number(r.ordinal) < Number(rows[i-1].ordinal))
+  return kind !== 'player-results' || exactPlayerResults(rows,playerId)
 }
 
 export async function inspectSavedSport(view: TourView, row: ManagedSavedRow, kind: SportKind, offset: number,
-  signal: AbortSignal, item?: string): Promise<SportPage> {
-  const limit = kind === 'player-rankings' ? 8 : 30
+  signal: AbortSignal, item?: string, filter: SportFilter = {}): Promise<SportPage> {
+  const limit = sportPageSize(kind)
+  const playerId = hasPlayerItem(kind) ? item : filter.playerId
+  const editionId = hasPlayerItem(kind) ? undefined : item
   const params = new URLSearchParams({kind, offset:String(offset), limit:String(limit)})
-  if (item) params.set(kind === 'player-rankings' ? 'player_id' : 'edition_id', item)
+  if (playerId) params.set('player_id',playerId)
+  if (editionId) params.set('edition_id',editionId)
+  if (filter.query) params.set('q',filter.query)
   const {value} = await managedRequestWithHeaders(path(view,row,'sport-history') + '?' + params, undefined, signal)
   const page = validatePage(value,view,row,offset,limit)
   if (!record(value) || value.schema_version !== 'gen2_managed_saved_sport_history.v1' || value.kind !== kind
-    || value.edition_id !== (kind === 'player-rankings' ? null : item ?? null)
-    || value.player_id !== (kind === 'player-rankings' ? item : null) || !page.rows.every(checks[kind])) {
+    || value.edition_id !== (editionId ?? null) || value.player_id !== (playerId ?? null) || value.q !== filter.query
+    || !page.rows.every(checks[kind]) || !checkPlayerPage(kind,page.rows,playerId)) {
     throw new Error('Invalid Saved sport history')
   }
   if (kind === 'entry-applications') {
@@ -89,7 +133,7 @@ export async function inspectPagedRanking(view: TourView, row: ManagedSavedRow, 
   return {...page, week:value.ranking_week.week, season:value.ranking_week.season_index, fingerprint:value.ranking_fingerprint}
 }
 
-type RankingSelection = {playerId: string; rank: number; points: number; fingerprint: string; week: number; season: number; ordinal?: number}
+export type RankingSelection = {playerId: string; rank: number; points: number; fingerprint: string; week: number; season: number; ordinal?: number}
 export async function inspectRankingContributions(view: TourView, row: ManagedSavedRow, offset: number,
   signal: AbortSignal, selection: RankingSelection): Promise<SportPage & {zeros: number}> {
   const params = new URLSearchParams({offset:String(offset), player_id:selection.playerId})

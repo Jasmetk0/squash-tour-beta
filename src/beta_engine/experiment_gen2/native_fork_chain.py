@@ -187,9 +187,10 @@ def _replay_steps(state, events):
         request = CalendarTourCommit.model_validate_json(u_text(event["request"]))
         observed, signed = _confirmed(_after_pending(state, signed, seq - 1), request,
                                       prepare=partial(_prepare_reviewed_command, is_saved=seq == 1))
-        if observed != event:
+        raw = u_text(event)
+        if observed != event or u_text(observed) != raw:
             raise G2IntegrityError("Native continuation Saved command differs from sporting replay")
-        tail = draft_link_of(head.run_id, head.branch_id, root, tail, seq, sha(u_text(event)))
+        tail = draft_link_of(head.run_id, head.branch_id, root, tail, seq, sha(raw))
         steps.append((tail, event))
     return steps, signed
 
@@ -378,8 +379,9 @@ def inspect_native_chain(path, *, expected_current_head, expected_current_root, 
         store.db.execute("BEGIN")
         state, report, _, _ = _chain(store, scope, expected_current_head, expected_current_root)
         steps, _ = _pending_chain(store, state, expected_tail=expected_tail)
+        output = _draft_report(state, report, steps)
         store.assert_same_file()
-        return _draft_report(state, report, steps)
+        return output
 
 
 def read_native_chain_projection(path, *, expected_current_head, expected_current_root, expected_tail,
@@ -534,7 +536,7 @@ def _execute_native_chain(path, request_json, *, required_action, expected_curre
             previous, _, _, _, _, parent_root = state
             steps, signed = _pending_chain(store, state, expected_tail=expected_tail, retry=permit_genesis_retry)
             parent = steps[-1][0] if steps else GENESIS
-            if steps and steps[-1][1]["request"] == request.model_dump(mode="json"):
+            if steps and request.matches_request(steps[-1][1]["request"]):
                 output = _draft_report(state, report, steps)
                 store.assert_same_file()
                 db.execute("COMMIT")
@@ -551,8 +553,8 @@ def _execute_native_chain(path, request_json, *, required_action, expected_curre
             db.execute("INSERT INTO l5_drafts VALUES (?,?,?,?,?,?)",
                        (previous.branch_id, seq, parent_root, parent, link, raw.encode("utf-8")))
             _fault("native_chain_draft_before_commit")
-            store.assert_same_file()
             output = _draft_report(state, report, [*steps, (link, event)])
+            store.assert_same_file()
             db.execute("COMMIT")
             return output
         except BaseException:

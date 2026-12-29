@@ -20,7 +20,7 @@ from beta_engine.domain.rankings.official import FrozenInput
 from beta_engine.domain.run_packages import canonical_hash
 
 
-LogicalWeeklyRng = Literal["logical-week.v2"]
+LogicalWeeklyRng = Literal["logical-week.v2", "sport-rng.v3"]
 
 
 class CalendarAnnualDevelopmentPolicy(FrozenInput):
@@ -188,12 +188,13 @@ def develop_and_recover(checkpoint, world, *, completed_week, seed, policy, coun
     width = completed_week.calendar.weeks_per_year
     if weekly_rng is None:
         source = checkpoint.fingerprint
-    elif weekly_rng == "logical-week.v2":
+    elif weekly_rng in ("logical-week.v2", "sport-rng.v3"):
         clock = completed_week.calendar
         source = canonical_hash([
             weekly_rng, clock.start_year, clock.weeks_per_year,
             clock.season_start_year_week, completed_week.season_index,
             completed_week.week, policy.model_dump(mode="json"), seed,
+            *([world.sport_rng.seed] if weekly_rng == "sport-rng.v3" else []),
         ])
     else:
         raise ValueError("Unknown weekly development RNG version")

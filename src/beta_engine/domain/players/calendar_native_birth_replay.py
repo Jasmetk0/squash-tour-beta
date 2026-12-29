@@ -46,6 +46,7 @@ def _signed_turn_pro_entries(previous, current):
             player_id=p.player_id,
             effective_week=current.week,
             decision_source="player_ai",
+            sport_rng=previous.sport_rng,
             source_state_fingerprint=previous.fingerprint,
             provenance="Signed lifecycle Turn Pro entry under replay",
         )

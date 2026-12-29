@@ -28,6 +28,9 @@ def configure_internal_runtime():
     requested = os.environ.get("SQUASH_GEN2_CPP_CANONICAL")
     if requested in {"on", "verify"}:
         os.environ["G2_CPP_CANONICAL"] = requested
+    from beta_engine.experiment_gen2.portable.runtime_env import sync_loaded_runtime_flags
+
+    sync_loaded_runtime_flags()
 
 
 def _read_only(path):
@@ -183,6 +186,24 @@ def main():
     empty.add_argument("--name", required=True)
     empty.add_argument("--confirm", metavar="PREVIEW_FINGERPRINT")
 
+    exp_arch = subcommands.add_parser("export-archive", help="Preview or write a portable Gen II archive (.sqg2).")
+    exp_arch.add_argument("database", type=Path)
+    exp_arch.add_argument("output", type=Path, nargs="?")
+    exp_arch.add_argument("--mode", choices=("full_run", "custom_branches", "compact_snapshot"), default="full_run")
+    exp_arch.add_argument("--branch", action="append", dest="branches", default=None)
+    exp_arch.add_argument("--display-name", default=None)
+    exp_arch.add_argument("--profile-key", default=None)
+    exp_arch.add_argument("--confirm-digest", metavar="ARCHIVE_DIGEST", default=None)
+
+    val_arch = subcommands.add_parser("validate-archive", help="Deeply validate a portable Gen II archive in isolation.")
+    val_arch.add_argument("archive", type=Path)
+
+    imp_arch = subcommands.add_parser("import-archive", help="Preview or atomically import a portable Gen II archive.")
+    imp_arch.add_argument("archive", type=Path)
+    imp_arch.add_argument("target", type=Path, nargs="?")
+    imp_arch.add_argument("--confirm-digest", metavar="ARCHIVE_DIGEST", default=None)
+    imp_arch.add_argument("--import-mode", choices=("new", "independent_copy"), default="new")
+
     copy = subcommands.add_parser("migrate", help="Migrate one clean Saved head into a separate SQLite file.")
     copy.add_argument("source", type=Path)
     copy.add_argument("target", type=Path)
@@ -304,7 +325,9 @@ def main():
     serve.add_argument("--run")
     serve.add_argument("--branch")
     serve.add_argument("--port", type=int, default=8000)
-    serve.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
+    web_options = serve.add_mutually_exclusive_group()
+    web_options.add_argument("--ranking-web", action="store_true", help="Internal native Best N review on normal Admin reads")
+    web_options.add_argument("--web", action="store_true", help="Serve the built active Admin for this loopback Gen II process")
 
     reviewed_fax = subcommands.add_parser(
         "serve-reviewed-fax-w3", help="Opt in to shared local Admin routes for a reviewed W3 pilot copy.",
@@ -560,6 +583,13 @@ def main():
         uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
         return
 
+    if args.action in ("export-archive", "validate-archive", "import-archive"):
+        configure_internal_runtime()
+        from beta_engine.experiment_gen2.portable.cli import dispatch_archive_cli
+
+        dispatch_archive_cli(args, parser)
+        return
+
     database = args.database.resolve(strict=True)
     if args.action == "audit":
         # The proof of a career does not depend on how the career was played.
@@ -578,6 +608,8 @@ def main():
                 store, args.run, args.branch, from_anchor=False, workers=args.workers), indent=2))
         return
 
+    if args.ranking_web and (args.engine != "gen2" or os.environ.get("SQUASH_GEN2_READ_V2") == "1"):
+        parser.error("--ranking-web requires Gen II with normal Admin inspection")
     if args.web and (args.engine != "gen2" or os.environ.get("SQUASH_GEN2_READ_V2") != "1"):
         parser.error("--web requires the internal Gen II server and SQUASH_GEN2_READ_V2=1")
     os.environ["SQUASH_ENGINE_MODE"] = args.engine
@@ -595,11 +627,17 @@ def main():
 
     import uvicorn
 
-    if args.web:
-        from beta_engine.main import app
+    if args.web or args.ranking_web:
         from beta_engine.api.gen2_web import mount_web
 
-        mount_web(app, args.run, args.branch, args.port)
+        if args.ranking_web:
+            configure_internal_runtime()
+            from beta_engine.api.gen2_admin import create_gen2_admin_app
+
+            app = create_gen2_admin_app(database, args.run, args.branch, ranking_web=True)
+        else:
+            from beta_engine.main import app
+        mount_web(app, args.run, args.branch, args.port, ranking_only=args.ranking_web)
         uvicorn.run(app, host="127.0.0.1", port=args.port, workers=1, proxy_headers=False, access_log=False)
     else:
         uvicorn.run("beta_engine.main:app", host="127.0.0.1", port=args.port, workers=1)

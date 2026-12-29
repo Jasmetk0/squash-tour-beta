@@ -18,6 +18,12 @@ a published ranking. It never keeps a model, a result or an award.
 * Facts live as long as the open store object, never on disk. A new process
   validates everything itself. A Replay neither uses nor creates them.
 
+For single-command lookups a separate bounded index remembers only a
+literal prefix of previously authenticated UTF-8. It accelerates the
+same startswith test the reader already makes before validation. A
+prefix is never a fact about a parsed receipt. Even an invalid receipt
+can have a prefix, and requesting it still runs the original decoder.
+
 What it gives up: a Reopen or Restore on the same open store no longer decodes
 an unwanted text a second time. That second decoding could only differ after a
 fault of the running process itself, because the bytes are proven to be equal.
@@ -57,6 +63,7 @@ class ArchiveFacts:
     def __init__(self):
         self.verify = False
         self._facts = {}
+        self._receipt_prefixes = {}
         self._packed = {}  # digest -> digest of the stored bytes that were inflated and proven
 
     def _learn(self, model, digest, fact):
@@ -106,6 +113,31 @@ class ArchiveFacts:
         if wanted <= frozenset().union(*(ids for ids in known.values() if ids is not None)):
             return frozenset()
         return frozenset(digest for digest, ids in known.items() if ids is None)
+
+    def note_receipt_prefix(self, digest, text):
+        """Cache only the command discriminator, never a parsed receipt."""
+        member = '{"command_id":"'
+        if not text.startswith(member):
+            return
+        end = text.find('",', len(member), 256)
+        if end == -1:
+            return
+        prefix = text[:end + 2]
+        if len(self._receipt_prefixes) >= 1024:
+            self._receipt_prefixes.clear()
+        if self._receipt_prefixes.setdefault(digest, prefix) != prefix:
+            raise G2IntegrityError("Closed receipt changed its command prefix")
+
+    def can_skip_receipt_text(self, digest, wanted):
+        """A miss is conclusive only when the two literal prefixes disagree.
+
+        An escaped quote may truncate the hint. A partial match never
+        rules out a command. None requests authentication alone.
+        """
+        prefix = self._receipt_prefixes.get(digest)
+        if self.verify or prefix is None:
+            return False
+        return wanted is None or not (prefix.startswith(wanted) or wanted.startswith(prefix))
 
     def learn_receipt(self, model, digest, receipt):
         completed = receipt.result.get("completed_editions", {})

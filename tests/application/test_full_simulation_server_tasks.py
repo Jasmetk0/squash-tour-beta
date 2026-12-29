@@ -19,7 +19,7 @@ from tests.support.full_simulation_http_flow import (
 )
 
 
-def wait_task(server, root, task_id, states):
+def wait_task(server, root, task_id, states, *, require_release=False):
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         status, result = _request(
@@ -27,7 +27,9 @@ def wait_task(server, root, task_id, states):
         )
         assert status == 200, result
         task = result["tasks"][0]
-        if task["state"] in states:
+        if task["state"] in states and (
+            not require_release or task["lease_expires_at_unix"] is None
+        ):
             return task
         time.sleep(0.05)
     raise AssertionError(task)

@@ -114,6 +114,11 @@ def checkpoint_suffix(cp) -> bytes:
             + canonical_bytes("schema_version") + b":" + canonical_bytes(cp.schema_version) + b"}")
 
 
+def utf8(text: str | bytes) -> bytes:
+    """A native slot already has immutable UTF-8 bytes."""
+    return text if type(text) is bytes else text.encode()
+
+
 class CheckpointHash:
     """Production checkpoint fingerprint = closed-prefix state + window events."""
 
@@ -135,7 +140,7 @@ class CheckpointHash:
         state = chain[-1][1] if chain else self.base
         for event in events[keep:]:
             separator = b"," if self.closed + len(chain) else b""
-            data = self.text_of(event).encode() if encode is None else encode(event)
+            data = utf8(self.text_of(event)) if encode is None else encode(event)
             state = state.copy().update(separator).update(data)
             chain.append((event, state))
         return state

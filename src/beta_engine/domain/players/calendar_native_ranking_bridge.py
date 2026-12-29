@@ -133,6 +133,23 @@ def result_source_fingerprints(results) -> tuple[str, ...]:
     return tuple(sorted(canonical_hash(r.model_dump(mode="json")) for r in results))
 
 
+def native_ranking_players(current) -> tuple[CalendarRankingPlayer, ...]:
+    """Full input after lifecycle verification, including first entries this week.
+
+    The official calculation excludes first-week entrants from the published
+    rows. They still belong to the authenticated input fingerprint.
+    """
+    return tuple(
+        CalendarRankingPlayer(
+            player_id=p.player_id,
+            tie_break_token=p.tie_break_token,
+            tour_entry_week=ranking_week(p.tour_entry_week),
+            retired=p.status == "retired",
+        )
+        for p in current.players if p.tour_entry_week is not None
+    )
+
+
 def calculate_native_ranking_from_signed_lifecycle(
     *, states, source, world_package_id: str, submissions,
     previous: CalendarOfficialRankingSnapshot,
@@ -161,15 +178,7 @@ def calculate_native_ranking_from_signed_lifecycle(
     clock = current.week.calendar
     validate_previous_ranking_owner(previous, previous_life, replay, opening=opening)
 
-    players = tuple(
-        CalendarRankingPlayer(
-            player_id=p.player_id,
-            tie_break_token=p.tie_break_token,
-            tour_entry_week=ranking_week(p.tour_entry_week),
-            retired=p.status == "retired",
-        )
-        for p in current.players if p.tour_entry_week is not None
-    )
+    players = native_ranking_players(current)
     eligible_ids = tuple(sorted(p.player_id for p in players))
     never_entered = tuple(sorted(
         p.player_id for p in current.players if p.tour_entry_week is None

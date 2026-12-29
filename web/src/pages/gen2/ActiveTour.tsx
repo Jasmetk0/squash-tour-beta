@@ -79,6 +79,9 @@ export function ActiveTour(scope: Scope) {
   const serial = view?.data.history_mode === 'serial' && view.data.cooperative_history !== true
   return <section aria-label="Gen II Admin">
     <h1>Gen II · {cs ? 'Interní režim Tour' : 'Internal Tour'}</h1>
+    {scope.rankingOnly && <p>{cs
+      ? 'Best N · Otevřete náhled přechodu pro kontrolu příští publikace. Ostatní turnajové operace dokončete v běžném Adminu.'
+      : 'Best N · Preview a transition to review the next publication. Complete other tournament actions in the regular Admin.'}</p>}
     <p>Run <code>{scope.runId}</code> · Branch <code>{scope.branchId}</code></p>
     <button data-testid="refresh" disabled={busy || (serial && reading)} onClick={reload}>
       {cs ? 'Načíst aktuální stav' : 'Refresh active state'}
@@ -105,7 +108,7 @@ export function ActiveTour(scope: Scope) {
           writing.current = write
           void submit(work)
         }}/>
-      <TourHistory scope={scope} current={view} locked={busy} onBusy={setReading}
+      {!scope.rankingOnly && <TourHistory scope={scope} current={view} locked={busy} onBusy={setReading}
         onError={reason => {
           // A read bound to the old token can finish just after Execute,
           // before the new active GET arrives. Only the write receipt and
@@ -113,7 +116,7 @@ export function ActiveTour(scope: Scope) {
           if (generation.current !== epoch) return
           if (writing.current && String(reason).includes('Stale Admin snapshot')) return
           fail(reason)
-        }}/>
+        }}/>}
     </div>}
   </section>
 }

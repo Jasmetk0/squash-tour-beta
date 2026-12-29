@@ -36,7 +36,7 @@ import threading
 import time
 import weakref
 from collections import deque
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from types import SimpleNamespace
 
 from beta_engine.core import DeterministicRng
@@ -54,6 +54,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
 )
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from beta_engine.experiment_gen2.match_rng import FLAG as RNG_FLAG, active_match_rng
+from beta_engine.domain.players.sport_rng_v3 import world_stream
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 
 FLAG = "SQUASH_GEN2_MATCH_WORKERS"
@@ -67,9 +68,11 @@ _READY = b"ready"
 _GRAPH, _PICKLE = b"g", b"p"  # the form of an answer, after the fingerprint of its result
 
 
-def _play(context, seed, anchor, health):
-    return MatchEngine(DeterministicRng(seed)).simulate(
-        context, log_anchor_hash=anchor, effective_match_health=health)
+def _play(context, seed, anchor, health, stream=None):
+    # Child processes and parent retries must use the same saved contract.
+    with active_match_rng(stream=stream) if stream is not None else nullcontext():
+        return MatchEngine(DeterministicRng(seed)).simulate(
+            context, log_anchor_hash=anchor, effective_match_health=health)
 
 
 def _packed(codec: GraphCodec | None, result):
@@ -174,7 +177,7 @@ class MatchWorkers:
         self.settings = settings
         self.played = 0  # matches taken over from children
         self.children = []
-        self._begun = None  # (slot, its matches, their prepared inputs, turn)
+        self._begun = None  # (slot, its matches, their prepared inputs, turn, stream)
         try:
             for _ in range(count):
                 self.children.append(_Child())
@@ -189,30 +192,30 @@ class MatchWorkers:
         results = dict(self._run(_Turn(tasks), **options))
         return [results[index] for index in range(len(tasks))]
 
-    def begin(self, slot, items, prepare):
+    def begin(self, slot, items, prepare, *, stream=None):
         """Let the children start with a previewed slot. ``play`` takes over exactly this slot."""
         self._begun = None
         prepared = [prepare(slot, item) for item in items]
-        turn = _Turn(_tasks(items, prepared))
+        turn = _Turn(_tasks(items, prepared, stream))
         try:
             self._greet()
             self._request(turn)
         except BaseException:
             self.close()  # a request may be half written
             raise
-        self._begun = slot, items, prepared, turn
+        self._begun = slot, items, prepared, turn, stream
 
-    def play(self, slot, items, prepare, **options):
+    def play(self, slot, items, prepare, *, stream=None, **options):
         """``(index, prepared inputs, result)`` of every match as it arrives, or None without a child."""
         begun, self._begun = self._begun, None
         if not self.children:
             return None
-        if (begun is not None and begun[0] is slot and len(begun[1]) == len(items)
+        if (begun is not None and begun[0] is slot and begun[4] == stream and len(begun[1]) == len(items)
                 and all(known is item for known, item in zip(begun[1], items, strict=True))):
-            _, _, prepared, turn = begun
+            _, _, prepared, turn, _ = begun
         else:
             prepared = [prepare(slot, item) for item in items]
-            turn = _Turn(_tasks(items, prepared))
+            turn = _Turn(_tasks(items, prepared, stream))
         return ((index, prepared[index], result) for index, result in self._run(turn, **options))
 
     def _run(self, turn, *, verify=False, history=None, fingerprints=None):
@@ -321,8 +324,8 @@ class MatchWorkers:
             self.children.pop().stop()
 
 
-def _tasks(items, prepared):
-    return [(context, item.seed, anchor, item.health)
+def _tasks(items, prepared, stream=None):
+    return [(context, item.seed, anchor, item.health, stream)
             for item, (context, _inputs, anchor) in zip(items, prepared, strict=True)]
 
 
@@ -395,7 +398,7 @@ def begin(rt, slot):
             profile.numeric_calibration_required for item in slot.remaining for profile in item.health.player_profiles):
         return
     try:
-        workers.begin(slot, slot.remaining, _prepare_match_inputs)
+        workers.begin(slot, slot.remaining, _prepare_match_inputs, stream=world_stream(rt.world))
     except Exception as failure:  # Execute prepares and plays the slot itself
         logging.getLogger(__name__).warning(
             "Gen II matches not started ahead: %s", type(failure).__name__)
@@ -433,7 +436,8 @@ def active_match_workers(rt):
     _own(rt.store)  # another career may close meanwhile
     fingerprints = {}
     token = slot_match_source.set(lambda slot, items, prepare: workers.play(
-        slot, items, prepare, verify=mode == "verify", history=rt._field_sets, fingerprints=fingerprints))
+        slot, items, prepare, stream=world_stream(rt.world), verify=mode == "verify",
+        history=rt._field_sets, fingerprints=fingerprints))
     known = played_fingerprints.set(fingerprints)
     try:
         yield True

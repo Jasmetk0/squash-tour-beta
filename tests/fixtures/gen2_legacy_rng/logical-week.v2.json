@@ -1,0 +1,2380 @@
+{
+  "baseline": "c0adda32e6f395b9d2a374657316fba438ca16db",
+  "sqlite_sha256": "acf556b9a033426712ca8b7f9a933c38f7aa50e818038a6a8d8aac6f0681cf7a",
+  "owner": {
+    "run": "run-32d72bc2fbe96c7a689801e90b7df5a8",
+    "source": "branch-32d72bc2fbe96c7a689801e90b7df5a8"
+  },
+  "draw": {
+    "audit": {
+      "revisions": 4,
+      "steps": 6,
+      "head": "draw",
+      "started_at": "saved-revision-32d72bc2fbe96c7a689801e90b7df5a8",
+      "anchor": "not-used"
+    },
+    "revisions": {
+      "saved-revision-32d72bc2fbe96c7a689801e90b7df5a8": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": null,
+        "root": "9bf07da98f42d308418968908c39d4fe376c556eee52004321746075542951ce",
+        "tour": "7dd6125420360e15b1d3db0bfb8d0daa797340d8f8e5f69cafa0744c11000a1e",
+        "checkpoint": "b40edef40ab04f51593846fb14bfede50e556ab417f06bef97ed74cb074b88cf"
+      },
+      "scheduled": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "saved-revision-32d72bc2fbe96c7a689801e90b7df5a8",
+        "root": "da7413ac268443eb041885e62ba2708e5c829088f176b73690aeeee589f736c7",
+        "tour": "f0e0dc4c1bc5aabc206d3c299d5d0f80cc80510fb5feab9d5ce84a1dee9eff5b",
+        "checkpoint": "b40edef40ab04f51593846fb14bfede50e556ab417f06bef97ed74cb074b88cf"
+      },
+      "week-2": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "scheduled",
+        "root": "7858f89ee7e48e1cf98865d66402a391be2088c8e87146aa27ded62ad35b7c9d",
+        "tour": "8ab4e55106464bbb9ae54e7c751e62c0d9029409573a36622cb0d773df36ef4a",
+        "checkpoint": "38322dd563051ac5c0b33dec27e9127ed6a223057be300b9260c5fba92c823ef"
+      },
+      "week-3": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "week-2",
+        "root": "c04296bee72759d4ebe1a6e5b8809ef6fe643716fc54db1beb02d848fd2c9861",
+        "tour": "b1a3157f0871d6b78717fc3c3a7ca077ebf31e76c97d59cecd65f7d23e25aa25",
+        "checkpoint": "1caa55b2b1266b94b22456e166abe248896518062a59efd6121462b38434d72f"
+      },
+      "draw": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "week-3",
+        "root": "b204fa5d3f3a422945e406ce9518fcac9cf7e892e21d35fbeda8f3be520e6554",
+        "tour": "526757771934fbdbd562a16189012716b236450e5b633de245e8fbf21ee2fd1e",
+        "checkpoint": "1caa55b2b1266b94b22456e166abe248896518062a59efd6121462b38434d72f"
+      }
+    },
+    "sport": {
+      "week": 3,
+      "turn_pro_w2": {
+        "schema_version": "player_turn_pro_decision.v1",
+        "run_id": "run-32d72bc2fbe96c7a689801e90b7df5a8",
+        "branch_id": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "player_id": "P-2030-GER-0005",
+        "effective_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 2
+        },
+        "decision_source": "player_ai",
+        "source_state_fingerprint": "bd393b4d21fb226b2adb6b6b59469c869bfe971792ef07bacb23256c08011f33",
+        "provenance": "turn_pro_model.v1:pre-alpha-turn-pro.v2; weekly_chance=0.003147255552; draw=0.000730310237",
+        "evidence": {
+          "schema_version": "turn_pro_decision_evidence.v1",
+          "age": 17,
+          "home_opportunity": false,
+          "observation": {
+            "schema_version": "turn_pro_observation.v1",
+            "player_id": "P-2030-GER-0005",
+            "source": "self_perception.v1",
+            "perceived_overall": 65.460231,
+            "perceived_groups": [
+              [
+                "Technical",
+                63.787732
+              ],
+              [
+                "Move",
+                55.011687
+              ],
+              [
+                "Tactics",
+                85.139935
+              ],
+              [
+                "Mental",
+                60.132221
+              ],
+              [
+                "Physical",
+                69.736911
+              ],
+              [
+                "Creativity",
+                60.303684
+              ]
+            ],
+            "perceived_attributes": [
+              [
+                "Forehand",
+                67.392619
+              ],
+              [
+                "Backhand",
+                65.070296
+              ],
+              [
+                "Volley",
+                62.202531
+              ],
+              [
+                "Drop Shot",
+                55.842204
+              ],
+              [
+                "Lob",
+                76.994247
+              ],
+              [
+                "Boast",
+                68.635238
+              ],
+              [
+                "Precision",
+                60.847461
+              ],
+              [
+                "Variability",
+                55.391505
+              ],
+              [
+                "Power",
+                67.022855
+              ],
+              [
+                "Control",
+                58.478366
+              ],
+              [
+                "Footwork",
+                54.115477
+              ],
+              [
+                "Range",
+                49.750061
+              ],
+              [
+                "Positioning",
+                60.378174
+              ],
+              [
+                "Efficiency",
+                54.670025
+              ],
+              [
+                "Balance",
+                53.533287
+              ],
+              [
+                "Explosiveness",
+                60.978421
+              ],
+              [
+                "Hustle",
+                51.319803
+              ],
+              [
+                "Court Dominance",
+                57.38908
+              ],
+              [
+                "Blocking",
+                52.970858
+              ],
+              [
+                "Anticipation",
+                81.315147
+              ],
+              [
+                "Shot Selection",
+                87.787849
+              ],
+              [
+                "Pace",
+                82.904671
+              ],
+              [
+                "Adaptability",
+                84.704651
+              ],
+              [
+                "Analysis",
+                87.10708
+              ],
+              [
+                "Offense",
+                88.783442
+              ],
+              [
+                "Defense",
+                84.30643
+              ],
+              [
+                "Listening",
+                84.243173
+              ],
+              [
+                "Vision",
+                85.106968
+              ],
+              [
+                "Focus",
+                63.790129
+              ],
+              [
+                "Composure",
+                60.659756
+              ],
+              [
+                "Consistency",
+                48.241228
+              ],
+              [
+                "Patience",
+                55.861309
+              ],
+              [
+                "Aggressiveness",
+                58.794825
+              ],
+              [
+                "Confidence",
+                69.188234
+              ],
+              [
+                "Self Control",
+                60.621164
+              ],
+              [
+                "Discipline",
+                68.694067
+              ],
+              [
+                "Motivation",
+                53.514176
+              ],
+              [
+                "Toughness",
+                61.957327
+              ],
+              [
+                "Speed",
+                72.843951
+              ],
+              [
+                "Stamina",
+                60.453404
+              ],
+              [
+                "Endurance",
+                79.577711
+              ],
+              [
+                "Strength",
+                77.732822
+              ],
+              [
+                "Flexibility",
+                59.968117
+              ],
+              [
+                "Reflexes",
+                67.861443
+              ],
+              [
+                "Coordination",
+                66.440086
+              ],
+              [
+                "Agility",
+                72.36351
+              ],
+              [
+                "Durability",
+                70.391154
+              ],
+              [
+                "Improvisation",
+                59.579277
+              ],
+              [
+                "Risk Taking",
+                74.155447
+              ],
+              [
+                "Unpredictability",
+                60.708919
+              ],
+              [
+                "Flair",
+                63.490564
+              ],
+              [
+                "Winner",
+                61.363149
+              ],
+              [
+                "Deception",
+                52.746844
+              ],
+              [
+                "Trick shots",
+                58.328749
+              ],
+              [
+                "Racket skill",
+                62.679632
+              ],
+              [
+                "Spin",
+                57.010308
+              ],
+              [
+                "Touch",
+                52.973948
+              ]
+            ],
+            "financial_level": null,
+            "ambition": 0.452,
+            "professionalism": 0.4352,
+            "readiness": 0.053236046101,
+            "policy_fingerprint": "d7f76b4f3e3c812353003da546de59ee5e035e29ab0d463b53cc33f09ea76cab"
+          }
+        },
+        "tie_break_token": "fb2ef1ddef052c351e78fc7573d12dfda97023fd9ce9ea9e989f5b7aa6b7f8d3"
+      },
+      "entry_and_draw": "64c731ac621290987842c1aca733f5458d662679398ca1d59582b337b499d65c",
+      "players": {
+        "P-2030-BOG-0001": "00927931d50cb85feb01414020cc200e48b23c3d85afe4c184059c09ced511c6",
+        "P-2030-BOG-0002": "017db7ba757350589fd4b23678105ed6bf4491a026c3b76532de2eea50d43907",
+        "P-2030-BOG-0003": "11ef608bcfce2ebfbbcadb627adcece09b4a45a38c9f2f42aaf2bf4434d36f2b",
+        "P-2030-BOG-0004": "1d488eb860508e4d1e1b026be82a1712734c107eb7851ea5602e0a06e777e398",
+        "P-2030-GER-0001": "1d9fc31a22c9a7e237e80973b1fb64cbeeb2dca173d14416c00c2e862b6b602d",
+        "P-2030-GER-0002": "af59a2469bd2b9ab1c671dfcce5b219b0bc58000c7418d28b69e8a7eba4f6d8b",
+        "P-2030-GER-0003": "bbe4d6aa9643aa4827b26a1730e4f8a4fd37d3a60ed466aa3d6b2b688099937a",
+        "P-2030-GER-0004": "2df14fdfe23e1e9fd5b0a9d7bdc7a8f2c8f27171754eb8baa9bfee91338d502c",
+        "P-2030-GER-0005": "f19943417475d6c6122ca677239435e977161eac389050fba8020546aeba7a7e",
+        "P-2030-GER-0006": "d66209eaa347c3b218f45593cd802ab66815af1e868a5eb35d097450d22010c0",
+        "P-2030-GER-0007": "91ed3b2850e33f6dd0a6c30b01e54278df35c2c11d585814c99d5ce4c64611bc",
+        "P-2030-GER-0008": "59d349ec2de9cd5ce854c6b46290a6d60151c0767c2ce16f54a210eb6db48696",
+        "P-2030-GER-0009": "4c67c123042b554e03a0fdbbeef2881daeabec02e84200fa974f204307ced5c2",
+        "P-2030-GER-0010": "ea26561cd1c7fe046930c4a9685aa4b94c3d98b401edbb4dd3937c6e578b78ca",
+        "P-2030-GER-0011": "d5d9589e22a263106bb1482aa042affd271281a782982cbbcb0177d6a7593742",
+        "P-2030-GER-0012": "f25803712c6d21076bda087dc20a49f2cda2b25c669c690bdecf9471fab85b36",
+        "P-2030-GER-0013": "968b30029f4a0b1e2fd1eee656ff4c8272fe6579db08bbfce5df82e675629653",
+        "P-2030-HUN-0001": "ec9ec11b03436face91bb8fc923c0e77d23898c236d47071af46f29dfcf117a4",
+        "P-2030-HUN-0002": "c76e335cc1be5342f255ca24022c0044545f7ff7a6febf73b2db4bceb2a01557",
+        "P-2030-HUN-0003": "b5227fd41c3ec0c9af3ad240f920f4d702a234456f6cce99e92c76403d5e2a09",
+        "P-2030-POL-0001": "e0362d19093d3412c490b659cb904a85bd32b15c02a8768de55d7b23fac7d56e",
+        "P-2030-POL-0002": "205ac5132834b865a2b156ab75e5222aed3eecf2b4c4fd14ea4fa62ef30370a3",
+        "P-2030-POL-0003": "47fabf970fa12d60f32bb491898b1157389267abd59a65e7f9a0fef1e9653c18",
+        "P-2030-POL-0004": "a7813ba3244a76d5b349751ac992302c813c25aa5607613c621450f247c1174d"
+      },
+      "lifecycle": "f488ad031a7b2e733af02870e20e11ec403e1ca16a8630344187999d9efb3674",
+      "ranking": [
+        [
+          "P-2030-GER-0003",
+          0
+        ],
+        [
+          "P-2030-GER-0013",
+          0
+        ],
+        [
+          "P-2030-GER-0010",
+          0
+        ],
+        [
+          "P-2030-GER-0012",
+          0
+        ],
+        [
+          "P-2030-HUN-0002",
+          0
+        ],
+        [
+          "P-2030-GER-0008",
+          0
+        ],
+        [
+          "P-2030-BOG-0003",
+          0
+        ],
+        [
+          "P-2030-POL-0003",
+          0
+        ],
+        [
+          "P-2030-GER-0002",
+          0
+        ],
+        [
+          "P-2030-BOG-0002",
+          0
+        ],
+        [
+          "P-2030-BOG-0004",
+          0
+        ],
+        [
+          "P-2030-POL-0004",
+          0
+        ],
+        [
+          "P-2030-GER-0001",
+          0
+        ],
+        [
+          "P-2030-GER-0007",
+          0
+        ],
+        [
+          "P-2030-GER-0011",
+          0
+        ],
+        [
+          "P-2030-GER-0009",
+          0
+        ],
+        [
+          "P-2030-HUN-0001",
+          0
+        ],
+        [
+          "P-2030-POL-0002",
+          0
+        ],
+        [
+          "P-2030-BOG-0001",
+          0
+        ],
+        [
+          "P-2030-GER-0004",
+          0
+        ],
+        [
+          "P-2030-GER-0006",
+          0
+        ],
+        [
+          "P-2030-POL-0001",
+          0
+        ],
+        [
+          "P-2030-GER-0005",
+          0
+        ]
+      ],
+      "development": {
+        "P-2030-BOG-0004": {
+          "Motivation": [
+            132,
+            133
+          ]
+        },
+        "P-2030-GER-0008": {
+          "Trick shots": [
+            162,
+            163
+          ]
+        },
+        "P-2030-HUN-0003": {
+          "Blocking": [
+            63,
+            64
+          ]
+        }
+      },
+      "advance": "4a18e229d1bc8d71431fb3ab90557b150de7347a92f83e1e77affe679c3d5f83"
+    }
+  },
+  "source": {
+    "audit": {
+      "revisions": 7,
+      "steps": 10,
+      "head": "source-published",
+      "started_at": "saved-revision-32d72bc2fbe96c7a689801e90b7df5a8",
+      "anchor": "not-used"
+    },
+    "revisions": {
+      "saved-revision-32d72bc2fbe96c7a689801e90b7df5a8": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": null,
+        "root": "9bf07da98f42d308418968908c39d4fe376c556eee52004321746075542951ce",
+        "tour": "7dd6125420360e15b1d3db0bfb8d0daa797340d8f8e5f69cafa0744c11000a1e",
+        "checkpoint": "b40edef40ab04f51593846fb14bfede50e556ab417f06bef97ed74cb074b88cf"
+      },
+      "scheduled": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "saved-revision-32d72bc2fbe96c7a689801e90b7df5a8",
+        "root": "da7413ac268443eb041885e62ba2708e5c829088f176b73690aeeee589f736c7",
+        "tour": "f0e0dc4c1bc5aabc206d3c299d5d0f80cc80510fb5feab9d5ce84a1dee9eff5b",
+        "checkpoint": "b40edef40ab04f51593846fb14bfede50e556ab417f06bef97ed74cb074b88cf"
+      },
+      "week-2": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "scheduled",
+        "root": "7858f89ee7e48e1cf98865d66402a391be2088c8e87146aa27ded62ad35b7c9d",
+        "tour": "8ab4e55106464bbb9ae54e7c751e62c0d9029409573a36622cb0d773df36ef4a",
+        "checkpoint": "38322dd563051ac5c0b33dec27e9127ed6a223057be300b9260c5fba92c823ef"
+      },
+      "week-3": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "week-2",
+        "root": "c04296bee72759d4ebe1a6e5b8809ef6fe643716fc54db1beb02d848fd2c9861",
+        "tour": "b1a3157f0871d6b78717fc3c3a7ca077ebf31e76c97d59cecd65f7d23e25aa25",
+        "checkpoint": "1caa55b2b1266b94b22456e166abe248896518062a59efd6121462b38434d72f"
+      },
+      "draw": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "week-3",
+        "root": "b204fa5d3f3a422945e406ce9518fcac9cf7e892e21d35fbeda8f3be520e6554",
+        "tour": "526757771934fbdbd562a16189012716b236450e5b633de245e8fbf21ee2fd1e",
+        "checkpoint": "1caa55b2b1266b94b22456e166abe248896518062a59efd6121462b38434d72f"
+      },
+      "source-matches": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "draw",
+        "root": "1073f6396da44ac3c8f1abac1d771023294b6662ddbb5c5dfd3cae6b8a9c2a8a",
+        "tour": "e37d5921d302d4958905f74192ea2de4903f91e1163d83b75992185089fe4940",
+        "checkpoint": "d385075b8f1bb05613a7db61ab20693e4b4765ed3f01d2fe12405b1fd69a9456"
+      },
+      "source-confirmed": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "source-matches",
+        "root": "dcf538dfd41f6997df363989ac90e62b5fc07f74dc2ed02c7279a55cd4cef3a2",
+        "tour": "16a4752ecaa1d022d0970463c16cc76fda1470d482d6ec54853fefeec782ae28",
+        "checkpoint": "d385075b8f1bb05613a7db61ab20693e4b4765ed3f01d2fe12405b1fd69a9456"
+      },
+      "source-published": {
+        "owner": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "parent": "source-confirmed",
+        "root": "a3a608c80350b4c9263ab8e063b6de60fce1d6a1b5df63184c1499fce6cd2871",
+        "tour": "191411aec816cb498d434b1bd0e880f518f2591f6d1eccb030eafc3701b9a650",
+        "checkpoint": "3948cecfe95d4dba2e6d3f6da4ac234897c122e68430b2eac7ed25eac50a70f4"
+      }
+    },
+    "sport": {
+      "week": 4,
+      "turn_pro_w2": {
+        "schema_version": "player_turn_pro_decision.v1",
+        "run_id": "run-32d72bc2fbe96c7a689801e90b7df5a8",
+        "branch_id": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "player_id": "P-2030-GER-0005",
+        "effective_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 2
+        },
+        "decision_source": "player_ai",
+        "source_state_fingerprint": "bd393b4d21fb226b2adb6b6b59469c869bfe971792ef07bacb23256c08011f33",
+        "provenance": "turn_pro_model.v1:pre-alpha-turn-pro.v2; weekly_chance=0.003147255552; draw=0.000730310237",
+        "evidence": {
+          "schema_version": "turn_pro_decision_evidence.v1",
+          "age": 17,
+          "home_opportunity": false,
+          "observation": {
+            "schema_version": "turn_pro_observation.v1",
+            "player_id": "P-2030-GER-0005",
+            "source": "self_perception.v1",
+            "perceived_overall": 65.460231,
+            "perceived_groups": [
+              [
+                "Technical",
+                63.787732
+              ],
+              [
+                "Move",
+                55.011687
+              ],
+              [
+                "Tactics",
+                85.139935
+              ],
+              [
+                "Mental",
+                60.132221
+              ],
+              [
+                "Physical",
+                69.736911
+              ],
+              [
+                "Creativity",
+                60.303684
+              ]
+            ],
+            "perceived_attributes": [
+              [
+                "Forehand",
+                67.392619
+              ],
+              [
+                "Backhand",
+                65.070296
+              ],
+              [
+                "Volley",
+                62.202531
+              ],
+              [
+                "Drop Shot",
+                55.842204
+              ],
+              [
+                "Lob",
+                76.994247
+              ],
+              [
+                "Boast",
+                68.635238
+              ],
+              [
+                "Precision",
+                60.847461
+              ],
+              [
+                "Variability",
+                55.391505
+              ],
+              [
+                "Power",
+                67.022855
+              ],
+              [
+                "Control",
+                58.478366
+              ],
+              [
+                "Footwork",
+                54.115477
+              ],
+              [
+                "Range",
+                49.750061
+              ],
+              [
+                "Positioning",
+                60.378174
+              ],
+              [
+                "Efficiency",
+                54.670025
+              ],
+              [
+                "Balance",
+                53.533287
+              ],
+              [
+                "Explosiveness",
+                60.978421
+              ],
+              [
+                "Hustle",
+                51.319803
+              ],
+              [
+                "Court Dominance",
+                57.38908
+              ],
+              [
+                "Blocking",
+                52.970858
+              ],
+              [
+                "Anticipation",
+                81.315147
+              ],
+              [
+                "Shot Selection",
+                87.787849
+              ],
+              [
+                "Pace",
+                82.904671
+              ],
+              [
+                "Adaptability",
+                84.704651
+              ],
+              [
+                "Analysis",
+                87.10708
+              ],
+              [
+                "Offense",
+                88.783442
+              ],
+              [
+                "Defense",
+                84.30643
+              ],
+              [
+                "Listening",
+                84.243173
+              ],
+              [
+                "Vision",
+                85.106968
+              ],
+              [
+                "Focus",
+                63.790129
+              ],
+              [
+                "Composure",
+                60.659756
+              ],
+              [
+                "Consistency",
+                48.241228
+              ],
+              [
+                "Patience",
+                55.861309
+              ],
+              [
+                "Aggressiveness",
+                58.794825
+              ],
+              [
+                "Confidence",
+                69.188234
+              ],
+              [
+                "Self Control",
+                60.621164
+              ],
+              [
+                "Discipline",
+                68.694067
+              ],
+              [
+                "Motivation",
+                53.514176
+              ],
+              [
+                "Toughness",
+                61.957327
+              ],
+              [
+                "Speed",
+                72.843951
+              ],
+              [
+                "Stamina",
+                60.453404
+              ],
+              [
+                "Endurance",
+                79.577711
+              ],
+              [
+                "Strength",
+                77.732822
+              ],
+              [
+                "Flexibility",
+                59.968117
+              ],
+              [
+                "Reflexes",
+                67.861443
+              ],
+              [
+                "Coordination",
+                66.440086
+              ],
+              [
+                "Agility",
+                72.36351
+              ],
+              [
+                "Durability",
+                70.391154
+              ],
+              [
+                "Improvisation",
+                59.579277
+              ],
+              [
+                "Risk Taking",
+                74.155447
+              ],
+              [
+                "Unpredictability",
+                60.708919
+              ],
+              [
+                "Flair",
+                63.490564
+              ],
+              [
+                "Winner",
+                61.363149
+              ],
+              [
+                "Deception",
+                52.746844
+              ],
+              [
+                "Trick shots",
+                58.328749
+              ],
+              [
+                "Racket skill",
+                62.679632
+              ],
+              [
+                "Spin",
+                57.010308
+              ],
+              [
+                "Touch",
+                52.973948
+              ]
+            ],
+            "financial_level": null,
+            "ambition": 0.452,
+            "professionalism": 0.4352,
+            "readiness": 0.053236046101,
+            "policy_fingerprint": "d7f76b4f3e3c812353003da546de59ee5e035e29ab0d463b53cc33f09ea76cab"
+          }
+        },
+        "tie_break_token": "fb2ef1ddef052c351e78fc7573d12dfda97023fd9ce9ea9e989f5b7aa6b7f8d3"
+      },
+      "entry_and_draw": "c97c7db70f9516ed16d61add66266c37790d4b79f5c404d385395b2a249629ac",
+      "players": {
+        "P-2030-BOG-0001": "2c26c5b44474d65098163e76bf60c47b9b97d40df028363f4f3dff3cf8ca734a",
+        "P-2030-BOG-0002": "dd0b79ff50f2b62e278877313790e9e0ab3a2a21b26d150660b6188dc7cf5a88",
+        "P-2030-BOG-0003": "78457b0304dde5f60ea15b92c3cfcc95b5c31d9256975a5427a50f757042b5b1",
+        "P-2030-BOG-0004": "c40e435bbcef5fcf2421edd8be7e355b4fe36b6d059c03b18c7353716162eae0",
+        "P-2030-GER-0001": "a781677ad032d6560b15f29a5f4a8e46fa153f4736a3986d691bdcf6fa0b2f35",
+        "P-2030-GER-0002": "cf9f1c73f63c3f32fc7ea8c1245a68fed320cf6a85817872d3990e3883462a15",
+        "P-2030-GER-0003": "09bff92676aea83037fd36a73cc7aa648a31fc1245460b20503503577e8d21b0",
+        "P-2030-GER-0004": "b4e208ea52b4559bd16f5a61eb80894884e1d8bd546ae7abd72c28f8d1868551",
+        "P-2030-GER-0005": "4169e1a5685d929e225d35281d1cb50929a5d3b3ec09ffbc1d6b5fb8d8c6c30b",
+        "P-2030-GER-0006": "dd3a096685718d07ca639765cc8aae35c8a8b0c4588f5864afaf2c2bcf19a79b",
+        "P-2030-GER-0007": "0155d86aed3dc3ccfc009dce2e9b4d65263ec43657417b1b509095abbb05ccad",
+        "P-2030-GER-0008": "f48708c166622eccbd00909055e3543cbd5b3987b41dd53464d51897c11fb1b9",
+        "P-2030-GER-0009": "72f71598c50ef8819a7109f438d7fc1a57105d8ccf49a3b2ef53739b3fdafb53",
+        "P-2030-GER-0010": "e6392001182eae0a93f8f0bcafefc10ab8ff8e19d8a26b67fdbebef41542cab2",
+        "P-2030-GER-0011": "7580f6bc5e4df4eb78aaea59060260a64d1231c47002178110eb436dd0229952",
+        "P-2030-GER-0012": "c266202ea8b01fc518fd5f03fc7a00057b2ae9a78210d3f29e2c6ef295ac5190",
+        "P-2030-GER-0013": "b963f55f8b72a924c3da18f361d27f556d90dc0ef5ef5b7ea9c46dbe56524b12",
+        "P-2030-HUN-0001": "c40e0e4ae0430e9ab444ff94e107ab8ef834e29cc8963387be12f2cc41968df7",
+        "P-2030-HUN-0002": "72937e86318ccb869505034ee3e7cc60eae07c621e08572c9f065d1020205f2d",
+        "P-2030-HUN-0003": "cd9d6b6b2aa421a3d872cc015a62f9356ff26c00e4ca137fc500f9dc870f3819",
+        "P-2030-POL-0001": "99c2dfaea35588d95233d6552eeb10f05d9196a15d3570c112f9863edf51fe7a",
+        "P-2030-POL-0002": "a361a3dd7934e4764d594f5321188e8bfd153c86337fdffa00609fedd4f17814",
+        "P-2030-POL-0003": "87fe5fa2cc56cca75d1b91b1ff91dd77000d8c29e6e93f941c6820e509184f28",
+        "P-2030-POL-0004": "bf28f325b3dc3fec09310f87168e5648d694347d33c7254c346467ea22a00ca1"
+      },
+      "lifecycle": "d81b9cd28ea13c93d2e3a34ec959a1b598f4891a6e42e0d6e5c96e5e417b8cb0",
+      "ranking": [
+        [
+          "P-2030-BOG-0003",
+          100
+        ],
+        [
+          "P-2030-BOG-0002",
+          60
+        ],
+        [
+          "P-2030-BOG-0004",
+          30
+        ],
+        [
+          "P-2030-BOG-0001",
+          30
+        ],
+        [
+          "P-2030-GER-0003",
+          0
+        ],
+        [
+          "P-2030-GER-0013",
+          0
+        ],
+        [
+          "P-2030-GER-0010",
+          0
+        ],
+        [
+          "P-2030-GER-0012",
+          0
+        ],
+        [
+          "P-2030-HUN-0002",
+          0
+        ],
+        [
+          "P-2030-GER-0008",
+          0
+        ],
+        [
+          "P-2030-POL-0003",
+          0
+        ],
+        [
+          "P-2030-GER-0002",
+          0
+        ],
+        [
+          "P-2030-POL-0004",
+          0
+        ],
+        [
+          "P-2030-GER-0001",
+          0
+        ],
+        [
+          "P-2030-GER-0007",
+          0
+        ],
+        [
+          "P-2030-GER-0011",
+          0
+        ],
+        [
+          "P-2030-GER-0009",
+          0
+        ],
+        [
+          "P-2030-HUN-0001",
+          0
+        ],
+        [
+          "P-2030-POL-0002",
+          0
+        ],
+        [
+          "P-2030-GER-0004",
+          0
+        ],
+        [
+          "P-2030-GER-0006",
+          0
+        ],
+        [
+          "P-2030-POL-0001",
+          0
+        ],
+        [
+          "P-2030-GER-0005",
+          0
+        ]
+      ],
+      "development": {
+        "P-2030-GER-0009": {
+          "Forehand": [
+            157,
+            158
+          ]
+        },
+        "P-2030-POL-0004": {
+          "Power": [
+            101,
+            102
+          ]
+        }
+      },
+      "advance": "0248bf88e336971f4ca97367caec42c67d18605657e5ee3867fa16bd5a10665d",
+      "turn_pro_w4": {
+        "schema_version": "player_turn_pro_decision.v1",
+        "run_id": "run-32d72bc2fbe96c7a689801e90b7df5a8",
+        "branch_id": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "player_id": "P-2030-HUN-0003",
+        "effective_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 4
+        },
+        "decision_source": "player_ai",
+        "source_state_fingerprint": "b5d47c24ea19a5c314945e2f9d0bb27932f9171b4e1da29abb60b57734972826",
+        "provenance": "turn_pro_model.v1:pre-alpha-turn-pro.v2; weekly_chance=0.000393393201; draw=0.000024029017",
+        "evidence": {
+          "schema_version": "turn_pro_decision_evidence.v1",
+          "age": 15,
+          "home_opportunity": false,
+          "observation": {
+            "schema_version": "turn_pro_observation.v1",
+            "player_id": "P-2030-HUN-0003",
+            "source": "self_perception.v1",
+            "perceived_overall": 42.865156,
+            "perceived_groups": [
+              [
+                "Technical",
+                51.985729
+              ],
+              [
+                "Move",
+                25.861951
+              ],
+              [
+                "Tactics",
+                32.139921
+              ],
+              [
+                "Mental",
+                41.420916
+              ],
+              [
+                "Physical",
+                45.221768
+              ],
+              [
+                "Creativity",
+                58.023471
+              ]
+            ],
+            "perceived_attributes": [
+              [
+                "Forehand",
+                54.680437
+              ],
+              [
+                "Backhand",
+                46.99743
+              ],
+              [
+                "Volley",
+                55.123262
+              ],
+              [
+                "Drop Shot",
+                66.800841
+              ],
+              [
+                "Lob",
+                57.3489
+              ],
+              [
+                "Boast",
+                49.662942
+              ],
+              [
+                "Precision",
+                53.329153
+              ],
+              [
+                "Variability",
+                48.924219
+              ],
+              [
+                "Power",
+                43.576679
+              ],
+              [
+                "Control",
+                43.413427
+              ],
+              [
+                "Footwork",
+                31.336207
+              ],
+              [
+                "Range",
+                21.859479
+              ],
+              [
+                "Positioning",
+                25.595282
+              ],
+              [
+                "Efficiency",
+                28.724696
+              ],
+              [
+                "Balance",
+                23.305206
+              ],
+              [
+                "Explosiveness",
+                22.790301
+              ],
+              [
+                "Hustle",
+                18.967683
+              ],
+              [
+                "Court Dominance",
+                30.410059
+              ],
+              [
+                "Blocking",
+                29.768642
+              ],
+              [
+                "Anticipation",
+                36.120451
+              ],
+              [
+                "Shot Selection",
+                37.833511
+              ],
+              [
+                "Pace",
+                27.818629
+              ],
+              [
+                "Adaptability",
+                29.626038
+              ],
+              [
+                "Analysis",
+                29.454706
+              ],
+              [
+                "Offense",
+                32.658442
+              ],
+              [
+                "Defense",
+                37.261384
+              ],
+              [
+                "Listening",
+                30.017055
+              ],
+              [
+                "Vision",
+                28.469074
+              ],
+              [
+                "Focus",
+                35.29737
+              ],
+              [
+                "Composure",
+                36.818037
+              ],
+              [
+                "Consistency",
+                44.839356
+              ],
+              [
+                "Patience",
+                41.042239
+              ],
+              [
+                "Aggressiveness",
+                39.632517
+              ],
+              [
+                "Confidence",
+                36.942637
+              ],
+              [
+                "Self Control",
+                45.571212
+              ],
+              [
+                "Discipline",
+                44.967034
+              ],
+              [
+                "Motivation",
+                42.30091
+              ],
+              [
+                "Toughness",
+                46.797849
+              ],
+              [
+                "Speed",
+                42.521376
+              ],
+              [
+                "Stamina",
+                45.228763
+              ],
+              [
+                "Endurance",
+                45.550575
+              ],
+              [
+                "Strength",
+                45.643923
+              ],
+              [
+                "Flexibility",
+                46.299625
+              ],
+              [
+                "Reflexes",
+                46.738888
+              ],
+              [
+                "Coordination",
+                55.892772
+              ],
+              [
+                "Agility",
+                38.297754
+              ],
+              [
+                "Durability",
+                40.822241
+              ],
+              [
+                "Improvisation",
+                56.031788
+              ],
+              [
+                "Risk Taking",
+                55.164962
+              ],
+              [
+                "Unpredictability",
+                52.891922
+              ],
+              [
+                "Flair",
+                57.253896
+              ],
+              [
+                "Winner",
+                60.18139
+              ],
+              [
+                "Deception",
+                60.665384
+              ],
+              [
+                "Trick shots",
+                59.656241
+              ],
+              [
+                "Racket skill",
+                52.5438
+              ],
+              [
+                "Spin",
+                63.817385
+              ],
+              [
+                "Touch",
+                62.027939
+              ]
+            ],
+            "financial_level": null,
+            "ambition": 0.6974,
+            "professionalism": 0.4668,
+            "readiness": 0.008482453073,
+            "policy_fingerprint": "d7f76b4f3e3c812353003da546de59ee5e035e29ab0d463b53cc33f09ea76cab"
+          }
+        },
+        "tie_break_token": "0927edbb1278a9f03d1b7ae9607ea869c76ed58ddb5d19909ba925cd3d46ea7f"
+      },
+      "matches": {
+        "native-cup:sf1": {
+          "winner": "P-2030-BOG-0003",
+          "sets": [
+            {
+              "set_number": 1,
+              "winner_player_id": "P-2030-BOG-0004",
+              "loser_player_id": "P-2030-BOG-0003",
+              "winner_games": 11,
+              "loser_games": 9,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 2,
+              "winner_player_id": "P-2030-BOG-0004",
+              "loser_player_id": "P-2030-BOG-0003",
+              "winner_games": 11,
+              "loser_games": 7,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 3,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0004",
+              "winner_games": 11,
+              "loser_games": 8,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 4,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0004",
+              "winner_games": 11,
+              "loser_games": 2,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 5,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0004",
+              "winner_games": 11,
+              "loser_games": 9,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            }
+          ],
+          "rallies": 91,
+          "rally_log": "0a39a2b3c47029698bc6b2cdb4a5326b70de9b978e1aeb6cf857046cdbd03d30",
+          "full_detail": "85223dc30ec6e818c709ae2aa3f6d14cddc3d827b847ea15c202baacecd35645"
+        },
+        "native-cup:sf2": {
+          "winner": "P-2030-BOG-0002",
+          "sets": [
+            {
+              "set_number": 1,
+              "winner_player_id": "P-2030-BOG-0001",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 11,
+              "loser_games": 7,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 2,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0001",
+              "winner_games": 11,
+              "loser_games": 7,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 3,
+              "winner_player_id": "P-2030-BOG-0001",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 14,
+              "loser_games": 12,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 4,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0001",
+              "winner_games": 11,
+              "loser_games": 6,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 5,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0001",
+              "winner_games": 11,
+              "loser_games": 9,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            }
+          ],
+          "rallies": 101,
+          "rally_log": "a1ffa8d38de867fe9a8ba42ad71fb02475992e6bac9059c0d89d192395c00791",
+          "full_detail": "b15510f9f3de5ffdac3692b88628f2332560c5330be76166309744f7ccdf83db"
+        },
+        "native-cup:final": {
+          "winner": "P-2030-BOG-0003",
+          "sets": [
+            {
+              "set_number": 1,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0003",
+              "winner_games": 11,
+              "loser_games": 9,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 2,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0003",
+              "winner_games": 11,
+              "loser_games": 8,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 3,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 11,
+              "loser_games": 8,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 4,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 11,
+              "loser_games": 7,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 5,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 11,
+              "loser_games": 5,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            }
+          ],
+          "rallies": 94,
+          "rally_log": "375099e26265fb62901e642465e7a7089cd4a05cc3def8e998f5ab2c7b7faa7a",
+          "full_detail": "13a4750a292f463985f282a7df48eaec227c375cff6b84160b4ca71149acf96f"
+        }
+      }
+    }
+  },
+  "restored_child": {
+    "audit": {
+      "revisions": 12,
+      "steps": 14,
+      "head": "child-published",
+      "started_at": "saved-revision-32d72bc2fbe96c7a689801e90b7df5a8",
+      "anchor": "not-used"
+    },
+    "revisions": {
+      "child-fork": {
+        "owner": "cup-child",
+        "parent": "source-published",
+        "root": "950cb4b8a45bf91aeddaf787cec2b86055e88694a765f790c5e0475318cc310f",
+        "tour": "191411aec816cb498d434b1bd0e880f518f2591f6d1eccb030eafc3701b9a650",
+        "checkpoint": "3948cecfe95d4dba2e6d3f6da4ac234897c122e68430b2eac7ed25eac50a70f4"
+      },
+      "child-restore": {
+        "owner": "cup-child",
+        "parent": "child-fork",
+        "root": "33db62c3f243902c4a192dae7e5bf7edf1d4782e9a1736363b2bb5ac2cc83457",
+        "tour": "526757771934fbdbd562a16189012716b236450e5b633de245e8fbf21ee2fd1e",
+        "checkpoint": "1caa55b2b1266b94b22456e166abe248896518062a59efd6121462b38434d72f"
+      },
+      "child-matches": {
+        "owner": "cup-child",
+        "parent": "child-restore",
+        "root": "a756ad32b484bbad5c8611bcececfa018ef726c0733bd1dc783e5070e7277295",
+        "tour": "156bbdbed916ea634b3047cffd8dfc4982d26f74a90e7f0949108068dec629b0",
+        "checkpoint": "9e40bd94149b27a061ae4855f73e9218cdcd46e5c472961d9802de7ba3df6062"
+      },
+      "child-confirmed": {
+        "owner": "cup-child",
+        "parent": "child-matches",
+        "root": "8a19636ca53a2e9200773efbcf44b3cbd9b1b13874b93ea6365168e6746a4442",
+        "tour": "e193af23884ad73547ab1f614b5c1bc52059fcfbc5d5c8c2765c9401f1150820",
+        "checkpoint": "9e40bd94149b27a061ae4855f73e9218cdcd46e5c472961d9802de7ba3df6062"
+      },
+      "child-published": {
+        "owner": "cup-child",
+        "parent": "child-confirmed",
+        "root": "b4bf7907526c9465523d9c8f4d626b949e474ddf885772f48d5394fbb35b2663",
+        "tour": "9a34abec66b198ef6152ab5deb4119f357f2be2d980369d4b035a235fcd1d917",
+        "checkpoint": "ed1ebb9ca06619cee49c6acd6e0f5a5ca0737f00ed91a77c5a4c91eb2cc7d7e8"
+      }
+    },
+    "sport": {
+      "week": 4,
+      "turn_pro_w2": {
+        "schema_version": "player_turn_pro_decision.v1",
+        "run_id": "run-32d72bc2fbe96c7a689801e90b7df5a8",
+        "branch_id": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "player_id": "P-2030-GER-0005",
+        "effective_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 2
+        },
+        "decision_source": "player_ai",
+        "source_state_fingerprint": "bd393b4d21fb226b2adb6b6b59469c869bfe971792ef07bacb23256c08011f33",
+        "provenance": "turn_pro_model.v1:pre-alpha-turn-pro.v2; weekly_chance=0.003147255552; draw=0.000730310237",
+        "evidence": {
+          "schema_version": "turn_pro_decision_evidence.v1",
+          "age": 17,
+          "home_opportunity": false,
+          "observation": {
+            "schema_version": "turn_pro_observation.v1",
+            "player_id": "P-2030-GER-0005",
+            "source": "self_perception.v1",
+            "perceived_overall": 65.460231,
+            "perceived_groups": [
+              [
+                "Technical",
+                63.787732
+              ],
+              [
+                "Move",
+                55.011687
+              ],
+              [
+                "Tactics",
+                85.139935
+              ],
+              [
+                "Mental",
+                60.132221
+              ],
+              [
+                "Physical",
+                69.736911
+              ],
+              [
+                "Creativity",
+                60.303684
+              ]
+            ],
+            "perceived_attributes": [
+              [
+                "Forehand",
+                67.392619
+              ],
+              [
+                "Backhand",
+                65.070296
+              ],
+              [
+                "Volley",
+                62.202531
+              ],
+              [
+                "Drop Shot",
+                55.842204
+              ],
+              [
+                "Lob",
+                76.994247
+              ],
+              [
+                "Boast",
+                68.635238
+              ],
+              [
+                "Precision",
+                60.847461
+              ],
+              [
+                "Variability",
+                55.391505
+              ],
+              [
+                "Power",
+                67.022855
+              ],
+              [
+                "Control",
+                58.478366
+              ],
+              [
+                "Footwork",
+                54.115477
+              ],
+              [
+                "Range",
+                49.750061
+              ],
+              [
+                "Positioning",
+                60.378174
+              ],
+              [
+                "Efficiency",
+                54.670025
+              ],
+              [
+                "Balance",
+                53.533287
+              ],
+              [
+                "Explosiveness",
+                60.978421
+              ],
+              [
+                "Hustle",
+                51.319803
+              ],
+              [
+                "Court Dominance",
+                57.38908
+              ],
+              [
+                "Blocking",
+                52.970858
+              ],
+              [
+                "Anticipation",
+                81.315147
+              ],
+              [
+                "Shot Selection",
+                87.787849
+              ],
+              [
+                "Pace",
+                82.904671
+              ],
+              [
+                "Adaptability",
+                84.704651
+              ],
+              [
+                "Analysis",
+                87.10708
+              ],
+              [
+                "Offense",
+                88.783442
+              ],
+              [
+                "Defense",
+                84.30643
+              ],
+              [
+                "Listening",
+                84.243173
+              ],
+              [
+                "Vision",
+                85.106968
+              ],
+              [
+                "Focus",
+                63.790129
+              ],
+              [
+                "Composure",
+                60.659756
+              ],
+              [
+                "Consistency",
+                48.241228
+              ],
+              [
+                "Patience",
+                55.861309
+              ],
+              [
+                "Aggressiveness",
+                58.794825
+              ],
+              [
+                "Confidence",
+                69.188234
+              ],
+              [
+                "Self Control",
+                60.621164
+              ],
+              [
+                "Discipline",
+                68.694067
+              ],
+              [
+                "Motivation",
+                53.514176
+              ],
+              [
+                "Toughness",
+                61.957327
+              ],
+              [
+                "Speed",
+                72.843951
+              ],
+              [
+                "Stamina",
+                60.453404
+              ],
+              [
+                "Endurance",
+                79.577711
+              ],
+              [
+                "Strength",
+                77.732822
+              ],
+              [
+                "Flexibility",
+                59.968117
+              ],
+              [
+                "Reflexes",
+                67.861443
+              ],
+              [
+                "Coordination",
+                66.440086
+              ],
+              [
+                "Agility",
+                72.36351
+              ],
+              [
+                "Durability",
+                70.391154
+              ],
+              [
+                "Improvisation",
+                59.579277
+              ],
+              [
+                "Risk Taking",
+                74.155447
+              ],
+              [
+                "Unpredictability",
+                60.708919
+              ],
+              [
+                "Flair",
+                63.490564
+              ],
+              [
+                "Winner",
+                61.363149
+              ],
+              [
+                "Deception",
+                52.746844
+              ],
+              [
+                "Trick shots",
+                58.328749
+              ],
+              [
+                "Racket skill",
+                62.679632
+              ],
+              [
+                "Spin",
+                57.010308
+              ],
+              [
+                "Touch",
+                52.973948
+              ]
+            ],
+            "financial_level": null,
+            "ambition": 0.452,
+            "professionalism": 0.4352,
+            "readiness": 0.053236046101,
+            "policy_fingerprint": "d7f76b4f3e3c812353003da546de59ee5e035e29ab0d463b53cc33f09ea76cab"
+          }
+        },
+        "tie_break_token": "fb2ef1ddef052c351e78fc7573d12dfda97023fd9ce9ea9e989f5b7aa6b7f8d3"
+      },
+      "entry_and_draw": "9ce1559d77621bb70b4d27eb7b6e5b3be0b1164fcd458dd64d48d80bf3754780",
+      "players": {
+        "P-2030-BOG-0001": "2c26c5b44474d65098163e76bf60c47b9b97d40df028363f4f3dff3cf8ca734a",
+        "P-2030-BOG-0002": "dd0b79ff50f2b62e278877313790e9e0ab3a2a21b26d150660b6188dc7cf5a88",
+        "P-2030-BOG-0003": "78457b0304dde5f60ea15b92c3cfcc95b5c31d9256975a5427a50f757042b5b1",
+        "P-2030-BOG-0004": "c40e435bbcef5fcf2421edd8be7e355b4fe36b6d059c03b18c7353716162eae0",
+        "P-2030-GER-0001": "a781677ad032d6560b15f29a5f4a8e46fa153f4736a3986d691bdcf6fa0b2f35",
+        "P-2030-GER-0002": "cf9f1c73f63c3f32fc7ea8c1245a68fed320cf6a85817872d3990e3883462a15",
+        "P-2030-GER-0003": "09bff92676aea83037fd36a73cc7aa648a31fc1245460b20503503577e8d21b0",
+        "P-2030-GER-0004": "b4e208ea52b4559bd16f5a61eb80894884e1d8bd546ae7abd72c28f8d1868551",
+        "P-2030-GER-0005": "4169e1a5685d929e225d35281d1cb50929a5d3b3ec09ffbc1d6b5fb8d8c6c30b",
+        "P-2030-GER-0006": "dd3a096685718d07ca639765cc8aae35c8a8b0c4588f5864afaf2c2bcf19a79b",
+        "P-2030-GER-0007": "0155d86aed3dc3ccfc009dce2e9b4d65263ec43657417b1b509095abbb05ccad",
+        "P-2030-GER-0008": "f48708c166622eccbd00909055e3543cbd5b3987b41dd53464d51897c11fb1b9",
+        "P-2030-GER-0009": "72f71598c50ef8819a7109f438d7fc1a57105d8ccf49a3b2ef53739b3fdafb53",
+        "P-2030-GER-0010": "e6392001182eae0a93f8f0bcafefc10ab8ff8e19d8a26b67fdbebef41542cab2",
+        "P-2030-GER-0011": "7580f6bc5e4df4eb78aaea59060260a64d1231c47002178110eb436dd0229952",
+        "P-2030-GER-0012": "c266202ea8b01fc518fd5f03fc7a00057b2ae9a78210d3f29e2c6ef295ac5190",
+        "P-2030-GER-0013": "b963f55f8b72a924c3da18f361d27f556d90dc0ef5ef5b7ea9c46dbe56524b12",
+        "P-2030-HUN-0001": "c40e0e4ae0430e9ab444ff94e107ab8ef834e29cc8963387be12f2cc41968df7",
+        "P-2030-HUN-0002": "72937e86318ccb869505034ee3e7cc60eae07c621e08572c9f065d1020205f2d",
+        "P-2030-HUN-0003": "cd9d6b6b2aa421a3d872cc015a62f9356ff26c00e4ca137fc500f9dc870f3819",
+        "P-2030-POL-0001": "99c2dfaea35588d95233d6552eeb10f05d9196a15d3570c112f9863edf51fe7a",
+        "P-2030-POL-0002": "a361a3dd7934e4764d594f5321188e8bfd153c86337fdffa00609fedd4f17814",
+        "P-2030-POL-0003": "87fe5fa2cc56cca75d1b91b1ff91dd77000d8c29e6e93f941c6820e509184f28",
+        "P-2030-POL-0004": "bf28f325b3dc3fec09310f87168e5648d694347d33c7254c346467ea22a00ca1"
+      },
+      "lifecycle": "d81b9cd28ea13c93d2e3a34ec959a1b598f4891a6e42e0d6e5c96e5e417b8cb0",
+      "ranking": [
+        [
+          "P-2030-BOG-0003",
+          100
+        ],
+        [
+          "P-2030-BOG-0002",
+          60
+        ],
+        [
+          "P-2030-BOG-0004",
+          30
+        ],
+        [
+          "P-2030-BOG-0001",
+          30
+        ],
+        [
+          "P-2030-GER-0003",
+          0
+        ],
+        [
+          "P-2030-GER-0013",
+          0
+        ],
+        [
+          "P-2030-GER-0010",
+          0
+        ],
+        [
+          "P-2030-GER-0012",
+          0
+        ],
+        [
+          "P-2030-HUN-0002",
+          0
+        ],
+        [
+          "P-2030-GER-0008",
+          0
+        ],
+        [
+          "P-2030-POL-0003",
+          0
+        ],
+        [
+          "P-2030-GER-0002",
+          0
+        ],
+        [
+          "P-2030-POL-0004",
+          0
+        ],
+        [
+          "P-2030-GER-0001",
+          0
+        ],
+        [
+          "P-2030-GER-0007",
+          0
+        ],
+        [
+          "P-2030-GER-0011",
+          0
+        ],
+        [
+          "P-2030-GER-0009",
+          0
+        ],
+        [
+          "P-2030-HUN-0001",
+          0
+        ],
+        [
+          "P-2030-POL-0002",
+          0
+        ],
+        [
+          "P-2030-GER-0004",
+          0
+        ],
+        [
+          "P-2030-GER-0006",
+          0
+        ],
+        [
+          "P-2030-POL-0001",
+          0
+        ],
+        [
+          "P-2030-GER-0005",
+          0
+        ]
+      ],
+      "development": {
+        "P-2030-GER-0009": {
+          "Forehand": [
+            157,
+            158
+          ]
+        },
+        "P-2030-POL-0004": {
+          "Power": [
+            101,
+            102
+          ]
+        }
+      },
+      "advance": "e3e3c201adbdf3555cb023e0b87798f43d946fe684dee2c7201ad1b10480af6f",
+      "turn_pro_w4": {
+        "schema_version": "player_turn_pro_decision.v1",
+        "run_id": "run-32d72bc2fbe96c7a689801e90b7df5a8",
+        "branch_id": "branch-32d72bc2fbe96c7a689801e90b7df5a8",
+        "player_id": "P-2030-HUN-0003",
+        "effective_week": {
+          "calendar": {
+            "weeks_per_year": 61,
+            "season_start_year_week": 1,
+            "start_year": 2030,
+            "season_count": 2,
+            "schema_version": "run_calendar.v1"
+          },
+          "season_index": 0,
+          "week": 4
+        },
+        "decision_source": "player_ai",
+        "source_state_fingerprint": "b5d47c24ea19a5c314945e2f9d0bb27932f9171b4e1da29abb60b57734972826",
+        "provenance": "turn_pro_model.v1:pre-alpha-turn-pro.v2; weekly_chance=0.000393393201; draw=0.000024029017",
+        "evidence": {
+          "schema_version": "turn_pro_decision_evidence.v1",
+          "age": 15,
+          "home_opportunity": false,
+          "observation": {
+            "schema_version": "turn_pro_observation.v1",
+            "player_id": "P-2030-HUN-0003",
+            "source": "self_perception.v1",
+            "perceived_overall": 42.865156,
+            "perceived_groups": [
+              [
+                "Technical",
+                51.985729
+              ],
+              [
+                "Move",
+                25.861951
+              ],
+              [
+                "Tactics",
+                32.139921
+              ],
+              [
+                "Mental",
+                41.420916
+              ],
+              [
+                "Physical",
+                45.221768
+              ],
+              [
+                "Creativity",
+                58.023471
+              ]
+            ],
+            "perceived_attributes": [
+              [
+                "Forehand",
+                54.680437
+              ],
+              [
+                "Backhand",
+                46.99743
+              ],
+              [
+                "Volley",
+                55.123262
+              ],
+              [
+                "Drop Shot",
+                66.800841
+              ],
+              [
+                "Lob",
+                57.3489
+              ],
+              [
+                "Boast",
+                49.662942
+              ],
+              [
+                "Precision",
+                53.329153
+              ],
+              [
+                "Variability",
+                48.924219
+              ],
+              [
+                "Power",
+                43.576679
+              ],
+              [
+                "Control",
+                43.413427
+              ],
+              [
+                "Footwork",
+                31.336207
+              ],
+              [
+                "Range",
+                21.859479
+              ],
+              [
+                "Positioning",
+                25.595282
+              ],
+              [
+                "Efficiency",
+                28.724696
+              ],
+              [
+                "Balance",
+                23.305206
+              ],
+              [
+                "Explosiveness",
+                22.790301
+              ],
+              [
+                "Hustle",
+                18.967683
+              ],
+              [
+                "Court Dominance",
+                30.410059
+              ],
+              [
+                "Blocking",
+                29.768642
+              ],
+              [
+                "Anticipation",
+                36.120451
+              ],
+              [
+                "Shot Selection",
+                37.833511
+              ],
+              [
+                "Pace",
+                27.818629
+              ],
+              [
+                "Adaptability",
+                29.626038
+              ],
+              [
+                "Analysis",
+                29.454706
+              ],
+              [
+                "Offense",
+                32.658442
+              ],
+              [
+                "Defense",
+                37.261384
+              ],
+              [
+                "Listening",
+                30.017055
+              ],
+              [
+                "Vision",
+                28.469074
+              ],
+              [
+                "Focus",
+                35.29737
+              ],
+              [
+                "Composure",
+                36.818037
+              ],
+              [
+                "Consistency",
+                44.839356
+              ],
+              [
+                "Patience",
+                41.042239
+              ],
+              [
+                "Aggressiveness",
+                39.632517
+              ],
+              [
+                "Confidence",
+                36.942637
+              ],
+              [
+                "Self Control",
+                45.571212
+              ],
+              [
+                "Discipline",
+                44.967034
+              ],
+              [
+                "Motivation",
+                42.30091
+              ],
+              [
+                "Toughness",
+                46.797849
+              ],
+              [
+                "Speed",
+                42.521376
+              ],
+              [
+                "Stamina",
+                45.228763
+              ],
+              [
+                "Endurance",
+                45.550575
+              ],
+              [
+                "Strength",
+                45.643923
+              ],
+              [
+                "Flexibility",
+                46.299625
+              ],
+              [
+                "Reflexes",
+                46.738888
+              ],
+              [
+                "Coordination",
+                55.892772
+              ],
+              [
+                "Agility",
+                38.297754
+              ],
+              [
+                "Durability",
+                40.822241
+              ],
+              [
+                "Improvisation",
+                56.031788
+              ],
+              [
+                "Risk Taking",
+                55.164962
+              ],
+              [
+                "Unpredictability",
+                52.891922
+              ],
+              [
+                "Flair",
+                57.253896
+              ],
+              [
+                "Winner",
+                60.18139
+              ],
+              [
+                "Deception",
+                60.665384
+              ],
+              [
+                "Trick shots",
+                59.656241
+              ],
+              [
+                "Racket skill",
+                52.5438
+              ],
+              [
+                "Spin",
+                63.817385
+              ],
+              [
+                "Touch",
+                62.027939
+              ]
+            ],
+            "financial_level": null,
+            "ambition": 0.6974,
+            "professionalism": 0.4668,
+            "readiness": 0.008482453073,
+            "policy_fingerprint": "d7f76b4f3e3c812353003da546de59ee5e035e29ab0d463b53cc33f09ea76cab"
+          }
+        },
+        "tie_break_token": "0927edbb1278a9f03d1b7ae9607ea869c76ed58ddb5d19909ba925cd3d46ea7f"
+      },
+      "matches": {
+        "native-cup:sf1": {
+          "winner": "P-2030-BOG-0003",
+          "sets": [
+            {
+              "set_number": 1,
+              "winner_player_id": "P-2030-BOG-0004",
+              "loser_player_id": "P-2030-BOG-0003",
+              "winner_games": 11,
+              "loser_games": 9,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 2,
+              "winner_player_id": "P-2030-BOG-0004",
+              "loser_player_id": "P-2030-BOG-0003",
+              "winner_games": 11,
+              "loser_games": 7,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 3,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0004",
+              "winner_games": 11,
+              "loser_games": 8,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 4,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0004",
+              "winner_games": 11,
+              "loser_games": 2,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 5,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0004",
+              "winner_games": 11,
+              "loser_games": 9,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            }
+          ],
+          "rallies": 91,
+          "rally_log": "5b4aa512cd2b4a76bec0e02a9a79e1d0c955f204510fd284201e6b3837c52bb1",
+          "full_detail": "73ba2b56a4dad2bd4eea7a1b025fdf8545b3d812e2c0a415181e1ba3d34a1d9e"
+        },
+        "native-cup:sf2": {
+          "winner": "P-2030-BOG-0002",
+          "sets": [
+            {
+              "set_number": 1,
+              "winner_player_id": "P-2030-BOG-0001",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 11,
+              "loser_games": 7,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 2,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0001",
+              "winner_games": 11,
+              "loser_games": 7,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 3,
+              "winner_player_id": "P-2030-BOG-0001",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 14,
+              "loser_games": 12,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 4,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0001",
+              "winner_games": 11,
+              "loser_games": 6,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 5,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0001",
+              "winner_games": 11,
+              "loser_games": 9,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            }
+          ],
+          "rallies": 101,
+          "rally_log": "f519c3cd82c84850cf1660051182409aa8a2786b35a38356e02635864dda9ffc",
+          "full_detail": "1800ee3f87214168606ba2ade6467d0012d684390ecedf9c8669b1130621b80e"
+        },
+        "native-cup:final": {
+          "winner": "P-2030-BOG-0003",
+          "sets": [
+            {
+              "set_number": 1,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0003",
+              "winner_games": 11,
+              "loser_games": 9,
+              "was_close_endgame": true,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 2,
+              "winner_player_id": "P-2030-BOG-0002",
+              "loser_player_id": "P-2030-BOG-0003",
+              "winner_games": 11,
+              "loser_games": 8,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 3,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 11,
+              "loser_games": 8,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 4,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 11,
+              "loser_games": 7,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            },
+            {
+              "set_number": 5,
+              "winner_player_id": "P-2030-BOG-0003",
+              "loser_player_id": "P-2030-BOG-0002",
+              "winner_games": 11,
+              "loser_games": 5,
+              "was_close_endgame": false,
+              "ended_by_retirement": false
+            }
+          ],
+          "rallies": 94,
+          "rally_log": "97826d6c752986b7135d09ca44487c8cbdaf6f34c8b71d8e0b7a9a76484d453e",
+          "full_detail": "e3cb129418cfe5bd17187d537af507b844be846849c53bfd49045e60a88694d3"
+        }
+      }
+    }
+  }
+}

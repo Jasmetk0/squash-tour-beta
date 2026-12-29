@@ -2,11 +2,12 @@
 
 import os
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from pydantic import Field
+from pydantic import Field, model_validator
 
+from beta_engine.core.sport_arithmetic import Numerics, selected
 from beta_engine.application.calendar_initial_world import (
     CalendarInitialWorldState,
     build_calendar_initial_population,
@@ -23,6 +24,7 @@ from beta_engine.application.world_package_run_adapter import WorldPackageRunAda
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.new_run_package_snapshot import snapshot_new_run_packages
 from beta_engine.domain.players.calendar_sporting_week import LogicalWeeklyRng
+from beta_engine.domain.players.sport_rng_v3 import selected_stream
 from beta_engine.domain.tournaments.entry_portfolio import EntryResultFormat
 from beta_engine.domain.players.calendar_initial_health import (
     CalendarInitialHealthState,
@@ -60,7 +62,7 @@ from beta_engine.experiment_gen2 import (
     native_qmain,
     verified_heads,
 )
-from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA, L5Store
+from beta_engine.experiment_gen2.l5store import COMPACT_SNAPSHOT_BASE, NATIVE_CREATION, NATIVE_SCHEMA, L5Store
 from beta_engine.experiment_gen2 import native_finals_reservation
 from beta_engine.experiment_gen2.ledger import G2IntegrityError, u_text
 from beta_engine.world_packages import OFFICIAL_FAX_WORLD_ID
@@ -80,6 +82,8 @@ class NativeSetup(FrozenInput):
     """One initialization command shared by population and Health, before any Save."""
 
     generation: RunCalendarInitialPoolPreviewRequest
+    numerics: Numerics | None = Field(default=None, exclude_if=lambda v: v is None)
+    cohort_target: int | None = Field(default=None, ge=1, le=2000, exclude_if=lambda v: v is None)
     weekly_rng: LogicalWeeklyRng | None = Field(default=None, exclude_if=lambda v: v is None)
     entry_result_format: EntryResultFormat | None = Field(default=None, exclude_if=lambda v: v is None)
     lifecycle_policy: PlayerLifecyclePolicy = PlayerLifecyclePolicy(
@@ -92,6 +96,12 @@ class NativeSetup(FrozenInput):
     audit_label: str = "Admin"
     audit_reason: str = "Create a configured native Gen II Tour"
     initialization_policy: str = "fresh_without_history.v1"
+
+    @model_validator(mode="after")
+    def check_contract(self):
+        if self.weekly_rng != "sport-rng.v3" and (self.cohort_target is not None or self.numerics is not None):
+            raise ValueError("Explicit sport-rng.v3 required for cohort or candidate numerics")
+        return self
 
     def fingerprint(self, run_id, branch_id):
         return canonical_hash(
@@ -110,7 +120,7 @@ class Opening:
     cp: GlobalCompetitionCheckpoint
     state: GlobalTourState
     evidence = None
-    source = None
+    source: object = None
 
 
 def _snapshot(documents, run_id, branch_id):
@@ -133,6 +143,12 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.CrossWeekPortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.EXPLICIT_KIND, 4):
             model = native_entry_portfolio.ExplicitSchedulePortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.PHASE_KIND, 12):
+            model = native_entry_portfolio.PhasePortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_PHASE_KIND, 13):
+            model = native_entry_portfolio.SeededPhasePortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.RESERVED_PHASE_KIND, 14):
+            model = native_entry_portfolio.ReservedPhasePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.GENERAL_KIND, 5):
             model = native_entry_portfolio.GeneralSchedulePortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.REVIEWED_WC_KIND, 6):
@@ -141,6 +157,12 @@ def _read_edition(entity, clock):
             model = native_entry_portfolio.ReviewedQualificationWildCardPortfolioEdition
         elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.FAX_V03_PORTFOLIO_KIND, 8):
             model = native_entry_portfolio.ReviewedFaxV03PortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_KIND, 9):
+            model = native_entry_portfolio.TemplateSeedPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.OPENING_KIND, 10):
+            model = native_entry_portfolio.OpeningPortfolioEdition
+        elif (entity.entity_kind, entity.entity_schema_version) == (native_entry_portfolio.SEEDED_OPENING_KIND, 11):
+            model = native_entry_portfolio.SeededOpeningPortfolioEdition
         else:
             raise ValueError("Entry Portfolio needs exact versioned owned Editions")
         edition = model.model_validate_json(u_text(entity.payload))
@@ -258,10 +280,18 @@ def _read_edition_document(entities, clock, scope):
 
 
 def _edition_members(pair):
-    return [
-        {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
-        for source in pair.editions
-    ]
+    members = []
+    for source in pair.editions:
+        row = {"edition_id": source.edition_id, "edition_fingerprint": source.fingerprint}
+        if plan := getattr(source, "main_close_declines", None):
+            row["main_close_declines"] = {"schema_version": plan.schema_version, "count": len(plan.player_ids)}
+        rule = getattr(source, "qualification_seed_rule", None)
+        if rule and rule.qualification_fill_policy:
+            row["qualification_fill_policy"] = rule.qualification_fill_policy
+        if joint := getattr(source, "joint_entry", None):
+            row["joint_entry"] = joint.model_dump(mode="json")
+        members.append(row)
+    return members
 
 
 def _edition_evidence(package, edition):
@@ -346,6 +376,23 @@ def _edition_evidence(package, edition):
     }
 
 
+def _archived_opening_facts(edition, world, life, cp):
+    if not isinstance(edition, native_entry_portfolio.EntryPortfolio):
+        return {}
+    from beta_engine.experiment_gen2.ordinary_template_carry import archived_specs, reconstruct_main
+
+    specs = archived_specs(edition)
+    if not specs:
+        return {}
+    archive = reconstruct_main(world, specs)
+    return {
+        "archived_main_fingerprint": archive.fingerprint,
+        **native_entry_portfolio.prepare_opening_draw_facts(
+            life, specs, archive, cp.competition_root.package_fingerprint,
+        ),
+    }
+
+
 def _identities(name, clock, setup, source, edition_source):
     # Identical requests reproduce the same Run, independently of destination path.
     key = canonical_hash(
@@ -361,13 +408,22 @@ def _identities(name, clock, setup, source, edition_source):
     return tuple(f"{kind}-{key[:32]}" for kind in ("run", "branch", "saved-revision"))
 
 
-def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry_result_format=None):
+def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry_result_format=None,
+             cohort_target=None, numerics=None):
+    setup = NativeSetup(generation=generation, weekly_rng=weekly_rng, entry_result_format=entry_result_format,
+                        cohort_target=cohort_target, numerics=numerics)
+    with selected(selected_stream(weekly_rng, generation.seed, numerics)):
+        return _opening(name, clock, setup, edition_package)
+
+
+def _opening(name, clock, setup, edition_package):
     name = normalize_run_display_name(name)
     adapter = WorldPackageRunAdapter(WorldPackageRegistryService())
+    generation, cohort_target = setup.generation, setup.cohort_target
     document = adapter.build_document(generation.world_package_id)
-    setup = NativeSetup(generation=generation, weekly_rng=weekly_rng, entry_result_format=entry_result_format)
     documents = [document]
     edition_source = None
+    timeline, ranking_review = None, {}
     if edition_package is not None:
         if edition_package.explicit_scope == (native_fax_v03_reference.SCOPE,):
             if generation.world_package_id != OFFICIAL_FAX_WORLD_ID:
@@ -381,6 +437,10 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
             ):
                 raise ValueError("Provide one distinct Category Package with an explicit native Tour scope")
             edition = _read_edition_document(edition_package.entities, clock, edition_package.explicit_scope)
+            if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+                from beta_engine.experiment_gen2.native_ranking_plan import preview_plan
+
+                timeline, ranking_review = preview_plan(edition_package, edition, clock)
         if isinstance(edition, native_qmain.QMAIN_PACKAGES):
             composed = isinstance(edition, native_qmain.QMAIN_COMPOSITIONS)
             pilots = edition.editions if composed else (edition,)
@@ -413,7 +473,7 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
         bootstrap_policy=bootstrap,
         players=tuple(derive_bootstrap_record(p, bootstrap) for p in world.players),
     )
-    state, cp = upgrade(initial_tour(clock, root, life, life.week), root, head)
+    state, cp = upgrade(initial_tour(clock, root, life, life.week, timeline=timeline), root, head)
     payload = initial_saved_revision_payload(
         run_id=run,
         display_name=name,
@@ -445,14 +505,52 @@ def _prepare(name, clock, generation, edition_package, *, weekly_rng=None, entry
         "checkpoint_fingerprint": cp.fingerprint,
         "opening_state_fingerprint": canonical_hash(state.model_dump(mode="json")),
     }
+    if ranking_review:
+        origin["ranking_review"] = ranking_review
+    if edition_source:
+        if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+            edition.check_decline_roster(world)
+        origin.update(_archived_opening_facts(edition, world, life, cp))
     if edition_source is not None:
         origin["edition_package"] = edition_source
-    return Opening(head, clock, payload, world, {0: life}, health, cp, state), origin
+    opening = Opening(head, clock, payload, world, {0: life}, health, cp, state)
+    if cohort_target is not None:
+        from beta_engine.experiment_gen2 import native_cohorts
+
+        opening = replace(opening, source=native_cohorts.install(opening, packages, origin, cohort_target))
+    return opening, origin
 
 
 def _check_entry_result_format(setup, edition):
     if setup.entry_result_format is not None and not isinstance(edition, native_entry_portfolio.EntryPortfolio):
         raise ValueError("The v2 Entry result requires an owned native Entry Portfolio")
+
+
+def _check_rng_history(setup, lifecycles, events):
+    """Check the live window against the immutable creation command.
+
+    The root audit reconstructs the closed prefix, including every archived week.
+    """
+    from beta_engine.domain.players.calendar_native_sporting_checkpoint import CalendarNativeSportingWeek
+
+    stream = selected_stream(setup.weekly_rng, setup.generation.seed, setup.numerics)
+    if any(life.sport_rng != stream for life in lifecycles):
+        raise G2IntegrityError("Native lifecycle RNG differs from its authenticated origin")
+    for event in events:
+        if isinstance(event, CalendarNativeSportingWeek) and event.advance.weekly_rng != setup.weekly_rng:
+            raise G2IntegrityError("Native weekly RNG differs from its authenticated origin")
+
+
+def _check_root_origin(rt, initial, origin):
+    if initial["kind"] == COMPACT_SNAPSHOT_BASE:
+        cs = (initial.get("change_summary") or {}).get("compact_snapshot_origin")
+        valid = isinstance(cs, dict) and cs.get("native_creation") == origin
+        error = "Compact snapshot base differs from its authenticated native origin"
+    else:
+        valid = initial["kind"] == NATIVE_CREATION and initial["change_summary"]["native_creation"] == origin
+        error = "Native opening differs from its authenticated root"
+    if not valid or initial["top"] != rt.header["top"] or "migrated_from" in rt.summary["facts"]:
+        raise G2IntegrityError(error)
 
 
 def validate_origin(rt, *, expected_head):
@@ -461,14 +559,7 @@ def validate_origin(rt, *, expected_head):
     chain = rt.store.authenticated_lineage(rt.run_id, rt.pointer_id, expected_head=expected_head)
     if not any((rid, root) == (rt.head_id, rt.head_root) for rid, root, _ in chain):
         raise G2IntegrityError("Native revision is outside the authenticated Branch history")
-    initial = chain[-1][2]
-    if (
-        initial["kind"] != NATIVE_CREATION
-        or initial["change_summary"]["native_creation"] != origin
-        or initial["top"] != rt.header["top"]
-        or "migrated_from" in rt.summary["facts"]
-    ):
-        raise G2IntegrityError("Native opening differs from its authenticated root")
+    _check_root_origin(rt, chain[-1][2], origin)
     root = rt.cp.competition_root
     packages = load_saved_run_package_state(rt.payload, run_id=rt.run_id, branch_id=rt.branch_id)
     if not packages or not 1 <= len(packages.package_versions) <= 2 or not rt.world:
@@ -489,7 +580,7 @@ def validate_origin(rt, *, expected_head):
             if edition.publication_enabled:
                 from beta_engine.experiment_gen2.native_fax_v03_publication import validate_saved_boundary
 
-                if rt.header["kind"] not in (NATIVE_CREATION, "calendar_tour_authority"):
+                if rt.header["kind"] not in (NATIVE_CREATION, COMPACT_SNAPSHOT_BASE, "calendar_tour_authority"):
                     raise G2IntegrityError("Reference publication requires normal native Saved transitions")
                 validate_saved_boundary(rt, edition)
             elif rt.header["kind"] != NATIVE_CREATION:
@@ -518,7 +609,15 @@ def validate_origin(rt, *, expected_head):
                 raise G2IntegrityError("Native Edition Package has foreign provenance")
             edition = _read_edition_document(entities, rt.clock, version.document_explicit_scope)
             edition_source = _edition_evidence(version, edition)
+            if isinstance(edition, native_entry_portfolio.EntryPortfolio):
+                from beta_engine.experiment_gen2.native_ranking_plan import verify_plan
+
+                verify_plan(version, edition, rt.state.competition_root_tour, origin)
     setup = NativeSetup.model_validate(origin["command"])
+    from beta_engine.experiment_gen2 import native_cohorts
+
+    native_cohorts.verify(rt, packages, origin, setup.cohort_target)
+    _check_rng_history(setup, rt.lifecycle.values(), rt.cp.events)
     _check_entry_result_format(setup, edition)
     ids = _identities(origin["display_name"], rt.clock, setup, world_version.source_fingerprint, edition_source)
     if (
@@ -549,6 +648,7 @@ def validate_origin(rt, *, expected_head):
         or setup.generation.seed != rt.world.bootstrap_seed
         or setup.lifecycle_policy != rt.world.lifecycle_policy
         or setup.weekly_rng != rt.world.weekly_rng
+        or setup.numerics != rt.world.numerics
         or setup.entry_result_format != rt.world.entry_result_format
         or setup.fingerprint(rt.run_id, rt.branch_id) != rt.world.adoption_request_fingerprint
         or setup.generation.target_pool_size != len(rt.world.players)
@@ -601,8 +701,11 @@ def create(
     generation: RunCalendarInitialPoolPreviewRequest,
     confirmation: str | None = None,
     edition_package: CanonicalPackageDocument | None = None,
-    # Creation policy only. Missing fields on stored roots must continue to mean v1.
+    # Sole persisted selector. Missing = checkpoint.v1. Only an explicit
+    # sport-rng.v3 request opts into player streams and portable match RNG.
     weekly_rng: LogicalWeeklyRng | None = "logical-week.v2",
+    cohort_target: int | None = None,
+    numerics: Numerics | None = None,
     # Experimental and off: "entry_portfolio_result.v2" stops repeating the
     # Entry lists of drawn Editions. It cannot be changed after creation.
     entry_result_format: EntryResultFormat | None = None,
@@ -617,7 +720,7 @@ def create(
     target = target.absolute()
     _require_unused_destination(target)
     opening, origin = _prepare(name, clock, generation, edition_package, weekly_rng=weekly_rng,
-                               entry_result_format=entry_result_format)
+                               entry_result_format=entry_result_format, cohort_target=cohort_target, numerics=numerics)
     review = canonical_hash(origin)
     if confirmation is None:
         return {**origin, "preview_fingerprint": review, "preview_only": True}

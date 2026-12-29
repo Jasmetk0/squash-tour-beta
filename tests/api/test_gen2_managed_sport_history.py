@@ -1,17 +1,134 @@
 """Read-only real HTTP reopens one signed snapshot and pages without recomputing sport."""
 
+import json
+import subprocess
+import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from time import perf_counter
+from types import SimpleNamespace
 from urllib.parse import urlencode
 
 import pytest
 
+from beta_engine.api.gen2_managed_history import _roster
+from beta_engine.api.gen2_saved_player_results import _entry, _entrants, player_result
+from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.experiment_gen2 import saved_reader
+from beta_engine.experiment_gen2.ledger import G2IntegrityError
 from tests.support.gen2_http import run_cli, save_request
 from tests.support.gen2_managed import call, create, route, serve_managed
 
 POS = "X-Gen2-Managed-Snapshot"
 EDITION = "synthetic-neutral-w52"
+
+
+def test_saved_search_keeps_distinct_ids_and_unnamed_players():
+    probe = SimpleNamespace(cp=SimpleNamespace(players=[SimpleNamespace(player_id="id-040")]))
+    names = {f"id-{n:03}": "Other" for n in range(39)}
+    names.update({"id-032": "Šimon Černý", "id-035": "Šimon Černý"})
+    assert _roster(probe, names, " simon   cerny ") == ["id-032", "id-035"]
+    assert _roster(probe, names, "ID-040") == ["id-040"]
+    assert _roster(probe, names, ".*") == []
+
+
+@pytest.mark.smoke
+def test_saved_search_reaches_the_last_fax_roster_page_without_writes(tmp_path, monkeypatch):
+    from tests.api.test_gen2_managed_viewer_entries import _saved_bytes
+
+    monkeypatch.setenv(saved_reader.FLAG, "1")
+    root = tmp_path / "fax-roster"
+    with serve_managed(root) as (client, _, __):
+        run = create(client, "FAX roster", "fax-reference-v03-season-v1", "fax-roster-search")
+        tour = route(run, "calendar-tour")
+        head = call(client, "GET", tour + "/opening-status", 200).json()["saved_head_revision_id"]
+        url = f"{tour}/saved-revisions/{head}/sport-history?kind=players"
+        before = _saved_bytes(root)
+        tail = call(client, "GET", url + "&offset=1020", 200).json()
+        assert tail["total_rows"] == 1040 and len(tail["rows"]) == 20
+        player = tail["rows"][-1]
+        query = urlencode({"q": player["player_id"]})
+        times = []
+        for _ in range(3):
+            start = perf_counter()
+            result = call(client, "GET", url + "&" + query, 200).json()
+            times.append(round((perf_counter() - start) * 1000, 1))
+            assert result["rows"] == [player] and result["root"] == tail["root"]
+        assert _saved_bytes(root) == before
+        print(f"FAX W1 Saved search, 1040 players, kept reader, three HTTP GETs (ms) = {times}")
+
+
+def _check_player_reads(read, saved, early, old_match, leader, matches, breakdown, individual):
+    pid = leader["player_id"]
+    roster = read(saved, "/sport-history?kind=players")
+    last = roster["rows"][-1]
+    query = last["player_id"].upper()
+    result = read(saved, "/sport-history?kind=players&limit=1&" + urlencode({"q": query}))
+    assert result["rows"] == [last] and result["q"] == query and result["root"] == roster["root"]
+    assert result["total_rows"] == 1 and result["next_offset"] is None
+    missing = read(saved, "/sport-history?kind=players&q=nonexistent-player")
+    assert missing["rows"] == [] and missing["total_rows"] == 0
+    for invalid in ("players&q=", "players&q=%20", "players&q=a&q=b", "players&q=" + "a" * 129,
+                    "seasons&q=a", "player-publications", "player-matches&player_id=a",
+                    "player-publications&player_id=a&edition_id=aaa", "player-matches&edition_id=aaa"):
+        read(saved, "/sport-history?kind=" + invalid, 422)
+    history = "/sport-history?" + urlencode({"kind": "player-publications", "player_id": pid})
+    profile = read(saved, history + "&limit=2")
+    assert profile["next_offset"] == 2 and profile["total_rows"] == 5
+    assert profile["rows"][0] == {**individual["rows"][0], "ordinal": 4,
+                                  "fingerprint": breakdown["ranking_fingerprint"]}
+    previous = profile["rows"][1]
+    assert previous["ordinal"] == 3 and previous["points"] == 0
+    assert previous["fingerprint"] == read(saved, "/ranking?ordinal=3")["ranking_fingerprint"]
+    assert [r["week"] for r in read(saved, history + "&offset=2")["rows"]] == [3, 2, 1]
+    assert [r["week"] for r in read(early, history)["rows"]] == [1]
+    selected = "/sport-history?" + urlencode({"kind": "player-matches", "player_id": pid, "edition_id": EDITION})
+    expected = [m for m in matches if pid in (m["player_a_id"], m["player_b_id"])]
+    assert 0 < len(expected) < len(matches)
+    played = read(saved, selected)
+    assert played["rows"] == expected and played["total_rows"] == len(expected)
+    assert read(saved, selected + "&limit=1")["rows"] == expected[:1]
+    read(saved, selected + "&offset=" + str(len(expected)), 409)
+    read(old_match, selected, 409)  # Saved slot, still no confirmed tournament.
+    read(early, selected, 409)
+    read(saved, "/sport-history?kind=player-publications&player_id=foreign-player", 409)
+    read(saved, f"/sport-history?kind=player-matches&edition_id={EDITION}&player_id=foreign-player", 409)
+    return history, selected, played
+
+
+def _result_query(player_id):
+    return "/sport-history?" + urlencode({"kind": "player-results", "player_id": player_id})
+
+
+def _check_player_results(read, saved, early, old_match, matches, results, entrants, roster):
+    # Both a player who lost in Q and one who advanced into Main must appear.
+    champion = next(row for row in results if row["stage"] == "champion")
+    q_loser = next(m["player_a_id"] if m["winner_player_id"] == m["player_b_id"] else m["player_b_id"]
+                   for m in matches if m["slot"] == 1)
+    for pid in (champion["player_id"], q_loser):
+        query = _result_query(pid)
+        response = read(saved, query)
+        assert response["total_rows"] == 1
+        (row,) = response["rows"]
+        award = next(r for r in results if r["player_id"] == pid)
+        assert row["player_id"] == pid and row["edition_id"] == EDITION and row["ranked"]
+        assert row["stage"] == award["stage"] and len(row["source_fingerprint"]) == 64
+        assert row["qualification_points"] == award["qualification_points"]
+        assert row["main_points"] == award["main_points"]
+        played = [m for m in matches if pid in (m["player_a_id"], m["player_b_id"])]
+        assert row["wins"] == sum(m["winner_player_id"] == pid for m in played)
+        assert row["wins"] + row["losses"] == len(played)
+        assert read(early, query)["rows"] == []
+        assert read(old_match, query)["rows"] == []
+        assert read(saved, query + "&limit=1") == response
+        read(saved, query + "&offset=1", 409)
+    outsider = next(row["player_id"] for row in roster if row["player_id"] not in entrants)
+    assert read(saved, _result_query(outsider))["rows"] == []
+    read(saved, _result_query("foreign-player"), 409)
+    read(saved, "/sport-history?kind=player-results", 422)
+    read(saved, _result_query(q_loser) + "&edition_id=" + EDITION, 422)
+    query = _result_query(q_loser)
+    return query, read(saved, query)
 
 
 def _change(client, url, key, action, *, data=None, edition_id=None, save=True):
@@ -161,6 +278,13 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert individual["rows"][1]["week"] == 4 and individual["rows"][1]["points"] == 0
         read(saved, "/sport-history?kind=player-rankings&player_id=foreign-player", 409)
 
+        player_history, player_matches, played = _check_player_reads(
+            read, saved, early, old_match, leader, matches, breakdown, individual,
+        )
+        result_query, result_page = _check_player_results(
+            read, saved, early, old_match, matches, results, entrants,
+            read(saved, "/sport-history?kind=players")["rows"],
+        )
         snapshot = call(client, "GET", url, 200).headers[POS]
         proof = call(client, "POST", url + "/fork/preview", 200, snapshot=snapshot, data={
             "command_id": "match-history-fork", "display_name": "Historický fork", "target_revision_id": first_slot_id,
@@ -174,6 +298,11 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
         read(fork_history + final_id, params(later_id), 409)
         read(fork_history + final_id, contributions_query, 409)
+        read(fork_history + final_id, player_history, 409)
+        read(fork_history + final_id, player_matches, 409)
+        read(fork_history + final_id, result_query, 409)
+        assert read(fork_history + first_slot_id, result_query)["rows"] == []
+        assert read(fork_history + first_slot_id, player_history)["rows"][0]["week"] == 4
         assert not read(fork_history + first_slot_id, contributions_query)["rows"]
         fork_snapshot = call(client, "GET", fork_url, 200).headers[POS]
         restore_at = fork_history + initial["saved_head_revision_id"]
@@ -184,18 +313,30 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(fork_history + restored, params(first_id), 409)
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
         read(fork_history + restored, contributions_query, 409)
+        read(fork_history + restored, player_matches, 409)
+        assert read(fork_history + restored, result_query)["rows"] == []
+        assert read(fork_history + restored, player_history)["rows"] == read(early, player_history)["rows"]
         assert read(saved, contributions_query) == breakdown
 
         stranger = create(client, "Izolovaná kariéra", "synthetic-w52-w4-v1", "another-tour")
         foreign_revision = f"{route(stranger, 'calendar-tour')}/saved-revisions/{final_id}"
         read(foreign_revision, "/ranking", 409)
         read(foreign_revision, contributions_query, 409)
+        read(foreign_revision, player_matches, 409)
+        read(foreign_revision, player_history, 409)
+        read(foreign_revision, result_query, 409)
         assert _change(client, url, "dirty-w6", "transition", save=False)["state"]["week"]["week"] == 6
         assert read(saved, "/ranking?limit=3") == later_first
+        assert read(saved, player_matches) == played
+        assert read(saved, player_history)["total_rows"] == 5
+        assert read(saved, result_query) == result_page
 
     with serve_managed(root) as (client, _, __):
         assert call(client, "GET", saved + "/ranking?limit=3", 200).json() == later_first
         assert read(saved, params(later_id, first_id)) == batch
+        assert read(saved, player_matches) == played
+        assert read(saved, player_history)["rows"][0]["fingerprint"] == breakdown["ranking_fingerprint"]
+        assert read(saved, result_query) == result_page
         assert read(saved, contributions_query) == breakdown
         with ThreadPoolExecutor(max_workers=2) as pool:
             parent_read = pool.submit(read, saved, params(later_id, first_id))
@@ -219,3 +360,172 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
     (database,) = own
     audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
     assert audit["anchor"] == "not-used" and audit["head"] == final_id
+
+
+def test_catalogue_distinguishes_frozen_qmain_and_group_draws():
+    def slot(pid):
+        return {"player_id": pid, "entrant_kind": "player"}
+
+    main = {"slots": [slot("main"), {"player_id": None, "entrant_kind": "bye"},
+                      {"player_id": None, "entrant_kind": "qualifier_placeholder"}]}
+    section = {"slots": [slot("q")]}
+    assert _entrants({"draw": {"schema_version": "tournament_draw_authority.v1",
+                               "main": main, "qualification": section}}) == {"main", "q"}
+    assert _entrants({"draw": {"schema_version": "tournament_draw_authority.v2",
+                               "main": main, "qualification_sections": [section]}}) == {"main", "q"}
+    assert _entrants({"draw": {"schema_version": "native_group_draw.v1",
+                               "topology": {"group_slots": [{"player_id": "group"}]}}}) == {"group"}
+    source = {"direct_main_player_ids": ["one"], "qualification_player_ids": ["q", "q-wc"]}
+    assert _entrants({"canonical_binding": {"draw_input": source}}) == {"one", "q", "q-wc"}
+    source["wild_card_player_ids"] = ["main-wc"]
+    assert _entrants({"canonical_binding": {"draw_input": source}}) == {"one", "q", "q-wc", "main-wc"}
+    with pytest.raises(G2IntegrityError, match="Unsupported"):
+        _entrants({"draw": {"schema_version": "unknown"}})
+
+
+def test_future_or_unconfirmed_draw_never_becomes_a_player_result():
+    clock = RunCalendar(52, 1, 2030, 2)
+    raw = {"result_confirmed": False, "edition": {"week": {"season_index": 0, "week": 4}}}
+    assert _entry(raw, "p", clock, 0) is None
+    raw["result_confirmed"] = True
+    with pytest.raises(G2IntegrityError, match="later than"):
+        _entry(raw, "p", clock, 0)
+
+
+def test_unranked_canonical_terminal_and_missing_award_are_not_fabricated_zeros():
+    fingerprint = "a" * 64
+    main = SimpleNamespace(draw_type="main", nodes=[SimpleNamespace(node_id="final", round_number=1)])
+    qualifier = SimpleNamespace(draw_type="qualification", nodes=[SimpleNamespace(node_id="q-final", round_number=1)])
+    draw = SimpleNamespace(main=main, qualification_brackets=(qualifier,))
+    authority = SimpleNamespace(result_confirmed=True, tournament_fingerprint=fingerprint,
+                                canonical_binding=object(), draw=draw)
+    probe = SimpleNamespace(history_edition=lambda eid: authority)
+    entry = {"edition_id": "unranked", "ranked": False, "source_fingerprint": fingerprint}
+    actual = [{"match_id": "final", "player_a_id": "a", "player_b_id": "b", "winner_player_id": "a"}]
+    evidence = {"matches": actual, "results": []}
+    def played(probe, eid):
+        return evidence
+
+    winner = player_result(probe, entry, "a", played)
+    assert (winner["stage"], winner["wins"], winner["losses"]) == ("champion", 1, 0)
+    assert winner["main_points"] is None and winner["qualification_points"] is None
+    loser = player_result(probe, entry, "b", played)
+    assert (loser["stage"], loser["wins"], loser["losses"]) == ("finalist", 0, 1)
+    actual.append({"match_id": "q-final", "player_a_id": "a", "player_b_id": "q-loser", "winner_player_id": "a"})
+    q_loser = player_result(probe, entry, "q-loser", played)
+    assert (q_loser["stage"], q_loser["wins"], q_loser["losses"]) == ("qualification_final", 0, 1)
+    assert player_result(probe, entry, "a", played)["stage"] == "champion"
+    absent = player_result(probe, entry, "draw-only", played)
+    assert (absent["stage"], absent["wins"], absent["losses"]) == (None, 0, 0)
+    ranked_missing = player_result(probe, {**entry, "ranked": True}, "draw-only", played)
+    assert ranked_missing["main_points"] is None
+
+
+def _unranked_group_data(opened, view):
+    from beta_engine.domain.tournaments.format_authority import TournamentGroupRulesPolicy
+    from tests.api.test_calendar_native_groups import configuration
+
+    config = configuration(1, 2, hybrid=False, group_win_points=0)
+    rules = TournamentGroupRulesPolicy.model_validate({
+        **config["rules"], "run_id": opened["run_id"], "branch_id": opened["branch_id"],
+    })
+    config["rules"] = rules.model_dump(mode="json")
+    config["groups"]["group_rules_policy_fingerprint"] = rules.fingerprint
+    week = view["state"]["week"]
+    return {"schema_version": "calendar_tournament_edition.v3", "simulation_seed": 891,
+            "edition_id": "unranked-groups", "name": "Unranked national group",
+            "week": {**week, "week": 3}, "announcement_week": {**week, "week": 2},
+            "start_slot": 1, "main_entrant_count": 2, "ranked": False,
+            "validity_weeks": 52, "point_table": {}, "group_configuration": config}
+
+
+@pytest.mark.smoke
+def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
+    # The Managed catalogue currently admits Ranked configured Q/Main. Build a
+    # disposable ordinary native L5 Tour through actual HTTP instead, and call
+    # the same production Saved projection in an independent cold process.
+    from tests.api.test_gen2_native_sporting import _package, _save, _step
+    from tests.support.gen2_http import call as native_call, serve
+
+    source = tmp_path / "source.json"
+    source.write_text(json.dumps(_package()), encoding="utf-8")
+    db = tmp_path / "career.sqlite"
+    args = ("create", db, "--name", "Unranked test", "--world", "official_fax_world",
+            "--players", "8", "--seed", "802", "--year", "2030", "--edition-package", source)
+    preview = run_cli(*args)
+    opened = run_cli(*args, "--confirm", preview["preview_fingerprint"])
+    event = "unranked-groups"
+    scope = ("--run", opened["run_id"], "--branch", opened["branch_id"])
+    path = f"/admin/runs/{opened['run_id']}/branches/{opened['branch_id']}/calendar-tour"
+    with serve(db, *scope) as (base, _):
+        url = base + path
+        view = native_call("GET", url, 200)
+        _step(url, "create-edition", "schedule-group", data=_unranked_group_data(opened, view))
+        _save(url)
+        for week in (2, 3):
+            _step(url, "transition", f"open-w{week}")
+            current = _save(url)
+        players = [player["player_id"] for player in current["players"][:2]]
+        _step(url, "submit", "group-submit", edition_id=event, data={"player_ids": players})
+        for action in ("approve", "draw"):
+            _step(url, action, "group-" + action, edition_id=event)
+        unconfirmed = _save(url)["saved_head_revision_id"]
+        _step(url, "next-slot", "single-group-match")
+        _save(url)
+        _step(url, "confirm-result", "group-confirm", edition_id=event)
+        _save(url)
+        _step(url, "transition", "after-group")
+        confirmed = _save(url)
+        (match,) = confirmed["edition_evidence"][event]["matches"]
+        winner = match["winner_player_id"]
+        assert winner in players and match["rally_count"] > 0
+        assert all(r["points"] == 0 for r in confirmed["state"]["rankings"][-1]["rows"])
+
+    # Configure the real internal runtime inside this child only. No injected
+    # results or authority, and no new Save from the historical reader.
+    check = """
+from contextlib import closing
+from pathlib import Path
+import sys
+from beta_engine.experiment_gen2.internal import configure_internal_runtime
+configure_internal_runtime()
+from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+from beta_engine.api.gen2_managed_history import saved_sport_history
+path, run, branch, before, head, eid, winner = sys.argv[1:]
+with closing(L5Store(Path(path), run_id=run)) as store, closing(L5Runtime.open(store, run, branch)) as runtime:
+    assert runtime.head_id == head
+    changes = store.db.total_changes
+    assert saved_sport_history(runtime, before, kind="player-results", player_id=winner)["rows"] == []
+    (result,) = saved_sport_history(runtime, head, kind="player-results", player_id=winner)["rows"]
+    assert result["edition_id"] == eid and result["ranked"] is False
+    assert result["stage"] == "champion" and result["wins"] == 1 and result["losses"] == 0
+    assert result["main_points"] is None and result["qualification_points"] is None
+    assert store.db.total_changes == changes and runtime.head_id == head
+"""
+    subprocess.run([sys.executable, "-c", check, str(db), opened["run_id"], opened["branch_id"],
+                    unconfirmed, confirmed["saved_head_revision_id"], event, winner], check=True, timeout=120)
+
+
+def test_player_results_selects_page_before_opening_match_evidence(monkeypatch):
+    from starlette.datastructures import QueryParams
+    from beta_engine.api import gen2_managed_history as history
+
+    player = "p"
+    entries = [{"edition_id": f"edition-{i}"} for i in range(10)]
+    opened = []
+    probe = SimpleNamespace(cp=SimpleNamespace(players=[SimpleNamespace(player_id=player)]))
+    monkeypatch.setattr(history, "_revision", lambda runtime, target, project: project(probe))
+    monkeypatch.setattr(history, "_names", lambda probe: {})
+    monkeypatch.setattr(history.player_results, "player_editions", lambda probe, pid: entries)
+
+    def project(probe, entry, pid, played):
+        assert pid == player
+        opened.append(entry["edition_id"])
+        return entry
+
+    monkeypatch.setattr(history.player_results, "player_result", project)
+    selectors = history.read_options(QueryParams("kind=player-results&player_id=p&limit=30&offset=4"), view=True)
+    assert selectors["limit"] == 4
+    page = history.saved_sport_history(None, "saved", **selectors)
+    assert page["rows"] == entries[4:8] and page["next_offset"] == 8
+    assert opened == [row["edition_id"] for row in entries[4:8]]

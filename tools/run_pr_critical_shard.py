@@ -283,7 +283,11 @@ def main() -> int:
         if measured.keys() & case_weights.keys():
             raise ValueError("Overlapping module and case timing keys")
         print(f"Critical weights: {len(measured)} observed modules, {len(case_weights)} reviewed case timings "
-              f"through run {weights['source_run']}")
+              f"from baseline run {weights['source_run']}")
+        calibration = weights.get("ordinary_template_calibration")
+        if calibration:
+            runs = [source["run"] for source in calibration["sources"]]
+            print(f"Ordinary template timings from Fast CI runs {runs}")
         measured.update(case_weights)
     plugin = CriticalPartition(
         partition=args.partition, partitions=args.partitions, audit=args.audit, measured=measured,

@@ -19,6 +19,7 @@ from beta_engine.application.run_calendar_initial_pool_preview_service import (
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.run_packages import CanonicalPackageDocument
 from beta_engine.experiment_gen2.l5store import (
+    COMPACT_SNAPSHOT_BASE,
     EMPTY_CREATION,
     EMPTY_SCHEMA,
     FORMAT_L5,
@@ -36,12 +37,16 @@ from beta_engine.experiment_gen2.native_creation import (
 from beta_engine.experiment_gen2.native_empty import create_empty
 
 MANUAL = "manual-v1"
+IMPORTED_NATIVE = "imported-native-v1"
+IMPORTED_MANUAL = "imported-manual-v1"
 TOUR = "synthetic-w52-w4-v1"
 SECOND_DRAW = "synthetic-w52-two-round-q-v1"
 PADDED_DRAW = "synthetic-w52-padded-qmain-v1"
 CAMPAIGN = "synthetic-w52-reviewed-campaign-v1"
 AUTO_ENTRY = "synthetic-w52-auto-entry-v1"
 ENTRY_PORTFOLIO = "synthetic-w52-entry-portfolio-v1"
+ORDINARY_TEMPLATE = "synthetic-w52-phase-entry-v1"
+W52_CAMPAIGN = "synthetic-w52-atp-two-seasons-v1"
 FAX_CLOCK = "synthetic-fax-clock-w61-v1"
 FAX_REFERENCE = "fax-reference-v03-season-v1"
 CAMPAIGN_SCOPE = "native_qmain_reviewed_campaign.v1"
@@ -49,6 +54,16 @@ PLAN_PREFIX = "synthetic-w52-plan-v1-"
 EXTENDED_PLAN_PREFIX = "synthetic-w52-plan-v2-"
 _PLAN_V1 = re.compile(PLAN_PREFIX + r"[sx][0-9]{2}-[sx][0-9]{2}")
 _PLAN_V2 = re.compile(EXTENDED_PLAN_PREFIX + r"[sx][0-9]{2}(?:-[sx][0-9]{2}){2,7}")
+
+
+def is_imported_key(key):
+    """True when the catalogue entry is an imported self-contained L5 career."""
+    return key in (IMPORTED_NATIVE, IMPORTED_MANUAL)
+
+
+def is_tour_package_key(key):
+    """True when the catalogue entry routes to calendar-tour rather than manual exhibition."""
+    return key is not None and key != IMPORTED_MANUAL
 
 
 def is_plan_key(key):
@@ -103,6 +118,8 @@ class ReviewedTourProfile:
             edition.payload["week"]["season_index"], edition.payload["week"]["week"], edition.source_entity_id))
 
     def capability(self):
+        if self.key == W52_CAMPAIGN:
+            return _season_capability(self)
         if self.entry_portfolio:
             document = package(self)
             return {"id": self.key, "kind": "tour", "label": self.label, "edition_id": self.edition_id,
@@ -176,6 +193,15 @@ PORTFOLIO_PROFILE = replace(
 )
 
 
+# Exact-key managed acceptance only. Never accept a client package or path.
+ORDINARY_PROFILE = ReviewedTourProfile(
+    ORDINARY_TEMPLATE, "Synthetic W52 split dates", "synthetic-managed-phase",
+    RunCalendar.earth_default(start_year=2030, season_count=2), 48, 802,
+    (1, 2), (1, 2, 3), (6, 8, 2), (), main_seed_count=2, input_version=12,
+    auto_entry=True, entry_portfolio=True, play_week=9,
+)
+
+
 # Exact-key operator witness only. Do not list it in the default Admin
 # catalogue or confuse synthetic awards/entrants with reference FAX data.
 FAX_CLOCK_PROFILE = replace(
@@ -220,6 +246,14 @@ def _fax_reference_evidence():
 def package(profile=None):
     if profile is None:
         profile = REVIEWED[TOUR]
+    if profile.key == W52_CAMPAIGN:
+        from beta_engine.experiment_gen2 import managed_w52_campaign
+
+        return managed_w52_campaign.package(profile.clock)
+    if profile.key == ORDINARY_TEMPLATE:
+        from beta_engine.experiment_gen2 import managed_ordinary_template
+
+        return managed_ordinary_template.package(profile)
     if profile.fax_reference:
         return _fax_reference_package()
     if profile.entry_portfolio:
@@ -297,6 +331,59 @@ def _fax_reference_capability():
     return FAX_REFERENCE_PROFILE.capability()
 
 
+SEASON_PROFILE = ReviewedTourProfile(
+    W52_CAMPAIGN, "ATP Earth · W52 · 2 seasons (synthetic)", "entry-portfolio",
+    RunCalendar.earth_default(start_year=2030, season_count=3), 592, 802,
+    (1, 2, 3), (1, 2, 3, 4, 5, 6, 7), (128, 128, 16), (),
+    main_seed_count=32, auto_entry=True, entry_portfolio=True, play_week=9,
+)
+
+
+def _season_dates(spec):
+    """Zero-based Run weeks for the pinned W52 review. No live Draw is created."""
+    dates = spec.dates()
+    return {
+        "main_open": dates["main_open"].ordinal,
+        "main_close": dates["main_close"].ordinal,
+        "qualification_close": dates["qualification_close"].ordinal,
+        "ranking": dates["ranking_publication_week"].ordinal,
+        "draw": spec.draw_week.ordinal,
+        "qualification": spec.first_play.ordinal,
+        "main_start": spec.round_schedule.main[0].week.ordinal,
+        "main_end": spec.round_schedule.main[-1].week.ordinal,
+        "qualification_size": spec.shape.qualification_entrants,
+        "qualifier_spots": spec.shape.qualifier_spots,
+        "main_size": spec.shape.main_entrants,
+    }
+
+
+def _season_rules(spec):
+    """Only frozen portfolio fields. No player list or decision from a future Draw."""
+    return {
+        "main_seeds": spec.shape.standard_main_seeds,
+        "main_byes": spec.shape.main_capacity - spec.shape.main_entrants,
+        "main_wc": spec.wild_card_slots,
+        "qualification_wc": len(spec.initial_qualification_wild_cards.nominees)
+        if spec.initial_qualification_wild_cards else 0,
+        "decision_slots": spec.decision_slots_per_week,
+        "champion_points": spec.point_table["champion"],
+    }
+
+
+def _season_capability(profile):
+    document = package(profile)
+    graph = _read_edition_document(document.entities, profile.clock, document.explicit_scope)
+    members = []
+    for spec in sorted(graph.editions, key=lambda e: e.first_play.ordinal):
+        start = spec.first_play
+        label = f"S{start.season_index+1} W{start.week:02d} · Main {spec.shape.main_entrants}"
+        members.append({"edition_id": spec.edition_id, "label": label, "w52_review": _season_dates(spec),
+                        "w52_rules": _season_rules(spec)})
+    return {"id": profile.key, "kind": "tour", "label": profile.label, "edition_id": profile.edition_id,
+            "auto_entry": True, "entry_portfolio": True, "source_fingerprint": document.source_fingerprint,
+            "edition_portfolio": members}
+
+
 def listed_profiles():
     """The creation catalogue. The FAX season is built on the first request, not on import."""
     return (*PROFILES, _fax_reference_capability())
@@ -304,6 +391,10 @@ def listed_profiles():
 
 def resolve_profile(key):
     """Resolve immutable catalogue keys, never a package path or custom rules."""
+    if key == W52_CAMPAIGN:
+        return SEASON_PROFILE
+    if key == ORDINARY_TEMPLATE:
+        return ORDINARY_PROFILE
     if key == ENTRY_PORTFOLIO:
         return PORTFOLIO_PROFILE
     if key == FAX_CLOCK:
@@ -337,6 +428,8 @@ def resolve_profile(key):
 
 
 def opening(destination, name, key, *, confirmation=None):
+    if is_imported_key(key):
+        raise ValueError("Imported profile keys cannot be used for new career creation")
     if key is None:
         return create_empty(destination, name=name, confirmation=confirmation)
     profile = resolve_profile(key)
@@ -352,39 +445,62 @@ def inspect_identity(path: Path, name: str, key: str | None):
     """
     from beta_engine.experiment_gen2.managed_registry import ManagedIdentity
 
+    imported = is_imported_key(key)
+    manual = key is None or key == IMPORTED_MANUAL
     schema, kind, field = (
-        (EMPTY_SCHEMA, EMPTY_CREATION, "native_manual_origin") if key is None
+        (EMPTY_SCHEMA, EMPTY_CREATION, "native_manual_origin") if manual
         else (NATIVE_SCHEMA, NATIVE_CREATION, "native_creation")
     )
-    profile = resolve_profile(key) if key is not None else None
+    profile = resolve_profile(key) if (not manual and not imported) else None
     try:
         # Creation publishes a completely closed/checkpointed staging file.
         # Opening that verified private staging name normally would create WAL
         # sidecars and prevent sterile publication; live careers read WAL.
-        staging = path.name == "opening.sqlite" and path.parent.name.startswith(".creating-")
+        staging = (
+            (path.name == "opening.sqlite" and path.parent.name.startswith(".creating-"))
+            or path.parent.name.startswith(".gen2-imp-")
+        )
         uri = path.as_uri() + "?mode=ro" + ("&immutable=1" if staging else "")
         with closing(sqlite3.connect(uri, uri=True)) as db:
             meta = dict(db.execute("SELECT key,value FROM l5_meta"))
             roots = db.execute("SELECT revision_id,branch_id,root,header FROM l5_revisions WHERE sequence=1").fetchall()
+            allowed_kinds = (kind, COMPACT_SNAPSHOT_BASE) if (imported and not manual) else (kind,)
             choices = []
             for revision_id, branch_id, root, raw in roots:
                 text = raw.decode() if isinstance(raw, bytes) else raw
                 header = json.loads(text)
-                if header.get("kind") != kind or header.get("parent_revision_id") is not None:
+                if header.get("kind") not in allowed_kinds or header.get("parent_revision_id") is not None:
                     continue
                 choices.append((revision_id, branch_id, root, text, header))
             if meta.get("format") != FORMAT_L5 or len(choices) != 1:
                 raise ValueError("Not a single managed native opening")
             revision_id, branch_id, root, text, header = choices[0]
-            run_id = meta["run_id"]
-            origin = header["change_summary"][field]
+            from beta_engine.experiment_gen2.portable.identity import (
+                read_store_identity,
+            )
+
+            local_run_id, sporting_run_id, copy_prov = read_store_identity(meta)
+            if copy_prov is not None and not imported:
+                raise ValueError("Independent copy requires an imported catalogue profile")
+            if header.get("kind") == COMPACT_SNAPSHOT_BASE:
+                origin = header["change_summary"]["compact_snapshot_origin"][field]
+                identity_ok = (
+                    (header["run_id"], header["branch_id"], header["revision_id"]) == (sporting_run_id, branch_id, revision_id)
+                    and header.get("sporting_branch_id") == origin["branch_id"]
+                    and origin["run_id"] == sporting_run_id
+                )
+            else:
+                origin = header["change_summary"][field]
+                identity_ok = (
+                    (header["run_id"], header["branch_id"], header["revision_id"]) == (sporting_run_id, branch_id, revision_id)
+                    and (origin["run_id"], origin["branch_id"], origin["revision_id"]) == (sporting_run_id, branch_id, revision_id)
+                )
             if (
                 header.get("payload_schema_version") != schema
                 or header.get("format") != HEADER_L5
                 or digest_text(text) != root or u_text(header) != text
-                or (header["run_id"], header["branch_id"], header["revision_id"]) != (run_id, branch_id, revision_id)
-                or (origin["run_id"], origin["branch_id"], origin["revision_id"]) != (run_id, branch_id, revision_id)
-                or origin["display_name"] != name
+                or not identity_ok
+                or (not imported and origin["display_name"] != name)
             ):
                 raise ValueError("Catalogue does not match the native opening")
             if profile is not None:
@@ -407,4 +523,9 @@ def inspect_identity(path: Path, name: str, key: str | None):
                 raise ValueError("Opening branch is unavailable")
     except (sqlite3.DatabaseError, KeyError, TypeError) as exc:
         raise ValueError("Unverified managed native opening") from exc
-    return ManagedIdentity(run_id, branch_id, digest_text(u_text(origin)))
+    return ManagedIdentity(
+        local_run_id,
+        branch_id,
+        digest_text(u_text(origin)),
+        sporting_run_id=sporting_run_id,
+    )

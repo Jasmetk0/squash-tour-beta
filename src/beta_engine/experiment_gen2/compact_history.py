@@ -8,7 +8,7 @@ million floats of eight slots of S1 W3 hold 0.46 million distinct values.
 
 Two changes, both below the level of any value:
 
-* Equal deep-immutable values of ONE event become one object: floats by their
+* Equal deep-immutable values within a batch or event can share an object: floats by their
   bit pattern, exact strings, tuples, and frozen models of the same class with
   the same field name set, no private and no extra content. Dicts, lists and
   models that can change are never merged. Only an equal immutable value
@@ -26,6 +26,7 @@ name sets it builds on, where the compiled extension offers both. ``verify``
 also compares the complete typed content of every event before and after.
 """
 
+from contextlib import contextmanager, nullcontext
 import hashlib
 import os
 import threading
@@ -114,7 +115,7 @@ class CompactHistory:
         self._field_sets.require_unchanged()
 
     def finished(self, models):
-        """``graph_codec`` built these models of the next event in this form already."""
+        """Results already compacted in a worker or a local batch of this event."""
         self._finished = tuple(models)
 
     def named(self, model, names):
@@ -140,6 +141,56 @@ class CompactHistory:
         if before is not None and _content(root) != before:
             raise G2IntegrityError("Compacting changed the content of an event")
         return root
+
+
+def share_result_names(history):
+    """Release duplicate sets as each match completes or decodes.
+
+    For this path only names are shared early. Keep the complete event pass, including
+    verification and value compaction, at the usual acceptance boundary.
+    """
+    if not isinstance(history, CompactHistory):
+        return nullcontext()
+    from beta_engine.domain.players.calendar_continuation_match import observe_validated_results
+
+    return observe_validated_results(history._field_sets.share)
+
+
+_RESULT_BATCH = 8
+
+
+def live_slot_results(history, slot, *, fresh):
+    if not fresh or not isinstance(history, CompactHistory) or len(slot.scheduled) < _RESULT_BATCH:
+        return share_result_names(history)
+    return compact_slot_results(history, {item.match_id for item in slot.scheduled})
+
+
+@contextmanager
+def compact_slot_results(history, remaining):
+    """Bound temporary tables while a fresh serial slot is still growing.
+
+    Validation also visits prior slots and revisits current results. Only
+    the first result for each scheduled ID is eligible. Keep the actual
+    objects for the native identity check. Any other instance and any
+    short tail get the normal event pass. A list preserves result roots.
+    """
+    from beta_engine.domain.players.calendar_continuation_match import observe_validated_results
+
+    finished, batch = [], []
+
+    def observe(result):
+        if result.match_id not in remaining:
+            return
+        remaining.remove(result.match_id)
+        batch.append(result)
+        if len(batch) == _RESULT_BATCH:
+            history.share(batch)
+            finished.extend(batch)
+            batch.clear()
+
+    with observe_validated_results(observe):
+        yield
+    history.finished(finished)
 
 
 def configured_history(current=None):

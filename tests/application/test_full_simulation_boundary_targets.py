@@ -812,8 +812,11 @@ def test_corrupt_owned_source_cannot_become_success_and_recovery_revalidates_it(
                 source.adopted_by_command_id = "another-parent"
         finally:
             gate.release.set()
+        # The worker commits failure before exiting its lease context.
+        # Recovery is valid only after the public task view shows release.
         failed = wait_task(
-            server, flow["scope"], ack["task_id"], {"failed", "target_reached"}
+            server, flow["scope"], ack["task_id"], {"failed", "target_reached"},
+            require_release=True,
         )
         assert failed["state"] == "failed" and "ownership" in failed["error"], failed
         assert (

@@ -145,13 +145,17 @@ def select_world_tour_finals_participants(
     race_snapshot: WorldTourFinalsRaceSnapshot,
     direct_entry_winners: tuple[tuple[str, str], ...],
     unavailable_player_ids: frozenset[str] = frozenset(),
+    cancelled_direct_entry_event_ids: tuple[str, ...] = (),
 ) -> WorldTourFinalsParticipantSelectionSnapshot:
     """Select and seed the initial Finals field without legacy Race semantics.
 
     direct_entry_winners contains one (event_id, champion_player_id) pair for every
-    configured direct-entry event. Multiple selected events won by one player still
-    create exactly one direct entrant. Remaining capacity is filled in frozen Race
-    order. All seeds are then assigned solely by Race order among the selected field.
+    played configured direct-entry event; any configured direct-entry event in
+    cancelled_direct_entry_event_ids had an authenticated non-played cancellation
+    so its vacated berth passes to the next eligible player in the frozen Race.
+    Multiple selected events won by one player still create exactly one direct
+    entrant. Remaining capacity is filled in frozen Race order. All seeds are
+    then assigned solely by Race order among the selected field.
 
     unavailable_player_ids keep their place in the frozen Race, but the place in the
     field, also one from a direct entry, goes to the next player of the Race.
@@ -172,11 +176,20 @@ def select_world_tour_finals_participants(
 
     expected_events = configuration.direct_entry_event_ids
     winner_events = tuple(event_id for event_id, _ in direct_entry_winners)
+    cancelled_events = tuple(cancelled_direct_entry_event_ids)
     if winner_events != tuple(sorted(set(winner_events))):
         raise ValueError(
             "Finals direct-entry winner evidence must be unique and sorted by event"
         )
-    if winner_events != expected_events:
+    if cancelled_events != tuple(sorted(set(cancelled_events))):
+        raise ValueError(
+            "Finals cancelled direct-entry events must be unique and sorted by event"
+        )
+    if set(winner_events) & set(cancelled_events):
+        raise ValueError(
+            "Finals direct-entry event cannot be both played and cancelled"
+        )
+    if tuple(sorted((*winner_events, *cancelled_events))) != expected_events:
         raise ValueError(
             "Finals direct-entry winner evidence does not match configured events"
         )

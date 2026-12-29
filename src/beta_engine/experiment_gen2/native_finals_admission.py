@@ -48,6 +48,10 @@ class NativeFinalsAdmission(FrozenInput):
     # Players who would hold a place, but have retired by the Finals (Master 12.2, 26.1).
     # Omitted when nobody was passed over, so every other admission keeps its identity.
     passed_over_player_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
+    # Eligible source Editions authenticated as cancelled (insufficient_applications) before cutoff.
+    # Omitted when empty so every admission without cancellations keeps its exact historical hash.
+    cancelled_source_event_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
+    cancelled_direct_entry_event_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
     @property
     def fingerprint(self):
@@ -84,7 +88,7 @@ def _completing_receipts(rt, required, facts):
     yield from rt.signed.receipts
 
 
-def _terminal_receipts(rt, required):
+def _collect_completed_receipts(rt, required):
     found, facts = {}, archive_facts(rt)
     for rec in (_records(rt, "tour.receipts", rt.signed.receipts, CalendarTourReceipt)
                 if facts is None else _completing_receipts(rt, required, facts)):
@@ -93,15 +97,123 @@ def _terminal_receipts(rt, required):
                 if eid in found:
                     raise ValueError(f"Duplicate Finals source completion: {eid}")
                 found[eid] = result
+    return found
+
+
+def _terminal_receipts(rt, required):
+    found = _collect_completed_receipts(rt, required)
     if set(found) != required:
         raise ValueError(f"Missing Finals source completions: {sorted(required - found.keys())}")
     return found
+
+
+def _is_verified_cancelled_draw_receipt(signed_draw, *, draw_id, source, portfolio_fingerprint):
+    if signed_draw is None or signed_draw.command_id != draw_id:
+        return False
+    if not signed_draw.request.get("explicit_confirmation"):
+        return False
+    from beta_engine.experiment_gen2.native_entry_portfolio import PortfolioCommand
+
+    cmd = signed_draw.request.get("command", {})
+    expected_data = PortfolioCommand(
+        stage="draw", ordinal=1, edition_id=source.edition_id
+    ).model_dump(mode="json")
+    if (
+        cmd.get("command_id") != draw_id
+        or cmd.get("action") != "resolve-live-entry"
+        or cmd.get("edition_id") is not None
+        or cmd.get("data") != expected_data
+    ):
+        return False
+    entry = signed_draw.result.get("entry", {})
+    return (
+        entry.get("portfolio") == portfolio_fingerprint
+        and entry.get("stage") == "draw"
+        and entry.get("week") == source.draw_week.ordinal
+        and entry.get("ordinal") == 1
+        and entry.get("edition_id") == source.edition_id
+        and entry.get("outcome") == "insufficient_applications"
+    )
+
+
+def _collect_draw_receipts(rt, draw_ids):
+    by_cmd = {rec.command_id: rec for rec in rt.iter_history_receipts(draw_ids)}
+    by_cmd.update({
+        rec.command_id: rec
+        for rec in rt.signed.receipts
+        if getattr(rec, "command_id", None) in draw_ids
+    })
+    return by_cmd
+
+
+def _verified_cancelled_editions(rt, pilot, missing_sources):
+    if not missing_sources:
+        return frozenset()
+    portfolio_fp = getattr(pilot, "fingerprint", None)
+    if (
+        getattr(rt, "iter_history_receipts", None) is None
+        or getattr(rt, "state", None) is None
+        or portfolio_fp is None
+        or any(getattr(source, "draw_week", None) is None for source in missing_sources.values())
+    ):
+        raise ValueError(f"Missing Finals source completions: {sorted(missing_sources)}")
+    from beta_engine.experiment_gen2.native_entry_portfolio import key
+
+    draw_ids = {
+        key(source.draw_week.ordinal, "draw", edition_id=source.edition_id): source
+        for source in missing_sources.values()
+    }
+    by_cmd = _collect_draw_receipts(rt, draw_ids)
+    active_ids = {row.edition.edition_id for row in rt.state.editions}
+    cancelled = frozenset(
+        source.edition_id
+        for draw_id, source in draw_ids.items()
+        if source.edition_id not in active_ids
+        and _is_verified_cancelled_draw_receipt(
+            by_cmd.get(draw_id),
+            draw_id=draw_id,
+            source=source,
+            portfolio_fingerprint=portfolio_fp,
+        )
+    )
+    unverified = sorted(set(missing_sources) - cancelled)
+    if unverified:
+        raise ValueError(f"Missing Finals source completions: {unverified}")
+    return cancelled
+
+
+def _terminal_outcomes(rt, pilot, sources_by_id):
+    required = set(sources_by_id)
+    found = _collect_completed_receipts(rt, required)
+    missing = {eid: sources_by_id[eid] for eid in required - found.keys()}
+    cancelled = _verified_cancelled_editions(rt, pilot, missing)
+    return found, cancelled
+
+
+def _resolve_source_outcomes(rt, pilot, by_id, archive):
+    if archive is None:
+        return _terminal_outcomes(rt, pilot, by_id)
+    required = set(by_id)
+    played = {eid: archive.completions[eid] for eid in required if eid in archive.completions}
+    cancelled = frozenset(eid for eid in required if eid in archive.cancelled)
+    if set(played) | cancelled != required:
+        raise ValueError(f"Missing Finals source completions: {sorted(required - set(played) - cancelled)}")
+    return played, cancelled
+
+
+def _assert_cancelled_zero_published(rt, cancelled):
+    if not cancelled or not hasattr(rt, "closed_result_texts") or not hasattr(rt, "clock"):
+        return
+    _, closed_ids = rt.closed_result_texts(rt.clock.to_metadata())
+    if cancelled & closed_ids:
+        raise ValueError("Cancelled Finals source unexpectedly has published contributions")
 
 
 class _Archive(NamedTuple):
     transitions: tuple
     rankings: dict
     completions: dict
+    cancelled: frozenset = frozenset()
 
 
 @contextmanager
@@ -126,14 +238,18 @@ def _archive_batch(rt, pilot, specs):
                 rt.draft_version, bool(rt.pending), bool(rt.sink.pending))
 
     before = position()
-    required = {source.edition_id for spec in specs for source in eligible_sources(pilot, spec=spec)}
+    sources_by_id = {
+        source.edition_id: source
+        for spec in specs
+        for source in eligible_sources(pilot, spec=spec)
+    }
     weeks = {week.ordinal for spec in specs for week in (spec.announcement_week, spec.cutoff_week)}
     try:
-        completions = _terminal_receipts(rt, required)
+        completions, cancelled = _terminal_outcomes(rt, pilot, sources_by_id)
     except ValueError as exc:
         raise G2IntegrityError("Finals admission differs from the exact cutoff sources") from exc
     transitions = tuple(_records(rt, "tour.transitions", rt.signed.transitions, CalendarTourTransition))
-    yield _Archive(transitions, rt.rankings_at(weeks), completions)
+    yield _Archive(transitions, rt.rankings_at(weeks), completions, cancelled)
     if position() != before:
         raise G2ConflictError("Saved history changed during archived Finals verification")
 
@@ -249,21 +365,24 @@ def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archiv
         raise ValueError("Finals admission exceeds the shared v1 Race schema bounds")
     players, official, transition, unavailable = _cutoff(rt, spec, historical=historical, archive=archive)
     sources = eligible_sources(pilot, spec=spec)
-    required = {e.edition_id for e in sources}
+    by_id = {source.edition_id: source for source in sources}
+    required = set(by_id)
     if not required or not set(spec.direct_entry_event_ids) <= required:
         raise ValueError("Finals has no complete owned eligible source universe")
-    played = _terminal_receipts(rt, required) if archive is None else archive.completions
-    published = rt.published_results_for_editions(spec.cutoff_week, required)
+    played, cancelled = _resolve_source_outcomes(rt, pilot, by_id, archive)
+    published = rt.published_results_for_editions(spec.cutoff_week, set(played))
+    _assert_cancelled_zero_published(rt, cancelled)
     contributions = {(r.edition_id, r.player_id): r for r in published}
     if len(contributions) != len(published):
         raise ValueError("Duplicate published Finals contributions")
-    by_id = {source.edition_id: source for source in sources}
     results_by_edition, winner_references = {}, {}
     # Archive order may differ from Race order. Stream the authority models,
     # retaining only the much smaller projected awards and direct winners;
     # reconstruct the previous canonical source order exactly afterwards.
     for authority in rt.iter_history_editions(tuple(by_id)):
         eid = authority.edition.edition_id
+        if eid in cancelled:
+            raise ValueError(f"Cancelled Finals source unexpectedly has played authority: {eid}")
         source = by_id[eid]
         if eid in results_by_edition:
             raise ValueError(f"Duplicate Finals source authority: {eid}")
@@ -275,11 +394,18 @@ def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archiv
         ) for award in _awards(rt, source, played[eid], contributions, authority))
         if eid in spec.direct_entry_event_ids:
             winner_references[eid] = championship_reference(rt, eid, played[eid], authority=authority)
-    if set(results_by_edition) != required:
+    if set(results_by_edition) != set(played):
         raise ValueError("Missing Finals source authorities")
     if contributions:
         raise ValueError("Unexpected published Finals contributions")
-    results = tuple(row for source in sources for row in results_by_edition[source.edition_id])
+    results = tuple(
+        row
+        for source in sources
+        if source.edition_id in results_by_edition
+        for row in results_by_edition[source.edition_id]
+    )
+    cancelled_sources = tuple(sorted(cancelled))
+    cancelled_direct = tuple(eid for eid in spec.direct_entry_event_ids if eid in cancelled)
     winners = checked_champions(rt, (winner_references[source.edition_id] for source in sources
                                      if source.edition_id in winner_references), named_only=historical)
     common = dict(
@@ -311,13 +437,15 @@ def _build(rt, pilot, *, command_id, source_saved_head, historical, spec, archiv
         unavailable = frozenset()
     selection = select_world_tour_finals_participants(
         configuration=selection_config, race_snapshot=race, direct_entry_winners=tuple(winners),
-        unavailable_player_ids=unavailable,
+        unavailable_player_ids=unavailable, cancelled_direct_entry_event_ids=cancelled_direct,
     )
     return NativeFinalsAdmission(
         reservation_fingerprint=spec.fingerprint, portfolio_fingerprint=pilot.fingerprint,
         source_saved_head=source_saved_head, configuration=config, race=race,
         selection_configuration=selection_config, direct_winners=tuple(winners), selection=selection,
         passed_over_player_ids=_passed_over(race, winners, selection, unavailable),
+        cancelled_source_event_ids=cancelled_sources,
+        cancelled_direct_entry_event_ids=cancelled_direct,
     )
 
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from math import exp, log
+from beta_engine.core.sport_arithmetic import exp, log, round_places, stamina_power as _power, total as sum
 from typing import ClassVar
 
 from beta_engine.core import DeterministicRng, SeedScope
-from beta_engine.core.rng import match_rng as equivalent_match_rng
+from beta_engine.core.rng import match_rng as equivalent_match_rng, match_rng_source
 from beta_engine.domain.matches.control import RallyCalibrationProfile
 from beta_engine.domain.matches.gameplans import (
     EffectiveMatchGameplanSnapshot,
@@ -243,7 +243,7 @@ class MatchEngine:
             else None
         )
         working_input = MatchWorkingInput(
-            context=context,
+            context=context, sport_rng=getattr(match_rng_source.get(), "sport_rng", None),
             simulation_seed=self.rng.seed.value,
             input_hash=log_anchor_hash or self._default_log_anchor(context),
             timing=timing,
@@ -253,7 +253,8 @@ class MatchEngine:
             rules=rules,
             health=health,
         )
-        match_rng = self.rng.branch(
+        source = equivalent_match_rng(self.rng) if working_input.sport_rng else self.rng
+        match_rng = source.branch(
             SeedScope.MATCH,
             context.match_id,
             player_a.player_id,
@@ -311,6 +312,8 @@ class MatchEngine:
         and sporting helpers as full-match simulation.
         """
 
+        if working_input.sport_rng != getattr(match_rng_source.get(), "sport_rng", None):
+            raise ValueError("Working match requires the recorded sporting contract")
         if self.rng.seed.value != working_input.simulation_seed:
             raise ValueError("working-match engine seed does not match frozen input")
         if state.input_fingerprint != working_input.fingerprint:
@@ -324,7 +327,8 @@ class MatchEngine:
         if tuple(state.sets_won) != (player_a_id, player_b_id):
             raise ValueError("working-match participant order changed")
 
-        match_rng = self.rng.branch(
+        source = equivalent_match_rng(self.rng) if working_input.sport_rng else self.rng
+        match_rng = source.branch(
             SeedScope.MATCH,
             context.match_id,
             player_a_id,
@@ -1568,7 +1572,7 @@ class MatchEngine:
                     reason=rng.choice(
                         ("COURT_CONDITION", "EXTERNAL_DISTRACTION", "BROKEN_BALL")
                     ),
-                    interruption_elapsed_seconds=round(rng.uniform(30, 90), 3),
+                    interruption_elapsed_seconds=round_places(rng.uniform(30, 90), 3),
                 )
             )
         return RallyRulesResolver.resolve(standard)
@@ -1735,8 +1739,8 @@ class MatchEngine:
             previous_rally=previous_rally,
             role="receiver",
         )
-        official_ready = round(_uniform(official_ready_roll, 5.5, 9.5), 3)
-        court_ready = round(_uniform(court_ready_roll, 4.0, 8.5), 3)
+        official_ready = round_places(_uniform(official_ready_roll, 5.5, 9.5), 3)
+        court_ready = round_places(_uniform(court_ready_roll, 4.0, 8.5), 3)
         readiness = {
             ReadinessComponent.SERVER: server_ready,
             ReadinessComponent.RECEIVER: receiver_ready,
@@ -1748,7 +1752,7 @@ class MatchEngine:
             previous_rally.rules_resolution.context, ExternalInterruptionRuleContext
         ):
             facts = previous_rally.rules_resolution.context
-            elapsed = round(
+            elapsed = round_places(
                 max(facts.interruption_elapsed_seconds, *readiness.values()), 3
             )
             return _BetweenRallySample(
@@ -1761,11 +1765,11 @@ class MatchEngine:
                     "set_number": previous_rally.set_number,
                     "reason": facts.reason,
                     "interruption_elapsed_seconds": facts.interruption_elapsed_seconds,
-                    "restart_ready_seconds": round(max(readiness.values()), 3),
+                    "restart_ready_seconds": round_places(max(readiness.values()), 3),
                     "elapsed_seconds": elapsed,
                 },
             )
-        elapsed = round(max(readiness.values()), 3)
+        elapsed = round_places(max(readiness.values()), 3)
         return _BetweenRallySample(
             previous_rally_hash=previous_rally.event_hash,
             interval_seed=interval_rng.seed.value,
@@ -1886,7 +1890,7 @@ class MatchEngine:
             RestartIntent.NATURAL: 0.0,
             RestartIntent.DELAY: 2.4,
         }[intent]
-        return round(
+        return round_places(
             MatchEngine._clamp(
                 base + workload_delay + intent_adjustment,
                 5.0,
@@ -2031,28 +2035,28 @@ class MatchEngine:
             effects.append(
                 PlayerGameplanRallyEffect(
                     player_id=plan.player_id,
-                    execution_factor=round(execution_factor, 8),
-                    actual_counter_fit=round(counter_fit, 8),
-                    control_execution_signal=round(control_signal, 8),
-                    pace_preference_signal=round(pace_signal, 8),
-                    closure_pressure_signal=round(closure_signal, 8),
-                    workload_factor=round(workload_factor, 8),
+                    execution_factor=round_places(execution_factor, 8),
+                    actual_counter_fit=round_places(counter_fit, 8),
+                    control_execution_signal=round_places(control_signal, 8),
+                    pace_preference_signal=round_places(pace_signal, 8),
+                    closure_pressure_signal=round_places(closure_signal, 8),
+                    workload_factor=round_places(workload_factor, 8),
                 )
             )
 
         gameplan_context = RallyGameplanContext(
             player_decisions=tuple(decisions),
             player_effects=tuple(effects),
-            control_drive_adjustment_player_a=round(
+            control_drive_adjustment_player_a=round_places(
                 effects[0].control_execution_signal
                 - effects[1].control_execution_signal,
                 8,
             ),
-            shared_pace_signal=round(
+            shared_pace_signal=round_places(
                 sum(effect.pace_preference_signal for effect in effects) / 2.0,
                 8,
             ),
-            shared_closure_probability_adjustment=round(
+            shared_closure_probability_adjustment=round_places(
                 sum(effect.closure_pressure_signal for effect in effects) / 2.0,
                 8,
             ),
@@ -2150,7 +2154,7 @@ class MatchEngine:
             observed_rallies=observed_rallies,
             observed_neutral_replays=state.neutral_replays_since_reassessment,
             observed_point_differential=point_differential,
-            perceived_performance_signal=round(perceived_signal, 8),
+            perceived_performance_signal=round_places(perceived_signal, 8),
         )
         return decision, next_state
 
@@ -2215,7 +2219,7 @@ class MatchEngine:
             * 0.20
         )
         perception_error = 0.085 - player.mental / 99.0 * 0.045
-        perceived_reserve = round(
+        perceived_reserve = round_places(
             cls._clamp(
                 actual_reserve + rng.uniform(-perception_error, perception_error),
                 0.0,
@@ -2306,11 +2310,11 @@ class MatchEngine:
             intended_level=level,
             decision_factors=tuple(factors),
             perceived_reserve=perceived_reserve,
-            requested_intensity_multiplier=round(requested, 8),
-            executed_intensity_multiplier=round(executed, 8),
-            outcome_strength_adjustment=round(outcome_adjustment, 8),
-            movement_efficiency_factor=round(movement_efficiency, 8),
-            style_workload_factor=round(style_workload, 8),
+            requested_intensity_multiplier=round_places(requested, 8),
+            executed_intensity_multiplier=round_places(executed, 8),
+            outcome_strength_adjustment=round_places(outcome_adjustment, 8),
+            movement_efficiency_factor=round_places(movement_efficiency, 8),
+            style_workload_factor=round_places(style_workload, 8),
             pressure_workload_factor=1.0,
             workload_units=0.0,
         )
@@ -2337,8 +2341,8 @@ class MatchEngine:
         )
         return effort.model_copy(
             update={
-                "pressure_workload_factor": round(pressure_factor, 8),
-                "workload_units": round(workload, 4),
+                "pressure_workload_factor": round_places(pressure_factor, 8),
+                "workload_units": round_places(workload, 4),
             }
         )
 
@@ -2408,7 +2412,7 @@ class MatchEngine:
         )
         current_levels = [effort.intended_level for effort in efforts]
         actual_reserves = [cls._stamina_reserve(state) for state in stamina_states]
-        opening_terminal_probability = round(
+        opening_terminal_probability = round_places(
             cls._clamp(
                 calibration.opening_terminal_probability
                 * (
@@ -2429,7 +2433,7 @@ class MatchEngine:
         )
         opening_shots = 2
         opening_duration_range = calibration.opening_elapsed_seconds_range
-        opening_elapsed = round(
+        opening_elapsed = round_places(
             _uniform(opening_duration_roll, *opening_duration_range),
             3,
         )
@@ -2442,7 +2446,7 @@ class MatchEngine:
                 player_index=player_index,
                 calibration=calibration,
             )
-            opening_workload = round(
+            opening_workload = round_places(
                 opening_base_workload
                 * effort.executed_intensity_multiplier
                 * effort.movement_efficiency_factor
@@ -2478,7 +2482,7 @@ class MatchEngine:
                 serve_fault_duration_range = (
                     calibration.serve_fault_elapsed_seconds_range
                 )
-                opening_elapsed = round(
+                opening_elapsed = round_places(
                     opening_rng.branch(SeedScope.MATCH, "serve-fault-duration").uniform(
                         *serve_fault_duration_range
                     ),
@@ -2496,7 +2500,7 @@ class MatchEngine:
                         calibration=calibration,
                     )
                     opening_workloads.append(
-                        round(
+                        round_places(
                             opening_base_workload
                             * effort.executed_intensity_multiplier
                             * effort.movement_efficiency_factor
@@ -2667,7 +2671,7 @@ class MatchEngine:
                     player_index=player_index,
                     calibration=calibration,
                 )
-                workload_units = round(
+                workload_units = round_places(
                     segment_base_workload
                     * intensities[player_index]
                     * effort.movement_efficiency_factor
@@ -2689,7 +2693,7 @@ class MatchEngine:
                         player_id=player_ids[player_index],
                         effort_level=current_levels[player_index],
                         intensity_multiplier=intensities[player_index],
-                        control_pressure_factor=round(pressure_factor, 8),
+                        control_pressure_factor=round_places(pressure_factor, 8),
                         workload_units=workload_units,
                     )
                 )
@@ -2764,7 +2768,7 @@ class MatchEngine:
         )
         terminal_shots = 1
         terminal_duration_range = calibration.terminal_elapsed_seconds_range
-        terminal_elapsed = round(
+        terminal_elapsed = round_places(
             terminal_rng.branch(SeedScope.MATCH, "duration").uniform(
                 *terminal_duration_range
             ),
@@ -2778,7 +2782,7 @@ class MatchEngine:
                 player_index=player_index,
                 calibration=calibration,
             )
-            terminal_workload = round(
+            terminal_workload = round_places(
                 terminal_base_workload
                 * cls._executed_effort_intensity(
                     level=current_levels[player_index],
@@ -2813,7 +2817,7 @@ class MatchEngine:
             pressure_samples=pressure_samples,
         )
         estimated_shots = opening_shots + segment_shots_total + terminal_shots
-        active_duration = round(
+        active_duration = round_places(
             opening_elapsed + segment_elapsed_total + terminal_elapsed,
             3,
         )
@@ -3086,7 +3090,7 @@ class MatchEngine:
         else:
             lower, upper = calibration.patient_seconds_per_shot_range
         seconds_per_shot = _uniform(roll, lower, upper)
-        return round(0.16 + estimated_shot_count * seconds_per_shot, 3)
+        return round_places(0.16 + estimated_shot_count * seconds_per_shot, 3)
 
     @classmethod
     def _segment_closure_probability(
@@ -3111,7 +3115,7 @@ class MatchEngine:
             + (mean_intensity - 1.0) * 0.035
             + gameplan_closure_adjustment
         )
-        return round(cls._clamp(probability, 0.035, 0.96), 8)
+        return round_places(cls._clamp(probability, 0.035, 0.96), 8)
 
     @classmethod
     def _terminal_control_probability(
@@ -3128,7 +3132,7 @@ class MatchEngine:
             + cls.CONTROL_VALUE[final_state] * calibration.final_control_logit_weight
             + mean_control_value * calibration.mean_control_logit_weight
         )
-        return round(cls._clamp(1.0 / (1.0 + exp(-terminal_logit)), 0.02, 0.98), 8)
+        return round_places(cls._clamp(1.0 / (1.0 + exp(-terminal_logit)), 0.02, 0.98), 8)
 
     @classmethod
     def _control_terminal_detail(
@@ -3213,7 +3217,7 @@ class MatchEngine:
             if requested > 1.0
             else requested
         )
-        return round(executed, 8)
+        return round_places(executed, 8)
 
     @staticmethod
     def _complete_control_workloads(
@@ -3230,7 +3234,7 @@ class MatchEngine:
         control_workloads: list[PlayerRallyControlWorkload] = []
         completed_efforts: list[PlayerRallyEffort] = []
         for player_index, effort in enumerate(efforts):
-            segment_workload = round(
+            segment_workload = round_places(
                 sum(
                     segment.player_workloads[player_index].workload_units
                     for segment in segments
@@ -3244,13 +3248,13 @@ class MatchEngine:
                 sample_weight += weight
                 weighted_pressure += pressure * weight
             mean_pressure = weighted_pressure / sample_weight if sample_weight else 1.0
-            total_workload = round(
+            total_workload = round_places(
                 opening_workloads[player_index]
                 + segment_workload
                 + terminal_workloads[player_index],
                 4,
             )
-            mean_pressure_rounded = round(mean_pressure, 8)
+            mean_pressure_rounded = round_places(mean_pressure, 8)
             control_workloads.append(
                 PlayerRallyControlWorkload(
                     player_id=effort.player_id,
@@ -3323,15 +3327,15 @@ class MatchEngine:
         base_probability += consistency_delta * 0.06
         adjusted_probability += consistency_delta * 0.06
 
-        base_probability = round(self._clamp(base_probability, 0.05, 0.95), 8)
-        adjusted_probability = round(self._clamp(adjusted_probability, 0.05, 0.95), 8)
+        base_probability = round_places(self._clamp(base_probability, 0.05, 0.95), 8)
+        adjusted_probability = round_places(self._clamp(adjusted_probability, 0.05, 0.95), 8)
         stamina_outcome = RallyStaminaOutcomeContext(
             base_probability_player_a=base_probability,
             adjusted_probability_player_a=adjusted_probability,
             player_impacts=(impact_a, impact_b),
         )
         if efforts is not None:
-            adjusted_probability = round(
+            adjusted_probability = round_places(
                 self._clamp(
                     adjusted_probability
                     + efforts[0].outcome_strength_adjustment
@@ -3348,17 +3352,17 @@ class MatchEngine:
         state: PlayerStaminaState, *, enabled: bool
     ) -> PlayerRallyStaminaImpact:
         fills = {
-            bar.dimension: round(bar.current / bar.capacity, 8) for bar in state.bars
+            bar.dimension: round_places(bar.current / bar.capacity, 8) for bar in state.bars
         }
         nonlinear = {
-            dimension: (1.0 - fills[dimension]) ** 2.2 for dimension in StaminaDimension
+            dimension: _power(1.0 - fills[dimension], 2.2) for dimension in StaminaDimension
         }
         weighted_deficit = (
             nonlinear[StaminaDimension.EXPLOSIVE] * 0.45
             + nonlinear[StaminaDimension.RALLY] * 0.35
             + nonlinear[StaminaDimension.MATCH] * 0.20
         )
-        weighted_deficit = round(weighted_deficit, 8)
+        weighted_deficit = round_places(weighted_deficit, 8)
         penalty = 0.18 * weighted_deficit if enabled else 0.0
         return PlayerRallyStaminaImpact(
             player_id=state.player_id,
@@ -3366,7 +3370,7 @@ class MatchEngine:
             rally_fill_ratio=fills[StaminaDimension.RALLY],
             match_fill_ratio=fills[StaminaDimension.MATCH],
             weighted_nonlinear_deficit=weighted_deficit,
-            strength_penalty=round(penalty, 8),
+            strength_penalty=round_places(penalty, 8),
         )
 
     @staticmethod
@@ -3410,7 +3414,7 @@ class MatchEngine:
             )
             segments = rng.randint(0, 24)
             shots = max(1, 2 + segments * 2 + rng.randint(-1, 3))
-        elapsed = round(max(0.5, 0.7 + shots * 0.72 + segments * 0.18), 3)
+        elapsed = round_places(max(0.5, 0.7 + shots * 0.72 + segments * 0.18), 3)
         return trigger, attribution, segments, shots, elapsed
 
     @staticmethod

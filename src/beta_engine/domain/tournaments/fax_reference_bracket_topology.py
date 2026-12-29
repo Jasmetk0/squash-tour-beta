@@ -305,7 +305,8 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
         CROSS_SCHEDULE_KEY,
         CROSS_TEMPLATE,
         EXPLICIT_SCHEDULE_KEY,
-        GENERAL_GEOMETRY_KEY,
+        GENERAL_GEOMETRY_KEY, SEED_RULE_KEY, qualification_seed_rule_from_event,
+        VALIDITY_KEY, require_validity_override,
         REVIEWED_MAIN_WC_OVERRIDE,
         REVIEWED_QUALIFICATION_WC_OVERRIDE,
         PADDED_TEMPLATE,
@@ -316,6 +317,7 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
 
     shape = configured_geometry_from_event(event)
     cross_week = event.template_id == CROSS_TEMPLATE
+    main_seeds = shape.standard_main_seeds
     expected_overrides = {"native_announcement_week"}
     if cross_week:
         expected_overrides.add(CROSS_SCHEDULE_KEY)
@@ -325,7 +327,19 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
             from beta_engine.domain.rankings.points import POINTS_GEOMETRY_OVERRIDE_KEY
 
             expected_overrides.update((GENERAL_GEOMETRY_KEY, POINTS_GEOMETRY_OVERRIDE_KEY))
-        cross_week_source_schedule(event)
+            if VALIDITY_KEY in event.event_level_overrides:
+                require_validity_override(event)
+                expected_overrides.add(VALIDITY_KEY)
+            rule = qualification_seed_rule_from_event(event)
+            if rule is not None:
+                main_seeds = rule.main_count(main_seeds, entrants=shape.main_entrants, wild_cards=event.wild_cards)
+                expected_overrides.add(SEED_RULE_KEY)
+        schedule = cross_week_source_schedule(event)
+        if "synthetic_opening_notice" in event.event_level_overrides:
+            from beta_engine.domain.tournaments.ordinary_opening_notice import checked_opening_source
+
+            checked_opening_source(event, schedule)
+            expected_overrides.add("synthetic_opening_notice")
     if REVIEWED_QUALIFICATION_WC_OVERRIDE in event.event_level_overrides:
         expected_overrides.add(REVIEWED_QUALIFICATION_WC_OVERRIDE)
     if REVIEWED_MAIN_WC_OVERRIDE in event.event_level_overrides:
@@ -355,7 +369,7 @@ def build_configured_qmain_topology(event: SeasonCalendarEvent) -> FaxReferenceB
         or set(event.event_level_overrides) != expected_overrides
         or event.byes != shape.main_byes or event.ranking_status != "ranked"
         or event.ranking_configuration_legacy or not event.calendar_fingerprint or len(event.calendar_fingerprint) != 64
-        or event.seeds_count != shape.standard_main_seeds
+        or event.seeds_count != main_seeds
     ):
         raise ValueError("Configured Q/Main requires its exact versioned source geometry")
     main, sections = build_knockout_bracket_parts(

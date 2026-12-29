@@ -43,6 +43,38 @@ def _create(path, name):
     return NativeCareer(path, create_empty(path, name=name, confirmation=plan["preview_fingerprint"]))
 
 
+def _check_nested_save(career, pointer, roster):
+    marker = career.audit(branch=pointer)
+    selected = roster["saved_head_revision_id"]
+    assert marker["steps"] == 2 and marker["head"] != selected
+    with serve(career.database, *career.owner(pointer)) as (base, _):
+        url = _url(base, career, pointer)
+        start = call("GET", url, 200)
+        assert (start["saved_head_revision_id"], start["saved_head_root"]) == (selected, roster["saved_head_root"])
+        cmd = _review(url, start, "play-exhibition", "nested-play", match_data("A", "B", 73))
+        receipt = call("POST", url + "/execute", 201, cmd)
+        assert receipt["saved_head_revision_id"] == selected
+    with closing(career.sqlite()) as db:
+        rows = db.execute("SELECT base_root FROM l5_drafts WHERE branch_id=?", (pointer,)).fetchall()
+        assert rows == [(marker["root"],)]
+
+    with serve(career.database, *career.owner(pointer)) as (base, _):
+        url = _url(base, career, pointer)
+        assert call("POST", url + "/execute", 201, cmd) == receipt
+        pending = call("GET", url, 200)
+        assert pending["draft_version"] == 1
+        after, _ = _save(url, pending)
+        last = _history(url)[-1]
+        assert last["parent_revision_id"] == selected and last["parent_root"] == roster["saved_head_root"]
+        assert last["revision_branch_id"] == pointer and last["is_branch_head"]
+    with closing(L5Store(career.database, run_id=career.run)) as store:
+        head = store.branch_head(career.run, pointer)
+        assert head == (after["saved_head_revision_id"], after["saved_head_root"])
+        header = store.read_header(career.run, *head)
+        assert (header["parent_revision_id"], header["parent_root"]) == (marker["head"], marker["root"])
+    assert career.audit(branch=pointer)["steps"] == 3
+
+
 @pytest.mark.smoke
 def test_manual_restore_and_nested_forks_share_old_saved_history_on_real_restart(tmp_path):
     career = _create(tmp_path / "synthetic-historical-manual.sqlite", "Manual branches test")
@@ -171,7 +203,7 @@ def test_manual_restore_and_nested_forks_share_old_saved_history_on_real_restart
 
     assert career.audit()["steps"] == 4
     assert career.audit(branch=child)["steps"] == 4
-    assert career.audit(branch=grandchild)["steps"] == 2
+    _check_nested_save(career, grandchild, roster)
 
     with closing(career.sqlite()) as db:
         assert db.execute("SELECT header FROM l5_revisions WHERE revision_id=?", (original_id,)).fetchone() == original_bytes

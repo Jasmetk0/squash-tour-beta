@@ -21,6 +21,7 @@ from pydantic_core import to_json
 from beta_engine.domain.players.fax_sporting_root import FaxSportingRoot, NativeSportingRoot
 
 from beta_engine.core import DeterministicRng
+from beta_engine.core.rng import match_rng_source
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.matches.health import (
     EffectiveMatchHealthSnapshot,
@@ -72,6 +73,7 @@ from beta_engine.domain.tournaments.calendar_native_tour import (
     CalendarNativeTourState,
 )
 from beta_engine.domain.tournaments.calendar_tour import (
+    BestNAmendment,
     CalendarEditionAuthority,
     CalendarTourState,
 )
@@ -1096,7 +1098,29 @@ class GlobalCompetitionCheckpoint(CalendarNativeCompetitionCheckpoint):
         )
 
 
+def _check_amendments(tour):
+    if tour.policies != tour.competition_root_tour.policies:
+        raise ValueError("RANKING_AMENDMENT_ROOT_CHANGED")
+    dates = {p.effective_week.ordinal for p in tour.policies}
+    previous = -1
+    for event in tour.ranking_amendments:
+        date = event.effective_week
+        if (date.calendar != tour.week.calendar or event.decided_week.calendar != tour.week.calendar
+                or event.decided_week.ordinal > tour.week.ordinal or date.ordinal != event.decided_week.ordinal + 1
+                or date.ordinal <= previous or date.ordinal in dates):
+            raise ValueError("RANKING_AMENDMENT_OUT_OF_ORDER")
+        previous = date.ordinal
+
+
 class GlobalTourState(CalendarNativeCompetitionTourState):
+    ranking_amendments: tuple[BestNAmendment, ...] = Field(default=(), exclude_if=lambda items: not items)
+
+    @model_validator(mode="after")
+    def check_amendments(self):
+        if self.ranking_amendments:
+            _check_amendments(self)
+        return self
+
     schema_version: Literal["calendar_tour_authority.v5"] = "calendar_tour_authority.v5"
     competition_root_tour: (
         CalendarTourState | CalendarNativeTourState | CalendarNativeCompetitionTourState
@@ -1706,7 +1730,8 @@ def _simulate_slot_match(context, *, seed, anchor, health):
         )
     # Memoize expected engine output, never the match supplied by Saved storage.
     # Exact inputs bind the replay; fresh decoding keeps nested logs isolated.
-    key = (seed, anchor, context.model_dump_json().encode(), health.model_dump_json().encode())
+    key = (seed, anchor, context.model_dump_json().encode(), health.model_dump_json().encode(),
+           getattr(match_rng_source.get(), "sport_rng", None))
     previous = cache.pop(key, None)
     if previous is not None:
         cache[key] = previous
@@ -1746,7 +1771,10 @@ def accept_slot(checkpoint, slot, *, match_id=None, _observe_match=None):
                 f"Global slot {slot.number}: player {pid} collides in {', '.join(ids)}"
             )
     playable = tuple(s for s in selected if s.match_id not in walkovers)
-    workers = _slot_worker_count()
+    # The legacy fork pool does not transmit a career RNG. V3 uses the
+    # contract-aware Gen II worker source below, or the current process.
+    source = match_rng_source.get()
+    workers = 0 if getattr(source, "sport_rng", None) else _slot_worker_count()
     if (
         workers > 1
         and _observe_match is None

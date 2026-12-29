@@ -69,14 +69,18 @@ from beta_engine.domain.tournaments.inspection_inputs import DrawPlans, Terminal
 from beta_engine.experiment_gen2 import (
     archive_facts, closed_ranking, finals_ahead, history_lookup, k27, match_workers, verified_heads,
 )
-from beta_engine.experiment_gen2.compact_history import configured_history
+from beta_engine.experiment_gen2.compact_history import (
+    CompactHistory, configured_history, live_slot_results, share_result_names,
+)
 from beta_engine.experiment_gen2.content_guard import configured_guard
 from beta_engine.experiment_gen2.l2 import CP_KEY, HEALTH_KEY, LIFECYCLE_KEY, TOUR_KEY
-from beta_engine.experiment_gen2.l5hash import CheckpointHash
+from beta_engine.experiment_gen2.l5hash import CheckpointHash, utf8
 from beta_engine.experiment_gen2.match_rng import active_match_rng
+from beta_engine.domain.players.sport_rng_v3 import world_stream, selected_stream
 from beta_engine.experiment_gen2.match_workers import active_match_workers
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.l5store import (
+    COMPACT_SNAPSHOT_BASE,
     FAX_SETUP_OPENING_FRAME,
     FAX_SETUP_SCHEMA,
     HEADER_L5,
@@ -204,20 +208,22 @@ class _Sink:
         self.counters = store.counters
 
     def put_blob(self, text, digest=None):
-        digest = digest or digest_text(text)
+        digest = digest or hashlib.sha256(utf8(text)).hexdigest()
         if digest not in self.pending and not self.store.has_blob(digest):
             self.pending[digest] = text
         return digest
 
     def get_blob(self, digest):
         text = self.pending.get(digest)
+        if type(text) is bytes:
+            return text.decode()
         return text if text is not None else self.store.get_blob(digest)
 
     def get_json(self, digest):
         return json.loads(self.get_blob(digest))
 
     def get_blobs(self, digests):
-        out = {d: self.pending[d] for d in digests if d in self.pending}
+        out = {d: self.get_blob(d) for d in digests if d in self.pending}
         rest = [d for d in digests if d not in out]
         if rest:
             out.update(self.store.get_blobs(rest))
@@ -225,7 +231,10 @@ class _Sink:
 
     def flush(self):
         for digest, text in self.pending.items():
-            self.store.put_blob(text, digest)
+            if type(text) is bytes:
+                self.store._put_utf8(text, digest)
+            else:
+                self.store.put_blob(text, digest)
         self.pending = {}
 
 
@@ -380,6 +389,21 @@ def _idle_step():
     finally:
         if idle:
             _STEP_LOCK.release()
+
+
+def _sport_scope(method):
+    """Cover inspection and validation outside the inner command step."""
+    from functools import wraps
+
+    @wraps(method)
+    def scoped(self, *args, **kwargs):
+        stream = world_stream(getattr(self, "world", None))
+        if stream is None:
+            return method(self, *args, **kwargs)
+        with active_match_rng(replay=self._replay, stream=stream):
+            return method(self, *args, **kwargs)
+
+    return scoped
 
 
 class L5Runtime(L2Runtime):
@@ -553,6 +577,18 @@ class L5Runtime(L2Runtime):
                               fax_frame_inspection=fax_frame_inspection)
 
     def _decode_head(self, rid, root, header, *, expected_head, fax_frame_inspection):
+        if is_native_fork_header(header):
+            raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
+        summary = self.store.get_json(header["summary"])
+        origin = summary.get("facts", {}).get("native_creation", {})
+        command = origin.get("command", {})
+        stream = selected_stream(command.get("weekly_rng"), command.get("generation", {}).get("seed"),
+                                 command.get("numerics"))
+        with active_match_rng(replay=self._replay, stream=stream):
+            self._decode_components(rid, root, header, summary, expected_head=expected_head,
+                                    fax_frame_inspection=fax_frame_inspection)
+
+    def _decode_components(self, rid, root, header, summary, *, expected_head, fax_frame_inspection):
         if fax_frame_inspection and (
             header.get("payload_schema_version") != FAX_SETUP_SCHEMA
             or header.get("kind") != FAX_SETUP_OPENING_FRAME
@@ -562,8 +598,6 @@ class L5Runtime(L2Runtime):
             or self.store.db.execute("PRAGMA query_only").fetchone() != (1,)
         ):
             raise G2IntegrityError("Fax frame decode requires its owned, read-only inspection")
-        if is_native_fork_header(header):
-            raise G2IntegrityError("Native fork migration needs its dedicated internal draft reader")
         from beta_engine.application.saved_initial_world_component import (
             load_saved_initial_world,
         )
@@ -583,7 +617,6 @@ class L5Runtime(L2Runtime):
         self.public_admissions = {}  # command -> (portfolio, row digest, public part)
         self._digests = {}
         comps = header["components"]
-        summary = store.get_json(header["summary"])
         policy = k27.POLICY if "k27" in summary else CLOSING_POLICY
         if summary.get("kind") != "g2.l5.summary.v1" or summary.get("closing_policy") != policy:
             raise G2IntegrityError("Closed-history summary has a foreign identity")
@@ -691,6 +724,8 @@ class L5Runtime(L2Runtime):
         if self.mirror is not None:
             self.mirror.close()
         native = header["payload_schema_version"] == NATIVE_SCHEMA
+        if not native and world_stream(self.world) is not None:
+            raise G2IntegrityError("Sport RNG v3 requires a native origin")
         if (native != ("native_creation" in summary["facts"])
                 or native != (cp.competition_root.schema_version == "native_sporting_root.v1")
                 or (header["kind"] == NATIVE_CREATION and not native)):
@@ -716,6 +751,10 @@ class L5Runtime(L2Runtime):
             for authority in self.state.editions
         ):
             raise G2IntegrityError("Synthetic Q/Main requires its parentless native Package")
+        if self.state.ranking_amendments:
+            from beta_engine.experiment_gen2.native_ranking_amendment import verify_saved_amendments
+
+            verify_saved_amendments(self)
         if "native_edition_drafts" in self.comp_texts:
             from beta_engine.experiment_gen2.edition_drafts import validate_saved_component
 
@@ -755,16 +794,18 @@ class L5Runtime(L2Runtime):
         events = []
         for digest, raw in self.store.iter_utf8_bytes(part["window"]):
             event = decoded.get(digest)
-            text = raw.decode() if event is None else None
-            del raw
             # Most of this graph stays live until the next closing. Avoid
             # repeatedly scanning it as the window grows. Re-enter the shared
             # pause at each event so long loads service its collection budget.
             with paused_cyclic_gc():
                 if event is None:
-                    event = history_lookup.decode_checkpoint_event(text, _event_model)
+                    with share_result_names(field_sets):
+                        event = history_lookup.decode_checkpoint_event(raw, _event_model)
+                    del raw  # release before compaction and independent re-encoding
                     if field_sets is not None:
                         field_sets.share(event)
+                else:
+                    del raw
             self._remember(event, digest)
             events.append(event)
             # A later budgeted collection need not walk this event again.
@@ -841,7 +882,7 @@ class L5Runtime(L2Runtime):
         text = self._take_week_text(obj)
         if text is None:
             text = self._canonical_text(obj)
-        digest = digest_text(text)
+        digest = hashlib.sha256(utf8(text)).hexdigest()
         if put:
             self.sink.put_blob(text, digest)
         self._digests[id(obj)] = (obj, digest, None if put else text)
@@ -934,6 +975,14 @@ class L5Runtime(L2Runtime):
         encode = getattr(self._native_writer, "model", None)
         encoded = encode(obj) if encode is not None else None
         if encoded is not None:
+            # The two serializations still run independently. Keep the
+            # immutable ASCII subset of UTF-8 through Save. Other texts
+            # retain the strict decode and the existing str interface.
+            if self._slot_encoding is not None and encoded.isascii():
+                from beta_engine.domain.tournaments.calendar_global_slots import GlobalSlot
+
+                if type(obj) is GlobalSlot:
+                    return encoded
             return encoded.decode("utf-8")
         if self._slot_encoding is not None:
             text = self._slot_encoding.compose(self, obj)
@@ -960,7 +1009,8 @@ class L5Runtime(L2Runtime):
     @contextlib.contextmanager
     def _step_scope(self):
         with (_STEP_LOCK, _step_collector(), active_writer(self._native_writer),
-              active_match_rng(replay=self._replay), super()._step_scope(), self._l5_patches()):
+              active_match_rng(replay=self._replay, stream=world_stream(getattr(self, "world", None))),
+              super()._step_scope(), self._l5_patches()):
             yield
 
     @contextlib.contextmanager
@@ -1313,6 +1363,10 @@ class L5Runtime(L2Runtime):
             return ReferencePublisher(self)
         from beta_engine.experiment_gen2 import edition_promotion, native_auto_entry, native_entry_portfolio, native_qmain, saved_draw
 
+        if command.action == "policy" and command.data.get("schema_version") == "native_best_n_change.v1":
+            from beta_engine.experiment_gen2.native_ranking_amendment import RankingAmendmentService
+
+            return RankingAmendmentService(self)
         if native_entry_portfolio.is_portfolio(command):
             return native_entry_portfolio.PortfolioEntryService(self)
         if native_auto_entry.is_auto(command):
@@ -1447,7 +1501,14 @@ class L5Runtime(L2Runtime):
                     None, self.run_id, self.branch_id, command, self._ctx(), self.state, self.signed,
                     _validate_planned=self._validate_tour,
                 )
+        if command.action == "policy" and command.data.get("schema_version") == "native_best_n_change.v1":
+            return self._general_service(command).prepare(command)
         prepared = super()._preview_general(command)
+        if self.state.ranking_amendments and command.action in {"transition", "season-transition"}:
+            event = self.state.ranking_amendments[-1]
+            if (event.decided_week == self.state.week
+                    and prepared[0]["impact"]["ranking_fingerprint"] != event.proposed_fingerprint):
+                raise ValueError("RANKING_AMENDMENT_PUBLICATION_MISMATCH")
         if (
             command.action == "transition" and self.state.week.ordinal == 58
             and not getattr(self.native_qmain, "configured", False)
@@ -1535,6 +1596,7 @@ class L5Runtime(L2Runtime):
             if native_draft_recovery_rejected(self):
                 raise G2ConflictError(REQUIRES_REVIEW)
 
+    @_sport_scope
     def preview(self, command):
         self._require_adopted()
         with _idle_step() as idle:
@@ -1554,6 +1616,7 @@ class L5Runtime(L2Runtime):
                 return super().preview(command)
         return super().preview(command)
 
+    @_sport_scope
     def execute(self, request_json, *, journal=True):
         from beta_engine.application.calendar_tour_contracts import CalendarTourCommit
 
@@ -1621,6 +1684,9 @@ class L5Runtime(L2Runtime):
             if not events or events[-1] is not encoding.checkpoint_event:
                 self._digests.pop(key)
         encoding.clear()
+        if isinstance(self._field_sets, CompactHistory):
+            # A failed check or journal never reached the event pass.
+            self._field_sets.finished(())
 
     def _verify_slot_encoding(self, event):
         encoding = self._slot_encoding
@@ -1642,7 +1708,9 @@ class L5Runtime(L2Runtime):
             reuse = False
         with active_match_workers(self) as playing:  # their results arrive finished
             observer = self._slot_encoding.capture if reuse and not playing else None
-            return super()._apply_slot(command, preview, slot, observe_match=observer)
+            fresh = command.action == "next-slot" and not slot.accepted and not playing
+            with live_slot_results(self._field_sets, slot, fresh=fresh):
+                return super()._apply_slot(command, preview, slot, observe_match=observer)
 
     def _preview_slot(self, command):
         self._require_executable_reference()
@@ -2040,15 +2108,20 @@ class L5Runtime(L2Runtime):
 
     def _repeat_draft(self, requests):
         """Execute the journaled requests again; on a failure return it and keep only the Saved HEAD."""
-        for request in requests:
-            try:
-                self.execute(request, journal=False)
-            except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
-                self._load_head(semantic=self._semantic)
-                return exc
-        return None
+        self._replaying_draft = True
+        try:
+            for request in requests:
+                try:
+                    self.execute(request, journal=False)
+                except Exception as exc:  # noqa: BLE001 - recovery reports, never trusts
+                    self._load_head(semantic=self._semantic)
+                    return exc
+            return None
+        finally:
+            self._replaying_draft = False
 
     _replay = False
+    _replaying_draft = False  # only while re-executing the authenticated Working Draft
     replayed_admission = None  # see native_finals_admission.replayed
     earlier_finals_rule = False  # only while _recover_draft repeats an unsaved admission
     _absent_matches = ()
@@ -2092,10 +2165,10 @@ class L5Runtime(L2Runtime):
             raise G2ConflictError("Base revision is not audited (K-20 write gate); run the replay audit first")
         store, db = self.store, self.store.db
         started = time.perf_counter()
-        # _save_parts pops the index and _Sink.flush replaces its dict before
-        # COMMIT. SQLite can roll back both writes. Keep references (no copy)
-        # so a K-27 retry cannot publish a header pointing at missing segments.
-        staged = (self.sink.pending, self.summary.get("_index", [])) if self.k27_enabled else None
+        # Both history layouts stage blobs and index rows before COMMIT.
+        # Keep their references even if preparation or BEGIN itself fails.
+        staged_blobs = self.sink.pending
+        staged_index = self.summary.get("_index")
         began = False
         try:
             with active_writer(self._native_writer):
@@ -2135,13 +2208,11 @@ class L5Runtime(L2Runtime):
             store.assert_same_file()
             db.execute("COMMIT")
         except BaseException:
-            if staged is not None:
-                self.sink.pending, self.summary["_index"] = staged
-                if began and db.in_transaction:
-                    db.execute("ROLLBACK")
-            elif began:
+            self.sink.pending = staged_blobs
+            if staged_index is not None:
+                self.summary["_index"] = staged_index
+            if began and db.in_transaction:
                 db.execute("ROLLBACK")
-                self.summary["_index"] = index_rows
             raise
         self.timers["save"] = self.timers.get("save", 0.0) + time.perf_counter() - started
         previous = self.head_root, self.header
@@ -2267,6 +2338,8 @@ class L5Runtime(L2Runtime):
                 ):
                     if branch != self.branch_id:
                         origin = store.read_header(self.run_id, rid, revision_root)
+                        if origin["kind"] == COMPACT_SNAPSHOT_BASE:
+                            continue
                         avail_name = normalize_branch_display_name(origin["change_summary"]["display_name"])
                         names.add(avail_name)
                 if change["display_name"] in names:
@@ -2442,15 +2515,18 @@ class L5Runtime(L2Runtime):
                 break
         return resolved
 
+    @_sport_scope
     def match_detail(self, match_id):
         match = history_lookup.window_match(self, match_id)
         return match if match is not None else history_lookup.closed_match(self, match_id, _event_model)
 
+    @_sport_scope
     def match_details(self, match_ids, *, saved_revision=None, named_only=False):
         """Read an ordered batch; historical callers must authorize the lineage first."""
         return history_lookup.match_batch(
             self, match_ids, _event_model, saved_revision=saved_revision, named_only=named_only)
 
+    @_sport_scope
     def grouped_match_details(self, match_ids, *, named_only=False):
         """Private, one-position Finals read; only the opt-in archive facts outlive it."""
         return history_lookup.grouped_matches(self, match_ids, _event_model, named_only=named_only)
@@ -2969,6 +3045,7 @@ def write_initial_root(src, rt, run_id, branch_id, facts, *, kind, change, paylo
         store.move_branch(run_id, branch_id, src.head_id, root_digest)
         db.execute("COMMIT")
     except BaseException:
-        db.execute("ROLLBACK")
+        if db.in_transaction:
+            db.execute("ROLLBACK")
         raise
     return {"revision_id": src.head_id, "root": root_digest, "closings": rt.closings}

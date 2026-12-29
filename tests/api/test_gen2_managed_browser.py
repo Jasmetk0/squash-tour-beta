@@ -120,6 +120,15 @@ def test_managed_admin_browser_qualification_main_and_published_ranking(tmp_path
     with serve_managed(root, web=True) as (client, base, _):
         cold = browser(base, "tour-reopen")
         assert cold == {**main, "writes": 0}
+        # Reuse the same cold Saved career, with a qualifier who also played the Main draw.
+        player = min(qualifier_ids)
+        played = [m for m in final_evidence["matches"] if player in (m["player_a_id"], m["player_b_id"])]
+        assert len(played) >= 2
+        subprocess.run(
+            ["node", str(PROJECT / "web/scripts/gen2-managed-player-browser.mjs"), base, main["exact_path"],
+             main["saved"], player, str(awarded[player]), str(len(played))],
+            check=True, timeout=100,
+        )
         reopened = call(client, "GET", url, 200).json()
         assert reopened == {**final, "draft_version": 0}
         lineage = call(client, "GET", url + "/saved-revisions", 200).json()

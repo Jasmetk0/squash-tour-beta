@@ -185,3 +185,38 @@ def test_long_season_clocks_are_separate_from_the_fast_w6_case():
     assert 'test_two_closed_seasons_archive_compare_extend_and_restart[${CLOCK}]' in long_run
     full = yaml.load((workflows / 'full-test-suite.yml').read_text(), Loader=yaml.BaseLoader)
     assert any('--marker "not long_season"' in step.get('run', '') for step in full['jobs']['backend-full']['steps'])
+
+
+def test_hybrid_arithmetic_covers_dependencies_and_gates_the_clang_trial():
+    path = ROOT / ".github/workflows/gen2-hybrid-platform.yml"
+    workflow = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    assert set(workflow["on"]) == {"workflow_dispatch", "pull_request"}
+    paths = workflow["on"]["pull_request"]["paths"]
+    assert {
+        "src/beta_engine/experiment_gen2/math_fast.hpp",
+        "src/beta_engine/experiment_gen2/native_module.py",
+        "src/beta_engine/experiment_gen2/native_math.py",
+        "src/beta_engine/core/numerics_v3.py",
+        "tools/rng_v3/**",
+        "tests/core/test_numerics_v3.py",
+        "tests/core/test_portable_rng_v3.py",
+        "tests/experiment_gen2/test_gen2_match_rounding.py",
+    } <= set(paths)
+    choice = workflow["on"]["workflow_dispatch"]["inputs"]["verify_wide_math"]
+    assert choice["type"] == "boolean"
+    assert choice["default"] == "false"
+    job = workflow["jobs"]["verify"]
+    step = next(step for step in job["steps"] if step.get("env", {}).get("TEST_V3_MATH_FAST") == "1")
+    assert step["if"] == (
+        "github.event_name == 'workflow_dispatch' && inputs.verify_wide_math && matrix.runner == 'ubuntu-24.04'"
+    )
+    assert step["env"]["CXX"] == "clang++"
+    assert "set -euo pipefail" in step["run"]
+    assert "python -m tools.rng_v3.build" in step["run"]
+    assert 'export PYTHONPATH="$PWD/build/rng-v3:$PYTHONPATH"' in step["run"]
+    assert "tests/core/test_numerics_v3.py" in step["run"]
+    assert '[0-9]+ skipped' in step["run"]
+    assert "exit 1" in step["run"]
+    rounding = next(step for step in job["steps"] if "test_gen2_match_rounding.py" in step.get("run", ""))
+    assert "if" not in rounding
+    assert '[0-9]+ skipped' in rounding["run"]

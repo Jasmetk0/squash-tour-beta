@@ -118,8 +118,42 @@ rows and 60 signed joint decisions. Both S2 opening Draws retained
 the same S1 W49 ranking fingerprint across the rollover. The digest
 of the first season's sporting evidence was
 `004ae686aa6ef0ddc19491faa05354e3c8395d33c0d0ae5cb552985112f15db9`.
-This is the first cold checkpoint. Verification of the second season
-and Replay from creation are separate checks.
+
+### Second season and the cold S3 W1 checkpoint
+
+The same career continued from the stopped S2 W1 copy. It reached
+2,706 matches in S2 W3, 3,159 in W15, 4,471 in W39 and 5,125 in W49.
+The next season transition produced 5,216 matches at S3 W1. A fresh
+HTTP server and a separate Saved reader reopened a second stopped copy.
+They checked S1 again, including its unchanged evidence digest and rally
+counts, and verified S2 against the new publication. These are synthetic
+events with generated entrants and synthetic awards.
+
+| Cold checkpoint | Matches this season | Ordinary rallies | Finals rallies | Ordinary results | Official rows |
+|---|---:|---:|---:|---:|---:|
+| S2 W1 | 2,608 | 145,647 | 712 | 2,660 | 355 |
+| S3 W1 | 2,608 | 153,400 | 636 | 2,661 | 361 |
+
+Each season includes 2,593 ordinary matches and 15 Finals matches.
+Across the two seasons the reader checked 300,395 rallies and 117
+joint decisions in 39 groups. Each Finals adds eight player results.
+The final S2 sporting evidence digest is
+`6fcced4fc7e691868dffe0ae6c902ad2916ac5ae498e627f2f23a98c5193c5d6`.
+The S3 W1 ranking digest is
+`ccac02ca7fea772f19515d8aeac5bb2fcafe366ef827d632d30fa713e3093738`.
+
+The [global slot check](../../../tests/support/atp_dense_slots.py)
+reconstructs the expected command order from the opponents and the
+schedule. Each player can take part in only one match at a given
+week and slot. The closing slot of each event must carry every award,
+the champion and all match IDs. The subsequent confirmation must
+match the published results before leaving that week. The public
+projection adds the reached stage, which is checked against the
+prepared award. Both seasons had 246 global slots. The 492 receipts
+and 138 confirmations matched, including all 5,337 result rows.
+The focused suite passed 138 tests, including malformed awards,
+double bookings, exchanged slots and out-of-order confirmations.
+Replay from creation is a separate check.
 
 ### Independent checks of S1 decisions
 

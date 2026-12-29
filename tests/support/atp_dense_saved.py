@@ -6,6 +6,7 @@ import sys
 from tests.support.atp_template_saved import _check_bound_matches, main
 from tests.support.atp_dense_crossing import check_signed_crossing
 from tests.support.atp_dense_fields import check_signed_field
+from tests.support.atp_dense_slots import check_signed_slots
 
 
 def check_official_order(rows, prior, tokens):
@@ -99,6 +100,7 @@ def _draws(runtime, request, payload):
     for ordinal in payload["rankings"]:
         _official_order(runtime, int(ordinal))
     check_signed_crossing(runtime, payload)
+    check_signed_slots(runtime, payload["slots"])
     _joint(runtime, payload["joint_decisions"])
     items = {item.source.edition_id: item for item in request.editions}
     expected_live = set(payload["bindings"]) - set(runtime.summary["facts"]["native_creation"]["prestart_draws"])

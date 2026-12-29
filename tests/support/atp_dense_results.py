@@ -11,6 +11,7 @@ from tests.api.test_gen2_ordinary_template_large_campaign import (
     _at, _main_points, _planned, _qualification_points, _record_active_awards,
 )
 from tests.api.test_gen2_ordinary_template_two_seasons import HORIZON
+from tests.support.atp_dense_slots import expected_slots
 from tests.support.atp_template_results import check_counted_feeders, check_finals_results, expected_details
 
 
@@ -220,12 +221,15 @@ def verify(career, request, view, report, previous):
     result, played = _check_season(view, request, report, previous)
     rankings = {r["ordinal"]: r["ranking_digest"] for r in [*previous, result]}
     details = expected_details(request, {**report, "ordinary_bindings": played}, view)
+    slots = expected_slots(view["edition_evidence"], details, view["players"])
+    assert len(slots) == 246 * (len(previous) + 1)
+    result["global_slots"] = len(slots)
     child = subprocess.run(
         [sys.executable, "-m", "tests.support.atp_dense_saved", str(career.database), career.run, career.source],
         input=json.dumps({"head": result["head"], "selection": request.model_dump_json(),
                           "crossing": result["crossing"], "draw_rankings": report["draw_rankings"],
                           "prior_season_main_applications": report["prior_season_main_applications"],
-                          "bindings": report["ordinary_bindings"], "matches": details,
+                          "bindings": report["ordinary_bindings"], "matches": details, "slots": slots,
                           "joint_decisions": report["joint_decisions"],
                           "finals": report["finals"], "rankings": rankings}),
         check=True, stdout=subprocess.PIPE, text=True,

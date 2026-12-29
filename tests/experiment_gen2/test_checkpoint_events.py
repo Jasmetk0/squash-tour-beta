@@ -1,8 +1,10 @@
 """Differential checks against L5Store's full reader on real SQLite blobs."""
 
+import gc
 import hashlib
 import lzma
 import threading
+import weakref
 import zlib
 from contextlib import closing
 
@@ -164,6 +166,30 @@ def test_extension_is_private_until_the_last_batch_passes(store):
         events.extend(store, [key], state, 1)
     assert state.hexdigest() == before
     assert not any(t.name.startswith("g2-checkpoint") for t in threading.enumerate())
+
+
+@pytest.mark.parametrize("damage", ["truncated", "digest", "utf8"])
+def test_failed_read_releases_reader_without_cyclic_gc(store, damage):
+    # Fail after several batches, with other bodies still in flight.
+    raw = b"q" * 201
+    corrupt = {
+        "truncated": lambda body: body[:-1],
+        "digest": lambda _: zlib.compress(raw + b"changed"),
+    }.get(damage)
+    key = _insert(store, raw + (b"\xff" if damage == "utf8" else b""), corrupt=corrupt)
+    expected = UnicodeDecodeError if damage == "utf8" else G2IntegrityError
+    enabled = gc.isenabled()
+    gc.disable()
+    try:
+        with closing(store.fresh_reader()) as reader:
+            alive = weakref.ref(reader)
+            with pytest.raises(expected):
+                events.extend(reader, [key] * 3, hashlib.sha256(), 0)
+        del reader
+        assert alive() is None
+    finally:
+        if enabled:
+            gc.enable()
 
 
 def test_alternate_readers_own_authentication(store):

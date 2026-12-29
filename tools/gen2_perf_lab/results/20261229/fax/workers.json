@@ -1,0 +1,905 @@
+{
+  "A": "workers and parallel readers disabled",
+  "B": "profile defaults, automatic workers and readers",
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "measured_tree": "2681efcf6b77dff0e9504c3a0058cdd264da18a9",
+  "order": "ABBA",
+  "profile": "fast",
+  "psutil": "7.2.2",
+  "python": "3.12.14",
+  "runs": {
+    "admin": {
+      "common": {
+        "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+        "events": [
+          424,
+          1
+        ],
+        "input": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+        "players": 1040,
+        "run": "run-007d03923e486c4cd3d973031ce07a0a",
+        "size": 863637504,
+        "source": {
+          "checkpoint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+          "components": {
+            "calendar_player_sporting_checkpoint": "8279d8fcab4fd29586b2e5aab297890abf89d741206bc011a4cc0ee87c056e94",
+            "calendar_tour_authority": "ac7722a7bbd22f87ec2dcdc443b380bd0db1635b51efa883dcf493b3bc9b7bb6",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "15a7ebcd3ad2a46b37d4bda8d29176a33700aaa229d13ad25e391acc45e73c9e",
+            "player_lifecycle": "91992897141c7d2eed1bf55e151e687bdec5d2c96528613394c91b46c5fc27f4",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "rev-000628",
+            "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+          ],
+          "lineage": "61566fd0330e88ae83f2c2f4c38fd9606d3d0590b81e69278ec63a88ce982ff4",
+          "ordinal": 121,
+          "ranking": "24c45bb4d99b9b1b0b69da5feab57d0e25fe6136835896bd775a2cb0ce50b90b",
+          "summary": "505e05043bb6ed1d12d775a897760751c77bbccf4164e9b3decc017036e0190e",
+          "tour": "331bd028b212e7477dd789c8ceaecf86b209315b6bc64c4401eb82acd88c5f80"
+        }
+      },
+      "medians": {
+        "elapsed": {
+          "a": 82.41601630199966,
+          "b": 40.90057825849999,
+          "change_pct": -50.373
+        },
+        "largest_process_peak_kib": {
+          "a": 1281068.0,
+          "b": 828662.0,
+          "change_pct": -35.3148
+        },
+        "phase_wall": {
+          "a": 72.27018340899986,
+          "b": 28.801121304499702,
+          "change_pct": -60.148
+        },
+        "sampled_pss_kib": {
+          "a": 1273353.0,
+          "b": 2806941.5,
+          "change_pct": 120.437
+        },
+        "sampled_rss_kib": {
+          "a": 1277092.0,
+          "b": 2848624.0,
+          "change_pct": 123.0555
+        },
+        "tree_cpu_s": {
+          "a": 86.23510999999999,
+          "b": 99.1477305,
+          "change_pct": 14.9737
+        }
+      },
+      "samples": [
+        {
+          "arm": "A",
+          "observed_in_main": {
+            "fresh": {
+              "counters": {
+                "blob_exact_reuses": 1029,
+                "blobs_read": 3575,
+                "bytes": 1428748160,
+                "bytes_read": 2738516684,
+                "calls": 608097,
+                "headers_read": 631,
+                "index_hits": 159,
+                "models": 482976,
+                "segments_loaded": 1
+              },
+              "cpu": 72.059876443,
+              "peak_kib": 1287164,
+              "process_io": {
+                "rchar": 641772103,
+                "read_bytes": 282624,
+                "wchar": 178493,
+                "write_bytes": 61440
+              },
+              "rss_kib": 1187176,
+              "start_kib": 132840,
+              "wall": 68.34394534500007
+            },
+            "inspect": {
+              "counters": {
+                "blob_exact_reuses": 1,
+                "blobs_read": 452,
+                "bytes": 2523,
+                "bytes_read": 29064613,
+                "calls": 1,
+                "headers_read": 1,
+                "index_hits": 2
+              },
+              "cpu": 1.0252538099999953,
+              "peak_kib": 1287164,
+              "process_io": {
+                "rchar": 6516687,
+                "read_bytes": 45056,
+                "wchar": 0,
+                "write_bytes": 0
+              },
+              "rss_kib": 1187216,
+              "start_kib": 1187180,
+              "wall": 1.0310288979999314
+            }
+          },
+          "wrapper": {
+            "elapsed": 78.365107996,
+            "end": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15174,
+              "hard_free_mib": 9871
+            },
+            "inblock": 3216,
+            "largest_process_peak_kib": 1287164,
+            "max_interval_s": 0.368,
+            "median_interval_s": 0.269,
+            "outblock": 1687008,
+            "phase_wall": 68.34394534500007,
+            "requested_interval_s": 0.25,
+            "sampled_procs": 1,
+            "sampled_pss_kib": 1276665,
+            "sampled_rss_kib": 1278912,
+            "sampled_spawns": 0,
+            "samples": 290,
+            "start": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9874
+            },
+            "status": 0,
+            "sys": 9.844687,
+            "tree_cpu_s": 81.83571699999999,
+            "user": 71.99103
+          }
+        },
+        {
+          "arm": "B",
+          "observed_in_main": {
+            "fresh": {
+              "counters": {
+                "blob_exact_reuses": 1108,
+                "blobs_read": 3508,
+                "bytes": 213216550,
+                "bytes_read": 1367269482,
+                "calls": 118934,
+                "headers_read": 631,
+                "index_hits": 159,
+                "models": 31782,
+                "segments_loaded": 1
+              },
+              "cpu": 24.423052372,
+              "peak_kib": 662152,
+              "process_io": {
+                "rchar": 866877802,
+                "read_bytes": 0,
+                "wchar": 257428,
+                "write_bytes": 69632
+              },
+              "rss_kib": 639196,
+              "start_kib": 132892,
+              "wall": 27.191717142000016
+            },
+            "inspect": {
+              "counters": {
+                "blob_exact_reuses": 1,
+                "blobs_read": 452,
+                "bytes": 2523,
+                "bytes_read": 29064613,
+                "calls": 1,
+                "headers_read": 1,
+                "index_hits": 2
+              },
+              "cpu": 0.7770984590000012,
+              "peak_kib": 662152,
+              "process_io": {
+                "rchar": 6516681,
+                "read_bytes": 0,
+                "wchar": 0,
+                "write_bytes": 0
+              },
+              "rss_kib": 639228,
+              "start_kib": 639200,
+              "wall": 0.7773076349994881
+            }
+          },
+          "wrapper": {
+            "elapsed": 38.73944927899993,
+            "end": {
+              "anon_mib": 148,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9871
+            },
+            "inblock": 0,
+            "largest_process_peak_kib": 823392,
+            "max_interval_s": 0.387,
+            "median_interval_s": 0.281,
+            "outblock": 1687088,
+            "phase_wall": 27.191717142000016,
+            "requested_interval_s": 0.25,
+            "sampled_procs": 5,
+            "sampled_pss_kib": 2838951,
+            "sampled_rss_kib": 2880516,
+            "sampled_spawns": 3,
+            "samples": 138,
+            "start": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15174,
+              "hard_free_mib": 9871
+            },
+            "status": 0,
+            "sys": 13.31344,
+            "tree_cpu_s": 94.975795,
+            "user": 81.662355
+          }
+        },
+        {
+          "arm": "B",
+          "observed_in_main": {
+            "fresh": {
+              "counters": {
+                "blob_exact_reuses": 1108,
+                "blobs_read": 3508,
+                "bytes": 213216550,
+                "bytes_read": 1367269482,
+                "calls": 118934,
+                "headers_read": 631,
+                "index_hits": 159,
+                "models": 31782,
+                "segments_loaded": 1
+              },
+              "cpu": 27.918278395,
+              "peak_kib": 660060,
+              "process_io": {
+                "rchar": 866857322,
+                "read_bytes": 0,
+                "wchar": 257428,
+                "write_bytes": 61440
+              },
+              "rss_kib": 637152,
+              "start_kib": 132812,
+              "wall": 30.41052546699939
+            },
+            "inspect": {
+              "counters": {
+                "blob_exact_reuses": 1,
+                "blobs_read": 452,
+                "bytes": 2523,
+                "bytes_read": 29064613,
+                "calls": 1,
+                "headers_read": 1,
+                "index_hits": 2
+              },
+              "cpu": 0.875683832,
+              "peak_kib": 660060,
+              "process_io": {
+                "rchar": 6516681,
+                "read_bytes": 0,
+                "wchar": 0,
+                "write_bytes": 0
+              },
+              "rss_kib": 637188,
+              "start_kib": 637156,
+              "wall": 0.8757044529993436
+            }
+          },
+          "wrapper": {
+            "elapsed": 43.061707238000054,
+            "end": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9871
+            },
+            "inblock": 0,
+            "largest_process_peak_kib": 833932,
+            "max_interval_s": 0.786,
+            "median_interval_s": 0.286,
+            "outblock": 1687064,
+            "phase_wall": 30.41052546699939,
+            "requested_interval_s": 0.25,
+            "sampled_procs": 5,
+            "sampled_pss_kib": 2774932,
+            "sampled_rss_kib": 2816732,
+            "sampled_spawns": 3,
+            "samples": 146,
+            "start": {
+              "anon_mib": 148,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9871
+            },
+            "status": 0,
+            "sys": 12.368878,
+            "tree_cpu_s": 103.319666,
+            "user": 90.950788
+          }
+        },
+        {
+          "arm": "A",
+          "observed_in_main": {
+            "fresh": {
+              "counters": {
+                "blob_exact_reuses": 1029,
+                "blobs_read": 3575,
+                "bytes": 1428748160,
+                "bytes_read": 2738516684,
+                "calls": 608097,
+                "headers_read": 631,
+                "index_hits": 159,
+                "models": 482976,
+                "segments_loaded": 1
+              },
+              "cpu": 80.449144518,
+              "peak_kib": 1274972,
+              "process_io": {
+                "rchar": 641772097,
+                "read_bytes": 0,
+                "wchar": 178493,
+                "write_bytes": 61440
+              },
+              "rss_kib": 1183096,
+              "start_kib": 132848,
+              "wall": 76.19642147299965
+            },
+            "inspect": {
+              "counters": {
+                "blob_exact_reuses": 1,
+                "blobs_read": 452,
+                "bytes": 2523,
+                "bytes_read": 29064613,
+                "calls": 1,
+                "headers_read": 1,
+                "index_hits": 2
+              },
+              "cpu": 0.9205881329999954,
+              "peak_kib": 1274972,
+              "process_io": {
+                "rchar": 6516681,
+                "read_bytes": 0,
+                "wchar": 0,
+                "write_bytes": 0
+              },
+              "rss_kib": 1183136,
+              "start_kib": 1183100,
+              "wall": 0.920617867999681
+            }
+          },
+          "wrapper": {
+            "elapsed": 86.46692460799932,
+            "end": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15174,
+              "hard_free_mib": 9871
+            },
+            "inblock": 0,
+            "largest_process_peak_kib": 1274972,
+            "max_interval_s": 0.619,
+            "median_interval_s": 0.271,
+            "outblock": 1687120,
+            "phase_wall": 76.19642147299965,
+            "requested_interval_s": 0.25,
+            "sampled_procs": 1,
+            "sampled_pss_kib": 1270041,
+            "sampled_rss_kib": 1275272,
+            "sampled_spawns": 0,
+            "samples": 313,
+            "start": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9871
+            },
+            "status": 0,
+            "sys": 9.058993,
+            "tree_cpu_s": 90.634503,
+            "user": 81.57551
+          }
+        }
+      ]
+    },
+    "slot": {
+      "common": {
+        "combined_digest": "d6a16926f6cad8e58048f44325b2597ac0633ec404fa21818aa3d6c4cf9cacf5",
+        "command_digest": "f7bfaea0e7d30b56508d9381708b8af36bfb5b244e615e54ab0572fdb99f75e3",
+        "commands": [
+          [
+            "resolve-live-entry",
+            "rev-000105"
+          ],
+          [
+            "next-slot",
+            "rev-000106"
+          ],
+          [
+            "next-slot",
+            "rev-000107"
+          ],
+          [
+            "next-slot",
+            "rev-000108"
+          ],
+          [
+            "next-slot",
+            "rev-000109"
+          ],
+          [
+            "next-slot",
+            "rev-000110"
+          ],
+          [
+            "next-slot",
+            "rev-000111"
+          ],
+          [
+            "next-slot",
+            "rev-000112"
+          ],
+          [
+            "confirm-result",
+            "rev-000113"
+          ],
+          [
+            "confirm-result",
+            "rev-000114"
+          ],
+          [
+            "transition",
+            "rev-000115"
+          ]
+        ],
+        "hash_seed": "0",
+        "integrity": {
+          "final_head_id": "rev-000115",
+          "final_head_root": "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1",
+          "final_ranking_fingerprint": "eb8b8ee64a42204a802bd6dc021e6f48682645e90040153392a564bdcc4fefb5",
+          "final_week": {
+            "calendar": {
+              "schema_version": "run_calendar.v1",
+              "season_count": 3,
+              "season_start_year_week": 37,
+              "start_year": 2030,
+              "weeks_per_year": 61
+            },
+            "season_index": 1,
+            "week": 6
+          },
+          "restore_check": null
+        },
+        "output_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+        "runtime": {
+          "affinity": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "native_binary_sha256": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+          "python": "3.12.14",
+          "sport_math_available": false,
+          "sport_math_calls": {
+            "fallback": 80,
+            "native": 0,
+            "replay": 0
+          },
+          "sqlite": "3.53.1",
+          "zlib": "1.3.2"
+        },
+        "saved_state_digest": "ad7b45a24d7798c6ee37fadee8f3bb81482baab2fc44f64374cbd8ddf72867f2",
+        "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+        "sporting_counts": {
+          "diagnostic_finals_matches_played_this_session": 0,
+          "finals_editions_confirmed": 0,
+          "finals_editions_drawn": 0,
+          "finals_matches_played": 0,
+          "ordinary_editions_confirmed": 8,
+          "ordinary_editions_drawn": 9,
+          "ordinary_editions_insufficient": [],
+          "ordinary_matches_played": 458,
+          "persisted_matches_played": 458,
+          "session_ordinary_editions_confirmed": 2,
+          "session_ordinary_editions_drawn": 0,
+          "session_ordinary_matches_played": 182,
+          "total_matches_played": 458
+        }
+      },
+      "medians": {
+        "elapsed": {
+          "a": 35.66156541749979,
+          "b": 23.840945020000163,
+          "change_pct": -33.1467
+        },
+        "largest_process_peak_kib": {
+          "a": 633026.0,
+          "b": 608526.0,
+          "change_pct": -3.8703
+        },
+        "phase_wall": {
+          "a": 19.9619,
+          "b": 10.245000000000001,
+          "change_pct": -48.6772
+        },
+        "sampled_pss_kib": {
+          "a": 592067.0,
+          "b": 1067456.0,
+          "change_pct": 80.2931
+        },
+        "sampled_rss_kib": {
+          "a": 594316.0,
+          "b": 1119848.0,
+          "change_pct": 88.4264
+        },
+        "tree_cpu_s": {
+          "a": 36.989315000000005,
+          "b": 48.1107895,
+          "change_pct": 30.0667
+        }
+      },
+      "samples": [
+        {
+          "arm": "A",
+          "observed_in_main": {
+            "phase_timers": {
+              "action:confirm-result_n": 2,
+              "action:confirm-result_s": 0.3566,
+              "action:next-slot_n": 7,
+              "action:next-slot_s": 19.7565,
+              "action:resolve-live-entry_n": 1,
+              "action:resolve-live-entry_s": 2.0564,
+              "action:transition_n": 1,
+              "action:transition_s": 1.0302,
+              "execute_s": 18.7923,
+              "preview_s": 3.3752,
+              "save_s": 1.0312
+            },
+            "totals": {
+              "audit_checkpoint_s": 0.0,
+              "cold_reopen_s": 0.0,
+              "cpu_and_rss_scope": "main_process_only_workers_excluded",
+              "create_s": 0.0,
+              "finals_wall_s": 0.0,
+              "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+              "peak_rss_kb": 632880,
+              "peak_rss_mb": 618.05,
+              "saved_summary_s": 0.0046,
+              "season0_preseason_wall_s": 0,
+              "season1_wall_s": 24.6591,
+              "total_cpu_s": 29.3931,
+              "total_wall_s": 27.8066,
+              "wal_checkpoint_s": 0.0136
+            },
+            "weeks": [
+              {
+                "confirm_s": 0.3575,
+                "confirmed": 2,
+                "draw_s": 0.0,
+                "draws": 0,
+                "entries": 1,
+                "entry_s": 2.1236,
+                "finals_admissions": 0,
+                "finals_confirmed": 0,
+                "finals_draws": 0,
+                "finals_matches": 0,
+                "matches": 182,
+                "ordinal": 65,
+                "season": 1,
+                "slot_s": 19.7641,
+                "slots": 7,
+                "transition_s": 1.0417,
+                "wall_s": 24.6591,
+                "week": 5
+              }
+            ]
+          },
+          "wrapper": {
+            "elapsed": 36.02831314600007,
+            "end": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9869
+            },
+            "inblock": 3760,
+            "largest_process_peak_kib": 632880,
+            "max_interval_s": 0.371,
+            "median_interval_s": 0.261,
+            "outblock": 424568,
+            "phase_wall": 19.7641,
+            "requested_interval_s": 0.25,
+            "sampled_procs": 1,
+            "sampled_pss_kib": 591399,
+            "sampled_rss_kib": 593648,
+            "sampled_spawns": 0,
+            "samples": 135,
+            "start": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9871
+            },
+            "status": 0,
+            "sys": 3.42983,
+            "tree_cpu_s": 37.381229000000005,
+            "user": 33.951399
+          }
+        },
+        {
+          "arm": "B",
+          "observed_in_main": {
+            "phase_timers": {
+              "action:confirm-result_n": 2,
+              "action:confirm-result_s": 0.2618,
+              "action:next-slot_n": 7,
+              "action:next-slot_s": 10.3526,
+              "action:resolve-live-entry_n": 1,
+              "action:resolve-live-entry_s": 3.1597,
+              "action:transition_n": 1,
+              "action:transition_s": 0.8438,
+              "execute_s": 9.63,
+              "preview_s": 4.0263,
+              "save_s": 0.9608
+            },
+            "totals": {
+              "audit_checkpoint_s": 0.0,
+              "cold_reopen_s": 0.0,
+              "cpu_and_rss_scope": "main_process_only_workers_excluded",
+              "create_s": 0.0,
+              "finals_wall_s": 0.0,
+              "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+              "peak_rss_kb": 608620,
+              "peak_rss_mb": 594.36,
+              "saved_summary_s": 0.0045,
+              "season0_preseason_wall_s": 0,
+              "season1_wall_s": 15.9234,
+              "total_cpu_s": 16.8835,
+              "total_wall_s": 19.172,
+              "wal_checkpoint_s": 0.0063
+            },
+            "weeks": [
+              {
+                "confirm_s": 0.2624,
+                "confirmed": 2,
+                "draw_s": 0.0,
+                "draws": 0,
+                "entries": 1,
+                "entry_s": 3.2084,
+                "finals_admissions": 0,
+                "finals_confirmed": 0,
+                "finals_draws": 0,
+                "finals_matches": 0,
+                "matches": 182,
+                "ordinal": 65,
+                "season": 1,
+                "slot_s": 10.361,
+                "slots": 7,
+                "transition_s": 0.8534,
+                "wall_s": 15.9234,
+                "week": 5
+              }
+            ]
+          },
+          "wrapper": {
+            "elapsed": 23.812433348000013,
+            "end": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9883
+            },
+            "inblock": 8,
+            "largest_process_peak_kib": 608620,
+            "max_interval_s": 0.297,
+            "median_interval_s": 0.267,
+            "outblock": 424440,
+            "phase_wall": 10.361,
+            "requested_interval_s": 0.25,
+            "sampled_procs": 6,
+            "sampled_pss_kib": 1073950,
+            "sampled_rss_kib": 1127496,
+            "sampled_spawns": 4,
+            "samples": 89,
+            "start": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9869
+            },
+            "status": 0,
+            "sys": 5.141075,
+            "tree_cpu_s": 47.257762,
+            "user": 42.116687
+          }
+        },
+        {
+          "arm": "B",
+          "observed_in_main": {
+            "phase_timers": {
+              "action:confirm-result_n": 2,
+              "action:confirm-result_s": 0.2657,
+              "action:next-slot_n": 7,
+              "action:next-slot_s": 10.1177,
+              "action:resolve-live-entry_n": 1,
+              "action:resolve-live-entry_s": 3.3609,
+              "action:transition_n": 1,
+              "action:transition_s": 0.8799,
+              "execute_s": 9.2962,
+              "preview_s": 4.4119,
+              "save_s": 0.9151
+            },
+            "totals": {
+              "audit_checkpoint_s": 0.0,
+              "cold_reopen_s": 0.0,
+              "cpu_and_rss_scope": "main_process_only_workers_excluded",
+              "create_s": 0.0,
+              "finals_wall_s": 0.0,
+              "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+              "peak_rss_kb": 608432,
+              "peak_rss_mb": 594.17,
+              "saved_summary_s": 0.0038,
+              "season0_preseason_wall_s": 0,
+              "season1_wall_s": 16.1643,
+              "total_cpu_s": 17.2501,
+              "total_wall_s": 19.3197,
+              "wal_checkpoint_s": 0.0125
+            },
+            "weeks": [
+              {
+                "confirm_s": 0.2663,
+                "confirmed": 2,
+                "draw_s": 0.0,
+                "draws": 0,
+                "entries": 1,
+                "entry_s": 3.4461,
+                "finals_admissions": 0,
+                "finals_confirmed": 0,
+                "finals_draws": 0,
+                "finals_matches": 0,
+                "matches": 182,
+                "ordinal": 65,
+                "season": 1,
+                "slot_s": 10.129,
+                "slots": 7,
+                "transition_s": 0.8882,
+                "wall_s": 16.1643,
+                "week": 5
+              }
+            ]
+          },
+          "wrapper": {
+            "elapsed": 23.869456692000313,
+            "end": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15176,
+              "hard_free_mib": 9945
+            },
+            "inblock": 0,
+            "largest_process_peak_kib": 608432,
+            "max_interval_s": 0.382,
+            "median_interval_s": 0.267,
+            "outblock": 424592,
+            "phase_wall": 10.129,
+            "requested_interval_s": 0.25,
+            "sampled_procs": 6,
+            "sampled_pss_kib": 1060962,
+            "sampled_rss_kib": 1112200,
+            "sampled_spawns": 4,
+            "samples": 88,
+            "start": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9883
+            },
+            "status": 0,
+            "sys": 3.5631880000000002,
+            "tree_cpu_s": 48.963817000000006,
+            "user": 45.400629
+          }
+        },
+        {
+          "arm": "A",
+          "observed_in_main": {
+            "phase_timers": {
+              "action:confirm-result_n": 2,
+              "action:confirm-result_s": 0.4254,
+              "action:next-slot_n": 7,
+              "action:next-slot_s": 20.1478,
+              "action:resolve-live-entry_n": 1,
+              "action:resolve-live-entry_s": 1.6204,
+              "action:transition_n": 1,
+              "action:transition_s": 0.984,
+              "execute_s": 18.9744,
+              "preview_s": 3.25,
+              "save_s": 0.9497
+            },
+            "totals": {
+              "audit_checkpoint_s": 0.0,
+              "cold_reopen_s": 0.0,
+              "cpu_and_rss_scope": "main_process_only_workers_excluded",
+              "create_s": 0.0,
+              "finals_wall_s": 0.0,
+              "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+              "peak_rss_kb": 633172,
+              "peak_rss_mb": 618.33,
+              "saved_summary_s": 0.0045,
+              "season0_preseason_wall_s": 0,
+              "season1_wall_s": 25.2028,
+              "total_cpu_s": 29.5945,
+              "total_wall_s": 28.0688,
+              "wal_checkpoint_s": 0.0156
+            },
+            "weeks": [
+              {
+                "confirm_s": 0.4269,
+                "confirmed": 2,
+                "draw_s": 0.0,
+                "draws": 0,
+                "entries": 1,
+                "entry_s": 1.6702,
+                "finals_admissions": 0,
+                "finals_confirmed": 0,
+                "finals_draws": 0,
+                "finals_matches": 0,
+                "matches": 182,
+                "ordinal": 65,
+                "season": 1,
+                "slot_s": 20.1597,
+                "slots": 7,
+                "transition_s": 0.9949,
+                "wall_s": 25.2028,
+                "week": 5
+              }
+            ]
+          },
+          "wrapper": {
+            "elapsed": 35.2948176889995,
+            "end": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15175,
+              "hard_free_mib": 9942
+            },
+            "inblock": 0,
+            "largest_process_peak_kib": 633172,
+            "max_interval_s": 0.344,
+            "median_interval_s": 0.261,
+            "outblock": 424464,
+            "phase_wall": 20.1597,
+            "requested_interval_s": 0.25,
+            "sampled_procs": 1,
+            "sampled_pss_kib": 592735,
+            "sampled_rss_kib": 594984,
+            "sampled_spawns": 0,
+            "samples": 133,
+            "start": {
+              "anon_mib": 52,
+              "disk_mib": 9195,
+              "free_mib": 15176,
+              "hard_free_mib": 9945
+            },
+            "status": 0,
+            "sys": 1.957115,
+            "tree_cpu_s": 36.597401000000005,
+            "user": 34.640286
+          }
+        }
+      ]
+    }
+  },
+  "schema": "gen2.lab.process_tree.v1"
+}

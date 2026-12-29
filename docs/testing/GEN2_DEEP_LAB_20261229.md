@@ -166,6 +166,10 @@ taskset -c 2 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --open-only
 
 [Samostatný profil W61](../../tools/gen2_perf_lab/results/20261229/recovery/w61-profile.json) zachytil otevření Adminu na hlavním vlákně s `cProfile`, čítači SQL a GC. Uvnitř 114,89 s startu bylo 109,14 s v `verify_live_sources`, 105,33 s v sestavení důkazů Finals, 86,58 s ve skupinovém čtení zápasů a 80,69 s v 83 voláních `decode_event`. Validátory ověřily 1 470 výsledků v těchto událostech. Cena úvodní projekce byla dalších 1,28 s. Jde o vnořené profilované časy, nikoli odhad latence bez instrumentace. Čas generátorů může zahrnovat práci spotřebitele. Z čítačů čtení ani kumulativního času generátoru nelze odvodit dobu čekání na disk.
 
+### Výchozí profil a cena pomocných procesů
+
+[Samostatné ABBA měření stromu procesů](GEN2_LAB_WORKERS_20261229.md) na čtyřech CPU ukazuje význam rozdílu mezi jedním a všemi procesy. U W61 vybral profil `fast` tři pomocné čtenáře. První otevření v hlavním procesu trvalo 28,80 místo 72,27 s, přitom celá úloha spotřebovala o 15,0 % více CPU a vzorkovaná špička součtu PSS vzrostla z 1 244 na 2 741 MiB. U sedmi slotů W05 to bylo 10,25 místo 19,96 s, o 30,1 % více CPU za úlohu a 1 042 místo 578 MiB. Při dimenzování je třeba vzít v úvahu i potomky. Pro srovnání samotných úprav používáme stejné omezení procesů na obou stranách.
+
 ### Co brzdí běžný týden a co Finals
 
 [Samostatné profily](../../tools/gen2_perf_lab/results/20261229/fax/profiles.json) používají stejný interpret, profil `fast` a CPU 1,2. V každém případě se cílová revize i kořen shodují s řádkem v nezávislém W61. Uvedené časy jsou vnořené a s režií profilování. Počty operací čerpáme z uložených příkazů, počty zápasů z ověřených výsledků. Samotné statistiky volání profileru nejsou účtenky Save.

@@ -37,6 +37,8 @@ from beta_engine.experiment_gen2.l5store import L5Store
 
 FLAG = "SQUASH_GEN2_WINDOW_READERS"
 MIN_STORED_BYTES = 6 * 2**20  # a child pays for its imports first
+PARENT_MIB = 512
+MODELS_PER_STORED = 16  # 135 MiB of stored events were 1.2 GiB of text and 1.9 GiB of models
 SPARE = 2  # events beyond one for each child that wait for it, or finished for the loading process
 
 
@@ -103,7 +105,11 @@ class _WindowReaders(load_readers.ReaderPool):
         self.waiting, self.own = deque(digests), {}
         self.ahead = children + SPARE
         super().__init__(source, children)
-        self._fill()
+        try:
+            self._fill()
+        except BaseException:
+            self.stop()
+            raise
 
     def _fill(self):
         try:
@@ -114,7 +120,10 @@ class _WindowReaders(load_readers.ReaderPool):
             self.lost(failure)
 
     def event(self, digest, raw):
-        """``(event, its encoded bytes or None)``, or None: then the caller decodes ``raw`` itself."""
+        """``(event, its encoded bytes or None)``, or None: then the caller decodes ``raw`` itself.
+
+        The caller shares its equal values next, before it asks for another event.
+        """
         if digest in self.own:
             return self.own.pop(digest), None
         future = self.futures.get(digest)
@@ -138,10 +147,8 @@ class _WindowReaders(load_readers.ReaderPool):
             encoded = self.encode(event)
             if encoded != raw:
                 raise ValueError("A child returned another event")
-            if self.field_sets is not None:
-                if isinstance(self.field_sets, CompactHistory):
-                    self.field_sets.finished(results)
-                self.field_sets.share(event)
+            if isinstance(self.field_sets, CompactHistory):
+                self.field_sets.finished(results)
             return event, encoded
         except Exception as failure:
             self.lost(failure)
@@ -169,17 +176,18 @@ def _started(rt, digests, field_sets, decode):
             or rt.store.read_trace is not None or rt.store.load_readers is not None):
         return None
     codec = graph_codec(MatchResult, field_sets)
-    if codec is None or _stored_bytes(rt.store, digests) < MIN_STORED_BYTES:
+    stored = _stored_bytes(rt.store, digests)
+    if codec is None or stored < MIN_STORED_BYTES:
         return None
     from beta_engine.experiment_gen2 import match_workers
     from beta_engine.experiment_gen2.finals_ahead import give_way
 
     give_way(rt.store)
     match_workers.release(rt.store)  # they start again at a later slot
-    children = load_readers._children()
+    children = load_readers._children(parent_mib=PARENT_MIB + stored * MODELS_PER_STORED // 2**20)
     if children < 1:
         return None
-    source = archive_workers._Archive(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity)
+    source = archive_workers.archive_of(rt)
     return _WindowReaders(rt.store, source, digests, children, codec, field_sets, decode, rt._decoded_event_bytes)
 
 

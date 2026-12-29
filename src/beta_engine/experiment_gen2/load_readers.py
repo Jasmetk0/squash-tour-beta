@@ -44,6 +44,7 @@ from beta_engine.experiment_gen2.inspection_budget import (
     reader_limit,
 )
 from beta_engine.experiment_gen2.l5store import L5Store
+from beta_engine.experiment_gen2.match_rng import active_match_rng
 
 MAX_CHILDREN = 3
 CHILD_MIB = 1280
@@ -65,7 +66,8 @@ def _start(source):
     end_with_parent()
     _source = source
     _store = L5Store.inspection_reader(source.path, source.run_id, source.identity)
-    _scopes = saved_load_inputs(), active_writer(configured_writer(_store))  # until the process ends
+    _scopes = (saved_load_inputs(), active_writer(configured_writer(_store)),
+               active_match_rng(stream=source.stream))  # until the process ends
     for scope in _scopes:
         scope.__enter__()
 
@@ -81,13 +83,13 @@ def _validated(digest):
         return None
 
 
-def _children():
+def _children(*, parent_mib=PARENT_MIB):
     held = None if other_helpers() else held_mib()
     if held is None:
         return 0
-    by_tree = (TREE_MIB - PARENT_MIB - held) // CHILD_MIB
+    by_tree = (TREE_MIB - parent_mib - held) // CHILD_MIB
     # The loading process works as well, so one processor stays free for it.
-    return min(MAX_CHILDREN, by_tree, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) - 1)
+    return min(MAX_CHILDREN, by_tree, reader_limit(worker_mib=CHILD_MIB, reserve_mib=parent_mib) - 1)
 
 
 def _suggested(rt, facts, editions):
@@ -233,7 +235,7 @@ def _started(rt, editions):
     children = _children()
     if children < 1:
         return None
-    source = archive_workers._Archive(rt.store.path, rt.run_id, rt.branch_id, rt.store.file_identity)
+    source = archive_workers.archive_of(rt)
     return _LoadReaders(source, waiting, hinted, children)
 
 

@@ -796,10 +796,7 @@ class L5Runtime(L2Runtime):
 
         def decode(raw):
             with share_result_names(field_sets):
-                event = history_lookup.decode_checkpoint_event(raw, _event_model)
-            if field_sets is not None:
-                field_sets.share(event)
-            return event
+                return history_lookup.decode_checkpoint_event(raw, _event_model)
 
         pending = [digest for digest in part["window"] if digest not in decoded]
         with window_readers(self, pending, field_sets, decode) as read_ahead:
@@ -809,9 +806,12 @@ class L5Runtime(L2Runtime):
                 # repeatedly scanning it as the window grows. Re-enter the shared
                 # pause at each event so long loads service its collection budget.
                 with paused_cyclic_gc():
-                    if event is None:
+                    fresh = event is None
+                    if fresh:
                         event, encoded = read_ahead(digest, raw) or (decode(raw), None)
-                    del raw  # release before independent re-encoding
+                    del raw  # release before compaction and independent re-encoding
+                    if fresh and field_sets is not None:
+                        field_sets.share(event)
                 self._remember(event, digest)
                 events.append(event)
                 # A later budgeted collection need not walk this event again.

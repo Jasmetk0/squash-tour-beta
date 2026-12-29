@@ -67,6 +67,19 @@ class StaminaBarProfile(BaseModel):
     recovery_per_second: float = Field(ge=0)
 
 
+def _aligned(bars: tuple[StaminaBarProfile | StaminaBarState, ...]) -> bool:
+    return (bars[0].dimension, bars[1].dimension, bars[2].dimension) == _DIMENSIONS
+
+
+def _in_order(bars: tuple) -> tuple:
+    if _aligned(bars):
+        return bars
+    return tuple(
+        next(bar for bar in bars if bar.dimension == dimension)
+        for dimension in _DIMENSIONS
+    )
+
+
 class PlayerStaminaProfile(BaseModel):
     player_id: str = Field(min_length=1)
     initial_readiness_factor: float = Field(gt=0, le=1.2)
@@ -79,6 +92,11 @@ class PlayerStaminaProfile(BaseModel):
         if len(self.bars) != len(_DIMENSIONS):
             raise ValueError("stamina profile contains duplicate dimensions")
         return self
+
+    def bars_in_order(self) -> tuple[StaminaBarProfile, ...]:
+        """The bars as explosive, rally, match, whatever order they are kept in."""
+
+        return _in_order(self.bars)
 
     def bar(self, dimension: StaminaDimension) -> StaminaBarProfile:
         for bar in self.bars:
@@ -280,6 +298,11 @@ class PlayerStaminaState(BaseModel):
             raise ValueError("stamina state requires every physical dimension once")
         return self
 
+    def bars_in_order(self) -> tuple[StaminaBarState, ...]:
+        """The bars as explosive, rally, match, whatever order they are kept in."""
+
+        return _in_order(self.bars)
+
     def current(self, dimension: StaminaDimension) -> float:
         for bar in self.bars:
             if bar.dimension == dimension:
@@ -301,6 +324,13 @@ class PlayerStaminaDelta(BaseModel):
 
     def for_dimension(self, dimension: StaminaDimension) -> float:
         return getattr(self, _DELTA_FIELDS[dimension])
+
+    def changes_for(self, bars: tuple[StaminaBarState, ...]) -> tuple[float, ...]:
+        """This change in the order of the given bars."""
+
+        if _aligned(bars):
+            return (self.explosive, self.rally, self.match)
+        return tuple(self.for_dimension(bar.dimension) for bar in bars)
 
 
 _DELTA_FIELDS: dict[StaminaDimension, str] = {
@@ -392,9 +422,6 @@ class StaminaTransition(BaseModel):
             raise ValueError("stamina transition hash mismatch")
         return self
 
-    @staticmethod
-    def _bars_aligned(bars: tuple[StaminaBarState, ...]) -> bool:
-        return (bars[0].dimension, bars[1].dimension, bars[2].dimension) == _DIMENSIONS
 
     @classmethod
     def _validate_player_step(
@@ -405,7 +432,7 @@ class StaminaTransition(BaseModel):
     ) -> None:
         b_bars = before.bars
         a_bars = after.bars
-        if cls._bars_aligned(b_bars) and cls._bars_aligned(a_bars):
+        if _aligned(b_bars) and _aligned(a_bars):
             for idx, d_val in enumerate((delta.explosive, delta.rally, delta.match)):
                 expected = _round(_clamp(b_bars[idx].current + d_val, 0, b_bars[idx].capacity))
                 if a_bars[idx].current != expected:
@@ -545,7 +572,7 @@ class MatchStaminaLog(BaseModel):
                 elapsed_seconds=source.elapsed_seconds,
                 workload_units=workload,
                 player_workloads=tuple(
-                    PlayerStaminaWorkload(player_id=player_id, workload_units=units)
+                    {"player_id": player_id, "workload_units": units}
                     for player_id, units in (player_workloads or {}).items()
                 ),
                 states_before=current,
@@ -651,50 +678,55 @@ class MatchStaminaLog(BaseModel):
         workload_units: float,
         match_stamina_limits_recovery: bool,
     ) -> PlayerStaminaDelta:
-        is_rally = cause == StaminaTransitionCause.RALLY_WORKLOAD
+        explosive, rally, match = profile.bars_in_order()
+        if cause == StaminaTransitionCause.RALLY_WORKLOAD:
+            return PlayerStaminaDelta(
+                player_id=profile.player_id,
+                explosive=_round(-workload_units * explosive.workload_cost_factor),
+                rally=_round(-workload_units * rally.workload_cost_factor),
+                match=_round(-workload_units * match.workload_cost_factor),
+            )
+        filled = [bar.current for bar in state.bars_in_order()]
         recovery_efficiency = 1.0
-        if not is_rally and match_stamina_limits_recovery:
-            match_bar = profile.bar(StaminaDimension.MATCH)
-            match_fill = state.current(StaminaDimension.MATCH) / match_bar.capacity
+        if match_stamina_limits_recovery:
+            match_fill = filled[2] / match.capacity
             recovery_efficiency = 0.45 + 0.55 * (_power(match_fill, 0.7))
-        results: list[float] = []
-        for dimension in _DIMENSIONS:
-            bar = profile.bar(dimension)
-            if is_rally:
-                value = -workload_units * bar.workload_cost_factor
-            else:
-                missing = bar.capacity - state.current(dimension)
-                value = min(
-                    missing,
+        recovered = [
+            _round(
+                min(
+                    bar.capacity - current,
                     elapsed_seconds * bar.recovery_per_second * recovery_efficiency,
                 )
-            results.append(_round(value))
+            )
+            for bar, current in zip((explosive, rally, match), filled, strict=True)
+        ]
         return PlayerStaminaDelta(
             player_id=profile.player_id,
-            explosive=results[0],
-            rally=results[1],
-            match=results[2],
+            explosive=recovered[0],
+            rally=recovered[1],
+            match=recovered[2],
         )
 
     @staticmethod
     def _apply_delta(
         state: PlayerStaminaState, delta: PlayerStaminaDelta
     ) -> PlayerStaminaState:
+        # The state validates its bars with the same validators as the bar class.
         return PlayerStaminaState(
             player_id=state.player_id,
             bars=tuple(
-                StaminaBarState(
-                    dimension=bar.dimension,
-                    capacity=bar.capacity,
-                    current=_round(
-                        _clamp(
-                            bar.current + delta.for_dimension(bar.dimension),
-                            0,
-                            bar.capacity,
-                        )
-                    ),
-                )
-                for bar in state.bars
+                [
+                    {
+                        "dimension": bar.dimension,
+                        "capacity": bar.capacity,
+                        "current": _round(
+                            _clamp(bar.current + change, 0, bar.capacity)
+                        ),
+                    }
+                    for bar, change in zip(
+                        state.bars, delta.changes_for(state.bars), strict=True
+                    )
+                ]
             ),
         )
 

@@ -75,6 +75,16 @@ def fingerprint(results):
     return {"matches": len(results), "rallies": rallies, "sha256": digest.hexdigest()}
 
 
+def serve(snapshots):
+    """Play the asked match on request, so that two trees can take turns."""
+
+    for line in sys.stdin:
+        started = time.process_time_ns()
+        result = play([snapshots[int(line)]])
+        spent = time.process_time_ns() - started
+        print(spent, fingerprint(result)["sha256"], flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("contract", choices=("legacy", "v3"))
@@ -82,6 +92,7 @@ def main():
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--profile", type=int, default=0, metavar="ROWS")
     parser.add_argument("--sort", default="tottime")
+    parser.add_argument("--serve", action="store_true", help="used by compare.py")
     args = parser.parse_args()
     os.environ.update(settings(args.backend))
 
@@ -113,6 +124,8 @@ def main():
         active_match_rng(stream=stream, replay=replay),
         paused_cyclic_gc(),
     ):
+        if args.serve:
+            return serve(snapshots)
         proof = fingerprint(play(snapshots))
         samples = []
         for _ in range(args.repeats):

@@ -101,6 +101,13 @@ from beta_engine.domain.matches.working_state import (
 )
 
 
+_RESTART_INTENTS = (
+    RestartIntent.ACCELERATE,
+    RestartIntent.NATURAL,
+    RestartIntent.DELAY,
+)
+
+
 def _uniform(roll: float, low: float, high: float) -> float:
     """``rng.uniform(low, high)`` of the generator whose ``random()`` gave ``roll``."""
 
@@ -128,12 +135,26 @@ class _BetweenRallySample:
 class _LiveMatchReuse:
     """Exact live evidence one full ``simulate`` call hands to its own result.
 
-    Both parts only ever replace a recomputation with the value the live loop
+    Every part only ever replaces a recomputation with the value the live loop
     computed from provably identical inputs; anything else is recomputed.
     """
 
     interval_samples: dict[int, _BetweenRallySample]
     stamina: StaminaAdvanceMemo
+    pair_terms: dict[tuple[int, int], _GameplanPairTerms]
+    restart_chances: dict[tuple[RestartIntent, bool, bool], tuple[float, ...]]
+
+
+@dataclass(frozen=True, slots=True)
+class _GameplanPairTerms:
+    """The parts of a gameplan's rally effect that no stamina state changes."""
+
+    plans: tuple[PlayerActiveGameplan, PlayerActiveGameplan]
+    counter_fit: float
+    tactical_control: float
+    pace_signal: float
+    closure_signal: float
+    planned_workload: float
 
 
 @dataclass(slots=True)
@@ -882,6 +903,8 @@ class MatchEngine:
         live_reuse = _LiveMatchReuse(
             interval_samples={},
             stamina=StaminaAdvanceMemo(effective=stamina, initial_states=stamina_states),
+            pair_terms={},
+            restart_chances={},
         )
 
         for set_number in range(1, context.best_of + 1):
@@ -1154,6 +1177,7 @@ class MatchEngine:
                     rng=match_rng.branch(
                         SeedScope.MATCH, "gameplan-decision", rally_index
                     ),
+                    pair_terms=live_reuse.pair_terms,
                 )
             gameplan_decisions = (
                 {
@@ -1420,6 +1444,7 @@ class MatchEngine:
                     interval_rng=timeline_rng.branch(
                         SeedScope.MATCH, "between-rally", event.rally_index
                     ),
+                    chances=live_reuse.restart_chances,
                 )
                 live_reuse.interval_samples[event.rally_index] = interval
                 _, stamina_states = live_reuse.stamina.advance(
@@ -1692,6 +1717,7 @@ class MatchEngine:
         timing: EffectiveMatchTimingSnapshot,
         previous_rally: RallyEvent,
         interval_rng: DeterministicRng,
+        chances: dict[tuple[RestartIntent, bool, bool], tuple[float, ...]] | None = None,
     ) -> _BetweenRallySample:
         player_a_id = context.player_a.player.player_id
         player_b_id = context.player_b.player.player_id
@@ -1722,12 +1748,14 @@ class MatchEngine:
             tendency=server_profile.serve_tendency,
             previous_rally=previous_rally,
             games_to=context.games_to,
+            known=chances,
         )
         receiver_intent, receiver_factors = self._sample_restart_intent(
             roll=receiver_intent_roll,
             tendency=receiver_profile.return_tendency,
             previous_rally=previous_rally,
             games_to=context.games_to,
+            known=chances,
         )
         server_ready = self._player_ready_seconds(
             roll=server_ready_roll,
@@ -1823,8 +1851,39 @@ class MatchEngine:
         tendency: RestartIntent,
         previous_rally: RallyEvent,
         games_to: int,
+        known: dict[tuple[RestartIntent, bool, bool], tuple[float, ...]] | None = None,
     ) -> tuple[RestartIntent, tuple[RestartDecisionFactor, ...]]:
-        factors = [RestartDecisionFactor.NATURAL_TENDENCY]
+        demanding = (
+            previous_rally.elapsed_seconds >= 16
+            or previous_rally.estimated_shot_count >= 24
+        )
+        score = previous_rally.score_after
+        close_endgame = (
+            max(score.points_a, score.points_b) >= games_to - 2
+            and abs(score.points_a - score.points_b) <= 2
+        )
+        factors = (RestartDecisionFactor.NATURAL_TENDENCY,)
+        if demanding:
+            factors += (RestartDecisionFactor.PREVIOUS_RALLY_LOAD,)
+        if close_endgame:
+            factors += (RestartDecisionFactor.CLOSE_ENDGAME,)
+        key = (tendency, demanding, close_endgame)
+        chances = None if known is None else known.get(key)
+        if chances is None:
+            chances = MatchEngine._restart_chances(*key)
+            if known is not None:
+                known[key] = chances
+        for intent, chance in zip(_RESTART_INTENTS, chances, strict=True):
+            if roll < chance:
+                return intent, factors
+        return RestartIntent.DELAY, factors
+
+    @staticmethod
+    def _restart_chances(
+        tendency: RestartIntent, demanding: bool, close_endgame: bool
+    ) -> tuple[float, ...]:
+        """Cumulative chances to accelerate, stay natural and delay a restart."""
+
         weights = {
             RestartIntent.ACCELERATE: 0.18,
             RestartIntent.NATURAL: 0.64,
@@ -1839,38 +1898,22 @@ class MatchEngine:
         )
         if tendency != RestartIntent.NATURAL:
             weights[opposite] -= 0.16
-
-        physically_demanding = (
-            previous_rally.elapsed_seconds >= 16
-            or previous_rally.estimated_shot_count >= 24
-        )
-        score = previous_rally.score_after
-        close_endgame = (
-            max(score.points_a, score.points_b) >= games_to - 2
-            and abs(score.points_a - score.points_b) <= 2
-        )
         recovery_shift = 0.0
-        if physically_demanding:
+        if demanding:
             recovery_shift += 0.12
-            factors.append(RestartDecisionFactor.PREVIOUS_RALLY_LOAD)
         if close_endgame:
             recovery_shift += 0.05
-            factors.append(RestartDecisionFactor.CLOSE_ENDGAME)
         if recovery_shift:
             weights[RestartIntent.DELAY] += recovery_shift
             weights[RestartIntent.NATURAL] -= recovery_shift
 
         total = sum(weights.values())
         cumulative = 0.0
-        for intent in (
-            RestartIntent.ACCELERATE,
-            RestartIntent.NATURAL,
-            RestartIntent.DELAY,
-        ):
+        chances = []
+        for intent in _RESTART_INTENTS:
             cumulative += weights[intent] / total
-            if roll < cumulative:
-                return intent, tuple(factors)
-        return RestartIntent.DELAY, tuple(factors)
+            chances.append(cumulative)
+        return tuple(chances)
 
     @staticmethod
     def _player_ready_seconds(
@@ -1887,11 +1930,13 @@ class MatchEngine:
             max(0.0, previous_rally.elapsed_seconds - 8.0) * 0.06
             + max(0, previous_rally.estimated_shot_count - 12) * 0.045,
         )
-        intent_adjustment = {
-            RestartIntent.ACCELERATE: -1.8,
-            RestartIntent.NATURAL: 0.0,
-            RestartIntent.DELAY: 2.4,
-        }[intent]
+        intent_adjustment = (
+            0.0
+            if intent is RestartIntent.NATURAL
+            else -1.8
+            if intent is RestartIntent.ACCELERATE
+            else 2.4
+        )
         return round_places(
             MatchEngine._clamp(
                 base + workload_delay + intent_adjustment,
@@ -1966,6 +2011,7 @@ class MatchEngine:
         stamina_states: tuple[PlayerStaminaState, PlayerStaminaState],
         rally_index: int,
         rng: DeterministicRng,
+        pair_terms: dict[tuple[int, int], _GameplanPairTerms] | None = None,
     ) -> tuple[
         RallyGameplanContext,
         tuple[PlayerGameplanState, PlayerGameplanState],
@@ -1994,43 +2040,22 @@ class MatchEngine:
         active_plans = tuple(state.active_plan for state in next_states)
         effects: list[PlayerGameplanRallyEffect] = []
         for player_index, plan in enumerate(active_plans):
-            profile = effective.profile_for(plan.player_id)
             reserve = cls._stamina_reserve(stamina_states[player_index])
             execution_factor = cls._clamp(
                 plan.base_execution_factor * (0.78 + reserve * 0.22),
                 0.35,
                 1.08,
             )
-            counter_fit = effective.counter_fit(
-                plan.axes, active_plans[1 - player_index].axes
-            )
-            natural_fit = 1.0 - plan.axes.mean_distance(profile.axes)
-            tactical_fit = (
-                counter_fit
-                if plan.strategy == GameplanStrategy.COUNTER_ESTIMATE
-                else natural_fit
+            terms = cls._gameplan_pair_terms(
+                effective, plan, active_plans[1 - player_index], pair_terms
             )
             control_signal = cls._clamp(
-                (execution_factor - 0.76) * 0.19 + (tactical_fit - 0.60) * 0.09,
+                (execution_factor - 0.76) * 0.19 + terms.tactical_control,
                 -0.25,
                 0.25,
             )
-            pace_signal = cls._clamp(
-                (plan.axes.tempo - 0.5) * 0.34 + (plan.axes.risk - 0.5) * 0.08,
-                -0.30,
-                0.30,
-            )
-            closure_signal = cls._clamp(
-                (plan.axes.risk - 0.5) * 0.055 + (plan.axes.tempo - 0.5) * 0.018,
-                -0.10,
-                0.10,
-            )
             workload_factor = cls._clamp(
-                1.0
-                + (plan.axes.tempo - 0.5) * 0.10
-                + (plan.axes.court_positioning - 0.5) * 0.06
-                + (1.0 - plan.style_familiarity) * 0.13
-                + max(0.0, 0.78 - execution_factor) * 0.08,
+                terms.planned_workload + max(0.0, 0.78 - execution_factor) * 0.08,
                 0.75,
                 1.35,
             )
@@ -2038,10 +2063,10 @@ class MatchEngine:
                 PlayerGameplanRallyEffect(
                     player_id=plan.player_id,
                     execution_factor=round_places(execution_factor, 8),
-                    actual_counter_fit=round_places(counter_fit, 8),
+                    actual_counter_fit=terms.counter_fit,
                     control_execution_signal=round_places(control_signal, 8),
-                    pace_preference_signal=round_places(pace_signal, 8),
-                    closure_pressure_signal=round_places(closure_signal, 8),
+                    pace_preference_signal=terms.pace_signal,
+                    closure_pressure_signal=terms.closure_signal,
                     workload_factor=round_places(workload_factor, 8),
                 )
             )
@@ -2064,6 +2089,51 @@ class MatchEngine:
             ),
         )
         return gameplan_context, tuple(next_states)
+
+    @classmethod
+    def _gameplan_pair_terms(
+        cls,
+        effective: EffectiveMatchGameplanSnapshot,
+        plan: PlayerActiveGameplan,
+        opposing: PlayerActiveGameplan,
+        known: dict[tuple[int, int], _GameplanPairTerms] | None,
+    ) -> _GameplanPairTerms:
+        """What a plan gives against another plan, whatever the reserves are.
+
+        Plans are frozen and a kept entry holds both of them, so their ids stay
+        theirs for the whole match.
+        """
+
+        key = (id(plan), id(opposing))
+        if known is not None and key in known:
+            return known[key]
+        axes = plan.axes
+        counter_fit = effective.counter_fit(axes, opposing.axes)
+        tactical_fit = (
+            counter_fit
+            if plan.strategy == GameplanStrategy.COUNTER_ESTIMATE
+            else 1.0 - axes.mean_distance(effective.profile_for(plan.player_id).axes)
+        )
+        pace_signal = cls._clamp(
+            (axes.tempo - 0.5) * 0.34 + (axes.risk - 0.5) * 0.08, -0.30, 0.30
+        )
+        closure_signal = cls._clamp(
+            (axes.risk - 0.5) * 0.055 + (axes.tempo - 0.5) * 0.018, -0.10, 0.10
+        )
+        terms = _GameplanPairTerms(
+            plans=(plan, opposing),
+            counter_fit=round_places(counter_fit, 8),
+            tactical_control=(tactical_fit - 0.60) * 0.09,
+            pace_signal=round_places(pace_signal, 8),
+            closure_signal=round_places(closure_signal, 8),
+            planned_workload=1.0
+            + (axes.tempo - 0.5) * 0.10
+            + (axes.court_positioning - 0.5) * 0.06
+            + (1.0 - plan.style_familiarity) * 0.13,
+        )
+        if known is not None:
+            known[key] = terms
+        return terms
 
     @classmethod
     def _review_player_gameplan(
@@ -2209,17 +2279,7 @@ class MatchEngine:
         player = participant.player
         # Explicit pre-alpha calibration only: the Master fixes the four choices and
         # limited perception, while leaving their exact decision mathematics open.
-        actual_reserve = (
-            state.current(StaminaDimension.EXPLOSIVE)
-            / state.capacity(StaminaDimension.EXPLOSIVE)
-            * 0.45
-            + state.current(StaminaDimension.RALLY)
-            / state.capacity(StaminaDimension.RALLY)
-            * 0.35
-            + state.current(StaminaDimension.MATCH)
-            / state.capacity(StaminaDimension.MATCH)
-            * 0.20
-        )
+        actual_reserve = cls._stamina_reserve(state)
         perception_error = 0.085 - player.mental / 99.0 * 0.045
         perceived_reserve = round_places(
             cls._clamp(

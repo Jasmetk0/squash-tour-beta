@@ -83,7 +83,13 @@ exactly the saved command count without an anchor.
 * `atp-first` reached S1 W11 with 239 matches, 12,421 rallies, 521 ranking
   rows and 31 audited steps. The first Draw input digest was
   `435c3dacd803fcd6402856e5f0727c9e3ed9d103e0ea2480ed55d96d9e67090a`.
-  The published ranking digest at W11 was
-  `be7db88cda12302bea33b4a4f582dabcba6a6aa8bc452088b546f8ed64c79680`.
+  Full ranking objects include evidence from each installation. Compare
+  the separate `standing_digest` over rank, player and points when
+  comparing publications across runs.
+* The first full attempt stopped on the small Draw at S1 W14 because
+  the checker required serialized empty WC arrays. A stopped copy
+  reproduced the omitted optional fields. The checker now defaults them
+  to empty for counting only and still verifies the original bytes and
+  every required WC against the source. Both preserved Draws passed.
 * The expected counts above are acceptance assertions. They do not
   establish a complete run in the absence of the final audit.

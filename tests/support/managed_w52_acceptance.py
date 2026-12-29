@@ -62,7 +62,12 @@ class _Tour(ManagedTour):
     def request(self, operation="", payload=None, *, snapshot=None):
         value, token = super().request(operation, payload, snapshot=snapshot)
         if not operation and value["saved"] and self.evidence is not None:
-            _record_position(self.evidence, value)
+            try:
+                _record_position(self.evidence, value)
+            except (AttributeError, KeyError, TypeError, ValueError) as error:
+                # The automatic runner converts response errors to a generic stop.
+                # Keep the failing acceptance assertion and its Saved week visible.
+                raise AssertionError(f"Bad evidence at ordinal {position(value)[0]}") from error
         return value, token
 
 
@@ -93,8 +98,9 @@ def _record_position(evidence, saved):
 def _check_format(draw, inputs, fmt):
     """The binding and the draw can agree with each other but violate the source template."""
     assert len(inputs["direct_main_player_ids"]) == fmt.direct_main_entrants
-    assert len(inputs["wild_card_player_ids"]) == fmt.main_wild_cards
-    q_wild = inputs["qualification_wild_card_player_ids"]
+    # Empty WC fields are omitted on the wire. Retain the original bytes for the digest.
+    assert len(inputs.get("wild_card_player_ids", [])) == fmt.main_wild_cards
+    q_wild = inputs.get("qualification_wild_card_player_ids", [])
     assert len(set(q_wild)) == len(q_wild) == fmt.qualification_wild_cards
     assert len(inputs["main_seed_player_ids"]) == fmt.main_seeds
     assert len(inputs["qualification_seed_player_ids"]) == fmt.qualification_seeds
@@ -112,9 +118,9 @@ def _check_seats(draw, inputs):
     assert len(ids) == len(sections)
     assert Counter(s["placeholder_id"] for s in main if s.get("placeholder_id")) == Counter(ids)
     q = [s for section in sections for s in section["slots"]]
-    direct = inputs["direct_main_player_ids"] + inputs["wild_card_player_ids"]
+    direct = inputs["direct_main_player_ids"] + inputs.get("wild_card_player_ids", [])
     qualifying = inputs["qualification_player_ids"]
-    assert set(inputs["qualification_wild_card_player_ids"]) <= set(qualifying)
+    assert set(inputs.get("qualification_wild_card_player_ids", [])) <= set(qualifying)
     assert len(set(direct + qualifying)) == len(direct + qualifying)
     for slots, players, seeds in ((main, direct, inputs["main_seed_player_ids"]),
                                   (q, qualifying, inputs["qualification_seed_player_ids"])):
@@ -292,6 +298,7 @@ def _check_reopened(client, career, saved, report, evidence, previous):
         "head": report["saved_head"], "tour": saved["tour_fingerprint"], "draw": draw,
         "position": report["saved_position"], "ranking_rows": len(ranking["rows"]),
         "ranking_digest": canonical_hash(ranking), "ranking_week": ranking["week"],
+        "standing_digest": canonical_hash(_rows(ranking["rows"])),
     }
     print("Verified", json.dumps(outcome, sort_keys=True), flush=True)
     return publication, outcome

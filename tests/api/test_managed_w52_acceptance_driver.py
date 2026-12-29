@@ -16,9 +16,8 @@ from tests.support.managed_w52_acceptance import (
 def test_frozen_w52_format_cannot_redistribute_the_same_players_or_relabel_direct_entry():
     fmt = _campaign().editions[-1].components.format_template
     inputs = {
-        "direct_main_player_ids": list("abcd"), "wild_card_player_ids": [],
+        "direct_main_player_ids": list("abcd"),
         "main_seed_player_ids": list("ab"), "qualification_seed_player_ids": list("eh"),
-        "qualification_wild_card_player_ids": [],
     }
 
     def section(players):
@@ -26,6 +25,8 @@ def test_frozen_w52_format_cannot_redistribute_the_same_players_or_relabel_direc
 
     draw = {"main": {"slots": [None] * 8}, "qualification_sections": [section("efg"), section("hij")]}
     _check_format(draw, inputs, fmt)
+    with pytest.raises(AssertionError):
+        _check_format(draw, inputs, fmt.model_copy(update={"qualification_wild_cards": 1}))
     with pytest.raises(AssertionError):
         _check_format({**draw, "qualification_sections": [section("efgh"), section("ij")]}, inputs, fmt)
     with pytest.raises(AssertionError):

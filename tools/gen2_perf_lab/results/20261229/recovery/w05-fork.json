@@ -1,0 +1,366 @@
+{
+  "identity": {
+    "audit": {
+      "events": 79,
+      "fingerprint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+      "revision_id": "rev-000104"
+    },
+    "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+    "events": [
+      78,
+      1
+    ],
+    "fork": {
+      "checkpoint": "5df01731d67fe215f7887049e3ec2c6668f4d4f2c65fa403850000776368b942",
+      "components": {
+        "calendar_player_sporting_checkpoint": "e257d4b4ab90e80cad47627e94796159e08220fe5854cd2b2587048774365fa0",
+        "calendar_tour_authority": "cc915a78b488623f6e4b6e51633490a92173aace652e5bccbd07ab9a20e5b83a",
+        "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+        "player_health_state": "8a1e3e7e401d001cf0b0a4b89755b2a8e2088880f72898b47b91ab4929a077b2",
+        "player_lifecycle": "9799b562de5713ece9327705a3b5cd5400070bc725f8d66306a3085de73d33ff",
+        "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+        "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+        "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+      },
+      "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+      "head": [
+        "perf-fork-head",
+        "65e6012d2287db543ff9cb7da3b53644dc9335844ff816cd601c074894e92633"
+      ],
+      "lineage": "087df584fdd184f5b04090a9a4a7acd3a604763fd42f760d2bdb8c5a401ab1af",
+      "ordinal": 64,
+      "ranking": "90ffe902e121d5b19b3a1142f5744297afabeafc27a4ec30a4704d4fd615ec74",
+      "summary": "7e2b1b2abb9e4673208d21abfad5710e7d5027126443f568e24f46eb69b771a9",
+      "tour": "936df579bc30dca1447aed195e889a5d0c29188f7df476d3555a13a49312ea97"
+    },
+    "history": {
+      "birth_events": 0,
+      "weeks": 66
+    },
+    "input": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+    "players": 1040,
+    "replay": {
+      "anchor": "not-used",
+      "head": "rev-000104",
+      "revisions": 104,
+      "started_at": "saved-revision-007d03923e486c4cd3d973031ce07a0a",
+      "steps": 104
+    },
+    "restored": {
+      "checkpoint": "5df01731d67fe215f7887049e3ec2c6668f4d4f2c65fa403850000776368b942",
+      "components": {
+        "calendar_player_sporting_checkpoint": "e257d4b4ab90e80cad47627e94796159e08220fe5854cd2b2587048774365fa0",
+        "calendar_tour_authority": "cc915a78b488623f6e4b6e51633490a92173aace652e5bccbd07ab9a20e5b83a",
+        "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+        "player_health_state": "8a1e3e7e401d001cf0b0a4b89755b2a8e2088880f72898b47b91ab4929a077b2",
+        "player_lifecycle": "9799b562de5713ece9327705a3b5cd5400070bc725f8d66306a3085de73d33ff",
+        "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+        "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+        "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+      },
+      "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+      "head": [
+        "recovery-benchmark",
+        "a7d96a160f3048d98539be28fb82b517cb1310592972d60ac99e244b252e57ab"
+      ],
+      "lineage": "49401a32653745ca711f71051ee874fcab09032c32df7a547653da541fa0a217",
+      "ordinal": 64,
+      "ranking": "90ffe902e121d5b19b3a1142f5744297afabeafc27a4ec30a4704d4fd615ec74",
+      "summary": "7e2b1b2abb9e4673208d21abfad5710e7d5027126443f568e24f46eb69b771a9",
+      "tour": "936df579bc30dca1447aed195e889a5d0c29188f7df476d3555a13a49312ea97"
+    },
+    "run": "run-007d03923e486c4cd3d973031ce07a0a",
+    "size": 129224704,
+    "source": {
+      "checkpoint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+      "components": {
+        "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+        "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+        "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+        "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+        "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+        "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+        "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+        "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+      },
+      "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+      "head": [
+        "rev-000104",
+        "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b"
+      ],
+      "lineage": "268902dd165cec9d7a48c3205af3aa8ffba61eb8575d79a3d3cb9db075a43f56",
+      "ordinal": 65,
+      "ranking": "62e23bc4dab722ebb5962239d46f133946fb9d4e50ee8ec0f5b0827ed4666e55",
+      "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+      "tour": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+    },
+    "target": [
+      "rev-000095",
+      "b64a9b7fe3cb5f3dbeb1764b7ddaae7fa772cf994ad9a0c5a3cf169e1b71b5f9"
+    ]
+  },
+  "mode": "time",
+  "samples": {
+    "checkpoint": {
+      "counters": {
+        "blobs_read": 145,
+        "bytes_read": 733180860,
+        "headers_read": 1
+      },
+      "cpu": 3.6738768890000006,
+      "peak_kib": 496592,
+      "process_io": {
+        "rchar": 104475986,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 466244,
+      "start_kib": 313484,
+      "wall": 3.757148693999625
+    },
+    "confirm": {
+      "counters": {
+        "blobs_read": 2,
+        "bytes_read": 21893,
+        "headers_read": 105
+      },
+      "cpu": 0.005060245999999324,
+      "peak_kib": 945056,
+      "process_io": {
+        "rchar": 20416,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 940760,
+      "start_kib": 940760,
+      "wall": 0.005057888999544957
+    },
+    "fork": {
+      "counters": {
+        "headers_read": 2
+      },
+      "cpu": 0.002890094000008503,
+      "peak_kib": 990960,
+      "process_io": {
+        "rchar": 8325,
+        "read_bytes": 0,
+        "wchar": 28872,
+        "write_bytes": 36864
+      },
+      "rss_kib": 896784,
+      "start_kib": 896780,
+      "wall": 0.005317075999300869
+    },
+    "fork_open": {
+      "counters": {
+        "blobs_read": 384,
+        "bytes": 342697202,
+        "bytes_read": 188292295,
+        "calls": 67470,
+        "headers_read": 108,
+        "models": 57780
+      },
+      "cpu": 12.350502965999993,
+      "peak_kib": 990960,
+      "process_io": {
+        "rchar": 25472219,
+        "read_bytes": 0,
+        "wchar": 8,
+        "write_bytes": 32768
+      },
+      "rss_kib": 863332,
+      "start_kib": 894704,
+      "wall": 12.525180710000313
+    },
+    "fresh": {
+      "counters": {
+        "blob_exact_reuses": 13,
+        "blobs_read": 594,
+        "bytes": 29690473,
+        "bytes_read": 56726662,
+        "calls": 72511,
+        "headers_read": 107,
+        "index_hits": 14,
+        "index_misses": 2,
+        "models": 455
+      },
+      "cpu": 3.298970983,
+      "peak_kib": 297432,
+      "process_io": {
+        "rchar": 16203430,
+        "read_bytes": 20480,
+        "wchar": 178493,
+        "write_bytes": 61440
+      },
+      "rss_kib": 276452,
+      "start_kib": 132400,
+      "wall": 3.3692312129996935
+    },
+    "history": {
+      "counters": {
+        "blobs_read": 396,
+        "bytes": 37485998,
+        "bytes_read": 37543574,
+        "calls": 132,
+        "models": 132,
+        "segments_loaded": 1
+      },
+      "cpu": 3.2761632489999997,
+      "peak_kib": 496592,
+      "process_io": {
+        "rchar": 6480004,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 466248,
+      "start_kib": 466244,
+      "wall": 3.3473655900006634
+    },
+    "inspect": {
+      "counters": {
+        "blob_exact_reuses": 12,
+        "blobs_read": 320,
+        "bytes": 4475424,
+        "bytes_read": 9866539,
+        "calls": 350,
+        "headers_read": 1,
+        "index_hits": 1,
+        "index_misses": 2,
+        "models": 77
+      },
+      "cpu": 0.6403088329999997,
+      "peak_kib": 314684,
+      "process_io": {
+        "rchar": 3183557,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 286648,
+      "start_kib": 276456,
+      "wall": 0.6441974000008486
+    },
+    "persistence": {
+      "cpu": 0.001724941000020408,
+      "wall": 0.0030844779994367855
+    },
+    "preview": {
+      "counters": {
+        "blobs_read": 2,
+        "bytes_read": 21893,
+        "headers_read": 105
+      },
+      "cpu": 0.00604840399998352,
+      "peak_kib": 945056,
+      "process_io": {
+        "rchar": 20416,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 940760,
+      "start_kib": 940760,
+      "wall": 0.006044275000022026
+    },
+    "reopen": {
+      "counters": {
+        "blobs_read": 384,
+        "bytes": 342695331,
+        "bytes_read": 188292295,
+        "calls": 67469,
+        "headers_read": 107,
+        "models": 57780
+      },
+      "cpu": 12.238310827999982,
+      "peak_kib": 990960,
+      "process_io": {
+        "rchar": 25468123,
+        "read_bytes": 4096,
+        "wchar": 8,
+        "write_bytes": 40960
+      },
+      "rss_kib": 896780,
+      "start_kib": 925752,
+      "wall": 12.443184101000043
+    },
+    "replay": {
+      "counters": {
+        "blobs_read": 7263,
+        "bytes": 5418791349,
+        "bytes_read": 536821686,
+        "calls": 1523464,
+        "headers_read": 316,
+        "index_hits": 88,
+        "index_misses": 41,
+        "models": 804449,
+        "segments_loaded": 131
+      },
+      "cpu": 130.67099814800002,
+      "peak_kib": 945056,
+      "process_io": {
+        "rchar": 84195728,
+        "read_bytes": 118784,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 940760,
+      "start_kib": 466248,
+      "wall": 132.92376608300037
+    },
+    "restore": {
+      "counters": {
+        "blob_exact_reuses": 12,
+        "blobs_read": 1398,
+        "bytes": 570671693,
+        "bytes_read": 438647984,
+        "calls": 72475,
+        "headers_read": 321,
+        "index_hits": 8,
+        "index_misses": 2,
+        "models": 58353,
+        "segments_loaded": 1
+      },
+      "cpu": 18.840319376999986,
+      "peak_kib": 990960,
+      "process_io": {
+        "rchar": 59815844,
+        "read_bytes": 131072,
+        "wchar": 16512,
+        "write_bytes": 61440
+      },
+      "rss_kib": 937984,
+      "start_kib": 940760,
+      "wall": 19.193946772000345
+    },
+    "same": {
+      "counters": {
+        "blobs_read": 309,
+        "bytes": 22150792,
+        "bytes_read": 14936593,
+        "calls": 4579,
+        "headers_read": 106,
+        "models": 187
+      },
+      "cpu": 2.0223819300000008,
+      "peak_kib": 330112,
+      "process_io": {
+        "rchar": 7020555,
+        "read_bytes": 0,
+        "wchar": 8,
+        "write_bytes": 32768
+      },
+      "rss_kib": 313484,
+      "start_kib": 285608,
+      "wall": 2.14169671900072
+    }
+  },
+  "writer_context": {
+    "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+    "models": true,
+    "python": "3.12.14",
+    "verify": false
+  }
+}

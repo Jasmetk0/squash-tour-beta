@@ -1,0 +1,492 @@
+{
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "base_identity_and_writer_context_equal_to_profile_and_candidate": true,
+  "candidate": "cef4a8d17433c7b14f8b7008e0b645c2885961ee",
+  "candidate_time": {
+    "checkpoint": {
+      "counters": {
+        "blobs_read": 510,
+        "bytes_read": 5853043158,
+        "headers_read": 1
+      },
+      "cpu": 21.397987474000004,
+      "peak_kib": 1340504,
+      "process_io": {
+        "rchar": 689513423,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 1236936,
+      "start_kib": 1236932,
+      "wall": 22.016826777999995
+    },
+    "confirm": {
+      "counters": {
+        "blobs_read": 2,
+        "bytes_read": 23507,
+        "headers_read": 629
+      },
+      "cpu": 0.01780185200000517,
+      "peak_kib": 1340504,
+      "process_io": {
+        "rchar": 20417,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 1236944,
+      "start_kib": 1236944,
+      "wall": 0.017799105999984022
+    },
+    "fork": {
+      "counters": {
+        "headers_read": 2
+      },
+      "cpu": 0.0014771130000212906,
+      "peak_kib": 1378944,
+      "process_io": {
+        "rchar": 8325,
+        "read_bytes": 0,
+        "wchar": 28872,
+        "write_bytes": 36864
+      },
+      "rss_kib": 1335256,
+      "start_kib": 1335252,
+      "wall": 0.0025317250001535285
+    },
+    "fork_open": {
+      "counters": {
+        "blobs_read": 480,
+        "bytes": 76373157,
+        "bytes_read": 74172907,
+        "calls": 5159,
+        "headers_read": 632,
+        "models": 216
+      },
+      "cpu": 3.4141962829999954,
+      "peak_kib": 1378944,
+      "process_io": {
+        "rchar": 99029221,
+        "read_bytes": 0,
+        "wchar": 8,
+        "write_bytes": 32768
+      },
+      "rss_kib": 1335256,
+      "start_kib": 1335224,
+      "wall": 3.4392347379998682
+    },
+    "fresh": {
+      "counters": {
+        "blob_exact_reuses": 1029,
+        "blobs_read": 3575,
+        "bytes": 1428748160,
+        "bytes_read": 2738516684,
+        "calls": 608097,
+        "headers_read": 631,
+        "index_hits": 159,
+        "models": 482976,
+        "segments_loaded": 1
+      },
+      "cpu": 75.169535646,
+      "peak_kib": 1340504,
+      "process_io": {
+        "rchar": 641771945,
+        "read_bytes": 118784,
+        "wchar": 178493,
+        "write_bytes": 61440
+      },
+      "rss_kib": 1236892,
+      "start_kib": 132376,
+      "wall": 75.94783207299952
+    },
+    "history": {
+      "counters": {
+        "blobs_read": 732,
+        "bytes": 69815243,
+        "bytes_read": 69906839,
+        "calls": 244,
+        "models": 244,
+        "segments_loaded": 1
+      },
+      "cpu": 5.6406182940000065,
+      "peak_kib": 1340504,
+      "process_io": {
+        "rchar": 12677434,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 1236940,
+      "start_kib": 1236936,
+      "wall": 5.810016501000064
+    },
+    "inspect": {
+      "counters": {
+        "blob_exact_reuses": 1,
+        "blobs_read": 452,
+        "bytes": 2523,
+        "bytes_read": 29064613,
+        "calls": 1,
+        "headers_read": 1,
+        "index_hits": 2
+      },
+      "cpu": 1.0996064229999973,
+      "peak_kib": 1340504,
+      "process_io": {
+        "rchar": 6516650,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 1236932,
+      "start_kib": 1236896,
+      "wall": 1.1240682310008197
+    },
+    "persistence": {
+      "cpu": 0.001955072999990648,
+      "wall": 0.00526173700018262
+    },
+    "preview": {
+      "counters": {
+        "blobs_read": 2,
+        "bytes_read": 23507,
+        "headers_read": 629
+      },
+      "cpu": 0.01747800100000063,
+      "peak_kib": 1340504,
+      "process_io": {
+        "rchar": 28609,
+        "read_bytes": 0,
+        "wchar": 0,
+        "write_bytes": 0
+      },
+      "rss_kib": 1236944,
+      "start_kib": 1236944,
+      "wall": 0.01747442600026261
+    },
+    "reopen": {
+      "counters": {
+        "blobs_read": 480,
+        "bytes": 76371286,
+        "bytes_read": 74172907,
+        "calls": 5158,
+        "headers_read": 631,
+        "models": 216
+      },
+      "cpu": 2.7632453690000034,
+      "peak_kib": 1378944,
+      "process_io": {
+        "rchar": 99016932,
+        "read_bytes": 0,
+        "wchar": 8,
+        "write_bytes": 32768
+      },
+      "rss_kib": 1335252,
+      "start_kib": 1335220,
+      "wall": 2.764042853000319
+    },
+    "restore": {
+      "counters": {
+        "blob_exact_reuses": 463,
+        "blobs_read": 3214,
+        "bytes": 269805491,
+        "bytes_read": 1126727051,
+        "calls": 12504,
+        "headers_read": 1893,
+        "index_hits": 152,
+        "index_misses": 2,
+        "models": 1976,
+        "segments_loaded": 1
+      },
+      "cpu": 18.345862487000005,
+      "peak_kib": 1378944,
+      "process_io": {
+        "rchar": 441024597,
+        "read_bytes": 0,
+        "wchar": 16512,
+        "write_bytes": 61440
+      },
+      "rss_kib": 1352960,
+      "start_kib": 1236944,
+      "wall": 18.550004470000204
+    },
+    "same": {
+      "counters": {
+        "blobs_read": 384,
+        "bytes": 24544670,
+        "bytes_read": 20695576,
+        "calls": 5070,
+        "headers_read": 630,
+        "models": 156
+      },
+      "cpu": 1.78687927,
+      "peak_kib": 1340504,
+      "process_io": {
+        "rchar": 312397213,
+        "read_bytes": 0,
+        "wchar": 8,
+        "write_bytes": 32768
+      },
+      "rss_kib": 1236932,
+      "start_kib": 1236900,
+      "wall": 1.800916423999297
+    }
+  },
+  "profile_persistence": {
+    "cpu": 0.002231064999989485,
+    "wall": 0.007414734999656503
+  },
+  "profile_restore": {
+    "counters": {
+      "blob_exact_reuses": 463,
+      "blobs_read": 3214,
+      "bytes": 269805491,
+      "bytes_read": 1126727051,
+      "calls": 12504,
+      "headers_read": 1893,
+      "index_hits": 152,
+      "index_misses": 2,
+      "models": 1976,
+      "segments_loaded": 1
+    },
+    "cpu": 24.32240688600001,
+    "gc0": 2063,
+    "gc1": 187,
+    "gc2": 21,
+    "gc_s": 0.5304840700027853,
+    "packed_bytes": 432391316,
+    "peak_kib": 1342560,
+    "process_io": {
+      "rchar": 441024599,
+      "read_bytes": 65536,
+      "wchar": 16512,
+      "write_bytes": 65536
+    },
+    "profile": {
+      "calendar_lifecycle.py:128:validate_current_population": [
+        117,
+        0.346609,
+        2.073705
+      ],
+      "calendar_official.py:113:validate_snapshot": [
+        130,
+        0.32658,
+        1.689106
+      ],
+      "calendar_official.py:159:_ordinal": [
+        1120858,
+        0.28439,
+        0.989859
+      ],
+      "closed_ranking.py:56:_suffix": [
+        1,
+        1e-06,
+        2e-06
+      ],
+      "decoder.py:344:raw_decode": [
+        4107,
+        0.64483,
+        0.648819
+      ],
+      "health.py:106:validate_history": [
+        361920,
+        0.671825,
+        1.059711
+      ],
+      "history_lookup.py:146:_iter_keyed": [
+        80,
+        0.85787,
+        10.19635
+      ],
+      "history_lookup.py:275:decode_checkpoint_event": [
+        1,
+        4.3e-05,
+        0.120761
+      ],
+      "history_lookup.py:35:read_all": [
+        531,
+        0.002239,
+        6.280136
+      ],
+      "inspection.py:114:inspect": [
+        16,
+        2.5e-05,
+        9.6e-05
+      ],
+      "k27.py:185:check_head": [
+        3,
+        0.000581,
+        0.093809
+      ],
+      "k27.py:262:_read_states": [
+        116,
+        0.144161,
+        5.478265
+      ],
+      "k27.py:297:audit_history": [
+        1,
+        0.061123,
+        7.234121
+      ],
+      "l5store.py:316:_inflate": [
+        2781,
+        0.003773,
+        2.208233
+      ],
+      "l5store.py:341:_inflate_bytes": [
+        2781,
+        0.007306,
+        2.007415
+      ],
+      "l5store.py:349:iter_utf8_bytes": [
+        473,
+        0.008858,
+        6.504241
+      ],
+      "l5store.py:467:get_blobs": [
+        58,
+        0.022833,
+        0.449837
+      ],
+      "l5store.py:566:authenticated_lineage": [
+        3,
+        0.006075,
+        0.070739
+      ],
+      "main.py:472:model_dump": [
+        7891,
+        0.005581,
+        0.264001
+      ],
+      "main.py:802:model_validate_json": [
+        2158,
+        0.078733,
+        14.358678
+      ],
+      "native_creation.py:556:validate_origin": [
+        2,
+        0.000615,
+        9.986525
+      ],
+      "native_qmain.py:654:verify_live_sources": [
+        1,
+        0.003493,
+        9.609362
+      ],
+      "run_calendar.py:137:_validate_season_week": [
+        1599974,
+        0.445348,
+        0.703444
+      ],
+      "run_calendar.py:168:ordinal": [
+        1476376,
+        0.335596,
+        0.977156
+      ],
+      "run_calendar.py:56:__post_init__": [
+        122456,
+        0.29064,
+        0.332946
+      ],
+      "runtime_l5.py:1276:_validate_tour": [
+        2,
+        0.000346,
+        0.390334
+      ],
+      "runtime_l5.py:225:get_blobs": [
+        12,
+        0.000134,
+        0.012162
+      ],
+      "runtime_l5.py:2357:_verify_ancestor": [
+        1,
+        0.002205,
+        20.472996
+      ],
+      "runtime_l5.py:530:_load_head": [
+        2,
+        3.2e-05,
+        16.878874
+      ],
+      "runtime_l5.py:591:_decode_components": [
+        2,
+        0.039433,
+        16.81338
+      ],
+      "runtime_l5.py:782:_decode_cp": [
+        2,
+        0.000308,
+        0.687214
+      ],
+      "runtime_l5.py:826:_decode_tour": [
+        2,
+        0.003666,
+        4.131651
+      ],
+      "runtime_l5.py:939:_decoded_event_bytes": [
+        2,
+        1e-05,
+        0.022254
+      ],
+      "session.py:4511:flush": [
+        18,
+        1.6e-05,
+        0.005211
+      ],
+      "~:0:<built-in method _hashlib.openssl_sha256>": [
+        135021,
+        1.144911,
+        1.116958
+      ],
+      "~:0:<built-in method beta_engine.experiment_gen2._g2_canonical.encode_model>": [
+        1976,
+        0.657952,
+        0.674518
+      ],
+      "~:0:<built-in method builtins.sorted>": [
+        826671,
+        0.303935,
+        0.78412
+      ],
+      "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+        1442,
+        2.106755,
+        2.086442
+      ],
+      "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+        2180,
+        6.313318,
+        14.93444
+      ],
+      "~:0:<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+        270812,
+        0.571874,
+        2.468712
+      ]
+    },
+    "rows": 6431,
+    "rss_kib": 1280740,
+    "selects": 5278,
+    "sql": 5308,
+    "start_kib": 1171520,
+    "wall": 24.41748678299973
+  },
+  "target_integrity": {
+    "final_head_id": "rev-000614",
+    "final_head_root": "9276ce2a9fd6d67cd1162bea01bbf505791a749e334e94441bcb6ae8c1e7fdf9",
+    "final_ranking_fingerprint": "5e4060a00cec4d891a1cd3bbdd18fc470f8da37ada46c3e56420c1f0387f9922",
+    "final_week": {
+      "calendar": {
+        "schema_version": "run_calendar.v1",
+        "season_count": 3,
+        "season_start_year_week": 37,
+        "start_year": 2030,
+        "weeks_per_year": 61
+      },
+      "season_index": 1,
+      "week": 55
+    },
+    "restore_check": null
+  }
+}

@@ -222,3 +222,32 @@ python -m tools.compare_gen2_saved "$D/gcc-zig/1-A/fax.sqlite" "$D/gcc-zig/2-B/f
 ```
 
 [`pairs`](../../tools/gen2_perf_lab/pairs.py) vyžaduje osm samostatných JSON v uvedeném pořadí. Před porovnáním odmítne odlišnou identitu, chybějící operaci nebo smíšení s profilem. U časů a RSS ponechá surové hodnoty, mediány obou ramen, procentní změnu mediánů a čtyři samostatné změny B vůči A v sousedních dvojicích. Souběžné úlohy na jiných CPU, propustnost sdílené paměti a teplota cache mohou ovlivnit latenci. Každé opakování musí být nový proces.
+
+### Restore a Fork na stejném binárním modulu
+
+[W05](../../tools/gen2_perf_lab/results/20261229/recovery/w05-fork.json) a [W61](../../tools/gen2_perf_lab/results/20261229/recovery/w61-fork.json) začínají v samostatných procesech na CPU 1 nad kopiemi stejných uzavřených vstupů jako u ostatních měření. Jde o první otevření v procesu. Kopie před otevřením prošla kontrolou SHA-256, systémová cache disku tedy může být teplá. Další úlohy využívaly jiné CPU. V každé buňce je **wall / CPU v sekundách**. Špička RSS patří celému procesu, nikoliv fázi.
+
+| Fáze základu | W05 → rev. 95 | W61 → rev. 614 |
+|---|---:|---:|
+| Admin, první otevření | 3,37 / 3,30 | 80,42 / 79,47 |
+| První projekce | 0,64 / 0,64 | 1,94 / 1,73 |
+| L5 ve stejném procesu | 2,14 / 2,02 | 2,56 / 2,41 |
+| Audit checkpointu | 3,76 / 3,67 | 21,16 / 20,91 |
+| K-27, audit historie | 3,35 / 3,28 | 5,94 / 5,86 |
+| Replay od kořene | 132,92 / 130,67 | měřen samostatně po rolloveru |
+| Restore včetně transakce | 19,19 / 18,84 | 19,79 / 19,70 |
+| Z toho zápis v transakci | 0,00308 / 0,00172 | 0,00244 / 0,00092 |
+| Otevření po Restore | 12,44 / 12,24 | 2,94 / 2,94 |
+| Fork | 0,00532 / 0,00289 | 0,00196 / 0,00078 |
+| První otevření dítěte | 12,53 / 12,35 | 2,98 / 2,97 |
+| Peak RSS v MiB | 968 | 1 312 |
+
+Čtení při Restore činilo 438 647 984 a 1 126 727 051 rozbalených bajtů podle čítačů obchodu. Také při stejném počtu aktivních událostí zdroje (1) má velký vliv cílová revize. Při W05 se obnovuje stav s jedenácti aktivními událostmi. Pro W61 jsme zvolili odstup 14 příkazů, protože nezávislé pokračování od W45 do W55 poskytlo očekávaný kořen revize 614 a otisk žebříčku. Oba se shodují. Ověřili jsme také shodu stavu po Restore a prvního otevření dítěte včetně checkpointu, komponent, faktů, žebříčku, týdne, souhrnu a Tour. Historie rodiče zůstala po Forku beze změny.
+
+[Profil Restore a opakování na kandidátovi](../../tools/gen2_perf_lab/results/20261229/recovery/w61-restore-check.json) mají totožnou identitu s W61 v tabulce. Z 24,42 s profilovaného Restore spadá 20,47 s do `_verify_ancestor`, včetně auditu K-27 za 7,23 s. Dvě volání `_load_head` v průběhu celé operace zabrala dohromady 16,88 s. Validace JSON v Pydanticu 14,93 s, získávání historických záznamů `_iter_keyed` 10,20 s a ověření původu 9,99 s se překrývají. Samostatnou optimalizací SQLite transakce tedy zůstane téměř celá latence Restore. Kandidát `cef4a8d17` i základ přečetly v auditu stejných 510 těl a 5 853 043 158 bajtů. Jeden kontrolní průchod neslouží k určení velikosti zrychlení. Pro vliv na peak izolovaného auditu viz [párová měření](GEN2_STREAMED_CHECKPOINT_20261229.md).
+
+```bash
+taskset -c 1 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" --age 9 --fork --replay
+taskset -c 1 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --age 14 --fork
+taskset -c 1 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --age 14 --fork --mode profile
+```

@@ -69,3 +69,47 @@ python -m pytest -q tests/tools/test_perf_lab_save_probe.py
 ```
 
 Odpovědi musí zároveň odpovídat řádkům `[104:115]` v poli `witnesses` z [kontroly celé uložené historie](../../tools/gen2_perf_lab/results/20261229/fax/receipts.json). Sonda dočasně obaluje funkce na úrovni interpreteru. Spouštějte ji samostatně v novém procesu. Při rozdílném sestavení nebo počtu použitelných CPU se může změnit fyzický obal dat. Pro tvrzení o přesné shodě celého souboru je třeba zopakovat i podmínky komprese.
+
+## Volba úrovně komprese na všech tělech W61
+
+[Diagnostika zlib nad 4 633 uloženými těly](../../tools/gen2_perf_lab/results/20261229/storage/sweep-w61.json) používá 6 809 313 150 rozbalených bajtů a 855 581 379 B v uložených tělech. Maximální rozbalená velikost činí 73 134 646 B. Vlastní průchod korpusem trval 343,32 s wall a spotřeboval 508,19 s CPU. Celý proces včetně přípravy a ověření kopie trval 355,91 s, spotřeboval 520,37 s CPU a dosáhl vrcholu 369,8 MiB. Špička platí pro postupné ověřování všech pěti úrovní.
+
+| Úroveň | Uloženo B | Objem proti 6 | Komprese wall s | CPU s | Změna CPU | MiB/s vstupu | Čtení a ověření wall s | CPU s | Změna CPU |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1 179 800 154 | +37,89 % | 22,11 | 40,25 | −64,82 % | 293,65 | 23,17 | 23,10 | +6,67 % |
+| 3 | 1 078 626 253 | +26,07 % | 25,39 | 47,18 | −58,77 % | 255,77 | 21,79 | 21,69 | +0,16 % |
+| 4 | 989 467 814 | +15,65 % | 38,13 | 70,73 | −38,19 % | 170,31 | 22,69 | 22,44 | +3,64 % |
+| 5 | 913 396 404 | +6,76 % | 46,38 | 86,31 | −24,57 % | 140,01 | 22,35 | 22,19 | +2,47 % |
+| 6 | 855 581 379 | 0,00 % | 60,95 | 114,43 | 0,00 % | 106,55 | 21,74 | 21,66 | 0,00 % |
+
+[Stávající výběr úrovně](../../tools/measure_gen2_blob_compression_20261222.py) vyžaduje současně růst objemu maximálně 2 %, pokles CPU při kompresi alespoň o 10 % a růst CPU při čtení s kontrolou nejvýše o 10 %. Kritéria používáme beze změny. Tato jednorázová diagnostika střídá pořadí všech pěti nastavení po každém řádku podle pořadí SHA-256. Po každé kompresi čte celý výsledek, ověří otisk rozbaleného obsahu a přesnou shodu bajtů s originálem. Na úrovni 6 vyžaduje i shodu **komprimovaného** těla. Kontrola původního těla a jeho UTF-8 probíhá před časováním jednotlivých úrovní. Objem těla nezahrnuje okolní stránky ani indexy SQLite.
+
+**Žádná z nižších úrovní neprošla limitem objemu.** Při nejmenším nárůstu, úrovni 5, klesl čas CPU komprese o 24,57 %, ale přibylo 57 815 025 B (+6,76 %). Úroveň 1 přidala 324 218 775 B. Všechny výsledky po rozbalení odpovídají originálu. Pět různých velikostí se vztahuje pouze k uloženým tělům. Žádné přebalování skutečných kariér, změna výchozí úrovně, výměna knihovny ani úprava hranic do kandidáta nepatří.
+
+### Reprodukce na původním enginu
+
+Použijte uzavřenou W61 a stejné proměnné prostředí jako při simulaci. Z původního stromu s laboratoří na konci `PYTHONPATH` proveďte následující příkaz ve zvláštním procesu. Záměna zasahuje jen odkaz na kompresor v nástroji pro porovnání úrovní. Stávající `_inflate_bytes`, síto i pořadí výpočtu pocházejí z původního enginu.
+
+```bash
+PYTHONPATH="src:.:$LAB" PYTHONHASHSEED=0 taskset -c 0,4 python - "$D/121/fax.sqlite" <<'PY'
+import json, os, sys
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from tools import bench_fax_v03_full_season as fax
+from tools import measure_gen2_blob_compression_20261222 as old
+from tools.gen2_perf_lab.fax_window import _private
+
+fax.configure_benchmark_runtime()
+from beta_engine.experiment_gen2 import threaded_deflate as td
+if os.getenv(td.FLAG) != "1" or td._cpu_budget() != 2 or not __debug__:
+    raise RuntimeError("Threaded deflate, two CPUs and assertions are required")
+with _private(Path(sys.argv[1]), None) as (copy, sha):
+    with patch.object(old, "zlib", SimpleNamespace(compress=td.compress)):
+        stats = old.sweep(copy)
+    assert (stats["unique_blobs"], stats["raw_bytes"], stats["stored_body_bytes"]) == (
+        4633, 6809313150, 855581379
+    )
+    print(json.dumps({"input": sha, "stats": stats, "selected": old.select_level(stats)}))
+PY
+```

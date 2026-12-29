@@ -1,0 +1,153 @@
+{
+  "affinity": [
+    0,
+    4
+  ],
+  "checkout": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "cpu": 508.18578831,
+  "part_bytes": 524288,
+  "peak_kib": 378680,
+  "profile": "fast",
+  "python": "3.12.14",
+  "relative_to_level_6": {
+    "1": {
+      "change_pct": {
+        "body_bytes": 37.8946,
+        "compress_cpu_s": -64.8221,
+        "compress_wall_s": -63.7162,
+        "inflate_verify_cpu_s": 6.6743,
+        "inflate_verify_wall_s": 6.5763
+      },
+      "raw_mib_per_wall_s": {
+        "compress": 293.647,
+        "inflate_verify": 280.308
+      }
+    },
+    "3": {
+      "change_pct": {
+        "body_bytes": 26.0694,
+        "compress_cpu_s": -58.7697,
+        "compress_wall_s": -58.3432,
+        "inflate_verify_cpu_s": 0.1632,
+        "inflate_verify_wall_s": 0.2434
+      },
+      "raw_mib_per_wall_s": {
+        "compress": 255.771,
+        "inflate_verify": 298.016
+      }
+    },
+    "4": {
+      "change_pct": {
+        "body_bytes": 15.6486,
+        "compress_cpu_s": -38.1853,
+        "compress_wall_s": -37.438,
+        "inflate_verify_cpu_s": 3.6367,
+        "inflate_verify_wall_s": 4.3866
+      },
+      "raw_mib_per_wall_s": {
+        "compress": 170.305,
+        "inflate_verify": 286.188
+      }
+    },
+    "5": {
+      "change_pct": {
+        "body_bytes": 6.7574,
+        "compress_cpu_s": -24.5731,
+        "compress_wall_s": -23.8987,
+        "inflate_verify_cpu_s": 2.4696,
+        "inflate_verify_wall_s": 2.7995
+      },
+      "raw_mib_per_wall_s": {
+        "compress": 140.006,
+        "inflate_verify": 290.606
+      }
+    },
+    "6": {
+      "change_pct": {
+        "body_bytes": 0.0,
+        "compress_cpu_s": 0.0,
+        "compress_wall_s": 0.0,
+        "inflate_verify_cpu_s": 0.0,
+        "inflate_verify_wall_s": 0.0
+      },
+      "raw_mib_per_wall_s": {
+        "compress": 106.546,
+        "inflate_verify": 298.742
+      }
+    }
+  },
+  "schema": "gen2.lab.compression_sweep.v1",
+  "selected_level": null,
+  "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+  "thread_min_bytes": 1048576,
+  "thresholds": {
+    "max_body_growth": 0.02,
+    "max_inflate_cpu_growth": 0.1,
+    "min_compression_cpu_gain": 0.1
+  },
+  "trial": {
+    "largest_blob_bytes": 73134646,
+    "levels": {
+      "1": {
+        "body_bytes": 1179800154,
+        "compress_cpu_s": 40.25255246299793,
+        "compress_wall_s": 22.11454213415709,
+        "inflate_verify_cpu_s": 23.102628104000132,
+        "inflate_verify_wall_s": 23.16693008583752
+      },
+      "3": {
+        "body_bytes": 1078626253,
+        "compress_cpu_s": 47.17813308300144,
+        "compress_wall_s": 25.3893500299273,
+        "inflate_verify_cpu_s": 21.692502414999844,
+        "inflate_verify_wall_s": 21.79031729493363
+      },
+      "4": {
+        "body_bytes": 989467814,
+        "compress_cpu_s": 70.73188626700008,
+        "compress_wall_s": 38.13083998811271,
+        "inflate_verify_cpu_s": 22.444762292000192,
+        "inflate_verify_wall_s": 22.69094806087014
+      },
+      "5": {
+        "body_bytes": 913396404,
+        "compress_cpu_s": 86.30774576200115,
+        "compress_wall_s": 46.38285872295819,
+        "inflate_verify_cpu_s": 22.192018470000527,
+        "inflate_verify_wall_s": 22.345939825874666
+      },
+      "6": {
+        "body_bytes": 855581379,
+        "compress_cpu_s": 114.42574335300179,
+        "compress_wall_s": 60.948862033881596,
+        "inflate_verify_cpu_s": 21.6571648529998,
+        "inflate_verify_wall_s": 21.73740848705711
+      }
+    },
+    "raw_bytes": 6809313150,
+    "stored_body_bytes": 855581379,
+    "unique_blobs": 4633
+  },
+  "wall": 343.3238374569992,
+  "worker": {
+    "elapsed": 355.9070998569987,
+    "end": {
+      "anon_mib": 52,
+      "disk_mib": 6945,
+      "free_mib": 15085
+    },
+    "inblock": 222496,
+    "outblock": 1687120,
+    "peak_kib": 378680,
+    "sampled_peak_mib": 345,
+    "start": {
+      "anon_mib": 52,
+      "disk_mib": 6954,
+      "free_mib": 15095
+    },
+    "status": 0,
+    "sys": 26.75472,
+    "user": 493.619627
+  },
+  "zlib": "1.3.2"
+}

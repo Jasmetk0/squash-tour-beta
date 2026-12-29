@@ -1,0 +1,424 @@
+{
+  "reference": {
+    "affinity": [
+      0,
+      4
+    ],
+    "counts": {
+      "6": {
+        "calls": 590,
+        "packed": 793313703,
+        "raw": 6606218196,
+        "retries": 0
+      },
+      "7": {
+        "calls": 590,
+        "packed": 763171786,
+        "raw": 6606218196,
+        "retries": 0
+      }
+    },
+    "cpu": 367.472608071,
+    "eligible_libdeflate_levels": [
+      6,
+      7
+    ],
+    "finish_utc_ns": 1798539406351027779,
+    "instrument": {
+      "lab_deflate.py": "e8d9f0691f1cbeec5141bfe1e91191896566293a713357569ddaa9e72e451709",
+      "libscreen.py": "05d249e9decaabc7335ad5cff322d5d2d7a706a8416e92010eb7b27359fd55af"
+    },
+    "levels": [
+      6,
+      7
+    ],
+    "library": "libdeflate0:amd64 1.23-2",
+    "library_sha256": "1f21f19cb8406b030cdf01b598ff399e084618e53164b56c813d8c2cd6e88aca",
+    "part_bytes": 524288,
+    "peak_kib": 377928,
+    "profile": "fast",
+    "python": "3.12.14",
+    "relative": {
+      "106": {
+        "delta_pct": {
+          "body_bytes": -3.24073,
+          "compress_cpu_s": -55.39617,
+          "compress_wall_s": -16.32468,
+          "inflate_verify_cpu_s": -7.92753,
+          "inflate_verify_wall_s": -8.78045
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 118.453,
+          "inflate_verify": 276.371
+        }
+      },
+      "107": {
+        "delta_pct": {
+          "body_bytes": -6.76371,
+          "compress_cpu_s": -35.92496,
+          "compress_wall_s": 20.08654,
+          "inflate_verify_cpu_s": -3.05312,
+          "inflate_verify_wall_s": -3.95227
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 82.537,
+          "inflate_verify": 262.478
+        }
+      },
+      "6": {
+        "delta_pct": {
+          "body_bytes": 0.0,
+          "compress_cpu_s": 0.0,
+          "compress_wall_s": 0.0,
+          "inflate_verify_cpu_s": 0.0,
+          "inflate_verify_wall_s": 0.0
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 99.116,
+          "inflate_verify": 252.104
+        }
+      }
+    },
+    "schema": "gen2.lab.zlib_providers.v1",
+    "selected": 106,
+    "source": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+    "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+    "start_utc_ns": 1798539079570479142,
+    "thread_min_bytes": 1048576,
+    "thresholds": {
+      "max_body_growth": 0.02,
+      "max_inflate_cpu_growth": 0.1,
+      "min_compression_cpu_gain": 0.1
+    },
+    "trial": {
+      "largest_blob_bytes": 73134646,
+      "levels": {
+        "106": {
+          "body_bytes": 827854286,
+          "compress_cpu_s": 54.45411351800054,
+          "compress_wall_s": 54.8222198067233,
+          "inflate_verify_cpu_s": 23.448084335998953,
+          "inflate_verify_wall_s": 23.49694146327238
+        },
+        "107": {
+          "body_bytes": 797712369,
+          "compress_cpu_s": 78.22533532700093,
+          "compress_wall_s": 78.67804404108028,
+          "inflate_verify_cpu_s": 24.689447829000436,
+          "inflate_verify_wall_s": 24.74061525590514
+        },
+        "6": {
+          "body_bytes": 855581379,
+          "compress_cpu_s": 122.08394647100246,
+          "compress_wall_s": 65.51778799812746,
+          "inflate_verify_cpu_s": 25.46698659000046,
+          "inflate_verify_wall_s": 25.75866782909725
+        }
+      },
+      "raw_bytes": 6809313150,
+      "stored_body_bytes": 855581379,
+      "unique_blobs": 4633
+    },
+    "wall": 312.46134456699656,
+    "worker": {
+      "elapsed": 326.7004473449997,
+      "end": {
+        "anon_mib": 51,
+        "disk_mib": 5704,
+        "free_mib": 15069
+      },
+      "inblock": 619336,
+      "outblock": 1687040,
+      "peak_kib": 377928,
+      "sampled_peak_mib": 344,
+      "start": {
+        "anon_mib": 51,
+        "disk_mib": 5705,
+        "free_mib": 15060
+      },
+      "status": 0,
+      "sys": 28.429349,
+      "user": 352.708968
+    },
+    "zlib": "1.3.2"
+  },
+  "schema": "gen2.lab.zlib_providers.screen.v1",
+  "small": {
+    "affinity": [
+      0,
+      4
+    ],
+    "counts": {
+      "3": {
+        "calls": 99,
+        "packed": 149939893,
+        "raw": 955216979,
+        "retries": 0
+      },
+      "4": {
+        "calls": 99,
+        "packed": 144890482,
+        "raw": 955216979,
+        "retries": 0
+      },
+      "5": {
+        "calls": 99,
+        "packed": 140321360,
+        "raw": 955216979,
+        "retries": 0
+      },
+      "6": {
+        "calls": 99,
+        "packed": 133734067,
+        "raw": 955216979,
+        "retries": 0
+      },
+      "7": {
+        "calls": 99,
+        "packed": 127347982,
+        "raw": 955216979,
+        "retries": 0
+      },
+      "8": {
+        "calls": 99,
+        "packed": 116705306,
+        "raw": 955216979,
+        "retries": 0
+      },
+      "9": {
+        "calls": 99,
+        "packed": 116068018,
+        "raw": 955216979,
+        "retries": 0
+      }
+    },
+    "cpu": 187.070284093,
+    "eligible_libdeflate_levels": [
+      6,
+      7
+    ],
+    "finish_utc_ns": 1798538825520726503,
+    "instrument": {
+      "lab_deflate.py": "e8d9f0691f1cbeec5141bfe1e91191896566293a713357569ddaa9e72e451709",
+      "libscreen.py": "05d249e9decaabc7335ad5cff322d5d2d7a706a8416e92010eb7b27359fd55af"
+    },
+    "levels": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "library": "libdeflate0:amd64 1.23-2",
+    "library_sha256": "1f21f19cb8406b030cdf01b598ff399e084618e53164b56c813d8c2cd6e88aca",
+    "part_bytes": 524288,
+    "peak_kib": 347568,
+    "profile": "fast",
+    "python": "3.12.14",
+    "relative": {
+      "103": {
+        "delta_pct": {
+          "body_bytes": 12.5879,
+          "compress_cpu_s": -68.1605,
+          "compress_wall_s": -43.0602,
+          "inflate_verify_cpu_s": 8.13388,
+          "inflate_verify_wall_s": 8.26809
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 132.345,
+          "inflate_verify": 213.002
+        }
+      },
+      "104": {
+        "delta_pct": {
+          "body_bytes": 9.17717,
+          "compress_cpu_s": -66.61611,
+          "compress_wall_s": -40.12667,
+          "inflate_verify_cpu_s": -2.00803,
+          "inflate_verify_wall_s": -1.09689
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 125.861,
+          "inflate_verify": 233.171
+        }
+      },
+      "105": {
+        "delta_pct": {
+          "body_bytes": 6.09087,
+          "compress_cpu_s": -62.79457,
+          "compress_wall_s": -33.66708,
+          "inflate_verify_cpu_s": -9.51073,
+          "inflate_verify_wall_s": -8.7721
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 113.604,
+          "inflate_verify": 252.788
+        }
+      },
+      "106": {
+        "delta_pct": {
+          "body_bytes": 1.64134,
+          "compress_cpu_s": -58.13519,
+          "compress_wall_s": -25.09859,
+          "inflate_verify_cpu_s": -25.5694,
+          "inflate_verify_wall_s": -25.78003
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 100.608,
+          "inflate_verify": 310.716
+        }
+      },
+      "107": {
+        "delta_pct": {
+          "body_bytes": -2.67227,
+          "compress_cpu_s": -36.49055,
+          "compress_wall_s": 13.53279,
+          "inflate_verify_cpu_s": -5.38691,
+          "inflate_verify_wall_s": -5.65691
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 66.375,
+          "inflate_verify": 244.441
+        }
+      },
+      "108": {
+        "delta_pct": {
+          "body_bytes": -9.86108,
+          "compress_cpu_s": 28.91566,
+          "compress_wall_s": 130.66926,
+          "inflate_verify_cpu_s": -0.39366,
+          "inflate_verify_wall_s": 0.80378
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 32.669,
+          "inflate_verify": 228.775
+        }
+      },
+      "109": {
+        "delta_pct": {
+          "body_bytes": -10.29155,
+          "compress_cpu_s": 57.90882,
+          "compress_wall_s": 183.31174,
+          "inflate_verify_cpu_s": 31.01608,
+          "inflate_verify_wall_s": 31.46131
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 26.599,
+          "inflate_verify": 175.423
+        }
+      },
+      "6": {
+        "delta_pct": {
+          "body_bytes": 0.0,
+          "compress_cpu_s": 0.0,
+          "compress_wall_s": 0.0,
+          "inflate_verify_cpu_s": 0.0,
+          "inflate_verify_wall_s": 0.0
+        },
+        "raw_mib_per_wall_s": {
+          "compress": 75.357,
+          "inflate_verify": 230.614
+        }
+      }
+    },
+    "schema": "gen2.lab.zlib_providers.v1",
+    "selected": 106,
+    "source": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+    "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+    "start_utc_ns": 1798538641359004045,
+    "thread_min_bytes": 1048576,
+    "thresholds": {
+      "max_body_growth": 0.02,
+      "max_inflate_cpu_growth": 0.1,
+      "min_compression_cpu_gain": 0.1
+    },
+    "trial": {
+      "largest_blob_bytes": 63638774,
+      "levels": {
+        "103": {
+          "body_bytes": 166680702,
+          "compress_cpu_s": 7.620481202999702,
+          "compress_wall_s": 7.652686879016983,
+          "inflate_verify_cpu_s": 4.738017438000057,
+          "inflate_verify_wall_s": 4.754849691831623
+        },
+        "104": {
+          "body_bytes": 161631291,
+          "compress_cpu_s": 7.990114544999955,
+          "compress_wall_s": 8.046952729127952,
+          "inflate_verify_cpu_s": 4.293637229999589,
+          "inflate_verify_wall_s": 4.343564281130966
+        },
+        "105": {
+          "body_bytes": 157062169,
+          "compress_cpu_s": 8.904764202999921,
+          "compress_wall_s": 8.915118637800333,
+          "inflate_verify_cpu_s": 3.9648973530005627,
+          "inflate_verify_wall_s": 4.0064894231109065
+        },
+        "106": {
+          "body_bytes": 150474876,
+          "compress_cpu_s": 10.019942057000002,
+          "compress_wall_s": 10.066720438015182,
+          "inflate_verify_cpu_s": 3.261267324999946,
+          "inflate_verify_wall_s": 3.25954557719524
+        },
+        "107": {
+          "body_bytes": 144088791,
+          "compress_cpu_s": 15.20038061399961,
+          "compress_wall_s": 15.258763643061684,
+          "inflate_verify_cpu_s": 4.1455877220001085,
+          "inflate_verify_wall_s": 4.143300166004337
+        },
+        "108": {
+          "body_bytes": 133446115,
+          "compress_cpu_s": 30.85473171100012,
+          "compress_wall_s": 31.00186017498345,
+          "inflate_verify_cpu_s": 4.364372712000071,
+          "inflate_verify_wall_s": 4.427036544053408
+        },
+        "109": {
+          "body_bytes": 132808827,
+          "compress_cpu_s": 37.793967192000025,
+          "compress_wall_s": 38.07698906283622,
+          "inflate_verify_cpu_s": 5.740628572999902,
+          "inflate_verify_wall_s": 5.773434803188138
+        },
+        "6": {
+          "body_bytes": 148044950,
+          "compress_cpu_s": 23.934044277000165,
+          "compress_wall_s": 13.439961704214511,
+          "inflate_verify_cpu_s": 4.381621518999869,
+          "inflate_verify_wall_s": 4.391736818870413
+        }
+      },
+      "raw_bytes": 1061991336,
+      "stored_body_bytes": 148044950,
+      "unique_blobs": 1483
+    },
+    "wall": 177.4874013689987,
+    "worker": {
+      "elapsed": 184.10668540099869,
+      "end": {
+        "anon_mib": 186,
+        "disk_mib": 5705,
+        "free_mib": 14920
+      },
+      "inblock": 86080,
+      "outblock": 291992,
+      "peak_kib": 347568,
+      "sampled_peak_mib": 313,
+      "start": {
+        "anon_mib": 117,
+        "disk_mib": 5705,
+        "free_mib": 14984
+      },
+      "status": 0,
+      "sys": 9.877208,
+      "user": 183.502805
+    },
+    "zlib": "1.3.2"
+  }
+}

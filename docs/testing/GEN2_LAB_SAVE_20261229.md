@@ -72,6 +72,8 @@ Odpovědi musí zároveň odpovídat řádkům `[104:115]` v poli `witnesses` z 
 
 ## Volba úrovně komprese na všech tělech W61
 
+[Samostatný experiment s jiným kompresorem](GEN2_LAB_ZLIB_20261229.md) ověřuje, co se stane při zachování běžného obalu zlib, když se pro těla od 1 MiB použije jiný zápis. Původní úrovně a meze při následujícím měření zůstaly beze změny.
+
 [Diagnostika zlib nad 4 633 uloženými těly](../../tools/gen2_perf_lab/results/20261229/storage/sweep-w61.json) používá 6 809 313 150 rozbalených bajtů a 855 581 379 B v uložených tělech. Maximální rozbalená velikost činí 73 134 646 B. Vlastní průchod korpusem trval 343,32 s wall a spotřeboval 508,19 s CPU. Celý proces včetně přípravy a ověření kopie trval 355,91 s, spotřeboval 520,37 s CPU a dosáhl vrcholu 369,8 MiB. Špička platí pro postupné ověřování všech pěti úrovní.
 
 | Úroveň | Uloženo B | Objem proti 6 | Komprese wall s | CPU s | Změna CPU | MiB/s vstupu | Čtení a ověření wall s | CPU s | Změna CPU |

@@ -1,6 +1,7 @@
 """Verify the native compiler at a full synthetic ATP-sized roster."""
 from collections import Counter
 from time import perf_counter
+from urllib.parse import urlencode
 
 import pytest
 
@@ -17,6 +18,7 @@ from tests.api.test_gen2_ordinary_template_best_n import (
     _assert_best_fifteen_by_edition, _play_segment, _replay_from_root,
 )
 from tests.domain.test_ordinary_edition_template import award_template
+from tests.support.gen2_http import call
 
 
 def _volume_edition(season, week, lane, offset, award):
@@ -119,12 +121,43 @@ def _check_counted_results(ranked, played, evidence_by_edition):
         } == expected_results
 
 
-def _check_entry_window(request, view, played, next_pair):
+def _past_entry_lists(tour, request, view, played):
+    """Reconcile every historical Entry list with its scheduled ID, date and Saved head."""
+    portfolio = view["entry_portfolio"]
+    assert portfolio["past_editions"] == len(played)
+    weeks = {item.source.edition_id: item.source.schedule.main[-1].week for item in request.editions
+             if item.source.edition_id in played}
+    assert weeks.keys() == played
+    expected = sorted(weeks, key=lambda eid: (weeks[eid].ordinal, eid), reverse=True)
+    params = {"expected_revision_id": view["saved_head_revision_id"], "limit": 50}
+    for offset in range(0, len(expected), 50):
+        page = call("GET", tour.url + "/entry-lists?" + urlencode(params), 200)
+        assert page["schema_version"] == "gen2_entry_lists.v1"
+        for key in ("run_id", "branch_id", "saved_head_revision_id"):
+            assert page[key] == view[key]
+        assert page["offset"] == offset and page["total_count"] == len(expected)
+        assert [row["edition_id"] for row in page["editions"]] == expected[offset:offset+50]
+        for row in page["editions"]:
+            week = weeks[row["edition_id"]]
+            assert row["draw_outcome"] == "drawn"
+            assert (row["season_index"], row["week"]) == (week.season_index, week.week)
+        cursor = page["next_before_edition_id"]
+        if offset + 50 < len(expected):
+            assert cursor == expected[offset + 49]
+            params["before_edition_id"] = cursor
+        else:
+            assert cursor is None
+
+
+def _check_entry_window(tour, request, view, played, next_pair):
     allowed = {e.source.edition_id for e in request.editions
                if e.source.schedule.qualification[0].week.ordinal - 7 <= 9}
     entry_lists = view["entry_portfolio"]["edition_lists"]
-    assert {e["edition_id"] for e in entry_lists} == allowed
-    assert {e["edition_id"] for e in entry_lists if e["draw_outcome"] == "drawn"} == played | next_pair
+    _past_entry_lists(tour, request, view, played)
+    assert played <= allowed and len(entry_lists) == len(allowed - played)
+    assert {e["edition_id"] for e in entry_lists} == allowed - played
+    assert {e["edition_id"] for e in entry_lists if e["draw_outcome"] == "drawn"} == next_pair
+    assert all(e["draw_outcome"] is None for e in entry_lists if e["edition_id"] not in next_pair)
 
 
 @pytest.mark.smoke
@@ -143,7 +176,9 @@ def test_full_volume_native_career_plays_the_first_pair_of_template_editions(tmp
     matches = set(final["matches"])
     assert len(matches) == len(final["matches"]) == 22
 
-    with career.serve() as tour:
+    # This first pair opens the same 1,620-edition roster as the S2 W1
+    # check below. Give all cold opens of that roster the same budget.
+    with career.serve(startup_timeout=120) as tour:
         view = tour.view()
         assert view["saved_head_revision_id"] == final["saved_head_revision_id"]
         assert view["tour_fingerprint"] == final["tour_fingerprint"]
@@ -153,7 +188,7 @@ def test_full_volume_native_career_plays_the_first_pair_of_template_editions(tmp
         shared, awarded = _published_pair(evidence_by_edition, played, matches)
         ranked = _ranked_players(view, awarded)
         _check_counted_results(ranked, played, evidence_by_edition)
-        _check_entry_window(request, view, played, next_pair)
+        _check_entry_window(tour, request, view, played, next_pair)
     print(f"W52 full-volume opening played_editions=2 matches=22 shared_participants={shared} "
           "saved_selection=1620", flush=True)
     _replay_from_root(career, final)
@@ -164,10 +199,10 @@ def test_full_volume_native_career_plays_the_first_pair_of_template_editions(tmp
 def _verify_full_volume_fork(career, request, midpoint, final, original_view, played):
     branch = "full-volume-recovery"
     career.fork(branch=branch, revision="full-volume-fork-root")
-    with career.serve(branch=branch) as tour:
+    with career.serve(branch=branch, startup_timeout=120) as tour:
         receipt = tour.restore(midpoint["saved_head_revision_id"])
     restored_head = receipt["saved_revision"]["revision_id"]
-    with career.serve(branch=branch) as tour:
+    with career.serve(branch=branch, startup_timeout=120) as tour:
         restored = tour.view()
         assert restored["saved_head_revision_id"] == restored_head
         assert restored["tour_fingerprint"] == midpoint["tour_fingerprint"]
@@ -175,7 +210,7 @@ def _verify_full_volume_fork(career, request, midpoint, final, original_view, pl
 
     resumed = _play_segment(career, request, 9, 10, restored_head, branch=branch)
     assert resumed["matches"] == final["matches"]
-    with career.serve(branch=branch) as tour:
+    with career.serve(branch=branch, startup_timeout=120) as tour:
         replayed = tour.view()
         assert replayed["saved_head_revision_id"] == resumed["saved_head_revision_id"]
         # The W10 Draws were committed on the new lineage. Compare the exact
@@ -184,8 +219,10 @@ def _verify_full_volume_fork(career, request, midpoint, final, original_view, pl
             eid: original_view["edition_evidence"][eid] for eid in played
         }
         assert replayed["state"]["rankings"][-1] == original_view["state"]["rankings"][-1]
+        next_pair = {e.source.edition_id for e in request.editions[2:4]}
+        _check_entry_window(tour, request, replayed, played, next_pair)
     _replay_from_root(career, resumed, branch=branch)
-    with career.serve() as tour:
+    with career.serve(startup_timeout=120) as tour:
         assert tour.view()["saved_head_revision_id"] == final["saved_head_revision_id"]
     print("W52 full-volume fork restored W9 and resumed identical matches and ranking; root replay=1", flush=True)
 
@@ -262,7 +299,8 @@ def test_full_volume_native_calendar_completes_the_first_w52_season(completed_fu
         assert view["edition_evidence"].keys() == first_year_ids
         cut, _ = _assert_best_fifteen_by_edition(view, season_schedule, matches, clock=HORIZON, target=52)
         assert cut > 0
-        assert {e["edition_id"] for e in view["entry_portfolio"]["edition_lists"]} == first_year_ids
+        assert view["entry_portfolio"]["edition_lists"] == []
+        _past_entry_lists(tour, request, view, first_year_ids)
         future = {row["edition"]["edition_id"]: row for row in view["state"]["editions"]
                   if row["edition"]["edition_id"] not in first_year_ids}
         assert future.keys() == {item.source.edition_id for item in request.editions[60:]}

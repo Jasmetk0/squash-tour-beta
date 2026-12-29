@@ -156,3 +156,49 @@ verified 46 steps and 47 revisions including Restore. The private
 `transfer.json` records both archive sizes, the sporting digests and the
 audit. Byte counts describe this run only. Neither archive supplies
 a historical season or an ATP approval.
+
+## Entry lists in the 1,620-edition regression
+
+[Morning checkpoint, item 2](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8180406211).
+This fixture schedules 60 fictional events in each of 27 years. Only
+the first pair and the first season are exercised here.
+
+```sh
+export PYTHONPATH=.:src SQUASH_GEN2_PROFILE=fast
+export SQUASH_GEN2_HISTORY_ON_DEMAND=0 SQUASH_GEN2_MATCH_WORKERS=0
+python -m pytest -q -s tests/api/test_gen2_ordinary_template_volume.py \
+  -k 'first_pair or first_w52_season'
+```
+
+The previous assertions expected past lists alongside live entries.
+The revised tests check the overview and every page of the historical
+Entry endpoint, pinned to the same Run, Branch and Saved head. They
+require exact IDs in terminal-week order, dates, offsets, totals, Draw
+outcomes and cursors. The first pair uses the same 120-second startup
+allowance as the other test of this roster. A previous 40-second startup
+timed out locally. The API, Saved data and Replay time limits are unchanged.
+
+* W10 had two past Draws and 16 live lists, two drawn and 14 still open.
+  Both W9 editions published, with 22 matches and 12 common participants.
+  A fork restored W9 and resumed with identical matches and ranking.
+  Both original-root audits passed. The source stayed unchanged.
+  One test passed in 1,225.93 s. The wrapper measured 1,238.54 s wall,
+  945.50 s user CPU, 57.01 s system CPU and 492,340 KiB peak RSS for
+  one process.
+* At S2 W1 the three segments had played 264, 396 and zero matches.
+  Both tests timed out after setup, at server startup (120 s) and Replay
+  (1,200 s). Pytest reported two failures in 3,254.15 s. The wrapper
+  measured 3,270.29 s wall, 2,006.26 s user CPU, 99.61 s system CPU and
+  1,418,912 KiB peak RSS for one process.
+* An independent read checked all 538 revisions and 300 signed slots
+  with 660 distinct matches. On a stopped copy with a 600-second
+  startup allowance and a longer local GET timeout, the original
+  assertions passed. Startup took 156.163 s and the first read took
+  73.411 s. All 60 lists appeared on pages of 50 and ten, with none
+  in the live window. Twelve players exceeded Best 15. All 1,560 future
+  editions were unbound.
+
+These times are local observations with concurrent work on a four-CPU,
+16 GiB machine. Peak RSS is the largest individual process value, not
+the aggregate resident set of all workers. The stopped-copy verification
+does not convert the timed-out pytest run to a pass.

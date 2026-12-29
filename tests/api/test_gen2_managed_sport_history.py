@@ -459,6 +459,54 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
     (database,) = own
     audit = run_cli("audit", database, "--run", run["run_id"], "--branch", run["branch_id"])
     assert audit["anchor"] == "not-used" and audit["head"] == final_id
+    _run_cold_history(
+        "fork", str(int(kept_reader)), str(database), run["run_id"], run["branch_id"], fork["branch_id"],
+        first_slot_id, own_id, restored, final_id, open_player, first_id,
+    )
+
+
+def _cold_fork_reads(path, run, source, pointer, inherited, own, restored, foreign, player, mid):
+    from contextlib import closing
+    from pathlib import Path
+
+    from beta_engine.api.gen2_managed_history import saved_sport_history
+    from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    with closing(L5Store(Path(path), run_id=run)) as store:
+        expected = tuple(store.branch_head(run, pointer))
+        chain = store.authenticated_lineage(run, pointer, expected_head=expected)
+        assert [rid for rid, _, _ in chain[:3]] == [restored, own, inherited]
+        owner = chain[0][2]["sporting_branch_id"]
+        assert owner == source != pointer
+        assert chain[1][2]["fork"]["sporting_branch_id"] == owner
+        assert chain[2][2]["branch_id"] == source
+        with pytest.raises(G2IntegrityError, match="another sporting Branch"):
+            with closing(L5Runtime.open(store, run, pointer)):
+                pytest.fail("A physical fork pointer cannot become the sporting owner")
+        assert tuple(store.branch_head(run, pointer)) == expected
+        with closing(L5Runtime.open(store, run, owner, pointer=pointer)) as runtime:
+            assert (runtime.head_id, runtime.head_root) == expected
+            assert (runtime.branch_id, runtime.pointer_id) == (source, pointer)
+
+            def read(revision):
+                page = saved_sport_history(runtime, revision, kind="player-open-matches", player_id=player)
+                assert page["branch_id"] == pointer and page["revision_id"] == revision
+                return page["rows"]
+
+            denied, reads = _guard_history_sql(store.db)
+            try:
+                assert read(restored) == []
+                rows = read(own)
+                assert [row["match_id"] for row in rows] == [mid]
+                assert read(inherited) == rows
+                with pytest.raises(G2ConflictError, match="outside this authenticated lineage"):
+                    read(foreign)
+                assert read(restored) == [] and read(own) == rows
+                assert "l5_drafts" in reads and tuple(store.branch_head(run, pointer)) == expected
+            finally:
+                store.db.set_authorizer(None)
+                assert not denied, denied
 
 
 def test_catalogue_distinguishes_frozen_qmain_and_group_draws():
@@ -582,23 +630,28 @@ def test_saved_player_results_native_unranked_group_after_restart(tmp_path):
 
     # Configure the real internal runtime inside this child only. No injected
     # results or authority, and no new Save from the historical reader.
+    for mode in ("0", "1"):
+        _run_cold_history(
+            "group", mode, str(db), opened["run_id"], opened["branch_id"],
+            unconfirmed, played, posted, confirmed["saved_head_revision_id"], event, winner,
+            match["match_id"], str(match["rally_count"]),
+        )
+
+
+def _run_cold_history(case, mode, *args):
     check = """
 import os
 import sys
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 configure_internal_runtime()
 from beta_engine.experiment_gen2 import saved_reader
-from tests.api.test_gen2_managed_sport_history import _cold_group_reads
+from tests.api.test_gen2_managed_sport_history import _cold_fork_reads, _cold_group_reads
 os.environ[saved_reader.FLAG] = sys.argv[1]
 assert saved_reader.enabled() == (sys.argv[1] == "1")
-_cold_group_reads(*sys.argv[2:])
+cases = {"group": _cold_group_reads, "fork": _cold_fork_reads}
+cases[sys.argv[2]](*sys.argv[3:])
 """
-    for mode in ("0", "1"):
-        subprocess.run([
-            sys.executable, "-c", check, mode, str(db), opened["run_id"], opened["branch_id"],
-            unconfirmed, played, posted, confirmed["saved_head_revision_id"], event, winner,
-            match["match_id"], str(match["rally_count"]),
-        ], check=True, timeout=120)
+    subprocess.run([sys.executable, "-c", check, mode, case, *args], check=True, timeout=120)
 
 
 def _guard_history_sql(db):

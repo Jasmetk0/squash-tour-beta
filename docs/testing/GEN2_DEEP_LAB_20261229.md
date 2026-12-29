@@ -276,3 +276,24 @@ taskset -c 1 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --age 14 --
 Fyzická inventura potvrdila **5 258 zápasů, 288 597 rally, 571 936 událostí časové osy a 571 936 přechodů výdrže**. Úplný Replay přehrál v průměru 0,147 příkazu/s, tedy v přepočtu na počet zápasů 1,229 zápasu/s včetně všech úkonů mimo samotnou simulaci. Rozdíl proti `fast` je směsí odlišné operace, přepínačů a čtení celé historie. Proces používal na vrcholu 6,05 GiB. Nelze z toho potvrdit vhodnost pro 8GB Windows ani 25 sezón. Celý pracovní proces včetně inicializace a kontrol kopie trval 4 479,28 s. Záznam `progress` uvádí přírůstky **od dokončení první revize**. Čas posledního callbacku ještě nezahrnuje závěrečnou kontrolu K-27.
 
 Pro doplňkový rozpad použijte `--replay-phases` při volání s `--reports`. Jde o časovače kolem původních volání na jednom procesu. Výstup `breakdown` obsahuje samostatnou inventuru logů, checkpoint, druhy příkazů včetně vnitřních čítačů, kontrolu každé revize, výpočet Finals, závěrečný audit K-27 a poslední RSS po ověřené revizi každého pořadového týdne. Časy uvnitř `execute`, `replay_check` a přijetí do Finals se překrývají. `_save_parts` při Replay slouží ke kontrole a neznamená zápis SQLite. Neúplné počty časovačů vzhledem k potvrzeným krokům a revizím nástroj odmítne. Pro vlastní přehrávání s ručními Restore používejte obecné auditní nástroje.
+
+### Studená souborová cache
+
+[Samostatné měření na Linuxu](../../tools/gen2_perf_lab/results/20261229/recovery/file-cache.json) řeší vliv přípravy ověřené kopie na start Adminu. Každý vstup běžel jednou z nového Pythonu, CPU 3, profil `fast` se stejnými omezeními jako v úvodu, na runtime `b5119e4af`. Po přípravě a uzavření dočasné kopie nástroj pouze pro ni provede `fsync` a `posix_fadvise(DONTNEED)`. Pomocí `mincore` ověří těsně před stopkami pokles počtu rezidentních stránek na nulu. Pokud nějaká zbývá, měření odmítne. Cache hostitele pod virtuálním strojem, řadiče a zařízení nelze tímto postupem řídit. Ve sloupci I/O je přírůstek `read_bytes` procesu v Linuxu během `fresh`, včetně případných dalších souborů procesu. Fyzickou propustnost samotného SSD z něj nelze vyčíst.
+
+| Admin | Stránky 4 KiB před → po | Uzavřené / aktivní události | Wall s | CPU s | Max. RSS MiB | I/O čtení B | Projekce navíc s |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| W05 | 31 549 → 0 | 78 / 1 | 3,93 | 3,27 | 290 | 23 511 040 | 1,13 |
+| W18 | 80 776 → 0 | 95 / 81 | 86,45 | 84,68 | 2 244 | 183 095 296 | 1,03 |
+| W19 | 83 176 → 0 | 183 / 1 | 6,96 | 6,51 | 401 | 70 328 320 | 0,95 |
+| W61 | 210 849 → 0 | 424 / 1 | 95,15 | 92,58 | 1 317 | 530 178 048 | 0,99 |
+
+Špička RSS je procesní maximum ke konci prvního otevření. W18 a W19 ukazují, jak se projeví velikost aktivního okna. W61 má po uzavření Finals také jen jednu aktivní událost, ale otevření vyžaduje důkaz o historické kvalifikaci. Hlavy, kořeny, otisky žebříčku a SHA-256 zdrojů odpovídají výstupům původního runneru. Každá řádka má jeden vzorek, ze kterého nelze izolovat kauzální efekt cache.
+
+```bash
+for input in 65 w18 79 121
+do
+  taskset -c 3 python -m tools.bench_gen2_recovery "$D/$input/fax.sqlite" \
+    --open-only --cold-file-cache > "$D/fresh-$input.json" || exit 1
+done
+```

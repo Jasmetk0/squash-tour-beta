@@ -292,6 +292,10 @@ async def run(args, db):
         active = None
 
     # Start with the actual Admin startup path, including check_store and lifespan.
+    if getattr(args, "cold_file_cache", False):
+        from tools.gen2_perf_lab.file_cache import cold_copy
+
+        report["file_cache"] = cold_copy(db)
     with measure("fresh"):
         app = create_gen2_admin_app(db, run_id, branch)
         lifespan = app.router.lifespan_context(app)
@@ -423,6 +427,10 @@ if __name__ == "__main__":
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")
     parser.add_argument("--open-only", action="store_true", help="Only fresh Admin startup and initial inspection")
+    parser.add_argument(
+        "--cold-file-cache", action="store_true",
+        help="Linux only. Require zero resident pages on the private copy before Admin opens it",
+    )
     with tempfile.TemporaryDirectory() as tmp:
         print(
             json.dumps(

@@ -217,3 +217,17 @@ def test_window_checks_non_slot_counts_and_each_interval_before_summing():
     other["revision"] = "new"
     with pytest.raises(ValueError, match="Repeated"):
         pairs.summarize([report] * 8)
+
+
+def test_cache_state_cannot_be_mixed_or_assumed():
+    reports = [_open() for _ in pairs.ORDER]
+    marker = {"mode": "linux-mincore", "page_bytes": 4096, "pages": 2, "resident_after": 0}
+    reports[1]["file_cache"] = marker
+    with pytest.raises(ValueError, match="Different"):
+        pairs.summarize(reports)
+    for index, row in enumerate(reports):
+        row["file_cache"] = dict(marker, resident_before=index % 3)
+    assert pairs.summarize(reports)["common"]["file_cache"] == marker
+    reports[1]["file_cache"]["resident_after"] = 1
+    with pytest.raises(ValueError, match="Unconfirmed"):
+        pairs.summarize(reports)

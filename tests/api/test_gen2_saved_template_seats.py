@@ -58,7 +58,7 @@ def _direct_windows(rt, draw, order, base, inputs):
         yield base.model_copy(update={"withdrawals": withdrawals[:count][::-1], "responses": replies}), available[:count]
 
 
-def _read(path, run, owner, size, main_seeds):
+def _read(path, run, owner, size, main_seeds, *, request=None, direct_only=None):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
     configure_internal_runtime()
@@ -70,7 +70,8 @@ def _read(path, run, owner, size, main_seeds):
     from tests.support.template_seats import _window
 
     shape = {"6": FINALS_FEEDER, "16": SMALL, "32": MULTIPLE, "128": FULL128}[size]
-    request = _selection(shape, int(main_seeds))
+    if request is None:
+        request = _selection(shape, int(main_seeds))
     with closing(L5Store(path, run_id=run)) as store, closing(L5Runtime.open(store, run, owner, pointer=owner)) as rt:
         target = rt.history_edition(EVENT)
         binding = target.canonical_binding
@@ -80,6 +81,10 @@ def _read(path, run, owner, size, main_seeds):
         first = order.qualification_terminal_match_ids[0]
         winner = rt.match_detail(first).result.winner_player_id
         window = _window(rt.head_id, target.draw, binding.draw_input, order, winner)
+        if direct_only is not None:
+            assert direct_only in binding.draw_input.direct_main_player_ids
+            vacancy = window.withdrawals[-1].model_copy(update={"player_id": direct_only})
+            window = window.model_copy(update={"withdrawals": (vacancy,)})
         def project(value):
             return preview_template_seats(rt, request, binding, ranking_policy_sha256=digest, window=value)
 
@@ -236,6 +241,7 @@ def _check_effective_field(saved, cut):
     from beta_engine.api.gen2_saved_player_results import _entrants
     from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthority
     from beta_engine.domain.tournaments.native_canonical_knockout import NativeCanonicalDrawBinding
+    from beta_engine.experiment_gen2.native_entry_portfolio import _finals_commitments
     from beta_engine.experiment_gen2.native_finals_admission import _award_entrants
 
     row, = [e for e in saved["state"]["editions"] if e["edition"]["edition_id"] == EVENT]
@@ -243,9 +249,13 @@ def _check_effective_field(saved, cut):
     binding = NativeCanonicalDrawBinding.model_validate_json(json.dumps(row["canonical_binding"]))
     expected = {r["player_id"] for r in cut["edition_evidence"][EVENT]["results"]}
     assert _entrants(row) == _award_entrants(binding, draw) == expected
+    committed = _finals_commitments(binding, draw)
+    assert committed == expected - {seat.withdrawn for seat in binding.main_repair.seats}
+    assert all(seat.replacement in committed for seat in binding.main_repair.seats)
     broken = binding.main_repair.model_copy(update={"previous_draw": "0"*64})
-    with pytest.raises(ValueError, match="LL_ORIGINAL_DRAW_CHANGED"):
-        _award_entrants(binding.model_copy(update={"main_repair": broken}), draw)
+    for read in (_award_entrants, _finals_commitments):
+        with pytest.raises(ValueError, match="LL_ORIGINAL_DRAW_CHANGED"):
+            read(binding.model_copy(update={"main_repair": broken}), draw)
     return row["canonical_binding"]
 
 

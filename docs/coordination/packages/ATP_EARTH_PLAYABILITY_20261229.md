@@ -33,6 +33,59 @@ PYTHONPATH=.:src python -m pytest -q \
   tests/api/test_gen2_ordinary_template_finals.py
 ```
 
+## Parallel Main and Finals
+
+The second HTTP 409 occurred during Finals Draw, after a successful
+admission. In W11 the only shared player had withdrawn from the second
+event's Main. Finals still checked the original field. The new check
+authenticates the saved template repair before excluding the released
+players from future conflicts. A qualifying winner can retain Q credit
+without keeping their future Main commitment. The LL remains committed.
+
+The synthetic control fork without the withdrawal still returns 409 and
+leaves the Saved view unchanged. The repaired branch played 11 matches in
+each ordinary event and 15 in Finals, including simultaneous rounds in
+W12. All 37 match histories passed cold inspection and root Replay.
+An incoming LL in the competing field still triggers the overlap guard.
+The tests also reject a substituted predecessor fingerprint.
+
+```sh
+PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_gen2_template_finals_overlap.py \
+  tests/api/test_gen2_saved_template_seats.py::test_finals_after_a_direct_and_a_qualified_main_withdrawal \
+  tests/experiment_gen2/test_native_finals_{draw,reservation}.py
+```
+
+The selection passed 26 tests. The strengthened fork control then passed
+in a separate run. A separate 30-test selection covered Finals admission,
+managed history, one and two Finals, small frozen replacements and
+post-draw repairs. Counts overlap.
+
+## Proposals for the coordinator of #2476
+
+1. Retain the immutable entry list for audit. Review the wider shared
+   portfolio separately, especially `_require_available_draw` and the
+   FAX overlap filter in `native_entry_portfolio.py`. A later decision
+   about remaining matches and travel needs a versioned policy for past
+   Q participants, including eliminated players. Changing the shared
+   participant set would also change saved commitment warnings and
+   potentially Replay. This branch only releases verified withdrawals
+   when checking a Finals Draw against a repaired ATP template.
+2. Introduce a versioned award authority for independent Official and
+   Race points. `canonical_tournament_points.py` currently writes the same
+   amount twice. `point_award_authority.py` and `native_finals_admission.py`
+   enforce equality. Preserve legacy receipts. For a new policy bind
+   the applicable Main, Q and bonus components to each channel and
+   authenticate each against the original result. Retain distinct
+   publication, eligibility, Best N, mandatory slot and expiry decisions.
+   Verify unequal totals and a rollover on synthetic data before seeking
+   authorization for any historical mapping. No historical multiplier is
+   established here.
+3. Conditional GS champion qualification for Finals needs a separate
+   version with eligibility, priority for multiple winners, fallback,
+   alternate order and cutoff. Unconditional direct-entry IDs would
+   guarantee a different field. Keep the existing rules for old saves.
+
 ## Reviewed templates and Wild Cards
 
 The ordinary compiler now accepts explicitly versioned bounded positional

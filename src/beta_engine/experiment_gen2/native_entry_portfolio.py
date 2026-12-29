@@ -1068,7 +1068,7 @@ class PortfolioEntryService(CalendarTourService):
         for other in state.editions:
             source = native_qmain.owned_edition(pilot, other.edition.edition_id)
             if source is not None and other.canonical_binding is not None and not other.result_confirmed:
-                _check_finals_overlap(spec, participants, source, native_qmain._draw_participants(other.canonical_binding))
+                _check_finals_overlap(spec, participants, source, _finals_commitments(other.canonical_binding, other.draw))
         info.update(native_finals_draw.result_info(admission, drawn))
         return state.model_copy(update={"editions": tuple(drawn if a is planned else a for a in state.editions)}), {
             **result, "entry": info, "draw": drawn.draw.model_dump(mode="json"),
@@ -1505,6 +1505,17 @@ def _check_pair(spec, own, other, theirs):
         return
     raise ValueError(f"Unresolved player commitments: Editions {spec.edition_id} and {other.edition_id}"
                      f" {reason}. No automatic priority or sanction applied.")
+
+
+def _finals_commitments(binding, draw):
+    players = native_qmain._draw_participants(binding)
+    if binding.main_repair is not None:
+        # This template window is strictly after completed Q and before
+        # Main. Both kinds of withdrawal release the future place. The
+        # incoming LL is already a member of the original Q field.
+        binding.plan(draw)  # authenticate the successor before releasing anyone
+        players.difference_update(seat.withdrawn for seat in binding.main_repair.seats)
+    return players
 
 
 def _check_finals_overlap(finals, finalists, ordinary, participants):

@@ -31,9 +31,19 @@ do
     --db "$D/fax.sqlite" --target-ordinal "$target" --no-reopen-check --json-out "$D/$target.json" || exit 1
   mkdir "$D/$target" && cp "$D/fax.sqlite" "$D/fax.meta.json" "$D/$target/" || exit 1
 done
+for target in 121 122
+do
+  taskset -c 0,4 python -m tools.bench_fax_v03_full_season --sport-rng-v3 --open-next-season \
+    --db "$D/fax.sqlite" --target-ordinal "$target" --json-out "$D/$target.json" || exit 1
+  mkdir "$D/$target" && cp "$D/fax.sqlite" "$D/fax.meta.json" "$D/$target/" || exit 1
+done
+PYTHONHASHSEED=337 taskset -c 0,4 python -m tools.gen2_perf_lab.fax_window "$D/122/fax.sqlite" \
+  --reports "$D/121.json" "$D/122.json"
 ```
 
-## První úseky na nezměněném základu
+Uložené JSON obalují původní report v klíči `benchmark`. Pro kontrolu `--reports` použijte přímo původní soubory z příkazů výše. Na původním checkoutu lze zpřístupnit laboratorní nástroje přidáním cesty k jejich checkoutu **na konec** `PYTHONPATH`, například `src:.:/cesta/k/laboratori`. Ponechte původní zdroje, jejich kompilovaný modul a původní runner na prvních místech.
+
+## Úseky na nezměněném základu
 
 [FAX v0.3, agregáty po týdnech](../../tools/gen2_perf_lab/results/20261229/fax) · 1 040 hráčů, seed 2030001, rok 2030, W61, offset 37, 75 řádných edic a Finals. Explicitní sport-rng.v3 a sport-math.v3.candidate.1. Každý řádek začíná v novém procesu. Výsledek patří k prvnímu okamžiku uvedeného týdne. Časy zahrnují otevření a Save po každém příkazu. Sloty zahrnují vlastní Save, sloupec Save je průřez všemi typy příkazů. Součty by část práce započetly dvakrát.
 
@@ -45,8 +55,16 @@ done
 | W19 | 826 | 1 913 | 168,61 | 171,35 | 93,26 | 11,71 | 2 402 | 340 688 896 |
 | W32 | 1 043 | 2 956 | 204,92 | 209,92 | 124,01 | 15,40 | 1 346 | 500 883 456 |
 | W45 | 1 477 | 4 433 | 324,47 | 334,34 | 194,46 | 20,54 | 2 936 | 722 874 368 |
+| W61 | 810 + 15 | 5 258 | 441,65 | 463,20 | 123,47 | 14,61 | 1 962 | 863 637 504 |
+| S2 W01 | 0 | 5 258 | 194,25 | 207,78 | 0,00 | 0,23 | 1 425 | 865 845 248 |
 
 Řádky jsou jednotlivé průchody na sdíleném stroji. Na ostatních jádrech běžely nezávislé sondy. Bez vyprázdnění OS cache. `worker` v JSON zahrnuje i start interpreteru a importy. `benchmark.totals` měří tělo benchmarku, procesové CPU včetně vláken a nejvyšší RSS procesu. Nuly u vypnutého opětovného otevření a auditu znamenají neměřeno. Samostatná akceptace vyžaduje celé Finals, přechod sezony, Restart, Restore a Replay.
+
+Celkem 1 581,38 s wall a 1 646,40 s CPU za osm průchodů včetně opakovaných otevření a dvou závěrečných obnov. Na 304 slotů připadá 656,38 s včetně jejich Save. Součet Save všech 629 příkazů je 83,20 s. Nativní čítače registrují 18 107 217 volání pro 45 365 822 871 B serializace v těchto průchodech. Jde o opakované kódování i pro výpočty a ověření, objem se liší od velikosti uložené historie.
+
+- Před W61 bylo 14 456 MiB dostupné paměti po započtení čisté uvolnitelné cache a 21 477 MiB na disku. Dohled hlídal 12 000 MiB na proces, rezervu 1 750 MiB paměti a 2 150 MiB disku. Systém nezaznamenal OOM. Tato čísla nejsou zárukou pro cílový počítač s 8 GB.
+- W55 vyžadoval 80,69 s na přijetí účastníků a 3,06 s na samotných pět slotů Finals. Úplná data potvrzují 75 řádných edic, 5 243 řádných zápasů, 8 hráčů Finals a 12 + 3 zápasy. Pro přírůstek Finals používejte `weeks[].finals_matches` a pro celkový stav `sporting_counts.finals_matches_played`. Historický diagnostický údaj `diagnostic_finals_matches_played_this_session` je v tomto runneru pevně nulový.
+- Na W61 trvalo opětovné otevření 82,73 s, audit 14,22 s, kopie SQLite 2,64 s a Restore k `rev-000614` 22,32 s. Na S2 W01 stejná posloupnost zabrala 74,02 / 14,77 / 3,92 / 17,28 s. Zde se znovu otevírá runtime v témže procesu. Příkaz přechodu sezóny trval 1,67 s. Většinu času posledního procesu tvoří ověřování a opětovné otevření kariéry.
 
 ## Měření na uzavřené kopii
 

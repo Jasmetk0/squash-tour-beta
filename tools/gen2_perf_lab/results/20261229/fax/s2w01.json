@@ -1,0 +1,183 @@
+{
+  "benchmark": {
+    "combined_digest": "d0bdf9a4670b8fccb1d8d12f5582bf9682fbf7251b3a94ea2b8e1d606a4a35e4",
+    "config": {
+      "cpp_canonical": "on",
+      "native_finals": true,
+      "numerics": "sport-math.v3.candidate.1",
+      "offset": 37,
+      "open_next_season": true,
+      "owned_editions": 76,
+      "players": 1040,
+      "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+      "seed": 2030001,
+      "slot_workers_requested": "1",
+      "start_year": 2030,
+      "target_ordinal": 122,
+      "weekly_rng": "sport-rng.v3",
+      "weeks_per_season": 61
+    },
+    "finals": {
+      "admission_fingerprint": "0b7b4269df31272ae98333d8e6d75418a236b5e00d6eff1f59da76e196f964a6",
+      "champion_player_id": "P-2030-GER-0310",
+      "confirmed": true,
+      "draw_fingerprint": "39cf273cf5eb4072ac555dda7dab88d51fa6bb24d278514c570a6b75c7b672db",
+      "drawn": true,
+      "edition_id": "FAX-V03-WTF",
+      "group_match_count": 12,
+      "knockout_match_count": 3,
+      "participant_count": 8,
+      "played_match_ids": [
+        "FAX-V03-WTF:group:1:M3",
+        "FAX-V03-WTF:group:1:M4",
+        "FAX-V03-WTF:group:2:M3",
+        "FAX-V03-WTF:group:2:M4",
+        "FAX-V03-WTF:group:1:M2",
+        "FAX-V03-WTF:group:1:M5",
+        "FAX-V03-WTF:group:2:M2",
+        "FAX-V03-WTF:group:2:M5",
+        "FAX-V03-WTF:group:1:M1",
+        "FAX-V03-WTF:group:1:M6",
+        "FAX-V03-WTF:group:2:M1",
+        "FAX-V03-WTF:group:2:M6",
+        "FAX-V03-WTF:hybrid:knockout:first:M1",
+        "FAX-V03-WTF:hybrid:knockout:first:M2",
+        "FAX-V03-WTF:hybrid:knockout:R2:M1"
+      ],
+      "source_saved_head": "rev-000614",
+      "status": "confirmed",
+      "tournament_fingerprint": "224e67c76dd87d541ec370ec888dd30e00f7eaa99aea62ecd0966e9171d9c6b6"
+    },
+    "integrity": {
+      "final_head_id": "rev-000629",
+      "final_head_root": "833a1a5a9880a038aa672a4220ea636cbe301a77d012ae11d146e55ab5b92ade",
+      "final_ranking_fingerprint": "c0c137543748197af32679a146c79ba0d58f47dd30dce4061caf3f63160a3033",
+      "final_week": {
+        "calendar": {
+          "schema_version": "run_calendar.v1",
+          "season_count": 3,
+          "season_start_year_week": 37,
+          "start_year": 2030,
+          "weeks_per_year": 61
+        },
+        "season_index": 2,
+        "week": 1
+      },
+      "restore_check": {
+        "copy_s": 3.9173,
+        "restore_s": 17.2773,
+        "restored_head_id": "rev-restore-000630",
+        "restored_head_root": "92bf12d6a83d18dbb3d64746c97f6d2085305cd6715d66929ec702fb59aabb82",
+        "scope": "isolated_sqlite_backup",
+        "target_revision_id": "rev-000614",
+        "target_root": "9276ce2a9fd6d67cd1162bea01bbf505791a749e334e94441bcb6ae8c1e7fdf9"
+      }
+    },
+    "l5_runtime_timings": {
+      "apply": 0.10913248199994996,
+      "close": 0.013634919000196533,
+      "increment": 0.0028712169998925674,
+      "journal": 0.002126575999909619,
+      "life_history": 0.03897546899997906,
+      "open": 76.03829466799993,
+      "preview": 3.985999910582905e-06,
+      "save": 0.19408890299996528,
+      "validate": 0.1468458050001118
+    },
+    "phase_timers": {
+      "action:season-transition_n": 1,
+      "action:season-transition_s": 1.6729,
+      "execute_s": 0.4718,
+      "preview_s": 0.9743,
+      "save_s": 0.2265
+    },
+    "saved_state_digest": "59aa3e2db44eaa1437b0cb4dff3e53a8f1b45bd58eb0c9316b3751643ae6383e",
+    "schema_version": "fax_v03_full_season_benchmark.v3",
+    "serialization": {
+      "bytes": 1481977122,
+      "calls": 631247,
+      "models": 490265
+    },
+    "sporting_counts": {
+      "diagnostic_finals_matches_played_this_session": 0,
+      "finals_editions_confirmed": 1,
+      "finals_editions_drawn": 1,
+      "finals_matches_played": 15,
+      "ordinary_editions_confirmed": 75,
+      "ordinary_editions_drawn": 75,
+      "ordinary_editions_insufficient": [],
+      "ordinary_matches_played": 5243,
+      "persisted_matches_played": 5258,
+      "session_ordinary_editions_confirmed": 0,
+      "session_ordinary_editions_drawn": 0,
+      "session_ordinary_matches_played": 0,
+      "total_matches_played": 5258
+    },
+    "sqlite": {
+      "db_bytes_after_checkpoint": 865845248,
+      "db_bytes_before_checkpoint": 863637504,
+      "db_mb_after_checkpoint": 825.73,
+      "wal_bytes_after_checkpoint": 0,
+      "wal_bytes_before_checkpoint": 2381392
+    },
+    "totals": {
+      "audit_checkpoint_s": 14.7679,
+      "cold_reopen_s": 74.0211,
+      "cpu_and_rss_scope": "main_process_only_workers_excluded",
+      "create_s": 0.0,
+      "finals_wall_s": 0.0,
+      "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+      "peak_rss_kb": 1458988,
+      "peak_rss_mb": 1424.79,
+      "saved_summary_s": 3.0426,
+      "season0_preseason_wall_s": 0,
+      "season1_wall_s": 1.685,
+      "total_cpu_s": 207.7812,
+      "total_wall_s": 194.2478,
+      "wal_checkpoint_s": 0.0087
+    },
+    "weeks": [
+      {
+        "confirm_s": 0.0,
+        "confirmed": 0,
+        "draw_s": 0.0,
+        "draws": 0,
+        "entries": 0,
+        "entry_s": 0.0,
+        "finals_admissions": 0,
+        "finals_confirmed": 0,
+        "finals_draws": 0,
+        "finals_matches": 0,
+        "matches": 0,
+        "ordinal": 121,
+        "season": 1,
+        "slot_s": 0.0,
+        "slots": 0,
+        "transition_s": 1.6819,
+        "wall_s": 1.685,
+        "week": 61
+      }
+    ]
+  },
+  "closed_sqlite_sha256": "39744a872b6cddea5743eff48ce9c54c2258e87414dfe0762a42846be17e89ce",
+  "worker": {
+    "elapsed": 199.77188851999995,
+    "end": {
+      "anon_mib": 2133,
+      "disk_mib": 18539,
+      "free_mib": 12968
+    },
+    "inblock": 42504,
+    "outblock": 1701088,
+    "peak_kib": 1458988,
+    "sampled_peak_mib": 1404,
+    "start": {
+      "anon_mib": 681,
+      "disk_mib": 19197,
+      "free_mib": 13539
+    },
+    "status": 0,
+    "sys": 13.494297,
+    "user": 199.645009
+  }
+}

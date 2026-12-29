@@ -293,18 +293,32 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
             with closing(runtime_source) as runtime:
                 if (runtime.head_id, runtime.head_root) != head:
                     raise ValueError("Saved Branch HEAD changed during Admin startup")
-                app.state.gen2 = runtime
-                app.state.edition_history = edition_history()
-                _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
-                yield
+                state = app.state
+                state.gen2 = runtime
+                try:
+                    state.edition_history = edition_history()
+                    state.live_evidence = LiveEvidence()
+                    _open_admin_readers(app, runtime, ranking_web=ranking_web, experimental=experimental)
+                    yield
+                finally:
+                    # FastAPI can retain endpoint closures and their app after
+                    # shutdown. Keep Saved models and projections scoped to the
+                    # reader instead, including failed starts and replaced caches.
+                    if getattr(state, "gen2", None) is runtime:
+                        names = ["gen2", "edition_history", "live_evidence"]
+                        if experimental:
+                            names.append("active_read")
+                        if ranking_web:
+                            names.append("ranking_version")
+                        for name in names:
+                            if hasattr(state, name):
+                                delattr(state, name)
 
     # The runtime and its SQLite connection belong to the event-loop thread.
     # This process has no stock engine routes sharing Gen II's scoped patches.
     app = FastAPI(title="Squash Engine Gen II Admin Pilot", lifespan=lifespan)
     branch_path = f"/admin/runs/{run_id}/branches/{branch_id}"
     prefix = branch_path + "/calendar-tour"
-
-    live_evidence = LiveEvidence()
 
     def inspection(runtime):
         runtime._check_head()
@@ -313,7 +327,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                 runtime.mirror.session, run_id, runtime.branch_id, runtime._ctx(), runtime.state,
                 runtime.signed, {id(runtime.cp): (runtime.cp, runtime.cp_fp)},
                 state_exclude=closed_seasons.deferred_state(runtime.state) if on_demand else None,
-                live_evidence=live_evidence,
+                live_evidence=app.state.live_evidence,
             )
 
         if runtime.pointer_id != runtime.branch_id:

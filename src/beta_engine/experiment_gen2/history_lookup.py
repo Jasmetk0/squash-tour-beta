@@ -32,14 +32,16 @@ def read(sink, digest):
     return text
 
 
-def read_all(sink, digests):
+def read_all(sink, digests, *, one_ahead=False):
     """``read`` of every digest in order, authenticating persisted texts slightly ahead."""
     digests = tuple(digests)
     if len(digests) < 2 or sink.pending:
         for digest in digests:
             yield read(sink, digest)
         return
-    with contextlib.closing(sink.store.iter_utf8_bytes(digests)) as stream:
+    stream = (sink.store.iter_utf8_bytes(digests, one_ahead=True)
+              if one_ahead else sink.store.iter_utf8_bytes(digests))
+    with contextlib.closing(stream):
         for _, raw in stream:
             text = raw.decode()
             del raw  # these texts can exceed 100 MB, keep one form of it
@@ -619,7 +621,7 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
     unknown = () if readers is not None else tuple(dict.fromkeys(
         digest for digest in elements if facts.wanted_in_event(rt, select_model, digest, wanted) is None))
     queued = set(unknown)
-    with contextlib.closing(read_all(rt.sink, unknown)) as ahead:
+    with contextlib.closing(read_all(rt.sink, unknown, one_ahead=True)) as ahead:
         texts = zip(unknown, ahead)
 
         def text_of(digest):

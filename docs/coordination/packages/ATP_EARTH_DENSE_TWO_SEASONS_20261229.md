@@ -107,5 +107,15 @@ rank order among tied players.
 At W23, W31, W39 and W49 the cumulative counts were 874, 1,360,
 1,863 and 2,517. The first W52 season then reached S2 W1 with
 2,608 matches and 20 joint decision groups, including the next
-season's opening. These figures come from the stopped first copy.
-Cold history and root Replay are separate checks.
+season's opening.
+
+The cold HTTP server opened a stopped copy at S2 W1. A separate
+Saved reader checked all 2,608 matches, their slots and their logs.
+Ordinary play accounted for 145,647 rallies and Finals added 712.
+The checks covered 2,660 ordinary results, all 355 Official ranking
+rows and 60 signed joint decisions. Both S2 opening Draws retained
+the same S1 W49 ranking fingerprint across the rollover. The digest
+of the first season's sporting evidence was
+`004ae686aa6ef0ddc19491faa05354e3c8395d33c0d0ae5cb552985112f15db9`.
+This is the first cold checkpoint. Verification of the second season
+and Replay from creation are separate checks.

@@ -332,7 +332,10 @@ def _own_memos():
 
 def _accepted(rt, text, select_model, *, observer=None):
     with _own_memos():
-        event = decode_event(text, select_model, observer=observer)
+        if observer is None:
+            event = decode_event(text, select_model)
+        else:
+            event = decode_event(text, select_model, observer=observer)
     owned(rt, getattr(event, "advance", event))
     return getattr(event, "accepted", ()) or ()
 

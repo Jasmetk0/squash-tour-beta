@@ -5,11 +5,12 @@ import {
   type ComparisonTarget,
 } from '../../api/atpEarthW52Reference'
 import { useLanguage } from '../../i18n/LanguageContext'
+import {ATP_DATES,SLAM_DATES} from '../../api/atpEarthSourceDates'
 
 type Summary=Awaited<ReturnType<typeof compareW52Reference>>
 type Review={status:'idle'|'reading'|'checking'|'file-error'|'revision-error'}|{status:'checked';rows:Summary}
 
-const series=(id:string)=>id.replace(/^atp_\d{4}_grand_slam_/,'').replace(/_/g,' ')
+const series=(id:string)=>id.replace(/^atp_\d{4}_(grand_slam_)?/,'').replace(/_/g,' ')
   .replace(/\b[a-z]/g,letter=>letter.toUpperCase()).replace(/^Us /,'US ')
 const week=(n:number)=>'W'+String(n).padStart(2,'0')
 
@@ -85,6 +86,27 @@ export function ATPEarthW52Reference(target:ComparisonTarget): JSX.Element {
         </table></div>
         {review.rows.map(row=><p key={row.year}><strong>{row.year}</strong> · {row.majors.map(item=>
           series(item.id)+' '+item.weeks.map(week).join('–')).join(' · ')}</p>)}
+        {review.rows.flatMap(row=>row.changes.map(({first,second,original,commonWeeks})=>
+          <aside key={first.id+'/'+second.id} data-w52-boundary className="notice">
+            <h4>{cs?'Překryv se po převodu do W52 liší':'Overlap changes in W52'}</h4>
+            <p>{original
+              ? <>{cs?'Společný termín ve zdrojích':'Shared source dates'}{' · '}
+                <time dateTime={original.start}>{original.start}</time>
+                {original.start!==original.end && <> – <time dateTime={original.end}>{original.end}</time></>}
+                {cs?'. Promítnuté týdny se nepřekrývají.':'. The projected weeks do not overlap.'}</>
+              : <>{cs?'Zdrojová data se nepřekrývají. Společné týdny po převodu':
+                'The original dates do not overlap. Shared weeks after projection'} · {commonWeeks.map(week).join(', ')}</>}</p>
+            <ul>{[first,second].map(e=><li key={e.id}>
+              <strong>{series(e.id)}</strong>{' · '}{e.category==='grand_slam'?
+                (cs?'Hlavní soutěž GS':'Grand Slam Main'):(cs?'Termín turnaje ATP':'ATP event dates')}
+              {' · '}<time dateTime={e.start}>{e.start}</time> – <time dateTime={e.end}>{e.end}</time>
+              {' → '}{e.weeks.map(week).join('–')}
+              {e.flags.includes('compressed_boundary_iso_week')&&
+                (cs?' · započítán pouze týden s většinou dnů':' · only the majority week was counted')}
+            </li>)}</ul>
+            <p>{cs?'Před schválením rozpisu zkontrolujte termíny kvalifikace a zápasů. Ze zdrojových oken nelze určit kolizi konkrétního hráče.':
+              'Check qualification and match dates before approving the schedule. These source windows alone cannot establish a player conflict.'}</p>
+          </aside>))}
         <p role="note">{cs
           ?'Zdroj GS vychází z indexovaného textu archivu. Přímá kontrola stránek není potvrzená. Chybí termíny kvalifikací i schválené sportovní vazby. Kontrola nemění Run a neřeší práva k distribuci.'
           :'The Grand Slam source uses indexed archive text. Direct page checks remain unconfirmed. Qualification dates and approved sporting bindings are missing. This check leaves the Run unchanged and grants no distribution rights.'}</p>
@@ -93,6 +115,8 @@ export function ATPEarthW52Reference(target:ComparisonTarget): JSX.Element {
           <p>Saved <code>{target.revisionId}</code></p>
           <p>GS SHA-256 <code>{SLAM_WINDOWS}</code></p>
           <p>ATP + GS SHA-256 <code>{ALL_WINDOWS}</code></p>
+          <p>{cs?'Původní data ATP a příznaky':'Original ATP dates and flags'} · SHA-256 <code>{ATP_DATES}</code></p>
+          <p>{cs?'Původní data hlavních soutěží GS':'Original Grand Slam Main dates'} · SHA-256 <code>{SLAM_DATES}</code></p>
         </details>
       </div>}
     </details>

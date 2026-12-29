@@ -131,6 +131,18 @@ async function comparePrivateFile(path){
     .map(row=>[...row.cells].map(cell=>cell.textContent.trim())))
   assert.deepEqual(rows,[['2000 · S1','65','4','45','21','3'],['2001 · S2','65','4','43','21','3']])
   assert.ok(await expr(()=>document.querySelector('[data-w52-comparison]').innerText.includes('0 / 138')))
+  const boundaries=await expr(()=>[...document.querySelectorAll('[data-w52-boundary]')].map(e=>({
+    date:e.querySelector('p time')?.dateTime,
+    intervals:[...e.querySelectorAll('li')].map(item=>[...item.querySelectorAll('time')].map(t=>t.dateTime)),
+    majority:e.innerText.includes('týden s většinou dnů'),
+    difference:e.innerText.includes('Promítnuté týdny se nepřekrývají'),
+  })))
+  assert.equal(boundaries.length,1)
+  const [{date,intervals,majority,difference}]=boundaries
+  assert.ok(majority && difference && date.startsWith('2001-'))
+  assert.equal(intervals.length,2)
+  assert.equal(date,intervals[0][0])
+  assert.equal(date,intervals[1][1])
   await click('Vymazat porovnání')
   await wait('cleared',()=>!document.querySelector('[data-w52-comparison]'))
   monitor=false

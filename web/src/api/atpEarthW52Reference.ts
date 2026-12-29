@@ -1,4 +1,6 @@
 /** Compare only the two pinned source projections. No sporting rule or approval is inferred. */
+import {changedOverlaps,checkedATPDates,checkedMainDates} from './atpEarthSourceDates'
+
 const SETUP='05f76b81ba739669adb44a4ef0916bd85938e2497ebd3a7a8f165e35ba7b97e6'
 const CALENDAR='fe56af88fc4481678fe883c0ab4e7fa876a3ab28ae0507b1e28014cc221ac112'
 const ATP_WINDOWS='90859cdcea768120cc2eb3f0994ffc2b2d22b704f4554e45c884cbf6b9965e64'
@@ -94,5 +96,7 @@ export async function compareW52Reference(saved:unknown,target:ComparisonTarget,
   if(await projectionDigest(rows)!==ATP_WINDOWS)throw new Error('Saved ATP windows changed')
   const combined=[...rows,...majors]
   if(await projectionDigest(combined)!==ALL_WINDOWS)throw new Error('Combined W52 windows changed')
-  return summarizeWindows(combined)
+  const intervals=[...await checkedATPDates(saved,rows),...await checkedMainDates(majors)]
+  const changes=changedOverlaps(intervals)
+  return summarizeWindows(combined).map(row=>({...row,changes:changes.filter(d=>d.first.year===row.year)}))
 }

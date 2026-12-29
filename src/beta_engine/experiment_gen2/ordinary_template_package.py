@@ -7,7 +7,7 @@ The package still requires the normal native creation preview and confirmation.
 import json
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
@@ -51,8 +51,8 @@ from beta_engine.experiment_gen2.native_commitment_review import ReviewedTransfe
 from beta_engine.experiment_gen2.native_finals_reservation import CHRONOLOGICAL_ORDER, KIND as FINALS_KIND
 from beta_engine.experiment_gen2.native_finals_reservation import NativeFinalsReservation
 from beta_engine.experiment_gen2.native_initial_wild_cards import (
-    ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
-    ReviewedInitialWildCardFieldPositions,
+    PositionalWildCardReview, ReviewedInitialMainWildCards, ReviewedInitialQualificationWildCards,
+    ReviewedInitialWildCardFieldPositionsV2,
 )
 
 
@@ -78,8 +78,21 @@ class NativeEditionProfile(FrozenInput):
 class NativeNominationReview(FrozenInput):
     """The native WC models own candidate order, availability and reserves."""
 
-    main: ReviewedInitialMainWildCards | ReviewedInitialWildCardFieldPositions | None = None
-    qualification: ReviewedInitialQualificationWildCards | ReviewedInitialWildCardFieldPositions | None = None
+    main: ReviewedInitialMainWildCards | PositionalWildCardReview | None = None
+    qualification: ReviewedInitialQualificationWildCards | PositionalWildCardReview | None = None
+
+    @field_validator("main", "qualification")
+    @classmethod
+    def require_explicit_reserve_policy(cls, value):
+        # A stray count in a legacy document must never relax strict v1 reserves.
+        if isinstance(value, ReviewedInitialWildCardFieldPositionsV2) and "schema_version" not in value.model_fields_set:
+            raise ValueError("NATIVE_WC_RESERVE_POLICY_REQUIRED")
+        return value
+
+    @property
+    def bounded_reserves(self):
+        return any(isinstance(lane, ReviewedInitialWildCardFieldPositionsV2)
+                   for lane in (self.main, self.qualification))
 
 
 class NativeTemplateInput(FrozenInput):
@@ -162,6 +175,12 @@ class NativeTemplatePackage(FrozenInput):
         )
         return item.resolve_live_dates(projection.timing_projection)[1]
 
+    @property
+    def portfolio_order_policy(self):
+        if self.schema_version == "synthetic_ordinary_chronological_package.v1":
+            return CHRONOLOGICAL_ORDER
+        return None
+
     def period_for(self, item):
         return resolve_award_period(
             self.award_periods, category_id=item.award_category_id,
@@ -243,7 +262,14 @@ def _check_nominations(projection: OrdinaryEditionTemplateProjection, item: Nati
     opening = item.opening_notice is not None
     phase = item.phase_policy is not None
     review = item.nominations
-    covered = _reviewed_nomination_blockers(projection.format_projection.template, review, opening)
+    fmt = projection.format_projection.template
+    covered = _reviewed_nomination_blockers(fmt, review, opening)
+    # Only the existing reviewed Q-WC edition (v7) owns this opt-in policy
+    # in the ordinary compiler. Never downgrade another seed or timing rule.
+    if review and review.bounded_reserves and (
+        not review.qualification or opening or phase or fmt.qualification_seed_policy != "master-classic.v1"
+    ):
+        raise NativeTemplateUnsupported("NATIVE_WC_RESERVES_V2_REQUIRE_REVIEWED_V7")
     if phase:
         covered.add("timing:SEPARATE_RANKING_REFERENCES_REQUIRE_POLICY")
     if release is not None:
@@ -402,9 +428,7 @@ def _compile_edition(item: NativeTemplateInput, request: NativeTemplatePackage) 
         tuning=item.profile.tuning, perception=item.profile.perception,
         geometry=_geometry(projection), round_schedule=plan,
         main_release=item.main_release, main_offer=item.main_offer,
-        portfolio_order_policy=(
-            CHRONOLOGICAL_ORDER if request.schema_version == "synthetic_ordinary_chronological_package.v1" else None
-        ),
+        portfolio_order_policy=request.portfolio_order_policy,
         qualification_slots=tuple(p.slot for p in plan.qualification),
         main_slots=tuple(p.slot for p in plan.main),
         week=plan.main[-1].week,
@@ -487,6 +511,7 @@ def inspect_native_ordinary_editions(request: NativeTemplatePackage) -> tuple[Na
             "edition_id": item.source.edition_id,
             "selection_fingerprint": canonical_hash({
                 "selection": item.model_dump(mode="json"), "availability_policy": checked.availability_policy,
+                **({"portfolio_order_policy": checked.portfolio_order_policy} if checked.portfolio_order_policy else {}),
                 **({"ranking_timeline": checked.ranking_timeline.model_dump(mode="json")} if checked.ranking_timeline else {}),
                 **({"entry_ranking": checked.entry_ranking.model_dump(mode="json")} if checked.entry_ranking else {}),
                 **({"award_period": checked.period_for(item).model_dump(mode="json")} if checked.award_periods else {}),

@@ -4,7 +4,8 @@ from beta_engine.experiment_gen2.native_creation import _read_edition_document
 from beta_engine.experiment_gen2.native_finals_admission import eligible_sources
 from beta_engine.experiment_gen2.ordinary_template_package import NativeTemplatePackage, verify_native_template_package
 from beta_engine.experiment_gen2.ordinary_template_review import (
-    EditionReview, ReviewScope, _binding, _compiler_fingerprint, _exact_reviews, _review_payload,
+    EditionReview, ReviewScope, _binding, _compiler_fingerprint, _entry_evidence, _exact_reviews,
+    _main_year, _ordinary_proposals, _review_payload,
 )
 
 
@@ -44,6 +45,18 @@ def native_finals_review_input(
     The output is review metadata. It grants no approval and publishes no Race,
     rankings or Draw. Official and Race Best N remain separate fields.
     """
+    return _review(request, document, scope, reviews, compiler, include_ordinary=False)
+
+
+def native_mixed_template_review_input(
+    request: NativeTemplatePackage, document: CanonicalPackageDocument, *,
+    scope: ReviewScope, reviews: tuple[EditionReview, ...], compiler: bytes,
+) -> dict:
+    """Require one independent roster and one proposal per ordinary and Finals edition."""
+    return _review(request, document, scope, reviews, compiler, include_ordinary=True)
+
+
+def _review(request, document, scope, reviews, compiler, *, include_ordinary):
     digest = _compiler_fingerprint(compiler)
     source = NativeTemplatePackage.model_validate_json(request.model_dump_json())
     if not source.finals:
@@ -53,11 +66,31 @@ def native_finals_review_input(
     reviews = tuple(EditionReview.model_validate(r.model_dump()) for r in reviews)
     pilot = _read_edition_document(trusted.entities, source.calendar, trusted.explicit_scope)
     years = {spec.edition_id: spec.week.calendar_position.calendar_year for spec in pilot.all_finals}
+    if include_ordinary:
+        years.update({item.source.edition_id: _main_year(item) for item in source.editions})
     by_id = _exact_reviews(scope, reviews, years)
-    return _review_payload(scope, [
-        (_template(spec, by_id[spec.edition_id], digest), _binding(by_id[spec.edition_id], evidence))
-        for spec, evidence in _finals_evidence(source, trusted, pilot)
-    ])
+    proposals = list(_ordinary_proposals(source, trusted, by_id, digest)) if include_ordinary else []
+    for spec, evidence in _finals_evidence(source, trusted, pilot):
+        review = by_id[spec.edition_id]
+        if source.ranking_timeline is not None:
+            if source.ranking_timeline.at(spec.cutoff_week) != review.ranking:
+                raise ValueError("FINALS_RANKING_CUTOFF_MISMATCH")
+            evidence["ranking_timeline"] = canonical_hash(source.ranking_timeline.model_dump(mode="json"))
+        proposals.append((_template(spec, review, digest), _binding(review, evidence)))
+    return _review_payload(scope, proposals)
+
+
+def _feeder_evidence(source, item, resolved):
+    evidence = {"selection": item.model_dump(mode="json"), "resolved": resolved.model_dump(mode="json")}
+    if source.award_periods:
+        evidence["award_period"] = source.period_for(item).model_dump(mode="json")
+    if source.entry_ranking is not None:
+        # Compilation checked this edition's own publication. The later
+        # Official cutoff and the season Race may use different policies.
+        publication = source.publication_for(item)
+        period = source.entry_ranking.at_publication(publication)
+        evidence["entry_ranking"] = _entry_evidence(source.entry_ranking, publication, period)
+    return evidence
 
 
 def _finals_evidence(source, trusted, pilot):
@@ -70,8 +103,7 @@ def _finals_evidence(source, trusted, pilot):
             "package_id": source.package_id, "revision": source.revision,
             "reservation": entities[spec.edition_id].model_dump(mode="json"),
             "eligible_feeders": [
-                {"selection": authored[e.edition_id].model_dump(mode="json"),
-                 "resolved": entities[e.edition_id].model_dump(mode="json")}
+                _feeder_evidence(source, authored[e.edition_id], entities[e.edition_id])
                 for e in feeders
             ],
         }

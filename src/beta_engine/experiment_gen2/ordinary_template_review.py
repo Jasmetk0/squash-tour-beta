@@ -68,6 +68,25 @@ def _reservation_rule(item):
     return {}
 
 
+def _nomination_rule(config):
+    if not config:
+        return None
+    if "max_reserve_count" in config:
+        return {key: config[key] for key in ("schema_version", "max_reserve_count")}
+    return config["schema_version"]
+
+
+def _entry_options(profile):
+    rules = {}
+    if profile.qualification_fill_policy:
+        rules["qualification_fill_policy"] = profile.qualification_fill_policy
+    if profile.joint_entry:
+        rules["joint_entry"] = profile.joint_entry.schema_version
+    if profile.main_close_declines:
+        rules["main_close_declines"] = profile.main_close_declines.schema_version
+    return rules
+
+
 def _entry_policy(item: NativeTemplateInput, entity):
     # Event IDs, venues, actual nominees, seeds and absolute dates belong
     # to the individual binding. Rules governing admission belong to the group.
@@ -75,6 +94,7 @@ def _entry_policy(item: NativeTemplateInput, entity):
     return canonical_hash({
         "portfolio_schema": entity.entity_kind,
         **_reservation_rule(item),
+        **_entry_options(item.profile),
         **({"portfolio_order_policy": payload["portfolio_order_policy"]} if "portfolio_order_policy" in payload else {}),
         "timing": item.components.timing_template.fingerprint,
         **({"phase_policy": item.phase_policy.fingerprint} if item.phase_policy else {}),
@@ -82,12 +102,22 @@ def _entry_policy(item: NativeTemplateInput, entity):
         "tuning": payload["tuning"],
         "perception": payload["perception"],
         "availability": payload.get("availability_policy"),
-        "main_review": (payload.get("reviewed_initial_main_wild_cards") or {}).get("schema_version"),
-        "q_review": (payload.get("reviewed_initial_qualification_wild_cards") or {}).get("schema_version"),
+        "main_review": _nomination_rule(payload.get("reviewed_initial_main_wild_cards")),
+        "q_review": _nomination_rule(payload.get("reviewed_initial_qualification_wild_cards")),
     })
 
 
-def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler_digest: str):
+def _award_rule(item, period):
+    digest = canonical_hash(period) if period else item.components.award_template.fingerprint
+    validity = item.profile.result_validity_weeks
+    if validity is None:
+        return digest
+    # Saved Draw and LL verification require the unmodified Official
+    # policy digest. Award lifetime is independent of that policy.
+    return canonical_hash({"award": digest, "result_validity_weeks": validity})
+
+
+def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler_digest: str, period):
     parts = item.components
     fmt = parts.format_template
     return {
@@ -99,7 +129,7 @@ def _template(item: NativeTemplateInput, entity, review: EditionReview, compiler
         }),
         "components": {
             "format": fmt.fingerprint,
-            "award": parts.award_template.fingerprint,
+            "award": _award_rule(item, period),
             "entry": _entry_policy(item, entity),
             "calendar": canonical_hash(item.source.schedule.calendar.to_metadata()),
             "compiler": compiler_digest,
@@ -260,6 +290,13 @@ def _review_payload(scope, proposals):
     }
 
 
+def _entry_evidence(template, publication, period):
+    return {
+        "template": canonical_hash(template.model_dump(mode="json")),
+        "publication": publication.model_dump(mode="json"), "period": period.model_dump(mode="json"),
+    }
+
+
 def _ranking_evidence(source, item, review):
     if source.ranking_timeline is None and source.entry_ranking is None:
         return {}
@@ -271,10 +308,7 @@ def _ranking_evidence(source, item, review):
         evidence["ranking_timeline"] = canonical_hash(source.ranking_timeline.model_dump(mode="json"))
     if source.entry_ranking is not None:
         period = source.entry_ranking.require_publication(publication, review.ranking)
-        evidence["entry_ranking"] = {
-            "template": canonical_hash(source.entry_ranking.model_dump(mode="json")),
-            "publication": publication.model_dump(mode="json"), "period": period.model_dump(mode="json"),
-        }
+        evidence["entry_ranking"] = _entry_evidence(source.entry_ranking, publication, period)
     return evidence
 
 
@@ -299,8 +333,13 @@ def native_template_review_input(
     # or Entry occurs in the previous one.
     years = {item.source.edition_id: _main_year(item) for item in source.editions}
     by_id = _exact_reviews(scope, reviews, years)
-    proposals = []
-    for item, entity in zip(source.editions, trusted.entities, strict=True):
+    return _review_payload(scope, _ordinary_proposals(source, trusted, by_id, compiler_digest))
+
+
+def _ordinary_proposals(source, trusted, by_id, compiler_digest):
+    entities = {e.source_entity_id: e for e in trusted.entities}
+    for item in source.editions:
+        entity = entities[item.source.edition_id]
         review = by_id[item.source.edition_id]
         selected = {
             "schema": source.schema_version,
@@ -308,11 +347,8 @@ def native_template_review_input(
             "selection": item.model_dump(mode="json"),
             "resolved": entity.model_dump(mode="json"),
         }
-        template = _template(item, entity, review, compiler_digest)
         selected.update(_ranking_evidence(source, item, review))
         if source.award_periods:
-            period = source.period_for(item).model_dump(mode="json")
-            selected["award_period"] = period
-            template["components"]["award"] = canonical_hash(period)
-        proposals.append((template, _binding(review, selected)))
-    return _review_payload(scope, proposals)
+            selected["award_period"] = source.period_for(item).model_dump(mode="json")
+        template = _template(item, entity, review, compiler_digest, selected.get("award_period"))
+        yield template, _binding(review, selected)

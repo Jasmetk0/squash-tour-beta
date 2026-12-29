@@ -119,6 +119,10 @@ def _draw_with_reserves(tour, shape, *, template_seeds=False, q_slots=2, stage="
     due = tour.view()["pending_auto_entry"]
     assert due["stage"] == stage
     result = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+    return _save_reviewed_draw(tour, result, shape, q_slots=q_slots, template_seeds=template_seeds)
+
+
+def _save_reviewed_draw(tour, result, shape, *, q_slots=2, template_seeds=False):
     assert result["entry"]["outcome"] == "drawn"
     main = result["initial_wild_card_authority"]
     qualification = result["initial_qualification_wild_card_authority"]

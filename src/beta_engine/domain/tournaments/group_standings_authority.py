@@ -3,9 +3,9 @@
 This module implements only the group-table rules decided in Master Vision v68:
 wins, group-table points, two-player head-to-head, all-group game ratio,
 all-group point ratio, and an explicit unresolved state when those criteria still
-cannot produce a unique order. It deliberately refuses to invent RET group
-scoring, fake W/O score data, random fallbacks, player-id fallbacks or Race
-reseeding.
+cannot produce a unique order. V3 retains historical Admin resolutions for a
+retirement tie. Explicit V4 uses a retirement after play for head-to-head
+only, without adding incomplete games or points to the group ratios.
 """
 
 from __future__ import annotations
@@ -151,6 +151,29 @@ class TournamentGroupRetirementReceipt(TournamentGroupResultReceipt):
         return self
 
 
+class TournamentGroupPlayedRetirementReceipt(TournamentGroupRetirementReceipt):
+    """V4 only. The source fingerprint still binds the original match evidence."""
+
+    schema_version: Literal["tournament_group_retirement_receipt.v2"] = "tournament_group_retirement_receipt.v2"
+    rally_count: int = Field(strict=True, ge=1)
+
+
+def _check_retirement_policy(
+    schema_version: str,
+    receipts: tuple[TournamentGroupResultReceipt, ...],
+) -> None:
+    for receipt in receipts:
+        if not isinstance(receipt, TournamentGroupRetirementReceipt):
+            continue
+        if schema_version not in {
+            "tournament_group_standings_authority.v3", "tournament_group_standings_authority.v4",
+        }:
+            raise ValueError("Historical group standings cannot acquire RET semantics")
+        played = isinstance(receipt, TournamentGroupPlayedRetirementReceipt)
+        if played != (schema_version == "tournament_group_standings_authority.v4"):
+            raise ValueError("Group retirement evidence differs from the standings version")
+
+
 class TournamentGroupStandingRow(FrozenInput):
     group_index: int = Field(ge=1, le=64)
     position: int = Field(ge=1, le=128)
@@ -192,6 +215,7 @@ class TournamentGroupStandingsAuthority(FrozenInput):
         "tournament_group_standings_authority.v1",
         "tournament_group_standings_authority.v2",
         "tournament_group_standings_authority.v3",
+        "tournament_group_standings_authority.v4",
     ] = "tournament_group_standings_authority.v2"
     run_id: str = Field(min_length=1)
     branch_id: str = Field(min_length=1)
@@ -208,7 +232,9 @@ class TournamentGroupStandingsAuthority(FrozenInput):
     walkover_policy_id: Literal[
         "group_wo_win_max_points_no_fabricated_ratios.v1"
     ] = "group_wo_win_max_points_no_fabricated_ratios.v1"
-    source_results: tuple[TournamentGroupResultReceipt | TournamentGroupRetirementReceipt, ...] = Field(min_length=1)
+    source_results: tuple[
+        TournamentGroupResultReceipt | TournamentGroupRetirementReceipt | TournamentGroupPlayedRetirementReceipt, ...
+    ] = Field(min_length=1)
     admin_tie_resolutions: tuple[TournamentGroupTieResolutionDecision, ...] = ()
     groups: tuple[TournamentGroupStanding, ...] = Field(min_length=1)
 
@@ -218,8 +244,7 @@ class TournamentGroupStandingsAuthority(FrozenInput):
             range(1, len(self.groups) + 1)
         ):
             raise ValueError("Group standings must cover contiguous groups from one")
-        if self.schema_version != "tournament_group_standings_authority.v3" and any(isinstance(r, TournamentGroupRetirementReceipt) for r in self.source_results):
-            raise ValueError("Historical group standings cannot acquire RET semantics")
+        _check_retirement_policy(self.schema_version, self.source_results)
         result_ids = tuple(receipt.match_id for receipt in self.source_results)
         if len(result_ids) != len(set(result_ids)):
             raise ValueError("Group standings contains duplicate source match identity")
@@ -263,7 +288,10 @@ class TournamentGroupStandingsBuilder:
         result: MatchResult | TournamentWalkoverResult,
         result_fingerprint: str,
         retirement_policy: bool = False,
+        retirement_head_to_head: bool = False,
     ) -> TournamentGroupResultReceipt:
+        if retirement_head_to_head and not retirement_policy:
+            raise ValueError("RET head-to-head requires the group retirement policy")
         expected_players = {
             scheduled_match.top_player_id,
             scheduled_match.bottom_player_id,
@@ -287,6 +315,17 @@ class TournamentGroupStandingsBuilder:
         if result.best_of != best_of:
             raise ValueError("Group result best-of differs from frozen schedule")
         if retirement_policy and result.termination_reason == MatchTerminationReason.RETIREMENT:
+            if retirement_head_to_head:
+                if result.match_id != scheduled_match.match_id:
+                    raise ValueError("Group RET belongs to a different scheduled match")
+                if result.rally_log is None or not result.rally_log.events:
+                    raise ValueError("Group RET head-to-head requires a played rally")
+                return TournamentGroupPlayedRetirementReceipt(
+                    match_id=result.match_id, group_index=scheduled_match.group_index,
+                    result_fingerprint=result_fingerprint, winner_player_id=result.winner_player_id,
+                    loser_player_id=result.loser_player_id, best_of=best_of,
+                    rally_count=len(result.rally_log.events),
+                )
             return TournamentGroupRetirementReceipt(match_id=result.match_id,
                 group_index=scheduled_match.group_index, result_fingerprint=result_fingerprint,
                 winner_player_id=result.winner_player_id, loser_player_id=result.loser_player_id,
@@ -327,11 +366,13 @@ class TournamentGroupStandingsBuilder:
         schema_version: Literal[
             "tournament_group_standings_authority.v1",
             "tournament_group_standings_authority.v2",
-        "tournament_group_standings_authority.v3",
+            "tournament_group_standings_authority.v3",
+            "tournament_group_standings_authority.v4",
         ] = "tournament_group_standings_authority.v2",
     ) -> TournamentGroupStandingsAuthority:
         if not command_id.strip() or len(command_id) > 128:
             raise ValueError("Group Standings requires a valid command ID")
+        _check_retirement_policy(schema_version, receipts)
         by_match = {receipt.match_id: receipt for receipt in receipts}
         if len(by_match) != len(receipts):
             raise ValueError("Group Standings contains duplicate result receipts")
@@ -651,7 +692,9 @@ class TournamentGroupStandingsBuilder:
         if len(matches) != 1:
             raise ValueError("Group head-to-head evidence is missing or duplicated")
         result = matches[0]
-        if result.result_kind != "played":
+        # A V3 retirement can have an existing Admin resolution. Only the V4
+        # receipt proves play for this decision, including after a ratio split.
+        if result.result_kind != "played" and not isinstance(result, TournamentGroupPlayedRetirementReceipt):
             resolved = TournamentGroupStandingsBuilder._admin_resolution_or_raise(
                 group_index=group_index,
                 player_ids=player_ids,

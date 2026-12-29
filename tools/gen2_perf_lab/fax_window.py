@@ -11,8 +11,12 @@ import cProfile
 import hashlib
 import json
 import os
+import platform
 import shutil
+import sqlite3
+import sys
 import tempfile
+import zlib
 from contextlib import ExitStack, contextmanager, nullcontext
 from pathlib import Path
 from unittest.mock import patch
@@ -90,6 +94,54 @@ def _accept(path, closing, opening):
     return {"proof": proof, "phases": phases, "duration": duration}
 
 
+@contextmanager
+def _math_calls():
+    """Observe the original dispatch per step in this process, leaving the choice alone."""
+    from beta_engine.experiment_gen2 import native_math
+
+    original = native_math.accelerator
+    counts = {"native": 0, "fallback": 0, "replay": 0}
+
+    def observe(stream, *, replay):
+        backend = original(stream, replay=replay)
+        if replay:
+            if backend is not None:
+                raise RuntimeError("Unexpected native arithmetic in Replay")
+            counts["replay"] += 1
+        else:
+            counts["native" if backend is not None else "fallback"] += 1
+        return backend
+
+    with patch.object(native_math, "accelerator", observe):
+        yield counts
+
+
+def _runtime(calls):
+    """Identify a loaded, accepted binary without loading one after the measurement."""
+    from beta_engine.experiment_gen2.native_module import native_module
+
+    digest = None
+    if "beta_engine.experiment_gen2._g2_canonical" in sys.modules:
+        try:
+            native = native_module()
+        except ImportError:
+            pass
+        else:
+            with Path(native.__file__).open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    return {
+        "affinity": sorted(os.sched_getaffinity(0))
+        if hasattr(os, "sched_getaffinity")
+        else None,
+        "python": platform.python_version(),
+        "sqlite": sqlite3.sqlite_version,
+        "zlib": zlib.ZLIB_RUNTIME_VERSION,
+        "native_binary_sha256": digest,
+        "sport_math_available": calls["native"] > 0,
+        "sport_math_calls": calls,
+    }
+
+
 def _commands(path, target, profile):
     fax.configure_benchmark_runtime()
     execute = fax._exec_and_save
@@ -110,7 +162,11 @@ def _commands(path, target, profile):
         return result
 
     profiler = cProfile.Profile() if profile else None
-    with patch.object(fax, "_exec_and_save", step), profiler or nullcontext():
+    with (
+        patch.object(fax, "_exec_and_save", step),
+        _math_calls() as calls,
+        profiler or nullcontext(),
+    ):
         report = fax.run_benchmark(
             db_path=path,
             sport_rng_v3=True,
@@ -130,6 +186,7 @@ def _commands(path, target, profile):
     ):
         raise RuntimeError("Missing command timings")
     result = {
+        "runtime": _runtime(calls),
         "command_digest": fax.canonical_hash(witnesses),
         "commands": commands,
         "output_sha256": _closed_digest(path),

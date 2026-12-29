@@ -27,7 +27,8 @@ def _git_blob(commit, name):
         cwd=CHECKOUT, capture_output=True, env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"},
     )
     if result.returncode:
-        raise ValueError(f"Local Git object unavailable at {commit} for {name}")
+        source = "private research source" if name.startswith("docs/data/tennis_research/") else name
+        raise ValueError(f"Local Git object unavailable at {commit} for {source}")
     return result.stdout
 
 

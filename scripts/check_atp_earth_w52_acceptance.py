@@ -1,0 +1,188 @@
+"""Reproduce the *blocked* 2000–01 reference milestone and its private planner input.
+
+The source handoff at 178ea2b41 fixes the roster and its nine prerequisites.
+This tool has no authority to approve a proposal, install a package or run a career.
+Use python -m scripts.check_atp_earth_w52_acceptance with PYTHONPATH=.:src.
+"""
+import argparse
+import json
+import os
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+
+from beta_engine.application.atp_earth_week_mapping import map_one
+from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.run_packages import canonical_hash
+from scripts.audit_atp_sporting_coverage import OCCURRENCE, ROOT, audit
+
+YEARS = (2000, 2001)
+CLOCK = RunCalendar.earth_default(start_year=2000, season_count=3)
+ATP_SHA = "c4783a2196a9c63a7ccf071cfe09c7d8c04b85baef3f34a168a86cdff2fc2fe5"
+PROFILES_SHA = "a1a237ddb97290e0c448113c34a6849a1ea523a410ba8c05428f97b7b9de0d5f"
+SLAM_SHA = "712c161ef34c335c4a2b58fafed2491b2e24ba7042610305f689c6efa25a2707"
+ROSTER_SHA = "45fd7e85d5fe8124eeb19d9c65fa8a3fa615b2833682582e4b701fe2dd74595d"
+GATES = (
+    "source-rights", "exact-template-version-and-edition-list-approval",
+    "historical-format-and-match-adaptation", "explicit-main-and-qualification-slot-plan",
+    "entry-seeding-reservation-and-replacement", "dated-awards-ranking-and-race",
+    "immutable-package-compiler-and-admin-import", "actual-edition-play-and-history",
+    "save-reopen-replay-and-ranking-publication",
+)
+
+
+def _read(path, digest):
+    if not path.is_file() or path.stat().st_size > 32 * 1024 * 1024:
+        raise ValueError(f"Expected a local reference file for {path.name}")
+    with path.open("rb") as stream:
+        raw = stream.read().replace(b"\r\n", b"\n")
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError(f"Unexpected reference digest for {path.name}")
+    return json.loads(raw)
+
+
+def _mapped_weeks(identity, year, series, start, end, status):
+    mapped = map_one(
+        season_year=year, series_id=series, start_date=start, end_date=end,
+        year_source_status=status,
+    )
+    if mapped["source_identity"] != identity or mapped["sporting_schedule_installed"]:
+        raise ValueError("Reference identity or authority mismatch")
+    weeks = []
+    for origin in mapped["mapped_year_weeks"]:
+        pos = CLOCK.calendar_to_season(origin["calendar_year"], origin["year_week"])
+        if pos is None or pos.season_index != year - YEARS[0]:
+            raise ValueError("Unexpected reference year or offset")
+        weeks.append(pos.season_week)
+    return weeks
+
+
+def _atp_rows(calendar):
+    for event in calendar["entities"]:
+        data = event["payload"]
+        year = data["atp_season_year"]
+        if event["entity_kind"] != OCCURRENCE or year not in YEARS:
+            continue
+        if data["not_squash_rules"] is not True or data["no_match_or_result_claim"] is not True:
+            raise ValueError("Unexpected sporting claim in calendar")
+        eid = event["source_entity_id"]
+        weeks = _mapped_weeks(eid, year, data["series_id"], data["start_date"], data["end_date"],
+                             data["year_source_state"])
+        yield _row(eid, year, data["category_id"], weeks, ATP_SHA)
+
+
+def _slam_rows(source):
+    if source["schema_version"] != "grand_slam_source_evidence.v1":
+        raise ValueError("Unexpected Grand Slam source")
+    for event in source["inventory"]:
+        year = event["year"]
+        if year not in YEARS:
+            continue
+        weeks = event["main"]["run_offsets"]["1"]
+        if (event["status"] != "played" or len(weeks) != 2
+                or any(pos["season_start_year"] != year for pos in weeks)):
+            raise ValueError("Unexpected Grand Slam Main window")
+        row = _row(event["occurrence_id"], year, "grand_slam", [p["season_week"] for p in weeks], SLAM_SHA)
+        main = event["main"]
+        if row["weeks"] != _mapped_weeks(
+            row["id"], year, event["series_id"], main["start"], main["end"], "archive_main_window",
+        ):
+            raise ValueError("Grand Slam archive dates and W52 windows disagree")
+        yield row
+
+
+def _row(identity, year, category, weeks, source):
+    if not weeks or any(type(w) is not int or not 1 <= w <= 52 for w in weeks):
+        raise ValueError("Reference week outside W52")
+    if weeks != list(range(weeks[0], weeks[0] + len(weeks))):
+        raise ValueError("Discontinuous reference window")
+    return {"id": identity, "year": year, "category": category, "source_sha256": source, "weeks": weeks}
+
+
+def _roster(rows):
+    members = [{k: row[k] for k in ("id", "year", "category")} for row in rows]
+    if len({r["id"] for r in members}) != 138 or canonical_hash(members) != ROSTER_SHA:
+        raise ValueError("Historical reference roster differs from the independent handoff")
+    return [{"id": row["id"], "year": row["year"]} for row in members]
+
+
+def _review(rows):
+    # Private input for sport_template_review.mjs plan. The evidence digest
+    # identifies source labels. None of the seven sporting components is supplied.
+    return {
+        "scope": {"id": "diagnostic:atp-w52:" + ROSTER_SHA, "first_year": 2000, "last_year": 2001},
+        "expected_editions": _roster(rows),
+        "templates": [],
+        "bindings": [
+            {"edition_id": row["id"], "state": "blocked", "evidence_sha256": canonical_hash(row),
+             "reason_codes": ["research-only", "no-reviewed-resolved-binding"]}
+            for row in rows
+        ],
+    }
+
+
+def _season(rows, coverage):
+    season = [row for row in rows if row["year"] == coverage["year"]]
+    atp = [row for row in season if row["category"] != "grand_slam"]
+    if {r["id"] for r in atp} != {e["occurrence_id"] for e in coverage["occurrences"]}:
+        raise ValueError("ATP profile scope differs from calendar")
+    occupancy = Counter(w for r in season for w in r["weeks"])
+    return {
+        "year": coverage["year"], "reference_editions": len(season),
+        "ordinary_atp": sum(r["category"] != "atp_finals" for r in atp),
+        "finals": sum(r["category"] == "atp_finals" for r in atp),
+        "slams": len(season) - len(atp),
+        "atp_sporting_profiles": coverage["profiled"], "missing_atp_profiles": coverage["missing"],
+        "source_weeks_by_parallel_events": dict(sorted(Counter(occupancy.values()).items())),
+        "source_weeks_occupied": len(occupancy),
+    }
+
+
+def preflight(slam_calendar):
+    calendar = _read(ROOT / "calendar.json", ATP_SHA)
+    sporting = _read(ROOT / "squash_sporting_profiles_v1.json", PROFILES_SHA)
+    slams = _read(slam_calendar, SLAM_SHA)
+    coverage = audit(calendar, sporting, list(YEARS))
+    rows = sorted((*_atp_rows(calendar), *_slam_rows(slams)), key=lambda row: (row["year"], row["id"]))
+    review = _review(rows)
+    report = {
+        "schema": "atp-earth-w52-preflight.v1", "status": "BLOCKED",
+        "roster_sha256": ROSTER_SHA, "private_review_sha256": canonical_hash(review),
+        "sources": {"atp_calendar": ATP_SHA, "slam_calendar": SLAM_SHA, "sporting_profiles": PROFILES_SHA},
+        "proposed_clock": CLOCK.to_metadata(),
+        "required_saved_ordinals": [CLOCK.ordinal(season, 1) for season in range(3)],
+        "years": [_season(rows, item) for item in coverage["years"]],
+        "approved_bindings_supplied": 0, "historical_edition_credit": 0,
+        "sporting_schedule_installed": False, "runtime_result": "not-executed",
+        "unproven_prerequisites": list(GATES),
+    }
+    return report, review
+
+
+def _write_private(path, review):
+    # Keep research out of tracked paths and never replace a local proposal.
+    if path.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
+        raise ValueError("Use a private review path outside the checkout")
+    data = json.dumps(review, sort_keys=True, indent=2) + "\n"
+    with open(path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+        stream.write(data)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--slam-calendar", type=Path, required=True, help="Pinned grand_slam_source_evidence.v1 JSON")
+    parser.add_argument("--private-review", type=Path, help="New private planner input outside this checkout")
+    parser.add_argument("--require-ready", action="store_true", help="Exit 1 when the historical milestone is blocked")
+    args = parser.parse_args(argv)
+    try:
+        report, review = preflight(args.slam_calendar)
+        if args.private_review is not None:
+            _write_private(args.private_review, review)
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        parser.exit(2, f"W52 reference check failed. {error}\n")
+    print(json.dumps(report, sort_keys=True, indent=2))
+    return int(args.require_ready and report["status"] == "BLOCKED")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -134,6 +134,9 @@ PYTHONPATH=.:src python -m pytest -q \
 
 ## Historical boundary
 
+See the [2000–01 acceptance record](ATP_EARTH_W52_2000_2001.md) for the
+reproducible preflight, exact digests, open decisions and required live proof.
+
 The [source and review handoff](https://github.com/Jasmetk0/squash-tour-beta/blob/178ea2b410c5fdf4beeca47bdd0f081ba36c1035/docs/coordination/packages/ATP_PACKAGE_ACCEPTANCE_HANDOFF_20261228.md#L649-L825)
 identifies 130 ATP events and eight separate Slams in 2000–01. The
 calendar preview found 130 dated ATP events in 72 occupied week positions,

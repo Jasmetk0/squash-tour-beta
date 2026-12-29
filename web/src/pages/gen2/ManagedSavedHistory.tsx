@@ -59,7 +59,9 @@ export function ManagedSavedHistory({view, locked, onReviewRestore, onPrepareFor
       </button>}
       {selected && <>
         <p role="status">{selected.row.revision_id} · S{selected.season_index + 1} · W{selected.week} · {selected.row.kind}</p>
-        <ManagedSavedSport key={selected.row.revision_id} view={view} row={selected.row} locked={locked || operation.busy}/>
+        <ManagedSavedSport key={selected.row.revision_id} view={view}
+          row={{...selected.row, season_index:selected.season_index, week:selected.week}}
+          locked={locked || operation.busy}/>
         {onPrepareFork && head?.is_branch_head && <button type="button" disabled={locked || operation.busy || !view.saved}
           onClick={() => onPrepareFork(head,selected)}>{cs ? 'Připravit novou větev odsud' : 'Prepare a Fork from this revision'}</button>}
         {!selected.row.is_branch_head && head?.is_branch_head && <>

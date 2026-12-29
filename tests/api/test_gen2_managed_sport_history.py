@@ -539,6 +539,54 @@ def test_future_or_unconfirmed_draw_never_becomes_a_player_result():
         _entry(raw, "p", clock, 0)
 
 
+@pytest.mark.parametrize(("width", "offset"), [(52, 1), (61, 37)])
+def test_saved_projection_rejects_next_season_evidence_before_rendering(monkeypatch, width, offset):
+    """Inject conflicting evidence at the projection boundary, without changing any Saved bytes."""
+    from beta_engine.api import gen2_managed_history as history
+
+    clock = RunCalendar(width, offset, 2030, 2)
+    last = SimpleNamespace(season_index=0, week=width, ordinal=width - 1)
+    future = SimpleNamespace(season_index=1, week=1)
+    snapshot = SimpleNamespace(run_id="r", branch_id="b", week=future, rows=(), fingerprint="a" * 64)
+    probe = SimpleNamespace(
+        run_id="r", branch_id="b", clock=clock, head_id="selected", head_root="root",
+        signed=SimpleNamespace(week=last, rankings=(snapshot,)),
+    )
+    monkeypatch.setattr(history, "_revision", lambda runtime, target, project: project(probe))
+    monkeypatch.setattr(history, "_directory", lambda selected, name: ())
+    for player in (None, "p"):
+        for ordinal in (None, width):
+            with pytest.raises(G2IntegrityError, match="Ranking publication is later"):
+                history.saved_ranking(None, "selected", player_id=player, ordinal=ordinal)
+    for with_source in (False, True):
+        with pytest.raises(G2IntegrityError, match="Ranking publication is later"):
+            history._player_publication(probe, snapshot, "p", with_source=with_source)
+
+    edition = SimpleNamespace(
+        result_confirmed=False, edition=SimpleNamespace(edition_id="e", name="Scheduled", week=future),
+    )
+    assert history._summary(probe, edition)["confirmed"] is False
+    edition.result_confirmed = True
+    probe.history_edition = lambda eid: edition
+    with pytest.raises(G2IntegrityError, match="Confirmed Edition is later"):
+        history._summary(probe, edition)
+    with pytest.raises(G2IntegrityError, match="Confirmed Edition is later"):
+        history._read_played(probe, "e")
+
+    probe.match_details = lambda *args, **kwargs: (SimpleNamespace(week=last), SimpleNamespace(week=future))
+    with pytest.raises(G2IntegrityError, match="Recorded match is later"):
+        history.saved_match_details(None, "selected", match_ids=("now", "later"), rally_offset=0)
+
+    snapshot.week = last
+    assert history._player_publication(probe, snapshot, "p", with_source=False) == {
+        "season_index": 0, "week": width, "rank": None, "points": None,
+    }
+    assert history._publication(probe, snapshot)["ordinal"] == width - 1
+    snapshot.branch_id = "foreign"
+    with pytest.raises(G2IntegrityError, match="another Run or Branch"):
+        history.saved_ranking(None, "selected")
+
+
 def test_unranked_canonical_terminal_and_missing_award_are_not_fabricated_zeros():
     fingerprint = "a" * 64
     main = SimpleNamespace(draw_type="main", nodes=[SimpleNamespace(node_id="final", round_number=1)])

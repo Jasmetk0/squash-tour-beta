@@ -3,12 +3,15 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import type {TourView} from '../../api/calendarTour'
-import type {ManagedSavedRow} from '../../api/gen2ManagedTour'
+import type {SavedSportRevision} from '../../api/gen2SavedSport'
 import {LanguageProvider} from '../../i18n/LanguageContext'
 import {ManagedSavedSport} from './ManagedSavedSport'
 
 const view = {run_id:'run',branch_id:'branch'} as TourView
-const row = {revision_id:'saved',root:'a'.repeat(64)} as ManagedSavedRow
+const row: SavedSportRevision = {
+  revision_id:'saved', root:'a'.repeat(64), revision_branch_id:'branch', sequence:2, kind:'save',
+  parent_revision_id:'initial', is_shared_revision:false, is_branch_head:false, season_index:1, week:2,
+}
 const envelope = {run_id:view.run_id,branch_id:view.branch_id,revision_id:row.revision_id,root:row.root}
 const matches = Array.from({length:9},(_,i) => ({
   match_id:'tour:match:' + (i+1), player_a_id:'a', player_a_name:'First ' + (i+1),
@@ -42,7 +45,8 @@ function mockSeason(wrongRoot=false, changedPage='') {
       response = {
         ...envelope, root:wrongRoot ? 'f'.repeat(64) : envelope.root, schema_version:'gen2_managed_saved_match_details.v1',
         matches:params.getAll('match_id').map(mid => ({
-          ...matches.find(m => m.match_id === mid), season_index:0, week:offset && changedPage === 'week' ? 5 : 4,
+          ...matches.find(m => m.match_id === mid), season_index:changedPage === 'future' ? 2 : 0,
+          week:offset && changedPage === 'week' ? 5 : 4,
           sets_a:3, sets_b:offset && changedPage === 'sets' ? 1 : 0,
           termination_reason:offset && changedPage === 'termination' ? 'RET' : 'COMPLETED',
           games:[{number:1,points_a:11,points_b:offset && changedPage === 'points' ? 8 : 7,
@@ -98,8 +102,8 @@ it.each(['week','sets','points','termination','retirement'])('rejects a changed 
   expect(screen.queryByRole('article')).not.toBeInTheDocument()
 })
 
-it('rejects match details from a different selected Saved root before rendering rallies', async () => {
-  mockSeason(true)
+it.each(['root','future'])('rejects mismatched Saved match evidence before rendering rallies (%s)', async failure => {
+  mockSeason(failure === 'root', failure)
   const user = userEvent.setup()
   await user.click(screen.getByRole('button',{name:'Saved tournaments'}))
   await user.click(await screen.findByRole('button',{name:'Confirmed matches'}))
@@ -109,7 +113,7 @@ it('rejects match details from a different selected Saved root before rendering 
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })
 
-it.each([false,true])('binds points breakdown to selected publication (stale: %s)', async stale => {
+it.each(['valid','stale','same week','next week'])('binds points breakdown to selected publication (%s)', async scenario => {
   const fingerprint = 'c'.repeat(64)
   const week = {season_index:0,week:5}
   const common = {...envelope,offset:0,next_offset:null,total_rows:1,
@@ -128,9 +132,10 @@ it.each([false,true])('binds points breakdown to selected publication (stale: %s
       if (params.get('player_id')) {
         expect(params.get('player_id')).toBe('player-1')
         response = {...common,schema_version:'gen2_managed_saved_ranking_contributions.v1',
-          ranking_fingerprint:stale ? 'f'.repeat(64) : fingerprint,
+          ranking_fingerprint:scenario === 'stale' ? 'f'.repeat(64) : fingerprint,
           player_id:'player-1',points:20,rank:1,disciplinary_zero_count:0,
-          rows:[{edition_id:'test-edition',completed_week:{season_index:0,week:4}, qualification_points:5,main_points:15}]}
+          rows:[{edition_id:'test-edition',completed_week:{season_index:0,
+            week:scenario === 'same week' ? 5 : scenario === 'next week' ? 6 : 4}, qualification_points:5,main_points:15}]}
       } else {
         response = {...common,schema_version:'gen2_managed_saved_ranking.v1',
           rows:[{player_id:'player-1',display_name:'First player',points:20,rank:1}]}
@@ -145,7 +150,7 @@ it.each([false,true])('binds points breakdown to selected publication (stale: %s
   await user.click(screen.getByRole('button',{name:'Saved ranking publications'}))
   await user.click(await screen.findByRole('button',{name:'S1 · W5'}))
   await user.click(await screen.findByRole('button',{name:'Points breakdown: First player'}))
-  if (stale) {
+  if (scenario !== 'valid') {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved ranking points breakdown')
     expect(screen.queryByRole('region',{name:'Counted points breakdown'})).not.toBeInTheDocument()
   } else {
@@ -298,7 +303,7 @@ it('retains the submitted name on the next page and resets the offset for an emp
 })
 
 
-it.each(['valid','foreign player','unranked award'])('shows separately recorded player tournament results (%s)', async scenario => {
+it.each(['valid','foreign player','unranked award','future result'])('shows separately recorded player tournament results (%s)', async scenario => {
   const pid = 'history-player'
   const source = 'd'.repeat(64)
   const baseResult = (i:number) => ({
@@ -314,6 +319,7 @@ it.each(['valid','foreign player','unranked award'])('shows separately recorded 
     baseResult(3),baseResult(4),
   ]
   if (scenario === 'foreign player') results[0] = {...results[0],player_id:'stranger'}
+  if (scenario === 'future result') results[0] = {...results[0],season_index:1,week:3}
   if (scenario === 'unranked award') results[1] = {...results[1],main_points:0,qualification_points:0}
   const network = vi.fn((path:string) => {
     const params = new URL(path,'http://127.0.0.1').searchParams
@@ -367,7 +373,7 @@ it.each(['valid','foreign player','unranked award'])('shows separately recorded 
 })
 
 
-it.each(['valid','foreign','empty','duplicate','wrong-week'])('checks Saved unconfirmed matches (%s)', async scenario => {
+it.each(['valid','foreign','empty','duplicate','wrong-week','future-week','future-season'])('checks Saved unconfirmed matches (%s)', async scenario => {
   const foreign = scenario === 'foreign'
   const pid = 'history-player'
   const network = vi.fn((path:string) => {
@@ -386,7 +392,9 @@ it.each(['valid','foreign','empty','duplicate','wrong-week'])('checks Saved unco
     const rows = kind === 'players' ? [{player_id:pid,display_name:'Simulated history'}]
       : kind === 'player-publications' ? [] : [{
         ...matches[0],player_a_id:foreign ? 'stranger' : pid,winner_player_id:foreign ? 'stranger' : pid,
-        edition_id:'edition-open',edition_name:'Open Cup',season_index:0,week:4,slot:1,
+        edition_id:'edition-open',edition_name:'Open Cup',slot:1,
+        season_index:scenario === 'future-season' ? 2 : scenario === 'future-week' ? 1 : 0,
+        week:scenario === 'future-season' ? 1 : scenario === 'future-week' ? 3 : 4,
         rally_count:scenario === 'empty' ? 0 : 1,
       }]
     const data = kind === 'player-open-matches' && scenario === 'duplicate' ? [...rows,...rows] : rows
@@ -401,7 +409,7 @@ it.each(['valid','foreign','empty','duplicate','wrong-week'])('checks Saved unco
   await user.click(screen.getByRole('button',{name:'Players in Saved world'}))
   await user.click(await screen.findByRole('button',{name:'Simulated history · history-player'}))
   await user.click(await screen.findByRole('button',{name:'Matches in unconfirmed tournaments'}))
-  if (foreign || scenario === 'empty' || scenario === 'duplicate') {
+  if (foreign || scenario === 'empty' || scenario === 'duplicate' || scenario.startsWith('future-')) {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved sport history')
     expect(screen.queryByText(/Open Cup/)).not.toBeInTheDocument()
     return

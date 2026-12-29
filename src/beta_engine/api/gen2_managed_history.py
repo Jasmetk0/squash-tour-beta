@@ -129,6 +129,14 @@ def _rankings(probe):
     return _members(probe, "tour.rankings", probe.signed.rankings)
 
 
+def _saved_ordinal(probe, week, label):
+    """Use the selected revision's Run calendar even for closed evidence."""
+    ordinal = probe.clock.ordinal(week.season_index, week.week)
+    if ordinal > probe.signed.week.ordinal:
+        raise G2IntegrityError(f"{label} is later than the Saved Tour")
+    return ordinal
+
+
 def _ranking_at(probe, ordinal):
     # The signed sequence need not contain every week, so an ordinal is
     # never used as a physical offset. Look at its authenticated week.
@@ -143,7 +151,7 @@ def _ranking_at(probe, ordinal):
         else:
             snapshot = item
         if probe.clock.ordinal(snapshot.week.season_index, snapshot.week.week) == ordinal:
-            return history_lookup.owned(probe, snapshot)
+            return snapshot
     raise ValueError("No ranking was published at that Saved position")
 
 
@@ -161,8 +169,9 @@ def saved_ranking(runtime, target_id, *, ordinal=None, player_id=None, offset=0,
     """Default still returns the latest actual ranking on the selected revision."""
     def project(probe):
         snapshot = probe.signed.rankings[-1] if ordinal is None else _ranking_at(probe, ordinal)
+        history_lookup.owned(probe, snapshot)
+        _saved_ordinal(probe, snapshot.week, "Ranking publication")
         if player_id is not None:
-            snapshot = history_lookup.owned(probe, snapshot)
             row = next((item for item in snapshot.rows if item.player_id == player_id), None)
             if row is None:
                 raise ValueError("Player is not ranked in this Saved publication")
@@ -192,7 +201,10 @@ def saved_ranking(runtime, target_id, *, ordinal=None, player_id=None, offset=0,
     return _revision(runtime, target_id, project)
 
 
-def _summary(edition):
+def _summary(probe, edition):
+    # Scheduled Editions may be known in advance. Results cannot be.
+    if edition.result_confirmed:
+        _saved_ordinal(probe, edition.edition.week, "Confirmed Edition")
     return {"edition_id": edition.edition.edition_id, "name": edition.edition.name,
             "season_index": edition.edition.week.season_index, "week": edition.edition.week.week,
             "confirmed": edition.result_confirmed}
@@ -206,6 +218,7 @@ def _read_played(probe, edition_id):
     authority = probe.history_edition(edition_id)
     if authority is None or not authority.result_confirmed:
         raise ValueError("Edition is absent or not confirmed at this Saved position")
+    _saved_ordinal(probe, authority.edition.week, "Confirmed Edition")
     for event in (*probe.cp.tournaments, *completed_tournaments(probe.cp.events, edition_ids=(edition_id,))):
         if event.tournament_id == edition_id:
             return project_edition(authority, event, probe.cp.events)[0]
@@ -235,20 +248,18 @@ def _roster(probe, names, query):
     return [pid for pid in ids if needle in _search_key(pid) or needle in _search_key(names.get(pid) or "")]
 
 
-def _publication(probe, snapshot):
+def _publication(probe, snapshot, *, with_source=True):
     week = snapshot.week
-    ordinal = probe.clock.ordinal(week.season_index, week.week)
-    if ordinal > probe.signed.week.ordinal:
-        raise G2IntegrityError("Ranking publication is later than the Saved Tour")
-    return {"ordinal": ordinal, "season_index": week.season_index, "week": week.week,
-            "fingerprint": snapshot.fingerprint}
+    ordinal = _saved_ordinal(probe, week, "Ranking publication")
+    source = {"season_index": week.season_index, "week": week.week}
+    if with_source:
+        source.update(ordinal=ordinal, fingerprint=snapshot.fingerprint)
+    return source
 
 
 def _player_publication(probe, item, player_id, *, with_source):
     snapshot = history_lookup.owned(probe, _blob(probe, item, CalendarOfficialRankingSnapshot))
-    source = _publication(probe, snapshot) if with_source else {
-        "season_index": snapshot.week.season_index, "week": snapshot.week.week,
-    }
+    source = _publication(probe, snapshot, with_source=with_source)
     row = next((r for r in snapshot.rows if r.player_id == player_id), None)
     return {**source, "rank": row.rank if row is not None else None, "points": row.points if row is not None else None}
 
@@ -320,7 +331,7 @@ def _sport_rows(probe, kind, edition_id, player_id, query):
         return _entry_rows(probe, edition_id)
     if kind == "editions":
         source = _members(probe, "tour.editions", probe.signed.editions)
-        return source, lambda it: _summary(_blob(probe, it, CalendarEditionAuthority)), {}
+        return source, lambda it: _summary(probe, _blob(probe, it, CalendarEditionAuthority)), {}
     if kind == "seasons":
         return _season_rows(probe), lambda it: {"season_index": it}, {}
     if kind == "players":
@@ -424,6 +435,8 @@ def saved_match_details(runtime, target_id, *, match_ids, rally_offset):
                 match_ids, saved_revision=(probe.head_id, probe.head_root), named_only=saved_reader.enabled())
         except KeyError:
             raise ValueError("A requested match is absent at this Saved position") from None
+        for record in records:
+            _saved_ordinal(probe, record.week, "Recorded match")
         return {
             "schema_version": "gen2_managed_saved_match_details.v1",
             "matches": [_match_detail(record, rally_offset) for record in records],

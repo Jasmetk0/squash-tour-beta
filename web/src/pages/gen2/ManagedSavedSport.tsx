@@ -1,10 +1,9 @@
 import {useState} from 'react'
 
 import type {TourView} from '../../api/calendarTour'
-import type {ManagedSavedRow} from '../../api/gen2ManagedTour'
 import {
   inspectPagedRanking, inspectRankingContributions, inspectSavedMatchDetails, inspectSavedSport, MATCH_DETAILS_LIMIT, MATCH_RALLIES_LIMIT,
-  isMatches, sportPageSize, type RankingPage, type SavedMatchDetail, type SportFilter, type SportKind, type SportPage,
+  isMatches, sportPageSize, type RankingPage, type SavedMatchDetail, type SavedSportRevision, type SportFilter, type SportKind, type SportPage,
 } from '../../api/gen2SavedSport'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
@@ -44,7 +43,7 @@ function sameSavedScore(previous: SavedMatchDetail, next: SavedMatchDetail) {
     })
 }
 
-export function ManagedSavedSport({view,row,locked}: {view: TourView; row: ManagedSavedRow; locked: boolean}): JSX.Element {
+export function ManagedSavedSport({view,row,locked}: {view: TourView; row: SavedSportRevision; locked: boolean}): JSX.Element {
   const cs = useLanguage().language === 'cs'
   const operation = useManagedOperation()
   const [selected,setSelected] = useState<SelectedPage>()

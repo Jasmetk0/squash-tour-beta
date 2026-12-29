@@ -172,6 +172,37 @@ def test_live_entry_stages_partition_the_parent_interval():
         assert sum(part[name] for part in parent["stages"].values()) == parent[name]
 
 
+def test_intervals_keep_command_order_and_each_revision_boundary(monkeypatch):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    rt = SimpleNamespace(
+        _replay=True, timers={}, state=SimpleNamespace(week=SimpleNamespace(ordinal=4))
+    )
+    monkeypatch.setattr(L5Runtime, "execute", lambda rt, request, *, journal: request)
+    monkeypatch.setattr(L5Runtime, "replay_check", lambda rt, header, root: None)
+    costs = {}
+
+    def replay(store):
+        req = {"command": {"action": "next-slot"}}
+        L5Runtime.execute(rt, req, journal=True)
+        for action in ("next-slot", "transition"):
+            L5Runtime.execute(rt, {"command": {"action": action}}, journal=False)
+        L5Runtime.replay_check(rt, {}, "first")
+        L5Runtime.execute(rt, req, journal=False)
+        L5Runtime.replay_check(rt, {}, "second")
+        return {"steps": 3, "revisions": 2}
+
+    replay_phases.observe("_replay", replay, costs)(None)
+    assert costs["interval_columns"] == ["action_or_null_for_check", "wall_ns", "cpu_ns"]
+    rows = costs["intervals"]
+    assert [r[0] for r in rows] == ["next-slot", "transition", None, "next-slot", None]
+    for action, total in {**costs["execute"], None: costs["replay_check"]}.items():
+        group = [r for r in rows if r[0] == action]
+        assert len(group) == total["calls"]
+        assert sum(r[1] for r in group) == total["wall_ns"]
+        assert sum(r[2] for r in group) == total["cpu_ns"]
+
+
 def test_gc_observer_ignores_a_stop_without_start_and_keeps_generations_apart(monkeypatch):
     stamps = iter([(10, 4), (15, 7), (20, 8), (31, 16)])
     monkeypatch.setattr(replay_phases, "sample", lambda: next(stamps))

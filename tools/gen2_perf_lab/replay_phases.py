@@ -21,6 +21,7 @@ def _add(row, start, end):
         row[name] = row.get(name, 0) + value
     row["calls"] = row.get("calls", 0) + 1
     row["max_wall_ns"] = max(row.get("max_wall_ns", 0), cost["wall_ns"])
+    return cost
 
 
 def _track(call, totals):
@@ -48,7 +49,7 @@ def _gc_observer(counts):
     return on_gc
 
 
-def _execute(call, actions, replies=None):
+def _execute(call, actions, replies=None, intervals=None):
     @wraps(call)
     def measured(rt, request_json, *, journal=True):
         if journal or not rt._replay:
@@ -59,7 +60,9 @@ def _execute(call, actions, replies=None):
         result = call(rt, request_json, journal=journal)
         end = sample()
         row = actions.setdefault(action, {})
-        _add(row, start, end)
+        cost = _add(row, start, end)
+        if intervals is not None:
+            intervals.append((action, cost["wall_ns"], cost["cpu_ns"]))
         if action == "resolve-live-entry":
             stage = (request_json["command"].get("data") or {}).get("stage")
             stages = row.setdefault("stages", {})
@@ -76,12 +79,14 @@ def _execute(call, actions, replies=None):
     return measured
 
 
-def _checks(call, row, memory, trace=None):
+def _checks(call, row, memory, trace=None, intervals=None):
     @wraps(call)
     def measured(rt, header, root):
         start = sample()
         result = call(rt, header, root)
-        _add(row, start, sample())
+        cost = _add(row, start, sample())
+        if intervals is not None:
+            intervals.append((None, cost["wall_ns"], cost["cpu_ns"]))
         # One point per resulting week, at its last successful revision.
         point = {
             "checked": row["calls"],
@@ -104,7 +109,7 @@ def _checks(call, row, memory, trace=None):
     return measured
 
 
-def observe(name, call, costs):
+def observe(name, call, costs, *, settings=None):
     """Wrap one existing acceptance phase without changing the audit arguments."""
     if name not in ("_audit_checkpoint", "_replay"):
         return call
@@ -130,6 +135,8 @@ def observe(name, call, costs):
                 watch(l5audit, "audit_checkpoint")
                 watch(fax_logs, "inspect_logs")
                 return call(*args, **kwargs)
+            if settings is not None:
+                costs["replay_settings"] = settings()
             watch(k27, "audit_history")
             for attr in ("_load_head", "_save_parts", "_after_save"):
                 watch(L5Runtime, attr)
@@ -148,11 +155,16 @@ def observe(name, call, costs):
             # Row i (starting at 1) follows the i-th successful replay_check.
             trace = costs["revision_samples"] = []
             costs["revision_columns"] = ["ordinal", "rss_kib", "peak_kib"]
+            # A revision can contain multiple commands. The null row closes it.
+            intervals = costs["intervals"] = []
+            costs["interval_columns"] = ["action_or_null_for_check", "wall_ns", "cpu_ns"]
             stack.enter_context(patch.object(
-                L5Runtime, "execute", _execute(L5Runtime.execute, actions, replies)
+                L5Runtime, "execute", _execute(L5Runtime.execute, actions, replies, intervals)
             ))
             stack.enter_context(patch.object(
-                L5Runtime, "replay_check", _checks(L5Runtime.replay_check, checks, memory, trace)
+                L5Runtime, "replay_check", _checks(
+                    L5Runtime.replay_check, checks, memory, trace, intervals
+                )
             ))
             # The same store may already have encoded models during inspection.
             store = args[0] if args else kwargs["store"]

@@ -214,6 +214,26 @@ def test_acceptance_keeps_rollover_inventory_and_both_paired_reports(
     assert "witnesses" not in result
 
 
+def test_record_switches_active_during_replay_separately(source, monkeypatch, tmp_path):
+    from tools.rng_v3 import accept_fax
+
+    report = tmp_path / "report.json"
+    report.write_text("{}")
+    key = "SQUASH_GEN2_SHARED_FIELD_SETS"
+    monkeypatch.delenv(key, raising=False)
+
+    def accept(db, **options):
+        with monkeypatch.context() as during:
+            during.setenv(key, "1")
+            return accept_fax._replay(None)
+
+    monkeypatch.setattr(accept_fax, "accept", accept)
+    monkeypatch.setattr(accept_fax, "_replay", lambda store: {"steps": 0, "revisions": 0})
+    result = lab.run(source, reports=(report, report), replay_phases=True)
+    assert result["breakdown"]["replay_settings"][key] == "1"
+    assert key not in result["settings"]
+
+
 def test_window_refuses_a_missed_save(monkeypatch, source):
     def bench(**options):
         lab.fax._exec_and_save(SimpleNamespace(), "slot", "c", save_id="1")

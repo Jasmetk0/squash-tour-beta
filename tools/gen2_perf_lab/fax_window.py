@@ -108,7 +108,7 @@ def _accept(path, closing, opening, *, replay_phases=False):
         ):
             original = getattr(accept_fax, name)
             if replay_phases:
-                original = observe(name, original, costs)
+                original = observe(name, original, costs, settings=_settings)
             call = _timed(original, phases.setdefault(name[1:], {}))
             stack.enter_context(patch.object(accept_fax, name, call))
         start = sample()

@@ -2023,5 +2023,28 @@
       "schema": "gen2.lab.fax_window.v1",
       "source_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44"
     }
-  ]
+  ],
+  "physical_comparison": {
+    "change_counter_and_version_valid_for": [
+      [
+        6,
+        6
+      ],
+      [
+        8,
+        8
+      ]
+    ],
+    "changed_bytes": 2,
+    "files_sha256": [
+      "acdf81f360a33e40297ad616cfb13b1f3d80b718c73c5d09a28752b888ad00d1",
+      "5b88ebf2de08f04b33f52a0042dade42d2260d6554e070faf6f61ddc501519b1"
+    ],
+    "first_50_offsets_zero_based": [
+      27,
+      95
+    ],
+    "only_counters": true,
+    "size": 340688896
+  }
 }

@@ -129,7 +129,7 @@ done
 | W45 | 4 433 | 340 + 13 | 34 157 192 | 33,71 |
 | W61 | 5 258 | 424 + 1 | 1 207 783 | 76,04 |
 
-Používáme `l5_runtime_timings.open` **následujícího** procesu. Start interpreteru, importy a načtení Admin projekce jsou mimo interval. Jednotlivé průchody závisejí na souběhu. Okno vysvětluje část ceny otevření. W61 s jednou aktivní událostí vyžaduje také kontrolu již uložených Finals. Na W19 se obě cesty shodují v kořeni, žebříčku, všech hodnotách šesti tabulek včetně obalů a 2 400 ověřených těl. SHA-256 celých souborů se liší. Porovnání řádků ignoruje vnitřní rozložení databáze. Inventura obsahuje 102 018 rally, 202 123 záznamů času a stejný počet záznamů výdrže.
+Používáme `l5_runtime_timings.open` **následujícího** procesu. Start interpreteru, importy a načtení Admin projekce jsou mimo interval. Jednotlivé průchody závisejí na souběhu. Okno vysvětluje část ceny otevření. W61 s jednou aktivní událostí vyžaduje také kontrolu již uložených Finals. Na W19 se obě cesty shodují v kořeni, žebříčku, všech hodnotách šesti tabulek včetně obalů a 2 400 ověřených těl. SHA-256 celých souborů se liší. Následné porovnání všech 340 688 896 bajtů souboru našlo přesně dvě změny na pozicích 27 a 95 při číslování od nuly. Jde o [čítač změn a údaj version-valid-for v hlavičce SQLite](https://www.sqlite.org/fileformat2.html#the_database_header). V prvním souboru mají oba hodnotu 6, ve druhém 8. Celý zbytek souboru je totožný. Inventura obsahuje 102 018 rally, 202 123 záznamů času a stejný počet záznamů výdrže.
 
 ```bash
 taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/71/fax.sqlite" --target 73 --keep "$D/w13"
@@ -171,6 +171,8 @@ taskset -c 2 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --open-only
 [Samostatné ABBA měření stromu procesů](GEN2_LAB_WORKERS_20261229.md) na čtyřech CPU ukazuje význam rozdílu mezi jedním a všemi procesy. U W61 vybral profil `fast` tři pomocné čtenáře. První otevření v hlavním procesu trvalo 28,80 místo 72,27 s, přitom celá úloha spotřebovala o 15,0 % více CPU a vzorkovaná špička součtu PSS vzrostla z 1 244 na 2 741 MiB. U sedmi slotů W05 to bylo 10,25 místo 19,96 s, o 30,1 % více CPU za úlohu a 1 042 místo 578 MiB. Při dimenzování je třeba vzít v úvahu i potomky. Pro srovnání samotných úprav používáme stejné omezení procesů na obou stranách.
 
 ### Co brzdí běžný týden a co Finals
+
+[Diagnostika velkých slotů](GEN2_LAB_SLOTS_20261229.md) rozlišuje vliv fronty, vláken a dělení JSON. Uvádí i data z opačného pořadí, cenu odmítnutí poškozených vstupů a přesnou příčinu rozdílu v čítačích zapisovače. Tyto změny do kandidáta nevstupují.
 
 [Samostatné profily](../../tools/gen2_perf_lab/results/20261229/fax/profiles.json) používají stejný interpret, profil `fast` a CPU 1,2. V každém případě se cílová revize i kořen shodují s řádkem v nezávislém W61. Uvedené časy jsou vnořené a s režií profilování. Počty operací čerpáme z uložených příkazů, počty zápasů z ověřených výsledků. Samotné statistiky volání profileru nejsou účtenky Save.
 

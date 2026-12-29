@@ -1,0 +1,3725 @@
+{
+  "isolated": {
+    "common": {
+      "affinity": [
+        0,
+        4
+      ],
+      "head": [
+        "rev-000628",
+        "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+      ],
+      "input": {
+        "chars": 73134646,
+        "matches": 96,
+        "raw_bytes": 73134646,
+        "raw_sha256": "ec82115d9e020d4e68e397106887d6f4899304fd93ef1a6325c278fa6a16b366",
+        "size": 73134687
+      },
+      "output": {
+        "bytes": 73134646,
+        "ids": "69f915f75a740a7a67e2955e2e58effd2616caafca2863a1c3e4def13e3852e0",
+        "matches": 96,
+        "number": 3,
+        "rally_count": 4716,
+        "sha256": "ec82115d9e020d4e68e397106887d6f4899304fd93ef1a6325c278fa6a16b366",
+        "week": 107
+      }
+    },
+    "frame_chars": 2531818,
+    "metrics": {
+      "after.peak_kib": {
+        "change_pct": -16.6364,
+        "median_a": 814142.0,
+        "median_b": 678698.0,
+        "paired_pct": [
+          -16.6248,
+          -16.6568,
+          -16.6377,
+          -16.6462
+        ],
+        "raw": [
+          814108,
+          678764,
+          678524,
+          814132,
+          678696,
+          814152,
+          814240,
+          678700
+        ]
+      },
+      "after.rss_kib": {
+        "change_pct": -16.6322,
+        "median_a": 814358.0,
+        "median_b": 678912.0,
+        "paired_pct": [
+          -16.6199,
+          -16.6249,
+          -16.6426,
+          -16.6375
+        ],
+        "raw": [
+          814324,
+          678984,
+          678900,
+          814272,
+          678856,
+          814392,
+          814424,
+          678924
+        ]
+      },
+      "after_proof.peak_kib": {
+        "change_pct": -14.7995,
+        "median_a": 964304.0,
+        "median_b": 821592.0,
+        "paired_pct": [
+          -14.7898,
+          -14.8048,
+          -14.8054,
+          -14.8041
+        ],
+        "raw": [
+          964260,
+          821648,
+          821500,
+          964256,
+          821572,
+          964348,
+          964380,
+          821612
+        ]
+      },
+      "cpu_s": {
+        "change_pct": -4.7833,
+        "median_a": 2.53448938,
+        "median_b": 2.4132567909999993,
+        "paired_pct": [
+          -9.2365,
+          9.0145,
+          -27.6899,
+          12.1277
+        ],
+        "raw": [
+          2.605919327,
+          2.3652225569999996,
+          2.4612910249999995,
+          2.257763962,
+          1.913590976,
+          2.6463680340000004,
+          2.4630594329999997,
+          2.7617716860000003
+        ]
+      },
+      "input.peak_kib": {
+        "change_pct": 0.0513,
+        "median_a": 284540.0,
+        "median_b": 284686.0,
+        "paired_pct": [
+          0.1139,
+          0.0028,
+          0.0112,
+          0.045
+        ],
+        "raw": [
+          284504,
+          284828,
+          284556,
+          284548,
+          284712,
+          284680,
+          284532,
+          284660
+        ]
+      },
+      "input.rss_kib": {
+        "change_pct": 0.0117,
+        "median_a": 205814.0,
+        "median_b": 205838.0,
+        "paired_pct": [
+          0.0875,
+          0.0681,
+          -0.0175,
+          -0.0505
+        ],
+        "raw": [
+          205764,
+          205944,
+          205848,
+          205708,
+          205828,
+          205864,
+          205908,
+          205804
+        ]
+      },
+      "wall": {
+        "change_pct": -4.8931,
+        "median_a": 2.5575178765011515,
+        "median_b": 2.432375957001568,
+        "paired_pct": [
+          -9.0818,
+          8.7446,
+          -26.4942,
+          12.3579
+        ],
+        "raw": [
+          2.6104257200022403,
+          2.3733514240011573,
+          2.491400490001979,
+          2.291056653000851,
+          1.9457525679972605,
+          2.6470735900002182,
+          2.5046100330000627,
+          2.814127189998544
+        ]
+      }
+    },
+    "order": "ABBABAAB",
+    "part_bytes": [
+      17998985,
+      18036889,
+      16992147,
+      17574791
+    ],
+    "schema": "gen2.perf.large_slot.v1",
+    "source": {
+      "A": "bea379faa1e8393e8bfd5a9b0c3adc0f4c4d65c14558006fdb7bf7b3771cd0ad",
+      "B": "daa82d175c37c06c99aecb4fe2820634fcc451773f27f48cb1d0d23a5fc31e8a"
+    }
+  },
+  "memory": {
+    "A": {
+      "allocations": [
+        [
+          "main.py:847:model_validate_json",
+          531151622,
+          296,
+          "history_lookup.py:decode_event > history_lookup.py:_accepted > history_lookup.py:collect"
+        ],
+        [
+          "history_lookup.py:44:read_all",
+          73134687,
+          1,
+          "history_lookup.py:text_of > history_lookup.py:_fact_texts > history_lookup.py:collect"
+        ],
+        [
+          "l5store.py:138:_authenticated_bytes",
+          49940409,
+          2,
+          "thread.py:run > thread.py:_worker > threading.py:run"
+        ],
+        [
+          "l5store.py:459:_read_blob_body",
+          4456075,
+          1,
+          "l5store.py:iter_utf8_bytes > history_lookup.py:read_all > history_lookup.py:text_of"
+        ],
+        [
+          "rallies.py:221:validate_transition",
+          4194304,
+          4,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "stamina.py:380:validate_transition",
+          4194304,
+          4,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "stamina.py:277:validate_dimensions",
+          4194304,
+          4,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "stamina.py:385:validate_transition",
+          4194304,
+          4,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "canonical_records.py:306:records_array_bytes",
+          3805109,
+          2,
+          "calendar_global_slots.py:snapshot_fingerprint > calendar_global_slots.py:canonical_evidence > main.py:model_validate_json"
+        ],
+        [
+          "rallies.py:670:validate_event",
+          3145728,
+          3,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "gameplans.py:654:validate_plan_owner",
+          3145728,
+          3,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "rallies.py:240:validate_total",
+          3145728,
+          3,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "rallies.py:694:validate_event",
+          2097152,
+          2,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "gameplans.py:686:validate_players",
+          2097152,
+          2,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "numerics_v3.py:206:total",
+          2097152,
+          2,
+          "sport_arithmetic.py:total > gameplans.py:validate_players > main.py:model_validate_json"
+        ],
+        [
+          "stamina.py:388:validate_transition",
+          2097152,
+          2,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "model_encoding.py:270:__call__",
+          1946745,
+          1098,
+          "native_encoding.py:model > native_encoding.py:current_model > canonical_records.py:dumped_bytes"
+        ],
+        [
+          "rally_rules.py:241:_verdict",
+          1048576,
+          1,
+          "rally_rules.py:validate_verdict > main.py:model_validate_json > history_lookup.py:decode_event"
+        ],
+        [
+          "stamina.py:372:_validate_participants",
+          1048576,
+          1,
+          "stamina.py:validate_transition > main.py:model_validate_json > history_lookup.py:decode_event"
+        ],
+        [
+          "rallies.py:379:validate_players",
+          1048576,
+          1,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "rallies.py:488:validate_event",
+          1048576,
+          1,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "gameplans.py:659:validate_plan_owner",
+          1048576,
+          1,
+          "main.py:model_validate_json > history_lookup.py:decode_event > history_lookup.py:_accepted"
+        ],
+        [
+          "stamina.py:410:_validate_player_step",
+          1048576,
+          1,
+          "stamina.py:validate_transition > main.py:model_validate_json > history_lookup.py:decode_event"
+        ],
+        [
+          "content_hash.py:45:model_sha256",
+          1048576,
+          1,
+          "timeline.py:_event_hash > timeline.py:validate_event_hash > main.py:model_validate_json"
+        ]
+      ],
+      "allocator": {
+        "MALLOC": 133584431,
+        "MMAP": 51380224,
+        "REALLOC": 531169006
+      },
+      "cpu": 100.04220739899999,
+      "fields": [
+        "origin",
+        "live_bytes",
+        "allocations",
+        "next_frames"
+      ],
+      "matches": 4,
+      "memray_peak": 716133661,
+      "peak_kib": 1422580,
+      "rss_kib": 1308600,
+      "start_peak_kib": 512032,
+      "start_rss_kib": 468260,
+      "version": "1.21.0",
+      "wall": 97.06605161900006
+    },
+    "B": {
+      "allocations": [
+        [
+          "type_adapter.py:466:validate_json",
+          392843234,
+          300,
+          "history_lookup.py:_large_slot > group_mem.py:instrument > history_lookup.py:_grouped_accepted"
+        ],
+        [
+          "history_lookup.py:44:read_all",
+          73134687,
+          1,
+          "history_lookup.py:text_of > history_lookup.py:_fact_texts > history_lookup.py:collect"
+        ],
+        [
+          "l5store.py:138:_authenticated_bytes",
+          49940409,
+          2,
+          "thread.py:run > thread.py:_worker > threading.py:run"
+        ],
+        [
+          "history_lookup.py:605:_large_slot",
+          17574836,
+          1,
+          "group_mem.py:instrument > history_lookup.py:_grouped_accepted > history_lookup.py:collect"
+        ],
+        [
+          "gameplans.py:686:validate_players",
+          5242880,
+          5,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "stamina.py:277:validate_dimensions",
+          5242880,
+          5,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "l5store.py:459:_read_blob_body",
+          4456075,
+          1,
+          "l5store.py:iter_utf8_bytes > history_lookup.py:read_all > history_lookup.py:text_of"
+        ],
+        [
+          "numerics_v3.py:206:total",
+          3145728,
+          3,
+          "sport_arithmetic.py:total > gameplans.py:validate_players > type_adapter.py:validate_json"
+        ],
+        [
+          "main.py:847:model_validate_json",
+          2627148,
+          155,
+          "history_lookup.py:decode_event > history_lookup.py:_accepted > history_lookup.py:_grouped_accepted"
+        ],
+        [
+          "rallies.py:670:validate_event",
+          2097152,
+          2,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "rallies.py:292:validate_trace",
+          2097152,
+          2,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "gameplans.py:654:validate_plan_owner",
+          2097152,
+          2,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "rallies.py:694:validate_event",
+          2097152,
+          2,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "stamina.py:358:_transition_hash",
+          2097152,
+          2,
+          "stamina.py:validate_transition > type_adapter.py:validate_json > history_lookup.py:_large_slot"
+        ],
+        [
+          "rally_rules.py:296:validate_verdict",
+          2097152,
+          2,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "rallies.py:379:validate_players",
+          2097152,
+          2,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "numerics_v3.py:92:_exponential",
+          1048576,
+          1,
+          "numerics_v3.py:stamina_power > sport_arithmetic.py:stamina_power > stamina.py:validate_rally_outcomes"
+        ],
+        [
+          "rallies.py:366:validate_players",
+          1048576,
+          1,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "rallies.py:455:validate_event",
+          1048576,
+          1,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "content_hash.py:46:model_sha256",
+          1048576,
+          1,
+          "timeline.py:_event_hash > timeline.py:validate_event_hash > type_adapter.py:validate_json"
+        ],
+        [
+          "rallies.py:221:validate_transition",
+          1048576,
+          1,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "rallies.py:657:validate_event",
+          1048576,
+          1,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "rallies.py:173:validate_change",
+          1048576,
+          1,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ],
+        [
+          "rallies.py:302:validate_trace",
+          1048576,
+          1,
+          "type_adapter.py:validate_json > history_lookup.py:_large_slot > group_mem.py:instrument"
+        ]
+      ],
+      "allocator": {
+        "MALLOC": 145420737,
+        "MMAP": 437948418,
+        "REALLOC": 2964980
+      },
+      "cpu": 102.71897257999998,
+      "fields": [
+        "origin",
+        "live_bytes",
+        "allocations",
+        "next_frames"
+      ],
+      "large_attempt_columns": [
+        "chars",
+        "ordinal",
+        "number",
+        "matches"
+      ],
+      "large_attempts": [
+        [
+          63638774,
+          65,
+          1,
+          80
+        ],
+        [
+          43881715,
+          65,
+          3,
+          48
+        ],
+        [
+          50845553,
+          66,
+          1,
+          64
+        ],
+        [
+          49256849,
+          88,
+          2,
+          60
+        ],
+        [
+          52313031,
+          89,
+          1,
+          64
+        ],
+        [
+          71420083,
+          103,
+          1,
+          88
+        ],
+        [
+          52111850,
+          103,
+          3,
+          64
+        ],
+        [
+          54711278,
+          104,
+          1,
+          64
+        ],
+        [
+          45284387,
+          106,
+          3,
+          48
+        ],
+        [
+          73134646,
+          107,
+          3,
+          96
+        ],
+        [
+          42304863,
+          108,
+          1,
+          48
+        ],
+        [
+          50086439,
+          109,
+          1,
+          64
+        ]
+      ],
+      "matches": 4,
+      "memray_peak": 586334135,
+      "peak_kib": 1257476,
+      "rss_kib": 1094636,
+      "start_peak_kib": 495360,
+      "start_rss_kib": 454852,
+      "version": "1.21.0",
+      "wall": 99.1906388009993
+    }
+  },
+  "rejections": {
+    "cases": {
+      "end": {
+        "input": "657d5d2966aba2f4a099850fd8c558511123b7a8f421ecc5715b3be744a7f213",
+        "metrics": {
+          "before_ordinary_rss": {
+            "change_pct": 5.0019,
+            "median_a": 203042.0,
+            "median_b": 213198.0,
+            "paired_pct": [
+              4.9999,
+              5.0039
+            ]
+          },
+          "cpu": {
+            "change_pct": 13.5997,
+            "median_a": 0.38777276650000014,
+            "median_b": 0.4405086549999999,
+            "paired_pct": [
+              5.8724,
+              21.7306
+            ]
+          },
+          "peak_kib": {
+            "change_pct": 0.0888,
+            "median_a": 391678.0,
+            "median_b": 392026.0,
+            "paired_pct": [
+              0.0797,
+              0.098
+            ]
+          },
+          "wall": {
+            "change_pct": 13.6702,
+            "median_a": 0.3877951175018097,
+            "median_b": 0.44080743699851155,
+            "paired_pct": [
+              5.9629,
+              21.7807
+            ]
+          }
+        },
+        "proof": {
+          "count": 1,
+          "errors": "9848df529b35ceacfec5fe3b23578965705ed4d8e99a9b8e8388ca1593e0de3c",
+          "first_loc": [],
+          "first_type": "json_invalid",
+          "title": "GlobalSlot"
+        },
+        "samples": [
+          {
+            "arm": "A",
+            "before_kib": 281692,
+            "before_ordinary_peak": 281692,
+            "before_ordinary_rss": 203044,
+            "before_rss": 203044,
+            "cpu": 0.3976413299999999,
+            "final_rss": 391996,
+            "peak_kib": 391688,
+            "wall": 0.3976814120032941
+          },
+          {
+            "arm": "B",
+            "before_kib": 281884,
+            "before_ordinary_peak": 281884,
+            "before_ordinary_rss": 213196,
+            "before_rss": 203120,
+            "cpu": 0.4209922759999998,
+            "final_rss": 392220,
+            "peak_kib": 392000,
+            "wall": 0.4213947219977854
+          },
+          {
+            "arm": "B",
+            "before_kib": 282024,
+            "before_ordinary_peak": 282024,
+            "before_ordinary_rss": 213200,
+            "before_rss": 203276,
+            "cpu": 0.46002503400000005,
+            "final_rss": 392216,
+            "peak_kib": 392052,
+            "wall": 0.4602201519992377
+          },
+          {
+            "arm": "A",
+            "before_kib": 281844,
+            "before_ordinary_peak": 281844,
+            "before_ordinary_rss": 203040,
+            "before_rss": 203040,
+            "cpu": 0.3779042030000004,
+            "final_rss": 391900,
+            "peak_kib": 391668,
+            "wall": 0.37790882300032536
+          }
+        ]
+      },
+      "order": {
+        "input": "1005e0bb920655dc6db5b45dd4a991da77c64a0f930df246a340629def89e460",
+        "metrics": {
+          "before_ordinary_rss": {
+            "change_pct": 225.6904,
+            "median_a": 203142.0,
+            "median_b": 661614.0,
+            "paired_pct": [
+              226.7045,
+              224.6778
+            ]
+          },
+          "cpu": {
+            "change_pct": 63.4855,
+            "median_a": 4.039807094,
+            "median_b": 6.604499451,
+            "paired_pct": [
+              50.0584,
+              82.6332
+            ]
+          },
+          "peak_kib": {
+            "change_pct": 0.0122,
+            "median_a": 1487072.0,
+            "median_b": 1487254.0,
+            "paired_pct": [
+              0.0207,
+              0.0038
+            ]
+          },
+          "wall": {
+            "change_pct": 62.9105,
+            "median_a": 4.068124652498227,
+            "median_b": 6.627400547500656,
+            "paired_pct": [
+              50.0636,
+              81.084
+            ]
+          }
+        },
+        "proof": {
+          "count": 1,
+          "errors": "5fa7cf7f5534d98d88f13f983938228fb5e0208e6d499c7207e59659866d09ac",
+          "first_loc": [],
+          "first_type": "value_error",
+          "title": "GlobalSlot"
+        },
+        "samples": [
+          {
+            "arm": "A",
+            "before_kib": 342524,
+            "before_ordinary_peak": 342524,
+            "before_ordinary_rss": 202992,
+            "before_rss": 202992,
+            "cpu": 4.74924702,
+            "final_rss": 1487152,
+            "peak_kib": 1487020,
+            "wall": 4.766687365998223
+          },
+          {
+            "arm": "B",
+            "before_kib": 342664,
+            "before_ordinary_peak": 682100,
+            "before_ordinary_rss": 663184,
+            "before_rss": 203140,
+            "cpu": 7.126642,
+            "final_rss": 1487540,
+            "peak_kib": 1487328,
+            "wall": 7.153062190998753
+          },
+          {
+            "arm": "B",
+            "before_kib": 342648,
+            "before_ordinary_peak": 682020,
+            "before_ordinary_rss": 660044,
+            "before_rss": 203112,
+            "cpu": 6.082356901999999,
+            "final_rss": 1487396,
+            "peak_kib": 1487180,
+            "wall": 6.101738904002559
+          },
+          {
+            "arm": "A",
+            "before_kib": 342804,
+            "before_ordinary_peak": 342804,
+            "before_ordinary_rss": 203292,
+            "before_rss": 203292,
+            "cpu": 3.330367168,
+            "final_rss": 1487376,
+            "peak_kib": 1487124,
+            "wall": 3.369561938998231
+          }
+        ]
+      },
+      "request": {
+        "input": "f95761c5922d363d65be6841cf7ed54e7a1a4b525bed32f3b1ffd7ad8ac7cd17",
+        "metrics": {
+          "before_ordinary_rss": {
+            "change_pct": 225.2632,
+            "median_a": 203236.0,
+            "median_b": 661052.0,
+            "paired_pct": [
+              224.3031,
+              226.223
+            ]
+          },
+          "cpu": {
+            "change_pct": 66.7105,
+            "median_a": 2.7480595405,
+            "median_b": 4.581303156,
+            "paired_pct": [
+              53.1219,
+              81.6952
+            ]
+          },
+          "peak_kib": {
+            "change_pct": 0.0203,
+            "median_a": 806590.0,
+            "median_b": 806754.0,
+            "paired_pct": [
+              0.0129,
+              0.0278
+            ]
+          },
+          "wall": {
+            "change_pct": 66.6563,
+            "median_a": 2.7634848990001046,
+            "median_b": 4.6055228154982615,
+            "paired_pct": [
+              53.4036,
+              81.1762
+            ]
+          }
+        },
+        "proof": {
+          "count": 1,
+          "errors": "3277389e6262b04fbd115f412c1e0bc9061e0b56dded1a66416a59e3cbea356a",
+          "first_loc": [
+            "accepted",
+            95
+          ],
+          "first_type": "value_error",
+          "title": "GlobalSlot"
+        },
+        "samples": [
+          {
+            "arm": "A",
+            "before_kib": 342696,
+            "before_ordinary_peak": 342696,
+            "before_ordinary_rss": 203200,
+            "before_rss": 203200,
+            "cpu": 2.8823387719999998,
+            "final_rss": 788460,
+            "peak_kib": 806532,
+            "wall": 2.88956684400182
+          },
+          {
+            "arm": "B",
+            "before_kib": 342548,
+            "before_ordinary_peak": 677764,
+            "before_ordinary_rss": 658984,
+            "before_rss": 202924,
+            "cpu": 4.413492857,
+            "final_rss": 804812,
+            "peak_kib": 806636,
+            "wall": 4.432700292996742
+          },
+          {
+            "arm": "B",
+            "before_kib": 342872,
+            "before_ordinary_peak": 677988,
+            "before_ordinary_rss": 663120,
+            "before_rss": 203232,
+            "cpu": 4.749113455,
+            "final_rss": 807092,
+            "peak_kib": 806872,
+            "wall": 4.778345337999781
+          },
+          {
+            "arm": "A",
+            "before_kib": 343012,
+            "before_ordinary_peak": 343012,
+            "before_ordinary_rss": 203272,
+            "before_rss": 203272,
+            "cpu": 2.6137803090000005,
+            "final_rss": 788536,
+            "peak_kib": 806648,
+            "wall": 2.6374029539983894
+          }
+        ]
+      },
+      "snapshot": {
+        "input": "e150450b7c1cd3ac989332b6e7df23d3b4744e59256272f7187ad9964e685ae2",
+        "metrics": {
+          "before_ordinary_rss": {
+            "change_pct": 224.7002,
+            "median_a": 203156.0,
+            "median_b": 659648.0,
+            "paired_pct": [
+              225.0925,
+              224.3076
+            ]
+          },
+          "cpu": {
+            "change_pct": 50.3594,
+            "median_a": 3.6607479554999998,
+            "median_b": 5.5042777485,
+            "paired_pct": [
+              67.7734,
+              34.1684
+            ]
+          },
+          "peak_kib": {
+            "change_pct": 0.0124,
+            "median_a": 1487116.0,
+            "median_b": 1487300.0,
+            "paired_pct": [
+              0.0043,
+              0.0204
+            ]
+          },
+          "wall": {
+            "change_pct": 50.6038,
+            "median_a": 3.6762523890010925,
+            "median_b": 5.5365769714990165,
+            "paired_pct": [
+              68.8805,
+              33.7094
+            ]
+          }
+        },
+        "proof": {
+          "count": 1,
+          "errors": "6c83cc05ee5f668f9a5f832769f8b237b2bba97d04210d0e82fa5e1850f4b0b8",
+          "first_loc": [],
+          "first_type": "value_error",
+          "title": "GlobalSlot"
+        },
+        "samples": [
+          {
+            "arm": "A",
+            "before_kib": 345936,
+            "before_ordinary_peak": 345936,
+            "before_ordinary_rss": 203248,
+            "before_rss": 203248,
+            "cpu": 3.527509116,
+            "final_rss": 1487396,
+            "peak_kib": 1487220,
+            "wall": 3.5317701150015637
+          },
+          {
+            "arm": "B",
+            "before_kib": 345780,
+            "before_ordinary_peak": 678584,
+            "before_ordinary_rss": 660744,
+            "before_rss": 203052,
+            "cpu": 5.9182227130000005,
+            "final_rss": 1487552,
+            "peak_kib": 1487284,
+            "wall": 5.964470662998792
+          },
+          {
+            "arm": "B",
+            "before_kib": 345948,
+            "before_ordinary_peak": 678616,
+            "before_ordinary_rss": 658552,
+            "before_rss": 203136,
+            "cpu": 5.090332784,
+            "final_rss": 1487556,
+            "peak_kib": 1487316,
+            "wall": 5.108683279999241
+          },
+          {
+            "arm": "A",
+            "before_kib": 345864,
+            "before_ordinary_peak": 345864,
+            "before_ordinary_rss": 203064,
+            "before_rss": 203064,
+            "cpu": 3.7939867949999995,
+            "final_rss": 1487304,
+            "peak_kib": 1487012,
+            "wall": 3.8207346630006214
+          }
+        ]
+      }
+    },
+    "order": "ABBA",
+    "schema": "gen2.perf.large_slot_reject.v1",
+    "source": {
+      "A": "bea379faa1e8393e8bfd5a9b0c3adc0f4c4d65c14558006fdb7bf7b3771cd0ad",
+      "B": "daa82d175c37c06c99aecb4fe2820634fcc451773f27f48cb1d0d23a5fc31e8a"
+    }
+  },
+  "review": {
+    "cases": [
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 0,
+          "split": 1
+        },
+        "case": "full",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ec82115d9e020d4e68e397106887d6f4899304fd93ef1a6325c278fa6a16b366",
+          "fields": "7284ef40fc924af74358e3a398761cdc6ddfd1eb30a8924a630ce86cb1c02ac0",
+          "logs": [
+            4716,
+            9336,
+            9336
+          ],
+          "matches": 96
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 0,
+          "split": 1
+        },
+        "case": "reduced",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "duplicate-early",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "bec0799c7852549589a56df2c1928c90d698fa84564535e5891f05c31c9666cc",
+          "fields": "1b8c4494bad8358129eb7298602d97446306e0fca924c39d4226aaceb689f8e1",
+          "logs": [
+            284,
+            563,
+            563
+          ],
+          "matches": 5
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "escaped-early",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "bec0799c7852549589a56df2c1928c90d698fa84564535e5891f05c31c9666cc",
+          "fields": "1b8c4494bad8358129eb7298602d97446306e0fca924c39d4226aaceb689f8e1",
+          "logs": [
+            284,
+            563,
+            563
+          ],
+          "matches": 5
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "mixed-early",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "7332fe1a1879e6fc326173d897d6265ad31e9eda4e007e6cb1508c55fdb1d3b1",
+          "exception": "ValidationError",
+          "first": "extra_forbidden",
+          "first_loc": [
+            "Accepted"
+          ]
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "duplicate-late",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logs": [
+            0,
+            0,
+            0
+          ],
+          "matches": 0
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "escaped-late",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "fields": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "logs": [
+            0,
+            0,
+            0
+          ],
+          "matches": 0
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "mixed-late",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "7332fe1a1879e6fc326173d897d6265ad31e9eda4e007e6cb1508c55fdb1d3b1",
+          "exception": "ValidationError",
+          "first": "extra_forbidden",
+          "first_loc": [
+            "Accepted"
+          ]
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "duplicate-tail",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "escaped-tail",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 0,
+          "split": 1
+        },
+        "case": "escaped-match",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "extra-array",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "125515acac5112c168b684a5eefcb3577390d914318a11e950ab0a817bd2e716",
+          "exception": "ValidationError",
+          "first": "json_invalid",
+          "first_loc": []
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "false-boundary",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 17,
+          "diagnostics": "4e03b26bb7bfd245381b7ae802b9ddf9aaaf9cfb5291873ff0575c81c45981aa",
+          "exception": "ValidationError",
+          "first": "missing",
+          "first_loc": [
+            "accepted",
+            0,
+            "run_id"
+          ]
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "extra-comma",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "af4ff8c7cc125d3e8e881bd0124b4ed203ae1f9d7e9659a5c3333ebb093660ef",
+          "exception": "ValidationError",
+          "first": "json_invalid",
+          "first_loc": []
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "truncated-tail",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "5511822c7a06cac01378801f9365f90b29b2f50a1ab9ffb1c1d21adef603f270",
+          "exception": "ValidationError",
+          "first": "json_invalid",
+          "first_loc": []
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "trailing-root",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "10becaf0a56402fae01fe197eb0abf53c6884e3f791c4914f3b4bd3b742dec5e",
+          "exception": "ValidationError",
+          "first": "json_invalid",
+          "first_loc": []
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "duplicate-across-cut",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "d099e00ef197c3612630200140767fcf0b8c9e1eb9691f025b2ec908e381419b",
+          "exception": "ValidationError",
+          "first": "value_error",
+          "first_loc": []
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "reordered",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "125c42c71428f4b9daf2b18107e1bdce9487992e5868311ebf42329953378930",
+          "exception": "ValidationError",
+          "first": "value_error",
+          "first_loc": []
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "numeric-string",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 0,
+          "split": 1
+        },
+        "case": "escaped-in-string",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "invalid-last-request",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "f02eaf305bc5c829f07a53197c016865b1cc03bf4cda2dec08972e1effcf4934",
+          "exception": "ValidationError",
+          "first": "value_error",
+          "first_loc": [
+            "accepted",
+            11
+          ]
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "empty-last-rallies",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "be0d59729eee76b30a74e36160b01805af0c5d8f42f81f3667e4ce0064f826df",
+          "exception": "ValidationError",
+          "first": "value_error",
+          "first_loc": [
+            "accepted",
+            11,
+            "result",
+            "rally_log"
+          ]
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "empty-last-stamina",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "c5301542d6fe91a6c70936bd9b55c24d3f2e78fe71490a2d7975d2bdb07d90e5",
+          "exception": "ValidationError",
+          "first": "value_error",
+          "first_loc": [
+            "accepted",
+            11,
+            "result",
+            "stamina_log"
+          ]
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "empty-last-timeline",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "0dcd32b68abae161f5dc69517fe72f339eb8cd39b0c0f74467d0c5b924d9e09d",
+          "exception": "ValidationError",
+          "first": "value_error",
+          "first_loc": [
+            "accepted",
+            11,
+            "result",
+            "timeline_log"
+          ]
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "different-snapshot",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "cc1b4914983b2589d67ae324290bb195172c63353e3b723b20c55824a0975d67",
+          "exception": "ValidationError",
+          "first": "value_error",
+          "first_loc": []
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "implicit-schema",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "count": 1,
+          "diagnostics": "046aef1245878287f36e2bb77770690c60f7f6505cef2506eb70805705741ef9",
+          "exception": "ValidationError",
+          "first": "value_error",
+          "first_loc": []
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 0,
+          "split": 1
+        },
+        "case": "foreign-owner",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "diagnostics": "849998ab088c8ac4ea93627a3be6e63f3845352f9224e6f34509be85015276e1",
+          "exception": "G2IntegrityError"
+        }
+      },
+      {
+        "calls": {
+          "attempt": 1,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "observer",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "callbacks": "922d979eb65add48b2829e0fde5fffff80c27c515ffa44e7b914e8a25ace877b",
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12,
+          "observed": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 0,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "direct",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 0,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "verify-direct",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 0,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "incomplete",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 0,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "verify-facts",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 0,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "no-facts",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 0,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "readers",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      },
+      {
+        "calls": {
+          "attempt": 0,
+          "ordinary": 1,
+          "split": 0
+        },
+        "case": "below-limit",
+        "equal": true,
+        "expected": true,
+        "reference": {
+          "content": "ced75d7ace15fc6d11254e2ff1a401507b90094eade342317df501fd76203992",
+          "fields": "215792f315509521e8bbf66aa4e0c6d1f2ec60059514c1ceb68aa51c35155b7f",
+          "logs": [
+            636,
+            1260,
+            1260
+          ],
+          "matches": 12
+        }
+      }
+    ],
+    "tested": 35
+  },
+  "scan": {
+    "affinity": [
+      0,
+      4
+    ],
+    "checked": {
+      "active": 0,
+      "matches": 1810,
+      "moments": 191652,
+      "rallies": 96731,
+      "raw_bytes": 1516502142,
+      "slots": 33,
+      "stamina": 191652
+    },
+    "closed": 424,
+    "code": "daa82d175c37c06c99aecb4fe2820634fcc451773f27f48cb1d0d23a5fc31e8a",
+    "events": 425,
+    "file": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+    "head": [
+      "rev-000628",
+      "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+    ],
+    "profile": "fast",
+    "skipped": [],
+    "slots": [
+      {
+        "bytes": 63638774,
+        "check": {
+          "canonical": "c754e23ad63e2ea94ee7fdf2fd2d37e560010d35479a478df1d5907ce4f35647",
+          "count": 80,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "6d75e7568bd0751ae17b808f0417cb53ac60f2c9b108d0cbde6415df8478e4e3",
+          "moments": 8142,
+          "names": "c54bb708f21e089780f1f22d72987f193a652bdbcc619908d5e2149937287ac1",
+          "number": 1,
+          "rally": 4111,
+          "snapshot": "27e976bd6e199cf089c8838880f9afd510e08b078fc2cd572b89f1e9baf41e8c",
+          "supplied": "6d75e7568bd0751ae17b808f0417cb53ac60f2c9b108d0cbde6415df8478e4e3",
+          "transitions": 8142,
+          "week": 65
+        },
+        "index": 80,
+        "splits": [
+          15824635,
+          15496830,
+          14705421,
+          15137622
+        ],
+        "timings": [
+          [
+            2.1471146469993982,
+            2.1325918879999994
+          ],
+          [
+            1.5213396830004058,
+            1.5166541549999994
+          ]
+        ]
+      },
+      {
+        "bytes": 43881715,
+        "check": {
+          "canonical": "b13cb711d203e173733339237214a47ed804270d928ba115f7baa9d3cf77f9b2",
+          "count": 48,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "25fe13934e6cbb28aa795158a01e6b874a22cb38a069d8ac16d5365370fab50d",
+          "moments": 5552,
+          "names": "c1bc1e6f7353062539016370254696fff8080b371ac6e5a0bacf6900528643a8",
+          "number": 3,
+          "rally": 2800,
+          "snapshot": "e91c61f8cd990195f3a999348cab3616fe11e118a1976781af2bbff35708ae84",
+          "supplied": "25fe13934e6cbb28aa795158a01e6b874a22cb38a069d8ac16d5365370fab50d",
+          "transitions": 5552,
+          "week": 65
+        },
+        "index": 82,
+        "splits": [
+          10664053,
+          10605280,
+          10484757,
+          9822373
+        ],
+        "timings": [
+          [
+            1.2375064789994212,
+            1.222302646000001
+          ],
+          [
+            1.0131987460008531,
+            1.0130483969999986
+          ]
+        ]
+      },
+      {
+        "bytes": 50845553,
+        "check": {
+          "canonical": "a23b2736771234a021112f1cb82d0eabdc1f9705e8ae63ec388a20761623467c",
+          "count": 64,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "597ae24498ae1ec89ef403f78ed592fe6cd077a0f2ba5be60839ced07c0c6772",
+          "moments": 6462,
+          "names": "5288b0cae82f92ae532223d5ebe8afa634b2a607eacc3d600e58e7753efc2f56",
+          "number": 1,
+          "rally": 3263,
+          "snapshot": "c3ef14d7eea38cb86f5b3f71d55da132e6411609e52043119a7b3352d67d9e4a",
+          "supplied": "597ae24498ae1ec89ef403f78ed592fe6cd077a0f2ba5be60839ced07c0c6772",
+          "transitions": 6462,
+          "week": 66
+        },
+        "index": 88,
+        "splits": [
+          13426722,
+          11668622,
+          11308286,
+          12101708
+        ],
+        "timings": [
+          [
+            1.1092444759997306,
+            1.1071792070000015
+          ],
+          [
+            1.2763154039967048,
+            1.2760188929999998
+          ]
+        ]
+      },
+      {
+        "bytes": 48315820,
+        "check": {
+          "canonical": "d0e61d21f3a291a807535e8eed51ef4cc76da78bd35beac90ce525a307b9487e",
+          "count": 56,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "ab68a967d40dbb5e4fc36d7c2615646c76c970273535be2ab13b5e8cc3848b8b",
+          "moments": 6142,
+          "names": "22dbd372c4b53378f5f82efe9fefb99bea503806dcac5b29b8ce36e6425bb01b",
+          "number": 3,
+          "rally": 3099,
+          "snapshot": "84a43d92b8fcf75c3121184cb2f0cedf3fe0c07e554fea60303edf642cf83e03",
+          "supplied": "ab68a967d40dbb5e4fc36d7c2615646c76c970273535be2ab13b5e8cc3848b8b",
+          "transitions": 6142,
+          "week": 68
+        },
+        "index": 99,
+        "splits": [
+          12688843,
+          11218525,
+          11430155,
+          10685020
+        ],
+        "timings": [
+          [
+            1.0448565260012401,
+            1.0448212809999973
+          ],
+          [
+            1.3391401009976107,
+            1.3229043539999985
+          ]
+        ]
+      },
+      {
+        "bytes": 52449917,
+        "check": {
+          "canonical": "d88cf35e02b07eda07d0150ec001edb5d35a2842612d2a1fbb0a20de2d4b7899",
+          "count": 64,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "e193fdd58fe02a8e3fcee60a8e51b67982a5d7870e419f5ea1c9866a8b0df669",
+          "moments": 6608,
+          "names": "efbf21a094d8ff976ce25b0d87103b15320d1e93acba72e22a258bd4683fd6c5",
+          "number": 1,
+          "rally": 3336,
+          "snapshot": "474e20c25a8dcb5a13810affdf777b1f92a8bf45fb55cbdaca7c8a35c661a835",
+          "supplied": "e193fdd58fe02a8e3fcee60a8e51b67982a5d7870e419f5ea1c9866a8b0df669",
+          "transitions": 6608,
+          "week": 70
+        },
+        "index": 113,
+        "splits": [
+          13267246,
+          12046918,
+          12779764,
+          11942279
+        ],
+        "timings": [
+          [
+            1.5056054340020637,
+            1.505403459
+          ],
+          [
+            1.479973293000512,
+            1.479685283000002
+          ]
+        ]
+      },
+      {
+        "bytes": 49477333,
+        "check": {
+          "canonical": "363793aa2aa9b9d31f90155669c33c750454c94566bd553f7caecacf106bb1d9",
+          "count": 60,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "8bcbbdef1b03b42378f430d5cbbe6e7ed5c32c998b453ab0f14501f5fc55801a",
+          "moments": 6270,
+          "names": "6001425ba1ba072642e319dbf34995f9f3a716aa17a219a0d1e2ccbdf2000619",
+          "number": 3,
+          "rally": 3165,
+          "snapshot": "1044eff9f5af7855807bd0dfd4d8f620a57f800d0105da4550a4727e8551b25f",
+          "supplied": "8bcbbdef1b03b42378f430d5cbbe6e7ed5c32c998b453ab0f14501f5fc55801a",
+          "transitions": 6270,
+          "week": 70
+        },
+        "index": 115,
+        "splits": [
+          11891640,
+          12316153,
+          11401506,
+          11474841
+        ],
+        "timings": [
+          [
+            1.1739526809978997,
+            1.1725219839999994
+          ],
+          [
+            1.350310867997905,
+            1.341549262000001
+          ]
+        ]
+      },
+      {
+        "bytes": 43328086,
+        "check": {
+          "canonical": "4cc95c0663a320456b3488f7432cde8e77761f355b51a466922151ef9fe85c15",
+          "count": 56,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "576dea99b2333dcf5726b2717c7d3370e3ee5c9c1b0543c49e90db99bf60e532",
+          "moments": 5458,
+          "names": "c789d6ad7fb3085a466c34b4675e4970b6f75cc3d5398f0ae25cbf7df2e4b887",
+          "number": 1,
+          "rally": 2757,
+          "snapshot": "b47804cd85a727812403f7b754d3201ed244e2fb38283d77acd32f9a53996b65",
+          "supplied": "576dea99b2333dcf5726b2717c7d3370e3ee5c9c1b0543c49e90db99bf60e532",
+          "transitions": 5458,
+          "week": 71
+        },
+        "index": 121,
+        "splits": [
+          10963063,
+          10541146,
+          9270398,
+          10254231
+        ],
+        "timings": [
+          [
+            1.0830943850014592,
+            1.081957023000001
+          ],
+          [
+            1.0864090439972642,
+            1.085947908999998
+          ]
+        ]
+      },
+      {
+        "bytes": 37063768,
+        "check": {
+          "canonical": "de39e8ce4001abecc7ca76d6c5050b32958265d9721cbcedc95c2936c0a8004d",
+          "count": 44,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "a5ff2732998bc5e256fe2e8577ee6be53a68533df897077dae57aaa11ab8168e",
+          "moments": 4644,
+          "names": "e6384a7c39fd3c60612718b2414575407e2c15374bb75b7b2978a20e169fa544",
+          "number": 3,
+          "rally": 2344,
+          "snapshot": "0e01e597a8e0b6092555d5bf186a49113bd44ae385886335d90ed9aef233464e",
+          "supplied": "a5ff2732998bc5e256fe2e8577ee6be53a68533df897077dae57aaa11ab8168e",
+          "transitions": 4644,
+          "week": 71
+        },
+        "index": 123,
+        "splits": [
+          9135087,
+          8604294,
+          8728342,
+          8359570
+        ],
+        "timings": [
+          [
+            0.8766150760020537,
+            0.8763598020000032
+          ],
+          [
+            1.0726347290001286,
+            1.0720906869999993
+          ]
+        ]
+      },
+      {
+        "bytes": 35271631,
+        "check": {
+          "canonical": "a54bc6592f6b9ba84ed3c74e1b2198243ee6f900c94e9f17c40ca10ab36a998b",
+          "count": 44,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "152d3503add9efa2d9997458efd02e763054eeefa69ee67dd706f608440af5db",
+          "moments": 4376,
+          "names": "8f83a7ac2553d8d2002c1a9ead01e0b71080b506d79b3f4c03605f95c910d628",
+          "number": 1,
+          "rally": 2210,
+          "snapshot": "658c643e062edfae0214e2470ef747136fb8a19fae5dcba142b901d189a62950",
+          "supplied": "152d3503add9efa2d9997458efd02e763054eeefa69ee67dd706f608440af5db",
+          "transitions": 4376,
+          "week": 73
+        },
+        "index": 137,
+        "splits": [
+          8910664,
+          7651036,
+          8482328,
+          8015712
+        ],
+        "timings": [
+          [
+            1.0418652539992763,
+            1.0416558800000004
+          ],
+          [
+            1.0443821490007394,
+            1.0440141520000026
+          ]
+        ]
+      },
+      {
+        "bytes": 37594999,
+        "check": {
+          "canonical": "be79c1c50bd3c499ae6f8fda0ff2ae53c3afaa9335cd29507e84f991453e2616",
+          "count": 44,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "2d2204d26c22e64740d0004803e5ff3eefc300b2fe59ad4f5edeb1b8a6fcd3a7",
+          "moments": 4742,
+          "names": "4a0281bb4496fdb5f93c623ac947a7ce25564b3d1d35bed7d7c99f3d1838111c",
+          "number": 3,
+          "rally": 2393,
+          "snapshot": "1f66a4cb5d7e98483fe4d1b6348fa9bac16c5b5b102d302399ef2edd22021dbd",
+          "supplied": "2d2204d26c22e64740d0004803e5ff3eefc300b2fe59ad4f5edeb1b8a6fcd3a7",
+          "transitions": 4742,
+          "week": 75
+        },
+        "index": 155,
+        "splits": [
+          8923038,
+          9383999,
+          8778354,
+          8266314
+        ],
+        "timings": [
+          [
+            1.2614295429993945,
+            1.2320964379999992
+          ],
+          [
+            1.0067738700017799,
+            1.0064883710000032
+          ]
+        ]
+      },
+      {
+        "bytes": 44210349,
+        "check": {
+          "canonical": "50d45362627a848dbc3a8ab9b27d0bc424cc5314d4b19356bc13fd20ce6b49f1",
+          "count": 56,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "8f1f9b0979d2032c0bcd1a5f541754c71dcfd8d6738e6742a61666da49decd60",
+          "moments": 5506,
+          "names": "7e71149f47a0f01cb9b57fb1d307cc8cd90114aa8a3f5618a65fca135afc335a",
+          "number": 1,
+          "rally": 2781,
+          "snapshot": "5c299735fe74f8f6a36dc0d762a9f8e2f5942e399ac086bcf7e27f9b3cb21ccb",
+          "supplied": "8f1f9b0979d2032c0bcd1a5f541754c71dcfd8d6738e6742a61666da49decd60",
+          "transitions": 5506,
+          "week": 79
+        },
+        "index": 185,
+        "splits": [
+          10824517,
+          10204106,
+          10612397,
+          10239876
+        ],
+        "timings": [
+          [
+            1.1561327920026088,
+            1.155794733999997
+          ],
+          [
+            1.2521200609990046,
+            1.2475001690000056
+          ]
+        ]
+      },
+      {
+        "bytes": 34238369,
+        "check": {
+          "canonical": "70e0bfcc6afc7ff0a7b3a4bce5a65403a6ae8d42beb4587918638fd485e78fe4",
+          "count": 40,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "0a686c690b38eca6f6ff9eba0b185fa6b6ff6ec4b088d240436627cd8372907c",
+          "moments": 4256,
+          "names": "bec2a6ec951b16ccf4ff5ed07ab82c60991da309f897dc40a547230378903cd7",
+          "number": 3,
+          "rally": 2148,
+          "snapshot": "42b206257d58804edff520b7c6e487edf230ddaee34ffbbac8c85801f970d340",
+          "supplied": "0a686c690b38eca6f6ff9eba0b185fa6b6ff6ec4b088d240436627cd8372907c",
+          "transitions": 4256,
+          "week": 79
+        },
+        "index": 187,
+        "splits": [
+          8601796,
+          7708217,
+          8000003,
+          7683611
+        ],
+        "timings": [
+          [
+            0.9284024459993816,
+            0.9274791120000003
+          ],
+          [
+            1.0380795130004117,
+            1.0370722930000085
+          ]
+        ]
+      },
+      {
+        "bytes": 41350976,
+        "check": {
+          "canonical": "4ba0d690d57279b4297ede37e02e8c1113773a911a121187b32ac69335489410",
+          "count": 48,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "2b545b15855108275a109162baf7d6efdbc4b0d5ec721c89487b6dcf69f0e702",
+          "moments": 5264,
+          "names": "1e991785260b45b8afbf1103f97901008539765e46f227477f4a5e1d77d82517",
+          "number": 3,
+          "rally": 2656,
+          "snapshot": "5012b588e7c03fa8320a59a585f3927b31c05c3286452716e38a506d6647c557",
+          "supplied": "2b545b15855108275a109162baf7d6efdbc4b0d5ec721c89487b6dcf69f0e702",
+          "transitions": 5264,
+          "week": 80
+        },
+        "index": 195,
+        "splits": [
+          10016442,
+          9650201,
+          10129221,
+          9281566
+        ],
+        "timings": [
+          [
+            1.3171919279993745,
+            1.3082744210000072
+          ],
+          [
+            1.1027143569990585,
+            1.080687999999995
+          ]
+        ]
+      },
+      {
+        "bytes": 49256849,
+        "check": {
+          "canonical": "b7c7b73aede9deec6e9304845be7f9beb8311e7bcd21e5f99bf6c9e9f06ff0a2",
+          "count": 60,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "63f371d7e40c57e8651c547134e9d4bc04271058c8ace7a94da8bcd395c1b0d1",
+          "moments": 6220,
+          "names": "ad77b473e8ef051870c364131ae1a47ac7a3f3d5a7f375639e94a914cfa44696",
+          "number": 2,
+          "rally": 3140,
+          "snapshot": "70f125c51f4be8d131c37cf9a8ecad2bc2e30520715b05f0b8698f3af17326a0",
+          "supplied": "63f371d7e40c57e8651c547134e9d4bc04271058c8ace7a94da8bcd395c1b0d1",
+          "transitions": 6220,
+          "week": 88
+        },
+        "index": 230,
+        "splits": [
+          12336511,
+          11223738,
+          12058884,
+          11275669
+        ],
+        "timings": [
+          [
+            1.4638199190012529,
+            1.4563705529999993
+          ],
+          [
+            1.58332975400117,
+            1.5687661340000005
+          ]
+        ]
+      },
+      {
+        "bytes": 52313031,
+        "check": {
+          "canonical": "8fc512afe550b7fc85fcb5f78b3acc3cdc636dda88c3b4edadbf1cc6f837b152",
+          "count": 64,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "608eaa87b49a5eb21a25d9f98959c80b3372ce604f68bd44aa13e197436a7618",
+          "moments": 6660,
+          "names": "be7b0ca74ec6a736d2d0b1e3a8a8accdfa84baf2a0602b8d683aebd8614fc047",
+          "number": 1,
+          "rally": 3362,
+          "snapshot": "e3951cc2c94f213f5a13a7cdadaa59527501dea6635524a835da42291b67d158",
+          "supplied": "608eaa87b49a5eb21a25d9f98959c80b3372ce604f68bd44aa13e197436a7618",
+          "transitions": 6660,
+          "week": 89
+        },
+        "index": 237,
+        "splits": [
+          12836588,
+          12695328,
+          12147273,
+          12316464
+        ],
+        "timings": [
+          [
+            1.5171680969979207,
+            1.4939969590000004
+          ],
+          [
+            1.5725639980009873,
+            1.57104846
+          ]
+        ]
+      },
+      {
+        "bytes": 40998547,
+        "check": {
+          "canonical": "c12e35a442064f479c0192980c68dfe97c92c2b5d82db704da73f5bb8fe7e767",
+          "count": 48,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "bfab8cf3be123946c27c9bdd3b1aedf81f1ce4dadf9a7c78535f06a06f931821",
+          "moments": 5144,
+          "names": "11f302472189b6e4d42d4bedd2ab70e06a10d76c0e2578c5875e7d473ec7b0dc",
+          "number": 3,
+          "rally": 2596,
+          "snapshot": "2ec9798d50ca34c5d6fe16916069abd26f55ce2ff1ed00db1983d6b5811b1d76",
+          "supplied": "bfab8cf3be123946c27c9bdd3b1aedf81f1ce4dadf9a7c78535f06a06f931821",
+          "transitions": 5144,
+          "week": 91
+        },
+        "index": 248,
+        "splits": [
+          9928137,
+          9796786,
+          9699368,
+          9326289
+        ],
+        "timings": [
+          [
+            1.0020411869991221,
+            1.0005183059999894
+          ],
+          [
+            1.5701275020001049,
+            1.5690483000000057
+          ]
+        ]
+      },
+      {
+        "bytes": 33963365,
+        "check": {
+          "canonical": "da4f96540e464ba29fdf4b5fd325b44d861aab9da47393527a44d67373ff8ed6",
+          "count": 40,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "8eabe4fa18fcb71d5c3e15e4c5a7380e219a98221a8624f0a1550da5b4106cce",
+          "moments": 4234,
+          "names": "7ecca31498d2c9cd80176af37b7000e4f65b42735071be353a34f6bcc73e3cfb",
+          "number": 4,
+          "rally": 2137,
+          "snapshot": "3f7cc27cfce94282a2c16f034e2f1995064f92de8647844fe49c950694c65550",
+          "supplied": "8eabe4fa18fcb71d5c3e15e4c5a7380e219a98221a8624f0a1550da5b4106cce",
+          "transitions": 4234,
+          "week": 91
+        },
+        "index": 249,
+        "splits": [
+          8212487,
+          7874126,
+          8189220,
+          7481629
+        ],
+        "timings": [
+          [
+            0.96634481199726,
+            0.966239212000005
+          ],
+          [
+            0.8584691989999556,
+            0.8565178809999878
+          ]
+        ]
+      },
+      {
+        "bytes": 39131459,
+        "check": {
+          "canonical": "d39f61629c65a4e831cc7a4bc5b435100542b28f560697ff989f2a08f2382cd5",
+          "count": 44,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "12d1b7fe805798d5818ea5ea8aceaf1c882d421ad763ab1c205fc0749cfcaa10",
+          "moments": 4922,
+          "names": "febc76e3db1ccef23b7c23a03d3d5b143fe1805fb8fbbeb09088c058bfe89ece",
+          "number": 1,
+          "rally": 2483,
+          "snapshot": "dfcf491d3ad9d3b20e9c93c9f32e3fde9981cff3435bfbc7ed0dd28cd389e6a0",
+          "supplied": "12d1b7fe805798d5818ea5ea8aceaf1c882d421ad763ab1c205fc0749cfcaa10",
+          "transitions": 4922,
+          "week": 95
+        },
+        "index": 278,
+        "splits": [
+          10143761,
+          9093234,
+          8776708,
+          8885236
+        ],
+        "timings": [
+          [
+            1.4053777660010383,
+            1.3836546010000035
+          ],
+          [
+            1.0099579910020111,
+            0.9997747389999887
+          ]
+        ]
+      },
+      {
+        "bytes": 40551621,
+        "check": {
+          "canonical": "64dfc60b9995bb20b6e29b74bb93fb0877d70ff77960e5fbd8ff9fc5e9362bce",
+          "count": 48,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "a19ef320ee6a398e0a440b2aca3a8d067f840f5536c3c0215cdb115980737200",
+          "moments": 5118,
+          "names": "5caea84fe3d8847ee4e44960f5eeaa1939bebfd455719d1d8e5b84b4239a2d73",
+          "number": 3,
+          "rally": 2583,
+          "snapshot": "a0d0be8a9e4ac70b3eb95b56c58b1e08c260b771443f08ad962e9c771d7b6ad9",
+          "supplied": "a19ef320ee6a398e0a440b2aca3a8d067f840f5536c3c0215cdb115980737200",
+          "transitions": 5118,
+          "week": 95
+        },
+        "index": 280,
+        "splits": [
+          10495570,
+          9202079,
+          9975648,
+          8623741
+        ],
+        "timings": [
+          [
+            1.2941131400002632,
+            1.2917191890000055
+          ],
+          [
+            1.4440050280027208,
+            1.4287045889999774
+          ]
+        ]
+      },
+      {
+        "bytes": 42704087,
+        "check": {
+          "canonical": "b057c62ca37f5fb822bf391bcc597a402239db3c27ff36e3cb5e7b6ff49196c0",
+          "count": 48,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "aab92b486b0ab5e36315f6cf4abb7f6cbda43cec5b7aa00a1a048e6000973d68",
+          "moments": 5386,
+          "names": "705d5054fed557d208d0627357d06cdcd1febe737a90713c4912a26f16a54a66",
+          "number": 2,
+          "rally": 2717,
+          "snapshot": "ca510e150a00bffaf8da604031a2ce2766923e55cc7c9943fcd03116552f0283",
+          "supplied": "aab92b486b0ab5e36315f6cf4abb7f6cbda43cec5b7aa00a1a048e6000973d68",
+          "transitions": 5386,
+          "week": 97
+        },
+        "index": 295,
+        "splits": [
+          10818088,
+          10117737,
+          10060251,
+          9429827
+        ],
+        "timings": [
+          [
+            1.277598381999269,
+            1.2614971960000219
+          ],
+          [
+            1.4212187670018466,
+            1.4085747689999835
+          ]
+        ]
+      },
+      {
+        "bytes": 42269521,
+        "check": {
+          "canonical": "25bd7ac6f68ed33e3605252075d80a24961e900acd87bed86470c147ac596933",
+          "count": 52,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "090e610cdc3b040df8f008a05a31cf67397539dea2aa3b553385f0f745a98b71",
+          "moments": 5298,
+          "names": "ed1109fcbbf107b155188e922eac37611aff2eeaf1e54cdbd30d8655c3d3c665",
+          "number": 1,
+          "rally": 2675,
+          "snapshot": "5f9977134dacc590342e2b5ade1eb127032211d6530300a85c0c524c28030c36",
+          "supplied": "090e610cdc3b040df8f008a05a31cf67397539dea2aa3b553385f0f745a98b71",
+          "transitions": 5298,
+          "week": 100
+        },
+        "index": 318,
+        "splits": [
+          10516322,
+          9639343,
+          10656600,
+          9134662
+        ],
+        "timings": [
+          [
+            1.3908963960020628,
+            1.3525671069999987
+          ],
+          [
+            1.1191279390004638,
+            1.1183708709999962
+          ]
+        ]
+      },
+      {
+        "bytes": 41464343,
+        "check": {
+          "canonical": "33e478d62acacc9c6b71110783e5ae1de0e7adf82b8e5ade5a900d7e8012ebb5",
+          "count": 48,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "470637c43a221c7b7828c292dfc92854d2332365cfe26975aa2684b0aeba3d97",
+          "moments": 5210,
+          "names": "9e9a793a985ca72871d0a564b980457e2816987c9f04285ded5a4e8d334f7fab",
+          "number": 3,
+          "rally": 2629,
+          "snapshot": "8dc22a1f25f31eb96c03369686ff1b72be4331937c31c9931156154520593d93",
+          "supplied": "470637c43a221c7b7828c292dfc92854d2332365cfe26975aa2684b0aeba3d97",
+          "transitions": 5210,
+          "week": 100
+        },
+        "index": 320,
+        "splits": [
+          10828271,
+          8972032,
+          9824779,
+          9537350
+        ],
+        "timings": [
+          [
+            1.2753998159969342,
+            1.265081557000002
+          ],
+          [
+            1.333916807998321,
+            1.2837287899999978
+          ]
+        ]
+      },
+      {
+        "bytes": 48175936,
+        "check": {
+          "canonical": "73b424134c08182f21c4a5ed12141261193d1e6d950d179abcc3f1b703ef3802",
+          "count": 56,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "8e95f90223aae66f600db15d53a4191e5d4f50f8224e883d79857acff7ae0009",
+          "moments": 6096,
+          "names": "d52ae35c8da094abb3a89d0227b72bff3ff7fe81d767b49543b154d707ddad71",
+          "number": 1,
+          "rally": 3076,
+          "snapshot": "f4442fcf08692662fefbe3a113eaa3b3695ec8c14d336d139f9cf43f99eb2d85",
+          "supplied": "8e95f90223aae66f600db15d53a4191e5d4f50f8224e883d79857acff7ae0009",
+          "transitions": 6096,
+          "week": 101
+        },
+        "index": 326,
+        "splits": [
+          12181435,
+          11030709,
+          11341287,
+          11322954
+        ],
+        "timings": [
+          [
+            1.1304230599998846,
+            1.1258487409999987
+          ],
+          [
+            1.4638195080005971,
+            1.44664269499998
+          ]
+        ]
+      },
+      {
+        "bytes": 39592509,
+        "check": {
+          "canonical": "3bd5d714a1cfa37834960570aa63b96c18aa79dcbdb9922cc2490c22dff55cf0",
+          "count": 44,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "2922c3c2f67170a45e0864686a1808c421d29cfaf0793dee8c839880e70587e3",
+          "moments": 4970,
+          "names": "807448450932384eb5027f81c21cf9749ce8eea72a4ef54d583caab21eb64c7f",
+          "number": 3,
+          "rally": 2507,
+          "snapshot": "a613168eca93deab2c95e336f848ba0ac9497d2f8c52f78c1a00590a60be11d2",
+          "supplied": "2922c3c2f67170a45e0864686a1808c421d29cfaf0793dee8c839880e70587e3",
+          "transitions": 4970,
+          "week": 101
+        },
+        "index": 328,
+        "splits": [
+          10060644,
+          8961467,
+          9263614,
+          9070056
+        ],
+        "timings": [
+          [
+            1.0873863810011244,
+            1.0805860590000123
+          ],
+          [
+            1.0503447640003287,
+            1.0361186499999917
+          ]
+        ]
+      },
+      {
+        "bytes": 71420083,
+        "check": {
+          "canonical": "c053b9669f20336abe6e5c249e1ef4313be1793788e2b3ccf789c40dccdd34bb",
+          "count": 88,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "5161ed95392c661a6f506b8653e317fb77957cebf63176fa8bba4ff9d6aa5d26",
+          "moments": 9140,
+          "names": "9e3aed728165759173553216e5ca034b54e54c92037c651e84c73e5a2337205a",
+          "number": 1,
+          "rally": 4614,
+          "snapshot": "5b78644d51bd9301afb3088d1b4ee462a870374eccb18d4eee18552cf995a4b3",
+          "supplied": "5161ed95392c661a6f506b8653e317fb77957cebf63176fa8bba4ff9d6aa5d26",
+          "transitions": 9140,
+          "week": 103
+        },
+        "index": 342,
+        "splits": [
+          17286582,
+          17440322,
+          16973583,
+          17196414
+        ],
+        "timings": [
+          [
+            1.7508603330024926,
+            1.7387157239999738
+          ],
+          [
+            1.590075177999097,
+            1.5863901559999931
+          ]
+        ]
+      },
+      {
+        "bytes": 52111850,
+        "check": {
+          "canonical": "17e4f773384016875aa5b95a43891ce25b6f69b779a5f365c714c62314747fb3",
+          "count": 64,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "591ffffd950e0625ecfec35f9a64b1bb07243af359c558c947700f795e49a594",
+          "moments": 6592,
+          "names": "e1c21ab09be9e90511a15cbb37260c928ddafee7f28ebef550919d33b0a5e008",
+          "number": 3,
+          "rally": 3328,
+          "snapshot": "9892e7f81da55f5fe11c391d23ba88194b434b9d2541f4b9fc1dcff75b15a227",
+          "supplied": "591ffffd950e0625ecfec35f9a64b1bb07243af359c558c947700f795e49a594",
+          "transitions": 6592,
+          "week": 103
+        },
+        "index": 344,
+        "splits": [
+          13002316,
+          12431817,
+          12087564,
+          12193530
+        ],
+        "timings": [
+          [
+            1.1827178349994938,
+            1.1747277079999776
+          ],
+          [
+            1.2341256569998222,
+            1.2336623679999832
+          ]
+        ]
+      },
+      {
+        "bytes": 54711278,
+        "check": {
+          "canonical": "b8f02f4749a49220ef71e06e3457b499fa3cbdb798f2487c73ef37222cadcb53",
+          "count": 64,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "d83db2401485515139f3a9f8e193796f6149e3f16169a59887eb33992ed3f66f",
+          "moments": 6988,
+          "names": "c11069c7354529111fdd321a36a62dd2f603907b9c4b08e8f72ea3204d63b168",
+          "number": 1,
+          "rally": 3526,
+          "snapshot": "04ca512a32c07cb3638b5b8206168e12672fec009762c85fbef95a3f7ad21948",
+          "supplied": "d83db2401485515139f3a9f8e193796f6149e3f16169a59887eb33992ed3f66f",
+          "transitions": 6988,
+          "week": 104
+        },
+        "index": 350,
+        "splits": [
+          13744655,
+          12845465,
+          13374129,
+          12405863
+        ],
+        "timings": [
+          [
+            1.175076398998499,
+            1.1620026059999873
+          ],
+          [
+            1.202902108001581,
+            1.2024346669999773
+          ]
+        ]
+      },
+      {
+        "bytes": 45284387,
+        "check": {
+          "canonical": "1c66a9f2e46b21731346e0fa422e89a524b7a19df46ed683b37fcfd352702c34",
+          "count": 48,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "6ff28cb5c4c54a3784503a31c3a50da555eaeac5bbb185bbf40be27496a03f83",
+          "moments": 5738,
+          "names": "98e135d326dea3af464391dbede8800d7b1e7838f93911ecf6443ba3c8cb2962",
+          "number": 3,
+          "rally": 2893,
+          "snapshot": "5b111c9d873d7609a216e72797256c420c2ee98dc6e96a237428f15fadd3998b",
+          "supplied": "6ff28cb5c4c54a3784503a31c3a50da555eaeac5bbb185bbf40be27496a03f83",
+          "transitions": 5738,
+          "week": 106
+        },
+        "index": 361,
+        "splits": [
+          11494293,
+          10543197,
+          10366524,
+          10645449
+        ],
+        "timings": [
+          [
+            1.022562795002159,
+            1.022508719000001
+          ],
+          [
+            0.9778436689994123,
+            0.977434938000016
+          ]
+        ]
+      },
+      {
+        "bytes": 73134646,
+        "check": {
+          "canonical": "ec82115d9e020d4e68e397106887d6f4899304fd93ef1a6325c278fa6a16b366",
+          "count": 96,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "ade33e0b37e0682379bde10912306631c715d818cb30d54c8425d3dfa4f0f3f7",
+          "moments": 9336,
+          "names": "69f915f75a740a7a67e2955e2e58effd2616caafca2863a1c3e4def13e3852e0",
+          "number": 3,
+          "rally": 4716,
+          "snapshot": "11e1c9898fa8bee97b8d53a10acff10d771a6443e1e2323f571bd0c5bd9bd3b9",
+          "supplied": "ade33e0b37e0682379bde10912306631c715d818cb30d54c8425d3dfa4f0f3f7",
+          "transitions": 9336,
+          "week": 107
+        },
+        "index": 369,
+        "splits": [
+          17998985,
+          18036889,
+          16992147,
+          17574791
+        ],
+        "timings": [
+          [
+            1.5168960170012724,
+            1.5165875000000142
+          ],
+          [
+            1.6568210389996239,
+            1.655403179999979
+          ]
+        ]
+      },
+      {
+        "bytes": 42304863,
+        "check": {
+          "canonical": "a152f9793c3fddfc94c323ec8539ffa90c52941c7c00cce500dfd3b1846afe2a",
+          "count": 48,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "cfbb92eb05d975a98a75d66c2f59d62d9806158f5833b2dfba1525ec3ea2b35e",
+          "moments": 5334,
+          "names": "996d19b12719157698b9a3416fdb05cc90be62afd76ac0bceb24494434675a92",
+          "number": 1,
+          "rally": 2691,
+          "snapshot": "e9f4609f3f26aa4eefc3b936fe7149b991d818eadcf9a3bde57e8060ee16bc08",
+          "supplied": "cfbb92eb05d975a98a75d66c2f59d62d9806158f5833b2dfba1525ec3ea2b35e",
+          "transitions": 5334,
+          "week": 108
+        },
+        "index": 371,
+        "splits": [
+          10559341,
+          10374459,
+          9969278,
+          9123311
+        ],
+        "timings": [
+          [
+            1.233142561999557,
+            1.1994852410000192
+          ],
+          [
+            1.0271447199993418,
+            1.027111815000012
+          ]
+        ]
+      },
+      {
+        "bytes": 50086439,
+        "check": {
+          "canonical": "50f2ce179868ebd9bcba00e199ffa5cf417370af0b4d3bf1822ea5576d4edf1f",
+          "count": 64,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "aa46899212f3fcc1a9181796dee6c4dc021296d9e837f9dc240addc14d2e825f",
+          "moments": 6368,
+          "names": "80c3e720062ad6f3aa0eecdcbe5517b3a6575cd69fd72eb0d1099f59380f4686",
+          "number": 1,
+          "rally": 3216,
+          "snapshot": "9875dbf22ec73c18792da4299141622e1a33c75469e205f23d7d7ab6259442f8",
+          "supplied": "aa46899212f3fcc1a9181796dee6c4dc021296d9e837f9dc240addc14d2e825f",
+          "transitions": 6368,
+          "week": 109
+        },
+        "index": 374,
+        "splits": [
+          12166107,
+          11927354,
+          11707164,
+          11923477
+        ],
+        "timings": [
+          [
+            1.3169037679981557,
+            1.3042066190000128
+          ],
+          [
+            1.0219194569981482,
+            1.0214829660000078
+          ]
+        ]
+      },
+      {
+        "bytes": 36101562,
+        "check": {
+          "canonical": "0c45d09fea35df9e9c5531d9475173693c4e5784447f403519d07c1712b4b24d",
+          "count": 38,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "f2ddb621b11765011da9a97ae5a40f85ac44d86ddd3f51a69fb662125a6e392f",
+          "moments": 4542,
+          "names": "6e656880f674471e489c0432c947f95df33d45d5d476fcba9a7ead282a4341e8",
+          "number": 2,
+          "rally": 2290,
+          "snapshot": "d20513e3e8b07f3acad4c02b35336bbb128d59d447c566000f9c62e95f358f43",
+          "supplied": "f2ddb621b11765011da9a97ae5a40f85ac44d86ddd3f51a69fb662125a6e392f",
+          "transitions": 4542,
+          "week": 111
+        },
+        "index": 384,
+        "splits": [
+          9115471,
+          8650344,
+          8345694,
+          7781125
+        ],
+        "timings": [
+          [
+            0.9225925280006777,
+            0.9112455259999876
+          ],
+          [
+            1.013949436997791,
+            0.9968200440000032
+          ]
+        ]
+      },
+      {
+        "bytes": 39258476,
+        "check": {
+          "canonical": "18b2cabe53144d858614122c6b0ce70ab98a75d77c3b00883dc53ab1bd2f0ff4",
+          "count": 44,
+          "fields": [
+            "accepted",
+            "authorities",
+            "branch_id",
+            "number",
+            "players",
+            "run_id",
+            "scheduled",
+            "schema_version",
+            "source_checkpoint_fingerprint",
+            "source_health_fingerprint",
+            "week"
+          ],
+          "full": "eb730cca55e69282cc46a49bfbbebea5f08abe88f8fe6b37d6008f94cc1633d3",
+          "moments": 4934,
+          "names": "d1220c83eb7f29722ae40931115747b83f9da3eaac090c83e152ce398f86a5a5",
+          "number": 1,
+          "rally": 2489,
+          "snapshot": "4bbd6d53b30e0558fc254bd8276c01b0beda65c55b5fb87e78adffe2a9af2f84",
+          "supplied": "eb730cca55e69282cc46a49bfbbebea5f08abe88f8fe6b37d6008f94cc1633d3",
+          "transitions": 4934,
+          "week": 112
+        },
+        "index": 391,
+        "splits": [
+          9519072,
+          9163999,
+          9755215,
+          8614030
+        ],
+        "timings": [
+          [
+            1.1093794499975047,
+            1.0843605510000032
+          ],
+          [
+            0.783128699997178,
+            0.7831134650000138
+          ]
+        ]
+      }
+    ],
+    "threshold_mib": 32
+  },
+  "schema": "gen2.perf.large_slots.v1",
+  "whole_open": {
+    "affinity": [
+      0,
+      4
+    ],
+    "archive_readers": 0,
+    "base": "b5119e4afeb992cdc834b8361ee458e3f17c4d6b",
+    "candidate": "a0611aa6ea11d50c99f4599ff9ed06dd3da80bee",
+    "pairs": {
+      "common_except_encoding": {
+        "identity": {
+          "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+          "events": [
+            424,
+            1
+          ],
+          "input": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+          "players": 1040,
+          "run": "run-007d03923e486c4cd3d973031ce07a0a",
+          "size": 863637504,
+          "source": {
+            "checkpoint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+            "components": {
+              "calendar_player_sporting_checkpoint": "8279d8fcab4fd29586b2e5aab297890abf89d741206bc011a4cc0ee87c056e94",
+              "calendar_tour_authority": "ac7722a7bbd22f87ec2dcdc443b380bd0db1635b51efa883dcf493b3bc9b7bb6",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "15a7ebcd3ad2a46b37d4bda8d29176a33700aaa229d13ad25e391acc45e73c9e",
+              "player_lifecycle": "91992897141c7d2eed1bf55e151e687bdec5d2c96528613394c91b46c5fc27f4",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "rev-000628",
+              "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+            ],
+            "lineage": "61566fd0330e88ae83f2c2f4c38fd9606d3d0590b81e69278ec63a88ce982ff4",
+            "ordinal": 121,
+            "ranking": "24c45bb4d99b9b1b0b69da5feab57d0e25fe6136835896bd775a2cb0ce50b90b",
+            "summary": "505e05043bb6ed1d12d775a897760751c77bbccf4164e9b3decc017036e0190e",
+            "tour": "331bd028b212e7477dd789c8ceaecf86b209315b6bc64c4401eb82acd88c5f80"
+          }
+        },
+        "inspect": {
+          "blob_exact_reuses": 1,
+          "blobs_read": 452,
+          "bytes": 2523,
+          "bytes_read": 29064613,
+          "calls": 1,
+          "headers_read": 1,
+          "index_hits": 2
+        },
+        "writer_context": {
+          "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+          "models": true,
+          "python": "3.12.14",
+          "verify": false
+        }
+      },
+      "expected_unequal_serialization": {
+        "bytes": 3390285,
+        "calls": 880,
+        "models": 46
+      },
+      "fresh_counters": {
+        "A": {
+          "blob_exact_reuses": 1029,
+          "blobs_read": 3575,
+          "bytes": 1428748160,
+          "bytes_read": 2738516684,
+          "calls": 608097,
+          "headers_read": 631,
+          "index_hits": 159,
+          "models": 482976,
+          "segments_loaded": 1
+        },
+        "B": {
+          "blob_exact_reuses": 1029,
+          "blobs_read": 3575,
+          "bytes": 1432138445,
+          "bytes_read": 2738516684,
+          "calls": 608977,
+          "headers_read": 631,
+          "index_hits": 159,
+          "models": 483022,
+          "segments_loaded": 1
+        }
+      },
+      "metrics": {
+        "fresh_cpu_s": {
+          "change_pct": -3.1061,
+          "median_a": 74.061154292,
+          "median_b": 71.760708674,
+          "paired_pct": [
+            0.9358,
+            1.4115,
+            -8.932,
+            4.8574
+          ],
+          "raw": [
+            70.57572138500001,
+            71.236144146,
+            72.285273202,
+            71.279144957,
+            70.315980631,
+            77.212581213,
+            76.843163627,
+            80.57570802
+          ]
+        },
+        "fresh_wall_s": {
+          "change_pct": -3.0,
+          "median_a": 70.50409138849864,
+          "median_b": 68.38898329999938,
+          "paired_pct": [
+            1.3203,
+            1.8009,
+            -9.1879,
+            5.0462
+          ],
+          "raw": [
+            66.98307053000099,
+            67.86747716099853,
+            68.91048943900023,
+            67.69144732899804,
+            66.90932864500064,
+            73.67890566200003,
+            73.31673544799924,
+            77.0164645349978
+          ]
+        },
+        "inspect_cpu_s": {
+          "change_pct": 8.8743,
+          "median_a": 1.0754740805000012,
+          "median_b": 1.1709148750000011,
+          "paired_pct": [
+            7.5944,
+            16.4624,
+            -5.7088,
+            1.2642
+          ],
+          "raw": [
+            1.0677570050000043,
+            1.1488472439999953,
+            1.2615104529999996,
+            1.083191155999998,
+            0.9536612879999922,
+            1.0114004599999902,
+            1.1780887999999976,
+            1.192982506000007
+          ]
+        },
+        "inspect_wall_s": {
+          "change_pct": 9.1559,
+          "median_a": 1.0802645740004664,
+          "median_b": 1.1791722465004568,
+          "paired_pct": [
+            7.9514,
+            15.9435,
+            -4.6218,
+            1.5779
+          ],
+          "raw": [
+            1.0680878710008983,
+            1.1530162720009685,
+            1.266614539999864,
+            1.0924412770000345,
+            0.9649449249991449,
+            1.0117033710012038,
+            1.1866045060014585,
+            1.2053282209999452
+          ]
+        },
+        "peak_kib": {
+          "change_pct": -10.7032,
+          "median_a": 1286294.0,
+          "median_b": 1148620.0,
+          "paired_pct": [
+            -9.5178,
+            -10.9254,
+            -11.0099,
+            -9.4091
+          ],
+          "raw": [
+            1273188,
+            1152008,
+            1145204,
+            1285668,
+            1145232,
+            1286920,
+            1290704,
+            1169260
+          ]
+        }
+      },
+      "order": "ABBABAAB",
+      "strict_pairs_accepted": false
+    },
+    "profile": "fast",
+    "readers": 1,
+    "schema": "gen2.perf.fresh_different_serialization.v1",
+    "scope": "fresh Admin, projection, unprofiled",
+    "trace": {
+      "excluding_pydantic_entry_frame": {
+        "calls": {
+          "__call__(dict)/canonical_knockout_feeders.py:86:match_seed>calendar_global_slots.py:862:canonical_evidence": 788,
+          "__call__(dict)/knockout_run_schedule.py:104:plan_knockout_run_matches>native_cross_week.py:19:<lambda>>replay_scope.py:65:identity_values": 23,
+          "__call__(dict)/knockout_run_schedule.py:77:fingerprint>knockout_run_schedule.py:101:plan_knockout_run_matches>native_cross_week.py:19:<lambda>": 23,
+          "model(TournamentDrawAuthority)/draw_authority.py:279:fingerprint>canonical_knockout_topology.py:208:_project_topology>canonical_knockout_topology.py:81:project_canonical_draw_nodes": 23,
+          "model(TournamentDrawAuthority)/draw_authority.py:279:fingerprint>knockout_run_schedule.py:101:plan_knockout_run_matches>native_cross_week.py:19:<lambda>": 23
+        },
+        "sizes": {
+          "__call__(dict)/canonical_knockout_feeders.py:86:match_seed>calendar_global_slots.py:862:canonical_evidence": 112962,
+          "__call__(dict)/knockout_run_schedule.py:104:plan_knockout_run_matches>native_cross_week.py:19:<lambda>>replay_scope.py:65:identity_values": 896586,
+          "__call__(dict)/knockout_run_schedule.py:77:fingerprint>knockout_run_schedule.py:101:plan_knockout_run_matches>native_cross_week.py:19:<lambda>": 39281,
+          "model(TournamentDrawAuthority)/draw_authority.py:279:fingerprint>canonical_knockout_topology.py:208:_project_topology>canonical_knockout_topology.py:81:project_canonical_draw_nodes": 1170728,
+          "model(TournamentDrawAuthority)/draw_authority.py:279:fingerprint>knockout_run_schedule.py:101:plan_knockout_run_matches>native_cross_week.py:19:<lambda>": 1170728
+        }
+      },
+      "native_delta": {
+        "calls": {
+          "__call__(dict)/calendar_continuation_match.py:119:validate_evidence>main.py:847:model_validate_json": -788,
+          "__call__(dict)/calendar_continuation_match.py:119:validate_evidence>type_adapter.py:466:validate_json": 788,
+          "__call__(dict)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 12,
+          "__call__(dict)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -12,
+          "__call__(dict)/canonical_knockout_feeders.py:86:match_seed>calendar_global_slots.py:862:canonical_evidence": 788,
+          "__call__(dict)/knockout_run_schedule.py:104:plan_knockout_run_matches>native_cross_week.py:19:<lambda>>replay_scope.py:65:identity_values": 23,
+          "__call__(dict)/knockout_run_schedule.py:77:fingerprint>knockout_run_schedule.py:101:plan_knockout_run_matches>native_cross_week.py:19:<lambda>": 23,
+          "__call__(int)/calendar_continuation_match.py:144:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -1576,
+          "__call__(int)/calendar_continuation_match.py:144:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 1576,
+          "__call__(int)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 12,
+          "__call__(int)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -12,
+          "__call__(list)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 12,
+          "__call__(list)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -12,
+          "__call__(str)/calendar_continuation_match.py:143:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -11820,
+          "__call__(str)/calendar_continuation_match.py:143:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 11820,
+          "__call__(str)/calendar_continuation_match.py:144:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -5516,
+          "__call__(str)/calendar_continuation_match.py:144:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 5516,
+          "__call__(str)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 60,
+          "__call__(str)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -60,
+          "__call__(str)/calendar_global_slots.py:801:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 108,
+          "__call__(str)/calendar_global_slots.py:801:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -108,
+          "model(CalendarMatchStatePolicy)/calendar_continuation_match.py:147:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -788,
+          "model(CalendarMatchStatePolicy)/calendar_continuation_match.py:147:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 788,
+          "model(CanonicalMatchInputProjectionPolicy)/calendar_continuation_match.py:147:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -788,
+          "model(CanonicalMatchInputProjectionPolicy)/calendar_continuation_match.py:147:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 788,
+          "model(CanonicalPlayerMatchProjection)/calendar_continuation_match.py:146:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -1576,
+          "model(CanonicalPlayerMatchProjection)/calendar_continuation_match.py:146:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 1576,
+          "model(EffectiveMatchHealthSnapshot)/calendar_continuation_match.py:148:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -788,
+          "model(EffectiveMatchHealthSnapshot)/calendar_continuation_match.py:148:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 788,
+          "model(MatchContext)/calendar_continuation_match.py:145:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -788,
+          "model(MatchContext)/calendar_continuation_match.py:145:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 788,
+          "model(PlayerSportingRecord)/calendar_global_slots.py:794:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 12480,
+          "model(PlayerSportingRecord)/calendar_global_slots.py:794:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -12480,
+          "model(RunWeekPosition)/calendar_continuation_match.py:145:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -788,
+          "model(RunWeekPosition)/calendar_continuation_match.py:145:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 788,
+          "model(TournamentDrawAuthority)/draw_authority.py:279:fingerprint>canonical_knockout_topology.py:208:_project_topology>canonical_knockout_topology.py:81:project_canonical_draw_nodes": 23,
+          "model(TournamentDrawAuthority)/draw_authority.py:279:fingerprint>knockout_run_schedule.py:101:plan_knockout_run_matches>native_cross_week.py:19:<lambda>": 23
+        },
+        "sizes": {
+          "__call__(dict)/calendar_continuation_match.py:119:validate_evidence>main.py:847:model_validate_json": -462272,
+          "__call__(dict)/calendar_continuation_match.py:119:validate_evidence>type_adapter.py:466:validate_json": 462272,
+          "__call__(dict)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 1905,
+          "__call__(dict)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -1905,
+          "__call__(dict)/canonical_knockout_feeders.py:86:match_seed>calendar_global_slots.py:862:canonical_evidence": 112962,
+          "__call__(dict)/knockout_run_schedule.py:104:plan_knockout_run_matches>native_cross_week.py:19:<lambda>>replay_scope.py:65:identity_values": 896586,
+          "__call__(dict)/knockout_run_schedule.py:77:fingerprint>knockout_run_schedule.py:101:plan_knockout_run_matches>native_cross_week.py:19:<lambda>": 39281,
+          "__call__(int)/calendar_continuation_match.py:144:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -17162,
+          "__call__(int)/calendar_continuation_match.py:144:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 17162,
+          "__call__(int)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 12,
+          "__call__(int)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -12,
+          "__call__(list)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 1553,
+          "__call__(list)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -1553,
+          "__call__(str)/calendar_continuation_match.py:143:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -187544,
+          "__call__(str)/calendar_continuation_match.py:143:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 187544,
+          "__call__(str)/calendar_continuation_match.py:144:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -258464,
+          "__call__(str)/calendar_continuation_match.py:144:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 258464,
+          "__call__(str)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 2856,
+          "__call__(str)/calendar_global_slots.py:799:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -2856,
+          "__call__(str)/calendar_global_slots.py:801:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 1176,
+          "__call__(str)/calendar_global_slots.py:801:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -1176,
+          "model(CalendarMatchStatePolicy)/calendar_continuation_match.py:147:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -841584,
+          "model(CalendarMatchStatePolicy)/calendar_continuation_match.py:147:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 841584,
+          "model(CanonicalMatchInputProjectionPolicy)/calendar_continuation_match.py:147:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -258464,
+          "model(CanonicalMatchInputProjectionPolicy)/calendar_continuation_match.py:147:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 258464,
+          "model(CanonicalPlayerMatchProjection)/calendar_continuation_match.py:146:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -3417257,
+          "model(CanonicalPlayerMatchProjection)/calendar_continuation_match.py:146:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 3417257,
+          "model(EffectiveMatchHealthSnapshot)/calendar_continuation_match.py:148:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -581544,
+          "model(EffectiveMatchHealthSnapshot)/calendar_continuation_match.py:148:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 581544,
+          "model(MatchContext)/calendar_continuation_match.py:145:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -1185821,
+          "model(MatchContext)/calendar_continuation_match.py:145:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 1185821,
+          "model(PlayerSportingRecord)/calendar_global_slots.py:794:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence": 22816035,
+          "model(PlayerSportingRecord)/calendar_global_slots.py:794:snapshot_fingerprint>calendar_global_slots.py:898:canonical_evidence>main.py:847:model_validate_json": -22816035,
+          "model(RunWeekPosition)/calendar_continuation_match.py:145:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>main.py:847:model_validate_json": -125100,
+          "model(RunWeekPosition)/calendar_continuation_match.py:145:continuation_anchor>calendar_continuation_match.py:111:validate_evidence>type_adapter.py:466:validate_json": 125100,
+          "model(TournamentDrawAuthority)/draw_authority.py:279:fingerprint>canonical_knockout_topology.py:208:_project_topology>canonical_knockout_topology.py:81:project_canonical_draw_nodes": 1170728,
+          "model(TournamentDrawAuthority)/draw_authority.py:279:fingerprint>knockout_run_schedule.py:101:plan_knockout_run_matches>native_cross_week.py:19:<lambda>": 1170728
+        }
+      },
+      "phase": {
+        "A": {
+          "bytes": 1291868694,
+          "calls": 520792,
+          "models": 480859
+        },
+        "B": {
+          "bytes": 1295258979,
+          "calls": 521672,
+          "models": 480905
+        }
+      },
+      "rows": [
+        {
+          "A": {
+            "bytes": 60707732,
+            "calls": 24119,
+            "models": 22007
+          },
+          "B": {
+            "bytes": 61038140,
+            "calls": 24211,
+            "models": 22013
+          },
+          "digest": "c754e23ad63e2ea94ee7fdf2fd2d37e560010d35479a478df1d5907ce4f35647",
+          "ids": "c54bb708f21e089780f1f22d72987f193a652bdbcc619908d5e2149937287ac1",
+          "matches": 80
+        },
+        {
+          "A": {
+            "bytes": 42048571,
+            "calls": 16572,
+            "models": 15292
+          },
+          "B": {
+            "bytes": 42374013,
+            "calls": 16632,
+            "models": 15298
+          },
+          "digest": "b13cb711d203e173733339237214a47ed804270d928ba115f7baa9d3cf77f9b2",
+          "ids": "c1bc1e6f7353062539016370254696fff8080b371ac6e5a0bacf6900528643a8",
+          "matches": 48
+        },
+        {
+          "A": {
+            "bytes": 48493816,
+            "calls": 19365,
+            "models": 17679
+          },
+          "B": {
+            "bytes": 48736099,
+            "calls": 19433,
+            "models": 17681
+          },
+          "digest": "a23b2736771234a021112f1cb82d0eabdc1f9705e8ae63ec388a20761623467c",
+          "ids": "5288b0cae82f92ae532223d5ebe8afa634b2a607eacc3d600e58e7753efc2f56",
+          "matches": 64
+        },
+        {
+          "A": {
+            "bytes": 47088599,
+            "calls": 18644,
+            "models": 17052
+          },
+          "B": {
+            "bytes": 47397539,
+            "calls": 18716,
+            "models": 17058
+          },
+          "digest": "b7c7b73aede9deec6e9304845be7f9beb8311e7bcd21e5f99bf6c9e9f06ff0a2",
+          "ids": "ad77b473e8ef051870c364131ae1a47ac7a3f3d5a7f375639e94a914cfa44696",
+          "matches": 60
+        },
+        {
+          "A": {
+            "bytes": 49837931,
+            "calls": 19860,
+            "models": 18174
+          },
+          "B": {
+            "bytes": 50019367,
+            "calls": 19928,
+            "models": 18176
+          },
+          "digest": "8fc512afe550b7fc85fcb5f78b3acc3cdc636dda88c3b4edadbf1cc6f837b152",
+          "ids": "be7b0ca74ec6a736d2d0b1e3a8a8accdfa84baf2a0602b8d683aebd8614fc047",
+          "matches": 64
+        },
+        {
+          "A": {
+            "bytes": 68125317,
+            "calls": 26882,
+            "models": 24562
+          },
+          "B": {
+            "bytes": 68475272,
+            "calls": 26982,
+            "models": 24568
+          },
+          "digest": "c053b9669f20336abe6e5c249e1ef4313be1793788e2b3ccf789c40dccdd34bb",
+          "ids": "9e3aed728165759173553216e5ca034b54e54c92037c651e84c73e5a2337205a",
+          "matches": 88
+        },
+        {
+          "A": {
+            "bytes": 49826787,
+            "calls": 19708,
+            "models": 18012
+          },
+          "B": {
+            "bytes": 50172782,
+            "calls": 19784,
+            "models": 18018
+          },
+          "digest": "17e4f773384016875aa5b95a43891ce25b6f69b779a5f365c714c62314747fb3",
+          "ids": "e1c21ab09be9e90511a15cbb37260c928ddafee7f28ebef550919d33b0a5e008",
+          "matches": 64
+        },
+        {
+          "A": {
+            "bytes": 52196835,
+            "calls": 20680,
+            "models": 18994
+          },
+          "B": {
+            "bytes": 52439375,
+            "calls": 20748,
+            "models": 18996
+          },
+          "digest": "b8f02f4749a49220ef71e06e3457b499fa3cbdb798f2487c73ef37222cadcb53",
+          "ids": "c11069c7354529111fdd321a36a62dd2f603907b9c4b08e8f72ea3204d63b168",
+          "matches": 64
+        },
+        {
+          "A": {
+            "bytes": 43229167,
+            "calls": 17028,
+            "models": 15753
+          },
+          "B": {
+            "bytes": 43390658,
+            "calls": 17084,
+            "models": 15757
+          },
+          "digest": "1c66a9f2e46b21731346e0fa422e89a524b7a19df46ed683b37fcfd352702c34",
+          "ids": "98e135d326dea3af464391dbede8800d7b1e7838f93911ecf6443ba3c8cb2962",
+          "matches": 48
+        },
+        {
+          "A": {
+            "bytes": 69650976,
+            "calls": 27622,
+            "models": 25104
+          },
+          "B": {
+            "bytes": 69955762,
+            "calls": 27722,
+            "models": 25106
+          },
+          "digest": "ec82115d9e020d4e68e397106887d6f4899304fd93ef1a6325c278fa6a16b366",
+          "ids": "69f915f75a740a7a67e2955e2e58effd2616caafca2863a1c3e4def13e3852e0",
+          "matches": 96
+        },
+        {
+          "A": {
+            "bytes": 40504178,
+            "calls": 16009,
+            "models": 14739
+          },
+          "B": {
+            "bytes": 40801878,
+            "calls": 16061,
+            "models": 14741
+          },
+          "digest": "a152f9793c3fddfc94c323ec8539ffa90c52941c7c00cce500dfd3b1846afe2a",
+          "ids": "996d19b12719157698b9a3416fdb05cc90be62afd76ac0bceb24494434675a92",
+          "matches": 48
+        },
+        {
+          "A": {
+            "bytes": 47820825,
+            "calls": 19130,
+            "models": 17444
+          },
+          "B": {
+            "bytes": 48120134,
+            "calls": 19198,
+            "models": 17446
+          },
+          "digest": "50f2ce179868ebd9bcba00e199ffa5cf417370af0b4d3bf1822ea5576d4edf1f",
+          "ids": "80c3e720062ad6f3aa0eecdcbe5517b3a6575cd69fd72eb0d1099f59380f4686",
+          "matches": 64
+        }
+      ],
+      "traced_events": 12
+    }
+  }
+}

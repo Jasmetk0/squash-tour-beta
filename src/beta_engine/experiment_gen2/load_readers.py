@@ -30,6 +30,7 @@ import os
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from contextlib import contextmanager
 from functools import partial
+from threading import Lock
 
 from beta_engine.experiment_gen2 import archive_workers
 from beta_engine.experiment_gen2.archive_facts import archive_facts
@@ -115,31 +116,44 @@ def _suggested(rt, facts, editions):
 class _LoadReaders:
     def __init__(self, source, waiting, hinted, children):
         self.hinted, self.segments, self.futures = hinted, {}, {}
+        self._hint_lock = Lock()
         self.order, self.own = list(waiting), {}
         self.pool = ProcessPoolExecutor(
             max_workers=children, mp_context=multiprocessing.get_context("spawn"),
             initializer=_start, initargs=(source,))
         try:
             for digest, segment in waiting.items():
+                with self._hint_lock:
+                    if not self.hinted[segment]:
+                        continue
                 future = self.futures[digest] = self.pool.submit(_validated, digest)
-                self.segments.setdefault(segment, []).append(future)
+                # Another result can satisfy this segment during submit. A
+                # callback added to a completed future runs here immediately.
+                with self._hint_lock:
+                    needed = bool(self.hinted[segment])
+                    if needed:
+                        self.segments.setdefault(segment, []).append(future)
+                if needed:
+                    future.add_done_callback(partial(self._finished, segment))
+                else:
+                    future.cancel()
         except Exception as failure:  # resource limits can prevent a process or its thread
             self.lost(failure)
         except BaseException:
             self.stop()
             raise
-        for segment, futures in self.segments.items():
-            for future in futures:
-                future.add_done_callback(partial(self._finished, segment))
 
     def _finished(self, segment, future):
-        """After the last wanted match of a segment nobody needs its later events. In a thread of the pool."""
+        """Stop speculative work after the last wanted match in this segment."""
         if future.cancelled() or future.exception() is not None or type(future.result()) is not tuple:
             return
-        self.hinted[segment].difference_update(future.result()[0])
-        if not self.hinted[segment]:
-            for later in self.segments[segment]:
-                later.cancel()  # does nothing to what is finished or already with a child
+        with self._hint_lock:
+            self.hinted[segment].difference_update(future.result()[0])
+            if self.hinted[segment]:
+                return
+            pending = self.segments.pop(segment, ())
+        for later in pending:
+            later.cancel()  # can invoke callbacks synchronously
 
     def answer(self, digest, validate):
         """What a child found out about an event, or None: then the caller validates it itself.

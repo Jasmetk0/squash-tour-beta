@@ -8,6 +8,8 @@ import {
 } from '../../api/gen2Managed'
 import {inspectManagedDraftPromotionStatus} from '../../api/gen2ManagedDraftPromotion'
 import {isATPTemplateSlot} from '../../api/gen2ATPFinals'
+import {offerWindow,openingSite} from '../../api/gen2ATPLuckyLosers'
+import {ManagedATPLuckyLosers} from './ManagedATPLuckyLosers'
 import {
   executeManagedFork, previewManagedFork, proposeManagedBranchName,
   type ManagedBranchDirectory, type ManagedForkReview, type VerifiedBranch,
@@ -166,6 +168,7 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   const [fork, setFork] = useState<{source:ManagedSavedRow; selected:ManagedSavedSelection; name:string}>()
   const [forkReview, setForkReview] = useState<ManagedForkReview>()
   const [forkCreated, setForkCreated] = useState<VerifiedBranch>()
+  const [offersOpen, setOffersOpen] = useState(false)
   const [pickedEdition, setPickedEdition] = useState<string>()
   const [pickedPlayers, setPickedPlayers] = useState<string[]>([])
   const view = current?.view
@@ -183,6 +186,7 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   const duplicateForkName = Boolean(fork && directory?.branches.some(row => row.display_name === fork.name.trim()))
   const mayReviewFork = Boolean(directory && fork && fork.name.trim() && !duplicateForkName)
   function refresh() {
+    setOffersOpen(false)
     void operation.run(async signal => {
       if (openingStatus && !current) {
         try {
@@ -203,12 +207,13 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   const window = windows.find(row => row.editions.some(item => item.edition_id === member?.edition_id))
   const portfolioMembers = profile.entryPortfolio ?? []
   const portfolioIds = new Set(portfolioMembers.map(edition => edition.edition_id))
-  const portfolioMember = portfolioMembers.find(edition => edition.edition_id === pickedEdition)
+  const portfolioMember = portfolioMembers.find(edition => edition.edition_id === (offersOpen ? openingSite : pickedEdition))
     ?? followedEdition(view, portfolioMembers)
   const target = member ? {...profile,...member,label:profile.label} : portfolioMember
     ? {...profile,edition_id:portfolioMember.edition_id} : profile
   const finished = useSelectedClosedEdition(current, target.edition_id)
-  const operationLocked = operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen
+  const otherReview = operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen
+  const operationLocked = otherReview || offersOpen
   const edition = state?.editions.find(item => item.edition.edition_id === target.edition_id)
   const active = new Set(view?.players.filter(player => player.status === 'active').map(player => player.player_id))
   const names = new Map(view?.players.map(player => [player.player_id, player.name]))
@@ -418,7 +423,7 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
       : requireHistory && portable && <p role="note">{cs
         ? 'Rozpis ATP W52 vyžaduje původní historii. Přeneste jej úplným nebo vlastním archivem.'
         : 'ATP W52 scheduling requires the original Saved history. Transfer it in a Full or Custom archive.'}</p>}
-    <button type="button" disabled={operation.busy} onClick={refresh}>{cs ? 'Načíst stav turnaje' : 'Reload tournament state'}</button>
+    <button type="button" disabled={operation.busy || offersOpen} onClick={refresh}>{cs ? 'Načíst stav turnaje' : 'Reload tournament state'}</button>
     {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
     {!view && opening && <SectionCard title={`S${opening.seasonIndex + 1} · W${opening.week}`}>
       <p>{cs ? 'Uložená revize' : 'Saved revision'} <code>{opening.savedRevisionId}</code>
@@ -482,8 +487,19 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
         </fieldset>}
         {portfolioMember && portfolioRead?.past !== undefined && <ManagedPastEntries key={view.saved_head_revision_id}
           view={view} count={portfolioRead.past} locked={operationLocked}/>}
+        {template && current && offerWindow(current) && <ManagedATPLuckyLosers key={current.snapshot}
+          current={current} cs={cs} names={names} locked={otherReview} operation={operation} setOpen={setOffersOpen}
+          onDraft={draft=>{
+            setOffersOpen(false); setCurrent(draft); setPickedEdition(openingSite)
+            setNotice(cs?'Místa Lucky Losers jsou v pracovní verzi.':'Lucky Loser places are in the Working Draft.')
+          }}
+          onUncertain={()=>{
+            setOffersOpen(false); setCurrent(undefined)
+            setNotice(cs?'Před opakováním načtěte skutečný stav.':'Reload actual state before any retry.')
+          }}/>}
         {template && current?.templateReplacements?.length ? <details open>
-          <summary>{cs?'Uložené změny losu':'Saved draw replacements'} · Lucky Losers</summary>
+          <summary>{view.saved ? cs?'Uložené změny losu':'Saved draw replacements'
+            : cs?'Změny losu v pracovní verzi':'Draft draw replacements'} · Lucky Losers</summary>
           <p>{cs?'Náhradník nastupuje na původní pozici bez nasazení.':'The replacement takes the original position without a seed.'}</p>
           <table>
             <caption>{cs?'Změny v hlavní soutěži':'Main draw changes'}</caption>

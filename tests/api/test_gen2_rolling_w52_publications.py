@@ -66,7 +66,7 @@ def test_live_references_require_the_policy_at_each_publication():
             compile_native_template_package(request.model_copy(update={"entry_ranking": changed}))
 
 
-def _repaired_opening(career, early, request):
+def _offer_window(career, early):
     schedule = early.editions[0].source.schedule
     with career.serve() as tour:
         _adopt(tour, early, career.opening["prestart_draws"], 8)
@@ -78,6 +78,11 @@ def _repaired_opening(career, early, request):
         q = _play(tour, schedule.qualification)
         assert [len(r) for r in q] == [24, 12]
         prior = tour.view()
+    return prior, q
+
+
+def _repaired_opening(career, early, request):
+    prior, q = _offer_window(career, early)
     saved, repair = _repair(career, request, prior)
     assert len(repair["seats"]) == 2
     proofs = [_editions(saved)[eid]["canonical_binding"] for eid in FIRST]

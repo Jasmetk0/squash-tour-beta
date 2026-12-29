@@ -42,11 +42,11 @@ def _export(client, run, **options):
     return download_url_http(client, ARCHIVES + "/export", method="POST", payload=payload)
 
 
-def _import(client, data, **options):
+def _import(client, data, *, command_id="transfer-w52", **options):
     _, review = upload_archive_http(client, ARCHIVES + "/import/preview", data, 200, query=options)
     assert review["can_import"]
     _, receipt = upload_archive_http(client, ARCHIVES + "/import/confirm", data, 201, query={
-        **options, "command_id": "transfer-w52", "expected_preview_fingerprint": review["preview_fingerprint"],
+        **options, "command_id": command_id, "expected_preview_fingerprint": review["preview_fingerprint"],
         "explicit_confirmation": "true",
     })
     assert receipt["revision_count"] == review["revision_count"]

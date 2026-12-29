@@ -16,6 +16,7 @@ from tests.support.gen2_managed import call, played_evidence, route, serve_manag
 SCRIPT = Path(__file__).resolve().parents[2] / "web/scripts/atp-template-browser.mjs"
 FOLLOW = {"q": (2, 2), "entry": (2, 2), "main": (3, 8), "cold": (3, 0)}
 PHASES = {"repair": (1, 0), **FOLLOW}
+OFFERS = {"offers": (1, 0), "save-offers": (1, 1), **FOLLOW}
 FRESH = {"birth": (1, 2), "join": (1, 5), **FOLLOW}
 pytestmark = [
     pytest.mark.smoke,
@@ -45,10 +46,46 @@ def _publication(client, url, view, bindings):
     assert view["state"]["rankings"][-1]["week"] == {"season_index": 0, "week": 3}
 
 
+def _reviewed_bindings(root, phase, view, original):
+    """Keep the original Draw as the control through Draft recovery and publication."""
+    record = root.parent / "offer-bindings.json"
+    if phase != "offers":
+        return json.loads(record.read_bytes())
+    editions = {e["edition"]["edition_id"]: e for e in view["state"]["editions"]}
+    bindings = [editions[k]["canonical_binding"] for k in FIRST]
+    assert [b["draw_input"] for b in bindings] == [original[k]["draw_input"] for k in FIRST]
+    centre, side = (editions[k]["draw"] for k in FIRST)
+    assert side == original["synthetic-side"]["draw"] and not bindings[1].get("main_repair")
+    repair = bindings[0]["main_repair"]
+    assert repair["revision_id"] == view["saved_head_revision_id"]
+    assert [s["previous"]["slot_index"] for s in repair["seats"]] == [1, 5]
+    before = original["synthetic-centre"]["draw"]
+    assert centre["qualification_sections"] == before["qualification_sections"]
+    for old, new in zip(before["main"]["slots"], centre["main"]["slots"], strict=True):
+        if old["slot_index"] not in (1, 5):
+            assert new == old
+            continue
+        i = 0 if old["slot_index"] == 1 else 1
+        place = repair["seats"][i]
+        assert place["previous"] == old and new["player_id"] == place["replacement"]
+        assert new["seed_number"] is None and not new["is_seed_protected"]
+        assert new["lucky_loser_placeholder_id"] == f"LL{i+1}"
+    receipt = view["state"]["receipts"][-1]
+    assert receipt["result"]["template_seats"] == repair
+    assert receipt["request"]["explicit_confirmation"] is True
+    answers = receipt["request"]["command"]["data"]["window"]["responses"]
+    assert [r["status"] for r in answers] == ["declined", "unavailable"] + ["available"] * 10
+    assert [s["replacement"] for s in repair["seats"]] == [r["player_id"] for r in answers[2:4]]
+    with record.open("x") as stream:
+        json.dump(bindings, stream)
+    return bindings
+
+
 def _browser(root, archive, phase):
     fresh = archive.name == "dense.sqg2"
-    opening = "dense-start" if fresh else "dense"
-    if fresh:
+    manual = archive.name == "dense-offers.sqg2"
+    opening = "dense-offers" if manual else "dense-start" if fresh else "dense"
+    if fresh or manual:
         original = json.loads(archive.with_name("opening.json").read_bytes())["prestart_draws"]
         bindings = [original[k] for k in FIRST]
     else:
@@ -56,7 +93,7 @@ def _browser(root, archive, phase):
         original = {e["edition"]["edition_id"]: e for e in source["state"]["editions"]}
         bindings = [original[k]["canonical_binding"] for k in FIRST]
         assert len(bindings[0]["main_repair"]["seats"]) == 2 and not bindings[1].get("main_repair")
-    week, actions = (FRESH if fresh else PHASES)[phase]
+    week, actions = (OFFERS if manual else FRESH if fresh else PHASES)[phase]
     with serve_managed(root, web=True) as (client, base, _):
         result = subprocess.run(
             ["node", str(SCRIPT), base, phase, str(archive), opening], check=True,
@@ -68,9 +105,13 @@ def _browser(root, archive, phase):
         assert (report["run"], report["branch"]) == (run["run_id"], run["branch_id"])
         url = route(run, "calendar-tour")
         view = call(client, "GET", url, 200).json()
-        assert view["saved"] and view["saved_head_revision_id"] == report["head"]
+        assert view["saved"] == (phase != "offers") and view["saved_head_revision_id"] == report["head"]
         assert view["imported_w52"]["profile_id"] == PROFILE and view["imported_w52"]["status"] == "ready"
         assert view["state"]["week"]["week"] == week
+        if manual:
+            bindings = _reviewed_bindings(root, phase, view, original)
+            if phase == "save-offers":
+                assert bindings[0]["main_repair"]["revision_id"] != view["saved_head_revision_id"]
         if phase == "repair":
             assert view["saved_head_revision_id"] == source["saved_head_revision_id"]
             assert view["tour_fingerprint"] == source["tour_fingerprint"]
@@ -121,5 +162,13 @@ def test_play_two_openings_from_a_full_dense_transfer(tmp_path, fresh):
     build(fixture, opening_only=fresh)
     archive = fixture / ("dense.sqg2" if fresh else "dense-repaired.sqg2")
     results = [_browser(root, archive, phase) for phase in (FRESH if fresh else PHASES)]
+    assert results[-2]["head"] == results[-1]["head"]
+    _audit(root, results[-1])
+
+
+def test_confirm_offers_after_q_in_admin_then_recover_and_continue(tmp_path):
+    fixture, root = tmp_path / "fixture", tmp_path / "managed"
+    build(fixture, offers_only=True)
+    results = [_browser(root, fixture / "dense-offers.sqg2", phase) for phase in OFFERS]
     assert results[-2]["head"] == results[-1]["head"]
     _audit(root, results[-1])

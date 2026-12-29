@@ -2,6 +2,7 @@ import {validateTourPreview, validateTourView, type TourCommand, type TourPrevie
 import {digest, managedBranchApi, managedRequestWithHeaders, ownedEditionId, readImportedW52, record, type ImportedW52} from './gen2Managed'
 import {readDeferredSeasons} from './gen2ClosedSeasons'
 import {readATPTemplate} from './gen2ATPTemplates'
+import {denseATPId} from './gen2ATPDense'
 import {readATPFinals, type ATPAdmission} from './gen2ATPFinals'
 import {readATPReplacements,type ATPReplacement} from './gen2ATPReplacements'
 import type {TourProfile} from './gen2Managed'
@@ -184,7 +185,7 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   }
   return {view, snapshot, ...(importedW52 ? {importedW52} : {}),
     ...(template?.profile ? {templateProfile:template.profile,
-      templateReplacements:view.saved?readATPReplacements(view.state.editions):[],
+      templateReplacements:view.saved || template.profile.id === denseATPId ? readATPReplacements(view.state.editions) : [],
       templateFinals:readATPFinals(value.entry_portfolio,week,pendingPortfolioEntry?.data.stage,view.saved,template.profile.id)} : {}),
     ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),

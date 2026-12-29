@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from beta_engine.api.tour_contract import TourSaveRequest, conflict
 from beta_engine.experiment_gen2.internal import check_store
 from beta_engine.experiment_gen2.l5store import NATIVE_CREATION, NATIVE_SCHEMA
-from beta_engine.experiment_gen2.managed_atp_templates import require_joint_opening
+from beta_engine.experiment_gen2.managed_atp_templates import require_managed_review
 from beta_engine.domain.run_packages import canonical_hash
 from beta_engine.application.calendar_tour_evidence import LiveEvidence
 from beta_engine.application.calendar_tour_service import (
@@ -408,8 +408,10 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
         mount(app, prefix, inspection, conflict)
     elif selected_header.get("payload_schema_version") == NATIVE_SCHEMA:
         from beta_engine.api.gen2_edition_drafts import mount
+        from beta_engine.api.gen2_managed_atp_lucky_losers import mount as mount_atp_ll
 
         mount(app, prefix, _inspection_version, check_position)
+        mount_atp_ll(app, prefix, _consistent_read, check_position)
 
     @app.get("/health")
     async def health():
@@ -475,7 +477,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
             check_position(request)
             if ranking_web:
                 require_ranking_action(payload)
-            require_joint_opening(getattr(app.state, "imported_w52", None), runtime, payload.action)
+            require_managed_review(getattr(app.state, "imported_w52", None), runtime, payload)
             reviewed = runtime.preview_payload(payload)
             if reviewed.get("run_id") != run_id or reviewed.get("branch_id") not in (branch_id, runtime.branch_id):
                 raise ValueError("Preview does not belong to the selected Run/Branch")
@@ -496,7 +498,7 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
                 check_position(request)
                 if ranking_web:
                     require_ranking_action(payload.command)
-                require_joint_opening(getattr(app.state, "imported_w52", None), runtime, payload.command.action)
+                require_managed_review(getattr(app.state, "imported_w52", None), runtime, payload.command)
                 with app.state.edition_history.append_scope(runtime):
                     return runtime.execute(payload.model_dump(mode="json"))
 

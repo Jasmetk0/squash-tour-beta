@@ -253,9 +253,9 @@ Use separate installations for comparison or choose an independent copy.
   matches and a verified repair. The original seed 1 and qualifier Q1
   have withdrawn. The next two eligible players took positions 1 and 5
   without inheriting a seed. Admin shows both changes with their Q
-  sections. Four Q matches remain at the second site. Creating the
-  repair itself uses the native test procedure. The Managed screen
-  displays it and continues play. It cannot collect new LL responses.
+  sections. Four Q matches remain at the second site. This Draw has
+  already used its replacement window. Use the separate eight-revision
+  fixture below to record offers before confirmation.
 
 Advance to W2, save both Entry decisions, play the five Main slots
 (28, 16, 8, 4 and 2 matches), confirm both results and advance to W3.
@@ -285,4 +285,72 @@ of the action choices found a next action at every one of the 1,046
 remaining steps after W3, including both season changes and both
 Finals. It checked the 138 confirmations using the Saved match log.
 Intermediate UI states for this longer check were reconstructed.
-Only the two W1–W3 journeys above used the browser for every command.
+The browser covered the W1–W3 journeys separately.
+
+### Review a frozen Lucky Loser replacement in Managed Admin
+
+The optional offer screen is limited to the exact Full test source
+above, its W1 M28/Q16 site and its original v14 Draw. It uses the
+existing template seat command and leaves an explicit Working Draft.
+It requires the complete Saved qualification of that site, both
+opening Draws, all due Entry decisions and a future Main week. Four
+Q matches at the other site may still be outstanding. The synthetic
+window uses the third Main window and two completed Q windows.
+No historical event inherits this timing or replacement decision.
+
+```sh
+export PYTHONPATH=.:src
+SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=0 SQUASH_GEN2_MATCH_WORKERS=0 \
+  python -m tests.support.atp_dense_archive --private-run "$private/offers" --offers-only
+python -m pytest -q tests/experiment_gen2/test_managed_atp_lucky_losers.py \
+  tests/api/test_gen2_imported_atp_lucky_losers.py
+```
+
+Open `dense-offers.sqg2` from that directory. The following actions
+reproduce one solution to the synthetic case.
+
+1. Choose **Review Lucky Loser offers · M28 / Q16**. Check the original
+   draw, 28 occupied Main places and 12 candidates. Priority uses
+   the last completed Q round reached and the tournament ranking.
+2. Enter withdrawals at physical positions 1 and 5 in this order.
+   Select Declined for candidate 1, Unavailable for candidate 2 and
+   Available for candidates 3–12. There are no defaults. If eligible
+   candidates run out the flow stops before any external reserve.
+3. Preview LL1 and LL2. Check the skipped players and their reasons.
+   Candidates 3 and 4 take positions 1 and 5. Confirm the change,
+   recover the unsaved Draft after restart, then Save. A closed
+   window cannot be reopened by resubmitting its old confirmation.
+4. Continue with the remaining Q slot and the W2 actions above.
+
+The server checks the local Run and Branch, original owner, Saved
+head and root, Draft version, exact template, ranking authority,
+qualification results, draw, priority order and actual reviewed
+responses. Preview and Execute are bound to this installation. A
+second installation of the same source needs its own review. The
+generic action cannot bypass review for the protected site.
+
+A new Full import and an independent copy exercised the actual API
+including stale and altered commands, malformed confirmations and
+unavailable candidates. Only the copy received the change. The new
+server recovered its Draft and the manual Save survived original-root
+Replay through all eight commands. The first six-phase browser run
+also completed the remaining sport, a final cold restart and a
+20-command Replay. Read-only projections are compared with the
+original and effective draws. The fixture after the existing repair
+gives the same 99 results and 5,161 rallies.
+
+Four further negative client checks reproduced swapped Q opponents,
+an impossible pair of finalists from one opening match, a duplicated
+rank across rounds and a stale preview. The revised client checks
+the physical Q feeders and rank uniqueness. A failed preview returns
+to Reload without sending a confirmation. The selected Edition follows
+the M28/Q16 site while reviewing offers, even if the next slot belongs
+to another site. The first rerun on the actual Saved data then caught
+a distinction between the local slot index and the round sequence.
+Slot indices restart in each Q section. The round sequence runs
+across all four sections. After correcting that check the focused
+client selection passed 231 tests. The production build completed
+with the existing bundle size warning. The six browser phases
+reproduced 98 matches and 5,161 rallies on a new installation and
+again after a cold restart. Replay verified all 20 commands from
+the creation revision on that installation.

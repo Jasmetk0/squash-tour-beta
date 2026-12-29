@@ -5,7 +5,7 @@ from pathlib import Path
 
 from beta_engine.experiment_gen2.portable import standalone
 from tests.api.test_gen2_ordinary_template_package import _create
-from tests.api.test_gen2_rolling_w52_publications import _repaired_opening
+from tests.api.test_gen2_rolling_w52_publications import _offer_window, _repaired_opening
 from tests.support.atp_dense_schedule import campaign, preflight
 from tests.support.atp_dense_seasons import SOURCE, _DenseCareer
 from tests.support.atp_template_seasons import _record
@@ -39,7 +39,7 @@ def export_repaired(career, early, request, directory):
     return summary
 
 
-def build(directory, *, opening_only=False):
+def build(directory, *, opening_only=False, offers_only=False):
     directory = directory.resolve()
     if directory.is_relative_to(Path(__file__).resolve().parents[2]):
         raise ValueError("Keep the synthetic career outside the checkout")
@@ -52,7 +52,14 @@ def build(directory, *, opening_only=False):
     _record(directory / "birth.json", birth)
     if opening_only:
         return birth
-    return export_repaired(_DenseCareer(raw.database, raw.opening), early, request, directory)
+    career = _DenseCareer(raw.database, raw.opening)
+    if offers_only:
+        before, played = _offer_window(career, early)
+        assert [len(row) for row in played] == [24, 12] and before["next_slot"]["remaining"] == 4
+        summary = _export(career, directory / "dense-offers.sqg2", before["saved_head_revision_id"], 8)
+        _record(directory / "offers.json", summary)
+        return summary
+    return export_repaired(career, early, request, directory)
 
 
 if __name__ == "__main__":
@@ -60,6 +67,8 @@ if __name__ == "__main__":
         raise RuntimeError("Enable assertions for the template export")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--private-run", type=Path, required=True, help="New directory for an isolated test career")
-    parser.add_argument("--opening-only", action="store_true", help="Stop before Schedule")
+    stop = parser.add_mutually_exclusive_group()
+    stop.add_argument("--opening-only", action="store_true", help="Stop before Schedule")
+    stop.add_argument("--offers-only", action="store_true", help="Stop after the first site's Q, before LL offers")
     args = parser.parse_args()
-    print(build(args.private_run, opening_only=args.opening_only))
+    print(build(args.private_run, opening_only=args.opening_only, offers_only=args.offers_only))

@@ -717,6 +717,9 @@ prior and live publications, and separate Race cutoffs.
 The [138-event synthetic exercise](ATP_EARTH_DENSE_TWO_SEASONS_20261229.md)
 adds overlapping sites, joint Entry, frozen replacements, Best 15 and
 two live S2 opening Draws prepared in S1. It uses no source dates.
+Its [Managed Admin offer exercise](ATP_EARTH_DENSE_TWO_SEASONS_20261229.md#review-a-frozen-lucky-loser-replacement-in-managed-admin)
+lets the operator select withdrawals, collect replies, inspect exact
+replacements, recover the Draft and save the repaired Draw.
 
 ## Historical boundary
 

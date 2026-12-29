@@ -5,8 +5,8 @@ import {launch} from './phase6-chrome.mjs'
 
 const [origin,phase,path,opening='prestart']=process.argv.slice(2)
 assert.match(origin??'',/^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/)
-assert.ok(['prestart','live','dense','dense-start'].includes(opening))
-const fresh=opening==='dense-start',dense=fresh||opening==='dense'
+assert.ok(['prestart','live','dense','dense-start','dense-offers'].includes(opening))
+const fresh=opening==='dense-start',offers=opening==='dense-offers',dense=fresh||offers||opening==='dense'
 const live=opening==='live',q=live?2:1,main=q+1
 const name='W52 browser '+opening
 const writes=[]
@@ -49,7 +49,7 @@ async function loadArchive(){
   await browser.fill(name)
   await click('button','Validate archive')
   await wait('explicit import confirmation',count=>document.querySelector('[aria-label="Archive validation preview"]')
-    ?.textContent.includes(count+' revisions'),dense&&!fresh?9:1)
+    ?.textContent.includes(count+' revisions'),offers?8:dense&&!fresh?9:1)
   await click('button','Confirm career import')
   await text('Career imported successfully: '+name)
   await click('a','Open imported career')
@@ -104,7 +104,58 @@ async function noPlay(){
     b.textContent.trim()==='Review: Play slot'&&!b.disabled)),false)
 }
 
+async function offerPlaces(){
+  await text('S1 · W1 · Saved')
+  const saved=await expr(head)
+  const selected=()=>expr(()=>[...document.querySelectorAll('label')]
+    .find(el=>el.textContent.trim().startsWith('Selected Edition'))?.querySelector('select')?.value)
+  assert.equal(await selected(),'synthetic-side')
+  await click('button','Review Lucky Loser offers · M28 / Q16')
+  await text('Enter withdrawals in chronological order.')
+  assert.equal(await selected(),'synthetic-centre')
+  await noPlay()
+  const choose=(index,value)=>wait('choose offer '+index,(index,value)=>{
+    const form=document.querySelector('[aria-label="Lucky Loser offers"]')
+    const select=form?.querySelectorAll('select')[index]
+    if(!select || select.matches(':disabled'))return false
+    const option=[...select.options].find(o=>index?o.value===value:o.textContent.startsWith('Position '+value+' · '))
+    if(!option || select.value!=='')throw Error('Missing place or preselected answer')
+    select.value=option.value
+    select.dispatchEvent(new Event('change',{bubbles:true}))
+    return true
+  },index,value)
+  await choose(0,1)
+  await choose(0,5)
+  for(let n=1;n<=12;n++){
+    assert.equal(await expr(()=>[...document.querySelectorAll('button')]
+      .find(b=>b.textContent.trim()==='Preview Lucky Loser places').disabled),true)
+    await choose(n,n===1?'declined':n===2?'unavailable':'available')
+  }
+  await click('button','Preview Lucky Loser places')
+  await text('LL1 · position 1')
+  await text('LL2 · position 5')
+  assert.equal(await selected(),'synthetic-centre')
+  await text('(priority 3)')
+  await text('(priority 4)')
+  await text('(already assigned)')
+  await noPlay()
+  await click('button','Confirm Lucky Loser places')
+  await text('Lucky Loser places are in the Working Draft.')
+  await text('Draft draw replacements · Lucky Losers')
+  assert.equal(await expr(head),saved)
+}
+
 async function densePhase(){
+  if(phase==='offers')return offerPlaces()
+  if(phase==='save-offers'){
+    await text('The Working Draft was recovered on restart.')
+    await text('Draft draw replacements · Lucky Losers')
+    assert.deepEqual(writes,[])
+    await save('Lucky Loser offers',true)
+    await text('Saved draw replacements · Lucky Losers')
+    assert.equal(await expr(()=>document.body.innerText.includes('Review Lucky Loser offers')),false)
+    return
+  }
   if(phase==='birth'){
     await text('S1 · W1 · Saved')
     await save('Schedule reviewed portfolio Editions')
@@ -177,7 +228,7 @@ try {
   await expr(()=>localStorage.setItem('squash-engine-language-v1','en'))
   await browser.navigate(origin+'/admin/gen2')
   await text('New Gen II career')
-  const importing=['draft','repair','birth'].includes(phase)
+  const importing=['draft','repair','birth','offers'].includes(phase)
   if(importing)await loadArchive()
   else await click('a','Open '+name)
   await text('Synthetic ATP template test.')
@@ -247,7 +298,8 @@ try {
   assert.deepEqual(transfers,importing?['preview','confirm'].map(step=>'/admin/gen2/archives/jobs/import/'+step):[])
   const [run,branch]=await expr(()=>location.pathname.split('/').slice(-2))
   const base='/admin/gen2/runs/'+run+'/branches/'+branch+'/calendar-tour/'
-  const steps=phase==='draft'?['preview','execute']:actions.flatMap((_,i)=>
+  const steps=phase==='offers'?['atp-lucky-losers/preview','atp-lucky-losers/execute']:
+    phase==='save-offers'?['save']:phase==='draft'?['preview','execute']:actions.flatMap((_,i)=>
     phase==='opening' && i===0 ? ['save'] : ['preview','execute','save'])
   assert.deepEqual(tour.map(url=>url.pathname),steps.map(step=>base+step))
   console.log(JSON.stringify({phase,opening,run,branch,actions:actions.length,head:await expr(head)}))

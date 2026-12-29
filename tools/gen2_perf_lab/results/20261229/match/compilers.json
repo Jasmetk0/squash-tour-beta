@@ -1,0 +1,825 @@
+{
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "runtime_tree": "ec61fdb89500e16e25bf80d94c527ec864329960",
+  "measurement_checkout": "47c4e250fc9da07329cfe69714fbd68e964e323f",
+  "probe_commit": "593c80839581e058eaf8316c20e422b6be95e4fe",
+  "probe_blob": "a47ddfa59c6b4b0bfa6f83db8c9489e22c1cccf8",
+  "host": {
+    "machine": "Linux x86_64",
+    "cpu": "AMD EPYC 9V74",
+    "cpu_affinity": [1],
+    "container_quota_cores": 4,
+    "host_shared": true,
+    "process_address_space_limit_mib": 1024,
+    "cgroup_memory_limit_mib": 16384,
+    "python_hash_seed": 0,
+    "python": "3.12.14",
+    "pydantic": "2.14.2",
+    "word_acceleration": true
+  },
+  "builds": {
+    "gcc": {
+      "compiler": "c++ (GCC) 14.2.0",
+      "binary_bytes": 217176,
+      "module": "_g2_canonical.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "sources": "225514d23806089f8c3b901f0964af146ede1243b2090cbaec3089a984fe0131"
+    },
+    "zig": {
+      "compiler": "Zig 0.13.0 / Clang 18.1.6",
+      "binary_bytes": 5850880,
+      "module": "_g2_canonical.cpython-312-x86_64-linux-gnu.so",
+      "sha256": "c79a58c89a045da7987b6440481be04ed0429cf1b7b777c6a155278985004052",
+      "sources": "225514d23806089f8c3b901f0964af146ede1243b2090cbaec3089a984fe0131"
+    }
+  },
+  "witness": {
+    "legacy": {
+      "stream": null,
+      "witness": {
+        "matches": 24,
+        "rallies": 1343,
+        "result_json_bytes": 18571356,
+        "segments": 6163,
+        "sha256": "98f52cf0fed1de5bfef44e1985e13f805932516876438315eba40bd45dbef42b",
+        "stamina": 2662,
+        "timeline": 2662
+      },
+      "writer": {
+        "bytes": 17678113,
+        "calls": 6667,
+        "models": 6667,
+        "verified": 6667
+      },
+      "verify_zig": {
+        "samples": [
+          {
+            "cpu_ns": 2483228917,
+            "wall_ns": 2513476993,
+            "writer": {
+              "bytes": 17678113,
+              "calls": 6667,
+              "models": 6667,
+              "verified": 6667
+            }
+          }
+        ],
+        "peak_rss_kib": 202016,
+        "native_sport_math": false
+      }
+    },
+    "v3": {
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "witness": {
+        "matches": 24,
+        "rallies": 1301,
+        "result_json_bytes": 18251864,
+        "segments": 6404,
+        "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392",
+        "stamina": 2578,
+        "timeline": 2578
+      },
+      "writer": {
+        "bytes": 17384311,
+        "calls": 6457,
+        "models": 6457,
+        "verified": 6457
+      },
+      "verify_zig": {
+        "samples": [
+          {
+            "cpu_ns": 3909889606,
+            "wall_ns": 4710152681,
+            "writer": {
+              "bytes": 17384311,
+              "calls": 6457,
+              "models": 6457,
+              "verified": 6457
+            }
+          }
+        ],
+        "peak_rss_kib": 204012,
+        "native_sport_math": true
+      }
+    }
+  },
+  "fields": {
+    "samples": ["wall_ns", "cpu_ns"],
+    "cpu_and_wall": "median per process, then median of (arm / baseline - 1) x 100 for all paired blocks",
+    "rss": "largest process high water before profiling",
+    "profile": "separate pass after timings, selected rows, seconds including children",
+    "profile_rows": ["file", "name", "calls", "self_s", "inclusive_s"],
+    "proof": "Same full witness and writer (verified=0) per timed sample as indicated stream verify, and same witness per warmup and profile. Verified samples are not timed comparisons."
+  },
+  "zig_v3_counter_probe": {
+    "witness": {
+      "matches": 24,
+      "rallies": 1301,
+      "timeline": 2578,
+      "stamina": 2578,
+      "segments": 6404,
+      "result_json_bytes": 18251864,
+      "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392"
+    },
+    "writer": {
+      "verified": 6457,
+      "calls": 6457,
+      "models": 6457,
+      "bytes": 17384311
+    },
+    "native_calls": {
+      "round_places": 215002,
+      "fast_total": 23345,
+      "fast_exp": 35923,
+      "fast_power": 18166,
+      "fast_log": 9006
+    },
+    "fallback": {
+      "round_places": 4260,
+      "fast_total": 48
+    },
+    "replay_native_calls": {}
+  },
+  "groups": [
+    {
+      "group": "pilot",
+      "contract": "v3",
+      "summary": {
+        "A": {
+          "peak_rss_kib": 203064,
+          "wall_ns": 1431848234.5,
+          "cpu_ns": 1421862188.0
+        },
+        "B": {
+          "peak_rss_kib": 201832,
+          "wall_ns": 1368078193.0,
+          "paired_wall_percent": -3.14,
+          "paired_wall_wins": 2,
+          "cpu_ns": 1345769611.5,
+          "paired_cpu_percent": -0.804,
+          "paired_cpu_wins": 2
+        }
+      },
+      "legs": [
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 203052,
+          "samples": [
+            [1537813847, 1537015341],
+            [1512633094, 1512264642],
+            [1482689446, 1478774820]
+          ],
+          "profile_s": 2.757118,
+          "profile_rows": [
+            ["match_engine.py", "simulate", 24, 0.00291, 2.754451],
+            ["match_engine.py", "_simulate_set", 82, 0.065004, 2.346951],
+            ["match_engine.py", "_simulate_hidden_control_rally", 1301, 0.196847, 1.012315],
+            ["~", "validate_python", 91618, 0.25196, 0.549795],
+            ["content_hash.py", "create_with_validated_hash", 6457, 0.022371, 0.436725],
+            ["match_engine.py", "_build_result", 24, 0.000851, 0.368759],
+            ["stamina.py", "advance_states", 2578, 0.01514, 0.274498],
+            ["match_engine.py", "_next_control_state", 6404, 0.046868, 0.265374],
+            ["match_engine.py", "_prepare_rally_gameplans", 1301, 0.045161, 0.2449],
+            ["sport_arithmetic.py", "exp", 35923, 0.044544, 0.214759],
+            ["sport_arithmetic.py", "stamina_power", 18166, 0.034411, 0.17868],
+            ["numerics_v3.py", "exp", 20144, 0.015459, 0.163198],
+            ["sport_arithmetic.py", "round_places", 215002, 0.091259, 0.1583],
+            ["numerics_v3.py", "stamina_power", 10200, 0.017166, 0.141785],
+            ["sport_arithmetic.py", "total", 23345, 0.016059, 0.136],
+            ["numerics_v3.py", "_poly", 41845, 0.130244, 0.130244],
+            ["numerics_v3.py", "total", 23345, 0.083019, 0.116772],
+            ["~", "encode_model", 6457, 0.094548, 0.094548],
+            ["~", "first_randoms", 8924, 0.081685, 0.081685],
+            ["gameplans.py", "counter_fit", 2602, 0.005117, 0.05742],
+            ["main.py", "model_copy", 2742, 0.006742, 0.035702],
+            ["~", "round_places", 215002, 0.031993, 0.031993],
+            ["match_engine.py", "_probability_logit", 9006, 0.007083, 0.030035],
+            ["~", "branch", 26769, 0.026322, 0.026322],
+            ["rng.py", "branch", 168, 0.000257, 0.001853],
+            ["rng.py", "derive", 168, 0.000792, 0.001516],
+            ["~", "to_python", 96, 0.000754, 0.000974],
+            ["encoder.py", "iterencode", 48, 0.000765, 0.000765]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201384,
+          "samples": [
+            [1388973225, 1260085903],
+            [1574972363, 1561659775],
+            [1650173749, 1607093245]
+          ],
+          "profile_s": 3.135476,
+          "profile_rows": [
+            ["match_engine.py", "simulate", 24, 0.007335, 3.126739],
+            ["match_engine.py", "_simulate_set", 82, 0.099038, 2.54589],
+            ["match_engine.py", "_simulate_hidden_control_rally", 1301, 0.228421, 1.003594],
+            ["~", "validate_python", 91618, 0.352616, 0.683851],
+            ["content_hash.py", "create_with_validated_hash", 6457, 0.028872, 0.60926],
+            ["match_engine.py", "_build_result", 24, 0.004257, 0.519748],
+            ["stamina.py", "advance_states", 2578, 0.034858, 0.328771],
+            ["match_engine.py", "_prepare_rally_gameplans", 1301, 0.055354, 0.283177],
+            ["sport_arithmetic.py", "round_places", 215002, 0.103542, 0.191977],
+            ["~", "encode_model", 6457, 0.171477, 0.171477],
+            ["match_engine.py", "_next_control_state", 6404, 0.04832, 0.152123],
+            ["~", "first_randoms", 8924, 0.105743, 0.105743],
+            ["sport_arithmetic.py", "total", 23345, 0.020552, 0.085976],
+            ["sport_arithmetic.py", "exp", 35923, 0.02497, 0.073816],
+            ["native_math.py", "total", 23345, 0.039919, 0.061852],
+            ["gameplans.py", "counter_fit", 2602, 0.006535, 0.058928],
+            ["main.py", "model_copy", 2742, 0.010318, 0.04815],
+            ["~", "round_places", 215002, 0.041546, 0.041546],
+            ["sport_arithmetic.py", "stamina_power", 18166, 0.012612, 0.040647],
+            ["match_engine.py", "_probability_logit", 9006, 0.007917, 0.030918],
+            ["~", "branch", 26769, 0.024651, 0.024651],
+            ["rng.py", "branch", 168, 0.000798, 0.003359],
+            ["rng.py", "derive", 168, 0.001434, 0.002481],
+            ["~", "to_python", 96, 0.001048, 0.00129],
+            ["encoder.py", "iterencode", 48, 0.001047, 0.001047],
+            ["numerics_v3.py", "total", 48, 0.000376, 0.000604]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201600,
+          "samples": [
+            [2288629178, 2260310204],
+            [1631371588, 1609469292],
+            [2148126252, 2000354095]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 203048,
+          "samples": [
+            [2515380159, 2087298828],
+            [2354938524, 2186624571],
+            [2065699423, 1747090030]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201832,
+          "samples": [
+            [1157105682, 1156858319],
+            [1262371182, 1224422271],
+            [1098324425, 1093479558]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 203064,
+          "samples": [
+            [1264473362, 1263831518],
+            [1292218786, 1291143372],
+            [1290516620, 1289434187]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 202904,
+          "samples": [
+            [1381007023, 1364949556],
+            [1311982865, 1310912689],
+            [1197080453, 1196182756]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201336,
+          "samples": [
+            [1344820057, 1344439542],
+            [1167826015, 1167567407],
+            [1347183161, 1347099681]
+          ]
+        }
+      ]
+    },
+    {
+      "group": "negative_control",
+      "contract": "legacy",
+      "summary": {
+        "A": {
+          "peak_rss_kib": 202944,
+          "wall_ns": 940292619.0,
+          "cpu_ns": 940259895.5
+        },
+        "B": {
+          "peak_rss_kib": 202016,
+          "wall_ns": 948147170.5,
+          "paired_wall_percent": -2.121,
+          "paired_wall_wins": 2,
+          "cpu_ns": 946699061.0,
+          "paired_cpu_percent": -2.776,
+          "paired_cpu_wins": 2
+        }
+      },
+      "legs": [
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 202872,
+          "samples": [
+            [827441602, 827419396],
+            [918714304, 918689017],
+            [1144836794, 1124901581]
+          ],
+          "profile_s": 1.939664,
+          "profile_rows": [
+            ["match_engine.py", "simulate", 24, 0.003043, 1.935517],
+            ["match_engine.py", "_simulate_set", 83, 0.065495, 1.59925],
+            ["match_engine.py", "_simulate_hidden_control_rally", 1343, 0.165289, 0.64098],
+            ["~", "validate_python", 93043, 0.212655, 0.442469],
+            ["content_hash.py", "create_with_validated_hash", 6667, 0.017917, 0.347546],
+            ["match_engine.py", "_build_result", 24, 0.000692, 0.30475],
+            ["stamina.py", "advance_states", 2662, 0.011861, 0.19334],
+            ["match_engine.py", "_prepare_rally_gameplans", 1343, 0.038375, 0.191945],
+            ["sport_arithmetic.py", "round_places", 217958, 0.077564, 0.132432],
+            ["match_engine.py", "_next_control_state", 6163, 0.043759, 0.088427],
+            ["~", "encode_model", 6667, 0.075482, 0.075482],
+            ["~", "first_randoms", 8766, 0.072981, 0.072981],
+            ["gameplans.py", "counter_fit", 2686, 0.004578, 0.045077],
+            ["sport_arithmetic.py", "total", 23648, 0.010389, 0.034784],
+            ["main.py", "model_copy", 2816, 0.005983, 0.030857],
+            ["~", "round_places", 217958, 0.025986, 0.025986],
+            ["sport_arithmetic.py", "exp", 34844, 0.013463, 0.022631],
+            ["~", "branch", 27061, 0.020728, 0.020728],
+            ["match_engine.py", "_probability_logit", 8849, 0.005703, 0.014192],
+            ["sport_arithmetic.py", "stamina_power", 18754, 0.007437, 0.009557],
+            ["~", "exp", 34844, 0.004925, 0.004925],
+            ["rng.py", "branch", 168, 0.000228, 0.001613],
+            ["rng.py", "derive", 168, 0.000709, 0.001318],
+            ["encoder.py", "iterencode", 48, 0.000736, 0.000736],
+            ["~", "to_python", 96, 0.00045, 0.000563]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": false,
+          "peak_rss_kib": 201428,
+          "samples": [
+            [1249357246, 1202045791],
+            [926649444, 926595946],
+            [932383946, 932359363]
+          ],
+          "profile_s": 1.791007,
+          "profile_rows": [
+            ["match_engine.py", "simulate", 24, 0.002545, 1.785328],
+            ["match_engine.py", "_simulate_set", 83, 0.047128, 1.462552],
+            ["match_engine.py", "_simulate_hidden_control_rally", 1343, 0.135573, 0.568187],
+            ["~", "validate_python", 93043, 0.190405, 0.398906],
+            ["content_hash.py", "create_with_validated_hash", 6667, 0.017336, 0.364652],
+            ["match_engine.py", "_build_result", 24, 0.000737, 0.291796],
+            ["stamina.py", "advance_states", 2662, 0.010977, 0.188593],
+            ["match_engine.py", "_prepare_rally_gameplans", 1343, 0.034862, 0.179771],
+            ["sport_arithmetic.py", "round_places", 217958, 0.072728, 0.127808],
+            ["~", "encode_model", 6667, 0.10046, 0.10046],
+            ["match_engine.py", "_next_control_state", 6163, 0.035917, 0.077216],
+            ["~", "first_randoms", 8766, 0.066137, 0.066137],
+            ["gameplans.py", "counter_fit", 2686, 0.003956, 0.041761],
+            ["sport_arithmetic.py", "total", 23648, 0.009376, 0.037486],
+            ["main.py", "model_copy", 2816, 0.010223, 0.035541],
+            ["~", "round_places", 217958, 0.024999, 0.024999],
+            ["sport_arithmetic.py", "exp", 34844, 0.012001, 0.020239],
+            ["~", "branch", 27061, 0.016918, 0.016918],
+            ["match_engine.py", "_probability_logit", 8849, 0.005436, 0.0128],
+            ["sport_arithmetic.py", "stamina_power", 18754, 0.006695, 0.008578],
+            ["~", "exp", 34844, 0.004842, 0.004842],
+            ["rng.py", "branch", 168, 0.000212, 0.001555],
+            ["rng.py", "derive", 168, 0.00064, 0.001278],
+            ["encoder.py", "iterencode", 48, 0.000604, 0.000604],
+            ["~", "to_python", 96, 0.000439, 0.000548]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": false,
+          "peak_rss_kib": 201676,
+          "samples": [
+            [897180577, 897157824],
+            [1027806408, 1025508079],
+            [958797695, 958768376]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 202740,
+          "samples": [
+            [888406080, 888387628],
+            [841756295, 841737655],
+            [933058932, 933010791]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": false,
+          "peak_rss_kib": 202016,
+          "samples": [
+            [970677055, 970667841],
+            [934668395, 934629746],
+            [1010750611, 1010719513]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 202916,
+          "samples": [
+            [1081472711, 1081455652],
+            [1121141308, 1121087146],
+            [947526306, 947509000]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 202944,
+          "samples": [
+            [927276220, 927231586],
+            [994486299, 994455333],
+            [1169582748, 1123802496]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": false,
+          "peak_rss_kib": 201840,
+          "samples": [
+            [937496646, 924447503],
+            [874683327, 874563097],
+            [1106618573, 1099804926]
+          ]
+        }
+      ]
+    },
+    {
+      "group": "repeat",
+      "contract": "v3",
+      "summary": {
+        "A": {
+          "peak_rss_kib": 203188,
+          "wall_ns": 1145247369.0,
+          "cpu_ns": 1145163713.5
+        },
+        "B": {
+          "peak_rss_kib": 201888,
+          "wall_ns": 885319852.5,
+          "paired_wall_percent": -24.737,
+          "paired_wall_wins": 4,
+          "cpu_ns": 885228552.5,
+          "paired_cpu_percent": -24.739,
+          "paired_cpu_wins": 4
+        }
+      },
+      "legs": [
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 203012,
+          "samples": [
+            [948123452, 948077970],
+            [1148501202, 1148388877],
+            [1141993536, 1141938550]
+          ],
+          "profile_s": 2.116961,
+          "profile_rows": [
+            ["match_engine.py", "simulate", 24, 0.002371, 2.113639],
+            ["match_engine.py", "_simulate_set", 82, 0.04849, 1.812918],
+            ["match_engine.py", "_simulate_hidden_control_rally", 1301, 0.145274, 0.789186],
+            ["~", "validate_python", 91618, 0.187832, 0.421511],
+            ["content_hash.py", "create_with_validated_hash", 6457, 0.01636, 0.317873],
+            ["match_engine.py", "_build_result", 24, 0.000545, 0.269057],
+            ["stamina.py", "advance_states", 2578, 0.010632, 0.215433],
+            ["match_engine.py", "_next_control_state", 6404, 0.040431, 0.211988],
+            ["match_engine.py", "_prepare_rally_gameplans", 1301, 0.038881, 0.194497],
+            ["sport_arithmetic.py", "exp", 35923, 0.031955, 0.168625],
+            ["sport_arithmetic.py", "stamina_power", 18166, 0.023506, 0.143813],
+            ["numerics_v3.py", "exp", 20144, 0.013518, 0.132711],
+            ["sport_arithmetic.py", "round_places", 215002, 0.073538, 0.127339],
+            ["numerics_v3.py", "stamina_power", 10200, 0.013776, 0.118358],
+            ["sport_arithmetic.py", "total", 23345, 0.013146, 0.108925],
+            ["numerics_v3.py", "_poly", 41845, 0.108812, 0.108812],
+            ["numerics_v3.py", "total", 23345, 0.066492, 0.093247],
+            ["~", "first_randoms", 8924, 0.064712, 0.064712],
+            ["~", "encode_model", 6457, 0.059916, 0.059916],
+            ["gameplans.py", "counter_fit", 2602, 0.004119, 0.041893],
+            ["main.py", "model_copy", 2742, 0.005287, 0.027778],
+            ["~", "round_places", 215002, 0.026396, 0.026396],
+            ["match_engine.py", "_probability_logit", 9006, 0.005908, 0.023156],
+            ["~", "branch", 26769, 0.018177, 0.018177],
+            ["rng.py", "branch", 168, 0.000247, 0.001672],
+            ["rng.py", "derive", 168, 0.000776, 0.001355],
+            ["encoder.py", "iterencode", 48, 0.000537, 0.000537],
+            ["~", "to_python", 96, 0.00039, 0.000489]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201312,
+          "samples": [
+            [1068347321, 1068263170],
+            [835007002, 834950463],
+            [859821685, 859802259]
+          ],
+          "profile_s": 1.790205,
+          "profile_rows": [
+            ["match_engine.py", "simulate", 24, 0.003929, 1.788147],
+            ["match_engine.py", "_simulate_set", 82, 0.044512, 1.481985],
+            ["match_engine.py", "_simulate_hidden_control_rally", 1301, 0.137851, 0.615352],
+            ["~", "validate_python", 91618, 0.175683, 0.382063],
+            ["content_hash.py", "create_with_validated_hash", 6457, 0.016151, 0.335357],
+            ["match_engine.py", "_build_result", 24, 0.000493, 0.27614],
+            ["stamina.py", "advance_states", 2578, 0.009971, 0.183836],
+            ["match_engine.py", "_prepare_rally_gameplans", 1301, 0.03409, 0.175208],
+            ["sport_arithmetic.py", "round_places", 215002, 0.072902, 0.123842],
+            ["match_engine.py", "_next_control_state", 6404, 0.035706, 0.109517],
+            ["~", "encode_model", 6457, 0.093874, 0.093874],
+            ["~", "first_randoms", 8924, 0.06679, 0.06679],
+            ["sport_arithmetic.py", "total", 23345, 0.013177, 0.049662],
+            ["sport_arithmetic.py", "exp", 35923, 0.017031, 0.049489],
+            ["gameplans.py", "counter_fit", 2602, 0.003751, 0.041187],
+            ["sport_arithmetic.py", "stamina_power", 18166, 0.011108, 0.034012],
+            ["native_math.py", "total", 23345, 0.020199, 0.033771],
+            ["main.py", "model_copy", 2742, 0.005087, 0.02649],
+            ["~", "round_places", 215002, 0.023118, 0.023118],
+            ["match_engine.py", "_probability_logit", 9006, 0.005687, 0.019403],
+            ["~", "branch", 26769, 0.016595, 0.016595],
+            ["rng.py", "branch", 168, 0.000232, 0.0015],
+            ["rng.py", "derive", 168, 0.000632, 0.001203],
+            ["~", "to_python", 96, 0.000476, 0.000631],
+            ["encoder.py", "iterencode", 48, 0.00052, 0.00052],
+            ["numerics_v3.py", "total", 48, 0.000282, 0.000474]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201536,
+          "samples": [
+            [959757191, 959739197],
+            [876696097, 876581886],
+            [848234996, 848059148]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 202832,
+          "samples": [
+            [1197840217, 1197658927],
+            [1039085450, 1039020283],
+            [1165296408, 1165227180]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201544,
+          "samples": [
+            [893943608, 893875219],
+            [908869482, 908837212],
+            [850533815, 850470766]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 203072,
+          "samples": [
+            [1315222631, 1265571390],
+            [1242240086, 1236459846],
+            [1249142182, 1248974089]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "gcc",
+          "native_sport_math": false,
+          "peak_rss_kib": 203188,
+          "samples": [
+            [933281162, 933212610],
+            [1107923470, 1107887374],
+            [1057119533, 1056755592]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201888,
+          "samples": [
+            [997537374, 997462656],
+            [1083775091, 1083723362],
+            [855969965, 855949204]
+          ]
+        }
+      ]
+    },
+    {
+      "group": "arithmetic_only",
+      "contract": "v3",
+      "summary": {
+        "A": {
+          "peak_rss_kib": 202160,
+          "wall_ns": 1160850055.0,
+          "cpu_ns": 1160820259.5
+        },
+        "B": {
+          "peak_rss_kib": 201708,
+          "wall_ns": 1044269405.5,
+          "paired_wall_percent": -12.944,
+          "paired_wall_wins": 4,
+          "cpu_ns": 1031994884.5,
+          "paired_cpu_percent": -12.956,
+          "paired_cpu_wins": 4
+        }
+      },
+      "legs": [
+        {
+          "arm": "A",
+          "binary": "zig",
+          "native_sport_math": false,
+          "peak_rss_kib": 202088,
+          "samples": [
+            [1116977873, 1116940225],
+            [1600219772, 1591561678],
+            [1154215195, 1154190577]
+          ],
+          "profile_s": 2.43464,
+          "profile_rows": [
+            ["match_engine.py", "simulate", 24, 0.003613, 2.424431],
+            ["match_engine.py", "_simulate_set", 82, 0.062134, 2.037864],
+            ["match_engine.py", "_simulate_hidden_control_rally", 1301, 0.15879, 0.862194],
+            ["~", "validate_python", 91618, 0.221613, 0.476116],
+            ["content_hash.py", "create_with_validated_hash", 6457, 0.019259, 0.39882],
+            ["match_engine.py", "_build_result", 24, 0.001071, 0.350417],
+            ["stamina.py", "advance_states", 2578, 0.012072, 0.236303],
+            ["match_engine.py", "_next_control_state", 6404, 0.040027, 0.236303],
+            ["match_engine.py", "_prepare_rally_gameplans", 1301, 0.035622, 0.197208],
+            ["sport_arithmetic.py", "exp", 35923, 0.052051, 0.195597],
+            ["sport_arithmetic.py", "stamina_power", 18166, 0.053963, 0.177633],
+            ["numerics_v3.py", "exp", 20144, 0.013513, 0.139153],
+            ["sport_arithmetic.py", "round_places", 215002, 0.07604, 0.128265],
+            ["numerics_v3.py", "stamina_power", 10200, 0.014531, 0.121587],
+            ["numerics_v3.py", "_poly", 41845, 0.110776, 0.110776],
+            ["sport_arithmetic.py", "total", 23345, 0.012744, 0.109838],
+            ["~", "encode_model", 6457, 0.102439, 0.102439],
+            ["numerics_v3.py", "total", 23345, 0.06727, 0.094367],
+            ["~", "first_randoms", 8924, 0.068238, 0.068238],
+            ["gameplans.py", "counter_fit", 2602, 0.004367, 0.045258],
+            ["main.py", "model_copy", 2742, 0.005863, 0.031784],
+            ["match_engine.py", "_probability_logit", 9006, 0.005884, 0.029715],
+            ["~", "round_places", 215002, 0.025218, 0.025218],
+            ["~", "branch", 26769, 0.019212, 0.019212],
+            ["rng.py", "branch", 168, 0.000213, 0.00164],
+            ["rng.py", "derive", 168, 0.000818, 0.001358],
+            ["~", "to_python", 96, 0.000475, 0.000791],
+            ["encoder.py", "iterencode", 48, 0.00073, 0.00073]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201464,
+          "samples": [
+            [892101392, 885519107],
+            [999203628, 998891937],
+            [1145332976, 1145307353]
+          ],
+          "profile_s": 1.959399,
+          "profile_rows": [
+            ["match_engine.py", "simulate", 24, 0.002935, 1.956058],
+            ["match_engine.py", "_simulate_set", 82, 0.056819, 1.619225],
+            ["match_engine.py", "_simulate_hidden_control_rally", 1301, 0.144582, 0.644805],
+            ["~", "validate_python", 91618, 0.198991, 0.419794],
+            ["content_hash.py", "create_with_validated_hash", 6457, 0.017398, 0.373574],
+            ["match_engine.py", "_build_result", 24, 0.000717, 0.306071],
+            ["stamina.py", "advance_states", 2578, 0.011987, 0.192687],
+            ["match_engine.py", "_prepare_rally_gameplans", 1301, 0.035596, 0.18945],
+            ["sport_arithmetic.py", "round_places", 215002, 0.074251, 0.127056],
+            ["~", "encode_model", 6457, 0.111714, 0.111714],
+            ["match_engine.py", "_next_control_state", 6404, 0.036413, 0.108785],
+            ["~", "first_randoms", 8924, 0.067683, 0.067683],
+            ["sport_arithmetic.py", "total", 23345, 0.015192, 0.054578],
+            ["sport_arithmetic.py", "exp", 35923, 0.016199, 0.047759],
+            ["gameplans.py", "counter_fit", 2602, 0.003997, 0.042332],
+            ["native_math.py", "total", 23345, 0.021436, 0.036846],
+            ["sport_arithmetic.py", "stamina_power", 18166, 0.01089, 0.032798],
+            ["main.py", "model_copy", 2742, 0.00633, 0.030488],
+            ["~", "round_places", 215002, 0.024784, 0.024784],
+            ["match_engine.py", "_probability_logit", 9006, 0.00563, 0.019191],
+            ["~", "branch", 26769, 0.0166, 0.0166],
+            ["rng.py", "branch", 168, 0.000223, 0.0014],
+            ["rng.py", "derive", 168, 0.000551, 0.00111],
+            ["numerics_v3.py", "total", 48, 0.000351, 0.000553],
+            ["encoder.py", "iterencode", 48, 0.000528, 0.000528],
+            ["~", "to_python", 96, 0.000387, 0.000486]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201320,
+          "samples": [
+            [1137048687, 1122330348],
+            [943337612, 943314264],
+            [1070676072, 1070646858]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "zig",
+          "native_sport_math": false,
+          "peak_rss_kib": 201756,
+          "samples": [
+            [1149968069, 1149943424],
+            [1101923744, 1101860406],
+            [1019413401, 1019388520]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201708,
+          "samples": [
+            [1002104284, 1002064266],
+            [1029105133, 1029081342],
+            [1059597724, 1034908427]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "zig",
+          "native_sport_math": false,
+          "peak_rss_kib": 202160,
+          "samples": [
+            [1344925094, 1323437237],
+            [1175550446, 1175520785],
+            [1167484915, 1167449942]
+          ]
+        },
+        {
+          "arm": "A",
+          "binary": "zig",
+          "native_sport_math": false,
+          "peak_rss_kib": 202056,
+          "samples": [
+            [1103533427, 1100821753],
+            [1267947189, 1261735141],
+            [1305736194, 1299526559]
+          ]
+        },
+        {
+          "arm": "B",
+          "binary": "zig",
+          "native_sport_math": true,
+          "peak_rss_kib": 201492,
+          "samples": [
+            [835509843, 834497343],
+            [1059433678, 1059297876],
+            [1155961508, 1117198807]
+          ]
+        }
+      ]
+    }
+  ]
+}

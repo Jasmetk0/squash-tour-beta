@@ -5,6 +5,7 @@ import sys
 
 from tests.support.atp_template_saved import _check_bound_matches, main
 from tests.support.atp_dense_crossing import check_signed_crossing
+from tests.support.atp_dense_fields import check_signed_field
 
 
 def check_official_order(rows, prior, tokens):
@@ -131,6 +132,8 @@ def _draws(runtime, request, payload):
             assert not raw.get("main_repair")
         _check_format(draw, raw["draw_input"], item.components.format_template)
         _check_seats(draw, raw["draw_input"])
+        if item.components.format_template.main_entrants == 128:
+            check_signed_field(runtime, item, raw["draw_input"])
         seats = draw["qualification_sections"]
         count = len(seats)
         for i, section in enumerate(seats, 1):

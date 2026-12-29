@@ -63,7 +63,7 @@ set -eu
 private=$(mktemp -d)
 export PYTHONPATH=.:src
 python -m pytest -q tests/api/test_gen2_{atp_dense_schedule,atp_template_seasons,dense_w52}.py \
-  tests/application/test_atp_{dense_crossing,finals_standings}.py
+  tests/application/test_atp_{dense_crossing,dense_fields,finals_standings}.py
 python -I tools/build_gen2_canonical.py
 python -I tools/build_gen2_canonical.py --check
 SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=0 SQUASH_GEN2_MATCH_WORKERS=0 \
@@ -146,6 +146,39 @@ reopened the original S2 W1 head and checked the following evidence.
   cases cover two-way head-to-head, ties that narrow to two and a full
   tie that would require Admin. The checker expects completed matches
   and has no recovery rule for a walkover or retirement.
+
+### Independent Entry, WC and seed checks for all eight M128
+
+The original cold check verified binding fingerprints, counts and
+positions. It reused the production selection logic for the identities.
+The [field check](../../../tests/support/atp_dense_fields.py) now
+calculates the expected identities directly from four signed ranking
+publications and six decisions per event. Its offsets and nominations
+are specific to this synthetic workload. It requires ranked applicants.
+
+The separate reader reopened S3 W1 and matched all eight fields. The
+2,831 applications by event were 346, 350, 354, 353, 355, 356, 357 and
+360. Each had one successful validation at opening. The initial ID
+was recomputed from sporting Run, Branch, player, event and position.
+Each retained that ID through the five subsequent slots, reaching
+confirmation at the last one. The initial test missed swaps of the same
+two IDs across all slots. It now rejects that and three other altered
+validation histories. The expanded selection passed 116 tests.
+
+* Four weeks before Q, the top 104 by Main Entry were accepted directly.
+  The Q publication one week later ordered the remaining pool, including
+  players below the cut. Awarding eight Main WC moved the Q cut down
+  eight places. Each adjusted Q field had 120 direct and eight Q WC.
+* In both phases, nominee 1 already qualified directly. The sole reserve
+  took WC slot 1 and seven nominees retained their original slots.
+  All 64 Main and 64 Q WC identities and all 16 reserve promotions agreed.
+* The last two publications determined the Main and Q seeds, respectively.
+  Compared with taking the first N direct Main entrants, seven seed lists
+  differed in order or membership. Four changed membership, including four
+  players at the first event. The final counts were six lists of 16 and
+  two of 32 for Main, and eight lists of 32 for Q. No WC was seeded here.
+  A separate case places both reserve WC at rank 1 in the later tables
+  to verify that nomination status alone cannot exclude them from seeding.
 
 ## Two W1 Draws in Managed Admin
 

@@ -72,7 +72,14 @@ rows and 1,942 completed matches. The reader rechecked both seasons.
 S2 had 54,083 ordinary rallies and 600 Finals rallies, bringing both
 years to 107,074. The first season retained the same digest. The S2
 digest was `5fd99ef113f8c1bda4f4d26e7c194f1da5b73da767ff22b7826995403899a3c0`.
-These cold reads are distinct from the original-root Replay.
+
+The separate original-root Replay then passed on that S3 W1 copy.
+It started at the creation revision, used no anchor and verified
+259 commands and 259 successor revisions up to the exact second
+Saved head. The staged run wrote its final `summary.json` with
+source `2c1bee6f810d7ab715e5ca592377ef0fa4a9db1f78bdbac253da952cdfd71763`
+and zero historical credit. Its last ranking digest was
+`6f80d6175579f3959ba257d603f49acaa334dfc1057c0dfc8adec57ccf06d9d8`.
 
 ## Importable synthetic branches
 

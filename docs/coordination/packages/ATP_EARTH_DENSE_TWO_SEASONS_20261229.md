@@ -102,4 +102,10 @@ M56/Q28 and the first M128/Q128. A separate cold reader checked all
 matched 12 joint reviews for four groups to the Saved decisions.
 The three focused test modules passed together (53 tests), including
 swapped opponents, malformed group play, reordered reviews and incorrect
-rank order among tied players. These are intermediate checks.
+rank order among tied players.
+
+At W23, W31, W39 and W49 the cumulative counts were 874, 1,360,
+1,863 and 2,517. The first W52 season then reached S2 W1 with
+2,608 matches and 20 joint decision groups, including the next
+season's opening. These figures come from the stopped first copy.
+Cold history and root Replay are separate checks.

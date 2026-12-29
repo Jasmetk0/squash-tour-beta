@@ -15,7 +15,13 @@ import tempfile
 import time
 import tracemalloc
 from collections import Counter
-from contextlib import ExitStack, asynccontextmanager, closing, contextmanager
+from contextlib import (
+    ExitStack,
+    asynccontextmanager,
+    closing,
+    contextmanager,
+    nullcontext,
+)
 from pathlib import Path
 from unittest.mock import patch
 
@@ -208,6 +214,19 @@ def _check_fork(child, fork, parent):
     return state
 
 
+def _cold_branches(db, identity, pointer):
+    """Cold semantic reads and checkpoint audits, one fresh process per pointer."""
+    from tools.bench_gen2_portable_archive import _cold_open_subprocess
+
+    results = {}
+    for key, branch in (("restored", identity["branch"]), ("fork", pointer)):
+        probe = _cold_open_subprocess(db, identity["run"], branch)
+        if [probe["head"], probe["head_root"]] != identity[key]["head"]:
+            raise ValueError(f"Cold {key} read differs from its verified Saved head")
+        results[key] = probe
+    return results
+
+
 async def run(args, db):
     bench.configure_benchmark_runtime()
     from beta_engine.api.gen2_admin import _restore_review, create_gen2_admin_app
@@ -216,6 +235,9 @@ async def run(args, db):
     from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
 
     fork_requested = getattr(args, "fork", False)
+    cold_branches = getattr(args, "cold_branches", False)
+    if cold_branches and not fork_requested:
+        raise ValueError("Cold branch comparison requires --fork")
     open_only = getattr(args, "open_only", False)
     if open_only and (args.replay or fork_requested):
         raise ValueError("Open-only measurements cannot include Replay or Fork")
@@ -414,9 +436,21 @@ async def run(args, db):
         gc.collect()
         async with opened("fork_open", pointer="perf-child") as child:
             identity["fork"] = _check_fork(child, fork, identity["restored"])
+        if cold_branches:
+            del child
+            gc.collect()
+            report["cold_branches"] = _cold_branches(db, identity, fork["pointer"])
     if _digest(source) != digest:
         raise ValueError("Source changed")
     return report
+
+
+def _worker(args):
+    """Keep only a new private copy when another offline benchmark needs it."""
+    if args.keep is not None:
+        args.keep.mkdir(mode=0o700, exist_ok=False)
+    with nullcontext(args.keep) if args.keep is not None else tempfile.TemporaryDirectory() as directory:
+        return asyncio.run(run(args, Path(directory).resolve() / "copy.sqlite"))
 
 
 if __name__ == "__main__":
@@ -425,16 +459,15 @@ if __name__ == "__main__":
     parser.add_argument("--age", type=int, default=9)
     parser.add_argument("--mode", choices=("profile", "alloc", "time"), default="time")
     parser.add_argument("--replay", action="store_true")
+    parser.add_argument("--keep", type=Path, help="Keep copy.sqlite under this NEW private directory")
     parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")
+    parser.add_argument(
+        "--cold-branches", action="store_true",
+        help="After --fork, reopen and audit both pointers in separate interpreters",
+    )
     parser.add_argument("--open-only", action="store_true", help="Only fresh Admin startup and initial inspection")
     parser.add_argument(
         "--cold-file-cache", action="store_true",
         help="Linux only. Require zero resident pages on the private copy before Admin opens it",
     )
-    with tempfile.TemporaryDirectory() as tmp:
-        print(
-            json.dumps(
-                asyncio.run(run(parser.parse_args(), Path(tmp) / "copy.sqlite")),
-                sort_keys=True,
-            )
-        )
+    print(json.dumps(_worker(parser.parse_args()), sort_keys=True))

@@ -3,6 +3,7 @@
 The historical cold_open_ms includes configuration through checkpoint audit.
 It excludes process launch, loading this module, shutdown and report serialization.
 Each phase records wall time and process CPU time independently.
+On Linux, report VmHWM since exec alongside the original getrusage metric.
 """
 import json
 import sys
@@ -20,6 +21,22 @@ def sample() -> tuple[int, int]:
 
 def elapsed(start: tuple[int, int], end: tuple[int, int]) -> dict[str, int]:
     return {"wall_ns": end[0] - start[0], "cpu_ns": end[1] - start[1]}
+
+
+def _linux_exec_peak_kib() -> int | None:
+    """A heavy launcher can set a floor on ru_maxrss even after exec."""
+    if sys.platform != "linux":
+        return None
+    try:
+        with Path("/proc/self/status").open("rb") as status:
+            for line in status:
+                if line.startswith(b"VmHWM:"):
+                    _, amount, unit = line.split()
+                    if unit == b"kB" and amount.isdigit():
+                        return int(amount)
+    except (OSError, ValueError):
+        return None
+    return None
 
 
 @dataclass(frozen=True)
@@ -97,6 +114,7 @@ def _probe(database: Path, run_id: str, branch: str) -> dict:
                 "cold_open_cpu_ms": round(total["cpu_ns"] / 1_000_000, 2),
                 "cold_open_phases": timeline.breakdown(),
                 "child_peak_rss_kib": peak_rss_kib(),
+                "child_vm_hwm_kib": _linux_exec_peak_kib(),
                 "head": rt.head_id,
                 "head_root": rt.head_root,
             }

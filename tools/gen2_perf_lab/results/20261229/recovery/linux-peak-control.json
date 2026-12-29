@@ -1,0 +1,31 @@
+{
+  "child": {
+    "after_24_MiB": {
+      "rss_kib": 35588,
+      "ru_maxrss_kib": 142208,
+      "vm_hwm_kib": 35588
+    },
+    "entry": {
+      "rss_kib": 10996,
+      "ru_maxrss_kib": 142208,
+      "vm_hwm_kib": 10968
+    }
+  },
+  "parent": {
+    "after_128_MiB": {
+      "rss_kib": 142260,
+      "ru_maxrss_kib": 142208,
+      "vm_hwm_kib": 142260
+    },
+    "entry": {
+      "rss_kib": 11172,
+      "ru_maxrss_kib": 11136,
+      "vm_hwm_kib": 11144
+    },
+    "released": {
+      "rss_kib": 11184,
+      "ru_maxrss_kib": 142208,
+      "vm_hwm_kib": 142208
+    }
+  }
+}

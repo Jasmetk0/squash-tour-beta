@@ -314,3 +314,21 @@ do
     --open-only --cold-file-cache > "$D/fresh-$input.json" || exit 1
 done
 ```
+
+### Samostatný start každé větve po Restore a Fork
+
+[W05 s novými interprety](../../tools/gen2_perf_lab/results/20261229/recovery/branch-w05.json) začíná stejnou kontrolou jako předchozí W05. V tomto průchodu bez Replay se všechny společné důkazy shodují včetně rodiče, obnoveného stavu, dítěte i zděděné linie. Volba `--cold-branches` po uzavření původní čtečky spustí dva samostatné interprety nad soukromou kopií. [Existující sonda Portable](../../tools/gen2_portable_cold_probe.py) zkontroluje ukazatel, vlastníka, hlavu a kořen, prázdný deník, sémantické otevření, checkpoint a na závěr aktuální uloženou hlavu. Výsledek porovnáváme s každou z obou identit získaných před uzavřením. Procesy pracují postupně. Cache souborů může zůstat teplá. Dvě samostatná čtení nedokládají společný transakční snapshot obou větví.
+
+| W05 → rev. 95 | Celkem wall / CPU s | Sémantické otevření wall s | Audit checkpointu wall s | VmHWM MiB |
+|---|---:|---:|---:|---:|
+| Obnovený rodič | 14,90 / 16,27 | 12,10 | 1,40 | 637,1 |
+| Potomek | 14,82 / 16,17 | 11,56 | 1,50 | 643,7 |
+
+Celkem měří konfiguraci a importy, otevření obchodu, vyhledání hlavy a oba uvedené úseky. Start a ukončení procesu leží mimo časovač, ale uvnitř původního limitu sondy 120 s. Měřeno na CPU 0,4 s nastavením z úvodu. Na jiných jádrech běžely testy. Jde o jeden průchod každé větve. Přepínač `--keep` vytvoří výhradně nový soukromý adresář. Bez něj se kopie po průchodu odstraní.
+
+```bash
+taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" \
+  --age 9 --fork --cold-branches --keep "$D/fork05" > "$D/fork05.json"
+```
+
+[Kontrolní pokus na Linuxu](../../tools/gen2_perf_lab/results/20261229/recovery/linux-peak-control.json) ukázal, že `getrusage(RUSAGE_SELF).ru_maxrss` může po spuštění nového Pythonu přes `subprocess` přenést i maximum spouštěcího procesu. Po alokaci a uvolnění 128 MiB v rodiči měl nový interpret při vstupu `ru_maxrss` 142 208 KiB a `/proc/self/status` uváděl `VmHWM` 10 968 KiB. Po vytvoření 24 MiB v potomkovi zůstalo první číslo stejné, druhé vzrostlo na 35 588 KiB. V obou skutečných větvích by první metrika ukázala shodných 876 744 KiB. Proto sonda zachovává původní `child_peak_rss_kib` a vrací i `child_vm_hwm_kib` pro paměť po exec, pokud ji Linux zpřístupňuje. Pro testy celého stromu procesů dál platí samostatné vzorkování RSS a PSS.

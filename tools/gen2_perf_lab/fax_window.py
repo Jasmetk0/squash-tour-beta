@@ -72,13 +72,15 @@ def _timed(call, record):
     return measure
 
 
-def _accept(path, closing, opening):
+def _accept(path, closing, opening, *, replay_phases=False):
+    from tools.gen2_perf_lab.replay_phases import observe
     from tools.rng_v3 import accept_fax
 
     reports = tuple(
         json.loads(p.read_text(encoding="utf-8")) for p in (closing, opening)
     )
     phases = {}
+    costs = {}
     with ExitStack() as stack:
         for name in (
             "_inspect_saved",
@@ -86,12 +88,18 @@ def _accept(path, closing, opening):
             "_replay",
             "_check_unchanged",
         ):
-            call = _timed(getattr(accept_fax, name), phases.setdefault(name[1:], {}))
+            original = getattr(accept_fax, name)
+            if replay_phases:
+                original = observe(name, original, costs)
+            call = _timed(original, phases.setdefault(name[1:], {}))
             stack.enter_context(patch.object(accept_fax, name, call))
         start = sample()
         proof = accept_fax.accept(path, rollover=True, logs=True, reports=reports)
         duration = elapsed(start, sample())
-    return {"proof": proof, "phases": phases, "duration": duration}
+    result = {"proof": proof, "phases": phases, "duration": duration}
+    if replay_phases:
+        result["breakdown"] = costs
+    return result
 
 
 @contextmanager
@@ -209,14 +217,16 @@ def _commands(path, target, profile):
     return result
 
 
-def run(source, *, target=None, reports=None, keep=None, profile=False):
+def run(source, *, target=None, reports=None, keep=None, profile=False, replay_phases=False):
     if (target is None) == (reports is None):
         raise ValueError("Choose one window or paired acceptance")
     if reports is not None and (len(reports) != 2 or keep is not None or profile):
         raise ValueError("Acceptance uses a disposable, unprofiled copy")
+    if replay_phases and reports is None:
+        raise ValueError("Replay phase timings require paired reports")
     with _private(source, keep) as (path, digest):
         if reports:
-            result = _accept(path, *reports)
+            result = _accept(path, *reports, replay_phases=replay_phases)
             # Inspection may create empty SQLite sidecars in the private directory.
             with path.open("rb") as source_file:
                 if hashlib.file_digest(source_file, "sha256").hexdigest() != digest:
@@ -245,6 +255,10 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--profile", action="store_true", help="Separate diagnostic pass"
+    )
+    parser.add_argument(
+        "--replay-phases", action="store_true",
+        help="Observe command types, nested costs and weekly RSS during paired acceptance",
     )
     args = vars(parser.parse_args())
     print(json.dumps(run(**args), sort_keys=True))

@@ -127,18 +127,17 @@ def temporary_result_names(keep):
     observer. Keep the requested matches and any outer observer untouched.
     No sharing table or result is passed to the next archived event.
     """
-    names = configured_field_sets()
-    if names is None:
-        yield
-        return
     from beta_engine.domain.players.calendar_continuation_match import (
         observe_validated_results,
     )
+
+    names = configured_field_sets()
 
     def observe(result):
         if result.match_id not in keep:
             names.share(result)
 
-    with observe_validated_results(observe, only_if_idle=True):
+    with observe_validated_results(observe if names is not None else None, fallback=True):
         yield
-    names.require_unchanged()
+    if names is not None:
+        names.require_unchanged()

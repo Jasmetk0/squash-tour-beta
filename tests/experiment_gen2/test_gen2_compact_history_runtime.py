@@ -13,6 +13,7 @@ import sys
 import pytest
 
 from tests.experiment_gen2.test_gen2_hybrid_handoff import _copy, _execute, _migrate
+from tests.experiment_gen2.test_grouped_finals_match_history import archive  # noqa: F401
 
 READERS = 4
 
@@ -22,6 +23,57 @@ def career(tmp_path_factory):
     """One migrated career with two playable slots. A platform job must build the extension first."""
     pytest.importorskip("beta_engine.experiment_gen2._g2_canonical")
     return _migrate(tmp_path_factory.mktemp("compact"))
+
+
+def test_archived_match_read_keeps_full_logs_and_does_not_share_returned_models(
+    career, tmp_path, archive, monkeypatch,  # noqa: F811
+):
+    """A real played slot in the isolated SQLite directory used by grouped read tests."""
+    from beta_engine.domain.canonical_records import canonical_bytes
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+    from beta_engine.experiment_gen2 import (
+        history_lookup,
+        runtime_l5,
+        shared_field_sets,
+    )
+    from beta_engine.experiment_gen2.l5store import L5Store
+    from beta_engine.experiment_gen2.portable.runtime_env import (
+        configured_l5_verification_env,
+    )
+
+    path = tmp_path / "slot.sqlite"
+    _copy(career, path)
+    with (
+        configured_l5_verification_env(),
+        closing(L5Store(path, run_id="run")) as store,
+        closing(runtime_l5.L5Runtime.open(store, "run", "branch")) as rt,
+    ):
+        _execute(rt, "step-0")
+        event = next(e for e in rt.cp.events if len(getattr(e, "accepted", ()) or ()) > 1)
+
+    reader, _ = archive
+    seq = reader.closed["cp.events"]
+    digest = reader.store.put_blob(canonical_bytes(event.model_dump(mode="json")).decode())
+    keys = ["match:" + m.match_id for m in event.accepted]
+    seq.append(reader.store, [digest], keys, start=0)
+    first, *others = event.accepted
+    seen = []
+    real = shared_field_sets.FieldSets.share
+
+    def share(names, result):
+        seen.append(result.match_id)
+        return real(names, result)
+
+    monkeypatch.setattr(shared_field_sets.FieldSets, "share", share)
+    for mode in ("0", "1", "verify"):
+        monkeypatch.setenv(shared_field_sets.FLAG, mode)
+        seen.clear()
+        (found,) = history_lookup.grouped_matches(reader, (first.match_id,), runtime_l5._event_model)
+        assert canonical_bytes(found.model_dump(mode="json")) == canonical_bytes(first.model_dump(mode="json"))
+        assert found.result.rally_log.events and found.result.timeline_log.events
+        assert found.result.stamina_log.transitions
+        assert seen == ([] if mode == "0" else [match.match_id for match in others])
+        assert _result_observer.get() is None
 
 
 def _child(database, action, mode="1"):

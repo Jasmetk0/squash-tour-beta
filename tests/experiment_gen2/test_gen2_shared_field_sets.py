@@ -45,6 +45,89 @@ def names(model):
     return model.__pydantic_fields_set__
 
 
+class Result(BaseModel, frozen=True):
+    match_id: str
+    pair: tuple[Leaf, Leaf]
+
+
+def _result(mid):
+    return Result(match_id=mid, pair=(Leaf(a=1), Leaf(a=2)))
+
+
+def test_archived_names_never_outlive_an_event_or_alias_the_requested_result(sets):
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    kept, first, second = map(_result, ("a", "b", "c"))
+    content = canonical_bytes([model.model_dump(mode="json") for model in (kept, first, second)])
+    for other in (first, second):
+        with sharing.temporary_result_names({"a"}):
+            _result_observer.get()(kept)
+            _result_observer.get()(other)
+        assert _result_observer.get() is None
+        assert names(other.pair[0]) is names(other.pair[1])
+        assert names(kept.pair[0]) is not names(kept.pair[1])
+    assert names(first.pair[0]) is not names(second.pair[0])
+    assert canonical_bytes([model.model_dump(mode="json") for model in (kept, first, second)]) == content
+
+
+@pytest.mark.parametrize("inner_mode", ["0", "1", "verify"])
+def test_nested_private_reads_keep_their_own_requested_ids(sets, monkeypatch, inner_mode):
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    kept, discarded, later = map(_result, ("a", "b", "c"))
+    with sharing.temporary_result_names({"b"}):
+        outer = _result_observer.get()
+        monkeypatch.setenv(sharing.FLAG, inner_mode)
+        with sharing.temporary_result_names({"a"}):
+            _result_observer.get()(kept)
+            _result_observer.get()(discarded)
+        assert _result_observer.get() is outer
+        outer(later)
+    assert _result_observer.get() is None
+    assert names(kept.pair[0]) is not names(kept.pair[1])
+    assert (names(discarded.pair[0]) is names(discarded.pair[1])) == (inner_mode != "0")
+    assert names(later.pair[0]) is names(later.pair[1])
+
+
+def test_private_read_never_masks_the_owning_observer(sets):
+    from beta_engine.domain.players.calendar_continuation_match import (
+        _result_observer,
+        observe_validated_results,
+    )
+
+    seen = []
+    model = _result("other")
+    with observe_validated_results(seen.append):
+        outer = _result_observer.get()
+        with sharing.temporary_result_names({"wanted"}):
+            assert _result_observer.get() is outer
+            _result_observer.get()(model)
+        assert _result_observer.get() is outer
+    assert _result_observer.get() is None and seen == [model]
+    assert names(model.pair[0]) is not names(model.pair[1])
+
+
+def test_last_temporary_result_is_also_checked_and_observer_released(sets):
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    model = _result("unwanted")
+    with pytest.raises(G2IntegrityError, match="field names"), sharing.temporary_result_names({"wanted"}):
+        _result_observer.get()(model)
+        names(model.pair[0]).add("bad")
+    assert _result_observer.get() is None
+    with pytest.raises(MemoryError), sharing.temporary_result_names({"wanted"}):
+        raise MemoryError("interrupted decode")
+    assert _result_observer.get() is None
+
+
+def test_disabled_temporary_sharing_installs_no_observer(monkeypatch):
+    from beta_engine.domain.players.calendar_continuation_match import _result_observer
+
+    monkeypatch.delenv(sharing.FLAG, raising=False)
+    with sharing.temporary_result_names({"x"}):
+        assert _result_observer.get() is None
+
+
 @pytest.fixture(params=["1", "verify"])
 def sets(request, monkeypatch):
     monkeypatch.setenv(sharing.FLAG, request.param)

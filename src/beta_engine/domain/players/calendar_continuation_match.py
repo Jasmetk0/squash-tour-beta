@@ -37,21 +37,25 @@ _result_observer = ContextVar("continuation_result_observer", default=None)
 
 
 @contextmanager
-def observe_validated_results(observer, *, only_if_idle=False):
+def observe_validated_results(observer, *, fallback=False):
     """Offer each validated result to the owning slot before the next match.
 
     A copied context must not keep an old slot or its observer alive.
-    An optional observer for a private read must defer to the owning slot.
+    A private reader defers to the owning slot. Nested readers each need
+    their own fallback because they can request different match IDs.
     """
-    if only_if_idle and _result_observer.get() is not None:
-        yield
-        return
+    if fallback:
+        outer = _result_observer.get()
+        if (outer is None and observer is None) or (outer is not None and not getattr(outer, "fallback", False)):
+            yield
+            return
     owner = get_ident()
 
     def current(result):
         if observer is not None and get_ident() == owner:
             observer(result)
 
+    current.fallback = fallback
     token = _result_observer.set(current)
     try:
         yield

@@ -184,3 +184,44 @@ npm --prefix web run build
 SQUASH_MANAGED_BROWSER=1 CHROME_BIN=/usr/bin/chromium PYTHONPATH=.:src python -m pytest -q -s \
   tests/api/test_gen2_imported_atp_browser.py
 ```
+
+## Full transfer after two completed seasons
+
+Use the stopped output of the two-season command above. Each destination
+must be new and outside the checkout. The browser check needs a built web
+client and Chrome. These are explicit local checks on disposable copies.
+
+```sh
+export SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=1
+export SQUASH_GEN2_MATCH_WORKERS=0 SQUASH_GEN2_SAVED_READER=1
+python -m tests.support.atp_template_transfer \
+  --completed-run "$private/two-seasons" --private-copy "$private/moved"
+npm --prefix web run build
+CHROME_BIN=/usr/bin/chromium python -m tests.support.atp_template_transfer_browser \
+  --completed-run "$private/two-seasons" --private-copy "$private/moved" \
+  --private-browser "$private/browser"
+```
+
+The local Full file contained 260 revisions in 343,572,242 bytes. Its
+SHA-256 was `32505a786a60216baa6b1add860478107355e8de34ac311fd896c87c970d8c69`.
+Use the digest of each actual export for a new run.
+
+* A renamed independent copy reopened at S3 W1. It preserved the ten
+  events, both season digests, 1,942 matches, 107,074 rallies and the
+  839-row ranking. Compact export was refused. Restore returned this
+  copy to S2 W1 with 811 ranking rows. Reusing the stale decision failed.
+  The displaced S3 W1 ranking remained readable to Admin. Viewer could
+  read the surviving history and refused the displaced head.
+* One new transition reached S2 W2, followed by another cold reopen.
+  Replay from the original root verified 260 commands and 261 revision
+  steps including Restore. The original database digest stayed identical.
+* A fresh browser installation used the same Full file. A validation
+  cancelled from the UI reached server status `cancelled` without a
+  result. A new preview and explicit confirmation completed as two
+  separate jobs with matching digests. Both on import and after a cold
+  restart the browser opened the ten deferred histories, checked displayed
+  match and rally totals against their rows and counted 839 ranking rows.
+  The cold session sent no POST. The separate API check verified the
+  ranking contents. The browser used a private Playwright launcher for
+  system Chromium and the same check script, without intercepting uploads.
+  The run used local loopback services only. No career was published.

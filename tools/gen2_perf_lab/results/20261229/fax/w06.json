@@ -1,0 +1,165 @@
+{
+  "benchmark": {
+    "combined_digest": "d6a16926f6cad8e58048f44325b2597ac0633ec404fa21818aa3d6c4cf9cacf5",
+    "config": {
+      "cpp_canonical": "on",
+      "native_finals": true,
+      "numerics": "sport-math.v3.candidate.1",
+      "offset": 37,
+      "open_next_season": true,
+      "owned_editions": 76,
+      "players": 1040,
+      "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+      "seed": 2030001,
+      "slot_workers_requested": "1",
+      "start_year": 2030,
+      "target_ordinal": 66,
+      "weekly_rng": "sport-rng.v3",
+      "weeks_per_season": 61
+    },
+    "finals": {
+      "admission_fingerprint": null,
+      "champion_player_id": null,
+      "confirmed": false,
+      "draw_fingerprint": null,
+      "drawn": false,
+      "edition_id": "FAX-V03-WTF",
+      "group_match_count": 0,
+      "knockout_match_count": 0,
+      "participant_count": 0,
+      "played_match_ids": [],
+      "source_saved_head": null,
+      "status": "planned",
+      "tournament_fingerprint": null
+    },
+    "integrity": {
+      "final_head_id": "rev-000115",
+      "final_head_root": "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1",
+      "final_ranking_fingerprint": "eb8b8ee64a42204a802bd6dc021e6f48682645e90040153392a564bdcc4fefb5",
+      "final_week": {
+        "calendar": {
+          "schema_version": "run_calendar.v1",
+          "season_count": 3,
+          "season_start_year_week": 37,
+          "start_year": 2030,
+          "weeks_per_year": 61
+        },
+        "season_index": 1,
+        "week": 6
+      },
+      "restore_check": null
+    },
+    "l5_runtime_timings": {
+      "apply": 14.40617547200003,
+      "close": 0.19781423000000586,
+      "increment": 0.9003371479999487,
+      "journal": 0.02379888600000868,
+      "life_history": 0.04102257500005635,
+      "open": 3.2474357950000012,
+      "preview": 2.8342999996766594e-05,
+      "save": 1.5710602049999238,
+      "validate": 0.28444013800015
+    },
+    "phase_timers": {
+      "action:confirm-result_n": 2,
+      "action:confirm-result_s": 0.4645,
+      "action:next-slot_n": 7,
+      "action:next-slot_s": 19.1221,
+      "action:resolve-live-entry_n": 1,
+      "action:resolve-live-entry_s": 1.6795,
+      "action:transition_n": 1,
+      "action:transition_s": 1.2725,
+      "execute_s": 17.4829,
+      "preview_s": 3.3851,
+      "save_s": 1.6695
+    },
+    "saved_state_digest": "ad7b45a24d7798c6ee37fadee8f3bb81482baab2fc44f64374cbd8ddf72867f2",
+    "schema_version": "fax_v03_full_season_benchmark.v3",
+    "serialization": {
+      "bytes": 912044501,
+      "calls": 309822,
+      "models": 146275
+    },
+    "sporting_counts": {
+      "diagnostic_finals_matches_played_this_session": 0,
+      "finals_editions_confirmed": 0,
+      "finals_editions_drawn": 0,
+      "finals_matches_played": 0,
+      "ordinary_editions_confirmed": 8,
+      "ordinary_editions_drawn": 9,
+      "ordinary_editions_insufficient": [],
+      "ordinary_matches_played": 458,
+      "persisted_matches_played": 458,
+      "session_ordinary_editions_confirmed": 2,
+      "session_ordinary_editions_drawn": 0,
+      "session_ordinary_matches_played": 182,
+      "total_matches_played": 458
+    },
+    "sqlite": {
+      "db_bytes_after_checkpoint": 149417984,
+      "db_bytes_before_checkpoint": 146690048,
+      "db_mb_after_checkpoint": 142.5,
+      "wal_bytes_after_checkpoint": 0,
+      "wal_bytes_before_checkpoint": 8149392
+    },
+    "totals": {
+      "audit_checkpoint_s": 0.0,
+      "cold_reopen_s": 0.0,
+      "cpu_and_rss_scope": "main_process_only_workers_excluded",
+      "create_s": 0.0,
+      "finals_wall_s": 0.0,
+      "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+      "peak_rss_kb": 631936,
+      "peak_rss_mb": 617.12,
+      "saved_summary_s": 0.007,
+      "season0_preseason_wall_s": 0,
+      "season1_wall_s": 24.2249,
+      "total_cpu_s": 28.8725,
+      "total_wall_s": 27.8595,
+      "wal_checkpoint_s": 0.0059
+    },
+    "weeks": [
+      {
+        "confirm_s": 0.465,
+        "confirmed": 2,
+        "draw_s": 0.0,
+        "draws": 0,
+        "entries": 1,
+        "entry_s": 1.6862,
+        "finals_admissions": 0,
+        "finals_confirmed": 0,
+        "finals_draws": 0,
+        "finals_matches": 0,
+        "matches": 182,
+        "ordinal": 65,
+        "season": 1,
+        "slot_s": 19.127,
+        "slots": 7,
+        "transition_s": 1.2766,
+        "wall_s": 24.2249,
+        "week": 5
+      }
+    ]
+  },
+  "closed_sqlite_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+  "worker": {
+    "elapsed": 33.78079231700002,
+    "end": {
+      "anon_mib": 1655,
+      "disk_mib": 27004,
+      "free_mib": 13663
+    },
+    "inblock": 0,
+    "outblock": 81864,
+    "peak_kib": 631936,
+    "sampled_peak_mib": 615,
+    "start": {
+      "anon_mib": 102,
+      "disk_mib": 27518,
+      "free_mib": 15135
+    },
+    "status": 0,
+    "sys": 1.650404,
+    "user": 33.047681
+  }
+}

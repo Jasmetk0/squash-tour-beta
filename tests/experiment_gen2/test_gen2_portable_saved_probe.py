@@ -1,6 +1,8 @@
 """Integrity checks for the offline Full Archive benchmark, using tiny SQLite rows."""
+import hashlib
 import sqlite3
 from contextlib import closing
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,6 +18,45 @@ def test_probe_refuses_partial_copy(tmp_path, suffix):
     (tmp_path / f"source.sqlite{suffix}").touch()
     with pytest.raises(ValueError, match="checkpoint"):
         probe._closed_digest(source)
+
+
+def test_probe_refuses_new_wal_during_digest(tmp_path, monkeypatch):
+    from tools import audit_gen2_fax_saved_pilot
+
+    source = tmp_path / "source.sqlite"
+    source.write_bytes(b"fixture")
+
+    def concurrent_write(stream, algorithm):
+        digest = hashlib.file_digest(stream, algorithm)
+        (tmp_path / "source.sqlite-wal").touch()
+        return digest
+
+    monkeypatch.setattr(audit_gen2_fax_saved_pilot, "hashlib", SimpleNamespace(file_digest=concurrent_write))
+    with pytest.raises(ValueError, match="sidecar"):
+        probe._closed_digest(source)
+
+
+def test_probe_refuses_link_to_source(tmp_path):
+    source, link = tmp_path / "source.sqlite", tmp_path / "alias.sqlite"
+    source.write_bytes(b"fixture")
+    try:
+        link.symlink_to(source)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        pytest.skip("This Windows account cannot create a symbolic link")
+    with pytest.raises(ValueError, match="regular"):
+        probe._closed_digest(link)
+
+
+def test_probe_refuses_replaced_source_with_identical_bytes(tmp_path):
+    source, replacement = tmp_path / "source.sqlite", tmp_path / "new.sqlite"
+    source.write_bytes(b"fixture")
+    replacement.write_bytes(source.read_bytes())
+    identity, digest = source.lstat(), probe._closed_digest(source)
+    replacement.replace(source)
+    with pytest.raises(RuntimeError, match="Source changed"):
+        probe._check_files(source, identity, digest, tmp_path, {})
 
 
 def _rows(path, branches, *, source):

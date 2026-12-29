@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import cProfile
 import gc
-import hashlib
 import json
 import os
 import pstats
@@ -27,18 +26,15 @@ from tools.gen2_benchmark_memory import peak_rss_kib
 from tools.gen2_portable_cold_probe import _probe, elapsed, sample
 
 
-def _digest(path: Path) -> str:
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
 def _closed_digest(path: Path) -> str:
+    from tools import audit_gen2_fax_saved_pilot
+
     if path.is_symlink() or not path.is_file():
         raise ValueError("Expected a regular generated SQLite snapshot")
-    for suffix in ("-shm", "-wal", "-journal"):
-        if os.path.lexists(str(path) + suffix):
-            raise ValueError("Close and checkpoint the generated snapshot first")
-    return _digest(path)
+    try:
+        return audit_gen2_fax_saved_pilot._closed_digest(path)
+    except ValueError as exc:
+        raise ValueError(f"Close and checkpoint the generated snapshot first. {exc}") from exc
 
 
 def _hotspots(profile):
@@ -149,7 +145,19 @@ def _check_transfer(root: Path, preview, receipt, cold):
         _check_restored_content(db, preview)
 
 
+def _check_files(source, identity, before, root, preview):
+    # Import recovery tools only after timing. Their dependencies initialize
+    # much of the engine, which would distort the worker's peak RSS.
+    from tools.bench_gen2_recovery import _digest
+
+    if not os.path.samestat(identity, source.stat()) or _closed_digest(source) != before:
+        raise RuntimeError("Source changed during benchmark")
+    if _digest(root / "full.sqg2") != preview["archive_digest"] or _digest(root / "source.sqlite") != before:
+        raise RuntimeError("Source copy or archive hash changed")
+
+
 def run(source: Path, root: Path, *, profile=False):
+    identity = source.lstat()
     before = _closed_digest(source)
     copy = root / "source.sqlite"
     archive = root / "full.sqg2"
@@ -171,8 +179,7 @@ def run(source: Path, root: Path, *, profile=False):
     imported_bytes = imported.stat().st_size
     cold = _phase(root, "cold", phases, preview, profile=profile)
     _check_transfer(root, preview, receipt, cold)
-    if _digest(archive) != preview["archive_digest"] or _digest(copy) != before or _closed_digest(source) != before:
-        raise RuntimeError("Source or archive hash changed")
+    _check_files(source, identity, before, root, preview)
     for name in ("preview", "export", "validate", "import"):
         phases[name]["archive_mib_s"] = round(preview["archive_size_bytes"] * 1e9 / phases[name]["wall_ns"] / 2**20, 3)
     return {

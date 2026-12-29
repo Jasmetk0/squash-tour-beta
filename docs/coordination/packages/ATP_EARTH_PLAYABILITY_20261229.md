@@ -94,6 +94,38 @@ post-draw repairs. Counts overlap.
    preserve the original ancestry or reject export, and check eligibility
    before journaling. No change to L5, the Draft journal, the archive format,
    the sporting identity or the Replay trust model is proposed for this slice.
+5. Add a versioned counted-results contract only after Radim decides
+   which results are mandatory for which players. Preserve the existing
+   free Best N ranking and disciplinary zero. Specify the additional
+   Finals place, missing or exempt results, expiry and tie order for
+   both Official and Race. Include a distinct feeder classification in
+   the sporting contract if Race needs it. A category on an award
+   period selects a points table and supplies no Race classification.
+6. If the squash adaptation needs separate semifinal and final formats,
+   bind each complete match format to its knockout round. The existing
+   reservation has one knockout setting. Keep its semantics for Saved
+   records. Route any shared runtime extension through the coordinator.
+
+### Executable limits of the current contracts
+
+These are synthetic controls, independent of the historical calendars.
+The [source questions](ATP_EARTH_W52_2000_2001.md#decisions-for-radim)
+identify the corresponding decisions.
+
+| Input | Observed result |
+|---|---|
+| Three scores of 1, 80 and 100 compete for two places | Free Best 2 gives 180 in Official and Race. A disciplinary zero in Official gives 100. Requiring the first score plus the best other score would give 101. |
+| A single configured champion ranks 13 or 21 out of 22 | Both direct entries take seed 8 from rank 8. The first outcome alone cannot verify a rank ceiling. |
+| Two feeders with separately dated award categories | Both publish the same configured Q/Main event category. Restricting Finals to one of the award category IDs fails compilation. |
+
+The four new cases and the related domain tests passed together (48).
+
+```sh
+PYTHONPATH=.:src python -m pytest -q \
+  tests/experiment_gen2/test_atp_template_contract_boundaries.py \
+  tests/domain/test_calendar_official_ranking.py \
+  tests/domain/test_world_tour_finals_{race,participant_selection,race_replacement}.py
+```
 
 ## Admin and Portable Careers
 

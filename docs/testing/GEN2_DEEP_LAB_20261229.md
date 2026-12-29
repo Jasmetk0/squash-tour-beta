@@ -205,6 +205,8 @@ Po [izolovaných zápasech](GEN2_MATCH_TRIALS_20261229.md) následovalo [osm pok
 
 Rozdíly slotů v jednotlivých párech jsou −29,9 %, +5,6 %, −17,1 % a +9,9 % wall. Zisk není konzistentní. Výchozí sestavení zůstává stejné. Všech osm průchodů i referenční W06 má stejné SHA-256 SQLite `25d59e52…`. Shoduje se i otisk všech 11 odpovědí a kořenů. Samostatné porovnání prvních dvou výstupů potvrdilo šest tabulek, 116 revizí, 115 příkazů, 1 483 ověřených těl, 458 zápasů, 23 574 rally a po 46 690 záznamech času a výdrže.
 
+[Opakování stejného pořadí](../../tools/gen2_perf_lab/results/20261229/match/fax-window-repeat.json) již ukládá i skutečná rozhodnutí o výpočetní cestě. V každém běhu A bylo pozorováno 80 volání s Pythonem a v každém B 80 s nativním backendem. Jde o výběr backendu, počet zápasů zůstává 182. Další benchmark neběžel. Mezi druhým a třetím párem se obnovilo připojení k shellu a v posledním B vznikal pracovní strom. Všech osm pozorování zůstává v datech. Sloty 19,53 → 18,81 s wall (−3,7 %), 20,46 → 19,72 s CPU (−3,6 %), pokles ve třech ze čtyř párů. Celý průchod 27,89 → 26,34 s, peak 618,0 → 617,3 MiB. Shodné otisky binárních modulů v rámci ramen, příkazů a konečné SQLite mezi rameny. Velikost efektu je citlivá na zatížení.
+
 Připravte dvě oddělené kopie základu podle postupu pro [překlady](GEN2_MATCH_TRIALS_20261229.md). Pro celý týden ponechte ve stromech i zdrojové FAX balíky. Spusťte z nové shell relace bez limitu paměti z mikrobenchmarku zápasů, s nastavením z úvodu. `D`, `GCC_TREE` a `ZIG_TREE` jsou absolutní cesty, `LAB` je checkout této větve.
 
 ```bash

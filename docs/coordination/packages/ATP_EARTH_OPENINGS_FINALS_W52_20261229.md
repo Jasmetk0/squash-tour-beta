@@ -134,7 +134,9 @@ matches, 40 results, 15 Finals matches and eight Finals results.
 The S1 W12 ranking matched their combined points. The audit verified
 29 commands without an anchor. The local sandbox used Playwright to
 launch the system Chromium and drive the same browser assertions.
-The nomination table checks were added after this first run.
+After adding the nomination table checks, the browser repeated all
+six phases and the 29-command audit successfully. The last cold
+read sent no commands.
 
 ```sh
 npm --prefix web run build

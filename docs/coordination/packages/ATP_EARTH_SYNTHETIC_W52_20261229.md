@@ -123,3 +123,36 @@ There were 71 live Entry commands, 90 slots, ten result confirmations,
 102 weekly transitions and two season transitions. The final standings
 digest is `65c7dc073888ca596bb2400025e82fc0c6284ba8fe6e19598d78683df6a4c1ce`.
 The original-root audit is a separate check.
+
+## Portable transfer after publication
+
+The following opt-in command creates three private installations. Use
+the same environment and build as for `atp-first`.
+
+```sh
+private=$(mktemp -d)
+PYTHONPATH=.:src SQUASH_GEN2_PROFILE=fast python -m tests.support.atp_portable_progress \
+  --private-run "$private/played"
+```
+
+In the local HTTP run, the source reached S1 W11 and passed its
+31-step audit. A Full export of 30,444,520 bytes opened as an independent
+copy with all 521 ranking rows. The copy rejected Compact. After a
+restart, Restore returned to the S1 W9 Draw with the same input digest
+`435c3dacd803fcd6402856e5f0727c9e3ed9d103e0ea2480ed55d96d9e67090a`.
+Retrying that confirmation returned HTTP 409 and left the head intact.
+
+Fifteen further Saves reached a different S1 W11 revision. The repeat
+had the same 239 matches, 12,421 rallies, 240 player awards and ranking.
+The test compares the complete ordered data by digest. The earlier W11
+remained available in Admin, including all 521 ranking rows and the match
+count. Viewer returned 404 for that superseded revision and still served
+the shared W9 ancestor and the active W11. The second Full export
+(30,916,708 bytes) passed the same checks after import into a third
+installation. The original source still returned its unchanged view.
+
+The final audit read the actual creation root, skipped no prefix, and
+verified 46 steps and 47 revisions including Restore. The private
+`transfer.json` records both archive sizes, the sporting digests and the
+audit. Byte counts describe this run only. Neither archive supplies
+a historical season or an ATP approval.

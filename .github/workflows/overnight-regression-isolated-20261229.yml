@@ -1,0 +1,26 @@
+name: Post-merge overnight regression (isolated 2026-12-29)
+
+# Owner-authorized, isolated post-merge check. Never a buuk gate.
+on:
+  push:
+    branches:
+      - 'coord/overnight-regression-20261229-a67574fa'
+    paths:
+      - '.github/workflows/overnight-regression-isolated-20261229.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: overnight-regression-20261229-a67574fa
+  cancel-in-progress: false
+
+jobs:
+  full-suite:
+    name: Complete backend and frontend regression
+    uses: ./.github/workflows/full-test-suite.yml
+    with:
+      runners: '4'
+      lanes: '3'
+      paths: tests
+      compiled_canonical: 'off'

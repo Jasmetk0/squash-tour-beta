@@ -112,13 +112,40 @@ def _suggested(rt, facts, editions):
     return waiting, hinted
 
 
-class _LoadReaders:
-    def __init__(self, source, waiting, hinted, children):
-        self.hinted, self.segments, self.futures = hinted, {}, {}
-        self.order, self.own = list(waiting), {}
+class ReaderPool:
+    """A few read-only children for one load. ``futures`` holds what they still owe."""
+
+    def __init__(self, source, children):
+        self.futures = {}
         self.pool = ProcessPoolExecutor(
             max_workers=children, mp_context=multiprocessing.get_context("spawn"),
             initializer=_start, initargs=(source,))
+
+    def lost(self, failure):
+        logging.getLogger(__name__).warning(
+            "Gen II load readers stopped, continuing in this process: %s", type(failure).__name__)
+        self.stop()
+
+    def stop(self):
+        pool, self.pool = self.pool, None
+        self.futures.clear()
+        if pool is None:
+            return
+        children = tuple((getattr(pool, "_processes", None) or {}).values())
+        end_readers(pool)  # their answers are not needed any more
+        try:
+            pool.shutdown(wait=True, cancel_futures=True)
+        except RuntimeError:
+            # Its manager thread never started, so nothing else ends the children.
+            for child in children:
+                end_process(child)
+
+
+class _LoadReaders(ReaderPool):
+    def __init__(self, source, waiting, hinted, children):
+        self.hinted, self.segments = hinted, {}
+        self.order, self.own = list(waiting), {}
+        super().__init__(source, children)
         try:
             for digest, segment in waiting.items():
                 future = self.futures[digest] = self.pool.submit(_validated, digest)
@@ -183,25 +210,9 @@ class _LoadReaders:
                 return True
         return False
 
-    def lost(self, failure):
-        logging.getLogger(__name__).warning(
-            "Gen II load readers stopped, continuing in this process: %s", type(failure).__name__)
-        self.stop()
-
     def stop(self):
-        pool, self.pool = self.pool, None
-        self.futures.clear()
         self.order.clear()
-        if pool is None:
-            return
-        children = tuple((getattr(pool, "_processes", None) or {}).values())
-        end_readers(pool)  # their answers are not needed any more
-        try:
-            pool.shutdown(wait=True, cancel_futures=True)
-        except RuntimeError:
-            # Its manager thread never started, so nothing else ends the children.
-            for child in children:
-                end_process(child)
+        super().stop()
 
 
 def _started(rt, editions):

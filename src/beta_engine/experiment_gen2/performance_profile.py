@@ -82,6 +82,7 @@ SWITCHES = {PREFIX + name: switch for name, switch in {
     "SEALED_MATCHES": Switch(_CHECKED),
     "VERIFIED_HEADS_KEY": _SETTING,
     "CLOSING_FACTS": Switch(("0", "1")),  # measured in issue 2480, not decided yet
+    "WINDOW_READERS": Switch(("0", "1")),  # likewise
     "INSPECTION_FINE_PARTS": Switch(("0", "1")),
     "REPLAY_READ_REUSE": Switch(_CHECKED),
     "READ_V2": Switch(("0", "1")),

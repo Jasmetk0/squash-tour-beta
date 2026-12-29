@@ -101,6 +101,7 @@ from beta_engine.experiment_gen2.ledger import (
 )
 from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc, with_paused_cyclic_gc
 from beta_engine.experiment_gen2.prepared_application import share_application
+from beta_engine.experiment_gen2.window_readers import window_readers
 from beta_engine.experiment_gen2.runtime_l2 import (
     TOUR_SEQS,
     TOUR_SUMMARY,
@@ -792,28 +793,34 @@ class L5Runtime(L2Runtime):
             self._field_sets = sets  # it owns the name sets which these events share
         field_sets = self._ready_field_sets()
         events = []
-        for digest, raw in self.store.iter_utf8_bytes(part["window"]):
-            event = decoded.get(digest)
-            # Most of this graph stays live until the next closing. Avoid
-            # repeatedly scanning it as the window grows. Re-enter the shared
-            # pause at each event so long loads service its collection budget.
-            with paused_cyclic_gc():
-                if event is None:
-                    with share_result_names(field_sets):
-                        event = history_lookup.decode_checkpoint_event(raw, _event_model)
-                    del raw  # release before compaction and independent re-encoding
-                    if field_sets is not None:
-                        field_sets.share(event)
-                else:
-                    del raw
-            self._remember(event, digest)
-            events.append(event)
-            # A later budgeted collection need not walk this event again.
-            _freeze_heap()
-            if self._native_writer is not None:
-                # Re-encode the validated event while it is still in the CPU
-                # caches. The opening fingerprint continues the same chain.
-                self.cp_hash.extend(events, encode=self._decoded_event_bytes)
+
+        def decode(raw):
+            with share_result_names(field_sets):
+                event = history_lookup.decode_checkpoint_event(raw, _event_model)
+            if field_sets is not None:
+                field_sets.share(event)
+            return event
+
+        pending = [digest for digest in part["window"] if digest not in decoded]
+        with window_readers(self, pending, field_sets, decode) as read_ahead:
+            for digest, raw in self.store.iter_utf8_bytes(part["window"]):
+                event, encoded = decoded.get(digest), None
+                # Most of this graph stays live until the next closing. Avoid
+                # repeatedly scanning it as the window grows. Re-enter the shared
+                # pause at each event so long loads service its collection budget.
+                with paused_cyclic_gc():
+                    if event is None:
+                        event, encoded = read_ahead(digest, raw) or (decode(raw), None)
+                    del raw  # release before independent re-encoding
+                self._remember(event, digest)
+                events.append(event)
+                # A later budgeted collection need not walk this event again.
+                _freeze_heap()
+                if self._native_writer is not None:
+                    # Re-encode the validated event while it is still in the CPU
+                    # caches. The opening fingerprint continues the same chain.
+                    self.cp_hash.extend(events, encode=self._decoded_event_bytes if encoded is None
+                                        else lambda _, encoded=encoded: encoded)
         frame = manifest["frame"]
         cp = cls.model_construct(**{k: frame[k] for k in ("schema_version", "run_id", "branch_id")},
                                  competition_root=root, events=tuple(events))

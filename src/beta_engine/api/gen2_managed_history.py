@@ -3,6 +3,8 @@
 import json
 import re
 import unicodedata
+from bisect import bisect_left
+from operator import itemgetter
 from types import SimpleNamespace
 
 from beta_engine.api.gen2_admin import _consistent_history
@@ -156,7 +158,47 @@ def _ranking_at(probe, ordinal):
 
 
 def _names(probe):
-    return {pid: player.name for pid, player in native_tour_identities(probe.signed, probe.world).items()}
+    names = {pid: player.name for pid, player in native_tour_identities(probe.signed, probe.world).items()}
+    if probe.source is not None:
+        _add_admitted_names(probe, names)
+    return names
+
+
+def _add_admitted_names(probe, names):
+    """Fill unnamed arrivals before their first match. A source is not a roster."""
+    from beta_engine.domain.saved_run_prospect_source import _effective_birth_ordinal
+
+    missing = {p.player_id for p in probe.cp.players if not names.get(p.player_id)}
+    if not missing:
+        return
+    week = probe.signed.week
+    life = probe.lifecycle.get(week.ordinal)
+    if (life is None or life.week != week or probe.cp.week != week
+            or life.fingerprint != probe.signed.lifecycle_fingerprint):
+        raise G2IntegrityError("Saved prospect names require the selected lifecycle")
+    history_lookup.owned(probe, life)
+    history_lookup.owned(probe, probe.cp)
+    source = probe.source.for_week(week.ordinal)
+    if source.run_id != probe.run_id:
+        raise G2IntegrityError("Saved prospect names belong to another Run")
+    # The authenticated source enforces unique ascending IDs. Look up only
+    # identities present in both the checkpoint and this week's lifecycle.
+    records = source.records
+    key = itemgetter("prospect_id")
+    for person in life.players:
+        pid = person.player_id
+        if pid not in missing:
+            continue
+        index = bisect_left(records, pid, key=key)
+        if index == len(records) or key(records[index]) != pid:
+            continue
+        row = records[index]
+        if (_effective_birth_ordinal(row, probe.clock) > week.ordinal
+                or (row["birth_year"], row["birth_year_week"]) != (person.birth_year, person.birth_year_week)):
+            raise G2IntegrityError("Saved prospect name disagrees with the admitted birthday")
+        name = row.get("display_name")
+        if isinstance(name, str) and name.strip():
+            names[pid] = name
 
 
 def _player_ids(probe, names):

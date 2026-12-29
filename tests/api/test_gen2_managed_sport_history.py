@@ -693,10 +693,10 @@ import sys
 from beta_engine.experiment_gen2.internal import configure_internal_runtime
 configure_internal_runtime()
 from beta_engine.experiment_gen2 import saved_reader
-from tests.api.test_gen2_managed_sport_history import _cold_fork_reads, _cold_group_reads
+from tests.api.test_gen2_managed_sport_history import _cold_fork_reads, _cold_group_reads, _cold_intake_reads
 os.environ[saved_reader.FLAG] = sys.argv[1]
 assert saved_reader.enabled() == (sys.argv[1] == "1")
-cases = {"group": _cold_group_reads, "fork": _cold_fork_reads}
+cases = {"group": _cold_group_reads, "fork": _cold_fork_reads, "intake": _cold_intake_reads}
 cases[sys.argv[2]](*sys.argv[3:])
 """
     subprocess.run([sys.executable, "-c", check, mode, case, *args], check=True, timeout=120)
@@ -808,3 +808,110 @@ def test_player_results_selects_page_before_opening_match_evidence(monkeypatch):
     page = history.saved_sport_history(None, "saved", **selectors)
     assert page["rows"] == entries[4:8] and page["next_offset"] == 8
     assert opened == [row["edition_id"] for row in entries[4:8]]
+
+
+@pytest.mark.parametrize("width", (52, 61))
+def test_saved_intake_name_visible_only_from_its_actual_week_on_closed_copy(tmp_path, width):
+    import sqlite3
+    from contextlib import closing
+    from hashlib import sha256
+
+    from tests.experiment_gen2.test_gen2_sport_rng_v3 import BIRTHS, _phase
+
+    # Reuse the reviewed W2 birth vector on an isolated generated career.
+    source = tmp_path / "source.sqlite"
+    run, branch, opening = _phase(source, "create", "other", (str(width), "1"))
+    folder = tmp_path / "inspection"
+    folder.mkdir()
+    copy = folder / "career.sqlite"
+    with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src:
+        with closing(sqlite3.connect(copy)) as dst:
+            src.backup(dst)
+
+    def capture():
+        stat = copy.stat()
+        return (stat.st_size, stat.st_mtime_ns, sha256(copy.read_bytes()).hexdigest())
+
+    # Only this private, closed backup is immutable. No original WAL is ignored.
+    assert list(folder.iterdir()) == [copy]
+    before = capture()
+    for mode in ("0", "1"):
+        _run_cold_history("intake", mode, str(copy), run, branch, opening, BIRTHS[width])
+        assert list(folder.iterdir()) == [copy]
+        assert capture() == before
+
+
+def _cold_intake_reads(path, run, branch, opening, player):
+    from contextlib import closing
+    from pathlib import Path
+
+    from beta_engine.api.gen2_managed_history import saved_sport_history
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime, L5Store
+
+    stat = Path(path).stat()
+    with closing(L5Store.inspection_reader(path, run, (stat.st_dev, stat.st_ino), immutable=True)) as store:
+        store.db.execute("PRAGMA query_only=ON")
+        with closing(L5Runtime.open(store, run, branch, recover=False)) as runtime:
+            assert runtime.cp.week.ordinal == 1
+            snapshot = runtime.source.for_week(1)
+            (birth,) = [row for row in snapshot.records if row["prospect_id"] == player]
+            later = next(row["prospect_id"] for row in snapshot.records if row["season_week"] > 2)
+            assert any(b.player_id == player for b in runtime.lifecycle[1].birth_event.births)
+            denied, reads = _guard_history_sql(store.db)
+            try:
+                def search(revision, query):
+                    page = saved_sport_history(runtime, revision, kind="players", query=query)
+                    assert page["revision_id"] == revision and page["q"] == query
+                    return page["rows"]
+
+                expected = {"player_id": player, "display_name": birth["display_name"]}
+                for revision in (opening, runtime.head_id, opening, runtime.head_id):
+                    arrived = revision == runtime.head_id
+                    assert search(revision, player) == ([expected] if arrived else [])
+                    assert (expected in search(revision, birth["display_name"])) == arrived
+                    assert search(revision, later) == []
+                    if not arrived:
+                        with pytest.raises(ValueError, match="unavailable at this Saved position"):
+                            saved_sport_history(runtime, revision, kind="player-open-matches", player_id=player)
+                assert "l5_drafts" in reads and store.db.total_changes == 0
+            finally:
+                store.db.set_authorizer(None)
+                assert not denied, denied
+
+
+def test_admitted_names_do_not_enumerate_future_source_or_override_existing_names():
+    from beta_engine.api.gen2_managed_history import _add_admitted_names
+
+    clock = RunCalendar(61, 37, 2030, 2)
+    week = SimpleNamespace(ordinal=1)
+    owner = {"run_id": "r", "branch_id": "b"}
+    players = [SimpleNamespace(player_id=pid, birth_year=2015, birth_year_week=38)
+               for pid in ("a", "b", "c")]
+    records = tuple(
+        dict(prospect_id=pid, birth_year=2015, birth_year_week=year_week, season_start_year=2030,
+             season_week=year_week - 36, calendar_year=2030, year_week=year_week, age=15, display_name=pid.upper())
+        for pid, year_week in (("a", 38), ("b", 38), ("future", 39))
+    )
+    def source_at(ordinal):
+        assert ordinal == 1
+        return SimpleNamespace(run_id="r", records=records)
+
+    probe = SimpleNamespace(
+        **owner, clock=clock, signed=SimpleNamespace(week=week, lifecycle_fingerprint="life"),
+        source=SimpleNamespace(for_week=source_at),
+        cp=SimpleNamespace(**owner, week=week, players=players),
+        lifecycle={1: SimpleNamespace(**owner, week=week, players=players, fingerprint="life")},
+    )
+    names = {"a": "Already recorded"}
+    _add_admitted_names(probe, names)
+    assert names == {"a": "Already recorded", "b": "B"}
+    assert _roster(probe, names, None) == ["a", "b", "c"]
+    assert _roster(probe, names, "future") == []
+    probe.lifecycle[1].fingerprint = "foreign"
+    with pytest.raises(G2IntegrityError, match="selected lifecycle"):
+        _add_admitted_names(probe, names)
+    probe.lifecycle[1].fingerprint = "life"
+    players.append(SimpleNamespace(player_id="future", birth_year=2015, birth_year_week=39))
+    with pytest.raises(G2IntegrityError, match="admitted birthday"):
+        _add_admitted_names(probe, names)
+    assert "future" not in names

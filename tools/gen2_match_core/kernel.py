@@ -26,7 +26,9 @@ from types import SimpleNamespace
 def settings(backend):
     fast = {"fast": "on", "verify": "verify"}.get(backend, "off")
     return {
-        "SQUASH_GEN2_NATIVE_MATCH_RNG": {"fast": "1", "verify": "verify"}.get(backend, "0"),
+        "SQUASH_GEN2_NATIVE_MATCH_RNG": {"fast": "1", "verify": "verify"}.get(
+            backend, "0"
+        ),
         "SQUASH_GEN2_CPP_CANONICAL": fast,
         "G2_CPP_CANONICAL": fast,
         "SQUASH_COMPILED_CANONICAL": "off",
@@ -37,7 +39,10 @@ def cases():
     from scripts import benchmark_match_engine as bench
     from tools import bench_match_engine as hot
 
-    made = [bench._snapshot(bench.context_for(*x[:-1]), x[-1], None) for x in bench.match_set()]
+    made = [
+        bench._snapshot(bench.context_for(*x[:-1]), x[-1], None)
+        for x in bench.match_set()
+    ]
     # The second set varies stamina, gameplans and readiness, which the first leaves at defaults.
     return made, list(hot.build_cases(24))
 
@@ -85,10 +90,17 @@ def main():
     from beta_engine.domain.canonical_records import internal_step
     from beta_engine.domain.players.sport_rng_v3 import VERSION, selected_stream
     from beta_engine.experiment_gen2.match_rng import active_match_rng
-    from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
+    from beta_engine.experiment_gen2.native_encoding import (
+        active_writer,
+        configured_writer,
+    )
     from beta_engine.infrastructure.db.cyclic_gc import paused_cyclic_gc
 
-    stream = selected_stream(VERSION, 803, numerics_v3.VERSION) if args.contract == "v3" else None
+    stream = (
+        selected_stream(VERSION, 803, numerics_v3.VERSION)
+        if args.contract == "v3"
+        else None
+    )
     first, second = cases()
     snapshots = first + second
     writer = configured_writer(SimpleNamespace(serial_encoding_stats={}))
@@ -96,7 +108,11 @@ def main():
         raise RuntimeError("Unexpected writer for this backend")
     replay = args.backend == "replay"
     internal_step.set(True)
-    with active_writer(writer), active_match_rng(stream=stream, replay=replay), paused_cyclic_gc():
+    with (
+        active_writer(writer),
+        active_match_rng(stream=stream, replay=replay),
+        paused_cyclic_gc(),
+    ):
         proof = fingerprint(play(snapshots))
         samples = []
         for _ in range(args.repeats):
@@ -109,11 +125,21 @@ def main():
         if args.profile:
             with cProfile.Profile() as profile:
                 play(snapshots)
-            pstats.Stats(profile, stream=sys.stderr).sort_stats(args.sort).print_stats(args.profile)
-    print(json.dumps({
-        "tree": str(Path(beta_engine.__file__).parents[2]), "contract": args.contract,
-        "backend": args.backend, "cpu_ms_per_match": round(statistics.median(samples), 3),
-        "samples": [round(x, 3) for x in samples], **proof}))
+            pstats.Stats(profile, stream=sys.stderr).sort_stats(args.sort).print_stats(
+                args.profile
+            )
+    print(
+        json.dumps(
+            {
+                "tree": str(Path(beta_engine.__file__).parents[2]),
+                "contract": args.contract,
+                "backend": args.backend,
+                "cpu_ms_per_match": round(statistics.median(samples), 3),
+                "samples": [round(x, 3) for x in samples],
+                **proof,
+            }
+        )
+    )
 
 
 if __name__ == "__main__":

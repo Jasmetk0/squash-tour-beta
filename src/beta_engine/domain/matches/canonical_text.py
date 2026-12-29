@@ -65,7 +65,9 @@ def _choices(annotation: Any) -> tuple[Any, ...]:
     if origin is Annotated:
         return _choices(get_args(annotation)[0])
     if origin in (Union, UnionType):
-        return tuple(dict.fromkeys(x for item in get_args(annotation) for x in _choices(item)))
+        return tuple(
+            dict.fromkeys(x for item in get_args(annotation) for x in _choices(item))
+        )
     if origin is Literal:
         return tuple(dict.fromkeys(type(item) for item in get_args(annotation)))
     return (annotation,)
@@ -89,9 +91,14 @@ def _scalar(source: _Source, kind: Any, value: str) -> str:
         return f"{{{value}!r}}"
     if kind is bool:
         # ``is`` accepts only the two singletons, so no separate type check.
-        return "{'true' if %s is True else 'false' if %s is False else _stop()}" % (value, value)
+        return (
+            f"{{'true' if {value} is True else 'false' if {value} is False "
+            "else _stop()}"
+        )
     if _is(kind, Enum) and _is(kind, str):
-        if not all(type(item.value) is str and _plain_text(item.value) for item in kind):
+        if not all(
+            type(item.value) is str and _plain_text(item.value) for item in kind
+        ):
             raise _Undeclared
         source.checks.append(f"type({value}) is {source.name(kind, 'enum')}")
         return f'"{{{value}._value_}}"'
@@ -100,20 +107,27 @@ def _scalar(source: _Source, kind: Any, value: str) -> str:
     raise _Undeclared
 
 
-def _record(source: _Source, cls: type[BaseModel], value: str, exclude: tuple[str, ...] = ()) -> str:
+def _record(
+    source: _Source, cls: type[BaseModel], value: str, exclude: tuple[str, ...] = ()
+) -> str:
     """The members of one nested record, read and checked in the same function."""
     _check_class(cls)
     fields = cls.model_fields
     held = source.local("record")
     source.lines += [
-        f"if type({value}) is not {source.name(cls, 'class')}:", "    _stop()",
-        f"{held} = {value}.__dict__", f"if len({held}) != {len(fields)}:", "    _stop()",
+        f"if type({value}) is not {source.name(cls, 'class')}:",
+        "    _stop()",
+        f"{held} = {value}.__dict__",
+        f"if len({held}) != {len(fields)}:",
+        "    _stop()",
     ]
     members = []
     for name in sorted(set(fields) - set(exclude)):
         item = source.local("x")
         source.lines.append(f"{item} = {held}[{name!r}]")
-        members.append(f'"{name}":{_expression(source, fields[name].annotation, item, name)}')
+        members.append(
+            f'"{name}":{_expression(source, fields[name].annotation, item, name)}'
+        )
     return "{{" + ",".join(members) + "}}"
 
 
@@ -133,9 +147,12 @@ def _sequence(source: _Source, kind: Any, value: str, hint: str) -> str:
             write = _nested(source, items[0], hint)
         except _Undeclared:
             # A member type without a function, but an empty tuple needs none.
-            return "{'[]' if not %s else _stop()}" % value
-        return "[{','.join([%s(x) for x in %s]) if %s else ''}]" % (write, value, value)
-    source.lines += [f"if type({value}) is not tuple or len({value}) != {len(items)}:", "    _stop()"]
+            return f"{{'[]' if not {value} else _stop()}}"
+        return f"[{{','.join([{write}(x) for x in {value}]) if {value} else ''}}]"
+    source.lines += [
+        f"if type({value}) is not tuple or len({value}) != {len(items)}:",
+        "    _stop()",
+    ]
     parts = []
     for index, item in enumerate(items):
         member = source.local("item")
@@ -152,8 +169,10 @@ def _expression(source: _Source, annotation: Any, value: str, hint: str) -> str:
             return _sequence(source, required[0], value, hint)
         return _scalar(source, required[0], value)
     if len(required) == 1:
-        return "{'null' if %s is None else %s(%s)}" % (
-            value, _nested(source, required[0], hint), value)
+        return (
+            f"{{'null' if {value} is None else "
+            f"{_nested(source, required[0], hint)}({value})}}"
+        )
     if NoneType in choices or not all(_is(item, BaseModel) for item in required):
         raise _Undeclared
     # Exactly one declared class can match the exact type of a union member.
@@ -164,7 +183,9 @@ def _expression(source: _Source, annotation: Any, value: str, hint: str) -> str:
 def _function(source: _Source, body: str):
     checks = list(dict.fromkeys(source.checks))
     if source.floats:
-        checks.append(" is ".join(f"type({item})" for item in source.floats) + " is float")
+        checks.append(
+            " is ".join(f"type({item})" for item in source.floats) + " is float"
+        )
         # Zero for finite numbers, NaN as soon as one of them is infinite or NaN.
         checks.append("(" + " + ".join(source.floats) + ") * 0.0 == 0.0")
     lines = ["def write(v):", *(f"    {line}" for line in source.lines)]

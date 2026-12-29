@@ -15,7 +15,9 @@ from contextvars import ContextVar
 from beta_engine.domain.canonical_records import current_writer
 from beta_engine.domain.matches.canonical_text import model_text
 
-_deferred: ContextVar[list | None] = ContextVar("deferred_event_hash_check", default=None)
+_deferred: ContextVar[list | None] = ContextVar(
+    "deferred_event_hash_check", default=None
+)
 _PLACEHOLDER_HASH = "0" * 64
 
 # The event hash payloads are freshly serialized JSON trees. The historical

@@ -5,11 +5,14 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from beta_engine.core.sport_arithmetic import exp, log, round_places, stamina_power as _power, total as sum
 from typing import ClassVar
 
 from beta_engine.core import DeterministicRng, SeedScope
-from beta_engine.core.rng import match_rng as equivalent_match_rng, match_rng_source
+from beta_engine.core.rng import match_rng as equivalent_match_rng
+from beta_engine.core.rng import match_rng_source
+from beta_engine.core.sport_arithmetic import exp, log, round_places
+from beta_engine.core.sport_arithmetic import stamina_power as _power
+from beta_engine.core.sport_arithmetic import total as sum
 from beta_engine.domain.matches.control import RallyCalibrationProfile
 from beta_engine.domain.matches.gameplans import (
     EffectiveMatchGameplanSnapshot,
@@ -34,17 +37,13 @@ from beta_engine.domain.matches.models import (
 )
 from beta_engine.domain.matches.rallies import (
     MatchRallyLog,
-    PlayerControlSegmentWorkload,
-    PlayerRallyControlWorkload,
     PlayerRallyEffort,
     PlayerRallyStaminaImpact,
     PostRallyStateSnapshot,
     RallyAnalyticalAttribution,
     RallyClosureReason,
-    RallyControlSegment,
     RallyControlState,
     RallyControlTrace,
-    RallyControlTransitionKind,
     RallyEffortChange,
     RallyEffortChangeReason,
     RallyEffortContext,
@@ -66,6 +65,12 @@ from beta_engine.domain.matches.rally_rules import (
     RallyRulesResolution,
     RallyRulesResolver,
     StandardRallyRuleContext,
+)
+from beta_engine.domain.matches.rally_segments import (
+    CONTROL_STATES,
+    EFFORT_LEVELS,
+    TRANSITION_KINDS,
+    RallySegmentModel,
 )
 from beta_engine.domain.matches.stamina import (
     EffectiveMatchStaminaSnapshot,
@@ -179,15 +184,8 @@ class MatchEngine:
         -1: RallyControlState.SLIGHT_CONTROL_B,
         -2: RallyControlState.STRONG_CONTROL_B,
     }
-    EFFORT_LEVELS: ClassVar[tuple[RallyEffortLevel, ...]] = tuple(RallyEffortLevel)
     EFFORT_LEVEL_INDEX: ClassVar[dict[RallyEffortLevel, int]] = {
         level: index for index, level in enumerate(EFFORT_LEVELS)
-    }
-    EFFORT_REQUESTED_INTENSITY: ClassVar[dict[RallyEffortLevel, float]] = {
-        RallyEffortLevel.CONSERVE: 0.78,
-        RallyEffortLevel.NORMAL: 1.00,
-        RallyEffortLevel.INCREASED: 1.16,
-        RallyEffortLevel.MAXIMUM: 1.32,
     }
     STYLE_PACE: ClassVar[dict[str, float]] = {
         "attacking": 0.10,
@@ -880,6 +878,7 @@ class MatchEngine:
             for plan in gameplans.initial_gameplans
         )
         timeline_rng = match_rng.branch(SeedScope.MATCH, "timeline-v1")
+        segment_model = RallySegmentModel(rally_calibration, (player_a, player_b))
         live_reuse = _LiveMatchReuse(
             interval_samples={},
             stamina=StaminaAdvanceMemo(effective=stamina, initial_states=stamina_states),
@@ -943,6 +942,7 @@ class MatchEngine:
                 stamina_states=stamina_states,
                 timeline_rng=timeline_rng,
                 rally_calibration=rally_calibration,
+                segment_model=segment_model,
                 gameplans=gameplans,
                 gameplan_states=gameplan_states,
                 gameplan_applied=gameplan_applied,
@@ -1101,6 +1101,7 @@ class MatchEngine:
         stamina_states: tuple[PlayerStaminaState, PlayerStaminaState],
         timeline_rng: DeterministicRng,
         rally_calibration: RallyCalibrationProfile,
+        segment_model: RallySegmentModel,
         gameplans: EffectiveMatchGameplanSnapshot,
         gameplan_states: tuple[PlayerGameplanState, PlayerGameplanState],
         gameplan_applied: bool,
@@ -1228,6 +1229,7 @@ class MatchEngine:
                     terminal_roll=terminal_roll,
                     rng=detail_rng.branch(SeedScope.MATCH, "hidden-control"),
                     gameplan_context=gameplan_context,
+                    segment_model=segment_model,
                 )
             else:
                 rally_winner = (
@@ -2359,6 +2361,7 @@ class MatchEngine:
         terminal_roll: float,
         rng: DeterministicRng,
         gameplan_context: RallyGameplanContext | None = None,
+        segment_model: RallySegmentModel | None = None,
     ) -> tuple[
         str,
         RallyTerminalTrigger,
@@ -2395,6 +2398,9 @@ class MatchEngine:
             else (None, None)
         )
 
+        model = segment_model or RallySegmentModel(
+            calibration, tuple(participant.player for participant in participants)
+        )
         opening_rng = rng.branch(SeedScope.MATCH, "opening")
         (
             opening_control_roll,
@@ -2410,15 +2416,27 @@ class MatchEngine:
             roll=opening_control_roll,
             gameplan_context=gameplan_context,
         )
-        current_levels = [effort.intended_level for effort in efforts]
-        actual_reserves = [cls._stamina_reserve(state) for state in stamina_states]
+        opening_control = cls.CONTROL_VALUE[opening_state]
+        effort_a, effort_b = efforts
+        # The factors that scale one player's workload in every phase of the rally.
+        scales = tuple(
+            (
+                effort.movement_efficiency_factor,
+                effort.style_workload_factor,
+                effect.workload_factor if effect is not None else 1.0,
+            )
+            for effort, effect in zip(efforts, gameplan_effects, strict=True)
+        )
         opening_terminal_probability = round_places(
             cls._clamp(
                 calibration.opening_terminal_probability
                 * (
                     0.92
                     + 0.08
-                    * sum(effort.executed_intensity_multiplier for effort in efforts)
+                    * (
+                        effort_a.executed_intensity_multiplier
+                        + effort_b.executed_intensity_multiplier
+                    )
                     / 2.0
                 )
                 + (
@@ -2432,43 +2450,22 @@ class MatchEngine:
             8,
         )
         opening_shots = 2
-        opening_duration_range = calibration.opening_elapsed_seconds_range
         opening_elapsed = round_places(
-            _uniform(opening_duration_roll, *opening_duration_range),
+            _uniform(opening_duration_roll, *calibration.opening_elapsed_seconds_range),
             3,
         )
+        opening_pressures = model.pressure[2 * opening_control + 4]
+        executed = tuple(effort.executed_intensity_multiplier for effort in efforts)
         opening_base_workload = 0.22 + opening_elapsed * 0.04 + opening_shots * 0.025
-        opening_workloads: list[float] = []
-        pressure_samples: list[list[tuple[float, float]]] = [[], []]
-        for player_index, effort in enumerate(efforts):
-            pressure_factor = cls._control_pressure_factor(
-                state_value=float(cls.CONTROL_VALUE[opening_state]),
-                player_index=player_index,
-                calibration=calibration,
-            )
-            opening_workload = round_places(
-                opening_base_workload
-                * effort.executed_intensity_multiplier
-                * effort.movement_efficiency_factor
-                * effort.style_workload_factor
-                * (
-                    gameplan_effects[player_index].workload_factor
-                    if gameplan_effects[player_index] is not None
-                    else 1.0
-                )
-                * pressure_factor,
-                4,
-            )
-            opening_workloads.append(opening_workload)
-            pressure_samples[player_index].append(
-                (pressure_factor, opening_base_workload)
-            )
+        opening_workloads = cls._phase_workloads(
+            opening_base_workload, executed, scales, opening_pressures
+        )
 
         if opening_terminal_roll < opening_terminal_probability:
             terminal_probability = cls._terminal_control_probability(
                 base_probability_player_a=base_probability_player_a,
                 final_state=opening_state,
-                mean_control_value=float(cls.CONTROL_VALUE[opening_state]),
+                mean_control_value=float(opening_control),
                 calibration=calibration,
             )
             winner_player_id = (
@@ -2479,54 +2476,28 @@ class MatchEngine:
                 trigger = RallyTerminalTrigger.SERVE_FAULT
                 attribution = RallyAnalyticalAttribution.UNFORCED_ERROR
                 opening_shots = 1
-                serve_fault_duration_range = (
-                    calibration.serve_fault_elapsed_seconds_range
-                )
                 opening_elapsed = round_places(
                     opening_rng.branch(SeedScope.MATCH, "serve-fault-duration").uniform(
-                        *serve_fault_duration_range
+                        *calibration.serve_fault_elapsed_seconds_range
                     ),
                     3,
                 )
                 opening_base_workload = (
                     0.22 + opening_elapsed * 0.04 + opening_shots * 0.025
                 )
-                opening_workloads = []
-                pressure_samples = [[], []]
-                for player_index, effort in enumerate(efforts):
-                    pressure_factor = cls._control_pressure_factor(
-                        state_value=float(cls.CONTROL_VALUE[opening_state]),
-                        player_index=player_index,
-                        calibration=calibration,
-                    )
-                    opening_workloads.append(
-                        round_places(
-                            opening_base_workload
-                            * effort.executed_intensity_multiplier
-                            * effort.movement_efficiency_factor
-                            * effort.style_workload_factor
-                            * (
-                                gameplan_effects[player_index].workload_factor
-                                if gameplan_effects[player_index] is not None
-                                else 1.0
-                            )
-                            * pressure_factor,
-                            4,
-                        )
-                    )
-                    pressure_samples[player_index].append(
-                        (pressure_factor, opening_base_workload)
-                    )
+                opening_workloads = cls._phase_workloads(
+                    opening_base_workload, executed, scales, opening_pressures
+                )
             else:
                 trigger = RallyTerminalTrigger.GOOD_RETURN_UNANSWERED
                 attribution = RallyAnalyticalAttribution.CLEAN_WINNER
 
             control_workloads, completed_efforts = cls._complete_control_workloads(
                 efforts=efforts,
-                opening_workloads=tuple(opening_workloads),
-                segments=(),
+                opening_workloads=opening_workloads,
+                segment_workloads=([], []),
                 terminal_workloads=(0.0, 0.0),
-                pressure_samples=pressure_samples,
+                pressure_samples=[(opening_pressures, opening_base_workload)],
             )
             trace = RallyControlTrace(
                 calibration_version=calibration.calibration_version,
@@ -2557,9 +2528,45 @@ class MatchEngine:
                 completed_efforts,
             )
 
-        segments: list[RallyControlSegment] = []
-        cumulative_workloads = list(opening_workloads)
-        current_state = opening_state
+        # Nested records stay plain dicts here. The trace validates every one of
+        # them, with the same validators, when it takes them over below.
+        segments: list[dict[str, object]] = []
+        pressure_samples = [(opening_pressures, opening_base_workload)]
+        segment_workloads: tuple[list[float], list[float]] = ([], [])
+        spent_a, spent_b = opening_workloads
+        level_a = cls.EFFORT_LEVEL_INDEX[effort_a.intended_level]
+        level_b = cls.EFFORT_LEVEL_INDEX[effort_b.intended_level]
+        perceived_a, perceived_b = effort_a.perceived_reserve, effort_b.perceived_reserve
+        reserve_a, reserve_b = (cls._stamina_reserve(state) for state in stamina_states)
+        (move_a, style_a, plan_a), (move_b, style_b, plan_b) = scales
+        risk_a, risk_b = (
+            decision.axes.risk if decision is not None else None
+            for decision in gameplan_decisions
+        )
+        base_drive = cls._probability_logit(base_probability_player_a) / 3.5
+        plan_drive = (
+            gameplan_context.control_drive_adjustment_player_a
+            if gameplan_context is not None
+            else 0.0
+        ) * 2.25
+        pace_preference = (
+            gameplan_context.shared_pace_signal
+            if gameplan_context is not None
+            else (
+                cls.STYLE_PACE.get(participants[0].player.play_style, 0.0)
+                + cls.STYLE_PACE.get(participants[1].player.play_style, 0.0)
+            )
+            / 2.0
+        )
+        closure_adjustment = (
+            gameplan_context.shared_closure_probability_adjustment
+            if gameplan_context is not None
+            else 0.0
+        )
+        control = opening_control
+        shots_total = 0
+        weighted_control = 0
+        elapsed_total = 0.0
         # Every random number of a segment is the first one of its own branch.
         segment_draws = (
             ("effort", player_ids[0]),
@@ -2572,7 +2579,8 @@ class MatchEngine:
         )
         for segment_index in range(1, calibration.maximum_control_segments + 1):
             (
-                *effort_rolls,
+                roll_a,
+                roll_b,
                 transition_roll,
                 pace_roll,
                 shots_roll,
@@ -2581,152 +2589,100 @@ class MatchEngine:
             ) = rng.branch(SeedScope.MATCH, "segment", segment_index).first_randoms(
                 SeedScope.MATCH, *segment_draws
             )
-            effort_changes: list[RallyEffortChange] = []
-            for player_index, participant in enumerate(participants):
-                perceived_reserve = cls._clamp(
-                    efforts[player_index].perceived_reserve
-                    - cumulative_workloads[player_index] * 0.018,
-                    0.0,
-                    1.0,
-                )
-                next_level, change = cls._within_rally_effort_change(
-                    participant=participant,
-                    player_index=player_index,
-                    control_state=current_state,
-                    current_level=current_levels[player_index],
-                    perceived_reserve=perceived_reserve,
-                    calibration=calibration,
-                    decision_roll=effort_rolls[player_index],
-                    gameplan=gameplan_decisions[player_index],
-                )
-                current_levels[player_index] = next_level
-                if change is not None:
-                    effort_changes.append(change)
+            changes: tuple[dict[str, object], ...] = ()
+            change = model.effort_change(
+                0, control, level_a,
+                cls._clamp(perceived_a - spent_a * 0.018, 0.0, 1.0), roll_a, risk_a,
+            )
+            if change is not None:
+                changes = (cls._effort_change(player_ids[0], level_a, change),)
+                level_a += change[0]
+            change = model.effort_change(
+                1, control, level_b,
+                cls._clamp(perceived_b - spent_b * 0.018, 0.0, 1.0), roll_b, risk_b,
+            )
+            if change is not None:
+                changes += (cls._effort_change(player_ids[1], level_b, change),)
+                level_b += change[0]
 
-            intensities = tuple(
-                cls._executed_effort_intensity(
-                    level=current_levels[player_index],
-                    actual_reserve=cls._clamp(
-                        actual_reserves[player_index]
-                        - cumulative_workloads[player_index] * 0.012,
-                        0.0,
-                        1.0,
-                    ),
-                    physical=participants[player_index].player.physical,
-                )
-                for player_index in range(2)
+            intensity_a = model.intensity(
+                0, level_a, cls._clamp(reserve_a - spent_a * 0.012, 0.0, 1.0)
             )
-            next_state = cls._next_control_state(
-                current_state=current_state,
-                base_probability_player_a=base_probability_player_a,
-                intensity_a=intensities[0],
-                intensity_b=intensities[1],
-                calibration=calibration,
-                roll=transition_roll,
-                gameplan_control_drive=(
-                    gameplan_context.control_drive_adjustment_player_a
-                    if gameplan_context is not None
-                    else 0.0
-                ),
+            intensity_b = model.intensity(
+                1, level_b, cls._clamp(reserve_b - spent_b * 0.012, 0.0, 1.0)
             )
-            transition_distance = abs(
-                cls.CONTROL_VALUE[next_state] - cls.CONTROL_VALUE[current_state]
+            following = model.next_control(
+                control,
+                base_drive + (intensity_a - intensity_b) * 1.15 + plan_drive,
+                transition_roll,
             )
-            transition_kind = (
-                RallyControlTransitionKind.STAY
-                if transition_distance == 0
-                else RallyControlTransitionKind.LOCAL_SHIFT
-                if transition_distance == 1
-                else RallyControlTransitionKind.DIRECT_REVERSAL
-                if transition_distance == 4
-                else RallyControlTransitionKind.SIGNIFICANT_BREAK
+            pace = model.pace(intensity_a + intensity_b, pace_preference, pace_roll)
+            thresholds, shot_low, shot_span = model.pace_rules[pace]
+            shots = 1
+            for threshold in thresholds:
+                if shots_roll < threshold:
+                    break
+                shots += 1
+            elapsed = round_places(
+                0.16 + shots * (shot_low + shot_span * duration_roll), 3
             )
-            pace = cls._rally_phase_pace(
-                participants=participants,
-                intensities=intensities,
-                roll=pace_roll,
-                gameplan_context=gameplan_context,
+            base_workload = 0.055 + elapsed * 0.045 + shots * 0.022
+            pressures = model.pressure[control + following + 4]
+            (pressure_a, logged_a), (pressure_b, logged_b) = pressures
+            workload_a = round_places(
+                base_workload * intensity_a * move_a * style_a * plan_a * pressure_a, 4
             )
-            segment_shots = cls._segment_shot_count(
-                pace=pace,
-                calibration=calibration,
-                roll=shots_roll,
+            workload_b = round_places(
+                base_workload * intensity_b * move_b * style_b * plan_b * pressure_b, 4
             )
-            segment_elapsed = cls._segment_elapsed_seconds(
-                pace=pace,
-                estimated_shot_count=segment_shots,
-                calibration=calibration,
-                roll=duration_roll,
-            )
-            segment_base_workload = (
-                0.055 + segment_elapsed * 0.045 + segment_shots * 0.022
-            )
-            mean_state_value = (
-                cls.CONTROL_VALUE[current_state] + cls.CONTROL_VALUE[next_state]
-            ) / 2.0
-            segment_player_workloads: list[PlayerControlSegmentWorkload] = []
-            for player_index, effort in enumerate(efforts):
-                pressure_factor = cls._control_pressure_factor(
-                    state_value=mean_state_value,
-                    player_index=player_index,
-                    calibration=calibration,
-                )
-                workload_units = round_places(
-                    segment_base_workload
-                    * intensities[player_index]
-                    * effort.movement_efficiency_factor
-                    * effort.style_workload_factor
-                    * (
-                        gameplan_effects[player_index].workload_factor
-                        if gameplan_effects[player_index] is not None
-                        else 1.0
-                    )
-                    * pressure_factor,
-                    4,
-                )
-                cumulative_workloads[player_index] += workload_units
-                pressure_samples[player_index].append(
-                    (pressure_factor, segment_base_workload)
-                )
-                segment_player_workloads.append(
-                    PlayerControlSegmentWorkload(
-                        player_id=player_ids[player_index],
-                        effort_level=current_levels[player_index],
-                        intensity_multiplier=intensities[player_index],
-                        control_pressure_factor=round_places(pressure_factor, 8),
-                        workload_units=workload_units,
-                    )
-                )
-
-            closure_probability = cls._segment_closure_probability(
-                segment_index=segment_index,
-                control_state=next_state,
-                pace=pace,
-                mean_intensity=sum(intensities) / 2.0,
-                calibration=calibration,
-                gameplan_closure_adjustment=(
-                    gameplan_context.shared_closure_probability_adjustment
-                    if gameplan_context is not None
-                    else 0.0
-                ),
+            spent_a += workload_a
+            spent_b += workload_b
+            segment_workloads[0].append(workload_a)
+            segment_workloads[1].append(workload_b)
+            pressure_samples.append((pressures, base_workload))
+            closure_probability = model.closure_probability(
+                segment_index,
+                following,
+                pace,
+                (intensity_a + intensity_b) / 2.0,
+                closure_adjustment,
             )
             closed_rally = closure_roll < closure_probability
-            segment = RallyControlSegment(
-                segment_index=segment_index,
-                state_before=current_state,
-                state_after=next_state,
-                transition_kind=transition_kind,
-                phase_pace=pace,
-                estimated_shot_count=segment_shots,
-                elapsed_seconds=segment_elapsed,
-                closure_probability=closure_probability,
-                closure_roll=closure_roll,
-                closed_rally=closed_rally,
-                effort_changes=tuple(effort_changes),
-                player_workloads=tuple(segment_player_workloads),
+            segments.append(
+                {
+                    "segment_index": segment_index,
+                    "state_before": CONTROL_STATES[control],
+                    "state_after": CONTROL_STATES[following],
+                    "transition_kind": TRANSITION_KINDS[abs(following - control)],
+                    "phase_pace": pace,
+                    "estimated_shot_count": shots,
+                    "elapsed_seconds": elapsed,
+                    "closure_probability": closure_probability,
+                    "closure_roll": closure_roll,
+                    "closed_rally": closed_rally,
+                    "effort_changes": changes,
+                    "player_workloads": (
+                        {
+                            "player_id": player_ids[0],
+                            "effort_level": EFFORT_LEVELS[level_a],
+                            "intensity_multiplier": intensity_a,
+                            "control_pressure_factor": logged_a,
+                            "workload_units": workload_a,
+                        },
+                        {
+                            "player_id": player_ids[1],
+                            "effort_level": EFFORT_LEVELS[level_b],
+                            "intensity_multiplier": intensity_b,
+                            "control_pressure_factor": logged_b,
+                            "workload_units": workload_b,
+                        },
+                    ),
+                }
             )
-            segments.append(segment)
-            current_state = next_state
+            shots_total += shots
+            weighted_control += following * shots
+            elapsed_total += elapsed
+            control = following
             if closed_rally:
                 closure_reason = (
                     RallyClosureReason.HARD_SEGMENT_CAP
@@ -2737,19 +2693,10 @@ class MatchEngine:
         else:  # pragma: no cover - segment 24 is forced closed by calibration logic.
             raise RuntimeError("hidden rally control exceeded its hard segment cap")
 
-        control_value_map = cls.CONTROL_VALUE
-        segment_shots_total = 0
-        segment_weighted_control = 0
-        segment_elapsed_total = 0.0
-        for segment in segments:
-            shots = segment.estimated_shot_count
-            segment_shots_total += shots
-            segment_weighted_control += control_value_map[segment.state_after] * shots
-            segment_elapsed_total += segment.elapsed_seconds
-        control_weight = opening_shots + segment_shots_total
-        mean_control_value = (
-            control_value_map[opening_state] * opening_shots + segment_weighted_control
-        ) / control_weight
+        current_state = CONTROL_STATES[control]
+        mean_control_value = (opening_control * opening_shots + weighted_control) / (
+            opening_shots + shots_total
+        )
         terminal_probability = cls._terminal_control_probability(
             base_probability_player_a=base_probability_player_a,
             final_state=current_state,
@@ -2767,59 +2714,35 @@ class MatchEngine:
             rng=terminal_rng.branch(SeedScope.MATCH, "cause"),
         )
         terminal_shots = 1
-        terminal_duration_range = calibration.terminal_elapsed_seconds_range
         terminal_elapsed = round_places(
             terminal_rng.branch(SeedScope.MATCH, "duration").uniform(
-                *terminal_duration_range
+                *calibration.terminal_elapsed_seconds_range
             ),
             3,
         )
         terminal_base_workload = 0.075 + terminal_elapsed * 0.04 + 0.025
-        terminal_workloads: list[float] = []
-        for player_index, effort in enumerate(efforts):
-            pressure_factor = cls._control_pressure_factor(
-                state_value=float(control_value_map[current_state]),
-                player_index=player_index,
-                calibration=calibration,
-            )
-            terminal_workload = round_places(
-                terminal_base_workload
-                * cls._executed_effort_intensity(
-                    level=current_levels[player_index],
-                    actual_reserve=cls._clamp(
-                        actual_reserves[player_index]
-                        - cumulative_workloads[player_index] * 0.012,
-                        0.0,
-                        1.0,
-                    ),
-                    physical=participants[player_index].player.physical,
-                )
-                * effort.movement_efficiency_factor
-                * effort.style_workload_factor
-                * (
-                    gameplan_effects[player_index].workload_factor
-                    if gameplan_effects[player_index] is not None
-                    else 1.0
-                )
-                * pressure_factor,
-                4,
-            )
-            terminal_workloads.append(terminal_workload)
-            pressure_samples[player_index].append(
-                (pressure_factor, terminal_base_workload)
-            )
+        terminal_pressures = model.pressure[2 * control + 4]
+        terminal_workloads = cls._phase_workloads(
+            terminal_base_workload,
+            (
+                model.intensity(
+                    0, level_a, cls._clamp(reserve_a - spent_a * 0.012, 0.0, 1.0)
+                ),
+                model.intensity(
+                    1, level_b, cls._clamp(reserve_b - spent_b * 0.012, 0.0, 1.0)
+                ),
+            ),
+            scales,
+            terminal_pressures,
+        )
+        pressure_samples.append((terminal_pressures, terminal_base_workload))
 
         control_workloads, completed_efforts = cls._complete_control_workloads(
             efforts=efforts,
-            opening_workloads=tuple(opening_workloads),
-            segments=tuple(segments),
-            terminal_workloads=tuple(terminal_workloads),
+            opening_workloads=opening_workloads,
+            segment_workloads=segment_workloads,
+            terminal_workloads=terminal_workloads,
             pressure_samples=pressure_samples,
-        )
-        estimated_shots = opening_shots + segment_shots_total + terminal_shots
-        active_duration = round_places(
-            opening_elapsed + segment_elapsed_total + terminal_elapsed,
-            3,
         )
         trace = RallyControlTrace(
             calibration_version=calibration.calibration_version,
@@ -2833,10 +2756,12 @@ class MatchEngine:
             control_segment_count=len(segments),
             opening_shot_count=opening_shots,
             terminal_shot_count=terminal_shots,
-            estimated_shot_count=estimated_shots,
+            estimated_shot_count=opening_shots + shots_total + terminal_shots,
             opening_elapsed_seconds=opening_elapsed,
             terminal_elapsed_seconds=terminal_elapsed,
-            active_rally_duration=active_duration,
+            active_rally_duration=round_places(
+                opening_elapsed + elapsed_total + terminal_elapsed, 3
+            ),
             probability_before_control_player_a=base_probability_player_a,
             terminal_probability_player_a=terminal_probability,
             terminal_roll=terminal_roll,
@@ -2848,6 +2773,34 @@ class MatchEngine:
             attribution,
             trace,
             completed_efforts,
+        )
+
+    @staticmethod
+    def _effort_change(
+        player_id: str, level: int, change: tuple[int, RallyEffortChangeReason]
+    ) -> dict[str, object]:
+        step, reason = change
+        return {
+            "player_id": player_id,
+            "from_level": EFFORT_LEVELS[level],
+            "to_level": EFFORT_LEVELS[level + step],
+            "reason": reason,
+        }
+
+    @staticmethod
+    def _phase_workloads(
+        base_workload: float,
+        intensities: tuple[float, float],
+        scales: tuple[tuple[float, float, float], tuple[float, float, float]],
+        pressures: tuple[tuple[float, float], tuple[float, float]],
+    ) -> tuple[float, float]:
+        return tuple(
+            round_places(
+                base_workload * intensity * movement * style * plan * pressure, 4
+            )
+            for intensity, (movement, style, plan), (pressure, _) in zip(
+                intensities, scales, pressures, strict=True
+            )
         )
 
     @classmethod
@@ -2910,78 +2863,23 @@ class MatchEngine:
         decision_roll: float,
         gameplan: PlayerRallyGameplanDecision | None = None,
     ) -> tuple[RallyEffortLevel, RallyEffortChange | None]:
-        state_value = cls.CONTROL_VALUE[control_state]
-        own_control = state_value if player_index == 0 else -state_value
-        pressure = -own_control if own_control < 0 else 0
-        level_index = cls.EFFORT_LEVEL_INDEX[current_level]
-        direction = 0
-        reason: RallyEffortChangeReason | None = None
+        """One effort decision of the rally loop, by named states."""
 
-        if perceived_reserve < 0.40 and level_index > 0:
-            probability = calibration.low_reserve_effort_change_probability * (
-                1.0 if perceived_reserve < 0.25 else 0.68
-            )
-            if decision_roll < probability:
-                direction = -1
-                reason = RallyEffortChangeReason.CONSERVE_LOW_RESERVE
-        elif pressure > 0 and level_index < len(cls.EFFORT_LEVELS) - 1:
-            probability = calibration.strong_pressure_effort_change_probability * (
-                1.0 if pressure == 2 else 0.52
-            )
-            if decision_roll < probability:
-                direction = 1
-                reason = RallyEffortChangeReason.RESPOND_TO_PRESSURE
-        elif own_control > 0 and level_index < len(cls.EFFORT_LEVELS) - 1:
-            style_factor = (
-                0.55 + gameplan.axes.risk * 0.70
-                if gameplan is not None
-                else 1.0
-                if participant.player.play_style in {"attacking", "front-court"}
-                else 0.48
-            )
-            probability = 0.13 * style_factor * (1.0 if own_control == 2 else 0.58)
-            if decision_roll < probability:
-                direction = 1
-                reason = RallyEffortChangeReason.PRESS_CONTROL_ADVANTAGE
-
-        if reason is None:
-            tactical_probability = calibration.tactical_effort_change_probability * (
-                0.72 + participant.player.mental / 99.0 * 0.56
-            )
-            if decision_roll < tactical_probability:
-                prefer_up = pressure > 0 or (
-                    gameplan.axes.risk >= 0.58
-                    if gameplan is not None
-                    else participant.player.play_style in {"attacking", "front-court"}
-                )
-                if perceived_reserve < 0.48:
-                    prefer_up = False
-                direction = 1 if prefer_up else -1
-                if 0 <= level_index + direction < len(cls.EFFORT_LEVELS):
-                    reason = RallyEffortChangeReason.TACTICAL_VARIATION
-
-        if reason is None or direction == 0:
-            return current_level, None
-        next_level = cls.EFFORT_LEVELS[level_index + direction]
-        return next_level, RallyEffortChange(
-            player_id=participant.player.player_id,
-            from_level=current_level,
-            to_level=next_level,
-            reason=reason,
+        player = participant.player
+        level = cls.EFFORT_LEVEL_INDEX[current_level]
+        change = RallySegmentModel(calibration, (player, player)).effort_change(
+            player_index,
+            cls.CONTROL_VALUE[control_state],
+            level,
+            perceived_reserve,
+            decision_roll,
+            gameplan.axes.risk if gameplan is not None else None,
         )
-
-    @staticmethod
-    def _control_transition_weight(
-        distance: int,
-        calibration: RallyCalibrationProfile,
-    ) -> float:
-        if distance == 0:
-            return calibration.stay_transition_weight
-        if distance == 1:
-            return calibration.local_transition_weight
-        if distance == 4:
-            return calibration.direct_reversal_weight
-        return calibration.significant_break_weight / ((distance - 1) ** 2)
+        if change is None:
+            return current_level, None
+        return EFFORT_LEVELS[level + change[0]], RallyEffortChange(
+            **cls._effort_change(player.player_id, level, change)
+        )
 
     @classmethod
     def _next_control_state(
@@ -2995,102 +2893,18 @@ class MatchEngine:
         roll: float,
         gameplan_control_drive: float = 0.0,
     ) -> RallyControlState:
-        current_value = cls.CONTROL_VALUE[current_state]
-        base_drive = cls._probability_logit(base_probability_player_a) / 3.5
-        effort_drive = (intensity_a - intensity_b) * 1.15
-        direction_drive = cls._clamp(
-            base_drive + effort_drive + gameplan_control_drive * 2.25,
-            -1.5,
-            1.5,
+        """One control transition of the rally loop, by named states."""
+
+        drive = (
+            cls._probability_logit(base_probability_player_a) / 3.5
+            + (intensity_a - intensity_b) * 1.15
+            + gameplan_control_drive * 2.25
         )
-        dir_log_w = calibration.transition_direction_log_weight
-        weights = [0.0, 0.0, 0.0, 0.0, 0.0]
-        total = 0.0
-        for idx, candidate_value in enumerate((-2, -1, 0, 1, 2)):
-            weight = cls._control_transition_weight(
-                abs(candidate_value - current_value), calibration
+        return CONTROL_STATES[
+            RallySegmentModel(calibration).next_control(
+                cls.CONTROL_VALUE[current_state], drive, roll
             )
-            weight *= exp(candidate_value * direction_drive * dir_log_w)
-            if candidate_value == current_value:
-                weight *= 1.0 + abs(current_value) * 0.12
-            weights[idx] = weight
-            total += weight
-        return cls._sample_control_state(roll, total, weights)
-
-    @classmethod
-    def _sample_control_state(
-        cls, roll: float, total: float, weights: list[float]
-    ) -> RallyControlState:
-        roll *= total
-        cumulative = 0.0
-        for candidate_value, weight in zip((-2, -1, 0, 1, 2), weights, strict=True):
-            cumulative += weight
-            if roll < cumulative:
-                return cls.CONTROL_STATE[candidate_value]
-        return cls.CONTROL_STATE[2]
-
-    @staticmethod
-    def _rally_phase_pace(
-        *,
-        participants: tuple[MatchParticipantContext, MatchParticipantContext],
-        intensities: tuple[float, float],
-        roll: float,
-        gameplan_context: RallyGameplanContext | None = None,
-    ) -> RallyPhasePace:
-        if gameplan_context is not None:
-            plan_or_style_signal = gameplan_context.shared_pace_signal
-        else:
-            style_pace = MatchEngine.STYLE_PACE
-            plan_or_style_signal = (
-                style_pace.get(participants[0].player.play_style, 0.0)
-                + style_pace.get(participants[1].player.play_style, 0.0)
-            ) / 2.0
-        signal = (
-            (intensities[0] + intensities[1]) / 2.0
-            - 1.0
-            + plan_or_style_signal
-            + _uniform(roll, -0.15, 0.15)
-        )
-        if signal > 0.08:
-            return RallyPhasePace.FAST
-        if signal < -0.07:
-            return RallyPhasePace.PATIENT
-        return RallyPhasePace.BALANCED
-
-    @staticmethod
-    def _segment_shot_count(
-        *,
-        pace: RallyPhasePace,
-        calibration: RallyCalibrationProfile,
-        roll: float,
-    ) -> int:
-        if pace == RallyPhasePace.FAST:
-            thresholds = calibration.fast_segment_shot_cdf
-        elif pace == RallyPhasePace.BALANCED:
-            thresholds = calibration.balanced_segment_shot_cdf
-        else:
-            thresholds = calibration.patient_segment_shot_cdf
-        for shots, threshold in enumerate(thresholds, start=1):
-            if roll < threshold:
-                return shots
-        return 5
-
-    @staticmethod
-    def _segment_elapsed_seconds(
-        *,
-        pace: RallyPhasePace,
-        estimated_shot_count: int,
-        calibration: RallyCalibrationProfile,
-        roll: float,
-    ) -> float:
-        if pace == RallyPhasePace.FAST:
-            lower, upper = calibration.fast_seconds_per_shot_range
-        elif pace == RallyPhasePace.BALANCED:
-            lower, upper = calibration.balanced_seconds_per_shot_range
-        else:
-            lower, upper = calibration.patient_seconds_per_shot_range
-        seconds_per_shot = _uniform(roll, lower, upper)
-        return round_places(0.16 + estimated_shot_count * seconds_per_shot, 3)
+        ]
 
     @classmethod
     def _segment_closure_probability(
@@ -3103,19 +2917,15 @@ class MatchEngine:
         calibration: RallyCalibrationProfile,
         gameplan_closure_adjustment: float = 0.0,
     ) -> float:
-        if segment_index == calibration.maximum_control_segments:
-            return 1.0
-        probability = (
-            calibration.base_segment_closure_probability
-            + (segment_index - 1) * calibration.early_closure_growth_per_segment
-            + max(0, segment_index - calibration.late_closure_starts_after_segment)
-            * calibration.late_closure_growth_per_segment
-            + abs(cls.CONTROL_VALUE[control_state]) * 0.01
-            - (0.008 if pace == RallyPhasePace.PATIENT else 0.0)
-            + (mean_intensity - 1.0) * 0.035
-            + gameplan_closure_adjustment
+        """One closure decision of the rally loop, by named states."""
+
+        return RallySegmentModel(calibration).closure_probability(
+            segment_index,
+            cls.CONTROL_VALUE[control_state],
+            pace,
+            mean_intensity,
+            gameplan_closure_adjustment,
         )
-        return round_places(cls._clamp(probability, 0.035, 0.96), 8)
 
     @classmethod
     def _terminal_control_probability(
@@ -3161,23 +2971,6 @@ class MatchEngine:
         )
         return trigger, attribution
 
-    @classmethod
-    def _control_pressure_factor(
-        cls,
-        *,
-        state_value: float,
-        player_index: int,
-        calibration: RallyCalibrationProfile,
-    ) -> float:
-        own_control = state_value if player_index == 0 else -state_value
-        if own_control < 0.0:
-            factor = 1.0 + (-own_control) * calibration.pressure_workload_per_control_step
-            return cls._clamp(factor, 0.5, 1.5)
-        if own_control > 0.0:
-            factor = 1.0 - own_control * calibration.controlled_workload_relief_per_step
-            return cls._clamp(factor, 0.5, 1.5)
-        return 1.0
-
     @staticmethod
     def _stamina_reserve(state: PlayerStaminaState) -> float:
         explosive = 0.0
@@ -3198,77 +2991,49 @@ class MatchEngine:
         safe_probability = cls._clamp(probability, 0.00000001, 0.99999999)
         return log(safe_probability / (1.0 - safe_probability))
 
-    @classmethod
-    def _executed_effort_intensity(
-        cls,
-        *,
-        level: RallyEffortLevel,
-        actual_reserve: float,
-        physical: int,
-    ) -> float:
-        requested = cls.EFFORT_REQUESTED_INTENSITY[level]
-        physical_execution = cls._clamp(
-            0.45 + actual_reserve * 0.40 + physical / 99.0 * 0.15,
-            0.45,
-            1.0,
-        )
-        executed = (
-            1.0 + (requested - 1.0) * physical_execution
-            if requested > 1.0
-            else requested
-        )
-        return round_places(executed, 8)
-
     @staticmethod
     def _complete_control_workloads(
         *,
         efforts: tuple[PlayerRallyEffort, PlayerRallyEffort],
         opening_workloads: tuple[float, float],
-        segments: tuple[RallyControlSegment, ...],
+        segment_workloads: tuple[list[float], list[float]],
         terminal_workloads: tuple[float, float],
-        pressure_samples: list[list[tuple[float, float]]],
+        pressure_samples: list[tuple[tuple[tuple[float, float], ...], float]],
     ) -> tuple[
-        tuple[PlayerRallyControlWorkload, PlayerRallyControlWorkload],
+        tuple[dict[str, object], dict[str, object]],
         tuple[PlayerRallyEffort, PlayerRallyEffort],
     ]:
-        control_workloads: list[PlayerRallyControlWorkload] = []
+        """Both players' phase totals and mean pressure over the whole rally."""
+
+        control_workloads: list[dict[str, object]] = []
         completed_efforts: list[PlayerRallyEffort] = []
-        for player_index, effort in enumerate(efforts):
-            segment_workload = round_places(
-                sum(
-                    segment.player_workloads[player_index].workload_units
-                    for segment in segments
-                ),
-                4,
-            )
-            samples = pressure_samples[player_index]
+        for side, effort in enumerate(efforts):
+            segment_workload = round_places(sum(segment_workloads[side]), 4)
             sample_weight = 0.0
             weighted_pressure = 0.0
-            for pressure, weight in samples:
+            for pressures, weight in pressure_samples:
                 sample_weight += weight
-                weighted_pressure += pressure * weight
-            mean_pressure = weighted_pressure / sample_weight if sample_weight else 1.0
-            total_workload = round_places(
-                opening_workloads[player_index]
-                + segment_workload
-                + terminal_workloads[player_index],
-                4,
+                weighted_pressure += pressures[side][0] * weight
+            mean_pressure = round_places(
+                weighted_pressure / sample_weight if sample_weight else 1.0, 8
             )
-            mean_pressure_rounded = round_places(mean_pressure, 8)
+            total_workload = round_places(
+                opening_workloads[side] + segment_workload + terminal_workloads[side], 4
+            )
             control_workloads.append(
-                PlayerRallyControlWorkload(
-                    player_id=effort.player_id,
-                    opening_workload_units=opening_workloads[player_index],
-                    segment_workload_units=segment_workload,
-                    terminal_workload_units=terminal_workloads[player_index],
-                    mean_control_pressure_factor=mean_pressure_rounded,
-                    total_workload_units=total_workload,
-                )
+                {
+                    "player_id": effort.player_id,
+                    "opening_workload_units": opening_workloads[side],
+                    "segment_workload_units": segment_workload,
+                    "terminal_workload_units": terminal_workloads[side],
+                    "mean_control_pressure_factor": mean_pressure,
+                    "total_workload_units": total_workload,
+                }
             )
             completed_efforts.append(
                 effort.model_copy(
                     update={
-                        "pressure_workload_factor": mean_pressure_rounded,
+                        "pressure_workload_factor": mean_pressure,
                         "workload_units": total_workload,
                     }
                 )

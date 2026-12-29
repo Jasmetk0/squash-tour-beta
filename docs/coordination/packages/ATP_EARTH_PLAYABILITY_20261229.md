@@ -33,6 +33,40 @@ PYTHONPATH=.:src python -m pytest -q \
   tests/api/test_gen2_ordinary_template_finals.py
 ```
 
+### Main vacancies on a Draw that contains Qualification WCs
+
+The [overnight findings](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8180406211)
+included three failures on ordinary Main WC fallback. Counting every
+fixed BYE twice rejected a complete Main and could admit one place too
+few. The isolated occupancy proposal is `c76106c72`. The two close
+lookup tests now reach the actual database changes with an owned
+selection (`18c9f1e13`).
+
+A separate check exposed a gap on a v13 Draw. A completed Q with two
+Qualification WCs was ineligible for replacement preview. Removing
+that gate alone lost a vacated qualifier link. Assigning a Main reserve
+also lacked the original Qualification WC authority. The proposal on
+this branch validates the Saved approved field, authenticates the
+original Q nominations and carries each released Q link explicitly.
+No new schema or point rule is involved.
+
+The local selection passed **34 tests**. Four new Saved cases cover
+Q WCs alone, Q plus Main WCs, two Main reserves, and a reserve who has
+played Q. The last case stays blocked. The checks include Q1 and Q2
+in both withdrawal orders, withdrawal of seed 1 or a Main WC, two LL
+placements after two skips, first or second reserve, exhausted reserves,
+unchanged Q brackets, fixed BYEs and unseeded physical replacements.
+The six Q matches in each case are Saved and replayed from birth.
+The five Main matches on a projected successor run in memory only.
+This preview does not grant permission to persist a v13 repair.
+
+```sh
+PYTHONPATH=.:src SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_MATCH_WORKERS=0 \
+  python -m pytest -q tests/domain/test_atp_fallback_occupancy.py \
+  tests/experiment_gen2/test_entry_draw_snapshot.py \
+  tests/api/test_gen2_ordinary_lucky_losers.py
+```
+
 ## Parallel Main and Finals
 
 The second HTTP 409 occurred during Finals Draw, after a successful
@@ -187,6 +221,15 @@ PYTHONPATH=.:src python -m pytest -q \
     opening commitments due at the same slot, including pending adoption.
     Keep unrelated slots playable and review existing partial Saves
     and Replay compatibility before changing the shared service.
+11. Review the [Q WC proposal](#main-vacancies-on-a-draw-that-contains-qualification-wcs)
+    independently from older repairs. On the legacy path a v6 Q
+    vacancy lives in the physical Draw. A subsequent v8 or v9 fallback
+    needs explicit links. Starting with Q1 released, the control failed
+    on either a direct or a WC second withdrawal with zero or one fixed
+    BYE. A general conversion needs the predecessor Draw at the builder,
+    persistence verification and fork remapping boundaries. Keep those
+    changes with the shared owner. Do not infer the missing section
+    from the count. The v14 template path has its own seat contract.
 
 ```sh
 PYTHONPATH=.:src python -m pytest -q \

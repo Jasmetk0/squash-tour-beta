@@ -170,6 +170,14 @@ def test_frozen_window_rechecks_draft_and_root_after_building_seats():
 
 
 def _selection_for_order(case="ordinary"):
+    if case in {"q-only", "q-and-main", "q-reserve", "q-overlap"}:
+        from tests.api.test_gen2_ordinary_template_wild_cards import _positions, _reviewed
+
+        if case == "q-only":
+            return _reviewed(SMALL, qualification=_positions((7, 8)), count=2)
+        reserves = {"q-reserve": (18, 19), "q-overlap": (18, 5)}.get(case, ())
+        return _reviewed((6, 3, 1, 2, 4, 2, 2, 8, 4), main=_positions((4,), reserves),
+                         qualification=_positions((7, 8)), count=2)
     if case != "ordinary":
         from tests.api.test_gen2_ordinary_template_wild_cards import _reviewed, ReviewedInitialMainWildCards
 
@@ -248,6 +256,43 @@ def test_wild_card_fallback_requires_the_reviewed_reserve_queue_to_be_exhausted(
     assert career.audit()["head"] == complete["saved_head_revision_id"]
 
 
+@pytest.mark.smoke
+@pytest.mark.parametrize("case", ["q-only", "q-and-main", "q-reserve", "q-overlap"])
+def test_saved_q_wild_cards_survive_a_qualifier_and_a_second_main_withdrawal(tmp_path, case):
+    request = _selection_for_order(case)
+    career = _create(tmp_path, request)
+    with career.serve() as tour:
+        _entry(tour)
+        due = tour.view()["pending_auto_entry"]
+        receipt = tour.step("resolve-live-entry", due["command_id"], data=due["data"])
+        q = receipt["initial_qualification_wild_card_authority"]
+        nominees = [slot["active_player_id"] for slot in q["slots"]]
+        assert len(set(nominees)) == 2 and None not in nominees
+        tour.save()
+        tour.step("transition", "open-q")
+        tour.save()
+        played = _play(tour, request.editions[0].source.schedule.qualification)
+        assert list(map(len, played)) == [4, 2]
+        complete = tour.view()
+    row, = complete["state"]["editions"]
+    inputs = row["canonical_binding"]["draw_input"]
+    assert inputs["schema_version"] == "tournament_draw_input_authority.v13"
+    assert inputs["qualification_wild_card_player_ids"] == nominees
+    assert len(inputs.get("wild_card_player_ids", [])) == int(case != "q-only")
+    proof = _probe(career, complete, case=case)
+    if case == "q-overlap":
+        assert proof["preview"] == "held"
+    else:
+        assert len(proof["preview"]) == 64
+    # The candidate repair is a read-only projection of the Saved Q.
+    with career.serve() as tour:
+        cold = tour.view()
+        assert cold["saved_head_revision_id"] == complete["saved_head_revision_id"]
+        assert cold["tour_fingerprint"] == complete["tour_fingerprint"]
+        assert cold["state"]["editions"] == complete["state"]["editions"]
+    assert career.audit()["head"] == complete["saved_head_revision_id"]
+
+
 def _read(path, run, owner, pointer, revision, case):
     from beta_engine.experiment_gen2.internal import configure_internal_runtime
 
@@ -288,7 +333,7 @@ def _check_window(rt, binding, digest, order, case):
     draw = rt.history_edition(order.event_id).draw
     player = binding.draw_input.main_seed_player_ids[0]
     winner = rt.match_detail(order.qualification_terminal_match_ids[-1]).result.winner_player_id
-    if case != "ordinary":
+    if case not in {"ordinary", "q-only"}:
         player = binding.draw_input.wild_card_player_ids[0]
     process = TournamentDrawProcessAuthorityBuilder.build(
         draw=draw, command_id="windows", main_process_window_count=3, qualification_process_window_count=2,
@@ -308,17 +353,23 @@ def _check_window(rt, binding, digest, order, case):
 
     if case == "mixed":
         return _check_two_wild_cards(rt, binding, digest, order, draw, window)
-    if case == "reserve":
+    if case in {"reserve", "q-reserve", "q-overlap"}:
         with pytest.raises(ValueError, match="LL_WC_RESERVE_DECISION_REQUIRED"):
             project()
-        return _check_reserves(rt, binding, digest, order, draw, window)
+        return _check_reserves(rt, binding, digest, order, draw, window, case)
     preview = project()
     assert project(withdrawals=queue[::-1], responses=replies[::-1]) == preview
     _assert_placements(draw, preview, order)
-    if case == "released":
+    if case in {"q-only", "q-and-main"}:
+        _check_q_nominations(preview, binding)
+    if case == "q-only":
+        _check_both_qualifiers(rt, draw, binding, order, queue, project)
+    if case in {"released", "q-and-main"}:
         assert preview.revisions[-1].successor_draw_input.released_qualifier_placeholder_ids == ("Q2",)
         earlier = project(withdrawals=tuple(row.model_copy(update={"vacancy_ordinal": 3-row.vacancy_ordinal})
                                             for row in queue))
+        if case == "q-and-main":
+            _check_q_nominations(earlier, binding)
         assert earlier.revisions[0].replacement_source_authority.source == "lucky_loser_pending"
         changed = earlier.revisions[-1].successor_draw_input
         assert changed.released_qualifier_placeholder_ids == ("Q2",)
@@ -345,6 +396,40 @@ def _check_window(rt, binding, digest, order, case):
             project(**changes)
     _play_repaired(rt, preview, order)
     return preview
+
+
+def _check_both_qualifiers(rt, draw, binding, order, queue, project):
+    q1, q2 = (rt.match_detail(mid).result.winner_player_id for mid in order.qualification_terminal_match_ids)
+    for winners, links in (((q1, q2), ("Q1", "Q2")), ((q2, q1), ("Q2", "Q1"))):
+        requests = tuple(row.model_copy(update={"player_id": winner})
+                         for row, winner in zip(queue, winners, strict=True))
+        projected = project(withdrawals=requests)
+        _check_q_nominations(projected, binding, links=links)
+        assert projected.revisions[0].successor_draw_input.released_qualifier_placeholder_ids == links[:1]
+        final = projected.revisions[-1]
+        assert final.successor_draw_input.main_seed_player_ids == binding.draw_input.main_seed_player_ids
+        replacements = dict(zip(links, order.ordered_player_ids[2:4], strict=True))
+        for old, new in zip(draw.main.slots, final.successor_draw.main.slots, strict=True):
+            if old.placeholder_id in replacements:
+                assert new.player_id == replacements[old.placeholder_id] and new.seed_number is None
+                assert new.lucky_loser_placeholder_id == f"LL{links.index(old.placeholder_id) + 1}"
+            else:
+                assert old == new
+        _play_repaired(rt, projected, order)
+
+
+def _check_q_nominations(preview, binding, *, count=4, links=("Q2",)):
+    before = binding.draw_input
+    assert len(preview.revisions) == count
+    for rev in preview.revisions:
+        after = rev.successor_draw_input
+        assert after.schema_version == "tournament_draw_input_authority.q_wc_repair.v1"
+        assert after.qualification_wild_card_slot_count == before.qualification_wild_card_slot_count == 2
+        assert after.qualification_wild_card_player_ids == before.qualification_wild_card_player_ids
+        assert after.qualification_wild_card_authority_fingerprint == before.qualification_wild_card_authority_fingerprint
+        assert after.qualification_player_ids == before.qualification_player_ids
+        assert after.qualification_seed_player_ids == before.qualification_seed_player_ids
+    assert preview.revisions[-1].successor_draw_input.released_qualifier_placeholder_ids == links
 
 
 def _check_two_wild_cards(rt, binding, digest, order, draw, window):
@@ -384,12 +469,34 @@ def _check_two_wild_cards(rt, binding, digest, order, draw, window):
     return preview
 
 
-def _check_reserves(rt, binding, digest, order, draw, window):
+def _check_reserves(rt, binding, digest, order, draw, window, case):
     from beta_engine.experiment_gen2.ordinary_replacement_window import (
         FrozenReserveWindow, ReserveAvailability, preview_saved_replacements,
     )
 
-    first, second = "P-2030-GER-0016", "P-2030-GER-0024"
+    if case in {"q-reserve", "q-overlap"}:
+        from beta_engine.experiment_gen2 import native_entry_portfolio
+        from beta_engine.experiment_gen2.ordinary_replacement_window import _qualification_nominations
+
+        receipt = native_entry_portfolio.receipt(rt, binding.draw_input.committed_by_command_id)
+        result = receipt.result
+        with pytest.raises(ValueError, match="LL_Q_WC_AUTHORITY_REQUIRED"):
+            _qualification_nominations(receipt.model_copy(update={"result": {}}), binding.draw_input)
+        for key, changed in (
+            ("qualification_wild_card_authority_fingerprint", "e" * 64),
+            ("qualification_wild_card_slot_count", 1),
+            ("qualification_wild_card_player_ids", binding.draw_input.qualification_wild_card_player_ids[::-1]),
+            ("qualification_player_ids", binding.draw_input.qualification_player_ids[::-1]),
+        ):
+            with pytest.raises(ValueError, match="LL_Q_WC_AUTHORITY_MISMATCH"):
+                _qualification_nominations(receipt, binding.draw_input.model_copy(update={key: changed}))
+        field = result["approved_field"]
+        pool = (field["direct_main_player_ids"] + field["qualification_player_ids"]
+                + field["below_qualification_cut_player_ids"])
+        first, second = result["initial_wild_card_authority"]["reserve_wild_card_player_ids"]
+        assert (first, second) == (pool[17], pool[4 if case == "q-overlap" else 18])
+    else:
+        first, second = "P-2030-GER-0016", "P-2030-GER-0024"
     active = tuple(ReserveAvailability(player_id=pid, status="available") for pid in (first, second))
     unavailable = (active[0].model_copy(update={"status": "ineligible"}),
                    active[1].model_copy(update={"status": "withdrawn"}))
@@ -399,9 +506,14 @@ def _check_reserves(rt, binding, digest, order, draw, window):
         data.update(schema_version="frozen-main-ll.v2", reserves=reserves,
                     nomination_fingerprint=binding.draw_input.wild_card_authority_fingerprint)
         data.update(changes)
-        return preview_saved_replacements(rt, _selection_for_order("reserve"), binding, ranking_policy_sha256=digest,
+        return preview_saved_replacements(rt, _selection_for_order(case), binding, ranking_policy_sha256=digest,
                                           window=FrozenReserveWindow.model_validate(data))
 
+    if case == "q-overlap":
+        assert second in binding.draw_input.qualification_player_ids
+        with pytest.raises(ValueError, match="LL_WC_PLAYED_Q_RESERVE_UNSUPPORTED"):
+            project(active)
+        return None
     preview = project(active)
     assert project(active[::-1], withdrawals=window.withdrawals[::-1], responses=window.responses[::-1]) == preview
     _assert_reserve_fill(preview, draw, order, first, 1)
@@ -412,6 +524,10 @@ def _check_reserves(rt, binding, digest, order, draw, window):
     assert alternate.fingerprint != preview.fingerprint
     exhausted = project(unavailable)
     _assert_placements(draw, exhausted, order)
+    if case == "q-reserve":
+        _check_q_nominations(preview, binding, count=3)
+        _check_q_nominations(alternate, binding, count=3)
+        _check_q_nominations(exhausted, binding)
     assert exhausted.revisions[1].replacement_source_authority.unavailable_player_ids == tuple(sorted((first, second)))
     withdrawn = active[0].model_copy(update={"status": "withdrawn"})
     assert project((withdrawn, unavailable[1])).fingerprint != exhausted.fingerprint

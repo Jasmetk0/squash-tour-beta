@@ -2,6 +2,7 @@
 import pytest
 from pydantic import ValidationError
 
+from beta_engine.domain.tournaments.draw_authority import TournamentDrawAuthorityBuilder
 from beta_engine.domain.tournaments.draw_input_authority import (
     TournamentDrawInputAuthority,
     TournamentDrawInputAuthorityBuilder,
@@ -78,3 +79,31 @@ def test_filling_the_released_position_keeps_the_existing_bye(withdrawn):
     assert after.direct_main_player_ids.count("reserve") == 1
     assert withdrawn not in after.direct_main_player_ids + after.wild_card_player_ids
     assert TournamentDrawInputAuthority.model_validate_json(after.model_dump_json()) == after
+
+
+@pytest.mark.parametrize("original_byes", [0, 1])
+def test_qualification_winner_vacancy_preserves_the_original_q_wc_place(original_byes):
+    first = _initial(original_byes, q_wc=True)
+    draw = TournamentDrawAuthorityBuilder.build(draw_input=first, command_id="draw")
+    after = TournamentDrawInputAuthorityBuilder.build_lucky_loser_vacancy(
+        previous=first, predecessor_draw=draw, command_id="vacancy", withdrawn_player_id="qa", placeholder_id="LL1",
+        vacated_main_seed_number=None, vacated_qualifier_placeholder_id="Q1",
+    )
+    assert after.released_qualifier_placeholder_ids == ("Q1",)
+    assert after.lucky_loser_placeholder_ids == ("LL1",)
+    assert after.qualification_wild_card_player_ids == first.qualification_wild_card_player_ids == ("qb",)
+    assert after.capacity == first.capacity and not after.late_bye_count
+    assert TournamentDrawInputAuthority.model_validate_json(after.model_dump_json()) == after
+    with pytest.raises(ValidationError, match="physical occupancy"):
+        changed = after.model_copy(update={"released_qualifier_placeholder_ids": ()})
+        TournamentDrawInputAuthority.model_validate_json(changed.model_dump_json())
+    with pytest.raises(ValueError, match="predecessor Draw/Input binding mismatch"):
+        TournamentDrawInputAuthorityBuilder.build_lucky_loser_vacancy(
+            previous=after, predecessor_draw=draw, command_id="vacancy2", withdrawn_player_id="c",
+            placeholder_id="LL2", vacated_main_seed_number=None,
+        )
+    with pytest.raises(ValueError, match="Released Q-placeholder identities must be unique"):
+        TournamentDrawInputAuthorityBuilder.build_lucky_loser_vacancy(
+            previous=after, command_id="vacancy2", withdrawn_player_id="qb",
+            placeholder_id="LL2", vacated_main_seed_number=None, vacated_qualifier_placeholder_id="Q1",
+        )

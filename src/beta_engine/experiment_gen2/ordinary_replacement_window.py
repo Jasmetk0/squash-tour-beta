@@ -27,6 +27,7 @@ from beta_engine.domain.tournaments.native_cross_week import expected_positions
 from beta_engine.domain.tournaments.post_draw_wild_card_repair import (
     TournamentPostDrawWildCardRepairAuthorityBuilder,
 )
+from beta_engine.domain.tournaments.qualification_wild_card_authority import QualificationWildCardAuthority
 from beta_engine.domain.tournaments.replacement_cutoff_authority import (
     TournamentPlayedMatchCutoffEvidence, TournamentPlayerReplacementCutoffAuthorityBuilder,
 )
@@ -187,6 +188,24 @@ def _main_nominations(receipt, inputs):
     return nominations
 
 
+def _qualification_nominations(receipt, inputs):
+    """Keep the original Q authority when a Main reserve is assigned after Q."""
+    raw = receipt.result.get("initial_qualification_wild_card_authority")
+    if inputs.schema_version != "tournament_draw_input_authority.v13":
+        if raw is not None:
+            raise ValueError("LL_UNEXPECTED_Q_WC_AUTHORITY")
+        return None
+    if raw is None:
+        raise ValueError("LL_Q_WC_AUTHORITY_REQUIRED")
+    authority = QualificationWildCardAuthority.model_validate_json(u_text(raw))
+    if (authority.fingerprint != inputs.qualification_wild_card_authority_fingerprint
+            or authority.slot_count != inputs.qualification_wild_card_slot_count
+            or authority.active_player_ids != inputs.qualification_wild_card_player_ids
+            or authority.qualification_player_ids != inputs.qualification_player_ids):
+        raise ValueError("LL_Q_WC_AUTHORITY_MISMATCH")
+    return authority
+
+
 def _reserve_window(window, inputs, field, nominations):
     if not isinstance(window, FrozenReserveWindow):
         return window
@@ -242,11 +261,12 @@ class _RevisionStep:
             raise ValueError("LL_WC_RESERVE_DECISION_REQUIRED")
         return source
 
-    def assign_reserve(self, row, nominations, expected):
+    def assign_reserve(self, row, nominations, expected, q_nominations):
         command = f"rwc-{self.window.order_fingerprint}:{row.vacancy_ordinal}"
         proof = TournamentPostDrawWildCardRepairAuthorityBuilder.build(
             predecessor=self.draw, predecessor_draw_input=self.inputs, command_id=command,
             withdrawn_player_id=row.player_id, base_wild_card_authority=nominations,
+            qualification_wild_card_authority=q_nominations,
             unavailable_player_ids=_unavailable(self.window, nominations),
             replacement_cutoff_authority=played_cutoff(self.draw, row.player_id, {}, (), "main"),
         )
@@ -307,7 +327,7 @@ def _partition(window, inputs):
     return repairs, vacancies
 
 
-def _project(window, draw, inputs, field, order, start, winners, first, nominations):
+def _project(window, draw, inputs, field, order, start, winners, first, nominations, q_nominations):
     window = _normalize(window, draw, order)
     window = _reserve_window(window, inputs, field, nominations)
     repairs, vacancies = _partition(window, inputs)
@@ -326,7 +346,7 @@ def _project(window, draw, inputs, field, order, start, winners, first, nominati
         return _RevisionStep(prior.successor_draw, prior.successor_draw_input, field, window, len(history)+1)
 
     for row, reserve in repairs:
-        history.append(step().assign_reserve(row, nominations, reserve))
+        history.append(step().assign_reserve(row, nominations, reserve, q_nominations))
     for row in vacancies:
         history.append(step().vacancy(row, start, winners.get(row.player_id), first, nominations))
     for _ in vacancies:
@@ -353,8 +373,10 @@ def preview_saved_replacements(runtime, request, observed, *, ranking_policy_sha
     """Project the first LL window. Main must still be in the future."""
     if runtime.head_id != window.revision_id:
         raise ValueError("LL_STALE_REVISION")
-    if observed.draw_input.schema_version not in {"tournament_draw_input_authority.v2",
-                                                    "tournament_draw_input_authority.v3"}:
+    if observed.draw_input.schema_version not in {
+        "tournament_draw_input_authority.v2", "tournament_draw_input_authority.v3",
+        "tournament_draw_input_authority.v13",
+    }:
         raise ValueError("LL_DRAW_VERSION_UNSUPPORTED")
     require_future_main(runtime, observed)
     expected_root = runtime.head_root
@@ -363,12 +385,17 @@ def preview_saved_replacements(runtime, request, observed, *, ranking_policy_sha
         raise ValueError("LL_REQUIRES_REAL_QUALIFICATION_START")
     draw = verified.draw
     receipt = native_entry_portfolio.receipt(runtime, observed.draw_input.committed_by_command_id)
+    if receipt is None or "approved_field" not in receipt.result:
+        raise ValueError("LL_APPROVED_FIELD_REQUIRED")
     field = TournamentEntryField.model_validate_json(u_text(receipt.result["approved_field"]))
+    if field.fingerprint != observed.draw_input.entry_field_fingerprint:
+        raise ValueError("LL_APPROVED_FIELD_MISMATCH")
     positions = expected_positions(observed, draw)
     first = min(records, key=lambda match: (match.week.ordinal, match.sequence))
     start = played_cutoff(draw, first.result.winner_player_id, positions, records, "qualification")
     nominations = _main_nominations(receipt, observed.draw_input)
+    q_nominations = _qualification_nominations(receipt, observed.draw_input)
     preview = _project(window, draw, observed.draw_input, field, order, start,
-                       _qualifiers(draw, records, order), first, nominations)
+                       _qualifiers(draw, records, order), first, nominations, q_nominations)
     check_window_position(runtime, window, expected_root)
     return preview

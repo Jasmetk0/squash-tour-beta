@@ -2190,8 +2190,9 @@ class TournamentDrawInputAuthorityBuilder:
 
 
 def _released_qualifiers_for_ll(previous, draw, vacated, has_released_wc):
-    """v6/v7 store a Q vacancy in the physical Draw only. v8/v9 require explicit links."""
-    if not has_released_wc and previous.schema_version != "tournament_draw_input_authority.v8":
+    """Only v6/v7 leave a vacated Q place implicit in the physical Draw."""
+    if (not has_released_wc and previous.schema_version != "tournament_draw_input_authority.v8"
+            and previous.schema_version not in Q_WC_DRAW_INPUT_SCHEMAS):
         return previous.released_qualifier_placeholder_ids
     released = previous.released_qualifier_placeholder_ids
     if draw is not None:

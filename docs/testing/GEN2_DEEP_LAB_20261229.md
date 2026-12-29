@@ -258,6 +258,17 @@ taskset -c 1 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --age 14 --
 taskset -c 1 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --age 14 --fork --mode profile
 ```
 
+### Časování uvnitř Restore
+
+Volba `--restore-phases` v [benchmarku obnovy](../../tools/bench_gen2_recovery.py) zaznamená tři další intervaly. `verify_ancestor` zahrnuje načtení vybraného předka do oddělené čtečky a příslušné kontroly před zámkem. `adopt` měří převzetí potvrzeného stavu po COMMIT. Uvnitř `adopt` leží `adopt_checkpoint` s opětovným přečtením aktivních událostí a přepočtem otisku. `persistence` je trvání zápisové transakce. Všechny tyto intervaly už jsou zahrnuté v `restore`. Nejsou to přídavné časy. Údaj `peak_kib` je dosavadní maximum procesu, `start_kib` a `rss_kib` jsou hodnoty na hranicích intervalu.
+
+```bash
+taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/79/fax.sqlite" \
+    --age 14 --restore-phases > "$D/w19-back-to-w18.json"
+```
+
+Příklad používá W19 s hlavou `rev-000272` a cílem `rev-000258` ve W18. Pořadí v adresáři odpovídá kalendáři FAX. Zachovejte sériové proměnné a nativní modul podle úvodu. Volba pracuje pouze s časováním bez profileru a při skutečné obnově na soukromé kopii. Při chybějícím či opakovaném intervalu ukončí měření chybou.
+
 ### Objem dočasných objektů při obnově W61 → W55
 
 [Samostatný diagnostický průchod](../../tools/gen2_perf_lab/results/20261229/recovery/restore-sizes.json) má celou výstupní identitu včetně obnoveného stavu a dítěte shodnou s [referencí](../../tools/gen2_perf_lab/results/20261229/recovery/w61-fork.json). Naměřené objemy pomáhají určit, kde vzniká zbytečná práce.

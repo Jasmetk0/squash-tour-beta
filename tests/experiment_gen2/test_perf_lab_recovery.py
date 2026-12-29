@@ -1,6 +1,7 @@
 """Contract checks for the disposable benchmark, independent of production Saves."""
 
 import asyncio
+from contextlib import contextmanager, nullcontext
 from types import SimpleNamespace
 
 import pytest
@@ -154,3 +155,52 @@ def test_cold_branches_bind_both_heads_to_distinct_probes(tmp_path, monkeypatch,
         assert calls == [(db, "run", "sporting"), (db, "run", "branch")]
         assert output["restored"]["cold_open_ms"] == 7
         assert output["fork"]["cold_open_ms"] == 23
+
+
+@pytest.mark.parametrize(("only", "mode"), [(True, "time"), (False, "profile"), (False, "alloc")])
+def test_restore_phases_only_wrap_the_normal_timing_run(tmp_path, monkeypatch, only, mode):
+    monkeypatch.setattr(probe.bench, "configure_benchmark_runtime", lambda: None)
+    args = SimpleNamespace(restore_phases=True, mode=mode, fork=False, replay=False, open_only=only)
+    with pytest.raises(ValueError, match="time-only"):
+        asyncio.run(probe.run(args, tmp_path / "output"))
+    assert not list(tmp_path.iterdir())
+
+
+class _Runtime:
+    def _verify_ancestor(self, arg, *, semantic):
+        return arg, semantic
+
+    def _load_head(self, *, semantic):
+        return self._decode_cp(semantic)
+
+    def _decode_cp(self, result):
+        return result
+
+
+def test_restore_timers_are_nested_only_on_the_original_instance():
+    events = []
+
+    @contextmanager
+    def measure(name):
+        events.append(name)
+        yield
+        events.append("/" + name)
+
+    rt = _Runtime()
+    with probe._restore_phases(rt, measure):
+        assert rt._verify_ancestor("ancestor", semantic=True) == ("ancestor", True)
+        assert _Runtime()._load_head(semantic=False) is False
+        assert rt._load_head(semantic=True) is True
+    assert vars(rt) == {}
+    assert events == ["verify_ancestor", "/verify_ancestor", "adopt", "adopt_checkpoint",
+                      "/adopt_checkpoint", "/adopt"]
+
+
+def test_unexpected_or_interrupted_load_never_reports_a_complete_timing():
+    rt = _Runtime()
+    with pytest.raises(RuntimeError, match="Unexpected Restore phases"), probe._restore_phases(rt, nullcontext):
+        rt._load_head(semantic=True)
+    assert vars(rt) == {}
+    with pytest.raises(OSError, match="read"), probe._restore_phases(rt, nullcontext):
+        raise OSError("read")
+    assert vars(rt) == {}

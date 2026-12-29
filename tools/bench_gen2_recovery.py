@@ -227,6 +227,30 @@ def _cold_branches(db, identity, pointer):
     return results
 
 
+@contextmanager
+def _restore_phases(rt, measure):
+    """Time the disposable reader and adoption separately, leaving child runtimes untouched."""
+    order = ("verify_ancestor", "adopt", "adopt_checkpoint")
+    seen = []
+
+    def timed(name, call):
+        def invoke(*args, **kwargs):
+            seen.append(name)
+            with measure(name):
+                return call(*args, **kwargs)
+
+        return invoke
+
+    with ExitStack() as stack:
+        methods = ("_verify_ancestor", "_load_head", "_decode_cp")
+        for name, method in zip(order, methods, strict=True):
+            wrapper = timed(name, getattr(rt, method))
+            stack.enter_context(patch.object(rt, method, wrapper))
+        yield
+    if tuple(seen) != order:
+        raise RuntimeError(f"Unexpected Restore phases {seen}")
+
+
 async def run(args, db):
     bench.configure_benchmark_runtime()
     from beta_engine.api.gen2_admin import _restore_review, create_gen2_admin_app
@@ -239,6 +263,9 @@ async def run(args, db):
     if cold_branches and not fork_requested:
         raise ValueError("Cold branch comparison requires --fork")
     open_only = getattr(args, "open_only", False)
+    phases = getattr(args, "restore_phases", False)
+    if phases and (open_only or args.mode != "time"):
+        raise ValueError("Restore phases require a time-only run including Restore")
     if open_only and (args.replay or fork_requested):
         raise ValueError("Open-only measurements cannot include Replay or Fork")
     if args.age < 1:
@@ -401,7 +428,11 @@ async def run(args, db):
                 "cpu": time.process_time() - cpu,
             }
 
-        with patch.object(rt, "_clean_branch_write", timed_write), measure("restore"):
+        with (
+            patch.object(rt, "_clean_branch_write", timed_write),
+            _restore_phases(rt, measure) if phases else nullcontext(),
+            measure("restore"),
+        ):
             result = rt.restore(
                 target, "recovery-benchmark", expected_data_version=checked
             )
@@ -459,6 +490,10 @@ if __name__ == "__main__":
     parser.add_argument("--age", type=int, default=9)
     parser.add_argument("--mode", choices=("profile", "alloc", "time"), default="time")
     parser.add_argument("--replay", action="store_true")
+    parser.add_argument(
+        "--restore-phases", action="store_true",
+        help="Time ancestor verification and post-commit adoption inside Restore, including its checkpoint",
+    )
     parser.add_argument("--keep", type=Path, help="Keep copy.sqlite under this NEW private directory")
     parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")
     parser.add_argument(

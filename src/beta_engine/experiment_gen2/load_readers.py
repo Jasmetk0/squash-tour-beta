@@ -90,11 +90,42 @@ def _children():
     return min(MAX_CHILDREN, by_tree, reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) - 1)
 
 
+def _unindexed_hints(rt, editions):
+    """Portable omits the locator cache. Suggest work from segment keys only.
+
+    A key identifies no particular event. Only the ordinary, complete
+    validation of each individual event can supply an answer to the load.
+    """
+    from beta_engine.experiment_gen2.history_lookup import _read_segment, _segments
+
+    seq = rt.closed["cp.events"]
+    latest = {}
+    for digest in _segments(rt.sink, seq):
+        body = _read_segment(rt.sink, seq, digest)
+        for key in body["keys"]:
+            if not key.startswith("match:"):
+                continue
+            match = key.removeprefix("match:")
+            edition, marker, suffix = match.rpartition(":main:R")
+            if marker and edition in editions:
+                number = suffix.partition("-")[0]
+                if number.isascii() and number.isdecimal():
+                    row = (int(number), match, digest)
+                    if edition not in latest or row > latest[edition]:
+                        latest[edition] = row
+        del body
+    hinted = {}
+    for _, match, segment in latest.values():
+        hinted.setdefault(segment, set()).add(match)
+    return hinted
+
+
 def _suggested(rt, facts, editions):
     """Unknown events up to the last match of these Editions, as ``{digest: segment}`` and what ends a segment."""
     from beta_engine.experiment_gen2.runtime_l5 import _event_model
 
     hinted = {}
+    missing = set()
     for eid in editions:
         rows = rt.store.db.execute(
             "SELECT key, segment FROM l5_index WHERE kind='match' AND key>? AND key<?",
@@ -103,6 +134,12 @@ def _suggested(rt, facts, editions):
         if rounds:
             _, key, segment = max(rounds)  # the last round is the final
             hinted.setdefault(segment, set()).add(key)
+        else:
+            missing.add(eid)
+    if (missing and not hinted
+            and reader_limit(worker_mib=CHILD_MIB, reserve_mib=PARENT_MIB) > 1
+            and rt.store.db.execute("SELECT 1 FROM l5_index WHERE kind='match' LIMIT 1").fetchone() is None):
+        hinted = _unindexed_hints(rt, missing)
     waiting = {}
     for segment in rt.closed["cp.events"].segments(rt.store):
         if segment in hinted:

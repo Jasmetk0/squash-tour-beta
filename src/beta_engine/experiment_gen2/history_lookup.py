@@ -67,13 +67,18 @@ def _segments(sink, seq):
     yield from seq.tail
 
 
-def _member(sink, seq, digest, key):
+def _read_segment(sink, seq, digest):
     body = json.loads(read(sink, digest))
     seq._check_segment(body)
     start, elements = body.get("start"), body.get("elements")
     if (type(start) is not int or start < 0 or not isinstance(elements, list)
             or not elements or start + len(elements) > seq.base):
         raise G2IntegrityError("Invalid history segment bounds")
+    return body
+
+
+def _member(sink, seq, digest, key):
+    body = _read_segment(sink, seq, digest)
     if key in body["keys"]:
         return body
     return None

@@ -92,6 +92,14 @@ def test_w52_combined_projection_is_pinned_to_saved_head_not_dirty_packages(tmp_
         with pytest.raises(ValueError, match="pinned W52 projection"):
             saved_w52_reference(state=frozen, calendar=clock, mapping=mapping,
                                 report={**result, "events": [*result["events"], result["events"][0]]})
+        boundary, = [e for e in result["events"] if "compressed_boundary_iso_week" in e["review_flags"]]
+        assert len(boundary["run_weeks"]) == 1
+        # A dropped Sunday keeps the projected week, the catalogue count and the mapping receipt.
+        for change in ({"source_start_date": boundary["source_end_date"]}, {"review_flags": []}):
+            events = [{**e, **change} if e is boundary else e for e in result["events"]]
+            with pytest.raises(ValueError, match="original ATP dates"):
+                saved_w52_reference(state=frozen, calendar=clock, mapping=mapping,
+                                    report={**result, "events": events})
         assert ref["atp_profiles_in_scope"] == ref["historical_edition_credit"] == 0
         assert ref["rights_verified"] is False and ref["sporting_approval_verified"] is False
         selected = result["source_tour_bindings"]["selected_occurrences"]

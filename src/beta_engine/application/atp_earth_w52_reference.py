@@ -12,6 +12,7 @@ from beta_engine.domain.run_packages import PackageType, canonical_hash
 SETUP = "05f76b81ba739669adb44a4ef0916bd85938e2497ebd3a7a8f165e35ba7b97e6"
 CALENDAR = "fe56af88fc4481678fe883c0ab4e7fa876a3ab28ae0507b1e28014cc221ac112"
 ATP_WINDOWS = "90859cdcea768120cc2eb3f0994ffc2b2d22b704f4554e45c884cbf6b9965e64"
+ATP_DATES = "0b02c6cfd1dbb2c93c7c2bb10757b539c510751b1d2d1f3517cc336d8b63ef90"
 # Reviewed source versions of this diagnostic only. Previous Saved calendars
 # remain readable through the standard annual projection.
 CHILDREN = (
@@ -31,6 +32,11 @@ def projection_digest(rows):
 def verify_atp_windows(rows):
     if projection_digest(rows) != ATP_WINDOWS:
         raise ValueError("Saved ATP dates do not reproduce the pinned W52 projection")
+
+
+def verify_atp_dates(intervals):
+    if canonical_hash(sorted(intervals, key=lambda row: row["id"])) != ATP_DATES:
+        raise ValueError("The original ATP dates or W52 review flags have changed")
 
 
 def _saved_setup(state):
@@ -80,6 +86,10 @@ def saved_w52_reference(*, state, calendar, mapping, report):
         "weeks": [week["season_week"] for week in event["run_weeks"]],
     } for event in report["events"]]
     verify_atp_windows(rows)
+    verify_atp_dates({
+        "id": event["source_identity"], "start": event["source_start_date"],
+        "end": event["source_end_date"], "flags": event["review_flags"],
+    } for event in report["events"])
     profiles = {e.source_entity_id for e in state.entities if e.source_package_id == SPORTING_PACKAGE_ID}
     if profiles.intersection(bindings):
         raise ValueError("Changed W52 sporting coverage needs a new review")

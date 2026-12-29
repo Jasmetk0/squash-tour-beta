@@ -17,6 +17,7 @@ from beta_engine.application.atp_earth_week_mapping import map_one
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.run_packages import canonical_hash
+from scripts.atp_earth_w52_source_dates import compare_source_days
 from scripts.audit_atp_sporting_coverage import OCCURRENCE, ROOT, audit
 
 YEARS = (2000, 2001)
@@ -47,7 +48,7 @@ def _read(path, digest):
     return json.loads(raw)
 
 
-def _mapped_weeks(identity, year, series, start, end, status):
+def _mapped_weeks(identity, year, series, start, end, status, originals):
     mapped = map_one(
         season_year=year, series_id=series, start_date=start, end_date=end,
         year_source_status=status,
@@ -60,10 +61,12 @@ def _mapped_weeks(identity, year, series, start, end, status):
         if pos is None or pos.season_index != year - YEARS[0]:
             raise ValueError("Unexpected reference year or offset")
         weeks.append(pos.season_week)
+    if originals is not None:
+        originals.append({"id": identity, "start": start, "end": end, "flags": mapped["review_flags"]})
     return weeks
 
 
-def _atp_rows(calendar):
+def _atp_rows(calendar, *, originals=None):
     for event in calendar["entities"]:
         data = event["payload"]
         year = data["atp_season_year"]
@@ -73,11 +76,11 @@ def _atp_rows(calendar):
             raise ValueError("Unexpected sporting claim in calendar")
         eid = event["source_entity_id"]
         weeks = _mapped_weeks(eid, year, data["series_id"], data["start_date"], data["end_date"],
-                             data["year_source_state"])
+                              data["year_source_state"], originals)
         yield _row(eid, year, data["category_id"], weeks, ATP_SHA)
 
 
-def _slam_rows(source):
+def _slam_rows(source, *, originals=None):
     if source["schema_version"] != "grand_slam_source_evidence.v1":
         raise ValueError("Unexpected Grand Slam source")
     for event in source["inventory"]:
@@ -91,7 +94,7 @@ def _slam_rows(source):
         row = _row(event["occurrence_id"], year, "grand_slam", [p["season_week"] for p in weeks], SLAM_SHA)
         main = event["main"]
         if row["weeks"] != _mapped_weeks(
-            row["id"], year, event["series_id"], main["start"], main["end"], "archive_main_window",
+            row["id"], year, event["series_id"], main["start"], main["end"], "archive_main_window", originals,
         ):
             raise ValueError("Grand Slam archive dates and W52 windows disagree")
         yield row
@@ -158,7 +161,9 @@ def _reference(slam_calendar):
     sporting = _read(ROOT / "squash_sporting_profiles_v1.json", PROFILES_SHA)
     slams = _read(slam_calendar, SLAM_SHA)
     coverage = audit(calendar, sporting, list(YEARS))
-    rows = sorted((*_atp_rows(calendar), *_slam_rows(slams)), key=lambda row: (row["year"], row["id"]))
+    originals = []
+    selected = (*_atp_rows(calendar, originals=originals), *_slam_rows(slams, originals=originals))
+    rows = sorted(selected, key=lambda row: (row["year"], row["id"]))
     review = _review(rows)
     report = {
         "schema": "atp-earth-w52-preflight.v1", "status": "BLOCKED",
@@ -168,6 +173,7 @@ def _reference(slam_calendar):
         "proposed_clock": CLOCK.to_metadata(),
         "required_saved_ordinals": [CLOCK.ordinal(season, 1) for season in range(3)],
         "years": [_season(rows, item) for item in coverage["years"]],
+        "source_interval_review": compare_source_days(rows, originals),
         "approved_bindings_supplied": 0, "historical_edition_credit": 0,
         "sporting_schedule_installed": False, "runtime_result": "not-executed",
         "unproven_prerequisites": list(GATES),

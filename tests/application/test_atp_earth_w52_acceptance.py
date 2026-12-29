@@ -52,6 +52,14 @@ def test_private_handoff_rejects_changed_projections_or_planner_input(tmp_path):
     assert report["atp_windows_sha256"] == check.ATP_WINDOWS
     assert report["combined_windows_sha256"] == check.ALL_WINDOWS_SHA
     assert report["private_review_sha256"] == check.PRIVATE_REVIEW_SHA == check.canonical_hash(original)
+    diagnostic = report["source_interval_review"]
+    assert not diagnostic["qualification_windows_verified"] and not diagnostic["player_conflicts_determined"]
+    early, late = diagnostic["years"]
+    assert early["pairs_sharing_source_days"] == early["pairs_sharing_projected_weeks"] == 37
+    assert late["pairs_sharing_source_days"] == 42 and late["pairs_sharing_projected_weeks"] == 41
+    assert (early["pairs_only_in_source_dates"], late["pairs_only_in_source_dates"]) == (0, 1)
+    assert (early["compressed_intervals"], late["compressed_intervals"]) == (0, 1)
+    assert not any(row["pairs_only_in_projection"] for row in (early, late))
     atp = list(check._atp_rows(check._read(check.ROOT / "calendar.json", check.ATP_SHA)))
     slams = list(check._slam_rows(check._read(slam, check.SLAM_SHA)))
     rows = sorted([*atp, *slams], key=lambda row: (row["year"], row["id"]))

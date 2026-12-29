@@ -3,7 +3,7 @@ import {useState} from 'react'
 import type {TourView} from '../../api/calendarTour'
 import {
   inspectPagedRanking, inspectRankingContributions, inspectSavedMatchDetails, inspectSavedSport, MATCH_DETAILS_LIMIT, MATCH_RALLIES_LIMIT,
-  isMatches, sportPageSize, type RankingPage, type SavedMatchDetail, type SavedSportRevision, type SportFilter, type SportKind, type SportPage,
+  isMatches, sportPageSize, type RankingPage, type RankingPublication, type SavedMatchDetail, type SavedSportRevision, type SportFilter, type SportKind, type SportPage,
 } from '../../api/gen2SavedSport'
 import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
@@ -12,7 +12,7 @@ import {ManagedPlayerResults} from './ManagedPlayerResults'
 
 type Mode = Exclude<SportKind,'player-rankings'> | 'ranking'
 type Selection = {
-  mode: Mode; item?: string; itemName?: string; publication?: {ordinal: number; fingerprint: string}
+  mode: Mode; item?: string; itemName?: string; publication?: RankingPublication
   entry?: Record<string,unknown>
   filter?: SportFilter; back?: {selected: SelectedPage; contributions?: Breakdown}
 }
@@ -59,11 +59,10 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Saved
     setDetails([])
     void operation.run(async signal => {
       if (mode === 'ranking') {
-        const page = await inspectPagedRanking(view,row,offset,signal,publication)
-        if (offset > 0 && selected?.mode === 'ranking' && page.fingerprint !== (selected.page as RankingPage).fingerprint) {
-          throw new Error('Saved ranking publication changed')
-        }
-        return page
+        // Paging reuses the current selection even on the way back to offset zero.
+        // A fresh click on the ranking button starts an independent read.
+        const previous = selected?.mode === 'ranking' && selection === selected ? selected.page as RankingPage : undefined
+        return inspectPagedRanking(view,row,offset,signal,publication,previous)
       }
       const page = await inspectSavedSport(view,row,mode,offset,signal,item,filter)
       if (mode === 'entry-applications') {
@@ -167,7 +166,8 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Saved
           {who(r)}{r.display_name != null && ' · ' + String(r.player_id)}</button>}
         {selected.mode === 'seasons' && 'S' + (Number(r.season_index) + 1)}
         {selected.mode === 'publications' && <button type="button" disabled={busy} onClick={() =>
-          load({mode:'ranking',publication:{ordinal:Number(r.ordinal),fingerprint:String(r.fingerprint)}})}>
+          load({mode:'ranking',publication:{ordinal:Number(r.ordinal),fingerprint:String(r.fingerprint),
+            season_index:Number(r.season_index),week:Number(r.week)}})}>
           S{Number(r.season_index) + 1} · W{String(r.week)}
         </button>}
         {selected.mode === 'editions' && <>{String(r.name)} · S{Number(r.season_index)+1} · W{String(r.week)}{' '}

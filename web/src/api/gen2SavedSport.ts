@@ -140,15 +140,24 @@ export async function inspectSavedSport(view: TourView, row: SavedSportRevision,
   return page
 }
 
+export type RankingPublication = SavedWeek & {ordinal: number; fingerprint: string}
+
+function visibleRankingWeek(value: unknown, selected: SavedWeek): value is SavedWeek {
+  return record(value) && visibleAt(value.season_index,value.week,selected)
+}
+
 export async function inspectPagedRanking(view: TourView, row: SavedSportRevision, offset: number,
-  signal: AbortSignal, publication?: {ordinal: number, fingerprint: string}): Promise<RankingPage> {
+  signal: AbortSignal, publication?: RankingPublication, previous?: RankingPage): Promise<RankingPage> {
   const params = new URLSearchParams({offset:String(offset)})
   if (publication) params.set('ordinal',String(publication.ordinal))
   const {value} = await managedRequestWithHeaders(path(view,row,'ranking') + '?' + params, undefined, signal)
   const page = validatePage(value,view,row,offset)
   if (!record(value) || value.schema_version !== 'gen2_managed_saved_ranking.v1' || !digest(value.ranking_fingerprint)
-    || publication && value.ranking_fingerprint !== publication.fingerprint
-    || !record(value.ranking_week) || !visibleAt(value.ranking_week.season_index, value.ranking_week.week, row)
+    || !visibleRankingWeek(value.ranking_week,row)
+    || (publication && (value.ranking_fingerprint !== publication.fingerprint
+      || value.ranking_week.season_index !== publication.season_index || value.ranking_week.week !== publication.week))
+    || (previous && (value.ranking_fingerprint !== previous.fingerprint || page.total !== previous.total
+      || value.ranking_week.season_index !== previous.season || value.ranking_week.week !== previous.week))
     || !page.rows.every((r,i) => r.rank === offset + i + 1 && string(r.player_id) && name(r.display_name) && int(r.points))
     || new Set(page.rows.map(r => r.player_id)).size !== page.rows.length) {
     throw new Error('Invalid Saved ranking page')

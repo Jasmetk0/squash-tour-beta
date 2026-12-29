@@ -1001,3 +1001,40 @@ def test_saved_seasons_require_a_visible_transition_or_actual_final_closure(monk
     closure["completed_week"]["week"] -= 1
     with pytest.raises(G2IntegrityError, match="season boundary"):
         history._season_rows(probe)
+
+
+@pytest.mark.parametrize(("width", "offset"), [(52, 1), (61, 37)])
+def test_saved_breakdown_checks_first_publication_before_paging(monkeypatch, width, offset):
+    from beta_engine.api import gen2_managed_history as history
+    from beta_engine.domain.rankings.calendar_official import CalendarRankingWeek
+
+    clock = RunCalendar(width, offset, 2030, 2)
+    last = CalendarRankingWeek(season_index=0, week=width)
+    first = CalendarRankingWeek(season_index=1, week=1)
+    later = CalendarRankingWeek(season_index=1, week=2)
+    results = tuple(SimpleNamespace(edition_id=eid, completed_week=last, first_publication_week=first,
+                                    qualification_points=0, main_points=10) for eid in ("one", "two"))
+    player = SimpleNamespace(player_id="p", rank=1, points=20, disciplinary_zeros=(), counted_results=results)
+    snapshot = SimpleNamespace(run_id="r", branch_id="b", week=first, rows=(player,), fingerprint="a" * 64)
+    probe = SimpleNamespace(run_id="r", branch_id="b", clock=clock,
+                            signed=SimpleNamespace(week=SimpleNamespace(ordinal=width + 1), rankings=(snapshot,)))
+    monkeypatch.setattr(history, "_revision", lambda runtime, target, project: project(probe))
+    monkeypatch.setattr(history, "_directory", lambda selected, name: ())
+
+    def read(page):
+        return history.saved_ranking(None, "saved", ordinal=width, player_id="p", offset=page, limit=1)
+
+    assert read(0)["next_offset"] == 1
+    assert read(1)["rows"][0]["edition_id"] == "two"
+    # W2 is visible at HEAD but not in the W1 ranking. Corrupt only the
+    # second contribution. Even page one must not expose the combined total.
+    results[1].first_publication_week = later
+    for page in (0, 1):
+        with pytest.raises(G2IntegrityError, match="selected ranking"):
+            read(page)
+    results[1].first_publication_week = first
+    results[1].completed_week = first
+    with pytest.raises(G2IntegrityError, match="selected ranking"):
+        read(0)
+    results[1].completed_week = last
+    assert read(0)["points"] == 20

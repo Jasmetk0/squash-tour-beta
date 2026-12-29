@@ -212,11 +212,18 @@ def saved_ranking(runtime, target_id, *, ordinal=None, player_id=None, offset=0,
     def project(probe):
         snapshot = probe.signed.rankings[-1] if ordinal is None else _ranking_at(probe, ordinal)
         history_lookup.owned(probe, snapshot)
-        _saved_ordinal(probe, snapshot.week, "Ranking publication")
+        publication = _saved_ordinal(probe, snapshot.week, "Ranking publication")
         if player_id is not None:
             row = next((item for item in snapshot.rows if item.player_id == player_id), None)
             if row is None:
                 raise ValueError("Player is not ranked in this Saved publication")
+            # The selected ranking can predate the Saved HEAD. Check the
+            # whole breakdown before exposing even a page count or a total.
+            for result in row.counted_results:
+                completed = _saved_ordinal(probe, result.completed_week, "Counted result")
+                first = _saved_ordinal(probe, result.first_publication_week, "First publication")
+                if not completed < first <= publication:
+                    raise G2IntegrityError("Counted result is unavailable at the selected ranking")
             part, page = _page(len(row.counted_results), offset, limit)
             return {
                 "schema_version": "gen2_managed_saved_ranking_contributions.v1",

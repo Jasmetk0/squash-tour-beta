@@ -113,7 +113,7 @@ it.each(['root','future'])('rejects mismatched Saved match evidence before rende
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
 })
 
-it.each(['valid','stale','same week','next week'])('binds points breakdown to selected publication (%s)', async scenario => {
+it.each(['valid','stale','same week','next week','shifted publication'])('binds points breakdown to selected publication (%s)', async scenario => {
   const fingerprint = 'c'.repeat(64)
   const week = {season_index:0,week:5}
   const common = {...envelope,offset:0,next_offset:null,total_rows:1,
@@ -138,6 +138,7 @@ it.each(['valid','stale','same week','next week'])('binds points breakdown to se
             week:scenario === 'same week' ? 5 : scenario === 'next week' ? 6 : 4}, qualification_points:5,main_points:15}]}
       } else {
         response = {...common,schema_version:'gen2_managed_saved_ranking.v1',
+          ranking_week:scenario === 'shifted publication' ? {...week,week:4} : week,
           rows:[{player_id:'player-1',display_name:'First player',points:20,rank:1}]}
       }
     }
@@ -149,6 +150,12 @@ it.each(['valid','stale','same week','next week'])('binds points breakdown to se
   const user = userEvent.setup()
   await user.click(screen.getByRole('button',{name:'Saved ranking publications'}))
   await user.click(await screen.findByRole('button',{name:'S1 · W5'}))
+  if (scenario === 'shifted publication') {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved ranking page')
+    expect(screen.queryByText('First player')).not.toBeInTheDocument()
+    expect(network).toHaveBeenCalledTimes(2)
+    return
+  }
   await user.click(await screen.findByRole('button',{name:'Points breakdown: First player'}))
   if (scenario !== 'valid') {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved ranking points breakdown')
@@ -459,4 +466,36 @@ it.each(['list','empty','slot','outcome','missing'])('rejects inconsistent Saved
   expect(await screen.findByRole('alert')).toHaveTextContent(error)
   expect(screen.queryByText(/Published after slot/)).not.toBeInTheDocument()
   expect(network).toHaveBeenCalledTimes(scenario === 'list' ? 1 : 2)
+})
+
+it.each(['valid','fingerprint','week','season','total'])('pins the Saved ranking on return to page one (%s)', async scenario => {
+  let calls = 0
+  const network = vi.fn((path:string, init?:RequestInit) => {
+    expect(init?.method).toBe('GET')
+    const offset = Number(new URL(path,'http://127.0.0.1').searchParams.get('offset'))
+    const back = ++calls === 3
+    const total = back && scenario === 'total' ? 32 : 31
+    const rows = Array.from({length:Math.min(30,total-offset)},(_,i) => ({
+      player_id:'p' + (offset+i),display_name:'Ranked ' + (offset+i),rank:offset+i+1,points:100-offset-i,
+    }))
+    const result = {...envelope,schema_version:'gen2_managed_saved_ranking.v1',offset,rows,total_rows:total,
+      next_offset:offset === 0 ? 30 : null,ranking_fingerprint:(back && scenario === 'fingerprint' ? 'd' : 'c').repeat(64),
+      ranking_week:{season_index:back && scenario === 'season' ? 1 : 0,week:back && scenario === 'week' ? 2 : 1}}
+    return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}})
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Load Saved ranking'}))
+  await user.click(await screen.findByRole('button',{name:'Next page'}))
+  expect(await screen.findByText('Ranked 30')).toBeInTheDocument()
+  await user.click(screen.getByRole('button',{name:'Previous page'}))
+  if (scenario === 'valid') {
+    expect(await screen.findByText('Ranked 0')).toBeInTheDocument()
+  } else {
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved ranking page')
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  }
+  expect(network).toHaveBeenCalledTimes(3)
 })

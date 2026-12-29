@@ -59,6 +59,37 @@ Stejných 24 zápasů v3 se shodovalo také při přepočtu s `replay=True`,
 volání při něm nenastalo. Tato kontrola pokrývá výpočet zápasů.
 Obnova databáze a přehrání kariéry vyžadují zvláštní měření.
 
+Deset dodatečných vstupů z `edge_case_outputs` pokrylo i zranění,
+skreče a průběžné stavy krokovaných zápasů. V obou kontraktech se
+shodovaly kompletní výstupy Pythonu a Zig v režimu `verify`, v legacy
+také s původním `GOLDEN_EDGE_CASES`. Legacy zahrnulo 364 rally a 170
+otisků krokovaných stavů či výstupů, v3 obsahovalo 354 rally a 98 otisků.
+Podrobnosti jsou v `zig_edge_checks` v datech překladů.
+
+## Dva experimenty s výpočtem rally
+
+[Jednotlivé průchody a profily](../../tools/gen2_perf_lab/results/20261229/match/rally.json)
+pocházejí ze samostatného pokusu na GCC se stejnou binárkou a vstupy.
+A je původní kód. B ukládá nejvýše dva výsledky `counter_fit`
+podle neměnných dvojic stylových os, vždy jen uvnitř jednoho setu.
+C přebírá experiment `rally_logit.patch` ze starší větve a počítá logit
+základní pravděpodobnosti jen jednou v každé rally. Všechny varianty
+uchovaly otisky, počty událostí i počet zapsaných bajtů.
+
+| Kontrakt | Změna | Volání A → pokus | Max. RSS MiB A → pokus | Δ wall / CPU v blocích | Výhry ze šesti, wall / CPU |
+|---|---|---:|---:|---:|---:|
+| Legacy | B | 2 686 → 406 | 198,20 → 199,86 | +6,70 / +6,75 % | 2 / 2 |
+| Legacy | C | 8 849 → 1 343 | 198,20 → 200,65 | +2,87 / +0,91 % | 3 / 3 |
+| V3 | B | 2 602 → 428 | 198,37 → 198,35 | +6,37 / +4,88 % | 1 / 0 |
+| V3 | C | 9 006 → 1 301 | 198,37 → 198,32 | +3,25 / +1,88 % | 3 / 3 |
+
+Použili jsme všech šest pořadí A, B a C. Každý nový proces zahrnuje
+zahřátí, tři vzorky a v prvním bloku i dodatečný profil. Změny jsou
+mediány šesti relativních změn vůči A v témže bloku. Například u B
+na legacy sahá Δ wall od −17,35 % po +38,61 %. Výrazně méně
+volání nestačilo k prokázání stabilní úspory času celého zápasu.
+Oba pokusy zůstávají mimo kandidáta.
+
 ## Reprodukce překladů
 
 Spusťte bloky po sobě v samostatném Bashi z kořene repozitáře,
@@ -71,6 +102,7 @@ set -eu -o pipefail
 export PYTHONPATH=src:. PYTHONHASHSEED=0
 ulimit -v 1048576
 taskset -pc 1 $$ >/dev/null
+repo=$PWD
 out=$(mktemp -d)
 rev=593c80839581e058eaf8316c20e422b6be95e4fe
 for dir in gcc zig; do
@@ -187,5 +219,83 @@ with ExitStack() as stack:
     native_math._checked.cache_clear()
 print(json.dumps({"witness":witness,"writer":writer.stats,"native_calls":actual,
                   "fallback":counted,"replay_native_calls":dict(calls)}))
+PY
+```
+
+Ověření mezních stavů ve stejné kopii Zig používá původní otisky
+a scénáře z [testů shody](../../tests/domain/test_match_engine_performance_equivalence.py).
+
+```bash
+python - <<'PY'
+import os
+from unittest.mock import patch
+from tools.gen2_perf_lab import match_dispatch as probe
+from tests.domain.test_match_engine_performance_equivalence import GOLDEN_EDGE_CASES
+
+v3 = probe.selected_stream(probe.VERSION, probe.ROOT_SEED, probe.numerics_v3.VERSION)
+for stream in (None, v3):
+    digests = []
+    for mode in ("python", "verify"):
+        with patch.dict(os.environ, probe._settings(mode)):
+            writer = probe._writer(mode)
+            with probe.active_writer(writer), probe.active_match_rng(stream=stream):
+                actual = probe.accelerator(stream, replay=False) is not None
+                assert actual == (stream is not None and mode == "verify")
+                digests.append(probe.bench.digest(probe.bench.edge_case_outputs()))
+    assert digests[0] == digests[1]
+    if stream is None:
+        assert digests[0] == GOLDEN_EDGE_CASES
+    print(stream, digests[0])
+PY
+```
+
+## Reprodukce pokusů s výpočtem rally
+
+Z kořene repozitáře ve stejném samostatném Bashi jako u překladů.
+V proměnné `out` je původní kopie `gcc`. Z historického refu je potřeba
+pouze uvedený patch. V JSON jsou i identifikátory obou upravených souborů.
+
+```bash
+cd "$repo"
+cp -R "$out/gcc" "$out/fit"
+cp -R "$out/gcc" "$out/logit"
+git -C "$out/fit" apply --unidiff-zero <<'PATCH'
+--- a/src/beta_engine/domain/matches/match_engine.py
++++ b/src/beta_engine/domain/matches/match_engine.py
+@@ -4,0 +5 @@
++from functools import lru_cache
+@@ -1141,0 +1143,3 @@
++        # The frozen input axes can change only with a gameplan revision.
++        # Keep both directions for this set. A changed pair always misses.
++        counter_fit = lru_cache(maxsize=2)(gameplans.counter_fit) if gameplan_applied else None
+@@ -1149,0 +1154 @@
++                    fit=counter_fit,
+@@ -1966,0 +1972 @@
++        fit=None,
+@@ -2002 +2008 @@
+-            counter_fit = effective.counter_fit(
++            counter_fit = (fit or effective.counter_fit)(
+PATCH
+git show e9eaed03902d58681f63661eb80d1c0974ed6bf1:tools/gen2_perf_lab/rally_logit.patch |
+    git -C "$out/logit" apply
+for stream in legacy v3; do
+    i=0
+    for dir in gcc fit logit  logit fit gcc  fit logit gcc  gcc logit fit  logit gcc fit  fit gcc logit; do
+        i=$((i+1))
+        if [ "$i" -le 3 ]; then opt=--profile; else opt=; fi
+        (cd "$out/$dir" && python -m tools.gen2_perf_lab.match_dispatch "$stream" native --repeats 3 $opt) > "$out/$stream-$i-$dir.json"
+    done
+done
+python - "$out" <<'PY'
+import json
+import sys
+from pathlib import Path
+d = Path(sys.argv[1])
+for stream in ("legacy", "v3"):
+    expected = json.loads((d / f"{stream}-verify.json").read_text())["witness"]
+    for folder in ("gcc", "fit", "logit"):
+        reports = list(d.glob(f"{stream}-[0-9]*-{folder}.json"))
+        assert len(reports) == 6
+        assert all(json.loads(p.read_text())["witness"] == expected for p in reports)
 PY
 ```

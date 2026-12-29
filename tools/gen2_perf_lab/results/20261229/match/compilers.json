@@ -821,5 +821,46 @@
         }
       ]
     }
-  ]
+  ],
+  "zig_edge_checks": {
+    "input": "scripts.benchmark_match_engine.edge_case_outputs",
+    "sha256": "scripts.benchmark_match_engine.digest over all outputs including persisted working-state hashes",
+    "matched": "Python and Zig verify, also GOLDEN_EDGE_CASES for legacy",
+    "streams": [
+      {
+        "contract": "legacy",
+        "stats": {
+          "rally_log": 364,
+          "timeline_log": 723,
+          "stamina_log": 723,
+          "steps": 170,
+          "sha256": "70b082cb3046a6b4d9e46fdb012e266fd1c7001d993a7eb73eaf56fa96e00a69",
+          "cases": 10
+        },
+        "writer": {
+          "verified": 4604,
+          "calls": 4604,
+          "models": 4604,
+          "bytes": 29257340
+        }
+      },
+      {
+        "contract": "v3",
+        "stats": {
+          "rally_log": 354,
+          "timeline_log": 703,
+          "stamina_log": 703,
+          "steps": 98,
+          "sha256": "b29a0f0ddfd775d09c3d3e516cd9d0d81884b318548231f63800d4cd4b93a05f",
+          "cases": 10
+        },
+        "writer": {
+          "verified": 2713,
+          "calls": 2713,
+          "models": 2713,
+          "bytes": 12378027
+        }
+      }
+    ]
+  }
 }

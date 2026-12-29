@@ -268,7 +268,13 @@ async def run(args, db):
         raise ValueError("Restore phases require a time-only run including Restore")
     if open_only and (args.replay or fork_requested):
         raise ValueError("Open-only measurements cannot include Replay or Fork")
-    if args.age < 1:
+    managed = getattr(args, "managed_fork", False)
+    if managed:
+        if open_only or args.replay or fork_requested or phases or args.mode != "time":
+            raise ValueError("Managed Fork requires a separate time-only run")
+        if args.age < 0:
+            raise ValueError("Managed Fork requires a nonnegative distance")
+    elif args.age < 1:
         raise ValueError("Restore requires a positive ancestor distance")
     source = args.source.resolve(strict=True)
     if any(
@@ -375,13 +381,24 @@ async def run(args, db):
         identity["source"] = _identity(active)
         identity["players"] = len(active.world.players)
         identity["events"] = [active.closed["cp.events"].base, len(active.cp.events)]
+        if managed:
+            from tools.gen2_perf_lab import fork_review
+
+            identity["managed"] = fork_review.execute(active, args.age, measure)
+            if _identity(active) != identity["source"]:
+                raise ValueError("Managed Fork changed the source")
     finally:
         await lifespan.__aexit__(None, None, None)
         active = None
     del app, lifespan, inspect, view
     gc.collect()
 
-    if open_only:
+    if managed:
+        evidence = identity["managed"]
+        async with opened("fork_open", pointer=evidence["receipt"]["branch_id"]) as child:
+            fork_review.check_child(child, evidence)
+            identity["fork"] = _identity(child)
+    if open_only or managed:
         if _digest(source) != digest:
             raise ValueError("Source changed")
         return report
@@ -496,6 +513,10 @@ if __name__ == "__main__":
     )
     parser.add_argument("--keep", type=Path, help="Keep copy.sqlite under this NEW private directory")
     parser.add_argument("--fork", action="store_true", help="Fork the restored HEAD and verify the child")
+    parser.add_argument(
+        "--managed-fork", action="store_true",
+        help="Direct reviewed Tour Fork without Restore. Use --age 0 for HEAD",
+    )
     parser.add_argument(
         "--cold-branches", action="store_true",
         help="After --fork, reopen and audit both pointers in separate interpreters",

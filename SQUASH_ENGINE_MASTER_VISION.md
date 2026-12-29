@@ -2373,7 +2373,9 @@ Měnit se mohou zejména:
 
 ## 15.1 Entry systém
 
-**[ROZHODNUTO – GEN II, pravidla z #2471 a #2477]** Po přidělení Main a kvalifikačních divokých karet se ověří skutečná obsaditelnost podle pravidel BYE dané edice. Pokud po platných přesunech nestačí uchazeči, edice skončí s doloženým výsledkem `insufficient_applications`. Chybná nominace, duplicitní hráč nebo porušení povinné rezervy v1 zůstává chybou. U Main i kvalifikace zůstává v1 výchozí. Pouze při výslovné volbě v2 se ze schváleného pořadí vyberou dostupné rezervy do stanoveného maxima. Při losu se jejich seznam a původ uloží a uzamknou. Dříve uložené volby se nemění. Viz [#2471](https://github.com/Jasmetk0/squash-tour-beta/pull/2471) a [#2477](https://github.com/Jasmetk0/squash-tour-beta/pull/2477).
+**[ROZHODNUTO – GEN II, pravidla z #2471 a #2477]** Po přidělení Main a kvalifikačních divokých karet se ověří skutečná obsaditelnost podle pravidel BYE dané edice. Pokud po platných přesunech nestačí uchazeči, edice skončí s doloženým výsledkem `insufficient_applications`. Chybná nominace, duplicitní hráč nebo porušení povinné rezervy v1 zůstává chybou. Jde o ověření obsaditelnosti po zohlednění povolených BYE (§15.2). Nevzniká tím další minimální kvóta přihlášek ani obecný mimořádný postup `Cancelled` (§13.2 a §31.28, body 18–19). Důsledky pro Finals a Season Transition určuje §26.1.
+
+U nominací podle pozic ve startovním poli Main i kvalifikace je výchozí `reviewed_initial_wc_field_positions.v1`. Pouze při výslovné volbě `reviewed_initial_wc_field_positions.v2` se ze schváleného pořadí vyberou dostupné rezervy do stanoveného maxima. Verze pozičních nominací neurčuje verzi jmenovitých nominací. Při losu se uloží neměnný historický doklad o výchozím seznamu a jeho původu. Pozdější výslovná a auditovaná změna pořadí rezerv podle §15.1 původní doklad nepřepíše. Dříve uložené volby se nemění. Viz [#2471](https://github.com/Jasmetk0/squash-tour-beta/pull/2471) a [#2477](https://github.com/Jasmetk0/squash-tour-beta/pull/2477).
 
 *Příklad.* Při plně obsazené Q192 bez další dostupné rezervy může v2 potvrdit prázdný seznam rezerv. V1 se 32 povinnými pozicemi tutéž volbu odmítne.
 

@@ -64,7 +64,7 @@ Původní §28 bod 23 používal formulaci „Počáteční aktivní hráči maj
 
 ## 9.2 Pravidelný příchod nových hráčů
 
-**[ROZHODNUTÝ SMĚR – KALIBRACE ODLOŽENA]** Při stálém Squash Levelu má ve světě FAX počet aktivních profesionálů dlouhodobě mírně růst. Model, procenta a kalibrace zůstávají odložené do testování generování hráčů, vývoje a odchodů. Například při nezměněné úrovni 5 se sleduje trend napříč sezonami. Jednotlivá sezona může vykázat pokles. Viz [#2476](https://github.com/Jasmetk0/squash-tour-beta/issues/2476) a [záznam k #2477](https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/CURRENT_STATE.md).
+**[ROZHODNUTÝ SMĚR – KALIBRACE ODLOŽENA]** Při stálém Squash Levelu má ve světě FAX počet aktivních profesionálů dlouhodobě mírně růst. Model, procenta a kalibrace zůstávají odložené do testování generování hráčů, vývoje a odchodů. Například při nezměněné úrovni 5 se sleduje trend napříč sezonami. Jednotlivá sezona může vykázat pokles. Viz [#2476](https://github.com/Jasmetk0/squash-tour-beta/issues/2476) a [záznam k #2477](https://github.com/Jasmetk0/squash-tour-beta/blob/a67574fa6f28b89820ff3126b68d9f07d05cae7f/CURRENT_STATE.md#L116-L119).
 
 **[ROZHODNUTO]** Každý nový hráč se objeví přesně v týdnu svých 15. narozenin. Původ: v90 §9.2; v FAX je to rozhodnutý generační věk. Dříve než v tomto věku se hráč nestává aktivním prospectem; předpřipravené profily jsou pouze opt-in Admin náhledem (§9.5 Engine Masteru).
 

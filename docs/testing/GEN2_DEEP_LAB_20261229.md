@@ -258,6 +258,15 @@ taskset -c 1 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --age 14 --
 taskset -c 1 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --age 14 --fork --mode profile
 ```
 
+### Objem dočasných objektů při obnově W61 → W55
+
+[Samostatný diagnostický průchod](../../tools/gen2_perf_lab/results/20261229/recovery/restore-sizes.json) má celou výstupní identitu včetně obnoveného stavu a dítěte shodnou s [referencí](../../tools/gen2_perf_lab/results/20261229/recovery/w61-fork.json). Naměřené objemy pomáhají určit, kde vzniká zbytečná práce.
+
+- Během `L5Runtime.restore` předal `history_lookup.read_all` v sekvenci `tour.receipts` celkem 462 textů o souhrnné velikosti 513 355 096 B včetně hlaviček Pythonu. Z toho bylo 36 textů mimo ASCII o objemu 115 674 458 B. Největší měl 18 942 704 B a největší dvojice sousedních textů stejného čtení 23 499 226 B. Součet alokací za průchod se nerovná současně živé paměti. Případná úspora dvou navazujících textů má omezený dosah na celkovou špičku.
+- Audit K-27 načetl 116 dvojic týdenních stavů, dohromady 66 336 222 B kanonického obsahu a nejvýše 579 500 B za dvojici. Z 5,64 s v `_read_states` zabralo dalších 232 rozpoznání schématu přes `json.loads` 0,82 s wall a 0,77 s CPU. Mimo audit byla v rámci Restore ještě čtyři taková čtení za 0,009 s. To samo rozsáhlou úpravu K-27 neodůvodňuje.
+
+Pro zopakování použijte na základu CPU 1 a stejný příkaz obnovy s `--fork --age 14`. V samostatném procesu sledujte vstup a výstup `L5Runtime.restore` a v něm `k27.audit_history`. Při iteraci `_iter_keyed` zaznamenejte `seq_name`. Pro každý výstup `read_all` přičtěte `sys.getsizeof(text)` a při `not text.isascii()` objem i do samostatného čítače. Před vyžádáním dalšího prvku uvolněte referenci a ponechte jen poslední velikost ve stejném generátoru. U `k27._read_states` sečtěte obě délky ve druhé návratové hodnotě. V `saved_week_state` měřte pouze lokální volání `json.loads`. Profily s těmito počitadly nepoužívejte k párovému srovnání latence.
+
 ### Které pokusy do kandidáta nepatří
 
 [Vstupy, surové páry a jednorázové sondy](../../tools/gen2_perf_lab/results/20261229/recovery/discarded.json) rozlišují čas úvodního startu, první projekci a maximum od startu procesu. Následující experimenty běžely pouze v pracovních kopiích. Podklad uchovává záporný výsledek, jejich experimentální kód není součástí runtime.

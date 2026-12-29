@@ -1,0 +1,100 @@
+{
+  "affinity": [
+    1
+  ],
+  "archive_readers": 0,
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "matched_identity": "recovery/w61-fork.json",
+  "profile": "fast",
+  "readers": 1,
+  "samples": {
+    "after/schema_dispatch": {
+      "calls": 4,
+      "cpu": 0.006595817999965448,
+      "max_text": 502478,
+      "text_chars": 1159000,
+      "wall": 0.0065906370009543025
+    },
+    "before/audit/k27": {
+      "body_bytes": 69815243,
+      "calls": 122,
+      "cpu": 4.59625848400006,
+      "max_both": 580090,
+      "wall": 4.805714794002597
+    },
+    "before/audit/schema_dispatch": {
+      "calls": 244,
+      "cpu": 0.6864555569998885,
+      "max_text": 503068,
+      "text_chars": 69815243,
+      "wall": 0.7062176890040064
+    },
+    "before/k27": {
+      "body_bytes": 579500,
+      "calls": 1,
+      "cpu": 0.034831878000000316,
+      "max_both": 579500,
+      "wall": 0.03711965599995892
+    },
+    "before/schema_dispatch": {
+      "calls": 6,
+      "cpu": 0.016941977000001884,
+      "max_text": 503068,
+      "text_chars": 1739680,
+      "wall": 0.016947749999417283
+    },
+    "before/tour.editions": {
+      "max_adjacent_size": 119910,
+      "max_string_size": 119910,
+      "non_ascii": 0,
+      "string_size": 2788862,
+      "texts": 75
+    },
+    "before/tour.receipts": {
+      "max_adjacent_size": 138592,
+      "max_string_size": 138592,
+      "non_ascii": 0,
+      "string_size": 4440031,
+      "texts": 75
+    },
+    "restore/audit/k27": {
+      "body_bytes": 66336222,
+      "calls": 116,
+      "cpu": 5.2926534589999505,
+      "max_both": 579500,
+      "wall": 5.636678341001243
+    },
+    "restore/audit/schema_dispatch": {
+      "calls": 232,
+      "cpu": 0.769265807000238,
+      "max_text": 502478,
+      "text_chars": 66336222,
+      "wall": 0.8187766369928795
+    },
+    "restore/schema_dispatch": {
+      "calls": 4,
+      "cpu": 0.008837576999994212,
+      "max_text": 502478,
+      "text_chars": 1159000,
+      "wall": 0.008836417000566144
+    },
+    "restore/tour.receipts": {
+      "max_adjacent_size": 23499226,
+      "max_string_size": 18942704,
+      "non_ascii": 36,
+      "non_ascii_size": 115674458,
+      "string_size": 513355096,
+      "texts": 462
+    }
+  },
+  "schema": "gen2.lab.restore_sizes.v1",
+  "source": [
+    "rev-000628",
+    "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+  ],
+  "source_sha256": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+  "target": [
+    "rev-000614",
+    "9276ce2a9fd6d67cd1162bea01bbf505791a749e334e94441bcb6ae8c1e7fdf9"
+  ]
+}

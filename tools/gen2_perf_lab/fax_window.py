@@ -258,7 +258,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--replay-phases", action="store_true",
-        help="Observe command types, nested costs and weekly RSS during paired acceptance",
+        help="Observe command stages, nested costs, GC and per-revision RSS during paired acceptance",
     )
     args = vars(parser.parse_args())
     print(json.dumps(run(**args), sort_keys=True))

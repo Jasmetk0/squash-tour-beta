@@ -1,5 +1,6 @@
 """Contract checks for the optional observers attached to the v3 acceptance."""
 
+import gc
 from types import SimpleNamespace
 
 import pytest
@@ -67,10 +68,13 @@ def test_observers_end_on_success_and_failure(monkeypatch, outcome):
         assert k27.audit_history(rt) == "ran"
         return audit
 
+    before = tuple(gc.callbacks)
     wrapped = replay_phases.observe("_replay", replay, costs)
     if outcome == "complete":
         assert wrapped("run", "branch") is audit
         assert costs["end_of_ordinal"][4]["checked"] == 2
+        assert [row[0] for row in costs["revision_samples"]] == [4, 4]
+        assert costs["revision_columns"] == ["ordinal", "rss_kib", "peak_kib"]
         assert costs["audit_history"]["calls"] == 1
         assert costs["replay_check"]["calls"] == costs["execute"]["transition"]["calls"] == 2
     else:
@@ -78,6 +82,7 @@ def test_observers_end_on_success_and_failure(monkeypatch, outcome):
         with pytest.raises(ValueError, match=expected):
             wrapped("run", "branch")
     assert L5Runtime.replay_check is check
+    assert tuple(gc.callbacks) == before
     assert L5Runtime.execute is execute
     assert k27.audit_history is history
 
@@ -125,3 +130,32 @@ def test_record_only_active_compaction_counters_and_keep_last_point():
     assert list(rows) == [4] and rows[4]["checked"] == 3
     assert rows[4]["values_merged"] == 40
     assert rows[4]["dicts_compacted"] == 80
+
+
+def test_live_entry_stages_partition_the_parent_interval():
+    actions = {}
+
+    def echo(rt, request, *, journal):
+        return request
+
+    observe = replay_phases._execute(echo, actions)
+    rt = SimpleNamespace(_replay=True, timers={})
+    for stage in ("draw", "draw", "finals-admission", "finals-draw"):
+        request = {"command": {"action": "resolve-live-entry", "data": {"stage": stage}}}
+        assert observe(rt, request, journal=False) is request
+    parent = actions["resolve-live-entry"]
+    assert parent["calls"] == 4 and parent["stages"]["draw"]["calls"] == 2
+    for name in ("wall_ns", "cpu_ns", "calls"):
+        assert sum(part[name] for part in parent["stages"].values()) == parent[name]
+
+
+def test_gc_observer_ignores_a_stop_without_start_and_keeps_generations_apart(monkeypatch):
+    stamps = iter([(10, 4), (15, 7), (20, 8), (31, 16)])
+    monkeypatch.setattr(replay_phases, "sample", lambda: next(stamps))
+    costs = {}
+    observe = replay_phases._gc_observer(costs)
+    for phase, generation in (("stop", 0), ("start", 1), ("stop", 1), ("start", 2), ("stop", 2)):
+        observe(phase, {"generation": generation})
+    assert costs["1"]["wall_ns"] == 5 and costs["1"]["cpu_ns"] == 3
+    assert costs["2"]["wall_ns"] == 11 and costs["2"]["cpu_ns"] == 8
+    assert costs.keys() == {"1", "2"}

@@ -5,6 +5,7 @@ options, skip steps, reimplement Replay or retain a runtime, command or result.
 Child measurements are inclusive and overlap their enclosing operations.
 """
 
+import gc
 from collections import Counter
 from contextlib import ExitStack
 from functools import wraps
@@ -33,6 +34,20 @@ def _track(call, totals):
     return measured
 
 
+def _gc_observer(counts):
+    """Observe cyclic collection without running, postponing or disabling it."""
+    started = {}
+
+    def on_gc(phase, info):
+        generation = info["generation"]
+        if phase == "start":
+            started[generation] = sample()
+        elif generation in started:
+            _add(counts.setdefault(str(generation), {}), started.pop(generation), sample())
+
+    return on_gc
+
+
 def _execute(call, actions):
     @wraps(call)
     def measured(rt, request_json, *, journal=True):
@@ -45,6 +60,10 @@ def _execute(call, actions):
         end = sample()
         row = actions.setdefault(action, {})
         _add(row, start, end)
+        if action == "resolve-live-entry":
+            stage = (request_json["command"].get("data") or {}).get("stage")
+            stages = row.setdefault("stages", {})
+            _add(stages.setdefault(stage or "unknown", {}), start, end)
         timers = row.setdefault("engine_wall_s", Counter())
         timers.update(Counter(rt.timers) - before)
         return result
@@ -52,7 +71,7 @@ def _execute(call, actions):
     return measured
 
 
-def _checks(call, row, memory):
+def _checks(call, row, memory, trace=None):
     @wraps(call)
     def measured(rt, header, root):
         start = sample()
@@ -71,7 +90,10 @@ def _checks(call, row, memory):
             if names is not sharing:
                 point["values_merged"] = sharing.merged
                 point["dicts_compacted"] = sharing.compacted
-        memory[rt.state.week.ordinal] = point
+        ordinal = rt.state.week.ordinal
+        memory[ordinal] = point
+        if trace is not None:
+            trace.append((ordinal, point["rss_kib"], point["peak_kib"]))
         return result
 
     return measured
@@ -84,12 +106,18 @@ def observe(name, call, costs):
 
     @wraps(call)
     def measured(*args, **kwargs):
-        from beta_engine.experiment_gen2 import k27, l5audit, native_finals_admission
+        from beta_engine.experiment_gen2 import (
+            compact_history,
+            k27,
+            l5audit,
+            native_finals_admission,
+            shared_field_sets,
+        )
         from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
         from tools.rng_v3 import fax_logs
 
-        def watch(owner, attr):
-            wrapped = _track(getattr(owner, attr), costs.setdefault(attr, {}))
+        def watch(owner, attr, key=None):
+            wrapped = _track(getattr(owner, attr), costs.setdefault(key or attr, {}))
             stack.enter_context(patch.object(owner, attr, wrapped))
 
         with ExitStack() as stack:
@@ -102,14 +130,23 @@ def observe(name, call, costs):
                 watch(L5Runtime, attr)
             for attr in ("replayed", "_build", "checked_champions"):
                 watch(native_finals_admission, attr)
+            # These timers overlap. CompactHistory calls FieldSets internally.
+            watch(compact_history.CompactHistory, "share", "compact_history")
+            watch(shared_field_sets.FieldSets, "share", "share_field_sets")
+            on_gc = _gc_observer(costs.setdefault("gc", {}))
+            gc.callbacks.append(on_gc)
+            stack.callback(gc.callbacks.remove, on_gc)
             actions = costs["execute"] = {}
             checks = costs["replay_check"] = {}
             memory = costs["end_of_ordinal"] = {}
+            # Row i (starting at 1) follows the i-th successful replay_check.
+            trace = costs["revision_samples"] = []
+            costs["revision_columns"] = ["ordinal", "rss_kib", "peak_kib"]
             stack.enter_context(patch.object(
                 L5Runtime, "execute", _execute(L5Runtime.execute, actions)
             ))
             stack.enter_context(patch.object(
-                L5Runtime, "replay_check", _checks(L5Runtime.replay_check, checks, memory)
+                L5Runtime, "replay_check", _checks(L5Runtime.replay_check, checks, memory, trace)
             ))
             audit = call(*args, **kwargs)
         # This benchmark is for generated FAX sessions with no manual Restores.

@@ -139,7 +139,8 @@ def end_readers(pool):
     The pool collects the ended processes itself. One may end in the middle of
     an answer. The thread of the pool that reads it sees that only once nobody
     can write the rest, so this process must not hold the other end either.
-    Call it only right before the shutdown of the pool.
+    Call it only right before the shutdown of the pool. A process forked while
+    the pool lives would hold that end as well, so never fork beside readers.
     """
     writer = getattr(getattr(pool, "_result_queue", None), "_writer", None)
     for child in tuple((getattr(pool, "_processes", None) or {}).values()):

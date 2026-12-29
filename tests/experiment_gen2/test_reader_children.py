@@ -1,5 +1,6 @@
 """Read-only children validate with the arithmetic of the career, and a dying one never blocks this process."""
 
+import asyncio
 import json
 import multiprocessing
 import os
@@ -15,13 +16,16 @@ from beta_engine.core import sport_arithmetic
 from beta_engine.domain.matches import stamina
 from beta_engine.domain.players.sport_rng_v3 import world_stream
 from beta_engine.experiment_gen2 import (
+    active_read,
     archive_workers,
+    closed_seasons,
     edition_inspection,
     finals_ahead,
     inspection_workers,
     load_readers,
     match_rng,
     runtime_l5,
+    snapshot_scan,
 )
 from beta_engine.experiment_gen2.l5store import L5Store
 
@@ -217,6 +221,76 @@ def test_admin_history_uses_the_arithmetic_of_the_career(contract, request, vali
     assert inspection_workers.run_segments(source, [(0, events)], 1) == here  # a real one
 
 
+def _expected(rt):
+    stream = world_stream(rt.world)
+    return {(stream, stream is not None)}
+
+
+@pytest.mark.parametrize("contract", ["career", "ordinary"])
+def test_the_cooperative_admin_read_uses_the_arithmetic_of_the_career(contract, request, validated_with, monkeypatch):
+    rt = request.getfixturevalue(contract)
+    editions = edition_inspection._directory(rt, "tour.editions")
+    events = edition_inspection._directory(rt, "cp.events")
+    ids = edition_inspection._identities(rt, editions)
+    between, sources = set(), []
+
+    async def read():
+        session, reader = active_read.ActiveRead(rt), edition_inspection.EditionInspection()
+        token = active_read._snapshot(rt, session.version)
+
+        async def watch():  # other requests of this process run between two events
+            while True:
+                between.add(_policy())
+                await asyncio.sleep(0)
+
+        other = asyncio.create_task(watch())
+        try:
+            await active_read._preload(rt, reader, session.version, token, session)
+        finally:
+            other.cancel()
+        monkeypatch.setattr(inspection_workers, "_workers", lambda: 2)
+        monkeypatch.setattr(inspection_workers, "run_segments", lambda source, *_: sources.append(source))
+        monkeypatch.setattr(active_read, "_locate", lambda *_: (0, events))
+        assert await active_read._parallel_prefix(rt, ids, events) is None
+        (eid, digest), *_ = ids.items()
+        row = await active_read._lookup(rt, eid, digest, session.version, token)
+        monkeypatch.setattr(active_read, "_group_requested", lambda *_: {(0, events): {
+            eid: (index, digest) for index, (eid, digest) in enumerate(ids.items())} | {"another": (99, "digest")}})
+        assert await active_read._shared_rows(rt, session.version, token, ()) == {}
+        assert row == reader.rows[eid]
+        return reader.rows
+
+    monkeypatch.setattr(inspection_workers, "_workers", lambda: 1)
+    ordinary_read = edition_inspection._project_tail(rt, editions, events)
+    validated_with.clear()
+    rows = asyncio.run(read())
+    assert rows == ordinary_read
+    assert validated_with == _expected(rt) and between == {(None, False)}
+    assert [source.stream for source in sources] == [world_stream(rt.world)] * 3
+
+
+def test_the_check_of_a_week_boundary_uses_the_arithmetic_of_the_career(career, validated_with, monkeypatch):
+    """A segment that begins inside a week is decoded once before its reader refuses it."""
+    events = edition_inspection._directory(career, "cp.events")
+    slot = next(digest for digest in events
+                if getattr(edition_inspection._event(career, digest), "accepted", ()))
+    ids = edition_inspection._identities(career, edition_inspection._directory(career, "tour.editions"))
+    monkeypatch.setattr(inspection_workers, "_keyed_segments", lambda *_: [(1, (slot,), ("match",))])
+    monkeypatch.setattr(closed_seasons, "_owners", lambda *_: ids.keys())
+    projection = edition_inspection._Projection(career, ids)
+    for refused in (lambda: closed_seasons._selected_rows(career, ids, events) == {},
+                    lambda: not edition_inspection._scan(projection, (slot,), require_boundary=True),
+                    lambda: not asyncio.run(snapshot_scan.scan(projection, (slot,), None, require_boundary=True))):
+        validated_with.clear()
+        assert refused()
+        assert validated_with == _expected(career)
+
+
+def test_no_source_of_children_can_forget_the_arithmetic():
+    with pytest.raises(TypeError, match="stream"):
+        inspection_workers._Source("path", "run", "branch", (), {})
+
+
 def _quick(_=None):
     pass
 
@@ -242,9 +316,14 @@ def test_a_child_that_ends_in_the_middle_of_an_answer_never_blocks_the_stop(star
         pool, stop = start()
         pool.submit(_large, 1).result(60)
         pool.submit(_large, 2**28)
+        writer = pool._result_queue._writer
         assert pool._result_queue._reader.poll(60)  # the answer has begun, and is far too large to be complete
         ending = threading.Thread(target=stop, daemon=True)
         ending.start()
         ending.join(20)
-        assert not ending.is_alive()
+        blocked = ending.is_alive()
+        if blocked:  # let this process end after the failure
+            writer.close()
+            ending.join(20)
+        assert not blocked
     assert not multiprocessing.active_children()

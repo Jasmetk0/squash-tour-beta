@@ -211,10 +211,15 @@ def sporting_stream(runtime):
     return getattr(runtime, "stream", None) or world_stream(getattr(runtime, "world", None))
 
 
+def sporting_scope(runtime):
+    """Validate closed events of a career with its own arithmetic. Every reader of them needs it."""
+    stream = sporting_stream(runtime)
+    return nullcontext() if stream is None else active_match_rng(stream=stream)
+
+
 def _scan(projection, events, *, require_boundary=False, private_process=False, load=_load):
     """Project every week of ``events``: digests, or whatever ``load`` decodes from authenticated texts."""
-    stream = sporting_stream(projection.runtime)
-    with nullcontext() if stream is None else active_match_rng(stream=stream):
+    with sporting_scope(projection.runtime):
         return _scan_weeks(projection, events, require_boundary=require_boundary,
                            private_process=private_process, load=load)
 

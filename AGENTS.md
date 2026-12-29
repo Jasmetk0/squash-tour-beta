@@ -2,12 +2,12 @@
 
 ## Product and documentation authority
 
-Build a deterministic, data-driven manager and simulator of the fictional men's professional FAX squash world.
+Build a deterministic, data-driven squash manager and simulator, supporting the fictional men's professional FAX world and other sporting worlds/packages. All simulate squash.
 
 When sources conflict, use this precedence:
 
 1. explicit newer user/product decisions,
-2. the canonical [`SQUASH_ENGINE_MASTER_VISION.md`](SQUASH_ENGINE_MASTER_VISION.md) plus newer explicit decisions,
+2. before approval and integration of the split: original v90 in `buuk` plus newer explicit user decisions; after approval and integration: [`SQUASH_ENGINE_MASTER_VISION.md`](SQUASH_ENGINE_MASTER_VISION.md) for universal mechanisms, invariants and product requirements, and [`FAX_MASTER_VISION.md`](FAX_MASTER_VISION.md) for FAX-only world, packages, rules and defaults. Other packages are not governed by FAX. The unchanged historical v90 archive is evidence, not a third canon,
 3. `PROJECT_CONSTITUTION_TECHNICAL_PLAN.md` (the active repository constitution, including newer decisions recorded there),
 4. subordinate guidance such as `docs/ENGINE_UX_SPEC.md` and explicit current-version decision specs such as `docs/COUNTRY_ATTRIBUTES_V1.md`,
 5. older documents, handoffs, and current beta behavior as history/implementation evidence only.
@@ -23,12 +23,12 @@ Read `CURRENT_STATE.md` for the audited baseline, gaps and next task, then
 Development Operating Model: user = product owner and merge decision; coordinating
 ChatGPT conversation = technical lead, continuity, implementation and review coordination;
 Codex = optional bounded repository implementation or review.
-Verify current `buuk`, latest merge and actual code before choosing work. One
+Verify current `buuk`, latest merge and actual code before choosing work. For the active Gen II runtime and new-career RNG requirements, see Engine Master §§31.41 and 17.4; draft implementation proposals cannot change defaults. One
 coherent vertical slice per PR; prefer integration blockers over isolated polish.
 For the month-long Claude trial, current repair handoff and review checklist, use
 `docs/AI_REVIEW_HANDOFF.md`; the dated evidence is in the existing integration map.
 Update current-state evidence when its boundary changes, and consolidate Master
-updates at checkpoints/on request. Return the complete Master after changing it.
+updates at checkpoints/on request. Load relevant chapters, registry entries and linked decisions first (full cross-cutting audit when needed). Return the complete affected Master after changing it.
 Consider an integration checkpoint after 5–10 significant PRs or a subsystem.
 **Unified ChatGPT workflow (owner-confirmed, 15 December 2026):** Chat and Work are now one ChatGPT experience. Historical references to Work mean the coordinating technical-lead role, not a separate required mode or product capability. Use the same conversation for planning, implementation, testing, documentation and review when its tools suffice. Codex remains optional for a justified bounded task; ChatGPT and Codex draw from a shared allowance. Choose the lightest adequate available model/effort and avoid duplicate work. Prepare a Codex prompt only when actually delegating or handing off. The user owns product decisions and merge. Before any uncertain removal or modification, pause and seek owner approval; preserve history and verified contracts.
 Pre-alpha scope comes from the entire Master, with §31.41 governing the first
@@ -43,7 +43,9 @@ autonomous; genuinely open product mechanics require the owner's decision.
 
 **Newer cost-saving workflow (Master v82 §36.8):** the continuation ChatGPT chat implements directly by default. Use Codex only for a justified bounded integration/concurrency/recovery task; choose the lightest adequate available model/effort. If credits run out, continue the same branch/PR with exact commit/test handoff. Do not duplicate work or require Codex for ordinary code/frontend/docs. This supersedes the older preferred-Codex role description above. The user still owns merge.
 
-For historical ATP Tour and Grand Slam editions, read the [research and edition approval workflow](docs/ATP_TOUR_W52_CHRONOLOGICAL_BACKLOG.md) before editing source data, calendar mappings or sporting profiles. Complete the historical research phase first, then submit one W52 conversion proposal per edition. Radim must explicitly approve each exact proposal before it is written to a production package. Planned tournament dates and draw capacities govern the proposal; incidental match moves and withdrawals remain source context.
+**Development archive (owner-approved, 14 December 2026):** When relevant to planning, optimization, debugging or agent handoff, consult the [Squash Engine Archive](https://github.com/Jasmetk0/squash-engine-archive) for prior experiments, benchmark evidence and historical decision context. Avoid redundant audits and repeating failed approaches; cite exact evidence and its limitations. The Master remains product authority and the current source commit/code/tests remain implementation authority. Do not assume indexed originals are preserved; respect archive access and privacy rules. This is a supporting workflow, not a release gate or requirement to audit the entire archive on every task.
+
+For historical ATP Tour and Grand Slam editions, read the [research and edition approval workflow](docs/ATP_TOUR_W52_CHRONOLOGICAL_BACKLOG.md) before editing source data, calendar mappings or sporting profiles. Complete the historical research phase first. After the 22 December owner decision, Radim may explicitly approve an exact versioned template together with its edition roster; exceptions or subsequent changes require separate approval. See Engine Master §4.12. Planned tournament dates and draw capacities govern the proposal; incidental match moves and withdrawals remain source context.
 
 **Project-wide release compliance (owner decision 29 November 2026):** Follow the [product-wide legal, compliance and external-release gate](docs/PRODUCT_RELEASE_COMPLIANCE_GATE.md) for all code, content, dependencies, data, assets, integrations and distribution. Identify material risks at intake, record them in relevant PRs, and have the coordinating ChatGPT conversation maintain one release risk/clearance register. No external release (including free demos or external testing) without scope-specific review, resolution or exclusion of release-blocking risks, mandatory engineering evidence and explicit owner approval. This is independent of internal technical acceptance and applies beyond tennis.
 
@@ -65,7 +67,7 @@ transactional consistency from similar names. Keep all protections below.
 
 - **Master v83 targets (implementation still required):** initial population derives from the same historical 15-year-old cohort model as ongoing intake, with simplified development to Run start and pre-start retirement filtering, historical Country inputs, world-derived count and explicit preview/confirmation/Save. Prestart full/selected regeneration respects locks and normal dependency review. The reference FAX 1,000-player minimum remains. Initial custom-rule inheritance to future intake is explicitly deferred. Optional resumable preparation/readiness and selected Package export use existing operations; they do not duplicate Labs or grant sporting readiness. See Master 9.8/31.38.
 
-- **Master v82 target (not yet runtime evidence):** each Run has its own fixed positive weeks-per-year/season W, season-to-year offset, start year and season horizon. Earth defaults to 52, FAX to 61 with Season Week 1 at Year Week 37. All years/seasons within a Run have equal W; no leap/longer years in pre-alpha. The first pre-alpha release requires 25 complete reference FAX seasons and two actual W52 ATP seasons from imported packages (Master §§31.28 and 31.41). The 50-season FAX configuration remains available for extended validation. Existing legacy Runs retain their original semantics.
+- **Master v82 target (not yet runtime evidence):** each Run has its own fixed positive weeks-per-year/season W, season-to-year offset, start year and season horizon. Earth defaults to 52, FAX to 61 with Season Week 1 at Year Week 37. All years/seasons within a Run have equal W; no leap/longer years in pre-alpha. The first pre-alpha release scope is authoritative in Engine Master §§31.28 and 31.41: 25 complete reference FAX seasons and playable ATP 2000–2026; the two adjacent W52 seasons with Save/restart remain a milestone, not the entire ATP scope. The 50-season FAX configuration remains available for extended validation. Existing legacy Runs retain their original semantics.
 - Branches are equal alternative timelines inside a Run. Never introduce a privileged Main/Official branch concept.
 - Every Run has exactly one **Viewer Branch**. It only selects the timeline shown by Viewer; legacy `official_branch` technical names are migration debt, not product terminology.
 - Selecting a different Viewer Branch is an uncommitted Admin change in the active Branch's Working Draft. Viewer stays on the current saved selection until a confirmed Save atomically creates the new immutable Saved Revision and audit event, activates the selected Viewer Branch, and leaves a clean Working Draft based on the new revision.

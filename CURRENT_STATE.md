@@ -1,3 +1,7 @@
+# Gen II integration checkpoint · 29 December 2026
+
+[PR #2478](https://github.com/Jasmetk0/squash-tour-beta/pull/2478) was merged into `buuk` at [`a67574fa6f28b89820ff3126b68d9f07d05cae7f`](https://github.com/Jasmetk0/squash-tour-beta/commit/a67574fa6f28b89820ff3126b68d9f07d05cae7f). The [integration record](https://github.com/Jasmetk0/squash-tour-beta/issues/2476#issuecomment-8168737855) supersedes the earlier local HOLD notes below for that candidate. Pre-alpha acceptance remains separate. The Master split requires explicit owner approval and integration. Historical evidence in [#2479](https://github.com/Jasmetk0/squash-tour-beta/issues/2479) uses the original v90 line numbers and multiple code revisions.
+
 # Gen II central integration candidate · 27 December 2026 · local HOLD
 
 The [P0 acceptance plan for #2478](docs/testing/GEN2_P0_2478_ACCEPTANCE.md)

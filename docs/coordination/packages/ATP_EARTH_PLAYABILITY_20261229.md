@@ -139,6 +139,16 @@ contract selection passed 187 tests, including malformed preview and
 receipt cases. The client now checks the target name, primary Branch and
 revision count. A prior 76-test import selection is included in that count.
 
+The copy receipt must also identify the archive that was reviewed, its
+source local Run, sporting owner, primary Branch, every included head,
+format, preserved history and RNG identity policy. A second-generation
+copy keeps the sporting owner and names the previous local copy as its
+source. Before this check 12 of 15 copy contract tests failed. All 15
+passed in a 189-test web selection. Against an actual three-Branch copy
+receipt the client accepted the original and rejected all seven altered
+variants. These are client consistency checks. The server already verified
+the copy policies.
+
 ## Reviewed templates and Wild Cards
 
 The ordinary compiler now accepts explicitly versioned bounded positional

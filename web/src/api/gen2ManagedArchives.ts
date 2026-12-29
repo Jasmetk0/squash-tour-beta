@@ -98,17 +98,29 @@ export type ArchiveImportReceipt = {
     schema_version: string
     local_run_id: string
     sporting_run_id: string
+    source_local_run_id: string
+    source_archive_format: string
+    source_archive_digest: string
+    source_primary_branch_id: string
+    source_branch_heads: Record<string, [string, string]>
     rng_identity_policy: string
+    history_rewrite_policy: string
   } | null
 }
 
 function matchesImportOwner(receipt: ArchiveImportReceipt, preview: ArchiveImportPreview): boolean {
   const owner = preview.sporting_run_id ?? preview.run_id
-  if (!receipt.run_id || receipt.sporting_run_id !== owner) return false
+  if (!archiveText(receipt.run_id) || receipt.sporting_run_id !== owner) return false
   if (preview.mode !== 'independent_copy') return receipt.run_id === preview.run_id
   const copy = receipt.independent_copy_provenance
-  return receipt.run_id !== preview.run_id && receipt.run_id !== owner
-    && copy?.local_run_id === receipt.run_id && copy.sporting_run_id === owner
+  if (receipt.run_id === preview.run_id || receipt.run_id === owner || !copy) return false
+  return copy.schema_version === 'gen2_l5_independent_copy.v1'
+    && copy.local_run_id === receipt.run_id && copy.sporting_run_id === owner
+    && copy.source_local_run_id === preview.run_id && copy.source_primary_branch_id === preview.primary_branch_id
+    && copy.source_archive_format === preview.format && copy.source_archive_digest === preview.archive_digest
+    && copy.rng_identity_policy === 'preserve_sporting_run_id_no_implicit_reseed'
+    && copy.history_rewrite_policy === 'immutable_historical_hashes_preserved'
+    && matchesArchiveHeads({...preview, expected_branch_heads:copy.source_branch_heads})
 }
 
 function matchesImportBranches(receipt: ArchiveImportReceipt, preview: ArchiveImportPreview): boolean {

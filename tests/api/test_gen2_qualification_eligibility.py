@@ -16,14 +16,14 @@ from tests.domain.test_ordinary_knockout_template import build_fixture_ranking
 pytestmark = pytest.mark.pr_critical
 
 
-def _qualification(n):
-    ids = tuple(f"p{i}" for i in range(2+n))
+def _qualification(n, *, sections=2):
+    ids = tuple(f"p{i}" for i in range(4-sections+n))
     ranking = build_fixture_ranking("eligibility", ids)
     applications = tuple(TournamentEntryApplication(
         application_id=f"app-{pid}", run_id="run", branch_id="branch", event_id="eligibility",
         player_id=pid, entry_window="main", decision_slot_ordinal=1, nr_tie_break_token=pid,
     ) for pid in ids)
-    cap = TournamentEntryFieldCapacity(main_draw_size=4, qualification_draw_size=4, qualifier_spots=2)
+    cap = TournamentEntryFieldCapacity(main_draw_size=4, qualification_draw_size=2*sections, qualifier_spots=sections)
     field = TournamentEntryFieldResolver.build_initial(authority=ranking, applications=applications, capacity=cap)
     inputs = TournamentDrawInputAuthorityBuilder.build(
         authority=ranking, field=field, field_sequence=1, command_id="entry", draw_seed=19,

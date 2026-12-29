@@ -153,6 +153,27 @@ PYTHONPATH=.:src python -m pytest -q \
    Admin path for the three synthetic transfers is covered separately.
    Coordinate any general runner extension with the owner of the
    performance work. This branch leaves that runner unchanged.
+9. Keep complete Q terminal evidence but filter LL eligibility by played
+   completion before assigning priorities (Master §15.8). On the same
+   synthetic Draw with three Q sections, two played finals and one
+   automatic BYE, the ordinary ATP template and the shared post-Draw
+   helper agreed on both completed losses. With a retirement in either
+   final, `ordinary_template_lucky_losers._played_order` correctly
+   returned only the other loser. In both trials the shared
+   `native_post_draw_repair._lucky_loser_order` put the retired player
+   first. Both retained the same three terminal fingerprints and
+   excluded the BYE. This is a helper-level discrepancy. It does not
+   establish that an Admin repair actually seated that player. Review
+   the shared policy and Saved compatibility with the coordinator.
+   The mixed-terminal ATP tests exercise real Draw and squash match
+   results, both receipt orders and the missing-terminal rejection.
+   All six tests passed. No shared rule was changed.
+
+```sh
+PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_gen2_qualification_eligibility.py \
+  tests/experiment_gen2/test_atp_lucky_loser_eligibility.py
+```
 
 ### Executable limits of the current contracts
 

@@ -133,5 +133,6 @@ def test_draw_rejects_writes_during_close_lookup(tmp_path, monkeypatch, foreign)
             return SimpleNamespace(result={"entry": {"portfolio": "owned", "rankings": {"a": "ranking"}}})
 
         rt.history_receipt = history
+        pilot = SimpleNamespace(editions=(spec,), fingerprint="owned")
         with pytest.raises(G2ConflictError, match="history changed"):
-            portfolio._build_field(rt, None, spec, None, None, (), "draw", portfolio_fingerprint="owned")
+            portfolio._build_field(rt, pilot, spec, None, None, (), "draw", portfolio_fingerprint="owned")

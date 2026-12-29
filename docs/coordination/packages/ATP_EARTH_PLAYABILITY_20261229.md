@@ -592,6 +592,39 @@ PYTHONPATH=.:src python -m pytest -q \
   tests/api/test_gen2_ordinary_template_{policy_review,finals_review,review,periods,seed_review,ranking_periods}.py
 ```
 
+### Large W1 opening with both WC lists
+
+The test uses one synthetic prior publication and 240 named applications.
+The best eight applicants to Q rank above every direct Main entrant.
+They take the eight Main nominations, including a reserve in place 1.
+The last eight applicants to Main enter Q through the other eight
+nominations. All eight Main WCs are seeded. None of the Q WCs is seeded.
+The check compares each selected ID, its physical position and both
+seed lists against the prior table, then adopts the same Draw in W1.
+
+| Main seeds | Q seeds | Q played | Main played | Published results | Rallies | Replay from birth |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 32 | 112 | 127 | 240 | 12,575 | 15 |
+| 32 | 32 | 112 | 127 | 240 | 12,789 | 15 |
+
+Both runs reopened after Q and again after publication at W3. Replay
+reached the same head without an anchor. Four tests passed locally,
+including the two compiler boundaries below.
+
+```sh
+PYTHONPATH=.:src SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_MATCH_WORKERS=0 \
+  python -m pytest -q -s tests/api/test_gen2_atp_large_openings.py
+```
+
+In the separate four-publication control, moving the same relative
+chain of dates to Q in W1–W7 fails the timing contract. W8 still needs
+a W1 announcement before the schedule exists. W9 compiles. This
+boundary applies to these exact relative dates. It is not a minimum
+Q week for the sport. If the approved opening requires distinct
+pre-start editions of the ranking, propose a versioned opening notice
+and an authenticated schedule position to the coordinator. Keep the
+separate references and the exact deadlines in that proposal.
+
 ## W52 continuation
 
 The [synthetic Managed Admin driver](ATP_EARTH_SYNTHETIC_W52_20261229.md)

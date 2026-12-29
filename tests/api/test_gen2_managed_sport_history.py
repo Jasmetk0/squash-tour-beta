@@ -152,6 +152,46 @@ def _change(client, url, key, action, *, data=None, edition_id=None, save=True):
     return current.json()
 
 
+def _read_during_second_slot(client, url, root, first_slot_id, entrants):
+    """The unsaved second slot must be invisible even within the same sporting week."""
+    from tests.api.test_gen2_managed_viewer_entries import _saved_bytes
+
+    draft = _change(client, url, "slot-2", "next-slot", save=False)
+    assert draft["saved"] is False and draft["saved_head_revision_id"] == first_slot_id
+    source = f"{url}/saved-revisions/{first_slot_id}"
+    before = _saved_bytes(root)
+    pages = {}
+    for pid in entrants:
+        query = "/sport-history?" + urlencode({"kind": "player-open-matches", "player_id": pid})
+        page = call(client, "GET", source + query, 200).json()
+        assert page["revision_id"] == first_slot_id and page["player_id"] == pid
+        assert page["total_rows"] == len(page["rows"]) and page["next_offset"] is None
+        pages[pid] = page["rows"]
+    assert _saved_bytes(root) == before
+
+    current = call(client, "GET", url, 200)
+    assert save_request(current.json()) == save_request(draft)
+    assert current.json()["checkpoint_fingerprint"] == draft["checkpoint_fingerprint"]
+    call(client, "POST", url + "/save", 201, data=save_request(draft), snapshot=current.headers[POS])
+    return pages
+
+
+def _check_draft_boundary(pages, matches):
+    # Derive the oracle from the confirmed tournament, never the reader under test.
+    visible = [match for match in matches if match["slot"] == 1]
+    future = [match for match in matches if match["slot"] == 2]
+    assert visible and future
+    assert {m["winner_player_id"] for m in visible} <= {
+        pid for m in future for pid in (m["player_a_id"], m["player_b_id"])
+    }
+    assert {pid for m in visible + future for pid in (m["player_a_id"], m["player_b_id"])} <= set(pages)
+    for pid, rows in pages.items():
+        assert rows == [
+            match | {"edition_id": EDITION, "edition_name": f"Generated {EDITION}", "season_index": 0, "week": 4}
+            for match in visible if pid in (match["player_a_id"], match["player_b_id"])
+        ]
+
+
 def _assert_open_pages(read, url, last_slot_id, confirmed_id, matches):
     # The final slot and confirmation are separate Saved revisions in the same week.
     counts = Counter(pid for m in matches for pid in (m["player_a_id"], m["player_b_id"]))
@@ -191,7 +231,8 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         _change(client, url, "w4", "transition")
         first_slot = _change(client, url, "slot-1", "next-slot")
         first_slot_id = first_slot["saved_head_revision_id"]
-        for slot in range(2, 5):
+        draft_pages = _read_during_second_slot(client, url, root, first_slot_id, entrants)
+        for slot in range(3, 5):
             last_slot_id = _change(client, url, f"slot-{slot}", "next-slot")["saved_head_revision_id"]
         confirmed_id = _change(client, url, "confirm", "confirm-result", edition_id=EDITION)["saved_head_revision_id"]
         state = _change(client, url, "w5", "transition")
@@ -226,6 +267,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         }]
         matches = read(saved, f"/sport-history?kind=matches&edition_id={EDITION}")["rows"]
         assert len(matches) == 9
+        _check_draft_boundary(draft_pages, matches)
         assert Counter(m["match_id"] for m in matches) == Counter(
             m["match_id"] for m in state["edition_evidence"][EDITION]["matches"]
         )
@@ -278,6 +320,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         read(old_match, "/sport-history?kind=player-open-matches", 422)
         read(old_match, params(first_id, later_id), 409)
         read(early, params(first_id), 409)
+        assert _saved_bytes(root) == before_open
         results = read(saved, f"/sport-history?kind=results&edition_id={EDITION}")["rows"]
         expected = state["edition_evidence"][EDITION]["results"]
         assert [{k: v for k, v in row.items() if k != "display_name"} for row in results] == expected
@@ -334,6 +377,7 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         }).json()
         fork_url = route(fork, "calendar-tour")
         fork_history = f"{fork_url}/saved-revisions/"
+        before_fork_reads = _saved_bytes(root)
         assert read(fork_history + first_slot_id, params(first_id))["matches"] == first_details
         assert read(fork_history + first_slot_id, open_query)["rows"] == open_page["rows"]
         read(fork_history + final_id, params(later_id), 409)
@@ -351,6 +395,10 @@ def test_managed_sport_history_pages_are_revision_bound_even_during_draft(tmp_pa
         assert fork_page["branch_id"] == fork["branch_id"] != open_page["branch_id"]
         assert fork_page["rows"] == open_page["rows"]
         read(fork_history + final_id, open_query, 409)
+        read(fork_history + last_slot_id, open_query, 409)
+        read(fork_history + own_id, params(later_id), 409)
+        assert read(old_match, open_query) == open_page
+        assert _saved_bytes(root) == before_fork_reads
         fork_snapshot = fork_view.headers[POS]
         restore_at = fork_history + initial["saved_head_revision_id"]
         restore = read(restore_at, "/restore-preflight")["review"]

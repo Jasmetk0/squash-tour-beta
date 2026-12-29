@@ -711,6 +711,8 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
     """
     from beta_engine.experiment_gen2.finals_ahead import learn_answers
     from beta_engine.experiment_gen2.ledger import G2ConflictError
+    from beta_engine.experiment_gen2.runtime_l5 import _event_model
+    from beta_engine.experiment_gen2.shared_field_sets import temporary_result_names
 
     ids = () if isinstance(match_ids, (str, bytes)) else tuple(islice(match_ids, 65))
     if (not 1 <= len(ids) <= 64 or any(type(mid) is not str or not mid for mid in ids)
@@ -750,13 +752,15 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
     facts = archive_facts(rt)
     learn_answers(rt, facts, select_model, [digest for _, elements in groups for digest in elements])
     direct = os.environ.get(DIRECT_FLAG) if named_only and not rt._replay else None
+    keep = frozenset(ids)
 
     def collect(remaining, texts):
         for digest, text, whole in texts:
             # One synchronous event at a time. Release the temporary graph
             # before resuming automatic cyclic collection.
             with paused_cyclic_gc():
-                accepted = _accepted(rt, text, select_model)
+                with temporary_result_names(keep) if select_model is _event_model else contextlib.nullcontext():
+                    accepted = _accepted(rt, text, select_model)
                 if facts is not None and whole:
                     facts.learn_event(rt, select_model, digest, (record.match_id for record in accepted))
                 for record in accepted:

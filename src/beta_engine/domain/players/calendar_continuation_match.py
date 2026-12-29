@@ -37,11 +37,15 @@ _result_observer = ContextVar("continuation_result_observer", default=None)
 
 
 @contextmanager
-def observe_validated_results(observer):
+def observe_validated_results(observer, *, only_if_idle=False):
     """Offer each validated result to the owning slot before the next match.
 
     A copied context must not keep an old slot or its observer alive.
+    An optional observer for a private read must defer to the owning slot.
     """
+    if only_if_idle and _result_observer.get() is not None:
+        yield
+        return
     owner = get_ident()
 
     def current(result):

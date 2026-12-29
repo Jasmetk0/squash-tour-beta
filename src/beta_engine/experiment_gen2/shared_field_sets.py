@@ -21,6 +21,7 @@ offers it; ``verify`` also compares every model's names before and after.
 """
 
 import os
+from contextlib import contextmanager
 
 from pydantic import BaseModel
 
@@ -116,3 +117,28 @@ def configured_field_sets(current=None):
             raise RuntimeError("Requested verification requires the compiled extension") from error
         return None
     return FieldSets(share, verify=mode == "verify")
+
+
+@contextmanager
+def temporary_result_names(keep):
+    """Share names only within the discarded results of a single event.
+
+    The match validator has checked the result ID before calling the
+    observer. Keep the requested matches and any outer observer untouched.
+    No sharing table or result is passed to the next archived event.
+    """
+    names = configured_field_sets()
+    if names is None:
+        yield
+        return
+    from beta_engine.domain.players.calendar_continuation_match import (
+        observe_validated_results,
+    )
+
+    def observe(result):
+        if result.match_id not in keep:
+            names.share(result)
+
+    with observe_validated_results(observe, only_if_idle=True):
+        yield
+    names.require_unchanged()

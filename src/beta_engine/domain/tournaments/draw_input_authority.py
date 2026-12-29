@@ -757,7 +757,6 @@ class TournamentDrawInputAuthority(FrozenInput):
                 + len(self.qualifier_placeholder_ids)
                 - len(self.released_qualifier_placeholder_ids)
                 + len(self.lucky_loser_placeholder_ids)
-                + self.capacity.bye_slots
                 + self.late_bye_count
                 + self.capacity.bye_slots
             )

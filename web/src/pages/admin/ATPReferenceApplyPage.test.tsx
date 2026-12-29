@@ -51,6 +51,11 @@ function source(){
     ]
   }
 }
+function stagedState(){
+  const {children,...setup}=source()
+  const frozen_child_versions=children.map(child=>child.package_id+'@'+child.source_version+':'+child.source_fingerprint)
+  return {run_id:'run/1',branch_id:'branch/1',package_versions:[{...setup,frozen_child_versions},...children]}
+}
 function preview(){
   return {
     run_id:'run/1',branch_id:'branch/1',saved_head_revision_id:ctx.previewHead,
@@ -85,18 +90,13 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     }))
     api.getRunPackageState.mockImplementation(async()=>({
       fingerprint:ctx.stateFingerprint,
-      state:ctx.staged?{
-        run_id:'run/1',branch_id:'branch/1',
-        package_versions:[{package_id:'atp_tour_1990_2026_reference_setup',
-          source_fingerprint:ctx.sourceFingerprint}]
-      }:null
+      state:ctx.staged?stagedState():null
     }))
     api.previewATPReference.mockImplementation(async()=>preview())
-    api.confirmATPReference.mockImplementation(async()=>{
-      ctx.draftVersion=1;ctx.staged=true;ctx.stateFingerprint=hash('e')
-      return {state:{run_id:'run/1',branch_id:'branch/1'},
-        state_fingerprint:hash('e'),draft_version:1,already_applied:false,
-        command_id:'atp-confirm'}
+    api.confirmATPReference.mockImplementation(async(_run,_branch,request)=>{
+      ctx.draftVersion++;ctx.staged=true;ctx.stateFingerprint=hash('e')
+      return {state:stagedState(),state_fingerprint:ctx.stateFingerprint,
+        draft_version:ctx.draftVersion,already_applied:false,command_id:request.command_id}
     })
     api.saveRunPackageWorkingDraft.mockImplementation(async()=>{
       ctx.staged=false;ctx.savedHead='r1'

@@ -7,16 +7,17 @@ import {
   getRunPackageState, listRunBranches, listRunContainers,
   saveRunPackageWorkingDraft
 } from '../../api/client'
-import type { ATPReferenceCatalog, ATPReferenceChild, ATPReferencePreview } from '../../api/atpReferencePackages'
+import {
+  appliedATPSource, validATPReferenceReceipt, validATPReviewLists, validATPSaveReceipt,
+  type ATPReferenceCatalog, type ATPReferencePreview, type ATPSetupIdentity,
+} from '../../api/atpReferencePackages'
 import type { confirmATPReference } from '../../api/client'
 import type { RunBranch, RunContainer } from '../../api/types'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { AdminTransitionBlocker } from '../../navigation/AdminTransitionBlocker'
 import { formatApiError } from '../../utils/apiErrors'
 
-type ApplyCatalog = Pick<ATPReferenceCatalog, 'reference_span' | 'source_fingerprint'> & {
-  children: Array<Omit<ATPReferenceChild, 'package_type'> & { package_type: string }>
-}
+type ApplyCatalog = Pick<ATPReferenceCatalog, 'reference_span'> & ATPSetupIdentity
 
 type ApplyProps<Catalog extends ApplyCatalog> = {
   queryPrefix: string
@@ -33,7 +34,8 @@ type ApplyProps<Catalog extends ApplyCatalog> = {
 }
 
 type Resolution = 'keep_run' | 'use_source'
-type PendingSave = {runId:string;branchId:string;version:number;fingerprint:string;head:string}
+type ReviewDecision = {identity:string;approved:boolean;resolutions:Record<string,Resolution>}
+type PendingSave = {runId:string;branchId:string;version:number;fingerprint:string;head:string;source:ATPSetupIdentity}
 const writableRun = (run:RunContainer):boolean =>
   run.storage_kind==='custom_local'&&!run.read_only&&
   ['working','active','completed'].includes(run.status)
@@ -55,8 +57,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
   const qc=useQueryClient()
   const [runId,setRunId]=useState('')
   const [branchId,setBranchId]=useState('')
-  const [approved,setApproved]=useState(false)
-  const [resolutions,setResolutions]=useState<Record<string,Resolution>>({})
+  const [decision,setDecision]=useState<ReviewDecision|null>(null)
   const [hasApplied,setHasApplied]=useState(false)
   const [pendingSave,setPendingSave]=useState<PendingSave|null>(null)
   const [notice,setNotice]=useState('')
@@ -90,17 +91,41 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
     enabled:Boolean(branch && source.isSuccess && !hasApplied),
     retry:false,staleTime:0
   })
-  const preview=review.data
+  const preview=validATPReviewLists(review.data)?review.data:undefined
+  const sameTarget=Boolean(
+    run && branch && draft.data?.run_id===runId && draft.data.branch_id===branchId &&
+    Number.isSafeInteger(draft.data.draft_version) && draft.data.draft_version>=0 &&
+    ['dirty','clean'].includes(draft.data.status) &&
+    draft.data.base_saved_revision_id===branch.saved_head_revision_id &&
+    (state.data?.state===null ? state.data.fingerprint===null :
+      state.data?.state?.run_id===runId && state.data.state.branch_id===branchId &&
+      typeof state.data.fingerprint==='string' && /^[0-9a-f]{64}$/.test(state.data.fingerprint))
+  )
+  const settled=Boolean(
+    sameTarget && runs.isSuccess && branches.isSuccess && draft.isSuccess && state.isSuccess &&
+    !runs.isFetching && !branches.isFetching && !draft.isFetching && !state.isFetching
+  )
   const contextCorrect=Boolean(
-    source.isSuccess && review.isSuccess && runs.isSuccess && branches.isSuccess &&
-    source.data && preview && run && branch && draft.isSuccess && state.isSuccess &&
-    isReviewed(source.data,preview,runId,branchId) &&
+    settled && source.isSuccess && review.isSuccess &&
+    source.data && preview && branch && draft.data && state.data &&
+    source.data.package_id===setupId && isReviewed(source.data,preview,runId,branchId) &&
     preview.saved_head_revision_id===branch.saved_head_revision_id &&
-    preview.saved_head_revision_id===draft.data.base_saved_revision_id &&
     preview.draft_version===draft.data.draft_version &&
     preview.current_state_fingerprint===state.data.fingerprint &&
-    !review.isFetching&&!draft.isFetching&&!state.isFetching&&!source.isFetching
+    !review.isFetching&&!source.isFetching
   )
+  // React Query can change the preview on focus or reconnect without changing
+  // the route. An older approval must never enable even one render of a new review.
+  const identity=JSON.stringify([runId,branchId,branch?.saved_head_revision_id,sameTarget,
+    draft.data?.draft_version,draft.data?.base_saved_revision_id,draft.data?.status,
+    state.data?.fingerprint,source.data,preview,
+    runs.isError||branches.isError||source.isError||review.isError||state.isError||draft.isError])
+  const currentDecision=decision?.identity===identity?decision:null
+  const approved=currentDecision?.approved??false
+  const resolutions=currentDecision?.resolutions??{}
+  useEffect(()=>{
+    setDecision(previous=>previous?.identity===identity?previous:null)
+  },[identity])
   const localDivergences=(preview?.conflicts??[])
     .filter(item=>item.endsWith(':local_divergence'))
     .map(item=>item.slice(0,-':local_divergence'.length))
@@ -108,65 +133,54 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
   const blocked=Boolean(
     !contextCorrect || (preview?.invalid.length??0)>0 ||
     (preview?.unresolved.length??0)>0 || hardConflicts.length ||
-    localDivergences.some(label=>!resolutions[label])
+    localDivergences.some(label=>!Object.prototype.hasOwnProperty.call(resolutions,label)||!resolutions[label])
   )
   const canConfirm=Boolean(!blocked&&approved&&!hasApplied&&!pendingSave)
-  const stagedATP=Boolean(
-    source.data && Array.isArray(state.data?.state?.package_versions) &&
-    state.data?.state?.package_versions.some((item:unknown)=>
-      Boolean(item && typeof item==='object' && !Array.isArray(item) &&
-        (item as Record<string,unknown>).package_id===setupId &&
-        (item as Record<string,unknown>).source_fingerprint===source.data?.source_fingerprint))
-  )
+  const stagedATP=source.data?.package_id===setupId&&appliedATPSource(state.data?.state,source.data,runId,branchId)
   const canRecover=Boolean(
-    stagedATP&&source.isSuccess&&branches.isSuccess&&draft.isSuccess&&state.isSuccess&&
-    branch&&draft.data?.status==='dirty' &&
-    draft.data.run_id===runId && draft.data.branch_id===branchId &&
-    draft.data.base_saved_revision_id===branch.saved_head_revision_id &&
-    state.data?.fingerprint&&!draft.isFetching&&!state.isFetching
+    stagedATP&&settled&&source.isSuccess&&!source.isFetching&&draft.data?.status==='dirty'
   )
   const saveAllowed=Boolean(
-    pendingSave&&run&&branch&&branches.isSuccess&&draft.isSuccess&&state.isSuccess&&
+    pendingSave&&settled&&run&&branch&&
     draft.data?.status==='dirty' &&
     pendingSave.runId===runId && pendingSave.branchId===branchId &&
     pendingSave.version===draft.data.draft_version &&
     pendingSave.head===branch.saved_head_revision_id &&
-    pendingSave.head===draft.data.base_saved_revision_id &&
     pendingSave.fingerprint===state.data?.fingerprint &&
-    !draft.isFetching&&!state.isFetching
+    appliedATPSource(state.data?.state,pendingSave.source,runId,branchId)
   )
   const pendingChanges=Boolean(
-    approved||pendingSave ||
+    approved||Object.keys(resolutions).length>0||pendingSave ||
     (branch && draft.data?.status==='dirty')
   )
 
   useEffect(()=>{
-    setApproved(false);setResolutions({});setHasApplied(false)
+    setDecision(null);setHasApplied(false)
     setPendingSave(null);setNotice('')
   },[runId,branchId])
 
   const confirm=useMutation({
-    mutationFn:async(current:ATPReferencePreview)=>{
+    mutationFn:async({current,choices,catalog}:{
+      current:ATPReferencePreview;choices:Record<string,Resolution>;catalog:Catalog
+    })=>{
+      const command=`${queryPrefix}-${crypto.randomUUID()}`
       const result=await confirmReference(runId,branchId,{
-        command_id:`${queryPrefix}-${crypto.randomUUID()}`,
+        command_id:command,
         expected_head_revision_id:current.saved_head_revision_id,
         expected_draft_version:current.draft_version,
         expected_state_fingerprint:current.current_state_fingerprint,
         expected_preview_fingerprint:current.preview_fingerprint,
-        conflict_resolutions:resolutions
+        conflict_resolutions:choices
       })
-      if(!result.state||result.state.run_id!==runId||
-         result.state.branch_id!==branchId||!result.state_fingerprint||
-         !/^[0-9a-f]{64}$/.test(result.state_fingerprint)||
-         result.draft_version<current.draft_version)
+      if(!validATPReferenceReceipt(result,catalog,current,command))
         throw new Error('ATP Run confirmation returned an inconsistent branch state.')
-      return {result,current}
+      return {result,current,catalog}
     },
-    onSuccess:async({result,current})=>{
-      setHasApplied(true);setApproved(false)
+    onSuccess:async({result,current,catalog})=>{
+      setHasApplied(true);setDecision(null)
       setPendingSave(result.draft_version>current.draft_version?{
         runId,branchId,version:result.draft_version,
-        fingerprint:result.state_fingerprint!,head:current.saved_head_revision_id
+        fingerprint:result.state_fingerprint!,head:current.saved_head_revision_id,source:catalog
       }:null)
       setNotice(result.draft_version>current.draft_version
         ?(cs?'Reference ATP jsou ve Working Draftu; ulož je výslovně tlačítkem Save.':
@@ -179,7 +193,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
       ])
     },
     onError:()=>{
-      setApproved(false)
+      setDecision(null)
       setNotice(cs?'Potvrzení selhalo. Načti znovu náhled a ověř konflikty.':
         'Confirmation failed. Refresh the preview and review conflicts.')
     }
@@ -187,9 +201,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
   const save=useMutation({
     mutationFn:async(p:PendingSave)=>{
       const result=await saveRunPackageWorkingDraft(p.runId,p.branchId,p.version)
-      if(result.run_id!==p.runId||result.branch_id!==p.branchId||
-         result.working_draft.status!=='clean'||
-         result.working_draft.base_saved_revision_id!==result.saved_revision.revision_id)
+      if(!validATPSaveReceipt(result,p.runId,p.branchId,p.head))
         throw new Error('Saved Revision identity was not verified.')
       return result
     },
@@ -217,11 +229,11 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
     setBranchId(next)
   }
   function recover():void {
-    if(!canRecover||!draft.data||!state.data?.fingerprint||!branch?.saved_head_revision_id)return
-    setHasApplied(true);setApproved(false)
+    if(confirm.isPending||!canRecover||!source.data||!draft.data||!state.data?.fingerprint||!branch?.saved_head_revision_id)return
+    setHasApplied(true);setDecision(null)
     setPendingSave({
       runId,branchId,version:draft.data.draft_version,
-      fingerprint:state.data.fingerprint,head:branch.saved_head_revision_id
+      fingerprint:state.data.fingerprint,head:branch.saved_head_revision_id,source:source.data
     })
     setNotice(cs
       ? 'Obnovený draft může obsahovat i jiné změny. Před Save prohlédni celý stav.'
@@ -296,7 +308,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
             : 'This Branch already has an unsaved Working Draft. Save may include other changes.'}</p>
           <details><summary>{cs?'Prohlédnout celý Working Draft':'Inspect entire Working Draft'}</summary>
             <pre>{JSON.stringify(state.data?.state,null,2)}</pre></details>
-          {stagedATP&&<button type="button" disabled={!canRecover} onClick={recover}>
+          {stagedATP&&<button type="button" disabled={!canRecover||confirm.isPending} onClick={recover}>
             {cs?'Obnovit Save pro ATP reference':'Recover ATP reference Save'}</button>}
         </div>}
       </section>
@@ -304,9 +316,11 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
         <h3>2. {cs?'Náhled a konflikty':'Preview and conflicts'}</h3>
         {review.isPending&&<p role="status">{cs?'Načítám náhled…':'Loading preview…'}</p>}
         {review.isError&&<p role="alert" className="error">{formatApiError(review.error)}</p>}
-        <button type="button" disabled={review.isFetching} onClick={()=>{
-          setApproved(false);setResolutions({});void Promise.all([
-            review.refetch(),draft.refetch(),state.refetch(),source.refetch()
+        {review.isSuccess&&!preview&&<p role="alert" className="error">
+          {cs?'Neplatná odpověď náhledu. Obnovte náhled.':'Invalid preview response. Refresh the preview.'}</p>}
+        <button type="button" disabled={review.isFetching||confirm.isPending} onClick={()=>{
+          setDecision(null);void Promise.all([
+            review.refetch(),draft.refetch(),state.refetch(),source.refetch(),branches.refetch(),runs.refetch()
           ])
         }}>{cs?'Obnovit celý náhled':'Refresh entire preview'}</button>
         {preview&&<><p className="status">{cs?'Přidávané':'Added'}: {preview.additions.length}
@@ -323,9 +337,17 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
           {preview.unresolved.length>0&&<p role="alert" className="error">
             {cs?'Nevyřešené odkazy':'Unresolved references'}: {preview.unresolved.join('; ')}</p>}
           {localDivergences.map(label=><label key={label}>{cs?'Lokální změna':'Local divergence'}: {label}
-            <select aria-label={'Resolve '+label} value={resolutions[label]??''}
-              onChange={e=>{setResolutions(v=>({...v,[label]:e.target.value as Resolution}));
-                setApproved(false)}}>
+            <select aria-label={'Resolve '+label}
+              value={Object.prototype.hasOwnProperty.call(resolutions,label)?resolutions[label]:''}
+              disabled={!contextCorrect||confirm.isPending}
+              onChange={e=>{
+                const next={...resolutions}
+                if(e.target.value)return setDecision({
+                  identity,resolutions:{...next,[label]:e.target.value as Resolution},approved:false,
+                })
+                delete next[label]
+                setDecision({identity,resolutions:next,approved:false})
+              }}>
               <option value="">{cs?'Vyžaduje rozhodnutí':'Decision required'}</option>
               <option value="keep_run">Keep Run</option>
               <option value="use_source">Use source</option>
@@ -335,13 +357,16 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
             : 'Preview does not match current source, Run or Saved Head. Refresh.'}</p>}
           <label className="package-apply-approval">
             <input type="checkbox" checked={approved} disabled={blocked||confirm.isPending}
-              onChange={e=>setApproved(e.target.checked)}/>
+              onChange={e=>setDecision({identity,approved:e.target.checked,resolutions})}/>
             {cs
-              ? 'Zkontroloval jsem změny a potvrzuji přidání obou historických referenčních balíčků.'
-              : 'I reviewed the changes and confirm both historical reference packages.'}
+              ? 'Zkontroloval jsem změny a potvrzuji přidání uvedených referenčních balíčků ATP.'
+              : 'I reviewed the changes and confirm the listed ATP reference packages.'}
           </label>
           <button type="button" disabled={!canConfirm||confirm.isPending}
-            onClick={()=>{if(preview)confirm.mutate(preview)}}>
+            onClick={()=>{
+              if(canConfirm&&preview&&source.data&&!confirm.isPending)
+                confirm.mutate({current:preview,choices:resolutions,catalog:source.data})
+            }}>
             {confirm.isPending?(cs?'Potvrzuji…':'Confirming…'):
               (cs?'Potvrdit do Working Draftu':'Confirm into Working Draft')}
           </button>

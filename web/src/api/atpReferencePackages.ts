@@ -52,12 +52,61 @@ export type ATPReferenceConfirm = {
   expected_preview_fingerprint: string
   conflict_resolutions: Record<string,'keep_run'|'use_source'>
 }
+type SourceIdentity = Omit<ATPReferenceChild,'entity_count'|'package_type'> & {package_type:string}
+export type ATPSetupIdentity = SourceIdentity & {
+  package_type:'Setup'
+  children:Array<SourceIdentity & {entity_count:number}>
+}
 const fingerprint = (x:unknown):x is string =>
   typeof x === 'string' && /^[0-9a-f]{64}$/.test(x)
 const record = (x:unknown):x is Record<string,unknown> =>
   Boolean(x && typeof x==='object' && !Array.isArray(x))
 const strings = (x:unknown):x is string[] =>
   Array.isArray(x) && x.every(y=>typeof y==='string')
+
+export function validATPReviewLists(value:unknown):boolean {
+  return record(value)&&['additions','unchanged','updates','not_included','unresolved',
+    'automatically_resolvable','invalid','conflicts'].every(key=>strings(value[key]))
+}
+
+/** Match the reviewed Setup and its frozen children, allowing unrelated versions. */
+export function appliedATPSource(state:unknown,source:ATPSetupIdentity,run:string,branch:string):boolean {
+  if(!record(state)||state.run_id!==run||state.branch_id!==branch||!Array.isArray(state.package_versions))
+    return false
+  const versions=state.package_versions.filter(record)
+  function exact(expected:SourceIdentity){
+    const matches=versions.filter(v=>v.package_id===expected.package_id&&v.source_version===expected.source_version)
+    if(matches.length!==1)return
+    const actual=matches[0]
+    if(actual.package_type===expected.package_type&&actual.source_fingerprint===expected.source_fingerprint)
+      return actual
+  }
+  const frozen=exact(source)?.frozen_child_versions
+  return strings(frozen)&&frozen.length===source.children.length&&source.children.every((child,i)=>
+    Boolean(exact(child))&&frozen[i]===child.package_id+'@'+child.source_version+':'+child.source_fingerprint)
+}
+
+export function validATPReferenceReceipt(
+  result:unknown,source:ATPSetupIdentity,
+  preview:Pick<ATPReferencePreview,'run_id'|'branch_id'|'draft_version'|'current_state_fingerprint'>,
+  command:string,
+):boolean {
+  if(!record(result)||result.command_id!==command||typeof result.already_applied!=='boolean'||
+     !fingerprint(result.state_fingerprint)||!Number.isSafeInteger(result.draft_version)||
+     !appliedATPSource(result.state,source,preview.run_id,preview.branch_id))return false
+  const unchanged=result.state_fingerprint===preview.current_state_fingerprint
+  // Replaying the same command after a lost reply can also set already_applied on a +1 receipt.
+  return unchanged ? result.already_applied&&result.draft_version===preview.draft_version :
+    result.draft_version===preview.draft_version+1
+}
+
+export function validATPSaveReceipt(result:unknown,run:string,branch:string,head:string):boolean {
+  if(!record(result)||result.run_id!==run||result.branch_id!==branch||
+     !record(result.saved_revision)||!record(result.working_draft))return false
+  const revision=result.saved_revision.revision_id,draft=result.working_draft
+  return typeof revision==='string'&&revision.trim()!==''&&revision!==head&&
+    draft.run_id===run&&draft.branch_id===branch&&draft.status==='clean'&&draft.base_saved_revision_id===revision
+}
 
 /** Fail closed when response identity or its child sources are inconsistent. */
 export function validATPCatalog(input:unknown):input is ATPReferenceCatalog {
@@ -93,7 +142,5 @@ export function reviewedATPReference(
     doc.package_type==='Setup' && doc.package_id===catalog.package_id &&
     doc.source_version===catalog.source_version &&
     doc.source_fingerprint===catalog.source_fingerprint &&
-    ['additions','unchanged','updates','not_included','unresolved',
-     'automatically_resolvable','invalid','conflicts'].every(key =>
-       strings(preview[key as keyof ATPReferencePreview]))
+    validATPReviewLists(preview)
 }

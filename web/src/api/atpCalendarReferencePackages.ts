@@ -1,4 +1,4 @@
-/** ATP 1990–2026 date reference, NOT executable tennis/squash Calendar. */
+/** ATP 1990–2026 source dates and the explicitly versioned sporting child. */
 import type { ATPReferencePreview, ATPReferenceConfirm } from './atpReferencePackages'
 export type { ATPReferencePreview, ATPReferenceConfirm }
 export const ATP_CALENDAR_REFERENCE_SETUP_ID = 'atp_tour_1990_2026_calendar_reference_setup'
@@ -44,13 +44,16 @@ const canonicalYearPartition=(dated:unknown,undated:unknown):boolean => {
 
 export function validATPCalendarCatalog(v:unknown):v is ATPCalendarReferenceCatalog {
   if(!record(v)||v.package_id!==ATP_CALENDAR_REFERENCE_SETUP_ID||
-    v.package_type!=='Setup'||(v.source_version!==1&&v.source_version!==2&&v.source_version!==3)||
+    v.package_type!=='Setup'||typeof v.source_version!=='number'||![1,2,3,4,5,6,7].includes(v.source_version)||
     !fingerprint(v.source_fingerprint)||v.usage!==(v.source_version===1?'source_reference_only_no_playable_calendar':'saved_reference_calendar_with_explicit_squash_sporting_profiles')||
     !record(v.reference_span)||v.reference_span.from!==1990||v.reference_span.to!==2026||
     !canonicalYearPartition(v.dated_years,v.undated_years)||
     !Array.isArray(v.provisional_years)||v.provisional_years.length!==1||
     v.provisional_years[0]!==2026||
     !Array.isArray(v.children)||v.children.length!==(v.source_version===1?3:4))return false
+  // Setup 1 predates the sporting child. Setups 2–7 pin revisions 1–6.
+  // Profile counts can change within a revision. The preview binds the full source hash.
+  const sportingVersion=v.source_version-1
   return v.children.every((item:unknown,i:number)=>{
     if(!record(item))return false
     const validCount=i<2 ? item.entity_count===[11,164][i] :
@@ -59,7 +62,7 @@ export function validATPCalendarCatalog(v:unknown):v is ATPCalendarReferenceCata
       item.entity_count>=(i===3?1:37) && item.entity_count<=10000
     return item.package_id===ATP_CALENDAR_REFERENCE_CHILD_IDS[i] &&
       item.package_type===['Category','Series','Calendar','Category'][i] &&
-      (i===3?typeof item.source_version==='number'&&Number.isSafeInteger(item.source_version)&&item.source_version>=1:item.source_version===1) && fingerprint(item.source_fingerprint) &&
+      item.source_version===(i===3?sportingVersion:1) && fingerprint(item.source_fingerprint) &&
       validCount
   })
 }

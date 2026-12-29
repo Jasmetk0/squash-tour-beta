@@ -3886,7 +3886,7 @@ export function confirmATPReference(
   })
 }
 
-/** Separate, non-playable ATP historic Calendar source with strict 3-child identity. */
+/** Server-owned ATP Calendar Setup with versioned child identities. */
 export async function getATPCalendarReferenceCatalog(): Promise<import('./atpCalendarReferencePackages').ATPCalendarReferenceCatalog> {
   const result=await request<unknown>('/admin/reference-packages/atp-tour-1990-2026-calendar')
   const {validATPCalendarCatalog}=await import('./atpCalendarReferencePackages')

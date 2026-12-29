@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -20,6 +20,7 @@ const ctx=vi.hoisted(()=>({
   previewConflicts:[] as string[]
 }))
 const api=vi.hoisted(()=>({
+  ApiError:class extends Error {},
   getATPCalendarReferenceCatalog:vi.fn(),
   getATPCalendarReferenceYear:vi.fn(),
   getSavedATPRunWeekPreview:vi.fn(),
@@ -33,14 +34,14 @@ const api=vi.hoisted(()=>({
 }))
 vi.mock('../../api/client',()=>api)
 
-function mount():void {
-  render(<QueryClientProvider client={new QueryClient({
-    defaultOptions:{queries:{retry:false}}
-  })}><MemoryRouter initialEntries={['/admin/packages/atp-tour-calendar-reference']}>
+function mount():QueryClient {
+  const client=new QueryClient({defaultOptions:{queries:{retry:false}}})
+  render(<QueryClientProvider client={client}><MemoryRouter initialEntries={['/admin/packages/atp-tour-calendar-reference']}>
     <LanguageProvider><Routes>
       <Route path="/admin/packages/atp-tour-calendar-reference" element={<ATPCalendarReferenceApplyPage/>}/>
     </Routes></LanguageProvider>
   </MemoryRouter></QueryClientProvider>)
+  return client
 }
 function source(){
   return {
@@ -60,6 +61,11 @@ function source(){
     ]
   }
 }
+function stagedState(){
+  const {children,...setup}=source()
+  const frozen_child_versions=children.map(child=>child.package_id+'@'+child.source_version+':'+child.source_fingerprint)
+  return {run_id:'run/1',branch_id:'branch/1',package_versions:[{...setup,frozen_child_versions},...children]}
+}
 function preview(){
   return {
     run_id:'run/1',branch_id:'branch/1',saved_head_revision_id:ctx.previewHead,
@@ -71,6 +77,14 @@ function preview(){
     not_included:[],unresolved:[],automatically_resolvable:[],invalid:[],
     conflicts:ctx.previewConflicts
   }
+}
+
+function withSportingProfiles(version:number,count:number){
+  const original=source()
+  return {...original,source_version:version,
+    usage:'saved_reference_calendar_with_explicit_squash_sporting_profiles',
+    children:[...original.children,{package_id:'atp_squash_sporting_profiles',package_type:'Category',
+      source_version:version-1,source_fingerprint:hash('e'),entity_count:count}]}
 }
 
 function savedWeekPreview() {
@@ -151,18 +165,13 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     }))
     api.getRunPackageState.mockImplementation(async()=>({
       fingerprint:ctx.stateFingerprint,
-      state:ctx.staged?{
-        run_id:'run/1',branch_id:'branch/1',
-        package_versions:[{package_id:'atp_tour_1990_2026_calendar_reference_setup',
-          source_fingerprint:ctx.sourceFingerprint}]
-      }:null
+      state:ctx.staged?stagedState():null
     }))
     api.previewATPCalendarReference.mockImplementation(async()=>preview())
-    api.confirmATPCalendarReference.mockImplementation(async()=>{
-      ctx.draftVersion=1;ctx.staged=true;ctx.stateFingerprint=hash('e')
-      return {state:{run_id:'run/1',branch_id:'branch/1'},
-        state_fingerprint:hash('e'),draft_version:1,already_applied:false,
-        command_id:'atp-confirm'}
+    api.confirmATPCalendarReference.mockImplementation(async(_run,_branch,request)=>{
+      ctx.draftVersion++;ctx.staged=true;ctx.stateFingerprint=hash('e')
+      return {state:stagedState(),state_fingerprint:ctx.stateFingerprint,
+        draft_version:ctx.draftVersion,already_applied:false,command_id:request.command_id}
     })
     api.saveRunPackageWorkingDraft.mockImplementation(async()=>{
       ctx.staged=false;ctx.savedHead='r1'
@@ -204,6 +213,127 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     expect(validATPCalendarCatalog({...current,children:original.children})).toBe(false)
     expect(validATPCalendarCatalog({...current,source_version:'2'})).toBe(false)
     expect(validATPCalendarCatalog({...current,usage:original.usage})).toBe(false)
+  })
+
+  it.each([[2,2],[3,3],[4,3],[5,4],[6,6],[7,8],[7,23]])(
+    'pairs Calendar Setup v%i with the correct sporting version (%i entities)',(version,count)=>{
+      const current=withSportingProfiles(version,count)
+      const children=current.children
+      expect(validATPCalendarCatalog(current)).toBe(true)
+      for(const field of [{source_version:version},{source_version:version-2},{source_version:'6'},
+          {package_id:'unreviewed'}, {entity_count:0}, {package_type:'Calendar'}]){
+        expect(validATPCalendarCatalog({...current,children:[...children.slice(0,3),{...children[3],...field}]}))
+          .toBe(false)
+      }
+      expect(validATPCalendarCatalog({...current,children:children.slice(0,3)})).toBe(false)
+      expect(validATPCalendarCatalog(withSportingProfiles(8,23))).toBe(false)
+    })
+
+  it('shows the actual sporting profile count and requires a separate review of Setup v7',async()=>{
+    api.getATPCalendarReferenceCatalog.mockResolvedValue(withSportingProfiles(7,23))
+    const response=preview()
+    response.document_identity.source_version=7
+    api.previewATPCalendarReference.mockResolvedValue(response)
+    mount()
+    expect(await screen.findByText(/Sportovní profily.*23/)).toBeInTheDocument()
+    await selectTarget()
+    expect(screen.getByRole('checkbox')).toBeEnabled()
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
+    expect(screen.getByRole('button',{name:'Potvrdit do Working Draftu'})).toBeDisabled()
+    expect(api.confirmATPCalendarReference).not.toHaveBeenCalled()
+  })
+
+  it.each(['source','head','draft','state','preview','content'])(
+    'discards both decisions when an automatic refetch changes the %s',async field=>{
+      const label='atp_tour_1990_2026_category/atp_250'
+      ctx.previewConflicts=[label+':local_divergence']
+      const client=mount()
+      await selectTarget()
+      const button=screen.getByRole('button',{name:'Potvrdit do Working Draftu'})
+      const choice=()=>screen.getByRole('combobox',{name:'Resolve '+label})
+      await userEvent.selectOptions(choice(),'use_source')
+      await userEvent.click(screen.getByRole('checkbox'))
+      expect(button).toBeEnabled()
+      if(field==='source')ctx.sourceFingerprint=hash('f')
+      if(field==='head')ctx.previewHead=ctx.savedHead='r1'
+      if(field==='draft')ctx.draftVersion=1
+      if(field==='state'){ctx.stateFingerprint=hash('f');ctx.staged=true}
+      const next=preview()
+      next.document_identity.source_fingerprint=ctx.sourceFingerprint
+      if(field==='preview')next.preview_fingerprint=hash('f')
+      if(field==='content')next.additions=['updated']
+      api.previewATPCalendarReference.mockResolvedValue(next)
+      await act(async()=>{await client.invalidateQueries()})
+      await waitFor(()=>expect(choice()).toHaveValue(''))
+      expect(screen.getByRole('checkbox')).not.toBeChecked()
+      expect(button).toBeDisabled()
+      await userEvent.click(button)
+      expect(api.confirmATPCalendarReference).not.toHaveBeenCalled()
+      await userEvent.selectOptions(choice(),'keep_run')
+      await userEvent.click(screen.getByRole('checkbox'))
+      await userEvent.click(button)
+      await waitFor(()=>expect(api.confirmATPCalendarReference).toHaveBeenCalledTimes(1))
+      expect(api.confirmATPCalendarReference.mock.calls[0][2]).toMatchObject({
+        expected_head_revision_id:next.saved_head_revision_id,expected_draft_version:next.draft_version,
+        expected_state_fingerprint:next.current_state_fingerprint,expected_preview_fingerprint:next.preview_fingerprint,
+        conflict_resolutions:{[label]:'keep_run'}
+      })
+    })
+
+  it('keeps an unchanged review on a successful passive refresh and resets a manual refresh',async()=>{
+    const client=mount()
+    await selectTarget()
+    await userEvent.click(screen.getByRole('checkbox'))
+    await act(async()=>{await client.invalidateQueries()})
+    await waitFor(()=>expect(screen.getByRole('button',{name:'Potvrdit do Working Draftu'})).toBeEnabled())
+    await userEvent.click(screen.getByRole('button',{name:'Obnovit celý náhled'}))
+    await waitFor(()=>expect(screen.getByRole('checkbox')).toBeEnabled())
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
+    expect(api.confirmATPCalendarReference).not.toHaveBeenCalled()
+  })
+
+  it.each(['conflicts','additions','invalid'])('rejects malformed %s without rendering an action',async field=>{
+    api.previewATPCalendarReference.mockResolvedValue({...preview(),[field]:[null]})
+    mount()
+    await screen.findByRole('option',{name:'Custom Run'})
+    await userEvent.selectOptions(screen.getByRole('combobox',{name:'Target Run'}),'run/1')
+    await screen.findByRole('option',{name:'Main'})
+    await userEvent.selectOptions(screen.getByRole('combobox',{name:'Target Branch'}),'branch/1')
+    expect(await screen.findByText(/Neplatná odpověď náhledu/)).toBeInTheDocument()
+    expect(screen.queryByRole('button',{name:'Potvrdit do Working Draftu'})).toBeNull()
+    expect(api.confirmATPCalendarReference).not.toHaveBeenCalled()
+  })
+
+  it.each(['draft','state'])('blocks recovery when the %s belongs to another branch',async field=>{
+    ctx.staged=true
+    ctx.draftVersion=1
+    ctx.stateFingerprint=hash('f')
+    if(field==='draft')api.getBranchWorkingDraft.mockResolvedValue({
+      run_id:'run/1',branch_id:'elsewhere',status:'dirty',draft_version:1,base_saved_revision_id:'r0',
+    })
+    else api.getRunPackageState.mockResolvedValue({
+      fingerprint:ctx.stateFingerprint,state:{...stagedState(),branch_id:'elsewhere'},
+    })
+    mount()
+    await selectTarget()
+    expect(screen.getByRole('checkbox')).toBeDisabled()
+    const recover=screen.queryByRole('button',{name:'Obnovit Save pro ATP reference'})
+    if(recover)expect(recover).toBeDisabled()
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+  })
+
+  it('refuses a response for a different command before offering Save',async()=>{
+    api.confirmATPCalendarReference.mockResolvedValue({
+      state:stagedState(),state_fingerprint:hash('e'),draft_version:1,already_applied:false,command_id:'another',
+    })
+    mount()
+    await selectTarget()
+    await userEvent.click(screen.getByRole('checkbox'))
+    await userEvent.click(screen.getByRole('button',{name:'Potvrdit do Working Draftu'}))
+    await waitFor(()=>expect(screen.getByRole('checkbox')).not.toBeChecked())
+    expect(api.confirmATPCalendarReference).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('button',{name:'Uložit Saved Revision'})).toBeNull()
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
   })
 
   it('renders sourced ISO year/week dates for earliest ATP 1990 source',async()=>{

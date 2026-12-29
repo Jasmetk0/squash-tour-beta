@@ -1,9 +1,8 @@
 """One data-driven Saved ATP profile -> ordinary native Tour preview path."""
-import json
-
 from sqlalchemy import text
 
 from beta_engine.application.atp_earth_run_calendar_preview import preview_atp_earth_weeks_on_run
+from beta_engine.application.atp_knockout_award_preview import review_saved_atp_awards
 from beta_engine.application.atp_next_gen_edition import ATPNextGenEditionPreviewRequest
 from beta_engine.application.atp_saved_snapshot_week_preview import audit_saved_atp_tour_bindings, build_saved_atp_reference_week_mapping
 from beta_engine.application.atp_saved_tour_source import read_saved_atp_source
@@ -13,7 +12,6 @@ from beta_engine.domain.tournaments.atp_knockout_profile import ATPKnockoutProfi
 from beta_engine.application.calendar_tour_service import CalendarTourCommand, CalendarTourService
 from beta_engine.domain.calendar.run_week_position import RunWeekPosition
 from beta_engine.domain.run_packages import PackageType
-from beta_engine.domain.tournaments.atp_sporting_profile import ATPSportingProfile
 
 
 def saved_profiles(state, *, occurrence_id=None):
@@ -79,9 +77,10 @@ def inspect_atp_sourced_editions(repository, *, run_id, branch_id):
                                 ["qualification_outside_run_horizon"] if qualification['outside_year_weeks'] else [])
                                 + ["native_w52_ranked_knockout_not_connected"]) if knockout else [],
                             "knockout_geometry": profile.geometry() if knockout else None,
+                            **({"knockout_award_review": review_saved_atp_awards(profile, fingerprint)} if knockout else {}),
                             **({'qualification_calendar_projection': qualification} if qualification is not None else {})})
         return {"run_id": run_id, "branch_id": branch_id, "saved_head_revision_id": revision.revision_id,
-                "entries": entries}
+                "run_calendar": calendar.to_metadata(), "entries": entries}
 
 
 def preview_atp_sourced_edition(repository, *, run_id: str, branch_id: str, occurrence_id: str,

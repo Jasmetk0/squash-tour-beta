@@ -148,6 +148,11 @@ PYTHONPATH=.:src python -m pytest -q \
    descending values. Review the general adoption gate separately from
    historical decoding. This branch checks new ATP reference packages
    and reports existing exceptions without changing the universal decoder.
+8. The general automatic runner has no policy for adopting an opening
+   Draw or for choosing an action on a Finals reservation. The explicit
+   Admin path for the three synthetic transfers is covered separately.
+   Coordinate any general runner extension with the owner of the
+   performance work. This branch leaves that runner unchanged.
 
 ### Executable limits of the current contracts
 
@@ -203,6 +208,45 @@ PYTHONPATH=.:src python -m pytest -q \
   tests/application/test_atp_knockout_award_preview.py \
   tests/domain/test_atp_knockout_profile.py tests/domain/test_knockout_award_template.py
 ```
+
+### Check a schedule in Admin
+
+On the ATP Calendar page, save the Setup in a test Run starting in
+2024 with two W52 years and offset 1. Load the Saved knockout profiles.
+Choose an event and enter two Q slots and five Main slots. Each input
+starts empty. The page checks the original Run, Branch, revision,
+calendar, evidence dates, bracket and point projection before sending
+the selection to the existing read-only `schedule-preview` endpoint.
+It checks the returned slot sequence and fingerprints. Changing target
+or editing an input invalidates the response. A background refresh of
+the same revision preserves the typed slots. Verification requires
+Web Crypto on localhost or HTTPS.
+
+The browser exercised all 19 dated v2 profiles after a server restart.
+The test entered Q slots 2 and 4 and Main slots 1, 3, 5, 7 and 9 solely
+as probes. Thirteen proposals expected 43 matches, six expected 39.
+All 19 used their own occurrence ID. The Run package state and Working
+Draft matched their previous values and the UI issued zero write requests.
+The catalogue still reports `native_w52_ranked_knockout_not_connected`.
+No proposal approves slots, schedules an event, imports players or
+produces an award. The four group profiles retain their own controls.
+
+The web contract and component selection passed 140 tests. It includes
+rejections of stale revisions, changed dates and geometry, a rehashed
+empty distribution and responses for another choice. Those tests use
+an API boundary. The five browser phases use real local HTTP and SQLite.
+
+```sh
+PYTHONPATH=.:src python -m pytest -q tests/api/test_atp_sourced_edition_catalog.py
+npm --prefix web test -- --maxWorkers=1 --testTimeout=25000 \
+  atpKnockoutSchedule.test.ts ATPKnockoutScheduleReview.test.tsx \
+  ATPSourcedEditionSelector.test.tsx ATPCalendarReferenceApplyPage.test.tsx \
+  ATPReferenceApplyPage.test.tsx ATPSavedRunWeekDetails.test.tsx \
+  atpReferenceReceipts.test.ts ATPEarthW52Reference.test.tsx atpEarthW52Reference.test.ts
+```
+
+The browser command is in the next section. Use a disposable Run for
+the Setup and Save steps. The extra 2024–25 check creates its own Run.
 
 ## Admin reference Calendar
 

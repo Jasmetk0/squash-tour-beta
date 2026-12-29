@@ -12,6 +12,7 @@ import { useLanguage } from '../../i18n/LanguageContext'
 import { formatApiError } from '../../utils/apiErrors'
 import { ATPSavedRunWeekDetails } from './ATPSavedRunWeekDetails'
 import { ATPEarthW52Reference } from './ATPEarthW52Reference'
+import { ATPKnockoutScheduleReview } from '../ATPKnockoutScheduleReview'
 import { ATPSourceApplyPage } from './ATPSourceApplyPage'
 
 const ATP_REFERENCE_YEARS = Array.from({length:37},(_,i)=>1990+i)
@@ -124,12 +125,14 @@ export function ATPCalendarReferenceApplyPage(): JSX.Element {
           : `Dated seasons: ${datedYearRanges(catalog.dated_years)} · undated seasons: ${catalog.undated_years.length}. 2026 is provisional. ISO week ≠ Run Week.`}</p>
     </>)}
     renderSourceDetails={(catalog, sourceReady) => <CalendarYearDetails catalog={catalog} sourceReady={sourceReady} />}
-    renderSavedTargetDetails={(runId, branchId, revisionId) =>
+    renderSavedTargetDetails={(runId, branchId, revisionId, clean, refreshing) =>
       <div key={JSON.stringify([runId, branchId, revisionId])}>
         <ATPSavedRunWeekDetails
           runId={runId} branchId={branchId} revisionId={revisionId}
           years={ATP_REFERENCE_YEARS} />
         <ATPEarthW52Reference runId={runId} branchId={branchId} revisionId={revisionId}/>
+        <ATPKnockoutScheduleReview runId={runId} branchId={branchId} revisionId={revisionId}
+          enabled={clean} refreshing={refreshing}/>
       </div>}
   />
 }

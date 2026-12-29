@@ -32,6 +32,17 @@ describe('Saved ATP sporting profile selection',()=>{
     expect(await screen.findByRole('alert')).toHaveTextContent('ATP source changed')
     expect(screen.queryByRole('button',{name:'Review import ATP Finals 2025'})).not.toBeInTheDocument()
   })
+  it.each(['execution','ordinal','date'])('refuses an unsafe group import (%s)',async fault=>{
+    const data=catalog(),item=data.entries[0]
+    if(fault==='execution')Object.assign(item,{execution_supported:false})
+    if(fault==='ordinal')item.calendar_projection.run_ordinals=[4]
+    if(fault==='date')item.profile.source_end_date='2025-11-31'
+    api.inspectATPSourcedEditions.mockResolvedValue(data)
+    render(panel())
+    fireEvent.click(screen.getByRole('button',{name:/Load ATP tournaments/}))
+    if(fault==='date')expect(await screen.findByRole('alert')).toHaveTextContent('Invalid Saved ATP')
+    else expect(await screen.findByRole('button',{name:'Review import ATP Finals 2025'})).toBeDisabled()
+  })
   it('leaves outside-horizon sources visible without enabling import',async()=>{
     const data=catalog()
     data.entries[0].calendar_projection={run_weeks:[],run_ordinals:[],source_finish_after_mapped_occupancy:false}

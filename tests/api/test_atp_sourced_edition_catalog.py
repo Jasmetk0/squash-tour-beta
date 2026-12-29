@@ -1,6 +1,7 @@
 """Real Saved Package reads remain independent from current source files."""
 import pytest
 
+from beta_engine.domain.run_packages import canonical_hash
 from tests.api.test_atp_saved_run_week_preview_api import _make_run
 from tests.api.test_saved_revision_history_api import ApiServer, _request
 
@@ -36,6 +37,7 @@ def test_sporting_catalog_uses_saved_profiles_and_retains_outside_horizon_source
         code, catalog = _request("GET", target)
         assert code == 200, catalog
         assert catalog["run_id"] == r and catalog["branch_id"] == b
+        assert catalog["run_calendar"]["start_year"] == 2026
         entries = {entry["profile"]["occurrence_id"]: entry for entry in catalog["entries"]}
         assert set(entries) == {
             "atp_2025_atp_finals", "atp_2025_dallas", "atp_2025_next_gen_atp_finals", "atp_2025_rotterdam",
@@ -55,6 +57,18 @@ def test_sporting_catalog_uses_saved_profiles_and_retains_outside_horizon_source
         knockout = entries['atp_2025_rotterdam']
         assert knockout['knockout_geometry']['actual_match_count'] == 43
         assert knockout['execution_supported'] is False
+        templates = set()
+        for item in entries.values():
+            if item["execution_supported"]:
+                assert "knockout_award_review" not in item
+                continue
+            review = item["knockout_award_review"]
+            assert review["profile_fingerprint"] == item["profile_fingerprint"]
+            assert review["projection"]["edition"]["format_fingerprint"] == canonical_hash(item["knockout_geometry"])
+            assert review["projection"]["edition"]["edition_id"] == item["profile"]["occurrence_id"]
+            assert review["comparison"] == "exact" and review["sporting_execution_ready"] is False
+            templates.add(review["projection"]["edition"]["award_template_fingerprint"])
+        assert len(templates) == 2
         code, refused = _request('POST', target + '/atp_2025_rotterdam/preview', {
             'command_id': 'blocked-knockout', 'expected_saved_head': catalog['saved_head_revision_id'],
             'expected_checkpoint_fingerprint': 'a'*64, 'expected_tour_fingerprint': 'b'*64,

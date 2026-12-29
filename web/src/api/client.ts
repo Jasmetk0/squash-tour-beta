@@ -381,6 +381,11 @@ export function previewATPNextGenEdition(
 export function inspectATPSourcedEditions(run:string,branch:string):Promise<import('./atpSourcedEditions').ATPSourcedEditionCatalog> {
   return request(calendarTourRoot(run,branch)+'/atp-source-editions')
 }
+export function previewATPKnockoutSchedule(run:string,branch:string,id:string,input:import('./atpKnockoutSchedule').ScheduleRequest):Promise<unknown> {
+  return request(calendarTourRoot(run,branch)+'/atp-source-editions/'+encodeURIComponent(id)+'/schedule-preview',{
+    method:'POST',body:JSON.stringify(input),
+  })
+}
 export function previewATPSourcedEdition(run:string,branch:string,occurrence:string,input:import('./calendarTour').ATPNextGenPreviewRequest):Promise<import('./calendarTour').TourPreview> {
   return request(calendarTourRoot(run,branch)+'/atp-source-editions/'+encodeURIComponent(occurrence)+'/preview',{
     method:'POST',body:JSON.stringify(input),

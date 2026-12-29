@@ -31,7 +31,7 @@ type ApplyProps<Catalog extends ApplyCatalog> = {
   isReviewed: (catalog: Catalog, preview: ATPReferencePreview, runId: string, branchId: string) => boolean
   renderSourceSummary?: (catalog: Catalog, cs: boolean) => ReactNode
   renderSourceDetails?: (catalog: Catalog | undefined, sourceReady: boolean) => ReactNode
-  renderSavedTargetDetails?: (runId: string, branchId: string, revisionId: string) => ReactNode
+  renderSavedTargetDetails?: (runId: string, branchId: string, revisionId: string, clean: boolean, refreshing: boolean) => ReactNode
 }
 
 type Resolution = 'keep_run' | 'use_source'
@@ -103,10 +103,9 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
       state.data?.state?.run_id===runId && state.data.state.branch_id===branchId &&
       typeof state.data.fingerprint==='string' && /^[0-9a-f]{64}$/.test(state.data.fingerprint))
   )
-  const settled=Boolean(
-    sameTarget && runs.isSuccess && branches.isSuccess && draft.isSuccess && state.isSuccess &&
-    !runs.isFetching && !branches.isFetching && !draft.isFetching && !state.isFetching
-  )
+  const resolved=Boolean(sameTarget && runs.isSuccess && branches.isSuccess && draft.isSuccess && state.isSuccess)
+  const refreshing=runs.isFetching||branches.isFetching||draft.isFetching||state.isFetching
+  const settled=resolved&&!refreshing
   const contextCorrect=Boolean(
     settled && source.isSuccess && review.isSuccess &&
     source.data && preview && branch && draft.data && state.data &&
@@ -416,7 +415,8 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
           {cs?'Otevřít Run':'Open Run'}</Link></p>
       </section>}
       {branch?.saved_head_revision_id&&
-        renderSavedTargetDetails?.(runId,branchId,branch.saved_head_revision_id)}
+        renderSavedTargetDetails?.(runId,branchId,branch.saved_head_revision_id,
+          resolved&&draft.data?.status==='clean'&&!pendingSave&&!confirm.isPending&&!save.isPending,refreshing)}
     </section>
   </>
 }

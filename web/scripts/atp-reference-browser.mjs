@@ -5,9 +5,10 @@ import {launch} from './phase6-chrome.mjs'
 
 const [origin,run,branch,phase] = process.argv.slice(2)
 assert.match(origin ?? '', /^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/)
-assert.ok(['stage','recover','inspect','viewer'].includes(phase))
+assert.ok(['stage','recover','inspect','viewer','knockouts'].includes(phase))
 const writes = []
 const reads = []
+const proposals = []
 let privateCompared = false
 let monitor = false
 const comparisonRequests = []
@@ -17,6 +18,7 @@ const browser = await launch((kind,{request})=>{
   if(monitor)comparisonRequests.push({method:request.method,url,body:request.postData!==undefined})
   if(url.origin !== origin) return
   if(request.method === 'GET') reads.push(url)
+  else if(request.method==='POST' && url.pathname.endsWith('/schedule-preview'))proposals.push(url.pathname)
   else if(!url.pathname.endsWith('/source-atp-reference-calendar/preview')) writes.push(url.pathname)
 })
 const expr = (fn,...args) => browser.evaluate('(' + fn.toString() + ')(' + args.map(v=>JSON.stringify(v)).join(',') + ')')
@@ -35,6 +37,47 @@ const click = text => wait(text,text=>{
   button.click()
   return true
 },text)
+
+async function checkKnockouts(){
+  await click('Načíst uložené pavouky ATP')
+  const label='Saved ATP knockout'
+  const ids=await wait('Saved tournament choices',label=>{
+    const select=[...document.querySelectorAll('select')].find(e=>e.getAttribute('aria-label')===label)
+    return select && [...select.options].map(e=>e.value).filter(Boolean)
+  },label)
+  assert.equal(new Set(ids).size,19)
+  assert.equal(ids.length,19)
+  const counts={}
+  const setSlot=(i,text)=>expr((i,text)=>{
+    const el=document.querySelectorAll('[data-atp-slot-fields] input')[i]
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,text)
+    el.dispatchEvent(new Event('input',{bubbles:true}))
+    return true
+  },i,text)
+  for(const id of ids){
+    await choose(label,id)
+    const n=await wait('verified geometry '+id,id=>{
+      const el=document.querySelector('[data-atp-slot-fields]')
+      if(el?.dataset.atpSlotFields!==id)return false
+      const fields=[...el.querySelectorAll('input')]
+      return fields.length===7 && fields.every(f=>!f.value) && el.dataset.atpMatchCount
+    },id)
+    counts[n]=(counts[n]??0)+1
+    assert.ok(await expr(()=>[...document.querySelectorAll('button')].some(b=>b.disabled && b.textContent==='Ověřit navržené sloty')))
+    // Test proposal only. No default slot or approval is stored.
+    for (const [i,value] of ['2','4','1','3','5','7','9'].entries())await setSlot(i,value)
+    await click('Ověřit navržené sloty')
+    await wait('Saved round proposal '+id,()=>document.querySelector('[data-atp-slot-review]')?.innerText.includes('Turnaj nevznikl.'))
+    await setSlot(0,'4')
+    await wait('conflicting slot invalidates the receipt',()=>!document.querySelector('[data-atp-slot-review]')&&
+      [...document.querySelectorAll('button')].some(b=>b.disabled && b.textContent==='Ověřit navržené sloty'))
+  }
+  assert.deepEqual(counts,{'39':6,'43':13})
+  const prefix='/admin/runs/'+run+'/branches/'+branch+'/calendar-tour/atp-source-editions'
+  assert.equal(reads.filter(r=>r.pathname===prefix).length,1)
+  assert.deepEqual(proposals,ids.map(id=>prefix+'/'+id+'/schedule-preview'))
+  assert.deepEqual(writes,[])
+}
 
 async function comparePrivateFile(path){
   const bytes = readFileSync(path)
@@ -122,6 +165,8 @@ try {
     assert.deepEqual(writes,[])
     await click('Potvrdit uložení všech změn')
     await wait('new Saved revision',()=>document.body.innerText.includes('Nová Saved Revision byla uložena.'))
+  } else if(phase==='knockouts'){
+    await checkKnockouts()
   } else if(phase==='inspect'){
     for(const [year,season] of [['2000','S1/'],['2001','S2/']]){
       await choose('ATP ročník pro Run',year)
@@ -135,7 +180,7 @@ try {
     }
     if(process.env.SQUASH_ATP_W52_WINDOW_FILE)await comparePrivateFile(process.env.SQUASH_ATP_W52_WINDOW_FILE)
   }
-  console.log(JSON.stringify({phase,writes,privateCompared}))
+  console.log(JSON.stringify({phase,writes,privateCompared,proposals:proposals.length}))
 } finally {
   await browser.close()
 }

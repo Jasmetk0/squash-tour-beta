@@ -1,5 +1,14 @@
-export type ATPSourcedEditionCatalog={run_id:string;branch_id:string;saved_head_revision_id:string;entries:{
+import type {TourWeek} from './calendarTour'
+
+export type ATPWindow={
+  run_ordinals?:number[];run_weeks?:{season_index:number;season_week:number;calendar_year?:number;year_week?:number}[]
+  source_finish_after_mapped_occupancy?:boolean;source_start_date?:string;source_end_date?:string;source_identity?:string
+  schema_version?:string;outside_year_weeks?:unknown[];sporting_execution_ready?:boolean
+  iso_year_weeks?:{calendar_year:number;year_week:number}[];source_urls?:string[];source_published_dates?:string[]
+}
+export type ATPSourcedEditionCatalog={run_id:string;branch_id:string;saved_head_revision_id:string;run_calendar?:TourWeek['calendar'];entries:{
   profile:{schema_version?:string;main_entrants?:number;qualification_entrants?:number;qualifier_spots?:number;occurrence_id:string;name:string;source_start_date:string;source_end_date:string;
+    wild_cards?:number;byes?:number;seeds_count?:number;main_points?:Record<string,number>;qualification_points?:Record<string,number>;
     qualification_date_status?:'not_verified'|'verified';
     qualification_date_evidence?:{start_date:string;end_date:string;source_urls:string[];published_dates:string[]};
     group_count:number;group_size:number;ranked:boolean;played_group_win_points:number;
@@ -7,8 +16,12 @@ export type ATPSourcedEditionCatalog={run_id:string;branch_id:string;saved_head_
   profile_fingerprint:string;
   execution_supported?:boolean;
   execution_blockers?:string[];
-  calendar_projection:{run_ordinals?:number[];run_weeks?:{season_index:number;season_week:number}[];source_finish_after_mapped_occupancy?:boolean};
+  calendar_projection:ATPWindow;
+  qualification_calendar_projection?:ATPWindow;
+  knockout_geometry?:unknown;
+  knockout_award_review?:unknown;
 }[]}
+export type SavedATPEntry=ATPSourcedEditionCatalog['entries'][number]
 
 /** Treat server responses as untrusted until their Saved scope and shape agree. */
 export function validateATPSourcedEditionCatalog(value:ATPSourcedEditionCatalog,run:string,branch:string,head:string):ATPSourcedEditionCatalog {
@@ -40,8 +53,9 @@ export function validateATPSourcedEditionCatalog(value:ATPSourcedEditionCatalog,
       !evidence.published_dates.every(d=>isoDate(d)&&d<=evidence.start_date)))
       throw Error('Invalid Saved ATP Qualification date evidence')
     if(!p||!/^atp_[0-9]{4}_[a-z0-9_]+$/.test(p.occurrence_id)||ids.has(p.occurrence_id)||
-      typeof p.name!=='string'||!p.name.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(p.source_start_date)||
-      !/^\d{4}-\d{2}-\d{2}$/.test(p.source_end_date)||typeof p.ranked!=='boolean'||
+      typeof p.name!=='string'||!p.name.trim()||!isoDate(p.source_start_date)||!isoDate(p.source_end_date)||
+      p.source_start_date>p.source_end_date||typeof p.ranked!=='boolean'||
+      (entry.execution_supported!==undefined&&typeof entry.execution_supported!=='boolean')||
       (knockout?(!integer(p.main_entrants,2)||!integer(p.qualification_entrants,2)||!integer(p.qualifier_spots,1)||entry.execution_supported!==false):
         (!integer(p.group_count,1)||!integer(p.group_size,2)||!integer(p.played_group_win_points,0)||!integer(p.native_announcement_lead_weeks,1)))||
       p.entrant_selection!=='admin_selected_no_automatic_race_or_age'||

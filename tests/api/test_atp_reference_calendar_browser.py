@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 import pytest
 
 from test_simulation_api import ApiServer, _request
-from tests.api.test_atp_reference_draft_recovery import _select_viewer
+from tests.api.test_atp_reference_draft_recovery import _command, _select_viewer
 from tests.api.test_atp_saved_run_week_preview_api import _make_run
 
 WEB = Path(__file__).resolve().parents[2] / "web"
@@ -36,10 +36,11 @@ def _server(uri, assets):
 def _browser(server, run, branch, phase):
     result = subprocess.run(
         ["node", str(SCRIPT), server.base_url, run, branch, phase],
-        stdout=subprocess.PIPE, text=True, timeout=300, check=True,
+        stdout=subprocess.PIPE, text=True, timeout=1200 if phase == "knockouts" else 300, check=True,
     )
     report = json.loads(result.stdout)
     assert report["phase"] == phase
+    assert report["proposals"] == (19 if phase == "knockouts" else 0)
     assert report["privateCompared"] is (phase == "inspect" and bool(os.environ.get("SQUASH_ATP_W52_WINDOW_FILE")))
     print("ATP Calendar browser", report)
     return report["writes"]
@@ -94,3 +95,24 @@ def test_reference_calendar_draft_recovery_and_saved_w52_preview(tmp_path):
         assert _browser(server, run, branch, "viewer") == []
         assert _read(server, packages) == installed
         assert _read(server, draft) == viewer
+    _knockout_proposals(uri, assets)
+
+
+def _knockout_proposals(uri, assets):
+    with _server(uri, assets) as server:
+        run, branch = _make_run(server, name="ATP manual slot proposals", start=2024, count=2)
+        draft = f"/run-containers/{run}/branches/{branch}/working-draft"
+        packages = f"/admin/runs/{run}/branches/{branch}/packages"
+        ref = server.base_url + packages + "/source-atp-reference-calendar"
+        code, source = _request("POST", ref + "/preview", {})
+        assert code == 200
+        code, staged = _request("POST", ref + "/confirm", _command(source, "schedule-source"))
+        assert code == 200
+        code, _ = _request("POST", server.base_url + draft + "/save", {"expected_draft_version": staged["draft_version"]})
+        assert code == 201
+        saved = _read(server, draft)
+        installed = _read(server, packages)
+    with _server(uri, assets) as server:
+        assert _browser(server, run, branch, "knockouts") == []
+        assert _read(server, packages) == installed
+        assert _read(server, draft) == saved

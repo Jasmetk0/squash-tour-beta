@@ -223,7 +223,8 @@ try {
     await text('Provisional application')
     await text('Applied in Main Entry window')
     assert.deepEqual(observed, [])
-  } else if (phase === 'tour-atp-create' || phase === 'tour-atp-reopen') {
+  } else if (['tour-atp-create', 'tour-atp-reopen', 'tour-atp-copy', 'tour-atp-copy-reopen'].includes(phase)) {
+    const copy = phase.startsWith('tour-atp-copy')
     if (phase === 'tour-atp-create') {
       await text('No native careers.')
       await fill('Run name', name)
@@ -241,7 +242,18 @@ try {
       assert.deepEqual(observed, ['/admin/gen2/runs/preview'])
       await click('button', 'Confirm career creation')
       await click('a', 'Open newly created career')
-      await text('Reviewed automatic Editions')
+    } else await click('a', 'Open ' + (copy ? 'ATP W52 Copy' : name))
+    await text('Reviewed automatic Editions')
+    assert(await expr(() => !document.body.innerText.includes('Adopt ranked field and draw')))
+    assert.deepEqual(await expr(() => [...document.querySelectorAll('#portable-export-mode option')]
+      .map(option => option.value)), ['full_run', 'custom_branches'])
+    if (copy) {
+      const path = await expr(() => location.pathname)
+      assert.match(path, /^\/admin\/gen2\/run-copy-[a-f0-9]+\/branch-[a-f0-9]+$/)
+      assert.equal(await expr(() => [...document.querySelectorAll('a')].find(
+        link => link.innerText === 'Open Saved career in Viewer')?.pathname), '/viewer/gen2/runs/' + path.split('/')[3])
+    }
+    if (!phase.endsWith('reopen')) {
       for (const action of ['Schedule reviewed portfolio Editions', 'Advance week']) {
         await click('button', 'Review: ' + action)
         await click('button', 'Execute tournament command')
@@ -249,7 +261,11 @@ try {
         await click('button', 'Save tournament career')
         await text(action === 'Advance week' ? 'S1 · W2 · Saved' : 'S1 · W1 · Saved')
       }
-    } else await click('a', 'Open ' + name)
+      if (copy) {
+        assert.equal(observed.length, 6)
+        assert(observed.every(path => path.startsWith('/admin/gen2/runs/run-copy-')))
+      }
+    }
     await text('S1 · W2 · Saved')
     await choose('Selected Edition', 'S2 W50 · Main 128')
     await browser.until('ten scheduled events and the selected second-season finale', () => expr(() =>
@@ -783,9 +799,12 @@ try {
       ?? [...document.querySelectorAll('p')].find(p => p.textContent.startsWith('Played matches:'))?.textContent
       ?? [...document.querySelectorAll('h2,h3,h4')].find(p => /^Next slot [1-9]/.test(p.textContent))?.textContent,
   }))
-  assert.match(result.exact_path, /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork|manual-branch)-[a-f0-9]+$/)
+  assert.match(result.exact_path, phase.startsWith('tour-atp-copy')
+    ? /^\/admin\/gen2\/run-copy-[a-f0-9]+\/branch-[a-f0-9]+$/
+    : /^\/admin\/gen2\/run-[a-f0-9]+\/(?:branch|fork|manual-branch)-[a-f0-9]+$/)
   if (withdrawn) result.withdrawn = withdrawn.player_id
-  assert(result.saved && (result.result || ['manual-recover','tour-auto-entry-defer','tour-atp-create','tour-atp-reopen'].includes(phase)))
+  assert(result.saved && (result.result || ['manual-recover','tour-auto-entry-defer','tour-atp-create','tour-atp-reopen',
+    'tour-atp-copy','tour-atp-copy-reopen'].includes(phase)))
   console.log(JSON.stringify({...result, writes: observed.length}))
 } finally {
   await browser.close()

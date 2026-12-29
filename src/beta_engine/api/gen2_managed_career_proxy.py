@@ -291,6 +291,13 @@ async def _handle_tour_intercepts(
     if native_draft_recovery_rejected(child.state.gen2):
         child.state.gen2._check_head()
         return JSONResponse({"detail": REQUIRES_REVIEW}, status_code=409)
+    binding = getattr(child.state, "imported_w52", None)
+    if binding and binding["status"] == "saved_ancestry_required" and route.method == "POST":
+        # A legacy Compact can still be inspected. Keep the entire Branch
+        # read-only, including private Edition drafts, before journaling.
+        await _discard_busy_post(receive)
+        return JSONResponse({"detail": "This ATP W52 snapshot needs the original Full or Custom archive."},
+                            status_code=409)
     if route.method == "GET" and route.suffix == "/calendar-tour/opening-status":
         return _build_opening_status_response(cfg, scope, child, opened, route.run_id)
     position = cfg.tour_position(child)

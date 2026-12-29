@@ -17,7 +17,7 @@ from beta_engine.application.run_calendar_initial_pool_preview_service import (
     RunCalendarInitialPoolPreviewRequest,
 )
 from beta_engine.domain.calendar.run_calendar import RunCalendar
-from beta_engine.domain.run_packages import CanonicalPackageDocument
+from beta_engine.domain.run_packages import CanonicalPackageDocument, canonical_hash
 from beta_engine.experiment_gen2.l5store import (
     COMPACT_SNAPSHOT_BASE,
     EMPTY_CREATION,
@@ -337,6 +337,43 @@ SEASON_PROFILE = ReviewedTourProfile(
     (1, 2, 3), (1, 2, 3, 4, 5, 6, 7), (128, 128, 16), (),
     main_seed_count=32, auto_entry=True, entry_portfolio=True, play_week=9,
 )
+
+
+@lru_cache(maxsize=1)
+def _season_identity():
+    document = package(SEASON_PROFILE)
+    graph = _read_edition_document(document.entities, SEASON_PROFILE.clock, document.explicit_scope)
+    return canonical_hash(_edition_evidence(document, graph)), graph.fingerprint
+
+
+def imported_w52_binding(runtime):
+    """Recover the reviewed controls from a verified opening, never from an archive label."""
+    from beta_engine.experiment_gen2.managed_w52_campaign import SOURCE
+
+    if runtime.clock != SEASON_PROFILE.clock:
+        return None
+    origin = runtime.summary["facts"].get("native_creation", {})
+    source = origin.get("edition_package")
+    if (not isinstance(source, dict) or source.get("source_fingerprint") != SOURCE
+            or origin.get("calendar") != SEASON_PROFILE.clock.to_metadata()
+            or runtime.native_qmain is None
+            or (canonical_hash(source), runtime.native_qmain.fingerprint) != _season_identity()):
+        return None
+    # validate_origin authenticates both creation and compact roots. Only
+    # the original creation is a usable ancestor for the first Schedule.
+    chain = runtime.store.authenticated_lineage(
+        runtime.run_id, runtime.pointer_id, expected_head=(runtime.head_id, runtime.head_root),
+    )
+    root_id, _, root = chain[-1]
+    ready = root["kind"] == NATIVE_CREATION and root_id == origin["revision_id"]
+    if ready and origin["command"]["generation"] != SEASON_PROFILE.generation.model_dump(mode="json"):
+        return None
+    return {
+        "schema_version": "managed_w52_binding.v1",
+        "profile_id": W52_CAMPAIGN,
+        "source_fingerprint": SOURCE,
+        "status": "ready" if ready else "saved_ancestry_required",
+    }
 
 
 def _season_dates(spec):

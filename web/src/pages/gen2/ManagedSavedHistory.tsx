@@ -12,7 +12,7 @@ import {ManagedSavedSport} from './ManagedSavedSport'
 
 /** History and selection stay read-only; the parent owns separately confirmed Restore. */
 export function ManagedSavedHistory({view, locked, onReviewRestore, onPrepareFork}: {
-  view: TourView; locked: boolean; onReviewRestore: (source: ManagedSavedRow, selected: ManagedSavedSelection) => void;
+  view: TourView; locked: boolean; onReviewRestore?: (source: ManagedSavedRow, selected: ManagedSavedSelection) => void;
   onPrepareFork?: (source: ManagedSavedRow, selected: ManagedSavedSelection) => void;
 }): JSX.Element {
   const cs = useLanguage().language === 'cs'
@@ -62,7 +62,7 @@ export function ManagedSavedHistory({view, locked, onReviewRestore, onPrepareFor
         <ManagedSavedSport key={selected.row.revision_id} view={view} row={selected.row} locked={locked || operation.busy}/>
         {onPrepareFork && head?.is_branch_head && <button type="button" disabled={locked || operation.busy || !view.saved}
           onClick={() => onPrepareFork(head,selected)}>{cs ? 'Připravit novou větev odsud' : 'Prepare a Fork from this revision'}</button>}
-        {!selected.row.is_branch_head && head?.is_branch_head && <>
+        {onReviewRestore && !selected.row.is_branch_head && head?.is_branch_head && <>
           {!view.saved && <p>{cs ? 'Před obnovou uložte pracovní změny.' : 'Save your Working Draft before Restore.'}</p>}
           <button type="button" disabled={locked || operation.busy || !view.saved}
             onClick={() => onReviewRestore(head, selected)}>{cs ? 'Zkontrolovat obnovu' : 'Review Restore'}</button>

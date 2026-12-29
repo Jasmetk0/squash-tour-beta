@@ -1,5 +1,5 @@
 import {validateTourPreview, validateTourView, type TourCommand, type TourPreview, type TourView} from './calendarTour'
-import {digest, managedBranchApi, managedRequestWithHeaders, ownedEditionId, record} from './gen2Managed'
+import {digest, managedBranchApi, managedRequestWithHeaders, ownedEditionId, readImportedW52, record, type ImportedW52} from './gen2Managed'
 import {readDeferredSeasons} from './gen2ClosedSeasons'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
@@ -31,7 +31,7 @@ export function readManagedDraftRecovery(value: unknown, view: Pick<TourView,'sa
   }
   return {status:value.status,entries:value.entries}
 }
-export type ManagedTour = {view: TourView; snapshot: string; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions;
+export type ManagedTour = {view: TourView; snapshot: string; importedW52?:ImportedW52; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions;
   pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; draftRecovery?:ManagedDraftRecovery}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
@@ -157,6 +157,13 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
     week.season_index * week.calendar.weeks_per_year + week.week - 1)
   const pendingAutoEntry = pendingPortfolioEntry ? undefined : readPendingAutoEntry(value.pending_auto_entry)
   const portfolioRead = readPortfolio(value.entry_portfolio)
+  const pendingId = pendingPortfolioEntry?.data.edition_id
+  const importedW52 = readImportedW52(value.imported_w52, week.calendar,
+    portfolioRead && !pendingAutoEntry && !pendingPortfolioEntry?.data.stage.startsWith('finals-') ? [
+      ...view.state.editions.map(item => item.edition.edition_id),
+      ...portfolioRead.editions.map(item => item.edition_id),
+      ...(pendingId ? [pendingId] : []),
+    ] : undefined)
   const draftRecovery = readManagedDraftRecovery(value.draft_recovery, view)
   const autoEntryOutcome = readAutoEntryOutcome(value.auto_entry_result)
   const commitmentAttention = readCommitmentAttention(value.entry_commitment_attention,portfolioRead)
@@ -164,7 +171,8 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   if (withdrawalOptions && (pendingAutoEntry?.stage !== 'draw' || pendingAutoEntry.edition_id !== withdrawalOptions.editionId)) {
     throw Error('Withdrawal availability does not match the owned pending Draw')
   }
-  return {view, snapshot, ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
+  return {view, snapshot, ...(importedW52 ? {importedW52} : {}),
+    ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}
 }

@@ -322,6 +322,7 @@ export function ManagedGen2CareerPage(): JSX.Element {
     enabled:enabled && !listed && exactKey === managedPortfolioProfileId,
     queryFn:({signal}) => managedExistingPortfolioProfile(signal),retry:false})
   const profile = listed ?? exact.data ?? (exactKey === managedPortfolioProfileId ? existingPortfolio.data : importedProfileFor(exactKey))
+  const w52Profile = capability.data?.profiles.find(item => item.id === atpSeasonId)
   const tour = profile?.kind === 'tour' && career?.branch_id
   const manualBranchHistory = profile?.kind === 'manual' && capability.data?.manual_history === true
   const hasDirectory = Boolean(tour || manualBranchHistory)
@@ -363,13 +364,13 @@ export function ManagedGen2CareerPage(): JSX.Element {
           : <Link to={managedBranchPage(career.run_id,item.branch_id)}>{cs ? 'Otevřít' : 'Open'} {item.display_name}</Link>}
       </li>)}</ul>}
     </SectionCard>}
-    {mayOpen && career?.branch_id && nativeBranchId && capability.data?.portable_archives && profile && (
+    {mayOpen && career?.branch_id && nativeBranchId && capability.data?.portable_archives && profile?.kind === 'manual' && (
       <ManagedPortableExport
         runId={career.run_id}
         currentBranchId={nativeBranchId}
         primaryBranchId={career.branch_id}
         branches={directory.isSuccess ? directory.data.branches : []}
-        isManual={profile.kind === 'manual'}
+        isManual
         capability={capability.data.portable_archives}
         cs={cs}
       />
@@ -382,6 +383,10 @@ export function ManagedGen2CareerPage(): JSX.Element {
     {career?.branch_id && nativeBranchId && mayOpen && profile?.kind === 'tour'
       && <ManagedTourCareer key={JSON.stringify([career.run_id,nativeBranchId,profile.id])}
         run={career.run_id} branch={nativeBranchId} profile={profile}
+        w52Profile={w52Profile?.kind === 'tour' ? w52Profile : undefined}
+        portable={capability.data?.portable_archives && {
+          primaryBranchId:career.branch_id, capability:capability.data.portable_archives,
+        }}
         openingStatus={capability.data?.tour_opening_status === true}
         directory={directory.isSuccess ? directory.data : undefined}
         onBranchesChanged={next => cache.setQueryData(managedBranchesKey(career.run_id),next)} />}

@@ -445,7 +445,9 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
         from beta_engine.api.gen2_admin import _inspection_version
         runtime = child.state.gen2
         _inspection_version(runtime)
-        return canonical_hash([runtime.run_id, runtime.pointer_id, runtime.head_id, runtime.head_root,
+        # An Independent Copy shares the sporting Run and can have the
+        # identical Saved and Draft position. Admin confirmation is local.
+        return canonical_hash([child.state.managed_run_id, runtime.pointer_id, runtime.head_id, runtime.head_root,
                                runtime.draft_version, runtime.draft_link, runtime.tour_fingerprint])
 
     async def _activate(opened, run_id, branch_id, *, tour):
@@ -471,6 +473,10 @@ def create_managed_admin_app(root: Path, *, port: int, dist: Path | None = None,
             if runtime.store.file_identity != opened.file_identity:
                 await app.state.lifespan.aclose()
                 raise G2ConflictError("Managed file changed during open")
+            if tour:
+                child.state.managed_run_id = run_id
+                if opened.run.package_key == profiles.IMPORTED_NATIVE:
+                    child.state.imported_w52 = profiles.imported_w52_binding(runtime)
             opened_version = (
                 runtime.store.db.execute("PRAGMA data_version").fetchone()[0] if tour else None
             )

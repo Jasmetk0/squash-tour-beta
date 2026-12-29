@@ -85,6 +85,58 @@ post-draw repairs. Counts overlap.
    version with eligibility, priority for multiple winners, fallback,
    alternate order and cutoff. Unconditional direct-entry IDs would
    guarantee a different field. Keep the existing rules for old saves.
+4. Review the shared Compact eligibility rule before enabling other
+   unscheduled Entry portfolios. An independent reproduction on the
+   small `synthetic-w52-entry-portfolio-v1` profile also lost the creation
+   revision. `runtime_l5` requires the original competition root and
+   `edition_drafts` validates that revision as native creation. A Compact
+   base has its own revision ID. Determine whether each format should
+   preserve the original ancestry or reject export, and check eligibility
+   before journaling. No change to L5, the Draft journal, the archive format,
+   the sporting identity or the Replay trust model is proposed for this slice.
+
+## Admin and Portable Careers
+
+The local test installations use the pinned, **synthetic** ATP W52 profile.
+
+| Transfer or operation | Observed behavior |
+|---|---|
+| Full, including three Branches | Import, Schedule, Save, S1 W2, restart and original-root Replay succeeded. |
+| Custom with a selected fork | The dependency was restored. The fork continued independently of the primary Branch. |
+| Renamed Custom and Independent Copy | The catalogue stays `imported-native-v1`. Admin checks the original package, clock, generation and graph against the reviewed recipe before offering automatic Entry. |
+| Compact at S1 W1 on the merge | Export and import succeeded, then Schedule returned 409 and left an unusable Draft. A zero-step audit on the compact base did not prove continuation. |
+| Compact on this branch | Refused before export of the exact ATP package, even at birth or on a fork. Imports rooted in that Compact are refused before replacement. Already installed clean legacy bases remain readable. The tests confirmed one Saved revision and zero Draft rows after rejected writes and restart. |
+| Copy and source at identical Saved heads | The copy's preview previously executed on the original via HTTP 201. Managed Tour freshness now includes the local Run identity. Swapped Execute and Save requests returned 409 in both directions. The copy's own lost-reply retry remained idempotent. |
+
+Use Full or Custom from the original installation. If an earlier failed
+Schedule already left an invalid Working Draft, the existing recovery
+check still applies. These changes do not discard or repair that journal.
+
+The independent transfer matrix used real Managed HTTP on this branch
+before the guard. The post-change selection passed five real HTTP and
+SQLite tests, including two tests generating old bytes with the unmodified
+merge. In the example below, `BASELINE` is a clean separate checkout of
+`a67574fa6f28b89820ff3126b68d9f07d05cae7f`.
+
+```sh
+SQUASH_W52_LEGACY_SOURCE="$BASELINE" PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_gen2_managed_w52_portable.py -k 'not browser'
+npm --prefix web run build
+SQUASH_MANAGED_BROWSER=1 CHROME_BIN=/usr/bin/chromium PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_gen2_managed_w52.py::test_managed_atp_review_save_and_restart \
+  tests/api/test_gen2_managed_w52_portable.py::test_w52_browser_can_schedule_an_independent_copy
+```
+
+In this Cloud image the stock Chrome pipe launcher exited during Chromium
+sandbox setup. The two browser scenarios passed in Chromium 151 using a
+local Playwright transport for the same browser script and assertions
+against the built Admin and actual loopback server. Both careers scheduled
+all ten Editions, advanced and reopened at S1 W2 with zero POSTs on reopen.
+The Independent Copy sent all six writes to its own route, kept a Viewer
+link to its local ID and left the original untouched. The separate web
+contract selection passed 187 tests, including malformed preview and
+receipt cases. The client now checks the target name, primary Branch and
+revision count. A prior 76-test import selection is included in that count.
 
 ## Reviewed templates and Wild Cards
 

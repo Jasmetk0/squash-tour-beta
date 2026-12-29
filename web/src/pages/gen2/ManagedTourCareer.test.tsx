@@ -5,7 +5,7 @@ import {MemoryRouter} from 'react-router-dom'
 
 import { LanguageProvider } from '../../i18n/LanguageContext'
 import { ManagedTourCareer } from './ManagedTourCareer'
-import type {TourProfile} from '../../api/gen2Managed'
+import {atpSeasonId, importedProfileFor, IMPORTED_NATIVE_PROFILE_ID, type TourProfile} from '../../api/gen2Managed'
 import type {ManagedBranchDirectory} from '../../api/gen2ManagedFork'
 
 const profile: TourProfile = {id:'synthetic-w52-w4-v1', kind:'tour', label:'Synthetic W52 qualification + main draw',
@@ -42,6 +42,36 @@ describe('managed synthetic tournament UI', () => {
     localStorage.setItem('squash-engine-language-v1', 'en')
   })
   afterEach(() => {cleanup(); vi.unstubAllGlobals()})
+
+  it.each([undefined, 'ready', 'saved_ancestry_required'])(
+    'does not adopt an empty field or invent a missing W52 profile for an import (%s)', async status => {
+      const current = view(1)
+      current.state.week.calendar = {...clock, season_count:3}
+      const imported_w52 = status && {schema_version:'managed_w52_binding.v1', profile_id:atpSeasonId,
+        source_fingerprint:'6daba78f03543e241799c58c0058cf25df75461c30cabf286620c6213f667b77', status}
+      const get = vi.fn(async () => json({...current, imported_w52, entry_portfolio:{saved_slot:null,edition_lists:[]},
+        pending_auto_entry:{edition_id:'entry-portfolio', stage:'schedule', command_id:'native-portfolio:schedule:0:1',
+          data:{schema_version:'native_entry_portfolio_slot.v1',stage:'schedule',ordinal:1,edition_id:null}},
+        transition_blockers:['native_auto_entry:schedule'],
+      },'proof'))
+      vi.stubGlobal('fetch',get)
+      const imported = importedProfileFor(IMPORTED_NATIVE_PROFILE_ID)
+      if (imported?.kind !== 'tour') throw Error('Expected imported Tour')
+      page(undefined,undefined,imported)
+      await screen.findByText('S1 · W1 · Saved')
+      expect(screen.queryByRole('button',{name:/Adopt ranked field/})).not.toBeInTheDocument()
+      expect(screen.queryByRole('button',{name:/Schedule reviewed/})).not.toBeInTheDocument()
+      if (status) {
+        expect(screen.queryByRole('button',{name:'Set up an Edition later'})).not.toBeInTheDocument()
+        expect(screen.getByRole('button',{name:'Load Saved revisions'})).toBeEnabled()
+        expect(screen.getByRole('link',{name:/Open Saved career/})).toHaveAttribute('href','/viewer/gen2/runs/'+run)
+        expect(screen.getByRole('alert')).toHaveTextContent(status === 'ready' ? 'could not be verified' : 'Full or Custom')
+      } else {
+        expect(screen.queryByRole('link',{name:/Open Saved career/})).not.toBeInTheDocument()
+      }
+      expect(get).toHaveBeenCalledTimes(1)
+    },
+  )
 
   it('offers all 76 FAX Editions and follows the one that waits for confirmation', async () => {
     const entryPortfolio = Array.from({length:76},(_,i) => ({edition_id:`FAX-V03-E${String(i).padStart(2,'0')}`,label:`Edition ${i}`}))

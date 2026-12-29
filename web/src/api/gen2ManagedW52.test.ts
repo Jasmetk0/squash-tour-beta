@@ -1,7 +1,7 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 
 import {readW52Review, runWeek} from './gen2W52Review'
-import {atpSeasonId, managedCapability, readW52Season} from './gen2Managed'
+import {atpSeasonId, managedCapability, readImportedW52, readW52Season} from './gen2Managed'
 
 const ids = [
   'synthetic-large-0-1', 'synthetic-padded-0', 'synthetic-large-0-2', 'synthetic-large-0-3', 'synthetic-large-0-4',
@@ -38,6 +38,31 @@ describe('server-owned synthetic W52 package', () => {
     {edition_portfolio: Array(10).fill(fixture.edition_portfolio[0])},
   ])('rejects a changed profile', patch => {
     expect(() => readW52Season({...fixture, ...patch})).toThrow()
+  })
+})
+
+describe('W52 controls for imported careers', () => {
+  const binding = {schema_version:'managed_w52_binding.v1', profile_id:atpSeasonId,
+    source_fingerprint:fixture.source_fingerprint, status:'ready'}
+  const calendar = {schema_version:'run_calendar.v1', weeks_per_year:52, season_start_year_week:1,
+    start_year:2030, season_count:3}
+  it('distinguishes an empty schedule, an absent binding, and a Compact base', () => {
+    expect(readImportedW52(binding, calendar, [])).toBe('ready')
+    expect(readImportedW52(undefined, calendar, ids)).toBeUndefined()
+    expect(readImportedW52({...binding, status:'saved_ancestry_required'}, calendar, []))
+      .toBe('saved_ancestry_required')
+  })
+  it.each([
+    {schema_version:'v2'}, {profile_id:'foreign'}, {source_fingerprint:'0'.repeat(64)}, {status:'unchecked'},
+  ])('rejects a foreign binding %j', difference => {
+    expect(() => readImportedW52({...binding,...difference}, calendar, ids)).toThrow('Imported W52 provenance')
+  })
+  it('requires an authenticated portfolio and the exact clock', () => {
+    expect(() => readImportedW52(binding, calendar)).toThrow()
+    expect(() => readImportedW52(binding, calendar, [ids[0], 'synthetic-large-8-4'])).toThrow()
+    for (const change of [{weeks_per_year:61}, {season_start_year_week:2}, {season_count:2}, {start_year:2000}]) {
+      expect(() => readImportedW52(binding, {...calendar, ...change}, ids)).toThrow()
+    }
   })
 })
 

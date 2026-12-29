@@ -28,7 +28,7 @@ from beta_engine.experiment_gen2.portable.blobs import (
     extract_provenance_and_rng,
 )
 from beta_engine.experiment_gen2.portable.identity import read_store_identity
-from beta_engine.experiment_gen2.portable.manifest_review import archive_viewer_branch
+from beta_engine.experiment_gen2.portable.manifest_review import archive_viewer_branch, require_w52_ancestry
 from beta_engine.experiment_gen2.portable.models import (
     COMPACT_OMITTED_AREAS,
     COMPACT_SNAPSHOT_FORMAT,
@@ -477,6 +477,7 @@ def _assert_compact_snapshot_compatible(
     native_origin: dict[str, Any],
 ) -> None:
     """Reject compact snapshot when sporting integrity proofs require prior Saved revision ancestry."""
+    require_w52_ancestry(native_origin)
     edition_pkg = native_origin.get("edition_package")
     if isinstance(edition_pkg, dict) and edition_pkg.get("publication_enabled") is False:
         fail(

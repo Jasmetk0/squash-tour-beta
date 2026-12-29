@@ -16,6 +16,21 @@ from beta_engine.experiment_gen2.portable.models import (
 )
 
 
+def require_w52_ancestry(native_origin: dict[str, Any]) -> None:
+    """Apply the same W52 eligibility rule to export and incoming compact bases."""
+    from beta_engine.experiment_gen2.managed_w52_campaign import SOURCE
+
+    if not isinstance(native_origin, dict):
+        fail("invalid_manifest", "The compact base lacks verified native creation facts")
+    package = native_origin.get("edition_package")
+    if isinstance(package, dict) and package.get("source_fingerprint") == SOURCE:
+        fail(
+            "compact_snapshot_requires_saved_ancestry",
+            "The synthetic ATP W52 schedule requires its original Saved history even before the first "
+            "Edition. Use a Full or Custom archive of the original career.",
+        )
+
+
 def verify_saved_branch_metadata(
     store: L5Store,
     manifest: PortableArchiveManifest,
@@ -38,6 +53,8 @@ def verify_saved_branch_metadata(
 
     if branch.branch_id == manifest.primary_branch_id:
         _verify_representative_metadata(store, manifest, root, head)
+        if root["kind"] == COMPACT_SNAPSHOT_BASE:
+            require_w52_ancestry(root["change_summary"]["compact_snapshot_origin"]["native_creation"])
 
 
 def _verify_compact_origin(manifest: PortableArchiveManifest, head: dict[str, Any]) -> None:

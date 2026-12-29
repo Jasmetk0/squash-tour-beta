@@ -320,6 +320,8 @@ def create_gen2_admin_app(database, run_id, branch_id, *, fax_w3_review=None, ra
             view["sporting_branch_id"] = runtime.branch_id
             view["branch_id"] = runtime.pointer_id
         view = _with_pending_entry(runtime, view)
+        if binding := getattr(app.state, "imported_w52", None):
+            view["imported_w52"] = binding
         if getattr(runtime, "native_fax_reference", None) is not None:
             from beta_engine.experiment_gen2.native_fax_v03_publication import can_advance, publication_read
             from beta_engine.experiment_gen2.native_fax_v03_reference import BLOCKER

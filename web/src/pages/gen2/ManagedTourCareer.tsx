@@ -3,7 +3,9 @@ import {Link} from 'react-router-dom'
 
 import {newCommandId} from '../../admin/branchSimulation'
 import type {TourAction, TourCommand, TourPreview, TourResult, TourView} from '../../api/calendarTour'
-import {isFaxReference, managedBranchPage, type TourProfile} from '../../api/gen2Managed'
+import {
+  atpSeasonId, IMPORTED_NATIVE_PROFILE_ID, isFaxReference, managedBranchPage, type PortableArchivesCapability, type TourProfile,
+} from '../../api/gen2Managed'
 import {inspectManagedDraftPromotionStatus} from '../../api/gen2ManagedDraftPromotion'
 import {
   executeManagedFork, previewManagedFork, proposeManagedBranchName,
@@ -20,6 +22,8 @@ import {useLanguage} from '../../i18n/LanguageContext'
 import {useManagedOperation} from './managedOperation'
 import {useSelectedClosedEdition} from './useSelectedClosedEdition'
 import {ManagedPastEntries} from './ManagedPastEntries'
+import {ManagedPortableExport} from './ManagedPortableExport'
+import {managedViewerEntryPage} from './managedViewerRoute'
 import {ManagedSavedHistory} from './ManagedSavedHistory'
 import {ManagedClosedSeasons} from './ManagedClosedSeasons'
 import {ManagedEditionDrafts} from './ManagedEditionDrafts'
@@ -143,8 +147,10 @@ function TourInspection({view, profile, finished, cs, names}: {
   </>
 }
 
-export function ManagedTourCareer({run, branch, profile, openingStatus, directory, onBranchesChanged}: {
+export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Profile, portable, openingStatus, directory, onBranchesChanged}: {
   run: string; branch: string; profile: TourProfile; openingStatus?: boolean; directory?: ManagedBranchDirectory
+  w52Profile?: TourProfile
+  portable?: {primaryBranchId:string; capability:PortableArchivesCapability}
   onBranchesChanged?: (directory: ManagedBranchDirectory) => void
 }): JSX.Element {
   const cs = useLanguage().language === 'cs'
@@ -162,6 +168,11 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
   const [pickedPlayers, setPickedPlayers] = useState<string[]>([])
   const view = current?.view
   const state = view?.state
+  const imported = catalogueProfile.id === IMPORTED_NATIVE_PROFILE_ID
+  const binding = imported ? current?.importedW52 : undefined
+  const profile = binding === 'ready' && w52Profile?.id === atpSeasonId ? w52Profile : catalogueProfile
+  const unresolved = Boolean(binding && profile.id !== atpSeasonId)
+  const requireHistory = profile.id === atpSeasonId || Boolean(binding)
   const forkOpen = Boolean(fork)
   const duplicateForkName = Boolean(fork && directory?.branches.some(row => row.display_name === fork.name.trim()))
   const mayReviewFork = Boolean(directory && fork && fork.name.trim() && !duplicateForkName)
@@ -178,7 +189,7 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
       setOpening(undefined); setCurrent(next); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])
     }, () => {setOpening(undefined); setCurrent(undefined); setReview(undefined); setRestoreReview(undefined); setNotice(undefined); setFork(undefined); setForkReview(undefined); setPickedPlayers([])})
   }
-  useEffect(refresh, [run, branch, profile.id, openingStatus])
+  useEffect(refresh, [run, branch, catalogueProfile.id, openingStatus])
 
   const windows = profile.campaign ?? []
   const campaignMembers = windows.flatMap(window => window.editions)
@@ -210,7 +221,7 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
   const atPairReview = state?.week.week === window?.review_week && state?.week.season_index === window?.season_index
   const admissionAllowed = member ? atPairReview && !editionSeen
     : promotion?.edition_id === target.edition_id ? promotion.state === 'ready_for_entry' : !editionSeen
-  const mayAdopt = Boolean(!profile.auto_entry && view?.saved && admissionAllowed && entrants.length === target.entry_count
+  const mayAdopt = Boolean(!profile.auto_entry && target.entry_count > 0 && view?.saved && admissionAllowed && entrants.length === target.entry_count
     && new Set(entrants).size === entrants.length)
   // The Finals slots wait for the admitted field and its reviewed Draw.
   const finalsNotDrawn = current?.pendingPortfolioEntry?.data.stage.startsWith('finals-')
@@ -373,7 +384,24 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
         ? ' · ' + pendingPortfolio.data.ordinal : '')
       : pendingEntry ? stageLabels[pendingEntry.stage][lang] : actionLabels[action][lang]
   return <>
+    {portable && binding !== 'saved_ancestry_required' && <ManagedPortableExport
+      runId={run} currentBranchId={branch} primaryBranchId={portable.primaryBranchId}
+      branches={directory?.branches ?? []} isManual={false} cs={cs}
+      capability={requireHistory || (imported && !current)
+        ? {...portable.capability, compact_snapshot:false} : portable.capability} />}
     <p>{profile.label} · Run <code>{run}</code> · Branch <code>{branch}</code></p>
+    {binding && <p><Link to={managedViewerEntryPage(run)}>
+      {cs ? 'Otevřít uloženou kariéru ve Vieweru' : 'Open Saved career in Viewer'}
+    </Link></p>}
+    {binding === 'saved_ancestry_required' ? <p role="alert">{cs
+      ? 'Tento kompaktní snapshot nemá původní historii pro rozpis W52. K pokračování použijte úplný nebo vlastní archiv původní kariéry.'
+      : 'This Compact snapshot lacks the Saved history required to schedule W52. Continue from a Full or Custom archive of the original career.'}</p>
+      : unresolved ? <p role="alert">{cs
+        ? 'Profil ATP W52 se nepodařilo ověřit. Před pokračováním stránku znovu načtěte.'
+        : 'The ATP W52 profile could not be verified. Reload the page before continuing.'}</p>
+      : requireHistory && portable && <p role="note">{cs
+        ? 'Rozpis ATP W52 vyžaduje původní historii. Přeneste jej úplným nebo vlastním archivem.'
+        : 'ATP W52 scheduling requires the original Saved history. Transfer it in a Full or Custom archive.'}</p>}
     <button type="button" disabled={operation.busy} onClick={refresh}>{cs ? 'Načíst stav turnaje' : 'Reload tournament state'}</button>
     {operation.busy && <p role="status">{cs ? 'Probíhá požadavek…' : 'Request in progress…'}</p>}
     {!view && opening && <SectionCard title={`S${opening.seasonIndex + 1} · W${opening.week}`}>
@@ -472,12 +500,12 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
         {(Object.keys(actionLabels) as ManagedAction[])
           .filter(action => (action !== 'season-transition' || atSeasonEnd)
             && (action !== 'resolve-live-entry' || Boolean(profile.auto_entry))
-            && (action !== 'create-edition' || !profile.auto_entry))
+            && (action !== 'create-edition' || (!profile.auto_entry && target.entry_count > 0)))
           .map(action => <button key={action} type="button"
-          disabled={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen || !actionAvailable[action]} onClick={() => prepare(action)}>
+          disabled={operationLocked || unresolved || !actionAvailable[action]} onClick={() => prepare(action)}>
           {cs ? 'Zkontrolovat' : 'Review'}: {label(action)}
         </button>)}
-        <button type="button" disabled={view.saved || operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen} onClick={save}>
+        <button type="button" disabled={view.saved || operationLocked || unresolved} onClick={save}>
           {cs ? 'Uložit turnajovou kariéru' : 'Save tournament career'}
         </button>
       </SectionCard>
@@ -518,8 +546,7 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
         <button type="button" disabled={operation.busy} onClick={() => setRestoreReview(undefined)}>
           {cs ? 'Zrušit obnovu' : 'Cancel Restore'}</button>
       </SectionCard>}
-      {current && <ManagedEditionDrafts tour={current}
-        locked={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen} onPosition={setCurrent} />}
+      {current && !unresolved && <ManagedEditionDrafts tour={current} locked={operationLocked} onPosition={setCurrent} />}
       {fork && <SectionCard title={cs ? 'Nová větev z uložené revize' : 'Fork from a Saved revision'}>
         <p>{cs ? 'Zdrojová větev' : 'Source Branch'} <code>{branch}</code></p>
         <p>{cs ? 'Vybraná uložená revize' : 'Selected Saved revision'} <code>{fork.selected.row.revision_id}</code>
@@ -542,8 +569,8 @@ export function ManagedTourCareer({run, branch, profile, openingStatus, director
           {cs ? 'Zrušit vytvoření větve' : 'Cancel Fork'}</button>
       </SectionCard>}
       <ManagedSavedHistory key={view.saved_head_revision_id} view={view}
-        locked={operation.busy || Boolean(review) || Boolean(restoreReview) || forkOpen} onReviewRestore={prepareRestore}
-        onPrepareFork={directory ? prepareFork : undefined} />
+        locked={operationLocked} onReviewRestore={unresolved ? undefined : prepareRestore}
+        onPrepareFork={directory && !unresolved ? prepareFork : undefined} />
     </>}
   </>
 }

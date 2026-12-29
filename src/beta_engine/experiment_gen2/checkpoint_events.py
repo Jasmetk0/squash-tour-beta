@@ -50,7 +50,11 @@ def _batch(stream):
 def _ahead(pool, stream, future):
     """The next bounded batch inflates while the consumer hashes this one."""
     while True:
-        batch = future.result()
+        try:
+            batch = future.result()
+        finally:
+            # A failed future owns its exception, whose traceback reaches this frame.
+            future = None
         if len(batch) < _BATCH:
             yield from batch
             return
@@ -83,7 +87,11 @@ def _append(store, pending, state, count):
     store.counters.blobs_read += 1
     store.counters.bytes_read += size
     if invalid is not None:
-        raise invalid
+        try:
+            raise invalid
+        finally:
+            # Break the traceback cycle here too, even with cyclic GC disabled.
+            invalid = None
     if utf8 is not None:
         utf8.decode(b"", final=True)
     return updated

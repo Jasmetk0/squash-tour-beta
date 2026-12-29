@@ -121,7 +121,7 @@ def test_only_the_ordinary_selector_can_opt_in(store, monkeypatch, check_names, 
     facts = SimpleNamespace(wanted_in_event=lambda *a: None)
     rt = SimpleNamespace(sink=_sink(store), store=store)
     select = (lambda data: _event_model(data)) if custom else _event_model
-    values = list(h._fact_texts(rt, ids, {"a"}, select, facts, named_only=True))
+    values = list(h._fact_texts(rt, ids, {"a"}, select, facts, named_only=True, verify_names=check_names))
     assert [k for k, _, _ in values] == ids
     for _, text, whole in values:
         assert whole and type(text) is (str if check_names or custom else bytes)
@@ -139,3 +139,37 @@ def test_single_and_pending_texts_still_use_the_sink(store):
     sink.get_blob = lambda _: "changed"
     with pytest.raises(G2IntegrityError, match="Pending history"):
         list(h.read_all(sink, ids, event_bytes=True))
+
+
+def test_verify_choice_is_captured_before_readers_start(store, monkeypatch):
+    from beta_engine.experiment_gen2 import archive_workers, finals_ahead
+
+    texts = [SLOT, '{"accepted":[{"match_id":"míč"}]}']
+    ids = [store.put_blob(text) for text in texts]
+    facts = SimpleNamespace(
+        wanted_in_event=lambda *a: None, unproven_events=lambda *a: set(ids),
+        learn_event=lambda *a: None,
+    )
+    rt = SimpleNamespace(
+        sink=_sink(store), store=store, _replay=False, pending=[], _check_head=lambda: None,
+        run_id="run", branch_id="branch", pointer_id="branch", head_id="head", head_root="root",
+        draft_version=0, cp=SimpleNamespace(events=()), closed={"cp.events": SimpleNamespace(root="cp")},
+        _segment_element=lambda *a: {"start": 0, "elements": ids},
+    )
+    match = SimpleNamespace(match_id="míč", run_id="run", branch_id="branch")
+    observed = []
+
+    def switch(*args):
+        monkeypatch.setenv(h.DIRECT_FLAG, "0")
+
+    def accept(reader, text, model):
+        observed.append(text)
+        return () if len(observed) == 1 else (match,)
+
+    monkeypatch.setattr(archive_workers, "absent_events", switch)
+    monkeypatch.setattr(h, "archive_facts", lambda *a: facts)
+    monkeypatch.setattr(finals_ahead, "learn_answers", lambda *a: None)
+    monkeypatch.setattr(h, "_accepted", accept)
+    monkeypatch.setenv(h.DIRECT_FLAG, "verify")
+    assert h.grouped_matches(rt, ["míč"], _event_model, named_only=True) == (match,)
+    assert observed == texts

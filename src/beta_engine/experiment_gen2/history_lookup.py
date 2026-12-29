@@ -607,7 +607,7 @@ def _validated_event(rt, digest, wanted):
     return parts[0] + ",".join(parts[1]) + parts[2], False
 
 
-def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
+def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only, verify_names):
     """``(digest, text, whole)`` of the events to decode, in history order.
 
     An event without a wanted match that is known to be valid only proves its
@@ -628,7 +628,7 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
     queued = set(unknown)
     # Pydantic accepts the authenticated bytes directly. Keep text for
     # alternate selectors and the independent match-name check.
-    binary = select_model is _event_model and os.environ.get(DIRECT_FLAG) != "verify"
+    binary = select_model is _event_model and not verify_names
     with contextlib.closing(read_all(rt.sink, unknown, event_bytes=binary)) as ahead:
         texts = zip(unknown, ahead)
 
@@ -657,7 +657,7 @@ def _fact_texts(rt, elements, remaining, select_model, facts, *, named_only):
                 yield digest, read(rt.sink, digest), True
 
 
-def _group_texts(rt, groups, select_model, facts, *, named_only=False):
+def _group_texts(rt, groups, select_model, facts, *, named_only, verify_names):
     """The texts to decode per group, without events that were already strictly validated.
 
     That is by a child process now, or by this process before (see archive_facts.py).
@@ -680,7 +680,7 @@ def _group_texts(rt, groups, select_model, facts, *, named_only=False):
         for elements, remaining in parts:
             if facts is not None:
                 with contextlib.closing(_fact_texts(rt, elements, remaining, select_model, facts,
-                                                    named_only=named_only)) as texts:
+                                                    named_only=named_only, verify_names=verify_names)) as texts:
                     yield remaining, texts
                 continue
             with contextlib.closing(read_all(rt.sink, elements)) as texts:
@@ -785,7 +785,7 @@ def grouped_matches(rt, match_ids, select_model, *, named_only=False):
                 collect(remaining, texts)
         groups = {key: remaining for key, remaining in groups.items() if remaining}
     with contextlib.closing(_group_texts(rt, groups, select_model, facts,
-                                         named_only=named_only)) as readings:
+                                         named_only=named_only, verify_names=direct == "verify")) as readings:
         for remaining, texts in readings:
             collect(remaining, texts)
             if remaining:

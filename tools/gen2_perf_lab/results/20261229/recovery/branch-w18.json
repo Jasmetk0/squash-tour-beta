@@ -4,6 +4,58 @@
     4
   ],
   "age": 62,
+  "original_comparison": {
+    "after": "1e513b52b883fd659e1c2dd1929fdf583206a207b2c4994ed679d96e71e6e3fc",
+    "before": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+    "new": {
+      "branch-007d03923e486c4cd3d973031ce07a0a": [
+        "recovery-benchmark",
+        "70f43fe557e37bc6da6110c47c7663f780da1407c810bdf712c65694f80b9aac"
+      ],
+      "perf-child": [
+        "perf-fork-head",
+        "f69a7eac3007e719bb0e37bbed64d482c2835a4d984b2952fad40ece3617bb7b"
+      ]
+    },
+    "old": {
+      "branch-007d03923e486c4cd3d973031ce07a0a": [
+        "rev-000258",
+        "b198d726fe9638232e09ce75194cda03773e9d7810c156c08ecc25516d902ad0"
+      ]
+    },
+    "positions": {
+      "branch-007d03923e486c4cd3d973031ce07a0a": [
+        95,
+        41
+      ],
+      "perf-child": [
+        95,
+        41
+      ]
+    },
+    "preserved": {
+      "l5_blobs": {
+        "rows": 2319,
+        "sha256": "ae33be3839abf9f7a06b3c77fbe6ac54694992e11eb3a951b71e61165c0cd487"
+      },
+      "l5_drafts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "l5_index": {
+        "rows": 1456,
+        "sha256": "9707f4fd939520ddfba5090056c83e17379caa7c85fa45203db37b60de6396c2"
+      },
+      "l5_meta": {
+        "rows": 2,
+        "sha256": "112babcca70e8226413405e939362daba430b6f145ca6e4f2329d025542b42d5"
+      },
+      "l5_revisions": {
+        "rows": 259,
+        "sha256": "a50e15c17407ea50f1a8a5ad04448f4d0cb6aa83329e3b67f72b5e31941a9de1"
+      }
+    }
+  },
   "output_sha256": "1e513b52b883fd659e1c2dd1929fdf583206a207b2c4994ed679d96e71e6e3fc",
   "recovery": {
     "cold_branches": {

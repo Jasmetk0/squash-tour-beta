@@ -52,7 +52,121 @@ taskset -c 3 python -m tools.bench_gen2_portable_saved "$D/121/fax.sqlite" \
 )
 ```
 
-Úplný přenos [dvou větví W05](../../tools/gen2_perf_lab/results/20261229/portable/branches-w05.json) po Restore na revizi 95 a Fork zachoval 107 revizí a 1 416 těl. Archiv měl 128 507 263 B. Čerstvé interprety po importu potvrdily obě hlavy a oba audity. Rodič potřeboval 13,57 s a 630,8 MiB, potomek 13,31 s a 641,4 MiB podle Linux VmHWM. [Před přenosem](../../tools/gen2_perf_lab/results/20261229/recovery/branch-w05.json) to bylo 14,90 s a 14,82 s. Z jednoho měření každé dvojice nelze usuzovat na zrychlení. V tomto bodě se ještě nerozhoduje o kvalifikaci do Finals.
+### Srovnání po návratu ve třech částech sezóny
+
+Ve všech případech předchází exportu Restore a po něm Fork z právě obnovené hlavy. Obě větve sdílejí těla uložená v databázi, mají různá ID i kořeny. Před exportem a po importu odpovídají oba páry (ID, kořen) původním odpovědím. Všech pět přenášených tabulek souhlasí po jednotlivých hodnotách. Počet chybějících položek v pomocném indexu je uveden zvlášť. Sloupec SQLite před již zahrnuje oba zápisy, SQLite po označuje soubor naměřený před prvním otevřením.
+
+| Zdroj | Cílová revize | Revize / těla | SQLite před, B | ZIP, B | SQLite po, B | Položky indexu před |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [W05](../../tools/gen2_perf_lab/results/20261229/portable/branches-w05.json) | 95 (W04) | 107 / 1 416 | 129 228 800 | 128 507 263 | 129 085 440 | 661 |
+| [W18](../../tools/gen2_perf_lab/results/20261229/portable/branches-w18.json) | 196 (W13) | 261 / 2 319 | 330 862 592 | 329 218 120 | 330 481 664 | 1 456 |
+| [W61](../../tools/gen2_perf_lab/results/20261229/portable/branches-w61.json) | 614 (W55) | 631 / 4 633 | 863 641 600 | 857 528 534 | 860 631 040 | 11 219 |
+
+Ve W61 vzrostla velikost proti [výchozímu jednovětvovému ZIP](../../tools/gen2_perf_lab/results/20261229/portable/transfer-w61.json) o **619 B**. Soubor před exportem i po importu byl proti příslušnému jednovětvovému souboru větší o 4 096 B. Úplný otisk 4 633 těl se v obou přenosech shoduje. Rozdíl obsahuje i Restore a nové hlavičky konkrétního vstupu. Nejde o obecnou cenu každého dalšího potomka.
+
+Na všech třech dvojicích jsme navíc porovnali původní databázi z doby **před Restore** s uzavřenou kopií **po Forku**. V původním pořadí klíčů zůstaly shodné všechny dřívější revize včetně jejich obsahu, všechna těla, metadata, prázdné koncepty a celý pomocný index. Přibyla revize obnovy a revize potomka, změnil se ukazatel rodiče a přibyl ukazatel dítěte. Ztráta obsahu pomocného indexu nastala až při přenosu. Kontrola je v oddílu `original_comparison` jednotlivých zdrojových záznamů níže.
+
+<details>
+<summary>Porovnat stav před Restore s uzavřeným výsledkem větvení</summary>
+
+Příklad pro první dvojici. Pracuje pouze se snímky vyrobenými uvedenými příkazy nad prázdným rozpracovaným deníkem.
+
+```bash
+taskset -c 2 python - "$D/65/fax.sqlite" "$D/fork05/copy.sqlite" "$D/fork05.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+from tools import compare_gen2_saved as saved
+
+original, restored, report = map(Path, sys.argv[1:])
+ident = json.loads(report.read_bytes())["identity"]
+new = {ident["branch"]: ident["restored"]["head"], "perf-child": ident["fork"]["head"]}
+old = {ident["branch"]: ident["source"]["head"]}
+skip = [entry[0] for entry in new.values()]
+if len(set(skip)) != 2:
+    raise ValueError("Expected distinct new revision IDs")
+
+
+def heads(db):
+    return {k: [r, h] for k, r, h in db.execute(saved._QUERIES["l5_branches"])}
+
+
+with saved._snapshot(original.absolute()) as (a, left), saved._snapshot(restored.absolute()) as (b, right):
+    if left != ident["input"] or heads(a.db) != old or heads(b.db) != new:
+        raise ValueError("Unexpected branch pointers")
+    if saved._schema(a.db) != saved._schema(b.db):
+        raise ValueError("Different schema")
+    additions = b.db.execute(
+        "SELECT branch_id,revision_id,root FROM l5_revisions WHERE revision_id IN (?,?)", skip
+    ).fetchall()
+    if sorted(additions) != sorted((k, *head) for k, head in new.items()):
+        raise ValueError("Missing new revisions")
+    positions = {}
+    for branch, (revision, root) in new.items():
+        entry = b.read_header(ident["run"], revision, root)
+        part = b.get_json(entry["components"]["calendar_player_sporting_checkpoint"])["seqs"]["cp.events"]
+        positions[branch] = [part["base"], len(part["window"])]
+    if len(set(map(tuple, positions.values()))) != 1:
+        raise ValueError("Different checkpoint windows")
+    preserved = {}
+    for key, query in saved._QUERIES.items():
+        if key == "l5_branches":
+            continue
+        if key == "l5_revisions":
+            cursor = b.db.execute(
+                "SELECT * FROM l5_revisions WHERE revision_id NOT IN (?,?) ORDER BY revision_id", skip
+            )
+        else:
+            cursor = b.db.execute(query)
+        preserved[key] = saved._table(key, a.db.execute(query), cursor)
+
+print(json.dumps(dict(before=left, after=right, old=old, new=new, preserved=preserved, positions=positions), sort_keys=True))
+PY
+```
+
+</details>
+
+#### Vytvoření obou větví
+
+| Zdroj | Restore wall / CPU s | Znovuotevření wall / CPU s | Fork wall ms | Otevření dítěte wall / CPU s | Dosavadní špička RSS po Restore MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [W05](../../tools/gen2_perf_lab/results/20261229/recovery/branch-w05.json) | 15,52 / 16,18 | 10,52 / 10,81 | 2,92 | 12,04 / 12,45 | 821,2 |
+| [W18](../../tools/gen2_perf_lab/results/20261229/recovery/branch-w18.json) | 61,06 / 60,69 | 57,34 / 58,73 | 2,08 | 54,85 / 56,07 | 5 096,6 |
+| [W61](../../tools/gen2_perf_lab/results/20261229/recovery/branch-w61.json) | 19,32 / 19,24 | 3,85 / 3,83 | 2,47 | 3,18 / 3,17 | 1 289,3 |
+
+Tento Fork se liší od [přímého založení větve ve správci kariér](GEN2_LAB_FORK_20261229.md). Kontrola starší revize již proběhla uvnitř Restore. Následující časy zachycují jednotlivé operace Portable Full v nových procesech.
+
+| Zdroj | Část | Wall s | CPU s | RSS MiB | MiB ZIP/s |
+| --- | --- | ---: | ---: | ---: | ---: |
+| W05 | Náhled | 3,02 | 3,01 | 116,7 | 40,65 |
+| W05 | Export | 3,23 | 3,17 | 116,7 | 37,97 |
+| W05 | Validace | 35,20 | 37,83 | 704,7 | 3,48 |
+| W05 | Import | 35,53 | 38,21 | 723,7 | 3,45 |
+| W18 | Náhled | 10,85 | 10,74 | 118,8 | 28,94 |
+| W18 | Export | 11,32 | 11,23 | 118,8 | 27,73 |
+| W18 | Validace | 141,29 | 149,65 | 1 527,0 | 2,22 |
+| W18 | Import | 143,35 | 150,91 | 1 523,1 | 2,19 |
+| W61 | Náhled | 29,49 | 29,28 | 118,8 | 27,73 |
+| W61 | Export | 24,21 | 23,96 | 118,8 | 33,78 |
+| W61 | Validace | 76,70 | 91,65 | 880,6 | 10,66 |
+| W61 | Import | 86,07 | 101,57 | 874,9 | 9,50 |
+
+#### Obě hlavy v čerstvých interpretech
+
+| Zdroj | Větev | Před wall / CPU s | Po wall / CPU s | Z toho sémantika s | Z toho audit s | VmHWM před MiB | VmHWM po MiB |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| W05 | Rodič | 14,90 / 16,27 | 13,57 / 14,77 | 10,44 | 1,31 | 637,1 | 630,8 |
+| W05 | Dítě | 14,82 / 16,17 | 13,31 / 14,67 | 10,72 | 1,35 | 643,7 | 641,4 |
+| W18 | Rodič | 47,36 / 51,60 | 63,47 / 67,27 | 55,77 | 3,46 | 1 441,9 | 1 443,4 |
+| W18 | Dítě | 50,75 / 54,81 | 57,11 / 60,86 | 51,13 | 3,68 | 1 445,9 | 1 447,1 |
+| W61 | Rodič | 29,92 / 38,05 | 30,21 / 37,92 | 15,92 | 12,22 | 874,4 | 867,4 |
+| W61 | Dítě | 33,07 / 42,13 | 30,48 / 38,31 | 15,95 | 12,55 | 868,1 | 870,1 |
+
+U větví vrácených z W18 na W13 má ZIP jen 38,4 % velikosti archivu W61 → W55. Poměr časů importu je přitom 1,67 ku 1. Zejména při prvním samostatném čtení obnovené větve se vyplatí rozdělit čas na dvě části. Pro W13 bylo sémantické ověření 55,77 s a audit 3,46 s, pro W55 pak 15,92 a 12,22 s. Počty aktivních událostí jsou 41 a 1. Výsledky se vztahují k těmto dvěma konkrétním pozicím. Jiné jsou i délka historie, obsah událostí a stav turnajů.
+
+Sémantika a audit jsou pouze části času po importu. Zbytek tvoří konfigurace, načtení knihoven, otevření úložiště a hlavičky. Měříme maximum RSS nového programu po `exec` ze souboru `/proc/self/status`. Výsledky nejsou součtem rodiče a potomka. V každém bodě jde o jeden přenos a jeden start na kombinaci podmínek, bez vyprázdnění cache operačního systému. Na jiných CPU probíhaly místy samostatné kontroly. Časy ukazují náklady konkrétní operace, jednotlivé rozdíly před a po nejsou průkazným zrychlením nebo zpomalením.
+
+Pro opakování použijte níže uvedený postup pro každý řádek zvlášť. W05 začíná z pozice 65 s `--age 9`, W18 z [pozice 78](GEN2_DEEP_LAB_20261229.md) s `--age 62` a W61 z pozice 121 s `--age 14`. Pro každou kopii zvolte jiný nový adresář a název výstupu. CPU 0 a 4, stejný nativní modul a stejné omezení pomocných procesů jako u měření Restore. První dvojice W05 se měřila s předchozí verzí lokálního obalu se samostatnou kontrolou uzavřeného zdroje, u W18 i W61 běžel níže uvedený postup přímo.
 
 ### Portable Full po Restore a Fork
 

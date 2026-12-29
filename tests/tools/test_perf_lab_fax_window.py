@@ -68,6 +68,30 @@ def test_observer_restores_dispatch_even_on_replay_error(monkeypatch):
     assert native_math.accelerator is wrong
 
 
+def test_worker_results_count_only_successful_answers_and_restore_hook(monkeypatch):
+    from beta_engine.experiment_gen2.match_workers import MatchWorkers
+
+    def answer(self, result, *, success=True):
+        if not success:
+            raise ValueError("invalid answer")
+        if result is not None:
+            self.played += 1
+        return result
+
+    monkeypatch.setattr(MatchWorkers, "_result", answer)
+    worker = object.__new__(MatchWorkers)
+    worker.played = 7
+    expected = object()
+    with lab._worker_results() as counts:
+        assert worker._result(expected) is expected
+        with pytest.raises(ValueError, match="invalid answer"):
+            worker._result(expected, success=False)
+        with pytest.raises(RuntimeError, match="worker counter"):
+            worker._result(None)
+        assert counts == {"taken": 1}
+    assert worker.played == 8 and MatchWorkers._result is answer
+
+
 def test_probe_never_loads_an_unused_binary(monkeypatch):
     from beta_engine.experiment_gen2 import native_module
 
@@ -150,6 +174,7 @@ def test_window_records_every_saved_response_and_uses_original_time_intervals(
         for i in ("1", "2")
     ]
     assert result["witnesses"] == expected
+    assert result["worker_results"] == 0
     assert (
         result["command_digest"]
         == hashlib.sha256(

@@ -144,6 +144,26 @@ def _math_calls():
         yield counts
 
 
+@contextmanager
+def _worker_results():
+    """Count complete child results actually taken over by this parent."""
+    from beta_engine.experiment_gen2.match_workers import MatchWorkers
+
+    original = MatchWorkers._result
+    counts = {"taken": 0}
+
+    def observe(workers, *args, **kwargs):
+        before = workers.played
+        result = original(workers, *args, **kwargs)
+        if workers.played != before + 1:
+            raise RuntimeError("Unexpected match worker counter")
+        counts["taken"] += 1
+        return result
+
+    with patch.object(MatchWorkers, "_result", observe):
+        yield counts
+
+
 def _loaded_binary_digest():
     """Identify a loaded, accepted binary without loading one after the measurement."""
     from beta_engine.experiment_gen2.native_module import native_module
@@ -198,6 +218,7 @@ def _commands(path, target, profile):
     with (
         patch.object(fax, "_exec_and_save", step),
         _math_calls() as calls,
+        _worker_results() as workers,
         profiler or nullcontext(),
     ):
         report = fax.run_benchmark(
@@ -220,6 +241,7 @@ def _commands(path, target, profile):
         raise RuntimeError("Missing command timings")
     result = {
         "runtime": _runtime(calls),
+        "worker_results": workers["taken"],
         "command_digest": fax.canonical_hash(witnesses),
         "witnesses": witnesses,
         "commands": commands,

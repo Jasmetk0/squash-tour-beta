@@ -18,9 +18,11 @@ def _steps():
         revision = f"rev-{i:06d}"
         key = f"input-{i}"
         root = str(i) * 64
-        header = {"sequence": i + 1, "steps": [key], "kind": "calendar_tour_authority"}
+        parent = saved[-1][0] if saved else "genesis"
+        header = {"sequence": i + 1, "steps": [key], "kind": "calendar_tour_authority",
+                  "parent_revision_id": parent}
         saved.append((revision, root, header))
-        command = {"command_id": str(i), "action": "transition"}
+        command = {"command_id": str(i), "action": "transition", "expected_saved_head": parent}
         requests[key] = {"command": command, "explicit_confirmation": True}
         result = {"verified": i, "events": ["a", "b"]}
         replies[str(i)] = {
@@ -46,7 +48,8 @@ def test_each_reply_is_bound_to_the_corresponding_request_and_revision():
 
 
 @pytest.mark.parametrize(
-    "damage", ["revision", "sequence", "kind", "steps", "id", "bool", "duplicate", "order", "missing", "extra"]
+    "damage", ["revision", "sequence", "kind", "steps", "id", "bool", "duplicate", "order",
+               "missing", "extra", "wrong-parent", "no-parent"]
 )
 def test_inconsistent_reply_evidence_is_rejected(damage):
     saved, replies, requests, store, _ = _steps()
@@ -65,8 +68,16 @@ def test_inconsistent_reply_evidence_is_rejected(damage):
     elif damage == "bool":
         replies["1"]["request"]["explicit_confirmation"] = 1
     elif damage == "duplicate":
-        requests["input-2"] = requests["input-1"]
-        replies["2"] = replies["1"]
+        requests["input-2"]["command"]["command_id"] = "1"
+        replies["2"]["command_id"] = "1"
+        replies["2"]["request"] = copy.deepcopy(requests["input-2"])
+    elif damage in {"wrong-parent", "no-parent"}:
+        command = requests["input-1"]["command"]
+        if damage == "no-parent":
+            del command["expected_saved_head"]
+        else:
+            command["expected_saved_head"] = "other"
+        replies["1"]["request"] = copy.deepcopy(requests["input-1"])
     elif damage == "order":
         keys.reverse()
     elif damage == "missing":

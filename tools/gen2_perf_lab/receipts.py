@@ -51,6 +51,9 @@ def _witnesses(store, revisions, receipts):
             raise ValueError("Expected one step in every ordered FAX revision")
         request = store.get_json(header["steps"][0])
         command = request["command"]
+        parent = header["parent_revision_id"]
+        if not parent or command.get("expected_saved_head") != parent:
+            raise ValueError(f"Command does not name its Saved parent {rid}")
         receipt = CalendarTourReceipt.model_validate_json(store.get_utf8_bytes(digest))
         if (
             receipt.command_id != command["command_id"]

@@ -346,7 +346,7 @@ taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" \
 
 ### Kontrola všech odpovědí v uložené historii
 
-[Otisky 629 kroků](../../tools/gen2_perf_lab/results/20261229/fax/receipts.json) jsou nezávislým podkladem pro porovnání živého běhu a Replay. [Sonda](../../tools/gen2_perf_lab/receipts.py) vyžaduje uzavřenou vygenerovanou kopii FAX s jedinou větví, po vzniku vždy jeden příkaz a jeden Save. Ze skutečné linie čte požadavky uložené v revizích. V aktuálním stavu zvlášť ověří kořen uzavřené sekvence `tour.receipts`, obě části akumulátoru a počet prvků. Každou odpověď validuje jako `CalendarTourReceipt` a porovná její plný požadavek s odpovídající revizí, včetně jedinečného ID příkazu. Index vyhledávání k tomu nepotřebuje.
+[Otisky 629 kroků](../../tools/gen2_perf_lab/results/20261229/fax/receipts.json) jsou nezávislým podkladem pro porovnání živého běhu a Replay. [Sonda](../../tools/gen2_perf_lab/receipts.py) vyžaduje uzavřenou vygenerovanou kopii FAX s jedinou větví, po vzniku vždy jeden příkaz a jeden Save. Ze skutečné linie čte požadavky uložené v revizích. V aktuálním stavu zvlášť ověří kořen uzavřené sekvence `tour.receipts`, obě části akumulátoru a počet prvků. Každou odpověď validuje jako `CalendarTourReceipt` a porovná její plný požadavek s odpovídající revizí, včetně jedinečného ID příkazu. Příkaz musí v `expected_saved_head` uvést svého skutečného uloženého rodiče. Index vyhledávání k tomu nepotřebuje. Otisk odpovědi pokrývá výsledek `execute`. Odpovědi `preview` a `save` v něm nejsou.
 
 - Na W05 bylo uzavřeno 103 odpovědí, v aktivním okně zůstala 1. V S2 W01 je poměr 628 + 1. Prvních 104 čtveřic se shoduje. Dále sedí všech šest dříve zaznamenaných souhrnných otisků kratších živých běhů. Zahrnují překryvy a opakování. Nová kontrola W05 → W06 navíc potvrdila jednotlivě všech 11 čtveřic i shodu celého souboru s dřívějším W06.
 - `command_digest` je kanonický otisk seřazených čtveřic (revize, akce, kořen, otisk výsledku). `reply_digest` používá ve stejném pořadí pouze dvojice (akce, otisk výsledku). Při Replay ověřuje kořeny všech revizí původní engine. Na W05 sonda během skutečného Replay od kořene ověřila stejný otisk všech 104 navrácených odpovědí jako v uložené historii.
@@ -371,3 +371,10 @@ PY
 ```
 
 V [navazujícím měření Portable Full](GEN2_LAB_IMPORT_20261229.md) se kontrolují první start po přenosu a obě hlavy po Restore a Fork. U W61 se po importu změní dostupnost pomocných procesů při prvním načtení.
+
+### Samostatné sondy výpočtu a čtení
+
+- Nové výstupy `fax_window --target` mají také `worker_results`. Udává, kolikrát rodič převzal úplný výsledek zápasu od potomka. Sonda sleduje úspěšný přírůstek `MatchWorkers.played` bez zásahu do výběru pracovníků. Při jiném rozvržení práce se počet může lišit. `runtime.sport_math_calls` měří výhradně výběr aritmetiky v rodiči. Počet současně pozorovaných procesů není počet zpracovaných zápasů.
+- Časování `--restore-phases` v nástroji `tools.bench_gen2_recovery` zahrnuje ověření předka, převzetí hlavy po zápisu a vnořené načtení checkpointu. Samostatná [sonda řádků](../../tools/gen2_perf_lab/restore_rows.py) kontroluje pořadí načtených řádků, převzetí objektů a každý nový kanonický otisk. Používejte ji s aktivním nativním zapisovačem a profilem `fast`. Vypočítává další SHA-256, proto její časy nezahrnujeme do párového porovnání.
+
+[Podrobnosti ověření a párová měření vrácení W19 na stav W18](GEN2_RESTORE_WINDOW_20261229.md).

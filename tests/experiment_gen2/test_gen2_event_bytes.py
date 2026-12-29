@@ -173,3 +173,23 @@ def test_verify_choice_is_captured_before_readers_start(store, monkeypatch):
     monkeypatch.setenv(h.DIRECT_FLAG, "verify")
     assert h.grouped_matches(rt, ["míč"], _event_model, named_only=True) == (match,)
     assert observed == texts
+
+
+@pytest.mark.parametrize("text", [
+    '{"accepted":[',
+    '{"accepted":["\\ud800"]}',
+    '{"advance":{"run_id":"hráč"}',
+    '{"accepted":[]}X',
+])
+def test_bad_event_json_preserves_the_original_text_error(text):
+    import json
+
+    def failure(raw):
+        with pytest.raises(ValidationError) as caught:
+            h.decode_event(raw, _event_model)
+        error = caught.value
+        assert error.error_count() == 1
+        assert error.errors()[0]["type"] == "json_invalid"
+        return error.title, str(error), json.dumps(error.errors()), error.json()
+
+    assert failure(text.encode()) == failure(text)

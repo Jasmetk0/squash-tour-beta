@@ -272,8 +272,21 @@ def _hinted_event_model(text):
 
 def decode_event(text, select_model):
     """Use canonical member order as a parser hint only, never as schema evidence."""
+    from pydantic import ValidationError
+
     model = _hinted_event_model(text) or select_model(json.loads(text))
-    event = model.model_validate_json(text)
+    try:
+        event = model.model_validate_json(text)
+    except ValidationError as exc:
+        # A syntax error exposes the whole input, unlike a field error.
+        # Keep the original JSON-serializable diagnostic without validating
+        # twice or constructing text on successful reads.
+        if isinstance(text, bytes) and exc.error_count() == 1:
+            detail, = exc.errors(include_input=False, include_url=False)
+            if detail["type"] == "json_invalid" and not detail["loc"]:
+                detail["input"] = text.decode()
+                raise ValidationError.from_exception_data(exc.title, [detail], input_type="json") from None
+        raise
     if "schema_version" not in event.model_fields_set:
         raise G2IntegrityError("Closed event lacks an explicit schema version")
     return event

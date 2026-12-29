@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import json
-from typing import Literal, NamedTuple
+from typing import Any, Literal, NamedTuple
 
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from beta_engine.application.native_entry_portfolio_slot import eligible_native_identities
 from beta_engine.domain.finals import (
@@ -75,6 +75,25 @@ def _records(rt, sequence, active, model):
     yield from active
 
 
+class _ReceiptPart(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="ignore", strict=True)
+
+
+class _CompletedEditions(_ReceiptPart):
+    completed_editions: Any = Field(default_factory=dict)
+
+
+class _ReceiptCompletions(CalendarTourReceipt):
+    """Accepts exactly the texts of ``CalendarTourReceipt``, but keeps only what completes an Edition.
+
+    A season of receipts is several hundred MiB of applications nobody needs
+    here. They are parsed as before, only no objects are made of them.
+    """
+
+    request: _ReceiptPart
+    result: _CompletedEditions
+
+
 def _completing_receipts(rt, required, facts):
     """Every receipt, except archived ones already validated to complete no required Edition."""
     digests = rt.closed["tour.receipts"].element_digests(rt.sink)
@@ -82,17 +101,23 @@ def _completing_receipts(rt, required, facts):
             rt, digests, lambda digest: facts.receipt_without(CalendarTourReceipt, digest, required), facts):
         if text is None:
             continue
-        record = CalendarTourReceipt.model_validate_json(text)
-        facts.learn_receipt(CalendarTourReceipt, digest, record)
+        record = _ReceiptCompletions.model_validate_json(text)
+        facts.learn_completions(CalendarTourReceipt, digest, record.command_id, record.result.completed_editions)
         yield record
     yield from rt.signed.receipts
 
 
+def _completed(record):
+    if isinstance(record.result, _CompletedEditions):
+        return record.result.completed_editions
+    return record.result.get("completed_editions", {})
+
+
 def _collect_completed_receipts(rt, required):
     found, facts = {}, archive_facts(rt)
-    for rec in (_records(rt, "tour.receipts", rt.signed.receipts, CalendarTourReceipt)
+    for rec in (_records(rt, "tour.receipts", rt.signed.receipts, _ReceiptCompletions)
                 if facts is None else _completing_receipts(rt, required, facts)):
-        for eid, result in rec.result.get("completed_editions", {}).items():
+        for eid, result in _completed(rec).items():
             if eid in required:
                 if eid in found:
                     raise ValueError(f"Duplicate Finals source completion: {eid}")

@@ -107,3 +107,67 @@ def test_probe_never_replaces_existing_private_copy(tmp_path):
         probe.run(source, tmp_path)
     assert source.read_bytes() == b"fixture"
     assert previous.read_bytes() == b"already here"
+
+
+def test_retention_rejects_an_existing_directory_before_any_work(tmp_path):
+    source = tmp_path / "input.sqlite"
+    source.write_bytes(b"fixture")
+    keep = tmp_path / "private"
+    keep.mkdir()
+    existing = keep / "fax.sqlite"
+    existing.write_bytes(b"original")
+    with pytest.raises(FileExistsError):
+        probe.run(source, tmp_path, keep_import=keep)
+    assert existing.read_bytes() == b"original"
+    assert not (tmp_path / "source.sqlite").exists()
+
+
+@pytest.mark.parametrize("damage", ["none", "copy", "source-wal", "retained", "retained-wal"])
+def test_pre_open_copy_is_distinct_from_the_opened_store(tmp_path, monkeypatch, damage):
+    source = tmp_path / "input.sqlite"
+    source.write_bytes(b"fixture")
+    target = tmp_path / "restored.sqlite"
+    keep = tmp_path / "retained"
+    closed = keep / "fax.sqlite"
+    original = probe._copy_closed
+    order = []
+
+    def copy(src, dst, digest):
+        if src == target and damage == "copy":
+            src.write_bytes(b"changed")
+        original(src, dst, digest)
+        if src == target and damage == "source-wal":
+            (tmp_path / "restored.sqlite-wal").touch()
+
+    def phase(root, key, timings, *args, **kwargs):
+        order.append(key)
+        timings[key] = {"wall_ns": 10}
+        if key == "export":
+            (root / "full.sqg2").write_bytes(b"zip")
+        if key == "import":
+            target.write_bytes(b"before")
+        if key == "cold":
+            assert closed.read_bytes() == target.read_bytes() == b"before"
+            target.write_bytes(b"opened")
+            if damage == "retained":
+                closed.write_bytes(b"tampered")
+            elif damage == "retained-wal":
+                (keep / "fax.sqlite-wal").touch()
+        return {
+            "archive_digest": hashlib.sha256(b"zip").hexdigest(), "archive_size_bytes": 3,
+            "revision_count": 1, "blob_count": 1, "expected_branch_heads": {},
+            "rng_contract": {}, "cold_open_phases": {},
+        }
+
+    monkeypatch.setattr(probe, "_phase", phase)
+    monkeypatch.setattr(probe, "_copy_closed", copy)
+    monkeypatch.setattr(probe, "_check_transfer", lambda *args: None)
+    if damage == "none":
+        report = probe.run(source, tmp_path, keep_import=keep)
+        assert report["restored_sha256_before_open"] == probe._closed_digest(closed)
+        assert target.read_bytes() == b"opened" and closed.read_bytes() == b"before"
+        assert order == ["preview", "export", "validate", "import", "cold"]
+    else:
+        with pytest.raises((ValueError, RuntimeError), match="changed|checkpoint"):
+            probe.run(source, tmp_path, keep_import=keep)
+        assert ("cold" in order) == damage.startswith("retained")

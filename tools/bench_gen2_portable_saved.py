@@ -156,16 +156,22 @@ def _check_files(source, identity, before, root, preview):
         raise RuntimeError("Source copy or archive hash changed")
 
 
-def run(source: Path, root: Path, *, profile=False):
+def _copy_closed(source, target, digest):
+    with source.open("rb") as src, target.open("xb") as dst:
+        shutil.copyfileobj(src, dst)
+    if _closed_digest(target) != digest:
+        raise RuntimeError("Source changed during copy")
+
+
+def run(source: Path, root: Path, *, profile=False, keep_import=None):
     identity = source.lstat()
     before = _closed_digest(source)
     copy = root / "source.sqlite"
     archive = root / "full.sqg2"
     imported = root / "restored.sqlite"
-    with source.open("rb") as src, copy.open("xb") as dst:
-        shutil.copyfileobj(src, dst)
-    if _closed_digest(copy) != before:
-        raise RuntimeError("Source changed during copy")
+    if keep_import is not None and (keep_import.exists() or keep_import.is_symlink()):
+        raise FileExistsError(keep_import)
+    _copy_closed(source, copy, before)
 
     phases = {}
     preview = _phase(root, "preview", phases, profile=profile)
@@ -177,9 +183,16 @@ def run(source: Path, root: Path, *, profile=False):
     receipt = _phase(root, "import", phases, preview, profile=profile)
     imported_digest = _closed_digest(imported)  # opening L5Store later switches journal mode
     imported_bytes = imported.stat().st_size
+    if keep_import is not None:
+        keep_import.mkdir(mode=0o700)
+        _copy_closed(imported, keep_import / "fax.sqlite", imported_digest)
+        if _closed_digest(imported) != imported_digest:
+            raise RuntimeError("Import changed during copy")
     cold = _phase(root, "cold", phases, preview, profile=profile)
     _check_transfer(root, preview, receipt, cold)
     _check_files(source, identity, before, root, preview)
+    if keep_import is not None and _closed_digest(keep_import / "fax.sqlite") != imported_digest:
+        raise RuntimeError("Retained import changed during verification")
     for name in ("preview", "export", "validate", "import"):
         phases[name]["archive_mib_s"] = round(preview["archive_size_bytes"] * 1e9 / phases[name]["wall_ns"] / 2**20, 3)
     return {
@@ -201,11 +214,13 @@ def main():
     parser.add_argument("database", type=Path, help="Closed snapshot of a generated native career")
     parser.add_argument("--profile", action="store_true", help="Separate diagnostic pass with cProfile")
     parser.add_argument("--keep", type=Path, help="Keep local copies under this NEW private directory")
+    parser.add_argument("--keep-import", type=Path, help="Copy the closed import before opening it into a NEW private directory")
     args = parser.parse_args()
     if args.keep:
         args.keep.mkdir(mode=0o700)
     with nullcontext(args.keep) if args.keep else TemporaryDirectory(prefix="portable-saved-") as root:
-        print(json.dumps(run(args.database, Path(root).resolve(), profile=args.profile), indent=2))
+        report = run(args.database, Path(root).resolve(), profile=args.profile, keep_import=args.keep_import)
+        print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

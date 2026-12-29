@@ -358,3 +358,5 @@ if replay["source_sha256"] != saved["source_sha256"] or replay["breakdown"]["rep
     raise ValueError("Replay replies do not match Saved")
 PY
 ```
+
+V [navazujícím měření Portable Full](GEN2_LAB_IMPORT_20261229.md) se kontrolují první start po přenosu a obě hlavy po Restore a Fork. U W61 se po importu změní dostupnost pomocných procesů při prvním načtení.

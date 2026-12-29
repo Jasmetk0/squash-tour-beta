@@ -493,6 +493,42 @@ class TournamentGroupStandingsBuilder:
         )
 
     @staticmethod
+    def verify_recorded(
+        recorded_json: str | bytes,
+        *,
+        schedule: TournamentGroupMatchScheduleAuthority,
+        receipts: tuple[TournamentGroupResultReceipt, ...],
+        command_id: str,
+        admin_tie_resolutions: tuple[TournamentGroupTieResolutionDecision, ...],
+        expected_version: Literal[
+            "tournament_group_standings_authority.v3",
+            "tournament_group_standings_authority.v4",
+        ],
+    ) -> TournamentGroupStandingsAuthority:
+        """Check a RET-era table without upgrading or replacing it.
+
+        The caller must supply the original edition policy, command, frozen
+        schedule, receipts derived from authenticated results and audited Admin
+        decisions independently of the table. A table cannot vouch for itself.
+        The older v1/v2 readers keep their existing contracts.
+        """
+        if expected_version not in {
+            "tournament_group_standings_authority.v3",
+            "tournament_group_standings_authority.v4",
+        }:
+            raise ValueError("Expected an explicit RET-era standings version")
+        recorded = TournamentGroupStandingsAuthority.model_validate_json(recorded_json)
+        if recorded.schema_version != expected_version:
+            raise ValueError("Recorded standings differ from the frozen edition version")
+        rebuilt = TournamentGroupStandingsBuilder.build(
+            schedule=schedule, receipts=receipts, command_id=command_id,
+            admin_tie_resolutions=admin_tie_resolutions, schema_version=expected_version,
+        )
+        if recorded != rebuilt:
+            raise ValueError("Recorded standings do not replay from independent evidence")
+        return recorded
+
+    @staticmethod
     def _apply_receipt(
         stats: dict[str, _MutableStanding],
         receipt: TournamentGroupResultReceipt,

@@ -4,6 +4,8 @@ The completed scores use the existing standings fixtures. RET evidence comes
 from a deterministic MatchEngine simulation, including its real rally log.
 """
 
+import json
+
 import pytest
 
 from beta_engine.core import DeterministicRng
@@ -164,7 +166,7 @@ def test_tie_narrowed_to_two_preserves_v3_admin_order_and_rejects_stale_evidence
         body = original.model_dump(mode="json")
         body["schema_version"] = version
         with pytest.raises(ValueError, match="evidence differs"):
-            TournamentGroupStandingsAuthority.model_validate(body)
+            TournamentGroupStandingsAuthority.model_validate_json(json.dumps(body))
 
 
 def test_v4_retirement_cannot_be_inferred_before_first_rally():
@@ -176,8 +178,6 @@ def test_v4_retirement_cannot_be_inferred_before_first_rally():
 
 @pytest.mark.parametrize("damage", ["missing_version", "legacy_version", "zero", "boolean", "missing_count"])
 def test_v4_json_requires_explicit_played_retirement_evidence(damage):
-    import json
-
     table = _build(_receipts(_direct(_retirement("A-B", "B")), V4), V4)
     body = json.loads(table.model_dump_json())
     receipt = next(r for r in body["source_results"] if r["match_id"] == "A-B")
@@ -231,6 +231,8 @@ def _verify_capture(capture):
     rebuilt = _historical_table()
     assert rebuilt.model_dump_json() == capture["json"]
     assert rebuilt.fingerprint == capture["fingerprint"]
+    verified = _verify_recorded(historical, V3, rebuilt.source_results, rebuilt.admin_tie_resolutions)
+    assert verified.model_dump_json() == capture["json"]
 
 
 def test_rebuild_detects_changed_historical_order_even_with_contiguous_positions():
@@ -245,13 +247,65 @@ def test_rebuild_detects_changed_historical_order_even_with_contiguous_positions
     assert loaded.fingerprint == altered.fingerprint != original.fingerprint
     rebuilt = _build(loaded.source_results, V3, loaded.admin_tie_resolutions)
     assert rebuilt == original and rebuilt != loaded
+    with pytest.raises(ValueError, match="independent evidence"):
+        _verify_recorded(altered, V3, _receipts(_narrowed(), V3), original.admin_tie_resolutions)
+
+
+def _verify_recorded(table, version, receipts, decisions=()):
+    return TournamentGroupStandingsBuilder.verify_recorded(
+        table.model_dump_json(), schedule=schedule_four(), receipts=tuple(reversed(receipts)),
+        command_id="retirement-head-to-head", admin_tie_resolutions=decisions, expected_version=version,
+    )
+
+
+def test_replay_preserves_the_original_admin_decision_and_rejects_a_valid_alternative():
+    table = _historical_table()
+    before = table.model_dump_json()
+    receipts = _receipts(_narrowed(), V3)
+    (decision,) = table.admin_tie_resolutions
+    restored = _verify_recorded(table, V3, receipts, (decision,))
+    assert restored.model_dump_json() == before and restored.fingerprint == table.fingerprint
+
+    reversed_order = decision.model_copy(update={"ordered_player_ids": ("B", "A")})
+    alternative = _build(receipts, V3, (reversed_order,))
+    assert [r.player_id for r in alternative.groups[0].rows] == ["D", "C", "B", "A"]
+    _roundtrip(alternative)
+    with pytest.raises(ValueError, match="independent evidence"):
+        _verify_recorded(alternative, V3, receipts, (decision,))
+    with pytest.raises(TournamentGroupStandingsUnresolvedTie):
+        _verify_recorded(table, V3, receipts)
+    assert table.model_dump_json() == before
+
+
+def test_replay_checks_v4_rally_count_against_independent_receipts():
+    receipts = _receipts(_direct(_retirement("A-B", "B")), V4)
+    table = _build(receipts, V4)
+    assert _verify_recorded(table, V4, receipts) == table
+    changed = tuple(
+        r.model_copy(update={"rally_count": r.rally_count + 1}) if r.match_id == "A-B" else r
+        for r in receipts
+    )
+    altered = _build(changed, V4)
+    assert altered.groups == table.groups and altered.fingerprint != table.fingerprint
+    with pytest.raises(ValueError, match="independent evidence"):
+        _verify_recorded(altered, V4, receipts)
+
+
+@pytest.mark.parametrize(("actual", "expected"), [(V3, V4), (V4, V3)])
+def test_even_a_table_without_ret_cannot_choose_its_own_policy(actual, expected):
+    receipts = _receipts(_direct(played("A-B", "A", "B", "A", (2, 0))), actual)
+    table = _build(receipts, actual)
+    assert _verify_recorded(table, actual, receipts) == table
+    with pytest.raises(ValueError, match="frozen edition version"):
+        _verify_recorded(table, expected, receipts)
+    with pytest.raises(ValueError, match="explicit RET-era"):
+        _verify_recorded(table, "tournament_group_standings_authority.v2", receipts)
 
 
 if __name__ == "__main__":
     # Run this same file twice with PYTHONPATH=src:. and python -B -P, first
     # from a clean a67574fa checkout (capture), then the candidate (verify).
     import hashlib
-    import json
     import sys
     from pathlib import Path
 

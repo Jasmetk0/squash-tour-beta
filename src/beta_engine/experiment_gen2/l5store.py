@@ -346,7 +346,7 @@ class L5Store:
         self.counters.bytes_read += len(raw)
         return raw
 
-    def iter_utf8_bytes(self, digests):
+    def iter_utf8_bytes(self, digests, *, one_ahead=False):
         """``get_utf8_bytes`` of every digest in order, reading slightly ahead.
 
         zlib and SHA-256 release the GIL for these large texts, so the next few
@@ -358,10 +358,14 @@ class L5Store:
         """
         source = iter(digests)
         waiting = deque()
-        with ThreadPoolExecutor(max_workers=READ_AHEAD, thread_name_prefix="g2-l5-read") as pool:
+        # Large strict models keep the caller busy. Overlap one future body
+        # with validation, leaving the ordinary queue for other readers.
+        depth = min(READ_AHEAD, 2) if one_ahead else READ_AHEAD
+        workers = 1 if one_ahead else READ_AHEAD
+        with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="g2-l5-read") as pool:
             try:
                 while True:
-                    while len(waiting) < READ_AHEAD:
+                    while len(waiting) < depth:
                         try:
                             digest = next(source, _END)
                             if digest is _END:

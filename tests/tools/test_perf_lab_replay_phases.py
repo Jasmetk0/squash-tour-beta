@@ -76,11 +76,14 @@ def test_observers_end_on_success_and_failure(monkeypatch, outcome):
         assert [row[0] for row in costs["revision_samples"]] == [4, 4]
         assert costs["revision_columns"] == ["ordinal", "rss_kib", "peak_kib"]
         assert costs["audit_history"]["calls"] == 1
+        reply = fax_window.fax.canonical_hash({"command": {"action": "transition"}})
+        assert costs["reply_digest"] == fax_window.fax.canonical_hash([["transition", reply]] * 2)
         assert costs["replay_check"]["calls"] == costs["execute"]["transition"]["calls"] == 2
     else:
         expected = "integrity check refused" if outcome == "raise" else "timing coverage"
         with pytest.raises(ValueError, match=expected):
             wrapped("run", "branch")
+        assert "reply_digest" not in costs
     assert L5Runtime.replay_check is check
     assert tuple(gc.callbacks) == before
     assert L5Runtime.execute is execute
@@ -112,6 +115,26 @@ def test_nested_checkpoint_and_logs_are_distinct(monkeypatch):
     assert calls == [("run", "head", "root"), "run"]
     assert costs["audit_checkpoint"]["calls"] == costs["inspect_logs"]["calls"] == 1
     assert l5audit.audit_checkpoint is checkpoint and fax_logs.inspect_logs is logs
+
+
+@pytest.mark.parametrize("as_keyword", [True, False])
+def test_replay_encoding_counts_only_the_original_replay_call(as_keyword):
+    store = SimpleNamespace(serial_encoding_stats={"calls": 70, "models": 69, "bytes": 700})
+    costs = {}
+
+    def replay(store):
+        store.serial_encoding_stats.update(calls=74, models=70, bytes=742, fallback=1)
+        return {"steps": 0, "revisions": 0}
+
+    wrapped = replay_phases.observe("_replay", replay, costs)
+    if as_keyword:
+        wrapped(store=store)
+    else:
+        wrapped(store)
+    assert costs["replay_encoding"] == {
+        "calls": 4, "models": 1, "bytes": 42, "fallback": 1, "verified": 0
+    }
+    assert store.serial_encoding_stats["calls"] == 74
 
 
 def test_record_only_active_compaction_counters_and_keep_last_point():

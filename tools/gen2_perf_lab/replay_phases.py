@@ -48,7 +48,7 @@ def _gc_observer(counts):
     return on_gc
 
 
-def _execute(call, actions):
+def _execute(call, actions, replies=None):
     @wraps(call)
     def measured(rt, request_json, *, journal=True):
         if journal or not rt._replay:
@@ -66,6 +66,11 @@ def _execute(call, actions):
             _add(stages.setdefault(stage or "unknown", {}), start, end)
         timers = row.setdefault("engine_wall_s", Counter())
         timers.update(Counter(rt.timers) - before)
+        if replies is not None:
+            from tools.bench_fax_v03_full_season import canonical_hash
+
+            # The action timer excludes the observer. The full audit includes it.
+            replies.append([action, canonical_hash(result)])
         return result
 
     return measured
@@ -137,22 +142,35 @@ def observe(name, call, costs):
             gc.callbacks.append(on_gc)
             stack.callback(gc.callbacks.remove, on_gc)
             actions = costs["execute"] = {}
+            replies = []
             checks = costs["replay_check"] = {}
             memory = costs["end_of_ordinal"] = {}
             # Row i (starting at 1) follows the i-th successful replay_check.
             trace = costs["revision_samples"] = []
             costs["revision_columns"] = ["ordinal", "rss_kib", "peak_kib"]
             stack.enter_context(patch.object(
-                L5Runtime, "execute", _execute(L5Runtime.execute, actions)
+                L5Runtime, "execute", _execute(L5Runtime.execute, actions, replies)
             ))
             stack.enter_context(patch.object(
                 L5Runtime, "replay_check", _checks(L5Runtime.replay_check, checks, memory, trace)
             ))
+            # The same store may already have encoded models during inspection.
+            store = args[0] if args else kwargs["store"]
+            stats = getattr(store, "serial_encoding_stats", {})
+            before = stats.copy()
             audit = call(*args, **kwargs)
+            costs["replay_encoding"] = {
+                key: stats.get(key, 0) - before.get(key, 0)
+                for key in ("calls", "models", "bytes", "verified", "fallback")
+            }
         # This benchmark is for generated FAX sessions with no manual Restores.
-        if (audit["steps"] != sum(row["calls"] for row in actions.values())
+        if (audit["steps"] != len(replies)
+                or audit["steps"] != sum(row["calls"] for row in actions.values())
                 or audit["revisions"] != checks.get("calls", 0)):
             raise ValueError("Incomplete Replay timing coverage")
+        from tools.bench_fax_v03_full_season import canonical_hash
+
+        costs["reply_digest"] = canonical_hash(replies)
         return audit
 
     return measured

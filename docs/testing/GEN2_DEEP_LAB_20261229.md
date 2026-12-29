@@ -332,3 +332,29 @@ taskset -c 0,4 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" \
 ```
 
 [Kontrolní pokus na Linuxu](../../tools/gen2_perf_lab/results/20261229/recovery/linux-peak-control.json) ukázal, že `getrusage(RUSAGE_SELF).ru_maxrss` může po spuštění nového Pythonu přes `subprocess` přenést i maximum spouštěcího procesu. Po alokaci a uvolnění 128 MiB v rodiči měl nový interpret při vstupu `ru_maxrss` 142 208 KiB a `/proc/self/status` uváděl `VmHWM` 10 968 KiB. Po vytvoření 24 MiB v potomkovi zůstalo první číslo stejné, druhé vzrostlo na 35 588 KiB. V obou skutečných větvích by první metrika ukázala shodných 876 744 KiB. Proto sonda zachovává původní `child_peak_rss_kib` a vrací i `child_vm_hwm_kib` pro paměť po exec, pokud ji Linux zpřístupňuje. Pro testy celého stromu procesů dál platí samostatné vzorkování RSS a PSS.
+
+### Kontrola všech odpovědí v uložené historii
+
+[Otisky 629 kroků](../../tools/gen2_perf_lab/results/20261229/fax/receipts.json) jsou nezávislým podkladem pro porovnání živého běhu a Replay. [Sonda](../../tools/gen2_perf_lab/receipts.py) vyžaduje uzavřenou vygenerovanou kopii FAX s jedinou větví, po vzniku vždy jeden příkaz a jeden Save. Ze skutečné linie čte požadavky uložené v revizích. V aktuálním stavu zvlášť ověří kořen uzavřené sekvence `tour.receipts`, obě části akumulátoru a počet prvků. Každou odpověď validuje jako `CalendarTourReceipt` a porovná její plný požadavek s odpovídající revizí, včetně jedinečného ID příkazu. Index vyhledávání k tomu nepotřebuje.
+
+- Na W05 bylo uzavřeno 103 odpovědí, v aktivním okně zůstala 1. V S2 W01 je poměr 628 + 1. Prvních 104 čtveřic se shoduje. Dále sedí všech šest dříve zaznamenaných souhrnných otisků kratších živých běhů. Zahrnují překryvy a opakování. Nová kontrola W05 → W06 navíc potvrdila jednotlivě všech 11 čtveřic i shodu celého souboru s dřívějším W06.
+- `command_digest` je kanonický otisk seřazených čtveřic (revize, akce, kořen, otisk výsledku). `reply_digest` používá ve stejném pořadí pouze dvojice (akce, otisk výsledku). Při Replay ověřuje kořeny všech revizí původní engine. Na W05 sonda během skutečného Replay od kořene ověřila stejný otisk všech 104 navrácených odpovědí jako v uložené historii.
+- Výpočet otisku následuje po zastavení časovače akce a patří do celkového času. Volba `--replay-phases` navíc počítá rozdíl čítačů nativního zapisovače před a po samotném Replay. Povolený přepínač ani přítomnost modulu nedokládají úspěšné použití za běhu. Údaje z nastavení zahrnují jen známé funkční přepínače a vybrané číselné limity.
+- Shoda odpovědí doplňuje samostatný důkaz všech uložených těl a záznamů, ověření skutečných rally a úplný Replay. Nevyžaduje publikaci dat hráčů, příkazů ani výsledků zápasů.
+
+```bash
+python -m tools.gen2_perf_lab.receipts "$D/122/fax.sqlite" > "$D/saved.json"
+taskset -c 0,4 python -m tools.gen2_perf_lab.fax_window "$D/65/fax.sqlite" --target 66 > "$D/live06.json"
+PYTHONHASHSEED=337 taskset -c 0,4 python -m tools.gen2_perf_lab.fax_window "$D/122/fax.sqlite" \
+  --reports "$D/121.json" "$D/122.json" --replay-phases > "$D/paired.json"
+python - "$D" <<'PY'
+import json, sys
+from pathlib import Path
+d = Path(sys.argv[1])
+saved, live, replay = (json.loads((d / f"{n}.json").read_text()) for n in ("saved", "live06", "paired"))
+if live["witnesses"] != saved["witnesses"][104:115]:
+    raise ValueError("Mismatch at W06")
+if replay["source_sha256"] != saved["source_sha256"] or replay["breakdown"]["reply_digest"] != saved["reply_digest"]:
+    raise ValueError("Replay replies do not match Saved")
+PY
+```

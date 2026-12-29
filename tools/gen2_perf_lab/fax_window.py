@@ -72,6 +72,24 @@ def _timed(call, record):
     return measure
 
 
+def _settings():
+    """Report only enumerated engine choices and numeric worker limits."""
+    from beta_engine.experiment_gen2.performance_profile import SWITCHES
+
+    choices = {
+        key: value
+        for key, switch in SWITCHES.items()
+        if switch.values is not None
+        and (value := os.environ.get(key)) in switch.values
+    }
+    for key in ("SQUASH_GEN2_MAX_READERS", "SQUASH_GEN2_SLOT_WORKERS",
+                "BETA_ENGINE_MATCH_WORKERS", "G2_GC_FREEZE"):
+        value = os.environ.get(key)
+        if value is not None and value.isascii() and value.isdecimal():
+            choices[key] = value
+    return choices
+
+
 def _accept(path, closing, opening, *, replay_phases=False):
     from tools.gen2_perf_lab.replay_phases import observe
     from tools.rng_v3 import accept_fax
@@ -96,9 +114,11 @@ def _accept(path, closing, opening, *, replay_phases=False):
         start = sample()
         proof = accept_fax.accept(path, rollover=True, logs=True, reports=reports)
         duration = elapsed(start, sample())
-    result = {"proof": proof, "phases": phases, "duration": duration}
+    # accept() has already discarded any profile defaults for inspection.
+    result = {"proof": proof, "phases": phases, "duration": duration, "settings": _settings()}
     if replay_phases:
         result["breakdown"] = costs
+        result["native_binary_sha256"] = _loaded_binary_digest()
     return result
 
 
@@ -124,7 +144,7 @@ def _math_calls():
         yield counts
 
 
-def _runtime(calls):
+def _loaded_binary_digest():
     """Identify a loaded, accepted binary without loading one after the measurement."""
     from beta_engine.experiment_gen2.native_module import native_module
 
@@ -137,6 +157,10 @@ def _runtime(calls):
         else:
             with Path(native.__file__).open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    return digest
+
+
+def _runtime(calls):
     return {
         "affinity": sorted(os.sched_getaffinity(0))
         if hasattr(os, "sched_getaffinity")
@@ -144,7 +168,8 @@ def _runtime(calls):
         "python": platform.python_version(),
         "sqlite": sqlite3.sqlite_version,
         "zlib": zlib.ZLIB_RUNTIME_VERSION,
-        "native_binary_sha256": digest,
+        "native_binary_sha256": _loaded_binary_digest(),
+        "settings": _settings(),
         "sport_math_available": calls["native"] > 0,
         "sport_math_calls": calls,
     }
@@ -196,6 +221,7 @@ def _commands(path, target, profile):
     result = {
         "runtime": _runtime(calls),
         "command_digest": fax.canonical_hash(witnesses),
+        "witnesses": witnesses,
         "commands": commands,
         "output_sha256": _closed_digest(path),
         "benchmark": report,

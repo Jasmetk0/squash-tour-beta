@@ -10,6 +10,24 @@ import pytest
 from tools.gen2_perf_lab import fax_window as lab
 
 
+def test_settings_include_explicit_controls_without_paths_or_secrets(monkeypatch):
+    keep = {
+        "SQUASH_GEN2_PROFILE": "fast",
+        "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+        "SQUASH_GEN2_COMPACT_HISTORY": "0",
+        "SQUASH_GEN2_MAX_READERS": "1",
+        "SQUASH_GEN2_SLOT_WORKERS": "1",
+        "BETA_ENGINE_MATCH_WORKERS": "0",
+    }
+    for key, value in keep.items():
+        monkeypatch.setenv(key, value)
+    for suffix in ("VERIFIED_HEADS_KEY", "DATABASE", "RUN_ID", "DENSE_ARCHIVE"):
+        monkeypatch.setenv("SQUASH_GEN2_" + suffix, "secret")
+    settings = lab._settings()
+    assert keep.items() <= settings.items()
+    assert "secret" not in json.dumps(settings)
+
+
 def test_observe_real_choices_without_selecting_another_backend(monkeypatch, tmp_path):
     from beta_engine.experiment_gen2 import native_math, native_module
 
@@ -131,6 +149,7 @@ def test_window_records_every_saved_response_and_uses_original_time_intervals(
         [i, "slot", "root-" + i, lab.fax.canonical_hash({"result": i})]
         for i in ("1", "2")
     ]
+    assert result["witnesses"] == expected
     assert (
         result["command_digest"]
         == hashlib.sha256(
@@ -164,7 +183,10 @@ def test_acceptance_keeps_rollover_inventory_and_both_paired_reports(
         return {"ok": True}
 
     monkeypatch.setattr(accept_fax, "accept", accept)
-    assert lab.run(source, reports=reports)["proof"]["ok"]
+    result = lab.run(source, reports=reports)
+    assert result["proof"]["ok"]
+    assert result["settings"] == lab._settings()
+    assert "witnesses" not in result
 
 
 def test_window_refuses_a_missed_save(monkeypatch, source):

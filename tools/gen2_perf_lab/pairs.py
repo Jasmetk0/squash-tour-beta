@@ -115,6 +115,25 @@ def _window(report):
     if not commands or revisions[-1][0] != identity["integrity"]["final_head_id"]:
         raise ValueError("Saved commands do not reach the final head")
     _check_commands(commands, bench["phase_timers"])
+    if "witnesses" in report:
+        from tools.bench_fax_v03_full_season import canonical_hash
+
+        rows = report["witnesses"]
+        if (
+            not isinstance(rows, list)
+            or len(rows) != len(revisions)
+            or any(
+                not isinstance(row, list)
+                or len(row) != 4
+                or tuple(row[:2]) != revision
+                or any(not isinstance(s, str) or not re.fullmatch("[0-9a-f]{64}", s) for s in row[2:])
+                for row, revision in zip(rows, revisions, strict=True)
+            )
+            or rows[-1][2] != identity["integrity"].get("final_head_root")
+            or canonical_hash(rows) != identity["command_digest"]
+        ):
+            raise ValueError("Invalid live command witnesses")
+        identity["witnesses"] = rows
     identity["commands"] = revisions
     identity["sqlite_bytes"] = bench["sqlite"]["db_bytes_after_checkpoint"]
     slots = [cmd for cmd in commands if cmd["action"] == "next-slot"]

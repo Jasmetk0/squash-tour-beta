@@ -114,3 +114,26 @@ def test_only_line_endings_may_differ(tmp_path):
     path.write_bytes(data + b" ")
     with pytest.raises(ValueError, match="digest"):
         check._read(path, sha256(data).hexdigest())
+
+
+def test_private_bundle_is_exclusive_with_exact_evidence_bytes(tmp_path):
+    directory = tmp_path / "proposal"
+    rows = list(check._slam_rows(_fictional()))
+    review = {"bindings": [{"evidence_sha256": check.canonical_hash(row)} for row in rows]}
+    check._write_bundle(directory, review, rows)
+    assert json.loads((directory / "reference.json").read_bytes()) == review
+    artifacts = directory / "artifacts"
+    assert {path.name for path in artifacts.iterdir()} == {check.canonical_hash(row) for row in rows}
+    for path in artifacts.iterdir():
+        assert sha256(path.read_bytes()).hexdigest() == path.name
+        assert json.loads(path.read_bytes()) in rows
+    if os.name == "posix":
+        assert all(path.stat().st_mode & 0o077 == 0 for path in (directory, *directory.rglob("*")))
+    with pytest.raises(FileExistsError):
+        check._write_bundle(directory, review, rows)
+    for replaced in (rows[:-1], [*rows, rows[0]], [*rows[:-1], {**rows[-1], "weeks": [1]}]):
+        with pytest.raises(ValueError, match="evidence"):
+            check._write_bundle(tmp_path / "changed", review, replaced)
+        assert not (tmp_path / "changed").exists()
+    with pytest.raises(ValueError, match="outside"):
+        check._write_bundle(check.ROOT / "private", review, rows)

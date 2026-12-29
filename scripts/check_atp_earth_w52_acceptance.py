@@ -13,6 +13,7 @@ from pathlib import Path
 
 from beta_engine.application.atp_earth_week_mapping import map_one
 from beta_engine.domain.calendar.run_calendar import RunCalendar
+from beta_engine.domain.canonical_records import canonical_bytes
 from beta_engine.domain.run_packages import canonical_hash
 from scripts.audit_atp_sporting_coverage import OCCURRENCE, ROOT, audit
 
@@ -138,7 +139,7 @@ def _season(rows, coverage):
     }
 
 
-def preflight(slam_calendar):
+def preflight(slam_calendar, *, private_bundle=None):
     calendar = _read(ROOT / "calendar.json", ATP_SHA)
     sporting = _read(ROOT / "squash_sporting_profiles_v1.json", PROFILES_SHA)
     slams = _read(slam_calendar, SLAM_SHA)
@@ -156,26 +157,52 @@ def preflight(slam_calendar):
         "sporting_schedule_installed": False, "runtime_result": "not-executed",
         "unproven_prerequisites": list(GATES),
     }
+    if private_bundle is not None:
+        _write_bundle(private_bundle, review, rows)
     return report, review
+
+
+def _outside_checkout(path):
+    if path.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
+        raise ValueError("Use a private review path outside the checkout")
 
 
 def _write_private(path, review):
     # Keep research out of tracked paths and never replace a local proposal.
-    if path.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
-        raise ValueError("Use a private review path outside the checkout")
+    _outside_checkout(path)
     data = json.dumps(review, sort_keys=True, indent=2) + "\n"
     with open(path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
         stream.write(data)
 
 
+def _write_bundle(directory, review, rows):
+    """Provide exactly the bytes referenced by the blocked planner input."""
+    _outside_checkout(directory)
+    content = {canonical_hash(row): canonical_bytes(row) for row in rows}
+    expected = {binding["evidence_sha256"] for binding in review["bindings"]}
+    if len(content) != len(rows) or content.keys() != expected or len(expected) != len(review["bindings"]):
+        raise ValueError("Private evidence must match the blocked references exactly")
+    directory.mkdir(mode=0o700, exist_ok=False)
+    artifacts = directory / "artifacts"
+    artifacts.mkdir(mode=0o700)
+    for digest, data in content.items():
+        with open(artifacts / digest, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+            stream.write(data)
+    # Write the referencing document last. A partial write cannot masquerade
+    # as a complete input for the independent artifact checker.
+    _write_private(directory / "reference.json", review)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--slam-calendar", type=Path, required=True, help="Pinned grand_slam_source_evidence.v1 JSON")
-    parser.add_argument("--private-review", type=Path, help="New private planner input outside this checkout")
+    private = parser.add_mutually_exclusive_group()
+    private.add_argument("--private-review", type=Path, help="New private planner input outside this checkout")
+    private.add_argument("--private-bundle", type=Path, help="New private directory with planner input and evidence bytes")
     parser.add_argument("--require-ready", action="store_true", help="Exit 1 when the historical milestone is blocked")
     args = parser.parse_args(argv)
     try:
-        report, review = preflight(args.slam_calendar)
+        report, review = preflight(args.slam_calendar, private_bundle=args.private_bundle)
         if args.private_review is not None:
             _write_private(args.private_review, review)
     except (OSError, ValueError, TypeError, KeyError) as error:

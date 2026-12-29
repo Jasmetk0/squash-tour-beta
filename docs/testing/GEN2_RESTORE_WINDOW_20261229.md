@@ -100,6 +100,10 @@ Kratší čas převzetí se opakoval. Celkem byl čas i CPU samotné kontroly ch
 
 Čas nového otevření zahrnuje konfiguraci, první čtení, sémantické ověření a audit checkpointu. Celá úloha zahrnuje i přípravu kopie, původní otevření, GC, spuštění a ukončení obou nových procesů. Vzorkování přes `psutil` s požadovaným krokem 0,25 s může minout krátké špičky. V jednu chvíli byl přítomen nejvýše jeden potomek. Paměť nového procesu měříme přes `VmHWM` po `exec`, viz [kontrola na Linuxu](GEN2_DEEP_LAB_20261229.md).
 
+## Kontrola ceny samotného Forku
+
+V [samostatném opakování](../../tools/gen2_perf_lab/results/20261229/recovery/sibling-forks.json) jsme po návratu ve W05 vytvořili v každém z osmi procesů nejprve jedno dítě a poté dalších 64 přímo ze stejné hlavy. Otisk všech odpovědí byl ve všech procesech shodný. Ověřili jsme původ každého ze 65 různých potomků a neměnný počet uložených těl. Pouze jedna ze čtyř dvojic měla v B nižší medián dalších 64 volání. Změnu času samotného Forku nelze spolehlivě spojit s upraveným převzetím kontrolního bodu.
+
 ## Hranice ověření
 
 - [Cílené testy](../../tests/experiment_gen2/test_gen2_restore_window.py) pokrývají ztrátu důkazu během čtení, jiné pořadí, duplicitu, chybějící či jiné tělo, poškozené XZ, data za obálkou a platné přebalení. Souběžný zapisovatel změnil i hlavu mezi COMMIT a převzetím. Pro odlišné okno čtenář použil původní cestu. Testy nad skutečnou migrací ověřily přerušení po zápisu, stopu přečtených řádků a uvolnění dočasných odkazů.

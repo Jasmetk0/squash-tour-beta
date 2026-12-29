@@ -81,9 +81,32 @@ export function appliedATPSource(state:unknown,source:ATPSetupIdentity,run:strin
     if(actual.package_type===expected.package_type&&actual.source_fingerprint===expected.source_fingerprint)
       return actual
   }
-  const frozen=exact(source)?.frozen_child_versions
-  return strings(frozen)&&frozen.length===source.children.length&&source.children.every((child,i)=>
-    Boolean(exact(child))&&frozen[i]===child.package_id+'@'+child.source_version+':'+child.source_fingerprint)
+  const setup=exact(source)
+  const frozen=setup?.frozen_child_versions,selected=setup?.applied_entity_ids
+  if(!strings(frozen)||frozen.length!==source.children.length||!strings(selected)||!Array.isArray(state.entities))
+    return false
+  // Generic Apply can select part of a Setup while recording all its child hashes.
+  const expected=new Set<string>()
+  for(const [i,child] of source.children.entries()){
+    const ids=exact(child)?.applied_entity_ids
+    if(frozen[i]!==child.package_id+'@'+child.source_version+':'+child.source_fingerprint ||
+       !strings(ids)||ids.length!==child.entity_count||new Set(ids).size!==ids.length)return false
+    for(const id of ids){
+      if(!id.trim())return false
+      expected.add(child.package_id+'/'+id)
+    }
+  }
+  if(selected.length!==expected.size||new Set(selected).size!==expected.size||
+     !selected.every(id=>expected.has(id)))return false
+  const installed=new Set<string>()
+  for(const entity of state.entities){
+    if(!record(entity)||typeof entity.source_package_id!=='string'||typeof entity.source_entity_id!=='string')
+      return false
+    const id=entity.source_package_id+'/'+entity.source_entity_id
+    if(installed.has(id))return false
+    installed.add(id)
+  }
+  return selected.every(id=>installed.has(id))
 }
 
 export function validATPReferenceReceipt(
@@ -100,12 +123,18 @@ export function validATPReferenceReceipt(
     result.draft_version===preview.draft_version+1
 }
 
-export function validATPSaveReceipt(result:unknown,run:string,branch:string,head:string):boolean {
+export function validATPSaveReceipt(
+  result:unknown,run:string,branch:string,head:string,version:number,packageFingerprint:string,
+):boolean {
   if(!record(result)||result.run_id!==run||result.branch_id!==branch||
      !record(result.saved_revision)||!record(result.working_draft))return false
   const revision=result.saved_revision.revision_id,draft=result.working_draft
+  const summary=result.saved_revision.change_summary
   return typeof revision==='string'&&revision.trim()!==''&&revision!==head&&
-    draft.run_id===run&&draft.branch_id===branch&&draft.status==='clean'&&draft.base_saved_revision_id===revision
+    result.saved_revision.parent_revision_id===head&&result.saved_revision.kind==='run_package_state'&&
+    record(summary)&&summary.kind==='run_package_state'&&summary.run_package_fingerprint===packageFingerprint&&
+    draft.run_id===run&&draft.branch_id===branch&&draft.status==='clean'&&draft.base_saved_revision_id===revision&&
+    draft.draft_version===version+1
 }
 
 /** Fail closed when response identity or its child sources are inconsistent. */

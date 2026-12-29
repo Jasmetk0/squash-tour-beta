@@ -201,7 +201,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
   const save=useMutation({
     mutationFn:async(p:PendingSave)=>{
       const result=await saveRunPackageWorkingDraft(p.runId,p.branchId,p.version)
-      if(!validATPSaveReceipt(result,p.runId,p.branchId,p.head))
+      if(!validATPSaveReceipt(result,p.runId,p.branchId,p.head,p.version,p.fingerprint))
         throw new Error('Saved Revision identity was not verified.')
       return result
     },
@@ -306,7 +306,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
           <p role="status">{cs
             ? 'Tato Branch už má neuložený Working Draft. Save může zahrnout i jiné změny.'
             : 'This Branch already has an unsaved Working Draft. Save may include other changes.'}</p>
-          <details><summary>{cs?'Prohlédnout celý Working Draft':'Inspect entire Working Draft'}</summary>
+          <details><summary>{cs?'Prohlédnout balíčky ve Working Draftu':'Inspect packages in the Working Draft'}</summary>
             <pre>{JSON.stringify(state.data?.state,null,2)}</pre></details>
           {stagedATP&&<button type="button" disabled={!canRecover||confirm.isPending} onClick={recover}>
             {cs?'Obnovit Save pro ATP reference':'Recover ATP reference Save'}</button>}

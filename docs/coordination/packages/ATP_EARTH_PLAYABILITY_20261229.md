@@ -201,6 +201,14 @@ operations.
 The read-only Preview endpoint uses POST. The write counts exclude it.
 The companion Vitest selection passed 62 tests including stale reviews,
 wrong owners, malformed lists, changed receipts and no-op confirmation.
+An independent control found that the generic package path could apply
+one entity from each child while retaining all four source fingerprints.
+Recovery now requires the exact union of the selected child identities,
+the reviewed counts and corresponding Run entities. The Save response
+must identify the reviewed parent, the package component, its fingerprint
+and the next clean Draft version. Six controls failed before this change.
+All 67 tests in the extended selection passed afterwards.
+
 As with the Managed scenarios below, the local test used Playwright to
 launch the isolated browser while keeping the same scenario and assertions.
 This tests the stock reference package path. The current Managed creation

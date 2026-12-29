@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LanguageProvider } from '../../i18n/LanguageContext'
+import { stagedSource } from '../../test/atpSourceFixture'
 import { ATPReferenceApplyPage } from './ATPReferenceApplyPage'
 
 const hash=(s:string)=>s.repeat(64)
@@ -52,9 +53,7 @@ function source(){
   }
 }
 function stagedState(){
-  const {children,...setup}=source()
-  const frozen_child_versions=children.map(child=>child.package_id+'@'+child.source_version+':'+child.source_fingerprint)
-  return {run_id:'run/1',branch_id:'branch/1',package_versions:[{...setup,frozen_child_versions},...children]}
+  return stagedSource(source(),'run/1','branch/1')
 }
 function preview(){
   return {
@@ -101,9 +100,10 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     api.saveRunPackageWorkingDraft.mockImplementation(async()=>{
       ctx.staged=false;ctx.savedHead='r1'
       return {run_id:'run/1',branch_id:'branch/1',
-        saved_revision:{revision_id:'r1'},
+        saved_revision:{revision_id:'r1',parent_revision_id:'r0',kind:'run_package_state',
+          change_summary:{kind:'run_package_state',run_package_fingerprint:ctx.stateFingerprint}},
         working_draft:{run_id:'run/1',branch_id:'branch/1',
-          status:'clean',base_saved_revision_id:'r1'}}
+          status:'clean',base_saved_revision_id:'r1',draft_version:ctx.draftVersion+1}}
     })
   })
   async function selectTarget(){

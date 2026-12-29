@@ -1,0 +1,376 @@
+{
+  "configuration": {
+    "PYTHONHASHSEED": "0",
+    "affinity": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "profile": "fast"
+  },
+  "digests": {
+    "event_match_and_byte_counts": "7449c750773d3027fc7b987b1b245ee2a6d6a78028fd14d52bd53e185829b664",
+    "event_to_segment": "57649e0e2f2aa74e3311e00aab69ed4e0ff4cb6a55fbabdab99a8fbe081c903a",
+    "request_order": "a352d7d3f21cd9fbccc2bd5b5044c592ff5b10508c83d339a9f6b36073f55ca5"
+  },
+  "samples": [
+    {
+      "fresh_cpu_s": 25.738842165999998,
+      "fresh_wall_s": 28.863242710000122,
+      "input": "original",
+      "plans": [
+        {
+          "completed_before_registration": 0,
+          "first_completion_ms": 2718.986,
+          "last_hint_callbacks": 3,
+          "not_started": 0,
+          "planned": 83,
+          "queried": 83,
+          "registration_ms": 20.251,
+          "segments": [
+            {
+              "consumed": 17,
+              "events": 17,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 25,
+              "events": 25,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 17,
+              "events": 17,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 24,
+              "events": 24,
+              "hints": 1,
+              "unused_positions": []
+            }
+          ],
+          "started": 83,
+          "successful": 83,
+          "unconsumed_main_at_stop": 0,
+          "unfinished": 0,
+          "unused": {
+            "completed": 0,
+            "main": 0,
+            "matches": 0,
+            "read_bytes": 0,
+            "slots_with_matches": 0,
+            "thread_cpu_s": 0.0,
+            "valid": 0
+          },
+          "used": {
+            "completed": 83,
+            "main": 6,
+            "matches": 1470,
+            "read_bytes": 1455636756,
+            "slots_with_matches": 68,
+            "thread_cpu_s": 56.50784,
+            "valid": 83
+          }
+        }
+      ],
+      "worker": {
+        "elapsed": 39.80639084399991,
+        "end": {
+          "anon_mib": 54,
+          "disk_mib": 7508,
+          "hard_free_mib": 8994
+        },
+        "inblock": 0,
+        "largest_process_peak_kib": 810968,
+        "outblock": 1687240,
+        "requested_interval_s": 0.25,
+        "sampled_procs": 5,
+        "sampled_pss_kib": 2642244,
+        "sampled_rss_kib": 2684028,
+        "sampled_spawns": 3,
+        "start": {
+          "anon_mib": 53,
+          "disk_mib": 7508,
+          "hard_free_mib": 8992
+        },
+        "status": 0,
+        "sys": 13.015778,
+        "tree_cpu_s": 98.075845,
+        "user": 85.060067
+      }
+    },
+    {
+      "fresh_cpu_s": 27.780473896999997,
+      "fresh_wall_s": 31.17314514499958,
+      "input": "imported",
+      "plans": [
+        {
+          "completed_before_registration": 0,
+          "first_completion_ms": 3059.52,
+          "last_hint_callbacks": 3,
+          "not_started": 0,
+          "planned": 83,
+          "queried": 83,
+          "registration_ms": 13.108,
+          "segments": [
+            {
+              "consumed": 17,
+              "events": 17,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 25,
+              "events": 25,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 17,
+              "events": 17,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 24,
+              "events": 24,
+              "hints": 1,
+              "unused_positions": []
+            }
+          ],
+          "started": 83,
+          "successful": 83,
+          "unconsumed_main_at_stop": 0,
+          "unfinished": 0,
+          "unused": {
+            "completed": 0,
+            "main": 0,
+            "matches": 0,
+            "read_bytes": 0,
+            "slots_with_matches": 0,
+            "thread_cpu_s": 0.0,
+            "valid": 0
+          },
+          "used": {
+            "completed": 83,
+            "main": 7,
+            "matches": 1470,
+            "read_bytes": 1455636756,
+            "slots_with_matches": 68,
+            "thread_cpu_s": 58.572003,
+            "valid": 83
+          }
+        }
+      ],
+      "worker": {
+        "elapsed": 43.64521178999894,
+        "end": {
+          "anon_mib": 53,
+          "disk_mib": 7508,
+          "hard_free_mib": 8987
+        },
+        "inblock": 38416,
+        "largest_process_peak_kib": 870048,
+        "outblock": 1681264,
+        "requested_interval_s": 0.25,
+        "sampled_procs": 5,
+        "sampled_pss_kib": 2739023,
+        "sampled_rss_kib": 2748968,
+        "sampled_spawns": 3,
+        "start": {
+          "anon_mib": 53,
+          "disk_mib": 7508,
+          "hard_free_mib": 9005
+        },
+        "status": 0,
+        "sys": 16.862286,
+        "tree_cpu_s": 102.707708,
+        "user": 85.845422
+      }
+    },
+    {
+      "fresh_cpu_s": 24.510636389,
+      "fresh_wall_s": 27.059466784001415,
+      "input": "original",
+      "plans": [
+        {
+          "completed_before_registration": 0,
+          "first_completion_ms": 2246.683,
+          "last_hint_callbacks": 3,
+          "not_started": 0,
+          "planned": 83,
+          "queried": 83,
+          "registration_ms": 22.472,
+          "segments": [
+            {
+              "consumed": 17,
+              "events": 17,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 25,
+              "events": 25,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 17,
+              "events": 17,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 24,
+              "events": 24,
+              "hints": 1,
+              "unused_positions": []
+            }
+          ],
+          "started": 83,
+          "successful": 83,
+          "unconsumed_main_at_stop": 0,
+          "unfinished": 0,
+          "unused": {
+            "completed": 0,
+            "main": 0,
+            "matches": 0,
+            "read_bytes": 0,
+            "slots_with_matches": 0,
+            "thread_cpu_s": 0.0,
+            "valid": 0
+          },
+          "used": {
+            "completed": 83,
+            "main": 7,
+            "matches": 1470,
+            "read_bytes": 1455636756,
+            "slots_with_matches": 68,
+            "thread_cpu_s": 54.75971,
+            "valid": 83
+          }
+        }
+      ],
+      "worker": {
+        "elapsed": 38.263123265000104,
+        "end": {
+          "anon_mib": 54,
+          "disk_mib": 7207,
+          "hard_free_mib": 9979
+        },
+        "inblock": 29328,
+        "largest_process_peak_kib": 822932,
+        "outblock": 1687280,
+        "requested_interval_s": 0.25,
+        "sampled_procs": 5,
+        "sampled_pss_kib": 2817415,
+        "sampled_rss_kib": 2858892,
+        "sampled_spawns": 3,
+        "start": {
+          "anon_mib": 53,
+          "disk_mib": 7207,
+          "hard_free_mib": 9992
+        },
+        "status": 0,
+        "sys": 13.633542,
+        "tree_cpu_s": 92.766283,
+        "user": 79.132741
+      }
+    },
+    {
+      "fresh_cpu_s": 22.751581103,
+      "fresh_wall_s": 25.93332832700071,
+      "input": "imported",
+      "plans": [
+        {
+          "completed_before_registration": 0,
+          "first_completion_ms": 2385.651,
+          "last_hint_callbacks": 3,
+          "not_started": 0,
+          "planned": 83,
+          "queried": 83,
+          "registration_ms": 25.016,
+          "segments": [
+            {
+              "consumed": 17,
+              "events": 17,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 25,
+              "events": 25,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 17,
+              "events": 17,
+              "hints": 1,
+              "unused_positions": []
+            },
+            {
+              "consumed": 24,
+              "events": 24,
+              "hints": 1,
+              "unused_positions": []
+            }
+          ],
+          "started": 83,
+          "successful": 83,
+          "unconsumed_main_at_stop": 0,
+          "unfinished": 0,
+          "unused": {
+            "completed": 0,
+            "main": 0,
+            "matches": 0,
+            "read_bytes": 0,
+            "slots_with_matches": 0,
+            "thread_cpu_s": 0.0,
+            "valid": 0
+          },
+          "used": {
+            "completed": 83,
+            "main": 5,
+            "matches": 1470,
+            "read_bytes": 1455636756,
+            "slots_with_matches": 68,
+            "thread_cpu_s": 51.764121,
+            "valid": 83
+          }
+        }
+      ],
+      "worker": {
+        "elapsed": 35.21714125700055,
+        "end": {
+          "anon_mib": 269,
+          "disk_mib": 7207,
+          "hard_free_mib": 9978
+        },
+        "inblock": 40,
+        "largest_process_peak_kib": 824260,
+        "outblock": 1681232,
+        "requested_interval_s": 0.25,
+        "sampled_procs": 5,
+        "sampled_pss_kib": 2635419,
+        "sampled_rss_kib": 2676768,
+        "sampled_spawns": 3,
+        "start": {
+          "anon_mib": 54,
+          "disk_mib": 7207,
+          "hard_free_mib": 9979
+        },
+        "status": 0,
+        "sys": 9.810204,
+        "tree_cpu_s": 88.732417,
+        "user": 78.922213
+      }
+    }
+  ],
+  "schema": "gen2.perf.scheduled_reads.v1"
+}

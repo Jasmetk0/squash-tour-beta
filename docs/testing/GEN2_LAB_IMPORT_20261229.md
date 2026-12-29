@@ -94,3 +94,40 @@ PY
 `transfer.phases.cold` měří původní kontrolu primární větve. `transfer.cold_branches` obsahuje dva další postupné starty po importu, každý v novém interpretu s vlastním auditem checkpointu. Operační systém může podržet data v cache. Časový limit každého z těchto dvou procesů je 120 s.
 
 `tables` porovnává všechna pole pěti tabulek včetně typů, pořadí podle primárního klíče a každého komprimovaného těla. Sonda vyžaduje úplný přenos této konkrétní kopie včetně všech BLOB. Obecný Full může vynechat nedosažitelné objekty. `index` samostatně vykazuje otisky obou tabulek `l5_index` a počty podle druhu. Pro tento pokus vyžadujeme neprázdný zdroj a prázdný index po importu. Na W05 bylo ve zdroji 379 položek cmd, 6 ed a 276 match, po importu 0. Jde o shodu pěti tabulek. Původní přísná kontrola šesti tabulek pro jednu větev zůstává samostatná.
+
+## Co vysvětluje rozdíl po importu
+
+Pro druhé porovnání jsme nechali obě ramena číst **tentýž soubor po Full**, před prvním otevřením. A je strom `src` z `b5119e4af`. B má lokální experiment `03f57351d` pouze v plánování pomocných čtenářů. Zdrojové otisky a data níže pocházejí z lokálního pokusu. Změna se do enginu nepřenáší.
+
+Na začátku `load_readers._suggested` se při prázdném seznamu návrhů, chybějících řádcích druhu `match` a rozpočtu pro pomocníky projdou klíče segmentů `cp.events`. Pro hledané edice se navrhne segment nejvyššího číselného kola hlavní soutěže. Zbytek plánování, ověřování jednotlivých událostí i vrácení výsledků vykoná dosavadní čtečka. Experiment nic nezapisuje do `l5_index`. Nápověda pro plánování nemůže potvrdit výsledek, vlastníka ani nepřítomnost zápasu.
+
+| Vstup a pomocníci B | Otevření A → B s | CPU celé úlohy A → B s | Nejvyšší součet RSS A → B MiB | Nejvyšší součet PSS A → B MiB | Rychlejší B |
+|---|---:|---:|---:|---:|---:|
+| [Import, 1](../../tools/gen2_perf_lab/results/20261229/portable/hints-two.json) | 72,66 → 44,65 | 87,84 → 89,24 | 1 254 → 1 857 | 1 250 → 1 838 | 2/2 |
+| [Import, 2](../../tools/gen2_perf_lab/results/20261229/portable/hints-three.json) | 68,51 → 32,14 | 81,91 → 87,60 | 1 248 → 2 334 | 1 246 → 2 305 | 2/2 |
+| [Import, 3](../../tools/gen2_perf_lab/results/20261229/portable/index-hints.json) | 72,87 → 28,75 | 87,29 → 95,62 | 1 249 → 2 765 | 1 246 → 2 724 | 4/4 |
+| [Původní W61, 3](../../tools/gen2_perf_lab/results/20261229/portable/hints-present.json) | 28,57 → 29,12 | 101,01 → 99,29 | 2 808 → 2 665 | 2 767 → 2 623 | 1/2 |
+
+Mediány. Obě ramena měla shodný limit čtenářů `SQUASH_GEN2_MAX_READERS` (2, 3 nebo neurčený). Počet pomocníků uvádí pozorované procesy `spawn_main`. V A na importu byl vždy nulový. Na původním W61 pracovaly v obou ramenech tři pomocné procesy a index zaznamenal 159 zásahů. Na přenesené kopii bylo vždy 159 minutí a 159 průchodů. Pořadí ABBA, u importu s výchozím počtem čtenářů ABBA BAAB. Mezi třetím a čtvrtým během kontroly původní W61 došlo k obnovení spojení s prostředím. Výsledek této kontroly je neprůkazný.
+
+[Samostatné trasování](../../tools/gen2_perf_lab/results/20261229/portable/reader-trace.json) přiřadilo každou dokončenou validaci spotřebované odpovědi čtečky. Zaznamenávali jsme zahájení i dokončení v rodiči a dětech, pořadí vyžádaných digestů a převzetí výsledku. Pro původní uložený W61 i experiment po importu proběhly dva průchody vždy se třemi pomocníky. V hlavním procesu skončilo podle rozvrhu pět až sedm z 83 kontrol. Ve všech případech bylo navrženo a skutečně spotřebováno všech 83 různých událostí v témže pořadí požadavků, celkem 1 470 výsledků a 1 455 636 756 rozbalených bajtů. Nedošlo k přerušení ani zahození rozpracované validace. Toto zjištění platí pro tuto historii a konkrétní rozvrhy. Změna pořadí callbacků by zde žádnou z těchto validací neodstranila.
+
+### Celý přenos s jedním pomocníkem
+
+[Čtyři celé přenosy v pořadí ABBA](../../tools/gen2_perf_lab/results/20261229/portable/portable-hints.json) použily stejný výchozí W61 a limit dvou čtenářů na obou stranách. Každý průchod vytvořil totožnou binární podobu archivu i databáze před prvním otevřením. Prošla kontrola pěti tabulek a samostatného obsahu obou indexů. Ve variantě B byl při validaci, importu a prvním otevření pozorován právě jeden pomocník. Při Preview a exportu žádný.
+
+| Fáze | Wall A → B s | Změna | CPU všech procesů A → B s | Nejvyšší součet PSS A → B MiB |
+|---|---:|---:|---:|---:|
+| Preview | 23,55 → 25,63 | +8,9 % | 24,06 → 26,10 | 99 → 98 |
+| Export | 23,98 → 22,23 | −7,3 % | 24,35 → 22,72 | 99 → 99 |
+| Validate | 103,83 → 75,05 | −27,7 % | 117,42 → 119,47 | 1 273 → 1 848 |
+| Import | 104,88 → 80,01 | −23,7 % | 121,45 → 125,28 | 1 265 → 1 844 |
+| Nový proces | 78,58 → 51,92 | −33,9 % | 95,34 → 97,44 | 1 258 → 1 802 |
+
+Wall je interval operace uvnitř procesu, stejně jako v první tabulce. CPU je změna `RUSAGE_CHILDREN` nad voláním `_phase` v rodiči. Zahrnuje start, ukončení a pomocníky každé fáze. U PSS se počítá i rodič, od 50 ms po startu fáze po její ukončení při vzorkování v cílové periodě 250 ms. Tyto intervaly se při opakování musí rozlišit. Při Preview a exportu se směr rozdílu mezi dvojicemi obrátil. Změnu jejich času proto nelze přisoudit plánování čtenářů. U posledních tří operací klesl čas v obou dvojicích. Změna CPU byla u každé z nich jednou kladná a jednou záporná.
+
+### Rozhodnutí
+
+**Ponechat jako experiment.** Chybějící index sám o sobě neidentifikuje import. Rozhodnutí o paralelismu musí zohlednit další otevřené kariéry, souběžné přenosy a rezervu hlavního procesu. Už s jedním pomocníkem stoupla špička PSS při otevření o 47 %, se třemi o 119 %. Přínos v latenci se dostavuje za cenu větší současné alokace. Pro další test má smysl explicitně rozpočtovat jednoho pomocníka přes celou aplikaci a měřit dvě souběžná otevření na cílovém stroji s 8 GB.
+
+Pro zopakování použijte shodnou databázi z `--keep-import`, stejné CPU 0–3, `PYTHONHASHSEED=0`, profil `fast` bez jiných přepínačů, [stejnou sondu stromu procesů](GEN2_LAB_WORKERS_20261229.md) a pořadí z příslušného souboru JSON. Před každým párem znovu ověřte otisk souboru. Pouze při omezení pomocníků nastavte u obou ramen stejný `SQUASH_GEN2_MAX_READERS`. Pro skutečné srovnání A/B je zapotřebí také [izolovaný experiment H](GEN2_LAB_REPRO_20261229.md) pro rameno B. Samotné zvýšení limitu v A bez návrhů práci mezi procesy nerozdělí.

@@ -32,7 +32,7 @@ def _rss():
     return current_rss_kib()
 
 
-def _stats(profile):
+def _stats(profile, *, extra_names=()):
     rows = pstats.Stats(profile).stats
     selected = sorted(rows, key=lambda key: -rows[key][2])[:10]
     names = {
@@ -81,6 +81,8 @@ def _stats(profile):
         "audit_checkpoint",
         "replay_audit",
     }
+
+    names.update(extra_names)
 
     def label(path, line, name):
         name = re.sub(r" at 0x[0-9a-fA-F]+>", ">", name)

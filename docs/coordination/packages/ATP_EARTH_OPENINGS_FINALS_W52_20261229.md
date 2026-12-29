@@ -168,6 +168,17 @@ After adding the nomination table checks, the browser repeated all
 six phases and the 29-command audit successfully. The last cold
 read sent no commands.
 
+After the cancellation guard, seven import checks passed again. They
+also verify that Draft inspection retains the previous Saved Entry list
+and pending command until the new Draw is saved. The Chromium script
+now covers both opening types. Fresh installations of the two supplied
+Full fixtures each passed all six browser phases and an independent
+29-command original-root audit. The live opening saved 3, 10, 7 and 9
+commands in the four writing phases. It had no playable W1 slot and
+played Q in W2. The pre-start case saved 2, 10, 8 and 9 commands and
+played Q in W1. Both reached S1 W12 with 39 knockout and 15 Finals
+matches visible after the last restart.
+
 ```sh
 npm --prefix web run build
 SQUASH_MANAGED_BROWSER=1 CHROME_BIN=/usr/bin/chromium PYTHONPATH=.:src python -m pytest -q -s \

@@ -1,11 +1,13 @@
-// Opt-in local Chromium acceptance for the pre-start synthetic ATP transfer.
+// Opt-in local Chromium acceptance for both small synthetic ATP transfers.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {launch} from './phase6-chrome.mjs'
 
-const [origin,phase,path]=process.argv.slice(2)
+const [origin,phase,path,opening='prestart']=process.argv.slice(2)
 assert.match(origin??'',/^http:\/\/127\.0\.0\.1:[1-9][0-9]{3,4}$/)
-const name='W52 browser prestart'
+assert.ok(['prestart','live'].includes(opening))
+const live=opening==='live',q=live?2:1,main=q+1
+const name='W52 browser '+opening
 const writes=[]
 const browser=await launch((type,{request})=>{
   if(type==='Network.requestWillBeSent' && request.method==='POST') writes.push(new URL(request.url))
@@ -97,24 +99,31 @@ try {
     await text('S1 · W1 · Working Draft')
     assert.deepEqual(writes,[])
     await save('Schedule reviewed portfolio Editions',true)
-    await save('Adopt the pre-start Draw: S1 · M28 / Q16')
+    await save((live?'Draw the portfolio Edition':'Adopt the pre-start Draw')+': S1 · M28 / Q16')
+    if(live){
+      await text('S1 · W1 · Saved')
+      assert.equal(await expr(()=>[...document.querySelectorAll('button')].some(b=>
+        b.textContent.trim()==='Review: Play slot'&&!b.disabled)),false)
+      await save('Advance week')
+      await text('S1 · W2 · Saved')
+    }
     await text('Next slot 1')
-    await text('Qualification slots: S1 W1 #1, S1 W1 #2.')
-    await text('Main draw slots: S1 W2 #1, S1 W2 #2, S1 W2 #3, S1 W2 #4, S1 W2 #5.')
+    await text('Qualification slots: '+[1,2].map(n=>'S1 W'+q+' #'+n).join(', ')+'.')
+    await text('Main draw slots: '+[1,2,3,4,5].map(n=>'S1 W'+main+' #'+n).join(', ')+'.')
     assert.equal(await expr(()=>document.body.innerText.includes('[object Object]')),false)
   }else if(phase==='play'){
     await text('Next slot 1')
     for(let i=0;i<2;i++)await save('Play slot')
     await save('Advance week')
-    await text('S1 · W2 · Saved')
+    await text('S1 · W'+main+' · Saved')
     for(let i=0;i<5;i++)await save('Play slot')
     await text('Played matches: 39')
     await save('Confirm tournament result')
     await save('Advance week')
-    await text('S1 · W3 · Saved')
+    await text('S1 · W'+(main+1)+' · Saved')
   }else if(phase==='cutoff'){
-    await text('S1 · W3 · Saved')
-    for(let w=3;w<11;w++)await save('Advance week')
+    await text('S1 · W'+(main+1)+' · Saved')
+    for(let w=main+1;w<11;w++)await save('Advance week')
     await text('S1 · W11 · Saved')
     await text('Review: Admit the Finals field')
   }else if(phase==='finals'){
@@ -154,7 +163,7 @@ try {
   const steps=phase==='draft'?['preview','execute']:actions.flatMap((_,i)=>
     phase==='opening' && i===0 ? ['save'] : ['preview','execute','save'])
   assert.deepEqual(tour.map(url=>url.pathname),steps.map(step=>base+step))
-  console.log(JSON.stringify({phase,run,branch,actions:actions.length,head:await expr(head)}))
+  console.log(JSON.stringify({phase,opening,run,branch,actions:actions.length,head:await expr(head)}))
 } finally {
   await browser.close()
 }

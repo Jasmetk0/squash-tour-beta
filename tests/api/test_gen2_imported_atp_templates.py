@@ -64,10 +64,19 @@ def _step(client, url, expected):
     call(client, "POST", url + "/execute", 201, data=commit, snapshot=preview.headers[SNAPSHOT])
     draft = call(client, "GET", url, 200)
     assert not draft.json()["saved"]
+    if expected in ("draw", "adopt-draw"):
+        assert draft.json()["entry_portfolio"] == view["entry_portfolio"]
+        assert draft.json()["pending_auto_entry"] == due
+        eid = due["data"]["edition_id"]
+        before, = [e for e in view["entry_portfolio"]["edition_lists"] if e["edition_id"] == eid]
+        assert before["draw_outcome"] is None
     call(client, "POST", url + "/save", 201, data=save_request(draft.json()), snapshot=draft.headers[SNAPSHOT])
     saved = call(client, "GET", url, 200).json()
     assert saved["saved"] and saved["saved_head_revision_id"] != view["saved_head_revision_id"]
     assert saved["imported_w52"] == view["imported_w52"]
+    if expected in ("draw", "adopt-draw"):
+        after, = [e for e in saved["entry_portfolio"]["edition_lists"] if e["edition_id"] == eid]
+        assert after["draw_outcome"] == "drawn"
     return saved
 
 

@@ -155,3 +155,24 @@ taskset -c 2 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --open-only
 Špička 1 003 MiB za celý proces s Replay. Fork kontroluje nezměněný rodičovský stav, shodu zděděné linie, všechny komponenty, checkpoint, pořadí a týden dítěte. Otevření v témže procesu může využít procesní mezipaměť.
 
 [Samostatný profil W61](../../tools/gen2_perf_lab/results/20261229/recovery/w61-profile.json) zachytil otevření Adminu na hlavním vlákně s `cProfile`, čítači SQL a GC. Uvnitř 114,89 s startu bylo 109,14 s v `verify_live_sources`, 105,33 s v sestavení důkazů Finals, 86,58 s ve skupinovém čtení zápasů a 80,69 s v 83 voláních `decode_event`. Validátory ověřily 1 470 výsledků v těchto událostech. Cena úvodní projekce byla dalších 1,28 s. Jde o vnořené profilované časy, nikoli odhad latence bez instrumentace. Čas generátorů může zahrnovat práci spotřebitele. Z čítačů čtení ani kumulativního času generátoru nelze odvodit dobu čekání na disk.
+
+### Co brzdí běžný týden a co Finals
+
+[Samostatné profily](../../tools/gen2_perf_lab/results/20261229/fax/profiles.json) používají stejný interpret, profil `fast` a CPU 1,2. V každém případě se cílová revize i kořen shodují s řádkem v nezávislém W61. Uvedené časy jsou vnořené a s režií profilování. Počty operací čerpáme z uložených příkazů, počty zápasů z ověřených výsledků. Samotné statistiky volání profileru nejsou účtenky Save.
+
+| Zaznamenaný průchod | Wall s | CPU s | Nejvyšší RSS MiB |
+|---|---:|---:|---:|
+| W05 → W06, 11 příkazů včetně 7 slotů | 44,37 | 44,96 | 612 |
+| Z toho příkazy slotů včetně Save | 31,66 | 32,26 | — |
+| W55 → W56, 9 příkazů včetně 5 slotů | 160,83 | 150,24 | 1 536 |
+| Z toho přijetí účastníků Finals | 120,21 | 112,26 | — |
+| Z toho příkazy vlastních slotů Finals | 5,06 | 4,58 | — |
+
+- W05. V `_apply_slot` uplynulo 25,74 s, z toho 20,03 s v `_simulate_slot_match` pro 182 zápasů. Vnitřní simulace 9 781 výměn zabrala 7,10 s. Přes celý týden ukázal profiler ve `flush` 1,52 s včetně 1,50 s v `threaded_deflate.compress`. Interval Save z časovače runneru činil 1,77 s. Úspora v kompresi nemůže sama odstranit většinu ceny simulace.
+- W55. První `resolve-live-entry` vyžadoval při náhledu důkazy kvalifikace. V `native_finals_admission._build` bylo 119,79 s, v `checked_champions` 109,35 s a ve všech devíti příkazech dohromady v `decode_event` 107,23 s. Stejná cesta je drahá i při opětovném ověřování po otevření W61. Výkon samotných 15 zápasů Finals tento problém nevysvětluje.
+
+```bash
+taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/65/fax.sqlite" --target 66 --profile
+taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/105/fax.sqlite" --target 115 --keep "$D/w55"
+taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/w55/fax.sqlite" --target 116 --profile
+```

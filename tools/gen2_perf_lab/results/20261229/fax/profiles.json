@@ -1,0 +1,1481 @@
+{
+  "baseline": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "cpu_affinity": [
+    1,
+    2
+  ],
+  "profile_fields": [
+    "ncalls",
+    "self_s",
+    "cumulative_s"
+  ],
+  "results": {
+    "profile-final": {
+      "command_digest": "d493e106b704ce51dd9cc7214acd7d8e58f0ff45d3c0e695f8474b82d03d6fd0",
+      "commands": [
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 112261138303,
+          "peak_kib": 1572528,
+          "revision": "rev-000615",
+          "rss_kib": 1455904,
+          "save": {
+            "cpu_ns": 41585937,
+            "peak_kib": 1572528,
+            "rss_kib": 1455900,
+            "wall_ns": 55025838
+          },
+          "wall_ns": 120209187002
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 227753404,
+          "peak_kib": 1572528,
+          "revision": "rev-000616",
+          "rss_kib": 1455912,
+          "save": {
+            "cpu_ns": 13242531,
+            "peak_kib": 1572528,
+            "rss_kib": 1455912,
+            "wall_ns": 13796255
+          },
+          "wall_ns": 276614246
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 887614098,
+          "peak_kib": 1572528,
+          "revision": "rev-000617",
+          "rss_kib": 1455932,
+          "save": {
+            "cpu_ns": 92461480,
+            "peak_kib": 1572528,
+            "rss_kib": 1455932,
+            "wall_ns": 78656985
+          },
+          "wall_ns": 968413769
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 726715105,
+          "peak_kib": 1572528,
+          "revision": "rev-000618",
+          "rss_kib": 1455932,
+          "save": {
+            "cpu_ns": 87772426,
+            "peak_kib": 1572528,
+            "rss_kib": 1455932,
+            "wall_ns": 69761349
+          },
+          "wall_ns": 784115283
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 786957674,
+          "peak_kib": 1572528,
+          "revision": "rev-000619",
+          "rss_kib": 1455932,
+          "save": {
+            "cpu_ns": 98499029,
+            "peak_kib": 1572528,
+            "rss_kib": 1455932,
+            "wall_ns": 77886192
+          },
+          "wall_ns": 842685231
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1007299087,
+          "peak_kib": 1572528,
+          "revision": "rev-000620",
+          "rss_kib": 1455932,
+          "save": {
+            "cpu_ns": 93734881,
+            "peak_kib": 1572528,
+            "rss_kib": 1455932,
+            "wall_ns": 101501426
+          },
+          "wall_ns": 1113993605
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1175303491,
+          "peak_kib": 1572528,
+          "revision": "rev-000621",
+          "rss_kib": 1455932,
+          "save": {
+            "cpu_ns": 76082124,
+            "peak_kib": 1572528,
+            "rss_kib": 1455932,
+            "wall_ns": 79192638
+          },
+          "wall_ns": 1353053213
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 441870612,
+          "peak_kib": 1572528,
+          "revision": "rev-000622",
+          "rss_kib": 1455932,
+          "save": {
+            "cpu_ns": 13853308,
+            "peak_kib": 1572528,
+            "rss_kib": 1455932,
+            "wall_ns": 18360368
+          },
+          "wall_ns": 537421881
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 3451847451,
+          "peak_kib": 1572528,
+          "revision": "rev-000623",
+          "rss_kib": 1422272,
+          "save": {
+            "cpu_ns": 632777994,
+            "peak_kib": 1572528,
+            "rss_kib": 1422272,
+            "wall_ns": 642027530
+          },
+          "wall_ns": 4002753874
+        }
+      ],
+      "commands_saved": 9,
+      "hash_seed": "0",
+      "head": [
+        "rev-000623",
+        "228fd8c7e84abbb34d16bbb5da10c4b92fdfd39427ca8bfb625cf4a87a220eba"
+      ],
+      "l5_runtime_timings": {
+        "apply": 3.4306653529993127,
+        "close": 0.28235202699988804,
+        "increment": 0.1434376729998803,
+        "journal": 0.017502108000371663,
+        "life_history": 0.10307235099980971,
+        "open": 25.4246118330002,
+        "preview": 5.834700004925253e-05,
+        "save": 0.7863932700006444,
+        "validate": 0.33909031900020636
+      },
+      "output_sha256": "22d71fa13523fa2c5c4573520b1f68763816dd8ba15cf3056b7e031b2ba66166",
+      "peak_rss_kib": 1572528,
+      "phase_timers": {
+        "action:confirm-result_n": 1,
+        "action:confirm-result_s": 0.5373,
+        "action:next-slot_n": 5,
+        "action:next-slot_s": 5.0621,
+        "action:resolve-live-entry_n": 2,
+        "action:resolve-live-entry_s": 120.4822,
+        "action:transition_n": 1,
+        "action:transition_s": 3.9992,
+        "execute_s": 5.0303,
+        "preview_s": 123.9095,
+        "save_s": 1.1396
+      },
+      "profile": {
+        "base.py:1419:execute": [
+          39,
+          0.000118,
+          0.04216
+        ],
+        "bench_fax_v03_full_season.py:390:_exec_and_save": [
+          10,
+          0.000594,
+          9.915425
+        ],
+        "calendar_global_slots.py:1724:_simulate_slot_match": [
+          15,
+          0.00447,
+          1.784341
+        ],
+        "canonical_records.py:98:canonical_bytes": [
+          140681,
+          0.187837,
+          2.492606
+        ],
+        "closed_ranking.py:122:verify_summary": [
+          2,
+          0.000417,
+          0.017806
+        ],
+        "closed_ranking.py:47:get_blobs": [
+          4,
+          3.8e-05,
+          0.020819
+        ],
+        "closed_ranking.py:56:_suffix": [
+          79,
+          0.000107,
+          0.015185
+        ],
+        "content_hash.py:28:canonical_sha256": [
+          3385,
+          0.006774,
+          0.221169
+        ],
+        "content_hash.py:37:model_sha256": [
+          406175,
+          0.671913,
+          9.291282
+        ],
+        "draw_authority.py:1031:_build_nodes": [
+          59991,
+          1.599318,
+          3.455781
+        ],
+        "fax_finals_race.py:118:championship_reference": [
+          4,
+          0.000603,
+          0.318086
+        ],
+        "fax_finals_race.py:158:checked_champions": [
+          1,
+          3.2e-05,
+          109.354459
+        ],
+        "history_lookup.py:266:decode_event": [
+          89,
+          0.122648,
+          107.229402
+        ],
+        "history_lookup.py:275:decode_checkpoint_event": [
+          1,
+          0.000815,
+          0.223391
+        ],
+        "history_lookup.py:311:_own_memos": [
+          178,
+          0.016565,
+          0.205728
+        ],
+        "history_lookup.py:330:_accepted": [
+          89,
+          0.044319,
+          107.716569
+        ],
+        "history_lookup.py:35:read_all": [
+          1012,
+          0.249308,
+          131.125477
+        ],
+        "history_lookup.py:603:_fact_texts": [
+          87,
+          0.00406,
+          114.064984
+        ],
+        "history_lookup.py:650:_group_texts": [
+          5,
+          7.9e-05,
+          109.340331
+        ],
+        "history_lookup.py:696:grouped_matches": [
+          1,
+          0.001083,
+          109.35133
+        ],
+        "history_lookup.py:754:collect": [
+          4,
+          6.202668,
+          109.282485
+        ],
+        "inspection.py:114:inspect": [
+          9,
+          2.9e-05,
+          0.000135
+        ],
+        "k27.py:185:check_head": [
+          2,
+          0.000786,
+          0.05777
+        ],
+        "k27.py:258:_read_pair": [
+          1,
+          1e-05,
+          0.057667
+        ],
+        "k27.py:262:_read_states": [
+          1,
+          0.004034,
+          0.057657
+        ],
+        "l5hash.py:99:canonical_bytes": [
+          137,
+          0.000337,
+          0.006106
+        ],
+        "l5store.py:128:_authenticated_bytes": [
+          2140,
+          1.572396,
+          9.406824
+        ],
+        "l5store.py:286:put_blob": [
+          55,
+          0.000141,
+          0.282582
+        ],
+        "l5store.py:316:_inflate": [
+          2727,
+          0.012034,
+          3.923079
+        ],
+        "l5store.py:341:_inflate_bytes": [
+          2727,
+          0.015261,
+          3.033916
+        ],
+        "l5store.py:349:iter_utf8_bytes": [
+          918,
+          0.097766,
+          131.007457
+        ],
+        "l5store.py:467:get_blobs": [
+          39,
+          0.029747,
+          0.216919
+        ],
+        "l5store.py:566:authenticated_lineage": [
+          1,
+          0.003157,
+          0.033543
+        ],
+        "main.py:1232:__eq__": [
+          2525881,
+          4.568874,
+          5.844682
+        ],
+        "main.py:472:model_dump": [
+          56328,
+          0.678954,
+          5.205388
+        ],
+        "main.py:802:model_validate_json": [
+          33723,
+          0.188843,
+          122.699676
+        ],
+        "match_engine.py:2349:_simulate_hidden_control_rally": [
+          683,
+          0.116787,
+          0.608904
+        ],
+        "match_engine.py:788:simulate": [
+          15,
+          0.002758,
+          1.779701
+        ],
+        "models.py:116:validate_rally_log_result": [
+          1515,
+          0.821063,
+          14.139861
+        ],
+        "native_creation.py:556:validate_origin": [
+          1,
+          0.001349,
+          17.109223
+        ],
+        "native_finals_admission.py:292:_awards": [
+          75,
+          0.048096,
+          0.774132
+        ],
+        "native_finals_admission.py:357:_build": [
+          1,
+          0.052548,
+          119.78662
+        ],
+        "native_qmain.py:654:verify_live_sources": [
+          1,
+          0.018905,
+          16.814366
+        ],
+        "numerics_v3.py:24:_poly": [
+          1125104,
+          3.420149,
+          3.420149
+        ],
+        "rallies.py:200:validate_transition": [
+          391955,
+          0.616206,
+          0.752719
+        ],
+        "rallies.py:437:_event_hash": [
+          81835,
+          0.087595,
+          5.155572
+        ],
+        "rallies.py:453:validate_event": [
+          81835,
+          1.826934,
+          8.801249
+        ],
+        "runtime_l2.py:1128:execute": [
+          9,
+          0.001769,
+          5.020429
+        ],
+        "runtime_l2.py:1220:_apply_slot": [
+          5,
+          0.002526,
+          3.248585
+        ],
+        "runtime_l2.py:952:preview_payload": [
+          9,
+          0.000188,
+          123.909432
+        ],
+        "runtime_l5.py:1122:ranking_input": [
+          1,
+          0.001326,
+          0.018975
+        ],
+        "runtime_l5.py:1141:closed_result_texts": [
+          3,
+          0.00019,
+          0.099638
+        ],
+        "runtime_l5.py:1276:_validate_tour": [
+          13,
+          0.003537,
+          0.485468
+        ],
+        "runtime_l5.py:1619:execute": [
+          9,
+          0.000769,
+          5.027451
+        ],
+        "runtime_l5.py:1701:_apply_slot": [
+          5,
+          0.00019,
+          3.250261
+        ],
+        "runtime_l5.py:210:put_blob": [
+          125,
+          0.000823,
+          0.03727
+        ],
+        "runtime_l5.py:2155:save": [
+          10,
+          0.00166,
+          1.119981
+        ],
+        "runtime_l5.py:225:get_blobs": [
+          18,
+          0.000405,
+          0.047718
+        ],
+        "runtime_l5.py:232:flush": [
+          10,
+          0.018438,
+          0.62831
+        ],
+        "runtime_l5.py:530:_load_head": [
+          1,
+          2.1e-05,
+          25.424603
+        ],
+        "runtime_l5.py:591:_decode_components": [
+          1,
+          0.005022,
+          25.177711
+        ],
+        "runtime_l5.py:782:_decode_cp": [
+          1,
+          0.001094,
+          0.989093
+        ],
+        "runtime_l5.py:826:_decode_tour": [
+          1,
+          0.004715,
+          2.972539
+        ],
+        "runtime_l5.py:939:_decoded_event_bytes": [
+          1,
+          8e-06,
+          0.025434
+        ],
+        "runtime_l5.py:974:_canonical_text": [
+          32,
+          0.013808,
+          0.49943
+        ],
+        "session.py:2406:execute": [
+          15,
+          5.6e-05,
+          0.025103
+        ],
+        "session.py:4511:flush": [
+          25,
+          5.2e-05,
+          0.008122
+        ],
+        "sporting.py:317:exact_catalog": [
+          156028,
+          3.050328,
+          4.261862
+        ],
+        "stamina.py:353:_transition_hash": [
+          162170,
+          0.104168,
+          3.525235
+        ],
+        "stamina.py:377:validate_transition": [
+          162170,
+          0.780244,
+          7.356885
+        ],
+        "stamina.py:839:validate_rally_outcomes": [
+          1515,
+          1.771299,
+          12.056222
+        ],
+        "threaded_deflate.py:47:compress": [
+          60,
+          0.002517,
+          0.59887
+        ],
+        "timeline.py:45:_event_hash": [
+          162170,
+          0.069449,
+          1.72937
+        ],
+        "timeline.py:54:validate_event_hash": [
+          162170,
+          0.169356,
+          2.003855
+        ],
+        "unitofwork.py:442:execute": [
+          1,
+          1.9e-05,
+          0.006809
+        ],
+        "unitofwork.py:641:execute": [
+          2,
+          1.3e-05,
+          0.006208
+        ],
+        "unitofwork.py:678:execute": [
+          2,
+          9e-06,
+          0.000516
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          529414,
+          3.464638,
+          4.573472
+        ],
+        "~:0:<built-in method beta_engine.experiment_gen2._g2_canonical.encode_model>": [
+          531968,
+          7.726736,
+          7.933132
+        ],
+        "~:0:<method 'decode' of 'bytes' objects>": [
+          12945,
+          3.506337,
+          3.506337
+        ],
+        "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+          2140,
+          7.836688,
+          6.921347
+        ],
+        "~:0:<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>": [
+          56328,
+          3.221123,
+          4.525284
+        ],
+        "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          33734,
+          39.753339,
+          122.576674
+        ],
+        "~:0:<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          1221412,
+          3.638047,
+          15.949921
+        ]
+      },
+      "source_sha256": "f51fc08da581e29445afe51fbbbd57233e846c26fbc0bc0450d6f9eb3bf64672",
+      "totals": {
+        "audit_checkpoint_s": 0.0,
+        "cold_reopen_s": 0.0,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded",
+        "create_s": 0.0,
+        "finals_wall_s": 126.1062,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "peak_rss_kb": 1572528,
+        "peak_rss_mb": 1535.67,
+        "saved_summary_s": 4.3608,
+        "season0_preseason_wall_s": 0,
+        "season1_wall_s": 130.7278,
+        "total_cpu_s": 150.239,
+        "total_wall_s": 160.8323,
+        "wal_checkpoint_s": 0.0045
+      },
+      "weeks": [
+        {
+          "confirm_s": 0.5377,
+          "confirmed": 0,
+          "draw_s": 0.2803,
+          "draws": 0,
+          "entries": 0,
+          "entry_s": 120.2246,
+          "finals_admissions": 1,
+          "finals_confirmed": 1,
+          "finals_draws": 1,
+          "finals_matches": 15,
+          "matches": 0,
+          "ordinal": 115,
+          "season": 1,
+          "slot_s": 5.0637,
+          "slots": 5,
+          "transition_s": 4.0402,
+          "wall_s": 130.7278,
+          "week": 55
+        }
+      ]
+    },
+    "profile-w05": {
+      "command_digest": "f7bfaea0e7d30b56508d9381708b8af36bfb5b244e615e54ab0572fdb99f75e3",
+      "commands": [
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 2678738567,
+          "peak_kib": 346904,
+          "revision": "rev-000105",
+          "rss_kib": 332044,
+          "save": {
+            "cpu_ns": 121179353,
+            "peak_kib": 346904,
+            "rss_kib": 332040,
+            "wall_ns": 84345626
+          },
+          "wall_ns": 2664352450
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 13426826012,
+          "peak_kib": 618936,
+          "revision": "rev-000106",
+          "rss_kib": 437196,
+          "save": {
+            "cpu_ns": 857758872,
+            "peak_kib": 618936,
+            "rss_kib": 437196,
+            "wall_ns": 591641195
+          },
+          "wall_ns": 13284708938
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1291352654,
+          "peak_kib": 618936,
+          "revision": "rev-000107",
+          "rss_kib": 435596,
+          "save": {
+            "cpu_ns": 166129756,
+            "peak_kib": 618936,
+            "rss_kib": 435596,
+            "wall_ns": 108328276
+          },
+          "wall_ns": 1259732065
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 8026733921,
+          "peak_kib": 626648,
+          "revision": "rev-000108",
+          "rss_kib": 502820,
+          "save": {
+            "cpu_ns": 607167143,
+            "peak_kib": 626648,
+            "rss_kib": 502820,
+            "wall_ns": 326542636
+          },
+          "wall_ns": 7790938715
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2935564284,
+          "peak_kib": 626648,
+          "revision": "rev-000109",
+          "rss_kib": 541384,
+          "save": {
+            "cpu_ns": 217312981,
+            "peak_kib": 626648,
+            "rss_kib": 541384,
+            "wall_ns": 142113204
+          },
+          "wall_ns": 2896222857
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 4170909395,
+          "peak_kib": 626648,
+          "revision": "rev-000110",
+          "rss_kib": 543432,
+          "save": {
+            "cpu_ns": 337290875,
+            "peak_kib": 626648,
+            "rss_kib": 543432,
+            "wall_ns": 224837802
+          },
+          "wall_ns": 4071061706
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 914898919,
+          "peak_kib": 626648,
+          "revision": "rev-000111",
+          "rss_kib": 560976,
+          "save": {
+            "cpu_ns": 86707916,
+            "peak_kib": 626648,
+            "rss_kib": 560976,
+            "wall_ns": 58621062
+          },
+          "wall_ns": 888583574
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1493268689,
+          "peak_kib": 626648,
+          "revision": "rev-000112",
+          "rss_kib": 563916,
+          "save": {
+            "cpu_ns": 74485079,
+            "peak_kib": 626648,
+            "rss_kib": 563916,
+            "wall_ns": 43721523
+          },
+          "wall_ns": 1469763479
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 230237793,
+          "peak_kib": 626648,
+          "revision": "rev-000113",
+          "rss_kib": 564112,
+          "save": {
+            "cpu_ns": 4946968,
+            "peak_kib": 626648,
+            "rss_kib": 564112,
+            "wall_ns": 5668691
+          },
+          "wall_ns": 231547050
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 237698823,
+          "peak_kib": 626648,
+          "revision": "rev-000114",
+          "rss_kib": 564112,
+          "save": {
+            "cpu_ns": 5515853,
+            "peak_kib": 626648,
+            "rss_kib": 564112,
+            "wall_ns": 7263603
+          },
+          "wall_ns": 240021703
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 1748366764,
+          "peak_kib": 626648,
+          "revision": "rev-000115",
+          "rss_kib": 578260,
+          "save": {
+            "cpu_ns": 260948581,
+            "peak_kib": 626648,
+            "rss_kib": 578260,
+            "wall_ns": 169132506
+          },
+          "wall_ns": 1664162339
+        }
+      ],
+      "commands_saved": 11,
+      "hash_seed": "0",
+      "head": [
+        "rev-000115",
+        "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+      ],
+      "l5_runtime_timings": {
+        "apply": 25.829001577000327,
+        "close": 0.22128367300001628,
+        "increment": 1.1852099419998012,
+        "journal": 0.019960779998655198,
+        "life_history": 0.06944957499990778,
+        "open": 4.888111355000092,
+        "preview": 5.2429000334086595e-05,
+        "save": 1.702535433000321,
+        "validate": 0.30613223000045764
+      },
+      "output_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+      "peak_rss_kib": 626648,
+      "phase_timers": {
+        "action:confirm-result_n": 2,
+        "action:confirm-result_s": 0.4713,
+        "action:next-slot_n": 7,
+        "action:next-slot_s": 31.6608,
+        "action:resolve-live-entry_n": 1,
+        "action:resolve-live-entry_s": 2.657,
+        "action:transition_n": 1,
+        "action:transition_s": 1.662,
+        "execute_s": 29.4011,
+        "preview_s": 5.2796,
+        "save_s": 1.7691
+      },
+      "profile": {
+        "base.py:1419:execute": [
+          39,
+          0.000102,
+          0.031512
+        ],
+        "bench_fax_v03_full_season.py:390:_exec_and_save": [
+          12,
+          0.00055,
+          33.873303
+        ],
+        "calendar_global_slots.py:1724:_simulate_slot_match": [
+          182,
+          0.047693,
+          20.034455
+        ],
+        "canonical_records.py:98:canonical_bytes": [
+          179954,
+          0.11015,
+          1.16778
+        ],
+        "closed_ranking.py:122:verify_summary": [
+          1,
+          2e-05,
+          0.000466
+        ],
+        "closed_ranking.py:47:get_blobs": [
+          2,
+          8e-06,
+          0.000637
+        ],
+        "closed_ranking.py:56:_suffix": [
+          9,
+          1.2e-05,
+          0.000476
+        ],
+        "content_hash.py:37:model_sha256": [
+          48541,
+          0.083067,
+          1.196047
+        ],
+        "encoder.py:205:iterencode": [
+          23414,
+          0.58702,
+          0.58702
+        ],
+        "history_lookup.py:275:decode_checkpoint_event": [
+          1,
+          4.6e-05,
+          0.175782
+        ],
+        "history_lookup.py:35:read_all": [
+          41,
+          0.003575,
+          0.79701
+        ],
+        "inspection.py:114:inspect": [
+          9,
+          2.7e-05,
+          9.5e-05
+        ],
+        "k27.py:185:check_head": [
+          2,
+          0.000339,
+          0.030753
+        ],
+        "l5hash.py:99:canonical_bytes": [
+          169,
+          0.000365,
+          0.004983
+        ],
+        "l5store.py:286:put_blob": [
+          61,
+          0.000139,
+          0.208398
+        ],
+        "l5store.py:316:_inflate": [
+          769,
+          0.000625,
+          0.12413
+        ],
+        "l5store.py:341:_inflate_bytes": [
+          769,
+          0.001463,
+          0.112005
+        ],
+        "l5store.py:349:iter_utf8_bytes": [
+          43,
+          0.001172,
+          0.995087
+        ],
+        "l5store.py:467:get_blobs": [
+          29,
+          0.00423,
+          0.021134
+        ],
+        "l5store.py:566:authenticated_lineage": [
+          1,
+          0.000414,
+          0.004837
+        ],
+        "main.py:472:model_dump": [
+          41298,
+          0.039176,
+          0.819603
+        ],
+        "main.py:802:model_validate_json": [
+          8841,
+          0.005419,
+          4.601674
+        ],
+        "match_engine.py:2349:_simulate_hidden_control_rally": [
+          9781,
+          1.337093,
+          7.098718
+        ],
+        "match_engine.py:788:simulate": [
+          182,
+          0.027379,
+          19.984651
+        ],
+        "models.py:116:validate_rally_log_result": [
+          364,
+          0.087125,
+          0.88495
+        ],
+        "native_creation.py:556:validate_origin": [
+          1,
+          0.000539,
+          1.045253
+        ],
+        "native_qmain.py:654:verify_live_sources": [
+          1,
+          0.00173,
+          0.867865
+        ],
+        "numerics_v3.py:191:total": [
+          201696,
+          0.812528,
+          1.149847
+        ],
+        "numerics_v3.py:24:_poly": [
+          454123,
+          1.275928,
+          1.275928
+        ],
+        "rallies.py:200:validate_transition": [
+          90730,
+          0.112236,
+          0.143264
+        ],
+        "rallies.py:437:_event_hash": [
+          9781,
+          0.010416,
+          0.755121
+        ],
+        "rallies.py:453:validate_event": [
+          9781,
+          0.201208,
+          0.361152
+        ],
+        "runtime_l2.py:1128:execute": [
+          11,
+          0.002547,
+          29.390681
+        ],
+        "runtime_l2.py:1220:_apply_slot": [
+          7,
+          0.005609,
+          25.730418
+        ],
+        "runtime_l2.py:952:preview_payload": [
+          11,
+          0.000211,
+          5.279518
+        ],
+        "runtime_l5.py:1122:ranking_input": [
+          1,
+          0.0008,
+          0.007261
+        ],
+        "runtime_l5.py:1141:closed_result_texts": [
+          2,
+          2.7e-05,
+          0.005081
+        ],
+        "runtime_l5.py:1276:_validate_tour": [
+          15,
+          0.003383,
+          0.257144
+        ],
+        "runtime_l5.py:1619:execute": [
+          11,
+          0.001093,
+          29.397898
+        ],
+        "runtime_l5.py:1701:_apply_slot": [
+          7,
+          0.000197,
+          25.735756
+        ],
+        "runtime_l5.py:210:put_blob": [
+          159,
+          0.000439,
+          0.025602
+        ],
+        "runtime_l5.py:2155:save": [
+          12,
+          0.00177,
+          1.736078
+        ],
+        "runtime_l5.py:225:get_blobs": [
+          12,
+          9e-05,
+          0.006285
+        ],
+        "runtime_l5.py:232:flush": [
+          12,
+          0.000316,
+          1.519336
+        ],
+        "runtime_l5.py:530:_load_head": [
+          1,
+          1.7e-05,
+          4.888101
+        ],
+        "runtime_l5.py:591:_decode_components": [
+          1,
+          0.001095,
+          4.728658
+        ],
+        "runtime_l5.py:782:_decode_cp": [
+          1,
+          0.000438,
+          0.839007
+        ],
+        "runtime_l5.py:826:_decode_tour": [
+          1,
+          0.000365,
+          0.18055
+        ],
+        "runtime_l5.py:939:_decoded_event_bytes": [
+          1,
+          1.1e-05,
+          0.015863
+        ],
+        "runtime_l5.py:974:_canonical_text": [
+          49,
+          0.01384,
+          2.340371
+        ],
+        "session.py:2406:execute": [
+          15,
+          0.000141,
+          0.017138
+        ],
+        "session.py:4511:flush": [
+          25,
+          5.2e-05,
+          0.006215
+        ],
+        "sport_arithmetic.py:38:round_places": [
+          1602265,
+          0.661514,
+          1.13506
+        ],
+        "stamina.py:353:_transition_hash": [
+          19380,
+          0.010109,
+          0.293098
+        ],
+        "stamina.py:377:validate_transition": [
+          19380,
+          0.056874,
+          0.369294
+        ],
+        "threaded_deflate.py:47:compress": [
+          68,
+          0.002565,
+          1.497349
+        ],
+        "timeline.py:45:_event_hash": [
+          19380,
+          0.007986,
+          0.176341
+        ],
+        "timeline.py:54:validate_event_hash": [
+          19380,
+          0.00675,
+          0.019314
+        ],
+        "unitofwork.py:442:execute": [
+          1,
+          1.8e-05,
+          0.005299
+        ],
+        "unitofwork.py:641:execute": [
+          2,
+          1.3e-05,
+          0.004969
+        ],
+        "unitofwork.py:678:execute": [
+          2,
+          8e-06,
+          0.000254
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          166950,
+          0.700618,
+          0.697442
+        ],
+        "~:0:<built-in method beta_engine.experiment_gen2._g2_canonical.compact_values>": [
+          31,
+          1.218367,
+          1.229938
+        ],
+        "~:0:<built-in method beta_engine.experiment_gen2._g2_canonical.content_bytes>": [
+          420,
+          0.755676,
+          0.755676
+        ],
+        "~:0:<built-in method beta_engine.experiment_gen2._g2_canonical.encode_model>": [
+          146287,
+          4.187673,
+          4.299919
+        ],
+        "~:0:<built-in method beta_engine.experiment_gen2._g2_canonical.share_field_sets>": [
+          385,
+          0.642308,
+          0.642629
+        ],
+        "~:0:<built-in method gc.collect>": [
+          58,
+          1.598677,
+          1.598677
+        ],
+        "~:0:<method 'compress' of 'zlib.Compress' objects>": [
+          337,
+          1.14933,
+          0.048757
+        ],
+        "~:0:<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>": [
+          41298,
+          0.647217,
+          0.780427
+        ],
+        "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          8852,
+          1.464954,
+          5.155842
+        ],
+        "~:0:<method 'validate_python' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          937867,
+          2.639802,
+          8.533977
+        ]
+      },
+      "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+      "totals": {
+        "audit_checkpoint_s": 0.0,
+        "cold_reopen_s": 0.0,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded",
+        "create_s": 0.0,
+        "finals_wall_s": 0.0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "peak_rss_kb": 626648,
+        "peak_rss_mb": 611.96,
+        "saved_summary_s": 0.0067,
+        "season0_preseason_wall_s": 0,
+        "season1_wall_s": 39.2216,
+        "total_cpu_s": 44.9578,
+        "total_wall_s": 44.3659,
+        "wal_checkpoint_s": 0.0104
+      },
+      "weeks": [
+        {
+          "confirm_s": 0.4722,
+          "confirmed": 2,
+          "draw_s": 0.0,
+          "draws": 0,
+          "entries": 1,
+          "entry_s": 2.7394,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 182,
+          "ordinal": 65,
+          "season": 1,
+          "slot_s": 31.6704,
+          "slots": 7,
+          "transition_s": 1.6782,
+          "wall_s": 39.2216,
+          "week": 5
+        }
+      ]
+    },
+    "w55": {
+      "command_digest": "4433a7725be81390eba0526bd464833254402dee23deea44ca62928753386bfc",
+      "commands_saved": 84,
+      "hash_seed": "0",
+      "head": [
+        "rev-000614",
+        "9276ce2a9fd6d67cd1162bea01bbf505791a749e334e94441bcb6ae8c1e7fdf9"
+      ],
+      "l5_runtime_timings": {
+        "apply": 93.82864367600223,
+        "close": 3.114692132000073,
+        "increment": 5.9401434869992045,
+        "journal": 0.29424115499796244,
+        "life_history": 0.5297585859993887,
+        "open": 38.46050937300015,
+        "preview": 0.0020562740000968915,
+        "save": 12.874833678000869,
+        "validate": 4.677467147003881
+      },
+      "output_sha256": "f51fc08da581e29445afe51fbbbd57233e846c26fbc0bc0450d6f9eb3bf64672",
+      "peak_rss_kib": 1772300,
+      "phase_timers": {
+        "action:confirm-result_n": 10,
+        "action:confirm-result_s": 8.4953,
+        "action:next-slot_n": 51,
+        "action:next-slot_s": 126.9553,
+        "action:resolve-live-entry_n": 13,
+        "action:resolve-live-entry_s": 24.9107,
+        "action:transition_n": 10,
+        "action:transition_s": 24.3705,
+        "execute_s": 122.204,
+        "preview_s": 46.6383,
+        "save_s": 15.8757
+      },
+      "source_sha256": "ee945a8f9589857fb445b37ac874f5e4644539e769078c390884cfe5536bc5c6",
+      "totals": {
+        "audit_checkpoint_s": 0.0,
+        "cold_reopen_s": 0.0,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded",
+        "create_s": 0.0,
+        "finals_wall_s": 0.0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "peak_rss_kb": 1772300,
+        "peak_rss_mb": 1730.76,
+        "saved_summary_s": 0.0488,
+        "season0_preseason_wall_s": 0,
+        "season1_wall_s": 200.3818,
+        "total_cpu_s": 236.1513,
+        "total_wall_s": 239.0986,
+        "wal_checkpoint_s": 0.0086
+      },
+      "weeks": [
+        {
+          "confirm_s": 1.6879,
+          "confirmed": 1,
+          "draw_s": 1.4643,
+          "draws": 2,
+          "entries": 1,
+          "entry_s": 4.4645,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 15,
+          "ordinal": 105,
+          "season": 1,
+          "slot_s": 6.4093,
+          "slots": 4,
+          "transition_s": 3.4243,
+          "wall_s": 19.1704,
+          "week": 45
+        },
+        {
+          "confirm_s": 1.0519,
+          "confirmed": 1,
+          "draw_s": 1.1008,
+          "draws": 1,
+          "entries": 1,
+          "entry_s": 4.5334,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 139,
+          "ordinal": 106,
+          "season": 1,
+          "slot_s": 23.9095,
+          "slots": 7,
+          "transition_s": 3.287,
+          "wall_s": 36.3678,
+          "week": 46
+        },
+        {
+          "confirm_s": 1.0163,
+          "confirmed": 1,
+          "draw_s": 0.0,
+          "draws": 0,
+          "entries": 1,
+          "entry_s": 5.0187,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 99,
+          "ordinal": 107,
+          "season": 1,
+          "slot_s": 12.883,
+          "slots": 3,
+          "transition_s": 2.8433,
+          "wall_s": 22.611,
+          "week": 47
+        },
+        {
+          "confirm_s": 0.0,
+          "confirmed": 0,
+          "draw_s": 0.0,
+          "draws": 0,
+          "entries": 1,
+          "entry_s": 4.7866,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 72,
+          "ordinal": 108,
+          "season": 1,
+          "slot_s": 10.2171,
+          "slots": 2,
+          "transition_s": 1.6861,
+          "wall_s": 17.57,
+          "week": 48
+        },
+        {
+          "confirm_s": 0.0,
+          "confirmed": 0,
+          "draw_s": 0.0,
+          "draws": 0,
+          "entries": 0,
+          "entry_s": 0.0,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 112,
+          "ordinal": 109,
+          "season": 1,
+          "slot_s": 15.1821,
+          "slots": 3,
+          "transition_s": 1.6422,
+          "wall_s": 18.3712,
+          "week": 49
+        },
+        {
+          "confirm_s": 2.0532,
+          "confirmed": 1,
+          "draw_s": 3.0789,
+          "draws": 3,
+          "entries": 0,
+          "entry_s": 0.0,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 15,
+          "ordinal": 110,
+          "season": 1,
+          "slot_s": 7.1344,
+          "slots": 4,
+          "transition_s": 3.5519,
+          "wall_s": 17.7879,
+          "week": 50
+        },
+        {
+          "confirm_s": 0.7423,
+          "confirmed": 2,
+          "draw_s": 0.6833,
+          "draws": 1,
+          "entries": 0,
+          "entry_s": 0.0,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 128,
+          "ordinal": 111,
+          "season": 1,
+          "slot_s": 17.3224,
+          "slots": 7,
+          "transition_s": 2.1049,
+          "wall_s": 22.2858,
+          "week": 51
+        },
+        {
+          "confirm_s": 0.3035,
+          "confirmed": 1,
+          "draw_s": 0.7543,
+          "draws": 2,
+          "entries": 0,
+          "entry_s": 0.0,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 105,
+          "ordinal": 112,
+          "season": 1,
+          "slot_s": 14.1255,
+          "slots": 7,
+          "transition_s": 1.5956,
+          "wall_s": 18.1982,
+          "week": 52
+        },
+        {
+          "confirm_s": 0.9156,
+          "confirmed": 2,
+          "draw_s": 0.0,
+          "draws": 0,
+          "entries": 0,
+          "entry_s": 0.0,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 62,
+          "ordinal": 113,
+          "season": 1,
+          "slot_s": 10.3288,
+          "slots": 7,
+          "transition_s": 2.0231,
+          "wall_s": 14.4913,
+          "week": 53
+        },
+        {
+          "confirm_s": 0.7352,
+          "confirmed": 1,
+          "draw_s": 0.0,
+          "draws": 0,
+          "entries": 0,
+          "entry_s": 0.0,
+          "finals_admissions": 0,
+          "finals_confirmed": 0,
+          "finals_draws": 0,
+          "finals_matches": 0,
+          "matches": 63,
+          "ordinal": 114,
+          "season": 1,
+          "slot_s": 9.5472,
+          "slots": 7,
+          "transition_s": 2.6978,
+          "wall_s": 13.5282,
+          "week": 54
+        }
+      ]
+    }
+  },
+  "schema": "gen2.lab.fax_profiles.v1",
+  "tools": "05547e4f130ca25c7f05dcef62e7aeb88cdf75ef"
+}

@@ -53,10 +53,7 @@ class _Event(BaseModel):
 
 
 def _records(raw):
-    from beta_engine.experiment_gen2.runtime_l5 import (
-        GLOBAL_SLOT_SCHEMAS,
-        NATIVE_WEEK_SCHEMA,
-    )
+    from beta_engine.experiment_gen2.runtime_l5 import GLOBAL_SLOT_SCHEMAS, NATIVE_WEEK_SCHEMA
 
     event = _Event.model_validate_json(raw, strict=True)
     schema = event.schema_version
@@ -129,8 +126,7 @@ def _checkpoint_window(store, run, report):
     return seq, part
 
 
-def inspect_checkpoint_logs(store, run, report, *, expected_matches, required_ids=()):
-    """Cross-check a Saved checkpoint against an independently reported total."""
+def inspect_logs(store, run, report):
     seq, part = _checkpoint_window(store, run, report)
     inventory = _Inventory()
     for digest in chain(seq.element_digests(store), part["window"]):
@@ -138,18 +134,10 @@ def inspect_checkpoint_logs(store, run, report, *, expected_matches, required_id
 
     if not inventory.events == report["checkpoint"]["events"] == part["count"]:
         raise ValueError("Saved event count differs from checkpoint")
-    matches = len(inventory.match_ids)
-    if not inventory.match_ids.issuperset(required_ids) or matches != expected_matches:
-        raise ValueError("Saved match logs differ from the portfolio")
-    return {
-        "matches": matches, "rallies": inventory.rallies,
-        "timeline_events": inventory.timeline_events, "stamina_transitions": inventory.timeline_events,
-    }
-
-
-def inspect_logs(store, run, report):
     finals = report["finals"]
     ids = finals["played_match_ids"] if finals else []
-    return inspect_checkpoint_logs(
-        store, run, report, expected_matches=report["ordinary"][2] + len(ids), required_ids=ids,
-    )
+    matches = len(inventory.match_ids)
+    if not inventory.match_ids.issuperset(ids) or matches != report["ordinary"][2] + len(ids):
+        raise ValueError("Saved match logs differ from the portfolio")
+    return dict(matches=matches, rallies=inventory.rallies, timeline_events=inventory.timeline_events,
+                stamina_transitions=inventory.timeline_events)

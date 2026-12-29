@@ -12,12 +12,12 @@ import hashlib
 import json
 import sqlite3
 from contextlib import closing, contextmanager
-from itertools import zip_longest
+from itertools import chain, zip_longest
 from pathlib import Path
 
 from tools.audit_gen2_fax_saved_pilot import _closed_digest
 from tools.phase6_checkpoint_verify import Scope, _history, check_boundary
-from tools.rng_v3.fax_logs import inspect_checkpoint_logs
+from tools.rng_v3.fax_logs import _checkpoint_window, _Inventory
 
 # The review order is the full primary key of each table, including empty tables.
 _QUERIES = {
@@ -83,6 +83,24 @@ def _table(name, left, right):
     return {"rows": count, "sha256": state.hexdigest()}
 
 
+def _log_totals(store, run, report, expected_matches):
+    """Reuse the physical log checks without fabricating a season or Finals report."""
+    seq, part = _checkpoint_window(store, run, report)
+    counts = _Inventory()
+    for digest in chain(seq.element_digests(store), part["window"]):
+        counts.add_event(store.get_utf8_bytes(digest))
+    if not counts.events == report["checkpoint"]["events"] == part["count"]:
+        raise ValueError("Saved event count differs from checkpoint")
+    if len(counts.match_ids) != expected_matches:
+        raise ValueError("Saved match logs differ from the portfolio")
+    return {
+        "matches": len(counts.match_ids),
+        "rallies": counts.rallies,
+        "timeline_events": counts.timeline_events,
+        "stamina_transitions": counts.timeline_events,
+    }
+
+
 def _audit(store, matches):
     from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 
@@ -96,7 +114,7 @@ def _audit(store, matches):
     history = _history(store, scope)
     history["origin"] = history.pop("migration")
     report = {"head": head, "root": root, "checkpoint": audit_checkpoint(store, run, head, root)}
-    logs = inspect_checkpoint_logs(store, run, report, expected_matches=matches)
+    logs = _log_totals(store, run, report, matches)
     return {"run": run, "branch": branch, "history": history, "logs": logs, **report}
 
 

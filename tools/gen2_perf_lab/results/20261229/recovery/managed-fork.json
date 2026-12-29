@@ -1,0 +1,4558 @@
+{
+  "affinity": [
+    0,
+    4
+  ],
+  "fork_review": "04133d535b1b930efef564f4780e85010b9540f9",
+  "hash_seed": 0,
+  "observed": {
+    "fork_review": "8695c2270d59525a4f2a453b4728ad9f6db4d2d3",
+    "observer_sha256": "0cfe1b228ecb6a54ad20f3255d4a370b5436b25213a9ea01dd7deaafe0f76408",
+    "origin": "9887798b2a0a5a2bd03c1dceb3ef346567e84a5e",
+    "runs": {
+      "w05-0": {
+        "identity": {
+          "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+          "events": [
+            78,
+            1
+          ],
+          "fork": {
+            "checkpoint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+            "components": {
+              "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+              "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+              "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "f78d6508807c079a085ecba72f26e89b0979a93409d851180c2320ff87937ff7"
+            ],
+            "lineage": "d821479fc9c7a465803b3bddd735cd15209c4996c1fdbc594b057ea9e36453cd",
+            "ordinal": 65,
+            "ranking": "62e23bc4dab722ebb5962239d46f133946fb9d4e50ee8ec0f5b0827ed4666e55",
+            "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+            "tour": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+          },
+          "input": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+          "managed": {
+            "age": 0,
+            "blobs_written": 0,
+            "changes": 2,
+            "context": {
+              "affinity": [
+                0,
+                4
+              ],
+              "hash_seed": "337",
+              "settings": {
+                "BETA_ENGINE_MATCH_WORKERS": "0",
+                "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+                "SQUASH_GEN2_ARCHIVE_READERS": "0",
+                "SQUASH_GEN2_COMPACT_HISTORY": "1",
+                "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+                "SQUASH_GEN2_CONTENT_GUARD": "1",
+                "SQUASH_GEN2_CPP_CANONICAL": "on",
+                "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+                "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+                "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+                "SQUASH_GEN2_FINALS_AHEAD": "1",
+                "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+                "SQUASH_GEN2_MATCH_WORKERS": "0",
+                "SQUASH_GEN2_MAX_READERS": "1",
+                "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+                "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+                "SQUASH_GEN2_PROFILE": "fast",
+                "SQUASH_GEN2_SAVED_READER": "1",
+                "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+                "SQUASH_GEN2_SLOT_WORKERS": "1",
+                "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+                "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+                "SQUASH_GEN2_THREADED_DEFLATE": "1",
+                "SQUASH_GEN2_VERIFIED_HEADS": "process",
+                "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+              }
+            },
+            "parent": {
+              "checkpoint_fingerprint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+              "components": {
+                "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+                "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+                "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+                "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+                "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+                "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+                "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+                "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+              },
+              "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+              "tour_fingerprint": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+            },
+            "parent_lineage": "268902dd165cec9d7a48c3205af3aa8ffba61eb8575d79a3d3cb9db075a43f56",
+            "preview": {
+              "branch_id": "branch-007d03923e486c4cd3d973031ce07a0a",
+              "command": {
+                "command_id": "bench-fork",
+                "display_name": "Laboratory",
+                "target_revision_id": "rev-000104"
+              },
+              "new_branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+              "preview_fingerprint": "975bbb475fe2475696db19aaafe29dbe99f01db6f3d5567f741acd4a8e36330f",
+              "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+              "schema_version": "gen2_managed_fork_preview.v1",
+              "target_saved_revision": {
+                "revision_id": "rev-000104",
+                "root": "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b",
+                "week": {
+                  "calendar": {
+                    "schema_version": "run_calendar.v1",
+                    "season_count": 3,
+                    "season_start_year_week": 37,
+                    "start_year": 2030,
+                    "weeks_per_year": 61
+                  },
+                  "season_index": 1,
+                  "week": 5
+                }
+              }
+            },
+            "receipt": {
+              "branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+              "revision_id": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "root": "f78d6508807c079a085ecba72f26e89b0979a93409d851180c2320ff87937ff7",
+              "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+              "schema_version": "gen2_managed_fork_receipt.v1"
+            }
+          },
+          "players": 1040,
+          "run": "run-007d03923e486c4cd3d973031ce07a0a",
+          "size": 129224704,
+          "source": {
+            "checkpoint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+            "components": {
+              "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+              "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+              "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "rev-000104",
+              "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b"
+            ],
+            "lineage": "268902dd165cec9d7a48c3205af3aa8ffba61eb8575d79a3d3cb9db075a43f56",
+            "ordinal": 65,
+            "ranking": "62e23bc4dab722ebb5962239d46f133946fb9d4e50ee8ec0f5b0827ed4666e55",
+            "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+            "tour": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+          }
+        },
+        "lifecycle": {
+          "clock_columns": [
+            "wall_ns",
+            "cpu_ns"
+          ],
+          "close": [
+            {
+              "borrowed": false,
+              "events": 1,
+              "head": "rev-000104",
+              "pointer": "branch-007d03923e486c4cd3d973031ce07a0a"
+            },
+            {
+              "borrowed": false,
+              "events": 1,
+              "head": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "pointer": "fork-141c46c2daf140f99e8afdc65d939020"
+            }
+          ],
+          "explicit_after_return": 164314,
+          "gen2": [
+            {
+              "collected": 0,
+              "end": [
+                1327494717,
+                1318351993
+              ],
+              "start": [
+                988710049,
+                979573666
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 14,
+              "end": [
+                3841030819,
+                3823594282
+              ],
+              "start": [
+                3825449599,
+                3808016238
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                5096586361,
+                5091648831
+              ],
+              "start": [
+                5072153659,
+                5067215468
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 1234,
+              "end": [
+                6183921615,
+                6146864661
+              ],
+              "start": [
+                5923172001,
+                5886128183
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                6418721344,
+                6381663137
+              ],
+              "start": [
+                6185584122,
+                6148524767
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 9,
+              "end": [
+                7448196220,
+                7410972328
+              ],
+              "start": [
+                7443627317,
+                7406405285
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 164314,
+              "end": [
+                8282169696,
+                8230453336
+              ],
+              "start": [
+                7806344239,
+                7754729278
+              ],
+              "uncollectable": 0
+            }
+          ],
+          "observations": [
+            {
+              "alive": [],
+              "frozen": 375,
+              "ns": [
+                23355,
+                20290
+              ],
+              "rss_kib": 124420,
+              "stage": "begin"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 400915,
+              "ns": [
+                5810046625,
+                5797990017
+              ],
+              "rss_kib": 292560,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                5867289192,
+                5855222940
+              ],
+              "rss_kib": 292560,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 470656,
+              "ns": [
+                7573445807,
+                7537232830
+              ],
+              "rss_kib": 335108,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                7667414374,
+                7615807487
+              ],
+              "rss_kib": 335108,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                7806126021,
+                7754513999
+              ],
+              "rss_kib": 335076,
+              "stage": "worker_return"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ],
+              "frozen": 375,
+              "ns": [
+                8282193793,
+                8230473927
+              ],
+              "rss_kib": 328020,
+              "stage": "after_explicit_collection"
+            }
+          ],
+          "weak_fields": [
+            "runtime",
+            "store",
+            "checkpoint",
+            "state",
+            "first",
+            "last"
+          ]
+        },
+        "mode": "time",
+        "samples": {
+          "execute": {
+            "counters": {
+              "blobs_read": 3,
+              "bytes_read": 33306,
+              "headers_read": 213
+            },
+            "cpu": 0.009733057000000045,
+            "peak_kib": 318480,
+            "process_io": {
+              "rchar": 47392,
+              "read_bytes": 0,
+              "wchar": 28872,
+              "write_bytes": 36864
+            },
+            "rss_kib": 292552,
+            "start_kib": 292528,
+            "wall": 0.011360685999534326
+          },
+          "fork_open": {
+            "counters": {
+              "blobs_read": 309,
+              "bytes": 22152965,
+              "bytes_read": 14936593,
+              "calls": 4580,
+              "headers_read": 107,
+              "models": 187
+            },
+            "cpu": 1.3766623099999986,
+            "peak_kib": 334944,
+            "process_io": {
+              "rchar": 7024644,
+              "read_bytes": 0,
+              "wchar": 8,
+              "write_bytes": 36864
+            },
+            "rss_kib": 335108,
+            "start_kib": 291528,
+            "wall": 1.375812775000668
+          },
+          "fresh": {
+            "counters": {
+              "blob_exact_reuses": 13,
+              "blobs_read": 594,
+              "bytes": 29690473,
+              "bytes_read": 56726662,
+              "calls": 72511,
+              "headers_read": 107,
+              "index_hits": 14,
+              "index_misses": 2,
+              "models": 455
+            },
+            "cpu": 4.069597625,
+            "peak_kib": 300820,
+            "process_io": {
+              "rchar": 16203267,
+              "read_bytes": 0,
+              "wchar": 178493,
+              "write_bytes": 61440
+            },
+            "rss_kib": 281388,
+            "start_kib": 131552,
+            "wall": 4.074417179002921
+          },
+          "inspect": {
+            "counters": {
+              "blob_exact_reuses": 12,
+              "blobs_read": 320,
+              "bytes": 4475424,
+              "bytes_read": 9866539,
+              "calls": 350,
+              "headers_read": 1,
+              "index_hits": 1,
+              "index_misses": 2,
+              "models": 77
+            },
+            "cpu": 0.9168169959999997,
+            "peak_kib": 318480,
+            "process_io": {
+              "rchar": 3183514,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 292516,
+            "start_kib": 281392,
+            "wall": 0.9223148599994602
+          },
+          "persistence": {
+            "counters": {
+              "headers_read": 3
+            },
+            "cpu": 0.0015786749999993077,
+            "peak_kib": 318480,
+            "process_io": {
+              "rchar": 8316,
+              "read_bytes": 0,
+              "wchar": 28872,
+              "write_bytes": 36864
+            },
+            "rss_kib": 292552,
+            "start_kib": 292528,
+            "wall": 0.003204584001650801
+          },
+          "preview": {
+            "counters": {
+              "blobs_read": 2,
+              "bytes_read": 21426,
+              "headers_read": 105
+            },
+            "cpu": 0.003519197999999335,
+            "peak_kib": 318480,
+            "process_io": {
+              "rchar": 20408,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 292528,
+            "start_kib": 292528,
+            "wall": 0.0035157310012436938
+          },
+          "repeat": {
+            "counters": {
+              "blobs_read": 1,
+              "bytes_read": 11880,
+              "headers_read": 107
+            },
+            "cpu": 0.0033822039999993336,
+            "peak_kib": 318480,
+            "process_io": {
+              "rchar": 16312,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 292552,
+            "start_kib": 292552,
+            "wall": 0.003380168000148842
+          }
+        },
+        "worker": {
+          "elapsed": 12.55023755900038,
+          "end": {
+            "anon_mib": 52,
+            "disk_mib": 6945,
+            "free_mib": 15085
+          },
+          "inblock": 0,
+          "outblock": 252768,
+          "peak_kib": 334944,
+          "sampled_peak_mib": 327,
+          "start": {
+            "anon_mib": 52,
+            "disk_mib": 6945,
+            "free_mib": 15085
+          },
+          "status": 0,
+          "sys": 1.797313,
+          "user": 10.537879
+        },
+        "writer_context": {
+          "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+          "models": true,
+          "python": "3.12.14",
+          "verify": false
+        }
+      },
+      "w05-9": {
+        "identity": {
+          "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+          "events": [
+            78,
+            1
+          ],
+          "fork": {
+            "checkpoint": "5df01731d67fe215f7887049e3ec2c6668f4d4f2c65fa403850000776368b942",
+            "components": {
+              "calendar_player_sporting_checkpoint": "e257d4b4ab90e80cad47627e94796159e08220fe5854cd2b2587048774365fa0",
+              "calendar_tour_authority": "cc915a78b488623f6e4b6e51633490a92173aace652e5bccbd07ab9a20e5b83a",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "8a1e3e7e401d001cf0b0a4b89755b2a8e2088880f72898b47b91ab4929a077b2",
+              "player_lifecycle": "9799b562de5713ece9327705a3b5cd5400070bc725f8d66306a3085de73d33ff",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "caad033fdd37475dff7f454f33200508e01ac3e4b3b902bf3a96f0c9cc84d272"
+            ],
+            "lineage": "b39c0a603d98f53a6ba4c0f419a6c73a3331c8211eba46b2c8bc89ee2a16319c",
+            "ordinal": 64,
+            "ranking": "90ffe902e121d5b19b3a1142f5744297afabeafc27a4ec30a4704d4fd615ec74",
+            "summary": "7e2b1b2abb9e4673208d21abfad5710e7d5027126443f568e24f46eb69b771a9",
+            "tour": "936df579bc30dca1447aed195e889a5d0c29188f7df476d3555a13a49312ea97"
+          },
+          "input": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+          "managed": {
+            "age": 9,
+            "blobs_written": 0,
+            "changes": 2,
+            "context": {
+              "affinity": [
+                0,
+                4
+              ],
+              "hash_seed": "337",
+              "settings": {
+                "BETA_ENGINE_MATCH_WORKERS": "0",
+                "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+                "SQUASH_GEN2_ARCHIVE_READERS": "0",
+                "SQUASH_GEN2_COMPACT_HISTORY": "1",
+                "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+                "SQUASH_GEN2_CONTENT_GUARD": "1",
+                "SQUASH_GEN2_CPP_CANONICAL": "on",
+                "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+                "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+                "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+                "SQUASH_GEN2_FINALS_AHEAD": "1",
+                "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+                "SQUASH_GEN2_MATCH_WORKERS": "0",
+                "SQUASH_GEN2_MAX_READERS": "1",
+                "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+                "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+                "SQUASH_GEN2_PROFILE": "fast",
+                "SQUASH_GEN2_SAVED_READER": "1",
+                "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+                "SQUASH_GEN2_SLOT_WORKERS": "1",
+                "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+                "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+                "SQUASH_GEN2_THREADED_DEFLATE": "1",
+                "SQUASH_GEN2_VERIFIED_HEADS": "process",
+                "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+              }
+            },
+            "parent": {
+              "checkpoint_fingerprint": "5df01731d67fe215f7887049e3ec2c6668f4d4f2c65fa403850000776368b942",
+              "components": {
+                "calendar_player_sporting_checkpoint": "e257d4b4ab90e80cad47627e94796159e08220fe5854cd2b2587048774365fa0",
+                "calendar_tour_authority": "cc915a78b488623f6e4b6e51633490a92173aace652e5bccbd07ab9a20e5b83a",
+                "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+                "player_health_state": "8a1e3e7e401d001cf0b0a4b89755b2a8e2088880f72898b47b91ab4929a077b2",
+                "player_lifecycle": "9799b562de5713ece9327705a3b5cd5400070bc725f8d66306a3085de73d33ff",
+                "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+                "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+                "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+              },
+              "summary": "7e2b1b2abb9e4673208d21abfad5710e7d5027126443f568e24f46eb69b771a9",
+              "tour_fingerprint": "936df579bc30dca1447aed195e889a5d0c29188f7df476d3555a13a49312ea97"
+            },
+            "parent_lineage": "5e0505f37a147d52691de7f6f7e174801db388a5870fa77cb439f7a50c432c95",
+            "preview": {
+              "branch_id": "branch-007d03923e486c4cd3d973031ce07a0a",
+              "command": {
+                "command_id": "bench-fork",
+                "display_name": "Laboratory",
+                "target_revision_id": "rev-000095"
+              },
+              "new_branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+              "preview_fingerprint": "ba3a85274546658973dc925012f3fc7eda1431bd584d5fe6a5d19ea317cb4874",
+              "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+              "schema_version": "gen2_managed_fork_preview.v1",
+              "target_saved_revision": {
+                "revision_id": "rev-000095",
+                "root": "b64a9b7fe3cb5f3dbeb1764b7ddaae7fa772cf994ad9a0c5a3cf169e1b71b5f9",
+                "week": {
+                  "calendar": {
+                    "schema_version": "run_calendar.v1",
+                    "season_count": 3,
+                    "season_start_year_week": 37,
+                    "start_year": 2030,
+                    "weeks_per_year": 61
+                  },
+                  "season_index": 1,
+                  "week": 4
+                }
+              }
+            },
+            "receipt": {
+              "branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+              "revision_id": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "root": "caad033fdd37475dff7f454f33200508e01ac3e4b3b902bf3a96f0c9cc84d272",
+              "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+              "schema_version": "gen2_managed_fork_receipt.v1"
+            }
+          },
+          "players": 1040,
+          "run": "run-007d03923e486c4cd3d973031ce07a0a",
+          "size": 129224704,
+          "source": {
+            "checkpoint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+            "components": {
+              "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+              "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+              "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "rev-000104",
+              "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b"
+            ],
+            "lineage": "268902dd165cec9d7a48c3205af3aa8ffba61eb8575d79a3d3cb9db075a43f56",
+            "ordinal": 65,
+            "ranking": "62e23bc4dab722ebb5962239d46f133946fb9d4e50ee8ec0f5b0827ed4666e55",
+            "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+            "tour": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+          }
+        },
+        "lifecycle": {
+          "clock_columns": [
+            "wall_ns",
+            "cpu_ns"
+          ],
+          "close": [
+            {
+              "borrowed": true,
+              "events": 11,
+              "head": "rev-000095",
+              "pointer": "branch-007d03923e486c4cd3d973031ce07a0a"
+            },
+            {
+              "borrowed": false,
+              "events": 1,
+              "head": "rev-000104",
+              "pointer": "branch-007d03923e486c4cd3d973031ce07a0a"
+            },
+            {
+              "borrowed": false,
+              "events": 11,
+              "head": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "pointer": "fork-141c46c2daf140f99e8afdc65d939020"
+            }
+          ],
+          "explicit_after_return": 1903758,
+          "gen2": [
+            {
+              "collected": 0,
+              "end": [
+                1037950517,
+                1037032809
+              ],
+              "start": [
+                858770731,
+                857854616
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 14,
+              "end": [
+                3718523196,
+                3701060690
+              ],
+              "start": [
+                3697784139,
+                3680322445
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                5065549006,
+                5053004824
+              ],
+              "start": [
+                5036623913,
+                5024080280
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                5668444494,
+                5651691454
+              ],
+              "start": [
+                5661662231,
+                5644904242
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 9,
+              "end": [
+                17432608929,
+                17916995401
+              ],
+              "start": [
+                17420576814,
+                17904965091
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                18088619045,
+                18572955588
+              ],
+              "start": [
+                18076734022,
+                18561072938
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                18753644198,
+                19215104280
+              ],
+              "start": [
+                18735246372,
+                19196704780
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                19146875507,
+                19608324498
+              ],
+              "start": [
+                19137034606,
+                19598484762
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                19465058400,
+                19926482975
+              ],
+              "start": [
+                19456994528,
+                19918418927
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                19771623410,
+                20233041989
+              ],
+              "start": [
+                19753445234,
+                20214865129
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                20168041574,
+                20629450893
+              ],
+              "start": [
+                20155243767,
+                20616652713
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                20800578921,
+                21255537352
+              ],
+              "start": [
+                20779420725,
+                21234377762
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                21171982121,
+                21626932327
+              ],
+              "start": [
+                21156985741,
+                21611933908
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                21494846670,
+                21949767140
+              ],
+              "start": [
+                21486517708,
+                21941438579
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 2115,
+              "end": [
+                22788734888,
+                23215737416
+              ],
+              "start": [
+                22469352717,
+                22896368059
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                23077455540,
+                23503535397
+              ],
+              "start": [
+                22790470133,
+                23217468046
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 9,
+              "end": [
+                34542754018,
+                35292011112
+              ],
+              "start": [
+                34533344571,
+                35282605291
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 1903758,
+              "end": [
+                38640739752,
+                39372050018
+              ],
+              "start": [
+                35124029338,
+                35873436310
+              ],
+              "uncollectable": 0
+            }
+          ],
+          "observations": [
+            {
+              "alive": [],
+              "frozen": 375,
+              "ns": [
+                49013,
+                20511
+              ],
+              "rss_kib": 124384,
+              "stage": "begin"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 2317585,
+              "ns": [
+                21623372377,
+                22078272970
+              ],
+              "rss_kib": 690964,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 2317453,
+              "ns": [
+                21829486395,
+                22284383594
+              ],
+              "rss_kib": 690964,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 421932,
+              "ns": [
+                22352143275,
+                22804579694
+              ],
+              "rss_kib": 665796,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                22404065465,
+                22856493475
+              ],
+              "rss_kib": 665796,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 2213360,
+              "ns": [
+                34740634336,
+                35490053705
+              ],
+              "rss_kib": 708208,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                34971501827,
+                35720917236
+              ],
+              "rss_kib": 708208,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                35123723249,
+                35873133120
+              ],
+              "rss_kib": 708176,
+              "stage": "worker_return"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ],
+              "frozen": 375,
+              "ns": [
+                38640765391,
+                39372071871
+              ],
+              "rss_kib": 699088,
+              "stage": "after_explicit_collection"
+            }
+          ],
+          "weak_fields": [
+            "runtime",
+            "store",
+            "checkpoint",
+            "state",
+            "first",
+            "last"
+          ]
+        },
+        "mode": "time",
+        "samples": {
+          "execute": {
+            "counters": {
+              "blob_exact_reuses": 35,
+              "blobs_read": 993,
+              "bytes": 381486460,
+              "bytes_read": 225962725,
+              "calls": 67846,
+              "headers_read": 319,
+              "index_hits": 8,
+              "index_misses": 2,
+              "models": 58136,
+              "segments_loaded": 1
+            },
+            "cpu": 17.150275120000003,
+            "peak_kib": 714216,
+            "process_io": {
+              "rchar": 35715189,
+              "read_bytes": 0,
+              "wchar": 28872,
+              "write_bytes": 40960
+            },
+            "rss_kib": 665788,
+            "start_kib": 287132,
+            "wall": 16.681054629996652
+          },
+          "fork_open": {
+            "counters": {
+              "blobs_read": 384,
+              "bytes": 342678818,
+              "bytes_read": 188292295,
+              "calls": 67460,
+              "headers_read": 98,
+              "models": 57780
+            },
+            "cpu": 12.255952362000002,
+            "peak_kib": 788660,
+            "process_io": {
+              "rchar": 25451731,
+              "read_bytes": 0,
+              "wchar": 8,
+              "write_bytes": 36864
+            },
+            "rss_kib": 708208,
+            "start_kib": 665772,
+            "wall": 11.933530235000944
+          },
+          "fresh": {
+            "counters": {
+              "blob_exact_reuses": 13,
+              "blobs_read": 594,
+              "bytes": 29690473,
+              "bytes_read": 56726662,
+              "calls": 72511,
+              "headers_read": 107,
+              "index_hits": 14,
+              "index_misses": 2,
+              "models": 455
+            },
+            "cpu": 3.7742526439999997,
+            "peak_kib": 297268,
+            "process_io": {
+              "rchar": 16203267,
+              "read_bytes": 0,
+              "wchar": 178493,
+              "write_bytes": 61440
+            },
+            "rss_kib": 278132,
+            "start_kib": 131516,
+            "wall": 3.785842892000801
+          },
+          "inspect": {
+            "counters": {
+              "blob_exact_reuses": 12,
+              "blobs_read": 320,
+              "bytes": 4475424,
+              "bytes_read": 9866539,
+              "calls": 350,
+              "headers_read": 1,
+              "index_hits": 1,
+              "index_misses": 2,
+              "models": 77
+            },
+            "cpu": 0.9939578100000004,
+            "peak_kib": 314448,
+            "process_io": {
+              "rchar": 3183514,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 287120,
+            "start_kib": 278136,
+            "wall": 0.9982115140010137
+          },
+          "persistence": {
+            "counters": {
+              "headers_read": 3
+            },
+            "cpu": 0.0028547099999975956,
+            "peak_kib": 714216,
+            "process_io": {
+              "rchar": 8317,
+              "read_bytes": 0,
+              "wchar": 28872,
+              "write_bytes": 40960
+            },
+            "rss_kib": 665788,
+            "start_kib": 665764,
+            "wall": 0.005267699001706205
+          },
+          "preview": {
+            "counters": {
+              "blobs_read": 2,
+              "bytes_read": 21893,
+              "headers_read": 105
+            },
+            "cpu": 0.005291129000001504,
+            "peak_kib": 314448,
+            "process_io": {
+              "rchar": 20408,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 287132,
+            "start_kib": 287132,
+            "wall": 0.005287089003104484
+          },
+          "repeat": {
+            "counters": {
+              "blobs_read": 1,
+              "bytes_read": 11880,
+              "headers_read": 98
+            },
+            "cpu": 0.0058812149999987184,
+            "peak_kib": 714216,
+            "process_io": {
+              "rchar": 16313,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 665788,
+            "start_kib": 665788,
+            "wall": 0.005903607001528144
+          },
+          "verify_ancestor": {
+            "counters": {
+              "blob_exact_reuses": 35,
+              "blobs_read": 990,
+              "bytes": 381486460,
+              "bytes_read": 225928952,
+              "calls": 67846,
+              "headers_read": 106,
+              "index_hits": 8,
+              "index_misses": 2,
+              "models": 58136,
+              "segments_loaded": 1
+            },
+            "cpu": 16.871275888,
+            "peak_kib": 714216,
+            "process_io": {
+              "rchar": 35665314,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 666772,
+            "start_kib": 287132,
+            "wall": 16.39962566500253
+          }
+        },
+        "worker": {
+          "elapsed": 43.045068662999256,
+          "end": {
+            "anon_mib": 52,
+            "disk_mib": 6945,
+            "free_mib": 15086
+          },
+          "inblock": 0,
+          "outblock": 252880,
+          "peak_kib": 788660,
+          "sampled_peak_mib": 756,
+          "start": {
+            "anon_mib": 52,
+            "disk_mib": 6945,
+            "free_mib": 15085
+          },
+          "status": 0,
+          "sys": 3.414792,
+          "user": 40.290461
+        },
+        "writer_context": {
+          "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+          "models": true,
+          "python": "3.12.14",
+          "verify": false
+        }
+      },
+      "w18-62": {
+        "identity": {
+          "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+          "events": [
+            95,
+            81
+          ],
+          "fork": {
+            "checkpoint": "3c5cbd2d395b3d951899a1dd95c6b5ac034a9286b6208f70de5c495298ef3ea6",
+            "components": {
+              "calendar_player_sporting_checkpoint": "ebc2d7e6b615d79ee91ba42a9cb974324850bb1a7644769e9104acfbd19b037a",
+              "calendar_tour_authority": "bb1d75bbb04a5e5c5fd38454c0690257f9aee803ad194adc396a8e03ec6372b9",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "3d9132e812e75ec9114cc35fcbd39e04bba7126ed61be1cc3fa0533d6be2bd61",
+              "player_lifecycle": "b3bc41d0581bf52df3e7898107a679fc8eee7636debc224ac319992e301f2cb6",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "c991a8becb74b8afe426ca2071ad6ff1f639d3b45bfb69556b82361215432b18"
+            ],
+            "lineage": "8fac3ea6c62fbda3b8924632eef19bd7426d4c3f6037182193c280ae2c39823f",
+            "ordinal": 73,
+            "ranking": "935a46552e84dc96ba3a4a8aea86313890bd90dd37cbf93416c1aae9f0308ecd",
+            "summary": "9ded787275aab472e370652322206241a7af9ec3e53d4aceea49e592455ef59b",
+            "tour": "e46ef2f8d040b8c184dafcf91fef132e6a139cd3213c24a2a83b2b1158c36141"
+          },
+          "input": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+          "managed": {
+            "age": 62,
+            "blobs_written": 0,
+            "changes": 2,
+            "context": {
+              "affinity": [
+                0,
+                4
+              ],
+              "hash_seed": "337",
+              "settings": {
+                "BETA_ENGINE_MATCH_WORKERS": "0",
+                "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+                "SQUASH_GEN2_ARCHIVE_READERS": "0",
+                "SQUASH_GEN2_COMPACT_HISTORY": "1",
+                "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+                "SQUASH_GEN2_CONTENT_GUARD": "1",
+                "SQUASH_GEN2_CPP_CANONICAL": "on",
+                "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+                "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+                "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+                "SQUASH_GEN2_FINALS_AHEAD": "1",
+                "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+                "SQUASH_GEN2_MATCH_WORKERS": "0",
+                "SQUASH_GEN2_MAX_READERS": "1",
+                "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+                "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+                "SQUASH_GEN2_PROFILE": "fast",
+                "SQUASH_GEN2_SAVED_READER": "1",
+                "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+                "SQUASH_GEN2_SLOT_WORKERS": "1",
+                "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+                "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+                "SQUASH_GEN2_THREADED_DEFLATE": "1",
+                "SQUASH_GEN2_VERIFIED_HEADS": "process",
+                "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+              }
+            },
+            "parent": {
+              "checkpoint_fingerprint": "3c5cbd2d395b3d951899a1dd95c6b5ac034a9286b6208f70de5c495298ef3ea6",
+              "components": {
+                "calendar_player_sporting_checkpoint": "ebc2d7e6b615d79ee91ba42a9cb974324850bb1a7644769e9104acfbd19b037a",
+                "calendar_tour_authority": "bb1d75bbb04a5e5c5fd38454c0690257f9aee803ad194adc396a8e03ec6372b9",
+                "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+                "player_health_state": "3d9132e812e75ec9114cc35fcbd39e04bba7126ed61be1cc3fa0533d6be2bd61",
+                "player_lifecycle": "b3bc41d0581bf52df3e7898107a679fc8eee7636debc224ac319992e301f2cb6",
+                "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+                "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+                "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+              },
+              "summary": "9ded787275aab472e370652322206241a7af9ec3e53d4aceea49e592455ef59b",
+              "tour_fingerprint": "e46ef2f8d040b8c184dafcf91fef132e6a139cd3213c24a2a83b2b1158c36141"
+            },
+            "parent_lineage": "7c56f4cac9755b77006b1540a870ec94be08302c027893a36fb6e55ffa1a0af0",
+            "preview": {
+              "branch_id": "branch-007d03923e486c4cd3d973031ce07a0a",
+              "command": {
+                "command_id": "bench-fork",
+                "display_name": "Laboratory",
+                "target_revision_id": "rev-000196"
+              },
+              "new_branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+              "preview_fingerprint": "4eccb4bb9e288750e305df1ba128d650fc96b7592969bfd208632da0844c60f1",
+              "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+              "schema_version": "gen2_managed_fork_preview.v1",
+              "target_saved_revision": {
+                "revision_id": "rev-000196",
+                "root": "f1d17f76edbf960dd1e44a13ec9b65b9ae1d5302edca5409418cb63633ee223a",
+                "week": {
+                  "calendar": {
+                    "schema_version": "run_calendar.v1",
+                    "season_count": 3,
+                    "season_start_year_week": 37,
+                    "start_year": 2030,
+                    "weeks_per_year": 61
+                  },
+                  "season_index": 1,
+                  "week": 13
+                }
+              }
+            },
+            "receipt": {
+              "branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+              "revision_id": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "root": "c991a8becb74b8afe426ca2071ad6ff1f639d3b45bfb69556b82361215432b18",
+              "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+              "schema_version": "gen2_managed_fork_receipt.v1"
+            }
+          },
+          "players": 1040,
+          "run": "run-007d03923e486c4cd3d973031ce07a0a",
+          "size": 330858496,
+          "source": {
+            "checkpoint": "c4c12b2bbff791f99165d3a0aeca9d71eda54501e8e99b17deacdbb810eaa642",
+            "components": {
+              "calendar_player_sporting_checkpoint": "59aadaf6644e8ec334a662fef1353518ee3263277a05ef96b7fb51bd157c458c",
+              "calendar_tour_authority": "31d7269b142f5503363ae71981a91e6e487e032fb0e4059770640dc0a39a38ed",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "9d134d04c777edb64bf6ba526e91effefb137d9e549b5509a9abb381bac90741",
+              "player_lifecycle": "8772cebb1b50e6a80f2d51af56f3fe096fbf9567e94f011ba1fec3e197dff400",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "rev-000258",
+              "b198d726fe9638232e09ce75194cda03773e9d7810c156c08ecc25516d902ad0"
+            ],
+            "lineage": "d35f49f4d1fca13e6fe2710bfe0795ca9e893e70acbd817bf242f66b29ed6e4e",
+            "ordinal": 78,
+            "ranking": "5045dcdec014cc18112f3ee0e52fb630940711c1df70447b13b91dbb119fbf34",
+            "summary": "5223d3dbef347ff7c54f28b056b426232bde639f18cbd25bd1fdb030aae14846",
+            "tour": "19a3eb804fcda45ba18d927f01bdde5bf1c6840819e15545958f3b4720448a91"
+          }
+        },
+        "lifecycle": {
+          "clock_columns": [
+            "wall_ns",
+            "cpu_ns"
+          ],
+          "close": [
+            {
+              "borrowed": true,
+              "events": 41,
+              "head": "rev-000196",
+              "pointer": "branch-007d03923e486c4cd3d973031ce07a0a"
+            },
+            {
+              "borrowed": false,
+              "events": 81,
+              "head": "rev-000258",
+              "pointer": "branch-007d03923e486c4cd3d973031ce07a0a"
+            },
+            {
+              "borrowed": false,
+              "events": 41,
+              "head": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "pointer": "fork-141c46c2daf140f99e8afdc65d939020"
+            }
+          ],
+          "explicit_after_return": 7206891,
+          "gen2": [
+            {
+              "collected": 0,
+              "end": [
+                2060417373,
+                2045533241
+              ],
+              "start": [
+                1883398758,
+                1868523463
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                32743659075,
+                34065198952
+              ],
+              "start": [
+                32381813382,
+                33703360643
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                64176855113,
+                66418214500
+              ],
+              "start": [
+                63727257560,
+                65979849571
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 14,
+              "end": [
+                83302133019,
+                85989746686
+              ],
+              "start": [
+                83288210736,
+                85976239263
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                87461695223,
+                90181410374
+              ],
+              "start": [
+                87424884721,
+                90144600788
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                88447148717,
+                91162924140
+              ],
+              "start": [
+                88435511464,
+                91151312562
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                119924389149,
+                124003528994
+              ],
+              "start": [
+                119511836190,
+                123590986089
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 9,
+              "end": [
+                135993202347,
+                140337865529
+              ],
+              "start": [
+                135987446683,
+                140332110671
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                137050168027,
+                141394652865
+              ],
+              "start": [
+                137036464040,
+                141380951303
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                137574606961,
+                141919062306
+              ],
+              "start": [
+                137563397397,
+                141907852835
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                138007805736,
+                142352254312
+              ],
+              "start": [
+                137995811989,
+                142340286646
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                138435170859,
+                142779588067
+              ],
+              "start": [
+                138423259747,
+                142767676684
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                138835326296,
+                143179733127
+              ],
+              "start": [
+                138825905281,
+                143170312013
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                139246691918,
+                143591078973
+              ],
+              "start": [
+                139234178627,
+                143578564845
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                139670698614,
+                144015067289
+              ],
+              "start": [
+                139657803516,
+                144002170773
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                140086324243,
+                144430681075
+              ],
+              "start": [
+                140072861871,
+                144417259359
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                140442157725,
+                144786478010
+              ],
+              "start": [
+                140432093810,
+                144776414712
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                140822444794,
+                145166760826
+              ],
+              "start": [
+                140815296247,
+                145159615032
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 2115,
+              "end": [
+                161969660611,
+                166171244463
+              ],
+              "start": [
+                145888893228,
+                150223348265
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                175913191340,
+                180071413417
+              ],
+              "start": [
+                161975013057,
+                166176595191
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                192039057173,
+                196863360347
+              ],
+              "start": [
+                191982857365,
+                196807161170
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                223020180128,
+                228771703784
+              ],
+              "start": [
+                222808298170,
+                228559822760
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 9,
+              "end": [
+                227214862707,
+                233007213903
+              ],
+              "start": [
+                227205112455,
+                232997465633
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 7206891,
+              "end": [
+                252093555352,
+                257819296443
+              ],
+              "start": [
+                230179599186,
+                235974401515
+              ],
+              "uncollectable": 0
+            }
+          ],
+          "observations": [
+            {
+              "alive": [],
+              "frozen": 375,
+              "ns": [
+                24457,
+                21421
+              ],
+              "rss_kib": 124232,
+              "stage": "begin"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 20290246,
+              "ns": [
+                141016967994,
+                145361299141
+              ],
+              "rss_kib": 3314932,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 20290080,
+              "ns": [
+                142228579765,
+                146572890309
+              ],
+              "rss_kib": 3314932,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 13083080,
+              "ns": [
+                144980211188,
+                149315652699
+              ],
+              "rss_kib": 3292708,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                145874979388,
+                150210290650
+              ],
+              "rss_kib": 3292708,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 19310606,
+              "ns": [
+                227450370130,
+                233248009500
+              ],
+              "rss_kib": 3299296,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                229756191034,
+                235553738565
+              ],
+              "rss_kib": 3299296,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                230179311564,
+                235974117343
+              ],
+              "rss_kib": 3299264,
+              "stage": "worker_return"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ],
+              "frozen": 375,
+              "ns": [
+                252093581070,
+                257819319558
+              ],
+              "rss_kib": 3174528,
+              "stage": "after_explicit_collection"
+            }
+          ],
+          "weak_fields": [
+            "runtime",
+            "store",
+            "checkpoint",
+            "state",
+            "first",
+            "last"
+          ]
+        },
+        "mode": "time",
+        "samples": {
+          "execute": {
+            "counters": {
+              "blob_exact_reuses": 238,
+              "blobs_read": 1206,
+              "bytes": 1388157491,
+              "bytes_read": 752503987,
+              "calls": 259289,
+              "headers_read": 781,
+              "index_hits": 42,
+              "index_misses": 2,
+              "models": 234582,
+              "segments_loaded": 1
+            },
+            "cpu": 58.11642180899999,
+            "peak_kib": 3314784,
+            "process_io": {
+              "rchar": 143312501,
+              "read_bytes": 0,
+              "wchar": 28872,
+              "write_bytes": 69632
+            },
+            "rss_kib": 3292700,
+            "start_kib": 2337960,
+            "wall": 56.49678280900116
+          },
+          "fork_open": {
+            "counters": {
+              "blobs_read": 320,
+              "bytes": 1340286581,
+              "bytes_read": 706548572,
+              "calls": 258563,
+              "headers_read": 199,
+              "models": 234035
+            },
+            "cpu": 67.03152001000001,
+            "peak_kib": 3317668,
+            "process_io": {
+              "rchar": 96044414,
+              "read_bytes": 0,
+              "wchar": 8,
+              "write_bytes": 32768
+            },
+            "rss_kib": 3299296,
+            "start_kib": 3180252,
+            "wall": 65.43545859000005
+          },
+          "fresh": {
+            "counters": {
+              "blob_exact_reuses": 162,
+              "blobs_read": 1175,
+              "bytes": 2415812143,
+              "bytes_read": 1533407564,
+              "calls": 531707,
+              "headers_read": 261,
+              "index_hits": 60,
+              "index_misses": 2,
+              "models": 424254
+            },
+            "cpu": 88.226974439,
+            "peak_kib": 2325604,
+            "process_io": {
+              "rchar": 236702856,
+              "read_bytes": 0,
+              "wchar": 178493,
+              "write_bytes": 61440
+            },
+            "rss_kib": 2305972,
+            "start_kib": 131380,
+            "wall": 85.4923745619999
+          },
+          "inspect": {
+            "counters": {
+              "blob_exact_reuses": 23,
+              "blobs_read": 380,
+              "bytes": 1737748,
+              "bytes_read": 13245302,
+              "calls": 2276,
+              "headers_read": 1,
+              "index_hits": 1,
+              "index_misses": 1,
+              "models": 505
+            },
+            "cpu": 0.9942485010000013,
+            "peak_kib": 2349032,
+            "process_io": {
+              "rchar": 5094993,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 2337956,
+            "start_kib": 2305976,
+            "wall": 0.9981644859981316
+          },
+          "persistence": {
+            "counters": {
+              "headers_read": 3
+            },
+            "cpu": 0.0016562929999963671,
+            "peak_kib": 3314784,
+            "process_io": {
+              "rchar": 360581,
+              "read_bytes": 0,
+              "wchar": 28872,
+              "write_bytes": 69632
+            },
+            "rss_kib": 3292700,
+            "start_kib": 3292676,
+            "wall": 0.006445145001634955
+          },
+          "preview": {
+            "counters": {
+              "blobs_read": 2,
+              "bytes_read": 21562,
+              "headers_read": 259
+            },
+            "cpu": 0.008112750999998752,
+            "peak_kib": 2349032,
+            "process_io": {
+              "rchar": 24512,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 2337960,
+            "start_kib": 2337960,
+            "wall": 0.008108539997920161
+          },
+          "repeat": {
+            "counters": {
+              "blobs_read": 1,
+              "bytes_read": 11880,
+              "headers_read": 199
+            },
+            "cpu": 0.009672487000017327,
+            "peak_kib": 3314784,
+            "process_io": {
+              "rchar": 20417,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 3292700,
+            "start_kib": 3292700,
+            "wall": 0.009668016999057727
+          },
+          "verify_ancestor": {
+            "counters": {
+              "blob_exact_reuses": 238,
+              "blobs_read": 1203,
+              "bytes": 1388157491,
+              "bytes_read": 752470545,
+              "calls": 259289,
+              "headers_read": 260,
+              "index_hits": 42,
+              "index_misses": 2,
+              "models": 234582,
+              "segments_loaded": 1
+            },
+            "cpu": 56.78626102600002,
+            "peak_kib": 3314784,
+            "process_io": {
+              "rchar": 142910330,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 3306868,
+            "start_kib": 2337960,
+            "wall": 55.15923722200023
+          }
+        },
+        "worker": {
+          "elapsed": 310.6175862900018,
+          "end": {
+            "anon_mib": 52,
+            "disk_mib": 6890,
+            "free_mib": 15085
+          },
+          "inblock": 10984,
+          "outblock": 647032,
+          "peak_kib": 3317668,
+          "sampled_peak_mib": 3237,
+          "start": {
+            "anon_mib": 52,
+            "disk_mib": 6945,
+            "free_mib": 15094
+          },
+          "status": 0,
+          "sys": 13.251842,
+          "user": 302.893851
+        },
+        "writer_context": {
+          "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+          "models": true,
+          "python": "3.12.14",
+          "verify": false
+        }
+      },
+      "w61-14": {
+        "identity": {
+          "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+          "events": [
+            424,
+            1
+          ],
+          "fork": {
+            "checkpoint": "0f7a83f7630c6c4d07bbf19cf32dd160ef7de32740596bf5a5587f5bb5287d27",
+            "components": {
+              "calendar_player_sporting_checkpoint": "4ba8018707a0b38a775033ad44c88003e2a7ecf91a47f5c8f64bb1c3e1fe0e3a",
+              "calendar_tour_authority": "f972bdcdf952c86c5ee5d7ce947676833ba8a1b0294148bb832418dbc3cc82f5",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "cf48d5451048b643a469ad1a8a0c7b828b3abef02aeab65aa13904ef3279d840",
+              "player_lifecycle": "7516bcaeef745d557192070923bb8b3a3ff0f0ca0e5f586e7f4a207c8f808520",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "ad8e6d52d909f704e72da211321fe62f9cd13412de8fec06f1b1f5369935e20c"
+            ],
+            "lineage": "98ccb42c918830a34ecfc0e715775c1410e29d509c7ba7426dc30ef1c0668200",
+            "ordinal": 115,
+            "ranking": "5e4060a00cec4d891a1cd3bbdd18fc470f8da37ada46c3e56420c1f0387f9922",
+            "summary": "13ec1859eb870785b9a0b90dcb7a24073c45533610c23e8f2a69fd511b4cd75f",
+            "tour": "6734cd77eaf1c9424066472ddd9bb0b6df6a9ee06786b246c2afd4e34481975f"
+          },
+          "input": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+          "managed": {
+            "age": 14,
+            "blobs_written": 0,
+            "changes": 2,
+            "context": {
+              "affinity": [
+                0,
+                4
+              ],
+              "hash_seed": "337",
+              "settings": {
+                "BETA_ENGINE_MATCH_WORKERS": "0",
+                "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+                "SQUASH_GEN2_ARCHIVE_READERS": "0",
+                "SQUASH_GEN2_COMPACT_HISTORY": "1",
+                "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+                "SQUASH_GEN2_CONTENT_GUARD": "1",
+                "SQUASH_GEN2_CPP_CANONICAL": "on",
+                "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+                "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+                "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+                "SQUASH_GEN2_FINALS_AHEAD": "1",
+                "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+                "SQUASH_GEN2_MATCH_WORKERS": "0",
+                "SQUASH_GEN2_MAX_READERS": "1",
+                "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+                "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+                "SQUASH_GEN2_PROFILE": "fast",
+                "SQUASH_GEN2_SAVED_READER": "1",
+                "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+                "SQUASH_GEN2_SLOT_WORKERS": "1",
+                "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+                "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+                "SQUASH_GEN2_THREADED_DEFLATE": "1",
+                "SQUASH_GEN2_VERIFIED_HEADS": "process",
+                "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+              }
+            },
+            "parent": {
+              "checkpoint_fingerprint": "0f7a83f7630c6c4d07bbf19cf32dd160ef7de32740596bf5a5587f5bb5287d27",
+              "components": {
+                "calendar_player_sporting_checkpoint": "4ba8018707a0b38a775033ad44c88003e2a7ecf91a47f5c8f64bb1c3e1fe0e3a",
+                "calendar_tour_authority": "f972bdcdf952c86c5ee5d7ce947676833ba8a1b0294148bb832418dbc3cc82f5",
+                "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+                "player_health_state": "cf48d5451048b643a469ad1a8a0c7b828b3abef02aeab65aa13904ef3279d840",
+                "player_lifecycle": "7516bcaeef745d557192070923bb8b3a3ff0f0ca0e5f586e7f4a207c8f808520",
+                "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+                "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+                "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+              },
+              "summary": "13ec1859eb870785b9a0b90dcb7a24073c45533610c23e8f2a69fd511b4cd75f",
+              "tour_fingerprint": "6734cd77eaf1c9424066472ddd9bb0b6df6a9ee06786b246c2afd4e34481975f"
+            },
+            "parent_lineage": "6db20e199fac2911749278b5a6228b6c81a8f67a65a1cce509a1b1dc95126ad7",
+            "preview": {
+              "branch_id": "branch-007d03923e486c4cd3d973031ce07a0a",
+              "command": {
+                "command_id": "bench-fork",
+                "display_name": "Laboratory",
+                "target_revision_id": "rev-000614"
+              },
+              "new_branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+              "preview_fingerprint": "b7bcbf4802b3d051f1cfbaa1dfbb7d6f17f44871ee34ac87c372f6474ab31543",
+              "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+              "schema_version": "gen2_managed_fork_preview.v1",
+              "target_saved_revision": {
+                "revision_id": "rev-000614",
+                "root": "9276ce2a9fd6d67cd1162bea01bbf505791a749e334e94441bcb6ae8c1e7fdf9",
+                "week": {
+                  "calendar": {
+                    "schema_version": "run_calendar.v1",
+                    "season_count": 3,
+                    "season_start_year_week": 37,
+                    "start_year": 2030,
+                    "weeks_per_year": 61
+                  },
+                  "season_index": 1,
+                  "week": 55
+                }
+              }
+            },
+            "receipt": {
+              "branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+              "revision_id": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "root": "ad8e6d52d909f704e72da211321fe62f9cd13412de8fec06f1b1f5369935e20c",
+              "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+              "schema_version": "gen2_managed_fork_receipt.v1"
+            }
+          },
+          "players": 1040,
+          "run": "run-007d03923e486c4cd3d973031ce07a0a",
+          "size": 863637504,
+          "source": {
+            "checkpoint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+            "components": {
+              "calendar_player_sporting_checkpoint": "8279d8fcab4fd29586b2e5aab297890abf89d741206bc011a4cc0ee87c056e94",
+              "calendar_tour_authority": "ac7722a7bbd22f87ec2dcdc443b380bd0db1635b51efa883dcf493b3bc9b7bb6",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "15a7ebcd3ad2a46b37d4bda8d29176a33700aaa229d13ad25e391acc45e73c9e",
+              "player_lifecycle": "91992897141c7d2eed1bf55e151e687bdec5d2c96528613394c91b46c5fc27f4",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+            "head": [
+              "rev-000628",
+              "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+            ],
+            "lineage": "61566fd0330e88ae83f2c2f4c38fd9606d3d0590b81e69278ec63a88ce982ff4",
+            "ordinal": 121,
+            "ranking": "24c45bb4d99b9b1b0b69da5feab57d0e25fe6136835896bd775a2cb0ce50b90b",
+            "summary": "505e05043bb6ed1d12d775a897760751c77bbccf4164e9b3decc017036e0190e",
+            "tour": "331bd028b212e7477dd789c8ceaecf86b209315b6bc64c4401eb82acd88c5f80"
+          }
+        },
+        "lifecycle": {
+          "clock_columns": [
+            "wall_ns",
+            "cpu_ns"
+          ],
+          "close": [
+            {
+              "borrowed": true,
+              "events": 1,
+              "head": "rev-000614",
+              "pointer": "branch-007d03923e486c4cd3d973031ce07a0a"
+            },
+            {
+              "borrowed": false,
+              "events": 1,
+              "head": "rev-000628",
+              "pointer": "branch-007d03923e486c4cd3d973031ce07a0a"
+            },
+            {
+              "borrowed": false,
+              "events": 1,
+              "head": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+              "pointer": "fork-141c46c2daf140f99e8afdc65d939020"
+            }
+          ],
+          "explicit_after_return": 1340369,
+          "gen2": [
+            {
+              "collected": 0,
+              "end": [
+                6362092655,
+                6343065820
+              ],
+              "start": [
+                6181960167,
+                6162943439
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 14,
+              "end": [
+                9726277233,
+                9676894656
+              ],
+              "start": [
+                9712169613,
+                9662792599
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 65,
+              "end": [
+                36796771333,
+                37823487371
+              ],
+              "start": [
+                36563075847,
+                37589782655
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                67132124338,
+                70059240797
+              ],
+              "start": [
+                66874709500,
+                69801836653
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                92463019728,
+                96359051456
+              ],
+              "start": [
+                92418333810,
+                96314364288
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                93763440834,
+                97659335717
+              ],
+              "start": [
+                93756736032,
+                97652627884
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 9,
+              "end": [
+                96940928558,
+                100835127399
+              ],
+              "start": [
+                96933650117,
+                100827849018
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                100977874497,
+                104850748620
+              ],
+              "start": [
+                100962057756,
+                104834935431
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                101334135650,
+                105207002194
+              ],
+              "start": [
+                101324166740,
+                105197035940
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                101749646505,
+                105622498385
+              ],
+              "start": [
+                101734808488,
+                105607660735
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                102239709899,
+                106112553936
+              ],
+              "start": [
+                102219862114,
+                106092704462
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                102632917509,
+                106505739888
+              ],
+              "start": [
+                102619617780,
+                106492442687
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                102989508579,
+                106862323202
+              ],
+              "start": [
+                102976541912,
+                106849359245
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                103364545762,
+                107237354628
+              ],
+              "start": [
+                103352112047,
+                107224920739
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                103753594865,
+                107626382343
+              ],
+              "start": [
+                103741134080,
+                107613921103
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                104116485252,
+                107989254838
+              ],
+              "start": [
+                104105731894,
+                107978501064
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                104461156150,
+                108333894971
+              ],
+              "start": [
+                104450280306,
+                108323020658
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                104800232429,
+                108672360031
+              ],
+              "start": [
+                104786613247,
+                108658739699
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                105149114669,
+                109021228675
+              ],
+              "start": [
+                105130005696,
+                109002122394
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                105457194826,
+                109329303314
+              ],
+              "start": [
+                105446711654,
+                109318821535
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                105726122720,
+                109598195692
+              ],
+              "start": [
+                105719075120,
+                109591149566
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                106003984719,
+                109876054159
+              ],
+              "start": [
+                105983207111,
+                109855276666
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                106298295899,
+                110170356080
+              ],
+              "start": [
+                106287458213,
+                110159519244
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                106621645177,
+                110493680231
+              ],
+              "start": [
+                106602154519,
+                110474202429
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 2117,
+              "end": [
+                108033358998,
+                111693503615
+              ],
+              "start": [
+                107714817485,
+                111376683256
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 0,
+              "end": [
+                108333402850,
+                111986925749
+              ],
+              "start": [
+                108034755693,
+                111694896424
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 9,
+              "end": [
+                112182535818,
+                115781055930
+              ],
+              "start": [
+                112178119481,
+                115776640391
+              ],
+              "uncollectable": 0
+            },
+            {
+              "collected": 1340369,
+              "end": [
+                117275058554,
+                120827723148
+              ],
+              "start": [
+                113834439519,
+                117405261797
+              ],
+              "uncollectable": 0
+            }
+          ],
+          "observations": [
+            {
+              "alive": [],
+              "frozen": 375,
+              "ns": [
+                24587,
+                20711
+              ],
+              "rss_kib": 124508,
+              "stage": "begin"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 1786699,
+              "ns": [
+                106631776278,
+                110503800183
+              ],
+              "rss_kib": 1176168,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 1786502,
+              "ns": [
+                106824301273,
+                110696321040
+              ],
+              "rss_kib": 1176168,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 454262,
+              "ns": [
+                107394995052,
+                111266085889
+              ],
+              "rss_kib": 1176200,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                107437968713,
+                111309058480
+              ],
+              "rss_kib": 1176200,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 1702393,
+              "ns": [
+                112520675456,
+                116137776338
+              ],
+              "rss_kib": 1176208,
+              "stage": "closing"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                112786777955,
+                116402543871
+              ],
+              "rss_kib": 1176208,
+              "stage": "closed"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ]
+              ],
+              "frozen": 0,
+              "ns": [
+                113815081779,
+                117385906747
+              ],
+              "rss_kib": 1176176,
+              "stage": "worker_return"
+            },
+            {
+              "alive": [
+                [
+                  false,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false
+                ],
+                [
+                  true,
+                  true,
+                  true,
+                  true,
+                  true,
+                  true
+                ],
+                [
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ]
+              ],
+              "frozen": 375,
+              "ns": [
+                117275088659,
+                120827746133
+              ],
+              "rss_kib": 1176176,
+              "stage": "after_explicit_collection"
+            }
+          ],
+          "weak_fields": [
+            "runtime",
+            "store",
+            "checkpoint",
+            "state",
+            "first",
+            "last"
+          ]
+        },
+        "mode": "time",
+        "samples": {
+          "execute": {
+            "counters": {
+              "blob_exact_reuses": 948,
+              "blobs_read": 2251,
+              "bytes": 193434205,
+              "bytes_read": 154433426,
+              "calls": 7346,
+              "headers_read": 1891,
+              "index_hits": 152,
+              "index_misses": 2,
+              "models": 1760,
+              "segments_loaded": 1
+            },
+            "cpu": 13.55956093799999,
+            "peak_kib": 1281628,
+            "process_io": {
+              "rchar": 344079693,
+              "read_bytes": 0,
+              "wchar": 28872,
+              "write_bytes": 69632
+            },
+            "rss_kib": 1176192,
+            "start_kib": 1176152,
+            "wall": 13.584362759000214
+          },
+          "fork_open": {
+            "counters": {
+              "blobs_read": 480,
+              "bytes": 76345345,
+              "bytes_read": 74172907,
+              "calls": 5144,
+              "headers_read": 617,
+              "models": 216
+            },
+            "cpu": 4.3608305099999995,
+            "peak_kib": 1281628,
+            "process_io": {
+              "rchar": 98959587,
+              "read_bytes": 0,
+              "wchar": 8,
+              "write_bytes": 32768
+            },
+            "rss_kib": 1176208,
+            "start_kib": 1176176,
+            "wall": 4.403860975002317
+          },
+          "fresh": {
+            "counters": {
+              "blob_exact_reuses": 1029,
+              "blobs_read": 3575,
+              "bytes": 1428748160,
+              "bytes_read": 2738516684,
+              "calls": 608097,
+              "headers_read": 631,
+              "index_hits": 159,
+              "models": 482976,
+              "segments_loaded": 1
+            },
+            "cpu": 90.18205394699999,
+            "peak_kib": 1281628,
+            "process_io": {
+              "rchar": 641771945,
+              "read_bytes": 0,
+              "wchar": 178493,
+              "write_bytes": 61440
+            },
+            "rss_kib": 1176260,
+            "start_kib": 131600,
+            "wall": 86.26700208200054
+          },
+          "inspect": {
+            "counters": {
+              "blob_exact_reuses": 1,
+              "blobs_read": 452,
+              "bytes": 2523,
+              "bytes_read": 29064613,
+              "calls": 1,
+              "headers_read": 1,
+              "index_hits": 2
+            },
+            "cpu": 1.1448402879999975,
+            "peak_kib": 1281628,
+            "process_io": {
+              "rchar": 6516649,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 1176152,
+            "start_kib": 1176264,
+            "wall": 1.1448615670014988
+          },
+          "persistence": {
+            "counters": {
+              "headers_read": 3
+            },
+            "cpu": 0.0019552130000022316,
+            "peak_kib": 1281628,
+            "process_io": {
+              "rchar": 1302660,
+              "read_bytes": 0,
+              "wchar": 28872,
+              "write_bytes": 69632
+            },
+            "rss_kib": 1176192,
+            "start_kib": 1176168,
+            "wall": 0.00286873200093396
+          },
+          "preview": {
+            "counters": {
+              "blobs_read": 2,
+              "bytes_read": 23507,
+              "headers_read": 629
+            },
+            "cpu": 0.02841008000000045,
+            "peak_kib": 1281628,
+            "process_io": {
+              "rchar": 28608,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 1176152,
+            "start_kib": 1176152,
+            "wall": 0.028378168000926962
+          },
+          "repeat": {
+            "counters": {
+              "blobs_read": 1,
+              "bytes_read": 11880,
+              "headers_read": 617
+            },
+            "cpu": 0.02309889100000362,
+            "peak_kib": 1281628,
+            "process_io": {
+              "rchar": 28608,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 1176192,
+            "start_kib": 1176192,
+            "wall": 0.02309355699981097
+          },
+          "verify_ancestor": {
+            "counters": {
+              "blob_exact_reuses": 948,
+              "blobs_read": 2248,
+              "bytes": 193434205,
+              "bytes_read": 154398039,
+              "calls": 7346,
+              "headers_read": 630,
+              "index_hits": 152,
+              "index_misses": 2,
+              "models": 1760,
+              "segments_loaded": 1
+            },
+            "cpu": 13.498602390999991,
+            "peak_kib": 1281628,
+            "process_io": {
+              "rchar": 342735445,
+              "read_bytes": 0,
+              "wchar": 0,
+              "write_bytes": 0
+            },
+            "rss_kib": 1176168,
+            "start_kib": 1176156,
+            "wall": 13.522481572999823
+          }
+        },
+        "worker": {
+          "elapsed": 123.12561743300103,
+          "end": {
+            "anon_mib": 52,
+            "disk_mib": 6945,
+            "free_mib": 15094
+          },
+          "inblock": 32,
+          "outblock": 1687440,
+          "peak_kib": 1281628,
+          "sampled_peak_mib": 1250,
+          "start": {
+            "anon_mib": 52,
+            "disk_mib": 6945,
+            "free_mib": 15086
+          },
+          "status": 0,
+          "sys": 12.224123,
+          "user": 114.362791
+        },
+        "writer_context": {
+          "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+          "models": true,
+          "python": "3.12.14",
+          "verify": false
+        }
+      }
+    }
+  },
+  "origin": "e8a820c365f472281e6737f87f58e2f4512a7835",
+  "profile": "fast",
+  "runs": {
+    "w05-0": {
+      "identity": {
+        "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+        "events": [
+          78,
+          1
+        ],
+        "fork": {
+          "checkpoint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+          "components": {
+            "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+            "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+            "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "fork-saved-141c46c2daf140f99e8afdc65d939020",
+            "f78d6508807c079a085ecba72f26e89b0979a93409d851180c2320ff87937ff7"
+          ],
+          "lineage": "d821479fc9c7a465803b3bddd735cd15209c4996c1fdbc594b057ea9e36453cd",
+          "ordinal": 65,
+          "ranking": "62e23bc4dab722ebb5962239d46f133946fb9d4e50ee8ec0f5b0827ed4666e55",
+          "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+          "tour": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+        },
+        "input": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+        "managed": {
+          "age": 0,
+          "blobs_written": 0,
+          "changes": 2,
+          "parent": {
+            "checkpoint_fingerprint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+            "components": {
+              "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+              "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+              "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+            "tour_fingerprint": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+          },
+          "parent_lineage": "268902dd165cec9d7a48c3205af3aa8ffba61eb8575d79a3d3cb9db075a43f56",
+          "preview": {
+            "branch_id": "branch-007d03923e486c4cd3d973031ce07a0a",
+            "command": {
+              "command_id": "bench-fork",
+              "display_name": "Laboratory",
+              "target_revision_id": "rev-000104"
+            },
+            "new_branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+            "preview_fingerprint": "975bbb475fe2475696db19aaafe29dbe99f01db6f3d5567f741acd4a8e36330f",
+            "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+            "schema_version": "gen2_managed_fork_preview.v1",
+            "target_saved_revision": {
+              "revision_id": "rev-000104",
+              "root": "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b",
+              "week": {
+                "calendar": {
+                  "schema_version": "run_calendar.v1",
+                  "season_count": 3,
+                  "season_start_year_week": 37,
+                  "start_year": 2030,
+                  "weeks_per_year": 61
+                },
+                "season_index": 1,
+                "week": 5
+              }
+            }
+          },
+          "receipt": {
+            "branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+            "revision_id": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+            "root": "f78d6508807c079a085ecba72f26e89b0979a93409d851180c2320ff87937ff7",
+            "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+            "schema_version": "gen2_managed_fork_receipt.v1"
+          }
+        },
+        "players": 1040,
+        "run": "run-007d03923e486c4cd3d973031ce07a0a",
+        "size": 129224704,
+        "source": {
+          "checkpoint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+          "components": {
+            "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+            "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+            "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "rev-000104",
+            "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b"
+          ],
+          "lineage": "268902dd165cec9d7a48c3205af3aa8ffba61eb8575d79a3d3cb9db075a43f56",
+          "ordinal": 65,
+          "ranking": "62e23bc4dab722ebb5962239d46f133946fb9d4e50ee8ec0f5b0827ed4666e55",
+          "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+          "tour": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+        }
+      },
+      "mode": "time",
+      "samples": {
+        "execute": {
+          "counters": {
+            "blobs_read": 3,
+            "bytes_read": 33306,
+            "headers_read": 213
+          },
+          "cpu": 0.011355286999998881,
+          "peak_kib": 314652,
+          "process_io": {
+            "rchar": 47390,
+            "read_bytes": 0,
+            "wchar": 28872,
+            "write_bytes": 45056
+          },
+          "rss_kib": 285584,
+          "start_kib": 285560,
+          "wall": 0.01263242000277387
+        },
+        "fork_open": {
+          "counters": {
+            "blobs_read": 309,
+            "bytes": 22152965,
+            "bytes_read": 14936593,
+            "calls": 4580,
+            "headers_read": 107,
+            "models": 187
+          },
+          "cpu": 1.304175453000001,
+          "peak_kib": 329696,
+          "process_io": {
+            "rchar": 7024644,
+            "read_bytes": 0,
+            "wchar": 8,
+            "write_bytes": 40960
+          },
+          "rss_kib": 329972,
+          "start_kib": 285560,
+          "wall": 1.3036910810005793
+        },
+        "fresh": {
+          "counters": {
+            "blob_exact_reuses": 13,
+            "blobs_read": 594,
+            "bytes": 29690473,
+            "bytes_read": 56726662,
+            "calls": 72511,
+            "headers_read": 107,
+            "index_hits": 14,
+            "index_misses": 2,
+            "models": 455
+          },
+          "cpu": 4.260718628000001,
+          "peak_kib": 296956,
+          "process_io": {
+            "rchar": 16203267,
+            "read_bytes": 0,
+            "wchar": 178493,
+            "write_bytes": 61440
+          },
+          "rss_kib": 276340,
+          "start_kib": 132548,
+          "wall": 4.272498307000205
+        },
+        "inspect": {
+          "counters": {
+            "blob_exact_reuses": 12,
+            "blobs_read": 320,
+            "bytes": 4475424,
+            "bytes_read": 9866539,
+            "calls": 350,
+            "headers_read": 1,
+            "index_hits": 1,
+            "index_misses": 2,
+            "models": 77
+          },
+          "cpu": 1.0203447889999993,
+          "peak_kib": 314652,
+          "process_io": {
+            "rchar": 3183514,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 285556,
+          "start_kib": 276344,
+          "wall": 1.028694770000584
+        },
+        "persistence": {
+          "counters": {
+            "headers_read": 3
+          },
+          "cpu": 0.001671632999999062,
+          "peak_kib": 314652,
+          "process_io": {
+            "rchar": 8316,
+            "read_bytes": 0,
+            "wchar": 28872,
+            "write_bytes": 45056
+          },
+          "rss_kib": 285584,
+          "start_kib": 285560,
+          "wall": 0.002947241999208927
+        },
+        "preview": {
+          "counters": {
+            "blobs_read": 2,
+            "bytes_read": 21426,
+            "headers_read": 105
+          },
+          "cpu": 0.004098658000000199,
+          "peak_kib": 314652,
+          "process_io": {
+            "rchar": 20408,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 285560,
+          "start_kib": 285560,
+          "wall": 0.004095944001164753
+        },
+        "repeat": {
+          "counters": {
+            "blobs_read": 1,
+            "bytes_read": 11880,
+            "headers_read": 107
+          },
+          "cpu": 0.005789889999999076,
+          "peak_kib": 314652,
+          "process_io": {
+            "rchar": 16312,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 285584,
+          "start_kib": 285584,
+          "wall": 0.005788123999082018
+        }
+      },
+      "worker": {
+        "elapsed": 13.102370880998933,
+        "end": {
+          "anon_mib": 52,
+          "disk_mib": 6954,
+          "free_mib": 15095
+        },
+        "inblock": 0,
+        "outblock": 252880,
+        "peak_kib": 329696,
+        "sampled_peak_mib": 322,
+        "start": {
+          "anon_mib": 51,
+          "disk_mib": 6954,
+          "free_mib": 15095
+        },
+        "status": 0,
+        "sys": 1.293872,
+        "user": 11.578674
+      },
+      "writer_context": {
+        "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+        "models": true,
+        "python": "3.12.14",
+        "verify": false
+      }
+    },
+    "w05-9": {
+      "identity": {
+        "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+        "events": [
+          78,
+          1
+        ],
+        "fork": {
+          "checkpoint": "5df01731d67fe215f7887049e3ec2c6668f4d4f2c65fa403850000776368b942",
+          "components": {
+            "calendar_player_sporting_checkpoint": "e257d4b4ab90e80cad47627e94796159e08220fe5854cd2b2587048774365fa0",
+            "calendar_tour_authority": "cc915a78b488623f6e4b6e51633490a92173aace652e5bccbd07ab9a20e5b83a",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "8a1e3e7e401d001cf0b0a4b89755b2a8e2088880f72898b47b91ab4929a077b2",
+            "player_lifecycle": "9799b562de5713ece9327705a3b5cd5400070bc725f8d66306a3085de73d33ff",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "fork-saved-141c46c2daf140f99e8afdc65d939020",
+            "caad033fdd37475dff7f454f33200508e01ac3e4b3b902bf3a96f0c9cc84d272"
+          ],
+          "lineage": "b39c0a603d98f53a6ba4c0f419a6c73a3331c8211eba46b2c8bc89ee2a16319c",
+          "ordinal": 64,
+          "ranking": "90ffe902e121d5b19b3a1142f5744297afabeafc27a4ec30a4704d4fd615ec74",
+          "summary": "7e2b1b2abb9e4673208d21abfad5710e7d5027126443f568e24f46eb69b771a9",
+          "tour": "936df579bc30dca1447aed195e889a5d0c29188f7df476d3555a13a49312ea97"
+        },
+        "input": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+        "managed": {
+          "age": 9,
+          "blobs_written": 0,
+          "changes": 2,
+          "parent": {
+            "checkpoint_fingerprint": "5df01731d67fe215f7887049e3ec2c6668f4d4f2c65fa403850000776368b942",
+            "components": {
+              "calendar_player_sporting_checkpoint": "e257d4b4ab90e80cad47627e94796159e08220fe5854cd2b2587048774365fa0",
+              "calendar_tour_authority": "cc915a78b488623f6e4b6e51633490a92173aace652e5bccbd07ab9a20e5b83a",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "8a1e3e7e401d001cf0b0a4b89755b2a8e2088880f72898b47b91ab4929a077b2",
+              "player_lifecycle": "9799b562de5713ece9327705a3b5cd5400070bc725f8d66306a3085de73d33ff",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "summary": "7e2b1b2abb9e4673208d21abfad5710e7d5027126443f568e24f46eb69b771a9",
+            "tour_fingerprint": "936df579bc30dca1447aed195e889a5d0c29188f7df476d3555a13a49312ea97"
+          },
+          "parent_lineage": "5e0505f37a147d52691de7f6f7e174801db388a5870fa77cb439f7a50c432c95",
+          "preview": {
+            "branch_id": "branch-007d03923e486c4cd3d973031ce07a0a",
+            "command": {
+              "command_id": "bench-fork",
+              "display_name": "Laboratory",
+              "target_revision_id": "rev-000095"
+            },
+            "new_branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+            "preview_fingerprint": "ba3a85274546658973dc925012f3fc7eda1431bd584d5fe6a5d19ea317cb4874",
+            "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+            "schema_version": "gen2_managed_fork_preview.v1",
+            "target_saved_revision": {
+              "revision_id": "rev-000095",
+              "root": "b64a9b7fe3cb5f3dbeb1764b7ddaae7fa772cf994ad9a0c5a3cf169e1b71b5f9",
+              "week": {
+                "calendar": {
+                  "schema_version": "run_calendar.v1",
+                  "season_count": 3,
+                  "season_start_year_week": 37,
+                  "start_year": 2030,
+                  "weeks_per_year": 61
+                },
+                "season_index": 1,
+                "week": 4
+              }
+            }
+          },
+          "receipt": {
+            "branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+            "revision_id": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+            "root": "caad033fdd37475dff7f454f33200508e01ac3e4b3b902bf3a96f0c9cc84d272",
+            "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+            "schema_version": "gen2_managed_fork_receipt.v1"
+          }
+        },
+        "players": 1040,
+        "run": "run-007d03923e486c4cd3d973031ce07a0a",
+        "size": 129224704,
+        "source": {
+          "checkpoint": "e90844d8b4a7e37b8c5d5e26433889f6138be3d589d26dc6d7dbe5752c6b2479",
+          "components": {
+            "calendar_player_sporting_checkpoint": "1f33d01794bfbed1d9f4b140f0d635643764c171f0f80976ebe438f04a666d20",
+            "calendar_tour_authority": "f90f49f280a6fa6bf1c5d736df5a16646b350eaae985274d9d78507e6d435ade",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "d706cfba926f01bb8ef1bc70a30fe966800f2e2825168ce2a1bd077e117666a0",
+            "player_lifecycle": "9fb922549a1edc79a30091e8dac347a72eb03bec4554553b420ee6ab1ca6a0cb",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "rev-000104",
+            "4dd25617bc2ff5e01fcac9a7453a3be77ff3b06f5463dc77726ab39324d0537b"
+          ],
+          "lineage": "268902dd165cec9d7a48c3205af3aa8ffba61eb8575d79a3d3cb9db075a43f56",
+          "ordinal": 65,
+          "ranking": "62e23bc4dab722ebb5962239d46f133946fb9d4e50ee8ec0f5b0827ed4666e55",
+          "summary": "c9897ba6923b3d41845f204dc7090b92fbca3468a0ea3808fb47f5a7b93f8423",
+          "tour": "e02cc2049c146ae98faaed5a855d8a92c3621c4b1b02023b236d2247e2b83fb6"
+        }
+      },
+      "mode": "time",
+      "samples": {
+        "execute": {
+          "counters": {
+            "blob_exact_reuses": 35,
+            "blobs_read": 993,
+            "bytes": 381486460,
+            "bytes_read": 225962725,
+            "calls": 67846,
+            "headers_read": 319,
+            "index_hits": 8,
+            "index_misses": 2,
+            "models": 58136,
+            "segments_loaded": 1
+          },
+          "cpu": 13.979464447,
+          "peak_kib": 714312,
+          "process_io": {
+            "rchar": 35712833,
+            "read_bytes": 0,
+            "wchar": 28872,
+            "write_bytes": 40960
+          },
+          "rss_kib": 666096,
+          "start_kib": 289036,
+          "wall": 13.48010363800131
+        },
+        "fork_open": {
+          "counters": {
+            "blobs_read": 384,
+            "bytes": 342678818,
+            "bytes_read": 188292295,
+            "calls": 67460,
+            "headers_read": 98,
+            "models": 57780
+          },
+          "cpu": 9.483322494,
+          "peak_kib": 798688,
+          "process_io": {
+            "rchar": 25451731,
+            "read_bytes": 0,
+            "wchar": 8,
+            "write_bytes": 32768
+          },
+          "rss_kib": 703824,
+          "start_kib": 666072,
+          "wall": 9.13213732100121
+        },
+        "fresh": {
+          "counters": {
+            "blob_exact_reuses": 13,
+            "blobs_read": 594,
+            "bytes": 29690473,
+            "bytes_read": 56726662,
+            "calls": 72511,
+            "headers_read": 107,
+            "index_hits": 14,
+            "index_misses": 2,
+            "models": 455
+          },
+          "cpu": 3.468740542,
+          "peak_kib": 298144,
+          "process_io": {
+            "rchar": 16203267,
+            "read_bytes": 0,
+            "wchar": 178493,
+            "write_bytes": 61440
+          },
+          "rss_kib": 279680,
+          "start_kib": 132636,
+          "wall": 3.4600823460023094
+        },
+        "inspect": {
+          "counters": {
+            "blob_exact_reuses": 12,
+            "blobs_read": 320,
+            "bytes": 4475424,
+            "bytes_read": 9866539,
+            "calls": 350,
+            "headers_read": 1,
+            "index_hits": 1,
+            "index_misses": 2,
+            "models": 77
+          },
+          "cpu": 0.7077001080000009,
+          "peak_kib": 315808,
+          "process_io": {
+            "rchar": 3183514,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 288772,
+          "start_kib": 279684,
+          "wall": 0.7119912439993641
+        },
+        "persistence": {
+          "counters": {
+            "headers_read": 3
+          },
+          "cpu": 0.0009721830000017917,
+          "peak_kib": 714312,
+          "process_io": {
+            "rchar": 8317,
+            "read_bytes": 0,
+            "wchar": 28872,
+            "write_bytes": 40960
+          },
+          "rss_kib": 666096,
+          "start_kib": 666072,
+          "wall": 0.004422490997967543
+        },
+        "preview": {
+          "counters": {
+            "blobs_read": 2,
+            "bytes_read": 21893,
+            "headers_read": 105
+          },
+          "cpu": 0.0030936950000004515,
+          "peak_kib": 315808,
+          "process_io": {
+            "rchar": 20408,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 289036,
+          "start_kib": 289036,
+          "wall": 0.0030901840000296943
+        },
+        "repeat": {
+          "counters": {
+            "blobs_read": 1,
+            "bytes_read": 11880,
+            "headers_read": 98
+          },
+          "cpu": 0.0036386850000020843,
+          "peak_kib": 714312,
+          "process_io": {
+            "rchar": 16313,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 666096,
+          "start_kib": 666096,
+          "wall": 0.0036370699999679346
+        },
+        "verify_ancestor": {
+          "counters": {
+            "blob_exact_reuses": 35,
+            "blobs_read": 990,
+            "bytes": 381486460,
+            "bytes_read": 225928952,
+            "calls": 67846,
+            "headers_read": 106,
+            "index_hits": 8,
+            "index_misses": 2,
+            "models": 58136,
+            "segments_loaded": 1
+          },
+          "cpu": 13.754760005,
+          "peak_kib": 714312,
+          "process_io": {
+            "rchar": 35662958,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 666072,
+          "start_kib": 289036,
+          "wall": 13.251923584000906
+        }
+      },
+      "worker": {
+        "elapsed": 34.431122704998415,
+        "end": {
+          "anon_mib": 52,
+          "disk_mib": 6954,
+          "free_mib": 15095
+        },
+        "inblock": 0,
+        "outblock": 252784,
+        "peak_kib": 798688,
+        "sampled_peak_mib": 780,
+        "start": {
+          "anon_mib": 51,
+          "disk_mib": 6954,
+          "free_mib": 15095
+        },
+        "status": 0,
+        "sys": 3.142804,
+        "user": 31.949071
+      },
+      "writer_context": {
+        "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+        "models": true,
+        "python": "3.12.14",
+        "verify": false
+      }
+    },
+    "w18-62": {
+      "identity": {
+        "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+        "events": [
+          95,
+          81
+        ],
+        "fork": {
+          "checkpoint": "3c5cbd2d395b3d951899a1dd95c6b5ac034a9286b6208f70de5c495298ef3ea6",
+          "components": {
+            "calendar_player_sporting_checkpoint": "ebc2d7e6b615d79ee91ba42a9cb974324850bb1a7644769e9104acfbd19b037a",
+            "calendar_tour_authority": "bb1d75bbb04a5e5c5fd38454c0690257f9aee803ad194adc396a8e03ec6372b9",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "3d9132e812e75ec9114cc35fcbd39e04bba7126ed61be1cc3fa0533d6be2bd61",
+            "player_lifecycle": "b3bc41d0581bf52df3e7898107a679fc8eee7636debc224ac319992e301f2cb6",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "fork-saved-141c46c2daf140f99e8afdc65d939020",
+            "c991a8becb74b8afe426ca2071ad6ff1f639d3b45bfb69556b82361215432b18"
+          ],
+          "lineage": "8fac3ea6c62fbda3b8924632eef19bd7426d4c3f6037182193c280ae2c39823f",
+          "ordinal": 73,
+          "ranking": "935a46552e84dc96ba3a4a8aea86313890bd90dd37cbf93416c1aae9f0308ecd",
+          "summary": "9ded787275aab472e370652322206241a7af9ec3e53d4aceea49e592455ef59b",
+          "tour": "e46ef2f8d040b8c184dafcf91fef132e6a139cd3213c24a2a83b2b1158c36141"
+        },
+        "input": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+        "managed": {
+          "age": 62,
+          "blobs_written": 0,
+          "changes": 2,
+          "parent": {
+            "checkpoint_fingerprint": "3c5cbd2d395b3d951899a1dd95c6b5ac034a9286b6208f70de5c495298ef3ea6",
+            "components": {
+              "calendar_player_sporting_checkpoint": "ebc2d7e6b615d79ee91ba42a9cb974324850bb1a7644769e9104acfbd19b037a",
+              "calendar_tour_authority": "bb1d75bbb04a5e5c5fd38454c0690257f9aee803ad194adc396a8e03ec6372b9",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "3d9132e812e75ec9114cc35fcbd39e04bba7126ed61be1cc3fa0533d6be2bd61",
+              "player_lifecycle": "b3bc41d0581bf52df3e7898107a679fc8eee7636debc224ac319992e301f2cb6",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "summary": "9ded787275aab472e370652322206241a7af9ec3e53d4aceea49e592455ef59b",
+            "tour_fingerprint": "e46ef2f8d040b8c184dafcf91fef132e6a139cd3213c24a2a83b2b1158c36141"
+          },
+          "parent_lineage": "7c56f4cac9755b77006b1540a870ec94be08302c027893a36fb6e55ffa1a0af0",
+          "preview": {
+            "branch_id": "branch-007d03923e486c4cd3d973031ce07a0a",
+            "command": {
+              "command_id": "bench-fork",
+              "display_name": "Laboratory",
+              "target_revision_id": "rev-000196"
+            },
+            "new_branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+            "preview_fingerprint": "4eccb4bb9e288750e305df1ba128d650fc96b7592969bfd208632da0844c60f1",
+            "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+            "schema_version": "gen2_managed_fork_preview.v1",
+            "target_saved_revision": {
+              "revision_id": "rev-000196",
+              "root": "f1d17f76edbf960dd1e44a13ec9b65b9ae1d5302edca5409418cb63633ee223a",
+              "week": {
+                "calendar": {
+                  "schema_version": "run_calendar.v1",
+                  "season_count": 3,
+                  "season_start_year_week": 37,
+                  "start_year": 2030,
+                  "weeks_per_year": 61
+                },
+                "season_index": 1,
+                "week": 13
+              }
+            }
+          },
+          "receipt": {
+            "branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+            "revision_id": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+            "root": "c991a8becb74b8afe426ca2071ad6ff1f639d3b45bfb69556b82361215432b18",
+            "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+            "schema_version": "gen2_managed_fork_receipt.v1"
+          }
+        },
+        "players": 1040,
+        "run": "run-007d03923e486c4cd3d973031ce07a0a",
+        "size": 330858496,
+        "source": {
+          "checkpoint": "c4c12b2bbff791f99165d3a0aeca9d71eda54501e8e99b17deacdbb810eaa642",
+          "components": {
+            "calendar_player_sporting_checkpoint": "59aadaf6644e8ec334a662fef1353518ee3263277a05ef96b7fb51bd157c458c",
+            "calendar_tour_authority": "31d7269b142f5503363ae71981a91e6e487e032fb0e4059770640dc0a39a38ed",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "9d134d04c777edb64bf6ba526e91effefb137d9e549b5509a9abb381bac90741",
+            "player_lifecycle": "8772cebb1b50e6a80f2d51af56f3fe096fbf9567e94f011ba1fec3e197dff400",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "rev-000258",
+            "b198d726fe9638232e09ce75194cda03773e9d7810c156c08ecc25516d902ad0"
+          ],
+          "lineage": "d35f49f4d1fca13e6fe2710bfe0795ca9e893e70acbd817bf242f66b29ed6e4e",
+          "ordinal": 78,
+          "ranking": "5045dcdec014cc18112f3ee0e52fb630940711c1df70447b13b91dbb119fbf34",
+          "summary": "5223d3dbef347ff7c54f28b056b426232bde639f18cbd25bd1fdb030aae14846",
+          "tour": "19a3eb804fcda45ba18d927f01bdde5bf1c6840819e15545958f3b4720448a91"
+        }
+      },
+      "mode": "time",
+      "samples": {
+        "execute": {
+          "counters": {
+            "blob_exact_reuses": 238,
+            "blobs_read": 1206,
+            "bytes": 1388157491,
+            "bytes_read": 752503987,
+            "calls": 259289,
+            "headers_read": 781,
+            "index_hits": 42,
+            "index_misses": 2,
+            "models": 234582,
+            "segments_loaded": 1
+          },
+          "cpu": 46.26984735400001,
+          "peak_kib": 3351420,
+          "process_io": {
+            "rchar": 143310151,
+            "read_bytes": 0,
+            "wchar": 28872,
+            "write_bytes": 73728
+          },
+          "rss_kib": 3326320,
+          "start_kib": 2311152,
+          "wall": 44.73986579600023
+        },
+        "fork_open": {
+          "counters": {
+            "blobs_read": 320,
+            "bytes": 1340286581,
+            "bytes_read": 706548572,
+            "calls": 258563,
+            "headers_read": 199,
+            "models": 234035
+          },
+          "cpu": 49.63872284999999,
+          "peak_kib": 3351420,
+          "process_io": {
+            "rchar": 96044416,
+            "read_bytes": 0,
+            "wchar": 8,
+            "write_bytes": 36864
+          },
+          "rss_kib": 3340484,
+          "start_kib": 3197432,
+          "wall": 48.30237814999782
+        },
+        "fresh": {
+          "counters": {
+            "blob_exact_reuses": 162,
+            "blobs_read": 1175,
+            "bytes": 2415812143,
+            "bytes_read": 1533407564,
+            "calls": 531707,
+            "headers_read": 261,
+            "index_hits": 60,
+            "index_misses": 2,
+            "models": 424254
+          },
+          "cpu": 77.54429472599999,
+          "peak_kib": 2298716,
+          "process_io": {
+            "rchar": 236702858,
+            "read_bytes": 0,
+            "wchar": 178493,
+            "write_bytes": 61440
+          },
+          "rss_kib": 2279092,
+          "start_kib": 132616,
+          "wall": 74.80723216299884
+        },
+        "inspect": {
+          "counters": {
+            "blob_exact_reuses": 23,
+            "blobs_read": 380,
+            "bytes": 1737748,
+            "bytes_read": 13245302,
+            "calls": 2276,
+            "headers_read": 1,
+            "index_hits": 1,
+            "index_misses": 1,
+            "models": 505
+          },
+          "cpu": 0.9230996699999992,
+          "peak_kib": 2322260,
+          "process_io": {
+            "rchar": 5094995,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 2311124,
+          "start_kib": 2279096,
+          "wall": 0.9231258620020526
+        },
+        "persistence": {
+          "counters": {
+            "headers_read": 3
+          },
+          "cpu": 0.001040805000002365,
+          "peak_kib": 3351420,
+          "process_io": {
+            "rchar": 360583,
+            "read_bytes": 0,
+            "wchar": 28872,
+            "write_bytes": 73728
+          },
+          "rss_kib": 3326320,
+          "start_kib": 3326296,
+          "wall": 0.002795493997837184
+        },
+        "preview": {
+          "counters": {
+            "blobs_read": 2,
+            "bytes_read": 21562,
+            "headers_read": 259
+          },
+          "cpu": 0.008694715000004294,
+          "peak_kib": 2322260,
+          "process_io": {
+            "rchar": 24514,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 2311152,
+          "start_kib": 2311148,
+          "wall": 0.008690878999914275
+        },
+        "repeat": {
+          "counters": {
+            "blobs_read": 1,
+            "bytes_read": 11880,
+            "headers_read": 199
+          },
+          "cpu": 0.009298240999982,
+          "peak_kib": 3351420,
+          "process_io": {
+            "rchar": 20419,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 3326320,
+          "start_kib": 3326320,
+          "wall": 0.009295750998717267
+        },
+        "verify_ancestor": {
+          "counters": {
+            "blob_exact_reuses": 238,
+            "blobs_read": 1203,
+            "bytes": 1388157491,
+            "bytes_read": 752470545,
+            "calls": 259289,
+            "headers_read": 260,
+            "index_hits": 42,
+            "index_misses": 2,
+            "models": 234582,
+            "segments_loaded": 1
+          },
+          "cpu": 45.254487921000006,
+          "peak_kib": 3351420,
+          "process_io": {
+            "rchar": 142907972,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 3342424,
+          "start_kib": 2311152,
+          "wall": 43.72268321299998
+        }
+      },
+      "worker": {
+        "elapsed": 240.518043262,
+        "end": {
+          "anon_mib": 738,
+          "disk_mib": 6954,
+          "free_mib": 14405
+        },
+        "inblock": 739936,
+        "outblock": 646872,
+        "peak_kib": 3351420,
+        "sampled_peak_mib": 3272,
+        "start": {
+          "anon_mib": 53,
+          "disk_mib": 6954,
+          "free_mib": 15094
+        },
+        "status": 0,
+        "sys": 12.137381,
+        "user": 233.542568
+      },
+      "writer_context": {
+        "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+        "models": true,
+        "python": "3.12.14",
+        "verify": false
+      }
+    },
+    "w61-14": {
+      "identity": {
+        "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+        "events": [
+          424,
+          1
+        ],
+        "fork": {
+          "checkpoint": "0f7a83f7630c6c4d07bbf19cf32dd160ef7de32740596bf5a5587f5bb5287d27",
+          "components": {
+            "calendar_player_sporting_checkpoint": "4ba8018707a0b38a775033ad44c88003e2a7ecf91a47f5c8f64bb1c3e1fe0e3a",
+            "calendar_tour_authority": "f972bdcdf952c86c5ee5d7ce947676833ba8a1b0294148bb832418dbc3cc82f5",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "cf48d5451048b643a469ad1a8a0c7b828b3abef02aeab65aa13904ef3279d840",
+            "player_lifecycle": "7516bcaeef745d557192070923bb8b3a3ff0f0ca0e5f586e7f4a207c8f808520",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "fork-saved-141c46c2daf140f99e8afdc65d939020",
+            "ad8e6d52d909f704e72da211321fe62f9cd13412de8fec06f1b1f5369935e20c"
+          ],
+          "lineage": "98ccb42c918830a34ecfc0e715775c1410e29d509c7ba7426dc30ef1c0668200",
+          "ordinal": 115,
+          "ranking": "5e4060a00cec4d891a1cd3bbdd18fc470f8da37ada46c3e56420c1f0387f9922",
+          "summary": "13ec1859eb870785b9a0b90dcb7a24073c45533610c23e8f2a69fd511b4cd75f",
+          "tour": "6734cd77eaf1c9424066472ddd9bb0b6df6a9ee06786b246c2afd4e34481975f"
+        },
+        "input": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+        "managed": {
+          "age": 14,
+          "blobs_written": 0,
+          "changes": 2,
+          "parent": {
+            "checkpoint_fingerprint": "0f7a83f7630c6c4d07bbf19cf32dd160ef7de32740596bf5a5587f5bb5287d27",
+            "components": {
+              "calendar_player_sporting_checkpoint": "4ba8018707a0b38a775033ad44c88003e2a7ecf91a47f5c8f64bb1c3e1fe0e3a",
+              "calendar_tour_authority": "f972bdcdf952c86c5ee5d7ce947676833ba8a1b0294148bb832418dbc3cc82f5",
+              "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+              "player_health_state": "cf48d5451048b643a469ad1a8a0c7b828b3abef02aeab65aa13904ef3279d840",
+              "player_lifecycle": "7516bcaeef745d557192070923bb8b3a3ff0f0ca0e5f586e7f4a207c8f808520",
+              "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+              "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+              "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+            },
+            "summary": "13ec1859eb870785b9a0b90dcb7a24073c45533610c23e8f2a69fd511b4cd75f",
+            "tour_fingerprint": "6734cd77eaf1c9424066472ddd9bb0b6df6a9ee06786b246c2afd4e34481975f"
+          },
+          "parent_lineage": "6db20e199fac2911749278b5a6228b6c81a8f67a65a1cce509a1b1dc95126ad7",
+          "preview": {
+            "branch_id": "branch-007d03923e486c4cd3d973031ce07a0a",
+            "command": {
+              "command_id": "bench-fork",
+              "display_name": "Laboratory",
+              "target_revision_id": "rev-000614"
+            },
+            "new_branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+            "preview_fingerprint": "b7bcbf4802b3d051f1cfbaa1dfbb7d6f17f44871ee34ac87c372f6474ab31543",
+            "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+            "schema_version": "gen2_managed_fork_preview.v1",
+            "target_saved_revision": {
+              "revision_id": "rev-000614",
+              "root": "9276ce2a9fd6d67cd1162bea01bbf505791a749e334e94441bcb6ae8c1e7fdf9",
+              "week": {
+                "calendar": {
+                  "schema_version": "run_calendar.v1",
+                  "season_count": 3,
+                  "season_start_year_week": 37,
+                  "start_year": 2030,
+                  "weeks_per_year": 61
+                },
+                "season_index": 1,
+                "week": 55
+              }
+            }
+          },
+          "receipt": {
+            "branch_id": "fork-141c46c2daf140f99e8afdc65d939020",
+            "revision_id": "fork-saved-141c46c2daf140f99e8afdc65d939020",
+            "root": "ad8e6d52d909f704e72da211321fe62f9cd13412de8fec06f1b1f5369935e20c",
+            "run_id": "run-007d03923e486c4cd3d973031ce07a0a",
+            "schema_version": "gen2_managed_fork_receipt.v1"
+          }
+        },
+        "players": 1040,
+        "run": "run-007d03923e486c4cd3d973031ce07a0a",
+        "size": 863637504,
+        "source": {
+          "checkpoint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+          "components": {
+            "calendar_player_sporting_checkpoint": "8279d8fcab4fd29586b2e5aab297890abf89d741206bc011a4cc0ee87c056e94",
+            "calendar_tour_authority": "ac7722a7bbd22f87ec2dcdc443b380bd0db1635b51efa883dcf493b3bc9b7bb6",
+            "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+            "player_health_state": "15a7ebcd3ad2a46b37d4bda8d29176a33700aaa229d13ad25e391acc45e73c9e",
+            "player_lifecycle": "91992897141c7d2eed1bf55e151e687bdec5d2c96528613394c91b46c5fc27f4",
+            "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+            "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+            "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+          },
+          "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+          "head": [
+            "rev-000628",
+            "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+          ],
+          "lineage": "61566fd0330e88ae83f2c2f4c38fd9606d3d0590b81e69278ec63a88ce982ff4",
+          "ordinal": 121,
+          "ranking": "24c45bb4d99b9b1b0b69da5feab57d0e25fe6136835896bd775a2cb0ce50b90b",
+          "summary": "505e05043bb6ed1d12d775a897760751c77bbccf4164e9b3decc017036e0190e",
+          "tour": "331bd028b212e7477dd789c8ceaecf86b209315b6bc64c4401eb82acd88c5f80"
+        }
+      },
+      "mode": "time",
+      "samples": {
+        "execute": {
+          "counters": {
+            "blob_exact_reuses": 948,
+            "blobs_read": 2251,
+            "bytes": 193434205,
+            "bytes_read": 154433426,
+            "calls": 7346,
+            "headers_read": 1891,
+            "index_hits": 152,
+            "index_misses": 2,
+            "models": 1760,
+            "segments_loaded": 1
+          },
+          "cpu": 9.079706342999998,
+          "peak_kib": 1292872,
+          "process_io": {
+            "rchar": 344077338,
+            "read_bytes": 0,
+            "wchar": 28872,
+            "write_bytes": 73728
+          },
+          "rss_kib": 1180480,
+          "start_kib": 1178780,
+          "wall": 9.139016867000464
+        },
+        "fork_open": {
+          "counters": {
+            "blobs_read": 480,
+            "bytes": 76345345,
+            "bytes_read": 74172907,
+            "calls": 5144,
+            "headers_read": 617,
+            "models": 216
+          },
+          "cpu": 2.9607633030000073,
+          "peak_kib": 1292872,
+          "process_io": {
+            "rchar": 98984164,
+            "read_bytes": 0,
+            "wchar": 8,
+            "write_bytes": 36864
+          },
+          "rss_kib": 1180492,
+          "start_kib": 1180456,
+          "wall": 2.9506210270010342
+        },
+        "fresh": {
+          "counters": {
+            "blob_exact_reuses": 1029,
+            "blobs_read": 3575,
+            "bytes": 1428748160,
+            "bytes_read": 2738516684,
+            "calls": 608097,
+            "headers_read": 631,
+            "index_hits": 159,
+            "models": 482976,
+            "segments_loaded": 1
+          },
+          "cpu": 75.0214367,
+          "peak_kib": 1292872,
+          "process_io": {
+            "rchar": 641771946,
+            "read_bytes": 0,
+            "wchar": 178493,
+            "write_bytes": 61440
+          },
+          "rss_kib": 1178740,
+          "start_kib": 132656,
+          "wall": 71.45220438099932
+        },
+        "inspect": {
+          "counters": {
+            "blob_exact_reuses": 1,
+            "blobs_read": 452,
+            "bytes": 2523,
+            "bytes_read": 29064613,
+            "calls": 1,
+            "headers_read": 1,
+            "index_hits": 2
+          },
+          "cpu": 0.9338444170000031,
+          "peak_kib": 1292872,
+          "process_io": {
+            "rchar": 6516650,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 1178780,
+          "start_kib": 1178744,
+          "wall": 0.9487283119997301
+        },
+        "persistence": {
+          "counters": {
+            "headers_read": 3
+          },
+          "cpu": 0.001932300999996528,
+          "peak_kib": 1292872,
+          "process_io": {
+            "rchar": 1302661,
+            "read_bytes": 0,
+            "wchar": 28872,
+            "write_bytes": 73728
+          },
+          "rss_kib": 1180480,
+          "start_kib": 1180456,
+          "wall": 0.004242597999109421
+        },
+        "preview": {
+          "counters": {
+            "blobs_read": 2,
+            "bytes_read": 23507,
+            "headers_read": 629
+          },
+          "cpu": 0.020999633000002405,
+          "peak_kib": 1292872,
+          "process_io": {
+            "rchar": 28609,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 1178780,
+          "start_kib": 1178780,
+          "wall": 0.02099504999932833
+        },
+        "repeat": {
+          "counters": {
+            "blobs_read": 1,
+            "bytes_read": 11880,
+            "headers_read": 617
+          },
+          "cpu": 0.01865020299999287,
+          "peak_kib": 1292872,
+          "process_io": {
+            "rchar": 28609,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 1180480,
+          "start_kib": 1180480,
+          "wall": 0.018645246000232873
+        },
+        "verify_ancestor": {
+          "counters": {
+            "blob_exact_reuses": 948,
+            "blobs_read": 2248,
+            "bytes": 193434205,
+            "bytes_read": 154398039,
+            "calls": 7346,
+            "headers_read": 630,
+            "index_hits": 152,
+            "index_misses": 2,
+            "models": 1760,
+            "segments_loaded": 1
+          },
+          "cpu": 9.024869138,
+          "peak_kib": 1292872,
+          "process_io": {
+            "rchar": 342733086,
+            "read_bytes": 0,
+            "wchar": 0,
+            "write_bytes": 0
+          },
+          "rss_kib": 1180456,
+          "start_kib": 1178784,
+          "wall": 9.081848292000359
+        }
+      },
+      "worker": {
+        "elapsed": 97.73845544899814,
+        "end": {
+          "anon_mib": 51,
+          "disk_mib": 6954,
+          "free_mib": 15096
+        },
+        "inblock": 1048,
+        "outblock": 1687488,
+        "peak_kib": 1292872,
+        "sampled_peak_mib": 1254,
+        "start": {
+          "anon_mib": 57,
+          "disk_mib": 6954,
+          "free_mib": 15089
+        },
+        "status": 0,
+        "sys": 9.834067,
+        "user": 90.8011
+      },
+      "writer_context": {
+        "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+        "models": true,
+        "python": "3.12.14",
+        "verify": false
+      }
+    }
+  },
+  "schema": "gen2.perf.reviewed_fork.v1",
+  "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0",
+  "tool": "85a37a49b8674e9b24251aab0951f417f3f4cc90"
+}

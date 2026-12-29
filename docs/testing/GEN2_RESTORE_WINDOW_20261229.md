@@ -102,6 +102,8 @@ Kratší čas převzetí se opakoval. Celkem byl čas i CPU samotné kontroly ch
 
 ## Kontrola ceny samotného Forku
 
+Při výběru staršího zápisu ve správci kariér je uvnitř operace navíc ověření této revize. [Samostatné porovnání obou cest](GEN2_LAB_FORK_20261229.md) rozlišuje čas ověření předka, transakce a otevření dítěte.
+
 V [samostatném opakování](../../tools/gen2_perf_lab/results/20261229/recovery/sibling-forks.json) jsme po návratu ve W05 vytvořili v každém z osmi procesů nejprve jedno dítě a poté dalších 64 přímo ze stejné hlavy. Otisk všech odpovědí byl ve všech procesech shodný. Ověřili jsme původ každého ze 65 různých potomků a neměnný počet uložených těl. Pouze jedna ze čtyř dvojic měla v B nižší medián dalších 64 volání. Změnu času samotného Forku nelze spolehlivě spojit s upraveným převzetím kontrolního bodu.
 
 ## Hranice ověření

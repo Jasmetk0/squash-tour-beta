@@ -49,14 +49,14 @@ Uložené JSON obalují původní report v klíči `benchmark`. Pro kontrolu `--
 
 | Otevřeno | Nové zápasy | Celkem | Wall s | CPU s | Sloty s | Save s | Peak MiB | DB po checkpointu B |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| W05 včetně S0 | 276 | 276 | 100,38 | 107,61 | 28,11 | 12,34 | 722 | 129 224 704 |
-| W06 | 182 | 458 | 27,86 | 28,87 | 19,12 | 1,67 | 617 | 149 417 984 |
-| W11 | 629 | 1 087 | 119,24 | 123,33 | 73,96 | 6,71 | 1 248 | 226 304 000 |
-| W19 | 826 | 1 913 | 168,61 | 171,35 | 93,26 | 11,71 | 2 402 | 340 688 896 |
-| W32 | 1 043 | 2 956 | 204,92 | 209,92 | 124,01 | 15,40 | 1 346 | 500 883 456 |
-| W45 | 1 477 | 4 433 | 324,47 | 334,34 | 194,46 | 20,54 | 2 936 | 722 874 368 |
-| W61 | 810 + 15 | 5 258 | 441,65 | 463,20 | 123,47 | 14,61 | 1 962 | 863 637 504 |
-| S2 W01 | 0 | 5 258 | 194,25 | 207,78 | 0,00 | 0,23 | 1 425 | 865 845 248 |
+| [W05 včetně S0](../../tools/gen2_perf_lab/results/20261229/fax/w05.json) | 276 | 276 | 100,38 | 107,61 | 28,11 | 12,34 | 722 | 129 224 704 |
+| [W06](../../tools/gen2_perf_lab/results/20261229/fax/w06.json) | 182 | 458 | 27,86 | 28,87 | 19,12 | 1,67 | 617 | 149 417 984 |
+| [W11](../../tools/gen2_perf_lab/results/20261229/fax/w11.json) | 629 | 1 087 | 119,24 | 123,33 | 73,96 | 6,71 | 1 248 | 226 304 000 |
+| [W19](../../tools/gen2_perf_lab/results/20261229/fax/w19.json) | 826 | 1 913 | 168,61 | 171,35 | 93,26 | 11,71 | 2 402 | 340 688 896 |
+| [W32](../../tools/gen2_perf_lab/results/20261229/fax/w32.json) | 1 043 | 2 956 | 204,92 | 209,92 | 124,01 | 15,40 | 1 346 | 500 883 456 |
+| [W45](../../tools/gen2_perf_lab/results/20261229/fax/w45.json) | 1 477 | 4 433 | 324,47 | 334,34 | 194,46 | 20,54 | 2 936 | 722 874 368 |
+| [W61](../../tools/gen2_perf_lab/results/20261229/fax/w61.json) | 810 + 15 | 5 258 | 441,65 | 463,20 | 123,47 | 14,61 | 1 962 | 863 637 504 |
+| [S2 W01](../../tools/gen2_perf_lab/results/20261229/fax/s2w01.json) | 0 | 5 258 | 194,25 | 207,78 | 0,00 | 0,23 | 1 425 | 865 845 248 |
 
 Řádky jsou jednotlivé průchody na sdíleném stroji. Na ostatních jádrech běžely nezávislé sondy. Bez vyprázdnění OS cache. `worker` v JSON zahrnuje i start interpreteru a importy. `benchmark.totals` měří tělo benchmarku, procesové CPU včetně vláken a nejvyšší RSS procesu. Nuly u vypnutého opětovného otevření a auditu znamenají neměřeno. Samostatná akceptace vyžaduje celé Finals, přechod sezony, Restart, Restore a Replay.
 
@@ -75,13 +75,15 @@ taskset -c 1,2 python -m tools.gen2_perf_lab.checkpoint "$D/66/fax.sqlite" corpu
 taskset -c 1,2 python -m tools.gen2_perf_lab.checkpoint "$D/66/fax.sqlite" audit
 ```
 
-[První průchod W06](../../tools/gen2_perf_lab/results/20261229/storage) prošel všech 1 483 unikátních fyzických těl tabulky `l5_blobs`. Zahrnuje i data mimo checkpoint. Nekombinuje se s časem Save. Z 1 061 991 336 B původních dat vzniklo 148 044 950 B zlib. Všechna těla při stejné afinitě a úrovni 6 vyšla shodně, největší mělo po rozbalení 63 638 774 B. SQLite je tu čtení podle klíče s teplou cache, nejde o rychlost fyzického disku.
+[První průchod W06](../../tools/gen2_perf_lab/results/20261229/storage/corpus-w06.json) prošel všech 1 483 unikátních fyzických těl tabulky `l5_blobs`. Zahrnuje i data mimo checkpoint. Nekombinuje se s časem Save. Z 1 061 991 336 B původních dat vzniklo 148 044 950 B zlib. Všechna těla při stejné afinitě a úrovni 6 vyšla shodně, největší mělo po rozbalení 63 638 774 B. SQLite je tu čtení podle klíče s teplou cache, nejde o rychlost fyzického disku.
 
 | Operace | Wall s | CPU s | MiB/s podle vstupu či výstupu |
 |---|---:|---:|---:|
 | SQLite, komprimovaný vstup | 0,138 | 0,138 | 1 024,8 |
 | Rozbalení, ověření SHA-256 a UTF-8, původní bajty | 3,621 | 3,596 | 279,7 |
 | Komprese z původních bajtů | 11,152 | 20,284 | 90,8 |
+
+V [samostatném auditu W06](../../tools/gen2_perf_lab/results/20261229/storage/audit-w06.json) se kontrolovala hlava `rev-000115` s 87 událostmi. Bylo nutné přečíst 153 těl o 900 930 817 B po rozbalení. Tento úsek na základu zabral 2,714 s wall a 4,243 s CPU. Špička procesu dosáhla 332,7 MiB. [Párové srovnání čtenářů](GEN2_STREAMED_CHECKPOINT_20261229.md) používá další opakování na stejném zdroji.
 
 [Celé W61](../../tools/gen2_perf_lab/results/20261229/storage/corpus-w61.json) dává stejný obraz. Všech 4 633 jedinečných těl má po rozbalení 6 809 313 150 B, po kompresi 855 581 379 B, poměr 7,96 ku 1. Největší původní tělo má 73 134 646 B. Při shodné afinitě vzniklo všech 4 633 obalů bajtově identicky. Průchod zabral 93,33 s wall a 144,70 s CPU, peak procesu 211,6 MiB. Stejný příkaz `corpus` použijte na `"$D/121/fax.sqlite"`.
 

@@ -25,7 +25,7 @@ export SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_MAX_READERS=1
 export SQUASH_GEN2_MATCH_WORKERS=0 SQUASH_GEN2_ARCHIVE_READERS=0 SQUASH_GEN2_SLOT_WORKERS=1
 python tools/build_gen2_canonical.py
 python tools/build_gen2_canonical.py --check
-for target in 65 66 71 79
+for target in 65 66 71 79 92 105
 do
   taskset -c 0,4 python -m tools.bench_fax_v03_full_season --sport-rng-v3 --open-next-season \
     --db "$D/fax.sqlite" --target-ordinal "$target" --no-reopen-check --json-out "$D/$target.json" || exit 1
@@ -43,5 +43,26 @@ done
 | W06 | 182 | 458 | 27,86 | 28,87 | 19,12 | 1,67 | 617 | 149 417 984 |
 | W11 | 629 | 1 087 | 119,24 | 123,33 | 73,96 | 6,71 | 1 248 | 226 304 000 |
 | W19 | 826 | 1 913 | 168,61 | 171,35 | 93,26 | 11,71 | 2 402 | 340 688 896 |
+| W32 | 1 043 | 2 956 | 204,92 | 209,92 | 124,01 | 15,40 | 1 346 | 500 883 456 |
+| W45 | 1 477 | 4 433 | 324,47 | 334,34 | 194,46 | 20,54 | 2 936 | 722 874 368 |
 
 Řádky jsou jednotlivé průchody na sdíleném stroji. Na ostatních jádrech běžely nezávislé sondy. Bez vyprázdnění OS cache. `worker` v JSON zahrnuje i start interpreteru a importy. `benchmark.totals` měří tělo benchmarku, procesové CPU včetně vláken a nejvyšší RSS procesu. Nuly u vypnutého opětovného otevření a auditu znamenají neměřeno. Samostatná akceptace vyžaduje celé Finals, přechod sezony, Restart, Restore a Replay.
+
+## Měření na uzavřené kopii
+
+[Match Engine a RNG](GEN2_MATCH_PROFILE_20261229.md) pokrývají skutečný vstup ze slotu a nezávislou kontrolu úplných výstupů. Zdrojem níže je soubor vzniklý v kroku 66. Nástroje pro čtení vyžadují soukromou ukončenou databázi, bez WAL či žurnálu. Pro každý příkaz vzniká nový proces. Kopie, kontrola otisku a ověření linie leží mimo vlastní měřený interval.
+
+```bash
+taskset -c 1,2 python -m tools.gen2_perf_lab.checkpoint "$D/66/fax.sqlite" corpus
+taskset -c 1,2 python -m tools.gen2_perf_lab.checkpoint "$D/66/fax.sqlite" audit
+```
+
+[První průchod W06](../../tools/gen2_perf_lab/results/20261229/storage) prošel všech 1 483 unikátních fyzických těl tabulky `l5_blobs`. Zahrnuje i data mimo checkpoint. Nekombinuje se s časem Save. Z 1 061 991 336 B původních dat vzniklo 148 044 950 B zlib. Všechna těla při stejné afinitě a úrovni 6 vyšla shodně, největší mělo po rozbalení 63 638 774 B. SQLite je tu čtení podle klíče s teplou cache, nejde o rychlost fyzického disku.
+
+| Operace | Wall s | CPU s | MiB/s podle vstupu či výstupu |
+|---|---:|---:|---:|
+| SQLite, komprimovaný vstup | 0,138 | 0,138 | 1 024,8 |
+| Rozbalení, ověření SHA-256 a UTF-8, původní bajty | 3,621 | 3,596 | 279,7 |
+| Komprese z původních bajtů | 11,152 | 20,284 | 90,8 |
+
+Obě kopie srovnávejte na stejné sadě CPU. Příkaz `python -m tools.compare_gen2_saved left.sqlite right.sqlite --matches 458` porovnává řádky šesti tabulek včetně přesných komprimovaných těl, potom ověřuje integritu, autoritativní linii, checkpoint a fyzické logy. Použijte samostatné soubory z nezávislých průchodů. Porovnejte i vrácenou revizi a root s oběma výstupy runneru. Shodný logický stav s jiným komprimovaným obalem nesplňuje toto přísnější fyzické srovnání.

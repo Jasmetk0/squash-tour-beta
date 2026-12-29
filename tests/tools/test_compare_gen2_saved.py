@@ -117,3 +117,49 @@ def test_wrong_total_or_aliased_or_live_source_is_rejected(saved, tmp_path):
     copy.with_name(copy.name + "-wal").touch()
     with pytest.raises(ValueError, match="closed SQLite"):
         compare(source, copy, matches=27)
+
+
+def test_checkpoint_and_physical_corpus_on_one_closed_saved_input(saved):
+    from tools.gen2_perf_lab.checkpoint import run
+
+    source, result = saved
+    audit = run(source, "audit")
+    corpus = run(source, "corpus")
+    assert audit["source_sha256"] == corpus["source_sha256"]
+    assert audit["head"] == corpus["head"] == (
+        result["integrity"]["final_head_id"], result["integrity"]["final_head_root"]
+    )
+    assert audit["result"]["revision_id"] == audit["head"][0]
+    assert audit["result"]["events"] > 0
+    data = corpus["result"]
+    with closing(sqlite3.connect(f"{source.as_uri()}?immutable=1", uri=True)) as db:
+        expected = db.execute("SELECT COUNT(*), SUM(LENGTH(body)) FROM l5_blobs").fetchone()
+    assert (data["blobs"], data["stored_bytes"]) == expected
+    assert corpus["counters"]["blobs_read"] == data["blobs"]
+    assert corpus["counters"]["bytes_read"] == data["raw_bytes"] > data["max_raw_bytes"]
+    assert data["deflated_bytes"] > 0
+    for phase in ("read", "inflate_verify", "deflate"):
+        timing = data["timings"][phase]
+        assert timing["wall_ns"] > 0 and timing["cpu_ns"] > 0 and timing["mib_per_s"] > 0
+
+
+@pytest.mark.parametrize("damage", ["sidecar", "lineage", "draft", "blob", "copy"])
+def test_checkpoint_refuses_incomplete_or_unbound_data(saved, tmp_path, monkeypatch, damage):
+    from beta_engine.experiment_gen2.ledger import G2IntegrityError
+    from tools.gen2_perf_lab import checkpoint
+
+    copy = shutil.copyfile(saved[0], tmp_path / "input.sqlite")
+    if damage == "sidecar":
+        (tmp_path / "input.sqlite-wal").touch()
+    elif damage == "lineage":
+        _change(copy, "UPDATE l5_revisions SET header=x'00' WHERE sequence=1")
+    elif damage == "draft":
+        _change(copy, "INSERT INTO l5_drafts VALUES('b', 1, 'root', 'parent', 'link', x'00')")
+    elif damage == "blob":
+        _change(copy, _DAMAGE)
+    else:
+        monkeypatch.setattr(shutil, "copyfile", lambda src, dst: dst.write_bytes(b"partial"))
+    before = copy.read_bytes()
+    with pytest.raises((ValueError, RuntimeError, G2IntegrityError)):
+        checkpoint.run(copy, "corpus")
+    assert copy.read_bytes() == before

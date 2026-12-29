@@ -1,0 +1,51 @@
+{
+  "counters": {
+    "blobs_read": 1483,
+    "bytes_read": 1061991336
+  },
+  "cpus": 2,
+  "db_bytes": 149417984,
+  "duration": {
+    "cpu_ns": 24210911057,
+    "wall_ns": 15107682661
+  },
+  "head": [
+    "rev-000115",
+    "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+  ],
+  "operation": "corpus",
+  "peak_before_kib": 42928,
+  "peak_rss_kib": 180616,
+  "python": "3.12.14",
+  "result": {
+    "blobs": 1483,
+    "deflated_bytes": 148044950,
+    "identical": 1483,
+    "max_raw_bytes": 63638774,
+    "raw_bytes": 1061991336,
+    "stored_bytes": 148044950,
+    "timings": {
+      "deflate": {
+        "cpu_ns": 20284078624,
+        "mib_per_s": 90.815,
+        "wall_ns": 11152221714
+      },
+      "inflate_verify": {
+        "cpu_ns": 3595837573,
+        "mib_per_s": 279.698,
+        "wall_ns": 3621025472
+      },
+      "read": {
+        "cpu_ns": 137620206,
+        "mib_per_s": 1024.772,
+        "wall_ns": 137773706
+      }
+    }
+  },
+  "rss_start_kib": 42960,
+  "schema": "gen2.lab.checkpoint.v1",
+  "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+  "sqlite": "3.53.1",
+  "threaded_deflate": true,
+  "zlib": "1.3.2"
+}

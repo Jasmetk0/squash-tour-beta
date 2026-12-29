@@ -1,0 +1,32 @@
+{
+  "counters": {
+    "blobs_read": 153,
+    "bytes_read": 900930817,
+    "headers_read": 1
+  },
+  "cpus": 2,
+  "db_bytes": 149417984,
+  "duration": {
+    "cpu_ns": 4242868993,
+    "wall_ns": 2713761674
+  },
+  "head": [
+    "rev-000115",
+    "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+  ],
+  "operation": "audit",
+  "peak_before_kib": 42876,
+  "peak_rss_kib": 340692,
+  "python": "3.12.14",
+  "result": {
+    "events": 87,
+    "fingerprint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+    "revision_id": "rev-000115"
+  },
+  "rss_start_kib": 42908,
+  "schema": "gen2.lab.checkpoint.v1",
+  "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+  "sqlite": "3.53.1",
+  "threaded_deflate": true,
+  "zlib": "1.3.2"
+}

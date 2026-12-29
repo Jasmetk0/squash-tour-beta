@@ -93,3 +93,24 @@ exactly the saved command count without an anchor.
   every required WC against the source. Both preserved Draws passed.
 * The expected counts above are acceptance assertions. They do not
   establish a complete run in the absence of the final audit.
+
+### Same-lineage cold reads at `0ae9c82c8`
+
+The corrected `atp-full` run has separately verified the following
+checkpoints through Managed HTTP. Each row reflects a stopped copy
+reopened before continuing to the next target. The fingerprint column
+shows the first 16 hex digits of `standing_digest`.
+
+| Saved | Matches | Rallies | Ranking rows | Standings |
+|---|---:|---:|---:|---|
+| S1 W9 | 0 | 0 | 519 | `a785f1cd9eea2389` |
+| S1 W11 | 239 | 12,421 | 521 | `e26f162762515852` |
+| S2 W1 | 965 | 52,002 | 537 | `d74638193edaf4e7` |
+| S2 W4 | 965 | 52,002 | 539 | `9222e54f4d1cdb5f` |
+| S2 W6 | 1,204 | 65,001 | 540 | `a9efbd7b9c8e7802` |
+| S2 W10 | 1,204 | 65,001 | 542 | `e2c48706979e77e5` |
+| S2 W11 | 1,204 | 65,001 | 542 | `4700a1b0192bf442` |
+
+On the W10 to W11 boundary the S1 result fell out of the counted
+results and the S2 title remained. The two standings changed without
+any new matches. The S2 Draw had used the pinned S1 W52 ranking.

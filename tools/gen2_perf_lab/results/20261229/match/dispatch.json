@@ -1,0 +1,1704 @@
+{
+  "base": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+  "runtime_tree": "ec61fdb89500e16e25bf80d94c527ec864329960",
+  "measurement_checkout": "47c4e250fc9da07329cfe69714fbd68e964e323f",
+  "probe_commit": "593c80839581e058eaf8316c20e422b6be95e4fe",
+  "probe_blob": "a47ddfa59c6b4b0bfa6f83db8c9489e22c1cccf8",
+  "host": {
+    "machine": "Linux x86_64",
+    "cpu": "AMD EPYC 9V74",
+    "cpu_affinity": [
+      1
+    ],
+    "container_quota_cores": 4,
+    "host_shared": true,
+    "process_address_space_limit_mib": 1024,
+    "cgroup_memory_limit_mib": 16384,
+    "compiler": "GCC 14.2.0",
+    "python_hash_seed": 0
+  },
+  "legs": [
+    {
+      "backend": "verify",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "legacy",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 203028,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 2952361768,
+          "wall_ns": 3047056736,
+          "writer": {
+            "bytes": 17678113,
+            "calls": 6667,
+            "models": 6667,
+            "verified": 6667
+          }
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1343,
+        "result_json_bytes": 18571356,
+        "segments": 6163,
+        "sha256": "98f52cf0fed1de5bfef44e1985e13f805932516876438315eba40bd45dbef42b",
+        "stamina": 2662,
+        "timeline": 2662
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "python",
+      "binary_sha256": null,
+      "contract": "legacy",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 201640,
+      "profile": {
+        "elapsed_s": 3.734705,
+        "functions": [
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 3.731665,
+            "name": "simulate",
+            "self_s": 0.003053
+          },
+          {
+            "calls": 83,
+            "file": "match_engine.py",
+            "inclusive_s": 3.232765,
+            "name": "_simulate_set",
+            "self_s": 0.078522
+          },
+          {
+            "calls": 1343,
+            "file": "match_engine.py",
+            "inclusive_s": 1.491345,
+            "name": "_simulate_hidden_control_rally",
+            "self_s": 0.173783
+          },
+          {
+            "calls": 6667,
+            "file": "content_hash.py",
+            "inclusive_s": 0.848461,
+            "name": "create_with_validated_hash",
+            "self_s": 0.021853
+          },
+          {
+            "calls": 8766,
+            "file": "rng.py",
+            "inclusive_s": 0.847787,
+            "name": "first_randoms",
+            "self_s": 0.055812
+          },
+          {
+            "calls": 81959,
+            "file": "rng.py",
+            "inclusive_s": 0.572054,
+            "name": "branch",
+            "self_s": 0.074034
+          },
+          {
+            "calls": 93043,
+            "file": "~",
+            "inclusive_s": 0.514897,
+            "name": "validate_python",
+            "self_s": 0.258836
+          },
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 0.467488,
+            "name": "_build_result",
+            "self_s": 0.000717
+          },
+          {
+            "calls": 81959,
+            "file": "rng.py",
+            "inclusive_s": 0.466373,
+            "name": "derive",
+            "self_s": 0.235028
+          },
+          {
+            "calls": 1343,
+            "file": "match_engine.py",
+            "inclusive_s": 0.265019,
+            "name": "_prepare_rally_gameplans",
+            "self_s": 0.044637
+          },
+          {
+            "calls": 6763,
+            "file": "~",
+            "inclusive_s": 0.244479,
+            "name": "to_python",
+            "self_s": 0.192741
+          },
+          {
+            "calls": 6715,
+            "file": "encoder.py",
+            "inclusive_s": 0.244399,
+            "name": "iterencode",
+            "self_s": 0.244399
+          },
+          {
+            "calls": 2662,
+            "file": "stamina.py",
+            "inclusive_s": 0.237686,
+            "name": "advance_states",
+            "self_s": 0.013441
+          },
+          {
+            "calls": 217958,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.209667,
+            "name": "round_places",
+            "self_s": 0.084218
+          },
+          {
+            "calls": 6163,
+            "file": "match_engine.py",
+            "inclusive_s": 0.100672,
+            "name": "_next_control_state",
+            "self_s": 0.046226
+          },
+          {
+            "calls": 2686,
+            "file": "gameplans.py",
+            "inclusive_s": 0.055312,
+            "name": "counter_fit",
+            "self_s": 0.005439
+          },
+          {
+            "calls": 23648,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.041872,
+            "name": "total",
+            "self_s": 0.012458
+          },
+          {
+            "calls": 2816,
+            "file": "main.py",
+            "inclusive_s": 0.036174,
+            "name": "model_copy",
+            "self_s": 0.007075
+          },
+          {
+            "calls": 34844,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.026693,
+            "name": "exp",
+            "self_s": 0.016143
+          },
+          {
+            "calls": 8849,
+            "file": "match_engine.py",
+            "inclusive_s": 0.016858,
+            "name": "_probability_logit",
+            "self_s": 0.006743
+          },
+          {
+            "calls": 18754,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.011789,
+            "name": "stamina_power",
+            "self_s": 0.009591
+          },
+          {
+            "calls": 34844,
+            "file": "~",
+            "inclusive_s": 0.006071,
+            "name": "exp",
+            "self_s": 0.006071
+          }
+        ]
+      },
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1955863729,
+          "wall_ns": 1978511941
+        },
+        {
+          "cpu_ns": 2007386622,
+          "wall_ns": 2058968743
+        },
+        {
+          "cpu_ns": 2016784941,
+          "wall_ns": 2072432265
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1343,
+        "result_json_bytes": 18571356,
+        "segments": 6163,
+        "sha256": "98f52cf0fed1de5bfef44e1985e13f805932516876438315eba40bd45dbef42b",
+        "stamina": 2662,
+        "timeline": 2662
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "rng",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "legacy",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 202372,
+      "profile": {
+        "elapsed_s": 2.640349,
+        "functions": [
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 2.636548,
+            "name": "simulate",
+            "self_s": 0.002788
+          },
+          {
+            "calls": 83,
+            "file": "match_engine.py",
+            "inclusive_s": 2.118774,
+            "name": "_simulate_set",
+            "self_s": 0.062445
+          },
+          {
+            "calls": 6667,
+            "file": "content_hash.py",
+            "inclusive_s": 0.840435,
+            "name": "create_with_validated_hash",
+            "self_s": 0.020941
+          },
+          {
+            "calls": 1343,
+            "file": "match_engine.py",
+            "inclusive_s": 0.722662,
+            "name": "_simulate_hidden_control_rally",
+            "self_s": 0.166169
+          },
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 0.486354,
+            "name": "_build_result",
+            "self_s": 0.000838
+          },
+          {
+            "calls": 93043,
+            "file": "~",
+            "inclusive_s": 0.484799,
+            "name": "validate_python",
+            "self_s": 0.227837
+          },
+          {
+            "calls": 6715,
+            "file": "encoder.py",
+            "inclusive_s": 0.259478,
+            "name": "iterencode",
+            "self_s": 0.259478
+          },
+          {
+            "calls": 6763,
+            "file": "~",
+            "inclusive_s": 0.236887,
+            "name": "to_python",
+            "self_s": 0.18424
+          },
+          {
+            "calls": 2662,
+            "file": "stamina.py",
+            "inclusive_s": 0.232055,
+            "name": "advance_states",
+            "self_s": 0.015656
+          },
+          {
+            "calls": 1343,
+            "file": "match_engine.py",
+            "inclusive_s": 0.230409,
+            "name": "_prepare_rally_gameplans",
+            "self_s": 0.043662
+          },
+          {
+            "calls": 217958,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.214549,
+            "name": "round_places",
+            "self_s": 0.085126
+          },
+          {
+            "calls": 6163,
+            "file": "match_engine.py",
+            "inclusive_s": 0.091604,
+            "name": "_next_control_state",
+            "self_s": 0.039652
+          },
+          {
+            "calls": 8766,
+            "file": "~",
+            "inclusive_s": 0.084894,
+            "name": "first_randoms",
+            "self_s": 0.084894
+          },
+          {
+            "calls": 2686,
+            "file": "gameplans.py",
+            "inclusive_s": 0.056528,
+            "name": "counter_fit",
+            "self_s": 0.005146
+          },
+          {
+            "calls": 23648,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.039113,
+            "name": "total",
+            "self_s": 0.011557
+          },
+          {
+            "calls": 2816,
+            "file": "main.py",
+            "inclusive_s": 0.035196,
+            "name": "model_copy",
+            "self_s": 0.00684
+          },
+          {
+            "calls": 34844,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.026214,
+            "name": "exp",
+            "self_s": 0.015709
+          },
+          {
+            "calls": 27061,
+            "file": "~",
+            "inclusive_s": 0.024579,
+            "name": "branch",
+            "self_s": 0.024579
+          },
+          {
+            "calls": 8849,
+            "file": "match_engine.py",
+            "inclusive_s": 0.016051,
+            "name": "_probability_logit",
+            "self_s": 0.0065
+          },
+          {
+            "calls": 18754,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.011304,
+            "name": "stamina_power",
+            "self_s": 0.008834
+          },
+          {
+            "calls": 34844,
+            "file": "~",
+            "inclusive_s": 0.005988,
+            "name": "exp",
+            "self_s": 0.005988
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.001654,
+            "name": "branch",
+            "self_s": 0.000248
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.001334,
+            "name": "derive",
+            "self_s": 0.000666
+          }
+        ]
+      },
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1404261994,
+          "wall_ns": 1466544138
+        },
+        {
+          "cpu_ns": 1573174734,
+          "wall_ns": 1599501379
+        },
+        {
+          "cpu_ns": 1458833718,
+          "wall_ns": 1461420958
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1343,
+        "result_json_bytes": 18571356,
+        "segments": 6163,
+        "sha256": "98f52cf0fed1de5bfef44e1985e13f805932516876438315eba40bd45dbef42b",
+        "stamina": 2662,
+        "timeline": 2662
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "native",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "legacy",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 203020,
+      "profile": {
+        "elapsed_s": 1.977003,
+        "functions": [
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 1.973384,
+            "name": "simulate",
+            "self_s": 0.002527
+          },
+          {
+            "calls": 83,
+            "file": "match_engine.py",
+            "inclusive_s": 1.633926,
+            "name": "_simulate_set",
+            "self_s": 0.055138
+          },
+          {
+            "calls": 1343,
+            "file": "match_engine.py",
+            "inclusive_s": 0.651198,
+            "name": "_simulate_hidden_control_rally",
+            "self_s": 0.154029
+          },
+          {
+            "calls": 93043,
+            "file": "~",
+            "inclusive_s": 0.449201,
+            "name": "validate_python",
+            "self_s": 0.21089
+          },
+          {
+            "calls": 6667,
+            "file": "content_hash.py",
+            "inclusive_s": 0.355044,
+            "name": "create_with_validated_hash",
+            "self_s": 0.018773
+          },
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 0.308733,
+            "name": "_build_result",
+            "self_s": 0.000679
+          },
+          {
+            "calls": 2662,
+            "file": "stamina.py",
+            "inclusive_s": 0.209572,
+            "name": "advance_states",
+            "self_s": 0.011881
+          },
+          {
+            "calls": 1343,
+            "file": "match_engine.py",
+            "inclusive_s": 0.203992,
+            "name": "_prepare_rally_gameplans",
+            "self_s": 0.040529
+          },
+          {
+            "calls": 217958,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.143024,
+            "name": "round_places",
+            "self_s": 0.082931
+          },
+          {
+            "calls": 6163,
+            "file": "match_engine.py",
+            "inclusive_s": 0.090014,
+            "name": "_next_control_state",
+            "self_s": 0.039507
+          },
+          {
+            "calls": 8766,
+            "file": "~",
+            "inclusive_s": 0.073279,
+            "name": "first_randoms",
+            "self_s": 0.073279
+          },
+          {
+            "calls": 6667,
+            "file": "~",
+            "inclusive_s": 0.069916,
+            "name": "encode_model",
+            "self_s": 0.069916
+          },
+          {
+            "calls": 2686,
+            "file": "gameplans.py",
+            "inclusive_s": 0.048669,
+            "name": "counter_fit",
+            "self_s": 0.004514
+          },
+          {
+            "calls": 23648,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.041311,
+            "name": "total",
+            "self_s": 0.010976
+          },
+          {
+            "calls": 2816,
+            "file": "main.py",
+            "inclusive_s": 0.032973,
+            "name": "model_copy",
+            "self_s": 0.006384
+          },
+          {
+            "calls": 34844,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.029081,
+            "name": "exp",
+            "self_s": 0.014765
+          },
+          {
+            "calls": 217958,
+            "file": "~",
+            "inclusive_s": 0.028061,
+            "name": "round_places",
+            "self_s": 0.028061
+          },
+          {
+            "calls": 27061,
+            "file": "~",
+            "inclusive_s": 0.022894,
+            "name": "branch",
+            "self_s": 0.022894
+          },
+          {
+            "calls": 8849,
+            "file": "match_engine.py",
+            "inclusive_s": 0.015411,
+            "name": "_probability_logit",
+            "self_s": 0.006597
+          },
+          {
+            "calls": 18754,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.011074,
+            "name": "stamina_power",
+            "self_s": 0.008373
+          },
+          {
+            "calls": 34844,
+            "file": "~",
+            "inclusive_s": 0.005878,
+            "name": "exp",
+            "self_s": 0.005878
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.001714,
+            "name": "branch",
+            "self_s": 0.00023
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.001413,
+            "name": "derive",
+            "self_s": 0.000736
+          },
+          {
+            "calls": 48,
+            "file": "encoder.py",
+            "inclusive_s": 0.000693,
+            "name": "iterencode",
+            "self_s": 0.000693
+          },
+          {
+            "calls": 96,
+            "file": "~",
+            "inclusive_s": 0.000533,
+            "name": "to_python",
+            "self_s": 0.000412
+          }
+        ]
+      },
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1042273407,
+          "wall_ns": 1042504541,
+          "writer": {
+            "bytes": 17678113,
+            "calls": 6667,
+            "models": 6667
+          }
+        },
+        {
+          "cpu_ns": 967535985,
+          "wall_ns": 967912950,
+          "writer": {
+            "bytes": 17678113,
+            "calls": 6667,
+            "models": 6667
+          }
+        },
+        {
+          "cpu_ns": 908588714,
+          "wall_ns": 964543272,
+          "writer": {
+            "bytes": 17678113,
+            "calls": 6667,
+            "models": 6667
+          }
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1343,
+        "result_json_bytes": 18571356,
+        "segments": 6163,
+        "sha256": "98f52cf0fed1de5bfef44e1985e13f805932516876438315eba40bd45dbef42b",
+        "stamina": 2662,
+        "timeline": 2662
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "native",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "legacy",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 202816,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 803607514,
+          "wall_ns": 805953795,
+          "writer": {
+            "bytes": 17678113,
+            "calls": 6667,
+            "models": 6667
+          }
+        },
+        {
+          "cpu_ns": 778726705,
+          "wall_ns": 789660375,
+          "writer": {
+            "bytes": 17678113,
+            "calls": 6667,
+            "models": 6667
+          }
+        },
+        {
+          "cpu_ns": 758451882,
+          "wall_ns": 778003070,
+          "writer": {
+            "bytes": 17678113,
+            "calls": 6667,
+            "models": 6667
+          }
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1343,
+        "result_json_bytes": 18571356,
+        "segments": 6163,
+        "sha256": "98f52cf0fed1de5bfef44e1985e13f805932516876438315eba40bd45dbef42b",
+        "stamina": 2662,
+        "timeline": 2662
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "rng",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "legacy",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 202672,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1236385827,
+          "wall_ns": 1258015973
+        },
+        {
+          "cpu_ns": 1137699509,
+          "wall_ns": 1142493247
+        },
+        {
+          "cpu_ns": 1173345428,
+          "wall_ns": 1177982318
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1343,
+        "result_json_bytes": 18571356,
+        "segments": 6163,
+        "sha256": "98f52cf0fed1de5bfef44e1985e13f805932516876438315eba40bd45dbef42b",
+        "stamina": 2662,
+        "timeline": 2662
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "python",
+      "binary_sha256": null,
+      "contract": "legacy",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 201032,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1739730321,
+          "wall_ns": 2154900791
+        },
+        {
+          "cpu_ns": 1722107735,
+          "wall_ns": 1747146175
+        },
+        {
+          "cpu_ns": 1654133661,
+          "wall_ns": 1699551441
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": null,
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1343,
+        "result_json_bytes": 18571356,
+        "segments": 6163,
+        "sha256": "98f52cf0fed1de5bfef44e1985e13f805932516876438315eba40bd45dbef42b",
+        "stamina": 2662,
+        "timeline": 2662
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "verify",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "v3",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 203192,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 2558216141,
+          "wall_ns": 2605747055,
+          "writer": {
+            "bytes": 17384311,
+            "calls": 6457,
+            "models": 6457,
+            "verified": 6457
+          }
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1301,
+        "result_json_bytes": 18251864,
+        "segments": 6404,
+        "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392",
+        "stamina": 2578,
+        "timeline": 2578
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "python",
+      "binary_sha256": null,
+      "contract": "v3",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 201412,
+      "profile": {
+        "elapsed_s": 3.693751,
+        "functions": [
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 3.691134,
+            "name": "simulate",
+            "self_s": 0.002926
+          },
+          {
+            "calls": 82,
+            "file": "match_engine.py",
+            "inclusive_s": 3.182948,
+            "name": "_simulate_set",
+            "self_s": 0.064029
+          },
+          {
+            "calls": 1301,
+            "file": "match_engine.py",
+            "inclusive_s": 1.436411,
+            "name": "_simulate_hidden_control_rally",
+            "self_s": 0.180997
+          },
+          {
+            "calls": 6457,
+            "file": "content_hash.py",
+            "inclusive_s": 0.833115,
+            "name": "create_with_validated_hash",
+            "self_s": 0.02089
+          },
+          {
+            "calls": 8924,
+            "file": "portable_rng_v3.py",
+            "inclusive_s": 0.532166,
+            "name": "first_randoms",
+            "self_s": 0.277664
+          },
+          {
+            "calls": 91618,
+            "file": "~",
+            "inclusive_s": 0.510996,
+            "name": "validate_python",
+            "self_s": 0.231164
+          },
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 0.473303,
+            "name": "_build_result",
+            "self_s": 0.000727
+          },
+          {
+            "calls": 1301,
+            "file": "match_engine.py",
+            "inclusive_s": 0.259864,
+            "name": "_prepare_rally_gameplans",
+            "self_s": 0.043151
+          },
+          {
+            "calls": 2578,
+            "file": "stamina.py",
+            "inclusive_s": 0.258281,
+            "name": "advance_states",
+            "self_s": 0.012102
+          },
+          {
+            "calls": 6505,
+            "file": "encoder.py",
+            "inclusive_s": 0.251745,
+            "name": "iterencode",
+            "self_s": 0.251745
+          },
+          {
+            "calls": 6404,
+            "file": "match_engine.py",
+            "inclusive_s": 0.243422,
+            "name": "_next_control_state",
+            "self_s": 0.04395
+          },
+          {
+            "calls": 6553,
+            "file": "~",
+            "inclusive_s": 0.232804,
+            "name": "to_python",
+            "self_s": 0.186171
+          },
+          {
+            "calls": 215002,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.208158,
+            "name": "round_places",
+            "self_s": 0.08216
+          },
+          {
+            "calls": 35923,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.192462,
+            "name": "exp",
+            "self_s": 0.037434
+          },
+          {
+            "calls": 26769,
+            "file": "portable_rng_v3.py",
+            "inclusive_s": 0.171739,
+            "name": "branch",
+            "self_s": 0.033549
+          },
+          {
+            "calls": 18166,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.164228,
+            "name": "stamina_power",
+            "self_s": 0.02786
+          },
+          {
+            "calls": 20144,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.150548,
+            "name": "exp",
+            "self_s": 0.015816
+          },
+          {
+            "calls": 10200,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.134205,
+            "name": "stamina_power",
+            "self_s": 0.016291
+          },
+          {
+            "calls": 23345,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.126302,
+            "name": "total",
+            "self_s": 0.015374
+          },
+          {
+            "calls": 41845,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.120992,
+            "name": "_poly",
+            "self_s": 0.120992
+          },
+          {
+            "calls": 23345,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.108035,
+            "name": "total",
+            "self_s": 0.075308
+          },
+          {
+            "calls": 2602,
+            "file": "gameplans.py",
+            "inclusive_s": 0.055124,
+            "name": "counter_fit",
+            "self_s": 0.004689
+          },
+          {
+            "calls": 2742,
+            "file": "main.py",
+            "inclusive_s": 0.035446,
+            "name": "model_copy",
+            "self_s": 0.00684
+          },
+          {
+            "calls": 9006,
+            "file": "match_engine.py",
+            "inclusive_s": 0.027657,
+            "name": "_probability_logit",
+            "self_s": 0.006789
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.001563,
+            "name": "branch",
+            "self_s": 0.000231
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.001259,
+            "name": "derive",
+            "self_s": 0.000601
+          }
+        ]
+      },
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1941882803,
+          "wall_ns": 1970680732
+        },
+        {
+          "cpu_ns": 2009741911,
+          "wall_ns": 2056697929
+        },
+        {
+          "cpu_ns": 1968952459,
+          "wall_ns": 2289833219
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1301,
+        "result_json_bytes": 18251864,
+        "segments": 6404,
+        "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392",
+        "stamina": 2578,
+        "timeline": 2578
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "rng",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "v3",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 202892,
+      "profile": {
+        "elapsed_s": 2.891626,
+        "functions": [
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 2.888677,
+            "name": "simulate",
+            "self_s": 0.002946
+          },
+          {
+            "calls": 82,
+            "file": "match_engine.py",
+            "inclusive_s": 2.40859,
+            "name": "_simulate_set",
+            "self_s": 0.06875
+          },
+          {
+            "calls": 1301,
+            "file": "match_engine.py",
+            "inclusive_s": 0.885921,
+            "name": "_simulate_hidden_control_rally",
+            "self_s": 0.163349
+          },
+          {
+            "calls": 6457,
+            "file": "content_hash.py",
+            "inclusive_s": 0.776308,
+            "name": "create_with_validated_hash",
+            "self_s": 0.022013
+          },
+          {
+            "calls": 91618,
+            "file": "~",
+            "inclusive_s": 0.498345,
+            "name": "validate_python",
+            "self_s": 0.229305
+          },
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 0.44303,
+            "name": "_build_result",
+            "self_s": 0.000976
+          },
+          {
+            "calls": 2578,
+            "file": "stamina.py",
+            "inclusive_s": 0.259829,
+            "name": "advance_states",
+            "self_s": 0.011261
+          },
+          {
+            "calls": 6404,
+            "file": "match_engine.py",
+            "inclusive_s": 0.232661,
+            "name": "_next_control_state",
+            "self_s": 0.041708
+          },
+          {
+            "calls": 1301,
+            "file": "match_engine.py",
+            "inclusive_s": 0.230624,
+            "name": "_prepare_rally_gameplans",
+            "self_s": 0.040935
+          },
+          {
+            "calls": 6505,
+            "file": "encoder.py",
+            "inclusive_s": 0.220851,
+            "name": "iterencode",
+            "self_s": 0.220851
+          },
+          {
+            "calls": 6553,
+            "file": "~",
+            "inclusive_s": 0.220028,
+            "name": "to_python",
+            "self_s": 0.175382
+          },
+          {
+            "calls": 215002,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.198361,
+            "name": "round_places",
+            "self_s": 0.076214
+          },
+          {
+            "calls": 35923,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.188749,
+            "name": "exp",
+            "self_s": 0.02899
+          },
+          {
+            "calls": 18166,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.1623,
+            "name": "stamina_power",
+            "self_s": 0.022422
+          },
+          {
+            "calls": 20144,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.152084,
+            "name": "exp",
+            "self_s": 0.01783
+          },
+          {
+            "calls": 10200,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.138023,
+            "name": "stamina_power",
+            "self_s": 0.017779
+          },
+          {
+            "calls": 41845,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.120262,
+            "name": "_poly",
+            "self_s": 0.120262
+          },
+          {
+            "calls": 23345,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.11882,
+            "name": "total",
+            "self_s": 0.012721
+          },
+          {
+            "calls": 23345,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.103422,
+            "name": "total",
+            "self_s": 0.068713
+          },
+          {
+            "calls": 8924,
+            "file": "~",
+            "inclusive_s": 0.072388,
+            "name": "first_randoms",
+            "self_s": 0.072388
+          },
+          {
+            "calls": 2602,
+            "file": "gameplans.py",
+            "inclusive_s": 0.049393,
+            "name": "counter_fit",
+            "self_s": 0.004041
+          },
+          {
+            "calls": 2742,
+            "file": "main.py",
+            "inclusive_s": 0.038127,
+            "name": "model_copy",
+            "self_s": 0.009918
+          },
+          {
+            "calls": 9006,
+            "file": "match_engine.py",
+            "inclusive_s": 0.031646,
+            "name": "_probability_logit",
+            "self_s": 0.005836
+          },
+          {
+            "calls": 26769,
+            "file": "~",
+            "inclusive_s": 0.0183,
+            "name": "branch",
+            "self_s": 0.0183
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.001592,
+            "name": "branch",
+            "self_s": 0.000213
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.001311,
+            "name": "derive",
+            "self_s": 0.000586
+          }
+        ]
+      },
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1753544944,
+          "wall_ns": 1756026840
+        },
+        {
+          "cpu_ns": 1754294994,
+          "wall_ns": 1773186629
+        },
+        {
+          "cpu_ns": 1575733545,
+          "wall_ns": 1741136717
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1301,
+        "result_json_bytes": 18251864,
+        "segments": 6404,
+        "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392",
+        "stamina": 2578,
+        "timeline": 2578
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "native",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "v3",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 202720,
+      "profile": {
+        "elapsed_s": 4.216487,
+        "functions": [
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 4.212621,
+            "name": "simulate",
+            "self_s": 0.002859
+          },
+          {
+            "calls": 82,
+            "file": "match_engine.py",
+            "inclusive_s": 3.604974,
+            "name": "_simulate_set",
+            "self_s": 0.110985
+          },
+          {
+            "calls": 1301,
+            "file": "match_engine.py",
+            "inclusive_s": 1.517956,
+            "name": "_simulate_hidden_control_rally",
+            "self_s": 0.277643
+          },
+          {
+            "calls": 91618,
+            "file": "~",
+            "inclusive_s": 0.93175,
+            "name": "validate_python",
+            "self_s": 0.422984
+          },
+          {
+            "calls": 6457,
+            "file": "content_hash.py",
+            "inclusive_s": 0.695167,
+            "name": "create_with_validated_hash",
+            "self_s": 0.027802
+          },
+          {
+            "calls": 24,
+            "file": "match_engine.py",
+            "inclusive_s": 0.555765,
+            "name": "_build_result",
+            "self_s": 0.000773
+          },
+          {
+            "calls": 1301,
+            "file": "match_engine.py",
+            "inclusive_s": 0.402731,
+            "name": "_prepare_rally_gameplans",
+            "self_s": 0.078035
+          },
+          {
+            "calls": 6404,
+            "file": "match_engine.py",
+            "inclusive_s": 0.395465,
+            "name": "_next_control_state",
+            "self_s": 0.078226
+          },
+          {
+            "calls": 2578,
+            "file": "stamina.py",
+            "inclusive_s": 0.386773,
+            "name": "advance_states",
+            "self_s": 0.021556
+          },
+          {
+            "calls": 35923,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.324669,
+            "name": "exp",
+            "self_s": 0.053223
+          },
+          {
+            "calls": 18166,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.272665,
+            "name": "stamina_power",
+            "self_s": 0.040841
+          },
+          {
+            "calls": 20144,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.266471,
+            "name": "exp",
+            "self_s": 0.027197
+          },
+          {
+            "calls": 23345,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.257389,
+            "name": "total",
+            "self_s": 0.026232
+          },
+          {
+            "calls": 215002,
+            "file": "sport_arithmetic.py",
+            "inclusive_s": 0.254692,
+            "name": "round_places",
+            "self_s": 0.151927
+          },
+          {
+            "calls": 41845,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.230459,
+            "name": "_poly",
+            "self_s": 0.230459
+          },
+          {
+            "calls": 23345,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.224021,
+            "name": "total",
+            "self_s": 0.146165
+          },
+          {
+            "calls": 10200,
+            "file": "numerics_v3.py",
+            "inclusive_s": 0.221468,
+            "name": "stamina_power",
+            "self_s": 0.021606
+          },
+          {
+            "calls": 6457,
+            "file": "~",
+            "inclusive_s": 0.11883,
+            "name": "encode_model",
+            "self_s": 0.11883
+          },
+          {
+            "calls": 8924,
+            "file": "~",
+            "inclusive_s": 0.1114,
+            "name": "first_randoms",
+            "self_s": 0.1114
+          },
+          {
+            "calls": 2602,
+            "file": "gameplans.py",
+            "inclusive_s": 0.078023,
+            "name": "counter_fit",
+            "self_s": 0.00744
+          },
+          {
+            "calls": 215002,
+            "file": "~",
+            "inclusive_s": 0.049619,
+            "name": "round_places",
+            "self_s": 0.049619
+          },
+          {
+            "calls": 2742,
+            "file": "main.py",
+            "inclusive_s": 0.042213,
+            "name": "model_copy",
+            "self_s": 0.006988
+          },
+          {
+            "calls": 9006,
+            "file": "match_engine.py",
+            "inclusive_s": 0.039324,
+            "name": "_probability_logit",
+            "self_s": 0.013619
+          },
+          {
+            "calls": 26769,
+            "file": "~",
+            "inclusive_s": 0.034421,
+            "name": "branch",
+            "self_s": 0.034421
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.003487,
+            "name": "branch",
+            "self_s": 0.000262
+          },
+          {
+            "calls": 168,
+            "file": "rng.py",
+            "inclusive_s": 0.00315,
+            "name": "derive",
+            "self_s": 0.000665
+          },
+          {
+            "calls": 96,
+            "file": "~",
+            "inclusive_s": 0.000633,
+            "name": "to_python",
+            "self_s": 0.000501
+          },
+          {
+            "calls": 48,
+            "file": "encoder.py",
+            "inclusive_s": 0.000618,
+            "name": "iterencode",
+            "self_s": 0.000618
+          }
+        ]
+      },
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1082818988,
+          "wall_ns": 1306459071,
+          "writer": {
+            "bytes": 17384311,
+            "calls": 6457,
+            "models": 6457
+          }
+        },
+        {
+          "cpu_ns": 1156399869,
+          "wall_ns": 1282753194,
+          "writer": {
+            "bytes": 17384311,
+            "calls": 6457,
+            "models": 6457
+          }
+        },
+        {
+          "cpu_ns": 1062089489,
+          "wall_ns": 1178381616,
+          "writer": {
+            "bytes": 17384311,
+            "calls": 6457,
+            "models": 6457
+          }
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1301,
+        "result_json_bytes": 18251864,
+        "segments": 6404,
+        "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392",
+        "stamina": 2578,
+        "timeline": 2578
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "native",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "v3",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 203012,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1240604985,
+          "wall_ns": 1427483071,
+          "writer": {
+            "bytes": 17384311,
+            "calls": 6457,
+            "models": 6457
+          }
+        },
+        {
+          "cpu_ns": 1173953823,
+          "wall_ns": 1306423947,
+          "writer": {
+            "bytes": 17384311,
+            "calls": 6457,
+            "models": 6457
+          }
+        },
+        {
+          "cpu_ns": 1295241496,
+          "wall_ns": 1665555795,
+          "writer": {
+            "bytes": 17384311,
+            "calls": 6457,
+            "models": 6457
+          }
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1301,
+        "result_json_bytes": 18251864,
+        "segments": 6404,
+        "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392",
+        "stamina": 2578,
+        "timeline": 2578
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "rng",
+      "binary_sha256": "5822eb746d74ec66db48756afe870db902ffcdad7ad04ea7eb4e02c754777859",
+      "contract": "v3",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 202820,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1772740227,
+          "wall_ns": 2001890366
+        },
+        {
+          "cpu_ns": 1562194470,
+          "wall_ns": 1771114655
+        },
+        {
+          "cpu_ns": 1667144106,
+          "wall_ns": 1999349071
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1301,
+        "result_json_bytes": 18251864,
+        "segments": 6404,
+        "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392",
+        "stamina": 2578,
+        "timeline": 2578
+      },
+      "word_acceleration": true
+    },
+    {
+      "backend": "python",
+      "binary_sha256": null,
+      "contract": "v3",
+      "machine": "x86_64",
+      "native_sport_math": false,
+      "peak_rss_kib": 201460,
+      "pydantic": "2.14.2",
+      "python": "3.12.14",
+      "samples": [
+        {
+          "cpu_ns": 1951185868,
+          "wall_ns": 2330570274
+        },
+        {
+          "cpu_ns": 1870829146,
+          "wall_ns": 2128973531
+        },
+        {
+          "cpu_ns": 1903153934,
+          "wall_ns": 2108364701
+        }
+      ],
+      "schema": "lab.match_dispatch.v2",
+      "stream": {
+        "numerics": "sport-math.v3.candidate.1",
+        "seed": 803,
+        "version": "sport-rng.v3"
+      },
+      "system": "Linux",
+      "witness": {
+        "matches": 24,
+        "rallies": 1301,
+        "result_json_bytes": 18251864,
+        "segments": 6404,
+        "sha256": "055d2fe49b90254b0fdc49882f04f5bd87d99bf688335da1925f67fb2381b392",
+        "stamina": 2578,
+        "timeline": 2578
+      },
+      "word_acceleration": true
+    }
+  ]
+}

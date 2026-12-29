@@ -166,3 +166,14 @@ Samostatná sonda spustila `tracemalloc.start()` po vytvoření těla, okna a c�
 | Export | 101 546 → 81 068 | −20,17 % | 25,90 → 27,43 | 24,21 → 26,36 |
 
 Každý průchod B měl nižší RSS než kterýkoliv průchod A. V této sérii byl medián wall exportu o 5,92 % vyšší a CPU o 8,89 % vyšší. V jednom páru se doba exportu zhoršila o 47,45 %. Původní kratší série vyšla časově příznivěji. Rozhodnutí o paměti vychází z opakovaných špiček, pro čas exportu je třeba zohlednit i toto zhoršení.
+
+### Opakování bez dalšího benchmarku na stroji
+
+[Nezatížená série W61](../../tools/gen2_perf_lab/results/20261229/portable/zip-quiet-w61.json) opakuje výše uvedený postup pro CPU 3, profil `fast` a pořadí A B B A B A A B. Všechny časy měříme od zahájení příslušné operace až po její návrat. Pro každý náhled a zápis byl spuštěn nový proces. Dvojice checkoutů `2681efcf6` a `b5119e4af` má shodné stromy `src` s `a67574fa6` a `53f97abd8`. Ve všech osmi průchodech odpovídá zdroj, hlava, celý výsledek Preview a Exportu, velikost archivu i jeho úplný SHA-256 uvedený výše.
+
+| Medián | RSS A → B v MiB | Wall A → B v s | CPU A → B v s | MiB/s A → B |
+|---|---:|---:|---:|---:|
+| Preview | 99,26 → 79,15 | 23,56 → 20,81 | 23,03 → 20,48 | 34,87 → 39,31 |
+| Export | 99,35 → 79,23 | 23,18 → 22,28 | 22,90 → 22,10 | 35,28 → 36,72 |
+
+Propustnost je medián čtyř podílů velikosti výsledného archivu a času operace. Náhled archiv fyzicky nevytváří. V této sérii čas i CPU klesly ve všech čtyřech dvojicích pro obě operace. Změny wall Exportu jsou −6,41 %, −5,64 %, −5,15 % a −1,37 %. Časová regrese z předchozí série se v klidnějších podmínkách nezopakovala. **Opakovatelným přínosem zůstává snížení špičky RSS přibližně o pětinu.** V obou posledních řadách je nejvyšší RSS každé z operací v B nižší než nejnižší hodnota v příslušném A. Závěr není odhadem špičky celé obnovy po přenosu.

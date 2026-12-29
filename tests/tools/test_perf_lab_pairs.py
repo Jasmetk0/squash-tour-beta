@@ -131,3 +131,89 @@ def test_refuses_reused_file_and_incomplete_series(tmp_path):
     sample.touch()
     with pytest.raises(ValueError, match="separate"):
         pairs.main([sample] * 8)
+
+
+def _runtime(arm):
+    return {
+        "affinity": [1, 2],
+        "python": "3.12.14",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2",
+        "native_binary_sha256": arm.lower() * 64,
+        "sport_math_available": arm == "B",
+        "sport_math_calls": {
+            "native": 0 if arm == "A" else 11,
+            "fallback": 11 if arm == "A" else 0,
+            "replay": 0,
+        },
+    }
+
+
+def test_window_keeps_arm_evidence_and_supports_historical_reports():
+    reports = [_window() for _ in pairs.ORDER]
+    original = pairs.summarize(reports)
+    assert "runtime" not in original
+    for arm, report in zip(pairs.ORDER, reports, strict=True):
+        report["runtime"] = _runtime(arm)
+    expected = {arm: _runtime(arm) for arm in "AB"}
+    assert pairs.summarize(reports) == {**original, "runtime": expected}
+    for report in reports:
+        report["runtime"] = dict(
+            _runtime("A"), affinity=None, native_binary_sha256=None
+        )
+    assert pairs.summarize(reports)["runtime"]["B"]["native_binary_sha256"] is None
+
+
+def test_window_rejects_mixed_provenance_and_swapped_legs():
+    reports = [dict(_window(), runtime=_runtime(arm)) for arm in pairs.ORDER]
+    reports[2], reports[3] = reports[3], reports[2]
+    with pytest.raises(ValueError, match="arm"):
+        pairs.summarize(reports)
+    reports[0].pop("runtime")
+    with pytest.raises(ValueError, match="Incomplete"):
+        pairs.summarize(reports)
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("affinity", [2, 1]),
+        ("affinity", [0, 1]),
+        ("python", "3.13"),
+        ("sqlite", None),
+        ("sqlite", "other"),
+        ("zlib", "other"),
+        ("native_binary_sha256", None),
+        ("native_binary_sha256", "Z" * 64),
+        ("sport_math_available", False),
+        ("sport_math_calls", {"native": 1, "fallback": -1, "replay": 0}),
+    ],
+)
+def test_window_checks_even_consistently_missing_or_incompatible_evidence(field, bad):
+    reports = [dict(_window(), runtime=_runtime(arm)) for arm in pairs.ORDER]
+    for arm, report in zip(pairs.ORDER, reports, strict=True):
+        if arm == "B":
+            report["runtime"][field] = bad
+    with pytest.raises(ValueError):
+        pairs.summarize(reports)
+
+
+def test_window_checks_non_slot_counts_and_each_interval_before_summing():
+    report = _window()
+    report["benchmark"]["phase_timers"]["action:confirm-result_n"] = 1
+    with pytest.raises(ValueError, match="counts"):
+        pairs.summarize([report] * 8)
+    other = copy.deepcopy(report["commands"][0])
+    other.update(action="confirm-result", revision="prior")
+    report["commands"].insert(0, other)
+    metrics = pairs.summarize([report] * 8)["metrics"]
+    assert metrics["save_wall_ns"]["median_a"] == 6
+    assert metrics["slot_wall_ns"]["median_a"] == 100
+    for invalid in (-1, True, 101, float("nan")):
+        other["save"]["wall_ns"] = invalid
+        with pytest.raises(ValueError, match="intervals"):
+            pairs.summarize([report] * 8)
+    other["save"]["wall_ns"] = 3
+    other["revision"] = "new"
+    with pytest.raises(ValueError, match="Repeated"):
+        pairs.summarize([report] * 8)

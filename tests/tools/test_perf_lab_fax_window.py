@@ -2,11 +2,66 @@
 
 import hashlib
 import json
+import sys
 from types import SimpleNamespace
 
 import pytest
 
 from tools.gen2_perf_lab import fax_window as lab
+
+
+def test_observe_real_choices_without_selecting_another_backend(monkeypatch, tmp_path):
+    from beta_engine.experiment_gen2 import native_math, native_module
+
+    marker = object()
+
+    def select(stream, *, replay):
+        return marker if stream == "accelerated" else None
+
+    monkeypatch.setattr(native_math, "accelerator", select)
+    with lab._math_calls() as counts:
+        assert native_math.accelerator("accelerated", replay=False) is marker
+        assert native_math.accelerator("other", replay=False) is None
+        assert native_math.accelerator("other", replay=True) is None
+    assert counts == {"native": 1, "fallback": 1, "replay": 1}
+    assert native_math.accelerator is select
+    path = tmp_path / "module"
+    path.write_bytes(b"fixture")
+    module = SimpleNamespace(__file__=str(path))
+    monkeypatch.setitem(
+        sys.modules, "beta_engine.experiment_gen2._g2_canonical", module
+    )
+    monkeypatch.setattr(native_module, "native_module", lambda: module)
+    runtime = lab._runtime(counts)
+    assert runtime["native_binary_sha256"] == hashlib.sha256(b"fixture").hexdigest()
+    assert runtime["sport_math_available"] is True
+    assert runtime["sport_math_calls"] == counts
+
+
+def test_observer_restores_dispatch_even_on_replay_error(monkeypatch):
+    from beta_engine.experiment_gen2 import native_math
+
+    def wrong(stream, *, replay):
+        return object()
+
+    monkeypatch.setattr(native_math, "accelerator", wrong)
+    with pytest.raises(RuntimeError, match="Replay"), lab._math_calls():
+        native_math.accelerator("v3", replay=True)
+    assert native_math.accelerator is wrong
+
+
+def test_probe_never_loads_an_unused_binary(monkeypatch):
+    from beta_engine.experiment_gen2 import native_module
+
+    monkeypatch.delitem(
+        sys.modules, "beta_engine.experiment_gen2._g2_canonical", raising=False
+    )
+    monkeypatch.setattr(
+        native_module, "native_module", lambda: pytest.fail("late load")
+    )
+    report = lab._runtime({"native": 0, "fallback": 0, "replay": 0})
+    assert report["native_binary_sha256"] is None
+    assert report["sport_math_available"] is False
 
 
 @pytest.fixture

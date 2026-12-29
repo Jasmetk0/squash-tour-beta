@@ -13,9 +13,9 @@ from beta_engine.experiment_gen2.l5_blocks import PackedStreamError, decoded_blo
 from beta_engine.experiment_gen2.ledger import G2IntegrityError
 
 # Short input slices limit repeated copies of zlib's unconsumed_tail.
-_INPUT_BYTES = 64 * 1024
-# At most 8 MiB per batch, one per in-flight body plus the one being hashed.
-_BATCH = 32
+_INPUT_BYTES = 128 * 1024
+# At most 24 MiB per batch, one per in-flight body plus the one being hashed.
+_BATCH = 96
 
 
 def _blocks(digest, body):

@@ -34,7 +34,7 @@ def _rss():
 
 def _stats(profile, *, extra_names=()):
     rows = pstats.Stats(profile).stats
-    selected = sorted(rows, key=lambda key: -rows[key][2])[:10]
+    selected = sorted(rows, key=lambda key: -rows[key][2])[:15]
     names = {
         "_decode_cp",
         "_decode_tour",
@@ -80,6 +80,24 @@ def _stats(profile, *, extra_names=()):
         "check_head",
         "audit_checkpoint",
         "replay_audit",
+        "_simulate_hidden_control_rally",
+        "_simulate_slot_match",
+        "_exec_and_save",
+        "_apply_slot",
+        "_build",
+        "_awards",
+        "checked_champions",
+        "championship_reference",
+        "decode_event",
+        "read_all",
+        "_fact_texts",
+        "_group_texts",
+        "_own_memos",
+        "compress",
+        "put_blob",
+        "put_blob_bytes",
+        "flush",
+        "save",
     }
 
     names.update(extra_names)

@@ -1,8 +1,10 @@
-"""Measure the production L5 audit or the physical corpus of one offline Saved branch.
+"""Measure audit, physical corpus or encoding of an offline L5 Saved branch.
 
 Use one fresh interpreter per operation. File copying, identity and lineage checks
 are outside its interval. The corpus path checks each unique stored body once,
 including non-checkpoint bodies. Its compression times are not Save times.
+Encoding measures only the active window after a complete runtime open. Both
+encoders have to match the actual stored event byte for byte.
 """
 
 import argparse
@@ -21,6 +23,8 @@ from pathlib import Path
 from tools.audit_gen2_fax_saved_pilot import _closed_digest
 from tools.gen2_benchmark_memory import current_rss_kib, peak_rss_kib
 from tools.gen2_portable_cold_probe import elapsed, sample
+
+_OPERATIONS = ("audit", "corpus", "encode-native", "encode-python")
 
 
 def _bytes(store, digest, timings):
@@ -71,6 +75,63 @@ def _corpus(store):
     return {**totals, "max_raw_bytes": largest, "timings": timings}
 
 
+def _encode(rt, operation):
+    from beta_engine.experiment_gen2.l5hash import canonical_bytes
+
+    native = operation == "encode-native"
+    writer = rt._native_writer
+    if native and (writer is None or writer.models is None or writer.verify):
+        raise ValueError("Use a native model writer without verification overhead")
+    window = rt.windows["cp.events"]
+    if not window.objs:
+        raise ValueError("No active checkpoint events")
+    groups = {}
+    totals = Counter()
+    before = Counter(rt.store.serial_encoding_stats)
+    for digest, event in zip(window.digests, window.objs, strict=True):
+        start = sample()
+        raw = (
+            rt._decoded_event_bytes(event)
+            if native
+            else canonical_bytes(event.model_dump(mode="json"))
+        )
+        timing = elapsed(start, sample())
+        if rt.store.get_utf8_bytes(digest) != raw:
+            raise RuntimeError("Canonical serialization differs from Saved event")
+        timing.update(events=1, raw_bytes=len(raw))
+        del raw
+        group = groups.setdefault(type(event).__name__, Counter())
+        group.update(timing)
+        totals.update(timing)
+    for row in [totals, *groups.values()]:
+        row["mib_per_s"] = round(row["raw_bytes"] * 1e9 / row["wall_ns"] / 2**20, 3)
+    return {
+        "totals": totals,
+        "groups": groups,
+        "writer": Counter(rt.store.serial_encoding_stats) - before,
+    }
+
+
+def _encoding(store, run, branch, head, operation):
+    from beta_engine.experiment_gen2.runtime_l5 import L5Runtime
+
+    start = sample()
+    with closing(L5Runtime.open(store, run, branch)) as rt:
+        opened = elapsed(start, sample())
+        if (rt.head_id, rt.head_root) != head or rt.pending or rt.recovery:
+            raise RuntimeError("Expected the clean Saved runtime")
+        peak = peak_rss_kib()
+        rss = current_rss_kib()
+        result = _encode(rt, operation)
+        return {
+            "result": result,
+            "open": opened,
+            "peak_before_kib": peak,
+            "rss_start_kib": rss,
+            "peak_rss_kib": peak_rss_kib(),
+        }
+
+
 def _measure(store, run, head, operation):
     from beta_engine.experiment_gen2.l5audit import audit_checkpoint
 
@@ -112,9 +173,6 @@ def _owner(path):
 
 def _inspect(path, operation):
     from beta_engine.experiment_gen2.inspection_budget import _cpu_budget
-    from beta_engine.experiment_gen2.internal import configure_internal_runtime
-
-    configure_internal_runtime()
     from beta_engine.experiment_gen2.l5store import L5Store
 
     cpus = _cpu_budget()
@@ -126,7 +184,10 @@ def _inspect(path, operation):
     ) as store:
         store.db.execute("PRAGMA query_only=ON")
         store.authenticated_lineage(run, branch, expected_head=head)
-        result = _measure(store, run, head, operation)
+        if operation.startswith("encode-"):
+            result = _encoding(store, run, branch, head, operation)
+        else:
+            result = _measure(store, run, head, operation)
         if store.db.total_changes or tuple(store.branch_head(run, branch)) != head:
             raise RuntimeError("Benchmark changed the Saved snapshot")
         store.assert_same_file()
@@ -145,17 +206,27 @@ def _inspect(path, operation):
 
 
 def run(source, operation):
-    if operation not in {"audit", "corpus"} or source.is_symlink():
-        raise ValueError("Expected audit or corpus on a regular SQLite snapshot")
+    if operation not in _OPERATIONS or source.is_symlink():
+        raise ValueError("Expected a known operation on a regular SQLite snapshot")
     source = source.resolve(strict=True)
+    from beta_engine.experiment_gen2.portable.runtime_env import (
+        configured_l5_verification_env,
+    )
+
+    original = source.lstat()
     identity = _closed_digest(source)
     with tempfile.TemporaryDirectory(prefix="gen2-checkpoint-") as directory:
         path = Path(directory).resolve() / "copy.sqlite"
         shutil.copyfile(source, path)
         if _closed_digest(path) != identity:
             raise RuntimeError("Copy differs")
-        result = _inspect(path, operation)
-        if _closed_digest(path) != identity or _closed_digest(source) != identity:
+        with configured_l5_verification_env():
+            result = _inspect(path, operation)
+        if (
+            not os.path.samestat(original, source.lstat())
+            or _closed_digest(path) != identity
+            or _closed_digest(source) != identity
+        ):
             raise RuntimeError("Input changed")
     return dict(result, source_sha256=identity)
 
@@ -163,6 +234,6 @@ def run(source, operation):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("operation", choices=("audit", "corpus"))
+    parser.add_argument("operation", choices=_OPERATIONS)
     args = parser.parse_args()
     print(json.dumps(run(args.source, args.operation), sort_keys=True))

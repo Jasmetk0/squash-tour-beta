@@ -141,19 +141,12 @@ def _commands(path, target, profile):
         result["profile"] = _stats(
             profiler,
             extra_names={
-                "_exec_and_save",
                 "simulate",
-                "_apply_slot",
-                "_simulate_slot_match",
-                "compress",
-                "put_blob",
-                "save",
                 "_save",
                 "execute",
                 "preview_payload",
                 "canonical_bytes",
                 "encode_model",
-                "hidden_control",
             },
         )
     return result

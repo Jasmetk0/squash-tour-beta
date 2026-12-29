@@ -123,8 +123,10 @@ def test_checkpoint_and_physical_corpus_on_one_closed_saved_input(saved):
     from tools.gen2_perf_lab.checkpoint import run
 
     source, result = saved
+    original = dict(os.environ)
     audit = run(source, "audit")
     corpus = run(source, "corpus")
+    assert dict(os.environ) == original
     assert audit["source_sha256"] == corpus["source_sha256"]
     assert audit["head"] == corpus["head"] == (
         result["integrity"]["final_head_id"], result["integrity"]["final_head_root"]
@@ -163,3 +165,34 @@ def test_checkpoint_refuses_incomplete_or_unbound_data(saved, tmp_path, monkeypa
     with pytest.raises((ValueError, RuntimeError, G2IntegrityError)):
         checkpoint.run(copy, "corpus")
     assert copy.read_bytes() == before
+
+
+def test_encode_active_window_checks_actual_original_bytes(saved):
+    from tools.gen2_perf_lab.checkpoint import run
+
+    data = run(saved[0], "encode-python")
+    result = data["result"]
+    assert result["totals"]["events"] > 0
+    assert result["totals"]["raw_bytes"] == sum(g["raw_bytes"] for g in result["groups"].values())
+    assert result["totals"]["mib_per_s"] > 0
+    assert not result["writer"]
+
+
+def test_encoder_requires_exact_original_bytes_and_a_nonverifying_native_writer():
+    from types import SimpleNamespace
+
+    from tools.gen2_perf_lab.checkpoint import _encode
+
+    entry = SimpleNamespace(model_dump=lambda mode: {"v": 1})
+    rt = SimpleNamespace(
+        _native_writer=None,
+        store=SimpleNamespace(serial_encoding_stats={}, get_utf8_bytes=lambda _: b'{"v":2}'),
+        windows={"cp.events": SimpleNamespace(digests=["event"], objs=[entry])},
+    )
+    with pytest.raises(RuntimeError, match="differs"):
+        _encode(rt, "encode-python")
+    with pytest.raises(ValueError, match="native model"):
+        _encode(rt, "encode-native")
+    rt._native_writer = SimpleNamespace(verify=True, models=object())
+    with pytest.raises(ValueError, match="verification"):
+        _encode(rt, "encode-native")

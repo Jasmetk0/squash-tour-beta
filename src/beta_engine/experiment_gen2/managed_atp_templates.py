@@ -1,7 +1,8 @@
-"""Opt-in controls for three exact synthetic ATP W52 Full and Custom transfers.
+"""Opt-in controls for exact synthetic ATP W52 Full and Custom transfers.
 
-The inputs live in tests.support.atp_template_archive. No source path, new
-creation option, external tournament or archive-provided profile is accepted.
+The inputs live in tests.support.atp_template_archive and atp_dense_archive.
+No source path, new creation option, external tournament or archive-provided
+profile is accepted.
 """
 from dataclasses import dataclass
 
@@ -19,6 +20,7 @@ class Template:
 
 
 _SMALL_POOL = "1c2e0afa564d7966de44c022c00ee72edcefe00cd0287b0ed531e3513a7c1db9"
+_DENSE_PROFILE = "synthetic-w52-atp-dense-finals-v1"
 _BY_SOURCE = {
     "97a6935a54173c24447aad5a572643f8fb321c0a05cd372850d6a65b73dd0e2b": Template(
         "synthetic-w52-atp-prestart-finals-v1", 2,
@@ -37,6 +39,12 @@ _BY_SOURCE = {
         "d544b695097c44d9c9ad1e7bca5a7debfa2690594edc99583ba848244351e418",
         "457d67084b52cc11810ccc1d1530889c37e5662c1e20b9365f2d84b4b82cf0ef",
         "650426692f83654eb38a07a9ba10cc2fd035abba6a7472c60b36a2677fcf63a2",
+    ),
+    "1ee204f9aa730a6d5f363b1848f28f60c922c183bef81a1f4177c8d22f5118c1": Template(
+        _DENSE_PROFILE, 3,
+        "9955e3ec142d47d29ab42d111ec2a84964e5b5d0edaee9d927ca0cce399f7c9d",
+        "fc3a551fd15c0586f6478414113b6a3daafa783fbc37ce3a13264c9ca24e15c2",
+        "6d4c776b398ee4ae13c936dffc6eb53f9a9204b57567ed90f8674023fb07e811",
     ),
 }
 
@@ -58,3 +66,20 @@ def match_template(runtime, origin):
             or runtime.native_qmain.fingerprint != template.graph):
         return None
     return template
+
+
+def require_joint_opening(binding, runtime, action):
+    """Keep the two simultaneous pre-start Draws together in Managed Admin.
+
+    The ordinary slot service sees only installed authorities. During the
+    two separate adoptions the other due Draw still lives in the verified
+    opening. Use the actual Saved state even when a Draft shows both.
+    """
+    if (action not in ("next-slot", "next-match") or not binding
+            or binding.get("schema_version") != "managed_w52_template_binding.v1"
+            or binding.get("profile_id") != _DENSE_PROFILE or runtime.signed.week.ordinal != 0):
+        return
+    required = runtime.summary["facts"]["native_creation"]["prestart_draws"]
+    installed = {item.edition.edition_id for item in runtime.signed.editions if item.draw is not None}
+    if len(required) != 2 or not installed.issuperset(required):
+        raise ValueError("Adopt and Save both W1 ATP Draws before playing the joint slot")

@@ -146,3 +146,76 @@ reopened the original S2 W1 head and checked the following evidence.
   cases cover two-way head-to-head, ties that narrow to two and a full
   tie that would require Admin. The checker expects completed matches
   and has no recovery rule for a walkover or retirement.
+
+## Two W1 Draws in Managed Admin
+
+The fourth opt-in synthetic profile, `synthetic-w52-atp-dense-finals-v1`,
+binds the complete source, compiled graph, original world generation
+and calendar. A matching name alone gives no authority. The Managed
+creation catalogue is unchanged. The client checks the 138 scheduled
+IDs, their order, Draw windows, confirmed cancellations and two W51
+Finals reservations against this profile. It checks direct places and
+the order of Race qualifiers, including passed-over retired players.
+Full retains the required history. Compact is blocked at birth and
+after play. No historical event is enabled.
+
+To prepare two local Full archives run the following in a fresh shell.
+Keep the directory private and outside the checkout.
+
+```sh
+private=$(mktemp -d)
+export PYTHONPATH=.:src
+python -m pytest -q tests/api/test_gen2_imported_dense_atp.py
+SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=0 SQUASH_GEN2_MATCH_WORKERS=0 \
+  python -m tests.support.atp_dense_archive --private-run "$private/fixtures"
+npm --prefix web run build
+SQUASH_MANAGED_BROWSER=1 SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=0 \
+  SQUASH_GEN2_MATCH_WORKERS=0 python -m pytest -q -s tests/api/test_gen2_imported_dense_atp_browser.py
+```
+
+In `/admin/gen2` validate the intended file, select a distinct local
+name and confirm the Full import. These files share a sporting identity.
+Use separate installations for comparison or choose an independent copy.
+
+* **`dense.sqg2`** has one revision. Schedule the roster and adopt the
+  first pre-start Draw. Save each command. A cold restart now still
+  requires the second Draw. Both play actions stay unavailable while
+  either adoption is missing from Saved. After both adoptions and two
+  Entry decisions, play the three Q slots of 24, 12 and 4 matches.
+* **`dense-repaired.sqg2`** has nine revisions. It opens after 36 Q
+  matches and a verified repair. The original seed 1 and qualifier Q1
+  have withdrawn. The next two eligible players took positions 1 and 5
+  without inheriting a seed. Admin shows both changes with their Q
+  sections. Four Q matches remain at the second site. Creating the
+  repair itself uses the native test procedure. The Managed screen
+  displays it and continues play. It cannot collect new LL responses.
+
+Advance to W2, save both Entry decisions, play the five Main slots
+(28, 16, 8, 4 and 2 matches), confirm both results and advance to W3.
+
+| Browser journey | Matches by site | Published player results | Rallies | Replay steps from creation |
+|---|---|---|---:|---:|
+| Before Schedule | 39 + 59 | 40 + 60 | 5,140 | 19 |
+| After the two replacements | 39 + 59 | 39 + 60 | 5,161 | 20 |
+
+Both journeys passed after a cold restart. The repaired field awarded
+zero results to the withdrawn direct entrant, retained the qualifier's
+20 Q points and published one combined result per LL. Each Replay
+checked every successor revision with no anchor. Chromium used a local
+Playwright launcher and the built app against real loopback servers.
+
+The two server tests passed. Early Preview and Execute return 409 for
+both Next Slot and Next Match, with an unchanged snapshot and response.
+This also holds during the second adoption's Draft. Once both Draws
+and decisions are Saved, the same calls to Preview return 24 matches
+and one match respectively. The guard is specific to this imported
+profile. The shared slot service and Replay format are unchanged.
+
+The client selection passed 360 tests. A separate local projection
+checked 1,067 Saved positions and 1,066 Drafts against the client
+guards, plus four actual public responses. An independent simulation
+of the action choices found a next action at every one of the 1,046
+remaining steps after W3, including both season changes and both
+Finals. It checked the 138 confirmations using the Saved match log.
+Intermediate UI states for this longer check were reconstructed.
+Only the two W1–W3 journeys above used the browser for every command.

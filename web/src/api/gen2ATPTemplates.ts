@@ -1,4 +1,5 @@
 import {record, type ImportedW52, type TourProfile} from './gen2Managed'
+import {denseATPId, denseATPSource, readDenseATP} from './gen2ATPDense'
 import type {PendingPortfolioEntry, PortfolioRead} from './gen2ManagedTour'
 
 // Only exact synthetic test portfolios can reuse these Admin controls.
@@ -28,12 +29,15 @@ export function readATPTemplate(
   const invalid=()=>new Error('Imported ATP template differs from its verified W52 portfolio')
   if (!record(value) || value.schema_version!=='managed_w52_template_binding.v1' ||
       (value.status!=='ready' && value.status!=='saved_ancestry_required' && value.status!=='unreviewed_generation')) throw invalid()
+  const dense=value.profile_id===denseATPId && value.source_fingerprint===denseATPSource
   const fixture=fixtures.find(f=>f.id===value.profile_id && f.source===value.source_fingerprint)
   const {calendar:c,season_index:s,week:w}=week
-  if (!fixture || !portfolio || !record(c) || c.schema_version!=='run_calendar.v1' || c.start_year!==2030 ||
+  if (!portfolio || !record(c) || c.schema_version!=='run_calendar.v1' || c.start_year!==2030 ||
       c.weeks_per_year!==52 || c.season_start_year_week!==1 || typeof c.season_count!=='number' ||
-      c.season_count!==(fixture.order===large?3:2) ||
+      c.season_count!==(dense || fixture?.order===large?3:2) ||
       !Number.isSafeInteger(w) || w<1 || w>52 || !Number.isSafeInteger(s) || s<0 || s>=c.season_count) throw invalid()
+  if (dense) return readDenseATP(value.status,52*s+w-1,installed,portfolio,pending,saved)
+  if (!fixture) throw invalid()
   const {order,id}=fixture
   const finals=order.filter(key=>key.startsWith('synthetic-finals'))
   const members=portfolio.editions.map(e=>e.edition_id)

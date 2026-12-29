@@ -158,7 +158,7 @@ PYTHONPATH=.:src python -m pytest -q \
    and reports existing exceptions without changing the universal decoder.
 8. The general automatic runner has no policy for adopting an opening
    Draw or for choosing an action on a Finals reservation. The explicit
-   Admin path for the three synthetic transfers is covered separately.
+   Admin path for the four synthetic profiles is covered separately.
    Coordinate any general runner extension with the owner of the
    performance work. This branch leaves that runner unchanged.
 9. Keep complete Q terminal evidence but filter LL eligibility by played
@@ -176,6 +176,17 @@ PYTHONPATH=.:src python -m pytest -q \
    The mixed-terminal ATP tests exercise real Draw and squash match
    results, both receipt orders and the missing-terminal rejection.
    All six tests passed. No shared rule was changed.
+10. Check simultaneous pre-start Draws at the shared slot boundary
+    (Master §6.6). With just one of two W1 Draws adopted, the previous
+    Managed endpoint accepted Preview, Execute and Save for eight Q
+    matches. It then offered four matches in slot 2. Adopting the other
+    Draw returned the same week to slot 1 with 16 more matches. A complete
+    first slot has 24. The exact [synthetic ATP transfer](ATP_EARTH_DENSE_TWO_SEASONS_20261229.md#two-w1-draws-in-managed-admin)
+    now checks both Saved adoptions before either play action. For
+    a general solution, compare installed Draws with **all** authenticated
+    opening commitments due at the same slot, including pending adoption.
+    Keep unrelated slots playable and review existing partial Saves
+    and Replay compatibility before changing the shared service.
 
 ```sh
 PYTHONPATH=.:src python -m pytest -q \

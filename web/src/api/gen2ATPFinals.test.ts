@@ -1,6 +1,7 @@
 import {describe,expect,it} from 'vitest'
 import type {TourView} from './calendarTour'
 import {isATPTemplateSlot,readATPFinals} from './gen2ATPFinals'
+import {denseATPId} from './gen2ATPDense'
 
 const calendar={schema_version:'run_calendar.v1',start_year:2030,weeks_per_year:52,season_start_year_week:1,season_count:3}
 const now={calendar,week:48,season_index:1}
@@ -16,6 +17,19 @@ function field(s:number,drawn:boolean){
 const read=(active:ReturnType<typeof field>[])=>readATPFinals({finals_reservations:active},now,'finals-draw',true)
 
 describe('Saved synthetic ATP Finals in a mixed portfolio',()=>{
+  it('pins W51 and the correct season of the W13 feeder for a dense field',()=>{
+    const w51={...now,week:51}
+    const fields=[field(0,true),field(1,false)]
+    const readDense=()=>readATPFinals({finals_reservations:fields},w51,'finals-draw',true,denseATPId)
+    expect(readDense).toThrow()
+    fields.forEach((f,i)=>{
+      f.cutoff_week.week=51
+      f.participants[7].direct_entry_event_ids=['synthetic-wave-'+(i+1)+'-13-large']
+    })
+    expect(readDense()[1].seats[7].direct).toBe('synthetic-wave-2-13-large')
+    fields[1].participants[7].direct_entry_event_ids=['synthetic-wave-1-13-large']
+    expect(readDense).toThrow()
+  })
   it('uses the second saved cutoff and leaves the direct qualifier in the published position',()=>{
     const first=field(0,true)
     expect(readATPFinals({finals_reservations:[first]},now,'finals-admission',true)).toHaveLength(1)
@@ -27,6 +41,35 @@ describe('Saved synthetic ATP Finals in a mixed portfolio',()=>{
     expect(()=>readATPFinals({finals_reservations:[first,field(1,false)]},now,'finals-admission',true)).toThrow()
     expect(()=>readATPFinals({finals_reservations:[first,field(1,true)]},{...now,week:47},undefined,true)).toThrow()
     expect(()=>readATPFinals({finals:first},now,'finals-draw',true)).toThrow()
+  })
+  it('orders all seeds by Race rank, even when the displayed seed numbers still form 1–8',()=>{
+    const changed=field(1,false)
+    const [a,b]=changed.participants
+    changed.participants.splice(0,2,{...b,seed:1},{...a,seed:2})
+    expect(()=>read([field(0,true),changed])).toThrow()
+  })
+  it('allows Race replacements only for players publicly passed over at cutoff',()=>{
+    const first=field(0,true)
+    const current=field(1,false)
+    const last=current.participants[7]
+    last.qualification_source='race'
+    last.direct_entry_event_ids=[]
+    const skipped=(rank:number)=>({player_id:'P-'+rank,reason:'retired'})
+    const check=(...passed_over:unknown[])=>read([first,{...current,passed_over} as typeof current])
+    expect(()=>read([first,current])).toThrow()
+    expect(()=>check(skipped(8))).toThrow()
+    expect(()=>check(skipped(9),skipped(8))).toThrow()
+    expect(check(skipped(8),skipped(9))[1].seats[7].rank).toBe(10)
+    expect(()=>check({...skipped(8),reason:'unknown'},skipped(9))).toThrow()
+    // A retired feeder champion can appear below the Race boundary.
+    expect(check(skipped(8),skipped(9),skipped(11))[1].seats).toHaveLength(8)
+  })
+  it('excludes participants, unrelated players and extra past-cutoff omissions',()=>{
+    const current=field(1,false)
+    for (const id of ['P-1','P-10','someone-else','P-11']) {
+      const omitted={...current,passed_over:[{player_id:id,reason:'retired'}]}
+      expect(()=>read([field(0,true),omitted])).toThrow()
+    }
   })
   it('withholds inconsistent seeds, source, status, race and clocks',()=>{
     for (const change of [

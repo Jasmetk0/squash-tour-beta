@@ -50,12 +50,12 @@ def test_transfer_allowlist_binds_the_original_calendar_graph_generation_and_sou
         assert match_template(runtime, {**facts, "edition_package": wrong}) is None
 
 
-def _step(client, url, expected):
+def _step(client, url, expected, *, ordinal=1, before_save=None):
     review = call(client, "GET", url, 200)
     view = review.json()
     due = view["pending_auto_entry"]
     assert due["stage"] == due["data"]["stage"] == expected
-    assert view["saved"] and due["data"]["ordinal"] == 1
+    assert view["saved"] and due["data"]["ordinal"] == ordinal
     choice = ("resolve-live-entry", None, due["data"], due["command_id"])
     command = command_for(view, choice, 231, position(view)[0])
     preview = call(client, "POST", url + "/preview", 200, data=command, snapshot=review.headers[SNAPSHOT])
@@ -70,6 +70,8 @@ def _step(client, url, expected):
         eid = due["data"]["edition_id"]
         before, = [e for e in view["entry_portfolio"]["edition_lists"] if e["edition_id"] == eid]
         assert before["draw_outcome"] is None
+    if before_save is not None:
+        before_save(client, url, draft)
     call(client, "POST", url + "/save", 201, data=save_request(draft.json()), snapshot=draft.headers[SNAPSHOT])
     saved = call(client, "GET", url, 200).json()
     assert saved["saved"] and saved["saved_head_revision_id"] != view["saved_head_revision_id"]

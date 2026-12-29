@@ -1,10 +1,12 @@
 import {record} from './gen2Managed'
 import type {TourView, TourWeek} from './calendarTour'
 import type {PortfolioStage} from './gen2ManagedTour'
+import {denseATPId} from './gen2ATPDense'
 
 export type ATPAdmission = {
   editionId:string;season:number;week:number;drawn:boolean
   seats:{seed:number;playerId:string;points:number;rank:number;direct?:string}[]
+  passedOver:{playerId:string;rank:number}[]
 }
 
 const invalid=()=>new Error('Saved ATP Finals do not match the reviewed field and cutoff')
@@ -15,9 +17,9 @@ const sameClock=(c:unknown,expected:TourWeek['calendar'])=>record(c) &&
 
 // Only the public, Saved admission is evidence. Never calculate a replacement
 // field from the current Official ranking or from an unsaved Draw.
-function admission(row:unknown,season:number,week:number,now:TourWeek,multi:boolean):ATPAdmission {
+function admission(row:unknown,season:number,week:number,now:TourWeek,multi:boolean,dense:boolean):ATPAdmission {
   const editionId=multi?'synthetic-finals-'+season:'synthetic-finals'
-  const feeder=multi?'synthetic-open-'+season+'-1':'synthetic-template-open'
+  const feeder=dense?'synthetic-wave-'+(season+1)+'-13-large':multi?'synthetic-open-'+season+'-1':'synthetic-template-open'
   if (!record(row) || row.edition_id!==editionId || !record(row.cutoff_week) ||
       !sameClock(row.cutoff_week.calendar,now.calendar) || row.cutoff_week.season_index!==season ||
       row.cutoff_week.week!==week || season>now.season_index || (season===now.season_index && week>now.week) ||
@@ -43,17 +45,36 @@ function admission(row:unknown,season:number,week:number,now:TourWeek,multi:bool
     selected.add(p.player_id)
     return {seed:i+1,playerId:p.player_id,...result,...(direct?{direct:feeder}:{})}
   })
-  if (seats.filter(s=>s.direct).length>1) throw invalid()
-  return {editionId,season,week,drawn:row.draw_status==='draw_saved',seats}
+  const direct=seats.filter(s=>s.direct).length
+  if (direct>1 || seats.some((seat,i)=>i>0 && seat.rank<=seats[i-1].rank)) throw invalid()
+
+  // The public cutoff may include a retired champion below the last
+  // Race place. There is only one possible feeder for each test field.
+  const omitted=row.passed_over===undefined?[]:row.passed_over
+  if (!Array.isArray(omitted)) throw invalid()
+  const passedOver:ATPAdmission['passedOver']=[]
+  const last=Math.max(...seats.filter(s=>!s.direct).map(s=>s.rank))
+  for (const entry of omitted) {
+    if (!record(entry) || entry.reason!=='retired' || typeof entry.player_id!=='string' ||
+        selected.has(entry.player_id)) throw invalid()
+    const r=race.get(entry.player_id)
+    if (!r || (passedOver.length && r.rank<=passedOver[passedOver.length-1].rank)) throw invalid()
+    passedOver.push({playerId:entry.player_id,rank:r.rank})
+  }
+  if (direct+passedOver.filter(r=>r.rank>last).length>1 ||
+      seats.filter(s=>s.rank<=last).length+passedOver.filter(r=>r.rank<last).length!==last) throw invalid()
+  return {editionId,season,week,drawn:row.draw_status==='draw_saved',seats,passedOver}
 }
 
-export function readATPFinals(value:unknown,now:TourWeek,stage:PortfolioStage|undefined,saved:boolean):ATPAdmission[] {
+export function readATPFinals(value:unknown,now:TourWeek,stage:PortfolioStage|undefined,saved:boolean,profile?:string):ATPAdmission[] {
   const multi=now.calendar.season_count===3
-  const week=multi?48:11
+  const dense=profile===denseATPId
+  if (dense && !multi) throw invalid()
+  const week=dense?51:multi?48:11
   if (!record(value) || (multi ? 'finals' in value : 'finals_reservations' in value)) throw invalid()
   const rows=multi?value.finals_reservations:('finals' in value?[value.finals]:[])
   if (!Array.isArray(rows) || rows.length>(multi?2:1)) throw invalid()
-  const fields=rows.map((row,i)=>admission(row,i,week,now,multi))
+  const fields=rows.map((row,i)=>admission(row,i,week,now,multi,dense))
   const s=now.season_index
   for (const field of fields) {
     if (!field.drawn && (field.season!==s || field.week!==now.week || stage!=='finals-draw')) throw invalid()

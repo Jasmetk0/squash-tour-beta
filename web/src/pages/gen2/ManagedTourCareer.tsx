@@ -236,9 +236,11 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
     : promotion?.edition_id === target.edition_id ? promotion.state === 'ready_for_entry' : !editionSeen
   const mayAdopt = Boolean(!profile.auto_entry && target.entry_count > 0 && view?.saved && admissionAllowed && entrants.length === target.entry_count
     && new Set(entrants).size === entrants.length)
-  // The Finals slots wait for the admitted field and its reviewed Draw.
-  const finalsNotDrawn = current?.pendingPortfolioEntry?.data.stage.startsWith('finals-')
-  const mayPlay = Boolean(view?.next_slot?.remaining && !finalsNotDrawn && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
+  // A joint slot may already list the first adopted court while the second
+  // Draw or its Entry decisions still await confirmation and Save.
+  const awaitingEntry = template ? !view?.saved || current?.pendingPortfolioEntry
+    : current?.pendingPortfolioEntry?.data.stage.startsWith('finals-')
+  const mayPlay = Boolean(view?.next_slot?.remaining && !awaitingEntry && !view.next_slot.blockers?.length && !view.next_slot.conflicts?.length
     && (!template || isATPTemplateSlot(view,current?.templateFinals ?? []))
     && view.next_slot.matches.every(match => portfolioMember ? portfolioIds.has(match.edition_id) : member
       ? campaignMembers.some(candidate => candidate.edition_id === match.edition_id)
@@ -247,10 +249,10 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
   // The domain requires both the played checkpoint and the Tour authority
   // to be Saved before independent result confirmation.
   const mayConfirm = Boolean(view?.saved && finishedUnconfirmed)
-  const mayAdvance = Boolean(view?.saved && state && state.week.week < state.week.calendar.weeks_per_year
+  const mayAdvance = Boolean(view?.saved && state && !(template && awaitingEntry) && state.week.week < state.week.calendar.weeks_per_year
     && !view.transition_blockers.length && !view.next_slot?.remaining)
   const atSeasonEnd = Boolean(state && state.week.week === state.week.calendar.weeks_per_year)
-  const mayChangeSeason = Boolean(view?.saved && state && atSeasonEnd
+  const mayChangeSeason = Boolean(view?.saved && state && atSeasonEnd && !(template && awaitingEntry)
     && state.week.season_index + 1 < state.week.calendar.season_count
     && !view.season_transition_blockers.length && !view.next_slot?.remaining)
   const pendingEntry = profile.auto_entry && current?.pendingAutoEntry?.edition_id === target.edition_id
@@ -487,6 +489,27 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
         </fieldset>}
         {portfolioMember && portfolioRead?.past !== undefined && <ManagedPastEntries key={view.saved_head_revision_id}
           view={view} count={portfolioRead.past} locked={operationLocked}/>}
+        {template && current?.templateReplacements?.length ? <details open>
+          <summary>{cs?'Uložené změny losu':'Saved draw replacements'} · Lucky Losers</summary>
+          <p>{cs?'Náhradník nastupuje na původní pozici bez nasazení.':'The replacement takes the original position without a seed.'}</p>
+          <table>
+            <caption>{cs?'Změny v hlavní soutěži':'Main draw changes'}</caption>
+            <thead><tr>
+              <th scope="col">{cs?'Turnaj':'Edition'}</th><th scope="col">{cs?'Pozice':'Position'}</th>
+              <th scope="col">{cs?'Odhlášený hráč':'Withdrawn player'}</th>
+              <th scope="col">Lucky Loser</th><th scope="col">{cs?'Sekce kvalifikace':'Q section'}</th>
+            </tr></thead>
+            <tbody>{current.templateReplacements.map(row=><tr key={row.editionId+'-'+row.slot}>
+              <td>{portfolioMembers.find(e=>e.edition_id===row.editionId)?.label ?? row.editionId}</td>
+              <th scope="row">{row.slot}</th>
+              <td>{names.get(row.withdrawn) ?? row.withdrawn}
+                {row.qualifier && ' · '+row.qualifier}
+                {row.previousSeed && (cs?' · původní nasazení ':' · original seed ')+row.previousSeed}</td>
+              <td>{row.label} · {names.get(row.replacement) ?? row.replacement}</td>
+              <td>{row.section}</td>
+            </tr>)}</tbody>
+          </table>
+        </details>:null}
         {template && current?.templateFinals?.map(field=><details key={field.editionId}
           open={!field.drawn || target.edition_id===field.editionId}>
           <summary>{cs?'Uložená nominace Finals':'Saved Finals field'} · S{field.season+1} W{field.week}</summary>
@@ -504,6 +527,10 @@ export function ManagedTourCareer({run, branch, profile: catalogueProfile, w52Pr
                 item=>item.edition_id===s.direct)?.label ?? s.direct}</> : 'Race'}</td>
             </tr>)}</tbody>
           </table>
+          {field.passedOver.length>0 && <p>
+            {cs?'Kvůli ukončení kariéry vynecháni při uzávěrce':'Retired players passed over at the cutoff'}
+            {' · '}{field.passedOver.map(p=>'#'+p.rank+' '+(names.get(p.playerId) ?? p.playerId)).join(', ')}
+          </p>}
         </details>)}
         {mayAdopt && <p>{cs ? 'Hráči z uloženého žebříčku' : 'Players from the Saved ranking'}: {entrants.map(id => names.get(id) ?? id).join(', ')}</p>}
         {view.transition_blockers.length > 0 && <details>

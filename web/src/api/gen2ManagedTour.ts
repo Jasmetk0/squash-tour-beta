@@ -3,6 +3,7 @@ import {digest, managedBranchApi, managedRequestWithHeaders, ownedEditionId, rea
 import {readDeferredSeasons} from './gen2ClosedSeasons'
 import {readATPTemplate} from './gen2ATPTemplates'
 import {readATPFinals, type ATPAdmission} from './gen2ATPFinals'
+import {readATPReplacements,type ATPReplacement} from './gen2ATPReplacements'
 import type {TourProfile} from './gen2Managed'
 import {inspectManagedDraftPromotionStatus} from './gen2ManagedDraftPromotion'
 import {readWithdrawalOptions, type WithdrawalOptions} from './gen2ManagedWithdrawal'
@@ -35,7 +36,7 @@ export function readManagedDraftRecovery(value: unknown, view: Pick<TourView,'sa
   return {status:value.status,entries:value.entries}
 }
 export type ManagedTour = {view: TourView; snapshot: string; importedW52?:ImportedW52; pendingAutoEntry?:PendingAutoEntry; withdrawalOptions?:WithdrawalOptions;
-  templateProfile?:TourProfile; templateFinals?:ATPAdmission[];
+  templateProfile?:TourProfile; templateFinals?:ATPAdmission[]; templateReplacements?:ATPReplacement[];
   pendingPortfolioEntry?:PendingPortfolioEntry; portfolioRead?:PortfolioRead; autoEntryOutcome?:AutoEntryOutcome; commitmentAttention?:EntryCommitmentNotice[]; draftRecovery?:ManagedDraftRecovery}
 
 export function readPendingAutoEntry(value: unknown): PendingAutoEntry | undefined {
@@ -183,7 +184,8 @@ export async function inspectManagedTour(run: string, branch: string, signal?: A
   }
   return {view, snapshot, ...(importedW52 ? {importedW52} : {}),
     ...(template?.profile ? {templateProfile:template.profile,
-      templateFinals:readATPFinals(value.entry_portfolio,week,pendingPortfolioEntry?.data.stage,view.saved)} : {}),
+      templateReplacements:view.saved?readATPReplacements(view.state.editions):[],
+      templateFinals:readATPFinals(value.entry_portfolio,week,pendingPortfolioEntry?.data.stage,view.saved,template.profile.id)} : {}),
     ...(draftRecovery ? {draftRecovery} : {}), ...(withdrawalOptions ? {withdrawalOptions} : {}), ...(pendingAutoEntry ? {pendingAutoEntry} : {}),
     ...(pendingPortfolioEntry ? {pendingPortfolioEntry} : {}), ...(portfolioRead ? {portfolioRead} : {}),
     ...(autoEntryOutcome ? {autoEntryOutcome} : {}), ...(commitmentAttention ? {commitmentAttention} : {})}

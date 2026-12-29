@@ -83,6 +83,16 @@ taskset -c 1,2 python -m tools.gen2_perf_lab.checkpoint "$D/66/fax.sqlite" audit
 | Rozbalení, ověření SHA-256 a UTF-8, původní bajty | 3,621 | 3,596 | 279,7 |
 | Komprese z původních bajtů | 11,152 | 20,284 | 90,8 |
 
+[Celé W61](../../tools/gen2_perf_lab/results/20261229/storage/corpus-w61.json) dává stejný obraz. Všech 4 633 jedinečných těl má po rozbalení 6 809 313 150 B, po kompresi 855 581 379 B, poměr 7,96 ku 1. Největší původní tělo má 73 134 646 B. Při shodné afinitě vzniklo všech 4 633 obalů bajtově identicky. Průchod zabral 93,33 s wall a 144,70 s CPU, peak procesu 211,6 MiB. Stejný příkaz `corpus` použijte na `"$D/121/fax.sqlite"`.
+
+| Operace W61 | Wall s | CPU s | MiB/s |
+|---|---:|---:|---:|
+| SQLite, čtení těl podle klíče | 1,585 | 1,573 | 514,9 |
+| Rozbalení a ověření původních dat | 26,862 | 26,667 | 241,7 |
+| Komprese do zlib, úroveň 6 | 62,755 | 114,382 | 103,5 |
+
+Komprese běží i ve vláknech, proto může CPU převýšit wall. Časy tří úseků vynechávají průchod seznamem klíčů, časovací a kontrolní kód. Měření je důvod soustředit se u Save na kompresi před zápisem, u otevření na tvorbu a validaci modelů. Samo o sobě neudává výkon studeného SSD ani cenu synchronního COMMIT.
+
 Obě kopie srovnávejte na stejné sadě CPU. Příkaz `python -m tools.compare_gen2_saved left.sqlite right.sqlite --matches 458` porovnává řádky šesti tabulek včetně přesných komprimovaných těl, potom ověřuje integritu, autoritativní linii, checkpoint a fyzické logy. Použijte samostatné soubory z nezávislých průchodů. Porovnejte i vrácenou revizi a root s oběma výstupy runneru. Shodný logický stav s jiným komprimovaným obalem nesplňuje toto přísnější fyzické srovnání.
 
 ### Serializace skutečných modelů
@@ -176,3 +186,39 @@ taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/65/fax.sqlite" --tar
 taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/105/fax.sqlite" --target 115 --keep "$D/w55"
 taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/w55/fax.sqlite" --target 116 --profile
 ```
+
+### Ověření dvou sestavení na celém týdnu
+
+Po [izolovaných zápasech](GEN2_MATCH_TRIALS_20261229.md) následovalo [osm pokračování W05 → W06](../../tools/gen2_perf_lab/results/20261229/match/fax-window.json). A je GCC 14.2.0 s výpočtem Q160 v Pythonu. B je Zig 0.13.0 s nativní aritmetikou v3. Mění se překladač celého modulu, takže vliv samotné aritmetiky odděluje až test uvnitř jedné binárky ve zprávě o zápasech.
+
+| Mediány | GCC | Zig | Změna B vůči A |
+|---|---:|---:|---:|
+| 7 slotů včetně Save, wall s | 23,40 | 20,86 | −10,9 % |
+| Tytéž sloty, CPU s | 24,32 | 21,68 | −10,9 % |
+| Celý průchod, wall s | 32,77 | 28,89 | −11,8 % |
+| Celý průchod, CPU s | 33,50 | 29,79 | −11,1 % |
+| Peak procesu MiB | 617,4 | 616,9 | −0,1 % |
+
+Rozdíly slotů v jednotlivých párech jsou −29,9 %, +5,6 %, −17,1 % a +9,9 % wall. Zisk není konzistentní. Výchozí sestavení zůstává stejné. Všech osm průchodů i referenční W06 má stejné SHA-256 SQLite `25d59e52…`. Shoduje se i otisk všech 11 odpovědí a kořenů. Samostatné porovnání prvních dvou výstupů potvrdilo šest tabulek, 116 revizí, 115 příkazů, 1 483 ověřených těl, 458 zápasů, 23 574 rally a po 46 690 záznamech času a výdrže.
+
+Připravte dvě oddělené kopie základu podle postupu pro [překlady](GEN2_MATCH_TRIALS_20261229.md). Pro celý týden ponechte ve stromech i zdrojové FAX balíky. Spusťte z nové shell relace bez limitu paměti z mikrobenchmarku zápasů, s nastavením z úvodu. `D`, `GCC_TREE` a `ZIG_TREE` jsou absolutní cesty, `LAB` je checkout této větve.
+
+```bash
+set -eu
+export PYTHONPATH="src:.:$LAB"
+mkdir "$D/gcc-zig"
+n=0
+for arm in A B B A B A A B
+do
+  n=$((n+1))
+  tree="$GCC_TREE"
+  if [ "$arm" = B ]; then tree="$ZIG_TREE"; fi
+  (cd "$tree" && taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window \
+    "$D/65/fax.sqlite" --target 66 --keep "$D/gcc-zig/$n-$arm") > "$D/gcc-zig/$n-$arm.json"
+done
+cd "$LAB"
+python -m tools.gen2_perf_lab.pairs "$D"/gcc-zig/*.json
+python -m tools.compare_gen2_saved "$D/gcc-zig/1-A/fax.sqlite" "$D/gcc-zig/2-B/fax.sqlite" --matches 458
+```
+
+[`pairs`](../../tools/gen2_perf_lab/pairs.py) vyžaduje osm samostatných JSON v uvedeném pořadí. Před porovnáním odmítne odlišnou identitu, chybějící operaci nebo smíšení s profilem. U časů a RSS ponechá surové hodnoty, mediány obou ramen, procentní změnu mediánů a čtyři samostatné změny B vůči A v sousedních dvojicích. Souběžné úlohy na jiných CPU, propustnost sdílené paměti a teplota cache mohou ovlivnit latenci. Každé opakování musí být nový proces.

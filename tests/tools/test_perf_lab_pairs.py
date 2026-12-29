@@ -1,0 +1,133 @@
+"""Pair deltas are adjacent run contrasts. An output mismatch invalidates the run."""
+
+import copy
+
+import pytest
+
+from tools.gen2_perf_lab import pairs
+
+
+def _audit(wall=10):
+    return {
+        "schema": "gen2.lab.checkpoint.v1",
+        "operation": "audit",
+        "source_sha256": "db",
+        "head": ["r2", "root"],
+        "result": {"fingerprint": "checkpoint"},
+        "counters": {"blobs_read": 25},
+        "cpus": 2,
+        "python": "3.12.14",
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2",
+        "db_bytes": 100,
+        "duration": {"wall_ns": wall, "cpu_ns": 10},
+        "peak_rss_kib": 25,
+    }
+
+
+def _open():
+    return {
+        "mode": "time",
+        "identity": {"source": {"head": ["rev", "root"]}},
+        "writer_context": {"binary": "sha"},
+        "samples": {
+            name: {"counters": {"calls": 3}, "wall": 1.1, "cpu": 1.0, "peak_kib": 20}
+            for name in ("fresh", "inspect")
+        },
+    }
+
+
+def _window():
+    return {
+        "schema": "gen2.lab.fax_window.v1",
+        "source_sha256": "db",
+        "hash_seed": "0",
+        "output_sha256": "out",
+        "command_digest": "responses",
+        "peak_rss_kib": 40,
+        "commands": [
+            {
+                "revision": "new",
+                "action": "next-slot",
+                "wall_ns": 100,
+                "cpu_ns": 110,
+                "save": {"wall_ns": 3, "cpu_ns": 4},
+            }
+        ],
+        "benchmark": {
+            "config": {},
+            "combined_digest": "combined",
+            "saved_state_digest": "state",
+            "integrity": {"final_head_id": "new"},
+            "sporting_counts": {"total_matches_played": 10},
+            "sqlite": {"db_bytes_after_checkpoint": 500},
+            "totals": {"total_wall_s": 0.1, "total_cpu_s": 0.11},
+            "phase_timers": {"action:next-slot_n": 1},
+        },
+    }
+
+
+def test_keeps_raw_values_and_pairs_in_both_directions():
+    raw = [10, 5, 40, 20, 200, 100, 40, 10]
+    result = pairs.summarize([_audit(v) for v in raw])
+    assert result["order"] == "ABBABAAB"
+    assert result["metrics"]["wall_ns"] == {
+        "raw": raw,
+        "median_a": 30,
+        "median_b": 25,
+        "change_pct": -16.6667,
+        "paired_pct": [-50, 100, 100, -75],
+    }
+
+
+@pytest.mark.parametrize(
+    ("factory", "key", "expected"),
+    [
+        (_window, "save_cpu_ns", 4),
+        (_window, "slot_wall_ns", 100),
+        (_open, "inspect_wall_s", 1.1),
+    ],
+)
+def test_measures_the_indicated_scope(factory, key, expected):
+    result = pairs.summarize([factory() for _ in range(8)])
+    assert result["metrics"][key]["raw"] == [expected] * 8
+
+
+@pytest.mark.parametrize(
+    ("factory", "path", "changed"),
+    [
+        (_audit, ("head", 1), "different"),
+        (_audit, ("cpus",), 1),
+        (_audit, ("counters", "blobs_read"), 28),
+        (_audit, ("result", "fingerprint"), "damaged"),
+        (_audit, ("duration", "cpu_ns"), float("nan")),
+        (_audit, ("peak_rss_kib",), False),
+        (_window, ("profile",), {}),
+        (_window, ("command_digest",), "different"),
+        (_window, ("output_sha256",), "repacked"),
+        (_window, ("commands", 0, "revision"), "older"),
+        (_window, ("benchmark", "phase_timers", "action:next-slot_n"), 2),
+        (_open, ("mode",), "profile"),
+        (_open, ("samples", "fork"), {"cpu": 2}),
+        (_open, ("writer_context", "binary"), "other"),
+        (_open, ("identity", "source", "head", 1), "damaged"),
+    ],
+)
+def test_refuses_unlike_samples(factory, path, changed):
+    reference = factory()
+    reports = [copy.deepcopy(reference) for _ in range(8)]
+    target = reports[5]
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = changed
+    with pytest.raises(ValueError):
+        pairs.summarize(reports)
+
+
+def test_refuses_reused_file_and_incomplete_series(tmp_path):
+    with pytest.raises(ValueError, match="eight"):
+        pairs.summarize([_audit()] * 7)
+    sample = tmp_path / "run.json"
+    sample.touch()
+    with pytest.raises(ValueError, match="separate"):
+        pairs.main([sample] * 8)

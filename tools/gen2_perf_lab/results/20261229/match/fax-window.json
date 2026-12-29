@@ -1,0 +1,331 @@
+{
+  "common": {
+    "combined_digest": "d6a16926f6cad8e58048f44325b2597ac0633ec404fa21818aa3d6c4cf9cacf5",
+    "command_digest": "f7bfaea0e7d30b56508d9381708b8af36bfb5b244e615e54ab0572fdb99f75e3",
+    "commands": [
+      [
+        "rev-000105",
+        "resolve-live-entry"
+      ],
+      [
+        "rev-000106",
+        "next-slot"
+      ],
+      [
+        "rev-000107",
+        "next-slot"
+      ],
+      [
+        "rev-000108",
+        "next-slot"
+      ],
+      [
+        "rev-000109",
+        "next-slot"
+      ],
+      [
+        "rev-000110",
+        "next-slot"
+      ],
+      [
+        "rev-000111",
+        "next-slot"
+      ],
+      [
+        "rev-000112",
+        "next-slot"
+      ],
+      [
+        "rev-000113",
+        "confirm-result"
+      ],
+      [
+        "rev-000114",
+        "confirm-result"
+      ],
+      [
+        "rev-000115",
+        "transition"
+      ]
+    ],
+    "config": {
+      "cpp_canonical": "on",
+      "native_finals": true,
+      "numerics": "sport-math.v3.candidate.1",
+      "offset": 37,
+      "open_next_season": true,
+      "owned_editions": 76,
+      "players": 1040,
+      "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+      "seed": 2030001,
+      "slot_workers_requested": "1",
+      "start_year": 2030,
+      "target_ordinal": 66,
+      "weekly_rng": "sport-rng.v3",
+      "weeks_per_season": 61
+    },
+    "hash_seed": "0",
+    "integrity": {
+      "final_head_id": "rev-000115",
+      "final_head_root": "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1",
+      "final_ranking_fingerprint": "eb8b8ee64a42204a802bd6dc021e6f48682645e90040153392a564bdcc4fefb5",
+      "final_week": {
+        "calendar": {
+          "schema_version": "run_calendar.v1",
+          "season_count": 3,
+          "season_start_year_week": 37,
+          "start_year": 2030,
+          "weeks_per_year": 61
+        },
+        "season_index": 1,
+        "week": 6
+      },
+      "restore_check": null
+    },
+    "output_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+    "saved_state_digest": "ad7b45a24d7798c6ee37fadee8f3bb81482baab2fc44f64374cbd8ddf72867f2",
+    "schema": "gen2.lab.fax_window.v1",
+    "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+    "sporting_counts": {
+      "diagnostic_finals_matches_played_this_session": 0,
+      "finals_editions_confirmed": 0,
+      "finals_editions_drawn": 0,
+      "finals_matches_played": 0,
+      "ordinary_editions_confirmed": 8,
+      "ordinary_editions_drawn": 9,
+      "ordinary_editions_insufficient": [],
+      "ordinary_matches_played": 458,
+      "persisted_matches_played": 458,
+      "session_ordinary_editions_confirmed": 2,
+      "session_ordinary_editions_drawn": 0,
+      "session_ordinary_matches_played": 182,
+      "total_matches_played": 458
+    },
+    "sqlite_bytes": 149417984
+  },
+  "compared_runs_1_and_2": {
+    "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+    "checkpoint": {
+      "events": 87,
+      "fingerprint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+      "revision_id": "rev-000115"
+    },
+    "files_sha256": [
+      "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+      "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46"
+    ],
+    "head": "rev-000115",
+    "history": {
+      "blobs_rehashed": 1483,
+      "command_seed_values": [
+        231
+      ],
+      "command_seeds_sha256": "babfd7dbe668507c936f9570e910ff88a53b661cc6ef893707543df9d1e410dc",
+      "commands": 115,
+      "history_sha256": "20f4d9163d12b41d4bcfb18350c77fc1116bca7c7ad52693600f65a174aeebed",
+      "origin": [
+        "saved-revision-007d03923e486c4cd3d973031ce07a0a",
+        "e5aa16e848d6dec89aa4d8a7292edef7c180e3e53167c286b0f0806f684bafe7"
+      ],
+      "revisions": 116
+    },
+    "logs": {
+      "matches": 458,
+      "rallies": 23574,
+      "stamina_transitions": 46690,
+      "timeline_events": 46690
+    },
+    "root": "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1",
+    "run": "run-007d03923e486c4cd3d973031ce07a0a",
+    "schema": "gen2.saved-pair.v1",
+    "tables": {
+      "l5_blobs": {
+        "rows": 1483,
+        "sha256": "1681f4e319ac550b83ee7e03b0c0eaf30f514586790bb10d79cd75ef036832e9"
+      },
+      "l5_branches": {
+        "rows": 1,
+        "sha256": "532d7f2e85898e7ad5a6ade24c9b6ac90210903d98a0f05434247339ecc3649e"
+      },
+      "l5_drafts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "l5_index": {
+        "rows": 674,
+        "sha256": "28d35f0216e253952c1659f4c29079396a744bf5242b0b1b53291e78991ebd69"
+      },
+      "l5_meta": {
+        "rows": 2,
+        "sha256": "112babcca70e8226413405e939362daba430b6f145ca6e4f2329d025542b42d5"
+      },
+      "l5_revisions": {
+        "rows": 116,
+        "sha256": "0940e117ad69a511161f9cafcdbe7d2b7a731a8d026377ea336544867fa61289"
+      }
+    }
+  },
+  "metrics": {
+    "cpu_s": {
+      "change_pct": -11.0766,
+      "median_a": 33.50495,
+      "median_b": 29.79375,
+      "paired_pct": [
+        -26.2548,
+        -1.2804,
+        -18.6337,
+        5.6856
+      ],
+      "raw": [
+        35.8609,
+        26.4457,
+        30.0609,
+        30.4508,
+        29.5266,
+        36.2885,
+        31.149,
+        32.92
+      ]
+    },
+    "peak_kib": {
+      "change_pct": -0.0816,
+      "median_a": 632202.0,
+      "median_b": 631686.0,
+      "paired_pct": [
+        -0.126,
+        -0.5846,
+        -0.7851,
+        0.0032
+      ],
+      "raw": [
+        631984,
+        631188,
+        628544,
+        632240,
+        632360,
+        637364,
+        632164,
+        632184
+      ]
+    },
+    "save_cpu_ns": {
+      "change_pct": -4.3692,
+      "median_a": 2795993461.0,
+      "median_b": 2673829557.0,
+      "paired_pct": [
+        -13.2618,
+        -0.1514,
+        -23.0961,
+        26.5681
+      ],
+      "raw": [
+        2861258161,
+        2481805223,
+        2694420149,
+        2698506003,
+        2653238965,
+        3450068698,
+        2730728761,
+        3456231059
+      ]
+    },
+    "save_wall_ns": {
+      "change_pct": -4.6208,
+      "median_a": 1674965981.5,
+      "median_b": 1597569579.0,
+      "paired_pct": [
+        -13.6185,
+        0.7659,
+        -25.5705,
+        47.0112
+      ],
+      "raw": [
+        1714319620,
+        1480855028,
+        1570614661,
+        1558676260,
+        1624524497,
+        2182634940,
+        1635612343,
+        2404533479
+      ]
+    },
+    "slot_cpu_ns": {
+      "change_pct": -10.8833,
+      "median_a": 24324000465.5,
+      "median_b": 21676740006.5,
+      "paired_pct": [
+        -27.6724,
+        5.8153,
+        -17.9334,
+        8.4254
+      ],
+      "raw": [
+        26266530290,
+        18997940569,
+        21847868469,
+        20647178987,
+        21505611544,
+        26205080136,
+        22442920795,
+        24333829634
+      ]
+    },
+    "slot_wall_ns": {
+      "change_pct": -10.8557,
+      "median_a": 23395487657.5,
+      "median_b": 20855746861.0,
+      "paired_pct": [
+        -29.8784,
+        5.5871,
+        -17.0907,
+        9.9303
+      ],
+      "raw": [
+        25817296788,
+        18103504214,
+        20857779791,
+        19754100595,
+        20853713931,
+        25152435867,
+        21638539448,
+        23787303560
+      ]
+    },
+    "wall_s": {
+      "change_pct": -11.8296,
+      "median_a": 32.76945,
+      "median_b": 28.89295,
+      "paired_pct": [
+        -28.376,
+        -1.6591,
+        -18.2305,
+        6.7515
+      ],
+      "raw": [
+        35.5695,
+        25.4763,
+        28.9735,
+        29.4623,
+        28.8124,
+        35.2361,
+        30.3028,
+        32.3487
+      ]
+    }
+  },
+  "order": "ABBABAAB",
+  "schema": "gen2.lab.pairs.v1",
+  "source": {
+    "A": "GCC 14.2.0",
+    "B": "Zig 0.13.0",
+    "affinity": [
+      1,
+      2
+    ],
+    "baseline": "a67574fa6f28b89820ff3126b68d9f07d05cae7f",
+    "runner": "05547e4f130ca25c7f05dcef62e7aeb88cdf75ef",
+    "sha256_a": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+    "sha256_b": "c79a58c89a045da7987b6440481be04ed0429cf1b7b777c6a155278985004052"
+  }
+}

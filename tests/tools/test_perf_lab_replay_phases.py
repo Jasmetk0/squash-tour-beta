@@ -107,3 +107,21 @@ def test_nested_checkpoint_and_logs_are_distinct(monkeypatch):
     assert calls == [("run", "head", "root"), "run"]
     assert costs["audit_checkpoint"]["calls"] == costs["inspect_logs"]["calls"] == 1
     assert l5audit.audit_checkpoint is checkpoint and fax_logs.inspect_logs is logs
+
+
+def test_record_only_active_compaction_counters_and_keep_last_point():
+    rows = {}
+    check = replay_phases._checks(lambda *a: None, {}, rows)
+    rt = SimpleNamespace(state=SimpleNamespace(week=SimpleNamespace(ordinal=4)))
+    check(rt, {}, "a")
+    assert "field_sets_replaced" not in rows[4]
+    names = SimpleNamespace(replaced=100)
+    rt._field_sets = names
+    check(rt, {}, "b")
+    assert rows[4]["field_sets_replaced"] == 100
+    assert "values_merged" not in rows[4]
+    rt._field_sets = SimpleNamespace(_field_sets=names, merged=40, compacted=80)
+    check(rt, {}, "c")
+    assert list(rows) == [4] and rows[4]["checked"] == 3
+    assert rows[4]["values_merged"] == 40
+    assert rows[4]["dicts_compacted"] == 80

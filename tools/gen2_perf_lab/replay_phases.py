@@ -58,12 +58,20 @@ def _checks(call, row, memory):
         start = sample()
         result = call(rt, header, root)
         _add(row, start, sample())
-        # One point per input week, at its final successfully checked revision.
-        memory[rt.state.week.ordinal] = {
+        # One point per resulting week, at its last successful revision.
+        point = {
             "checked": row["calls"],
             "rss_kib": current_rss_kib(),
             "peak_kib": peak_rss_kib(),
         }
+        sharing = getattr(rt, "_field_sets", None)
+        if sharing is not None:
+            names = getattr(sharing, "_field_sets", sharing)
+            point["field_sets_replaced"] = names.replaced
+            if names is not sharing:
+                point["values_merged"] = sharing.merged
+                point["dicts_compacted"] = sharing.compacted
+        memory[rt.state.week.ordinal] = point
         return result
 
     return measured

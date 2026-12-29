@@ -181,6 +181,33 @@ PYTHONPATH=.:src python -m pytest -q \
   tests/domain/test_world_tour_finals_{race,participant_selection,race_replacement}.py
 ```
 
+## Saved ATP group profiles
+
+The four installed profiles for ATP Finals and Next Gen (2024 and 2025)
+each completed 12 round-robin matches in two groups of four plus two
+semifinals and a final. The real Calendar Tour HTTP and SQLite test
+checks 60 distinct matches within their events, five BO5 slots per
+event, rally records and confirmation. It closes the week and checks
+every player's published total against 200 per group win, 400 per
+semifinal win and 500 for the final in the ranked profiles. Next Gen
+produces zero points and no counted result. Match evidence and the
+published ranking agree after closing and reopening each server.
+
+Each short Run uses its own W52 offset to put the event in S1 W4.
+Admin selects eight generated players. This covers the Saved source
+path with manual entries. Automatic age eligibility, Race selection,
+Generation II and the historical 2000–01 seasons need separate evidence.
+The original two 2025 cases remain the critical selection.
+
+The following local run passed all 12 tests, including the Saved
+catalogue and existing schedule and feeder checks.
+
+```sh
+PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_atp_next_gen_edition.py tests/api/test_atp_sourced_edition_catalog.py \
+  tests/api/test_atp_knockout_schedule_preview.py tests/api/test_saved_atp_scheduled_feeders.py
+```
+
 ## Saved ATP knockout tables
 
 The ATP adapter reproduced a missing Master §18 guard. A synthetic

@@ -1,0 +1,539 @@
+{
+  "control": "receipts.json",
+  "proof": {
+    "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+    "checkpoint": {
+      "events": 87,
+      "fingerprint": "5bb53944ffe79bcb57fee72cf7bb323ddb60c0857d0f2e62162a5bf24401637d",
+      "revision_id": "rev-000115"
+    },
+    "files_sha256": [
+      "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+      "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46"
+    ],
+    "head": "rev-000115",
+    "history": {
+      "blobs_rehashed": 1483,
+      "command_seed_values": [
+        231
+      ],
+      "command_seeds_sha256": "babfd7dbe668507c936f9570e910ff88a53b661cc6ef893707543df9d1e410dc",
+      "commands": 115,
+      "history_sha256": "20f4d9163d12b41d4bcfb18350c77fc1116bca7c7ad52693600f65a174aeebed",
+      "origin": [
+        "saved-revision-007d03923e486c4cd3d973031ce07a0a",
+        "e5aa16e848d6dec89aa4d8a7292edef7c180e3e53167c286b0f0806f684bafe7"
+      ],
+      "revisions": 116
+    },
+    "logs": {
+      "matches": 458,
+      "rallies": 23574,
+      "stamina_transitions": 46690,
+      "timeline_events": 46690
+    },
+    "root": "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1",
+    "run": "run-007d03923e486c4cd3d973031ce07a0a",
+    "schema": "gen2.saved-pair.v1",
+    "tables": {
+      "l5_blobs": {
+        "rows": 1483,
+        "sha256": "1681f4e319ac550b83ee7e03b0c0eaf30f514586790bb10d79cd75ef036832e9"
+      },
+      "l5_branches": {
+        "rows": 1,
+        "sha256": "532d7f2e85898e7ad5a6ade24c9b6ac90210903d98a0f05434247339ecc3649e"
+      },
+      "l5_drafts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "l5_index": {
+        "rows": 674,
+        "sha256": "28d35f0216e253952c1659f4c29079396a744bf5242b0b1b53291e78991ebd69"
+      },
+      "l5_meta": {
+        "rows": 2,
+        "sha256": "112babcca70e8226413405e939362daba430b6f145ca6e4f2329d025542b42d5"
+      },
+      "l5_revisions": {
+        "rows": 116,
+        "sha256": "0940e117ad69a511161f9cafcdbe7d2b7a731a8d026377ea336544867fa61289"
+      }
+    }
+  },
+  "runs": {
+    "fast": {
+      "command_digest": "f7bfaea0e7d30b56508d9381708b8af36bfb5b244e615e54ab0572fdb99f75e3",
+      "config": {
+        "cpp_canonical": "on",
+        "native_finals": true,
+        "numerics": "sport-math.v3.candidate.1",
+        "offset": 37,
+        "open_next_season": true,
+        "owned_editions": 76,
+        "players": 1040,
+        "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+        "seed": 2030001,
+        "slot_workers_requested": "1",
+        "start_year": 2030,
+        "target_ordinal": 66,
+        "weekly_rng": "sport-rng.v3",
+        "weeks_per_season": 61
+      },
+      "hash_seed": "0",
+      "integrity": {
+        "final_head_id": "rev-000115",
+        "final_head_root": "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1",
+        "final_ranking_fingerprint": "eb8b8ee64a42204a802bd6dc021e6f48682645e90040153392a564bdcc4fefb5",
+        "final_week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 3,
+            "season_start_year_week": 37,
+            "start_year": 2030,
+            "weeks_per_year": 61
+          },
+          "season_index": 1,
+          "week": 6
+        },
+        "restore_check": null
+      },
+      "output_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+      "peak_rss_kib": 631716,
+      "provenance": {
+        "affinity": "0,4",
+        "allocator": {
+          "G2_GC_FREEZE": null,
+          "MALLOC_ARENA_MAX": null,
+          "PYTHONMALLOC": null
+        },
+        "at_end": "34606fd9ea3a6a0d05703fba74b92f6c22e208bc",
+        "automatic": false,
+        "finished": {
+          "monotonic_ns": 24306023207390,
+          "utc_ns": 1798527676348456109
+        },
+        "hash_seed": "0",
+        "opened": {
+          "monotonic_ns": 24262750690185,
+          "utc_ns": 1798527633075939295
+        },
+        "same_volume": true,
+        "start": {
+          "checkout": "34606fd9ea3a6a0d05703fba74b92f6c22e208bc",
+          "instruments": {
+            "tools/gen2_perf_lab/fax_window.py": "99881b7adfb3cb511ea67354849ce6f9bd151c330087c1f229371494e24d5972",
+            "tools/gen2_perf_lab/replay_phases.py": "7cf3b76e4f1bc4ea6fac07261bf871d4fa12fd3aa900cf031e38eaf6a05c75c9"
+          },
+          "reference": "ccb807cddbd6a5a7587937b9695113857eff7055",
+          "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0"
+        }
+      },
+      "runtime": {
+        "affinity": [
+          0,
+          4
+        ],
+        "native_binary_sha256": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+        "python": "3.12.14",
+        "settings": {
+          "BETA_ENGINE_MATCH_WORKERS": "0",
+          "SQUASH_GEN2_ARCHIVE_FACTS": "1",
+          "SQUASH_GEN2_ARCHIVE_READERS": "0",
+          "SQUASH_GEN2_COMPACT_HISTORY": "1",
+          "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+          "SQUASH_GEN2_CONTENT_GUARD": "1",
+          "SQUASH_GEN2_CPP_CANONICAL": "on",
+          "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+          "SQUASH_GEN2_DRAW_PLAN_REUSE": "1",
+          "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "1",
+          "SQUASH_GEN2_FINALS_AHEAD": "1",
+          "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+          "SQUASH_GEN2_MATCH_WORKERS": "0",
+          "SQUASH_GEN2_MAX_READERS": "1",
+          "SQUASH_GEN2_NATIVE_MATCH_RNG": "1",
+          "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "1",
+          "SQUASH_GEN2_PROFILE": "fast",
+          "SQUASH_GEN2_SAVED_READER": "1",
+          "SQUASH_GEN2_SHARED_FIELD_SETS": "1",
+          "SQUASH_GEN2_SLOT_WORKERS": "1",
+          "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+          "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "1",
+          "SQUASH_GEN2_THREADED_DEFLATE": "1",
+          "SQUASH_GEN2_VERIFIED_HEADS": "process",
+          "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+        },
+        "sport_math_available": false,
+        "sport_math_calls": {
+          "fallback": 80,
+          "native": 0,
+          "replay": 0
+        },
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "saved_state_digest": "ad7b45a24d7798c6ee37fadee8f3bb81482baab2fc44f64374cbd8ddf72867f2",
+      "serialization": {
+        "bytes": 912044501,
+        "calls": 309822,
+        "models": 146275
+      },
+      "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+      "sqlite": {
+        "db_bytes_after_checkpoint": 149417984,
+        "db_bytes_before_checkpoint": 146690048,
+        "db_mb_after_checkpoint": 142.5,
+        "wal_bytes_after_checkpoint": 0,
+        "wal_bytes_before_checkpoint": 8149392
+      },
+      "totals": {
+        "audit_checkpoint_s": 0.0,
+        "cold_reopen_s": 0.0,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded",
+        "create_s": 0.0,
+        "finals_wall_s": 0.0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "peak_rss_kb": 631716,
+        "peak_rss_mb": 616.91,
+        "saved_summary_s": 0.0066,
+        "season0_preseason_wall_s": 0,
+        "season1_wall_s": 30.9766,
+        "total_cpu_s": 36.3652,
+        "total_wall_s": 35.1596,
+        "wal_checkpoint_s": 0.0214
+      },
+      "worker": {
+        "elapsed": 43.19462616900273,
+        "end": {
+          "anon_mib": 399,
+          "disk_mib": 6730,
+          "free_mib": 14723
+        },
+        "inblock": 0,
+        "outblock": 424472,
+        "peak_kib": 631716,
+        "sampled_peak_mib": 614,
+        "start": {
+          "anon_mib": 58,
+          "disk_mib": 6889,
+          "free_mib": 15078
+        },
+        "status": 0,
+        "sys": 3.10681,
+        "user": 41.168246
+      }
+    },
+    "python": {
+      "command_digest": "f7bfaea0e7d30b56508d9381708b8af36bfb5b244e615e54ab0572fdb99f75e3",
+      "config": {
+        "cpp_canonical": "off",
+        "native_finals": true,
+        "numerics": "sport-math.v3.candidate.1",
+        "offset": 37,
+        "open_next_season": true,
+        "owned_editions": 76,
+        "players": 1040,
+        "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+        "seed": 2030001,
+        "slot_workers_requested": "1",
+        "start_year": 2030,
+        "target_ordinal": 66,
+        "weekly_rng": "sport-rng.v3",
+        "weeks_per_season": 61
+      },
+      "hash_seed": "7921",
+      "integrity": {
+        "final_head_id": "rev-000115",
+        "final_head_root": "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1",
+        "final_ranking_fingerprint": "eb8b8ee64a42204a802bd6dc021e6f48682645e90040153392a564bdcc4fefb5",
+        "final_week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 3,
+            "season_start_year_week": 37,
+            "start_year": 2030,
+            "weeks_per_year": 61
+          },
+          "season_index": 1,
+          "week": 6
+        },
+        "restore_check": null
+      },
+      "output_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+      "peak_rss_kib": 1103164,
+      "provenance": {
+        "affinity": "0,4",
+        "allocator": {
+          "G2_GC_FREEZE": null,
+          "MALLOC_ARENA_MAX": null,
+          "PYTHONMALLOC": null
+        },
+        "at_end": "34606fd9ea3a6a0d05703fba74b92f6c22e208bc",
+        "automatic": false,
+        "finished": {
+          "monotonic_ns": 24606140586883,
+          "utc_ns": 1798527976465835823
+        },
+        "hash_seed": "7921",
+        "opened": {
+          "monotonic_ns": 24521790593496,
+          "utc_ns": 1798527892115842465
+        },
+        "same_volume": true,
+        "start": {
+          "checkout": "34606fd9ea3a6a0d05703fba74b92f6c22e208bc",
+          "instruments": {
+            "tools/gen2_perf_lab/fax_window.py": "99881b7adfb3cb511ea67354849ce6f9bd151c330087c1f229371494e24d5972",
+            "tools/gen2_perf_lab/replay_phases.py": "7cf3b76e4f1bc4ea6fac07261bf871d4fa12fd3aa900cf031e38eaf6a05c75c9"
+          },
+          "reference": "ccb807cddbd6a5a7587937b9695113857eff7055",
+          "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0"
+        }
+      },
+      "runtime": {
+        "affinity": [
+          0,
+          4
+        ],
+        "native_binary_sha256": null,
+        "python": "3.12.14",
+        "settings": {
+          "BETA_ENGINE_MATCH_WORKERS": "0",
+          "SQUASH_GEN2_ARCHIVE_READERS": "0",
+          "SQUASH_GEN2_CPP_CANONICAL": "off",
+          "SQUASH_GEN2_MATCH_WORKERS": "0",
+          "SQUASH_GEN2_MAX_READERS": "1",
+          "SQUASH_GEN2_NATIVE_MATCH_RNG": "0",
+          "SQUASH_GEN2_PROFILE": "off",
+          "SQUASH_GEN2_SLOT_WORKERS": "1",
+          "SQUASH_GEN2_THREADED_DEFLATE": "1"
+        },
+        "sport_math_available": false,
+        "sport_math_calls": {
+          "fallback": 80,
+          "native": 0,
+          "replay": 0
+        },
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "saved_state_digest": "ad7b45a24d7798c6ee37fadee8f3bb81482baab2fc44f64374cbd8ddf72867f2",
+      "serialization": {
+        "composed_slots": 14,
+        "reused_results": 364
+      },
+      "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+      "sqlite": {
+        "db_bytes_after_checkpoint": 149417984,
+        "db_bytes_before_checkpoint": 146690048,
+        "db_mb_after_checkpoint": 142.5,
+        "wal_bytes_after_checkpoint": 0,
+        "wal_bytes_before_checkpoint": 8149392
+      },
+      "totals": {
+        "audit_checkpoint_s": 0.0,
+        "cold_reopen_s": 0.0,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded",
+        "create_s": 0.0,
+        "finals_wall_s": 0.0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "peak_rss_kb": 1103164,
+        "peak_rss_mb": 1077.31,
+        "saved_summary_s": 0.0063,
+        "season0_preseason_wall_s": 0,
+        "season1_wall_s": 70.6404,
+        "total_cpu_s": 76.3167,
+        "total_wall_s": 75.1521,
+        "wal_checkpoint_s": 0.0078
+      },
+      "worker": {
+        "elapsed": 84.26964012999815,
+        "end": {
+          "anon_mib": 219,
+          "disk_mib": 6711,
+          "free_mib": 14906
+        },
+        "inblock": 12288,
+        "outblock": 424520,
+        "peak_kib": 1103164,
+        "sampled_peak_mib": 1077,
+        "start": {
+          "anon_mib": 159,
+          "disk_mib": 6854,
+          "free_mib": 14971
+        },
+        "status": 0,
+        "sys": 4.330103,
+        "user": 81.050084
+      }
+    },
+    "verify": {
+      "command_digest": "f7bfaea0e7d30b56508d9381708b8af36bfb5b244e615e54ab0572fdb99f75e3",
+      "config": {
+        "cpp_canonical": "verify",
+        "native_finals": true,
+        "numerics": "sport-math.v3.candidate.1",
+        "offset": 37,
+        "open_next_season": true,
+        "owned_editions": 76,
+        "players": 1040,
+        "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+        "seed": 2030001,
+        "slot_workers_requested": "1",
+        "start_year": 2030,
+        "target_ordinal": 66,
+        "weekly_rng": "sport-rng.v3",
+        "weeks_per_season": 61
+      },
+      "hash_seed": "337",
+      "integrity": {
+        "final_head_id": "rev-000115",
+        "final_head_root": "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1",
+        "final_ranking_fingerprint": "eb8b8ee64a42204a802bd6dc021e6f48682645e90040153392a564bdcc4fefb5",
+        "final_week": {
+          "calendar": {
+            "schema_version": "run_calendar.v1",
+            "season_count": 3,
+            "season_start_year_week": 37,
+            "start_year": 2030,
+            "weeks_per_year": 61
+          },
+          "season_index": 1,
+          "week": 6
+        },
+        "restore_check": null
+      },
+      "output_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+      "peak_rss_kib": 920844,
+      "provenance": {
+        "affinity": "0,4",
+        "allocator": {
+          "G2_GC_FREEZE": null,
+          "MALLOC_ARENA_MAX": null,
+          "PYTHONMALLOC": null
+        },
+        "at_end": "34606fd9ea3a6a0d05703fba74b92f6c22e208bc",
+        "automatic": false,
+        "finished": {
+          "monotonic_ns": 24496095250503,
+          "utc_ns": 1798527866420499763
+        },
+        "hash_seed": "337",
+        "opened": {
+          "monotonic_ns": 24327888206034,
+          "utc_ns": 1798527698213455044
+        },
+        "same_volume": true,
+        "start": {
+          "checkout": "34606fd9ea3a6a0d05703fba74b92f6c22e208bc",
+          "instruments": {
+            "tools/gen2_perf_lab/fax_window.py": "99881b7adfb3cb511ea67354849ce6f9bd151c330087c1f229371494e24d5972",
+            "tools/gen2_perf_lab/replay_phases.py": "7cf3b76e4f1bc4ea6fac07261bf871d4fa12fd3aa900cf031e38eaf6a05c75c9"
+          },
+          "reference": "ccb807cddbd6a5a7587937b9695113857eff7055",
+          "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0"
+        }
+      },
+      "runtime": {
+        "affinity": [
+          0,
+          4
+        ],
+        "native_binary_sha256": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+        "python": "3.12.14",
+        "settings": {
+          "BETA_ENGINE_MATCH_WORKERS": "0",
+          "SQUASH_GEN2_ARCHIVE_FACTS": "verify",
+          "SQUASH_GEN2_ARCHIVE_READERS": "0",
+          "SQUASH_GEN2_COMPACT_HISTORY": "verify",
+          "SQUASH_GEN2_COMPLETED_RESULT_REUSE": "1",
+          "SQUASH_GEN2_CONTENT_GUARD": "verify",
+          "SQUASH_GEN2_CPP_CANONICAL": "verify",
+          "SQUASH_GEN2_CPP_WEEK_COMPOSITION": "1",
+          "SQUASH_GEN2_DRAW_PLAN_REUSE": "verify",
+          "SQUASH_GEN2_ENTRY_EVIDENCE_REUSE": "verify",
+          "SQUASH_GEN2_FINALS_AHEAD": "1",
+          "SQUASH_GEN2_HISTORY_ON_DEMAND": "1",
+          "SQUASH_GEN2_MATCH_WORKERS": "0",
+          "SQUASH_GEN2_MAX_READERS": "1",
+          "SQUASH_GEN2_NATIVE_MATCH_RNG": "verify",
+          "SQUASH_GEN2_PREPARED_APPLICATION_REUSE": "verify",
+          "SQUASH_GEN2_PROFILE": "fast-verify",
+          "SQUASH_GEN2_SAVED_READER": "1",
+          "SQUASH_GEN2_SHARED_FIELD_SETS": "verify",
+          "SQUASH_GEN2_SLOT_WORKERS": "1",
+          "SQUASH_GEN2_STEP_GC_PAUSE": "1",
+          "SQUASH_GEN2_TERMINAL_DIGEST_REUSE": "verify",
+          "SQUASH_GEN2_THREADED_DEFLATE": "1",
+          "SQUASH_GEN2_VERIFIED_HEADS": "verify",
+          "SQUASH_GEN2_WEEK_TEXT_REUSE": "1"
+        },
+        "sport_math_available": false,
+        "sport_math_calls": {
+          "fallback": 80,
+          "native": 0,
+          "replay": 0
+        },
+        "sqlite": "3.53.1",
+        "zlib": "1.3.2"
+      },
+      "saved_state_digest": "ad7b45a24d7798c6ee37fadee8f3bb81482baab2fc44f64374cbd8ddf72867f2",
+      "serialization": {
+        "bytes": 1818546347,
+        "calls": 347517,
+        "models": 168817,
+        "verified": 347517
+      },
+      "source_sha256": "854bcd8438ab17d321d04a859518face9451f16fa6803ecdc95b538337a8b6b5",
+      "sqlite": {
+        "db_bytes_after_checkpoint": 149417984,
+        "db_bytes_before_checkpoint": 146690048,
+        "db_mb_after_checkpoint": 142.5,
+        "wal_bytes_after_checkpoint": 0,
+        "wal_bytes_before_checkpoint": 8149392
+      },
+      "totals": {
+        "audit_checkpoint_s": 0.0,
+        "cold_reopen_s": 0.0,
+        "cpu_and_rss_scope": "main_process_only_workers_excluded",
+        "create_s": 0.0,
+        "finals_wall_s": 0.0,
+        "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+        "peak_rss_kb": 920844,
+        "peak_rss_mb": 899.26,
+        "saved_summary_s": 0.0063,
+        "season0_preseason_wall_s": 0,
+        "season1_wall_s": 151.8266,
+        "total_cpu_s": 161.4802,
+        "total_wall_s": 159.3857,
+        "wal_checkpoint_s": 0.0261
+      },
+      "worker": {
+        "elapsed": 168.1614049689997,
+        "end": {
+          "anon_mib": 95,
+          "disk_mib": 6711,
+          "free_mib": 15030
+        },
+        "inblock": 38984,
+        "outblock": 421056,
+        "peak_kib": 920844,
+        "sampled_peak_mib": 844,
+        "start": {
+          "anon_mib": 429,
+          "disk_mib": 6863,
+          "free_mib": 14686
+        },
+        "status": 0,
+        "sys": 4.754758,
+        "user": 165.442428
+      }
+    }
+  },
+  "schema": "gen2.lab.fax_verify.v1",
+  "slice": [
+    104,
+    115
+  ]
+}

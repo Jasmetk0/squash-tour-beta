@@ -1,0 +1,234 @@
+{
+  "affinity": [
+    1,
+    3
+  ],
+  "baseline": "c0adda32e6f395b9d2a374657316fba438ca16db",
+  "observer_sha256": "592c988bf457d6bd650c3ec2accfcb011b028f9e05d66738cb5d0f43489cd84a",
+  "runs": [
+    {
+      "baseline": "c0adda32e6f395b9d2a374657316fba438ca16db",
+      "hash_seed": "337",
+      "profile": "fast",
+      "verified": {
+        "checkpoint.v1": {
+          "checks": {
+            "draw": {
+              "revisions": 4,
+              "sha256": "a0f042b158af4009da767184f52cd4d20553b261e719fc9a9c84875f9582e113",
+              "steps": 6
+            },
+            "restored_child": {
+              "revisions": 12,
+              "sha256": "09aefb8d019cc2f80c1b1fbbe1a1bf23daec57d77cf1792c49df6114d6a1cca6",
+              "steps": 14
+            },
+            "source": {
+              "revisions": 7,
+              "sha256": "4714720752941d1c8b8be5b6be0f65f381e8705129654b0c7018b240ec1e6ebc",
+              "steps": 10
+            }
+          },
+          "opening": "2866f99023e2f45859e1682eb1ffe4a576bcf662ea11e407c8a7d4fbe379f2a7"
+        },
+        "logical-week.v2": {
+          "checks": {
+            "draw": {
+              "revisions": 4,
+              "sha256": "adb6f662194f978f994963b212a0924902dc16b1902df6225a921207bd21f931",
+              "steps": 6
+            },
+            "restored_child": {
+              "revisions": 12,
+              "sha256": "62710d8e8adedfd870f868af6c8e7346d170375e557d73269eba1ea71d830221",
+              "steps": 14
+            },
+            "source": {
+              "revisions": 7,
+              "sha256": "6a52fcd3e0334332febc97302f1297c8e9be8dc229a4eb297d98948107d8f81d",
+              "steps": 10
+            }
+          },
+          "opening": "acf556b9a033426712ca8b7f9a933c38f7aa50e818038a6a8d8aac6f0681cf7a"
+        }
+      },
+      "worker": {
+        "elapsed": 47.62751062099778,
+        "end": {
+          "anon_mib": 569,
+          "disk_mib": 6729,
+          "free_mib": 14433,
+          "hard_free_mib": 9983
+        },
+        "inblock": 16,
+        "largest_process_peak_kib": 204464,
+        "outblock": 14784,
+        "requested_interval_s": 0.25,
+        "sampled_procs": 2,
+        "sampled_pss_kib": 207937,
+        "sampled_rss_kib": 219892,
+        "sampled_spawns": 0,
+        "start": {
+          "anon_mib": 679,
+          "disk_mib": 6711,
+          "free_mib": 14446,
+          "hard_free_mib": 9854
+        },
+        "status": 0,
+        "sys": 2.642732,
+        "tree_cpu_s": 47.018477000000004,
+        "user": 44.375745
+      }
+    },
+    {
+      "baseline": "c0adda32e6f395b9d2a374657316fba438ca16db",
+      "hash_seed": "7921",
+      "profile": "fast-verify",
+      "verified": {
+        "checkpoint.v1": {
+          "checks": {
+            "draw": {
+              "revisions": 4,
+              "sha256": "a0f042b158af4009da767184f52cd4d20553b261e719fc9a9c84875f9582e113",
+              "steps": 6
+            },
+            "restored_child": {
+              "revisions": 12,
+              "sha256": "09aefb8d019cc2f80c1b1fbbe1a1bf23daec57d77cf1792c49df6114d6a1cca6",
+              "steps": 14
+            },
+            "source": {
+              "revisions": 7,
+              "sha256": "4714720752941d1c8b8be5b6be0f65f381e8705129654b0c7018b240ec1e6ebc",
+              "steps": 10
+            }
+          },
+          "opening": "2866f99023e2f45859e1682eb1ffe4a576bcf662ea11e407c8a7d4fbe379f2a7"
+        },
+        "logical-week.v2": {
+          "checks": {
+            "draw": {
+              "revisions": 4,
+              "sha256": "adb6f662194f978f994963b212a0924902dc16b1902df6225a921207bd21f931",
+              "steps": 6
+            },
+            "restored_child": {
+              "revisions": 12,
+              "sha256": "62710d8e8adedfd870f868af6c8e7346d170375e557d73269eba1ea71d830221",
+              "steps": 14
+            },
+            "source": {
+              "revisions": 7,
+              "sha256": "6a52fcd3e0334332febc97302f1297c8e9be8dc229a4eb297d98948107d8f81d",
+              "steps": 10
+            }
+          },
+          "opening": "acf556b9a033426712ca8b7f9a933c38f7aa50e818038a6a8d8aac6f0681cf7a"
+        }
+      },
+      "worker": {
+        "elapsed": 57.10494149000078,
+        "end": {
+          "anon_mib": 1122,
+          "disk_mib": 6711,
+          "free_mib": 14002,
+          "hard_free_mib": 9493
+        },
+        "inblock": 24,
+        "largest_process_peak_kib": 212112,
+        "outblock": 15064,
+        "requested_interval_s": 0.25,
+        "sampled_procs": 2,
+        "sampled_pss_kib": 221337,
+        "sampled_rss_kib": 233156,
+        "sampled_spawns": 0,
+        "start": {
+          "anon_mib": 574,
+          "disk_mib": 6729,
+          "free_mib": 14428,
+          "hard_free_mib": 9978
+        },
+        "status": 0,
+        "sys": 3.2577059999999998,
+        "tree_cpu_s": 56.627857,
+        "user": 53.370151
+      }
+    },
+    {
+      "baseline": "c0adda32e6f395b9d2a374657316fba438ca16db",
+      "hash_seed": "0",
+      "profile": "off",
+      "verified": {
+        "checkpoint.v1": {
+          "checks": {
+            "draw": {
+              "revisions": 4,
+              "sha256": "a0f042b158af4009da767184f52cd4d20553b261e719fc9a9c84875f9582e113",
+              "steps": 6
+            },
+            "restored_child": {
+              "revisions": 12,
+              "sha256": "09aefb8d019cc2f80c1b1fbbe1a1bf23daec57d77cf1792c49df6114d6a1cca6",
+              "steps": 14
+            },
+            "source": {
+              "revisions": 7,
+              "sha256": "4714720752941d1c8b8be5b6be0f65f381e8705129654b0c7018b240ec1e6ebc",
+              "steps": 10
+            }
+          },
+          "opening": "2866f99023e2f45859e1682eb1ffe4a576bcf662ea11e407c8a7d4fbe379f2a7"
+        },
+        "logical-week.v2": {
+          "checks": {
+            "draw": {
+              "revisions": 4,
+              "sha256": "adb6f662194f978f994963b212a0924902dc16b1902df6225a921207bd21f931",
+              "steps": 6
+            },
+            "restored_child": {
+              "revisions": 12,
+              "sha256": "62710d8e8adedfd870f868af6c8e7346d170375e557d73269eba1ea71d830221",
+              "steps": 14
+            },
+            "source": {
+              "revisions": 7,
+              "sha256": "6a52fcd3e0334332febc97302f1297c8e9be8dc229a4eb297d98948107d8f81d",
+              "steps": 10
+            }
+          },
+          "opening": "acf556b9a033426712ca8b7f9a933c38f7aa50e818038a6a8d8aac6f0681cf7a"
+        }
+      },
+      "worker": {
+        "elapsed": 47.403629851000005,
+        "end": {
+          "anon_mib": 53,
+          "disk_mib": 6854,
+          "free_mib": 15079,
+          "hard_free_mib": 10712
+        },
+        "inblock": 0,
+        "largest_process_peak_kib": 203448,
+        "outblock": 14752,
+        "requested_interval_s": 0.25,
+        "sampled_procs": 2,
+        "sampled_pss_kib": 210952,
+        "sampled_rss_kib": 218844,
+        "sampled_spawns": 0,
+        "start": {
+          "anon_mib": 1122,
+          "disk_mib": 6711,
+          "free_mib": 14002,
+          "hard_free_mib": 9493
+        },
+        "status": 0,
+        "sys": 2.6822179999999998,
+        "tree_cpu_s": 46.810313,
+        "user": 44.128095
+      }
+    }
+  ],
+  "schema": "gen2.perf.legacy_cross.v1",
+  "src": "be896f78b6ae7d80227f704ffda2b2875e6b24d0"
+}

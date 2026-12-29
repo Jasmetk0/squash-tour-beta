@@ -72,3 +72,157 @@ done
 ```
 
 Pro cílené regrese spusťte po zařazení obou změn `python -m pytest -q tests/experiment_gen2/test_{checkpoint_events,gen2_portable_stream_verification,gen2_portable_member_window,gen2_portable_full_archive}.py` v Bash.
+
+## Profily zapisovače a staré historie
+
+Nezávislou kontrolu jsme rozšířili na strom zdrojů `be896f78b6ae7d80227f704ffda2b2875e6b24d0` (audit, ZIP a převzetí checkpointu po Restore). Testy probíhaly souběžně na oddělených CPU. Časy této části nepoužíváme k porovnání rychlosti.
+
+- [FAX v3, W05 → W06](../../tools/gen2_perf_lab/results/20261229/fax/w06-profiles.json) zachoval postupně všech 11 příkazů, odpovědí a kořenů při 182 nových zápasech. Ve všech třech procesech souhlasilo také všech šest tabulek s původní W06. Celá historie k revizi 115 má 1 483 ověřených těl, 458 zápasů, 23 574 rally a po 46 690 událostech a přechodech výdrže. I celý uzavřený soubor měl pokaždé SHA-256 `25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46`.
+- Ve `fast` (seed 0) jsme pozorovali 309 822 volání nativního zápisu. Ve `fast-verify` (337) proběhla kontrola všech 347 517 volání. Ve třetím procesu (7921) byly nativní zápis i nativní RNG vypnuté. V této konfiguraci zůstaly ve statistice serializace jen údaje pythonového [skládání slotů](../../src/beta_engine/experiment_gen2/slot_encoding.py), 14 složení a 364 vložení již ověřeného výsledku. To nejsou počty nových zápasů. Všude se pro sportovní aritmetiku v3 použila stejná záložní cesta (80 vstupů do kontextu).
+- [Předchozí historie](../../tools/gen2_perf_lab/results/20261229/recovery/legacy-profiles.json) vycházejí ze zmrazených databází `c0adda32e6f395b9d2a374657316fba438ca16db`. Ověřili jsme obě délky kalendáře, 52 týdnů u `checkpoint.v1` a 61 u `logical-week.v2`, při rozehraném úvodu kariéry. Tyto testy nedokládají odehrání celých starších sezón. V každém ze tří profilů se shodovalo původní losování, stav zdrojové větve i obnovené dítě po dalším hraní. Replay bez kotvy ověřil 6, 10 a 14 kroků. Úmyslnou změnu uloženého kořene ovladač zachytil. Kontrolní soubory i testovací ovladač zůstaly beze změny.
+
+### Jak kontroly zopakovat
+
+Pro pokračování W05 → W06 začněte s uzavřenými soubory na pozicích 65 a 66 z [referenční simulace](GEN2_DEEP_LAB_20261229.md). Nastavte stejné přepínače pomocníků jako tam. Vlastní přepínače režimů zapisovače mezi procesy neděďte. U čistě pythonového výpočtu držíme stejný obal zlib, počet CPU a hranici paralelní komprese kvůli porovnání souborů.
+
+```bash
+set -eu
+export PYTHONPATH=src:. BETA_ENGINE_MATCH_WORKERS=0
+export SQUASH_GEN2_MAX_READERS=1 SQUASH_GEN2_SLOT_WORKERS=1
+export SQUASH_GEN2_ARCHIVE_READERS=0 SQUASH_GEN2_MATCH_WORKERS=0
+P=$(mktemp -d)
+for item in fast-0 fast-verify-337 off-7921
+do
+  (
+    export PYTHONHASHSEED="${item##*-}" SQUASH_GEN2_PROFILE="${item%-*}"
+    if [ "$SQUASH_GEN2_PROFILE" = off ]
+    then
+      export SQUASH_GEN2_CPP_CANONICAL=off SQUASH_GEN2_NATIVE_MATCH_RNG=0 SQUASH_GEN2_THREADED_DEFLATE=1
+    fi
+    taskset -c 0,4 python -m tools.gen2_perf_lab.fax_window "$D/65/fax.sqlite" \
+      --target 66 --keep "$P/$item" >"$P/$item.json"
+    taskset -c 0,4 python -m tools.compare_gen2_saved \
+      "$D/66/fax.sqlite" "$P/$item/fax.sqlite" --matches 458 >"$P/$item.check.json"
+  )
+done
+python - "$P" <<'PY'
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+d = Path("tools/gen2_perf_lab/results/20261229/fax")
+load = lambda f: json.loads(f.read_text())
+expected = load(d / "receipts.json")["witnesses"][104:115]
+seen = []
+for k in ("fast-0", "fast-verify-337", "off-7921"):
+    run = load(p / (k + ".json"))
+    check = load(p / (k + ".check.json"))
+    seen.append(run["output_sha256"])
+    if run["witnesses"] != expected or check["files_sha256"] != [seen[-1]] * 2:
+        raise ValueError(k)
+if len(set(seen)) != 1:
+    raise ValueError("Files differ")
+PY
+```
+
+Na starších formátech používáme již existující kontroly [zmrazených vstupů](../../tests/experiment_gen2/test_gen2_legacy_saved_rng.py) a jejich [ovladač](../../tests/support/gen2_legacy_rng.py). Běžné spuštění pytestu záměrně čistí proměnné prostředí a nastavuje vlastní seed. Pro ověření ostatních režimů proto voláme stejný ovladač v samostatných procesech s určeným nastavením. Všechny pokusy probíhají na nových kopiích.
+
+<details>
+<summary>Dodatečné ověření historických formátů ve třech profilech</summary>
+
+```bash
+export PYTHONPATH=src:. BETA_ENGINE_MATCH_WORKERS=0
+export SQUASH_GEN2_MAX_READERS=1 SQUASH_GEN2_SLOT_WORKERS=1
+export SQUASH_GEN2_ARCHIVE_READERS=0 SQUASH_GEN2_MATCH_WORKERS=0
+for item in fast-337 fast-verify-7921 off-0
+do
+  PYTHONHASHSEED="${item##*-}" SQUASH_GEN2_PROFILE="${item%-*}" taskset -c 1,3 python - <<'PY'
+"""Additional compatibility check using the existing immutable pre-v3 controls."""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from tests.experiment_gen2.test_gen2_legacy_saved_rng import (
+    BASE,
+    MODES,
+    _compare,
+    _fixture,
+)
+
+if not __debug__:
+    raise RuntimeError("Enable assertions")
+
+
+def fingerprint(data):
+    raw = json.dumps(
+        data, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def check(mode):
+    expected, raw = _fixture(mode)
+    run, source = (expected["owner"][k] for k in ("run", "source"))
+
+    def execute(phase, path):
+        return json.loads(
+            subprocess.check_output(
+                [
+                    sys.executable,
+                    "-m",
+                    "tests.support.gen2_legacy_rng",
+                    phase,
+                    str(path),
+                    mode,
+                    run,
+                    source,
+                ],
+                timeout=120,
+            )
+        )
+
+    with tempfile.TemporaryDirectory() as name:
+        path = Path(name) / "generated.sqlite"
+        path.write_bytes(raw)
+        assert execute("corrupt", path) is None and path.read_bytes() == raw
+        initial = execute("source", path)
+        child = execute("child", path)
+        _compare(initial["sport"], child, "restore")
+        both = execute("verify", path)
+        actual = {
+            "draw": initial,
+            "source": both[source],
+            "restored_child": both["cup-child"],
+        }
+        checks = {}
+        for stage, record in actual.items():
+            _compare(expected[stage], record, stage)
+            assert expected[stage] == record and record["audit"]["anchor"] == "not-used"
+            checks[stage] = {
+                "sha256": fingerprint(record),
+                "steps": record["audit"]["steps"],
+                "revisions": record["audit"]["revisions"],
+            }
+        return {"opening": expected["sqlite_sha256"], "checks": checks}
+
+
+print(
+    json.dumps(
+        {
+            "baseline": BASE,
+            "hash_seed": os.environ["PYTHONHASHSEED"],
+            "profile": os.environ["SQUASH_GEN2_PROFILE"],
+            "verified": {mode: check(mode) for mode in MODES},
+        },
+        sort_keys=True,
+    )
+)
+PY
+done
+```
+
+</details>

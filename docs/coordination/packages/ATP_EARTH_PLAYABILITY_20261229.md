@@ -230,6 +230,12 @@ PYTHONPATH=.:src python -m pytest -q \
     persistence verification and fork remapping boundaries. Keep those
     changes with the shared owner. Do not infer the missing section
     from the count. The v14 template path has its own seat contract.
+12. A request to skip a pending Main round in the three-week control
+    is correctly blocked. The shared label
+    `cross_week_qualification_incomplete` also covers this case
+    (`calendar_tour_service.py` and `native_cross_week.py`). Q itself
+    has already finished. Review the user-facing reason code separately
+    with the owner of the shared contract. Keep both rejection checks.
 
 ```sh
 PYTHONPATH=.:src python -m pytest -q \
@@ -713,6 +719,9 @@ It records expected checkpoints separately from observed results.
 The [opening and Finals driver](ATP_EARTH_OPENINGS_FINALS_W52_20261229.md)
 combines eight large fields with two Finals, different Main seed counts,
 prior and live publications, and separate Race cutoffs.
+The [three-week variation](ATP_EARTH_OPENINGS_FINALS_W52_20261229.md#additional-control-with-two-weeks-of-main-per-event)
+checks exact opponents after a cold restart partway through Main and
+the W52 draw for the next season's W1 qualification.
 
 The [138-event synthetic exercise](ATP_EARTH_DENSE_TWO_SEASONS_20261229.md)
 adds overlapping sites, joint Entry, frozen replacements, Best 15 and

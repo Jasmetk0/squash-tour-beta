@@ -225,3 +225,66 @@ Use the digest of each actual export for a new run.
   ranking contents. The browser used a private Playwright launcher for
   system Chromium and the same check script, without intercepting uploads.
   The run used local loopback services only. No career was published.
+
+## Additional control with two weeks of Main per event
+
+This is a test of the existing native schedule. It uses no source
+dates or historical WC or ranking assumptions. It has no Managed
+import profile and does not change the Creation catalog. The source
+digest is `3f3e8d485ffbd1ce327617a872f2634ee052a1cc669cfc5914560c476b1339dc`.
+
+```sh
+PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_gen2_atp_multiweek_schedule.py tests/api/test_gen2_atp_template_seasons.py
+private=$(mktemp -d)
+PYTHONPATH=.:src SQUASH_GEN2_PROFILE=fast SQUASH_GEN2_HISTORY_ON_DEMAND=0 \
+  SQUASH_GEN2_MATCH_WORKERS=0 python -m tests.support.atp_multiweek_seasons \
+  --private-run "$private/three-weeks"
+```
+
+All eight Q128 draws have 16 sections of eight and 32 seeds. Six Main
+draws have 16 seeds and two have 32. Each draw uses eight Main and
+eight Q WCs. Q occupies one week. Main lasts two weeks with either
+four rounds then three or three then four. The Q weeks are W1, W20,
+W33 and W45 of each season. The Finals weeks are W48. A pre-start
+publication covers the first W1. For the other seven events the four
+reference dates are distinct. The S2 W1 draw has to be committed in
+S1 W52 before the season transition. All its matches take place in S2.
+
+The first schedule and Saved selection passed 29 tests. The local campaign
+used separate invocations of the same phases on a single lineage.
+The first W1 Q played 64, 32 and 16 matches. W2 played 64, 32, 16
+and eight Main matches. A stopped copy reopened at W3. The independent
+reader checked all 232 previous match IDs, players, winners and slot
+receipts. All four announced quarterfinals matched the ordered winners.
+Attempts to skip the outstanding matches and to confirm early returned
+HTTP 409 in W2 and W3. The eventual 4, 2 and 1 matches brought the
+total to 239 matches and 12,575 rallies. The 240 awards became visible
+in the ranking at W4, with no ranking points credited at confirmation.
+
+The first check at S2 W1 exposed two mistakes in the test. Native
+adoption already sets `played_saved_head` to the source of the Draw.
+The revised check requires the actual S1 W52 parent of the Draw,
+the season transition immediately after it, no completed results
+and all 64 next matches with ordered players from the signed bracket.
+
+The live roster can also grow between decision slots. In the first
+four live Draws, including S2 W1, there were 795, 804, 810 and 810
+applications. Two arrived later in the Main window. Three entered
+through the Q window. Each had to match a new validation, its original
+week, slot, owner and reproducible application ID in every subsequent
+decision. The check ranks only Main applicants for direct places.
+It then combines the remaining pool with Q entrants. An applicant
+without an Entry rank follows ranked players, ordered by decision
+slot and the recorded tie-break token. The check compares the entire
+list below the cutoff as well as both fields. The dense fixture
+still requires all applications in the first slot and a rank in
+each publication. Rechecking its 2,831 applications reproduced all
+eight fields.
+The expanded local selection passed 234 checks, including negative
+cases for stale Draw references, substituted entrants and late entries.
+
+The first cold rollover passed at S2 W1. It checked 971 matches,
+51,460 ordinary rallies, 709 Finals rallies, 968 result rows and
+811 ranked players. The season digest was
+`2f29b37e1422bbbf67c299b00f72cd20b4f6a52d311ad7ca85cccebce5d1cec4`.

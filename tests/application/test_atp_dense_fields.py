@@ -4,7 +4,7 @@ from itertools import product
 import pytest
 
 from beta_engine.domain.run_packages import canonical_hash
-from tests.support.atp_dense_fields import _applicants, check_field
+from tests.support.atp_dense_fields import _applicants, _entry_order, _validated, check_field
 
 pytestmark = pytest.mark.smoke
 PLAY = 12
@@ -80,6 +80,77 @@ def _wild(direct, seven, reserve):
     return dict(slots=slots, resolved_by_command_id="draw", field_sequence=1, event_id=EID)
 
 
+def _later_entries():
+    rows = _entry()
+    for v in rows[7, 1]["resolution"]["validations"]:
+        v.update(week=dict(season_index=0, week=8), nr_tie_break_token=v["player_id"])
+    for start, window in ((8, "main"), (9, "qualification")):
+        pid = f"later-{start}"
+        rows[start, 1]["resolution"]["validations"].append(dict(
+            player_id=pid, event_id=EID, run_id="run", branch_id="branch", outcome="valid",
+            entry_window=window, decision_slot_ordinal=1, week=dict(season_index=0, week=start + 1),
+            nr_tie_break_token=pid,
+        ))
+        for (week, slot), row in rows.items():
+            if week >= start:
+                row["portfolio_result"]["applications"].append(dict(
+                    player_id=pid, edition_id=EID, application_id=canonical_hash([*SCOPE, pid, EID, [start, 1]]),
+                    origin=window, origin_position=[start, 1],
+                    status="confirmed" if (week, slot) == (9, 2) else "provisional",
+                ))
+    return rows
+
+
+@pytest.mark.parametrize("defect", [
+    "phase", "wrong week", "wrong slot", "missing validation", "changed origin", "changed ID",
+    "dropped", "duplicate validation", "invalid", "unknown owner", "absent token",
+])
+def test_staggered_entry_requires_each_new_signed_application_in_its_own_window(defect):
+    rows = _later_entries()
+    assert _validated(rows, EID, PLAY, "ref", SCOPE, later=True).keys() == {*IDS, "later-8", "later-9"}
+    with pytest.raises(AssertionError):
+        _applicants(rows, EID, PLAY, "ref", SCOPE)
+    verdicts = rows[9, 1]["resolution"]["validations"]
+    v, = verdicts
+    final = rows[9, 2]["portfolio_result"]["applications"]
+    if defect == "phase":
+        v["entry_window"] = "main"
+    elif defect == "wrong week":
+        v["week"]["week"] = 9
+    elif defect == "wrong slot":
+        v["decision_slot_ordinal"] = 2
+    elif defect == "missing validation":
+        verdicts.clear()
+    elif defect == "changed origin":
+        final[-2]["origin_position"] = [7, 1]
+    elif defect == "changed ID":
+        final[-1]["application_id"] = "another"
+    elif defect == "dropped":
+        final.pop()
+    elif defect == "duplicate validation":
+        verdicts.append(v)
+    elif defect == "invalid":
+        v["outcome"] = "invalid"
+    elif defect == "unknown owner":
+        v["run_id"] = "other"
+    else:
+        v["nr_tie_break_token"] = ""
+    with pytest.raises(AssertionError):
+        _validated(rows, EID, PLAY, "ref", SCOPE, later=True)
+
+
+def test_entry_priority_uses_slot_and_token_for_the_unranked_only():
+    submissions = {
+        p: dict(decision_slot_ordinal=slot, nr_tie_break_token=token)
+        for p, slot, token in (("x", 1, "b"), ("y", 1, "c"), ("z", 2, "a"), ("ranked", 2, "d"))
+    }
+    ranks = {"ranked": 1}
+    assert _entry_order(set(submissions), ranks, submissions) == ["ranked", "x", "y", "z"]
+    submissions["y"]["nr_tie_break_token"] = "b"
+    with pytest.raises(AssertionError):
+        _entry_order(set(submissions), ranks, submissions)
+
+
 def _table(order):
     return {p: n for n, p in enumerate(order, 1)}
 
@@ -116,6 +187,28 @@ def _case(n):
 @pytest.mark.parametrize("n", [16, 32])
 def test_wild_card_players_can_be_seeded_from_the_two_later_tables(n):
     check_field(set(IDS), *_case(n), n)
+
+
+def test_qualification_application_cannot_take_a_direct_main_place_even_at_number_one():
+    result, inputs, ranks = _case(16)
+    ranks[0] = _table([IDS[-1], *IDS[:-1]])
+    submissions = {p: dict(entry_window="main") for p in IDS}
+    submissions[IDS[-1]]["entry_window"] = "qualification"
+    check_field(set(IDS), result, inputs, ranks, 16, submissions=submissions)
+    submissions[IDS[-1]]["entry_window"] = "main"
+    with pytest.raises(AssertionError):
+        check_field(set(IDS), result, inputs, ranks, 16, submissions=submissions)
+
+
+def test_unranked_below_cut_still_require_the_exact_signed_priority_order():
+    result, inputs, ranks = _case(32)
+    submissions = {p: dict(entry_window="main", decision_slot_ordinal=1, nr_tie_break_token=p) for p in IDS}
+    for pid in IDS[-2:]:
+        del ranks[1][pid]
+    check_field(set(IDS), result, inputs, ranks, 32, submissions=submissions)
+    submissions[IDS[-1]]["nr_tie_break_token"] = "first"
+    with pytest.raises(AssertionError):
+        check_field(set(IDS), result, inputs, ranks, 32, submissions=submissions)
 
 
 @pytest.mark.parametrize("change", [

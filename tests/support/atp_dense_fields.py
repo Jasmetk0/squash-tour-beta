@@ -1,18 +1,20 @@
 """Independent field checks for the eight synthetic M128/Q128 Draws.
 
-These positions apply only to the fixture in atp_dense_schedule. Every
-applicant has a rank, so this check never supplies a fallback for missing
-publications or an unranked player.
+These positions apply to live draws with the same four references and
+nomination policy in atp_dense_schedule and atp_multiweek_seasons.
+The dense schedule requires a single initial cohort and ranked entries.
+The three-week fixture also checks subsequent signed applications and
+the recorded priority of applicants without an Entry rank.
 """
 from itertools import product
 
 
-def _applicants(rows, eid, play, main_ref, scope):
+def _validated(rows, eid, play, main_ref, scope, *, later):
     from beta_engine.domain.run_packages import canonical_hash
 
     expected = list(product(range(play - 5, play - 2), (1, 2)))
     assert rows.keys() == set(expected)
-    ownership = {}
+    ownership, origins, validations = {}, {}, {}
     for week, slot in expected:
         entry = rows[week, slot]
         last = (week, slot) == expected[-1]
@@ -23,20 +25,33 @@ def _applicants(rows, eid, play, main_ref, scope):
         current = {a["player_id"]: a["application_id"] for a in apps}
         assert len(apps) == len(current) == len(set(current.values())) >= 240
         assert all(current.keys()) and all(current.values())
-        assert all(a["origin"] == "main" and a["origin_position"] == [play - 5, 1]
-                   and a["status"] == ("confirmed" if last else "provisional") for a in apps)
+        assert all(a["status"] == ("confirmed" if last else "provisional") for a in apps)
         verdicts = [v for v in entry["resolution"]["validations"] if v["event_id"] == eid]
-        if (week, slot) == expected[0]:
-            assert len(verdicts) == len(current) and {v["player_id"] for v in verdicts} == current.keys()
-            assert all((v["run_id"], v["branch_id"]) == scope and v["outcome"] == "valid"
-                       and v["entry_window"] == "main" and v["decision_slot_ordinal"] == 1 for v in verdicts)
+        if not later and (week, slot) != expected[0]:
+            assert not verdicts
+        fresh = current.keys() - ownership.keys()
+        assert len(verdicts) == len(fresh) and {v["player_id"] for v in verdicts} == fresh
+        window = "qualification" if week == play - 3 else "main"
+        for v in verdicts:
+            pid = v["player_id"]
+            assert (v["run_id"], v["branch_id"]) == scope and v["outcome"] == "valid"
+            assert v["entry_window"] == window and v["decision_slot_ordinal"] == slot
+            if later:
+                date = v["week"]
+                assert date["season_index"] * 52 + date["week"] - 1 == week
+                assert v["nr_tie_break_token"]
             # The validation ID and the portfolio application ID refer
             # to different records. Rebuild only the latter here.
-            ownership = {pid: canonical_hash([*scope, pid, eid, [week, slot]]) for pid in current}
-        else:
-            assert not verdicts
+            ownership[pid] = canonical_hash([*scope, pid, eid, [week, slot]])
+            origins[pid] = window, [week, slot]
+            validations[pid] = v
         assert current == ownership
-    return set(ownership)
+        assert all((a["origin"], a["origin_position"]) == origins[a["player_id"]] for a in apps)
+    return validations
+
+
+def _applicants(rows, eid, play, main_ref, scope):
+    return set(_validated(rows, eid, play, main_ref, scope, later=False))
 
 
 def _nominations(authority, direct, nominated, *, qualification):
@@ -63,17 +78,35 @@ def _nominations(authority, direct, nominated, *, qualification):
     return active
 
 
-def check_field(applicants, result, inputs, rankings, seeds):
+def _entry_order(applicants, ranks, submissions):
+    if submissions is None:
+        return sorted(applicants, key=ranks.__getitem__)
+    unranked = applicants - ranks.keys()
+    tokens = {p: submissions[p]["nr_tie_break_token"] for p in unranked}
+    assert len(set(tokens.values())) == len(tokens) and all(tokens.values())
+    return sorted(applicants - unranked, key=ranks.__getitem__) + sorted(
+        unranked, key=lambda p: (submissions[p]["decision_slot_ordinal"], tokens[p]),
+    )
+
+
+def check_field(applicants, result, inputs, rankings, seeds, *, submissions=None):
     """Derive both fields, nominations and seeds directly from four tables."""
     main_entry, q_entry, main_seed, q_seed = rankings
     for table in rankings:
-        assert applicants <= table.keys() and set(table.values()) == set(range(1, len(table) + 1))
+        assert set(table.values()) == set(range(1, len(table) + 1))
+        if submissions is None:
+            assert applicants <= table.keys()
+    main_pool = applicants
+    if submissions is not None:
+        assert submissions.keys() == applicants
+        assert all(v["entry_window"] in ("main", "qualification") for v in submissions.values())
+        main_pool = {p for p in applicants if submissions[p]["entry_window"] == "main"}
     field = result["approved_field"]
     assert field["event_id"] == inputs["event_id"]
     assert not field["withdrawn_player_ids"] and not inputs["withdrawn_player_ids"]
     assert seeds in (16, 32) and inputs["main_seed_count"] == seeds and inputs["qualification_seed_count"] == 32
-    direct = sorted(applicants, key=main_entry.__getitem__)[:104]
-    pool = sorted(applicants.difference(direct), key=q_entry.__getitem__)
+    direct = _entry_order(main_pool, main_entry, submissions)[:104]
+    pool = _entry_order(applicants.difference(direct), q_entry, submissions)
     assert field["direct_main_player_ids"] == inputs["direct_main_player_ids"] == direct
     assert field["qualification_player_ids"] == pool[:128]
     assert field["below_qualification_cut_player_ids"] == pool[128:]
@@ -99,7 +132,7 @@ def check_field(applicants, result, inputs, rankings, seeds):
     assert inputs["qualification_seed_player_ids"] == ordered[:32]
 
 
-def check_signed_field(runtime, item, inputs):
+def check_signed_field(runtime, item, inputs, *, later=False):
     from beta_engine.domain.run_packages import canonical_hash
     from beta_engine.experiment_gen2.native_entry_portfolio import key
 
@@ -133,6 +166,7 @@ def check_signed_field(runtime, item, inputs):
             assert pos not in rows
             rows[pos] = entry
     assert draw is not None
-    applicants = _applicants(rows, eid, play, main, (runtime.run_id, runtime.branch_id))
+    submissions = _validated(rows, eid, play, main, (runtime.run_id, runtime.branch_id), later=later)
     rankings = [{r.player_id: r.rank for r in tables[n].rows} for n in dates]
-    check_field(applicants, draw, inputs, rankings, item.components.format_template.main_seeds)
+    check_field(set(submissions), draw, inputs, rankings, item.components.format_template.main_seeds,
+                submissions=submissions if later else None)

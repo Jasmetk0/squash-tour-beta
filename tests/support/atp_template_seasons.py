@@ -102,14 +102,14 @@ def selection():
     }), players
 
 
-def preflight(request):
+def preflight(request, *, opening_wc=False):
     doc = compile_native_template_package(request)
     pilot = _read_edition_document(doc.entities, HORIZON, doc.explicit_scope)
     assert pilot.chronological_closure and pilot.schedule_week == 0
     assert [row.source_event().seeds_count for row in pilot.editions] == [16] * 6 + [32] * 2
     assert [row.shape.qualification_entrants for row in pilot.editions] == [128] * 8
     assert [row.shape.population for row in pilot.editions] == [240] * 8
-    assert [row.wild_card_slots for row in pilot.editions] == [0] + [8] * 7
+    assert [row.wild_card_slots for row in pilot.editions] == [8 if opening_wc else 0] + [8] * 7
     assert pilot.editions[0].edition_id == FEATURE
     assert len(pilot.all_finals) == 2
     ordered = []
@@ -127,18 +127,18 @@ def _record(path, value):
         json.dump(value, file, sort_keys=True)
 
 
-def _start(directory, request, size):
-    digest, order = preflight(request)
-    assert digest == SOURCE
+def _start(directory, request, size, *, source=SOURCE, opening_wc=False):
+    digest, order = preflight(request, opening_wc=opening_wc)
+    assert digest == source
     career = _create(directory, request, players=size)
     _record(directory / "opening.json", career.opening)
-    with career.serve() as tour:
+    with career.serve(startup_timeout=600) as tour:
         assert not tour.view()["state"]["editions"]
         scheduled = _step(tour, "schedule")
         assert scheduled["scheduled_edition_ids"] == order[1:]
         assert scheduled["finals_reservation_fingerprints"] == {s.edition_id: s.fingerprint for s in request.finals}
         head = tour.view()["saved_head_revision_id"]
-    with career.serve() as tour:
+    with career.serve(startup_timeout=600) as tour:
         assert tour.view()["saved_head_revision_id"] == head
         adopted = _step(tour, "adopt-draw")
         assert adopted["original_draw_fingerprint"] == scheduled["prestart_draws"][FEATURE]
@@ -180,7 +180,7 @@ def _segment(career, request, report, start, end):
     print("Cold segment", start, end, "cumulative matches", len(report["matches"]), flush=True)
 
 
-def _check_field(inputs, index):
+def _check_field(inputs, index, *, opening_wc=False):
     def unique(key):
         players = inputs.get(key, [])
         assert len(set(players)) == len(players)
@@ -190,7 +190,8 @@ def _check_field(inputs, index):
     wild = unique("wild_card_player_ids")
     q = unique("qualification_player_ids")
     q_wild = unique("qualification_wild_card_player_ids")
-    assert (len(direct), len(wild), len(q), len(q_wild)) == ((104, 8, 128, 8) if index else (112, 0, 128, 0))
+    expected = (104, 8, 128, 8) if index or opening_wc else (112, 0, 128, 0)
+    assert (len(direct), len(wild), len(q), len(q_wild)) == expected
     assert q_wild <= q and len(direct | wild | q) == 240
     main_seeds, q_seeds = unique("main_seed_player_ids"), unique("qualification_seed_player_ids")
     assert (len(main_seeds), len(q_seeds)) == (16 if index < 6 else 32, 32)
@@ -224,19 +225,50 @@ def _check_race(view, proof, spec, feeders):
     return points
 
 
+def _check_unplayed_draw(row, binding, evidence, slot):
+    # Native adoption already records the source revision before Q starts.
+    # Verify the exact pointer and the pending slot instead of treating
+    # played_saved_head as a count of played matches.
+    assert row["canonical_binding"] == binding
+    source = binding["saved_revision_id"]
+    assert source and row["created_saved_head"] == row["played_saved_head"] == source
+    assert row["draw_command_id"] == row["created_command_id"] == binding["draw_input"]["committed_by_command_id"]
+    assert row["draw"] and not row["result_confirmed"] and row["tournament_fingerprint"] is None
+    assert not evidence.get("matches") and not evidence.get("results")
+    assert slot["number"] == 1 and not slot["completed"] and not slot["blockers"] and not slot["conflicts"]
+    assert slot["remaining"] == len(slot["matches"]) == 64
+    ids, players = set(), []
+    for match in slot["matches"]:
+        assert not match["completed"] and match["edition_id"] == row["edition"]["edition_id"]
+        ids.add(match["match_id"])
+        players.extend([match["player_a_id"], match["player_b_id"]])
+    assert len(ids) == 64 and len(set(players)) == 128
+    assert set(players) == set(binding["draw_input"]["qualification_player_ids"])
+
+
 def _check_season(view, request, report, season):
     assert view["saved_head_revision_id"] == report["saved_head_revision_id"]
     assert view["tour_fingerprint"] == report["tour_fingerprint"]
     position = (season + 1) * 52
     expected, ids = defaultdict(dict), []
     ordinary = request.editions[:4 * (season + 1)]
-    assert set(report["ordinary_bindings"]) == {item.source.edition_id for item in ordinary}
+    # A first-week Q draw can already be signed in the previous season.
+    drawn = {item.source.edition_id for item in request.editions
+             if item.source.schedule.qualification[0].week.ordinal <= position}
+    assert set(report["ordinary_bindings"]) == drawn
+    for item in request.editions[len(ordinary):]:
+        eid = item.source.edition_id
+        if eid in drawn:
+            assert position == 52 and item.source.schedule.qualification[0].week.ordinal == position
+            row, = [e for e in view["state"]["editions"] if e["edition"]["edition_id"] == eid]
+            _check_unplayed_draw(row, report["ordinary_bindings"][eid],
+                                 view["edition_evidence"].get(eid, {}), view["next_slot"])
     for i, item in enumerate(ordinary):
         eid = item.source.edition_id
         current = view["edition_evidence"][eid]
         inputs = report["ordinary_bindings"][eid]["draw_input"]
         assert inputs["event_id"] == eid
-        _check_field(inputs, i)
+        _check_field(inputs, i, opening_wc=item.nominations is not None)
         check_ordinary_rounds(item, inputs, current["matches"])
         ids.extend(match["match_id"] for match in current["matches"])
         awards = _verify_awards(item, current)
@@ -267,16 +299,18 @@ def _check_season(view, request, report, season):
     }
 
 
-def _inspect(career, request, report, season, previous):
+def _inspect(career, request, report, season, previous, *, extra_checks=None):
     with career.serve(startup_timeout=600) as tour:
         status, view = _request("GET", tour.url, timeout=3600)
         assert status == 200
-    return _check_history(career, request, report, season, previous, view)
+    return _check_history(career, request, report, season, previous, view, extra_checks=extra_checks)
 
 
-def _check_history(career, request, report, season, previous, view):
+def _check_history(career, request, report, season, previous, view, *, extra_checks=None):
     result = _check_season(view, request, report, season)
-    expected = expected_details(request, report, view)
+    played = {item.source.edition_id: report["ordinary_bindings"][item.source.edition_id]
+              for item in request.editions if item.source.schedule.main[-1].week.ordinal < result["ordinal"]}
+    expected = expected_details(request, dict(report, ordinary_bindings=played), view)
     assert len(expected) == 971 * (season + 1)
     assert len(previous) == season
     rankings = {r["ordinal"]: r["ranking_digest"] for r in [*previous, result]}
@@ -289,9 +323,12 @@ def _check_history(career, request, report, season, previous, view):
             result["season_digest"] = digest
         else:
             assert checkpoint["season_digest"] == digest
+    reader, extra = "tests.support.atp_template_saved", {}
+    if extra_checks is not None:
+        reader, extra = extra_checks(view, expected, (previous or [result])[0]["head"])
     child = subprocess.run(
-        [sys.executable, "-m", "tests.support.atp_template_saved", str(career.database), career.run, career.source],
-        input=json.dumps({"head": result["head"], "selection": request.model_dump_json(),
+        [sys.executable, "-m", reader, str(career.database), career.run, career.source],
+        input=json.dumps({**extra, "head": result["head"], "selection": request.model_dump_json(),
                           "bindings": report["ordinary_bindings"], "matches": expected,
                           "finals": report["finals"], "rankings": rankings}),
         check=True, stdout=subprocess.PIPE, text=True, timeout=14_400,

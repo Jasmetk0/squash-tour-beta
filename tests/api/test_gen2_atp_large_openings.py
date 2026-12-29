@@ -83,7 +83,7 @@ def _prior_field(item, original, ids, count):
     assert inputs["qualifier_placeholder_ids"] == [f"Q{i}" for i in range(1, 17)]
 
 
-def _check_publication(view, binding, q, main):
+def _check_publication(view, binding, q, main, *, week=3):
     evidence = view["edition_evidence"][FEATURE]
     matches, results = evidence["matches"], evidence["results"]
     ids = {mid for group in q + main for mid in group}
@@ -91,7 +91,7 @@ def _check_publication(view, binding, q, main):
     assert len(results) == 240 and all(m["rally_count"] > 0 for m in matches)
     _check_awards(binding, q, main, matches, results)
     ranking = view["state"]["rankings"][-1]
-    assert ranking["week"] == {"season_index": 0, "week": 3}
+    assert ranking["week"] == {"season_index": 0, "week": week}
     awards = {r["player_id"]: r["main_points"] + r["qualification_points"] for r in results}
     assert {r["player_id"]: r["points"] for r in ranking["rows"] if r["points"]} == awards
     return sum(m["rally_count"] for m in matches)

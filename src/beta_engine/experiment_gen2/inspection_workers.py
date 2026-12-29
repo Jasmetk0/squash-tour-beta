@@ -46,6 +46,7 @@ class _Source:
     identity: tuple
     ids: dict
     portfolio: object | None = None
+    stream: object | None = None  # the sporting stream whose arithmetic the career was played with
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,7 @@ class _Read:
     branch_id: str
     sink: _Sink
     native_qmain: object | None = None
+    stream: object | None = None
 
 
 def _begin(progress):
@@ -79,7 +81,7 @@ def _worker(source, part):
     from beta_engine.experiment_gen2.edition_inspection import _Projection, _scan
 
     with closing(L5Store.inspection_reader(source.path, source.run_id, source.identity)) as store:
-        reader = _Read(source.run_id, source.branch_id, _Sink(store), source.portfolio)
+        reader = _Read(source.run_id, source.branch_id, _Sink(store), source.portfolio, source.stream)
         projection = _Projection(reader, source.ids)
         # A physical segment is a hint, never permission to split a week.
         if not _scan(projection, _counted(part[1]), require_boundary=part[0] != 0, private_process=True):
@@ -242,7 +244,10 @@ def segment_rows(runtime, ids, parts):
         portfolio = package
         workers = readers
     store = runtime.store
-    source = _Source(store.path, runtime.run_id, runtime.branch_id, store.file_identity, ids, portfolio)
+    from beta_engine.experiment_gen2.edition_inspection import sporting_stream
+
+    source = _Source(store.path, runtime.run_id, runtime.branch_id, store.file_identity, ids, portfolio,
+                     sporting_stream(runtime))
     return run_segments(source, parts, workers)
 
 

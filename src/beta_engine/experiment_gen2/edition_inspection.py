@@ -13,7 +13,7 @@ import gc
 import json
 import sys
 import threading
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 
 from pydantic import BaseModel, StrictStr, ValidationError
 
@@ -25,6 +25,7 @@ from beta_engine.application.calendar_tour_evidence import (
 from beta_engine.domain.players.calendar_native_sporting_checkpoint import (
     CalendarNativeSportingWeek,
 )
+from beta_engine.domain.players.sport_rng_v3 import world_stream
 from beta_engine.domain.tournaments.calendar_global_slots import (
     ClosedSlotRoster,
     GlobalSlot,
@@ -40,6 +41,7 @@ from beta_engine.experiment_gen2.ledger import (
     G2ConflictError,
     G2IntegrityError,
 )
+from beta_engine.experiment_gen2.match_rng import active_match_rng
 from beta_engine.experiment_gen2.native_encoding import active_writer, configured_writer
 from beta_engine.experiment_gen2.runtime_l5 import _event_model, acc_fold
 from beta_engine.experiment_gen2.saved_seasons import SavedSeasons
@@ -204,8 +206,20 @@ class _Projection:
         return {eid: self.rows[eid] for eid in self.ids}
 
 
+def sporting_stream(runtime):
+    """The stream whose arithmetic a career was played with, or None for the ordinary functions."""
+    return getattr(runtime, "stream", None) or world_stream(getattr(runtime, "world", None))
+
+
 def _scan(projection, events, *, require_boundary=False, private_process=False, load=_load):
     """Project every week of ``events``: digests, or whatever ``load`` decodes from authenticated texts."""
+    stream = sporting_stream(projection.runtime)
+    with nullcontext() if stream is None else active_match_rng(stream=stream):
+        return _scan_weeks(projection, events, require_boundary=require_boundary,
+                           private_process=private_process, load=load)
+
+
+def _scan_weeks(projection, events, *, require_boundary, private_process, load):
     runtime = projection.runtime
     pending = iter(events)
     if require_boundary and _event(runtime, next(pending), load=load) is not None:

@@ -11,6 +11,7 @@ from collections import Counter
 from hashlib import sha256
 from pathlib import Path
 
+from beta_engine.application.atp_earth_w52_reference import ATP_WINDOWS, projection_digest, verify_atp_windows
 from beta_engine.application.atp_earth_week_mapping import map_one
 from beta_engine.domain.calendar.run_calendar import RunCalendar
 from beta_engine.domain.canonical_records import canonical_bytes
@@ -24,6 +25,8 @@ PROFILES_SHA = "a1a237ddb97290e0c448113c34a6849a1ea523a410ba8c05428f97b7b9de0d5f
 SLAM_SHA = "712c161ef34c335c4a2b58fafed2491b2e24ba7042610305f689c6efa25a2707"
 ROSTER_SHA = "45fd7e85d5fe8124eeb19d9c65fa8a3fa615b2833682582e4b701fe2dd74595d"
 SLAM_WINDOWS_SHA = "1cef3fdd1915ecbae71618fcd44b46255a2db8bfa90b691ee99252953518b982"
+ALL_WINDOWS_SHA = "c8f300aa43ba28c52d9b9f0532d3aab60339b55b54cdf19a598aede4b1149526"
+PRIVATE_REVIEW_SHA = "6fd82eb86091d4d315f7e9cc26e4fef2539f3239f324428d9be9dfac93f3eb45"
 GATES = (
     "source-rights", "exact-template-version-and-edition-list-approval",
     "historical-format-and-match-adaptation", "explicit-main-and-qualification-slot-plan",
@@ -111,9 +114,15 @@ def _roster(rows):
 def _review(rows):
     # Private input for sport_template_review.mjs plan. The evidence digest
     # identifies source labels. None of the seven sporting components is supplied.
-    return {
+    members = _roster(rows)
+    verify_atp_windows(row for row in rows if row["category"] != "grand_slam")
+    if canonical_hash(_slam_windows(rows)) != SLAM_WINDOWS_SHA:
+        raise ValueError("Grand Slam Main projections differ from the pinned W52 reference")
+    if projection_digest(rows) != ALL_WINDOWS_SHA:
+        raise ValueError("Combined ATP and Grand Slam projections differ from the pinned W52 reference")
+    document = {
         "scope": {"id": "diagnostic:atp-w52:" + ROSTER_SHA, "first_year": 2000, "last_year": 2001},
-        "expected_editions": _roster(rows),
+        "expected_editions": members,
         "templates": [],
         "bindings": [
             {"edition_id": row["id"], "state": "blocked", "evidence_sha256": canonical_hash(row),
@@ -121,6 +130,9 @@ def _review(rows):
             for row in rows
         ],
     }
+    if canonical_hash(document) != PRIVATE_REVIEW_SHA:
+        raise ValueError("W52 evidence differs from the pinned private planner input")
+    return document
 
 
 def _season(rows, coverage):
@@ -147,11 +159,10 @@ def preflight(slam_calendar, *, private_bundle=None):
     coverage = audit(calendar, sporting, list(YEARS))
     rows = sorted((*_atp_rows(calendar), *_slam_rows(slams)), key=lambda row: (row["year"], row["id"]))
     review = _review(rows)
-    if canonical_hash(_slam_windows(rows)) != SLAM_WINDOWS_SHA:
-        raise ValueError("Grand Slam Main projections differ from the pinned W52 reference")
     report = {
         "schema": "atp-earth-w52-preflight.v1", "status": "BLOCKED",
         "roster_sha256": ROSTER_SHA, "private_review_sha256": canonical_hash(review),
+        "atp_windows_sha256": ATP_WINDOWS, "combined_windows_sha256": ALL_WINDOWS_SHA,
         "sources": {"atp_calendar": ATP_SHA, "slam_calendar": SLAM_SHA, "sporting_profiles": PROFILES_SHA},
         "proposed_clock": CLOCK.to_metadata(),
         "required_saved_ordinals": [CLOCK.ordinal(season, 1) for season in range(3)],

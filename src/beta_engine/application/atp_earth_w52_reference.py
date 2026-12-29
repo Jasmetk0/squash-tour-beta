@@ -22,6 +22,17 @@ CHILDREN = (
 )
 
 
+def projection_digest(rows):
+    """Canonical identity of every event and its own W52 window, regardless of input order."""
+    windows = [{key: row[key] for key in ("id", "year", "category", "weeks")} for row in rows]
+    return canonical_hash(sorted(windows, key=lambda row: row["id"]))
+
+
+def verify_atp_windows(rows):
+    if projection_digest(rows) != ATP_WINDOWS:
+        raise ValueError("Saved ATP dates do not reproduce the pinned W52 projection")
+
+
 def _saved_setup(state):
     versions = {(v.package_id, v.source_version): v for v in state.package_versions}
     setup = versions.get((CALENDAR_SETUP_ID, 7))
@@ -68,8 +79,7 @@ def saved_w52_reference(*, state, calendar, mapping, report):
         "category": bindings[event["source_identity"]]["category_id"],
         "weeks": [week["season_week"] for week in event["run_weeks"]],
     } for event in report["events"]]
-    if canonical_hash(sorted(rows, key=lambda row: row["id"])) != ATP_WINDOWS:
-        raise ValueError("Saved ATP dates do not reproduce the pinned W52 projection")
+    verify_atp_windows(rows)
     profiles = {e.source_entity_id for e in state.entities if e.source_package_id == SPORTING_PACKAGE_ID}
     if profiles.intersection(bindings):
         raise ValueError("Changed W52 sporting coverage needs a new review")

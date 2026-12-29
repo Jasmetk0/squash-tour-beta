@@ -3,6 +3,7 @@ import json
 import os
 from datetime import date
 from hashlib import sha256
+from pathlib import Path
 
 import pytest
 
@@ -29,6 +30,36 @@ def test_real_calendar_atp_only_never_fills_the_slam_gap(sources):
         assert year["slams"] == year["atp_sporting_profiles"] == 0
         assert year["missing_atp_profiles"] == 65
     with pytest.raises(ValueError, match="roster differs"):
+        check._review(rows)
+
+
+def test_swapping_two_dates_preserves_roster_and_occupancy_but_invalidates_the_projection(sources):
+    rows, coverage = sources
+    check.verify_atp_windows(reversed(rows))
+    changed = [dict(row) for row in rows]
+    a, b = [next(row for row in changed if row["year"] == 2000 and row["weeks"] == [week]) for week in (8, 33)]
+    a["weeks"], b["weeks"] = b["weeks"], a["weeks"]
+    assert check._season(rows, coverage[0]) == check._season(changed, coverage[0])
+    with pytest.raises(ValueError, match="ATP.*W52"):
+        check.verify_atp_windows(changed)
+
+
+@pytest.mark.skipif(not os.environ.get("SQUASH_W52_SLAM_CALENDAR"), reason="Private pinned Slam source required")
+def test_private_handoff_rejects_changed_projections_or_planner_input(tmp_path):
+    slam = Path(os.environ["SQUASH_W52_SLAM_CALENDAR"])
+    report, original = check.preflight(slam, private_bundle=tmp_path / "verified")
+    assert report["status"] == "BLOCKED" and report["historical_edition_credit"] == 0
+    assert report["atp_windows_sha256"] == check.ATP_WINDOWS
+    assert report["combined_windows_sha256"] == check.ALL_WINDOWS_SHA
+    assert report["private_review_sha256"] == check.PRIVATE_REVIEW_SHA == check.canonical_hash(original)
+    atp = list(check._atp_rows(check._read(check.ROOT / "calendar.json", check.ATP_SHA)))
+    slams = list(check._slam_rows(check._read(slam, check.SLAM_SHA)))
+    rows = sorted([*atp, *slams], key=lambda row: (row["year"], row["id"]))
+    assert check._review(rows) == original
+    with pytest.raises(ValueError, match="private planner input"):
+        check._review([{**row, "source_sha256": "f" * 64} if row is atp[0] else row for row in rows])
+    slams[0]["weeks"] = [1, 2]
+    with pytest.raises(ValueError, match="Grand Slam Main projections"):
         check._review(rows)
 
 

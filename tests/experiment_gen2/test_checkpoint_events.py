@@ -3,9 +3,11 @@
 import gc
 import hashlib
 import lzma
+import sqlite3
 import threading
 import weakref
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 
 import pytest
@@ -190,6 +192,46 @@ def test_failed_read_releases_reader_without_cyclic_gc(store, damage):
     finally:
         if enabled:
             gc.enable()
+
+
+@pytest.mark.parametrize("pinned", [False, True])
+@pytest.mark.parametrize("changed", [False, True])
+def test_wal_writer_between_reads_of_the_same_event(store, pinned, changed):
+    raw = b"event" * 40
+    key = _insert(store, raw)
+    original = zlib.compress(raw)
+    replacement = lzma.compress(raw + (b"!" if changed else b""), preset=0)
+    update = "UPDATE l5_blobs SET body=? WHERE digest=?"
+
+    def publish():
+        with closing(sqlite3.connect(store.path, isolation_level=None)) as writer:
+            writer.execute(update, (replacement, key))
+
+    with closing(store.fresh_reader()) as reader, ThreadPoolExecutor(1) as pool:
+
+        def source():
+            store.db.execute(update, (original, key))
+            if pinned:
+                reader.db.execute("BEGIN")
+            try:
+                yield key
+                pool.submit(publish).result(timeout=10)
+                yield key
+            finally:
+                if pinned:
+                    reader.db.rollback()
+
+        result, _, _, proofs = _compare(reader, source)
+        assert reader._read_blob_body(key) == replacement
+
+    expected = [(key, l5store.packed_digest(original))]
+    if changed and not pinned:
+        assert result[0] is G2IntegrityError
+    else:
+        assert result[1] == 2
+        second = original if pinned else replacement
+        expected.append((key, l5store.packed_digest(second)))
+    assert proofs == expected
 
 
 def test_alternate_readers_own_authentication(store):

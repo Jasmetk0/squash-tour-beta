@@ -915,3 +915,62 @@ def test_admitted_names_do_not_enumerate_future_source_or_override_existing_name
     with pytest.raises(G2IntegrityError, match="admitted birthday"):
         _add_admitted_names(probe, names)
     assert "future" not in names
+
+
+@pytest.mark.parametrize(("width", "offset"), [(52, 1), (61, 37)])
+@pytest.mark.parametrize("kept", [False, True])
+def test_saved_entry_publication_boundary_even_for_empty_lists(monkeypatch, width, offset, kept):
+    from beta_engine.api import gen2_managed_history as history
+
+    clock = RunCalendar(width, offset, 2030, 2)
+    probe = SimpleNamespace(clock=clock, signed=SimpleNamespace(week=SimpleNamespace(ordinal=width - 1)))
+    publication = dict(season_index=1, week=1, slot=1, draw_outcome=None)
+    rows = [dict(edition_id="e", name="Cup", **publication)]
+    monkeypatch.setattr(history, "_revision", lambda runtime, target, project: project(probe))
+    monkeypatch.setattr(history.saved_reader, "enabled", lambda: kept)
+    monkeypatch.setattr(history, "ShownEditions", lambda rt: rows)
+    monkeypatch.setattr(history, "published_entries", lambda rt, eid=None: (rows, None) if eid is None else ([], publication))
+    monkeypatch.setattr(history, "shown_entries", lambda rt, eid: ([], publication))
+
+    def read(eid):
+        kind = "entry-applications" if eid else "entry-editions"
+        return history.saved_sport_history(None, "selected", kind=kind, edition_id=eid)
+
+    for eid in (None, "e"):
+        with pytest.raises(G2IntegrityError, match="Entry publication is later"):
+            read(eid)
+    probe.signed.week.ordinal = width
+    assert read(None)["rows"] == rows
+    empty = read("e")
+    assert empty["rows"] == [] and empty["entry_publication"] == publication
+    probe.signed.week.ordinal -= 1
+    with pytest.raises(G2IntegrityError, match="Entry publication is later"):
+        read("e")
+
+
+@pytest.mark.parametrize(("width", "offset"), [(52, 1), (61, 37)])
+def test_saved_seasons_require_a_visible_transition_or_actual_final_closure(monkeypatch, width, offset):
+    from beta_engine.api import gen2_managed_history as history
+    from beta_engine.domain.calendar.run_week_position import RunWeekPosition
+
+    clock = RunCalendar(width, offset, 2030, 2)
+    last = RunWeekPosition(calendar=clock, season_index=0, week=width)
+    first = RunWeekPosition(calendar=clock, season_index=1, week=1)
+    transition = SimpleNamespace(completed_week=last, target_week=first,
+                                 public_event={"kind": "season_transition_completed"})
+    probe = SimpleNamespace(clock=clock, signed=SimpleNamespace(week=last, transitions=(transition,)),
+                            pointer_id="b", payload={})
+    monkeypatch.setattr(history, "_directory", lambda rt, name: ())
+    with pytest.raises(G2IntegrityError, match="Season transition is later"):
+        history._season_rows(probe)
+    probe.signed.week = first
+    assert history._season_rows(probe) == (0,)
+    closure = {"completed_week": {"season_index": 1, "week": width}}
+    probe.payload = {"run": {"native_branch_closures": {"b": closure}}}
+    with pytest.raises(G2IntegrityError, match="Final closure is later"):
+        history._season_rows(probe)
+    probe.signed.week = RunWeekPosition(calendar=clock, season_index=1, week=width)
+    assert history._season_rows(probe) == (0, 1)
+    closure["completed_week"]["week"] -= 1
+    with pytest.raises(G2IntegrityError, match="season boundary"):
+        history._season_rows(probe)

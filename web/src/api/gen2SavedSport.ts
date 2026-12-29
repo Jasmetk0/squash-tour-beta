@@ -27,6 +27,8 @@ function visibleAt(season: unknown, week: unknown, selected: SavedWeek, includeS
 }
 
 function visibleRow(kind: SportKind, item: Record<string,unknown>, selected: SavedWeek) {
+  if (kind === 'seasons') return int(item.season_index) && item.season_index <= selected.season_index
+  if (kind === 'entry-editions') return visibleAt(item.season_index, item.week, selected)
   if (kind === 'editions' && !item.confirmed) return true
   if (kind === 'editions' || kind === 'publications' || kind === 'player-results'
     || kind === 'player-open-matches' || isPlayerHistory(kind)) {
@@ -128,7 +130,8 @@ export async function inspectSavedSport(view: TourView, row: SavedSportRevision,
   }
   if (kind === 'entry-applications') {
     const publication = value.entry_publication
-    if ((publication === null ? page.total !== 0 : !entryPublication(publication) || Object.keys(publication).length !== 4)
+    if ((publication === null ? page.total !== 0 : !entryPublication(publication)
+      || !visibleAt(publication.season_index, publication.week, row) || Object.keys(publication).length !== 4)
       || new Set(page.rows.map(r => r.player_id)).size !== page.rows.length) {
       throw new Error('Public Entry list does not match the Saved revision')
     }

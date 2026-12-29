@@ -306,11 +306,25 @@ def _player_publication(probe, item, player_id, *, with_source):
     return {**source, "rank": row.rank if row is not None else None, "points": row.points if row is not None else None}
 
 
+def _entry_week(probe, publication):
+    # This is the completed decision slot, not the scheduled tournament date.
+    _saved_ordinal(probe, SimpleNamespace(**publication), "Entry publication")
+
+
 def _entry_rows(probe, edition_id):
     if edition_id is None:
         source = ShownEditions(probe) if saved_reader.enabled() else published_entries(probe)[0]
-        return source, lambda row: row, {}
+
+        def checked(row):
+            _entry_week(probe, row)
+            return row
+
+        return source, checked, {}
     published, publication = (shown_entries if saved_reader.enabled() else published_entries)(probe, edition_id)
+    if publication is not None:
+        _entry_week(probe, publication)
+    elif published:
+        raise G2IntegrityError("Applicants lack a Saved Entry publication")
     names = _names(probe) if published else {}
     # Never model or expose private priorities through ordering.
     source = sorted(published, key=lambda it: (names.get(it["player_id"], "").casefold(), it["player_id"]))
@@ -344,10 +358,22 @@ def _confirmed_rows(probe, kind, edition_id, player_id):
 
 def _season_rows(probe):
     transitions = _members(probe, "tour.transitions", probe.signed.transitions)
-    view = SimpleNamespace(week=probe.signed.week, transitions=(
-        _blob(probe, it, CalendarTourTransition) for it in transitions
-    ))
-    return completed_season_indices(view, saved_final_closure(probe.payload, probe.pointer_id))
+
+    def checked_transitions():
+        for item in transitions:
+            transition = _blob(probe, item, CalendarTourTransition)
+            if transition.public_event.get("kind") == "season_transition_completed":
+                _saved_ordinal(probe, transition.target_week, "Season transition")
+            yield transition
+
+    closure = saved_final_closure(probe.payload, probe.pointer_id)
+    if closure:
+        completed = SimpleNamespace(**closure["completed_week"])
+        _saved_ordinal(probe, completed, "Final closure")
+        if completed.week != probe.clock.weeks_per_year:
+            raise G2IntegrityError("Final closure is not at the season boundary")
+    view = SimpleNamespace(week=probe.signed.week, transitions=checked_transitions())
+    return completed_season_indices(view, closure)
 
 
 def _player_result_rows(probe, player_id):

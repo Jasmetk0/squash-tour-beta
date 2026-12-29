@@ -13,6 +13,7 @@ import {ManagedPlayerResults} from './ManagedPlayerResults'
 type Mode = Exclude<SportKind,'player-rankings'> | 'ranking'
 type Selection = {
   mode: Mode; item?: string; itemName?: string; publication?: {ordinal: number; fingerprint: string}
+  entry?: Record<string,unknown>
   filter?: SportFilter; back?: {selected: SelectedPage; contributions?: Breakdown}
 }
 type SelectedPage = Selection & {page: SportPage}
@@ -64,7 +65,16 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Saved
         }
         return page
       }
-      return inspectSavedSport(view,row,mode,offset,signal,item,filter)
+      const page = await inspectSavedSport(view,row,mode,offset,signal,item,filter)
+      if (mode === 'entry-applications') {
+        const expected = selection.entry
+        const actual = page.entryPublication
+        if (!expected || !actual || expected.season_index !== actual.season_index || expected.week !== actual.week
+          || expected.slot !== actual.slot || expected.draw_outcome !== actual.draw_outcome) {
+          throw new Error('Saved Entry publication changed')
+        }
+      }
+      return page
     }, page => setSelected({...selection,page}), () => setSelected(undefined))
   }
   function loadContributions(player: PlayerPublication, offset=0) {
@@ -167,7 +177,7 @@ export function ManagedSavedSport({view,row,locked}: {view: TourView; row: Saved
         {selected.mode === 'entry-editions' && <>{String(r.name)} · S{Number(r.season_index)+1} · W{String(r.week)}
           {' · '}{cs ? 'Slot přihlášek' : 'Entry slot'} {String(r.slot)}{' '}
           <button type="button" disabled={busy} onClick={() =>
-            load({mode:'entry-applications',item:String(r.edition_id),itemName:String(r.name)})}
+            load({mode:'entry-applications',item:String(r.edition_id),itemName:String(r.name),entry:r})}
             aria-label={label('entry-applications') + ': ' + String(r.name)}>{label('entry-applications')}</button></>}
         {selected.mode === 'entry-applications' && <>{who(r)} · {r.origin === 'main'
           ? (cs ? 'Přihláška z hlavního okna' : 'Applied in Main Entry window')

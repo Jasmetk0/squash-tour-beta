@@ -430,3 +430,33 @@ it.each(['valid','foreign','empty','duplicate','wrong-week','future-week','futur
   await user.click(screen.getByRole('button',{name:'Back · Player’s Official ranking history'}))
   expect(screen.getByRole('button',{name:'Confirmed tournament history'})).toBeInTheDocument()
 })
+
+
+it.each(['list','empty','slot','outcome','missing'])('rejects inconsistent Saved Entry publication (%s)', async scenario => {
+  const publication = {season_index:1,week:2,slot:1,draw_outcome:null}
+  const network = vi.fn((path:string, init?:RequestInit) => {
+    expect(init?.method).toBe('GET')
+    const params = new URL(path,'http://127.0.0.1').searchParams
+    const kind = params.get('kind')
+    const list = kind === 'entry-editions'
+    const rows = list ? [{...publication,edition_id:'cup',name:'Cup',week:scenario === 'list' ? 3 : 2}] : []
+    const detail = scenario === 'missing' ? null : {...publication,
+      season_index:scenario === 'empty' ? 2 : 1,slot:scenario === 'slot' ? 2 : 1,
+      draw_outcome:scenario === 'outcome' ? 'drawn' : null}
+    const result = {...envelope,schema_version:'gen2_managed_saved_sport_history.v1',kind,
+      edition_id:params.get('edition_id'),player_id:null,offset:0,next_offset:null,total_rows:rows.length,rows,
+      ...(list ? {} : {entry_publication:detail})}
+    return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json'}})
+  })
+  vi.stubGlobal('fetch',network)
+  localStorage.setItem('squash-engine-language-v1','en')
+  render(<LanguageProvider><ManagedSavedSport view={view} row={row} locked={false}/></LanguageProvider>)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button',{name:'Published Entry lists'}))
+  if (scenario !== 'list') await user.click(await screen.findByRole('button',{name:'Published applicants: Cup'}))
+  const error = scenario === 'list' ? 'Invalid Saved sport history'
+    : scenario === 'empty' ? 'Public Entry list does not match the Saved revision' : 'Saved Entry publication changed'
+  expect(await screen.findByRole('alert')).toHaveTextContent(error)
+  expect(screen.queryByText(/Published after slot/)).not.toBeInTheDocument()
+  expect(network).toHaveBeenCalledTimes(scenario === 'list' ? 1 : 2)
+})

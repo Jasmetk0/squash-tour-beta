@@ -110,7 +110,16 @@ shows the first 16 hex digits of `standing_digest`.
 | S2 W6 | 1,204 | 65,001 | 540 | `a9efbd7b9c8e7802` |
 | S2 W10 | 1,204 | 65,001 | 542 | `e2c48706979e77e5` |
 | S2 W11 | 1,204 | 65,001 | 542 | `4700a1b0192bf442` |
+| S3 W1 | 1,986 | 108,348 | 555 | `65c7dc073888ca59` |
 
 On the W10 to W11 boundary the S1 result fell out of the counted
 results and the S2 title remained. The two standings changed without
 any new matches. The S2 Draw had used the pinned S1 W52 ranking.
+
+The final cold read on `0ae9c82c8126a8aebcdd0e683462d8f1a763e2e4`
+confirmed all ten results, 555 ranking rows and the earlier pinned
+Viewer page. The eight leg receipts contain 275 distinct Saved steps.
+There were 71 live Entry commands, 90 slots, ten result confirmations,
+102 weekly transitions and two season transitions. The final standings
+digest is `65c7dc073888ca596bb2400025e82fc0c6284ba8fe6e19598d78683df6a4c1ce`.
+The original-root audit is a separate check.

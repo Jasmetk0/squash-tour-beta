@@ -61,6 +61,44 @@ in a separate run. A separate 30-test selection covered Finals admission,
 managed history, one and two Finals, small frozen replacements and
 post-draw repairs. Counts overlap.
 
+## Week 1 opening and Finals on one schedule
+
+The earlier importer rejected an opening notice and a later Finals
+reservation even when each compiled separately. The combination now
+requires chronological Finals and ordinary schedule templates. The
+signed Schedule lists only actual planned rows and authenticates the
+opening facts and every Finals reservation. A live Draw or adoption of
+an existing pre-start Draw inserts the opening exactly once in the
+declared order, leaving other Saved authorities in place.
+
+The opening can be absent while its Draw is pending. A missing row
+afterwards needs a verified cancellation or a confirmed archived result.
+A pre-start Draw cannot be cancelled by a live insufficient-field
+receipt. Controls cover wrong owners, order, missing reservations,
+substituted notices, an integer in place of confirmation and non-integer
+positions. Existing FAX order and ordinary scheduling remain separate.
+
+Two real local HTTP and SQLite cases each played 12 Q and 27 Main
+matches, confirmed 40 results, admitted eight players and played 12
+group and three knockout matches. Both audited 29 commands from the
+original root, restored a fork to the signed Schedule, reproduced the
+Draw and audited the fork. A cold read inspected all 54 matches, three
+announcement cuts and the original Best 7 ranking. A different policy
+and a later ranking were rejected.
+
+| Synthetic opening | Ranking ordinal | Ordinary rallies |
+|---|---:|---:|
+| Live Draw at W1 | −3 | 2,040 |
+| Adopt the pre-start Draw at W1 | −4 | 2,053 |
+
+```sh
+PYTHONPATH=.:src python -m pytest -q \
+  tests/api/test_gen2_template_opening_finals.py \
+  tests/api/test_gen2_ordinary_template_{archive_order,l5_bulletin,w1_draw,w1_play,finals}.py \
+  tests/api/test_gen2_underfilled_finals_resilience_e2e.py \
+  tests/experiment_gen2/test_native_finals_{reservation,admission}.py
+```
+
 ## Proposals for the coordinator of #2476
 
 1. Retain the immutable entry list for audit. Review the wider shared

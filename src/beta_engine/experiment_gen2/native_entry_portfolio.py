@@ -130,8 +130,15 @@ class EntryPortfolio(native_qmain.NativeQMainPair):
             prior = spec.opening_notice.prior
             if prior and publications.setdefault(prior.effective.ordinal, prior) != prior:
                 raise ValueError("OPENING_CONFLICTING_HISTORICAL_PUBLICATIONS")
-        if notices and (self.all_finals or len(set(notices)) != len(notices)):
-            raise ValueError("Opening notices require unique records and ordinary Editions")
+        if len(set(notices)) != len(notices):
+            raise ValueError("Opening notices require unique records")
+        if notices and self.all_finals and (
+            not self.chronological_closure or any(
+                not isinstance(e, GeneralSchedulePortfolioEdition) or isinstance(e, ReviewedFaxV03PortfolioEdition)
+                for e in self.editions
+            )
+        ):
+            raise ValueError("Opening notices with Finals require chronological template Editions")
         orders = {getattr(e, "portfolio_order_policy", None) for e in self.editions}
         if len(orders) != 1:
             raise ValueError("A Portfolio cannot mix ordinary archive orders")
@@ -459,6 +466,24 @@ def _schedule_facts(rt, pilot):
     return facts
 
 
+def _planned_sources(pilot):
+    """Opening notices already exist. Only actual planned rows belong in Schedule."""
+    return tuple(s for s in pilot.schedule_sources() if not isinstance(s, OpeningPortfolioEdition))
+
+
+def _schedule_metadata(pilot, planned):
+    facts = {}
+    if pilot.finals is not None:
+        facts["finals_reservation_fingerprint"] = pilot.finals.fingerprint
+    elif pilot.finals_reservations:
+        facts["finals_reservation_fingerprints"] = {
+            spec.edition_id: spec.fingerprint for spec in pilot.all_finals}
+    if pilot.chronological_closure:
+        facts["portfolio_order_policy"] = CHRONOLOGICAL_ORDER
+        facts["scheduled_edition_ids"] = [s.edition_id for s in planned]
+    return facts
+
+
 def verify_opening_notices(rt, pilot, portfolio_fingerprint):
     """Match the signed W1 schedule to the public facts already in the root."""
     facts = _schedule_facts(rt, pilot)
@@ -472,10 +497,11 @@ def verify_opening_notices(rt, pilot, portfolio_fingerprint):
     info = _entry_from_receipt(signed, pilot, portfolio_fingerprint=portfolio_fingerprint)
     intent = PortfolioCommand(stage="schedule", ordinal=1)
     command = confirmed_slot_command(signed, key(0, "schedule"), intent)
+    expected = {"portfolio": portfolio_fingerprint, "stage": "schedule", "week": 0, "ordinal": 1,
+                **facts, **_schedule_metadata(pilot, _planned_sources(pilot))}
     if (command is None or not command.get("expected_saved_head")
             or not matches_slot_position(info, 0, intent)
-            or info != {"portfolio": portfolio_fingerprint, "stage": "schedule", "week": 0,
-                        "ordinal": 1, **facts}):
+            or info != expected or canonical_bytes(info) != canonical_bytes(expected)):
         raise G2IntegrityError("Opening notice differs from the signed Portfolio schedule")
     return ids
 
@@ -1007,26 +1033,19 @@ class PortfolioEntryService(CalendarTourService):
         pilot = rt.native_qmain
         state, command = execution.state, execution.command
         result, info = execution.result, execution.info
+        sources = _planned_sources(pilot)
         planned = tuple(CalendarEditionAuthority(
             edition=(spec.planned_edition(run_id=state.run_id, branch_id=state.branch_id,
                                           command_id=command.command_id)
                      if isinstance(spec, NativeFinalsReservation) else _planned_edition(spec)),
             created_command_id=command.command_id, created_saved_head=rt.head_id,
-        ) for spec in pilot.schedule_sources() if not isinstance(spec, OpeningPortfolioEdition))
+        ) for spec in sources)
         # Historical notices cannot be represented by an unbound planned
         # Edition. The normal canonical Draw will adopt each one exactly once.
         facts = _schedule_facts(rt, pilot)
         if facts["opening_notices"]:
             info.update(facts)
-        if pilot.finals is not None:
-            info["finals_reservation_fingerprint"] = pilot.finals.fingerprint
-        elif pilot.finals_reservations:
-            info["finals_reservation_fingerprints"] = {
-                spec.edition_id: spec.fingerprint for spec in pilot.all_finals}
-
-        if pilot.chronological_closure:
-            info["portfolio_order_policy"] = CHRONOLOGICAL_ORDER
-            info["scheduled_edition_ids"] = [row.edition.edition_id for row in planned]
+        info.update(_schedule_metadata(pilot, sources))
         return state.model_copy(update={"editions": (*state.editions, *planned)}), {**result, "entry": info}
 
     def _apply_finals_admission(self, execution):
@@ -1192,13 +1211,31 @@ class PortfolioEntryService(CalendarTourService):
         if q_wc is not None:
             detail["initial_qualification_wild_card_authority"] = q_wc.model_dump(mode="json")
         attach_wc_reserve_evidence(detail, spec, field, wild_cards, q_wc)
-        next_editions = (
-            tuple(adopted if row.edition.edition_id == spec.edition_id else row for row in state.editions)
-            if pilot.chronological_closure or isinstance(spec, ReviewedFaxV03PortfolioEdition)
-            else (*others, adopted)
-        )
+        if pilot.chronological_closure and isinstance(spec, OpeningPortfolioEdition):
+            next_editions = _insert_opening(pilot, state.editions, adopted)
+        elif pilot.chronological_closure or isinstance(spec, ReviewedFaxV03PortfolioEdition):
+            next_editions = tuple(adopted if row.edition.edition_id == spec.edition_id else row
+                                  for row in state.editions)
+        else:
+            next_editions = (*others, adopted)
         return state.model_copy(update={"editions": next_editions}), {
             **result, **detail, "entry": {**info, "outcome": "drawn"}}
+
+
+def _insert_opening(pilot, active, adopted):
+    """Insert once in terminal-week order. Never reorder existing Saved authorities."""
+    position = {source.edition_id: index for index, source in enumerate(pilot.schedule_sources())}
+    target = position[adopted.edition.edition_id]
+    index = 0
+    last = -1
+    for row in active:
+        current = position.get(row.edition.edition_id, -1)
+        if current == target or current <= last:
+            raise G2IntegrityError("Opening Draw conflicts with the owned Schedule order")
+        if current < target:
+            index += 1
+        last = current
+    return (*active[:index], adopted, *active[index:])
 
 
 def _receipt_position(rt):
@@ -1587,12 +1624,13 @@ def _chronological_authorities(rt, pilot, active):
     fingerprint = pilot.fingerprint
     info = _entry_from_receipt(signed, pilot, portfolio_fingerprint=fingerprint)
     all_ids = tuple(source.edition_id for source in sources)
+    planned_ids = [s.edition_id for s in sources if not isinstance(s, OpeningPortfolioEdition)]
     if (info.get("portfolio_order_policy") != CHRONOLOGICAL_ORDER
-            or info.get("scheduled_edition_ids") != list(all_ids)):
+            or info.get("scheduled_edition_ids") != planned_ids):
         raise G2IntegrityError("Chronological Portfolio differs from its owned Schedule order")
     active_ids = tuple(row.edition.edition_id for row in active)
     active_set = set(active_ids)
-    cancelled, archive_ids = set(), []
+    pending, cancelled, archive_ids = set(), set(), []
     finals_archived = 0
     missing = {}
     for source in sources:
@@ -1606,16 +1644,33 @@ def _chronological_authorities(rt, pilot, active):
             # presence verifier (including historical archive lookup).
             finals_archived += 1
             continue
+        draw_id = key(source.draw_week.ordinal, "draw", edition_id=eid)
+        if (isinstance(source, OpeningPortfolioEdition)
+                and rt.state.week.ordinal <= max(0, source.draw_week.ordinal)
+                and not has_receipt(rt, draw_id)):
+            # The signed opening notice has no placeholder before live Draw
+            # or W1 adoption. Its authority becomes mandatory at that step.
+            pending.add(eid)
+            continue
         if rt.state.week.ordinal < source.draw_week.ordinal:
             raise G2IntegrityError("Chronological Portfolio lacks an upcoming Edition")
-        missing[key(source.draw_week.ordinal, "draw", edition_id=eid)] = source
+        missing[draw_id] = source
     # Stream each intersecting archive segment only once. Keep only the small
     # outcome projection, not the potentially large receipt (field and draw).
     outcomes = {}
     for signed_draw in rt.iter_history_receipts(missing) if missing else ():
-        outcomes[signed_draw.command_id] = _entry_from_receipt(
+        outcome = _entry_from_receipt(
             signed_draw, pilot, portfolio_fingerprint=fingerprint,
         ).get("outcome")
+        source = missing[signed_draw.command_id]
+        if outcome == "insufficient_applications" and isinstance(source, OpeningPortfolioEdition):
+            from beta_engine.experiment_gen2.native_finals_admission import _is_verified_cancelled_draw_receipt
+
+            if not _is_verified_cancelled_draw_receipt(
+                signed_draw, draw_id=signed_draw.command_id, source=source, portfolio_fingerprint=fingerprint,
+            ):
+                raise G2IntegrityError("Opening cancellation differs from the signed Draw slot")
+        outcomes[signed_draw.command_id] = outcome
     for command_id, source in missing.items():
         eid = source.edition_id
         if command_id not in outcomes:
@@ -1632,7 +1687,7 @@ def _chronological_authorities(rt, pilot, active):
     if set(histories) != set(archive_ids) or any(not a.result_confirmed for a in histories.values()):
         raise G2IntegrityError("Chronological Portfolio lacks its confirmed archived Edition")
     archived = [histories[eid] for eid in archive_ids]
-    remaining = tuple(eid for eid in all_ids if eid not in cancelled)
+    remaining = tuple(eid for eid in all_ids if eid not in cancelled and eid not in pending)
     closed_count = len(archived) + finals_archived
     if (closed_count != rt.closed["tour.editions"].base
             or active_ids != remaining[closed_count:]):

@@ -226,6 +226,10 @@ def test_tampered_or_missing_cancellation_receipt_fails_closed():
     )
     for bad_kwargs in (
         {"explicit_confirmation": False},
+        {"explicit_confirmation": 1},
+        {"week": float(source.draw_week.ordinal)},
+        {"ordinal": True},
+        {"data": {**valid_data, "ordinal": 1.0}},
         {"outcome": "drawn"},
         {"portfolio": "0" * 64},
         {"week": source.draw_week.ordinal + 1},

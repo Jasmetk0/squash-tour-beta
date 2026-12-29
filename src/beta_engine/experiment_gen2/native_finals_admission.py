@@ -13,6 +13,7 @@ from typing import Literal, NamedTuple
 from pydantic import Field
 
 from beta_engine.application.native_entry_portfolio_slot import eligible_native_identities
+from beta_engine.domain.calendar.prestart_week import PrestartWeek
 from beta_engine.domain.finals import (
     WorldTourFinalsRaceConfiguration, WorldTourFinalsRaceInput,
     WorldTourFinalsRacePlayer, WorldTourFinalsRaceResult, WorldTourFinalsRaceSnapshot,
@@ -108,29 +109,20 @@ def _terminal_receipts(rt, required):
 
 
 def _is_verified_cancelled_draw_receipt(signed_draw, *, draw_id, source, portfolio_fingerprint):
-    if signed_draw is None or signed_draw.command_id != draw_id:
-        return False
-    if not signed_draw.request.get("explicit_confirmation"):
-        return False
-    from beta_engine.experiment_gen2.native_entry_portfolio import PortfolioCommand
+    from beta_engine.experiment_gen2.native_entry_portfolio import (
+        PortfolioCommand, confirmed_slot_command, matches_slot_position,
+    )
 
-    cmd = signed_draw.request.get("command", {})
-    expected_data = PortfolioCommand(
-        stage="draw", ordinal=1, edition_id=source.edition_id
-    ).model_dump(mode="json")
-    if (
-        cmd.get("command_id") != draw_id
-        or cmd.get("action") != "resolve-live-entry"
-        or cmd.get("edition_id") is not None
-        or cmd.get("data") != expected_data
-    ):
+    # A Draw that already exists at creation cannot become a cancelled
+    # live Draw through an insufficient-applications receipt.
+    intent = PortfolioCommand(stage="draw", ordinal=1, edition_id=source.edition_id)
+    if isinstance(source.draw_week, PrestartWeek) or confirmed_slot_command(signed_draw, draw_id, intent) is None:
         return False
     entry = signed_draw.result.get("entry", {})
     return (
-        entry.get("portfolio") == portfolio_fingerprint
-        and entry.get("stage") == "draw"
-        and entry.get("week") == source.draw_week.ordinal
-        and entry.get("ordinal") == 1
+        isinstance(entry, dict)
+        and entry.get("portfolio") == portfolio_fingerprint
+        and matches_slot_position(entry, source.draw_week.ordinal, intent)
         and entry.get("edition_id") == source.edition_id
         and entry.get("outcome") == "insufficient_applications"
     )

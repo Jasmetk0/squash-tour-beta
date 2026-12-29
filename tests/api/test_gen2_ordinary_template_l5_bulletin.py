@@ -124,7 +124,7 @@ def test_native_opening_career(tmp_path, play):
                           notice_cuts=[[0, [EVENT]], [play - 5, [EVENT]], [play, [EVENT]]])
 
 
-@pytest.mark.parametrize("change", ["owner", "source", "record", "missing", "confirmation"])
+@pytest.mark.parametrize("change", ["owner", "source", "record", "year-type", "missing", "confirmation"])
 def test_opening_saved_record_cannot_be_substituted(change):
     from beta_engine.experiment_gen2 import native_entry_portfolio as portfolio
     from beta_engine.experiment_gen2.ledger import G2IntegrityError
@@ -151,6 +151,9 @@ def test_opening_saved_record_cannot_be_substituted(change):
         proof["announcement"]["source_fingerprint"] = "0" * 64
     elif change == "record":
         proof["announcement"]["record_id"] = "other"
+    elif change == "year-type":
+        effective = proof["announcement"]["effective"]
+        effective["calendar_year"] = float(effective["calendar_year"])
     elif change == "confirmation":
         receipt.request["explicit_confirmation"] = False
     else:

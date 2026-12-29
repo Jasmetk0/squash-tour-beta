@@ -69,6 +69,10 @@ try {
     await click('Obnovit Save pro ATP reference')
     assert.deepEqual(writes,[])
     await click('Uložit Saved Revision')
+    await wait('five changed packages',()=>document.querySelectorAll(
+      '[aria-label="Kontrola celé změny"] tbody tr').length===5)
+    assert.deepEqual(writes,[])
+    await click('Potvrdit uložení všech změn')
     await wait('new Saved revision',()=>document.body.innerText.includes('Nová Saved Revision byla uložena.'))
   } else if(phase==='inspect'){
     for(const [year,season] of [['2000','S1/'],['2001','S2/']]){

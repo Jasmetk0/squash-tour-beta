@@ -220,6 +220,17 @@ atomic ATP action, retries after Save and stale requests. All 14 HTTP
 and adapter tests passed with 299 existing SQLAlchemy warnings. The
 corresponding 74 web tests passed after six new negative cases had failed.
 
+The manual Save now compares the complete pending package state to its
+immutable parent. It shows added, updated and removed entity counts per
+package and lists affected versions. Back leaves the Draft intact.
+The operator must confirm the complete change after inspecting it.
+Stale, malformed, empty and conflicting reviews cannot enable Save.
+The extended checks passed 82 web tests and five API controls. One
+real HTTP case staged a different package, then a partial ATP Setup,
+then the full ATP action. The review counted 176 additions across all
+four packages. The live Calendar browser test also checked the five-row
+review and zero writes before the final confirmation.
+
 As with the Managed scenarios below, the local test used Playwright to
 launch the isolated browser while keeping the same scenario and assertions.
 This tests the stock reference package path. The current Managed creation

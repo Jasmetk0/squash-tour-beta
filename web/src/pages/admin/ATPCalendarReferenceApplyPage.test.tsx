@@ -67,7 +67,11 @@ function stagedState(){
 }
 function preview(){
   return {
-    atp_draft_status:ctx.staged?'package_changes':'clean',
+    atp_draft_status:ctx.staged?'setup_pending':'clean',
+    atp_package_diff:ctx.staged?[
+      {package_id:'atp_tour_1990_2026_calendar',added:2444,updated:0,removed:0,versions:[1]},
+      {package_id:'earlier-package',added:2,updated:3,removed:0,versions:[1,2]},
+    ]:[],
     run_id:'run/1',branch_id:'branch/1',saved_head_revision_id:ctx.previewHead,
     draft_version:ctx.draftVersion,current_state_fingerprint:ctx.stateFingerprint,
     preview_fingerprint:hash('d'),
@@ -323,7 +327,7 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
   })
 
-  it.each(['other_component','package_changes','clean','unknown',undefined])(
+  it.each(['other_component','package_changes','clean','no_net_change','unknown',undefined])(
     'does not recover a previously Saved ATP Setup for a dirty Draft with scope %s',async scope=>{
       ctx.staged=true
       ctx.draftVersion=3
@@ -354,6 +358,36 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
       expect(screen.getByRole('button',{name:'Uložit Saved Revision'})).toBeEnabled()
     }else expect(recover).toBeDisabled()
     expect(api.confirmATPCalendarReference).not.toHaveBeenCalled()
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+  })
+
+  it.each([{invalid:['bad']},{unresolved:['missing']},{conflicts:['bad:incompatible_reference']},
+    {atp_package_diff:undefined},{atp_package_diff:[]},{atp_package_diff:[{package_id:'wrong'}]}])(
+    'blocks recovered Save when the review is invalid or incomplete %j',async changes=>{
+      ctx.staged=true;ctx.draftVersion=1;ctx.stateFingerprint=hash('f')
+      api.previewATPCalendarReference.mockResolvedValue({...preview(),...changes})
+      mount()
+      await selectTarget()
+      expect(screen.getByRole('button',{name:'Obnovit Save pro ATP reference'})).toBeDisabled()
+      expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+    })
+
+  it('lets the operator inspect earlier changes, cancel, and lose approval after a refresh',async()=>{
+    ctx.staged=true;ctx.draftVersion=3;ctx.stateFingerprint=hash('f')
+    const client=mount()
+    await selectTarget()
+    await userEvent.click(screen.getByRole('button',{name:'Obnovit Save pro ATP reference'}))
+    const inspect=()=>userEvent.click(screen.getByRole('button',{name:'Uložit Saved Revision'}))
+    await inspect()
+    expect(screen.getByText('earlier-package')).toBeInTheDocument()
+    expect(screen.getByText('v1, v2')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button',{name:'Zpět'}))
+    expect(screen.queryByText('earlier-package')).toBeNull()
+    await inspect()
+    ctx.draftVersion=4
+    await act(async()=>{await client.invalidateQueries()})
+    await waitFor(()=>expect(screen.queryByRole('button',{name:'Potvrdit uložení všech změn'})).toBeNull())
+    expect(screen.getByRole('button',{name:'Uložit Saved Revision'})).toBeDisabled()
     expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
   })
 
@@ -409,6 +443,8 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     const saveButton=await screen.findByRole('button',{name:'Uložit Saved Revision'})
     await waitFor(()=>expect(saveButton).toBeEnabled())
     await userEvent.click(saveButton)
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button',{name:'Potvrdit uložení všech změn'}))
     await waitFor(()=>expect(api.saveRunPackageWorkingDraft).toHaveBeenCalledWith(
       'run/1','branch/1',1
     ))

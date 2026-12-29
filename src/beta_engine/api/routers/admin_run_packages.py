@@ -22,7 +22,7 @@ from beta_engine.application.run_package_service import (
 )
 from beta_engine.application.world_package_run_adapter import WorldPackageRunAdapter
 from beta_engine.application.atp_reference_package_adapter import ATPReferencePackageAdapter
-from beta_engine.application.atp_reference_draft import atp_draft_status, require_package_draft
+from beta_engine.application.atp_reference_draft import atp_draft_review, require_package_draft
 from beta_engine.application.atp_historical_calendar_adapter import ATPHistoricalCalendarAdapter
 from beta_engine.application.atp_earth_run_calendar_preview import preview_atp_earth_weeks_on_run
 from beta_engine.application.atp_saved_snapshot_week_preview import (
@@ -232,7 +232,7 @@ def _preview_atp_source(
         # each source child; the client verifies this against the catalog.
         return {
             **result.model_dump(mode="json", exclude={"document"}),
-            "atp_draft_status": atp_draft_status(service, result),
+            **atp_draft_review(service, result),
             "document_identity": {
                 "package_type": document.package_type.value,
                 "package_id": document.package_id,

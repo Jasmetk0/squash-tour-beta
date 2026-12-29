@@ -22,8 +22,16 @@ export type ATPReferenceCatalog = {
   usage: string
   children: ATPReferenceChild[]
 }
+export type ATPPackageChange = {
+  package_id:string
+  added:number
+  updated:number
+  removed:number
+  versions:number[]
+}
 export type ATPReferencePreview = {
-  atp_draft_status?: 'clean'|'setup_pending'|'package_changes'|'other_component'
+  atp_draft_status?: 'clean'|'setup_pending'|'package_changes'|'other_component'|'no_net_change'
+  atp_package_diff?: ATPPackageChange[]
   run_id: string
   branch_id: string
   saved_head_revision_id: string
@@ -68,6 +76,20 @@ const strings = (x:unknown):x is string[] =>
 export function validATPReviewLists(value:unknown):boolean {
   return record(value)&&['additions','unchanged','updates','not_included','unresolved',
     'automatically_resolvable','invalid','conflicts'].every(key=>strings(value[key]))
+}
+
+export function validATPSaveChanges(value:unknown):value is ATPPackageChange[] {
+  if(!Array.isArray(value)||!value.length)return false
+  const seen=new Set<string>()
+  return value.every(row=>{
+    if(!record(row)||typeof row.package_id!=='string'||!row.package_id.trim()||seen.has(row.package_id)||
+      !Array.isArray(row.versions)||new Set(row.versions).size!==row.versions.length||
+      !row.versions.every(v=>Number.isSafeInteger(v)&&v>0))return false
+    seen.add(row.package_id)
+    const counts=[row.added,row.updated,row.removed]
+    return counts.every(n=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0)&&
+      (row.versions.length>0||counts.some(n=>n!==0))
+  })
 }
 
 /** Match the reviewed Setup and its frozen children, allowing unrelated versions. */

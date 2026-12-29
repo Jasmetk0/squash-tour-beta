@@ -57,6 +57,8 @@ function stagedState(){
 }
 function preview(){
   return {
+    atp_draft_status:ctx.staged?'setup_pending':'clean',
+    atp_package_diff:ctx.staged?[{package_id:'atp_tour_1990_2026_category',added:11,updated:0,removed:0,versions:[1]}]:[],
     run_id:'run/1',branch_id:'branch/1',saved_head_revision_id:ctx.previewHead,
     draft_version:ctx.draftVersion,current_state_fingerprint:ctx.stateFingerprint,
     preview_fingerprint:hash('d'),
@@ -139,6 +141,8 @@ describe('ATP reference Apply UI — guarded, explicit Run Save',()=>{
     const saveButton=await screen.findByRole('button',{name:'Uložit Saved Revision'})
     await waitFor(()=>expect(saveButton).toBeEnabled())
     await userEvent.click(saveButton)
+    expect(api.saveRunPackageWorkingDraft).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button',{name:'Potvrdit uložení všech změn'}))
     await waitFor(()=>expect(api.saveRunPackageWorkingDraft).toHaveBeenCalledWith(
       'run/1','branch/1',1
     ))

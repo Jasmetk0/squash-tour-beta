@@ -8,7 +8,7 @@ import {
   saveRunPackageWorkingDraft
 } from '../../api/client'
 import {
-  appliedATPSource, validATPReferenceReceipt, validATPReviewLists, validATPSaveReceipt,
+  appliedATPSource, validATPReferenceReceipt, validATPReviewLists, validATPSaveChanges, validATPSaveReceipt,
   type ATPReferenceCatalog, type ATPReferencePreview, type ATPSetupIdentity,
 } from '../../api/atpReferencePackages'
 import type { confirmATPReference } from '../../api/client'
@@ -16,6 +16,7 @@ import type { RunBranch, RunContainer } from '../../api/types'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { AdminTransitionBlocker } from '../../navigation/AdminTransitionBlocker'
 import { formatApiError } from '../../utils/apiErrors'
+import { ATPSourceSaveReview } from './ATPSourceSaveReview'
 
 type ApplyCatalog = Pick<ATPReferenceCatalog, 'reference_span'> & ATPSetupIdentity
 
@@ -60,6 +61,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
   const [decision,setDecision]=useState<ReviewDecision|null>(null)
   const [hasApplied,setHasApplied]=useState(false)
   const [pendingSave,setPendingSave]=useState<PendingSave|null>(null)
+  const [saveReview,setSaveReview]=useState<string|null>(null)
   const [notice,setNotice]=useState('')
   const source=useQuery({
     queryKey:[`${queryPrefix}-catalog`],queryFn:getCatalog,retry:false
@@ -88,7 +90,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
   const review=useQuery({
     queryKey:[`${queryPrefix}-preview`,runId,branchId],
     queryFn:()=>getPreview(runId,branchId),
-    enabled:Boolean(branch && source.isSuccess && !hasApplied),
+    enabled:Boolean(branch && source.isSuccess && (!hasApplied || pendingSave)),
     retry:false,staleTime:0
   })
   const preview=validATPReviewLists(review.data)?review.data:undefined
@@ -125,6 +127,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
   const resolutions=currentDecision?.resolutions??{}
   useEffect(()=>{
     setDecision(previous=>previous?.identity===identity?previous:null)
+    setSaveReview(previous=>previous===identity?previous:null)
   },[identity])
   const localDivergences=(preview?.conflicts??[])
     .filter(item=>item.endsWith(':local_divergence'))
@@ -136,18 +139,21 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
   const packageDraft=draft.data?.status==='clean'
     ? scope===undefined||scope==='clean'
     : scope==='package_changes'||scope==='setup_pending'
-  const blocked=Boolean(
+  const unsafe=Boolean(
     !contextCorrect || !packageDraft || (preview?.invalid.length??0)>0 ||
-    (preview?.unresolved.length??0)>0 || hardConflicts.length ||
+    (preview?.unresolved.length??0)>0 || hardConflicts.length
+  )
+  const blocked=unsafe||(
     localDivergences.some(label=>!Object.prototype.hasOwnProperty.call(resolutions,label)||!resolutions[label])
   )
   const canConfirm=Boolean(!blocked&&approved&&!hasApplied&&!pendingSave)
   const stagedATP=source.data?.package_id===setupId&&appliedATPSource(state.data?.state,source.data,runId,branchId)
+  const changes=validATPSaveChanges(preview?.atp_package_diff)?preview.atp_package_diff:null
   const canRecover=Boolean(
-    stagedATP&&contextCorrect&&scope==='setup_pending'&&draft.data?.status==='dirty'
+    stagedATP&&!unsafe&&changes&&scope==='setup_pending'&&draft.data?.status==='dirty'
   )
   const saveAllowed=Boolean(
-    pendingSave&&settled&&run&&branch&&
+    pendingSave&&canRecover&&run&&branch&&
     draft.data?.status==='dirty' &&
     pendingSave.runId===runId && pendingSave.branchId===branchId &&
     pendingSave.version===draft.data.draft_version &&
@@ -194,6 +200,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
         :(cs?'Tato verze už je v Runu. Žádná nová změna nebyla vytvořena.':
            'This source version is already in the Run. No new changes were staged.'))
       await Promise.all([
+        review.refetch(),
         qc.invalidateQueries({queryKey:['package-working-draft',runId,branchId]}),
         qc.invalidateQueries({queryKey:['run-package-state',runId,branchId]})
       ])
@@ -308,7 +315,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
           {' · '}Working Draft: {draft.data?.status??'…'} (v{draft.data?.draft_version??'…'})</p>}
         {branch&&draft.isError&&<p role="alert">{formatApiError(draft.error)}</p>}
         {branch&&state.isError&&<p role="alert">{formatApiError(state.error)}</p>}
-        {branch&&draft.data?.status==='dirty'&&!pendingSave&&<div className="package-apply-recovery">
+        {branch&&draft.data?.status==='dirty'&&<div className="package-apply-recovery">
           {contextCorrect&&!packageDraft?<p role="alert" className="error">{cs
             ? 'Nelze ověřit, že Working Draft obsahuje pouze změny balíčků. Nejdřív ho zkontrolujte ve správě Runu.'
             : 'Could not verify a package-only Working Draft. Review it in Run management first.'}</p>:
@@ -317,7 +324,7 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
             : 'This Branch already has an unsaved Working Draft. Save may include other changes.'}</p>}
           <details><summary>{cs?'Prohlédnout balíčky ve Working Draftu':'Inspect packages in the Working Draft'}</summary>
             <pre>{JSON.stringify(state.data?.state,null,2)}</pre></details>
-          {stagedATP&&<button type="button" disabled={!canRecover||confirm.isPending} onClick={recover}>
+          {stagedATP&&!pendingSave&&<button type="button" disabled={!canRecover||confirm.isPending} onClick={recover}>
             {cs?'Obnovit Save pro ATP reference':'Recover ATP reference Save'}</button>}
         </div>}
       </section>
@@ -388,14 +395,22 @@ export function ATPSourceApplyPage<Catalog extends ApplyCatalog>({
         {pendingSave&&<><p className="status">{cs
           ? 'Zatím není v Saved Revision. Ruční Save uloží celý aktuální Working Draft.'
           : 'Not yet in a Saved Revision. Manual Save includes the entire Working Draft.'}</p>
-          <button type="button" disabled={!saveAllowed||save.isPending}
-            onClick={()=>save.mutate(pendingSave)}>
+          {saveAllowed&&changes&&saveReview===identity?
+          <ATPSourceSaveReview rows={changes} cs={cs} head={pendingSave.head} busy={save.isPending}
+            onCancel={()=>setSaveReview(null)}
+            onSave={()=>{if(saveAllowed&&!save.isPending)save.mutate(pendingSave)}}/>:
+          <button type="button" disabled={!saveAllowed||save.isPending||confirm.isPending}
+            onClick={()=>setSaveReview(identity)}>
             {save.isPending?(cs?'Ukládám…':'Saving…'):(cs?'Uložit Saved Revision':'Save revision')}
-          </button></>}
-        {pendingSave&&!saveAllowed&&!draft.isFetching&&!state.isFetching&&
+          </button>}</>}
+        {pendingSave&&!saveAllowed&&!draft.isFetching&&!state.isFetching&&!review.isFetching&&!confirm.isPending&&
           <p role="alert" className="error">{cs
-            ? 'Draft, otisk nebo Saved Head se změnily. Save je zablokovaný.'
-            : 'Draft, fingerprint or Saved Head changed. Save is blocked.'}</p>}
+            ? 'Nelze ověřit úplný rozsah změn proti uložené revizi. Save je zablokovaný.'
+            : 'Cannot verify all changes relative to the Saved revision. Save is blocked.'}
+            <button type="button" disabled={save.isPending} onClick={()=>{
+              setSaveReview(null);setPendingSave(null);setHasApplied(false);setNotice('')
+              void Promise.all([draft.refetch(),state.refetch(),branches.refetch(),review.refetch()])
+            }}>{cs?'Obnovit kontrolu':'Reload review'}</button></p>}
         {save.isError&&<p role="alert" className="error">{formatApiError(save.error)}</p>}
         <p><Link to={'/admin/runs/'+encodeURIComponent(runId)+'?branch='+encodeURIComponent(branchId)}>
           {cs?'Otevřít Run':'Open Run'}</Link></p>

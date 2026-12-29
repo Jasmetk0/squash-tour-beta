@@ -122,6 +122,9 @@ def test_private_bundle_is_exclusive_with_exact_evidence_bytes(tmp_path):
     review = {"bindings": [{"evidence_sha256": check.canonical_hash(row)} for row in rows]}
     check._write_bundle(directory, review, rows)
     assert json.loads((directory / "reference.json").read_bytes()) == review
+    expected = check.canonical_bytes(sorted(rows, key=lambda row: row["id"]))
+    assert (directory / "slam-w52.json").read_bytes() == expected
+    assert check._slam_windows([*reversed(rows), {**rows[0], "category": "ordinary"}]) == json.loads(expected)
     artifacts = directory / "artifacts"
     assert {path.name for path in artifacts.iterdir()} == {check.canonical_hash(row) for row in rows}
     for path in artifacts.iterdir():

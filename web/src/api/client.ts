@@ -3911,11 +3911,15 @@ export async function getATPCalendarReferenceYear(
   return result
 }
 
+function savedATPWeekPath(runId:string,branchId:string):string {
+  return `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}`
+    + '/packages/saved-source-atp-reference-calendar/run-week-preview'
+}
+
 export async function getSavedATPRunWeekPreview(
   runId:string,branchId:string,revisionId:string,year:number
 ):Promise<import('./atpCalendarReferencePackages').SavedATPRunWeekPreview> {
-  const path = `/admin/runs/${encodeURIComponent(runId)}/branches/${encodeURIComponent(branchId)}`
-    + '/packages/saved-source-atp-reference-calendar/run-week-preview'
+  const path = savedATPWeekPath(runId,branchId)
   const query = new URLSearchParams({
     year:String(year),validate_tour_bindings:'true',report_outside_horizon:'true',
   })
@@ -3930,6 +3934,16 @@ export function previewATPCalendarReference(
   runId:string,branchId:string
 ):Promise<import('./atpReferencePackages').ATPReferencePreview> {
   return request(atpCalendarReferenceRoot(runId,branchId)+'/preview',{method:'POST',body:'{}'})
+}
+
+/** One Saved read for both ATP years. No Grand Slam file, payload or filename goes to this endpoint. */
+export function getSavedATPW52Reference(runId:string, branchId:string, revisionId:string):Promise<unknown> {
+  const query=new URLSearchParams({
+    validate_tour_bindings:'true',report_outside_horizon:'true',w52_reference_head:revisionId
+  })
+  query.append('year','2000')
+  query.append('year','2001')
+  return request(savedATPWeekPath(runId,branchId)+'?'+query)
 }
 export function confirmATPCalendarReference(
   runId:string,branchId:string,

@@ -23,6 +23,7 @@ ATP_SHA = "c4783a2196a9c63a7ccf071cfe09c7d8c04b85baef3f34a168a86cdff2fc2fe5"
 PROFILES_SHA = "a1a237ddb97290e0c448113c34a6849a1ea523a410ba8c05428f97b7b9de0d5f"
 SLAM_SHA = "712c161ef34c335c4a2b58fafed2491b2e24ba7042610305f689c6efa25a2707"
 ROSTER_SHA = "45fd7e85d5fe8124eeb19d9c65fa8a3fa615b2833682582e4b701fe2dd74595d"
+SLAM_WINDOWS_SHA = "1cef3fdd1915ecbae71618fcd44b46255a2db8bfa90b691ee99252953518b982"
 GATES = (
     "source-rights", "exact-template-version-and-edition-list-approval",
     "historical-format-and-match-adaptation", "explicit-main-and-qualification-slot-plan",
@@ -146,6 +147,8 @@ def preflight(slam_calendar, *, private_bundle=None):
     coverage = audit(calendar, sporting, list(YEARS))
     rows = sorted((*_atp_rows(calendar), *_slam_rows(slams)), key=lambda row: (row["year"], row["id"]))
     review = _review(rows)
+    if canonical_hash(_slam_windows(rows)) != SLAM_WINDOWS_SHA:
+        raise ValueError("Grand Slam Main projections differ from the pinned W52 reference")
     report = {
         "schema": "atp-earth-w52-preflight.v1", "status": "BLOCKED",
         "roster_sha256": ROSTER_SHA, "private_review_sha256": canonical_hash(review),
@@ -175,6 +178,10 @@ def _write_private(path, review):
         stream.write(data)
 
 
+def _slam_windows(rows):
+    return sorted((row for row in rows if row["category"] == "grand_slam"), key=lambda row: row["id"])
+
+
 def _write_bundle(directory, review, rows):
     """Provide exactly the bytes referenced by the blocked planner input."""
     _outside_checkout(directory)
@@ -188,6 +195,10 @@ def _write_bundle(directory, review, rows):
     for digest, data in content.items():
         with open(artifacts / digest, "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
             stream.write(data)
+    # The Admin comparison reads only the eight projected Main windows. The
+    # underlying calendar evidence and the full planner stay outside the UI.
+    with open(directory / "slam-w52.json", "xb", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+        stream.write(canonical_bytes(_slam_windows(rows)))
     # Write the referencing document last. A partial write cannot masquerade
     # as a complete input for the independent artifact checker.
     _write_private(directory / "reference.json", review)

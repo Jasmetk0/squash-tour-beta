@@ -25,6 +25,7 @@ from beta_engine.application.atp_reference_package_adapter import ATPReferencePa
 from beta_engine.application.atp_reference_draft import atp_draft_review, require_package_draft
 from beta_engine.application.atp_historical_calendar_adapter import ATPHistoricalCalendarAdapter
 from beta_engine.application.atp_earth_run_calendar_preview import preview_atp_earth_weeks_on_run
+from beta_engine.application.atp_earth_w52_reference import saved_w52_reference
 from beta_engine.application.atp_saved_snapshot_week_preview import (
     audit_saved_atp_tour_bindings,
     build_saved_atp_reference_week_mapping,
@@ -418,6 +419,7 @@ def preview_saved_atp_reference_against_saved_run_calendar(
     year: list[int] | None = Query(default=None),
     validate_tour_bindings: bool = Query(default=False),
     report_outside_horizon: bool = Query(default=False),
+    w52_reference_head: str | None = Query(default=None, min_length=1, max_length=128),
     runtime: ApiRuntime = Depends(get_runtime),
 ):
     """Read exact immutable Saved ATP Package entities on a verified W52 clock.
@@ -434,6 +436,8 @@ def preview_saved_atp_reference_against_saved_run_calendar(
             clock, revision, state = read_saved_atp_source(
                 session, run_id=run_id, branch_id=branch_id
             )
+            if w52_reference_head is not None and w52_reference_head != revision.revision_id:
+                raise ValueError("The Saved revision changed, refresh the W52 comparison")
             mapping = build_saved_atp_reference_week_mapping(state)
             report = preview_atp_earth_weeks_on_run(
                 calendar=clock, mapping=mapping, years=year,
@@ -447,6 +451,10 @@ def preview_saved_atp_reference_against_saved_run_calendar(
                         for group in ("events", "outside_horizon")
                         for event in report.get(group, ())
                     ),
+                )
+            if w52_reference_head is not None:
+                report["w52_reference"] = saved_w52_reference(
+                    state=state, calendar=clock, mapping=mapping, report=report,
                 )
         return {
             **report,

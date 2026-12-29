@@ -40,6 +40,7 @@ def _browser(server, run, branch, phase):
     )
     report = json.loads(result.stdout)
     assert report["phase"] == phase
+    assert report["privateCompared"] is (phase == "inspect" and bool(os.environ.get("SQUASH_ATP_W52_WINDOW_FILE")))
     print("ATP Calendar browser", report)
     return report["writes"]
 

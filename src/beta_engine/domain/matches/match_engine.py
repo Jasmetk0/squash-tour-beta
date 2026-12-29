@@ -143,6 +143,7 @@ class _LiveMatchReuse:
     stamina: StaminaAdvanceMemo
     pair_terms: dict[tuple[int, int], _GameplanPairTerms]
     restart_chances: dict[tuple[RestartIntent, bool, bool], tuple[float, ...]]
+    ordinary_verdicts: dict[tuple[str, RallyTerminalTrigger], RallyRulesResolution]
 
 
 @dataclass(frozen=True, slots=True)
@@ -905,6 +906,7 @@ class MatchEngine:
             stamina=StaminaAdvanceMemo(effective=stamina, initial_states=stamina_states),
             pair_terms={},
             restart_chances={},
+            ordinary_verdicts={},
         )
 
         for set_number in range(1, context.best_of + 1):
@@ -1293,6 +1295,7 @@ class MatchEngine:
                     trace=control_trace,
                     consecutive_replays=consecutive_replays,
                     rng=detail_rng.branch(SeedScope.MATCH, "rule-situation-v1"),
+                    ordinary=live_reuse.ordinary_verdicts,
                 )
                 rally_winner = resolution.point_winner_player_id
                 if resolution.context.kind != "STANDARD":
@@ -1498,6 +1501,8 @@ class MatchEngine:
         trace: RallyControlTrace,
         consecutive_replays: int,
         rng: DeterministicRng,
+        ordinary: dict[tuple[str, RallyTerminalTrigger], RallyRulesResolution]
+        | None = None,
     ) -> RallyRulesResolution:
         """Generate abstract terminal facts; the resolver alone awards the point.
 
@@ -1506,16 +1511,24 @@ class MatchEngine:
         """
         player_a, player_b = context.player_a.player, context.player_b.player
         ids = (player_a.player_id, player_b.player_id)
-        loser = ids[1] if provisional_winner == ids[0] else ids[0]
-        standard = StandardRallyRuleContext(
-            striker_player_id=provisional_winner
-            if trigger == RallyTerminalTrigger.GOOD_RETURN_UNANSWERED
-            else loser,
-            non_striker_player_id=loser
-            if trigger == RallyTerminalTrigger.GOOD_RETURN_UNANSWERED
-            else provisional_winner,
-            terminal_trigger=trigger,
+        # An ordinary finish is one frozen verdict per winner and trigger.
+        standard = (
+            ordinary.get((provisional_winner, trigger))
+            if ordinary is not None
+            else None
         )
+        if standard is None:
+            loser = ids[1] if provisional_winner == ids[0] else ids[0]
+            unanswered = trigger == RallyTerminalTrigger.GOOD_RETURN_UNANSWERED
+            standard = RallyRulesResolver.resolve(
+                StandardRallyRuleContext(
+                    striker_player_id=provisional_winner if unanswered else loser,
+                    non_striker_player_id=loser if unanswered else provisional_winner,
+                    terminal_trigger=trigger,
+                )
+            )
+            if ordinary is not None:
+                ordinary[provisional_winner, trigger] = standard
         # Faults and serve/first-return openings already have terminal truth.
         # At the generation guard, generate an ordinary finish, never overturn a let.
         if (
@@ -1523,7 +1536,7 @@ class MatchEngine:
             or trigger == RallyTerminalTrigger.SERVE_FAULT
             or consecutive_replays >= rules.max_consecutive_replays
         ):
-            return RallyRulesResolver.resolve(standard)
+            return standard
         pressure = abs(cls.CONTROL_VALUE[trace.final_state]) / 2.0
         movement_deficit = 1 - (player_a.movement + player_b.movement) / 198.0
         interference_probability = rules.interference_probability * (
@@ -1602,7 +1615,7 @@ class MatchEngine:
                     interruption_elapsed_seconds=round_places(rng.uniform(30, 90), 3),
                 )
             )
-        return RallyRulesResolver.resolve(standard)
+        return standard
 
     def _build_timeline(
         self,
@@ -3091,8 +3104,9 @@ class MatchEngine:
                 }
             )
             completed_efforts.append(
-                effort.model_copy(
-                    update={
+                PlayerRallyEffort(
+                    **{
+                        **effort.__dict__,
                         "pressure_workload_factor": mean_pressure,
                         "workload_units": total_workload,
                     }
@@ -3176,24 +3190,21 @@ class MatchEngine:
     def _stamina_impact(
         state: PlayerStaminaState, *, enabled: bool
     ) -> PlayerRallyStaminaImpact:
-        fills = {
-            bar.dimension: round_places(bar.current / bar.capacity, 8) for bar in state.bars
-        }
-        nonlinear = {
-            dimension: _power(1.0 - fills[dimension], 2.2) for dimension in StaminaDimension
-        }
+        explosive, rally, match = [
+            round_places(bar.current / bar.capacity, 8) for bar in state.bars_in_order()
+        ]
         weighted_deficit = (
-            nonlinear[StaminaDimension.EXPLOSIVE] * 0.45
-            + nonlinear[StaminaDimension.RALLY] * 0.35
-            + nonlinear[StaminaDimension.MATCH] * 0.20
+            _power(1.0 - explosive, 2.2) * 0.45
+            + _power(1.0 - rally, 2.2) * 0.35
+            + _power(1.0 - match, 2.2) * 0.20
         )
         weighted_deficit = round_places(weighted_deficit, 8)
         penalty = 0.18 * weighted_deficit if enabled else 0.0
         return PlayerRallyStaminaImpact(
             player_id=state.player_id,
-            explosive_fill_ratio=fills[StaminaDimension.EXPLOSIVE],
-            rally_fill_ratio=fills[StaminaDimension.RALLY],
-            match_fill_ratio=fills[StaminaDimension.MATCH],
+            explosive_fill_ratio=explosive,
+            rally_fill_ratio=rally,
+            match_fill_ratio=match,
             weighted_nonlinear_deficit=weighted_deficit,
             strength_penalty=round_places(penalty, 8),
         )

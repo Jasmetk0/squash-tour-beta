@@ -1,0 +1,202 @@
+[
+  {
+    "cpus": 2,
+    "db_bytes": 149417984,
+    "head": [
+      "rev-000115",
+      "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+    ],
+    "open": {
+      "cpu_ns": 14146665924,
+      "wall_ns": 14036079883
+    },
+    "operation": "encode-python",
+    "peak_before_kib": 733600,
+    "peak_rss_kib": 909084,
+    "python": "3.12.14",
+    "result": {
+      "groups": {
+        "CalendarNativeSportingWeek": {
+          "cpu_ns": 376758822,
+          "events": 2,
+          "mib_per_s": 38.65,
+          "raw_bytes": 15268810,
+          "wall_ns": 376753642
+        },
+        "GlobalSlot": {
+          "cpu_ns": 6010771878,
+          "events": 7,
+          "mib_per_s": 25.332,
+          "raw_bytes": 160088650,
+          "wall_ns": 6026807302
+        }
+      },
+      "totals": {
+        "cpu_ns": 6387530700,
+        "events": 9,
+        "mib_per_s": 26.116,
+        "raw_bytes": 175357460,
+        "wall_ns": 6403560944
+      },
+      "writer": {}
+    },
+    "rss_start_kib": 695176,
+    "schema": "gen2.lab.checkpoint.v1",
+    "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+    "sqlite": "3.53.1",
+    "threaded_deflate": true,
+    "zlib": "1.3.2"
+  },
+  {
+    "cpus": 2,
+    "db_bytes": 149417984,
+    "head": [
+      "rev-000115",
+      "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+    ],
+    "open": {
+      "cpu_ns": 10692716476,
+      "wall_ns": 10580622879
+    },
+    "operation": "encode-native",
+    "peak_before_kib": 725460,
+    "peak_rss_kib": 837232,
+    "python": "3.12.14",
+    "result": {
+      "groups": {
+        "CalendarNativeSportingWeek": {
+          "cpu_ns": 20550876,
+          "events": 2,
+          "mib_per_s": 708.751,
+          "raw_bytes": 15268810,
+          "wall_ns": 20545264
+        },
+        "GlobalSlot": {
+          "cpu_ns": 784057998,
+          "events": 7,
+          "mib_per_s": 193.131,
+          "raw_bytes": 160088650,
+          "wall_ns": 790510524
+        }
+      },
+      "totals": {
+        "cpu_ns": 804608874,
+        "events": 9,
+        "mib_per_s": 206.193,
+        "raw_bytes": 175357460,
+        "wall_ns": 811055788
+      },
+      "writer": {
+        "bytes": 175357460,
+        "calls": 9,
+        "models": 9
+      }
+    },
+    "rss_start_kib": 695280,
+    "schema": "gen2.lab.checkpoint.v1",
+    "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+    "sqlite": "3.53.1",
+    "threaded_deflate": true,
+    "zlib": "1.3.2"
+  },
+  {
+    "cpus": 2,
+    "db_bytes": 149417984,
+    "head": [
+      "rev-000115",
+      "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+    ],
+    "open": {
+      "cpu_ns": 12141848368,
+      "wall_ns": 12117470586
+    },
+    "operation": "encode-native",
+    "peak_before_kib": 725240,
+    "peak_rss_kib": 840096,
+    "python": "3.12.14",
+    "result": {
+      "groups": {
+        "CalendarNativeSportingWeek": {
+          "cpu_ns": 27819883,
+          "events": 2,
+          "mib_per_s": 523.472,
+          "raw_bytes": 15268810,
+          "wall_ns": 27817107
+        },
+        "GlobalSlot": {
+          "cpu_ns": 1023795849,
+          "events": 7,
+          "mib_per_s": 148.063,
+          "raw_bytes": 160088650,
+          "wall_ns": 1031134571
+        }
+      },
+      "totals": {
+        "cpu_ns": 1051615732,
+        "events": 9,
+        "mib_per_s": 157.924,
+        "raw_bytes": 175357460,
+        "wall_ns": 1058951678
+      },
+      "writer": {
+        "bytes": 175357460,
+        "calls": 9,
+        "models": 9
+      }
+    },
+    "rss_start_kib": 698192,
+    "schema": "gen2.lab.checkpoint.v1",
+    "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+    "sqlite": "3.53.1",
+    "threaded_deflate": true,
+    "zlib": "1.3.2"
+  },
+  {
+    "cpus": 2,
+    "db_bytes": 149417984,
+    "head": [
+      "rev-000115",
+      "e51bf22f57224426a7940530e4ea545972621e2a171f5bfe7f69f9fb095ea7c1"
+    ],
+    "open": {
+      "cpu_ns": 14299554434,
+      "wall_ns": 13905272773
+    },
+    "operation": "encode-python",
+    "peak_before_kib": 723900,
+    "peak_rss_kib": 908244,
+    "python": "3.12.14",
+    "result": {
+      "groups": {
+        "CalendarNativeSportingWeek": {
+          "cpu_ns": 561998836,
+          "events": 2,
+          "mib_per_s": 24.798,
+          "raw_bytes": 15268810,
+          "wall_ns": 587208448
+        },
+        "GlobalSlot": {
+          "cpu_ns": 7054724326,
+          "events": 7,
+          "mib_per_s": 21.349,
+          "raw_bytes": 160088650,
+          "wall_ns": 7151381195
+        }
+      },
+      "totals": {
+        "cpu_ns": 7616723162,
+        "events": 9,
+        "mib_per_s": 21.61,
+        "raw_bytes": 175357460,
+        "wall_ns": 7738589643
+      },
+      "writer": {}
+    },
+    "rss_start_kib": 696444,
+    "schema": "gen2.lab.checkpoint.v1",
+    "source_sha256": "25d59e52aa925220a2dcbce0a4cb26a8897caa43a54d1b231944b25fcae4fa46",
+    "sqlite": "3.53.1",
+    "threaded_deflate": true,
+    "zlib": "1.3.2"
+  }
+]

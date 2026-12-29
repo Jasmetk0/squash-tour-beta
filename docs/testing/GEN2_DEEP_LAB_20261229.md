@@ -84,3 +84,74 @@ taskset -c 1,2 python -m tools.gen2_perf_lab.checkpoint "$D/66/fax.sqlite" audit
 | Komprese z původních bajtů | 11,152 | 20,284 | 90,8 |
 
 Obě kopie srovnávejte na stejné sadě CPU. Příkaz `python -m tools.compare_gen2_saved left.sqlite right.sqlite --matches 458` porovnává řádky šesti tabulek včetně přesných komprimovaných těl, potom ověřuje integritu, autoritativní linii, checkpoint a fyzické logy. Použijte samostatné soubory z nezávislých průchodů. Porovnejte i vrácenou revizi a root s oběma výstupy runneru. Shodný logický stav s jiným komprimovaným obalem nesplňuje toto přísnější fyzické srovnání.
+
+### Serializace skutečných modelů
+
+[W06, všechna čtyři měření](../../tools/gen2_perf_lab/results/20261229/storage/writer-w06.json) vznikla v pořadí Python, nativní, nativní, Python. Každý proces nejprve úplně otevřel stejnou kariéru s profilem `fast`. V intervalech kódování zpracoval 7 slotů a 2 přechody z aktivního okna, celkem 175 357 460 B. Po každé operaci mimo interval porovnal každý bajt proti znovu načtené a ověřené uložené události. V nativním průchodu zapsal všech devět modelů přímo. Jde o již existující schopnost základu.
+
+| Operace | Průměr wall s | Průměr CPU s | Souhrnná propustnost MiB/s | Špičky procesů MiB |
+|---|---:|---:|---:|---:|
+| Python `model_dump` + kanonický JSON | 7,071 | 7,002 | 23,65 | 887,8 a 887,0 |
+| Nativní zápis modelu | 0,935 | 0,928 | 178,86 | 817,6 a 820,4 |
+
+RSS zahrnuje i otevření a následné porovnání. Propustnost dělí součet původních bajtů součtem časů kódování. Výsledek nevyjadřuje zrychlení celého enginu.
+
+```bash
+for writer in encode-python encode-native encode-native encode-python
+do
+  taskset -c 1,2 python -m tools.gen2_perf_lab.checkpoint "$D/66/fax.sqlite" "$writer" || exit 1
+done
+```
+
+### Velikost aktivního okna a restart
+
+[Skutečná druhá cesta do W19](../../tools/gen2_perf_lab/results/20261229/fax/windows.json) má stejný výchozí soubor W11 jako první běh a jiné rozdělení dalších týdnů. V kontrolním běhu navazují mezizastávky W13 a W18. Po W18 se uzavře velká část okna. Tím lze na stejném základu sledovat náklad otevření u téměř stejné délky historie.
+
+| Stav při otevření | Zápasů | Uzavřených + aktivních událostí | Komprimované aktivní události B | Otevření L5 s |
+|---|---:|---:|---:|---:|
+| W05 | 276 | 78 + 1 | 1 208 130 | 3,25 |
+| W06 | 458 | 78 + 9 | 19 678 426 | 11,45 |
+| W11 | 1 087 | 95 + 25 | 52 824 029 | 26,94 a 38,03 |
+| W13 | 1 314 | 95 + 41 | 78 196 897 | 47,06 |
+| W18 | 1 857 | 95 + 81 | 141 547 503 | 70,32 |
+| W19 | 1 913 | 183 + 1 | 1 209 917 | 9,09 |
+| W32 | 2 956 | 244 + 9 | 17 575 247 | 20,08 |
+| W45 | 4 433 | 340 + 13 | 34 157 192 | 33,71 |
+| W61 | 5 258 | 424 + 1 | 1 207 783 | 76,04 |
+
+Používáme `l5_runtime_timings.open` **následujícího** procesu. Start interpreteru, importy a načtení Admin projekce jsou mimo interval. Jednotlivé průchody závisejí na souběhu. Okno vysvětluje část ceny otevření. W61 s jednou aktivní událostí vyžaduje také kontrolu již uložených Finals. Na W19 se obě cesty shodují v kořeni, žebříčku, všech hodnotách šesti tabulek včetně obalů a 2 400 ověřených těl. SHA-256 celých souborů se liší. Porovnání řádků ignoruje vnitřní rozložení databáze. Inventura obsahuje 102 018 rally, 202 123 záznamů času a stejný počet záznamů výdrže.
+
+```bash
+taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/71/fax.sqlite" --target 73 --keep "$D/w13"
+taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/w13/fax.sqlite" --target 78 --keep "$D/w18"
+taskset -c 1,2 python -m tools.gen2_perf_lab.fax_window "$D/w18/fax.sqlite" --target 79 --keep "$D/w19b"
+python -m tools.compare_gen2_saved "$D/79/fax.sqlite" "$D/w19b/fax.sqlite" --matches 1913
+```
+
+`fax_window` používá produkční runner nad soukromou kopií. Otisk odpovědí pokrývá pro každý příkaz `[id revize, akce, kořen, canonical_hash(výsledek)]` v pořadí uložení. Časovač příkazu končí před tvorbou otisku odpovědi. Souhrn běhu ji zahrnuje. Hodnota `peak_kib` je maximum od spuštění procesu a některé operace probíhají uvnitř jiných. Pro kontrolu celé sezóny `--reports` měří samostatně otevření s kontrolou reportů, checkpoint včetně inventury fyzických logů, samostatný Replay od kořene a závěrečnou kontrolu neměnnosti a integrity SQLite.
+
+### Samostatné starty Adminu a obnova
+
+```bash
+taskset -c 2 python -m tools.bench_gen2_recovery "$D/65/fax.sqlite" --age 9 --fork --replay
+taskset -c 2 python -m tools.bench_gen2_recovery "$D/121/fax.sqlite" --open-only --mode profile
+```
+
+[Úvodní W05](../../tools/gen2_perf_lab/results/20261229/recovery/w05-initial.json) použilo stejný GCC a zdroje, lokální build laboratoře s otiskem `4ba23a7a…`. V úvodu se o CPU 2 dělily dvě úlohy. Jde o první orientační rozklad a kontrolu návaznosti. Opakování a přesné páry používají jeden totožný binární modul ze základny.
+
+| W05, první průchod | Wall s | CPU s |
+|---|---:|---:|
+| Admin a první projekce | 5,85 + 1,27 | 2,83 + 0,60 |
+| Opětovné otevření L5 ve stejném procesu | 2,48 | 1,23 |
+| Kontrola checkpointu | 4,02 | 2,84 |
+| K-27, audit historie | 4,75 | 2,35 |
+| Replay od kořene, 104 příkazů | 133,20 | 105,38 |
+| Restore o 9 revizí, včetně zápisu | 16,92 | 14,69 |
+| Z toho zápis v transakci | 0,006 | 0,001 |
+| Otevření obnovené větve | 10,55 | 9,08 |
+| Fork | 0,010 | 0,001 |
+| První otevření odvozené větve | 9,86 | 8,77 |
+
+Špička 1 003 MiB za celý proces s Replay. Fork kontroluje nezměněný rodičovský stav, shodu zděděné linie, všechny komponenty, checkpoint, pořadí a týden dítěte. Otevření v témže procesu může využít procesní mezipaměť.
+
+[Samostatný profil W61](../../tools/gen2_perf_lab/results/20261229/recovery/w61-profile.json) zachytil otevření Adminu na hlavním vlákně s `cProfile`, čítači SQL a GC. Uvnitř 114,89 s startu bylo 109,14 s v `verify_live_sources`, 105,33 s v sestavení důkazů Finals, 86,58 s ve skupinovém čtení zápasů a 80,69 s v 83 voláních `decode_event`. Validátory ověřily 1 470 výsledků v těchto událostech. Cena úvodní projekce byla dalších 1,28 s. Jde o vnořené profilované časy, nikoli odhad latence bez instrumentace. Čas generátorů může zahrnovat práci spotřebitele. Z čítačů čtení ani kumulativního času generátoru nelze odvodit dobu čekání na disk.

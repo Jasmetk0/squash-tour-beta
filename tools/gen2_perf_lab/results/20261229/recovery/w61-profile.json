@@ -1,0 +1,515 @@
+{
+  "identity": {
+    "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+    "events": [
+      424,
+      1
+    ],
+    "input": "48917e4731de7a952238349b10bec8ea9056648cfb607e37605ed9ef02c61559",
+    "players": 1040,
+    "run": "run-007d03923e486c4cd3d973031ce07a0a",
+    "size": 863637504,
+    "source": {
+      "checkpoint": "fe824020e063e423da863f897da38257eea6dbcdacad724c7c224050c5ca0d44",
+      "components": {
+        "calendar_player_sporting_checkpoint": "8279d8fcab4fd29586b2e5aab297890abf89d741206bc011a4cc0ee87c056e94",
+        "calendar_tour_authority": "ac7722a7bbd22f87ec2dcdc443b380bd0db1635b51efa883dcf493b3bc9b7bb6",
+        "initial_world": "dbe39f6c696f87542cbdc69ff494709ce68759138e55bec2752985510e641a65",
+        "player_health_state": "15a7ebcd3ad2a46b37d4bda8d29176a33700aaa229d13ad25e391acc45e73c9e",
+        "player_lifecycle": "91992897141c7d2eed1bf55e151e687bdec5d2c96528613394c91b46c5fc27f4",
+        "player_tour_entry_triggers": "55b6cf6fd5b255245e761fe2396bb859b8f1532a0939d254f284616bc11af1a8",
+        "run_package_state": "55810e13a9fee1cff45960d5821f22efff2125673a46559a0a13961fb23994b5",
+        "tournament_application_submissions": "4ee2cffedd0a0156ad2baab0ade25e4a2fe8a63db56a4d5ec34979e15aefb8da"
+      },
+      "facts": "a310bed858d875b85eda5e9a6f1a4103b544dc1b726f2fa630da2d32b89f81b9",
+      "head": [
+        "rev-000628",
+        "94670709da143176754598c7ec5ec6134641a983b6f85f6fb73bbeefe4f5470a"
+      ],
+      "lineage": "61566fd0330e88ae83f2c2f4c38fd9606d3d0590b81e69278ec63a88ce982ff4",
+      "ordinal": 121,
+      "ranking": "24c45bb4d99b9b1b0b69da5feab57d0e25fe6136835896bd775a2cb0ce50b90b",
+      "summary": "505e05043bb6ed1d12d775a897760751c77bbccf4164e9b3decc017036e0190e",
+      "tour": "331bd028b212e7477dd789c8ceaecf86b209315b6bc64c4401eb82acd88c5f80"
+    }
+  },
+  "mode": "profile",
+  "samples": {
+    "fresh": {
+      "counters": {
+        "blob_exact_reuses": 1029,
+        "blobs_read": 3575,
+        "bytes": 1428748160,
+        "bytes_read": 2738516684,
+        "calls": 608097,
+        "headers_read": 631,
+        "index_hits": 159,
+        "models": 482976,
+        "segments_loaded": 1
+      },
+      "cpu": 110.545132246,
+      "gc0": 13,
+      "gc1": 1,
+      "gc2": 5,
+      "gc_s": 0.8971859939988462,
+      "packed_bytes": 632935114,
+      "peak_kib": 1302320,
+      "process_io": {
+        "rchar": 641771948,
+        "read_bytes": 229376,
+        "wchar": 178493,
+        "write_bytes": 81920
+      },
+      "profile": {
+        "closed_ranking.py:122:verify_summary": [
+          1,
+          0.000219,
+          0.015078
+        ],
+        "closed_ranking.py:47:get_blobs": [
+          2,
+          2e-05,
+          0.009411
+        ],
+        "closed_ranking.py:56:_suffix": [
+          77,
+          9.2e-05,
+          0.007135
+        ],
+        "content_hash.py:37:model_sha256": [
+          399405,
+          0.709552,
+          8.935072
+        ],
+        "fax_finals_race.py:118:championship_reference": [
+          4,
+          7e-05,
+          0.25872
+        ],
+        "fax_finals_race.py:158:checked_champions": [
+          1,
+          2.7e-05,
+          86.577978
+        ],
+        "history_lookup.py:266:decode_event": [
+          83,
+          0.088634,
+          80.693368
+        ],
+        "history_lookup.py:275:decode_checkpoint_event": [
+          1,
+          0.000747,
+          0.358647
+        ],
+        "history_lookup.py:311:_own_memos": [
+          166,
+          0.008585,
+          0.009269
+        ],
+        "history_lookup.py:330:_accepted": [
+          83,
+          0.01943,
+          81.272568
+        ],
+        "history_lookup.py:35:read_all": [
+          1220,
+          0.196862,
+          105.18573
+        ],
+        "history_lookup.py:603:_fact_texts": [
+          87,
+          0.004276,
+          89.293078
+        ],
+        "history_lookup.py:650:_group_texts": [
+          5,
+          8.5e-05,
+          86.57412
+        ],
+        "history_lookup.py:696:grouped_matches": [
+          1,
+          0.000262,
+          86.577436
+        ],
+        "history_lookup.py:754:collect": [
+          4,
+          5.886211,
+          86.565135
+        ],
+        "inspection.py:114:inspect": [
+          8,
+          5.5e-05,
+          0.000106
+        ],
+        "k27.py:185:check_head": [
+          1,
+          0.000303,
+          0.035263
+        ],
+        "k27.py:258:_read_pair": [
+          1,
+          1.2e-05,
+          0.069625
+        ],
+        "k27.py:262:_read_states": [
+          1,
+          0.001092,
+          0.069613
+        ],
+        "l5store.py:128:_authenticated_bytes": [
+          2301,
+          1.157699,
+          7.636297
+        ],
+        "l5store.py:146:_check_digest": [
+          3575,
+          1.145169,
+          3.527698
+        ],
+        "l5store.py:316:_inflate": [
+          2556,
+          0.003405,
+          2.072082
+        ],
+        "l5store.py:341:_inflate_bytes": [
+          2556,
+          0.006361,
+          1.763774
+        ],
+        "l5store.py:349:iter_utf8_bytes": [
+          1058,
+          0.025136,
+          105.83119
+        ],
+        "l5store.py:467:get_blobs": [
+          16,
+          0.007234,
+          0.060818
+        ],
+        "l5store.py:566:authenticated_lineage": [
+          1,
+          0.002185,
+          0.024111
+        ],
+        "main.py:1232:__eq__": [
+          1856743,
+          3.141088,
+          4.030132
+        ],
+        "main.py:472:model_dump": [
+          30429,
+          0.016387,
+          0.616554
+        ],
+        "main.py:802:model_validate_json": [
+          26704,
+          0.314867,
+          91.923539
+        ],
+        "models.py:116:validate_rally_log_result": [
+          1470,
+          0.641322,
+          11.586432
+        ],
+        "native_creation.py:556:validate_origin": [
+          1,
+          0.000417,
+          109.333156
+        ],
+        "native_finals_admission.py:292:_awards": [
+          75,
+          0.015134,
+          0.431855
+        ],
+        "native_finals_admission.py:357:_build": [
+          1,
+          0.024812,
+          105.325032
+        ],
+        "native_finals_draw.py:74:verify_saved": [
+          1,
+          0.003898,
+          0.225429
+        ],
+        "native_qmain.py:654:verify_live_sources": [
+          1,
+          0.003618,
+          109.144906
+        ],
+        "numerics_v3.py:191:total": [
+          267727,
+          1.314508,
+          1.918266
+        ],
+        "numerics_v3.py:24:_poly": [
+          1094613,
+          3.110624,
+          3.110624
+        ],
+        "rallies.py:200:validate_transition": [
+          382379,
+          0.486911,
+          0.647742
+        ],
+        "rallies.py:437:_event_hash": [
+          80469,
+          0.248945,
+          5.327496
+        ],
+        "rallies.py:453:validate_event": [
+          80469,
+          2.050471,
+          10.235151
+        ],
+        "runtime_l5.py:1141:closed_result_texts": [
+          1,
+          1.2e-05,
+          0.113828
+        ],
+        "runtime_l5.py:1276:_validate_tour": [
+          1,
+          6.9e-05,
+          0.014966
+        ],
+        "runtime_l5.py:225:get_blobs": [
+          10,
+          0.000134,
+          0.021905
+        ],
+        "runtime_l5.py:530:_load_head": [
+          1,
+          1.4e-05,
+          114.486935
+        ],
+        "runtime_l5.py:591:_decode_components": [
+          1,
+          0.002843,
+          114.136561
+        ],
+        "runtime_l5.py:782:_decode_cp": [
+          1,
+          0.00038,
+          1.408979
+        ],
+        "runtime_l5.py:826:_decode_tour": [
+          1,
+          0.001221,
+          0.250954
+        ],
+        "runtime_l5.py:939:_decoded_event_bytes": [
+          1,
+          9e-06,
+          0.024755
+        ],
+        "session.py:4511:flush": [
+          9,
+          1.3e-05,
+          0.005685
+        ],
+        "sporting.py:317:exact_catalog": [
+          141440,
+          2.071648,
+          2.874171
+        ],
+        "stamina.py:353:_transition_hash": [
+          159468,
+          0.091216,
+          2.603894
+        ],
+        "stamina.py:377:validate_transition": [
+          159468,
+          0.760113,
+          6.059618
+        ],
+        "stamina.py:839:validate_rally_outcomes": [
+          1470,
+          1.649739,
+          10.381168
+        ],
+        "timeline.py:45:_event_hash": [
+          159468,
+          0.06406,
+          1.541336
+        ],
+        "timeline.py:54:validate_event_hash": [
+          159468,
+          0.139145,
+          1.785898
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          501687,
+          2.769702,
+          3.06002
+        ],
+        "~:0:<built-in method beta_engine.experiment_gen2._g2_canonical.encode_model>": [
+          482976,
+          5.862313,
+          5.919186
+        ],
+        "~:0:<method 'decode' of 'bytes' objects>": [
+          6619,
+          1.97358,
+          1.97358
+        ],
+        "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+          2301,
+          5.247024,
+          5.232702
+        ],
+        "~:0:<method 'get' of '_queue.SimpleQueue' objects>": [
+          1175,
+          1.829361,
+          1.084164
+        ],
+        "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          26715,
+          34.135247,
+          92.787729
+        ]
+      },
+      "rows": 5430,
+      "rss_kib": 1194188,
+      "selects": 4816,
+      "sql": 4832,
+      "start_kib": 132376,
+      "wall": 114.89165278600012
+    },
+    "inspect": {
+      "counters": {
+        "blob_exact_reuses": 1,
+        "blobs_read": 452,
+        "bytes": 2523,
+        "bytes_read": 29064613,
+        "calls": 1,
+        "headers_read": 1,
+        "index_hits": 2
+      },
+      "cpu": 1.2563981400000017,
+      "gc0": 9,
+      "gc2": 1,
+      "gc_s": 0.37783603900015805,
+      "packed_bytes": 5950642,
+      "peak_kib": 1302320,
+      "process_io": {
+        "rchar": 6516652,
+        "read_bytes": 20480,
+        "wchar": 0,
+        "write_bytes": 8192
+      },
+      "profile": {
+        "calendar_tour_season_summary.py:39:<genexpr>": [
+          3,
+          0.00372,
+          0.09402
+        ],
+        "closed_seasons.py:225:saved_part": [
+          2,
+          0.0978,
+          0.975038
+        ],
+        "decoder.py:344:raw_decode": [
+          329,
+          0.052033,
+          0.052096
+        ],
+        "encoder.py:205:iterencode": [
+          148,
+          0.190311,
+          0.190311
+        ],
+        "gen2_admin.py:440:inspect": [
+          1,
+          2.6e-05,
+          1.277085
+        ],
+        "l5store.py:316:_inflate": [
+          452,
+          0.000356,
+          0.108864
+        ],
+        "l5store.py:341:_inflate_bytes": [
+          452,
+          0.000838,
+          0.102086
+        ],
+        "main.py:472:model_dump": [
+          144,
+          0.000148,
+          0.0191
+        ],
+        "main.py:802:model_validate_json": [
+          123,
+          0.344949,
+          0.666148
+        ],
+        "native_entry_portfolio.py:721:_applications_by_edition": [
+          1,
+          0.015182,
+          0.015292
+        ],
+        "saved_seasons.py:68:_closed_indices": [
+          1,
+          0.004395,
+          0.149186
+        ],
+        "session.py:4511:flush": [
+          6,
+          7e-06,
+          2.2e-05
+        ],
+        "~:0:<built-in method _hashlib.openssl_sha256>": [
+          1676,
+          0.02118,
+          0.02118
+        ],
+        "~:0:<built-in method gc.collect>": [
+          1,
+          0.027788,
+          0.027815
+        ],
+        "~:0:<method 'decode' of 'bytes' objects>": [
+          464,
+          0.006428,
+          0.006428
+        ],
+        "~:0:<method 'decompress' of 'zlib.Decompress' objects>": [
+          279,
+          0.076576,
+          0.076576
+        ],
+        "~:0:<method 'encode' of 'str' objects>": [
+          791,
+          0.002995,
+          0.002995
+        ],
+        "~:0:<method 'execute' of 'sqlite3.Connection' objects>": [
+          471,
+          0.026634,
+          0.027382
+        ],
+        "~:0:<method 'to_python' of 'pydantic_core._pydantic_core.SchemaSerializer' objects>": [
+          144,
+          0.018594,
+          0.018952
+        ],
+        "~:0:<method 'validate_json' of 'pydantic_core._pydantic_core.SchemaValidator' objects>": [
+          123,
+          0.313155,
+          0.320455
+        ]
+      },
+      "rows": 469,
+      "rss_kib": 1192832,
+      "selects": 462,
+      "sql": 471,
+      "start_kib": 1194192,
+      "wall": 1.2808464230001846
+    }
+  },
+  "writer_context": {
+    "binary": "0600a9d4d1a15da6a1e1d9ac0424ec42b083d373c2590f59155265eace38f93a",
+    "models": true,
+    "python": "3.12.14",
+    "verify": false
+  }
+}

@@ -1,0 +1,2027 @@
+{
+  "comparison": {
+    "branch": "branch-007d03923e486c4cd3d973031ce07a0a",
+    "checkpoint": {
+      "events": 184,
+      "fingerprint": "f7cc4864da676e11d4d2f189094344a2434aab26c56123a95badef999d3918eb",
+      "revision_id": "rev-000272"
+    },
+    "files_sha256": [
+      "acdf81f360a33e40297ad616cfb13b1f3d80b718c73c5d09a28752b888ad00d1",
+      "5b88ebf2de08f04b33f52a0042dade42d2260d6554e070faf6f61ddc501519b1"
+    ],
+    "head": "rev-000272",
+    "history": {
+      "blobs_rehashed": 2400,
+      "command_seed_values": [
+        231
+      ],
+      "command_seeds_sha256": "22e952eb0b0e5bf0b24f64a1d5ac874083f20037ee540a8350686c87e23f29e1",
+      "commands": 272,
+      "history_sha256": "52e39ef3b1ce10b3af562eb618c4c2646538da7ce6825ed242b02ce3c8d31bd0",
+      "origin": [
+        "saved-revision-007d03923e486c4cd3d973031ce07a0a",
+        "e5aa16e848d6dec89aa4d8a7292edef7c180e3e53167c286b0f0806f684bafe7"
+      ],
+      "revisions": 273
+    },
+    "logs": {
+      "matches": 1913,
+      "rallies": 102018,
+      "stamina_transitions": 202123,
+      "timeline_events": 202123
+    },
+    "root": "2008c0ad0f49fd3ea06e93279efadbe088855e444ee4cb1988ce7c4f05643f3d",
+    "run": "run-007d03923e486c4cd3d973031ce07a0a",
+    "schema": "gen2.saved-pair.v1",
+    "tables": {
+      "l5_blobs": {
+        "rows": 2400,
+        "sha256": "ce35e9bf8343af1245ba8628bf10b26fab34d071d1d2d1266df7dd1e08b1ae5e"
+      },
+      "l5_branches": {
+        "rows": 1,
+        "sha256": "b4a7da24ca7d66c06b126c0b4f087e1697c672b87377600e3ff74ece21c9b3d7"
+      },
+      "l5_drafts": {
+        "rows": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "l5_index": {
+        "rows": 4128,
+        "sha256": "5892303b93dd619b22f8c72e1fd729de773f772fe1abaf5752d3b6dff64e9c65"
+      },
+      "l5_meta": {
+        "rows": 2,
+        "sha256": "112babcca70e8226413405e939362daba430b6f145ca6e4f2329d025542b42d5"
+      },
+      "l5_revisions": {
+        "rows": 273,
+        "sha256": "842ca5d4c27a5755bc9ec2427017302cb82cf4ad560d860b29239cd97d4455c7"
+      }
+    }
+  },
+  "order": [
+    "W11 to W13",
+    "W13 to W18",
+    "W18 to W19"
+  ],
+  "phases": [
+    {
+      "benchmark": {
+        "combined_digest": "2b3d52c48d8687c56cce80ee792145ac7689aaf7e37f7221262dd103d90a36ec",
+        "config": {
+          "cpp_canonical": "on",
+          "native_finals": true,
+          "numerics": "sport-math.v3.candidate.1",
+          "offset": 37,
+          "open_next_season": true,
+          "owned_editions": 76,
+          "players": 1040,
+          "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+          "seed": 2030001,
+          "slot_workers_requested": "1",
+          "start_year": 2030,
+          "target_ordinal": 73,
+          "weekly_rng": "sport-rng.v3",
+          "weeks_per_season": 61
+        },
+        "finals": {
+          "admission_fingerprint": null,
+          "champion_player_id": null,
+          "confirmed": false,
+          "draw_fingerprint": null,
+          "drawn": false,
+          "edition_id": "FAX-V03-WTF",
+          "group_match_count": 0,
+          "knockout_match_count": 0,
+          "participant_count": 0,
+          "played_match_ids": [],
+          "source_saved_head": null,
+          "status": "planned",
+          "tournament_fingerprint": null
+        },
+        "integrity": {
+          "final_head_id": "rev-000196",
+          "final_head_root": "f1d17f76edbf960dd1e44a13ec9b65b9ae1d5302edca5409418cb63633ee223a",
+          "final_ranking_fingerprint": "935a46552e84dc96ba3a4a8aea86313890bd90dd37cbf93416c1aae9f0308ecd",
+          "final_week": {
+            "calendar": {
+              "schema_version": "run_calendar.v1",
+              "season_count": 3,
+              "season_start_year_week": 37,
+              "start_year": 2030,
+              "weeks_per_year": 61
+            },
+            "season_index": 1,
+            "week": 13
+          },
+          "restore_check": null
+        },
+        "l5_runtime_timings": {
+          "apply": 22.6872175280007,
+          "close": 0.5806398669999453,
+          "increment": 1.3511225239997202,
+          "journal": 0.20903677100091045,
+          "life_history": 0.07334060099992712,
+          "open": 38.02731874899996,
+          "preview": 8.823599978313723e-05,
+          "save": 2.4081705219996365,
+          "validate": 0.8843404600004305
+        },
+        "phase_timers": {
+          "action:confirm-result_n": 3,
+          "action:confirm-result_s": 1.5931,
+          "action:next-slot_n": 14,
+          "action:next-slot_s": 30.7195,
+          "action:resolve-live-entry_n": 5,
+          "action:resolve-live-entry_s": 6.3025,
+          "action:transition_n": 2,
+          "action:transition_s": 3.811,
+          "execute_s": 28.7217,
+          "preview_s": 10.9926,
+          "save_s": 2.7084
+        },
+        "saved_state_digest": "cf2e7c54c4992a77a18e8bd745217b830afb8fae3e170600d0a86dfcb4968a4e",
+        "schema_version": "fax_v03_full_season_benchmark.v3",
+        "serialization": {
+          "bytes": 2511537563,
+          "calls": 914519,
+          "models": 564360
+        },
+        "sporting_counts": {
+          "diagnostic_finals_matches_played_this_session": 0,
+          "finals_editions_confirmed": 0,
+          "finals_editions_drawn": 0,
+          "finals_matches_played": 0,
+          "ordinary_editions_confirmed": 20,
+          "ordinary_editions_drawn": 22,
+          "ordinary_editions_insufficient": [],
+          "ordinary_matches_played": 1314,
+          "persisted_matches_played": 1314,
+          "session_ordinary_editions_confirmed": 3,
+          "session_ordinary_editions_drawn": 3,
+          "session_ordinary_matches_played": 227,
+          "total_matches_played": 1314
+        },
+        "sqlite": {
+          "db_bytes_after_checkpoint": 256462848,
+          "db_bytes_before_checkpoint": 256462848,
+          "db_mb_after_checkpoint": 244.58,
+          "wal_bytes_after_checkpoint": 0,
+          "wal_bytes_before_checkpoint": 7568472
+        },
+        "totals": {
+          "audit_checkpoint_s": 0.0,
+          "cold_reopen_s": 0.0,
+          "cpu_and_rss_scope": "main_process_only_workers_excluded",
+          "create_s": 0.0,
+          "finals_wall_s": 0.0,
+          "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+          "peak_rss_kb": 1587484,
+          "peak_rss_mb": 1550.28,
+          "saved_summary_s": 0.0103,
+          "season0_preseason_wall_s": 0,
+          "season1_wall_s": 47.2501,
+          "total_cpu_s": 87.4467,
+          "total_wall_s": 85.4854,
+          "wal_checkpoint_s": 0.0007
+        },
+        "weeks": [
+          {
+            "confirm_s": 0.3556,
+            "confirmed": 1,
+            "draw_s": 1.2504,
+            "draws": 2,
+            "entries": 1,
+            "entry_s": 2.4848,
+            "finals_admissions": 0,
+            "finals_confirmed": 0,
+            "finals_draws": 0,
+            "finals_matches": 0,
+            "matches": 135,
+            "ordinal": 71,
+            "season": 1,
+            "slot_s": 17.2916,
+            "slots": 7,
+            "transition_s": 1.6336,
+            "wall_s": 25.4406,
+            "week": 11
+          },
+          {
+            "confirm_s": 1.2415,
+            "confirmed": 2,
+            "draw_s": 0.4455,
+            "draws": 1,
+            "entries": 1,
+            "entry_s": 2.3901,
+            "finals_admissions": 0,
+            "finals_confirmed": 0,
+            "finals_draws": 0,
+            "finals_matches": 0,
+            "matches": 92,
+            "ordinal": 72,
+            "season": 1,
+            "slot_s": 13.4346,
+            "slots": 7,
+            "transition_s": 2.2246,
+            "wall_s": 21.8095,
+            "week": 12
+          }
+        ]
+      },
+      "command_digest": "261573e0cce5551e398c610f64d17908d39cbdcd3af5d8a2ad33d27e0ec7623a",
+      "commands": [
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 2356066725,
+          "peak_kib": 1263296,
+          "revision": "rev-000173",
+          "rss_kib": 1241076,
+          "save": {
+            "cpu_ns": 145704963,
+            "peak_kib": 1263296,
+            "rss_kib": 1241072,
+            "wall_ns": 101148459
+          },
+          "wall_ns": 2403947179
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 905079306,
+          "peak_kib": 1277816,
+          "revision": "rev-000174",
+          "rss_kib": 1275416,
+          "save": {
+            "cpu_ns": 8574615,
+            "peak_kib": 1277816,
+            "rss_kib": 1275416,
+            "wall_ns": 9217554
+          },
+          "wall_ns": 1022429222
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 217324381,
+          "peak_kib": 1277816,
+          "revision": "rev-000175",
+          "rss_kib": 1275416,
+          "save": {
+            "cpu_ns": 6953409,
+            "peak_kib": 1277816,
+            "rss_kib": 1275416,
+            "wall_ns": 7562579
+          },
+          "wall_ns": 218558701
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 6647265201,
+          "peak_kib": 1433880,
+          "revision": "rev-000176",
+          "rss_kib": 1307196,
+          "save": {
+            "cpu_ns": 637221394,
+            "peak_kib": 1433880,
+            "rss_kib": 1307196,
+            "wall_ns": 360666133
+          },
+          "wall_ns": 6405758512
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 762433124,
+          "peak_kib": 1433880,
+          "revision": "rev-000177",
+          "rss_kib": 1307692,
+          "save": {
+            "cpu_ns": 104219677,
+            "peak_kib": 1433880,
+            "rss_kib": 1307692,
+            "wall_ns": 59877492
+          },
+          "wall_ns": 722342147
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 5195413228,
+          "peak_kib": 1465656,
+          "revision": "rev-000178",
+          "rss_kib": 1357400,
+          "save": {
+            "cpu_ns": 516592794,
+            "peak_kib": 1465656,
+            "rss_kib": 1357400,
+            "wall_ns": 343425397
+          },
+          "wall_ns": 5033739401
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1006802300,
+          "peak_kib": 1465656,
+          "revision": "rev-000179",
+          "rss_kib": 1370656,
+          "save": {
+            "cpu_ns": 136651509,
+            "peak_kib": 1465656,
+            "rss_kib": 1370656,
+            "wall_ns": 78064863
+          },
+          "wall_ns": 955660113
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2806933611,
+          "peak_kib": 1465656,
+          "revision": "rev-000180",
+          "rss_kib": 1403084,
+          "save": {
+            "cpu_ns": 313696629,
+            "peak_kib": 1465656,
+            "rss_kib": 1403084,
+            "wall_ns": 166816343
+          },
+          "wall_ns": 2687219257
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 711434948,
+          "peak_kib": 1465656,
+          "revision": "rev-000181",
+          "rss_kib": 1404048,
+          "save": {
+            "cpu_ns": 80012405,
+            "peak_kib": 1465656,
+            "rss_kib": 1404048,
+            "wall_ns": 45184023
+          },
+          "wall_ns": 685992332
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 817208098,
+          "peak_kib": 1465656,
+          "revision": "rev-000182",
+          "rss_kib": 1405256,
+          "save": {
+            "cpu_ns": 69718154,
+            "peak_kib": 1465656,
+            "rss_kib": 1405256,
+            "wall_ns": 46327619
+          },
+          "wall_ns": 797982730
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 350421891,
+          "peak_kib": 1465656,
+          "revision": "rev-000183",
+          "rss_kib": 1405612,
+          "save": {
+            "cpu_ns": 6888783,
+            "peak_kib": 1465656,
+            "rss_kib": 1405612,
+            "wall_ns": 7708095
+          },
+          "wall_ns": 354610467
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 1685408637,
+          "peak_kib": 1465656,
+          "revision": "rev-000184",
+          "rss_kib": 1398068,
+          "save": {
+            "cpu_ns": 443108953,
+            "peak_kib": 1465656,
+            "rss_kib": 1398068,
+            "wall_ns": 362169567
+          },
+          "wall_ns": 1608958081
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 2316014571,
+          "peak_kib": 1503608,
+          "revision": "rev-000185",
+          "rss_kib": 1475764,
+          "save": {
+            "cpu_ns": 187924089,
+            "peak_kib": 1503608,
+            "rss_kib": 1475764,
+            "wall_ns": 113989238
+          },
+          "wall_ns": 2256912934
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 435230894,
+          "peak_kib": 1506616,
+          "revision": "rev-000186",
+          "rss_kib": 1489436,
+          "save": {
+            "cpu_ns": 6604970,
+            "peak_kib": 1506616,
+            "rss_kib": 1489436,
+            "wall_ns": 7147926
+          },
+          "wall_ns": 436360782
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 4665991943,
+          "peak_kib": 1567648,
+          "revision": "rev-000187",
+          "rss_kib": 1471560,
+          "save": {
+            "cpu_ns": 524919821,
+            "peak_kib": 1567648,
+            "rss_kib": 1471560,
+            "wall_ns": 296990674
+          },
+          "wall_ns": 4462868055
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 916164291,
+          "peak_kib": 1567648,
+          "revision": "rev-000188",
+          "rss_kib": 1471600,
+          "save": {
+            "cpu_ns": 112964707,
+            "peak_kib": 1567648,
+            "rss_kib": 1471600,
+            "wall_ns": 63526805
+          },
+          "wall_ns": 877238970
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2782278706,
+          "peak_kib": 1567648,
+          "revision": "rev-000189",
+          "rss_kib": 1543456,
+          "save": {
+            "cpu_ns": 296438142,
+            "peak_kib": 1567648,
+            "rss_kib": 1543456,
+            "wall_ns": 157493895
+          },
+          "wall_ns": 2645978927
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1099723969,
+          "peak_kib": 1567648,
+          "revision": "rev-000190",
+          "rss_kib": 1552564,
+          "save": {
+            "cpu_ns": 130592590,
+            "peak_kib": 1567648,
+            "rss_kib": 1552564,
+            "wall_ns": 73381907
+          },
+          "wall_ns": 1047384685
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1553187028,
+          "peak_kib": 1567648,
+          "revision": "rev-000191",
+          "rss_kib": 1563724,
+          "save": {
+            "cpu_ns": 167436846,
+            "peak_kib": 1567648,
+            "rss_kib": 1563724,
+            "wall_ns": 90337148
+          },
+          "wall_ns": 1481239427
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 434491278,
+          "peak_kib": 1567648,
+          "revision": "rev-000192",
+          "rss_kib": 1564548,
+          "save": {
+            "cpu_ns": 76237487,
+            "peak_kib": 1567648,
+            "rss_kib": 1564548,
+            "wall_ns": 43922581
+          },
+          "wall_ns": 403114266
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2523814184,
+          "peak_kib": 1567648,
+          "revision": "rev-000193",
+          "rss_kib": 1566780,
+          "save": {
+            "cpu_ns": 76992606,
+            "peak_kib": 1567648,
+            "rss_kib": 1566780,
+            "wall_ns": 58571768
+          },
+          "wall_ns": 2513301761
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 988915842,
+          "peak_kib": 1567648,
+          "revision": "rev-000194",
+          "rss_kib": 1567212,
+          "save": {
+            "cpu_ns": 8267170,
+            "peak_kib": 1567648,
+            "rss_kib": 1567212,
+            "wall_ns": 11326281
+          },
+          "wall_ns": 995110939
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 243013594,
+          "peak_kib": 1567648,
+          "revision": "rev-000195",
+          "rss_kib": 1567212,
+          "save": {
+            "cpu_ns": 6676086,
+            "peak_kib": 1567648,
+            "rss_kib": 1567212,
+            "wall_ns": 7312755
+          },
+          "wall_ns": 244802311
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 2250335245,
+          "peak_kib": 1587484,
+          "revision": "rev-000196",
+          "rss_kib": 1544640,
+          "save": {
+            "cpu_ns": 299512821,
+            "peak_kib": 1587484,
+            "rss_kib": 1545664,
+            "wall_ns": 192803787
+          },
+          "wall_ns": 2213312545
+        }
+      ],
+      "hash_seed": "0",
+      "output_sha256": "f60a02e04582d8e11d8a6a47df7dcdebc757b3cb6e4690f8e890d210431a4e9a",
+      "peak_rss_kib": 1587484,
+      "schema": "gen2.lab.fax_window.v1",
+      "source_sha256": "d12ca5f63cdae8b6f825dddf3c6eddd867dad5ecf703011497e1297a5324ae03"
+    },
+    {
+      "benchmark": {
+        "combined_digest": "5de8419dbeee6df3d5eb4cb85bdd9a82a23e9036edc43a11e5cc3866561fdf4c",
+        "config": {
+          "cpp_canonical": "on",
+          "native_finals": true,
+          "numerics": "sport-math.v3.candidate.1",
+          "offset": 37,
+          "open_next_season": true,
+          "owned_editions": 76,
+          "players": 1040,
+          "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+          "seed": 2030001,
+          "slot_workers_requested": "1",
+          "start_year": 2030,
+          "target_ordinal": 78,
+          "weekly_rng": "sport-rng.v3",
+          "weeks_per_season": 61
+        },
+        "finals": {
+          "admission_fingerprint": null,
+          "champion_player_id": null,
+          "confirmed": false,
+          "draw_fingerprint": null,
+          "drawn": false,
+          "edition_id": "FAX-V03-WTF",
+          "group_match_count": 0,
+          "knockout_match_count": 0,
+          "participant_count": 0,
+          "played_match_ids": [],
+          "source_saved_head": null,
+          "status": "planned",
+          "tournament_fingerprint": null
+        },
+        "integrity": {
+          "final_head_id": "rev-000258",
+          "final_head_root": "b198d726fe9638232e09ce75194cda03773e9d7810c156c08ecc25516d902ad0",
+          "final_ranking_fingerprint": "5045dcdec014cc18112f3ee0e52fb630940711c1df70447b13b91dbb119fbf34",
+          "final_week": {
+            "calendar": {
+              "schema_version": "run_calendar.v1",
+              "season_count": 3,
+              "season_start_year_week": 37,
+              "start_year": 2030,
+              "weeks_per_year": 61
+            },
+            "season_index": 1,
+            "week": 18
+          },
+          "restore_check": null
+        },
+        "l5_runtime_timings": {
+          "apply": 56.907317123999746,
+          "close": 1.3254009240001778,
+          "increment": 3.7407596630005173,
+          "journal": 0.7125239060007971,
+          "life_history": 0.1550238539998645,
+          "open": 47.05576104900001,
+          "preview": 0.0002549800008182501,
+          "save": 6.452087015000643,
+          "validate": 1.9287945010003114
+        },
+        "phase_timers": {
+          "action:confirm-result_n": 9,
+          "action:confirm-result_s": 3.4924,
+          "action:next-slot_n": 35,
+          "action:next-slot_s": 76.2615,
+          "action:resolve-live-entry_n": 13,
+          "action:resolve-live-entry_s": 13.419,
+          "action:transition_n": 5,
+          "action:transition_s": 8.2502,
+          "execute_s": 71.0561,
+          "preview_s": 23.5352,
+          "save_s": 6.8236
+        },
+        "saved_state_digest": "858fd49f098a9ea4802455fc7155109ff5d117a85d989733646392ddf9b4e9de",
+        "schema_version": "fax_v03_full_season_benchmark.v3",
+        "serialization": {
+          "bytes": 5127004928,
+          "calls": 1863308,
+          "models": 1288156
+        },
+        "sporting_counts": {
+          "diagnostic_finals_matches_played_this_session": 0,
+          "finals_editions_confirmed": 0,
+          "finals_editions_drawn": 0,
+          "finals_matches_played": 0,
+          "ordinary_editions_confirmed": 29,
+          "ordinary_editions_drawn": 31,
+          "ordinary_editions_insufficient": [],
+          "ordinary_matches_played": 1857,
+          "persisted_matches_played": 1857,
+          "session_ordinary_editions_confirmed": 9,
+          "session_ordinary_editions_drawn": 9,
+          "session_ordinary_matches_played": 543,
+          "total_matches_played": 1857
+        },
+        "sqlite": {
+          "db_bytes_after_checkpoint": 330858496,
+          "db_bytes_before_checkpoint": 330858496,
+          "db_mb_after_checkpoint": 315.53,
+          "wal_bytes_after_checkpoint": 0,
+          "wal_bytes_before_checkpoint": 7576712
+        },
+        "totals": {
+          "audit_checkpoint_s": 0.0,
+          "cold_reopen_s": 0.0,
+          "cpu_and_rss_scope": "main_process_only_workers_excluded",
+          "create_s": 0.0,
+          "finals_wall_s": 0.0,
+          "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+          "peak_rss_kb": 2313628,
+          "peak_rss_mb": 2259.4,
+          "saved_summary_s": 0.0145,
+          "season0_preseason_wall_s": 0,
+          "season1_wall_s": 111.1442,
+          "total_cpu_s": 162.8365,
+          "total_wall_s": 158.4571,
+          "wal_checkpoint_s": 0.0007
+        },
+        "weeks": [
+          {
+            "confirm_s": 0.2691,
+            "confirmed": 1,
+            "draw_s": 1.76,
+            "draws": 3,
+            "entries": 1,
+            "entry_s": 2.4409,
+            "finals_admissions": 0,
+            "finals_confirmed": 0,
+            "finals_draws": 0,
+            "finals_matches": 0,
+            "matches": 105,
+            "ordinal": 73,
+            "season": 1,
+            "slot_s": 13.0046,
+            "slots": 7,
+            "transition_s": 1.9241,
+            "wall_s": 21.3154,
+            "week": 13
+          },
+          {
+            "confirm_s": 0.7303,
+            "confirmed": 2,
+            "draw_s": 0.6454,
+            "draws": 2,
+            "entries": 1,
+            "entry_s": 2.5847,
+            "finals_admissions": 0,
+            "finals_confirmed": 0,
+            "finals_draws": 0,
+            "finals_matches": 0,
+            "matches": 74,
+            "ordinal": 74,
+            "season": 1,
+            "slot_s": 12.7079,
+            "slots": 7,
+            "transition_s": 1.4166,
+            "wall_s": 20.4946,
+            "week": 14
+          },
+          {
+            "confirm_s": 1.6037,
+            "confirmed": 3,
+            "draw_s": 0.5337,
+            "draws": 2,
+            "entries": 1,
+            "entry_s": 2.0301,
+            "finals_admissions": 0,
+            "finals_confirmed": 0,
+            "finals_draws": 0,
+            "finals_matches": 0,
+            "matches": 161,
+            "ordinal": 75,
+            "season": 1,
+            "slot_s": 18.6705,
+            "slots": 7,
+            "transition_s": 2.1022,
+            "wall_s": 27.2456,
+            "week": 15
+          },
+          {
+            "confirm_s": 0.6858,
+            "confirmed": 2,
+            "draw_s": 0.9831,
+            "draws": 1,
+            "entries": 1,
+            "entry_s": 1.7527,
+            "finals_admissions": 0,
+            "finals_confirmed": 0,
+            "finals_draws": 0,
+            "finals_matches": 0,
+            "matches": 120,
+            "ordinal": 76,
+            "season": 1,
+            "slot_s": 19.5375,
+            "slots": 7,
+            "transition_s": 1.8336,
+            "wall_s": 26.2256,
+            "week": 16
+          },
+          {
+            "confirm_s": 0.2107,
+            "confirmed": 1,
+            "draw_s": 1.1682,
+            "draws": 1,
+            "entries": 0,
+            "entry_s": 0.0,
+            "finals_admissions": 0,
+            "finals_confirmed": 0,
+            "finals_draws": 0,
+            "finals_matches": 0,
+            "matches": 83,
+            "ordinal": 77,
+            "season": 1,
+            "slot_s": 12.3617,
+            "slots": 7,
+            "transition_s": 1.085,
+            "wall_s": 15.863,
+            "week": 17
+          }
+        ]
+      },
+      "command_digest": "d9ae111c45819ab2442ff65916267f6c50a8c6d36366b6732c9b9a44b4bba809",
+      "commands": [
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 2404961233,
+          "peak_kib": 1559504,
+          "revision": "rev-000197",
+          "rss_kib": 1534312,
+          "save": {
+            "cpu_ns": 218235172,
+            "peak_kib": 1559504,
+            "rss_kib": 1534308,
+            "wall_ns": 147496852
+          },
+          "wall_ns": 2339333957
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 1315305601,
+          "peak_kib": 1575892,
+          "revision": "rev-000198",
+          "rss_kib": 1576124,
+          "save": {
+            "cpu_ns": 8986228,
+            "peak_kib": 1575892,
+            "rss_kib": 1576124,
+            "wall_ns": 9510412
+          },
+          "wall_ns": 1325037043
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 187601872,
+          "peak_kib": 1575892,
+          "revision": "rev-000199",
+          "rss_kib": 1576124,
+          "save": {
+            "cpu_ns": 6526866,
+            "peak_kib": 1575892,
+            "rss_kib": 1576124,
+            "wall_ns": 7658320
+          },
+          "wall_ns": 210872444
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 212682646,
+          "peak_kib": 1575892,
+          "revision": "rev-000200",
+          "rss_kib": 1576124,
+          "save": {
+            "cpu_ns": 6919988,
+            "peak_kib": 1575892,
+            "rss_kib": 1576124,
+            "wall_ns": 7493718
+          },
+          "wall_ns": 214193045
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 4873741068,
+          "peak_kib": 1690156,
+          "revision": "rev-000201",
+          "rss_kib": 1587124,
+          "save": {
+            "cpu_ns": 520858245,
+            "peak_kib": 1690156,
+            "rss_kib": 1587124,
+            "wall_ns": 348812010
+          },
+          "wall_ns": 4726253756
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1112108823,
+          "peak_kib": 1690156,
+          "revision": "rev-000202",
+          "rss_kib": 1590384,
+          "save": {
+            "cpu_ns": 122920474,
+            "peak_kib": 1690156,
+            "rss_kib": 1590384,
+            "wall_ns": 68624483
+          },
+          "wall_ns": 1059340702
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 3452766295,
+          "peak_kib": 1690156,
+          "revision": "rev-000203",
+          "rss_kib": 1658004,
+          "save": {
+            "cpu_ns": 408411459,
+            "peak_kib": 1690156,
+            "rss_kib": 1658004,
+            "wall_ns": 215253049
+          },
+          "wall_ns": 3261937045
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1143107657,
+          "peak_kib": 1690156,
+          "revision": "rev-000204",
+          "rss_kib": 1666924,
+          "save": {
+            "cpu_ns": 147128004,
+            "peak_kib": 1690156,
+            "rss_kib": 1666924,
+            "wall_ns": 88378178
+          },
+          "wall_ns": 1089661831
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 771378054,
+          "peak_kib": 1690156,
+          "revision": "rev-000205",
+          "rss_kib": 1669784,
+          "save": {
+            "cpu_ns": 105685674,
+            "peak_kib": 1690156,
+            "rss_kib": 1669784,
+            "wall_ns": 77553552
+          },
+          "wall_ns": 744156618
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1351495176,
+          "peak_kib": 1690156,
+          "revision": "rev-000206",
+          "rss_kib": 1683844,
+          "save": {
+            "cpu_ns": 155068685,
+            "peak_kib": 1690156,
+            "rss_kib": 1683844,
+            "wall_ns": 87745516
+          },
+          "wall_ns": 1285392459
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 855390965,
+          "peak_kib": 1690156,
+          "revision": "rev-000207",
+          "rss_kib": 1683944,
+          "save": {
+            "cpu_ns": 62129425,
+            "peak_kib": 1690156,
+            "rss_kib": 1683944,
+            "wall_ns": 38447347
+          },
+          "wall_ns": 835477725
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 266929384,
+          "peak_kib": 1690156,
+          "revision": "rev-000208",
+          "rss_kib": 1684268,
+          "save": {
+            "cpu_ns": 7232133,
+            "peak_kib": 1690156,
+            "rss_kib": 1684268,
+            "wall_ns": 7881229
+          },
+          "wall_ns": 268513619
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 1986846068,
+          "peak_kib": 1707132,
+          "revision": "rev-000209",
+          "rss_kib": 1675276,
+          "save": {
+            "cpu_ns": 492447713,
+            "peak_kib": 1707132,
+            "rss_kib": 1675276,
+            "wall_ns": 412328726
+          },
+          "wall_ns": 1908398845
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 2549243030,
+          "peak_kib": 1790888,
+          "revision": "rev-000210",
+          "rss_kib": 1760256,
+          "save": {
+            "cpu_ns": 180050594,
+            "peak_kib": 1790888,
+            "rss_kib": 1760256,
+            "wall_ns": 101954988
+          },
+          "wall_ns": 2489975165
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 453300176,
+          "peak_kib": 1790888,
+          "revision": "rev-000211",
+          "rss_kib": 1768516,
+          "save": {
+            "cpu_ns": 6538544,
+            "peak_kib": 1790888,
+            "rss_kib": 1768516,
+            "wall_ns": 7482278
+          },
+          "wall_ns": 455019181
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 179005246,
+          "peak_kib": 1790888,
+          "revision": "rev-000212",
+          "rss_kib": 1763476,
+          "save": {
+            "cpu_ns": 7934205,
+            "peak_kib": 1790888,
+            "rss_kib": 1763476,
+            "wall_ns": 8598184
+          },
+          "wall_ns": 180980018
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1158363360,
+          "peak_kib": 1790888,
+          "revision": "rev-000213",
+          "rss_kib": 1764304,
+          "save": {
+            "cpu_ns": 140346200,
+            "peak_kib": 1790888,
+            "rss_kib": 1764304,
+            "wall_ns": 85230929
+          },
+          "wall_ns": 1111458545
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1219697658,
+          "peak_kib": 1790888,
+          "revision": "rev-000214",
+          "rss_kib": 1768432,
+          "save": {
+            "cpu_ns": 166588479,
+            "peak_kib": 1790888,
+            "rss_kib": 1768432,
+            "wall_ns": 103371448
+          },
+          "wall_ns": 1158829806
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1083657931,
+          "peak_kib": 1790888,
+          "revision": "rev-000215",
+          "rss_kib": 1776516,
+          "save": {
+            "cpu_ns": 135100757,
+            "peak_kib": 1790888,
+            "rss_kib": 1776516,
+            "wall_ns": 74660230
+          },
+          "wall_ns": 1025524920
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1250941778,
+          "peak_kib": 1790888,
+          "revision": "rev-000216",
+          "rss_kib": 1783400,
+          "save": {
+            "cpu_ns": 127084909,
+            "peak_kib": 1790888,
+            "rss_kib": 1783400,
+            "wall_ns": 70243640
+          },
+          "wall_ns": 1216700891
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1198364002,
+          "peak_kib": 1790888,
+          "revision": "rev-000217",
+          "rss_kib": 1788216,
+          "save": {
+            "cpu_ns": 121909503,
+            "peak_kib": 1790888,
+            "rss_kib": 1788216,
+            "wall_ns": 67649275
+          },
+          "wall_ns": 1155187718
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 587656303,
+          "peak_kib": 1790888,
+          "revision": "rev-000218",
+          "rss_kib": 1790392,
+          "save": {
+            "cpu_ns": 86580264,
+            "peak_kib": 1790888,
+            "rss_kib": 1790392,
+            "wall_ns": 50529980
+          },
+          "wall_ns": 552316439
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 6044010985,
+          "peak_kib": 1882868,
+          "revision": "rev-000219",
+          "rss_kib": 1787344,
+          "save": {
+            "cpu_ns": 405465272,
+            "peak_kib": 1882868,
+            "rss_kib": 1787344,
+            "wall_ns": 253492034
+          },
+          "wall_ns": 6484957711
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 230898503,
+          "peak_kib": 1882868,
+          "revision": "rev-000220",
+          "rss_kib": 1787344,
+          "save": {
+            "cpu_ns": 7343648,
+            "peak_kib": 1882868,
+            "rss_kib": 1787344,
+            "wall_ns": 8047745
+          },
+          "wall_ns": 232556037
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 494232695,
+          "peak_kib": 1882868,
+          "revision": "rev-000221",
+          "rss_kib": 1787344,
+          "save": {
+            "cpu_ns": 8453476,
+            "peak_kib": 1882868,
+            "rss_kib": 1787344,
+            "wall_ns": 8947796
+          },
+          "wall_ns": 495755361
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 1485005960,
+          "peak_kib": 1882868,
+          "revision": "rev-000222",
+          "rss_kib": 1766284,
+          "save": {
+            "cpu_ns": 281761971,
+            "peak_kib": 1882868,
+            "rss_kib": 1767292,
+            "wall_ns": 189689997
+          },
+          "wall_ns": 1396236169
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 2033028976,
+          "peak_kib": 1882868,
+          "revision": "rev-000223",
+          "rss_kib": 1823472,
+          "save": {
+            "cpu_ns": 250262611,
+            "peak_kib": 1882868,
+            "rss_kib": 1824480,
+            "wall_ns": 162281153
+          },
+          "wall_ns": 1949691800
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 357131398,
+          "peak_kib": 1882868,
+          "revision": "rev-000224",
+          "rss_kib": 1830052,
+          "save": {
+            "cpu_ns": 7647350,
+            "peak_kib": 1882868,
+            "rss_kib": 1830052,
+            "wall_ns": 8223433
+          },
+          "wall_ns": 359222996
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 166500427,
+          "peak_kib": 1882868,
+          "revision": "rev-000225",
+          "rss_kib": 1830056,
+          "save": {
+            "cpu_ns": 6818618,
+            "peak_kib": 1882868,
+            "rss_kib": 1830056,
+            "wall_ns": 7401229
+          },
+          "wall_ns": 167632023
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2626728268,
+          "peak_kib": 1885528,
+          "revision": "rev-000226",
+          "rss_kib": 1865100,
+          "save": {
+            "cpu_ns": 296381757,
+            "peak_kib": 1885528,
+            "rss_kib": 1865100,
+            "wall_ns": 170939318
+          },
+          "wall_ns": 2517056335
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 3828333485,
+          "peak_kib": 1954908,
+          "revision": "rev-000227",
+          "rss_kib": 1861272,
+          "save": {
+            "cpu_ns": 394744557,
+            "peak_kib": 1954908,
+            "rss_kib": 1861272,
+            "wall_ns": 208995290
+          },
+          "wall_ns": 3650149710
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 4381959706,
+          "peak_kib": 2042276,
+          "revision": "rev-000228",
+          "rss_kib": 1932728,
+          "save": {
+            "cpu_ns": 452000059,
+            "peak_kib": 2042276,
+            "rss_kib": 1932728,
+            "wall_ns": 243284308
+          },
+          "wall_ns": 4176146074
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2583199614,
+          "peak_kib": 2042276,
+          "revision": "rev-000229",
+          "rss_kib": 1999720,
+          "save": {
+            "cpu_ns": 335766335,
+            "peak_kib": 2042276,
+            "rss_kib": 1999720,
+            "wall_ns": 177376822
+          },
+          "wall_ns": 2433520286
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1627801086,
+          "peak_kib": 2042276,
+          "revision": "rev-000230",
+          "rss_kib": 2011732,
+          "save": {
+            "cpu_ns": 196206602,
+            "peak_kib": 2042276,
+            "rss_kib": 2011732,
+            "wall_ns": 110462314
+          },
+          "wall_ns": 1563121746
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 869089352,
+          "peak_kib": 2042276,
+          "revision": "rev-000231",
+          "rss_kib": 2018424,
+          "save": {
+            "cpu_ns": 122804942,
+            "peak_kib": 2042276,
+            "rss_kib": 2018424,
+            "wall_ns": 70142308
+          },
+          "wall_ns": 817313356
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 3588311121,
+          "peak_kib": 2042276,
+          "revision": "rev-000232",
+          "rss_kib": 2038664,
+          "save": {
+            "cpu_ns": 199259537,
+            "peak_kib": 2042276,
+            "rss_kib": 2038664,
+            "wall_ns": 108875857
+          },
+          "wall_ns": 3509780085
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 339669970,
+          "peak_kib": 2042276,
+          "revision": "rev-000233",
+          "rss_kib": 2038664,
+          "save": {
+            "cpu_ns": 5756129,
+            "peak_kib": 2042276,
+            "rss_kib": 2038664,
+            "wall_ns": 6562286
+          },
+          "wall_ns": 340966294
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 177772101,
+          "peak_kib": 2042276,
+          "revision": "rev-000234",
+          "rss_kib": 2038664,
+          "save": {
+            "cpu_ns": 6179009,
+            "peak_kib": 2042276,
+            "rss_kib": 2038664,
+            "wall_ns": 6671151
+          },
+          "wall_ns": 178758928
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 1069083200,
+          "peak_kib": 2042276,
+          "revision": "rev-000235",
+          "rss_kib": 2038664,
+          "save": {
+            "cpu_ns": 12953842,
+            "peak_kib": 2042276,
+            "rss_kib": 2038664,
+            "wall_ns": 13629685
+          },
+          "wall_ns": 1082695218
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 2166786564,
+          "peak_kib": 2058696,
+          "revision": "rev-000236",
+          "rss_kib": 2013680,
+          "save": {
+            "cpu_ns": 708760106,
+            "peak_kib": 2058696,
+            "rss_kib": 2014688,
+            "wall_ns": 615159458
+          },
+          "wall_ns": 2082934712
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 1718921002,
+          "peak_kib": 2090740,
+          "revision": "rev-000237",
+          "rss_kib": 2059924,
+          "save": {
+            "cpu_ns": 162377363,
+            "peak_kib": 2090740,
+            "rss_kib": 2064964,
+            "wall_ns": 88288896
+          },
+          "wall_ns": 1646514774
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 969616694,
+          "peak_kib": 2105268,
+          "revision": "rev-000238",
+          "rss_kib": 2073320,
+          "save": {
+            "cpu_ns": 9901447,
+            "peak_kib": 2105268,
+            "rss_kib": 2073320,
+            "wall_ns": 10960455
+          },
+          "wall_ns": 973579777
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2470161025,
+          "peak_kib": 2105268,
+          "revision": "rev-000239",
+          "rss_kib": 2075528,
+          "save": {
+            "cpu_ns": 212251454,
+            "peak_kib": 2105268,
+            "rss_kib": 2075528,
+            "wall_ns": 116207669
+          },
+          "wall_ns": 2375371817
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 4753752019,
+          "peak_kib": 2154504,
+          "revision": "rev-000240",
+          "rss_kib": 2065284,
+          "save": {
+            "cpu_ns": 443081796,
+            "peak_kib": 2154504,
+            "rss_kib": 2065284,
+            "wall_ns": 259068083
+          },
+          "wall_ns": 4578249587
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 4925174941,
+          "peak_kib": 2188220,
+          "revision": "rev-000241",
+          "rss_kib": 2161436,
+          "save": {
+            "cpu_ns": 404593933,
+            "peak_kib": 2188220,
+            "rss_kib": 2161436,
+            "wall_ns": 216494350
+          },
+          "wall_ns": 4746615490
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2603670772,
+          "peak_kib": 2188220,
+          "revision": "rev-000242",
+          "rss_kib": 2183720,
+          "save": {
+            "cpu_ns": 243269048,
+            "peak_kib": 2188220,
+            "rss_kib": 2183720,
+            "wall_ns": 140280837
+          },
+          "wall_ns": 2503792776
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2308000390,
+          "peak_kib": 2201268,
+          "revision": "rev-000243",
+          "rss_kib": 2201504,
+          "save": {
+            "cpu_ns": 234657330,
+            "peak_kib": 2201268,
+            "rss_kib": 2201504,
+            "wall_ns": 123957508
+          },
+          "wall_ns": 2198735896
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1200934871,
+          "peak_kib": 2206132,
+          "revision": "rev-000244",
+          "rss_kib": 2206460,
+          "save": {
+            "cpu_ns": 116887203,
+            "peak_kib": 2206132,
+            "rss_kib": 2206460,
+            "wall_ns": 67685316
+          },
+          "wall_ns": 1154559673
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 2005488855,
+          "peak_kib": 2208564,
+          "revision": "rev-000245",
+          "rss_kib": 2208868,
+          "save": {
+            "cpu_ns": 89194203,
+            "peak_kib": 2208564,
+            "rss_kib": 2208868,
+            "wall_ns": 56502692
+          },
+          "wall_ns": 1977120085
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 316937356,
+          "peak_kib": 2208692,
+          "revision": "rev-000246",
+          "rss_kib": 2209016,
+          "save": {
+            "cpu_ns": 8695817,
+            "peak_kib": 2208692,
+            "rss_kib": 2209016,
+            "wall_ns": 8973202
+          },
+          "wall_ns": 317601447
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 364302214,
+          "peak_kib": 2208820,
+          "revision": "rev-000247",
+          "rss_kib": 2209076,
+          "save": {
+            "cpu_ns": 8888193,
+            "peak_kib": 2208820,
+            "rss_kib": 2209076,
+            "wall_ns": 10152777
+          },
+          "wall_ns": 367185641
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 1850579455,
+          "peak_kib": 2231476,
+          "revision": "rev-000248",
+          "rss_kib": 2184400,
+          "save": {
+            "cpu_ns": 290443495,
+            "peak_kib": 2231476,
+            "rss_kib": 2184400,
+            "wall_ns": 252234957
+          },
+          "wall_ns": 1813293908
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 1164489147,
+          "peak_kib": 2244480,
+          "revision": "rev-000249",
+          "rss_kib": 2195148,
+          "save": {
+            "cpu_ns": 7858743,
+            "peak_kib": 2244480,
+            "rss_kib": 2195148,
+            "wall_ns": 8383559
+          },
+          "wall_ns": 1167262648
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 3643034688,
+          "peak_kib": 2266808,
+          "revision": "rev-000250",
+          "rss_kib": 2240196,
+          "save": {
+            "cpu_ns": 341529723,
+            "peak_kib": 2266808,
+            "rss_kib": 2240196,
+            "wall_ns": 180610721
+          },
+          "wall_ns": 3507808362
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1678478387,
+          "peak_kib": 2266808,
+          "revision": "rev-000251",
+          "rss_kib": 2242208,
+          "save": {
+            "cpu_ns": 239084203,
+            "peak_kib": 2266808,
+            "rss_kib": 2242208,
+            "wall_ns": 167302972
+          },
+          "wall_ns": 1669213893
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 3586325985,
+          "peak_kib": 2306156,
+          "revision": "rev-000252",
+          "rss_kib": 2228540,
+          "save": {
+            "cpu_ns": 342949234,
+            "peak_kib": 2306156,
+            "rss_kib": 2228540,
+            "wall_ns": 194728417
+          },
+          "wall_ns": 3441202581
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 955917018,
+          "peak_kib": 2306156,
+          "revision": "rev-000253",
+          "rss_kib": 2265136,
+          "save": {
+            "cpu_ns": 125508197,
+            "peak_kib": 2306156,
+            "rss_kib": 2265136,
+            "wall_ns": 72346132
+          },
+          "wall_ns": 905448173
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 910148895,
+          "peak_kib": 2306156,
+          "revision": "rev-000254",
+          "rss_kib": 2274092,
+          "save": {
+            "cpu_ns": 84978464,
+            "peak_kib": 2306156,
+            "rss_kib": 2274092,
+            "wall_ns": 49872709
+          },
+          "wall_ns": 878385812
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1107713972,
+          "peak_kib": 2306156,
+          "revision": "rev-000255",
+          "rss_kib": 2289480,
+          "save": {
+            "cpu_ns": 190641250,
+            "peak_kib": 2306156,
+            "rss_kib": 2289480,
+            "wall_ns": 105545329
+          },
+          "wall_ns": 1023479681
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 950851244,
+          "peak_kib": 2306156,
+          "revision": "rev-000256",
+          "rss_kib": 2290344,
+          "save": {
+            "cpu_ns": 62697256,
+            "peak_kib": 2306156,
+            "rss_kib": 2290344,
+            "wall_ns": 39167610
+          },
+          "wall_ns": 929088750
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 209361083,
+          "peak_kib": 2306156,
+          "revision": "rev-000257",
+          "rss_kib": 2290544,
+          "save": {
+            "cpu_ns": 6169593,
+            "peak_kib": 2306156,
+            "rss_kib": 2290544,
+            "wall_ns": 6683269
+          },
+          "wall_ns": 210458720
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 1155473184,
+          "peak_kib": 2313628,
+          "revision": "rev-000258",
+          "rss_kib": 2305980,
+          "save": {
+            "cpu_ns": 280717529,
+            "peak_kib": 2313628,
+            "rss_kib": 2305980,
+            "wall_ns": 181226419
+          },
+          "wall_ns": 1069917516
+        }
+      ],
+      "hash_seed": "0",
+      "output_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44",
+      "peak_rss_kib": 2313628,
+      "schema": "gen2.lab.fax_window.v1",
+      "source_sha256": "f60a02e04582d8e11d8a6a47df7dcdebc757b3cb6e4690f8e890d210431a4e9a"
+    },
+    {
+      "benchmark": {
+        "combined_digest": "dfaf80427bb9711c5205d88e48382f8172118ffa9eba2fc2d83114cb2b4013cc",
+        "config": {
+          "cpp_canonical": "on",
+          "native_finals": true,
+          "numerics": "sport-math.v3.candidate.1",
+          "offset": 37,
+          "open_next_season": true,
+          "owned_editions": 76,
+          "players": 1040,
+          "portfolio_fingerprint": "c92c29b5e26fb5d726888bfb250e537569e02e721ef70fef673cc42de08c8b1b",
+          "seed": 2030001,
+          "slot_workers_requested": "1",
+          "start_year": 2030,
+          "target_ordinal": 79,
+          "weekly_rng": "sport-rng.v3",
+          "weeks_per_season": 61
+        },
+        "finals": {
+          "admission_fingerprint": null,
+          "champion_player_id": null,
+          "confirmed": false,
+          "draw_fingerprint": null,
+          "drawn": false,
+          "edition_id": "FAX-V03-WTF",
+          "group_match_count": 0,
+          "knockout_match_count": 0,
+          "participant_count": 0,
+          "played_match_ids": [],
+          "source_saved_head": null,
+          "status": "planned",
+          "tournament_fingerprint": null
+        },
+        "integrity": {
+          "final_head_id": "rev-000272",
+          "final_head_root": "2008c0ad0f49fd3ea06e93279efadbe088855e444ee4cb1988ce7c4f05643f3d",
+          "final_ranking_fingerprint": "c9196d21087e69149451281e9176b7abd814fa6ec1316359926ba75a23e57ec8",
+          "final_week": {
+            "calendar": {
+              "schema_version": "run_calendar.v1",
+              "season_count": 3,
+              "season_start_year_week": 37,
+              "start_year": 2030,
+              "weeks_per_year": 61
+            },
+            "season_index": 1,
+            "week": 19
+          },
+          "restore_check": null
+        },
+        "l5_runtime_timings": {
+          "apply": 5.333957679000832,
+          "close": 0.2681903869997768,
+          "increment": 0.29504100600024685,
+          "journal": 0.016554681000343408,
+          "life_history": 0.031327818000136176,
+          "open": 70.32136143499997,
+          "preview": 3.8578999919991475e-05,
+          "save": 0.7647786669999732,
+          "validate": 0.2393870979994972
+        },
+        "phase_timers": {
+          "action:confirm-result_n": 2,
+          "action:confirm-result_s": 0.6047,
+          "action:next-slot_n": 7,
+          "action:next-slot_s": 7.8092,
+          "action:resolve-live-entry_n": 4,
+          "action:resolve-live-entry_s": 1.9234,
+          "action:transition_n": 1,
+          "action:transition_s": 4.4121,
+          "execute_s": 6.8077,
+          "preview_s": 5.1517,
+          "save_s": 2.7879
+        },
+        "saved_state_digest": "802722003d5572f43d58704bfd3ece2682a54727b03151bdd17aaa329df152b9",
+        "schema_version": "fax_v03_full_season_benchmark.v3",
+        "serialization": {
+          "bytes": 3080456622,
+          "calls": 989753,
+          "models": 712661
+        },
+        "sporting_counts": {
+          "diagnostic_finals_matches_played_this_session": 0,
+          "finals_editions_confirmed": 0,
+          "finals_editions_drawn": 0,
+          "finals_matches_played": 0,
+          "ordinary_editions_confirmed": 31,
+          "ordinary_editions_drawn": 35,
+          "ordinary_editions_insufficient": [],
+          "ordinary_matches_played": 1913,
+          "persisted_matches_played": 1913,
+          "session_ordinary_editions_confirmed": 2,
+          "session_ordinary_editions_drawn": 4,
+          "session_ordinary_matches_played": 56,
+          "total_matches_played": 1913
+        },
+        "sqlite": {
+          "db_bytes_after_checkpoint": 340688896,
+          "db_bytes_before_checkpoint": 340688896,
+          "db_mb_after_checkpoint": 324.91,
+          "wal_bytes_after_checkpoint": 0,
+          "wal_bytes_before_checkpoint": 6233592
+        },
+        "totals": {
+          "audit_checkpoint_s": 0.0,
+          "cold_reopen_s": 0.0,
+          "cpu_and_rss_scope": "main_process_only_workers_excluded",
+          "create_s": 0.0,
+          "finals_wall_s": 0.0,
+          "finals_wall_scope": "admission_draw_finals_only_slots_confirm_excludes_shared_slots",
+          "peak_rss_kb": 2399664,
+          "peak_rss_mb": 2343.42,
+          "saved_summary_s": 0.0126,
+          "season0_preseason_wall_s": 0,
+          "season1_wall_s": 16.7763,
+          "total_cpu_s": 91.3817,
+          "total_wall_s": 88.2244,
+          "wal_checkpoint_s": 0.0006
+        },
+        "weeks": [
+          {
+            "confirm_s": 0.6059,
+            "confirmed": 2,
+            "draw_s": 1.9271,
+            "draws": 4,
+            "entries": 0,
+            "entry_s": 0.0,
+            "finals_admissions": 0,
+            "finals_confirmed": 0,
+            "finals_draws": 0,
+            "finals_matches": 0,
+            "matches": 56,
+            "ordinal": 78,
+            "season": 1,
+            "slot_s": 7.8122,
+            "slots": 7,
+            "transition_s": 4.4314,
+            "wall_s": 16.7763,
+            "week": 18
+          }
+        ]
+      },
+      "command_digest": "e7bc0c7f777c8b3bfe9a5e746f17b86e80d8a6f3801ff40e13c0d85e99360636",
+      "commands": [
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 1315689188,
+          "peak_kib": 2337456,
+          "revision": "rev-000259",
+          "rss_kib": 2337604,
+          "save": {
+            "cpu_ns": 9860055,
+            "peak_kib": 2337456,
+            "rss_kib": 2337600,
+            "wall_ns": 10482352
+          },
+          "wall_ns": 1320137486
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 204206541,
+          "peak_kib": 2337456,
+          "revision": "rev-000260",
+          "rss_kib": 2337604,
+          "save": {
+            "cpu_ns": 7831904,
+            "peak_kib": 2337456,
+            "rss_kib": 2337604,
+            "wall_ns": 8248432
+          },
+          "wall_ns": 205117611
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 223208462,
+          "peak_kib": 2337456,
+          "revision": "rev-000261",
+          "rss_kib": 2337612,
+          "save": {
+            "cpu_ns": 6724629,
+            "peak_kib": 2337456,
+            "rss_kib": 2337612,
+            "wall_ns": 7191378
+          },
+          "wall_ns": 225271047
+        },
+        {
+          "action": "resolve-live-entry",
+          "cpu_ns": 172345522,
+          "peak_kib": 2337456,
+          "revision": "rev-000262",
+          "rss_kib": 2337612,
+          "save": {
+            "cpu_ns": 6419586,
+            "peak_kib": 2337456,
+            "rss_kib": 2337612,
+            "wall_ns": 6966249
+          },
+          "wall_ns": 173336755
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1487158488,
+          "peak_kib": 2337968,
+          "revision": "rev-000263",
+          "rss_kib": 2338096,
+          "save": {
+            "cpu_ns": 168926388,
+            "peak_kib": 2337968,
+            "rss_kib": 2338096,
+            "wall_ns": 110422502
+          },
+          "wall_ns": 1429416399
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1272619712,
+          "peak_kib": 2337968,
+          "revision": "rev-000264",
+          "rss_kib": 2338108,
+          "save": {
+            "cpu_ns": 162117133,
+            "peak_kib": 2337968,
+            "rss_kib": 2338108,
+            "wall_ns": 89411617
+          },
+          "wall_ns": 1202160436
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1685986626,
+          "peak_kib": 2348464,
+          "revision": "rev-000265",
+          "rss_kib": 2348636,
+          "save": {
+            "cpu_ns": 227674696,
+            "peak_kib": 2348464,
+            "rss_kib": 2348636,
+            "wall_ns": 138560737
+          },
+          "wall_ns": 1633945089
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 860173418,
+          "peak_kib": 2356656,
+          "revision": "rev-000266",
+          "rss_kib": 2356820,
+          "save": {
+            "cpu_ns": 114177227,
+            "peak_kib": 2356656,
+            "rss_kib": 2356820,
+            "wall_ns": 65357767
+          },
+          "wall_ns": 819301580
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 892346160,
+          "peak_kib": 2362288,
+          "revision": "rev-000267",
+          "rss_kib": 2362380,
+          "save": {
+            "cpu_ns": 131980654,
+            "peak_kib": 2362288,
+            "rss_kib": 2362380,
+            "wall_ns": 80624643
+          },
+          "wall_ns": 861300413
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 414333340,
+          "peak_kib": 2362544,
+          "revision": "rev-000268",
+          "rss_kib": 2362668,
+          "save": {
+            "cpu_ns": 73623394,
+            "peak_kib": 2362544,
+            "rss_kib": 2362668,
+            "wall_ns": 44663967
+          },
+          "wall_ns": 385875211
+        },
+        {
+          "action": "next-slot",
+          "cpu_ns": 1500136541,
+          "peak_kib": 2364592,
+          "revision": "rev-000269",
+          "rss_kib": 2364716,
+          "save": {
+            "cpu_ns": 67706260,
+            "peak_kib": 2364592,
+            "rss_kib": 2364716,
+            "wall_ns": 41922362
+          },
+          "wall_ns": 1477323470
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 333247911,
+          "peak_kib": 2365104,
+          "revision": "rev-000270",
+          "rss_kib": 2365212,
+          "save": {
+            "cpu_ns": 6150245,
+            "peak_kib": 2365104,
+            "rss_kib": 2365212,
+            "wall_ns": 6637161
+          },
+          "wall_ns": 341083362
+        },
+        {
+          "action": "confirm-result",
+          "cpu_ns": 262427018,
+          "peak_kib": 2365104,
+          "revision": "rev-000271",
+          "rss_kib": 2365212,
+          "save": {
+            "cpu_ns": 5820017,
+            "peak_kib": 2365104,
+            "rss_kib": 2365212,
+            "wall_ns": 6468647
+          },
+          "wall_ns": 264004102
+        },
+        {
+          "action": "transition",
+          "cpu_ns": 4490544969,
+          "peak_kib": 2399664,
+          "revision": "rev-000272",
+          "rss_kib": 2242464,
+          "save": {
+            "cpu_ns": 2254776870,
+            "peak_kib": 2399664,
+            "rss_kib": 2242464,
+            "wall_ns": 2169373231
+          },
+          "wall_ns": 4414713465
+        }
+      ],
+      "hash_seed": "0",
+      "output_sha256": "5b88ebf2de08f04b33f52a0042dade42d2260d6554e070faf6f61ddc501519b1",
+      "peak_rss_kib": 2399664,
+      "schema": "gen2.lab.fax_window.v1",
+      "source_sha256": "926b668c361334458744157e2b768cd3a274bb7a9834915647d813623f845a44"
+    }
+  ]
+}
